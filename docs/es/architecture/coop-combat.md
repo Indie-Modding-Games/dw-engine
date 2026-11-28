@@ -322,6 +322,9 @@ sequenceDiagram
   enemigos en los invitados.
 - Un combate que empieza en el mundo compartido cierra el menú del juego y las páginas del compañero de cada jugador que
   está en él. Un jugador con un menú, una página del compañero o un diálogo abiertos no ofrece su compañero como aliado.
+  Un diálogo que tuviera abierto espera bajo el combate que ve (oculto y sin recibir sus pulsaciones) y vuelve tal cual
+  cuando el combate termina; un jugador retenido por su script no recoge objetos del suelo, como en el original
+  (`checkItemPickup` solo corre mientras el jugador camina).
 - Un jugador en una escena propia en otro mapa (muerte, renacimiento) o en otro mapa se oculta en los mundos de los
   demás, con su compañero, hasta que vuelve.
 - Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al

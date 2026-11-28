@@ -869,7 +869,7 @@ void PlaySession::pressStory(const PlayerCommands& commands,
   if (storyScenes_.pressNaming(pointerInput)) {
     return;
   }
-  if (storyTextbox_) {
+  if (storyTextbox_ && !coopBattleHold_) {
     storyTextbox_->press(story, pointerInput);
   }
 }
@@ -1145,7 +1145,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     // while the field runs on (Field::holdForItem).
     const game::field::Field& field = scene_->field();
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F &&
-        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds)) {
+        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
       fieldIntent.confirm = false;
     }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
@@ -2061,6 +2061,7 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
                          scheduleScreen_.active() || tradeScreen_.active() ||
                          birdScreen_.active() || cardShopScreen_.active() ||
                          meritShopScreen_.active());
+    storyTextbox_->putAside(coopBattleHold_);
     storyTextbox_->update(*scene_, species);
   }
   fieldPoop_.show();
