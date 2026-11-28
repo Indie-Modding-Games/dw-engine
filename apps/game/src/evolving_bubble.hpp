@@ -23,9 +23,12 @@ inline constexpr std::int32_t EvolvingBubbleLastFrame = 51;
 
 // Whether the field's partner bubble has a place over the partner: not while a care scene or a
 // chest's notice holds the partner (out of its normal state it shows no need), but always while it
-// evolves, whose walk up holds it too (partnerTickEvolving) and whose bubble hangs over it.
-[[nodiscard]] constexpr bool partnerBubblePlaced(bool partnerHeld, bool evolving) {
-  return !partnerHeld || evolving;
+// evolves, whose walk up holds it too (partnerTickEvolving) and whose bubble hangs over it. In a
+// shared world a menu or page does not stop the field, yet the bubble hides under it, as the
+// players' tags do.
+[[nodiscard]] constexpr bool partnerBubblePlaced(bool partnerHeld, bool evolving,
+                                                 bool menusCover = false) {
+  return !menusCover && (!partnerHeld || evolving);
 }
 
 } // namespace dwe::app

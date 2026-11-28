@@ -28,3 +28,9 @@ TEST_CASE("the evolving bubble keeps its place while the walk up holds the partn
   CHECK_FALSE(partnerBubblePlaced(true, false));
   CHECK(partnerBubblePlaced(true, true));
 }
+
+TEST_CASE("in a shared world the partner's bubble hides under the player's menus and pages") {
+  CHECK_FALSE(partnerBubblePlaced(false, false, true));
+  CHECK_FALSE(partnerBubblePlaced(true, true, true));
+  CHECK(partnerBubblePlaced(false, false, false));
+}

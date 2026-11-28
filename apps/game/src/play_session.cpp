@@ -2043,11 +2043,12 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // before the scene): bubble.c: addConditionBubble takes the height of the entity's type.
   const std::string& bubbleSpecies =
       evolutionScene_.active() ? evolutionScene_.drawnSpecies() : session.partnerView().species;
-  fieldHud_.update(fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
-                   partnerBubblePlaced(partnerHeld, evolutionScene_.active())
-                       ? partnerBubbleOf(*scene_, species, bubbleSpecies)
-                       : std::nullopt,
-                   evolutionScene_.bubbleFrame());
+  fieldHud_.update(
+      fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
+      partnerBubblePlaced(partnerHeld, evolutionScene_.active(), worldShared_ && localMenusOpen())
+          ? partnerBubbleOf(*scene_, species, bubbleSpecies)
+          : std::nullopt,
+      evolutionScene_.bubbleFrame());
   publishShopJob();
   publishDangerMarks(fieldRunning, species);
   battleScreen_.showIntro([&](const game::battle::Combatant& enemy, float lift) {
