@@ -443,11 +443,12 @@ private:
   core::Result<void> registerSaveSections();
   void advanceGameTime(double realSeconds);
   // Held by a script of its own (a talk, the gym's menu), not by a map change (which holds all).
+  [[nodiscard]] bool heldByOwnScript() const;
   [[nodiscard]] bool hostHeldByOwnScript() const;
   // The co-op host's world clock runs while its own player is held; its partner stands.
   void runWorldPastHeldPlayer(double realSeconds);
-  // The host's partner lives the time it stood: whole hours as a time skip, the rest frame by
-  // frame. Returns what the clock crossed in those frames.
+  // The partner of a player its own script held lives the time it stood: whole hours as a time
+  // skip, the rest frame by frame. Returns what the clock crossed in those frames.
   ruleset::ClockAdvance liveStoodTime();
   // A guest's step after the world's clock; the partner's skipped hours, when the world skipped
   // some, are paid here.

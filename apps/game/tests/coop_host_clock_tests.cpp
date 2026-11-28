@@ -166,7 +166,7 @@ TEST_CASE("coop host clock: the host's partner lives what it stood as it would h
 }
 
 TEST_CASE("coop host clock: alone a script stands the clock, as the original; a guest's own talk "
-          "stands its clock and catches up after, as before") {
+          "follows the world's clock, and its partner lives that time once let go") {
   dwe::session::testing::TestPacks packs;
   dwe::game::save::MemorySaveStorage storage;
   Player alone{packs, storage, ClockShare::Own};
@@ -180,17 +180,15 @@ TEST_CASE("coop host clock: alone a script stands the clock, as the original; a 
   CHECK(alone.frames() == stood);
 
   Pair pair;
+  const std::int32_t food = pair.guest.food();
   pair.guest.field.holdForScript(true);
-  pair.run(0.2);
-  const std::int64_t guestStood = pair.guest.frames();
-  pair.run(10.0);
-  CHECK(pair.guest.frames() == guestStood);
-  CHECK(pair.guest.session->clock().elapsedFrames() < pair.host.frames());
-  pair.guest.session->tickHeldPlayer(TickSeconds);
-  CHECK(pair.guest.frames() == guestStood);
+  pair.run(30.0);
+  CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
+  CHECK(pair.guest.food() == food);
   pair.guest.field.holdForScript(false);
   pair.run(0.5);
   CHECK(std::abs(pair.guest.frames() - pair.host.frames()) <= FramesPerMinute);
+  CHECK(pair.guest.food() < food);
 }
 
 TEST_CASE("coop host clock: a screen of the host's own (a shop) no longer stands the world's "

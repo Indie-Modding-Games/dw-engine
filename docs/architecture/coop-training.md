@@ -235,8 +235,10 @@ its own. Neither stands the world's clock any more:
   care as the same time on the field, and no time is lived twice: a time skip or a debug jump during the hold is not
   counted, and the gym's menu is lived when the course starts, so the course's hour is not.
 - **The guests** keep playing: the host tells its clock as running, and they follow it.
-- **Alone nothing changes:** the script or screen stands the clock, as in the original. **A guest's own** scripts and
-  screens are as before: its clock stands with them and catches up with the world afterwards.
+- **Alone nothing changes:** the script or screen stands the clock, as in the original. **A guest's own** talk or
+  scene follows the world's clock as the host's does (its sky and a battle it sees keep the world's hour), and its
+  partner lives that time once let go (`GameSession::heldByOwnScript`); its own screens are as before: its clock stands
+  with them and catches up with the world afterwards.
 
 The pieces: `GameSession::hostHeldByOwnScript` (a script hold that is not a map change), `runWorldPastHeldPlayer` (the
 clock runs, the frames are kept in `stoodFrames_`) and `tickHeldPlayer`, which `PlaySession::tickSystems` calls on the
