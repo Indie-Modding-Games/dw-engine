@@ -175,18 +175,28 @@ std::string allyOrderKeyOf(const CoopBattleViewSource& source, std::size_t index
                    names);
 }
 
-screens::CommandEntry commandEntryOf(const CoopBattleViewSource& source, unsigned number,
-                                     const screens::NameKeys& names) {
+screens::CommandEntry commandEntryOf(const CoopBattleViewSource& source, std::size_t own,
+                                     unsigned number, const screens::NameKeys& names) {
   const auto command = static_cast<Command>(number);
   screens::CommandEntry entry;
   entry.command = command;
   entry.labelKey = coopOrderLabelKey(command, source.begin->folder);
   entry.current = source.frame->command == number;
-  if (source.partner != nullptr && source.moves != nullptr) {
-    if (std::string label = screens::commandLabelOf(command, *source.partner, names);
-        !label.empty() && command >= Command::Technique1) {
+  if (command >= Command::Technique1) {
+    std::string label =
+        moveKeyOf(source, own,
+                  command == Command::Finisher ? game::battle::FinisherSlot
+                                               : static_cast<std::size_t>(command) -
+                                                     static_cast<std::size_t>(Command::Technique1),
+                  names);
+    if (label.empty() && source.partner != nullptr) {
+      label = screens::commandLabelOf(command, *source.partner, names);
+    }
+    if (!label.empty()) {
       entry.labelKey = std::move(label);
     }
+  }
+  if (source.partner != nullptr && source.moves != nullptr) {
     entry.icon = screens::commandIconOf(command, *source.partner, *source.moves);
   } else if (command < Command::Technique1) {
     entry.icon = std::format("command-{}", number);
@@ -401,7 +411,7 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
     if (source.role != coop::BattleRole::Helper) {
       for (const std::uint8_t number : frame->menu) {
         screens::CommandEntry& entry =
-            view.menu.emplace_back(commandEntryOf(source, number, names));
+            view.menu.emplace_back(commandEntryOf(source, own, number, names));
         entry.available = entry.command != Command::Finisher || view.finisher.ready;
       }
     }

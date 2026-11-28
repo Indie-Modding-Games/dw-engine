@@ -152,6 +152,8 @@ sus técnicas de área ignoran a los aliados (los enemigos conservan el fuego am
   mapa) huye y cuenta como huido; en un combate de la historia se queda y pasa a A tu modo.
 - La barra de órdenes de un invitado muestra las órdenes en el orden del anfitrión: el fotograma las envía como lista
   ordenada.
+  Sus técnicas y su golpe final llevan los nombres de los movimientos que la batalla del anfitrión dio a ese compañero
+  (`BattleBegin.moves`).
 
 ### 4.5 Remate y ánimos
 

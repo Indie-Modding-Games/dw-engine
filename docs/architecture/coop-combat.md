@@ -143,6 +143,7 @@ hit each other: their area moves skip allies (enemies keep the original's friend
 - Nobody can give orders to another player's partner. A partner whose player left (dropped or changed map) runs off
   and counts as fled; in a story battle it stays and goes on Your Call.
 - A guest's order strip shows the commands in the host's order: the frame sends them as an ordered list.
+  Its techniques and finisher carry the names of the moves the host's battle gave that partner (`BattleBegin.moves`).
 
 ### 4.5 Finisher and cheering
 
