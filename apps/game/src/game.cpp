@@ -3079,7 +3079,7 @@ int runGame(const Options& requested) {
     }
     // Its notices last the game's time, the ticks that ran: a stall or the control channel's
     // pause does not eat them.
-    coopHud.advance(ticks * TickSeconds / ticksPerTick);
+    coopHud.advance(coopHudSeconds(ticks, ticksPerTick, TickSeconds));
     phases.mark(FramePhases::Update, platform->nowSeconds());
     if (consoleUiSkin) {
       uiSkinChanger.change(*std::exchange(consoleUiSkin, std::nullopt));
