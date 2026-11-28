@@ -308,8 +308,9 @@ sequenceDiagram
 ### 7.4 Desconexión
 
 - **Un invitado se desconecta o deja el mapa:** el anfitrión cierra su bolsa y su compañero huye, contado como huido; el
-  combate sigue sin él. En un combate de la historia el compañero se queda en A tu modo hasta el final. El invitado que
-  cambió de mapa quita su HUD de combate al momento y recibe el resultado cuando el combate termina.
+  combate sigue sin él. En un combate de la historia el compañero se queda en A tu modo hasta el final. Cuando termina de
+  huir, ninguna vista lo dibuja ya en el campo del combate y su fila sale del HUD. El invitado que cambió de mapa quita
+  su HUD de combate al momento y recibe el resultado cuando el combate termina.
 - **Se desconecta el anfitrión:** la sesión termina (ADR 0024); el combate de cada invitado termina sin resultado y el
   invitado vuelve a su propia partida.
 

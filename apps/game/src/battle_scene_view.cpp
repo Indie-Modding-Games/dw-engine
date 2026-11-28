@@ -79,7 +79,8 @@ std::vector<FighterFigure> fighterFiguresOf(const game::battle::BattleState& sta
          .soundSlot = soundSlotOf(state, figures.size(), firstSoundSlot),
          .pace = 1.0F,
          .scale = {fighter.shown.flat.across, fighter.shown.flat.up, fighter.shown.flat.across},
-         .flatSprite = fighter.shown.flat.sprite});
+         .flatSprite = fighter.shown.flat.sprite,
+         .ranOff = fighter.departure == game::battle::Departure::Fled});
   }
   return figures;
 }

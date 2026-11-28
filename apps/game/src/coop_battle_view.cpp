@@ -102,11 +102,13 @@ coop::BattleFolderPlate plateOf(const game::battle::Battle& battle,
   return plate;
 }
 
-std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t own) {
+std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t own,
+                                    std::span<const coop::BattleFighterState> fighters) {
   const std::size_t enemies = begin.enemyNpcs.size();
   std::vector<std::size_t> rows;
   for (std::size_t index = 0; index < 1 + enemies + begin.allies.size(); ++index) {
-    if (index != own && (index == 0 || index > enemies)) {
+    const bool ranOff = index < fighters.size() && fighters[index].ranOff;
+    if (index != own && (index == 0 || index > enemies) && !ranOff) {
       rows.push_back(index);
     }
   }
@@ -355,6 +357,7 @@ coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle, FighterI
                                  .reviveSeconds = clampedTo<std::uint8_t>(revive.value_or(0))});
     shown.status = static_cast<std::uint8_t>(screens::shownStatusOf(fighter.status));
     shown.hpBarShown = battle.hpBarShown(id);
+    shown.ranOff = fighter.departure == game::battle::Departure::Fled;
     addOrderOf(shown, battle, id);
   }
   return frame;
@@ -362,8 +365,10 @@ coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle, FighterI
 
 std::optional<std::size_t> coopNextThrowTarget(const coop::BattleBegin& begin,
                                                coop::BattleRole role, coop::PlayerId self,
-                                               std::optional<std::size_t> current, int step) {
-  const std::vector<std::size_t> rows = allyRowsOf(begin, coopOwnFighterOf(begin, role, self));
+                                               std::optional<std::size_t> current, int step,
+                                               std::span<const coop::BattleFighterState> fighters) {
+  const std::vector<std::size_t> rows =
+      allyRowsOf(begin, coopOwnFighterOf(begin, role, self), fighters);
   const auto count = static_cast<std::ptrdiff_t>(rows.size()) + 1;
   std::ptrdiff_t at = 0;
   if (current) {
@@ -395,7 +400,7 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
     }
     view.fighters.push_back(std::move(fighter));
   }
-  for (const std::size_t index : allyRowsOf(begin, own)) {
+  for (const std::size_t index : allyRowsOf(begin, own, source.fighters)) {
     screens::FighterView& ally = view.allies.emplace_back(fighterViewOf(source, index, names));
     ally.orderKey = allyOrderKeyOf(source, index, names);
     ally.throwTarget = source.throwTarget == index;

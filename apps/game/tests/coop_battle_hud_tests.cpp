@@ -628,3 +628,52 @@ TEST_CASE("a guest's strip stays the host's while its partner lies fallen") {
     CHECK(seen.menu[index].labelKey == host.menu[index].labelKey);
   }
 }
+
+TEST_CASE("an ally whose player left runs off, then no HUD lists it nor takes its items") {
+  const auto species = speciesTable();
+  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
+  constexpr coop::PlayerId Leaver = 2;
+  BattleSetup setup =
+      battle_test::duel(battle_test::evenStats(400, 100), battle_test::evenStats(400, 100));
+  for (const coop::PlayerId owner : {Guest, Leaver}) {
+    setup.allies.push_back(
+        {.partner = battle_test::fighterWith("buddy", battle_test::evenStats(400, 100), {"punch"},
+                                             {.x = 300, .z = 0}),
+         .condition =
+             {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
+         .tamer = {.x = 300, .z = -800},
+         .owner = owner});
+  }
+  Battle battle = battle_test::startBattle(std::move(setup), 5);
+  const FighterId own = battle.state().allies.front().id;
+  const FighterId leaver = battle.state().allies.back().id;
+  coop::BattleBegin begin = beginOf(battle);
+  begin.allies = {Guest, Leaver};
+  GuestSide guest;
+  guest.begin(begin);
+  REQUIRE(guest.see(battle, own, names).allies.size() == 2);
+  const coop::BattleRole role = *guest.mirror.role();
+  CHECK(dwe::app::coopNextThrowTarget(*guest.mirror.running(), role, Guest,
+                                      dwe::game::battle::PartnerId, 1,
+                                      guest.mirror.frame()->fighters) == leaver);
+
+  dwe::app::withdrawCoopAlly(battle, leaver);
+  while (!battle.finished() && !battle.state().fighters[leaver].gone() &&
+         battle.state().frame < 20000) {
+    battle.step();
+  }
+  REQUIRE_FALSE(battle.finished());
+  REQUIRE(battle.state().fighters[leaver].departure == dwe::game::battle::Departure::Fled);
+  const BattleView seen = guest.see(battle, own, names);
+  CHECK(guest.mirror.frame()->fighters.at(leaver).ranOff);
+  CHECK_FALSE(guest.mirror.frame()->fighters.at(own).ranOff);
+  REQUIRE(seen.allies.size() == 1);
+  CHECK(seen.allies.front().id == dwe::game::battle::PartnerId);
+  CHECK_FALSE(dwe::app::coopNextThrowTarget(*guest.mirror.running(), role, Guest,
+                                            dwe::game::battle::PartnerId, 1,
+                                            guest.mirror.frame()->fighters)
+                  .has_value());
+  const BattleView host = dwe::screens::battleViewOf(battle, names);
+  REQUIRE(host.allies.size() == 1);
+  CHECK(host.allies.front().nameKey == names.species("buddy"));
+}

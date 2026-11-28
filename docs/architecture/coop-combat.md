@@ -289,8 +289,9 @@ sequenceDiagram
 ### 7.4 Disconnection
 
 - **A guest drops or leaves the map:** the host closes its bag and its partner runs off, counted as fled; the battle
-  goes on without it. In a story battle the partner stays on Your Call until the end. The guest that changed map drops
-  its battle HUD at once and gets the result when the battle ends.
+  goes on without it. In a story battle the partner stays on Your Call until the end. Once it has run off, every view
+  stops drawing it on the battle's field and drops its row from the HUD. The guest that changed map drops its battle
+  HUD at once and gets the result when the battle ends.
 - **The host drops:** the session ends (ADR 0024); each guest's battle ends with no result and the guest returns to its
   own game.
 

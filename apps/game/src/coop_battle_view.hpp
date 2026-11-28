@@ -45,10 +45,12 @@ coopBattleMovesOf(const game::battle::Battle& battle);
 [[nodiscard]] game::coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle,
                                                         game::battle::FighterId own);
 
-// `step` is -1 or 1; nullopt is its own partner, then the ally rows' order, wrapping.
+// `step` is -1 or 1; nullopt is its own partner, then the ally rows' order, wrapping. An ally that
+// ran off has no row.
 [[nodiscard]] std::optional<std::size_t>
 coopNextThrowTarget(const game::coop::BattleBegin& begin, game::coop::BattleRole role,
-                    game::coop::PlayerId self, std::optional<std::size_t> current, int step);
+                    game::coop::PlayerId self, std::optional<std::size_t> current, int step,
+                    std::span<const game::coop::BattleFighterState> fighters = {});
 
 struct CoopBattleViewSource {
   const game::coop::BattleBegin* begin = nullptr;

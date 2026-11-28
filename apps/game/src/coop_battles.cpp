@@ -798,6 +798,13 @@ void CoopBattles::showFrame(PlaySession& play) {
     held.soundSlot = sounds_.slotOf(figure.slot);
     static_cast<void>(play.scene().holdFighter(npc, held));
   }
+  for (std::size_t fighter = 0; fighter < fighters_.size() && fighter < glowBodies_.size();
+       ++fighter) {
+    if (fighters_[fighter].ranOff) {
+      static_cast<void>(
+          play.scene().holdFighter(glowBodies_[fighter].npc, FighterFigure{.ranOff = true}));
+    }
+  }
   followThrows(play, *frame, frames);
   lookAtBattle(play, *frame);
   publish(play);
@@ -1069,9 +1076,9 @@ void CoopBattles::press(const input::InputState& input) {
     return;
   }
   if (hudBag_ && (input.wasPressed("tab_previous") || input.wasPressed("tab_next"))) {
-    target_.pick(
-        coopNextThrowTarget(*mirror_.running(), mirror_.role().value_or(coop::BattleRole::Helper),
-                            mirror_.self(), target_.lit(), input.wasPressed("tab_next") ? 1 : -1));
+    target_.pick(coopNextThrowTarget(
+        *mirror_.running(), mirror_.role().value_or(coop::BattleRole::Helper), mirror_.self(),
+        target_.lit(), input.wasPressed("tab_next") ? 1 : -1, fighters_));
     if (play_ != nullptr) {
       publish(*play_);
     }

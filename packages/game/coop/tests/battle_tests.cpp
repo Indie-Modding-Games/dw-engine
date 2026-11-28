@@ -812,13 +812,16 @@ TEST_CASE("a guest that is not in the battle helps; its mirror knows its own id"
   CHECK_FALSE(mirror.pendingAsk());
 }
 
-TEST_CASE("a battle frame carries each partner's revive countdown, a foe's hidden HP bar and an "
-          "item's target") {
+TEST_CASE("a battle frame carries each partner's revive countdown, a foe's hidden HP bar, an "
+          "ally that ran off and an item's target") {
   BattleFrame withCountdown = frame(3, 4);
   withCountdown.fighters.front().down = true;
   withCountdown.fighters.front().reviveSeconds = 7;
   withCountdown.fighters.back().hpBarShown = false;
   roundTrip(withCountdown);
+  BattleFrame ranOff = frame(3, 5);
+  ranOff.fighters.front().ranOff = true;
+  roundTrip(ranOff);
   const auto rejects = [](const Message& message) {
     const auto decoded = decode(encode(message));
     CHECK_FALSE(decoded);

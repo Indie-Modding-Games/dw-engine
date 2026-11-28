@@ -34,8 +34,9 @@ inline constexpr std::size_t MaxPlayers = 4;
 // items thrown in a battle in its frames (the guest's screen draws them) and the host's co-op
 // difficulty in the lobby (#351, #361, #352). 13: the folder battle mode. 14: world ask
 // revisions, scripted clips, held partners, partner forms and map NPCs in the snapshots, NPC
-// events per player. 15: the host's poop piles and the guests' battle HUD.
-inline constexpr std::uint32_t ProtocolVersion = 15;
+// events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
+// off a battle in its frames.
+inline constexpr std::uint32_t ProtocolVersion = 16;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -321,7 +322,7 @@ enum class BattlePhase : std::uint8_t { Intro, Fight, Victory, End, Closing };
 // whole seconds its revive countdown shows (0: none shown). `order`: in the Classic battle its
 // command's number, in a Folder battle its active order's move place + 1 (0: none, the row names
 // `stance`). `status` is the game::battle::StatusEffect its row shows; `hpBarShown` follows
-// Battle::hpBarShown.
+// Battle::hpBarShown; `ranOff`: a co-op ally that left the battle (game::battle::Departure::Fled).
 struct BattleFighterState {
   std::int32_t hp = 0;
   std::int32_t mp = 0;
@@ -333,6 +334,7 @@ struct BattleFighterState {
   std::uint8_t stance = 0;
   std::uint8_t status = 0;
   bool hpBarShown = true;
+  bool ranOff = false;
 
   friend bool operator==(const BattleFighterState&, const BattleFighterState&) = default;
 };

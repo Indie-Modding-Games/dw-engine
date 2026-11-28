@@ -900,6 +900,11 @@ private:
     std::map<std::int32_t, std::int32_t> effectJoints{};
   };
 
+  // The battle's hold on it ends where it stands; false when it held none.
+  bool letGo(Actor& actor);
+  // A co-op ally that ran off (FighterFigure::ranOff): let go, and drawn again only where its
+  // player is.
+  void letGoRanOff(Actor& actor, std::optional<std::int32_t> npc);
   // Behind the game menu: the actor's idle clip from its start, played on by `seconds`
   // (setPartnerIdling; FieldClock::MenuRest).
   void restOnIdle(Actor& actor, double seconds);

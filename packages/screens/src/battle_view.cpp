@@ -436,7 +436,8 @@ BattleView battleViewOf(const battle::Battle& battle, const NameKeys& names,
     }
   }
   for (battle::FighterId id = 0; id < state.fighters.size(); ++id) {
-    if (id != own && !state.allies.empty() && state.isPlayerSide(id)) {
+    if (id != own && !state.allies.empty() && state.isPlayerSide(id) &&
+        state.fighters[id].departure != battle::Departure::Fled) {
       view.allies.push_back(fighterViewOf(state.fighters[id], true, names));
       const std::optional<std::int32_t> revive = reviveSecondsOf(battle, id);
       view.allies.back().reviveSeconds =
