@@ -688,7 +688,8 @@ from the snapshots diverging alone) and the seat tests of
 What #352 and #356 add (protocol version 10, no new kinds: fields on `Hello`, `Welcome` and `Lobby`).
 
 **Seats while playing.** A room of three or four keeps one host link waiting for the next guest after the game
-starts, as it does in the lobby. The host's room option "open to new players" (on by default, `online.set_open_to_join`)
+starts, as it does in the lobby (even while every seat is taken, or the Worker forgets the room and the seat a leaving
+guest frees finds `no-room`). The host's room option "open to new players" (on by default, `online.set_open_to_join`)
 decides who takes it: open, anyone with the code or the listing; closed, only a guest coming back to its seat (any
 other gets `RejectReason::Closed`, `room_closed` on the guest's screen). The signaling Worker lists such a game as one
 to join while it has a free seat and is open (`apps/versus-signal`, "Games in progress"); the rooms screen shows it

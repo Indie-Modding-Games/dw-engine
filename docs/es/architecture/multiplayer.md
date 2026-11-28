@@ -804,7 +804,8 @@ tests de plazas de `apps/versus-signal/test`.
 Lo que añaden #352 y #356 (versión 10 del protocolo, sin tipos nuevos: campos en `Hello`, `Welcome` y `Lobby`).
 
 **Plazas durante la partida.** Una sala de tres o cuatro mantiene un enlace del anfitrión esperando al siguiente
-invitado después de empezar la partida, igual que en el lobby. La opción de sala «abierta a jugadores nuevos» del
+invitado después de empezar la partida, igual que en el lobby (también con todas las plazas ocupadas: si no, el Worker
+olvida la sala y la plaza que libera un invitado que se va recibe `no-room`). La opción de sala «abierta a jugadores nuevos» del
 anfitrión (activa por defecto, `online.set_open_to_join`) decide quién la ocupa: abierta, cualquiera con el código o la
 entrada de la lista; cerrada, solo un invitado que vuelve a su plaza (cualquier otro recibe `RejectReason::Closed`,
 `room_closed` en su pantalla). El Worker de señalización lista esa partida como una a la que unirse mientras tenga plaza

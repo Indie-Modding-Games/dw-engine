@@ -260,3 +260,47 @@ test("a seated room whose game is under way outlives the lobby's hour, and waits
   await long.alarm();
   assert.deepEqual(longHost.last(), { type: "error", reason: "expired" });
 });
+
+test("a full seated room lives on while its host keeps a socket waiting, and frees its seat when told", async () => {
+  async function fill(withWaiting: boolean) {
+    const state = new FakeState();
+    let now = 1000;
+    const room = new Room(state, () => now);
+    let host = new FakeSocket();
+    assert.equal(await room.host(host, "K7Q2", { seats: 4, token: "t" }), true);
+    for (let taken = 1; taken <= 3; ++taken) {
+      const guest = new FakeSocket();
+      await room.join(guest);
+      await room.message(host, JSON.stringify({ type: "done" }));
+      await room.message(guest, JSON.stringify({ type: "done" }));
+      assert.equal(host.closed, "done");
+      await room.closed(host);
+      await room.closed(guest);
+      if (taken < 3 || withWaiting) {
+        host = new FakeSocket();
+        await room.seat(host, "t", taken);
+      }
+    }
+    now += SEAT_CHECK_MS;
+    await room.alarm();
+    return { state, room, host };
+  }
+  // The host that keeps no socket once full loses its room at the next check: its next seat finds
+  // no room.
+  const lost = await fill(false);
+  assert.equal(lost.state.storage.size, 0);
+  const late = new FakeSocket();
+  await lost.room.seat(late, "t", 2);
+  assert.deepEqual(late.last(), { type: "error", reason: "no-room" });
+
+  const kept = await fill(true);
+  assert.equal(kept.host.closed, null);
+  const turnedAway = new FakeSocket();
+  await kept.room.join(turnedAway);
+  assert.deepEqual(turnedAway.last(), { type: "error", reason: "full" });
+  await kept.room.message(kept.host, JSON.stringify({ type: "seats", taken: 2, playing: true, open: true }));
+  const joining = new FakeSocket();
+  await kept.room.join(joining);
+  assert.deepEqual(joining.sent[0], { type: "joined" });
+  assert.deepEqual(kept.host.last(), { type: "peer" });
+});

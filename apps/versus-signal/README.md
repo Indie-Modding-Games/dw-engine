@@ -45,7 +45,9 @@ two-player room above, unchanged). Such a room always gets a token, and stays op
 - For each next guest the host opens one more socket, `/v1/host/<code>?token=<token>&taken=<n>` (`n`: the guests it
   holds now), which waits as the first one did. A guest that arrives while no host socket waits queues for the next.
 - The room is full once its host holds `seats - 1` guests (counting those connecting): a guest more gets `full`. A
-  host that lost a guest says so with `{"type":"seats","taken":n}`, and the seat is free again.
+  host that lost a guest says so with `{"type":"seats","taken":n}`, and the seat is free again. The host keeps one
+  socket waiting even while the room is full: a room with no host socket expires at its next check, and a seat the host
+  opens after that gets `no-room`.
 - The room checks on its host every 2 minutes and lives at most an hour; it closes when the host's last socket goes
   (a pair that finished does not count), with `left` for the guests still waiting. Its listing shows `players` and
   `capacity` as they are (`full`/`connected` once every seat is taken).
