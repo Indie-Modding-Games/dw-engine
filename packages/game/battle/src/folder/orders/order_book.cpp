@@ -1,5 +1,6 @@
 #include <dwe/game/battle/messages.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 
@@ -110,6 +111,16 @@ core::Result<void> folderOrder(BattleContext& context, std::size_t slot,
   }
   FolderState& folder = *context.state->folder;
   FolderFighter& own = folder.fighters.at(side);
+  if (slot == FinisherSlot) {
+    const Fighter& fighter = context.fighter(side);
+    if (fighter.finisherProgress < fighter.finisherGoal) {
+      return core::fail(std::string{messages::FinisherNotReady});
+    }
+    const auto finisher = [](const Order& order) { return order.slot == FinisherSlot; };
+    if ((own.active && finisher(*own.active)) || std::ranges::any_of(own.queue, finisher)) {
+      return core::fail(std::string{messages::FinisherOrdered});
+    }
+  }
   const Order order{.slot = slot, .target = target, .id = folder.nextOrder++};
   if (own.queue.size() >= OrderQueueSize) {
     const Order replaced = own.queue.back();
