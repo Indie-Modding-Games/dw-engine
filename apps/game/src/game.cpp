@@ -2544,7 +2544,7 @@ int runGame(const Options& requested) {
         const std::string& coopMap = play->scene().field().mapId();
         const std::vector<game::coop::PlayerId> coopHere =
             !coopLinked     ? std::vector<game::coop::PlayerId>{}
-            : coopHostWorld ? coopHostWorld->authority().playersOn(coopMap)
+            : coopHostWorld ? coopHostWorld->playersOn(coopMap)
                             : coopBridge()->playersOn(coopMap);
         if (const auto fell = std::exchange(coopFell, std::nullopt)) {
           if (!coopLinked || !coop.isHost()) {

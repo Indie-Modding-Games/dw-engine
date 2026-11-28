@@ -304,6 +304,8 @@ sequenceDiagram
   a menu, a partner page or a dialog open does not offer its partner as an ally. A dialog it had open waits under the
   battle it sees (hidden, deaf to its presses) and comes back as it was once the battle is gone; a player its script
   holds picks up no item from the ground, as in the original (`checkItemPickup` runs only while the player walks).
+- An ally whose player reports another map (a warp of its own under the battle) is no longer on the battle's map: its
+  partner runs off at once, though the host puts the player back on its map (`CoopHostWorld::playersOn`).
 - A player in its own scene on another map (death, rebirth) or on another map is hidden in the others' worlds, with its
   partner, until it is back.
 - A guest takes the world's time of day at once, with no fade, when its clock jumps to the world's (joining, going back,

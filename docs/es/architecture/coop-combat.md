@@ -325,6 +325,8 @@ sequenceDiagram
   Un diálogo que tuviera abierto espera bajo el combate que ve (oculto y sin recibir sus pulsaciones) y vuelve tal cual
   cuando el combate termina; un jugador retenido por su script no recoge objetos del suelo, como en el original
   (`checkItemPickup` solo corre mientras el jugador camina).
+- Un aliado cuyo jugador informa de otro mapa (un salto propio bajo el combate) deja de estar en el mapa del combate: su
+  compañero huye al momento, aunque el anfitrión devuelva al jugador a su mapa (`CoopHostWorld::playersOn`).
 - Un jugador en una escena propia en otro mapa (muerte, renacimiento) o en otro mapa se oculta en los mundos de los
   demás, con su compañero, hasta que vuelve.
 - Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al

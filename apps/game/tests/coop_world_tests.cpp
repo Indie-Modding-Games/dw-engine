@@ -535,6 +535,21 @@ TEST_CASE("shared battles see a player here only on this map and not between map
   CHECK_FALSE(coopPlayerHere(session.field, here, coop::GuestPlayerId));
 }
 
+TEST_CASE("a guest that walks to another map under a battle is no longer here for it, though the "
+          "authority keeps its pose until it is put back") {
+  HostSession session;
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 500, 0), Millis{50});
+  CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 0, 0, "next"),
+                       Millis{100});
+  CHECK(std::ranges::contains(session.host.authority().playersOn("room"), coop::GuestPlayerId));
+  CHECK_FALSE(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
+  CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::HostPlayerId));
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 520, 0),
+                       Millis{150});
+  CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
+}
+
 TEST_CASE(
     "a guest's partner dies and is reborn on its wake map, then follows the host and fights") {
   dwe::scene::World world;
