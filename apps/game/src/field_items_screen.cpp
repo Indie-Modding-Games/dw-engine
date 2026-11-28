@@ -54,7 +54,7 @@ FieldItemsScreen::FieldItemsScreen(session::FieldItemsAdapter& items,
                                    game::story::SoundPort* sound)
     : items_{&items}, inventory_{&inventory}, ui_{&ui}, sound_{sound} {}
 
-bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds) {
+bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds, bool walking) {
   if (active()) {
     frameSeconds_ += seconds;
     while (active() && frameSeconds_ >= OriginalFrameSeconds) {
@@ -80,6 +80,9 @@ bool FieldItemsScreen::tick(FieldScene& scene, bool confirm, double seconds) {
     return confirm;
   }
   boxClosing_ = false;
+  if (!walking) {
+    return false;
+  }
   game::field::FieldItems& items = items_->items();
   items.enterMap(field.mapId());
   const assets::CollisionCell cell = assets::collisionCellAt(field.player().position);

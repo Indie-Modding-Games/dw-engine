@@ -559,7 +559,8 @@ void GameSession::advanceGameTime(double realSeconds) {
   // The field stops game time during a map change (tamer.c: stopGameTime); without a field it
   // always runs. In co-op a training course holds its player only: the world's clock runs on
   // (docs/architecture/coop-training.md). On the co-op host a script of its own holds only its
-  // player: the world's clock runs on for the others while its partner stands (T7).
+  // player: the world's clock runs on for the others while its partner stands (T7); a guest's
+  // clock follows the world's through its own talk the same way.
   const bool shared = clockShare_ != ClockShare::Own;
   const bool timeRuns =
       state_->field == nullptr || state_->field->gameTimeRan() || (shared && courseHeld_);
@@ -575,6 +576,8 @@ void GameSession::advanceGameTime(double realSeconds) {
       follower_.pass(realSeconds);
       if (timeRuns) {
         advance = followWorld(realSeconds);
+      } else if (heldByOwnScript() && follower_.heard()) {
+        stoodFrames_ += followWorld(realSeconds).frames;
       }
     } else if (timeRuns) {
       advance = state_->clock.advance(realSeconds);
@@ -600,9 +603,13 @@ void GameSession::advanceGameTime(double realSeconds) {
 }
 
 bool GameSession::hostHeldByOwnScript() const {
+  return clockShare_ == ClockShare::Host && heldByOwnScript();
+}
+
+bool GameSession::heldByOwnScript() const {
   const game::field::Field* field = state_->field;
-  return clockShare_ == ClockShare::Host && !courseHeld_ && field != nullptr &&
-         field->heldByScript() && !field->gameTimeRan() && !field->mapChangePending();
+  return !courseHeld_ && field != nullptr && field->heldByScript() && !field->gameTimeRan() &&
+         !field->mapChangePending();
 }
 
 void GameSession::runWorldPastHeldPlayer(double realSeconds) {

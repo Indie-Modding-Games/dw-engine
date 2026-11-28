@@ -249,8 +249,10 @@ pantalla completa suya. Ninguno de los dos para ya el reloj del mundo:
   ningún tiempo se vive dos veces: un salto de tiempo o de depuración durante la retención no cuenta, y el menú del
   gimnasio se vive al empezar el curso, así que la hora del curso no.
 - **Los invitados** siguen jugando: el anfitrión dice su reloj en marcha y ellos lo siguen.
-- **A solas nada cambia:** el script o la pantalla paran el reloj, como en el original. **Los scripts y pantallas propios
-  de un invitado** siguen como antes: su reloj se para con ellos y luego se pone al día con el mundo.
+- **A solas nada cambia:** el script o la pantalla paran el reloj, como en el original. **La charla o escena propia de
+  un invitado** sigue el reloj del mundo como la del anfitrión (su cielo y un combate que vea tienen la hora del mundo),
+  y su compañero vive ese tiempo cuando queda libre (`GameSession::heldByOwnScript`); sus pantallas propias siguen como
+  antes: su reloj se para con ellas y luego se pone al día con el mundo.
 
 Las piezas: `GameSession::hostHeldByOwnScript` (una retención de script que no es un cambio de mapa),
 `runWorldPastHeldPlayer` (el reloj corre y los frames se guardan en `stoodFrames_`) y `tickHeldPlayer`, que

@@ -85,6 +85,9 @@ public:
   // Guests not to draw on map `mapId`: in a scene of their own (PlayerState::away) or reporting
   // another map.
   [[nodiscard]] std::vector<game::coop::PlayerId> away(std::string_view mapId) const;
+  // The players on map `mapId` for the shared battles: a guest that reports another map is not,
+  // though the authority still keeps its last pose here until it is put back.
+  [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const;
 
 private:
   struct OwnerHeld;

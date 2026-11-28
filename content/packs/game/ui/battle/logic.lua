@@ -1139,6 +1139,7 @@ local reserved_zones = {
   "ally-0",
   "ally-1",
   "ally-2",
+  "prompts",
   "prompt-command",
   "prompt-bag",
   "prompt-cheer",

@@ -370,8 +370,7 @@ const CoopConnection::Seat* CoopConnection::waitingSeat() const {
 
 void CoopConnection::openSeat() {
   if (!seatsOpen_ || hostSeats() <= 2 || waitingSeat() != nullptr || roomCode_.empty() ||
-      roomToken_.empty() || static_cast<int>(seats_.size()) >= hostSeats() - 1 ||
-      now_ < seatRetryAt_) {
+      roomToken_.empty() || static_cast<int>(seats_.size()) >= hostSeats() || now_ < seatRetryAt_) {
     return;
   }
   const int taken = readyGuests();

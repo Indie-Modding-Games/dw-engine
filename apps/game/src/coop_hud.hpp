@@ -133,6 +133,12 @@ private:
   std::optional<std::chrono::milliseconds> shownAt_;
 };
 
+// The game time a frame's ticks ran, for the notices: a quick battle runs two ticks for each of
+// the clock's, and a stall or the control channel's pause runs fewer.
+[[nodiscard]] constexpr double coopHudSeconds(int ticks, int ticksPerTick, double tickSeconds) {
+  return static_cast<double>(ticks) * tickSeconds / static_cast<double>(ticksPerTick);
+}
+
 class CoopHud {
 public:
   // How long a notice stays.

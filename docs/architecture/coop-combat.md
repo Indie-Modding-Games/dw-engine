@@ -143,6 +143,7 @@ hit each other: their area moves skip allies (enemies keep the original's friend
 - Nobody can give orders to another player's partner. A partner whose player left (dropped or changed map) runs off
   and counts as fled; in a story battle it stays and goes on Your Call.
 - A guest's order strip shows the commands in the host's order: the frame sends them as an ordered list.
+  Its techniques and finisher carry the names of the moves the host's battle gave that partner (`BattleBegin.moves`).
 
 ### 4.5 Finisher and cheering
 
@@ -301,7 +302,11 @@ sequenceDiagram
   the enemies removed by the battle leave every field (PR #363 already sends them). A snapshot says when it carries
   every NPC of the map (`npcsWhole`), so an empty map also removes the last enemies on the guests.
 - A battle starting in the shared world closes the game menu and the partner pages of every player in it. A player with
-  a menu, a partner page or a dialog open does not offer its partner as an ally.
+  a menu, a partner page or a dialog open does not offer its partner as an ally. A dialog it had open waits under the
+  battle it sees (hidden, deaf to its presses) and comes back as it was once the battle is gone; a player its script
+  holds picks up no item from the ground, as in the original (`checkItemPickup` runs only while the player walks).
+- An ally whose player reports another map (a warp of its own under the battle) is no longer on the battle's map: its
+  partner runs off at once, though the host puts the player back on its map (`CoopHostWorld::playersOn`).
 - A player in its own scene on another map (death, rebirth) or on another map is hidden in the others' worlds, with its
   partner, until it is back.
 - A guest takes the world's time of day at once, with no fade, when its clock jumps to the world's (joining, going back,

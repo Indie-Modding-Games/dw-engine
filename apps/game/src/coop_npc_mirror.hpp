@@ -27,6 +27,9 @@ public:
     bool ready = false;
     // A battle of this game's own runs: its fighters stand where it puts them, the rest stay put.
     bool battling = false;
+    // The host's battle is on show: its fighters stand where the battle puts them, and the NPCs
+    // that leave the host's map (those not fighting run off) leave this one too.
+    bool watching = false;
   };
   // Returns how many NPCs it took off.
   std::size_t show(game::field::FieldNpcs& npcs, const View& view, net::Millis now);

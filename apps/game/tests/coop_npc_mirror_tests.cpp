@@ -192,3 +192,28 @@ TEST_CASE("co-op NPCs: a battle of the guest's own keeps its NPCs where it put t
                     Millis{3100}) == 0);
   CHECK(apart(*host.field.npcs().positionAt(0), *guest.field.npcs().positionAt(0)) < 1.0F);
 }
+
+TEST_CASE("co-op NPCs: the ones that run off the host's battle leave the guests watching it") {
+  Side host;
+  Side guest;
+  CoopNpcMirror mirror;
+  host.run(2.0F);
+  guest.run(0.5F);
+  const glm::vec3 own = *guest.field.npcs().positionAt(0);
+  REQUIRE(host.field.npcs().unloadAt(1));
+  const PresentedCoopWorld world = drawn(host.field);
+  REQUIRE(world.npcsWhole);
+  const auto watch = [&](Millis now) {
+    return mirror.show(guest.field.npcs(),
+                       {.world = &world, .mapSerial = 1, .ready = true, .watching = true}, now);
+  };
+
+  CHECK(watch(Millis{0}) == 0);
+  CHECK(watch(Millis{900}) == 0);
+  CHECK(guest.field.npcs().entityAt(1).has_value());
+  CHECK(watch(Millis{1100}) == 1);
+  CHECK_FALSE(guest.field.npcs().entityAt(1).has_value());
+  CHECK(guest.field.npcs().entityAt(0).has_value());
+  CHECK_FALSE(guest.field.npcs().mirrored(0));
+  CHECK(apart(own, *guest.field.npcs().positionAt(0)) < 1.0F);
+}

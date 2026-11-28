@@ -459,7 +459,9 @@ snapshot lists stands where the host's does and moves its way, as smoothly as th
 game holding or animating one still comes first. One the host no longer has (a battle took it off, a story change made
 it leave) leaves the guest's map once it has been missing for a second while no script runs there, so nothing stays
 behind. On another map, during a map change or a co-op battle, or with no link, the guest's NPCs walk on their own;
-during a battle of the guest's own game they are its fighters and stand where that battle puts them.
+during a battle of the guest's own game they are its fighters and stand where that battle puts them. A guest watching
+the host's battle still takes off the NPCs the host no longer has (those that run off at the battle's start), so after
+the win both maps hold the same ones.
 They react to the host's player, as the host's game sees them; an NPC only the host has is not added on the guest.
 
 **Lifecycle.** A guest joins when its handshake completes: it gets the lowest free id, a body and partner in the
@@ -652,7 +654,7 @@ link is still connecting (`online.member.<n>.arriving`).
 **Play.** On the host every guest has its own gameplay bridge, controller and body: its commands move its own player
 (`GuestFieldIntent`), its states reach the authority under its id, corrections and rosters go only to it, and each
 gets the snapshots with its own command acknowledgement. A guest draws everyone from the snapshots and tags each other
-player (`coop_hud.tag.<n>.*`); the tags hide while this player's game menu or partner pages are open, and the HUD's
+player (`coop_hud.tag.<n>.*`); the tags and its own partner's need bubble hide while this player's game menu or partner pages are open, and the HUD's
 notices last their seconds of the game's ticks, not of the window's frames. Every guest's link carries its own battle messages: any guest can start a battle, and
 every free player on that map fights in it ([co-op combat](coop-combat.md) §12). A bridge drops the messages no part of
 the play reads (a lobby's ready, a save's chunks) instead of queueing them, so a peer that keeps sending them grows
@@ -688,7 +690,8 @@ from the snapshots diverging alone) and the seat tests of
 What #352 and #356 add (protocol version 10, no new kinds: fields on `Hello`, `Welcome` and `Lobby`).
 
 **Seats while playing.** A room of three or four keeps one host link waiting for the next guest after the game
-starts, as it does in the lobby. The host's room option "open to new players" (on by default, `online.set_open_to_join`)
+starts, as it does in the lobby (even while every seat is taken, or the Worker forgets the room and the seat a leaving
+guest frees finds `no-room`). The host's room option "open to new players" (on by default, `online.set_open_to_join`)
 decides who takes it: open, anyone with the code or the listing; closed, only a guest coming back to its seat (any
 other gets `RejectReason::Closed`, `room_closed` on the guest's screen). The signaling Worker lists such a game as one
 to join while it has a free seat and is open (`apps/versus-signal`, "Games in progress"); the rooms screen shows it

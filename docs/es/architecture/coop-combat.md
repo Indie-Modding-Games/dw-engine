@@ -152,6 +152,8 @@ sus técnicas de área ignoran a los aliados (los enemigos conservan el fuego am
   mapa) huye y cuenta como huido; en un combate de la historia se queda y pasa a A tu modo.
 - La barra de órdenes de un invitado muestra las órdenes en el orden del anfitrión: el fotograma las envía como lista
   ordenada.
+  Sus técnicas y su golpe final llevan los nombres de los movimientos que la batalla del anfitrión dio a ese compañero
+  (`BattleBegin.moves`).
 
 ### 4.5 Remate y ánimos
 
@@ -322,6 +324,11 @@ sequenceDiagram
   enemigos en los invitados.
 - Un combate que empieza en el mundo compartido cierra el menú del juego y las páginas del compañero de cada jugador que
   está en él. Un jugador con un menú, una página del compañero o un diálogo abiertos no ofrece su compañero como aliado.
+  Un diálogo que tuviera abierto espera bajo el combate que ve (oculto y sin recibir sus pulsaciones) y vuelve tal cual
+  cuando el combate termina; un jugador retenido por su script no recoge objetos del suelo, como en el original
+  (`checkItemPickup` solo corre mientras el jugador camina).
+- Un aliado cuyo jugador informa de otro mapa (un salto propio bajo el combate) deja de estar en el mapa del combate: su
+  compañero huye al momento, aunque el anfitrión devuelva al jugador a su mapa (`CoopHostWorld::playersOn`).
 - Un jugador en una escena propia en otro mapa (muerte, renacimiento) o en otro mapa se oculta en los mundos de los
   demás, con su compañero, hasta que vuelve.
 - Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al

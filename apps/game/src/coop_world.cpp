@@ -188,6 +188,15 @@ std::vector<coop::PlayerId> CoopHostWorld::away(std::string_view mapId) const {
   return gone;
 }
 
+std::vector<coop::PlayerId> CoopHostWorld::playersOn(std::string_view mapId) const {
+  std::vector<coop::PlayerId> here = authority_.playersOn(mapId);
+  std::erase_if(here, [&](coop::PlayerId id) {
+    const auto where = whereabouts_.find(id);
+    return where != whereabouts_.end() && where->second.mapId != mapId;
+  });
+  return here;
+}
+
 std::optional<game::field::CharacterState>
 CoopHostWorld::partnerAt(coop::PlayerId id, std::string_view mapId, net::Millis now) const {
   const auto held = held_.find(id);

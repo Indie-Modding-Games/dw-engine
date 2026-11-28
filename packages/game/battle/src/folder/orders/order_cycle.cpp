@@ -24,6 +24,10 @@ struct OrderTurn {
   const FolderRules& rules;
 };
 
+bool shootsFromAfar(const BattleMove& move) {
+  return move.finisher && move.range != MoveRange::Melee;
+}
+
 // A status effect holds the fighter: the original's behaviour for it runs (stunned stands, confused
 // strikes at random, flattened shoots), and the order waits again.
 bool holdForStatus(BattleContext& context, FighterId id) {
@@ -115,8 +119,15 @@ void tickPositioning(const OrderTurn& turn) {
                folder::executionFrames(turn.rules,
                                        folder::timingOf(turn.rules, move).preparationFrames,
                                        folderStats(turn.context, turn.id).speed));
-  } else if (++turn.own.phaseFrames > turn.rules.giveUpFrames) {
+  } else if (++turn.own.phaseFrames > turn.rules.giveUpFrames && !move.finisher) {
     endOrder(turn.context, turn.id, OrderEnd::Invalid, OrderProblem::Unreachable);
+  } else if (turn.own.phaseFrames > turn.rules.giveUpFrames && shootsFromAfar(move)) {
+    // A finisher is never given up: a ranged one shoots from where it stands, as the original's
+    // partner does once its patience runs out (BTL_tickRangedAttack); a melee one keeps closing in.
+    enterPhase(turn.context, turn.id, OrderPhase::Preparing,
+               folder::executionFrames(turn.rules,
+                                       folder::timingOf(turn.rules, move).preparationFrames,
+                                       folderStats(turn.context, turn.id).speed));
   }
 }
 
@@ -129,8 +140,8 @@ void tickPreparing(const OrderTurn& turn) {
   if (--turn.own.phaseFrames > 0) {
     return;
   }
-  if (!inReach(turn.context, turn.id, *turn.own.active->target,
-               turn.context.moves->at(*turn.self.queuedMove))) {
+  const BattleMove& move = turn.context.moves->at(*turn.self.queuedMove);
+  if (!shootsFromAfar(move) && !inReach(turn.context, turn.id, *turn.own.active->target, move)) {
     enterPhase(turn.context, turn.id, OrderPhase::Positioning, 0);
     return;
   }

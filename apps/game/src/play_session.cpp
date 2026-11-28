@@ -869,7 +869,7 @@ void PlaySession::pressStory(const PlayerCommands& commands,
   if (storyScenes_.pressNaming(pointerInput)) {
     return;
   }
-  if (storyTextbox_) {
+  if (storyTextbox_ && !coopBattleHold_) {
     storyTextbox_->press(story, pointerInput);
   }
 }
@@ -1145,7 +1145,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     // while the field runs on (Field::holdForItem).
     const game::field::Field& field = scene_->field();
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F &&
-        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds)) {
+        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
       fieldIntent.confirm = false;
     }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
@@ -2043,11 +2043,12 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // before the scene): bubble.c: addConditionBubble takes the height of the entity's type.
   const std::string& bubbleSpecies =
       evolutionScene_.active() ? evolutionScene_.drawnSpecies() : session.partnerView().species;
-  fieldHud_.update(fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
-                   partnerBubblePlaced(partnerHeld, evolutionScene_.active())
-                       ? partnerBubbleOf(*scene_, species, bubbleSpecies)
-                       : std::nullopt,
-                   evolutionScene_.bubbleFrame());
+  fieldHud_.update(
+      fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
+      partnerBubblePlaced(partnerHeld, evolutionScene_.active(), worldShared_ && localMenusOpen())
+          ? partnerBubbleOf(*scene_, species, bubbleSpecies)
+          : std::nullopt,
+      evolutionScene_.bubbleFrame());
   publishShopJob();
   publishDangerMarks(fieldRunning, species);
   battleScreen_.showIntro([&](const game::battle::Combatant& enemy, float lift) {
@@ -2061,6 +2062,7 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
                          scheduleScreen_.active() || tradeScreen_.active() ||
                          birdScreen_.active() || cardShopScreen_.active() ||
                          meritShopScreen_.active());
+    storyTextbox_->putAside(coopBattleHold_);
     storyTextbox_->update(*scene_, species);
   }
   fieldPoop_.show();
@@ -2270,14 +2272,15 @@ screens::ScreenSettings PlaySession::partnerStatus() const {
 
 void PlaySession::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
   const game::field::Field& field = scene_->field();
-  const bool sameMap = world != nullptr && !coopBattleHold_ && world->mapId == field.mapId() &&
+  const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
                        !field.mapChangePending() && !scene_->movingCoopSelf();
   const session::StoryAdapter* story = game_.systems.story;
   (void)coopNpcMirror_.show(scene_->npcs(),
                             {.world = sameMap ? world : nullptr,
                              .mapSerial = scene_->mapSerial(),
                              .ready = story == nullptr || !story->scriptRunning(),
-                             .battling = battleScreen_.active()},
+                             .battling = battleScreen_.active(),
+                             .watching = coopBattleHold_},
                             now);
 }
 

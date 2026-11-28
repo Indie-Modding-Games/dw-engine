@@ -80,7 +80,9 @@ public:
   // to it on clip 0 and stands the partner on its clip 0 (tamerTickTakeChest state 0). The tick
   // after the notice closes gives them and the field back (state 4: tamerSetState(0),
   // partnerSetState(1)).
-  bool tick(FieldScene& scene, bool confirm, double seconds);
+  // A player the script holds picks nothing up (tamer.c: checkItemPickup runs from
+  // tamerTickWalkingState only).
+  bool tick(FieldScene& scene, bool confirm, double seconds, bool walking = true);
 
   // Whether the confirm button is held this frame: a chest's notice reads the button held
   // (tamerTickTakeChest: POLLED_INPUT & CONFIRM_BUTTON).

@@ -556,7 +556,9 @@ como los jugadores; un script de la partida del propio invitado que lo retenga o
 anfitrión ya no tiene (una batalla lo quitó, un cambio de historia lo hizo irse) sale del mapa del invitado cuando
 lleva un segundo sin aparecer y no corre ningún script allí, así que no queda nada atrás. En otro mapa, durante un
 cambio de mapa o una batalla co-op, o sin enlace, los NPC del invitado se mueven por su cuenta; durante una batalla de
-la propia partida del invitado son sus luchadores y están donde esa batalla los pone. Reaccionan al jugador
+la propia partida del invitado son sus luchadores y están donde esa batalla los pone. Un invitado que mira la
+batalla del anfitrión sigue quitando los NPC que el anfitrión ya no tiene (los que huyen al empezar la batalla), así
+que tras la victoria ambos mapas tienen los mismos. Reaccionan al jugador
 del anfitrión, como los ve su partida; un NPC que solo tiene el anfitrión no se añade en el invitado.
 
 **Ciclo de vida.** Un invitado entra cuando termina su saludo: recibe el id libre más bajo, un cuerpo y un compañero
@@ -764,8 +766,8 @@ listo y un invitado cuyo enlace aún se está conectando (`online.member.<n>.arr
 **Juego.** En el anfitrión cada invitado tiene su propio puente de juego, controlador y cuerpo: sus comandos mueven a su
 propio jugador (`GuestFieldIntent`), sus estados llegan a la autoridad con su id, las correcciones y las listas de
 jugadores le llegan solo a él, y cada uno recibe las instantáneas con el acuse de sus propios comandos. Un invitado
-dibuja a todos desde las instantáneas y pone una etiqueta a cada otro jugador (`coop_hud.tag.<n>.*`); las etiquetas se
-ocultan mientras el menú del juego o las páginas del compañero de este jugador están abiertos, y los avisos del HUD duran
+dibuja a todos desde las instantáneas y pone una etiqueta a cada otro jugador (`coop_hud.tag.<n>.*`); las etiquetas y la burbuja
+de necesidad de su compañero se ocultan mientras el menú del juego o las páginas del compañero de este jugador están abiertos, y los avisos del HUD duran
 sus segundos en ticks del juego, no en fotogramas de la ventana. El enlace de
 cada invitado lleva sus propios mensajes de combate: cualquier invitado puede empezar un combate, y cada jugador libre
 de ese mapa pelea en él ([combate cooperativo](coop-combat.md) §12). Un puente descarta los mensajes que ninguna parte
@@ -804,7 +806,8 @@ tests de plazas de `apps/versus-signal/test`.
 Lo que añaden #352 y #356 (versión 10 del protocolo, sin tipos nuevos: campos en `Hello`, `Welcome` y `Lobby`).
 
 **Plazas durante la partida.** Una sala de tres o cuatro mantiene un enlace del anfitrión esperando al siguiente
-invitado después de empezar la partida, igual que en el lobby. La opción de sala «abierta a jugadores nuevos» del
+invitado después de empezar la partida, igual que en el lobby (también con todas las plazas ocupadas: si no, el Worker
+olvida la sala y la plaza que libera un invitado que se va recibe `no-room`). La opción de sala «abierta a jugadores nuevos» del
 anfitrión (activa por defecto, `online.set_open_to_join`) decide quién la ocupa: abierta, cualquiera con el código o la
 entrada de la lista; cerrada, solo un invitado que vuelve a su plaza (cualquier otro recibe `RejectReason::Closed`,
 `room_closed` en su pantalla). El Worker de señalización lista esa partida como una a la que unirse mientras tenga plaza
