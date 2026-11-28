@@ -832,6 +832,11 @@ así nadie que comparta nombre por casualidad (el «Jugador» por defecto) toma 
 viejo sigue abierto (el anfitrión aún no notó la caída) recupera su plaza con su clave, y el enlace viejo se cierra. Pasada la ventana es un jugador nuevo. El id de un
 invitado que se fue queda reservado durante la ventana, así un jugador tardío nunca lo toma.
 
+**Cuenta de plazas.** El servidor de señalización guarda la plaza de una pareja que dijo `done` solo hasta que el
+anfitrión vuelve a decir cuántos invitados tiene, o durante 30 s (su enlace de juego aún puede fallar). El anfitrión la
+dice otra vez cada vez que termina una de sus plazas, haya entrado o no un invitado, y una cuenta dicha mientras el
+socket de su plaza en espera aún conecta sale cuando se abre, así una vuelta fallida ya no deja la sala «llena».
+
 **Dónde aparecen.** Un invitado que entra o vuelve aparece en el sitio libre más cercano alrededor del anfitrión
 (`Field::addPlayerNearHost`: anillo a anillo, lejos de las paredes, de la pareja del anfitrión, de los NPC y de los
 demás jugadores y sus compañeros), la misma búsqueda que usa un cambio de mapa para poner a todos junto al anfitrión,

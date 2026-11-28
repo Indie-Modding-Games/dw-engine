@@ -714,6 +714,11 @@ old link is still open (the host has not noticed the drop yet) takes its seat ov
 closed. Past the grace window
 it is a new player. A departed guest's id is held during the window, so a late joiner never takes it.
 
+**Seat counts.** The signaling server holds a seat for a pair that said `done` only until the host next tells how many
+guests it holds, or for 30 s (its game link may still fail). The host tells it again whenever one of its seats ends,
+with or without a guest getting in, and a count told while its waiting seat's socket still connects goes once it opens,
+so a failed rejoin no longer leaves the room «full».
+
 **Where they stand.** A guest who joins or comes back stands on the nearest free spot around the host
 (`Field::addPlayerNearHost`: ring by ring, clear of the walls, the host pair, the NPCs and the other players and their
 partners), the same search a map change uses to put everyone near the host, so three players who join one after the

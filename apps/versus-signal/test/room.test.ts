@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALPHABET, newCode, normalizedCode, routeOf } from "../src/codes.ts";
 import { DONE_GRACE_MS, ROOM_LIFETIME_MS, Room, type Role, type RoomState, type Socket } from "../src/room.ts";
-import { HOST_RETURN_MS, PLAYING_LIFETIME_MS, SEAT_CHECK_MS, SEATED_LIFETIME_MS } from "../src/seats.ts";
+import { HOST_RETURN_MS, JOIN_CONFIRM_MS, PLAYING_LIFETIME_MS, SEAT_CHECK_MS, SEATED_LIFETIME_MS } from "../src/seats.ts";
 
 class FakeSocket implements Socket {
   sent: unknown[] = [];
@@ -303,4 +303,43 @@ test("a full seated room lives on while its host keeps a socket waiting, and fre
   await kept.room.join(joining);
   assert.deepEqual(joining.sent[0], { type: "joined" });
   assert.deepEqual(kept.host.last(), { type: "peer" });
+});
+
+test("a finished pair holds its seat until its host counts its guests, or for a moment", async () => {
+  const state = new FakeState();
+  let now = 1000;
+  const room = new Room(state, () => now);
+  const host = new FakeSocket();
+  assert.equal(await room.host(host, "K7Q2", { seats: 3, token: "t" }), true);
+  await room.message(host, JSON.stringify({ type: "seats", taken: 1, playing: true, open: true }));
+  const done = JSON.stringify({ type: "done" });
+  // A guest comes back: the host's next socket opens while the pair connects, both say done.
+  async function pairWith(waiting: FakeSocket): Promise<FakeSocket> {
+    const guest = new FakeSocket();
+    await room.join(guest);
+    assert.deepEqual(guest.sent[0], { type: "joined" });
+    const next = new FakeSocket();
+    await room.seat(next, "t", 1);
+    await room.message(waiting, done);
+    await room.message(guest, done);
+    await room.closed(waiting);
+    await room.closed(guest);
+    return next;
+  }
+  const full = async () => {
+    const turnedAway = new FakeSocket();
+    await room.join(turnedAway);
+    assert.deepEqual(turnedAway.last(), { type: "error", reason: "full" });
+  };
+  let waiting = await pairWith(host);
+  await full();
+  // Its game link failed: the host says it still holds one guest, and the seat is free again.
+  await room.message(waiting, JSON.stringify({ type: "seats", taken: 1, playing: true, open: true }));
+  waiting = await pairWith(waiting);
+  await full();
+  // A host that never says it: the seat frees itself after a moment.
+  now += JOIN_CONFIRM_MS;
+  const freed = new FakeSocket();
+  await room.join(freed);
+  assert.deepEqual(freed.sent[0], { type: "joined" });
 });

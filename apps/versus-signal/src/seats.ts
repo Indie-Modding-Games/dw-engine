@@ -2,7 +2,8 @@
 // guests. The host keeps one socket waiting for the next guest; each guest is paired with a waiting
 // host socket, the two trade their WebRTC messages, and once both say they are connected their
 // sockets close while the room stays for the next one. The host says how many guests it holds
-// (`taken`), so a seat that freed (a guest left the lobby) is offered again. Once its game is under
+// (`taken`), so a seat that freed (a guest left the lobby) is offered again; a pair that finished
+// holds its seat only until the host says so, or for JOIN_CONFIRM_MS (its game link may still fail). Once its game is under
 // way the host keeps a socket waiting too (README.md, "Games in progress"): late joiners and
 // guests coming back to their seat get in the same way, and a listed room shows the game as one
 // to join while it takes new players.
@@ -20,6 +21,8 @@ export const PLAYING_LIFETIME_MS = 24 * 60 * 60 * 1000;
 /** A room whose game is under way waits this long for its host to open a seat again after its
  * last socket went (a dropped connection to this server), then closes. */
 export const HOST_RETURN_MS = 60 * 1000;
+/** How long a pair that finished holds its seat without the host counting it among its guests. */
+export const JOIN_CONFIRM_MS = 30 * 1000;
 
 /** How many seats a host asked for: 2 to MAX_SEATS (2, the two-player room, for anything else). */
 export function seatsOf(asked: string | null | undefined): number {
@@ -38,8 +41,10 @@ interface Seating {
   seats: number;
   token: string;
   openedAt: number;
-  /** Guests the host holds, as it last said (or as finished pairs counted since). */
+  /** Guests the host holds, as it last said. */
   taken: number;
+  /** When each pair since then finished: guests the host has not counted yet. */
+  joining?: number[];
   pairs: Pair[];
   /** Guests waiting for a host socket, oldest first. */
   queue: string[];
@@ -104,9 +109,22 @@ export class Seats {
     return this.#state.tagged(tag)[0];
   }
 
-  /** Seats in use: the guests the host holds, those connecting and those waiting for a host socket. */
+  /** The guests the host holds and those joining it. */
+  #held(seating: Seating): number {
+    const now = this.#now();
+    const joining = (seating.joining ?? []).filter((at) => now - at < JOIN_CONFIRM_MS).length;
+    return Math.min(seating.seats - 1, seating.taken + joining);
+  }
+
+  /** Seats in use: the guests held, those connecting and those waiting for a host socket. */
   #used(seating: Seating): number {
-    return seating.taken + seating.pairs.length + seating.queue.length;
+    return this.#held(seating) + seating.pairs.length + seating.queue.length;
+  }
+
+  /** The host said how many guests it holds: those joining are among them or did not get in. */
+  #taken(seating: Seating, taken: number): void {
+    seating.taken = Math.max(0, Math.min(seating.seats - 1, Math.trunc(taken) || 0));
+    delete seating.joining;
   }
 
   /** The room opened with its first host socket. */
@@ -136,7 +154,7 @@ export class Seats {
       reject(socket, "bad-token");
       return;
     }
-    seating.taken = Math.max(0, Math.min(seating.seats - 1, Math.trunc(taken) || 0));
+    this.#taken(seating, taken);
     delete seating.hostGoneAt;
     const tag = `h${seating.next++}`;
     this.#state.accept(socket, "host", tag);
@@ -205,7 +223,7 @@ export class Seats {
       if (pair.done.host && pair.done.guest) {
         // This guest is the host's now; its sockets go and the room stays for the next one.
         seating.pairs = seating.pairs.filter((p) => p !== pair);
-        seating.taken = Math.min(seating.seats - 1, seating.taken + 1);
+        seating.joining = [...(seating.joining ?? []), this.#now()];
         seating.finished.push(pair.host, pair.guest);
         for (const done of [pair.host, pair.guest]) {
           const gone = this.#one(done);
@@ -217,7 +235,7 @@ export class Seats {
       }
       await this.#save(seating);
     } else if (type === "seats" && role === "host" && typeof parsed.taken === "number") {
-      seating.taken = Math.max(0, Math.min(seating.seats - 1, Math.trunc(parsed.taken)));
+      this.#taken(seating, parsed.taken);
       // A game under way stays one (its host never takes it back to the lobby).
       if (parsed.playing === true || seating.playing) {
         seating.playing = true;
@@ -311,13 +329,13 @@ export class Seats {
     const listing = (await this.#state.get("listing")) as DirectoryEntry | undefined;
     await this.#state.clear();
     if (!listing) return;
-    if (seating.taken === 0 || seating.playing) {
+    if (this.#held(seating) === 0 || seating.playing) {
       await this.#state.publish?.(listing.joinCode, null);
       return;
     }
     await this.#state.publish?.(listing.joinCode, {
       ...listing,
-      players: Math.min(seating.seats, 1 + seating.taken),
+      players: 1 + this.#held(seating),
       state: "full",
       phase: listing.phase === "open" ? "connected" : listing.phase,
       message: "Connected",
