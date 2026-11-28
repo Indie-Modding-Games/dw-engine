@@ -128,6 +128,8 @@ private:
   void applySpoils(PlaySession& play, const game::coop::BattleEnd& end);
   void showFrame(PlaySession& play);
   void stopShowing(PlaySession& play, const game::coop::BattleEnd& end);
+  // The enemies the host's battle took off its map, while this player stands on that map.
+  void takeOffBeaten(PlaySession& play, const game::coop::BattleEnd& end);
   void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame);
   void followThrows(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
   void stepThrowClips(PlaySession& play);
@@ -170,6 +172,8 @@ private:
   bool watching_ = false;
   bool shownFixedFight_ = false;
   bool shownFolder_ = false;
+  // The map of the host's battle, watched or not.
+  std::string battleMap_;
   std::optional<std::uint32_t> shownFrame_;
   // The fighters as the last frame with them showed them (the end's frames have none).
   std::vector<game::coop::BattleFighterState> fighters_;

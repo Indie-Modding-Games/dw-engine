@@ -35,6 +35,11 @@ struct CoopBattleSounds {
 // Without the partner's moves; with `folder` the strip names its stances.
 [[nodiscard]] std::string coopOrderLabelKey(game::battle::Command command, bool folder);
 
+// The NPC slots a battle on `battleMap` left the map with, to take off a guest standing on `here`.
+[[nodiscard]] std::vector<std::size_t> coopBeatenNpcsHere(const game::coop::BattleEnd& end,
+                                                          std::string_view battleMap,
+                                                          std::string_view here);
+
 // A helper's HUD shows the starter's partner; frames list starter, enemies, then allies.
 [[nodiscard]] std::size_t coopOwnFighterOf(const game::coop::BattleBegin& begin,
                                            game::coop::BattleRole role, game::coop::PlayerId self);

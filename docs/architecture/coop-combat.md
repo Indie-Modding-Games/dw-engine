@@ -291,7 +291,8 @@ sequenceDiagram
 - **A guest drops or leaves the map:** the host closes its bag and its partner runs off, counted as fled; the battle
   goes on without it. In a story battle the partner stays on Your Call until the end. Once it has run off, every view
   stops drawing it on the battle's field and drops its row from the HUD. The guest that changed map drops its battle
-  HUD at once and gets the result when the battle ends.
+  HUD at once and gets the result when the battle ends; if it stands on the battle's map again by then, the beaten
+  enemies leave its map as they leave the host's.
 - **The host drops:** the session ends (ADR 0024); each guest's battle ends with no result and the guest returns to its
   own game.
 

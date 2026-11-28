@@ -309,6 +309,20 @@ std::size_t coopOwnFighterOf(const coop::BattleBegin& begin, coop::BattleRole ro
   return 0;
 }
 
+std::vector<std::size_t> coopBeatenNpcsHere(const coop::BattleEnd& end, std::string_view battleMap,
+                                            std::string_view here) {
+  std::vector<std::size_t> npcs;
+  if (battleMap.empty() || battleMap != here) {
+    return npcs;
+  }
+  for (const std::int16_t npc : end.leftMap) {
+    if (npc >= 0) {
+      npcs.push_back(static_cast<std::size_t>(npc));
+    }
+  }
+  return npcs;
+}
+
 std::vector<coop::BattleMoveIds> coopBattleMovesOf(const game::battle::Battle& battle) {
   const game::battle::BattleState& state = battle.state();
   std::vector<coop::BattleMoveIds> moves;

@@ -684,6 +684,9 @@ void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
       stopShowing(play, *ended);
     } else {
       core::logInfo("coop: battle {} ended elsewhere", ended->battle);
+      if (!play.scene().field().mapChangePending()) {
+        takeOffBeaten(play, *ended);
+      }
       applySpoils(play, *ended);
       allyBattle_ = false;
     }
@@ -725,6 +728,7 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
     asked_.reset();
   }
   allyBattle_ = std::ranges::contains(begin.allies, self);
+  battleMap_ = begin.mapId;
   target_.reset();
   // A battle the host started on another map, or while this game runs its own solo battle, is
   // not this player's to watch: its field goes on (its partner, when it joined, still fights).
@@ -932,11 +936,7 @@ void CoopBattles::stopShowing(PlaySession& play, const coop::BattleEnd& end) {
   stopThrows(play);
   play.scene().releaseFighters(shownFixedFight_);
   lookBack(play);
-  for (const std::int16_t npc : end.leftMap) {
-    if (npc >= 0) {
-      static_cast<void>(play.scene().npcs().takeOffUntilReload(static_cast<std::size_t>(npc)));
-    }
-  }
+  takeOffBeaten(play, end);
   play.holdForCoopBattle(false);
   play.scene().setBattlePartner(std::nullopt);
   applySpoils(play, end);
@@ -951,6 +951,13 @@ void CoopBattles::stopShowing(PlaySession& play, const coop::BattleEnd& end) {
   fighters_.clear();
   target_.reset();
   hideDocument();
+}
+
+void CoopBattles::takeOffBeaten(PlaySession& play, const coop::BattleEnd& end) {
+  for (const std::size_t npc : coopBeatenNpcsHere(end, battleMap_, play.scene().field().mapId())) {
+    static_cast<void>(play.scene().npcs().takeOffUntilReload(npc));
+  }
+  battleMap_.clear();
 }
 
 // This player's map changes under the host's battle (a warp, a script): it stops watching and goes;

@@ -677,3 +677,14 @@ TEST_CASE("an ally whose player left runs off, then no HUD lists it nor takes it
   REQUIRE(host.allies.size() == 1);
   CHECK(host.allies.front().nameKey == names.species("buddy"));
 }
+
+TEST_CASE("a guest away from the host's battle takes off its beaten enemies once back on its map") {
+  const coop::BattleEnd end{.battle = 3,
+                            .outcome = coop::BattleOutcome::Victory,
+                            .leftMap = {4, -2, 7},
+                            .bits = 0,
+                            .spoils = std::nullopt};
+  CHECK(dwe::app::coopBeatenNpcsHere(end, "canyon", "canyon") == std::vector<std::size_t>{4, 7});
+  CHECK(dwe::app::coopBeatenNpcsHere(end, "canyon", "forest").empty());
+  CHECK(dwe::app::coopBeatenNpcsHere(end, "", "").empty());
+}
