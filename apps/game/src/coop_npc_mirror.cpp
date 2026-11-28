@@ -29,6 +29,9 @@ std::size_t CoopNpcMirror::show(game::field::FieldNpcs& npcs, const View& view, 
     }
     const std::size_t slot = entity.networkId - coop::NpcNetworkBase;
     listed.insert(slot);
+    if (view.watching) {
+      continue;
+    }
     (void)npcs.mirror({.slot = slot,
                        .position = entity.position,
                        .yaw = entity.yaw,
@@ -37,6 +40,9 @@ std::size_t CoopNpcMirror::show(game::field::FieldNpcs& npcs, const View& view, 
   // A snapshot that left NPCs out tells nothing of those missing; one listing them all, even none,
   // does (the last enemy a battle took off).
   const bool whole = view.world->npcsWhole;
+  if (view.watching) {
+    npcs.releaseMirrors();
+  }
   std::size_t removed = 0;
   std::set<std::size_t> missing;
   for (const game::field::NpcPose& pose : npcs.poses()) {

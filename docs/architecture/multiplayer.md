@@ -459,7 +459,9 @@ snapshot lists stands where the host's does and moves its way, as smoothly as th
 game holding or animating one still comes first. One the host no longer has (a battle took it off, a story change made
 it leave) leaves the guest's map once it has been missing for a second while no script runs there, so nothing stays
 behind. On another map, during a map change or a co-op battle, or with no link, the guest's NPCs walk on their own;
-during a battle of the guest's own game they are its fighters and stand where that battle puts them.
+during a battle of the guest's own game they are its fighters and stand where that battle puts them. A guest watching
+the host's battle still takes off the NPCs the host no longer has (those that run off at the battle's start), so after
+the win both maps hold the same ones.
 They react to the host's player, as the host's game sees them; an NPC only the host has is not added on the guest.
 
 **Lifecycle.** A guest joins when its handshake completes: it gets the lowest free id, a body and partner in the

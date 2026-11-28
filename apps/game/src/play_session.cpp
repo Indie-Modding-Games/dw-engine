@@ -2271,14 +2271,15 @@ screens::ScreenSettings PlaySession::partnerStatus() const {
 
 void PlaySession::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
   const game::field::Field& field = scene_->field();
-  const bool sameMap = world != nullptr && !coopBattleHold_ && world->mapId == field.mapId() &&
+  const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
                        !field.mapChangePending() && !scene_->movingCoopSelf();
   const session::StoryAdapter* story = game_.systems.story;
   (void)coopNpcMirror_.show(scene_->npcs(),
                             {.world = sameMap ? world : nullptr,
                              .mapSerial = scene_->mapSerial(),
                              .ready = story == nullptr || !story->scriptRunning(),
-                             .battling = battleScreen_.active()},
+                             .battling = battleScreen_.active(),
+                             .watching = coopBattleHold_},
                             now);
 }
 

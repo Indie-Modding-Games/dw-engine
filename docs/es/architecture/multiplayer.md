@@ -556,7 +556,9 @@ como los jugadores; un script de la partida del propio invitado que lo retenga o
 anfitrión ya no tiene (una batalla lo quitó, un cambio de historia lo hizo irse) sale del mapa del invitado cuando
 lleva un segundo sin aparecer y no corre ningún script allí, así que no queda nada atrás. En otro mapa, durante un
 cambio de mapa o una batalla co-op, o sin enlace, los NPC del invitado se mueven por su cuenta; durante una batalla de
-la propia partida del invitado son sus luchadores y están donde esa batalla los pone. Reaccionan al jugador
+la propia partida del invitado son sus luchadores y están donde esa batalla los pone. Un invitado que mira la
+batalla del anfitrión sigue quitando los NPC que el anfitrión ya no tiene (los que huyen al empezar la batalla), así
+que tras la victoria ambos mapas tienen los mismos. Reaccionan al jugador
 del anfitrión, como los ve su partida; un NPC que solo tiene el anfitrión no se añade en el invitado.
 
 **Ciclo de vida.** Un invitado entra cuando termina su saludo: recibe el id libre más bajo, un cuerpo y un compañero
