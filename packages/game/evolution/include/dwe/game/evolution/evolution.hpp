@@ -150,8 +150,7 @@ private:
   // of its list.
   void fightWithFirstMove(EvolutionResult& result) const;
   // Applies EVL_applyEvolution's rules for a target.
-  [[nodiscard]] std::optional<EvolutionResult> evolve(const EvolutionInputs& inputs,
-                                                      const EvolutionState& state, Species target,
+  [[nodiscard]] std::optional<EvolutionResult> evolve(const EvolutionInputs& inputs, Species target,
                                                       EvolutionReason reason) const;
 
   EvolutionRules rules_;

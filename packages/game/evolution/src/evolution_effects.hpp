@@ -21,18 +21,14 @@ public:
       : rules_(&rules), tables_(&tables) {}
 
   // The result of evolving into `target`, whose reference row is `reference`.
-  [[nodiscard]] EvolutionResult apply(const EvolutionInputs& inputs, const EvolutionState& state,
-                                      Species target, const StatReference& reference,
-                                      EvolutionReason reason) const;
+  [[nodiscard]] EvolutionResult apply(const EvolutionInputs& inputs, Species target,
+                                      const StatReference& reference, EvolutionReason reason) const;
 
   // The result of a rebirth as `baby` (evolution.c: reincarnatePartner): only the form and the
   // moves change.
   [[nodiscard]] static EvolutionResult rebirth(const EvolutionInputs& inputs, Species baby);
 
 private:
-  // Whether the stats and the life bonus are left alone: an item evolution, and after one with the
-  // quirk.
-  [[nodiscard]] bool gainsSuppressed(const EvolutionState& state, EvolutionReason reason) const;
   // Whether the target scales the stats instead of gaining (EVL_scaleBaseStats).
   [[nodiscard]] bool scalesStats(const EvolutionInputs& inputs, Species target) const;
   [[nodiscard]] static BaseStats rebuiltStats(const EvolutionInputs& inputs);

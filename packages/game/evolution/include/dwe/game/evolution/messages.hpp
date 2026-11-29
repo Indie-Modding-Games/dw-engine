@@ -51,10 +51,13 @@ inline constexpr std::string_view UnknownItem = "{}: unknown item '{}'";
 inline constexpr std::string_view UnknownMove = "{}: form {} has unknown move '{}'";
 inline constexpr std::string_view UnknownReference = "{}: unknown {} '{}'";
 inline constexpr std::string_view NoRulesetTable = "ruleset {} names no table for '{}'";
+inline constexpr std::string_view BabyWithoutTarget =
+    "evolution: baby {} has no baby_targets entry nor in-training path; it evolves into {}";
 
 // Where the problem is, for the rules' form and item ids.
 inline constexpr std::string_view BabyTargetsWhere = "baby_targets";
 inline constexpr std::string_view FallbackWhere = "fallback.rookie_target";
+inline constexpr std::string_view FallbackBabyWhere = "fallback.baby_target";
 inline constexpr std::string_view SpecialWhere = "specials";
 inline constexpr std::string_view ItemsWhere = "items.fixed";
 inline constexpr std::string_view ScaledWhere = "stat_gains.scaled_targets";

@@ -70,11 +70,8 @@ TEST_CASE("the game pack's evolution section has the original's numbers") {
   CHECK_FALSE(rules.moves.specialtyBlock(7).has_value());
   CHECK(rules.moves.finishers == dwe::assets::EntryClass{.ranges = {{.from = 58, .to = 112}}});
   CHECK(rules.rebirth.babies.size() == 4);
-  for (const std::string_view quirk :
-       {EvolutionItemSticks, SelectionAverageCarriesOver, UnlistedBabyRestartsTimer,
-        RookieStatTiePicksLast, TimerSpecialOverridesNormal}) {
-    CHECK_MESSAGE(rules.quirks.on(quirk), quirk);
-  }
+  CHECK(rules.quirks.on(RookieStatTiePicksLast));
+  CHECK(rules.fallback.babyTarget == "koro");
 }
 
 TEST_CASE(

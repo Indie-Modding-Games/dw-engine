@@ -153,12 +153,26 @@ std::int32_t preferNew(const EvolutionQuery& query, Species target,
   return points;
 }
 
+// getFreshEvolutionTarget: the baby's entry of baby_targets. A baby the list lacks (the original
+// restarts its counter and never evolves) takes its first in-training path target, else
+// fallback.baby_target.
 std::optional<Species> babyTarget(const EvolutionQuery& query) {
-  const auto found = query.rules->babyTargets.find(query.tables->idOf(query.inputs->species));
-  if (found == query.rules->babyTargets.end()) {
+  const EvolutionRules& rules = *query.rules;
+  const EvolutionTables& tables = *query.tables;
+  const Species baby = query.inputs->species;
+  if (const auto found = rules.babyTargets.find(tables.idOf(baby));
+      found != rules.babyTargets.end()) {
+    return tables.find(found->second);
+  }
+  for (const Species target : tables.pathTargets(baby)) {
+    if (tables.levelOf(target) == Level::InTraining) {
+      return target;
+    }
+  }
+  if (rules.fallback.babyTarget.empty()) {
     return std::nullopt;
   }
-  return query.tables->find(found->second);
+  return tables.find(rules.fallback.babyTarget);
 }
 
 // The targets of a path in one tier: the original's (and every pack's but all_species'), or the
@@ -211,13 +225,12 @@ struct StatAverage {
 
 // getRookieEvolutionTarget and getChampionEvolutionTarget: among the passing targets, the one with
 // the highest average of the stats it asks for. The original only resets the sum and the count when
-// a target becomes the best.
+// a target becomes the best, so a passing target's sum carries into the next one; here each target
+// has its own.
 std::optional<Species> bestAverage(const EvolutionQuery& query, const RequirementScoring& scoring,
                                    Tier tier) {
-  const bool carriesOver = query.rules->quirks.on(SelectionAverageCarriesOver);
   std::optional<Species> best;
   std::int32_t bestValue = 0;
-  StatAverage average;
   for (const Species target : query.tables->pathTargets(query.inputs->species)) {
     if (!inTier(query, target, tier)) {
       continue;
@@ -225,9 +238,7 @@ std::optional<Species> bestAverage(const EvolutionQuery& query, const Requiremen
     if (scoring.score(query, target, best) < query.rules->requirements.passPoints) {
       continue;
     }
-    if (!carriesOver) {
-      average = {};
-    }
+    StatAverage average;
     average.add(query, target);
     // The original would divide by zero; no target of the original's tables asks for no stat.
     if (average.count == 0) {
@@ -237,7 +248,6 @@ std::optional<Species> bestAverage(const EvolutionQuery& query, const Requiremen
     if (bestValue < average.total) {
       best = target;
       bestValue = average.total;
-      average = {};
     }
   }
   return best;

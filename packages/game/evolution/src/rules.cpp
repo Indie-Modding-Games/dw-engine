@@ -43,6 +43,7 @@ constexpr std::string_view MasteredMovesBelowKey = "mastered_moves_below";
 
 constexpr std::string_view RookieHoursKey = "rookie_hours";
 constexpr std::string_view RookieTargetKey = "rookie_target";
+constexpr std::string_view BabyTargetKey = "baby_target";
 
 constexpr std::string_view RollLimitKey = "roll_limit";
 constexpr std::string_view WakeUpKey = "wake_up";
@@ -193,11 +194,14 @@ RequirementRules readRequirementRules(YamlReader& reader, const YamlNode& node) 
 }
 
 FallbackRules readFallback(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(node, messages::FallbackText, {RookieHoursKey, RookieTargetKey})) {
+  if (!reader.expectKeys(node, messages::FallbackText, {RookieHoursKey, RookieTargetKey},
+                         {BabyTargetKey})) {
     return {};
   }
+  const YamlNode* baby = node.find(BabyTargetKey);
   return {.rookieHours = readNumber(reader, node, RookieHoursKey),
-          .rookieTarget = reader.text(reader.field(node, RookieTargetKey))};
+          .rookieTarget = reader.text(reader.field(node, RookieTargetKey)),
+          .babyTarget = baby != nullptr ? reader.text(*baby) : std::string{}};
 }
 
 SpecialRequirement readSpecialRequirement(YamlReader& reader, const core::YamlEntry& entry) {
@@ -482,9 +486,7 @@ core::Result<EvolutionRules> readEvolutionRules(const ruleset::Section& section)
       .rebirth = readRebirth(reader, reader.field(root, RebirthKey)),
       .scene = readScene(reader, root.find(SceneKey)),
       .quirks = ruleset::readQuirks(reader, reader.field(root, ruleset::QuirksKey),
-                                    {EvolutionItemSticks, SelectionAverageCarriesOver,
-                                     UnlistedBabyRestartsTimer, RookieStatTiePicksLast,
-                                     TimerSpecialOverridesNormal})};
+                                    {RookieStatTiePicksLast})};
   return reader.finish(std::move(rules), section.file);
 }
 

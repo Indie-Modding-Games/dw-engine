@@ -291,7 +291,6 @@ TEST_CASE(
   REQUIRE(adapter->useItem(*session, "giga_hand"));
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "ggdr");
-  CHECK(adapter->state().evolutionItemUsed);
   const auto evolutions = adapter->takeEvolutions();
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Item);
@@ -420,8 +419,6 @@ TEST_CASE("the evolution state goes in the save and comes back") {
   const auto read = loaded->loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading->state().raised == saving->state().raised);
-  // Like the original, the item mark is not saved.
-  CHECK_FALSE(loading->state().evolutionItemUsed);
   CHECK(loaded->partner().state().species == "ggdr");
 }
 

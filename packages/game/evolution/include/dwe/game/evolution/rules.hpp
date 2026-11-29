@@ -24,12 +24,9 @@ inline constexpr std::string_view EvolutionSection = "evolution";
 inline constexpr std::string_view SelectionKey = "selection";
 inline constexpr std::string_view ScoringKey = "scoring";
 
-// The quirks of the section (docs/reference/evolution.md, "Rarezas"); true reproduces the original.
-inline constexpr std::string_view EvolutionItemSticks = "evolution_item_sticks";
-inline constexpr std::string_view SelectionAverageCarriesOver = "selection_average_carries_over";
-inline constexpr std::string_view UnlistedBabyRestartsTimer = "unlisted_baby_restarts_timer";
+// The quirk of the section kept by design (docs/reference/evolution.md, "Rarezas"); true reproduces
+// the original.
 inline constexpr std::string_view RookieStatTiePicksLast = "rookie_stat_tie_picks_last";
-inline constexpr std::string_view TimerSpecialOverridesNormal = "timer_special_overrides_normal";
 
 // The rules below name forms and items by their table ids; Evolution::create checks that each one
 // exists.
@@ -56,6 +53,8 @@ struct RequirementRules {
 struct FallbackRules {
   std::int32_t rookieHours = 0;
   std::string rookieTarget;
+  // Where a baby with no baby_targets entry and no in-training path goes; none when empty.
+  std::string babyTarget;
 };
 
 // What a special rule compares.

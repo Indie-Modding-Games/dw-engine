@@ -199,19 +199,20 @@ Entry sizes computed from the `struct`s in `include/dw/evl.h` and `params.h` and
 - **The evolution item "infects" the game.** `HAS_USED_EVOITEM` is only set to 0 when the game starts
   (`initializeStatusObjects`, called from `main`). After using an evolution item, all the following natural
   evolutions of that session are left without stat gains or life bonus **(verified)**. Whether loading a game fixes it
-  is not clear: the mark does not seem to be part of the saved game **(assumption)**.
+  is not clear: the mark does not seem to be part of the saved game **(assumption)**. `dwe` fixes it: only the item
+  evolution itself gives no stats.
 - **Accumulator not reset.** When choosing among Rookie or Champion candidates, the sum and the stat count are only
   reset when a candidate becomes the best. If a candidate passes but does not improve, its sum carries over into the
   next one's average **(verified)**. If a destination did not ask for any stat, the average would divide by 0
-  **(assumption: we do not know if the table has any such case)**.
+  **(assumption: we do not know if the table has any such case)**. `dwe` fixes it: each candidate's average is its own.
 - **Fresh Digimon without a destination.** `getFreshEvolutionTarget` returns an uninitialized value if the form is
   not one of the four Fresh Digimon; the decomp itself points it out **(verified)**. It still sets the counter to 0,
-  so a Fresh Digimon without a destination restarts its count **(verified)**. In `dwe` it is kept
-  (`unlisted_baby_restarts_timer: true`): decided by the design owner (2026-10-20): faithful to the original.
+  so a Fresh Digimon without a destination restarts its count **(verified)**. `dwe` fixes it: the baby
+  evolves into its first in-training path, else into `fallback.baby_target`.
 - **The 360 hours override the normal choice.** When a Champion reaches exactly 360 hours, `tickConditions` calls the
   mode 3 specials after the normal choice and stores their result on top: if no special comes out, it does not evolve
-  either even if the normal choice had found a destination **(verified)**. In `dwe` it is kept
-  (`timer_special_overrides_normal: true`): decided by the design owner (2026-10-20): faithful to the original.
+  either even if the normal choice had found a destination **(verified)**. `dwe` fixes it: the normal
+  choice stays when no special comes out.
 - **Stat tie at Rookie.** The last tied stat wins, not the first **(verified)**.
 - **Reinforced scolding.** In `handlePraiseScold`, scolding right after a food refusal or a poop on the floor does not
   initialize the happiness change **(verified)**; the value it ends up adding is an **(assumption)**.

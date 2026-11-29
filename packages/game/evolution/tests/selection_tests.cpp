@@ -111,18 +111,21 @@ TEST_CASE("no natural evolution while the tamer is busy") {
   CHECK(check.evolutionTimer == 6);
 }
 
-TEST_CASE(
-    "quirk unlisted_baby_restarts_timer: a baby with no in-training form starts its counter again") {
+TEST_CASE("a baby baby_targets does not list evolves into fallback.baby_target") {
+  // The original's getFreshEvolutionTarget sets its counter to 0 and it never evolves.
   EvolutionRules rules = testing::originalRules();
   rules.babyTargets.erase(rules.babyTargets.find("bota"));
+  REQUIRE(rules.fallback.babyTarget == "koro");
   const Evolution evolution = TableFixture{}.makeEvolution(rules);
   const NaturalCheck check = checkAt(evolution, inputsOf("bota", 8));
-  CHECK_FALSE(check.evolution);
-  CHECK(check.evolutionTimer == 0);
+  REQUIRE(check.evolution);
+  CHECK(valueOf(check.evolution).target == TableFixture::index("koro"));
 
-  rules.quirks = testing::originalRulesWithQuirk(UnlistedBabyRestartsTimer, false).quirks;
-  const Evolution fixed = TableFixture{}.makeEvolution(rules);
-  CHECK(checkAt(fixed, inputsOf("bota", 8)).evolutionTimer == 8);
+  rules.fallback.babyTarget.clear();
+  const Evolution none = TableFixture{}.makeEvolution(rules);
+  const NaturalCheck kept = checkAt(none, inputsOf("bota", 8));
+  CHECK_FALSE(kept.evolution);
+  CHECK(kept.evolutionTimer == 8);
 }
 
 TEST_CASE(
@@ -308,20 +311,17 @@ TEST_CASE(
   CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("aird"));
 }
 
-TEST_CASE(
-    "quirk selection_average_carries_over: a candidate that is not the best leaves its sum to the next") {
+TEST_CASE("each candidate's average is its own") {
   TableFixture fixture;
   fixture.setPath("agum", {"species_b", "species_d", "aird"});
   asksFor(fixture, "species_b", &BaseStats::offense, 50);
   asksFor(fixture, "species_d", &BaseStats::defense, 10);
   asksFor(fixture, "aird", &BaseStats::speed, 10);
   EvolutionInputs inputs = inputsOf("agum", 72);
-  // species_b averages 100 and becomes the best; species_d's 50 stays in the sum, so aird's 120
-  // averages 85.
+  // species_b averages 100; aird's 120 beats it. The original leaves species_d's 50 in the sum,
+  // so aird averages 85 and species_b wins.
   inputs.stats = {.hp = 0, .mp = 0, .offense = 100, .defense = 50, .speed = 120, .brains = 0};
-  CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("species_b"));
-  const EvolutionRules apart = testing::originalRulesWithQuirk(SelectionAverageCarriesOver, false);
-  CHECK(selectionOf(fixture.build(), inputs, apart) == TableFixture::index("aird"));
+  CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("aird"));
 }
 
 TEST_CASE("a rookie with no candidate becomes the fallback form after the fallback hours") {

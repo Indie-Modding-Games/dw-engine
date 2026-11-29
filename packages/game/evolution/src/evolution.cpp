@@ -73,6 +73,9 @@ std::optional<core::Error> checkRuleIds(const EvolutionRules& rules,
     check.form(target, messages::BabyTargetsWhere);
   }
   check.form(rules.fallback.rookieTarget, messages::FallbackWhere);
+  if (!rules.fallback.babyTarget.empty()) {
+    check.form(rules.fallback.babyTarget, messages::FallbackBabyWhere);
+  }
   for (const auto* specials : {&rules.specials.wakeUp, &rules.specials.praiseScold}) {
     for (const SpecialRule& special : *specials) {
       check.form(special.target, messages::SpecialWhere);
@@ -85,6 +88,24 @@ std::optional<core::Error> checkRuleIds(const EvolutionRules& rules,
   check.forms(rules.statGains.scaledTargets, messages::ScaledWhere);
   check.forms(rules.rebirth.babies, messages::RebirthWhere);
   return check.error();
+}
+
+// A data lint: the babies that only reach an in-training form through fallback.baby_target.
+void warnBabiesWithoutTarget(const EvolutionRules& rules, const EvolutionTables& tables) {
+  for (const Species species : tables.allSpecies()) {
+    if (tables.levelOf(species) != Level::Baby ||
+        rules.babyTargets.contains(tables.idOf(species)) ||
+        std::ranges::any_of(tables.pathTargets(species), [&](Species target) {
+          return tables.levelOf(target) == Level::InTraining;
+        })) {
+      continue;
+    }
+    core::logWarning("{}",
+                     messages::formatMessage(messages::BabyWithoutTarget, tables.idOf(species),
+                                             rules.fallback.babyTarget.empty()
+                                                 ? std::string_view{"nothing"}
+                                                 : std::string_view{rules.fallback.babyTarget}));
+  }
 }
 
 std::int32_t fieldValue(SpecialField field, const EvolutionInputs& inputs,
@@ -149,6 +170,7 @@ core::Result<Evolution> Evolution::create(EvolutionRules rules, EvolutionTables 
   if (auto moves = checkMoveClasses(rules, tables.moves()); !moves) {
     return std::unexpected{moves.error()};
   }
+  warnBabiesWithoutTarget(rules, tables);
   return Evolution{std::move(rules), std::move(tables), std::move(selection), std::move(scoring)};
 }
 
@@ -314,8 +336,8 @@ std::optional<Species> Evolution::timerSpecialTarget(const EvolutionInputs& inpu
     return normal;
   }
   // partner_impl.c: tickConditions calls handleSpecialEvolutions(3) on every frame of that hour,
-  // each with its own roll, until one gives a form; its result replaces the normal one.
-  const bool overrides = rules_.quirks.on(TimerSpecialOverridesNormal);
+  // each with its own roll, until one gives a form. The original lets a failed special replace the
+  // normal target too; here the normal one stays.
   for (std::int64_t frame = 0; frame < frames; ++frame) {
     if (const auto special =
             specialTarget(rules_.specials.praiseScold, inputs, std::nullopt, random)) {
@@ -324,16 +346,15 @@ std::optional<Species> Evolution::timerSpecialTarget(const EvolutionInputs& inpu
                      inputs.evolutionTimer, frame + 1, frames, tables_.idOf(*special));
       return special;
     }
-    if (!overrides && normal) {
+    if (normal) {
       return normal;
     }
   }
-  return overrides ? std::nullopt : normal;
+  return normal;
 }
 
 NaturalCheck Evolution::checkNatural(const EvolutionInputs& inputs, const EvolutionState& state,
                                      const CheckSpan& span, ruleset::Random& random) const {
-  const Level level = tables_.levelOf(inputs.species);
   const std::int32_t timer = inputs.evolutionTimer;
   for (const HourChecks& checks : checksOf(span, timer)) {
     const std::int32_t hour = checks.hour;
@@ -351,7 +372,7 @@ NaturalCheck Evolution::checkNatural(const EvolutionInputs& inputs, const Evolut
       }
     }
     if (target) {
-      if (auto evolution = evolve(atHour, state, *target, reason); evolution) {
+      if (auto evolution = evolve(atHour, *target, reason); evolution) {
         core::logDebug("[port:evolution] tickConditions (partner_impl.c:2111): {} -> {} at {} h",
                        tables_.idOf(inputs.species), tables_.idOf(evolution->target), hour);
         // The hours crossed after the one it evolved at still count.
@@ -359,53 +380,44 @@ NaturalCheck Evolution::checkNatural(const EvolutionInputs& inputs, const Evolut
         return {.evolutionTimer = evolution->evolutionTimer, .evolution = evolution};
       }
     }
-    // evolution.c: getFreshEvolutionTarget sets the counter to 0 for any baby it is asked about.
-    const auto babyHours = checkHours(Level::Baby);
-    if (inputs.tamerFree && level == Level::Baby && babyHours && hour >= *babyHours &&
-        rules_.quirks.on(UnlistedBabyRestartsTimer)) {
-      core::logDebug("[port:evolution] getFreshEvolutionTarget (evolution.c:686): {} has no "
-                     "target, the counter restarts",
-                     tables_.idOf(inputs.species));
-      return {.evolutionTimer = timer - hour, .evolution = std::nullopt};
-    }
   }
   return {.evolutionTimer = timer, .evolution = std::nullopt};
 }
 
 std::optional<EvolutionResult> Evolution::fillVirusBar(const EvolutionInputs& inputs,
-                                                       const EvolutionState& state) const {
+                                                       const EvolutionState& /*state*/) const {
   if (!inputs.virusForm || inputs.species == *inputs.virusForm) {
     return std::nullopt;
   }
-  return evolve(inputs, state, *inputs.virusForm, EvolutionReason::Virus);
+  return evolve(inputs, *inputs.virusForm, EvolutionReason::Virus);
 }
 
 std::optional<EvolutionResult> Evolution::wakeUp(const EvolutionInputs& inputs,
-                                                 const EvolutionState& state,
+                                                 const EvolutionState& /*state*/,
                                                  ruleset::Random& random) const {
   const auto target = specialTarget(rules_.specials.wakeUp, inputs, std::nullopt, random);
   if (!target) {
     return std::nullopt;
   }
-  return evolve(inputs, state, *target, EvolutionReason::Special);
+  return evolve(inputs, *target, EvolutionReason::Special);
 }
 
 std::optional<EvolutionResult> Evolution::praiseOrScold(const EvolutionInputs& inputs,
-                                                        const EvolutionState& state,
+                                                        const EvolutionState& /*state*/,
                                                         const PraiseScold& event,
                                                         ruleset::Random& random) const {
   const auto target = specialTarget(rules_.specials.praiseScold, inputs, event, random);
   if (!target) {
     return std::nullopt;
   }
-  return evolve(inputs, state, *target, EvolutionReason::Special);
+  return evolve(inputs, *target, EvolutionReason::Special);
 }
 
 std::optional<EvolutionResult> Evolution::useItem(const EvolutionInputs& inputs,
-                                                  const EvolutionState& state,
+                                                  const EvolutionState& /*state*/,
                                                   std::string_view item) const {
   if (const auto fixed = rules_.items.fixed.find(item); fixed != rules_.items.fixed.end()) {
-    return evolve(inputs, state, require(fixed->second), EvolutionReason::Item);
+    return evolve(inputs, require(fixed->second), EvolutionReason::Item);
   }
   const auto target = tables_.itemTarget(item);
   if (!target) {
@@ -416,33 +428,32 @@ std::optional<EvolutionResult> Evolution::useItem(const EvolutionInputs& inputs,
       static_cast<std::int32_t>(tables_.levelOf(inputs.species))) {
     return std::nullopt;
   }
-  return evolve(inputs, state, *target, EvolutionReason::Item);
+  return evolve(inputs, *target, EvolutionReason::Item);
 }
 
 std::optional<EvolutionResult> Evolution::returnFromVirus(const EvolutionInputs& inputs,
-                                                          const EvolutionState& state) const {
+                                                          const EvolutionState& /*state*/) const {
   if (!inputs.virusBackup) {
     return std::nullopt;
   }
-  return evolve(inputs, state, inputs.virusBackup->species, EvolutionReason::Script);
+  return evolve(inputs, inputs.virusBackup->species, EvolutionReason::Script);
 }
 
 std::optional<EvolutionResult> Evolution::evolveByScript(const EvolutionInputs& inputs,
-                                                         const EvolutionState& state,
+                                                         const EvolutionState& /*state*/,
                                                          Species target) const {
-  return evolve(inputs, state, target, EvolutionReason::Script);
+  return evolve(inputs, target, EvolutionReason::Script);
 }
 
 std::optional<EvolutionResult> Evolution::evolveByCheat(const EvolutionInputs& inputs,
-                                                        const EvolutionState& state,
+                                                        const EvolutionState& /*state*/,
                                                         Species target) const {
   const StatReference* reference = tables_.cheatReference(target);
   if (reference == nullptr) {
     return std::nullopt;
   }
   const EvolutionEffects effects{rules_, tables_};
-  EvolutionResult result =
-      effects.apply(inputs, state, target, *reference, EvolutionReason::Script);
+  EvolutionResult result = effects.apply(inputs, target, *reference, EvolutionReason::Script);
   fightWithFirstMove(result);
   return result;
 }
@@ -476,8 +487,7 @@ std::optional<EvolutionResult> Evolution::rebirth(const EvolutionInputs& inputs,
   return EvolutionEffects::rebirth(inputs, reference == nullptr ? baby : reference->loads);
 }
 
-std::optional<EvolutionResult> Evolution::evolve(const EvolutionInputs& inputs,
-                                                 const EvolutionState& state, Species target,
+std::optional<EvolutionResult> Evolution::evolve(const EvolutionInputs& inputs, Species target,
                                                  EvolutionReason reason) const {
   if (!tables_.drawable(target)) {
     return std::nullopt;
@@ -487,7 +497,7 @@ std::optional<EvolutionResult> Evolution::evolve(const EvolutionInputs& inputs,
     return std::nullopt;
   }
   const EvolutionEffects effects{rules_, tables_};
-  EvolutionResult result = effects.apply(inputs, state, target, *reference, reason);
+  EvolutionResult result = effects.apply(inputs, target, *reference, reason);
   // The fallback forms (all_species) are enemies' species: they fight as the developer's evolve
   // makes them.
   if (tables_.yields(target)) {

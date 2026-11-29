@@ -39,13 +39,14 @@
       }
     },
     "fallback": {
-      "description": "Where a rookie with no candidate goes, and from how many hours.",
+      "description": "Where a rookie with no candidate goes, and from how many hours; where a baby with no target goes.",
       "type": "object",
       "required": ["rookie_hours", "rookie_target"],
       "additionalProperties": false,
       "properties": {
         "rookie_hours": { "$ref": "#/$defs/hours" },
-        "rookie_target": { "$ref": "#/$defs/id" }
+        "rookie_target": { "$ref": "#/$defs/id" },
+        "baby_target": { "description": "Where a baby with no baby_targets entry and no in-training path goes.", "$ref": "#/$defs/id" }
       }
     },
     "specials": {
@@ -171,16 +172,12 @@
       }
     },
     "quirks": {
-      "description": "The original's oddities: true reproduces the original, false fixes it.",
+      "description": "The original's quirks kept by design: true reproduces the original.",
       "type": "object",
-      "required": ["evolution_item_sticks", "selection_average_carries_over", "unlisted_baby_restarts_timer", "rookie_stat_tie_picks_last", "timer_special_overrides_normal"],
+      "required": ["rookie_stat_tie_picks_last"],
       "additionalProperties": false,
       "properties": {
-        "evolution_item_sticks": { "description": "After an evolution item, every later evolution of the session has no stat gains and no life bonus.", "type": "boolean" },
-        "selection_average_carries_over": { "description": "The stat average of a passing candidate that does not become the best carries over to the next one.", "type": "boolean" },
-        "unlisted_baby_restarts_timer": { "description": "A baby with no fixed target has its counter set back to 0 at every check.", "type": "boolean" },
-        "rookie_stat_tie_picks_last": { "description": "With tied stats, the highest is the last one; false takes the first.", "type": "boolean" },
-        "timer_special_overrides_normal": { "description": "At the special counter hour, the special result replaces the normal one even when it finds nothing.", "type": "boolean" }
+        "rookie_stat_tie_picks_last": { "description": "With tied stats, the highest is the last one; false takes the first.", "type": "boolean" }
       }
     }
   },
