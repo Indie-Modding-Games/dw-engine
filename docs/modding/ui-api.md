@@ -294,6 +294,8 @@ UI API version: **0.37.0**.
 | `player.chart.detail.paths_ready` | setting | yes/no | The cells' from and to lists are published. |
 | `player.chart.raised` | setting | text | The cells raised so far, as a list of numbers. |
 | `player.chart.mega` | setting | text | The species of the Mega step, separated by commas. |
+| `player.chart.partner` | setting | number | The partner's species number, -1 for none. |
+| `player.chart.partner_name` | setting | text | The partner's species name. |
 | `player.chart.preview` | setting | yes/no | Opens the player page on the chart (previews). |
 | `player.city.species` | setting | text | The city's residents, as a list. |
 | `player.city.levels` | setting | text | The residents' levels, as a list. |

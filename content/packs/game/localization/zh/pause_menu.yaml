@@ -99,6 +99,7 @@ title.tools: "引擎工具"
 chart_select: "选择"
 
 chart_tree: "进化树"
+chart_partner_outside: "{name}不在这棵进化树中。"
 chart_level.1: "幼年1"
 chart_level.2: "幼年2"
 chart_level.3: "成长期"

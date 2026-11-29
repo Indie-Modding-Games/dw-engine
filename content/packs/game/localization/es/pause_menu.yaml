@@ -141,6 +141,7 @@ title.tools: "Motor"
 chart_select: "Elegir"
 
 chart_tree: "Árbol"
+chart_partner_outside: "{name} no tiene lugar en este árbol."
 chart_level.1: "Bebé"
 chart_level.2: "Entrenamiento"
 chart_level.3: "Novato"

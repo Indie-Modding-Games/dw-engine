@@ -295,6 +295,8 @@ Versión de la API de la interfaz: **0.32.0**.
 | `player.chart.detail.paths_ready` | ajuste | sí/no | Las listas from y to de las casillas están publicadas. |
 | `player.chart.raised` | ajuste | texto | Las casillas criadas hasta ahora, como lista de números. |
 | `player.chart.mega` | ajuste | texto | Las especies del paso Mega, separadas por comas. |
+| `player.chart.partner` | ajuste | número | El número de especie del compañero, -1 si no hay. |
+| `player.chart.partner_name` | ajuste | texto | El nombre de la especie del compañero. |
 | `player.chart.preview` | ajuste | sí/no | Abre la página del jugador en la tabla (vistas previas). |
 | `player.city.species` | ajuste | texto | Los habitantes de la ciudad, como lista. |
 | `player.city.levels` | ajuste | texto | Los niveles de los habitantes, como lista. |

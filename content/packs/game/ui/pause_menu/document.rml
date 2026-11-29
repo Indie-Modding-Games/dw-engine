@@ -196,7 +196,7 @@
                     <button id="chart-cell-127" class="chart-cell hidden" onclick="chart_pick(document, 127)"><img id="chart-icon-127" class="chart-icon hidden"/></button>
                     <div id="chart-cursor" class="hidden cursor-frame"><img class="cursor-picture" src="/texture/etcdat/sboy?palette=15" rect="0 232 24 20"/></div>
                   </div></div>
-                  <div id="chart-less" class="chart-arrow" onclick="chart_less(document)"></div><div id="chart-page"></div><div id="chart-more" class="chart-arrow" onclick="chart_more(document)"></div>
+                  <div id="chart-less" class="chart-arrow" onclick="chart_less(document)"></div><div id="chart-page"></div><div id="chart-more" class="chart-arrow" onclick="chart_more(document)"></div><div id="chart-partner-note" class="hidden"></div>
                   <div id="chart-prompts" class="page-prompts"><div class="page-prompt"><span id="chart-confirm-key" class="prompt-key confirm-key"></span><span class="prompt-text" text-key="pause_menu.chart_select"></span></div><div class="page-prompt"><span id="chart-cancel-key" class="prompt-key cancel-key"></span><span class="prompt-text" text-key="common.cancel"></span></div></div>
                 </div>
                 <div id="chart-detail" class="player-native">

@@ -49,7 +49,9 @@ generador del propio combate, que la sesión siembra una vez por combate, así q
 
 El compañero que eligió la apertura pasa a ser un Novato al azar de la tabla de especies del compañero, con la
 semilla como única clave: cualquier respuesta de la entrevista da el mismo. Empieza con los stats de partida nueva
-para las especies que no tienen los suyos.
+para las especies que no tienen los suyos. Un compañero inicial con número más allá de los disparadores de criado
+(una especie que añade el conjunto de reglas) cuenta como criado desde el inicio (`StoryAdapter::startNewGame`), así
+que el árbol de evolución lo marca.
 
 ### Enemigos salvajes
 

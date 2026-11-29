@@ -48,7 +48,9 @@ own random number generator, which the session seeds once per battle, so nothing
 ### Starter
 
 The partner the opening picked becomes a random Rookie of the partner species table, keyed by the seed alone: the
-interview's answer gives the same partner. It starts with the new game's stats for species without their own.
+interview's answer gives the same partner. It starts with the new game's stats for species without their own. A
+starter numbered past the raised triggers (a species the ruleset adds) still counts as raised from the start
+(`StoryAdapter::startNewGame`), so the evolution tree marks it.
 
 ### Wild enemies
 

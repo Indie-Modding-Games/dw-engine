@@ -63,6 +63,8 @@ local card_open = false
 local card_palettes = {}
 local chart_index = 0
 local chart_cells = {}
+-- The partner's cell (player.chart.partner), drawn whether raised or not; nil off the chart.
+local chart_partner = nil
 local chart_signature = ""
 local chart_flash = false
 -- The chart's pages (docs/modules/apps/game.md, «Canonical stages»): more than one when a box has
@@ -655,11 +657,15 @@ local function refresh_chart(document)
   local count = math.min(ChartCells, tonumber(ui.setting("player.chart.count")) or 0)
   local raised_text = ui.setting("player.chart.raised") or ""
   local canonical = canonical_stages()
+  local partner = math.tointeger(math.floor(tonumber(ui.setting("player.chart.partner")) or -1))
+  local partner_name = ui.setting("player.chart.partner_name") or ""
   local signature = table.concat({
     tostring(count),
     raised_text,
     tostring(canonical),
     ui.setting("player.chart.mega") or "",
+    tostring(partner),
+    partner_name,
   }, ":")
   if signature == chart_signature then
     return
@@ -669,7 +675,11 @@ local function refresh_chart(document)
   for index in string.gmatch(raised_text, "%d+") do
     raised[tonumber(index)] = true
   end
+  if partner >= 0 then
+    raised[partner] = true
+  end
   chart_cells = {}
+  chart_partner = nil
   local places, mega = chart_places(count)
   -- The Mega box makes the panel as wide as the original's screen; more pages than one draw the
   -- arrows and the page number under the chart.
@@ -698,6 +708,9 @@ local function refresh_chart(document)
         species = math.tointeger(math.floor(tonumber(ui.setting(base .. "index")) or -1)),
       }
       chart_cells[i + 1] = cell
+      if cell.species == partner then
+        chart_partner = i
+      end
       button:set_property("left", ((cell.x - 12) * 3) .. "dp")
       button:set_property("top", chart_top(cell, 33))
       local icon = document:get("chart-icon-" .. i)
@@ -708,6 +721,11 @@ local function refresh_chart(document)
       end
     end
   end
+  local outside = partner >= 0 and chart_partner == nil
+  local note = document:get("chart-partner-note")
+  note:set_class("hidden", not outside)
+  document:get("player-chart"):set_class("partner-outside", outside)
+  note:set_text(outside and t("pause_menu.chart_partner_outside", { name = t(partner_name) }) or "")
   -- The cursor stays on the page shown while it still has cells.
   chart_page = math.min(chart_page, chart_pages)
   chart_slide = nil
@@ -1557,8 +1575,13 @@ function show_player_tab(document, tab)
     refresh_city(document)
   end
   city_cursor(document)
-  -- The chart opens on page 1.
-  chart_go_page(document, 1, chart_index_on(1), true)
+  -- The chart opens on the partner's cell, or on page 1 when the chart has none for it.
+  local partner = chart_partner and chart_cells[chart_partner + 1]
+  if partner then
+    chart_go_page(document, partner.page, chart_partner, true)
+  else
+    chart_go_page(document, 1, chart_index_on(1), true)
+  end
   document:get("player-tab-" .. tab):focus()
 end
 

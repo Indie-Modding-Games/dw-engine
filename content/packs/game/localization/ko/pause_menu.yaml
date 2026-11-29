@@ -137,6 +137,7 @@ title.tools: "엔진 도구"
 chart_select: "선택"
 
 chart_tree: "계보"
+chart_partner_outside: "{name}은(는) 이 계보에 없다."
 chart_level.1: "유아기"
 chart_level.2: "유년기"
 chart_level.3: "성장기"

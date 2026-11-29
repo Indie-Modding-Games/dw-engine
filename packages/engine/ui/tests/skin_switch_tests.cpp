@@ -1645,6 +1645,62 @@ TEST_CASE("every skin marks the randomizer's preset in force, wherever the focus
   }
 }
 
+// The partner on the chart (player.chart.partner): its cell drawn even when not raised yet and the
+// chart opened on it, on its page; a partner the chart has no cell for is named under it.
+TEST_CASE("the original skin's chart opens on the partner and names one it has no cell for") {
+  Content content;
+  addOriginalArt(content);
+  const assets::VirtualFileSystem& files = content.mount();
+  const localization::Catalog texts = catalogIn(files, "en");
+  auto ui = createUi(files, texts);
+  loadScreens(*ui);
+  ui->setSetting("ui_skin", std::string{"original"});
+  ui->setSetting("canonical_stages", false);
+  ui->setSetting("player.chart.mega", std::string{});
+  ui->setSetting("player.chart.raised", std::string{});
+  publishSmallChart(*ui, 10);
+  ui->setSetting("player.chart.8.source", std::string{"texture/etcdat/sboy?palette=0"});
+  ui->setSetting("player.chart.partner", 8.0);
+  ui->setSetting("player.chart.partner_name", std::string{"Fresh five"});
+  input::InputState input{input::defaultActionMap()};
+  const auto settle = [&] {
+    for (int tick = 0; tick < 30; ++tick) {
+      frame(*ui, input);
+    }
+  };
+  const auto hidden = [&](std::string_view element) {
+    return ui->elementHasClass("pause_menu", element, "hidden");
+  };
+
+  ui->show("pause_menu", true);
+  settle();
+  REQUIRE(clickElement(*ui, "pause_menu", "open-player"));
+  settle();
+  press(*ui, input, input::keys::Right);
+  settle();
+  REQUIRE(ui->elementHasClass("pause_menu", "player-tab-chart", "selected"));
+  CHECK(ui->elementText("pause_menu", "chart-page") == "2/2");
+  CHECK_FALSE(hidden("chart-icon-8"));
+  CHECK(hidden("chart-icon-7"));
+  CHECK(hidden("chart-partner-note"));
+  press(*ui, input, input::keys::Return);
+  CHECK(ui->focusedElementId("pause_menu") == "chart-cell-8");
+  press(*ui, input, input::keys::LeftCtrl);
+
+  ui->setSetting("player.chart.partner", 42.0);
+  settle();
+  CHECK_FALSE(hidden("chart-partner-note"));
+  CHECK(ui->elementText("pause_menu", "chart-partner-note") ==
+        "Fresh five has no place in this chart.");
+  CHECK(ui->elementHasClass("pause_menu", "player-chart", "partner-outside"));
+  CHECK(hidden("chart-icon-8"));
+
+  ui->setSetting("player.chart.partner", -1.0);
+  settle();
+  CHECK(hidden("chart-partner-note"));
+  CHECK_FALSE(ui->elementHasClass("pause_menu", "player-chart", "partner-outside"));
+}
+
 TEST_CASE("the modern skin's partner tabs switch the page on left and right, as the original's") {
   Content content;
   const assets::VirtualFileSystem& files = content.mount();
