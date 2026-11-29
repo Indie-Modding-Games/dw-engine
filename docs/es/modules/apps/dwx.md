@@ -159,6 +159,17 @@ Los tests: `tests/script_warps_command_tests.cpp`, con un contenido sintético (
 de mapa), y uno con `DWE_CONTENT` que comprueba que los dos documentos del paquete base salen byte a byte y que los
 parches del paquete del juego se siguen.
 
+## Auditoría de alcance de `dwx validate`
+
+Sobre la colisión tal como la carga el campo (parches del mapa y luego `field/collision_fixes`), `dwx validate` recorre
+el cuerpo del jugador (su radio de `field/rules`) por una retícula de 10 unidades con el mismo test de paso del campo,
+desde cada llegada a la que algo lleva. Avisa de celdas trampa (libres, junto a una pared, nunca recorridas, con un
+punto del que el cuerpo no puede salir), de llegadas bloqueadas, dentro del cuadrado de un NPC que habla al tocarlo,
+sin poder dar un paso o sin alcanzar ninguna salida, y de salidas cuyo disparador ningún recorrido alcanza
+(`apps/dwx/src/map_reach.cpp`, `map_reach_tests`). La idea viene del comprobador de alcance de dw1horizon (MIT). Los
+hallazgos que dwe no puede arreglar se permiten en `map_reach.cpp` con su razón: hoy solo las llegadas 3 a 5 de
+twna01, a las que ninguna puerta lleva mientras sus warps están activos.
+
 ## `dwx evolution-guide`
 
 ```sh

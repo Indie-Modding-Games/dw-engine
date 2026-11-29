@@ -1,0 +1,5 @@
+# An original bug (docs/architecture/game-variants.md, «Original bugs»): the arrival of exit 1 stood inside the body
+# square of the character of record 4, whose touch starts its section, so it started as the player arrived. The arrival
+# moves west, clear of the square; `dwx validate`'s reach audit checks it.
+warps:
+  - {exit: 1, spawn: {x: -650, y: 0, z: 1965}}

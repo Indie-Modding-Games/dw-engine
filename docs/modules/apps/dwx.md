@@ -158,6 +158,16 @@ The tests: `tests/script_warps_command_tests.cpp`, with synthetic content (a mod
 one with `DWE_CONTENT` that checks that the base pack's two documents come out byte for byte and that the game pack's
 patches are followed.
 
+## `dwx validate`'s reach audit
+
+On the collision as the field loads it (map patches, then `field/collision_fixes`), `dwx validate` walks the player's
+body (its `field/rules` radius) over a 10-unit lattice with the field's own step test, from every arrival something
+leads to. It warns about trap cells (free, next to a wall, never walked, with a point the body can never leave),
+arrivals that are blocked, inside the body square of an NPC that talks on touch, unable to take a step or to reach any
+exit, and exits whose trigger no walk reaches (`apps/dwx/src/map_reach.cpp`, `map_reach_tests`). The idea comes from
+dw1horizon's reach checker (MIT). Findings dwe cannot fix are allowed in `map_reach.cpp` with their reason: today only
+twna01's arrivals 3 to 5, which no door leads to while their warps are live.
+
 ## `dwx evolution-guide`
 
 ```sh

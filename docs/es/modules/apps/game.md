@@ -182,7 +182,7 @@ atascos (`dwe_assets_tests`: "a toilet's points turn the original's z the other 
 
 ### Arreglos de colisión
 
-La colisión del original tiene celdas mal en 59 mapas ([fallos del original](../../architecture/game-variants.md#fallos-del-original)).
+La colisión del original tiene celdas mal en 73 mapas ([fallos del original](../../architecture/game-variants.md#fallos-del-original)).
 `field/collision_fixes.yaml` del paquete del juego (esquema `field_collision_fixes.schema.json`) lista cada una:
 
 ```yaml
