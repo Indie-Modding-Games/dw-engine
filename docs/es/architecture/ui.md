@@ -1092,7 +1092,8 @@ avisos de botones en estas cajas, como en el original; el «Sí» de la pregunta
 para la siguiente; el reinicio de la película por inactividad sigue como estaba.
 
 El cuadro de texto (`ui/story_textbox`) llegó con el intérprete de historia y el aspecto original lo dibuja
-(`ui/skins/original/story_textbox`).
+(`ui/skins/original/story_textbox`). El aspecto moderno lo dibuja como sus paneles pizarra (`ui/skins/modern/story_textbox`),
+limitado a `#box:not(.skin-original)` para que los aspectos que lo extienden conserven su propia caja.
 
 ## Fuentes
 

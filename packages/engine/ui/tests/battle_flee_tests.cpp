@@ -1,8 +1,11 @@
 #include <doctest/doctest.h>
 
+#include <array>
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <variant>
 
 #include "game_pack_fixture.hpp"
@@ -69,6 +72,53 @@ TEST_CASE("the keys reach the flee command of a wild battle's strip in every ski
     screen.press(fleeOnTheRight ? input::keys::Left : input::keys::Right);
     screen.frames();
     CHECK(ui.focusedElementId(Battle) == "command-2");
+  }
+}
+
+TEST_CASE(
+    "the modern Folder strip lays its blocks out apart however many ticks come before a frame") {
+  constexpr std::array<std::pair<double, std::string_view>, 8> Entries{{
+      {8.0, "battle.command.technique_1"},
+      {9.0, "battle.command.technique_2"},
+      {FinisherCommand, "battle.command.finisher"},
+      {4.0, "battle.command.moderate"},
+      {5.0, "battle.command.distance"},
+      {6.0, "battle.command.defend"},
+      {7.0, "battle.command.change"},
+      {FleeCommand, "battle.command.flee"},
+  }};
+  // The stances' blocks share their borders.
+  constexpr float SharedBorder = 1.5F;
+  fixture::Screen screen{Battle, "es"};
+  screen.skin("modern");
+  Ui& ui = *screen.ui;
+  ui.setSetting("battle.phase", std::string{"fight"});
+  ui.setSetting("battle.folder.active", true);
+  ui.setSetting("battle.menu.count", static_cast<double>(Entries.size()));
+  for (std::size_t index = 0; index < Entries.size(); ++index) {
+    setEntry(ui, static_cast<int>(index), Entries[index].first, Entries[index].second, "",
+             index == 0);
+  }
+  ui.show(Battle, true);
+  // A slow machine runs several logic ticks before the window lays the strip out and draws it.
+  for (int tick = 0; tick < 8; ++tick) {
+    ui.tick(screen.input, 1.0 / 60.0);
+    screen.input.endTick();
+  }
+  screen.frames(10);
+  REQUIRE(ui.elementHasClass(Battle, "command-row", "grouped"));
+  for (std::size_t first = 0; first < Entries.size(); ++first) {
+    for (std::size_t second = first + 1; second < Entries.size(); ++second) {
+      CAPTURE(first);
+      CAPTURE(second);
+      const auto a = ui.elementRect(Battle, "command-" + std::to_string(first));
+      const auto b = ui.elementRect(Battle, "command-" + std::to_string(second));
+      REQUIRE(a.has_value());
+      REQUIRE(b.has_value());
+      const bool overlap = a->left + SharedBorder < b->right && b->left + SharedBorder < a->right &&
+                           a->top < b->bottom && b->top < a->bottom;
+      CHECK_FALSE(overlap);
+    }
   }
 }
 

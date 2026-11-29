@@ -233,8 +233,9 @@
 	display: block;
 	position: absolute;
 	top: 84dp;
-	left: -12dp;
-	width: 108dp;
+	left: -2dp;
+	width: 88dp;
+	white-space: nowrap;
 	margin: 0;
 	font-size: 15dp;
 	line-height: 24dp;
@@ -253,6 +254,7 @@
 
 /* English labels are FI_INFO sprites; translated labels retain localized text. */
 #panel.on-main.use-menu-art .menu-label {
+	left: -12dp;
 	width: 84dp;
 	height: 21dp;
 	margin: 0 auto;

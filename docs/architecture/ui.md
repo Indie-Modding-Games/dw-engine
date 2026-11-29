@@ -1088,7 +1088,8 @@ button prompts in these boxes, as in the original; the battle mode question's "Y
 for the next one; the movie's restart on inactivity stays as it was.
 
 The text box (`ui/story_textbox`) arrived with the story interpreter and the original-look skin draws it
-(`ui/skins/original/story_textbox`).
+(`ui/skins/original/story_textbox`). The modern skin draws it as its slate panels (`ui/skins/modern/story_textbox`),
+scoped to `#box:not(.skin-original)` so the skins that extend it keep their own box.
 
 ## Fonts
 

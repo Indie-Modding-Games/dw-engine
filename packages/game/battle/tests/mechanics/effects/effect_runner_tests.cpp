@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -798,6 +799,27 @@ TEST_CASE("Sonic Jab and Poison Claw draw their model's object at the attacker")
     }
     CHECK(models > 0);
   }
+}
+
+TEST_CASE("Meteor Wing lands its hit by the defender, on the side its check touched") {
+  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
+  if (!content) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
+    return;
+  }
+  const auto source = [&](std::string_view move) {
+    return extractedEffect(*content / "base" / "effect" / std::string{move});
+  };
+  const TwoFighters bodies{"bird"};
+  const dwe::game::battle::ScriptedFlights flights{source, bodies};
+  const std::optional<dwe::game::battle::EffectLanding> landing =
+      flights.landing("meteor_wing", 0, 1, std::nullopt);
+  REQUIRE(landing.has_value());
+  REQUIRE(landing->at.has_value());
+  // BTL_checkTargetCollision leaves the point its radius from the defender's root, which the
+  // effect adds to the defender's bone: (950, -8) here, never what the instance held before.
+  CHECK(std::abs(landing->at->x - TwoFighters::Distance) <= TwoFighters::Radius);
+  CHECK(std::abs(landing->at->z) <= TwoFighters::Radius);
 }
 
 TEST_CASE("an effect's bone list decodes by species") {
