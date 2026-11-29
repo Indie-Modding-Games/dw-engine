@@ -1,0 +1,232 @@
+# Co-op free roam (design document)
+
+**Status:** design approved by the coordinator (2026-11-28); F1 under way. ADR:
+[0027](../adr/0027-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
+combat](coop-combat.md) and [training in a shared world](coop-training.md).
+
+## 0. What is asked
+
+In co-op today the group goes where the host goes: a guest's own exits are held (`Field::holdExits`) and the host's
+map change takes everyone (multiplayer.md §5.7, decision 2). Free roam lets two to four players split up: one talks to
+Coelamon to recruit him while another pushes through Drimogemon's cave, each moving the same story forward on their
+own side of the same world.
+
+Fixed by the coordinator:
+
+- It is a **room option** the host picks: «Together» (today's behaviour, the default until free roam passes a live
+  round) or «Free roam».
+- **One world, one clock** (the host's). The host stays the authority over the world: story triggers and variables,
+  recruits and prosperity, chests, items on the ground, poop piles, saves. Each player keeps its own partner, bag,
+  bits and lives, as today.
+- Each player may be on any map. Players on the same map see each other and share battles as today; players on other
+  maps show as a marker with their zone's name.
+- Single player and «Together» do not change.
+
+## 1. What the code already gives
+
+Free roam is cheaper than it looks because co-op was never "the host simulates the guest's map":
+
+- **Every game runs its own copy of the host's world** (multiplayer.md §5.8, §6.1). A guest runs its own scripts,
+  dialogs, scenes, shops and training; only what is shared travels: facts (`WorldAsk` → `WorldLedger` →
+  `WorldChange`), claims on items (`ItemClaim`), poop piles (`PileAsk`), event holds (`EventStatus`).
+- **On a map the host is not on, a guest already runs it alone**: its NPCs walk on their own (`CoopNpcMirror` only
+  mirrors the host's snapshot when it names the guest's map), its ground is its own (no claim), and a battle its
+  script asks for is refused as `NotHere` and runs solo in its own game (§6.1). Today that only happens for the
+  frames a guest is behind the host; free roam makes it the normal case.
+- **Facts are not tied to a map.** `WorldLedger::take` keeps a guest's triggers and variables whatever map it asks
+  from; only live map edits (doors, closed cells) are kept for the host's map (`AskVerdict::WrongMap`). Chest claims
+  check the trigger, not the map. Pile asks name their map.
+- **Event holds are per map** (`CoopEvents::heldBy(mapId)`), the clock is per world (`WorldClock`), and the guest's
+  progress goes home by sections (§5.6) whatever map it stands on.
+
+What stands in the way is only the "group goes where the host goes" glue:
+
+| Glue | Where | Free roam |
+|---|---|---|
+| The guest's exits held | `game.cpp`, `Field::holdExits(true)` on the guest | open |
+| A state on another map refused | `WorldAuthority::accept`, `StateVerdict::WrongMap` | accepted: a map change of that player |
+| Every guest relocated when the host's map changes | `CoopHostWorld::tick`, `placed_` cleared per map | only a reload of the same map (a room reset, #422) relocates, and only the guests on it |
+| Every guest's body in the host's field | `game.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
+| The zone notice before following | `CoopGuestWorld::takeZoneChange`, `online.coop.host_changed_zone` | none: nobody follows; a zone notice per player instead |
+
+## 2. Who simulates what
+
+**Decision: a map is simulated by the games of the players standing on it.** The host keeps simulating its own map as
+today. A map with no host on it is run by the guest's own game; when several guests share a host-less map, one of them
+is the **map's lead** and the others mirror it (F3).
+
+Why not the host off-screen:
+
+| | Guest runs it (chosen) | Host runs every occupied map |
+|---|---|---|
+| Cost | None new on the host; the guest already runs its map | A second `Field`, `StoryAdapter` stage and NPC set per occupied map on the host; `FieldScene` and the story are single-map |
+| Latency | The guest's talks, touches and battles are local | Every talk and touch of a guest waits a round trip, as a remote screen |
+| Cheating | The guest could forge facts, as it can today on the host's map; the ledger takes only shared facts | Harder to forge, but the guest is already trusted with its partner, bag and training (ADR 0024) |
+| Determinism | Not needed: one game leads a map | Not needed either, but the host must run scripts it does not show |
+
+The host stays the judge of what becomes the world: a guest's facts go through `WorldLedger` (shared facts only,
+first come first served, overtaken asks dropped), its takes through claims and its piles through pile asks, exactly as
+today. Checking a guest's facts against what its map's scripts can set is a hardening step for later (§9).
+
+**The map's lead (F3).** Several guests on a host-less map would each walk their own NPCs, so one wild enemy would
+stand in two places and could be fought twice. The host names one lead per host-less map: the first guest that
+arrived (stable: another arrival never takes the lead away), then the next by arrival when it leaves. The lead's game
+simulates the map's NPCs and sends them to the host with its states (`LeadNpcs`, the snapshot's NPC encoding); the
+host relays them to the other guests on that map, whose `CoopNpcMirror` takes them as it takes the host's snapshot
+today. When the host enters a map, it becomes the lead there at once (its field loads the map from the world's facts,
+as today; the guests there switch to mirroring the host's snapshot, which `CoopNpcMirror` already does when the
+snapshot names their map).
+
+## 3. Story scripts on a guest's map
+
+Each player's scripts run in its own game (decision 6). Their effects:
+
+| Effect | How it reaches the world | Conflicts |
+|---|---|---|
+| Triggers and variables (an event played, a recruit, a shop opened, prosperity) | `WorldAsk` → host's `WorldLedger` → `WorldChange` to every guest, from any map (built) | Host's order decides; values are absolute, so a repeated set is one set. A fact another player changed after the revision the asker had seen overtakes the ask and is told back (#422). |
+| Player-own facts (rods, medals, the meat farm, the canyon shop's job) | never sent (`player_own_variables`, `player_own_triggers`) | none |
+| A recruit already taken | The recruit's NPC stands on one map. On the same map, the event hold (#417) keeps a second player from starting it; on another map the NPC is not there | Two players on one host-less map before F3 could both start it within one round trip: the second set is the same value, so the world gets one recruit |
+| Chests | `ItemClaim` by trigger, any map (built) | first claim wins, `online.coop.item_gone` for the second |
+| Items on the ground of a host-less map | the guest's own ground (built) | before F3 two guests there each see their own random items; the lead's ground (F3) |
+| Doors and mechanisms (live map edits) | F1: kept in the guest's own game only (`AskVerdict::WrongMap` on the host); F2: the ledger takes edits for the asker's map and sends them to the players on that map | per map load, as #422 |
+| Warps a script makes (a scene sends the player to File City) | the guest's own map change; free roam accepts the new map | none |
+| Money and items given by a script | the player's own bits and bag (built, §5.6) | none |
+| Partner changes (evolution, death, rebirth) | the player's own (built) | none |
+| Cutscenes | the player's own (built); its NPC changes reach others through facts and `CoopNpcPresence` | none |
+| A flag one script needs while another changes it | the guest's replica takes the host's change between ticks; a running section reads the replica as alone | a fact changed under a running scene is the same as the host's change today |
+
+**Group maps.** Some places change the game for everyone at once, so the group goes in together. They are listed in
+the story rules (`coop_group_maps`, map patterns as the story lock's): in the base rules Mt Infinity (`mgen01`–`mgen10`,
+`mgen98`, `mgen99`) and the ending (`tend*`). In free roam a guest's exit or script warp into a group map is refused
+while the host is not on that map, with the notice `online.coop.group_map`; the host goes in first and the others
+follow. Jijimon's house (`room08`) and the boss gates are not group maps: their scenes are each player's own and their
+effects are facts.
+
+**Host-only, whatever the map.** Saving the world (the host's slot), the world's clock (its sleep, its scripts' time
+skips), joining and the room's options stay the host's, as today.
+
+## 4. Clock and time
+
+- One clock, the host's (`WorldClock`, coop-training.md §4.1), whatever map each player is on. Nothing changes.
+- **Sleeping:** the host's sleep moves the world; a guest's sleep waits in the dark for the world's morning
+  (`SleepScreen`, coop-training.md §4.5). Unchanged.
+- **Training:** each game runs its own course; the partner pays its hour on the world's clock (#446 lets the player go
+  after the animation). Unchanged.
+- **Shops and screens:** a guest's own screen stands its clock and catches up afterwards; the host's no longer stand
+  the world (coop-training.md §4.8). Unchanged.
+- **The host's map change** still stands the world's clock for its fade (coop-training.md §4.8, "What still stands it:
+  a map change (it takes every player)"). In free roam it takes only the host, so it no longer stands the world (F2).
+- **A guest's own cutscene** follows the world's clock and its partner lives that time once let go
+  (`GameSession::heldByOwnScript`). Unchanged.
+
+## 5. Battles
+
+- **Per map.** A battle belongs to the map it starts on. On the host's map it is the host's, as today: every free
+  partner on that map joins (`coopPlayerHere`, presence by map).
+- **A guest alone on a host-less map** fights solo in its own game (`BattleRefused::NotHere`, built). Its partner's
+  result is its own; its bits are its own; story triggers the battle sets (a boss beaten) go to the world as facts.
+- **Several guests on a host-less map (F4):** the map's lead runs the battle with the host's battle code
+  (`CoopBattles` host side) and the host relays `BattleBegin`/`BattleFrame`/`BattleEnd` between the lead and the
+  others on that map. Until F4 each of them fights solo.
+- **The host's battle while a guest is elsewhere:** the guest is not in it (presence) and does not see it; its marker
+  says the host fights (F2).
+- **Enemies' beaten state.** Wild enemies come back on each map load in the original; a battle takes its NPCs off the
+  map of the game that ran it (and of the others on that map through `BattleEnd`). Story bosses are triggers, so they
+  are beaten for everyone. No per-map respawn state is added.
+
+## 6. Saving, going home, disconnects
+
+- **Saving:** the host saves its own world as single player (§5.6). Guests' places are not in it. Unchanged.
+- **Going home:** a guest's partner, moves, raised species, bag and bits go home at safe points and at the end (§5.6),
+  whatever map it stands on. Unchanged.
+- **A guest that drops** keeps its seat for the grace window (§5.10). F1: it comes back next to the host, as any
+  joiner. F5: the seat keeps the guest's last map and place; a returning guest starts on the host's map (its copy of
+  the world is the host's save) and the host sends it a correction to that map with that map's arrival, so it walks on
+  where it dropped. A group map, or a map its story could not enter now, puts it next to the host instead.
+- **The host drops:** the room ends, as today.
+
+## 7. Network
+
+Protocol **17** (from 16):
+
+| Version | Change | Phase |
+|---|---|---|
+| 17 | `Lobby.roam` (`CoopRoam`: together or free); `RosterEntry.mapId` (where each player stands; the roster's revision moves when a player changes map) | F1 |
+| 18 | `MapPlayers` (`0x74`, unreliable, host → guest): the players and partners on a host-less map, for the guests on it | F2 |
+| 18 | `WorldAsk` map edits for the asker's map, `WorldChange` to the guests on that map | F2 |
+| 19 | `LeadNpcs` (`0x75`, unreliable, lead → host → followers): the map's NPCs; `RosterEntry.lead` | F3 |
+| 20 | the battle messages relayed by the host for a lead's battle (same kinds, a `lead` battle number range) | F4 |
+
+**Snapshots keep their meaning:** the host's `Snapshot` is the host's map only, and its `mapId` tells a guest where
+the host is (battles, NPC mirroring and claims read it that way). Players on another map are never in it: their place
+comes in `MapPlayers` (F2) and their zone in the roster.
+
+**Bandwidth.** A snapshot is at most 1200 bytes at 20 Hz, about 24 KB/s per guest, as today. `MapPlayers` is sent only
+to a guest that shares a host-less map with another player: two to three players, about 150 bytes, 3 KB/s. A lead's
+`LeadNpcs` is at most one datagram at 20 Hz (24 KB/s up from the lead, relayed to at most two followers). Worst case
+on the host, four players on three maps: 3 × 24 KB/s of snapshots plus 2 × 24 KB/s relayed, under 150 KB/s up.
+
+## 8. UI
+
+- **The room option.** The co-op settings in the options' Game tab gain «Exploration» (`coop_roam`: together, the
+  default, or free). The room screen shows it in the room's info (`online.info.roam`) for everyone and lets the host
+  switch it before the game starts (`tab_next`, `online.set_coop_roam`). It is sent in the host's `Lobby` and fixed
+  for the game once it starts.
+- **Where everyone is.** In free roam the co-op HUD lists each player on another map with its zone's name (the map's
+  loading name, as the world map shows it): `coop_hud.away.<n>.*`, under the minimap. Players on this map keep their
+  name tags over their heads.
+- **Zone notices.** When another player enters a zone with another name, «{name} entered {zone}»
+  (`online.coop.entered_zone`), at most once every 10 seconds per player; a player that comes to this map says
+  «{name} is here» (`online.coop.came_here`).
+- **Group maps.** The refused way says `online.coop.group_map`.
+- **Later (F2, F5):** the world map screen marks each player's area; «Go to {name}» from the pause menu (F5, optional):
+  a map change to that player's map at its arrival, only from a free field and never into a group map.
+
+## 9. Phases
+
+All phases land in one branch (`feat/coop-free-roam`) that merges into main once every phase is done. Each phase keeps
+the build and the tests green and builds on the one before.
+
+| Phase | Content | Tests | Live check |
+|---|---|---|---|
+| **F1** | Room option end to end (setting, room screen, `Lobby`, protocol 17). Guests' exits open; the authority takes states on any map; the host relocates nobody on its map change (only a room reset, for the guests on that map); the host's field holds only the bodies of the guests on its map. Roster with each player's map; HUD list of players elsewhere with their zone; zone notices. Group maps refused with a notice. Battles off the host's map solo (as built). | authority (any map, roster revision, together unchanged), host world (no relocation, reset relocation), whereabouts and notices, group gate, protocol round trip, story rules | Two PCs: split up, recruit on one side and walk a cave on the other; host and guest each see the other's zone; Mt Infinity refused for the guest alone |
+| **F2** | Guests on a host-less map see each other (`MapPlayers`); live map edits per map; the host's map change no longer stands the clock; world map markers; the marker says a player fights | relay with two guests on one map, edits forwarded only to that map, clock | Three PCs: two guests together in a cave without the host |
+| **F3** | Map lead: NPCs of a host-less map simulated by the lead and mirrored; the lead's ground; lead hand-over | lead election and hand-over, mirror from a lead | Two guests fight the same wild enemy without a double |
+| **F4** | Shared battles on a host-less map run by its lead, relayed by the host; co-op difficulty by the fighters there | lead battle over loopback links, disconnection of the lead | Two guests beat a boss together away from the host |
+| **F5** | Rejoin onto one's own map; «Go to {name}»; polish; default switched to free roam after a live round | seat keeps the map, travel rules | Full live round of four |
+
+**Risks.** Scripts that assumed the group moved with the host (a story warp of the host used to take everyone; now it
+takes only the host). Map heads that place NPCs from facts another player changed elsewhere (`CoopNpcPresence`
+handles the current map; the next load reads the new facts). Two guests on one host-less map before F3 each run their
+own NPCs and ground. The host removing and adding guest bodies costs a model load per arrival (one guest a frame, as
+today). A guest could forge facts from a map it is not on (as today on the host's map).
+
+**Out of scope.** Separate clocks per player; per-player story progress; a dedicated server; moving the authority to
+another player when the host leaves; local split screen.
+
+## 10. F1 in detail
+
+- **Protocol 17.** `game::coop::CoopRoam` (`Together`, `Free`), `Lobby::roam`, `RosterEntry::mapId`.
+- **Authority.** `WorldAuthority::setRoam`: in free roam a state on another map than the host's is taken as that
+  player's map change (no reach check across maps); the roster's revision moves whenever a player's map changes
+  (`WorldAuthority::accept`, `setHostPose`, `relocate`), so every game learns where everyone is.
+- **Host world.** `CoopHostWorld::setRoam`: in free roam the host's map change relocates nobody; a reload of the same
+  map (a room reset) relocates the guests on it, as «Together» does. `CoopHostWorld::bodyWanted` says which guests have
+  a body in the host's field (those reporting the host's map); `game.cpp` removes the others' bodies and adds them
+  back when they arrive, outside battles.
+- **Guest.** Its exits stay open in free roam. Its own warps stand: the host takes its states on the new map.
+- **Where everyone is.** `CoopWhereabouts` (`apps/game/src/coop_roam.hpp`) turns the roster (guest) or the
+  authority's records (host) into the HUD's list of players on other maps and the zone notices.
+- **Group maps.** `coop_group_maps` in the story rules (`StorySectionRules::coopGroupMaps`); the guest's
+  `StoryFieldLink` refuses an exit or a script's map change into one while the host's roster entry names another map,
+  with `online.coop.group_map`.
+- **UI.** `coop_roam` option (Game tab), `online.current.coop_roam`, `online_coop_roam` command, the room screen's info
+  row and switch; strings in the nine languages.
+
+Not in F1 (F2 onward): guests seeing each other on a host-less map, live map edits there, the map's lead, shared
+battles away from the host, rejoin onto one's map, the world map markers.
+
+Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/game/coop/tests/protocol_tests.cpp`
+(lobby and roster round trip), `apps/game/tests/coop_roam_tests.cpp`, `apps/game/tests/coop_world_tests.cpp` (no
+relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_tests.cpp`
+(`coop_group_maps`).
