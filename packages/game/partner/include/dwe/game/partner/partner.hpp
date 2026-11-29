@@ -83,6 +83,8 @@ public:
   // Sleeps until its wake hour: the clock jumps there and the night is accounted (partner.c:
   // partnerTickSleep, sleepRegen, handleSleeping). Emits Slept, and NewDay if midnight passed.
   void sleep(ruleset::GameClock& clock, const SleepContext& context);
+  // A night cut short: takes back the part of its rest (HP, MP and tiredness) it did not sleep.
+  void loseRest(std::int32_t hp, std::int32_t mp, std::int32_t tiredness);
 
   // Goes at a toilet (handleToilet).
   void useToilet();

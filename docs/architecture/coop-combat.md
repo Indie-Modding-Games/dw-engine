@@ -110,7 +110,8 @@ The next step, this document, is **every present partner fighting on one side**.
 - `PartnerId` is replaced by queries: `isPlayerSide(id)`, `partnerOf(PlayerId)`, `partners()`, `enemies()`. With one
   partner `partnerOf(starter) == 0`.
 - Who joins: every partner whose player is on the battle's map and not busy (in a menu that cannot close, in a scene).
-  Players that cannot join are helpers, as in PR #363.
+  Players that cannot join are helpers, as in PR #363. A sleeping player neither joins nor watches: its sleep goes on
+  (#448, [training](coop-training.md) §4.5).
 - Placement: each partner starts where it stands in the field (PR #363 already does it for the visitor), clamped to the
   battle area; enemies as in the original.
 

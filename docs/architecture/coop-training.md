@@ -175,6 +175,15 @@ Sleeping skips the night, and the night is the world's. The rules:
 - **A guest may wake early.** The menu key (Tab) or cancel ends the wait (`sleep_wake`): the screen fades in, the
   guest's clock goes back to the world's night and the partner, already rested, does not live those hours again
   (`GameSession::unlived`).
+- **A night cut short rests less (#448).** The original's `sleepRegen` heals by the hours slept: HP and MP rise by
+  (hours slept / the partner's usual night) × 70 to 79 % of the maximum, and tiredness falls the same way. A guest
+  that wakes early keeps only the share of that rest the world's clock ran since it went to bed
+  (`GameSession::wakeEarly`, `Partner::loseRest`): woken at once it keeps none, at half the night half, and at the
+  world's morning (or within five minutes of it) all. The night's lifetime and evolution hours stay paid, as the
+  partner does not live those hours again. Alone, and on the host, a sleep heals as before.
+- **A sleeper is out of battles (#448).** While a player's sleep runs (from walking to bed to the fade back in) its
+  partner is not offered as an ally, it is busy for trades, and a battle another player starts on its map is not
+  shown on its screen: its sleep goes on. Once awake it plays on as usual.
 - **Nobody is forced to sleep.** The others keep playing; the world is never held for a sleeper.
 - **No advantage from sleeping out of step.** A guest cannot rest and still use the night: its game waits with its
   partner. Its sleep is only possible when its partner is sleepy, as alone.
@@ -309,7 +318,8 @@ The cases the issue lists:
   costs as one alone; one at 23:30 adds no age.
 - `packages/session/tests/shared_clock_tests.cpp`: follow (gap, skip, wait, go back), the teller, alone vs co-op,
   four players training every second for ten seconds, the course hold, a guest's own skip not lived twice, the host's
-  sleep.
+  sleep, a guest's night cut short keeping only the rest it slept (none, half, all).
+- `apps/game/tests/coop_battle_watch_tests.cpp`: a sleeping guest does not watch the host's battle on its map.
 - `packages/game/coop/tests/training_tests.cpp`: round trip, refusals and the direction rules through a real
   `CoopLink`.
 - `apps/game/tests/coop_training_tests.cpp`: a host and three guests on loopback links training at once.

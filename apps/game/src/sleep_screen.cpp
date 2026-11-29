@@ -133,6 +133,7 @@ bool SleepScreen::handle(const ui::UiCommand& command) {
   }
   if (name == "sleep_wake") {
     if (phase_ == Phase::WaitingWorld) {
+      session_->wakeEarly();
       wakeNow();
     }
     return true;

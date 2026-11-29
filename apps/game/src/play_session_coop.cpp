@@ -39,7 +39,7 @@ bool throwable(const assets::ItemEntry& entry) {
 bool PlaySession::coopBattleBlocked() const {
   // A partner on a gym course is busy too: it trains on until its session ends (#365).
   return battleScreen_.active() || screenStops() || storyBusy() || gymScreen_.active() ||
-         scene_->field().mapChangePending();
+         sleepScreen_.active() || scene_->field().mapChangePending();
 }
 
 std::string PlaySession::trainingCourse() const {

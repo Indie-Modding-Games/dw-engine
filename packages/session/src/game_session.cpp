@@ -1196,12 +1196,48 @@ core::Result<void> GameSession::fallAsleep(const game::partner::SleepContext& co
   if (!state_->partner.canSleep()) {
     return core::fail(std::string{messages::NotSleepy});
   }
+  const game::partner::PartnerStats stats = state_->partner.state().stats;
+  const std::int32_t tiredness = state_->partner.state().mood.tiredness;
+  const std::int64_t start = state_->clock.elapsedFrames();
   state_->partner.sleep(state_->clock, context);
+  guestNight_.reset();
+  if (clockShare_ == ClockShare::Guest) {
+    const game::partner::PartnerState& after = state_->partner.state();
+    guestNight_ = GuestNight{.start = start,
+                             .morning = state_->clock.elapsedFrames(),
+                             .hp = after.stats.currentHp - stats.currentHp,
+                             .mp = after.stats.currentMp - stats.currentMp,
+                             .tiredness = tiredness - after.mood.tiredness};
+  }
   afterCommand();
   return {};
 }
 
+void GameSession::wakeEarly() {
+  const std::optional<GuestNight> night = std::exchange(guestNight_, std::nullopt);
+  if (!night || night->morning <= night->start) {
+    return;
+  }
+  const ruleset::ClockRules& rules = state_->clock.rules();
+  const std::int64_t world =
+      follower_.worldFrames(rules.framesPerSecond).value_or(state_->clock.elapsedFrames());
+  if (world >= night->morning - (WorldClockFollower::BackAfterMinutes * rules.framesPerMinute)) {
+    return;
+  }
+  const std::int64_t length = night->morning - night->start;
+  const std::int64_t slept = std::clamp<std::int64_t>(world - night->start, 0, length);
+  const auto unslept = [&](std::int32_t rest) {
+    return static_cast<std::int32_t>(rest - (rest * slept / length));
+  };
+  core::logInfo("[coop] woke early after {} of {} frames of the night: the partner keeps that part "
+                "of its rest",
+                slept, length);
+  state_->partner.loseRest(unslept(night->hp), unslept(night->mp), unslept(night->tiredness));
+  afterCommand();
+}
+
 void GameSession::wakeUp() {
+  guestNight_.reset();
   for (const std::unique_ptr<SessionSystem>& system : desc_.systems) {
     system->afterWakeUp(*this);
   }

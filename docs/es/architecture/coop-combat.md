@@ -116,7 +116,8 @@ El paso siguiente, este documento, es **que todos los compañeros presentes pele
 - `PartnerId` se sustituye por consultas: `isPlayerSide(id)`, `partnerOf(PlayerId)`, `partners()`, `enemies()`. Con un
   compañero, `partnerOf(starter) == 0`.
 - Quién entra: todo compañero cuyo jugador esté en el mapa del combate y no esté ocupado (en un menú que no se puede
-  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363.
+  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363. Un jugador que duerme
+  ni entra ni mira: su sueño sigue (#448, [entrenamiento](coop-training.md) §4.5).
 - Colocación: cada compañero empieza donde está en el campo (el PR #363 ya lo hace con el visitante), limitado al área
   del combate; los enemigos, como en el original.
 

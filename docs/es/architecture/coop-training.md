@@ -185,6 +185,14 @@ Dormir salta la noche, y la noche es del mundo. Las reglas:
 - **Un invitado puede despertar antes.** La tecla del menú (Tab) o cancelar corta la espera (`sleep_wake`): la
   pantalla vuelve, el reloj del invitado vuelve a la noche del mundo y el compañero, ya descansado, no vive esas horas
   otra vez (`GameSession::unlived`).
+- **Una noche cortada descansa menos (#448).** El `sleepRegen` del original cura según las horas dormidas: PV y PM
+  suben (horas dormidas / la noche habitual del compañero) × un 70 a 79 % del máximo, y el cansancio baja igual. Un invitado que despierta antes solo conserva la parte de ese descanso que corrió el reloj del mundo desde que
+  se acostó (`GameSession::wakeEarly`, `Partner::loseRest`): si despierta al momento no conserva nada, a media noche la
+  mitad y en la mañana del mundo (o a menos de cinco minutos de ella) todo. Las horas de vida y de evolución de la noche
+  quedan pagadas, porque el compañero no vuelve a vivir esas horas. A solas, y en el anfitrión, dormir cura como antes.
+- **Quien duerme queda fuera de los combates (#448).** Mientras corre el sueño de un jugador (de ir a la cama a que la
+  pantalla vuelve) su compañero no se ofrece como aliado, está ocupado para intercambios, y un combate que otro jugador
+  empieza en su mapa no se muestra en su pantalla: su sueño sigue. Al despertar juega como siempre.
 - **Nadie está obligado a dormir.** Los demás siguen jugando; el mundo nunca se retiene por quien duerme.
 - **Dormir a destiempo no da ventaja.** Un invitado no puede descansar y aun así usar la noche: su partida espera con
   su compañero. Solo puede dormir cuando su compañero tiene sueño, como a solas.
@@ -323,7 +331,9 @@ Los casos que lista el issue:
   ganancias y costes que a solas; una a las 23:30 no suma edad.
 - `packages/session/tests/shared_clock_tests.cpp`: seguir (diferencia, salto, esperar, volver), el aviso, a solas
   frente a cooperativo, cuatro jugadores entrenando cada segundo durante diez segundos, la retención del curso, el salto
-  propio de un invitado sin vivirlo dos veces, el sueño del anfitrión.
+  propio de un invitado sin vivirlo dos veces, el sueño del anfitrión, la noche cortada de un invitado que solo conserva
+  el descanso que durmió (nada, la mitad, todo).
+- `apps/game/tests/coop_battle_watch_tests.cpp`: un invitado dormido no mira el combate del anfitrión en su mapa.
 - `packages/game/coop/tests/training_tests.cpp`: ida y vuelta, rechazos y las reglas de sentido con un `CoopLink` real.
 - `apps/game/tests/coop_training_tests.cpp`: un anfitrión y tres invitados en enlaces loopback entrenando a la vez.
 - `apps/game/tests/coop_replication_tests.cpp`: el curso de un invitado dibujado en el campo del anfitrión y en su

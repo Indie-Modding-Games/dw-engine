@@ -730,11 +730,13 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
   allyBattle_ = std::ranges::contains(begin.allies, self);
   battleMap_ = begin.mapId;
   target_.reset();
-  // A battle the host started on another map, or while this game runs its own solo battle, is
-  // not this player's to watch: its field goes on (its partner, when it joined, still fights).
-  watching_ =
-      ownBattle_ || (begin.mapId == play.scene().field().mapId() &&
-                     !play.scene().field().mapChangePending() && !play.battleScreen().active());
+  // A battle not this player's to watch leaves its field going on (its partner, when it joined,
+  // still fights).
+  watching_ = watchesBattle({.ownBattle = ownBattle_,
+                             .sameMap = begin.mapId == play.scene().field().mapId(),
+                             .mapChanging = play.scene().field().mapChangePending(),
+                             .soloBattle = play.battleScreen().active(),
+                             .asleep = play.asleep()});
   if (!watching_) {
     core::logInfo("coop: battle {} began on the host away from this player", begin.battle);
     return;

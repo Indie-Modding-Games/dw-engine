@@ -325,6 +325,9 @@ public:
   core::Result<void> sleep(const game::partner::SleepContext& context);
   core::Result<void> fallAsleep(const game::partner::SleepContext& context);
   void wakeUp();
+  // A co-op guest that ends its wait for the world's morning early: its partner keeps only the
+  // part of the night's rest the world's clock ran (sleepRegen heals by the hours slept).
+  void wakeEarly();
   // A training session's award. In co-op its hour is the partner's own and the world's clock stays
   // (TrainingRequest::sharedClock).
   core::Result<game::partner::TrainingResult> train(const game::partner::TrainingRequest& request);
@@ -525,6 +528,15 @@ private:
   // The co-op host: the frames the world's clock ran while a script or a screen of its own held its
   // player, which its partner has not lived yet.
   std::int64_t stoodFrames_ = 0;
+  // A co-op guest's night, from its sleep to its partner's morning, and the rest it gave.
+  struct GuestNight {
+    std::int64_t start = 0;
+    std::int64_t morning = 0;
+    std::int32_t hp = 0;
+    std::int32_t mp = 0;
+    std::int32_t tiredness = 0;
+  };
+  std::optional<GuestNight> guestNight_;
 };
 
 } // namespace dwe::session

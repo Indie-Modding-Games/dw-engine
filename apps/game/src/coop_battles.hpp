@@ -55,6 +55,20 @@ inline constexpr std::string_view CoopBattleRevisionSetting = "coop_battle.revis
                                                   game::coop::BattleOutcome outcome,
                                                   std::string partnerSpecies);
 
+// Where a guest stands when the host's battle begins.
+struct BattleWatch {
+  bool ownBattle = false;
+  bool sameMap = false;
+  bool mapChanging = false;
+  bool soloBattle = false;
+  bool asleep = false;
+};
+// Whether that guest shows the battle: its own always; another one only on its map, out of its
+// own solo battle and awake (#448).
+[[nodiscard]] constexpr bool watchesBattle(const BattleWatch& at) {
+  return at.ownBattle || (at.sameMap && !at.mapChanging && !at.soloBattle && !at.asleep);
+}
+
 // The co-op battles of a played game (docs/architecture/multiplayer.md, §6 decision 3;
 // coop-combat.md): the shared world runs one battle at a time on the host's game. The partner of
 // the player who started it fights, and every other player's beside it (up to three) when that

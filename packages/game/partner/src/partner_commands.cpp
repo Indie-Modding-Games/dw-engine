@@ -161,6 +161,14 @@ void Partner::sleep(ruleset::GameClock& clock, const SleepContext& context) {
   emit(EventKind::Slept, hoursSlept);
 }
 
+void Partner::loseRest(std::int32_t hp, std::int32_t mp, std::int32_t tiredness) {
+  PartnerStats& stats = state_.stats;
+  stats.currentHp = std::max(stats.currentHp - hp, 1);
+  stats.currentMp = std::max(stats.currentMp - mp, 0);
+  state_.mood.tiredness += tiredness;
+  clampBoundaries();
+}
+
 std::int32_t Partner::hoursUntilWake(std::int32_t hour) const {
   const std::int32_t wake = state_.sleep.wakeHour;
   return hour < wake ? wake - hour : wake + (constants::HoursPerDay - hour);

@@ -511,6 +511,7 @@ public:
   // The NPCs the other players' events hold here (coop_events.hpp): their contacts are dropped.
   void leaveNpcsBe(std::vector<std::int32_t> npcs) { npcsLeftBe_ = std::move(npcs); }
   [[nodiscard]] bool sleepWaitsForWorld() const { return sleepScreen_.waitsForWorld(); }
+  [[nodiscard]] bool asleep() const { return sleepScreen_.active(); }
   [[nodiscard]] std::optional<std::int32_t> eventNpc() const;
   [[nodiscard]] const std::string& modeId() const;
   // The co-op difficulty the battles this game runs scale their enemies by (coop_difficulty).
