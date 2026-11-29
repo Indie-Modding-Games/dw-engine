@@ -84,7 +84,9 @@ La sección `evolution` del ruleset
 [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) tiene los números con su cita del decomp: horas de
 cada nivel, destinos de los bebés, puntuación, fallback, especiales (como reglas de datos: destino, tirada, formas de
 origen y requisitos), virus, objetos fijos, ganancias de stats, técnicas, bebés del renacer y las rarezas en
-`quirks:`. `selection` y `scoring` nombran las estrategias (`original` de cada una, en `strategies.hpp`).
+`quirks:`. `selection` y `scoring` nombran las estrategias (`original` de cada una, en `strategies.hpp`). `selection`
+también acepta `random_eligible`, que pone la opción `random_eligible_evolution`: sortea entre los destinos que cumplen
+([Mejoras de evolución](../apps/game.md#mejoras-de-evolución)).
 
 Las tablas salen del manifiesto del ruleset (`tables:`): `digimon`, `raise`, `moves`, `evolution` e `item_effects`,
 leídas con los lectores de [`assets`](../engine/assets.md#técnicas-y-evolución). `EvolutionTables` resuelve las

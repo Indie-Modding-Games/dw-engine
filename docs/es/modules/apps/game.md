@@ -2420,6 +2420,40 @@ evolución ([La escena de evolución](#la-escena-de-evolución)) la acaba al mom
 campo y se dibuja la forma nueva. El resultado es el mismo: la evolución ya está hecha en el estado del compañero antes
 de la escena, que solo la enseña. Sin la opción la escena del original dura sus 0x162 cuadros y no atiende botones.
 
+## Mejoras de evolución
+
+Tres mejoras opcionales adaptadas de los cambios de evolución de dw1horizon (MIT, con su crédito en los avisos de
+terceros del paquete); el original no tiene ninguna.
+
+**Mantener para cancelar** (`hold_to_cancel_evolution`, fila «Mantener cancelar para no evolucionar», encendida por
+defecto). Una evolución que eligieron las horas (`EvolutionReason::Normal`, con la de respaldo del novato) la retiene
+`session::EvolutionAdapter` en vez de aplicarla: la escena empieza con la forma vieja y la evolución se aplica cuando se
+cierra la ventana de cancelar (el acercamiento de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la
+escena acaba o se salta. Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
+vacía al doble de rápido al soltar) funde a negro en 16 cuadros y acaba la escena: el compañero se queda como estaba y la
+comprobación de las horas espera a que duerma (`PartnerEvent::Slept`, un despertar o un renacer), así que puede
+evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, de la hora del elogio y del virus se
+aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
+nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
+la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
+Pruebas: `evolution_adapter_tests.cpp` («hold to cancel: …»).
+
+**Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
+La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
+`screens::evolutionHoursLeft`, nunca bajo 0: «Ya toca» cuando ya toca, nunca «0+») en vez del contador, y su vida en
+rojo cuando es corta (`partner.life_short`, `screens::lifeIsShort`: 24 horas o menos, o menos de las horas que aún
+espera la evolución, la regla de dw1horizon). En el campo un aviso lo dice una vez por día de juego (`LifeWarning`,
+`evolution_notice.life`, 4 s). Pruebas: `partner_status_view_tests.cpp` («evolution timer info: …»),
+`evolution_notice_tests.cpp`.
+
+**Evolución elegible al azar** (`random_eligible_evolution`, fila «Evolución al azar entre las válidas», apagada por defecto). La
+opción cambia `evolution.selection` del ruleset a `random_eligible` (`RandomEligibleSelection`): donde el original se
+queda con la mejor media entre los destinos que cumplen, sortea uno con los números aleatorios de la sesión (se guardan
+con la partida, así que al recargar sale el mismo). Los destinos que cumplen se toman en el orden del árbol, cada uno
+puntuado contra el último tomado; con uno solo no se sortea, la vista previa de los requisitos muestra el primero, y la
+forma fija del bebé y las evoluciones especiales no cambian. Pruebas: `selection_tests.cpp` («random_eligible: …»),
+`rule_options_tests.cpp`.
+
 ## Cancelar cierra elecciones
 
 Mejora opcional, apagada por defecto: el ajuste `choice_cancel_closes` (fila «Cancelar cierra elecciones», «Cancel

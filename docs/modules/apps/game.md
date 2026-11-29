@@ -2400,6 +2400,38 @@ settings). With it, confirming or cancelling during the evolution scene
 field is restored and the new form is drawn. The result is the same: the evolution is already done in the partner's state before
 the scene, which only shows it. Without the option the original's scene lasts its 0x162 frames and takes no buttons.
 
+## Evolution QoL
+
+Three optional improvements adapted from dw1horizon's evolution changes (MIT, credited in the package's third-party
+notices); the original has none of them.
+
+**Hold to cancel** (`hold_to_cancel_evolution`, row "Hold cancel to stop evolving", on by default). An evolution the
+hours chose (`EvolutionReason::Normal`, the rookie fallback included) is held back by `session::EvolutionAdapter`
+instead of applied: the scene starts with the old form and the evolution is committed when the cancel window closes
+(the camera's close-in and the burst up to `grow.from`, frame 0xCC), or when the scene ends or is skipped. Holding cancel
+(Ctrl or Backspace on the keyboard, the pad's East) for 20 scene frames (about 1 s; it drains twice as fast when let go) fades to black over
+16 frames and ends the scene: the partner stays as it was and the hours' check pauses until it sleeps
+(`PartnerEvent::Slept`, a wake-up or a rebirth), so it can evolve after its next sleep. Story, item, praise-time and
+virus evolutions apply at once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel
+never leaves the next scene stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the
+scene can be stopped, cancel only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests:
+`evolution_adapter_tests.cpp` ("hold to cancel: …").
+
+**Evolution timer info** (`evolution_timer_info`, row "Evolution timer info", on by default). The partner page shows the
+hours left to its level's check (`partner.evolution.hours_left`, `screens::evolutionHoursLeft`, never below 0: "Due
+now" once it is due, never "0+") instead of the counter, and its lifetime in red when it is short
+(`partner.life_short`, `screens::lifeIsShort`: 24 hours or less, or fewer than the hours the evolution still waits,
+dw1horizon's rule). On the field a notice says so once a game day (`LifeWarning`, `evolution_notice.life`, 4 s). Tests:
+`partner_status_view_tests.cpp` ("evolution timer info: …"), `evolution_notice_tests.cpp`.
+
+**Random eligible evolution** (`random_eligible_evolution`, row "Random eligible evolution", off by default). The
+option switches the ruleset's `evolution.selection` to `random_eligible` (`RandomEligibleSelection`): where the
+original keeps the best average among the targets that qualify, it draws one of them with the session's random
+numbers (saved with the game, so a reload draws the same). The qualifying targets are taken in the tree's order, each
+scored against the last one taken; with one alone nothing is drawn, the requirements' preview shows the first, and the
+baby's fixed form and the special evolutions do not change. Tests: `selection_tests.cpp` ("random_eligible: …"),
+`rule_options_tests.cpp`.
+
 ## Cancel closes choices
 
 An optional improvement, off by default: the `choice_cancel_closes` setting (row "Cancel closes choices", Game tab,

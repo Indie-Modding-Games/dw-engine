@@ -67,7 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
-| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); The `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()`, its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens |
+| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); The `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()`, its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens; The evolution's notices: the `evolution_notice` document with `evolution_notice.cancel`, `evolution_notice.fill` and `evolution_notice.life`; `partner.evolution.hours_left` and `partner.life_short` on the partner page; `evoreq.random` for the random eligible evolution; the options `hold_to_cancel_evolution`, `evolution_timer_info` and `random_eligible_evolution` |
 | 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
 | 0.36.0 | How the host's battle ended on a co-op guest's end box: `coop_battle.outcome` (victory, fled or defeat), which the `coop_battle` headline names instead of the battle's invitation |
 | 0.35.0 | The ally a co-op guest's next item flies to: `battle.ally.<n>.throw_target` and `throw_target` in `battle.allies()` (the skins light that ally's card with the class `throw-target`), and `bag.throw_pick`, set while the bag is a guest's battle bag whose Q and E pick it (the bag shows that hint) |
@@ -307,6 +307,7 @@ UI API version: **0.38.0**.
 | `player.city.prosperity` | setting | number | The city's prosperity. |
 | `evoreq.version` | setting | number | Goes up each time the evolution requirements below change. |
 | `evoreq.ready` | setting | yes/no | The evolution requirements are published. |
+| `evoreq.random` | setting | yes/no | The natural evolution draws among every qualifying target. |
 | `evoreq.hours` | setting | text | The hours of each evolution step. |
 | `evoreq.partner` | setting | text | How the partner stands regarding its evolutions. |
 | `evoreq.partner.<id>` | setting | text | How the partner meets the requirements of an evolution. |
@@ -360,9 +361,12 @@ UI API version: **0.38.0**.
 | `coop_open_to_join` | option | yes/no | Whether a co-op game this player hosts takes new players once under way. |
 | `roaming_rare_chance` | option | text | How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50. |
 | `skip_evolution` | option | yes/no | Skip the evolution scene. |
+| `hold_to_cancel_evolution` | option | yes/no | Holding cancel stops an evolution the hours chose. |
+| `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life warning. |
 | `choice_cancel_closes` | option | yes/no | Cancel closes a choice. |
 | `fair_sickness_chance` | option | yes/no | Fair chance of falling sick. |
 | `fair_evolution_average` | option | yes/no | Fair evolution average. |
+| `random_eligible_evolution` | option | yes/no | A natural evolution draws among every qualifying target. |
 | `fair_move_forgetting` | option | yes/no | Fair move forgetting. |
 | `fair_card_stock` | option | yes/no | Fair card stock. |
 | `choose_egg_after_lives_lost` | option | yes/no | Choose the egg when the lives are lost. |
@@ -463,6 +467,14 @@ UI API version: **0.38.0**.
 | `save_indicator.opacity` | setting | number | How visible the indicator is, from 0 to 1. |
 | `save_indicator.lift` | setting | number | How far the indicator has risen on appearing, from 0 to 1. |
 | `save_indicator.figure` | setting | yes/no | Whether the indicator shows the spinning figure. |
+
+### `evolution_notice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `evolution_notice.cancel` | setting | yes/no | Whether the prompt to hold cancel and stop the evolution shows. |
+| `evolution_notice.fill` | setting | number | How far the cancel hold has filled, from 0 to 1. |
+| `evolution_notice.life` | setting | yes/no | Whether the once-a-day warning that the partner has little life left shows. |
 
 ### `coop_hud`
 
@@ -644,6 +656,8 @@ UI API version: **0.38.0**.
 | `partner.lifetime_hours` | setting | number | Hours lived. |
 | `partner.evolution.hours` | setting | number | Hours since it last changed level. |
 | `partner.evolution.check_hours` | setting | number | Hours from which its level checks for an evolution; -1 if never. |
+| `partner.evolution.hours_left` | setting | number | Hours left until its level checks for an evolution, 0 once due; -1 if never. |
+| `partner.life_short` | setting | yes/no | Its life left is under a day or shorter than the evolution's wait. |
 | `partner.awake.<id>` | setting | number | Its wake-up and sleep hour and minute (status extras). |
 | `partner.favorite_food` | setting | text | The text key of its favorite food's name. |
 | `partner.profile.type` | setting | number | Its type. |
@@ -673,6 +687,7 @@ UI API version: **0.38.0**.
 | `partner_scold` | command | — | Scolds the partner (the care tab). |
 | `language` | option | text | The language, for the text the page lays out by hand. |
 | `status_extras` | option | yes/no | The extras of the status page. |
+| `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life mark. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 | `art_fixes` | option | yes/no | Art fixes. |
 

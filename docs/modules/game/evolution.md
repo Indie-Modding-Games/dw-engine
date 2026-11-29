@@ -82,7 +82,9 @@ The `evolution` section of the ruleset
 [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
 each level, the babies' targets, scoring, fallback, specials (as data rules: target, roll, source forms and
 requirements), virus, fixed items, stat gains, techniques, the rebirth babies and the oddities in `quirks:`.
-`selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`).
+`selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`). `selection` also takes
+`random_eligible`, which the `random_eligible_evolution` option sets: it draws among the qualifying targets
+([Evolution QoL](../apps/game.md#evolution-qol)).
 
 The tables come from the ruleset's manifest (`tables:`): `digimon`, `raise`, `moves`, `evolution` and `item_effects`,
 read with the readers in [`assets`](../engine/assets.md#techniques-and-evolution). `EvolutionTables` resolves the
