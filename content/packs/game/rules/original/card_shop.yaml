@@ -2,8 +2,8 @@
 # openBuyCardMenu, openSellCardMenu; packages/session: CardShop). The prices are those of data/cards (CARD_PRICES by rarity).
 
 # dailyPStatTrigger (script_common.c:1398): each new day fills 6 slots with randomLimit(0x40) + 1, again if
-# card 4 comes up. Its duplicate check compares the slot with itself and never repeats: a card can come up twice
-# (quirk stock_repeats, below).
+# card 4 comes up. Its duplicate check compares the slot with itself (st->smth[i] instead of [j]), so a card can come up
+# twice; dwe rolls a held card again while the range has another.
 stock:
   size: 6
   first: 1
@@ -30,8 +30,3 @@ trade_sound: {map: gias06b, slot: 0, sound: 23}
 # routine 14). Only used by the engine's bulk purchase (option bulk_trades): each extra pack charges this price and draws
 # its cards like a single purchase. Without the key there is no bulk purchase.
 pack_price: 500
-# Quirks of the original (true reproduces the original; another ruleset turns them off).
-quirks:
-  # dailyPStatTrigger compares the slot with itself (st->smth[i] instead of [j]), so a card can fill two
-  # slots on the same day; measured in the original's code on 2026-11-07. false rolls the duplicate again.
-  stock_repeats: true

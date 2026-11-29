@@ -22,8 +22,7 @@ std::vector<std::int32_t> rollCardStock(const CardStockRules& rules, ruleset::Ra
     return stock;
   }
   for (std::int32_t slot = 0; slot < rules.size; ++slot) {
-    // Without the quirk a card already in the stock rolls again, while the span has another.
-    const bool distinct = !rules.repeats && std::cmp_less(stock.size(), good);
+    const bool distinct = std::cmp_less(stock.size(), good);
     std::int32_t card = 0;
     do {
       card = rules.first + random.below(span);
