@@ -1588,7 +1588,7 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
     }
     const glm::vec2 moved = ground(transform.position - start);
     if (npcs_.blocks(start, transform.position, rules_.player.radius) ||
-        playerTouchesOtherPlayer(entity, start, moved)) {
+        touchesOwnPartner(player, start, moved)) {
       transform.position = start;
     }
     transform.yaw = turnToward(transform.yaw, assets::yawOfDirection({facing.x, 0.0F, facing.y}),
@@ -1619,7 +1619,7 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
   const glm::vec3 start = transform.position;
   const glm::vec2 movement = still(ground(assets::forwardOfYaw(transform.yaw)) * distance);
   const glm::vec3 end = start + glm::vec3{movement.x, 0.0F, movement.y};
-  const bool touchesActor = playerTouchesOtherPlayer(entity, start, movement);
+  const bool touchesActor = touchesOwnPartner(player, start, movement);
   if (!stepCollides(collision_, start, movement, rules_.player.radius)) {
     if (!touchesActor && !npcs_.blocks(start, end, rules_.player.radius)) {
       transform.position = end;
@@ -1629,32 +1629,22 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
   const Grace grace = collisionGrace(transform.yaw, distance, [&](glm::vec2 probe) {
     const glm::vec3 probeEnd = start + glm::vec3{probe.x, 0.0F, probe.y};
     return stepCollides(collision_, start, probe, rules_.player.radius) ||
-           playerTouchesOtherPlayer(entity, start, probe) ||
+           touchesOwnPartner(player, start, probe) ||
            npcs_.blocks(start, probeEnd, rules_.player.radius);
   });
   transform.yaw = grace.yaw;
   transform.position += glm::vec3{grace.step.x, 0.0F, grace.step.y};
 }
 
-bool Field::playerTouchesOtherPlayer(scene::Entity entity, glm::vec3 from, glm::vec2 step) const {
-  const GroundSquare moved{.centre = ground(from) + step, .half = rules_.player.radius};
-  const auto overlapsBody = [&](scene::Entity other, float radius) {
-    if (other == entity) {
-      return false;
-    }
-    const GroundSquare square{.centre = ground(world_->registry().get<Transform>(other).position),
-                              .half = radius};
-    return overlaps(moved, square);
-  };
-  if (overlapsBody(player_, rules_.player.radius) ||
-      (entity != player_ && overlapsBody(partner_, rules_.partner.mover.radius))) {
-    return true;
+bool Field::touchesOwnPartner(const PlayerRuntime& player, glm::vec3 from, glm::vec2 step) const {
+  if (!player.fieldPlayer.partner) {
+    return false;
   }
-  return std::ranges::any_of(otherPlayers_, [&](const PlayerRuntime& other) {
-    return overlapsBody(other.fieldPlayer.entity, rules_.player.radius) ||
-           (other.fieldPlayer.partner &&
-            overlapsBody(*other.fieldPlayer.partner, rules_.partner.mover.radius));
-  });
+  const GroundSquare moved{.centre = ground(from) + step, .half = rules_.player.radius};
+  const GroundSquare partner{
+      .centre = ground(world_->registry().get<Transform>(*player.fieldPlayer.partner).position),
+      .half = rules_.partner.mover.radius};
+  return overlaps(moved, partner);
 }
 
 void Field::stepPlayer(const Step& step) {
@@ -1727,15 +1717,7 @@ bool Field::playerTouchesSomeone(glm::vec3 from, glm::vec2 step) const {
   const GroundSquare self{.centre = ground(to), .half = radius};
   const GroundSquare partner{.centre = ground(world_->registry().get<Transform>(partner_).position),
                              .half = rules_.partner.mover.radius};
-  if (squaresOverlap(self, partner)) {
-    return true;
-  }
-  return std::ranges::any_of(otherPlayers_, [&](const PlayerRuntime& player) {
-    const GroundSquare other{
-        .centre = ground(world_->registry().get<Transform>(player.fieldPlayer.entity).position),
-        .half = rules_.player.radius};
-    return squaresOverlap(self, other);
-  });
+  return squaresOverlap(self, partner);
 }
 
 void Field::walkForward(float distance) {
@@ -1748,8 +1730,7 @@ void Field::walkForward(float distance) {
   // 2); the map turns it aside (collisionGrace).
   if (!stepCollides(collision_, start, step, radius)) {
     // anim.c: applyRootMomentum: the whole step, the map tested no more.
-    if (!npcs_.blocks(start, start + glm::vec3{step.x, 0.0F, step.y}, radius) &&
-        (otherPlayers_.empty() || !playerTouchesOtherPlayer(player_, start, step))) {
+    if (!npcs_.blocks(start, start + glm::vec3{step.x, 0.0F, step.y}, radius)) {
       transform.position += glm::vec3{step.x, 0.0F, step.y};
     }
     return;

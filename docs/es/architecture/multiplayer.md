@@ -300,6 +300,11 @@ Todos esos efectos ocurren solo cuando los confirma la simulación del host. El 
 de secuencia, demasiado antiguos o con valores fuera de rango; tras pérdida sostenida el controlador remoto vuelve a
 entrada neutral. No se envía `OwnPose` ni `PoseFix` en esta versión.
 
+**Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
+él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
+privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPC, con los enemigos y con
+las paredes (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+
 ### 5.3 Unirse a una partida
 
 1. El host abre sala: código de 4 letras por el Worker de señalización, igual que el versus.

@@ -694,8 +694,10 @@ private:
   void placeOtherPlayersNearHost();
   [[nodiscard]] bool spotTaken(glm::vec3 spot, PlayerId self) const;
   [[nodiscard]] std::optional<glm::vec3> freeSpotNearHost(PlayerId self) const;
-  [[nodiscard]] bool playerTouchesOtherPlayer(scene::Entity entity, glm::vec3 from,
-                                              glm::vec2 step) const;
+  // In co-op the players and the other players' partners pass through each other (#438): a body
+  // stops only at its own partner.
+  [[nodiscard]] bool touchesOwnPartner(const PlayerRuntime& player, glm::vec3 from,
+                                       glm::vec2 step) const;
   void planPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,
                 glm::vec3 position, glm::vec3 target, bool allowTargetWarp = false);
   glm::vec2 followPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,

@@ -237,6 +237,10 @@ In the first version, **each client moves its own player** and sends the host it
 - Everything else belongs to the host: triggers, tiles, NPCs, story, partners and battle. The client stepping on an exit
   does not change the map until the host decides.
 - Among friends, someone cheating is not a risk that justifies more complexity.
+- **Players do not collide with each other (#438).** A player passes through the other players and their partners, and
+  they through it, in every view: no one can block another by standing in the way, and a hidden body (a guest in a
+  private scene) stops no one. Each player still stops at its own partner, at NPCs, at enemies and at walls
+  (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
 
 Later it can move to full host authority with prediction and reconciliation on the client, without changing the
 rest of the pieces.
