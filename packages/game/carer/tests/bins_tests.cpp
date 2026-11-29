@@ -1,0 +1,72 @@
+#include <dwe/core/json_schema.hpp>
+#include <dwe/core/yaml.hpp>
+#include <dwe/game/carer/bins.hpp>
+
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+namespace {
+
+using dwe::game::carer::parseTrashBins;
+
+std::string readText(const std::filesystem::path& path) {
+  std::ifstream file{path};
+  std::stringstream text;
+  text << file.rdbuf();
+  return text.str();
+}
+
+std::string problemsOf(std::string_view schemaName, const std::string& yaml) {
+  auto tree = dwe::core::parseYaml(readText(std::filesystem::path{DWE_SCHEMA_DIR} / schemaName));
+  REQUIRE(tree.has_value());
+  auto schema = dwe::core::JsonSchema::compile(*tree);
+  REQUIRE(schema.has_value());
+  auto document = dwe::core::parseYaml(yaml);
+  REQUIRE(document.has_value());
+  std::string problems;
+  for (const dwe::core::SchemaProblem& problem : schema->check(*document).problems) {
+    problems +=
+        std::format("{}:{}: {}: {}\n", problem.line, problem.column, problem.path, problem.message);
+  }
+  return problems;
+}
+
+} // namespace
+
+TEST_CASE("the pack's trash bins follow their schema and load") {
+  const std::string pack =
+      readText(std::filesystem::path{DWE_GAME_PACK} / "field" / "trash_bins.yaml");
+  CHECK(problemsOf("field_trash_bins.schema.json", pack).empty());
+  auto bins = parseTrashBins(pack);
+  REQUIRE_MESSAGE(bins, (bins ? std::string{} : bins.error().message));
+  const auto city = dwe::game::carer::cityBins(*bins);
+  CHECK(city == std::vector<std::string>{"city_plaza", "city_jijimon", "city_toilet"});
+  CHECK(std::ranges::all_of(*bins, [](const auto& bin) { return bin.model == "props/trash_bin"; }));
+  const auto plaza = std::ranges::find(*bins, "city_plaza", &dwe::game::carer::TrashBin::id);
+  REQUIRE(plaza != bins->end());
+  CHECK(plaza->on("twna01"));
+  CHECK(plaza->on("twna13"));
+  CHECK_FALSE(plaza->on("twnb01"));
+}
+
+TEST_CASE("a trash bin needs a map, a unique id and an original rotation") {
+  const std::string head = "model: m\nbins:\n";
+  CHECK(parseTrashBins(head + "  - {id: a, maps: [x], position: [50, 50]}\n"));
+  CHECK_FALSE(parseTrashBins(head + "  - {id: a, maps: [], position: [50, 50]}\n"));
+  CHECK_FALSE(parseTrashBins(head + "  - {id: a, maps: [x], position: [50, 50]}\n"
+                                    "  - {id: a, maps: [y], position: [50, 50]}\n"));
+  CHECK_FALSE(parseTrashBins(head + "  - {id: a, maps: [x], position: [50, 50], facing: 4096}\n"));
+  CHECK_FALSE(parseTrashBins(head + "  - {id: a, maps: [x], position: [50, 50], colour: red}\n"));
+}
+
+TEST_CASE("the pack's poop care rules follow their schema") {
+  const std::string pack =
+      readText(std::filesystem::path{DWE_GAME_PACK} / "rules" / "original" / "poop_care.yaml");
+  CHECK(problemsOf("ruleset_poop_care.schema.json", pack).empty());
+}

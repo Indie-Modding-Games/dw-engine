@@ -32,6 +32,8 @@ schemas:
     - field/sprite_characters
   field_extra_toilets:
     - field/extra_toilets
+  field_trash_bins:
+    - field/trash_bins
   field_weather:
     - field/weather
   field_triggers:
@@ -120,6 +122,8 @@ schemas:
     - rules/*/curling
   ruleset_shop_job:
     - rules/*/shop_job
+  ruleset_poop_care:
+    - rules/*/poop_care
   ruleset_movies:
     - rules/*/movies
   ruleset_story_lock:

@@ -162,7 +162,7 @@ def booth():
     return mesh
 
 
-def glb(mesh, texture):
+def glb(mesh, texture, name="toilet_booth", material="booth", generator="scripts/art/make_toilet_booth.py"):
     blobs, views, accessors = [], [], []
 
     def add(data, target=None):
@@ -194,13 +194,13 @@ def glb(mesh, texture):
     index = accessor(mesh.indices, "H", 5123, "SCALAR")
     image = add(texture)
     document = {
-        "asset": {"version": "2.0", "generator": "scripts/art/make_toilet_booth.py"},
+        "asset": {"version": "2.0", "generator": generator},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": "toilet_booth", "mesh": 0}],
+        "nodes": [{"name": name, "mesh": 0}],
         "meshes": [{"primitives": [{"attributes": {"POSITION": position, "NORMAL": normal, "TEXCOORD_0": uv},
                                     "indices": index, "material": 0}]}],
-        "materials": [{"name": "booth", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
+        "materials": [{"name": material, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0},
                                                                  "metallicFactor": 0.0}}],
         "textures": [{"source": 0, "sampler": 0}],
         "samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],

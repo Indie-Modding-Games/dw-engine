@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: poop_care",
+  "description": "rules/<id>/poop_care.yaml: the poop cleanup and the carer score (packages/game/carer, option poop_cleanup): the bag, the points, the levels and their prizes, the clean-day streaks, the rare items and the File City residents' praise.",
+  "type": "object",
+  "required": [
+    "kit",
+    "bag_size",
+    "points",
+    "levels",
+    "streaks",
+    "rare_items",
+    "praise",
+    "achievements"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": [
+        "item"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "description": "An item id of data/items.",
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "prize": {
+      "description": "Fixed items, gifts drawn for the player (each falls back to the next kind when there is none) and happiness for the partner.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "gifts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "missing_card",
+              "evolution_item",
+              "rare_item"
+            ]
+          }
+        },
+        "happiness": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "kit": {
+      "description": "The bag and scoop key item, an id of data/items.",
+      "type": "string"
+    },
+    "bag_size": {
+      "description": "Piles the bag holds until a level changes it.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "points": {
+      "type": "object",
+      "required": [
+        "scoop",
+        "fast_bonus",
+        "fast_within_minutes",
+        "throw",
+        "full_bag_bonus",
+        "left_penalty",
+        "left_penalty_cap"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scoop": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fast_bonus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fast_within_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "throw": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full_bag_bonus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "left_penalty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "left_penalty_cap": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "levels": {
+      "description": "The levels in score order; the first starts at 0.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prize": {
+            "$ref": "#/$defs/prize"
+          },
+          "bag_size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "boolean"
+          },
+          "praise_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "gift_percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "streaks": {
+      "description": "Clean game days in a row and their prize, shortest first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "days",
+          "prize"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "prize": {
+            "$ref": "#/$defs/prize"
+          }
+        }
+      }
+    },
+    "rare_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "praise": {
+      "type": "object",
+      "required": [
+        "reach",
+        "variants",
+        "gifts_per_day",
+        "maps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reach": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "variants": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gifts_per_day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maps": {
+          "description": "The prefixes of the ids of the maps the residents live on.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "achievements": {
+      "type": "object",
+      "required": [
+        "hands_on",
+        "sweeper",
+        "hero",
+        "tidy_days"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hands_on": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sweeper": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hero": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tidy_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
