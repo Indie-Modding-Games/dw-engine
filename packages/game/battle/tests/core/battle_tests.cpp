@@ -776,6 +776,25 @@ TEST_CASE("the flattening's squash scales the body and swaps it for the paper sp
   CHECK(enemy.shown.flat.up == doctest::Approx(1.0F));
 }
 
+TEST_CASE("a fighter back up from a squash takes its own stance, not the weak one") {
+  // BTL_tickStatusEffects shows the weak stance while squashed whatever the HP, and the original
+  // kept it once restored: a healthy fighter stood tired for the rest of the battle.
+  Bench bench{duel(evenStats(1000, 100), evenStats(1000, 100))};
+  BattleContext context = bench.context();
+  Fighter& enemy = bench.fighter(1);
+  enemy.pose = Pose::Squashed;
+  updateShownClips(context);
+  CHECK(enemy.shown.clip == WeakStanceClip);
+  enemy.pose = Pose::Standing;
+  updateShownClips(context);
+  CHECK(enemy.shown.clip == StanceClip);
+  enemy.pose = Pose::Stunned;
+  updateShownClips(context);
+  enemy.pose = Pose::Standing;
+  updateShownClips(context);
+  CHECK(enemy.shown.clip == WeakStanceClip);
+}
+
 TEST_CASE("support moves raise the caster's stats by their percentages") {
   BattleSetup setup = duel(evenStats(1000, 200), evenStats(1000, 100), {"muscle_charge"});
   Battle battle = startBattle(setup, 3);
