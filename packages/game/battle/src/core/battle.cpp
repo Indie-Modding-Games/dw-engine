@@ -299,12 +299,13 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   if (setup.condition.sick || setup.condition.injured) {
     applySicknessPenalty(fighter, rules);
   }
-  state.commands.menu = buildMenu(rules, fighter, setup.scripted, versus);
+  const bool versusMenus = versus && !setup.versus->duel;
+  state.commands.menu = buildMenu(rules, fighter, setup.scripted, versusMenus);
   state.commands.savedChargeMode = fighter.chargeMode;
   if (versus) {
     const Fighter& rival = state.fighters.at(RivalId);
     state.rival = VersusRival{.commands = {}, .discipline = setup.versus->rivalDiscipline};
-    state.rival->commands.menu = buildMenu(rules, rival, false, true);
+    state.rival->commands.menu = buildMenu(rules, rival, setup.scripted, versusMenus);
     state.rival->commands.savedChargeMode = rival.chargeMode;
   }
   state.frame = FirstFrame;
@@ -438,6 +439,10 @@ core::Result<void> Battle::command(Command command, FighterId side) {
     return core::fail(std::string{messages::CommandNotInMenu});
   }
   if (state_.remainingOthers(side).empty()) {
+    return {};
+  }
+  if (command == Command::Flee && setup_.versus && setup_.versus->duel) {
+    concede(side);
     return {};
   }
   if (command == Command::Flee) {
@@ -589,6 +594,13 @@ void Battle::runOutClock(std::optional<bool> partnerWins) {
     lose(partner, enemyLost - partnerLost + Margin);
   }
   state_.matchClock->seconds = 0;
+}
+
+void Battle::concede(FighterId side) {
+  if (result_ || !state_.rival || (side != PartnerId && side != RivalId)) {
+    return;
+  }
+  finish(side == PartnerId ? Outcome::Defeat : Outcome::Victory);
 }
 
 void Battle::pressFinisherCharge() {
@@ -908,9 +920,16 @@ bool Battle::endMatch() {
   if (clock.seconds != 0 || partner.defeated() || state_.livingEnemies() == 0) {
     return false;
   }
-  // STD_DAMAGE: the HP each side lost since the match started.
-  const std::int32_t partnerDamage = clock.partnerStartHp - partner.hp;
-  const std::int32_t enemyDamage = clock.enemyStartHp - state_.fighters.at(1).hp;
+  // STD_DAMAGE: the HP each side lost since the match started; a duel compares the share of HP
+  // each side has left.
+  const Fighter& enemy = state_.fighters.at(1);
+  const bool duel = setup_.versus && setup_.versus->duel;
+  const std::int64_t partnerDamage =
+      duel ? static_cast<std::int64_t>(enemy.hp) * std::max(partner.stats.maxHp, 1)
+           : clock.partnerStartHp - partner.hp;
+  const std::int64_t enemyDamage =
+      duel ? static_cast<std::int64_t>(partner.hp) * std::max(enemy.stats.maxHp, 1)
+           : clock.enemyStartHp - enemy.hp;
   if (partnerDamage == enemyDamage) {
     finish(Outcome::Defeat, true);
   } else {
