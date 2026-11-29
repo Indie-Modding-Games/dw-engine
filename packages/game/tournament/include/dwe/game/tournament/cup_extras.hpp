@@ -85,9 +85,9 @@ struct TournamentMedalFacts {
   std::function<std::int32_t(std::int32_t)> cardCopies;
   std::function<bool(std::int32_t)> hasMedal;
 };
-// The result (0 to cupGroups.size() + 1), or none. Like the original only the first condition
-// that holds counts: when its medal is held already there is none, even if a later one holds.
-// `medalIds` is data/tournaments' medal_ids (TOURNAMENT_MEDAL_IDS) by result.
+// The result (0 to cupGroups.size() + 1), or none: the first condition that holds and whose medal
+// is not held yet (the original stops at the first condition that holds, so a held medal hid the
+// later ones). `medalIds` is data/tournaments' medal_ids (TOURNAMENT_MEDAL_IDS) by result.
 [[nodiscard]] std::optional<std::int32_t> tournamentMedal(const TournamentMedalRules& rules,
                                                           std::span<const std::int32_t> medalIds,
                                                           const TournamentMedalFacts& facts);
