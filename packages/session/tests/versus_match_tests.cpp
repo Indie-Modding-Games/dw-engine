@@ -11,8 +11,11 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -197,6 +200,9 @@ TEST_CASE("a whole versus series between two machines over a bad link plays the 
   run(20);
   REQUIRE(host.link().phase() == LinkPhase::Playing);
   std::int32_t battles = 0;
+  // Each played tick comes back as its own entry, so a catch-up after a stall is several entries.
+  bool ticksMatchFrames = true;
+  std::size_t largestBurst = 0;
   // Three battles of at most 99 seconds and their ends, at a frame a tick.
   for (std::int64_t frame = 0; frame < 9000 && host.link().phase() == LinkPhase::Playing; ++frame) {
     for (VersusSeries* side : {&host, &guest}) {
@@ -210,7 +216,17 @@ TEST_CASE("a whole versus series between two machines over a bad link plays the 
           side->command(dwe::session::versusCommandOf(input));
         }
       }
-      (void)side->frame();
+      const Battle* before = side->battle();
+      const std::int64_t frameBefore = before != nullptr ? before->state().frame : 0;
+      const std::vector<dwe::game::battle::BattleEvents> ticks = side->frame();
+      if (before != nullptr) {
+        // The step that ends the battle plays no frame.
+        const std::int64_t played = before->state().frame - frameBefore;
+        ticksMatchFrames =
+            ticksMatchFrames && (played == std::ssize(ticks) ||
+                                 (before->finished() && played + 1 == std::ssize(ticks)));
+      }
+      largestBurst = std::max(largestBurst, ticks.size());
     }
     run(1);
   }
@@ -218,6 +234,8 @@ TEST_CASE("a whole versus series between two machines over a bad link plays the 
   INFO("host failure ", static_cast<int>(host.link().failure()), ", guest failure ",
        static_cast<int>(guest.link().failure()));
   CHECK(battles == 3);
+  CHECK(ticksMatchFrames);
+  CHECK(largestBurst > 1);
   CHECK(host.link().phase() == LinkPhase::Finished);
   CHECK(guest.link().phase() == LinkPhase::Finished);
   CHECK(host.link().series().results() == guest.link().series().results());

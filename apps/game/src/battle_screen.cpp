@@ -221,9 +221,12 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   if (visiting_) {
     desc_.session->keepPartnerSounds(battle_->state().partner().combatant.species);
   }
-  if (game::story::SoundPort* sound = desc_.session->sound();
-      sound != nullptr && desc_.files != nullptr) {
-    effects_.emplace(*desc_.files, *sound);
+  if (desc_.files != nullptr) {
+    if (game::story::SoundPort* sound = desc_.session->sound(); sound != nullptr) {
+      effects_.emplace(*desc_.files, *sound);
+    } else {
+      effects_.emplace(*desc_.files);
+    }
     effects_->setBodies(*bodies_);
     effects_->useRolls(battle_->originalRolls(), &battle_->hitParticles());
   }

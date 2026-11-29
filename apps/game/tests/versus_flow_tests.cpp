@@ -242,7 +242,7 @@ public:
     shown = &battle;
   }
   void battleFrame(const dwe::game::battle::Battle& battle,
-                   const dwe::game::battle::BattleEvents& /*events*/) override {
+                   std::span<const dwe::game::battle::BattleEvents> /*ticks*/) override {
     framesWhilePresenting += presentLeft > 0 ? 1 : 0;
     if (&battle == shown && battle.state().frame != lastFrame) {
       lastFrame = battle.state().frame;

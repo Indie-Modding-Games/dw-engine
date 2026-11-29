@@ -60,6 +60,8 @@ std::optional<assets::EffectScript> readMoveEffect(const assets::VirtualFileSyst
 BattleEffects::BattleEffects(const assets::VirtualFileSystem& files, game::story::SoundPort& sound)
     : files_(&files), sound_(&sound) {}
 
+BattleEffects::BattleEffects(const assets::VirtualFileSystem& files) : files_(&files) {}
+
 void BattleEffects::frame(const game::battle::BattleEvents& events,
                           const game::battle::MoveCatalog& moves) {
   using game::battle::EventKind;
@@ -162,17 +164,24 @@ const std::string& BattleEffects::moveOf(std::size_t slot) const {
 void BattleEffects::Sounds::play(std::size_t slot, std::int32_t sound) {
   core::logDebug("[port:audio] BTL_playEFESound (battle_effect.c:4006): move={} sound={}",
                  owner_->moveOf(slot), sound);
-  owner_->sound_->playSound(EffectSoundSlot, sound);
+  if (owner_->sound_ != nullptr) {
+    owner_->sound_->playSound(EffectSoundSlot, sound);
+  }
 }
 
 std::optional<std::int64_t> BattleEffects::Sounds::playHeld(std::size_t slot, std::int32_t sound) {
   core::logDebug("[port:audio] BTL_playEFESound (battle_effect.c:4006): move={} sound={} held",
                  owner_->moveOf(slot), sound);
+  if (owner_->sound_ == nullptr) {
+    return std::nullopt;
+  }
   return owner_->sound_->playHeldSound(EffectSoundSlot, sound);
 }
 
 void BattleEffects::Sounds::stop(std::int64_t voice) {
-  owner_->sound_->stopHeldSound(voice);
+  if (owner_->sound_ != nullptr) {
+    owner_->sound_->stopHeldSound(voice);
+  }
 }
 
 } // namespace dwe::session

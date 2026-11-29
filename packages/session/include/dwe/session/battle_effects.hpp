@@ -38,6 +38,8 @@ class BattleEffects {
 public:
   // Both must outlive this.
   BattleEffects(const assets::VirtualFileSystem& files, game::story::SoundPort& sound);
+  // Without a sound port (no audio device): the effects run and draw, silent.
+  explicit BattleEffects(const assets::VirtualFileSystem& files);
 
   // One battle frame: its events, then the effects' step.
   void frame(const game::battle::BattleEvents& events, const game::battle::MoveCatalog& moves);
@@ -89,7 +91,7 @@ private:
   void removeEffect(game::battle::FighterId fighter);
 
   const assets::VirtualFileSystem* files_;
-  game::story::SoundPort* sound_;
+  game::story::SoundPort* sound_ = nullptr;
   Sounds sounds_{*this};
   game::battle::EffectRunner runner_{sounds_};
   // Each move's script as read from the packs, and the slot of each fighter's copy of it.
