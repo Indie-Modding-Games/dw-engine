@@ -3368,12 +3368,16 @@ int runGame(const Options& requested) {
           } else if (coopHostWorld) {
             core::logInfo("coop: the host goes to player {} on {}", *goTo, target->pose->mapId);
             play->scene().moveCoopSelf(target->pose->mapId, std::nullopt,
-                                       coopSpawnOf(*target->pose));
+                                       coopSpawnOf(*target->pose), false, true);
           } else if (auto sent = coopPeers.front().bridge->send(
                          game::coop::Message{game::coop::TravelAsk{.to = *goTo}});
                      !sent) {
             core::logWarning("coop: could not ask the host to go to player {}: {}", *goTo,
                              sent.error().message);
+          } else if (const auto there = std::ranges::find(coopRoster->players, *goTo,
+                                                          &game::coop::RosterEntry::id);
+                     there != coopRoster->players.end()) {
+            coopGuestWorld->askedToGo(there->mapId);
           }
         }
       }

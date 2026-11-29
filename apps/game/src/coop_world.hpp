@@ -243,12 +243,17 @@ public:
   // Where the host put this guest's player and the field has yet to take it: on this map a place,
   // on another a map change that arrives at the host's spot (FieldScene::moveCoopSelf). `reload`:
   // the host reloaded the group's map (a script's warp reset the room), so this game reloads too.
+  // `beside`: the spot is the player this one goes to, so it stands next to it.
   struct Move {
     std::string map;
     std::optional<std::int32_t> exit;
     assets::SpawnPoint at;
     bool reload = false;
+    bool beside = false;
   };
+  // «Go to» (#450) asked the host for a player on map `mapId`: the host's next correction there
+  // is that player's spot.
+  void askedToGo(std::string mapId) { goingTo_ = std::move(mapId); }
   // Before the guest's field tick, with the field and whether it still goes to the map the last
   // move asked for, or its own death holds it on its wake map: the move to make now, if any. Once
   // the player stands where the host said, the reports carry that correction's epoch. Waits
@@ -334,6 +339,8 @@ private:
 
   game::coop::PlayerId self_;
   bool fighting_ = false;
+  std::optional<std::string> goingTo_;
+  bool pendingBeside_ = false;
   game::coop::WorldReplica replica_;
   CoopStoryBaseline facts_;
   CoopGroundMirror ground_;

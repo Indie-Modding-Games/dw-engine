@@ -209,7 +209,7 @@ combate.
   con un punto y su nombre, en rojo y con «en combate» (`world_map.fighting`) mientras ese jugador combate.
 - **«Ir con {name}» (F5).** En el mismo mapa de la isla, las flechas eligen un jugador con el que este puede ir ahora
   (un aro alrededor de su punto y «{confirmar} Ir con {name}» debajo, `world_map.go_to`) y confirmar, o un clic en el
-  marcador, lleva allí: un cambio de mapa al mapa y sitio de ese jugador, solo desde el campo libre y a un mapa de grupo
+  marcador, lleva allí: un cambio de mapa al mapa de ese jugador, a su lado, solo desde el campo libre y a un mapa de grupo
   solo con el anfitrión allí. Uno rechazado dice `online.coop.go_to_closed` (§14).
 
 ## 9. Fases
@@ -403,7 +403,11 @@ guía).
   guarda para `takeCoopGoTo`. El anfitrión va él mismo (`FieldScene::moveCoopSelf` a la pose más nueva de ese
   jugador); un invitado manda `TravelAsk` y el anfitrión, tras revisar las mismas reglas con sus propios registros (el
   que pide informa de campo libre y no tiene un traslado pendiente), lo pone allí con una corrección
-  (`CoopHostWorld::travel`). Un rechazo muestra `online.coop.go_to_closed`.
+  (`CoopHostWorld::travel`). Un rechazo muestra `online.coop.go_to_closed`. En los dos casos la partida que llega se
+  pone al lado de ese jugador, no encima: el sitio libre más cercano a un ancho de jugador y un paso, primero a sus
+  lados, sin pared en medio, mirándolo (`Field::spotBeside`), y el compañero detrás. Un invitado sabe que una corrección
+  es esa porque cae en el mapa que pidió (`CoopGuestWorld::askedToGo`); el anfitrión toma sus estados desde allí como
+  en cualquier llegada.
 - **Traslados a otro mapa.** Un asiento o un «Ir con» ponen el paradero del invitado en el mapa nuevo al momento y lo
   mantienen allí hasta que sus estados llevan la época de la corrección, así que lo que aún informa desde el mapa viejo
   de camino nunca devuelve un cuerpo al campo del anfitrión (`CoopHostWorld::moveTo`).
@@ -429,4 +433,6 @@ retenido, un mapa de grupo y el mapa del anfitrión; «Ir con» según las regla
 un traslado pendiente, al anfitrión, juntos), `apps/game/tests/coop_roam_tests.cpp` (`coopTravelOpen`),
 `apps/game/tests/coop_world_state_tests.cpp` (un tirón de la partida del guía o de la del anfitrión no le quita el
 puesto), `apps/game/tests/coop_lead_battles_tests.cpp` (lo que llega tras un tirón cuenta antes que el silencio),
-`apps/game/tests/coop_gameplay_bridge_tests.cpp` (un `TravelAsk` llega al mundo del anfitrión).
+`apps/game/tests/coop_gameplay_bridge_tests.cpp` (un `TravelAsk` llega al mundo del anfitrión),
+`packages/game/field/tests/field_tests.cpp` y `apps/game/tests/coop_world_tests.cpp` (llegar al lado del jugador, de su
+lado de una pared, y solo tras un «Ir con»).

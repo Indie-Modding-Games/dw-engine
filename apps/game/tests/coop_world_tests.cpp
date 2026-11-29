@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -357,6 +358,58 @@ TEST_CASE("a guest follows the host's corrections and reports with their epoch")
   REQUIRE(arrived);
   CHECK(arrived->mapId == "next");
   CHECK(arrived->epoch == 2);
+}
+
+TEST_CASE("a guest that asked «Go to» lands beside the other player, not on it (#450)") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+  CoopGuestWorld guest{coop::GuestPlayerId};
+  const auto correction = [](std::uint16_t epoch, std::string map) {
+    return coop::PlayerCorrection{.player = coop::GuestPlayerId,
+                                  .epoch = epoch,
+                                  .mapId = std::move(map),
+                                  .exit = std::nullopt,
+                                  .x = 400,
+                                  .y = 0,
+                                  .z = -200,
+                                  .yaw = 0};
+  };
+  guest.receive(correction(1, "room"));
+  const auto first = guest.apply(field, false);
+  REQUIRE(first);
+  CHECK_FALSE(first->beside);
+  field.placeAt(field.playerEntity(), first->at.position, first->at.yaw);
+  CHECK_FALSE(guest.apply(field, false));
+
+  // Asked for a player on "next": the host's correction there is that player's spot.
+  guest.askedToGo("next");
+  guest.receive(correction(2, "next"));
+  for (std::uint32_t tick = 0; tick < CoopGuestWorld::ZoneLeadTicks; ++tick) {
+    REQUIRE_FALSE(guest.apply(field, false));
+  }
+  const auto change = guest.apply(field, false);
+  REQUIRE(change);
+  CHECK(change->map == "next");
+  CHECK(change->beside);
+  field.enterMapAt(roomMap("next"), change->at);
+  const dwe::assets::SpawnPoint spot = field.spotBeside(change->at);
+  field.placePlayerWithPartner(spot);
+  CHECK(glm::distance(field.player().position, change->at.position) >
+        field.rules().player.radius * 2.0F);
+  // Arrived beside it: no move back onto that player's spot, and the reports carry the epoch.
+  CHECK_FALSE(guest.apply(field, false));
+  const auto state = guest.report(field, false, 6);
+  REQUIRE(state);
+  CHECK(state->epoch == 2);
+  CHECK(std::abs(static_cast<float>(state->x) - spot.position.x) <= 1.0F);
+
+  // A correction to another map than the one asked for is a plain one.
+  guest.askedToGo("far");
+  guest.receive(correction(3, "next"));
+  const auto plain = guest.apply(field, false);
+  REQUIRE(plain);
+  CHECK_FALSE(plain->beside);
 }
 
 TEST_CASE("a room the host's warp reset is loaded again by the guest, not kept as it was") {

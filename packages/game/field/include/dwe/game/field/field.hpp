@@ -620,6 +620,10 @@ public:
   void placeAt(scene::Entity entity, glm::vec3 position, float yaw);
   // Moves the player and its partner next to it as a map entry does; a scripted partner stays.
   void placePlayerWithPartner(assets::SpawnPoint spot);
+  // Where the player stands beside someone at `at` (co-op «Go to», #450): the nearest free spot
+  // clear of that one, its sides first, reached from `at` without a wall between, facing it; `at`
+  // itself if there is none. The partner then comes along as on any placement.
+  [[nodiscard]] assets::SpawnPoint spotBeside(assets::SpawnPoint at) const;
   // The release rule now, the engine's (the original has none): the partner in a wall cell or deep
   // in another's collision square (overlaps), or the player in a wall cell, goes to the nearest
   // spot where it fits on the grid, touches nobody, reaches from where it stood and warps nothing.

@@ -816,9 +816,10 @@ public:
   // A co-op guest's own player, put where the host says (a PlayerCorrection, #354): on this map at
   // once; on another through a map change that arrives at `at` (the exit, if any, is the one the
   // host came in by, for the change's look; the place is `at` either way). `reload` loads this map
-  // again too (a script's warp reset the room on the host).
+  // again too (a script's warp reset the room on the host); `beside` stands next to whoever is at
+  // `at` instead (Field::spotBeside, «Go to»).
   void moveCoopSelf(const std::string& mapId, std::optional<std::int32_t> exit,
-                    assets::SpawnPoint at, bool reload = false);
+                    assets::SpawnPoint at, bool reload = false, bool beside = false);
   // Whether the field still goes to the map moveCoopSelf asked for.
   [[nodiscard]] bool movingCoopSelf() const { return coopArrival_.has_value(); }
   // The other players this scene draws, by id (field bodies on the host, presented ones on a
@@ -1361,6 +1362,7 @@ private:
   struct CoopArrival {
     std::string map;
     assets::SpawnPoint at;
+    bool beside = false;
   };
   std::optional<CoopArrival> coopArrival_;
   // The field rules' partner mover, for a partner loaded again with another species' model.

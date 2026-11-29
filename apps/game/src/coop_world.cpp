@@ -556,6 +556,8 @@ void CoopGuestWorld::receive(const coop::Message& message) {
   if (const auto* correction = std::get_if<coop::PlayerCorrection>(&message)) {
     if (correction->player == self_) {
       pending_ = *correction;
+      pendingBeside_ = goingTo_ == correction->mapId;
+      goingTo_.reset();
     }
   } else if (const auto* roster = std::get_if<coop::Roster>(&message)) {
     if (!roster_ || coop::sequenceNewer(roster->revision, roster_->revision)) {
@@ -593,7 +595,8 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
             .at = {.position = {static_cast<float>(correction.x), static_cast<float>(correction.y),
                                 static_cast<float>(correction.z)},
                    .yaw = static_cast<float>(correction.yaw) * (std::numbers::pi_v<float> * 2.0F) /
-                          65536.0F}};
+                          65536.0F},
+            .beside = pendingBeside_};
   if (field.mapChangePending() || moving) {
     // On its way (the host's move, or one of the guest's own story): wait for the arrival.
     return std::nullopt;
@@ -614,9 +617,10 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
     epoch_ = correction.epoch;
     placedOn_ = correction.mapId;
     pending_.reset();
+    pendingBeside_ = false;
     asked_ = false;
     zoneLead_.reset();
-    if (field.mapId() == move.map &&
+    if (!move.beside && field.mapId() == move.map &&
         glm::distance(field.player().position, move.at.position) > 1.0F) {
       return move;
     }

@@ -18,7 +18,7 @@ namespace coop = game::coop;
 
 void applyCoopMove(FieldScene& scene, CoopGuestWorld& guest, bool ownDeath) {
   if (auto move = guest.apply(scene.field(), scene.movingCoopSelf() || ownDeath)) {
-    scene.moveCoopSelf(move->map, move->exit, move->at, move->reload);
+    scene.moveCoopSelf(move->map, move->exit, move->at, move->reload, move->beside);
   }
 }
 

@@ -196,7 +196,7 @@ datagram), only while that battle runs.
   red with «fighting» (`world_map.fighting`) while that player fights.
 - **«Go to {name}» (F5).** On the same island map, the arrows pick a player this one may go to now (a ring round its
   dot and «{confirm} Go to {name}» under it, `world_map.go_to`) and confirm, or a click on the marker, travels there:
-  a map change to that player's map and place, only from a free field and into a group map only with the host there.
+  a map change to that player's map, beside it, only from a free field and into a group map only with the host there.
   A refused one says `online.coop.go_to_closed` (§14).
 
 ## 9. Phases
@@ -378,7 +378,10 @@ back, the relay only in free roam, a lost lead, refusal of an ask, guests that l
   it for `takeCoopGoTo`. The host goes there itself (`FieldScene::moveCoopSelf` to that player's newest pose); a guest
   sends `TravelAsk` and the host, after checking the same rules against its own records (the asker reports a free
   field, no move of its is pending), puts it there with a correction (`CoopHostWorld::travel`). A refusal shows
-  `online.coop.go_to_closed`.
+  `online.coop.go_to_closed`. Either way the arriving game stands beside that player, not on it: the nearest free spot
+  a player's width and a step away, its sides first, with no wall between, facing it (`Field::spotBeside`), and the
+  partner after it. A guest knows a correction is that one because it lands on the map it asked for
+  (`CoopGuestWorld::askedToGo`); the host takes its states from there as from any arrival.
 - **Moves to another map.** A seat or a «Go to» sets the guest's whereabouts to the new map at once and keeps them
   there until its states carry the correction's epoch, so what it still reports from the old map on its way never
   puts a body back in the host's field (`CoopHostWorld::moveTo`).
@@ -401,4 +404,6 @@ Tests: `packages/game/coop/tests/protocol_tests.cpp` (`TravelAsk` round trip and
 map and the host's map; «Go to» by the rules: self, group map, fighting, a pending move, to the host, together),
 `apps/game/tests/coop_roam_tests.cpp` (`coopTravelOpen`), `apps/game/tests/coop_world_state_tests.cpp` (a hitch of the
 lead's game or of the host's own keeps the lead), `apps/game/tests/coop_lead_battles_tests.cpp` (word behind a hitch
-counts before the quiet), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (a `TravelAsk` reaches the host's world).
+counts before the quiet), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (a `TravelAsk` reaches the host's world),
+`packages/game/field/tests/field_tests.cpp` and `apps/game/tests/coop_world_tests.cpp` (landing beside the player, on
+its side of a wall, and only after a «Go to»).
