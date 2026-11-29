@@ -303,10 +303,7 @@ void Partner::setSleepTimes(std::int32_t hour) {
   if (young()) {
     const std::int32_t base =
         species_->level == Level::Baby ? rules.babyAwakeHours : rules.inTrainingAwakeHours;
-    // The original rolls randomLimit(1), always 0 (the quirk young_sleep_without_variation).
-    const std::int32_t variation =
-        care().quirks.youngSleepWithoutVariation ? 1 : rules.youngAwakeVariationHours + 1;
-    const std::int32_t awake = base + random_.below(variation);
+    const std::int32_t awake = base + random_.below(rules.youngAwakeVariationHours + 1);
     sleep.sleepyHour = (hour + awake) % constants::HoursPerDay;
     sleep.sleepyMinute = 0;
     sleep.wakeHour = (sleep.sleepyHour + pattern.asleepHours) % constants::HoursPerDay;

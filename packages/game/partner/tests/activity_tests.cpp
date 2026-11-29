@@ -31,21 +31,18 @@ BattleConsequences wonBattle(bool hourCrossed) {
 
 } // namespace
 
-TEST_CASE("care.md battles: a battle across midnight adds no day of age in the original") {
+TEST_CASE("care.md battles: a battle across midnight adds a day of age and an evolution hour") {
+  // The original's advanceBattleTime adds neither.
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
   raising.skipTo(23, 50);
+  const std::int32_t hours = raising.state().evolution.hours;
   raising.partner().applyBattle(wonBattle(true), raising.clock());
   CHECK(raising.clock().time().hour == 0);
-  CHECK(raising.state().life.age == 0);
+  CHECK(raising.state().life.age == 1);
+  CHECK(raising.state().evolution.hours == hours + 1);
   CHECK(has(raising.partner().takeEvents(), EventKind::NewDay));
-
-  original.set("care", "quirks.battle_midnight_skips_age", "false");
-  Raising fixed(original.rules());
-  fixed.skipTo(23, 50);
-  fixed.partner().applyBattle(wonBattle(true), fixed.clock());
-  CHECK(fixed.state().life.age == 1);
 }
 
 TEST_CASE(
@@ -136,8 +133,8 @@ TEST_CASE("care.md rest: a skip across midnight ages the partner") {
   CHECK(has(raising.partner().takeEvents(), EventKind::NewDay));
 }
 
-TEST_CASE(
-    "care.md rest: a skipped hunger window counts its care mistake, and again when it closes") {
+TEST_CASE("care.md rest: a skipped hunger window counts its care mistake once, when it closes") {
+  // The original's skipHours counts it too, so it counts twice.
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
@@ -148,60 +145,32 @@ TEST_CASE(
   raising.playFrames(1);
   REQUIRE(raising.state().conditions.has(Condition::Hungry));
   raising.partner().skipHours(2, raising.clock());
+  CHECK(raising.state().evolution.careMistakes == 0);
   raising.edit([](PartnerState& state) { state.hunger.energy = 0; });
   raising.playFrames(1);
-  CHECK(raising.state().evolution.careMistakes == 2);
-
-  original.set("care", "quirks.skipped_hunger_window_counts_twice", "false");
-  Raising fixed(original.rules());
-  fixed.quiet();
-  fixed.edit([](PartnerState& state) {
-    state.hunger.foodLevel = 0;
-    state.hunger.energy = 0;
-  });
-  fixed.playFrames(1);
-  fixed.partner().skipHours(2, fixed.clock());
-  fixed.edit([](PartnerState& state) { state.hunger.energy = 0; });
-  fixed.playFrames(1);
-  CHECK(fixed.state().evolution.careMistakes == 1);
+  CHECK(raising.state().evolution.careMistakes == 1);
 }
 
-TEST_CASE("care.md rest: a sick partner's skipped hours add sickness rolls in the original") {
+TEST_CASE("care.md rest: a sick partner's skipped hours add sick hours, not sickness rolls") {
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.edit([](PartnerState& state) { state.conditions.set(Condition::Sick); });
+  const std::int32_t sick = raising.state().health.sickHours;
   raising.partner().skipHours(3, raising.clock());
-  CHECK(raising.state().health.sicknessTries == 3);
-  original.set("care", "quirks.skipped_hours_add_sickness_tries", "false");
-  Raising fixed(original.rules());
-  fixed.edit([](PartnerState& state) { state.conditions.set(Condition::Sick); });
-  fixed.partner().skipHours(3, fixed.clock());
-  CHECK(fixed.state().health.sicknessTries == 0);
+  CHECK(raising.state().health.sicknessTries == 0);
+  CHECK(raising.state().health.sickHours == sick + 3);
 }
 
-TEST_CASE("care.md rest: in the original, skipped hours check the unhappiness only at midnight") {
-  // Happiness 30 loses (30 - 80) / -50 + 1 = 2 hours of life at each check.
+TEST_CASE("care.md rest: skipped hours lose unhappy lifetime once per four-hour mark crossed") {
+  // Happiness 30 loses (30 - 80) / -50 + 1 = 2 hours of life at each check. The original only
+  // checks (HOUR + hours % 4) == 0, at midnight.
   const auto unhappy = [](PartnerState& state) { state.mood.happiness = 30; };
   OriginalRuleset original;
-  Raising raising(original.rules());
-  raising.quiet();
-  raising.edit(unhappy);
-  // From 8:00, nine hours cross 12:00 and 16:00, but (8 + 9 % 4) is not 0.
-  std::int32_t before = raising.state().life.remainingLifetime;
-  raising.partner().skipHours(9, raising.clock());
-  CHECK(raising.state().life.remainingLifetime == before - 9);
-  // From midnight, eight hours: one check, although they cross two multiples of four.
-  raising.skipTo(0, 0);
-  before = raising.state().life.remainingLifetime;
-  raising.partner().skipHours(8, raising.clock());
-  CHECK(raising.state().life.remainingLifetime == before - 8 - 2);
-
-  original.set("care", "quirks.skipped_hours_unhappiness_only_at_midnight", "false");
   Raising fixed(original.rules());
   fixed.quiet();
   fixed.edit(unhappy);
   // From 8:00, nine hours cross 12:00 and 16:00: two checks.
-  before = fixed.state().life.remainingLifetime;
+  std::int32_t before = fixed.state().life.remainingLifetime;
   fixed.partner().skipHours(9, fixed.clock());
   CHECK(fixed.state().life.remainingLifetime == before - 9 - 4);
   // From midnight, three hours cross none.

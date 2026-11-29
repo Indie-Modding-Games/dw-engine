@@ -275,7 +275,7 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
   if (const auto* place = training.findPlace(course.place);
       place != nullptr && desc_.story != nullptr) {
     if (const auto* trained = place->findCourse(course.gains); trained != nullptr) {
-      const auto flag = training.upgradeFlags[training.multiplierStat(*trained)];
+      const auto flag = training.upgradeFlags[trained->aptitude];
       const auto set = desc_.story->state().trigger(flag);
       upgraded = set && *set;
     }

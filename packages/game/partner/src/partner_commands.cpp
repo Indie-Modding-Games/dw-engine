@@ -40,9 +40,7 @@ void Partner::applyFood(const FoodEffect& food) {
   state_.mood.discipline = std::min(state_.mood.discipline + food.discipline, limits.disciplineMax);
   state_.weight = std::clamp(state_.weight + food.weight, limits.weightMin, limits.weightMax);
   --state_.toilet.poopLevel;
-  // Every food sets the training boost, so one without a boost ends the one running
-  // (food_clears_training_boost).
-  if (care().quirks.foodClearsTrainingBoost || food.boost.hours > 0) {
+  if (food.boost.hours > 0) {
     state_.training.boost = {.stats = food.boost.stats,
                              .value = food.boost.value,
                              .frames =
@@ -153,8 +151,7 @@ void Partner::sleep(ruleset::GameClock& clock, const SleepContext& context) {
   const ruleset::ClockAdvance advance =
       clock.jumpTo(state_.sleep.wakeHour, state_.sleep.wakeMinute);
   addDays(advance.days, true);
-  state_.evolution.hours +=
-      care().quirks.sleepAddsDefaultHoursToEvolution ? state_.sleep.asleepHours : hoursSlept;
+  state_.evolution.hours += hoursSlept;
   spendLifetime(hoursSlept);
   const ruleset::GameTime after = clock.time();
   wakeUp(after.hour, after.minute, hoursSlept);
@@ -213,11 +210,7 @@ void Partner::regenerateWhileAsleep(std::int32_t hour, std::int32_t minute,
 void Partner::wakeUp(std::int32_t hour, std::int32_t minute, std::int32_t hoursSlept) {
   scheduleNextSleep();
   const bool wasHungry = state_.conditions.has(Condition::Hungry);
-  // The original searches on from the meal hour set before sleeping (wake_searches_from_last_meal);
-  // searching from the wake hour is the same search with that hour as the last meal.
-  if (!care().quirks.wakeSearchesFromLastMeal) {
-    state_.hunger.nextHungerHour = hour;
-  }
+  state_.hunger.nextHungerHour = hour;
   setFoodTimer(hour, minute);
   state_.hunger.windowSteps = 0;
   state_.conditions.clear(Condition::Hungry);
@@ -234,8 +227,7 @@ void Partner::wakeUp(std::int32_t hour, std::int32_t minute, std::int32_t hoursS
     state_.toilet.urgeFrames = constants::NoUrge;
     state_.toilet.wildPoopDue = false;
   }
-  // The original clears the hunger before it checks it (sleeping_hungry_keeps_weight).
-  if (wasHungry && !care().quirks.sleepingHungryKeepsWeight) {
+  if (wasHungry) {
     state_.weight -= care().sleep.hungryWeightLoss;
   }
   if (state_.conditions.has(Condition::Sick)) {

@@ -61,10 +61,6 @@ struct TrainingPlace {
   [[nodiscard]] const TrainingCourse* findCourse(std::string_view course) const;
 };
 
-struct TrainingQuirks {
-  bool brainTrainingUsesMpAptitude = true;
-};
-
 struct TrainingRules {
   std::array<std::array<std::int32_t, AptitudeTierCount>, StatCount> aptitudeTenths{};
   std::array<std::int32_t, LevelCount> levelTenths{};
@@ -85,13 +81,9 @@ struct TrainingRules {
   std::int32_t overworkDiscipline = 0;
   std::string gainFormula;
   std::vector<TrainingPlace> places;
-  TrainingQuirks quirks;
 
   // The place with this id, or nullptr.
   [[nodiscard]] const TrainingPlace* findPlace(std::string_view place) const;
-
-  // The stat whose multiplier a course uses, after the quirks.
-  [[nodiscard]] Stat multiplierStat(const TrainingCourse& course) const;
 };
 
 // Reads the training section; errors name the file, line and column.

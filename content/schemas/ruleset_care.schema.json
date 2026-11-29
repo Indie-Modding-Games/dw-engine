@@ -788,51 +788,11 @@
     "quirks": {
       "type": "object",
       "required": [
-        "sleeping_hungry_keeps_weight",
-        "sleep_adds_default_hours_to_evolution",
-        "sickness_chance_wraps",
-        "young_sleep_without_variation",
-        "battle_midnight_skips_age",
-        "toilet_doubles_poop_interval",
-        "food_clears_training_boost",
-        "skipped_hunger_window_counts_twice",
-        "skipped_hours_add_sickness_tries",
-        "skipped_hours_unhappiness_only_at_midnight",
-        "wake_searches_from_last_meal"
+        "toilet_doubles_poop_interval"
       ],
       "additionalProperties": false,
       "properties": {
-        "sleeping_hungry_keeps_weight": {
-          "type": "boolean"
-        },
-        "sleep_adds_default_hours_to_evolution": {
-          "type": "boolean"
-        },
-        "sickness_chance_wraps": {
-          "type": "boolean"
-        },
-        "young_sleep_without_variation": {
-          "type": "boolean"
-        },
-        "battle_midnight_skips_age": {
-          "type": "boolean"
-        },
         "toilet_doubles_poop_interval": {
-          "type": "boolean"
-        },
-        "food_clears_training_boost": {
-          "type": "boolean"
-        },
-        "skipped_hunger_window_counts_twice": {
-          "type": "boolean"
-        },
-        "skipped_hours_add_sickness_tries": {
-          "type": "boolean"
-        },
-        "skipped_hours_unhappiness_only_at_midnight": {
-          "type": "boolean"
-        },
-        "wake_searches_from_last_meal": {
           "type": "boolean"
         }
       }
