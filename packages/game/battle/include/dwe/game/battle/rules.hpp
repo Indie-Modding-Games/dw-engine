@@ -30,22 +30,9 @@ inline constexpr std::size_t SpecialCount = 7;
 
 // The original's oddities, each a flag of `quirks:` (docs/reference/battle.md, "Rarezas").
 namespace quirk {
-inline constexpr std::string_view BrokenMpTiredness = "broken_mp_tiredness";
 inline constexpr std::string_view CommandDelayDiscarded = "command_delay_discarded";
-inline constexpr std::string_view SicknessAlwaysHits = "sickness_always_hits";
-inline constexpr std::string_view SmartMenuDropsAttackAndModerate =
-    "smart_menu_drops_attack_and_moderate";
-inline constexpr std::string_view CounterNeedsMp = "counter_needs_mp";
-inline constexpr std::string_view LowHpWeightsLoopBug = "low_hp_weights_loop_bug";
-inline constexpr std::string_view TargetScoreUsesOwnStats = "target_score_uses_own_stats";
-inline constexpr std::string_view WeakestReportsLastScore = "weakest_reports_last_score";
-inline constexpr std::string_view ConfusionWaitsForPartnerAttack =
-    "confusion_waits_for_partner_attack";
-inline constexpr std::string_view InjuryCountsAnyHit = "injury_counts_any_hit";
 inline constexpr std::string_view ScriptedEnemiesFreeMp = "scripted_enemies_free_mp";
 inline constexpr std::string_view ScriptedBattleEveryoneJoins = "scripted_battle_everyone_joins";
-inline constexpr std::string_view MpCheckAndPaymentRoundDifferently =
-    "mp_check_and_payment_round_differently";
 } // namespace quirk
 
 // The strategies the section names.
@@ -233,7 +220,6 @@ struct HitRules {
   std::int32_t blockFrames = 0;
   std::int32_t blockedMeleeMinPercent = 0;
   std::int32_t blockedMeleeMaxPercent = 0;
-  std::int32_t counterMinMp = 0;
   std::int32_t bigHitPercent = 0;
 };
 
@@ -304,6 +290,8 @@ struct EndingRules {
   std::int32_t fleeFadeFrom = 0;
   std::int32_t fleeFadeFrames = 0;
   std::int32_t fleeWayOut = 0;
+  // An engine fix: a battle without flee where nobody can pay for a move ends after this long.
+  std::int32_t stalemateSeconds = 0;
 };
 
 // The item the tamer throws (main.c: startThrowingItem, tickThrownItem): it leaves the hand at this

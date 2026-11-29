@@ -705,7 +705,6 @@
         "block_frames",
         "blocked_melee_min_percent",
         "blocked_melee_max_percent",
-        "counter_min_mp",
         "big_hit_percent"
       ],
       "additionalProperties": false,
@@ -732,9 +731,6 @@
           "type": "integer"
         },
         "blocked_melee_max_percent": {
-          "type": "integer"
-        },
-        "counter_min_mp": {
           "type": "integer"
         },
         "big_hit_percent": {
@@ -946,7 +942,8 @@
         "revive_countdown_shown_at",
         "flee_fade_from",
         "flee_fade_frames",
-        "flee_way_out"
+        "flee_way_out",
+        "stalemate_seconds"
       ],
       "additionalProperties": false,
       "properties": {
@@ -969,6 +966,9 @@
           "type": "integer"
         },
         "flee_way_out": {
+          "type": "integer"
+        },
+        "stalemate_seconds": {
           "type": "integer"
         }
       },
@@ -1914,43 +1914,13 @@
       "required": [],
       "additionalProperties": false,
       "properties": {
-        "broken_mp_tiredness": {
-          "type": "boolean"
-        },
         "command_delay_discarded": {
-          "type": "boolean"
-        },
-        "sickness_always_hits": {
-          "type": "boolean"
-        },
-        "smart_menu_drops_attack_and_moderate": {
-          "type": "boolean"
-        },
-        "counter_needs_mp": {
-          "type": "boolean"
-        },
-        "low_hp_weights_loop_bug": {
-          "type": "boolean"
-        },
-        "target_score_uses_own_stats": {
-          "type": "boolean"
-        },
-        "weakest_reports_last_score": {
-          "type": "boolean"
-        },
-        "confusion_waits_for_partner_attack": {
           "type": "boolean"
         },
         "scripted_enemies_free_mp": {
           "type": "boolean"
         },
-        "injury_counts_any_hit": {
-          "type": "boolean"
-        },
         "scripted_battle_everyone_joins": {
-          "type": "boolean"
-        },
-        "mp_check_and_payment_round_differently": {
           "type": "boolean"
         }
       },

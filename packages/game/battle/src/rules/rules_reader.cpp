@@ -429,8 +429,7 @@ HitRules readHit(ValueReader& in, const YamlNode& node) {
   if (!in.group(node, "hit",
                 {"always_hit_below_level", "accuracy_divisor", "attacker_speed_divisor",
                  "speed_scale", "standing_evasion_percent", "block_frames",
-                 "blocked_melee_min_percent", "blocked_melee_max_percent", "counter_min_mp",
-                 "big_hit_percent"})) {
+                 "blocked_melee_min_percent", "blocked_melee_max_percent", "big_hit_percent"})) {
     return {};
   }
   HitRules hit{.alwaysHitBelowLevel = in.count(node, "always_hit_below_level"),
@@ -441,7 +440,6 @@ HitRules readHit(ValueReader& in, const YamlNode& node) {
                .blockFrames = in.count(node, "block_frames"),
                .blockedMeleeMinPercent = in.percent(node, "blocked_melee_min_percent"),
                .blockedMeleeMaxPercent = in.percent(node, "blocked_melee_max_percent"),
-               .counterMinMp = in.count(node, "counter_min_mp"),
                .bigHitPercent = in.percent(node, "big_hit_percent")};
   in.ordered(node, "blocked_melee_min_percent", hit.blockedMeleeMinPercent,
              "blocked_melee_max_percent", hit.blockedMeleeMaxPercent);
@@ -554,8 +552,8 @@ ConditionRules readCondition(ValueReader& in, const YamlNode& node) {
 EndingRules readEnding(ValueReader& in, const YamlNode& node) {
   if (!in.group(node, "ending",
                 {"flee_frames", "flee_ignores_hits_from", "revive_frames",
-                 "revive_countdown_shown_at", "flee_fade_from", "flee_fade_frames",
-                 "flee_way_out"})) {
+                 "revive_countdown_shown_at", "flee_fade_from", "flee_fade_frames", "flee_way_out",
+                 "stalemate_seconds"})) {
     return {};
   }
   EndingRules ending{.fleeFrames = in.positive(node, "flee_frames"),
@@ -564,7 +562,8 @@ EndingRules readEnding(ValueReader& in, const YamlNode& node) {
                      .reviveCountdownShownAt = in.count(node, "revive_countdown_shown_at"),
                      .fleeFadeFrom = in.count(node, "flee_fade_from"),
                      .fleeFadeFrames = in.positive(node, "flee_fade_frames"),
-                     .fleeWayOut = in.count(node, "flee_way_out")};
+                     .fleeWayOut = in.count(node, "flee_way_out"),
+                     .stalemateSeconds = in.positive(node, "stalemate_seconds")};
   in.ordered(node, "flee_fade_from", ending.fleeFadeFrom, "flee_frames", ending.fleeFrames);
   in.ordered(node, "flee_ignores_hits_from", ending.fleeIgnoresHitsFrom, "flee_frames",
              ending.fleeFrames);
@@ -801,14 +800,9 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section) {
   rules.menus = std::move(menus.battle);
   rules.versusMenus = std::move(menus.versus);
   checkEnemyFactors(reader, in.field(root, "rewards"), rules);
-  rules.quirks = ruleset::readQuirks(
-      reader, in.field(root, ruleset::QuirksKey),
-      {quirk::BrokenMpTiredness, quirk::CommandDelayDiscarded, quirk::SicknessAlwaysHits,
-       quirk::SmartMenuDropsAttackAndModerate, quirk::CounterNeedsMp, quirk::LowHpWeightsLoopBug,
-       quirk::TargetScoreUsesOwnStats, quirk::WeakestReportsLastScore,
-       quirk::ConfusionWaitsForPartnerAttack, quirk::InjuryCountsAnyHit,
-       quirk::ScriptedEnemiesFreeMp, quirk::ScriptedBattleEveryoneJoins,
-       quirk::MpCheckAndPaymentRoundDifferently});
+  rules.quirks = ruleset::readQuirks(reader, in.field(root, ruleset::QuirksKey),
+                                     {quirk::CommandDelayDiscarded, quirk::ScriptedEnemiesFreeMp,
+                                      quirk::ScriptedBattleEveryoneJoins});
   return reader.finish(std::move(rules), section.file);
 }
 

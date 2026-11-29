@@ -382,6 +382,8 @@ private:
   // finish running off or their countdown ends; it is over when the enemies are down with a
   // partner standing, or no partner is left. Whether it ended this frame.
   bool endCoop();
+  // Whether a battle without flee that no fighter can act in ended by HP this frame.
+  bool endStalemate(const BattleContext& context);
   // Scales the enemies for the partners that have not run off, keeping the fraction of HP and MP
   // each has (docs/architecture/coop-difficulty.md §4); their original stats stay in startStats,
   // which the rewards read.

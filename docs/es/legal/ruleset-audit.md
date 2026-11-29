@@ -632,7 +632,6 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `hit.block_frames` | 3 | a | Temporizador o duración. |
 | `hit.blocked_melee_min_percent` | 10 | a | Porcentaje o probabilidad. |
 | `hit.blocked_melee_max_percent` | 30 | a | Porcentaje o probabilidad. |
-| `hit.counter_min_mp` | 165 | a | Umbral. |
 | `hit.big_hit_percent` | 20 | a | Porcentaje o probabilidad. |
 | `damage.affinity_divisor` | 30 | a | Divisor de una fórmula. |
 | `damage.difference_cap` | 500 | a | Tope. |
@@ -671,6 +670,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `ending.flee_ignores_hits_from` | 19 | a | Umbral. |
 | `ending.revive_frames` | 171 | a | Temporizador o duración. |
 | `ending.revive_countdown_shown_at` | 20 | a | Umbral. |
+| `ending.stalemate_seconds` | 30 | a | Valor del motor (una corrección, #470). |
 | `item_throw.release_frame` | 7 | a | Temporizador o duración. |
 | `item_throw.flight_frames` | 24 | a | Temporizador o duración. |
 | `hud.enemy_hp_bar_frames` | 21 | a | Temporizador o duración. |
@@ -728,19 +728,9 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `timing.retreat_trail_area_height` | 230 | a | Número de la lógica del original (battle_setup.c: BTL_handleBattleIntro, 0xe6), no datos del disco. |
 | `timing.retreat_entry_area_width` | 300 | a | Número de la lógica del original (battle_setup.c: BTL_handleBattleIntro, 0x12c), no datos del disco. |
 | `timing.retreat_entry_area_height` | 220 | a | Número de la lógica del original (battle_setup.c: BTL_handleBattleIntro, 0xdc), no datos del disco. |
-| `quirks.broken_mp_tiredness` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 | `quirks.command_delay_discarded` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.sickness_always_hits` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.smart_menu_drops_attack_and_moderate` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.counter_needs_mp` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.low_hp_weights_loop_bug` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.target_score_uses_own_stats` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.weakest_reports_last_score` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.confusion_waits_for_partner_attack` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 | `quirks.scripted_enemies_free_mp` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.injury_counts_any_hit` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 | `quirks.scripted_battle_everyone_joins` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.mp_check_and_payment_round_differently` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ---
 

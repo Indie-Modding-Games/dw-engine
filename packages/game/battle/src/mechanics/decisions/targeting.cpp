@@ -27,10 +27,9 @@ std::int32_t targetScore(const BattleView& view, FighterId self, FighterId other
   const std::int32_t factor =
       affinityOf(affinity, firstSpecial(me).value_or(-1), firstSpecial(them).value_or(-1));
   const std::int32_t mapped = mapAffinity(affinity.targetScore, factor);
-  const Fighter& scored = view.rules->quirks.on(quirk::TargetScoreUsesOwnStats) ? me : them;
-  const std::int32_t hpPercent = scored.hp * Hundred / std::max(1, scored.stats.maxHp);
+  const std::int32_t hpPercent = them.hp * Hundred / std::max(1, them.stats.maxHp);
   return hpPercent +
-         (mapped * (scored.stats.defense * Hundred / view.rules->limits.statCap) / ScoreDivisor);
+         (mapped * (them.stats.defense * Hundred / view.rules->limits.statCap) / ScoreDivisor);
 }
 
 WeakestChoice weakestOther(const BattleView& view, FighterId self) {
@@ -42,15 +41,10 @@ WeakestChoice weakestOther(const BattleView& view, FighterId self) {
       continue;
     }
     const std::int32_t score = targetScore(view, self, id);
-    if (view.rules->quirks.on(quirk::WeakestReportsLastScore)) {
-      choice.score = score;
-    }
     if (score < best) {
       best = score;
       choice.fighter = id;
-      if (!view.rules->quirks.on(quirk::WeakestReportsLastScore)) {
-        choice.score = score;
-      }
+      choice.score = score;
     }
   }
   return choice;

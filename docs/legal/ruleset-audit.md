@@ -632,7 +632,6 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `hit.block_frames` | 3 | a | Timer or duration. |
 | `hit.blocked_melee_min_percent` | 10 | a | Percentage or probability. |
 | `hit.blocked_melee_max_percent` | 30 | a | Percentage or probability. |
-| `hit.counter_min_mp` | 165 | a | Threshold. |
 | `hit.big_hit_percent` | 20 | a | Percentage or probability. |
 | `damage.affinity_divisor` | 30 | a | Divisor of a formula. |
 | `damage.difference_cap` | 500 | a | Cap. |
@@ -671,6 +670,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `ending.flee_ignores_hits_from` | 19 | a | Threshold. |
 | `ending.revive_frames` | 171 | a | Timer or duration. |
 | `ending.revive_countdown_shown_at` | 20 | a | Threshold. |
+| `ending.stalemate_seconds` | 30 | a | The engine's value (a fix, #470). |
 | `item_throw.release_frame` | 7 | a | Timer or duration. |
 | `item_throw.flight_frames` | 24 | a | Timer or duration. |
 | `hud.enemy_hp_bar_frames` | 21 | a | Timer or duration. |
@@ -728,19 +728,9 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `timing.retreat_trail_area_height` | 230 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0xe6), not disc data. |
 | `timing.retreat_entry_area_width` | 300 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0x12c), not disc data. |
 | `timing.retreat_entry_area_height` | 220 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0xdc), not disc data. |
-| `quirks.broken_mp_tiredness` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.command_delay_discarded` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.sickness_always_hits` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.smart_menu_drops_attack_and_moderate` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.counter_needs_mp` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.low_hp_weights_loop_bug` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.target_score_uses_own_stats` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.weakest_reports_last_score` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.confusion_waits_for_partner_attack` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.scripted_enemies_free_mp` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.injury_counts_any_hit` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.scripted_battle_everyone_joins` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.mp_check_and_payment_round_differently` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ---
 

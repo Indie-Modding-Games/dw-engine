@@ -249,8 +249,7 @@ hit:
   # A blocked melee attack still does 10 to 30 % of the damage.
   blocked_melee_min_percent: 10
   blocked_melee_max_percent: 30
-  # Counterattacks with probability speed / level % if it has at least 165 MP.
-  counter_min_mp: 165
+  # Counterattacks with probability speed / level %, at no MP cost (the original also asked for 165 MP).
   # A hit of at least 20 % of the partner's max life counts as a strong hit (for the gains).
   big_hit_percent: 20
 
@@ -340,6 +339,9 @@ ending:
   flee_fade_from: 20
   flee_fade_frames: 20
   flee_way_out: 3000
+  # An engine fix: a battle without flee where no fighter can pay for a move ends after 30 seconds of
+  # that; the side with the larger share of its HP left wins, the partner on a tie.
+  stalemate_seconds: 30
 
 # The item the tamer throws (main.c: startThrowingItem, tickThrownItem): it leaves the hand on frame 7 of the
 # throw animation (which the item sees one frame ahead) and flies 24 steps; the last one leaves it on the partner
@@ -696,34 +698,9 @@ folder:
   catalog: {}
 
 quirks:
-  # partner_impl.c: handlePostBattleTiredness divides the spent MP by the max before multiplying by 10, so it
-  # almost always adds 0.
-  broken_mp_tiredness: true
   # battle_tick.c: handleCommands computes the command delay by discipline and then immediately sets it to 0.
   command_delay_discarded: true
-  # battle_main.c: BTL_calculateHitChance: with the partner sick everybody hits, including against the enemies.
-  sickness_always_hits: true
-  # battle_setup.c: BTL_initializeCombat: with intelligence 500 or more, attack and moderate disappear from the menu.
-  smart_menu_drops_attack_and_moderate: true
-  # battle_main.c: BTL_tickAttackHits: the counterattack spends no MP but requires having 165.
-  counter_needs_mp: true
-  # battle_main.c: BTL_selectPartnerMove: in the low-life branch the inner loop reuses the outer index and
-  # looks at the slot and not the sorted move.
-  low_hp_weights_loop_bug: true
-  # battle_main.c: BTL_calculateTargetScore: it scores with its own life and defense, not the target's.
-  target_score_uses_own_stats: true
-  # battle_main.c: BTL_getWeakestEnemy returns the score of the last enemy it looked at, not the weakest one's, and with
-  # it decides whether to switch targets.
-  weakest_reports_last_score: true
-  # battle_main.c: BTL_tickStatusEffects: anyone's confusion is only removed when the partner is not attacking.
-  confusion_waits_for_partner_attack: true
   # battle_main.c: BTL_setupMoveExecution: in scripted fights enemies spend no MP.
   scripted_enemies_free_mp: true
-  # battle_ui.c: handleBattleEndBox: the injury roll after winning is made if anyone took a hit in the fight
-  # (HAS_TAKEN_DAMAGE), not just the partner.
-  injury_counts_any_hit: true
   # btl.c: handleBattleStart: in scripted fights the roll is 0, so every visible enemy joins.
   scripted_battle_everyone_joins: true
-  # battle_main.c: BTL_isMoveUsable discounts by intelligence before adding the sickness, and BTL_setupMoveExecution the
-  # other way around, so the checked cost and the paid one can differ by one.
-  mp_check_and_payment_round_differently: true

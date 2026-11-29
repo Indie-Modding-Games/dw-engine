@@ -239,21 +239,6 @@ private:
       }
       const bool lowHp = self.hp * Hundred / std::max(1, self.stats.maxHp) < rules.lowHpPercent;
       if (self.chargeMode == ChargeMode::Cautious && lowHp) {
-        if (view.rules->quirks.on(quirk::LowHpWeightsLoopBug)) {
-          // The original reuses the slot's index inside: it writes one value over the ranking it
-          // already sorted, ranks again, checks the slots instead of the ranked keys, and leaves
-          // the outer loop.
-          ranking.values.at(slot) = moveIn(slot).distanceSquared > INT32_MAX
-                                        ? INT32_MAX
-                                        : static_cast<std::int32_t>(moveIn(slot).distanceSquared);
-          sortRanking(ranking, true);
-          for (std::size_t place = 0; place < TechniqueSlots; ++place) {
-            if (!empty(place) && usable.at(place)) {
-              weights.at(ranking.keys.at(place)) = rules.reachWeights.at(ranking.ranks.at(place));
-            }
-          }
-          break;
-        }
         Ranking reach = unsortedRanking();
         for (std::size_t other = 0; other < TechniqueSlots; ++other) {
           reach.values.at(other) = usable.at(other)

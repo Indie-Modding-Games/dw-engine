@@ -177,7 +177,7 @@ std::vector<Command> buildMenu(const BattleRules& rules, const Fighter& partner,
   }
   std::vector<MenuEntry> entries = tier->entries;
   const bool hasTechniques = std::ranges::find(entries, MenuEntry::Techniques) != entries.end();
-  if (hasTechniques && !rules.quirks.on(quirk::SmartMenuDropsAttackAndModerate)) {
+  if (hasTechniques) {
     for (const MenuEntry missing : {MenuEntry::Moderate, MenuEntry::Attack}) {
       if (std::ranges::find(entries, missing) == entries.end()) {
         entries.insert(std::ranges::find(entries, MenuEntry::Techniques), missing);
@@ -222,6 +222,35 @@ bool enemiesDown(const BattleState& state) {
     }
   }
   return true;
+}
+
+bool canAct(const BattleContext& context, FighterId id) {
+  const Fighter& fighter = context.fighter(id);
+  if (fighter.attack || fighter.queuedMove) {
+    return true;
+  }
+  const bool free = !context.state->commanded(id) && context.state->scripted &&
+                    context.rules->quirks.on(quirk::ScriptedEnemiesFreeMp);
+  return std::ranges::any_of(fighter.moves, [&](const std::optional<MoveRef>& move) {
+    if (!move || context.moves->at(*move).counter || context.moves->at(*move).finisher) {
+      return false;
+    }
+    const std::int32_t cost = free ? 0
+                              : context.state->commanded(id)
+                                  ? context.system->commandedMpCost(context, id, *move)
+                                  : context.moves->at(*move).mpCost;
+    return fighter.mp >= cost;
+  });
+}
+
+std::int64_t hpPercentOf(const BattleState& state, const std::vector<FighterId>& side) {
+  std::int64_t hp = 0;
+  std::int64_t maxHp = 0;
+  for (const FighterId id : side) {
+    hp += std::max(state.fighters[id].hp - state.fighters[id].pendingDamage, 0);
+    maxHp += std::max(state.fighters[id].stats.maxHp, 1);
+  }
+  return maxHp == 0 ? 0 : hp * Hundred / maxHp;
 }
 
 } // namespace
@@ -690,8 +719,7 @@ std::optional<std::int32_t> Battle::partnerMoveCost(std::size_t slot, FighterId 
     return folderMpCost(*rules_, *moves_, *ref, condition);
   }
   const bool unwell = condition.sick || condition.injured;
-  return partnerMpCost(*rules_, moves_->at(*ref).mpCost, fighter.stats.brain, unwell,
-                       MpCostUse::Payment);
+  return partnerMpCost(*rules_, moves_->at(*ref).mpCost, fighter.stats.brain, unwell);
 }
 
 bool Battle::bagAvailable() const {
@@ -861,6 +889,9 @@ const BattleEvents& Battle::step() {
     finish(Outcome::Victory);
     return events_;
   }
+  if (!state_.matchClock && endStalemate(context)) {
+    return events_;
+  }
   system_->tickDecisions(context);
   tickFighterStates(context);
   tickThrownItem(context);
@@ -961,6 +992,40 @@ bool Battle::endMatch() {
     const FighterId loser = won ? FighterId{1} : PartnerId;
     faintAtTimeUp(state_.fighters.at(loser), loser);
   }
+  return true;
+}
+
+// An engine fix (docs/modules/game/battle.md): a battle without flee where no standing fighter can
+// pay for a move would never end; after ending.stalemate_seconds of that, the side with the larger
+// share of its HP left wins, the partners on a tie.
+bool Battle::endStalemate(const BattleContext& context) {
+  if (std::ranges::contains(state_.commands.menu, Command::Flee)) {
+    state_.stalemateFrames = 0;
+    return false;
+  }
+  std::vector<FighterId> partners;
+  for (const FighterId id : state_.partnersIn()) {
+    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+      partners.push_back(id);
+    }
+  }
+  std::vector<FighterId> enemies;
+  for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
+    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+      enemies.push_back(id);
+    }
+  }
+  const auto acts = [&context](FighterId id) { return canAct(context, id); };
+  if (partners.empty() || enemies.empty() || std::ranges::any_of(partners, acts) ||
+      std::ranges::any_of(enemies, acts) || state_.thrownItem || state_.finisher.fighter) {
+    state_.stalemateFrames = 0;
+    return false;
+  }
+  if (++state_.stalemateFrames < rules_->ending.stalemateSeconds * FramesPerSecond) {
+    return false;
+  }
+  const bool won = hpPercentOf(state_, partners) >= hpPercentOf(state_, enemies);
+  finish(won ? Outcome::Victory : Outcome::Defeat);
   return true;
 }
 

@@ -35,11 +35,7 @@ void retargetAfterHit(BattleContext& context, FighterId id, FighterId attacker) 
 // battle_main.c: BTL_tickAttackHits: a melee attack that misses may be countered.
 bool tryCounter(BattleContext& context, FighterId id, FighterId attacker) {
   Fighter& fighter = context.fighter(id);
-  const bool needsMp = context.rules->quirks.on(quirk::CounterNeedsMp);
   for (std::size_t slot = 0; slot < EquippedSlots; ++slot) {
-    if (needsMp && fighter.mp < context.rules->hit.counterMinMp) {
-      break;
-    }
     const std::optional<MoveRef> move = fighter.moves.at(slot);
     if (!move || !context.moves->at(*move).counter) {
       continue;

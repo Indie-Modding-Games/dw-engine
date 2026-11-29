@@ -98,10 +98,8 @@ std::vector<Drop> drops(const BattleSetup& setup, const BattleState& state,
 }
 
 // battle_ui.c: handleBattleEndBox, handleBattleInjury.
-bool injured(const PartnerSide& side, const BattleRules& rules, ruleset::Random& random) {
-  const bool hit = rules.quirks.on(quirk::InjuryCountsAnyHit) ? side.counters.anyoneHit
-                                                              : side.counters.partnerHit;
-  if (side.condition.injured || !hit) {
+bool injured(const PartnerSide& side, ruleset::Random& random) {
+  if (side.condition.injured || !side.counters.partnerHit) {
     return false;
   }
   const Fighter& partner = side.fighter;
@@ -194,9 +192,7 @@ void addPostBattleTiredness(BattleResult& result, const Fighter& partner,
   if (maxMp > 0 &&
       partner.mp < maxMp - (maxMp * (Hundred - rule.mpTirednessBelowPercent) / Hundred)) {
     const std::int32_t spent = maxMp - partner.mp;
-    result.care.tiredness += rules.quirks.on(quirk::BrokenMpTiredness)
-                                 ? spent / maxMp * rule.mpTirednessScale
-                                 : spent * rule.mpTirednessScale / maxMp;
+    result.care.tiredness += spent * rule.mpTirednessScale / maxMp;
   }
   result.foodChange += rule.afterBattleFood;
 }
@@ -253,7 +249,7 @@ BattleResult settlePartner(Outcome outcome, const BattleSetup& setup, const Batt
       if (world) {
         result.drops = drops(setup, state, rules.rewards, random);
       }
-      result.injured = injured(side, rules, random);
+      result.injured = injured(side, random);
       {
         const std::int32_t brain = partner.startStats.brain;
         const std::int32_t raised =

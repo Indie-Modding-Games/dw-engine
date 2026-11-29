@@ -186,7 +186,7 @@ specialties (10 if the slot is empty), so A / 30 is the average multiplier.
 On a miss (`BTL_tickAttackHits`) **(verified)**:
 
 - Against a melee attack, the defender can counterattack if it has the counterattack technique and at least 165 MP,
-  with chance speed / level %.
+  with chance speed / level % (dwe drops the MP requirement, #470).
 - Otherwise, it blocks: 3 frames of invulnerability, and a blocked melee attack still does between 10 and 30% of the
   damage.
 
@@ -338,6 +338,12 @@ All **(verified)** except where indicated:
 - **No time limit.** Two fighters without MP for any technique wait forever; the original has no maximum combat time.
 - The tournament (`src/std/`) and versus mode (`src/vs/`) have nearly identical copies of this logic; they have not
   been compared in detail **(assumption: they may differ)**.
+
+dwe fixes these by default, with no toggle (#470): the broken MP tiredness, sickness as a sure hit, the vanishing
+Attack and Moderate, the counter's MP, the low-life loop, the target score, the weakest enemy's score, the confusion
+wait, the injury from any hit, the MP rounding and the missing time limit
+([battle module](../modules/game/battle.md#parity-with-the-original)). The discarded order delay, the free MP of
+scripted enemies and the full join of scripted battles stay as in the original.
 
 ## Where it is in the decomp
 
