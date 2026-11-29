@@ -270,6 +270,9 @@ sparks and then the oldest cues are dropped.
 The poison bubbles, the confusion swirl and the stun rings follow the status each fighter's frame carries; the guest
 is not told how long a stun lasts, so its rings turn until the status clears.
 
+Protocol 17 adds the player's Folder starting stance («Starting stance») to the fighter profile of `BattleAsk` and
+`BattleOffer`. The host keeps authority: it starts each partner, its own and every guest's, in its player's stance.
+
 ```mermaid
 sequenceDiagram
     participant G as Guest

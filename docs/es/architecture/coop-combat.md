@@ -291,6 +291,10 @@ Las burbujas del veneno, el remolino de la confusión y los anillos del aturdimi
 fotograma de cada luchador; al invitado no se le dice cuánto dura un aturdimiento, así que sus anillos giran hasta que
 el estado se quita.
 
+El protocolo 17 añade la postura inicial Folder del jugador («Postura inicial») al perfil de luchador de `BattleAsk` y
+`BattleOffer`. El anfitrión sigue mandando: empieza cada compañero, el suyo y el de cada invitado, en la postura de su
+jugador.
+
 ```mermaid
 sequenceDiagram
     participant G as Invitado

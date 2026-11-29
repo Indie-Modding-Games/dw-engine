@@ -55,12 +55,14 @@ struct VersusSetup {
 
 // Another player's partner fighting beside the partner in a co-op battle
 // (docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`), its
-// care values, where its player stands and which player commands it.
+// care values, where its player stands, which player commands it and the stance it starts a Folder
+// battle in.
 struct AllySetup {
   Combatant partner;
   PartnerCondition condition;
   Point tamer;
   std::uint8_t owner = 0;
+  Stance startStance = Stance::Aggressive;
 };
 
 struct BattleSetup {

@@ -559,7 +559,8 @@ VisitingPartner BattleAdapter::visitorOf(const GameSession& session) const {
                         .tiredness = state.mood.tiredness,
                         .sick = state.conditions.has(game::partner::Condition::Sick),
                         .injured = state.conditions.has(game::partner::Condition::Injured),
-                        .knownMoves = moves_.learned}};
+                        .knownMoves = moves_.learned},
+          .startStance = startStance_};
 }
 
 core::Result<game::battle::Combatant>
@@ -641,7 +642,7 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
                                   .allies = {},
                                   .system = game::battle::battleSystemOf(session.battleSystem())
                                                 .value_or(game::battle::BattleSystemId::Classic),
-                                  .startStance = startStance_,
+                                  .startStance = fighting.startStance,
                                   .coopScaling = request.coopScaling,
                                   .learnChance = session.randomizer().learnChance()};
   if (request.duel) {
@@ -671,7 +672,8 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
     setup.allies.push_back({.partner = std::move(*fighter),
                             .condition = joining.condition,
                             .tamer = ally.tamer,
-                            .owner = ally.owner});
+                            .owner = ally.owner,
+                            .startStance = joining.startStance});
   }
   ruleset::Random& random = session.random();
   const std::uint64_t high = random.next();

@@ -53,6 +53,32 @@ TEST_CASE("a folder battle starts the partner in the setup's stance, aggressive 
   CHECK(holding.state().fighters[PartnerId].position == stays);
 }
 
+TEST_CASE("every co-op ally starts a folder battle in its own player's stance") {
+  BattleSetup setup = folderDuel(evenStats(300, 100), evenStats(300, 100));
+  setup.allies.push_back(
+      {.partner = fighterWith("buddy", evenStats(300, 100), {"punch"}, {.x = 300, .z = 0}),
+       .condition = {},
+       .tamer = {.x = 300, .z = -800},
+       .owner = 1,
+       .startStance = Stance::Hold});
+  setup.allies.push_back(
+      {.partner = fighterWith("pal", evenStats(300, 100), {"punch"}, {.x = -300, .z = 0}),
+       .condition = {},
+       .tamer = {.x = -300, .z = -800},
+       .owner = 2});
+  Battle battle = startBattle(std::move(setup), 3);
+  REQUIRE(battle.state().allies.size() == 2);
+  const FighterId holding = battle.state().allies[0].id;
+  const FighterId charging = battle.state().allies[1].id;
+  CHECK(battle.folderOf(PartnerId)->stance == Stance::Aggressive);
+  CHECK(battle.folderOf(holding)->stance == Stance::Hold);
+  CHECK(battle.state().commandsOf(holding).current == Command::Moderate);
+  CHECK(battle.folderOf(charging)->stance == Stance::Aggressive);
+  const Point stays = battle.state().fighters[holding].position;
+  runFrames(battle, 60);
+  CHECK(battle.state().fighters[holding].position == stays);
+}
+
 TEST_CASE("an order runs its whole cycle and hits the ordered target") {
   Battle battle = startBattle(folderDuel(evenStats(300, 200), evenStats(1500, 50)), 5);
   REQUIRE(battle.setStance(Stance::Hold));

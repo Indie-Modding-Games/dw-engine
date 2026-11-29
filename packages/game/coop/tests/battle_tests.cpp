@@ -41,7 +41,8 @@ BattleFighterProfile fighter() {
           .tiredness = 10,
           .sick = false,
           .injured = true,
-          .knownMoves = {"spit_fire", "sticky_net"}};
+          .knownMoves = {"spit_fire", "sticky_net"},
+          .startStance = 1};
 }
 
 BattleSpoils spoils() {
@@ -189,7 +190,8 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {}, .fighter = fighter()});
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1, 2, 3, 4}, .fighter = fighter()});
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {-2}, .fighter = fighter()});
-  // A fighter without a species, with a move slot past its row, with an unknown charge mode.
+  // A fighter without a species, with a move slot past its row, with an unknown charge mode or
+  // starting stance.
   BattleFighterProfile broken = fighter();
   broken.species.clear();
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
@@ -198,6 +200,9 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
   broken = fighter();
   broken.chargeMode = 3;
+  rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
+  broken = fighter();
+  broken.startStance = 4;
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
   // A begin whose species do not match its fighters, or a guest's begin with no ask.
   rejects(BattleBegin{.battle = 1,

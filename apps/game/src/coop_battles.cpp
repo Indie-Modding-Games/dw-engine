@@ -117,7 +117,8 @@ coop::BattleFighterProfile profileOf(const session::VisitingPartner& partner) {
       .tiredness = partner.condition.tiredness,
       .sick = partner.condition.sick,
       .injured = partner.condition.injured,
-      .knownMoves = partner.condition.knownMoves};
+      .knownMoves = partner.condition.knownMoves,
+      .startStance = static_cast<std::uint8_t>(partner.startStance)};
   std::ranges::copy(partner.stats.values, profile.stats.begin());
   for (std::size_t place = 0; place < profile.equipped.size() && place < partner.equipped.size();
        ++place) {
@@ -140,7 +141,9 @@ session::VisitingPartner visitorOf(const coop::BattleFighterProfile& profile) {
                                                  .tiredness = profile.tiredness,
                                                  .sick = profile.sick,
                                                  .injured = profile.injured,
-                                                 .knownMoves = profile.knownMoves}};
+                                                 .knownMoves = profile.knownMoves},
+                                   .startStance =
+                                       static_cast<game::battle::Stance>(profile.startStance)};
   std::ranges::copy(profile.stats, partner.stats.values.begin());
   for (std::size_t place = 0; place < profile.equipped.size() && place < partner.equipped.size();
        ++place) {

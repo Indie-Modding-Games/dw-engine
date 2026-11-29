@@ -328,7 +328,9 @@ El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» e
 `session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
 `game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
 ([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
-pasar una postura Folder durante la entrada, que no acepta ninguna otra orden.
+pasar una postura Folder durante la entrada, que no acepta ninguna otra orden. En el cooperativo el compañero de cada
+jugador empieza en la postura de ese jugador: el perfil `coopFighter` de un invitado la lleva al anfitrión
+(`session::VisitingPartner::startStance`, protocolo 17), que fija el `AllySetup::startStance` de cada aliado.
 
 ## Dificultad cooperativa
 

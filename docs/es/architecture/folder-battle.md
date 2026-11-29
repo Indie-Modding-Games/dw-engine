@@ -51,7 +51,8 @@ cada luchador comandado tiene todas las entradas, sea cual sea su cerebro, y cad
 inicial** (`battle_start_stance`, pestaña Juego), Agresiva por defecto como antes; Mantener, Alejarse o Protegerse evitan
 que un compañero frágil se lance antes de la primera orden. Durante la entrada del combate, en cuanto sube el cartel, la
 tira ya acepta las posturas: izquierda y derecha las recorren y confirmar elige una, así la postura cambia antes de que
-empiece la pelea. La entrada de Classic sigue sin leer botones, como la del original.
+empiece la pelea. La entrada de Classic sigue sin leer botones, como la del original. En el cooperativo cada compañero
+empieza en la postura de su jugador: el del anfitrión, y el de cada invitado según el perfil que envía.
 
 La skin moderna agrupa la tira en tres bloques: las técnicas con su coste de MP, las cuatro posturas juntas como un solo
 control, y después el objetivo, anular la cola, la bolsa y la huida. Las skins con la tira de iconos del original

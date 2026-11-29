@@ -324,7 +324,9 @@ the default, `hold`, `distance` and `guard`, saved in the user's settings) reach
 `session::BattleAdapter::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
 `game::battle::BattleSetup::startStance`: a Folder battle starts the partner in that stance
 ([Folder](../../architecture/folder-battle.md#the-strip)). Classic has no stances and ignores it. `BattleScreen` lets a
-Folder stance through during the opening, which takes no other command.
+Folder stance through during the opening, which takes no other command. In co-op every player's partner starts in that
+player's own stance: a guest's `coopFighter` profile carries it to the host (`session::VisitingPartner::startStance`,
+protocol 17), which sets each ally's `AllySetup::startStance`.
 
 ## Co-op difficulty
 

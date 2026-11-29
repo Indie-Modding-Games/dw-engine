@@ -38,7 +38,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
 // guests' views run the techniques' effects and the hit sparks from; friendly duels between players
-// (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461).
+// (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461); each
+// player's Folder starting stance in its battle profile (#406).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -234,7 +235,8 @@ inline constexpr std::int16_t LowestFigureSlot = allyFigureSlot(MaxPlayers - 1);
 // The visiting partner as the guest's game has it, for the host to build its fighter from its own
 // tables (session::VisitingPartner): its species, the stats in the original's order (HP, MP,
 // offense, defense, speed, brain), HP and MP now, charge mode, the move slots of its species' row
-// equipped in the four places (-1 for none), the care values the battle reads and what it knows.
+// equipped in the four places (-1 for none), the care values the battle reads, what it knows and
+// the stance its player starts a Folder battle in (game::battle::Stance).
 struct BattleFighterProfile {
   std::string species;
   std::array<std::int32_t, 6> stats{};
@@ -247,6 +249,7 @@ struct BattleFighterProfile {
   bool sick = false;
   bool injured = false;
   std::vector<std::string> knownMoves;
+  std::uint8_t startStance = 0;
 
   friend bool operator==(const BattleFighterProfile&, const BattleFighterProfile&) = default;
 };

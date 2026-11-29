@@ -138,6 +138,7 @@ bool getField(net::WireReader& in, FieldCommand& field) {
 // Battles (protocol.hpp: BattleAsk and the others).
 constexpr std::size_t MaxBattleText = 64;
 constexpr std::int8_t MaxEquippedSlot = 15;
+constexpr std::uint8_t MaxStartStance = 3;
 constexpr std::uint8_t LastBattleCommand = 11;
 constexpr std::uint8_t LastMenuEntry = 8;
 constexpr std::uint8_t LastDeparture = 2;
@@ -268,6 +269,7 @@ void put(net::WireWriter& out, const BattleFighterProfile& fighter) {
   }
   out.put(fighter.discipline).put(fighter.tiredness).put(fighter.sick).put(fighter.injured);
   putTexts(out, fighter.knownMoves);
+  out.put(fighter.startStance);
 }
 
 bool getFighter(net::WireReader& in, BattleFighterProfile& fighter) {
@@ -285,8 +287,10 @@ bool getFighter(net::WireReader& in, BattleFighterProfile& fighter) {
       !getTexts(in, fighter.knownMoves, MaxBattleMoves)) {
     return false;
   }
-  return !fighter.species.empty() && fighter.species.size() <= MaxBattleText &&
-         fighter.chargeMode <= 2 && fighter.hp >= 0 && fighter.mp >= 0 &&
+  fighter.startStance = in.get<std::uint8_t>();
+  return !fighter.species.empty() && fighter.startStance <= MaxStartStance &&
+         fighter.species.size() <= MaxBattleText && fighter.chargeMode <= 2 && fighter.hp >= 0 &&
+         fighter.mp >= 0 &&
          std::ranges::all_of(fighter.stats, [](std::int32_t stat) { return stat >= 0; }) &&
          std::ranges::all_of(fighter.equipped, [](std::int8_t slot) {
            return slot >= -1 && slot <= MaxEquippedSlot;

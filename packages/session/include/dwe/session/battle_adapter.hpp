@@ -80,6 +80,7 @@ struct VisitingPartner {
   // The positions of its species' moves equipped in the four places.
   std::array<std::optional<MoveSlot>, game::battle::EquippedSlots> equipped{};
   game::battle::PartnerCondition condition;
+  game::battle::Stance startStance = game::battle::Stance::Aggressive;
 };
 
 // Another player's partner fighting beside the partner in a co-op battle

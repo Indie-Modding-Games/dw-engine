@@ -47,7 +47,8 @@ strip has every entry, whatever its brain, and each entry means something else.
 stance** option (`battle_start_stance`, Game tab), Aggressive by default as before; Hold, Distance or Guard keep a frail
 partner from charging in before the first order. During the battle's opening, once the banner is up, the strip already
 takes the stances: left and right move along them and confirm picks one, so the stance can change before the fight
-starts. Classic's opening still reads no buttons, as the original's.
+starts. Classic's opening still reads no buttons, as the original's. In co-op each partner starts in its own player's
+stance: the host's, and every guest's from the profile the guest sends.
 
 The modern skin groups the strip in three blocks: the techniques with their MP cost, the four stances side by side as
 one control, then the target, clearing the queue, the bag and fleeing. The skins with the original's icon strip

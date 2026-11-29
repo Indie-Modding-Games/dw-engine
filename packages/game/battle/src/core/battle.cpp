@@ -367,6 +367,10 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   battle.system_->start(context);
   if (battle.system() == BattleSystemId::Folder && !battle.state_.tamerless) {
     folderStartStance(context, battle.setup_.startStance, PartnerId);
+    for (std::size_t index = 0; index < battle.state_.allies.size(); ++index) {
+      folderStartStance(context, battle.setup_.allies[index].startStance,
+                        battle.state_.allies[index].id);
+    }
   }
   return battle;
 }
