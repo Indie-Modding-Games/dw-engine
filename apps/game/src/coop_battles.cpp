@@ -274,11 +274,14 @@ void CoopBattles::tick(PlaySession& play, std::span<const Peer> peers, Role role
   CoopGameplayBridge* host =
       role == Role::Guest && !peers_.empty() ? peers_.front().bridge : nullptr;
   // A battle the guest's story starts is shared while the host stands on its map (#351); elsewhere
-  // it is a solo battle of the guest's own game.
-  const bool handOver = host != nullptr && !play.battleScreen().active() &&
-                        coopPlayerHere(play.scene().field(), here_, coop::HostPlayerId);
+  // it is a solo battle of the guest's own game, asked of the host first on a map shared with
+  // another guest, so one enemy is not fought twice (#450).
+  const bool hostHere = coopPlayerHere(play.scene().field(), here_, coop::HostPlayerId);
+  const bool handOver =
+      host != nullptr && !play.battleScreen().active() && (hostHere || roamShared_);
   play.handBattlesToHost(handOver);
-  play.holdCoopBattles(role == Role::Host ? partnersDying(play) : handOver && play.partnerDying());
+  play.holdCoopBattles(role == Role::Host ? partnersDying(play)
+                                          : handOver && hostHere && play.partnerDying());
   if (play.takeHeldCoopBattle()) {
     notice_ = CoopBattleWaitsRebirthText;
   }
@@ -687,6 +690,7 @@ void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
           mirror_.ask(play.scene().field().mapId(), std::move(enemies), handed->fixedFight,
                       handed->predefined, profileOf(play.coopFighter()));
       asked_ = ask.ask;
+      askedEnemies_ = ask.enemyNpcs;
       core::logInfo("coop: asked the host for battle {}", ask.ask);
       send(&bridge, std::move(ask));
     }
@@ -707,6 +711,7 @@ void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
     } else {
       // The host left the map or could not start it: the battle is this game's own, solo.
       core::logInfo("coop: the host refused battle {}: it runs here", refused->ask);
+      ranHere_ = askedEnemies_;
       play.runHandedBattleHere();
     }
   }

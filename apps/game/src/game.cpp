@@ -2646,6 +2646,11 @@ int runGame(const Options& requested) {
                                            coopHostWorld->roam() == game::coop::CoopRoam::Free
                                        ? &coopHostWorld->engagements()
                                        : nullptr);
+        const bool roamShared = coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free &&
+                                coopGuestWorld->sharesMap(play->scene().field().mapId());
+        coopBattles.setRoamShared(roamShared);
+        play->battleScreen().setNpcsMirrored(roamShared &&
+                                             !coopGuestWorld->leads(play->scene().field().mapId()));
         coopBattles.tick(*play, coopLinked ? coopBattlePeers() : std::vector<CoopBattles::Peer>{},
                          !coopLinked     ? CoopBattles::Role::None
                          : coop.isHost() ? CoopBattles::Role::Host
@@ -2654,6 +2659,9 @@ int runGame(const Options& requested) {
                          coopHere, coopLabelOf);
         if (auto notice = coopBattles.takeNotice()) {
           coopHud.notice(*notice);
+        }
+        if (auto fought = coopBattles.takeEnemiesRunHere(); fought && coopGuestWorld) {
+          coopGuestWorld->noteFought(*fought);
         }
         // The trades: on the host, where every player of the session stands; a battle on the
         // host's map keeps everyone there busy (they fight or watch it).

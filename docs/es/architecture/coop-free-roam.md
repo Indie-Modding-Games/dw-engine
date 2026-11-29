@@ -308,12 +308,17 @@ mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/g
   reenvía los más nuevos a los demás de allí. El puente del seguidor los reproduce en una pista propia
   (`CoopGameplayBridge::presentedLeadNpcs`, que los suelta tras un segundo sin noticias) y `CoopNpcMirror` los refleja
   como refleja la instantánea del anfitrión. El guía no refleja nada: sus NPC son suyos.
-- **Sin dobles.** En exploración libre una petición desde otro mapa es el combate propio del invitado aunque el
-  anfitrión combata (`HostMoment::roamsFree`, `NotHere` antes que `Busy`); el anfitrión anota con qué enemigos combate
-  ese invitado (`NpcEngagements`) y rechaza la petición de otro jugador con alguno de ellos (`Busy`) hasta que el
-  primero deja de combatir, sale del mapa o no muestra combate en 5 segundos. Los enemigos que un combate quitó se
-  avisan al anfitrión (`NpcsGone`, desde `FieldNpcs::goneUntilReload` en un mapa sin el anfitrión), que los reenvía a
-  los demás de allí y a quien llegue después mientras alguien siga; un mapa que queda vacío carga de nuevo.
+- **Sin dobles.** Un invitado en un mapa sin el anfitrión que comparte con otro invitado también pide sus combates al
+  anfitrión (`CoopBattles::setRoamShared`). En exploración libre una petición desde otro mapa es el combate propio del
+  invitado aunque el anfitrión combata (`HostMoment::roamsFree`, `NotHere` antes que `Busy`); el anfitrión anota con
+  qué enemigos combate ese invitado (`NpcEngagements`) y rechaza la petición de otro jugador con alguno de ellos
+  (`Busy`) hasta que el primero deja de combatir, sale del mapa o no muestra combate en 5 segundos. De todos modos la
+  sección de un NPC que retiene el evento de otro jugador se descarta antes (`CoopEvents::heldByOthers`), así que en
+  juego el filtro atrapa los toques que llegan a la vez. Solo los enemigos que un combate quitó se avisan al anfitrión
+  (`NpcsGone`, `CoopGuestWorld::noteFought`, aceptado aunque el escenario del combate aún oculte a los demás), que los
+  reenvía a los demás de allí y a quien llegue después mientras alguien siga; un mapa que queda vacío carga de nuevo.
+  El combate de un seguidor deja en paz los demás NPC del guía (`BattleScreen::setNpcsMirrored`): los que están fuera
+  de su pantalla no salen del mapa y al terminar solo se van los enemigos.
 - **Suelo.** La partida del guía lista su suelo para el anfitrión (`CoopGroundTracker`, `GroundItems` invitado →
   anfitrión); el anfitrión guarda la lista de ese guía (la descarta al cambiar de guía) y la manda a los demás de allí y
   a los que llegan. El `CoopGroundMirror` del seguidor guarda la lista del mapa en el que está; una recogida se reclama
@@ -329,7 +334,8 @@ una vez a las suyas).
 Pruebas: `packages/game/coop/tests/map_lead_tests.cpp` (elección, relevo al salir y al caerse, mapa del anfitrión,
 combates en curso), `packages/game/coop/tests/battle_tests.cpp` (juicio en exploración libre),
 `packages/game/coop/tests/protocol_tests.cpp` (los tres tipos, `RosterEntry.lead`, direcciones),
-`apps/game/tests/coop_world_state_tests.cpp` (reenvío de los NPC del guía, NPC quitados, el suelo del guía reclamado por
-el otro invitado y por ambos a la vez, relevo, llegadas, mapa vacío), `apps/game/tests/coop_world_tests.cpp` (el guía
+`apps/game/tests/coop_world_state_tests.cpp` (reenvío de los NPC del guía, NPC quitados aun desde un invitado en
+combate, el suelo del guía reclamado por el otro invitado y por ambos a la vez, relevo, llegadas, mapa vacío; un
+invitado avisa solo de los enemigos que combatió y quita los que le avisan), `apps/game/tests/coop_world_tests.cpp` (el guía
 manda sus NPC solo si comparte mapa), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (reparto en anfitrión e
 invitado).

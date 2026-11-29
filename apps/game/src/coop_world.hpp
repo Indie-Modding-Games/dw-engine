@@ -248,6 +248,11 @@ public:
   static constexpr std::uint64_t LeadTicks = 3;
   [[nodiscard]] std::optional<game::coop::LeadNpcs> leadNpcs(const game::field::Field& field,
                                                              std::uint64_t tick);
+  // The enemies of a battle this game ran on its map: the ones of them it takes off are told to
+  // the others there (not the NPCs that only left its screen).
+  void noteFought(std::span<const std::int16_t> enemies) {
+    fought_.insert(enemies.begin(), enemies.end());
+  }
 
 private:
   // Sends the notice's take to the host (an item of this game's own ground is granted at once).
@@ -291,6 +296,7 @@ private:
   std::vector<game::coop::NpcsGone> goneIn_;
   std::optional<std::uint32_t> goneSerial_;
   std::set<std::int16_t> goneKnown_;
+  std::set<std::int16_t> fought_;
   std::uint32_t leadTick_ = 0;
   std::string formSent_;
   std::optional<std::uint64_t> formSentAt_;

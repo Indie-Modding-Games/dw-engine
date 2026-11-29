@@ -3,7 +3,9 @@
 
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field_items.hpp>
+#include <dwe/game/field/npcs.hpp>
 #include <dwe/game/story/story_state.hpp>
+#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 
@@ -12,6 +14,7 @@
 
 #include "coop_world.hpp"
 #include "coop_world_state.hpp"
+#include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;
@@ -575,8 +578,17 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
   CHECK(sent<coop::LeadNpcs>(relayed, 2) == std::vector{npcs});
   CHECK(sent<coop::LeadNpcs>(relayed, 1).empty());
 
-  // An enemy a battle of the second guest's took off goes off the lead's map too, and is told to
-  // whoever comes there while someone stays.
+  // An enemy a battle of the second guest's took off goes off the lead's map too (told as its
+  // battle stage still hides the others), and is told to whoever comes there while someone stays.
+  session.host.receive(2,
+                       coop::PlayerState{.player = 2,
+                                         .sequence = sequence += 3,
+                                         .epoch = 1,
+                                         .mapId = "cave",
+                                         .motion = coop::Motion::Idle,
+                                         .away = true,
+                                         .fighting = true},
+                       Millis{75});
   session.host.receive(2, wire(coop::NpcsGone{.mapId = "cave", .slots = {3}}), Millis{80});
   const CoopWorldShare gone = session.exchange();
   CHECK(sent<coop::NpcsGone>(gone.out, 1) ==
@@ -640,4 +652,71 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
   standOn(2, session.secondGame, "cave", Millis{1560});
   static_cast<void>(session.host.mapPlayers(Millis{1570}));
   CHECK(sent<coop::NpcsGone>(session.exchange().out, 2).empty());
+}
+
+TEST_CASE("a guest away from the host tells only the enemies its battle took off, and takes off "
+          "the ones the host tells (#450)") {
+  namespace field = dwe::game::field;
+  Game game;
+  game.mapId = "cave";
+  ++game.serial;
+  game.items.enterMap("cave");
+  dwe::scene::World world;
+  field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
+  std::vector<dwe::assets::MapNpc> records(4);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    records[slot].typeId = 75;
+    records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
+    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
+  }
+  npcs.enterMap(records);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    REQUIRE(npcs.spawn(
+        {.slot = slot, .species = 75, .autotalk = true, .model = "npc", .radius = 100.0F}));
+  }
+  const auto standing = [&npcs](std::size_t slot) {
+    return std::ranges::contains(npcs.poses(), slot, &field::NpcPose::slot);
+  };
+  const auto rosterWithHostOn = [](std::string hostMap, std::uint32_t revision) {
+    return coop::Roster{
+        .revision = revision,
+        .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = std::move(hostMap)},
+                    {.id = 1,
+                     .name = "One",
+                     .partnerSpecies = {},
+                     .mapId = "cave",
+                     .fighting = false,
+                     .lead = true},
+                    {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = "cave"}}};
+  };
+  CoopGuestWorld guest{2};
+  guest.receive(wire(rosterWithHostOn("room", 5)));
+  const auto share = [&] {
+    auto view = game.view();
+    view.npcs = &npcs;
+    return guest.share(view);
+  };
+  static_cast<void>(share());
+
+  // The battle took its enemy and the NPCs off the screen; only the enemy is news.
+  guest.noteFought(std::vector<std::int16_t>{2});
+  for (const std::size_t slot : {1U, 2U}) {
+    REQUIRE(npcs.takeOffUntilReload(slot));
+  }
+  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId) ==
+        std::vector{coop::NpcsGone{.mapId = "cave", .slots = {2}}});
+  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+
+  // Another guest's battle there: its enemy goes off this map too, and is not told back.
+  guest.receive(wire(coop::NpcsGone{.mapId = "cave", .slots = {0}}));
+  guest.receive(wire(coop::NpcsGone{.mapId = "plains", .slots = {3}}));
+  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+  CHECK_FALSE(standing(0));
+  CHECK(standing(3));
+
+  // With the host on the map its battles run there: nothing is told.
+  guest.receive(wire(rosterWithHostOn("cave", 6)));
+  guest.noteFought(std::vector<std::int16_t>{3});
+  REQUIRE(npcs.takeOffUntilReload(3));
+  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
 }

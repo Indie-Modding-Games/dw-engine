@@ -141,9 +141,10 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
   if (std::holds_alternative<coop::LeadNpcs>(message) ||
       std::holds_alternative<coop::NpcsGone>(message) ||
       std::holds_alternative<coop::GroundItems>(message)) {
+    // A battle's stage hides the others (away), yet its player stays on its map.
     const auto where = whereabouts_.find(from);
     if (authority_.roam() == coop::CoopRoam::Free && where != whereabouts_.end() &&
-        !where->second.away) {
+        (!where->second.away || std::holds_alternative<coop::NpcsGone>(message))) {
       roamMaps_.receive(from, where->second.mapId, message);
     }
     return;

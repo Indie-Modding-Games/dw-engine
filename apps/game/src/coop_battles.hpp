@@ -111,6 +111,13 @@ public:
   // The host in free roam (#450): the wild enemies the guests fight on their own on the maps it is
   // not on; null when the group roams together.
   void setEngagements(game::coop::NpcEngagements* engagements) { engagements_ = engagements; }
+  // A guest in free roam on a map the host is not on, shared with another guest: its battles are
+  // asked of the host, which answers NotHere (its own) or Busy (another fights that enemy).
+  void setRoamShared(bool shared) { roamShared_ = shared; }
+  // The guest: the enemies of the asked battle the host let run in this game, once.
+  [[nodiscard]] std::optional<std::vector<std::int16_t>> takeEnemiesRunHere() {
+    return std::exchange(ranHere_, std::nullopt);
+  }
   // The guest's battle document's commands; false for any other.
   bool handle(const ui::UiCommand& command);
   // The guest's buttons outside the document: `extra` calls the finisher for the starter and
@@ -203,6 +210,9 @@ private:
   // The players on this game's map this tick (tick's `here`).
   std::vector<game::coop::PlayerId> here_;
   game::coop::NpcEngagements* engagements_ = nullptr;
+  bool roamShared_ = false;
+  std::vector<std::int16_t> askedEnemies_;
+  std::optional<std::vector<std::int16_t>> ranHere_;
   game::coop::BattleMirror mirror_;
   // The guest's ask waiting for its answer, and whether the battle shown is the one it asked for.
   std::optional<std::uint32_t> asked_;

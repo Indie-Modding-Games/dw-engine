@@ -842,6 +842,7 @@ void CoopGuestWorld::shareGoneNpcs(CoopWorldView& view, CoopWorldShare& share) {
   if (goneSerial_ != view.mapSerial) {
     goneSerial_ = view.mapSerial;
     goneKnown_.clear();
+    fought_.clear();
   }
   for (const coop::NpcsGone& gone : std::exchange(goneIn_, {})) {
     if (gone.mapId != view.mapId) {
@@ -856,7 +857,7 @@ void CoopGuestWorld::shareGoneNpcs(CoopWorldView& view, CoopWorldShare& share) {
   const bool tell = !hostOn(view.mapId);
   coop::NpcsGone news{.mapId = view.mapId, .slots = {}};
   for (const std::size_t slot : view.npcs->goneUntilReload()) {
-    if (!std::in_range<std::int16_t>(slot) ||
+    if (!std::in_range<std::int16_t>(slot) || !fought_.contains(static_cast<std::int16_t>(slot)) ||
         !goneKnown_.insert(static_cast<std::int16_t>(slot)).second || !tell) {
       continue;
     }

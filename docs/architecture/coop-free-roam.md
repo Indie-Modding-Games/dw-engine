@@ -287,12 +287,17 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
   relays the newest to the others there. A follower's bridge plays them on a track of their own
   (`CoopGameplayBridge::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
   it mirrors the host's snapshot. The lead itself mirrors nothing: its NPCs are its own.
-- **No double.** In free roam an ask from another map is the guest's own battle even while the host fights
-  (`HostMoment::roamsFree`, `NotHere` before `Busy`); the host notes which enemies that guest fights
+- **No double.** A guest on a host-less map shared with another guest asks the host for its battles too
+  (`CoopBattles::setRoamShared`). In free roam an ask from another map is the guest's own battle even while the host
+  fights (`HostMoment::roamsFree`, `NotHere` before `Busy`); the host notes which enemies that guest fights
   (`NpcEngagements`) and refuses another player's ask with one of them (`Busy`) until the first stops fighting,
-  leaves the map or never shows a fight within 5 seconds. The enemies a battle took off are told to the host
-  (`NpcsGone`, from `FieldNpcs::goneUntilReload` on a map the host is not on), relayed to the others there and to
-  whoever comes later while someone stays; a map left empty loads fresh.
+  leaves the map or never shows a fight within 5 seconds. An NPC section another player's event holds is dropped
+  first anyway (`CoopEvents::heldByOthers`), so in play the gate catches the touches that land together. Only the
+  enemies a battle took off are told to the host (`NpcsGone`, `CoopGuestWorld::noteFought`, taken even while the
+  battle's stage still hides the others), relayed to the others there and to whoever comes later while someone stays;
+  a map left empty loads fresh. A follower's battle leaves the lead's other NPCs alone
+  (`BattleScreen::setNpcsMirrored`): the ones off its screen do not leave the map, and after the fight only the
+  enemies go.
 - **Ground.** The lead's game lists its ground for the host (`CoopGroundTracker`, `GroundItems` guest → host); the
   host keeps the list of that lead (dropped when the lead changes) and sends it to the others there and to newcomers.
   A follower's `CoopGroundMirror` keeps the list of the map it stands on; a pick-up is claimed by the item's id and
@@ -306,6 +311,7 @@ by the host, the NPC positions handed over when the host arrives (they jump to t
 Tests: `packages/game/coop/tests/map_lead_tests.cpp` (election, hand-over on leave and drop, host's map,
 engagements), `packages/game/coop/tests/battle_tests.cpp` (free roam judge), `packages/game/coop/tests/protocol_tests.cpp`
 (the three kinds, `RosterEntry.lead`, directions), `apps/game/tests/coop_world_state_tests.cpp` (relay of the lead's
-NPCs, NPCs gone, the lead's ground claimed by the other guest and by both at once, hand-over, arrivals, empty map),
+NPCs, NPCs gone even from a guest in battle, the lead's ground claimed by the other guest and by both at once,
+hand-over, arrivals, empty map; a guest tells only its fought enemies and takes off the ones told),
 `apps/game/tests/coop_world_tests.cpp` (the lead sends its NPCs only while shared),
 `apps/game/tests/coop_gameplay_bridge_tests.cpp` (routing on host and guest).
