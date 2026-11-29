@@ -37,6 +37,8 @@ evolution: "Evolución"
 hours.value: "{hours} h"
 # {hours} is the evolution counter and {check} the hours from which its level looks at evolution.
 evolution.value: "{hours}/{check} h"
+evolution.left: "Faltan {left} h"
+evolution.due: "Ya toca"
 # The favorite food of its species (the favorite_food option), with the item's name; «Ninguna» if it has none.
 favorite_food: "Comida favorita"
 favorite_food.none: "Ninguna"

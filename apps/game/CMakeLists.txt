@@ -61,6 +61,7 @@ dwe_add_app(game
         src/field_mist.cpp
         src/flame_texture.cpp
         src/evolution_scene.cpp
+        src/evolution_notice.cpp
         src/scene_sounds.cpp
         src/field_hud.cpp
         src/chibi_style.cpp
@@ -291,7 +292,7 @@ endif()
 if(BUILD_TESTING)
     file(GLOB game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources} src/battle_glide.cpp src/battle_motion.cpp src/battle_trigger.cpp src/bug_report.cpp src/chibi_style.cpp src/chart_requirements.cpp src/control_json.cpp src/control_log.cpp src/control_socket.cpp src/curling_recruit_bar.cpp
-                                  src/evolution_effects.cpp src/field_effects.cpp src/field_mist.cpp src/field_numbers.cpp src/flame_texture.cpp
+                                  src/evolution_effects.cpp src/evolution_notice.cpp src/field_effects.cpp src/field_mist.cpp src/field_numbers.cpp src/flame_texture.cpp
                                   src/death_effects.cpp src/ending_effects.cpp src/scene_sounds.cpp
                                   src/device_names.cpp src/dev_menu_screen.cpp src/dev_tools.cpp src/discard_screen.cpp src/game_saves.cpp src/money_box_screen.cpp src/hd_scenery_setting.cpp src/map_debug_overlay.cpp src/danger_alert.cpp src/minimap_enemies.cpp src/minimap_items.cpp src/minimap_setting.cpp src/display_settings.cpp
                                   src/pause_box.cpp src/place_command.cpp src/player_commands.cpp src/player_registry.cpp src/coop_commands.cpp src/coop_connection.cpp src/coop_hud.cpp src/coop_battle_view.cpp src/coop_battle_cues.cpp src/coop_duel_view.cpp src/coop_trade_bag.cpp src/online_rooms.cpp src/online_profile.cpp src/online_signal_directory.cpp src/coop_guest_profile.cpp src/coop_guest_return.cpp src/coop_gameplay_bridge.cpp src/coop_snapshot.cpp src/coop_snapshot_interpolation.cpp src/coop_sync.cpp src/coop_training.cpp src/coop_events.cpp src/coop_world.cpp src/coop_world_state.cpp src/coop_npc_presence.cpp src/coop_npc_mirror.cpp src/player_chart.cpp src/player_city.cpp src/partner_set_command.cpp src/story_set_command.cpp src/story_state_json.cpp src/shop_job_bar.cpp src/shop_haggle_screen.cpp src/shop_job_rules_panel.cpp src/remote_control.cpp src/save_command.cpp src/save_flow.cpp

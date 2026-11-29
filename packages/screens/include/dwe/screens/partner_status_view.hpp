@@ -43,6 +43,12 @@ inline constexpr std::string_view PartnerBattlesSetting = "partner.battles";
 inline constexpr std::string_view PartnerLifetimeSetting = "partner.lifetime_hours";
 inline constexpr std::string_view PartnerEvolutionHoursSetting = "partner.evolution.hours";
 inline constexpr std::string_view PartnerEvolutionCheckSetting = "partner.evolution.check_hours";
+// The evolution timer info (the evolution_timer_info option): the hours until the level's check,
+// 0 once it is due and -1 for a level that never checks, and whether the life left is short.
+inline constexpr std::string_view PartnerEvolutionLeftSetting = "partner.evolution.hours_left";
+inline constexpr std::string_view PartnerLifeShortSetting = "partner.life_short";
+// At most this many hours of life left are short whatever the evolution still needs.
+inline constexpr std::int32_t ShortLifeHours = 24;
 inline constexpr std::string_view PartnerWakeHourSetting = "partner.awake.wake_hour";
 inline constexpr std::string_view PartnerWakeMinuteSetting = "partner.awake.wake_minute";
 inline constexpr std::string_view PartnerSleepyHourSetting = "partner.awake.sleepy_hour";
@@ -133,6 +139,14 @@ struct PartnerStatusView {
 
 [[nodiscard]] PartnerStatusView partnerStatusViewOf(const session::PartnerView& partner,
                                                     const NameKeys& names);
+
+// The hours until the evolution check of a counter at `hours` against a level that checks from
+// `checkHours`, never below 0; nothing for a level that never checks.
+[[nodiscard]] std::optional<std::int32_t>
+evolutionHoursLeft(std::int32_t hours, std::optional<std::int32_t> checkHours);
+// Whether `lifetimeHours` of life left are short: fewer than the hours the evolution still waits
+// (the life runs out first), or at most ShortLifeHours.
+[[nodiscard]] bool lifeIsShort(std::int32_t lifetimeHours, std::optional<std::int32_t> hoursLeft);
 
 // The partner's own variants of a technique (Combatant::moveVariants), its boosted one included,
 // replace the table's power and MP cost.

@@ -2,6 +2,7 @@
 
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/report.hpp>
+#include <dwe/game/evolution/strategies.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -88,6 +89,7 @@ private:
   const session::EvolutionAdapter* evolution_;
   bool published_ = false;
   std::string outlook_;
+  bool random_ = false;
   std::vector<std::string> partnerKeys_;
   std::int32_t version_ = 0;
 };

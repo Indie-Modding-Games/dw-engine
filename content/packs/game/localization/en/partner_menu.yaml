@@ -36,6 +36,8 @@ evolution: "Evo. timer"
 hours.value: "{hours} h"
 # {hours} is the evolution counter and {check} the hours its level checks its evolution from.
 evolution.value: "{hours}/{check} h"
+evolution.left: "{left} h left"
+evolution.due: "Due now"
 # Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
 favorite_food: "Favourite food"
 favorite_food.none: "None"

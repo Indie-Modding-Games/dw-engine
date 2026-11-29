@@ -36,6 +36,7 @@ constexpr std::string_view FieldItemNotice = "field_item_notice";
 constexpr std::string_view AwardNotice = "award_notice";
 constexpr std::string_view FishingNotice = "fishing_notice";
 constexpr std::string_view SaveIndicator = "save_indicator";
+constexpr std::string_view EvolutionNotice = "evolution_notice";
 constexpr std::string_view CoopHud = "coop_hud";
 constexpr std::string_view CoopBattle = "coop_battle";
 constexpr std::string_view CoopTrade = "coop_trade";
@@ -275,6 +276,8 @@ constexpr auto Contract =
               "Goes up each time the evolution requirements below change."),
         entry(PauseMenu, Setting, "evoreq.ready", Boolean,
               "The evolution requirements are published."),
+        entry(PauseMenu, Setting, "evoreq.random", Boolean,
+              "The natural evolution draws among every qualifying target."),
         entry(PauseMenu, Setting, "evoreq.hours", Text, "The hours of each evolution step."),
         entry(PauseMenu, Setting, "evoreq.partner",
               Text, "How the partner stands regarding its evolutions."),
@@ -372,6 +375,12 @@ constexpr auto Contract =
               "How far the indicator has risen on appearing, from 0 to 1."),
         entry(SaveIndicator, Setting, "save_indicator.figure", Boolean,
               "Whether the indicator shows the spinning figure."),
+        entry(EvolutionNotice, Setting, "evolution_notice.cancel", Boolean,
+              "Whether the prompt to hold cancel and stop the evolution shows."),
+        entry(EvolutionNotice, Setting, "evolution_notice.fill", Number,
+              "How far the cancel hold has filled, from 0 to 1."),
+        entry(EvolutionNotice, Setting, "evolution_notice.life", Boolean,
+              "Whether the once-a-day warning that the partner has little life left shows."),
         entry(CoopHud, Setting, "coop_hud.tag.visible", Boolean,
               "Whether the other co-op player's name shows over their head (they are in the window "
               "and the field runs)."),
@@ -678,9 +687,15 @@ constexpr auto Contract =
             "How often the roaming rares appear: original, percent_5, percent_10, percent_25 or "
             "percent_50."),
         entry(PauseMenu, Option, "skip_evolution", Boolean, "Skip the evolution scene."),
+        entry(PauseMenu, Option, "hold_to_cancel_evolution", Boolean,
+              "Holding cancel stops an evolution the hours chose."),
+        entry(PauseMenu, Option, "evolution_timer_info", Boolean,
+              "The hours left to the evolution check and the short-life warning."),
         entry(PauseMenu, Option, "choice_cancel_closes", Boolean, "Cancel closes a choice."),
         entry(PauseMenu, Option, "fair_sickness_chance", Boolean, "Fair chance of falling sick."),
         entry(PauseMenu, Option, "fair_evolution_average", Boolean, "Fair evolution average."),
+        entry(PauseMenu, Option, "random_eligible_evolution", Boolean,
+              "A natural evolution draws among every qualifying target."),
         entry(PauseMenu, Option, "fair_move_forgetting", Boolean, "Fair move forgetting."),
         entry(PauseMenu, Option, "fair_card_stock", Boolean, "Fair card stock."),
         entry(PauseMenu, Option, "choose_egg_after_lives_lost", Boolean,
@@ -781,6 +796,10 @@ constexpr auto Contract =
               "Hours since it last changed level."),
         entry(PartnerMenu, Setting, "partner.evolution.check_hours", Number,
               "Hours from which its level checks for an evolution; -1 if never."),
+        entry(PartnerMenu, Setting, "partner.evolution.hours_left", Number,
+              "Hours left until its level checks for an evolution, 0 once due; -1 if never."),
+        entry(PartnerMenu, Setting, "partner.life_short", Boolean,
+              "Its life left is under a day or shorter than the evolution's wait."),
         entry(PartnerMenu, Setting, "partner.awake.<id>", Number,
               "Its wake-up and sleep hour and minute (status extras)."),
         entry(PartnerMenu, Setting, "partner.favorite_food",
@@ -832,6 +851,8 @@ constexpr auto Contract =
         entry(PartnerMenu, Option, "language",
               Text, "The language, for the text the page lays out by hand."),
         entry(PartnerMenu, Option, "status_extras", Boolean, "The extras of the status page."),
+        entry(PartnerMenu, Option, "evolution_timer_info", Boolean,
+              "The hours left to the evolution check and the short-life mark."),
         entry(PartnerMenu, Option, "favorite_food", Boolean, "The partner's favorite food."),
         entry(PartnerMenu, Option, "art_fixes", Boolean, "Art fixes."),
 

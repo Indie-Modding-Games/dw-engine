@@ -243,9 +243,17 @@ local function draw_extras(document)
   local evolution = check >= 0
       and t("partner_menu.evolution.value", { hours = hours, check = check })
     or t("partner_menu.hours.value", { hours = hours })
-  document
-    :get("status-lifetime-value")
-    :set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  -- The evolution timer info (the evolution_timer_info option, on by default): the hours left to
+  -- the check instead of the counter, and the lifetime marked when it is short.
+  local timer_info = options.get("evolution_timer_info")
+  local left = math.floor(setting("partner.evolution.hours_left", -1))
+  if timer_info and check >= 0 and left >= 0 then
+    evolution = left > 0 and t("partner_menu.evolution.left", { left = left })
+      or t("partner_menu.evolution.due")
+  end
+  local lifetime = document:get("status-lifetime-value")
+  lifetime:set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  lifetime:set_class("life-short", timer_info and setting("partner.life_short", false) == true)
   document:get("status-evolution-value"):set_text(evolution)
   if not extras then
     return
@@ -1194,6 +1202,7 @@ function on_setting(document, name)
   if
     name == "partner.revision"
     or name == "status_extras"
+    or name == "evolution_timer_info"
     or name == "favorite_food"
     or name == "bag.revision"
     or name == "bag.result"

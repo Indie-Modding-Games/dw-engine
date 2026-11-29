@@ -34,6 +34,7 @@ inline constexpr std::string_view FairMoveForgettingSetting = "fair_move_forgett
 inline constexpr std::string_view FairCardStockSetting = "fair_card_stock";
 // An improvement of the original's rules the player may turn on (true or false).
 inline constexpr std::string_view ChooseEggAfterLivesLostSetting = "choose_egg_after_lives_lost";
+inline constexpr std::string_view RandomEligibleEvolutionSetting = "random_eligible_evolution";
 
 // The roaming rares' chance (session::StoryAdapter::setRoamingRareChance): how often a map
 // entry's roll places a roaming rare, with the original's single draw. percent_10 is the default;
@@ -67,6 +68,8 @@ struct RuleChoices {
   bool fairCardStock = false;
   // life.rebirth.random_egg_without_lives off: the egg box opens after losing all lives too.
   bool chooseEggAfterLivesLost = false;
+  // evolution.selection random_eligible: a draw among every qualifying target.
+  bool randomEligibleEvolution = false;
 
   friend bool operator==(const RuleChoices&, const RuleChoices&) = default;
 };

@@ -93,12 +93,15 @@ constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
 constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
+constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
+constexpr std::string_view EvolutionTimerInfoKey = "evolution_timer_info";
 constexpr std::string_view ChoiceCancelClosesKey = "choice_cancel_closes";
 constexpr std::string_view FairSicknessChanceKey = "fair_sickness_chance";
 constexpr std::string_view FairEvolutionAverageKey = "fair_evolution_average";
 constexpr std::string_view FairMoveForgettingKey = "fair_move_forgetting";
 constexpr std::string_view FairCardStockKey = "fair_card_stock";
 constexpr std::string_view ChooseEggAfterLivesLostKey = "choose_egg_after_lives_lost";
+constexpr std::string_view RandomEligibleEvolutionKey = "random_eligible_evolution";
 constexpr std::string_view GenerousTalkKey = "generous_talk";
 constexpr std::string_view ExtraToiletsKey = "extra_toilets";
 constexpr std::string_view PoopCleanupKey = "poop_cleanup";
@@ -290,12 +293,15 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
          {std::pair{QuickBattleStartKey, &UserSettings::quickBattleStart},
           std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
           std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
+          std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
+          std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
           std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
           std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
           std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
           std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
           std::pair{FairCardStockKey, &UserSettings::fairCardStock},
           std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
+          std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
           std::pair{GenerousTalkKey, &UserSettings::generousTalk},
           std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
           std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
@@ -553,12 +559,15 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
        {std::pair{QuickBattleStartKey, &UserSettings::quickBattleStart},
         std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
         std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
+        std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
+        std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
         std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
         std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
         std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
         std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
         std::pair{FairCardStockKey, &UserSettings::fairCardStock},
         std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
+        std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
         std::pair{GenerousTalkKey, &UserSettings::generousTalk},
         std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
         std::pair{PoopCleanupKey, &UserSettings::poopCleanup},

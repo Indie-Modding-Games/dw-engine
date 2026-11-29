@@ -170,6 +170,7 @@
       {"name": "player.city.prosperity", "kind": "setting", "value": "number", "summary": "The city's prosperity."},
       {"name": "evoreq.version", "kind": "setting", "value": "number", "summary": "Goes up each time the evolution requirements below change."},
       {"name": "evoreq.ready", "kind": "setting", "value": "boolean", "summary": "The evolution requirements are published."},
+      {"name": "evoreq.random", "kind": "setting", "value": "boolean", "summary": "The natural evolution draws among every qualifying target."},
       {"name": "evoreq.hours", "kind": "setting", "value": "text", "summary": "The hours of each evolution step."},
       {"name": "evoreq.partner", "kind": "setting", "value": "text", "summary": "How the partner stands regarding its evolutions."},
       {"name": "evoreq.partner.<id>", "kind": "setting", "value": "text", "summary": "How the partner meets the requirements of an evolution."},
@@ -223,9 +224,12 @@
       {"name": "coop_open_to_join", "kind": "option", "value": "boolean", "summary": "Whether a co-op game this player hosts takes new players once under way."},
       {"name": "roaming_rare_chance", "kind": "option", "value": "text", "summary": "How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50."},
       {"name": "skip_evolution", "kind": "option", "value": "boolean", "summary": "Skip the evolution scene."},
+      {"name": "hold_to_cancel_evolution", "kind": "option", "value": "boolean", "summary": "Holding cancel stops an evolution the hours chose."},
+      {"name": "evolution_timer_info", "kind": "option", "value": "boolean", "summary": "The hours left to the evolution check and the short-life warning."},
       {"name": "choice_cancel_closes", "kind": "option", "value": "boolean", "summary": "Cancel closes a choice."},
       {"name": "fair_sickness_chance", "kind": "option", "value": "boolean", "summary": "Fair chance of falling sick."},
       {"name": "fair_evolution_average", "kind": "option", "value": "boolean", "summary": "Fair evolution average."},
+      {"name": "random_eligible_evolution", "kind": "option", "value": "boolean", "summary": "A natural evolution draws among every qualifying target."},
       {"name": "fair_move_forgetting", "kind": "option", "value": "boolean", "summary": "Fair move forgetting."},
       {"name": "fair_card_stock", "kind": "option", "value": "boolean", "summary": "Fair card stock."},
       {"name": "choose_egg_after_lives_lost", "kind": "option", "value": "boolean", "summary": "Choose the egg when the lives are lost."},
@@ -308,6 +312,11 @@
       {"name": "save_indicator.opacity", "kind": "setting", "value": "number", "summary": "How visible the indicator is, from 0 to 1."},
       {"name": "save_indicator.lift", "kind": "setting", "value": "number", "summary": "How far the indicator has risen on appearing, from 0 to 1."},
       {"name": "save_indicator.figure", "kind": "setting", "value": "boolean", "summary": "Whether the indicator shows the spinning figure."}
+    ],
+    "evolution_notice": [
+      {"name": "evolution_notice.cancel", "kind": "setting", "value": "boolean", "summary": "Whether the prompt to hold cancel and stop the evolution shows."},
+      {"name": "evolution_notice.fill", "kind": "setting", "value": "number", "summary": "How far the cancel hold has filled, from 0 to 1."},
+      {"name": "evolution_notice.life", "kind": "setting", "value": "boolean", "summary": "Whether the once-a-day warning that the partner has little life left shows."}
     ],
     "coop_hud": [
       {"name": "coop_hud.tag.visible", "kind": "setting", "value": "boolean", "summary": "Whether the other co-op player's name shows over their head (they are in the window and the field runs)."},
@@ -468,6 +477,8 @@
       {"name": "partner.lifetime_hours", "kind": "setting", "value": "number", "summary": "Hours lived."},
       {"name": "partner.evolution.hours", "kind": "setting", "value": "number", "summary": "Hours since it last changed level."},
       {"name": "partner.evolution.check_hours", "kind": "setting", "value": "number", "summary": "Hours from which its level checks for an evolution; -1 if never."},
+      {"name": "partner.evolution.hours_left", "kind": "setting", "value": "number", "summary": "Hours left until its level checks for an evolution, 0 once due; -1 if never."},
+      {"name": "partner.life_short", "kind": "setting", "value": "boolean", "summary": "Its life left is under a day or shorter than the evolution's wait."},
       {"name": "partner.awake.<id>", "kind": "setting", "value": "number", "summary": "Its wake-up and sleep hour and minute (status extras)."},
       {"name": "partner.favorite_food", "kind": "setting", "value": "text", "summary": "The text key of its favorite food's name."},
       {"name": "partner.profile.type", "kind": "setting", "value": "number", "summary": "Its type."},
@@ -497,6 +508,7 @@
       {"name": "partner_scold", "kind": "command", "value": "none", "summary": "Scolds the partner (the care tab)."},
       {"name": "language", "kind": "option", "value": "text", "summary": "The language, for the text the page lays out by hand."},
       {"name": "status_extras", "kind": "option", "value": "boolean", "summary": "The extras of the status page."},
+      {"name": "evolution_timer_info", "kind": "option", "value": "boolean", "summary": "The hours left to the evolution check and the short-life mark."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
       {"name": "art_fixes", "kind": "option", "value": "boolean", "summary": "Art fixes."}
     ],

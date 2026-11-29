@@ -116,6 +116,20 @@ public:
   // its form is not in the tables.
   [[nodiscard]] std::optional<game::evolution::EvolutionOutlook>
   outlook(const GameSession& session) const;
+  // Hold to cancel (the hold_to_cancel_evolution option, an engine improvement, off here): an
+  // evolution of the periodic check waits for its scene, which applies it (commitHeld) or stops it
+  // (cancelHeld), instead of changing the partner at once. Every other evolution applies at once.
+  void setHoldNaturalEvolutions(bool on);
+  // The form the waiting evolution goes into, if one waits.
+  [[nodiscard]] std::optional<std::string> heldTarget() const;
+  // Applies the waiting evolution.
+  void commitHeld(GameSession& session);
+  // Drops the waiting evolution: the partner stays as it is and the periodic check waits until the
+  // partner has slept.
+  void cancelHeld();
+  // Whether a stopped evolution keeps the periodic check off until the partner sleeps.
+  [[nodiscard]] bool checkPaused() const { return checkPaused_; }
+
   // The evolutions applied since the last call, oldest first, for the UI.
   [[nodiscard]] std::vector<game::evolution::EvolutionResult> takeEvolutions();
 
@@ -156,6 +170,9 @@ private:
   std::optional<assets::MapTable> maps_;
   game::evolution::EvolutionState state_;
   std::vector<game::evolution::EvolutionResult> evolutions_;
+  bool holdNatural_ = false;
+  std::optional<game::evolution::EvolutionResult> held_;
+  bool checkPaused_ = false;
   std::unique_ptr<Serializer> serializer_;
   std::map<game::evolution::Level, std::vector<std::string>> stagePools_;
   const game::randomizer::Randomizer* randomizer_ = nullptr;

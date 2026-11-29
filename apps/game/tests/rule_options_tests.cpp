@@ -117,6 +117,19 @@ TEST_CASE("easy and the fair quirks change the running ruleset and give its valu
   CHECK(valueAt(store, "life", "rebirth.random_egg_without_lives") == "true");
 }
 
+TEST_CASE("random_eligible_evolution names the random selection and gives the original's back") {
+  const TestPacks packs;
+  ruleset::RulesetStore store = originalRules(packs);
+  REQUIRE(valueAt(store, "evolution", "selection") == "original");
+  RuleOptions options;
+  options.choose({.randomEligibleEvolution = true});
+  options.keep(store);
+  CHECK(valueAt(store, "evolution", "selection") == "random_eligible");
+  options.choose({});
+  options.keep(store);
+  CHECK(valueAt(store, "evolution", "selection") == "original");
+}
+
 TEST_CASE("a value the tuning panel changed after a choice is not taken back with it") {
   const TestPacks packs;
   ruleset::RulesetStore store = originalRules(packs);

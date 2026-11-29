@@ -12,6 +12,7 @@
 #include <dwe/scene/components.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
+#include <dwe/screens/partner_status_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
@@ -794,6 +795,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   // The save indicator's document goes up before the HUD's, which takes the focus.
   saveIndicator_.emplace(*context_.ui, game_.session->savesWritten(),
                          context.userSettings->saveNotice.value_or(true));
+  evolutionNotice_.emplace(*context_.ui);
   // The autosave, on unless turned off.
   const bool autosave = context.userSettings->autosave.value_or(true);
   game_.session->setAutosaveEnabled(autosave);
@@ -873,8 +875,12 @@ bool PlaySession::holdsMenu() const {
 void PlaySession::pressStory(const PlayerCommands& commands,
                              const input::InputState& pointerInput) {
   const StoryButtons& story = commands.story;
-  // Skip the evolution (an engine improvement): confirm or cancel ends its scene.
-  if (skipEvolution_ && evolutionScene_.active() && (story.confirmPressed || story.cancelPressed)) {
+  evolutionScene_.holdCancel(story.cancelDown);
+  // Skip the evolution (an engine improvement): confirm or cancel ends its scene; a scene the hold
+  // can still stop keeps cancel for it.
+  const bool skipPressed =
+      story.confirmPressed || (story.cancelPressed && !evolutionScene_.stoppable());
+  if (skipEvolution_ && evolutionScene_.active() && skipPressed) {
     evolutionScene_.skip();
     return;
   }
@@ -1100,6 +1106,9 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     return;
   }
   // partner.c: partnerTickEvolving stops the game time and holds the player for the scene.
+  if (game_.systems.evolution != nullptr) {
+    game_.systems.evolution->setHoldNaturalEvolutions(holdToCancelEvolution_ && !coopGame_);
+  }
   evolutionScene_.tick(TickSeconds);
   if (evolutionScene_.active()) {
     session.tickHeldPlayer(TickSeconds);
@@ -1286,6 +1295,12 @@ struct PlayOption {
 constexpr std::array PlayOptions{
     PlayOption{.setting = QuickBattleStartSetting, .saved = &UserSettings::quickBattleStart},
     PlayOption{.setting = SkipEvolutionSetting, .saved = &UserSettings::skipEvolution},
+    PlayOption{.setting = HoldToCancelEvolutionSetting,
+               .saved = &UserSettings::holdToCancelEvolution,
+               .fallback = true},
+    PlayOption{.setting = EvolutionTimerInfoSetting,
+               .saved = &UserSettings::evolutionTimerInfo,
+               .fallback = true},
     PlayOption{.setting = ChoiceCancelClosesSetting, .saved = &UserSettings::choiceCancelCloses},
     PlayOption{.setting = FairSicknessChanceSetting, .saved = &UserSettings::fairSicknessChance},
     PlayOption{.setting = FairEvolutionAverageSetting,
@@ -1294,6 +1309,8 @@ constexpr std::array PlayOptions{
     PlayOption{.setting = FairCardStockSetting, .saved = &UserSettings::fairCardStock},
     PlayOption{.setting = ChooseEggAfterLivesLostSetting,
                .saved = &UserSettings::chooseEggAfterLivesLost},
+    PlayOption{.setting = RandomEligibleEvolutionSetting,
+               .saved = &UserSettings::randomEligibleEvolution},
     PlayOption{.setting = GenerousTalkSetting, .saved = &UserSettings::generousTalk},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &UserSettings::extraToilets},
     PlayOption{
@@ -1314,7 +1331,8 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
           .fairEvolutionAverage = settings.fairEvolutionAverage.value_or(false),
           .fairMoveForgetting = settings.fairMoveForgetting.value_or(false),
           .fairCardStock = settings.fairCardStock.value_or(false),
-          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false)};
+          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false),
+          .randomEligibleEvolution = settings.randomEligibleEvolution.value_or(false)};
 }
 
 } // namespace
@@ -1431,6 +1449,9 @@ void PlaySession::applyPlayOptions() {
     game_.systems.battle->setStartStance(startStance);
   }
   skipEvolution_ = settings.skipEvolution.value_or(false);
+  holdToCancelEvolution_ = settings.holdToCancelEvolution.value_or(true);
+  evolutionTimerInfo_ = settings.evolutionTimerInfo.value_or(true);
+  lifeCheckedHour_.reset();
   coopLevel_ = coopLevelOf(settings.coopDifficulty);
   context_.ui->setSetting(CoopDifficultySetting, std::string{coopLevelName(coopLevel_)});
   scene_->field().setGenerousTalk(settings.generousTalk.value_or(false));
@@ -2152,6 +2173,37 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // Last, after every save this frame could write (the autosave, a command, the save machine).
   saveIndicator_->noteSkippedAutosaves(session.autosavesSkipped());
   saveIndicator_->update(session.savesWritten(), frameSeconds);
+  publishEvolutionNotice(frameSeconds);
+}
+
+void PlaySession::publishEvolutionNotice(double frameSeconds) {
+  const ruleset::GameTime now = game_.session->clock().time();
+  const std::int64_t day = (static_cast<std::int64_t>(now.year) * 1000) + now.day;
+  const std::int64_t hour = (day * ruleset::HoursPerDay) + now.hour;
+  if (evolutionTimerInfo_ && fieldRunning_ && lifeCheckedHour_ != hour) {
+    lifeCheckedHour_ = hour;
+    lifeShort_ = partnerLifeShort();
+  }
+  lifeWarning_.update(evolutionTimerInfo_, lifeShort_, day, fieldRunning_, frameSeconds);
+  evolutionNotice_->update(evolutionScene_.cancelPrompt(), fieldRunning_ && lifeWarning_.shown());
+}
+
+bool PlaySession::partnerLifeShort() const {
+  const session::GameSession& session = *game_.session;
+  const session::PartnerView view = session.partnerView();
+  if (!view.alive) {
+    return false;
+  }
+  std::optional<std::int32_t> check;
+  if (const auto* evolution =
+          game_.systems.evolution != nullptr ? game_.systems.evolution->evolution() : nullptr;
+      evolution != nullptr) {
+    if (const auto form = evolution->tables().find(session.partner().state().species)) {
+      check = evolution->checkHoursFor(*form);
+    }
+  }
+  return screens::lifeIsShort(view.lifetimeHoursLeft,
+                              screens::evolutionHoursLeft(view.evolutionHours, check));
 }
 
 // The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they

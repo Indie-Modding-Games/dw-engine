@@ -29,6 +29,7 @@ void LocalController::sample(const input::InputState& input, const WalkOrder& wa
                     .confirmPressedByKeyOrPad = input.wasPressedByKeyOrPad("confirm"),
                     .confirmDown = input.isDown("confirm"),
                     .cancelPressed = input.wasPressed("cancel"),
+                    .cancelDown = input.isDown("cancel"),
                     .menuPressed = input.wasPressed("menu"),
                     .menuDown = input.isDown("menu"),
                     .upPressed = input.wasPressed("move_up"),

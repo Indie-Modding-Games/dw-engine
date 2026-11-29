@@ -178,6 +178,13 @@ struct UserSettings {
   // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
   // the evolution's scene at once; off when not chosen yet.
   std::optional<bool> skipEvolution = std::nullopt;
+  // Hold to cancel the evolution (hold_to_cancel_evolution: true, false; EvolutionScene::
+  // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
+  std::optional<bool> holdToCancelEvolution = std::nullopt;
+  // The evolution timer info (evolution_timer_info: true, false): the hours left to the evolution
+  // check and the short-life warning on the partner page, the requirements and the field; on when
+  // not chosen yet.
+  std::optional<bool> evolutionTimerInfo = std::nullopt;
   // A cancel closes a choice (choice_cancel_closes: true, false; story.cancel_closes_choice): a
   // cancel in a script's choice without its end marker ends the script instead of running the
   // first option; off when not chosen yet.
@@ -198,6 +205,9 @@ struct UserSettings {
   // rule_options.hpp): life.rebirth.random_egg_without_lives off, so a partner reborn with no
   // lives left comes from the egg the player takes in the egg box; off when not chosen yet.
   std::optional<bool> chooseEggAfterLivesLost = std::nullopt;
+  // Random eligible evolution (random_eligible_evolution: true, false; rule_options.hpp): the
+  // natural check draws among every qualifying target; off when not chosen yet.
+  std::optional<bool> randomEligibleEvolution = std::nullopt;
   // Generous talk range (generous_talk: true, false; game::field::Field::setGenerousTalk): a
   // confirm reaches characters and signs a little further; off when not chosen yet.
   std::optional<bool> generousTalk = std::nullopt;

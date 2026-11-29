@@ -225,6 +225,17 @@ local descriptors = {
     help = "pause_menu.help.skip_evolution",
     original = false,
   },
+  -- Hold to stop an evolution: holding cancel for a second while an evolution the hours chose
+  -- starts stops it, and the partner stays as it is until it has slept (on by default; the
+  -- original has no way to stop one).
+  {
+    name = "hold_to_cancel_evolution",
+    label = "pause_menu.hold_to_cancel_evolution",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.hold_to_cancel_evolution",
+    original = false,
+  },
   -- Cancel closes choices: a cancel in a choice the original lets run on into its first option's
   -- code only closes it (off by default: the original's cancel).
   {
@@ -253,6 +264,26 @@ local descriptors = {
     default = false,
     tab = "game",
     help = "pause_menu.help.fair_evolution_average",
+    original = false,
+  },
+  -- Random eligible evolution: when several targets qualify, the natural evolution draws one of
+  -- them (off by default: the original keeps the best).
+  {
+    name = "random_eligible_evolution",
+    label = "pause_menu.random_eligible_evolution",
+    default = false,
+    tab = "game",
+    help = "pause_menu.help.random_eligible_evolution",
+    original = false,
+  },
+  -- Evolution timer info: the partner's page shows the hours left to its evolution check and warns
+  -- when its life is short, with a notice once a day (on by default; the original shows neither).
+  {
+    name = "evolution_timer_info",
+    label = "pause_menu.evolution_timer_info",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.evolution_timer_info",
     original = false,
   },
   -- Fair move forgetting: forgetting a move clears only that move, not another one sixteen places

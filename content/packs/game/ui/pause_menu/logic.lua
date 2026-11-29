@@ -1026,7 +1026,16 @@ local function draw_requirements(document, outlook)
     score:set_class("met", partner.passes)
     score:set_class("unmet", not partner.passes)
   end
-  if outlook and outlook.next == target.species then
+  if
+    outlook
+    and outlook.next ~= -1
+    and ui.setting("evoreq.random") == true
+    and source_level > 2
+    and partner
+    and partner.passes
+  then
+    next_line:set_text(t("pause_menu.evoreq.next_random"))
+  elseif outlook and outlook.next == target.species then
     next_line:set_text(t("pause_menu.evoreq.next"))
   elseif outlook and outlook.next == UNDISCOVERED then
     -- A form not discovered yet: only that the check picks one.

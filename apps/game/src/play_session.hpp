@@ -51,6 +51,7 @@ class InventoryAdapter;
 #include "death_scene.hpp"
 #include "dev_menu_screen.hpp"
 #include "egg_box_screen.hpp"
+#include "evolution_notice.hpp"
 #include "evolution_scene.hpp"
 #include "feed_scene.hpp"
 #include "field_care.hpp"
@@ -140,6 +141,9 @@ inline constexpr std::string_view QuickBattleStartSetting = "quick_battle_start"
 // Skip the evolution (an engine improvement, off unless turned on; EvolutionScene::skip): confirm
 // or cancel ends the evolution's scene at once.
 inline constexpr std::string_view SkipEvolutionSetting = "skip_evolution";
+// Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
+// holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
+inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";
 // A cancel closes a choice (an engine improvement, off unless turned on;
 // game::story::Dialogue::setCancelClosesChoice): a cancel in a script's choice that has no end
 // marker ends the script instead of running on into the first option.
@@ -596,6 +600,9 @@ private:
   // Keeps a snapshot of the game while the field is free, every few seconds, for a bug report
   // made while it is not.
   void keepFieldSnapshot(double frameSeconds);
+  // The evolution notices for this frame: the cancel prompt and the short-life warning.
+  void publishEvolutionNotice(double frameSeconds);
+  [[nodiscard]] bool partnerLifeShort() const;
   // The sulking partner's butterfly (butterfly.c), shown or taken away.
   void showButterfly(bool partnerNormal, const session::GameSession& session);
   // The shop job's progress bar (shop_job_bar.hpp), published when what it shows changed.
@@ -714,6 +721,7 @@ private:
   // The play options (applyPlayOptions): skip the evolution's scene on confirm or cancel, and the
   // options that change the running game's rules.
   bool skipEvolution_ = false;
+  bool holdToCancelEvolution_ = true;
   game::battle::CoopLevel coopLevel_ = game::battle::CoopLevel::Standard;
   RuleOptions ruleOptions_;
   // What hud.minimap_allowed last said (minimap_setting.hpp: minimapAllowed); nothing before the
@@ -747,6 +755,12 @@ private:
   std::optional<MovieMoment> movieRequest_;
   // Built once the HUD's settings are in, before its document is shown.
   std::optional<SaveIndicator> saveIndicator_;
+  // The evolution notices (evolution_notice.hpp) and the timer info option, on unless turned off.
+  std::optional<EvolutionNotice> evolutionNotice_;
+  LifeWarning lifeWarning_;
+  bool evolutionTimerInfo_ = true;
+  std::optional<std::int64_t> lifeCheckedHour_;
+  bool lifeShort_ = false;
   // The last save of a free field (keepFieldSnapshot) and the real seconds since it was taken.
   std::optional<game::save::SaveFile> fieldSnapshot_;
   double snapshotSeconds_ = 0.0;

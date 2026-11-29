@@ -32,6 +32,7 @@ struct StoryButtons {
   bool confirmPressedByKeyOrPad = false;
   bool confirmDown = false;
   bool cancelPressed = false;
+  bool cancelDown = false;
   bool menuPressed = false;
   bool menuDown = false;
   bool upPressed = false;

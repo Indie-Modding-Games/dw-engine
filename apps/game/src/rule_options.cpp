@@ -40,6 +40,8 @@ constexpr std::string_view QuirkOff = "false";
 // The rule the option choose_egg_after_lives_lost turns off (life.yaml).
 constexpr std::string_view LifeSection = "life";
 constexpr std::string_view RandomEggPath = "rebirth.random_egg_without_lives";
+constexpr std::string_view SelectionPath = "selection";
+constexpr std::string_view RandomEligibleSelection = "random_eligible";
 
 // A value as one text, so two values compare whatever their spelling ("false", false, [1, 2]).
 std::string emitted(const YamlNode& node) {
@@ -158,6 +160,11 @@ core::Result<std::vector<RuleChange>> ruleChanges(const ruleset::Ruleset& rules,
     changes.push_back({.section = std::string{LifeSection},
                        .path = std::string{RandomEggPath},
                        .value = std::string{QuirkOff}});
+  }
+  if (choices.randomEligibleEvolution) {
+    changes.push_back({.section = std::string{EvolutionSection},
+                       .path = std::string{SelectionPath},
+                       .value = std::string{RandomEligibleSelection}});
   }
   auto difficulty = difficultyChanges(rules, choices.difficulty);
   if (!difficulty) {

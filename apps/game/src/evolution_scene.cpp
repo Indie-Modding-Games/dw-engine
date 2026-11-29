@@ -38,15 +38,18 @@ constexpr std::uint32_t BitsPerMask = 64;
 // The partner's sound slots: its voices (sound/vlall) and its own bank (sound/vball).
 constexpr std::int64_t PartnerVoiceSlot = 3;
 constexpr std::int64_t PartnerBankSlot = 4;
+// Hold to cancel (CancelHold): the stop fades the screen to black over CancelFadeFrames
+// (Horizon's evolution cancel, MIT).
+constexpr std::int32_t CancelFadeFrames = 16;
 
 float progress(std::int32_t from, std::int32_t to, std::int32_t frame) {
   return std::clamp(static_cast<float>(frame - from) / static_cast<float>(to - from), 0.0F, 1.0F);
 }
 
 const char* phaseName(std::uint8_t phase) {
-  constexpr std::array<const char*, 9> Names{"idle",      "approaching", "glowing",
-                                             "gathering", "dimming",     "closing",
-                                             "bursting",  "restoring",   "finishing"};
+  constexpr std::array<const char*, 10> Names{"idle",      "approaching", "glowing",  "gathering",
+                                              "dimming",   "closing",     "bursting", "restoring",
+                                              "finishing", "cancelling"};
   return phase < Names.size() ? Names.at(phase) : "?";
 }
 
@@ -71,6 +74,16 @@ std::vector<PartnerEvent> EvolutionScene::take(std::span<const PartnerEvent> eve
     }
     rest.push_back(event);
   }
+  if (!active() && evolution_ != nullptr) {
+    if (const auto held = evolution_->heldTarget()) {
+      if (evolution_->sceneRules() != nullptr && frameSeconds_ > 0.0) {
+        start(*held);
+        heldScene_ = true;
+      } else {
+        evolution_->commitHeld(*session_);
+      }
+    }
+  }
   return rest;
 }
 
@@ -83,6 +96,10 @@ void EvolutionScene::start(const std::string& target) {
     return;
   }
   target_ = target;
+  heldScene_ = false;
+  cancelDown_ = false;
+  cancelHold_.reset();
+  cancelFade_ = 0;
   rules_ = *evolution_->sceneRules();
   core::logDebug("[port:evolution] partnerTickEvolving (partner.c:741): scene {} -> {}", drawn_,
                  target_);
@@ -156,7 +173,9 @@ void EvolutionScene::glow() {
   session_->useSceneSounds(rules_.soundBank);
   // getEvoSequenceState (main/evl.c:107): loadVLALL loads the new form's vball into slot 4 now,
   // but only reads its vlall: slot 3 keeps the old form's voices until the swap.
-  session_->keepPartnerSounds(PartnerBankSlot, std::nullopt);
+  // A held evolution has not changed the partner yet: the slot takes the new form's bank by name.
+  session_->keepPartnerSounds(PartnerBankSlot,
+                              heldScene_ ? std::optional<std::string>{target_} : std::nullopt);
   pendingSeconds_ = 0.0;
   setPhase(Phase::Glowing);
 }
@@ -197,6 +216,13 @@ void EvolutionScene::stopSounds() {
 
 void EvolutionScene::step() {
   // evl.c:376: the burst clip goes on with the ready one once it ends.
+  if (phase_ == Phase::Cancelling) {
+    stepCancelling();
+    return;
+  }
+  if (stepCancelHold()) {
+    return;
+  }
   if (burstClipPlaying_ && scene_->partnerClipFinished()) {
     burstClipPlaying_ = false;
     scene_->playPartnerClip(rules_.clips.ready);
@@ -272,9 +298,73 @@ void EvolutionScene::step() {
     break;
   case Phase::Idle:
   case Phase::Approaching:
+  case Phase::Cancelling:
     return;
   }
   frame_ += 1;
+}
+
+bool EvolutionScene::cancelWindow() const {
+  return heldScene_ && evolution_->heldTarget() &&
+         (phase_ == Phase::Closing || (phase_ == Phase::Bursting && frame_ < rules_.grow.from));
+}
+
+std::optional<float> EvolutionScene::cancelPrompt() const {
+  if (!active() || !cancelWindow()) {
+    return std::nullopt;
+  }
+  return cancelHold_.fill();
+}
+
+bool EvolutionScene::stepCancelHold() {
+  if (!heldScene_) {
+    return false;
+  }
+  if (!cancelWindow()) {
+    if (phase_ == Phase::Bursting || phase_ == Phase::Restoring || phase_ == Phase::Finishing ||
+        !evolution_->heldTarget()) {
+      commitHeld();
+    }
+    return false;
+  }
+  if (!cancelHold_.step(cancelDown_)) {
+    return false;
+  }
+  core::logInfo("[evolution] hold to cancel: {} stops at {} frame {}", target_,
+                phaseName(static_cast<std::uint8_t>(phase_)), frame_);
+  stopSounds();
+  cancelFade_ = 0;
+  setPhase(Phase::Cancelling);
+  return true;
+}
+
+void EvolutionScene::commitHeld() {
+  if (!std::exchange(heldScene_, false)) {
+    return;
+  }
+  cancelHold_.reset();
+  evolution_->commitHeld(*session_);
+}
+
+void EvolutionScene::stepCancelling() {
+  game::field::Field& field = scene_->field();
+  const game::field::TransitionRules& transition = field.rules().transition;
+  cancelFade_ += 1;
+  field.holdShade(transition.shadeMax * std::min(cancelFade_, CancelFadeFrames) / CancelFadeFrames);
+  if (cancelFade_ < CancelFadeFrames) {
+    return;
+  }
+  evolution_->cancelHeld();
+  heldScene_ = false;
+  cancelHold_.reset();
+  target_ = drawn_;
+  stage_ = {};
+  scene_->setStage(stage_);
+  effects_.clear();
+  session_->useSceneSounds(std::nullopt);
+  burstClipPlaying_ = false;
+  field.releaseShade();
+  finish();
 }
 
 void EvolutionScene::stepClosing() {
@@ -388,9 +478,10 @@ void EvolutionScene::restore() {
 }
 
 void EvolutionScene::skip() {
-  if (!active()) {
+  if (!active() || phase_ == Phase::Cancelling) {
     return;
   }
+  commitHeld();
   core::logDebug("[port:evolution] skip: the scene ends at {} frame {} as {}",
                  phaseName(static_cast<std::uint8_t>(phase_)), frame_, target_);
   // restore's state 3 to 4 (evl.c:569) without its last clip, then the end (partner.c:774). A
@@ -407,6 +498,7 @@ void EvolutionScene::skip() {
 void EvolutionScene::finish() {
   // partnerTickEvolving (partner.c:774): the game time and the player go on.
   core::logDebug("[port:evolution] partnerTickEvolving (partner.c:774): scene ends as {}", drawn_);
+  commitHeld();
   // Nothing the scene played outlives it.
   stopSounds();
   if (drawn_ != target_) {

@@ -1,0 +1,15 @@
+<rml>
+<head>
+	<title>Evolution notice</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="cancel" class="hidden">
+		<div id="cancel-line"><span id="cancel-key"></span><span id="cancel-text"></span></div>
+		<div id="cancel-bar"><div id="cancel-fill"></div></div>
+	</div>
+	<div id="life" class="hidden"><span id="life-text"></span></div>
+</body>
+</rml>
