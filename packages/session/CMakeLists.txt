@@ -40,6 +40,7 @@ dwe_add_module(session
         src/session_sound.cpp
         src/shared_clock.cpp
         src/battle_effects.cpp
+        src/effect_fixes.cpp
         src/discard_menu.cpp
         src/item_trader.cpp
         src/bird_transport.cpp

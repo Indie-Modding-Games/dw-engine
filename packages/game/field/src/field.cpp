@@ -248,6 +248,13 @@ void Field::enterMapAt(const assets::MapDocument& map, assets::SpawnPoint spawn,
                        std::optional<assets::SpawnPoint> partner) {
   mapId_ = map.id;
   collision_ = map.collision;
+  for (const CollisionFix* skipped :
+       mismatchedCollisionFixes(collision_, mapId_, collisionFixes_)) {
+    core::logWarning("field: collision fix ({}, {}) on {} skipped: the cell holds {}, not {}",
+                     skipped->cell.column, skipped->cell.row, mapId_,
+                     collision_.value(skipped->cell), skipped->original);
+  }
+  applyCollisionFixes(collision_, mapId_, collisionFixes_);
   extraToiletCells_.clear();
   placeExtraToilets();
   regions_ = map.regions;

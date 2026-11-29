@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <format>
@@ -30,6 +31,7 @@
 #include <memory>
 #include <optional>
 #include <print>
+#include <regex>
 #include <set>
 #include <span>
 #include <string>
@@ -163,6 +165,42 @@ std::optional<std::int64_t> integerOf(const YamlNode& node) {
   return value;
 }
 
+constexpr std::int32_t CellUnits = 100;
+constexpr std::int32_t WalkStep = 20;
+constexpr std::int32_t RunStep = 50;
+constexpr std::string_view ExtractedBasePack = "base";
+
+std::int32_t cellOf(std::int32_t value, bool alongZ) {
+  const std::int32_t whole = value / CellUnits;
+  return alongZ ? 50 - whole - (value > 0 ? 1 : 0) : whole + 50 - (value < 0 ? 1 : 0);
+}
+
+std::pair<std::int32_t, std::int32_t> cellSpan(std::int32_t value, bool alongZ) {
+  const std::int32_t cell = cellOf(value, alongZ);
+  std::int32_t low = value;
+  std::int32_t high = value;
+  while (cellOf(low - 1, alongZ) == cell) {
+    --low;
+  }
+  while (cellOf(high + 1, alongZ) == cell) {
+    ++high;
+  }
+  return {low, high};
+}
+
+std::int32_t spanCentre(std::pair<std::int32_t, std::int32_t> span) {
+  return static_cast<std::int32_t>(
+             std::lround(static_cast<double>(span.first + span.second) / (2.0 * 50.0))) *
+         50;
+}
+
+// story.entity_walk_to(PLAYER, x, z, run, ...) and its _with_camera form, with literal operands.
+const std::regex& playerWalkPattern() {
+  static const std::regex pattern{
+      R"(entity_walk_to(?:_with_camera)?\s*\(\s*PLAYER\s*,\s*(-?\d{1,6})\s*,\s*(-?\d{1,6})\s*,\s*(\d{1,6}))"};
+  return pattern;
+}
+
 // A schema of the schema folder, or why it cannot be used.
 struct LoadedSchema {
   std::optional<core::JsonSchema> schema;
@@ -220,6 +258,9 @@ public:
       add(std::move(problem.file), 0, 0, std::move(problem.message));
     }
     std::ranges::sort(report_.problems);
+    std::ranges::sort(report_.warnings);
+    const auto repeated = std::ranges::unique(report_.warnings);
+    report_.warnings.erase(repeated.begin(), repeated.end());
     return std::move(report_);
   }
 
@@ -333,6 +374,37 @@ private:
       const char* message = lua_tostring(state.get(), -1);
       add(assets::pathText(source.file), 0, 0,
           std::format("the Lua does not compile: {}", message == nullptr ? "no message" : message));
+      return;
+    }
+    if (source.packId != ExtractedBasePack) {
+      checkWalkTargets(source, text);
+    }
+  }
+
+  // The original's own scripts have such walks; dwe ends them on the point (script_motion.cpp).
+  void checkWalkTargets(const assets::AssetSource& source, std::string_view text) {
+    std::size_t line = 1;
+    std::size_t start = 0;
+    while (start <= text.size()) {
+      const std::size_t end = std::min(text.find('\n', start), text.size());
+      const std::string row{text.substr(start, end - start)};
+      for (auto match = std::sregex_iterator{row.begin(), row.end(), playerWalkPattern()};
+           match != std::sregex_iterator{}; ++match) {
+        const std::int32_t x = std::stoi((*match)[1].str());
+        const std::int32_t z = std::stoi((*match)[2].str());
+        const bool running = std::stoi((*match)[3].str()) != 0;
+        if (const auto close = walkTargetTooClose(x, z, running)) {
+          report_.warnings.push_back(
+              {.file = assets::pathText(source.file),
+               .line = line,
+               .column = static_cast<std::size_t>(match->position(0)) + 1,
+               .message =
+                   std::format(messages::WalkTargetNearEdge, running ? "runs" : "walks", x, z,
+                               close->margin, close->needed, close->centreX, close->centreZ)});
+        }
+      }
+      start = end + 1;
+      ++line;
     }
   }
 
@@ -717,6 +789,21 @@ std::filesystem::path defaultSchemaFolder(const assets::FileSystem& fileSystem,
   return parent / "schemas";
 }
 
+std::optional<WalkTargetMargin> walkTargetTooClose(std::int32_t x, std::int32_t z, bool running) {
+  const std::int32_t needed = (running ? RunStep : WalkStep) / 2 + 1;
+  const auto spanX = cellSpan(x, false);
+  const auto spanZ = cellSpan(z, true);
+  const std::int32_t margin =
+      std::min({x - spanX.first, spanX.second - x, z - spanZ.first, spanZ.second - z});
+  if (margin >= needed) {
+    return std::nullopt;
+  }
+  return WalkTargetMargin{.margin = margin,
+                          .needed = needed,
+                          .centreX = spanCentre(spanX),
+                          .centreZ = spanCentre(spanZ)};
+}
+
 int validate(const std::filesystem::path& folder,
              const std::optional<std::filesystem::path>& schemaFolder,
              std::span<const std::filesystem::path> withFolders, assets::PackOrigin origin) {
@@ -733,6 +820,10 @@ int validate(const std::filesystem::path& folder,
     } else {
       std::println("{}:{}:{}: {}", problem.file, problem.line, problem.column, problem.message);
     }
+  }
+  for (const ValidationProblem& warning : report->warnings) {
+    std::println("{}:{}:{}: warning: {}", warning.file, warning.line, warning.column,
+                 warning.message);
   }
   std::println(
       "{} packs, {} assets, {} documents checked against the schemas of {}, {} references, {} contracts: "

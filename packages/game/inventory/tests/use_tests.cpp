@@ -153,3 +153,25 @@ TEST_CASE("offering an item asks the partner and keeps it; giving it consumes an
   CHECK(none->outcome == UseOutcome::NotInBag);
   CHECK(fixture.target.applied.size() == 1);
 }
+
+TEST_CASE("an offered Portable Potty is reported as used, not eaten, so the partner plays its "
+          "toilet clip") {
+  UseFixture fixture;
+  fixture.inventory.add(handleOf(Toilet), 1);
+  fixture.inventory.add(handleOf(Tonic), 1);
+  const auto potty = offerItem(fixture.inventory, handleOf(Toilet), UseContext::Field,
+                               fixture.items, fixture.effects, fixture.target);
+  REQUIRE(potty.has_value());
+  CHECK(potty->outcome == UseOutcome::Accepted);
+  CHECK(potty->relievesToilet);
+  const auto tonic = offerItem(fixture.inventory, handleOf(Tonic), UseContext::Field, fixture.items,
+                               fixture.effects, fixture.target);
+  REQUIRE(tonic.has_value());
+  CHECK_FALSE(tonic->relievesToilet);
+  fixture.target.refuses = true;
+  const auto refused = offerItem(fixture.inventory, handleOf(Toilet), UseContext::Field,
+                                 fixture.items, fixture.effects, fixture.target);
+  REQUIRE(refused.has_value());
+  CHECK(refused->outcome == UseOutcome::Refused);
+  CHECK_FALSE(refused->relievesToilet);
+}

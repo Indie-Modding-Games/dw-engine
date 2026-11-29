@@ -30,6 +30,8 @@ enum class UseOutcome : std::uint8_t {
 struct UseResult {
   UseOutcome outcome = UseOutcome::NotInBag;
   bool keyItem = false;
+  // An accepted item that the partner uses rather than eats (the Portable Potty).
+  bool relievesToilet = false;
 };
 
 // Uses one of an item on the target: checks the context against its item_color, resolves its

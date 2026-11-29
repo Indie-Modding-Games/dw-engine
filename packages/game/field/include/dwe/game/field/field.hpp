@@ -5,6 +5,7 @@
 #include <dwe/assets/map_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/math.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/field/partner_follow.hpp>
@@ -423,6 +424,10 @@ public:
   // editor's preview of its collision). The cells blockCells closed open again until the next map
   // entry; a trigger under the player fires only once stepped onto again.
   void setCollision(const assets::MapCollision& collision);
+
+  // The collision fixes of every map (collision_fixes.hpp), applied on each map entry and to a
+  // collision setCollision puts in place.
+  void setCollisionFixes(std::vector<CollisionFix> fixes);
 
   // Extra toilets (extra_toilets.hpp, an engine improvement, off by default): the list of every
   // map's, and whether they are on. While on, the free cells under the current map's booths are
@@ -854,6 +859,7 @@ private:
   bool fieldRan_ = false;
   bool smoothMotion_ = true;
   bool generousTalk_ = false;
+  std::vector<CollisionFix> collisionFixes_;
   std::vector<ExtraToilet> extraToilets_;
   bool extraToiletsOn_ = false;
   // A cell an extra toilet of the current map took: solid under the booth, the toilet trigger in

@@ -3,6 +3,7 @@
 #include <dwe/core/log.hpp>
 #include <dwe/core/yaml.hpp>
 #include <dwe/session/battle_effects.hpp>
+#include <dwe/session/effect_fixes.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -49,6 +50,9 @@ std::optional<assets::EffectScript> readMoveEffect(const assets::VirtualFileSyst
   if (!read) {
     core::logWarning("effect/{}: {}", move, read.error().message);
     return std::nullopt;
+  }
+  if (move == DeadlyBombMove) {
+    aimDeadlyBomb(*read);
   }
   return std::move(*read);
 }

@@ -3,6 +3,7 @@
 
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <map>
 #include <numbers>
 #include <utility>
@@ -32,6 +33,8 @@ public:
   std::map<std::int64_t, Actor> actors;
   // What wouldTouchCharacter answers for everyone.
   bool touching = false;
+  // Units per second of every walk clip.
+  float speed = 900.0F;
   // The camera's pans asked for (focus, seconds), and whether one is still under way.
   std::vector<std::pair<glm::vec3, float>> pans;
   bool panning = false;
@@ -64,7 +67,7 @@ public:
   }
   [[nodiscard]] float groundSpeed(std::int64_t /*character*/,
                                   std::int64_t /*animation*/) const override {
-    return 900.0F;
+    return speed;
   }
   [[nodiscard]] bool wouldTouchCharacter(std::int64_t /*character*/) const override {
     return touching;
@@ -179,6 +182,35 @@ TEST_CASE("a walk at a point on its cell's corner from outside the cell stops on
   CHECK(floor.actors[Walker].position.x == doctest::Approx(-100.0F));
   CHECK(floor.actors[Walker].position.z == doctest::Approx(-800.0F));
   CHECK(floor.actors[Walker].velocity == glm::vec3{0.0F});
+}
+
+TEST_CASE("a walk or run at a point near its cell's edge ends from every side") {
+  // The steps' transport in the original's script 162 runs the player to (1507, -2574), 7 units
+  // inside its cell. From the top of the steps every 50-unit step overshot out of the cell, and the
+  // player turned in place for ever.
+  const glm::vec3 point{1507.0F, 0.0F, 2574.0F};
+  for (const float speed : {600.0F, 1500.0F}) {
+    for (int side = 0; side < 32; ++side) {
+      const float angle = static_cast<float>(side) * std::numbers::pi_v<float> / 16.0F;
+      Floor floor;
+      floor.speed = speed;
+      floor.actors[PlayerScriptId] = {
+          .slot = 0,
+          .position = point + glm::vec3{std::cos(angle), 0.0F, std::sin(angle)} * 400.0F};
+      ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds}};
+      motion.walkTo(PlayerScriptId, 1507, -2574, speed > 1000.0F ? 1 : 0);
+      const auto done = motion.waitFor(PlayerScriptId);
+      for (int frame = 0; frame < 120 && !done(); ++frame) {
+        motion.scriptFrame();
+        floor.step();
+      }
+      CAPTURE(speed);
+      CAPTURE(side);
+      REQUIRE(done());
+      CHECK(dwe::assets::originalCellAt(floor.actors[PlayerScriptId].position) ==
+            dwe::assets::originalCellAt(point));
+    }
+  }
 }
 
 TEST_CASE("a walk still ends as it steps into its point's cell, short of the point") {

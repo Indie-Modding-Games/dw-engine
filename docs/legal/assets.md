@@ -96,6 +96,10 @@ The rules of [high definition](../architecture/high-definition.md#legal)
 
 - **Code:** MIT (see [`LICENSE`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/LICENSE)). Dependencies keep their own licenses.
 - **Team original assets:** CC BY-SA 4.0.
+- **dw1horizon** (MIT, Copyright (c) 2026 felixcarmona): the collision fixes (`field/collision_fixes.yaml`), the
+  restaurant counter's depth and the fixes of the [original bugs](../architecture/game-variants.md#original-bugs)
+  come from this mod. Its license ships in the game pack (`field/dw1horizon_license.txt`) and next to the game's other
+  licences in the packages.
 
 See [ADR 0011](../adr/0011-asset-legal-policy.md).
 

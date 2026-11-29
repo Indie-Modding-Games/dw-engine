@@ -53,6 +53,7 @@ Todo lo que hace el motor es compartido; las variantes solo difieren en las regl
 | Motor y mejoras técnicas (escenarios en HD, movimiento suave, iluminación, clima, pantalla ancha, sonido) | Sí, las opciones del jugador | Sí, las opciones del jugador |
 | Opciones de comodidad (autoguardado, mapa de la isla, minimapa, combates rápidos, saltar evoluciones, intercambios en lote, nombres largos, extras de la tienda...) | Sí, las opciones del jugador | Sí, las opciones del jugador |
 | Arreglos de bugs como opciones (los cuatro caprichos "justos", los arreglos de arte, los de la historia de Angemon y Whamon) | Sí, las opciones del jugador | Sí, las opciones del jugador |
+| Fallos del original ([lista](#fallos-del-original)) | Siempre corregidos | Siempre corregidos |
 | Reglas | Solo `original` | `original`, contenido oculto (`oculto`), paso a Mega (`oculto_mega`), todas las especies como compañero (`todas` y sus dos mezclas) |
 | Dificultad fácil | Fija en normal | La opción del jugador |
 | Objetos raros en el campo | Fijos desactivados | La opción del jugador |
@@ -75,6 +76,26 @@ la jugabilidad: contenido adicional, cambios de reglas, de balance y de progresi
 Los extras que no son opciones (contenido oculto, paso a Mega, todas las especies como compañero) son rulesets, así que
 el Clásico Mejorado los deja fuera simplemente al no admitir esos rulesets, y su partida nueva se salta la pantalla de
 reglas.
+
+## Fallos del original
+
+Estos son fallos del original que dwe corrige siempre, en ambas variantes y sin opción para recuperarlos. Cada uno se
+comprobó contra el código del original o el original en marcha (el banco dw-original); los arreglos y las celdas de
+colisión vienen del mod dw1horizon (MIT, con crédito en [recursos](../legal/assets.md#licencias)).
+
+| Fallo del original | Qué hace dwe | Dónde |
+|---|---|---|
+| 175 celdas de colisión en 59 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está | [juego](../modules/apps/game.md#arreglos-de-colision), `packages/game/field` |
+| El mostrador del restaurante (ROOM05A y ROOM05B) se dibuja delante de las celdas de pedido que tiene detrás: su profundidad es 10657, más cercana que la de ellas | La `z` del sprite del mostrador pasa a 1255 en el `patch.yaml` de cada mapa, así queda detrás | `content/packs/game/map/room05a`, `room05b` |
+| Curling: dos piedras que se solapan mientras se separan no reciben empuje, así que el último subpaso se repite para siempre y el juego se cuelga | Los bucles de separación y las repeticiones tienen tope, y un choque intercambia el movimiento de las piedras a lo largo de la línea entre sus centros | [curling](../modules/game/curling.md) |
+| Una caminata del guion termina solo en la celda de su punto; un punto a pocas unidades del borde de la celda, como el del transporte de las escaleras de File City, puede hacer que cada paso se pase de la celda y el jugador gire en el sitio para siempre | Una caminata que pasaría su punto sin entrar en la celda se detiene en el punto; `dwx validate` avisa de una caminata del jugador en un mod hacia un punto a menos de medio paso del borde de su celda | `packages/game/story`, `apps/dwx` |
+| El botín de un combate puede caer dentro de un muro o de un hueco al que el jugador no llega | El objeto pasa a la celda más cercana hacia el jugador con sitio para estar de pie | `packages/game/field` (`dropCell`) |
+| Deadly Bomb se lanza recto hacia delante y falla a un enemigo que no está en línea | El lanzamiento vuela hasta donde está el objetivo | `packages/session` (`effect_fixes`) |
+| Dar al compañero un Portable Potty desde el menú de objetos reproduce la animación de comer (8) | Reproduce la del baño (10) y el objeto sale de la mano enseguida | `apps/game` (escena de dar de comer) |
+| La tragaperras del Bonus Try mueve el tercer rodillo una o dos casillas más allá de un trío en las rondas sin ayuda (la mitad) y más allá de un tercer símbolo de premio mayor en las rondas con la ayuda de emparejar | El tercer rodillo se para donde pulsó el jugador; las ayudas que completan una pareja siguen | `packages/game/gym` (`SlotMachine`) |
+
+Que el primer compañero empiece con menos vida que los siguientes es un dato del original, no un fallo, y se queda
+como está.
 
 ## Elegir una variante
 

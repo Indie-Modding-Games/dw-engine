@@ -437,7 +437,8 @@ bool FieldItemsAdapter::spawnItem(std::string_view mapId, std::int32_t originalI
 }
 
 bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, glm::vec3 position,
-                                 const assets::MapCollision& collision) {
+                                 const assets::MapCollision& collision,
+                                 std::optional<assets::CollisionCell> player) {
   items_.enterMap(mapId);
   const std::optional<assets::ItemHandle> handle = inventory_->items().handleOf(item);
   if (!handle) {
@@ -446,7 +447,7 @@ bool FieldItemsAdapter::dropItem(std::string_view mapId, std::string_view item, 
   }
   core::logDebug("[port:field_items] spawnDroppedItems (item.c:2403): {} at ({}, {})", item,
                  position.x, position.z);
-  return items_.drop(*handle, position, collision);
+  return items_.drop(*handle, position, collision, player);
 }
 
 bool FieldItemsAdapter::spawnChest(std::string_view mapId, std::int32_t originalItem,

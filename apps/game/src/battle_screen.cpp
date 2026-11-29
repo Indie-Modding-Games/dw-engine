@@ -1265,12 +1265,16 @@ void BattleScreen::close() {
   const assets::MapCollision openGround;
   const assets::MapCollision& collision =
       desc_.scene != nullptr ? desc_.scene->field().collision() : openGround;
+  const std::optional<assets::CollisionCell> player =
+      desc_.scene != nullptr
+          ? std::optional{assets::collisionCellAt(desc_.scene->field().player().position)}
+          : std::nullopt;
   for (const game::battle::Drop& drop : std::exchange(drops_, {})) {
     if (desc_.fieldItems != nullptr &&
         !desc_.fieldItems->dropItem(
             map_, drop.item,
             {static_cast<float>(drop.position.x), 0.0F, static_cast<float>(drop.position.z)},
-            collision)) {
+            collision, player)) {
       core::logInfo("{}", core::formatMessage(messages::BattleDropLost, drop.item));
     }
   }

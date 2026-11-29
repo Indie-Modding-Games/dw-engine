@@ -137,7 +137,19 @@ package_no_disc_data "$stage" package_windows || exit 1
 
 # The player's way in without the launcher. Like the Linux `dwe` script, it tries the package's
 # software driver when no graphics card can run the game.
-printf '@echo off\r\nsetlocal\r\n"%%~dp0bin\\dwe-game.exe" --check-system >nul 2>nul\r\nif errorlevel 1 (\r\n  echo dwe: no GPU here can run the game; using the software renderer ^(slow^).\r\n  echo dwe: updating the graphics driver may fix it.\r\n  set "VK_DRIVER_FILES=%%~dp0lib\\lavapipe\\lvp_icd.x86_64.json"\r\n  set "VK_ICD_FILENAMES=%%~dp0lib\\lavapipe\\lvp_icd.x86_64.json"\r\n  set "PATH=%%~dp0lib\\lavapipe;%%PATH%%"\r\n)\r\nstart "" "%%~dp0bin\\dwe-game.exe" %%*\r\n' >"$stage/dwe.cmd"
+{
+  printf '@echo off\r\n'
+  printf 'setlocal\r\n'
+  printf '"%%~dp0bin\\dwe-game.exe" --check-system >nul 2>nul\r\n'
+  printf 'if errorlevel 1 (\r\n'
+  printf '  echo dwe: no GPU here can run the game; using the software renderer ^(slow^).\r\n'
+  printf '  echo dwe: updating the graphics driver may fix it.\r\n'
+  printf '  set "VK_DRIVER_FILES=%%~dp0lib\\lavapipe\\lvp_icd.x86_64.json"\r\n'
+  printf '  set "VK_ICD_FILENAMES=%%~dp0lib\\lavapipe\\lvp_icd.x86_64.json"\r\n'
+  printf '  set "PATH=%%~dp0lib\\lavapipe;%%PATH%%"\r\n'
+  printf ')\r\n'
+  printf 'start "" "%%~dp0bin\\dwe-game.exe" %%*\r\n'
+} >"$stage/dwe.cmd"
 cp "$root/scripts/package/README-windows.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
@@ -155,6 +167,7 @@ for copyright in "$build_dir"/vcpkg_installed/"$triplet"/share/*/copyright; do
   [[ "$port" == vcpkg-* ]] || cp "$copyright" "$licences/$port.txt"
 done
 cp "$root/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
+cp "$root/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
 
 # The project's licence and THIRD_PARTY_NOTICES.txt: the credits, the Apache-2.0 NOTICE files and
 # every licence text above in one file (scripts/package/third_party_notices.py).

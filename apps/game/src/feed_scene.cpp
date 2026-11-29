@@ -57,6 +57,7 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   item_ = item;
   feed_ = feed;
   accepted_ = outcome == UseOutcome::Accepted;
+  relieves_ = accepted_ && offered->relievesToilet;
   game::field::Field& field = scene_->field();
   field.holdForCare(true);
   field.walkPartnerToRange(feed->rangeOf(session_->partnerView().species));
@@ -64,6 +65,16 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
   core::logDebug("[port:feed] startFeedingItem (game_menu.c:2228): partner state 5, {}",
                  accepted_ ? "it takes it" : "it refuses it");
   return outcome;
+}
+
+// The original plays the eat clip (8) for every item, the Portable Potty too; dwe plays the
+// toilet clip for it (docs/architecture/game-variants.md, «Original bugs»).
+std::uint32_t FeedScene::acceptClip() const {
+  const auto& rules = fieldItems_->rules();
+  if (relieves_ && rules.has_value() && rules->toiletWalk.has_value()) {
+    return rules->toiletWalk->partnerClip;
+  }
+  return feed_->clips.partnerEat;
 }
 
 float FeedScene::frames(std::int32_t count) const {
@@ -92,7 +103,7 @@ void FeedScene::showItem() {
     phase = FeedItemPhase::Offering;
     break;
   case Step::Eat:
-    phase = FeedItemPhase::Eating;
+    phase = relieves_ ? FeedItemPhase::Relieving : FeedItemPhase::Eating;
     break;
   case Step::Refuse:
     phase = FeedItemPhase::Refusing;
@@ -124,6 +135,7 @@ void FeedScene::finish() {
   scene_->field().holdForCare(false);
   step_ = Step::None;
   item_.reset();
+  relieves_ = false;
 }
 
 bool FeedScene::tick(float seconds) {
@@ -145,7 +157,7 @@ bool FeedScene::tick(float seconds) {
   case Step::Offer:
     // Sub state 4: past the offer clip's frame the partner eats it or refuses it.
     if (seconds_ > frames(feed.offerFrame)) {
-      scene_->playPartnerClip(accepted_ ? feed.clips.partnerEat : feed.clips.partnerRefuse);
+      scene_->playPartnerClip(accepted_ ? acceptClip() : feed.clips.partnerRefuse);
       seconds_ = 0.0F;
       step_ = accepted_ ? Step::Eat : Step::Refuse;
     }

@@ -49,7 +49,9 @@ startFeedingItem`, `partner.c: partnerTickFeedItem`, in `feed_scene.cpp`). The m
 while time runs (`Field::holdForCare`). The partner walks to the distance at which it takes items: it comes closer if
 it is far and moves away if it is close (`Field::walkPartnerToRange`, `checkEatDistance`). That distance is per species in
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). The player holds out the item and the sound plays. After
-frame 7, the partner eats it and the item is applied at the end, or it refuses it and the item stays in the bag. While
+frame 7, the partner eats it and the item is applied at the end, or it refuses it and the item stays in the bag. A
+Portable Potty is not eaten: the partner plays the toilet clip (`toilet_walk.partner_clip`, 10) and the item leaves the
+hand at once, where the original played the eating clip ([original bugs](../../architecture/game-variants.md#original-bugs)). While
 it lasts, death and evolution wait, because the player is not free. When the scene opens, the menu closes
 (`startFeedingItem` sets `IS_IN_MENU = 0`). Care scenes wait for a clip to finish its first loop, also
 if it loops (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); with a looping clip, the refusal
@@ -177,6 +179,23 @@ frames) with the camera on top; then it walks back (animation 2) to the first po
 (twna02, `species_a`): the camera goes to the booth, the partner enters, does animation 10 on the toilet and comes back, with no
 getting stuck (`dwe_assets_tests`: "a toilet's points turn the original's z the other way into world space"; `field_tests`:
 "a care walk to a point goes through walls and ends on the point's cell").
+
+### Collision fixes
+
+The original's collision has wrong cells in 59 maps ([original bugs](../../architecture/game-variants.md#original-bugs)).
+`field/collision_fixes.yaml` of the game pack (schema `field_collision_fixes.schema.json`) lists each one:
+
+```yaml
+  - {map: <map id>, cell: [column, row], original: <value on the disc>, fixed: <value>, reason: "..."}
+```
+
+`FieldScene` loads the list into `game::field::Field::setCollisionFixes`; `Field::enterMapAt` and
+`Field::setCollision` apply it on top of the map's collision (`applyCollisionFixes`). A cell changes only while it
+holds `original`, so a mod or a disc with other data keeps its own value, and the field logs each skipped entry.
+`column` runs along x and `row` along the original's z, the same cells as `originalCellAt`; 0 is free, 128 is solid
+and the other values are triggers (`field/triggers`). The 175 cells come from dw1horizon (MIT). Tests:
+`collision_fixes_tests` (the table applies only over its original value, and with `DWE_CONTENT` every original value
+is the disc's).
 
 ### Extra toilets
 

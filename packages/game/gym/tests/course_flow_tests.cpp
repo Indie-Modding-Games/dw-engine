@@ -258,6 +258,37 @@ TEST_CASE("gym.md slots: the box grows before the reels start and the rate waits
   CHECK(ports.textboxesClosed == 1);
 }
 
+TEST_CASE("gym.md slots: the third reel stops where the player pressed, so a round with no "
+          "assist can still be won") {
+  using dwe::game::gym::SlotMachine;
+  using dwe::game::gym::SlotRules;
+  SlotRules rules;
+  rules.reels = {{1, 1, 1}, {1, 1, 1}, {1, 2, 3}};
+  rules.assistByRoll = {0};
+  rules.jackpotSymbol = 7;
+  rules.spinSpeed = 8;
+  rules.cellPixels = 32;
+  rules.resultFrames = 30;
+  rules.payouts = {.jackpot = 100, .ownSymbol = 40, .triple = 20, .miss = 5};
+  int triples = 0;
+  for (int pressFrame = 0; pressFrame < 24; ++pressFrame) {
+    FakePorts ports;
+    SlotMachine slots{rules, 5, ports};
+    slots.startSpin();
+    int frame = 0;
+    while (!slots.closing() && frame < 2000) {
+      const bool confirm = frame == 10 || frame == 20 || frame == 30 + pressFrame;
+      slots.tick(ports, confirm);
+      ++frame;
+    }
+    REQUIRE(slots.closing());
+    REQUIRE(slots.payout().has_value());
+    triples += *slots.payout() == rules.payouts.triple ? 1 : 0;
+  }
+  // The original slipped the third reel one or two cells past a triple, so this never paid.
+  CHECK(triples > 0);
+}
+
 TEST_CASE("gym.md sites: routine 7 picks the course of the map the player is on") {
   GymRules gym = gymRules();
   CourseRules savanna = gym.courses.front();

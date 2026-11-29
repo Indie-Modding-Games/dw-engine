@@ -95,6 +95,10 @@ Las reglas de la [alta definición](../architecture/high-definition.md#legal)
 
 - **Código:** MIT (ver [`LICENSE`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/LICENSE)). Las dependencias conservan sus propias licencias.
 - **Assets originales del equipo:** CC BY-SA 4.0.
+- **dw1horizon** (MIT, Copyright (c) 2026 felixcarmona): los arreglos de colisión (`field/collision_fixes.yaml`), la
+  profundidad del mostrador del restaurante y los arreglos de los [fallos del original](../architecture/game-variants.md#fallos-del-original)
+  vienen de este mod. Su licencia va en el pack del juego (`field/dw1horizon_license.txt`) y junto a las demás
+  licencias del juego en los paquetes.
 
 Ver [ADR 0011](../adr/0011-asset-legal-policy.md).
 

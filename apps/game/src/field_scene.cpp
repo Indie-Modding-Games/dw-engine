@@ -7,6 +7,7 @@
 #include <dwe/assets/map_warps.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
@@ -113,6 +114,15 @@ render::TimeOfDaySchedule scheduleOf(const game::field::TimeOfDayRules& rules) {
           .nightStart = rules.nightStart,
           .duskLight = rules.duskLight,
           .nightLight = rules.nightLight};
+}
+
+void loadCollisionFixesInto(game::field::Field& field, const assets::VirtualFileSystem& files) {
+  auto fixes = game::field::loadCollisionFixes(files);
+  if (!fixes) {
+    core::logWarning("field: no collision fixes: {}", fixes.error().message);
+    fixes.emplace();
+  }
+  field.setCollisionFixes(std::move(*fixes));
 }
 
 // The extra toilets of the packs (an improvement the option turns on); a pack without the list has
@@ -508,6 +518,7 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
                                      const auto id = assets::mapDataId(map);
                                      return id && files.resolve(*id) != nullptr;
                                    }});
+  loadCollisionFixesInto(*scene->field_, files);
   loadExtraToiletsInto(*scene->field_, files);
   scene->schedule_ = scheduleOf(rules->timeOfDay);
   scene->clock_ = desc.clock;
@@ -919,6 +930,7 @@ core::Result<void> FieldScene::reloadMap(std::optional<std::int32_t> exit) {
                      table.error().message);
   }
   field_->reloadData(std::move(*rules), std::move(*scriptWarps));
+  loadCollisionFixesInto(*field_, *files_);
   loadExtraToiletsInto(*field_, *files_);
   schedule_ = scheduleOf(field_->rules().timeOfDay);
   // The packs are what is shown from now on.

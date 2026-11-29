@@ -49,7 +49,7 @@ private:
   void spinFrame(GymPorts& ports, bool confirm);
   void pay(GymPorts& ports);
   // TRN_chooseReelStop (and TRN2_chooseReelStop): where the reel the player just stopped settles.
-  void chooseReelStop(std::size_t reel, GymPorts& ports);
+  void chooseReelStop(std::size_t reel);
   // Aims the reel at `target` when it is one or two cells away; otherwise gives up on the reel.
   void scanFor(std::size_t reel, std::int32_t target);
   // Aims the reel at the symbol it stops on now.

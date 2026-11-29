@@ -17,3 +17,9 @@ TEST_CASE("game_menu.c renderFeedingItem: the item shows in the hand from the of
   CHECK(feedItemHeld(FeedItemPhase::Refusing, 0));
   CHECK_FALSE(feedItemHeld(FeedItemPhase::Shrugging, 0));
 }
+
+TEST_CASE("a Portable Potty leaves the hand as the partner's toilet clip starts") {
+  CHECK(feedItemHeld(FeedItemPhase::Offering, 0));
+  CHECK_FALSE(feedItemHeld(FeedItemPhase::Relieving, 0));
+  CHECK_FALSE(feedItemHeld(FeedItemPhase::Relieving, 10));
+}

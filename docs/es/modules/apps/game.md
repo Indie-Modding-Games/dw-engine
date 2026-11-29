@@ -49,7 +49,9 @@ startFeedingItem`, `partner.c: partnerTickFeedItem`, en `feed_scene.cpp`). El me
 mientras el tiempo corre (`Field::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
 está lejos y se aleja si está cerca (`Field::walkPartnerToRange`, `checkEatDistance`). Esa distancia va por especie en
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). El jugador le tiende el objeto y suena el sonido. Pasado el
-cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Mientras
+cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Un
+Portable Potty no se come: el compañero reproduce la animación del baño (`toilet_walk.partner_clip`, 10) y el objeto
+sale de la mano enseguida, donde el original ponía la de comer ([fallos del original](../../architecture/game-variants.md#fallos-del-original)). Mientras
 dura, la muerte y la evolución esperan, porque el jugador no está libre. Al abrir la escena se cierra el menú
 (`startFeedingItem` pone `IS_IN_MENU = 0`). Las escenas de cuidado esperan a que un clip acabe su primera vuelta, también
 si tiene bucle (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
@@ -177,6 +179,23 @@ fotogramas) con la cámara encima; luego vuelve andando (animación 2) al primer
 (twna02, `species_a`): la cámara va a la caseta, el compañero entra, hace la animación 10 sobre el retrete y vuelve, sin
 atascos (`dwe_assets_tests`: "a toilet's points turn the original's z the other way into world space"; `field_tests`:
 "a care walk to a point goes through walls and ends on the point's cell").
+
+### Arreglos de colisión
+
+La colisión del original tiene celdas mal en 59 mapas ([fallos del original](../../architecture/game-variants.md#fallos-del-original)).
+`field/collision_fixes.yaml` del paquete del juego (esquema `field_collision_fixes.schema.json`) lista cada una:
+
+```yaml
+  - {map: <id del mapa>, cell: [columna, fila], original: <valor en el disco>, fixed: <valor>, reason: "..."}
+```
+
+`FieldScene` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
+la aplican sobre la colisión del mapa (`applyCollisionFixes`). Una celda cambia solo mientras tiene `original`, así
+un mod o un disco con otros datos conserva su valor, y el campo registra cada entrada saltada. `columna` va a lo largo
+de x y `fila` a lo largo de la z del original, las mismas celdas que `originalCellAt`; 0 es libre, 128 es sólida y los
+demás valores son disparadores (`field/triggers`). Las 175 celdas vienen de dw1horizon (MIT). Pruebas:
+`collision_fixes_tests` (la tabla solo se aplica sobre su valor original y, con `DWE_CONTENT`, cada valor original es
+el del disco).
 
 ### Baños extra
 
