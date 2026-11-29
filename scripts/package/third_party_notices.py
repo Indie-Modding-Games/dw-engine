@@ -59,6 +59,19 @@ MPL_SOURCES = {
 }
 
 
+# Projects whose code the game adapts, with their licence text in licenses/<name>.txt: credited in
+# every game package.
+ADAPTED_CODE = {
+    "dw1horizon": "https://github.com/felixcarmona/dw1horizon (the evolution improvements)",
+}
+
+
+def adapted_credit() -> list[str]:
+    lines = ["Parts of the game's code are adapted from these projects, under the licences that follow:"]
+    lines += [f"  {name}: {source}" for name, source in ADAPTED_CODE.items()]
+    return ["\n".join(lines)]
+
+
 def mpl_credit(names: set[str]) -> list[str]:
     shipped = sorted(name for name in MPL_SOURCES if name in names)
     if not shipped:
@@ -142,6 +155,8 @@ def game(args) -> int:
     names = {path.stem for path in files if path.parent == folder}
     credits = [freetype_credit()] if "freetype" in names else []
     credits += mpl_credit(names)
+    credits += adapted_credit()
+    texts += [([name], read(STANDARD / f"{name}.txt")) for name in ADAPTED_CODE]
     intro = ("dwe is under the MIT License (LICENSE). The game is built with the software below, under "
              "their own licences,\nwhose texts follow.")
     Path(args.out).write_text(render(intro, credits, notices, texts), encoding="utf-8")
