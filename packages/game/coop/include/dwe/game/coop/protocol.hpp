@@ -37,7 +37,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
 // off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
-// guests' views run the techniques' effects and the hit sparks from.
+// guests' views run the techniques' effects and the hit sparks from; friendly duels between players
+// (#458).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -292,6 +293,9 @@ struct BattleBegin {
   std::vector<PlayerId> allies;
   bool folder = false;
   std::vector<BattleMoveIds> moves{};
+  // A friendly duel (protocol version 17): the one enemy is this player's partner, which it
+  // commands (its figure slot is allyFigureSlot of it); the starter's partner is its opponent.
+  std::optional<PlayerId> duelRival{};
 
   friend bool operator==(const BattleBegin&, const BattleBegin&) = default;
 };
@@ -937,6 +941,82 @@ struct TradeClosed {
   friend bool operator==(const TradeClosed&, const TradeClosed&) = default;
 };
 
+// Friendly duels between two players of the session (#458; docs/architecture/coop-combat.md,
+// "Friendly duels"): a player challenges another on its map, the other accepts or declines, and
+// the host runs the duel as a battle between their two partners, with nothing at stake. The host
+// referees it (duel.hpp).
+inline constexpr std::uint16_t DuelAskSeconds = 15;
+inline constexpr std::int32_t DuelSeconds = 90;
+
+// A player challenges `with` (to the host).
+struct DuelAsk {
+  PlayerId with = HostPlayerId;
+
+  friend bool operator==(const DuelAsk&, const DuelAsk&) = default;
+};
+
+// The challenger calls its challenge off (to the host).
+struct DuelCancel {
+  std::uint32_t duel = 0;
+
+  friend bool operator==(const DuelCancel&, const DuelCancel&) = default;
+};
+
+// Asked: waiting for the answer. Fighting: the duel's battle runs on the host.
+enum class DuelPhase : std::uint8_t { Asked, Fighting };
+
+// The duel as the host holds it, to both players on every change: index 0 is the challenger.
+struct DuelState {
+  std::uint32_t duel = 0;
+  std::array<PlayerId, 2> players{HostPlayerId, GuestPlayerId};
+  DuelPhase phase = DuelPhase::Asked;
+  std::uint16_t secondsLeft = 0;
+
+  friend bool operator==(const DuelState&, const DuelState&) = default;
+};
+
+enum class DuelOutcome : std::uint8_t {
+  // `by` won (a knockout, the other's Run, the clock, or the other left).
+  Won,
+  Draw,
+  Refused,
+  // The challenge got no answer in DuelAskSeconds.
+  Expired,
+  Cancelled,
+  // `by` left the session or the duel's map.
+  Left,
+  // The host's game could not start the battle.
+  Failed,
+  // Why `by` cannot duel now: not on the same map as the other (the host's), in a battle, busy
+  // (a menu, a dialog, a scene, a training course), its partner asleep, its partner dying or
+  // being reborn.
+  Apart,
+  Battling,
+  Busy,
+  Asleep,
+  Reborn,
+};
+
+// The challenged player's yes or no (to the host); a no its own game gave because the player
+// cannot duel now says why (Battling, Busy, Asleep or Reborn), the player's own is Refused.
+struct DuelAnswer {
+  std::uint32_t duel = 0;
+  bool accept = false;
+  DuelOutcome reason = DuelOutcome::Refused;
+
+  friend bool operator==(const DuelAnswer&, const DuelAnswer&) = default;
+};
+
+// The duel is over, and why; `by` is the player the outcome is about. `players` as in DuelState.
+struct DuelClosed {
+  std::uint32_t duel = 0;
+  DuelOutcome outcome = DuelOutcome::Refused;
+  PlayerId by = HostPlayerId;
+  std::array<PlayerId, 2> players{HostPlayerId, GuestPlayerId};
+
+  friend bool operator==(const DuelClosed&, const DuelClosed&) = default;
+};
+
 enum class LeaveReason : std::uint8_t { Quit, Disconnected, SessionEnded };
 struct Leave {
   LeaveReason reason = LeaveReason::Quit;
@@ -1128,7 +1208,8 @@ using Message =
                  TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState,
                  TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
                  TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer,
-                 TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable>;
+                 TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer,
+                 DuelCancel, DuelState, DuelClosed>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1152,6 +1233,12 @@ inline constexpr std::uint8_t RosterKind = 0x72;
 inline constexpr std::uint8_t PartnerFormKind = 0x73;
 // Co-op combat owns 0x80-0x8F.
 inline constexpr std::uint8_t BattleOfferKind = 0x80;
+// Friendly duels (#458).
+inline constexpr std::uint8_t DuelAskKind = 0x81;
+inline constexpr std::uint8_t DuelAnswerKind = 0x82;
+inline constexpr std::uint8_t DuelCancelKind = 0x83;
+inline constexpr std::uint8_t DuelStateKind = 0x84;
+inline constexpr std::uint8_t DuelClosedKind = 0x85;
 // The shared world's interactions (#357) take 0x90-0x9F.
 inline constexpr std::uint8_t WorldAskKind = 0x90;
 inline constexpr std::uint8_t WorldChangeKind = 0x91;

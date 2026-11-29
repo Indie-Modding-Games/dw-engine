@@ -10,4 +10,5 @@ dwe_add_module(coop
         src/world_state.cpp
         src/trade.cpp
         src/training_session.cpp
+        src/duel.cpp
     DEPS core net)

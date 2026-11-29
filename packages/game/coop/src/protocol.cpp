@@ -216,6 +216,12 @@ void putTradePlayers(net::WireWriter& out, const std::array<PlayerId, 2>& player
   out.put(players[0]).put(players[1]);
 }
 
+// Two different players of the session.
+bool getTradePlayers(net::WireReader& in, std::array<PlayerId, 2>& players) {
+  players = {in.get<PlayerId>(), in.get<PlayerId>()};
+  return in.ok() && validPlayer(players[0]) && validPlayer(players[1]) && players[0] != players[1];
+}
+
 void putSlots(net::WireWriter& out, const std::vector<std::int16_t>& slots) {
   out.put(static_cast<std::uint8_t>(slots.size()));
   for (const std::int16_t slot : slots) {
@@ -223,14 +229,15 @@ void putSlots(net::WireWriter& out, const std::vector<std::int16_t>& slots) {
   }
 }
 
-bool getSlots(net::WireReader& in, std::vector<std::int16_t>& slots, std::size_t limit) {
+bool getSlots(net::WireReader& in, std::vector<std::int16_t>& slots, std::size_t limit,
+              std::int16_t lowest = 0) {
   const std::uint8_t count = in.get<std::uint8_t>();
   if (!in.ok() || count > limit) {
     return false;
   }
   for (std::uint8_t i = 0; i < count && in.ok(); ++i) {
     const auto slot = in.get<std::int16_t>();
-    if (slot < 0) {
+    if (slot < lowest) {
       return false;
     }
     slots.push_back(slot);
@@ -719,6 +726,7 @@ net::Bytes encode(const Message& message) {
               out.put(std::string_view{move});
             }
           }
+          out.put(body.duelRival.has_value()).put(body.duelRival.value_or(HostPlayerId));
         } else if constexpr (std::is_same_v<T, BattleOffer>) {
           out.put(BattleOfferKind).put(body.available);
           put(out, body.fighter);
@@ -807,6 +815,19 @@ net::Bytes encode(const Message& message) {
           out.put(TradeReplyKind).put(body.trade).put(body.step).put(body.check);
         } else if constexpr (std::is_same_v<T, TradeClosed>) {
           out.put(TradeClosedKind).put(body.trade).put(body.outcome).put(body.by);
+        } else if constexpr (std::is_same_v<T, DuelAsk>) {
+          out.put(DuelAskKind).put(body.with);
+        } else if constexpr (std::is_same_v<T, DuelAnswer>) {
+          out.put(DuelAnswerKind).put(body.duel).put(body.accept).put(body.reason);
+        } else if constexpr (std::is_same_v<T, DuelCancel>) {
+          out.put(DuelCancelKind).put(body.duel);
+        } else if constexpr (std::is_same_v<T, DuelState>) {
+          out.put(DuelStateKind).put(body.duel);
+          putTradePlayers(out, body.players);
+          out.put(body.phase).put(body.secondsLeft);
+        } else if constexpr (std::is_same_v<T, DuelClosed>) {
+          out.put(DuelClosedKind).put(body.duel).put(body.outcome).put(body.by);
+          putTradePlayers(out, body.players);
         } else if constexpr (std::is_same_v<T, WorldClock>) {
           out.put(WorldClockKind).put(body.elapsedFrames).put(body.running);
           out.put(body.speedThousandths).put(body.weatherSeed).put(body.seasonalWeather);
@@ -1012,7 +1033,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     begin.starter = in.get<PlayerId>();
     begin.ask = in.get<std::uint32_t>();
     begin.mapId = in.text();
-    if (!getSlots(in, begin.enemyNpcs, MaxBattleEnemies) ||
+    if (!getSlots(in, begin.enemyNpcs, MaxBattleEnemies, LowestFigureSlot) ||
         !getTexts(in, begin.species, MaxBattleFighters) || !getFlag(in, begin.fixedFight)) {
       return core::fail("invalid cooperative battle begin");
     }
@@ -1020,9 +1041,21 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     for (std::uint8_t i = 0; i < allies && in.ok() && allies < MaxPlayers; ++i) {
       begin.allies.push_back(in.get<PlayerId>());
     }
-    if (!getFlag(in, begin.folder) || !getMoves(in, begin.moves) || allies >= MaxPlayers ||
-        begin.battle == 0 || !validPlayer(begin.starter) || begin.mapId.empty() ||
-        begin.enemyNpcs.empty() ||
+    bool duel = false;
+    PlayerId rival = HostPlayerId;
+    if (!getFlag(in, begin.folder) || !getMoves(in, begin.moves) || !getFlag(in, duel)) {
+      return core::fail("invalid cooperative battle begin");
+    }
+    rival = in.get<PlayerId>();
+    if (duel) {
+      begin.duelRival = rival;
+    }
+    const bool slotsFit =
+        duel ? validPlayer(rival) && rival != begin.starter && begin.allies.empty() &&
+                   begin.enemyNpcs == std::vector{allyFigureSlot(rival)}
+             : std::ranges::all_of(begin.enemyNpcs, [](std::int16_t slot) { return slot >= 0; });
+    if (!in.ok() || !slotsFit || allies >= MaxPlayers || begin.battle == 0 ||
+        !validPlayer(begin.starter) || begin.mapId.empty() || begin.enemyNpcs.empty() ||
         begin.species.size() != begin.enemyNpcs.size() + 1 + begin.allies.size() ||
         (!begin.moves.empty() && begin.moves.size() != begin.species.size()) ||
         (begin.starter != HostPlayerId) != (begin.ask != 0) ||
@@ -1632,6 +1665,66 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative trade close");
     }
     closed.outcome = static_cast<TradeOutcome>(outcome);
+    message = closed;
+    break;
+  }
+  case DuelAskKind: {
+    DuelAsk ask{.with = in.get<PlayerId>()};
+    if (!in.ok() || !validPlayer(ask.with)) {
+      return core::fail("invalid cooperative duel ask");
+    }
+    message = ask;
+    break;
+  }
+  case DuelAnswerKind: {
+    DuelAnswer answer;
+    answer.duel = in.get<std::uint32_t>();
+    const bool flag = getFlag(in, answer.accept);
+    const auto reason = in.get<std::uint8_t>();
+    const bool why = reason == static_cast<std::uint8_t>(DuelOutcome::Refused) ||
+                     (reason >= static_cast<std::uint8_t>(DuelOutcome::Battling) &&
+                      reason <= static_cast<std::uint8_t>(DuelOutcome::Reborn));
+    if (!flag || !in.ok() || answer.duel == 0 || !why) {
+      return core::fail("invalid cooperative duel answer");
+    }
+    answer.reason = static_cast<DuelOutcome>(reason);
+    message = answer;
+    break;
+  }
+  case DuelCancelKind: {
+    DuelCancel cancel{.duel = in.get<std::uint32_t>()};
+    if (!in.ok() || cancel.duel == 0) {
+      return core::fail("invalid cooperative duel cancel");
+    }
+    message = cancel;
+    break;
+  }
+  case DuelStateKind: {
+    DuelState state;
+    state.duel = in.get<std::uint32_t>();
+    const bool players = getTradePlayers(in, state.players);
+    const std::uint8_t phase = in.get<std::uint8_t>();
+    state.secondsLeft = in.get<std::uint16_t>();
+    if (!in.ok() || !players || state.duel == 0 ||
+        phase > static_cast<std::uint8_t>(DuelPhase::Fighting) ||
+        state.secondsLeft > DuelAskSeconds) {
+      return core::fail("invalid cooperative duel state");
+    }
+    state.phase = static_cast<DuelPhase>(phase);
+    message = state;
+    break;
+  }
+  case DuelClosedKind: {
+    DuelClosed closed;
+    closed.duel = in.get<std::uint32_t>();
+    const std::uint8_t outcome = in.get<std::uint8_t>();
+    closed.by = in.get<PlayerId>();
+    const bool players = getTradePlayers(in, closed.players);
+    if (!in.ok() || !players || closed.duel == 0 ||
+        outcome > static_cast<std::uint8_t>(DuelOutcome::Reborn) || !validPlayer(closed.by)) {
+      return core::fail("invalid cooperative duel close");
+    }
+    closed.outcome = static_cast<DuelOutcome>(outcome);
     message = closed;
     break;
   }

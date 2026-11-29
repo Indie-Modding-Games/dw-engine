@@ -1067,3 +1067,54 @@ TEST_CASE("at the end box the allies and helpers wait on the starter, who alone 
   CHECK_FALSE(starter.waitingFor());
   CHECK(starter.action(BattleActionKind::CloseEnd));
 }
+
+TEST_CASE("a duel's rival commands its own partner and ends with nothing at stake (#458)") {
+  BattleReferee referee;
+  referee.guestJoined(1);
+  referee.guestJoined(2);
+  referee.guestJoined(3);
+  referee.receive(2, BattleOffer{.available = false, .fighter = fighter()});
+  REQUIRE(referee.lastProfile(2));
+  CHECK(referee.lastProfile(2)->species == "agumon");
+  CHECK_FALSE(referee.offered(2));
+  CHECK_FALSE(referee.lastProfile(3));
+
+  const BattleBegin begin = referee.beginDuel(1, 2, 9, "forest", {"gabumon", "agumon"});
+  CHECK(begin.starter == 1);
+  CHECK(begin.ask == 9);
+  CHECK(begin.duelRival == PlayerId{2});
+  CHECK(begin.fixedFight);
+  CHECK(begin.allies.empty());
+  CHECK(begin.enemyNpcs == std::vector<std::int16_t>{allyFigureSlot(2)});
+  REQUIRE(referee.running());
+  CHECK(referee.running()->duelRival == PlayerId{2});
+  CHECK(referee.roleOf(1) == BattleRole::Starter);
+  CHECK(referee.roleOf(2) == BattleRole::Ally);
+  CHECK(referee.roleOf(3) == BattleRole::Helper);
+  CHECK(referee.allows(2, act(begin.battle, BattleActionKind::Command, 8)));
+
+  BattleMirror rival{2};
+  rival.receive(begin);
+  CHECK(rival.role() == BattleRole::Ally);
+  CHECK(rival.fighting() == std::vector<PlayerId>{1, 2});
+  BattleMirror other{3};
+  other.receive(begin);
+  CHECK(other.role() == BattleRole::Helper);
+
+  const auto ends = referee.end(BattleOutcome::Victory, {}, 0, {});
+  CHECK(ends.size() == 3);
+  for (const auto& addressed : ends) {
+    CHECK_FALSE(addressed.end.spoils);
+  }
+  CHECK_FALSE(referee.running());
+}
+
+TEST_CASE("the host's own duel has no ask to answer") {
+  BattleReferee referee;
+  referee.guestJoined(1);
+  const BattleBegin begin = referee.beginDuel(HostPlayerId, 1, 4, "forest", {"gabumon", "agumon"});
+  CHECK(begin.starter == HostPlayerId);
+  CHECK(begin.ask == 0);
+  CHECK(begin.duelRival == PlayerId{1});
+  CHECK(referee.roleOf(1) == BattleRole::Ally);
+}

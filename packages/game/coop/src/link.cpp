@@ -88,6 +88,9 @@ bool directionAllowed(Side receiver, const Message& message) {
         std::holds_alternative<TradeConfirm>(message) ||
         std::holds_alternative<TradeCancel>(message) || std::holds_alternative<TradeReply>(message))
       return true;
+    if (std::holds_alternative<DuelAsk>(message) || std::holds_alternative<DuelAnswer>(message) ||
+        std::holds_alternative<DuelCancel>(message))
+      return true;
     if (const auto* chunk = std::get_if<ProfileChunk>(&message))
       return chunk->kind == ProfilePayloadKind::GuestSave;
     return false;
@@ -112,6 +115,8 @@ bool directionAllowed(Side receiver, const Message& message) {
       std::holds_alternative<TradePrepare>(message) ||
       std::holds_alternative<TradeCommit>(message) ||
       std::holds_alternative<TradeRevert>(message) || std::holds_alternative<TradeClosed>(message))
+    return true;
+  if (std::holds_alternative<DuelState>(message) || std::holds_alternative<DuelClosed>(message))
     return true;
   // The world's clock is the host's, and so is the word of who trains (#365).
   if (std::holds_alternative<WorldClock>(message) ||
