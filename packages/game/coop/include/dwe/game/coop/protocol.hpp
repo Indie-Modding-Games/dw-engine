@@ -35,7 +35,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // difficulty in the lobby (#351, #361, #352). 13: the folder battle mode. 14: world ask
 // revisions, scripted clips, held partners, partner forms and map NPCs in the snapshots, NPC
 // events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
-// off a battle in its frames. 17: the host's weather in its world clock (#455).
+// off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
+// sessions, the host's table of them (#460).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -1010,6 +1011,78 @@ struct EventStatus {
   friend bool operator==(const EventStatus&, const EventStatus&) = default;
 };
 
+// Robust training sessions (#460, protocol 17; coop-training.md "Robust sessions"). A player's game
+// asks the host for a course, the host grants a spot of the machine or refuses, the game reports
+// its phases and the host tells everyone the table. Every word names its session, so a repeated,
+// late or out-of-order one changes nothing.
+enum class TrainingPhase : std::uint8_t {
+  Idle,
+  Requested,
+  Granted,
+  Running,
+  Awarding,
+  Releasing,
+  Aborted,
+};
+enum class TrainingRefusal : std::uint8_t { None, Exhausted, NoSpot, Busy };
+enum class TrainingEnd : std::uint8_t {
+  Released,
+  Cancelled,
+  Watchdog,
+  LinkLost,
+  MapChanged,
+  Interrupted,
+  Replaced,
+};
+
+struct TrainingAsk {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  std::string course;
+  std::int32_t leadMinutes = 0;
+
+  friend bool operator==(const TrainingAsk&, const TrainingAsk&) = default;
+};
+
+struct TrainingAnswer {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  TrainingRefusal refusal = TrainingRefusal::None;
+  std::uint8_t spot = 0;
+  std::int32_t waitMinutes = 0;
+
+  friend bool operator==(const TrainingAnswer&, const TrainingAnswer&) = default;
+};
+
+struct TrainingReport {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  TrainingPhase phase = TrainingPhase::Idle;
+  std::int32_t leadMinutes = 0;
+  bool asleep = false;
+
+  friend bool operator==(const TrainingReport&, const TrainingReport&) = default;
+};
+
+struct TrainingSeat {
+  TrainingPhase phase = TrainingPhase::Idle;
+  std::uint32_t session = 0;
+  std::string course;
+  std::uint8_t spot = 0;
+  std::int32_t leadMinutes = 0;
+  bool asleep = false;
+  TrainingEnd ended = TrainingEnd::Released;
+
+  friend bool operator==(const TrainingSeat&, const TrainingSeat&) = default;
+};
+
+struct TrainingTable {
+  std::uint32_t revision = 0;
+  std::array<TrainingSeat, MaxPlayers> seats{};
+
+  friend bool operator==(const TrainingTable&, const TrainingTable&) = default;
+};
+
 using Message =
     std::variant<Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave,
                  ProfileChunk, BattleAsk, BattleBegin, BattleRefused, BattleFrame, BattleAction,
@@ -1017,7 +1090,8 @@ using Message =
                  GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch, SyncReport,
                  TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState,
                  TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
-                 TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer>;
+                 TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer,
+                 TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1071,6 +1145,11 @@ inline constexpr std::uint8_t TradeClosedKind = 0xBA;
 inline constexpr std::uint8_t WorldClockKind = 0xC0;
 inline constexpr std::uint8_t TrainingStatusKind = 0xC1;
 inline constexpr std::uint8_t EventStatusKind = 0xC2;
+// Robust training sessions (#460): 0xC8-0xCB.
+inline constexpr std::uint8_t TrainingAskKind = 0xC8;
+inline constexpr std::uint8_t TrainingAnswerKind = 0xC9;
+inline constexpr std::uint8_t TrainingReportKind = 0xCA;
+inline constexpr std::uint8_t TrainingTableKind = 0xCB;
 
 [[nodiscard]] net::Bytes encode(const Message& message);
 // Returns empty for a message owned by another protocol. Messages in this range are validated and

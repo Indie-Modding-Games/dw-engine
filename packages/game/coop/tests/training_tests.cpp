@@ -39,6 +39,32 @@ TEST_CASE("coop training: the world clock and the training status round trip, da
       encode(EventStatus{.player = 1, .mapId = std::string(MaxEventMapText + 1, 'a'), .npc = 1})));
   CHECK_FALSE(
       decode(encode(TrainingStatus{.player = 1, .course = std::string(MaxCourseText + 1, 'a')})));
+  roundTrip(TrainingAsk{.player = 2, .session = 9, .course = "trn_hp", .leadMinutes = 59});
+  roundTrip(TrainingAnswer{.player = 1,
+                           .session = 9,
+                           .refusal = TrainingRefusal::Exhausted,
+                           .spot = 0,
+                           .waitMinutes = 12});
+  roundTrip(TrainingReport{.player = 3,
+                           .session = 4,
+                           .phase = TrainingPhase::Awarding,
+                           .leadMinutes = 3,
+                           .asleep = true});
+  TrainingTable table{.revision = 42};
+  table.seats.at(2) = {.phase = TrainingPhase::Running,
+                       .session = 5,
+                       .course = "trn_mp",
+                       .spot = 1,
+                       .leadMinutes = 20,
+                       .asleep = false,
+                       .ended = TrainingEnd::Watchdog};
+  roundTrip(table);
+  CHECK_FALSE(
+      decode(encode(TrainingAsk{.player = 1, .session = 1, .course = "", .leadMinutes = -1})));
+  CHECK_FALSE(decode(encode(TrainingAnswer{.player = 1, .session = 1, .spot = MaxPlayers})));
+  auto phase = encode(TrainingReport{.player = 1, .session = 1});
+  phase.at(6) = 0x7F;
+  CHECK_FALSE(decode(phase));
   // A clock cut short is damaged, and so is one whose weather's seasons flag is not 0 or 1.
   auto bytes = encode(WorldClock{.elapsedFrames = 9'600, .running = true});
   auto flag = bytes;
@@ -90,4 +116,12 @@ TEST_CASE("coop training: the clock goes only from the host, a training status b
   const auto atHost = host.receive();
   REQUIRE(atHost);
   CHECK(*atHost == own);
+  // Robust sessions (#460): a guest asks and reports, the host answers and keeps the table.
+  CHECK(guest.send(TrainingAsk{.player = 1, .session = 1, .course = "trn_hp"}));
+  CHECK(guest.send(TrainingReport{.player = 1, .session = 1, .phase = TrainingPhase::Running}));
+  CHECK_FALSE(guest.send(TrainingAnswer{.player = 1, .session = 1}));
+  CHECK_FALSE(guest.send(TrainingTable{}));
+  CHECK(host.send(TrainingAnswer{.player = 1, .session = 1}));
+  CHECK(host.send(TrainingTable{.revision = 1}));
+  CHECK_FALSE(host.send(TrainingAsk{.player = 0, .session = 1, .course = "trn_hp"}));
 }

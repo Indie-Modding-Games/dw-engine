@@ -12,7 +12,7 @@ namespace dwe::game::coop {
 namespace {
 
 // The highest kind: the ranges below it that hold no kind decode as another protocol's.
-constexpr std::uint8_t LastKind = EventStatusKind;
+constexpr std::uint8_t LastKind = TrainingTableKind;
 // A motion byte with this bit set is followed by the character's scripted clip (ActionClip).
 constexpr std::uint8_t ActionBit = 0x80;
 
@@ -102,6 +102,12 @@ bool validEntity(const EntityState& entity) {
          validCoordinate(entity.x, MaxWorldCoordinate) &&
          validCoordinate(entity.y, MaxWorldCoordinate) &&
          validCoordinate(entity.z, MaxWorldCoordinate);
+}
+
+// A lead or a wait of more than a few days is damaged.
+constexpr std::int32_t MaxLeadMinutes = 60 * 24 * 7;
+bool validLead(std::int32_t minutes) {
+  return minutes >= 0 && minutes <= MaxLeadMinutes;
 }
 
 bool getFlag(net::WireReader& in, bool& value) {
@@ -759,6 +765,21 @@ net::Bytes encode(const Message& message) {
           out.put(TrainingStatusKind).put(body.player).put(std::string_view{body.course});
         } else if constexpr (std::is_same_v<T, EventStatus>) {
           out.put(EventStatusKind).put(body.player).put(std::string_view{body.mapId}).put(body.npc);
+        } else if constexpr (std::is_same_v<T, TrainingAsk>) {
+          out.put(TrainingAskKind).put(body.player).put(body.session);
+          out.put(std::string_view{body.course}).put(body.leadMinutes);
+        } else if constexpr (std::is_same_v<T, TrainingAnswer>) {
+          out.put(TrainingAnswerKind).put(body.player).put(body.session).put(body.refusal);
+          out.put(body.spot).put(body.waitMinutes);
+        } else if constexpr (std::is_same_v<T, TrainingReport>) {
+          out.put(TrainingReportKind).put(body.player).put(body.session).put(body.phase);
+          out.put(body.leadMinutes).put(body.asleep);
+        } else if constexpr (std::is_same_v<T, TrainingTable>) {
+          out.put(TrainingTableKind).put(body.revision);
+          for (const TrainingSeat& seat : body.seats) {
+            out.put(seat.phase).put(seat.session).put(std::string_view{seat.course});
+            out.put(seat.spot).put(seat.leadMinutes).put(seat.asleep).put(seat.ended);
+          }
         } else {
           out.put(ProfileChunkKind)
               .put(body.transferId)
@@ -1576,6 +1597,75 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative training status");
     }
     message = std::move(status);
+    break;
+  }
+  case TrainingAskKind: {
+    TrainingAsk ask;
+    ask.player = in.get<PlayerId>();
+    ask.session = in.get<std::uint32_t>();
+    ask.course = in.text();
+    ask.leadMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !validPlayer(ask.player) || ask.course.size() > MaxCourseText ||
+        !validLead(ask.leadMinutes)) {
+      return core::fail("invalid cooperative training ask");
+    }
+    message = std::move(ask);
+    break;
+  }
+  case TrainingAnswerKind: {
+    TrainingAnswer answer;
+    answer.player = in.get<PlayerId>();
+    answer.session = in.get<std::uint32_t>();
+    const std::uint8_t refusal = in.get<std::uint8_t>();
+    answer.spot = in.get<std::uint8_t>();
+    answer.waitMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !validPlayer(answer.player) ||
+        refusal > static_cast<std::uint8_t>(TrainingRefusal::Busy) || answer.spot >= MaxPlayers ||
+        !validLead(answer.waitMinutes)) {
+      return core::fail("invalid cooperative training answer");
+    }
+    answer.refusal = static_cast<TrainingRefusal>(refusal);
+    message = answer;
+    break;
+  }
+  case TrainingReportKind: {
+    TrainingReport report;
+    report.player = in.get<PlayerId>();
+    report.session = in.get<std::uint32_t>();
+    const std::uint8_t phase = in.get<std::uint8_t>();
+    report.leadMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !getFlag(in, report.asleep) || !validPlayer(report.player) ||
+        phase > static_cast<std::uint8_t>(TrainingPhase::Aborted) ||
+        !validLead(report.leadMinutes)) {
+      return core::fail("invalid cooperative training report");
+    }
+    report.phase = static_cast<TrainingPhase>(phase);
+    message = report;
+    break;
+  }
+  case TrainingTableKind: {
+    TrainingTable table;
+    table.revision = in.get<std::uint32_t>();
+    for (TrainingSeat& seat : table.seats) {
+      const std::uint8_t phase = in.get<std::uint8_t>();
+      seat.session = in.get<std::uint32_t>();
+      seat.course = in.text();
+      seat.spot = in.get<std::uint8_t>();
+      seat.leadMinutes = in.get<std::int32_t>();
+      if (!in.ok() || !getFlag(in, seat.asleep)) {
+        return core::fail("invalid cooperative training table");
+      }
+      const std::uint8_t ended = in.get<std::uint8_t>();
+      if (!in.ok() || phase > static_cast<std::uint8_t>(TrainingPhase::Aborted) ||
+          ended > static_cast<std::uint8_t>(TrainingEnd::Replaced) ||
+          seat.course.size() > MaxCourseText || seat.spot >= MaxPlayers ||
+          !validLead(seat.leadMinutes)) {
+        return core::fail("invalid cooperative training table");
+      }
+      seat.phase = static_cast<TrainingPhase>(phase);
+      seat.ended = static_cast<TrainingEnd>(ended);
+    }
+    message = std::move(table);
     break;
   }
   case EventStatusKind: {

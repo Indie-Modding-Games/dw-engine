@@ -79,6 +79,10 @@ bool directionAllowed(Side receiver, const Message& message) {
     // The guest's own event; the host takes it as that guest's.
     if (std::holds_alternative<EventStatus>(message))
       return true;
+    // Its training asks and phases (#460); the host takes them as that guest's.
+    if (std::holds_alternative<TrainingAsk>(message) ||
+        std::holds_alternative<TrainingReport>(message))
+      return true;
     if (std::holds_alternative<TradeAsk>(message) || std::holds_alternative<TradeAnswer>(message) ||
         std::holds_alternative<TradeOffer>(message) ||
         std::holds_alternative<TradeConfirm>(message) ||
@@ -113,6 +117,9 @@ bool directionAllowed(Side receiver, const Message& message) {
   if (std::holds_alternative<WorldClock>(message) ||
       std::holds_alternative<TrainingStatus>(message) ||
       std::holds_alternative<EventStatus>(message))
+    return true;
+  if (std::holds_alternative<TrainingAnswer>(message) ||
+      std::holds_alternative<TrainingTable>(message))
     return true;
   if (const auto* chunk = std::get_if<ProfileChunk>(&message))
     return chunk->kind == ProfilePayloadKind::HostSave;

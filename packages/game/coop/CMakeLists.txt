@@ -9,4 +9,5 @@ dwe_add_module(coop
         src/sync_watch.cpp
         src/world_state.cpp
         src/trade.cpp
+        src/training_session.cpp
     DEPS core net)
