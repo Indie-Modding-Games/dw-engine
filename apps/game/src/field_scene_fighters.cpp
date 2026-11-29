@@ -125,6 +125,7 @@ void FieldScene::settleActors(double seconds) {
   for (const auto& staged : stageFighters_) {
     glide(*staged.second);
   }
+  flyingGlide_.advance(seconds);
   effectsSeconds_ = std::min(effectsSeconds_ + seconds, BattleFrameSeconds);
   visualsSeconds_ = std::min(visualsSeconds_ + seconds, BattleFrameSeconds);
 }

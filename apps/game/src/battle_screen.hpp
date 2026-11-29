@@ -298,6 +298,7 @@ private:
   void stepNumbers(const game::battle::BattleEvents& frame);
   void tickNumbers(double seconds);
   void publishNumbers() const;
+  void publishNumbersBetween() const;
   // The enemies' HP bars beside them (battle_main.c: BTL_renderEnemyHPBars); none without a battle.
   void publishHpBars();
   void showFighters(double seconds);
@@ -392,6 +393,8 @@ private:
   // battle is over: they go on through the victory until the last one goes.
   screens::DamageNumbers numbers_;
   double numbersSeconds_ = 0.0;
+  // Since the numbers last stepped: smooth motion draws them between their last two steps.
+  double numbersShownFor_ = 0.0;
   // The opening before the fight (battle_setup.c: BTL_handleBattleIntro), the enemies it marks and
   // where, and the time it has not run yet. Each battle seeds its own from their count.
   std::optional<screens::BattleIntro> intro_;

@@ -55,6 +55,7 @@ void DamageNumbers::add(std::size_t fighter, std::int32_t value, NumberColour co
 
 void DamageNumbers::step() {
   shown_.clear();
+  moved_.clear();
   for (Queue& queue : queues_) {
     for (std::size_t index = 0; index < queue.entries.size(); ++index) {
       Entry& entry = queue.entries[index];
@@ -62,8 +63,10 @@ void DamageNumbers::step() {
       if (index > 0 && queue.entries[index - 1].frame < NextAfter) {
         break;
       }
+      std::int32_t moved = 0;
       if (entry.frame < static_cast<std::int32_t>(Bounce.size())) {
-        entry.y += Bounce.at(static_cast<std::size_t>(entry.frame));
+        moved = Bounce.at(static_cast<std::size_t>(entry.frame));
+        entry.y += moved;
       }
       if (entry.anchor) {
         shown_.push_back({.anchor = *entry.anchor,
@@ -72,6 +75,7 @@ void DamageNumbers::step() {
                           .value = entry.value,
                           .colour = entry.colour,
                           .icon = entry.icon});
+        moved_.push_back(moved);
       }
       ++entry.frame;
     }
@@ -87,6 +91,11 @@ void DamageNumbers::clear() {
     queue = Queue{};
   }
   shown_.clear();
+  moved_.clear();
+}
+
+bool DamageNumbers::moving() const {
+  return std::ranges::any_of(moved_, [](std::int32_t moved) { return moved != 0; });
 }
 
 bool DamageNumbers::empty() const {
@@ -100,6 +109,23 @@ ScreenSettings settingsOf(const std::vector<ShownNumber>& shown, std::string_vie
                    rounded(number.anchor.x * Percent), rounded(number.anchor.y * Percent), number.x,
                    number.y, number.value, static_cast<int>(number.colour),
                    static_cast<int>(number.icon));
+  }
+  return {{.name = std::string{setting}, .value = std::move(text)}};
+}
+
+ScreenSettings settingsOf(const DamageNumbers& numbers, float progress, std::string_view setting) {
+  const std::vector<ShownNumber>& shown = numbers.shown();
+  if (progress >= 1.0F || !numbers.moving()) {
+    return settingsOf(shown, setting);
+  }
+  const double behind = 1.0 - std::max(static_cast<double>(progress), 0.0);
+  std::string text;
+  for (std::size_t i = 0; i < shown.size(); ++i) {
+    const ShownNumber& number = shown[i];
+    const double y = number.y - (numbers.moved().at(i) * behind);
+    std::format_to(std::back_inserter(text), "{:.1f} {:.1f} {} {:.2f} {} {} {} ",
+                   rounded(number.anchor.x * Percent), rounded(number.anchor.y * Percent), number.x,
+                   y, number.value, static_cast<int>(number.colour), static_cast<int>(number.icon));
   }
   return {{.name = std::string{setting}, .value = std::move(text)}};
 }

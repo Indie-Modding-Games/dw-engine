@@ -1215,7 +1215,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
       }
       fieldNumbers_->add(damage, feet);
     }
-    fieldNumbers_->tick(TickSeconds);
+    fieldNumbers_->tick(TickSeconds, scene_->field().smoothMotion());
     scene_->finishTick();
     // map.c: changeMap clears the last load's dropped items and chests as a map loads, the same
     // map's too (a script's warp back onto it), before its head script spawns this load's: none of

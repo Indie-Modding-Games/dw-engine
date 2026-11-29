@@ -155,3 +155,24 @@ TEST_CASE("a number off the camera is kept in its queue but not drawn") {
 }
 
 } // namespace dwe::app
+
+namespace dwe::app {
+
+TEST_CASE("smooth motion: a field number is drawn between its last two frames, one frame behind") {
+  NumbersUi game;
+  FieldNumbers numbers{*game.ui, FieldFrame};
+  const std::array damage{std::int32_t{160}};
+  numbers.add(damage, screens::WindowFraction{.x = 0.4F, .y = 0.5F});
+  numbers.tick(TickSeconds, true);
+  numbers.tick(TickSeconds, true);
+  CHECK(game.numbers() == "40.0 50.0 0 -8 160 0 0 ");
+  // The frame that moves it 7 up starts from where it was.
+  numbers.tick(TickSeconds, true);
+  CHECK(game.numbers() == "40.0 50.0 0 -8.00 160 0 0 ");
+  numbers.tick(TickSeconds, true);
+  CHECK(game.numbers() == "40.0 50.0 0 -10.33 160 0 0 ");
+  numbers.tick(TickSeconds, true);
+  CHECK(game.numbers() == "40.0 50.0 0 -12.67 160 0 0 ");
+}
+
+} // namespace dwe::app

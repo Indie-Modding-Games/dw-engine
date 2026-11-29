@@ -275,11 +275,13 @@ void BattleScreen::tick(double seconds) {
   syncBag();
   tickVictory(seconds);
   tickMatchEnd(seconds);
+  numbersShownFor_ += seconds;
   if (battle_) {
     tickBattle(seconds);
   } else {
     tickNumbers(seconds);
   }
+  publishNumbersBetween();
   if (exit_) {
     tickExit(seconds);
   }
@@ -450,6 +452,7 @@ void BattleScreen::stepNumbers(const game::battle::BattleEvents& frame) {
                    feet ? "" : " off the camera");
   }
   numbers_.step();
+  numbersShownFor_ = 0.0;
   publishNumbers();
 }
 
@@ -463,12 +466,22 @@ void BattleScreen::tickNumbers(double seconds) {
   while (numbersSeconds_ >= IntroFrameSeconds) {
     numbersSeconds_ -= IntroFrameSeconds;
     numbers_.step();
+    numbersShownFor_ = numbersSeconds_;
   }
   publishNumbers();
 }
 
 void BattleScreen::publishNumbers() const {
   screens::publish(*desc_.ui, screens::settingsOf(numbers_.shown()),
+                   screens::DamageRevisionSetting);
+}
+
+void BattleScreen::publishNumbersBetween() const {
+  if (desc_.scene == nullptr || !desc_.scene->field().smoothMotion() || !numbers_.moving()) {
+    return;
+  }
+  const auto progress = static_cast<float>(std::min(numbersShownFor_ / IntroFrameSeconds, 1.0));
+  screens::publish(*desc_.ui, screens::settingsOf(numbers_, progress),
                    screens::DamageRevisionSetting);
 }
 
