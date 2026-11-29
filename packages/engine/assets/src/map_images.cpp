@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <format>
 #include <map>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -195,8 +196,9 @@ mapClutPalette(std::int32_t clut, std::span<const MapTexturePage> pages,
     return &firstFourBit->cluts[static_cast<std::size_t>(clut)];
   }
   const std::int32_t row = clut + Layout::ClutRowBase;
-  // loadMapImage1 uploads an 8-bit page's CLUT unless it is for the time of day's row.
-  for (const MapTexturePage& page : pages) {
+  // loadMapImage1 uploads an 8-bit page's CLUT unless it is for the time of day's row, in entry
+  // order: the last entry with the row wins.
+  for (const MapTexturePage& page : std::views::reverse(pages)) {
     if (page.bitsPerPixel == 8 && page.clutRow == row && row != Layout::TimeOfDayRow &&
         !page.cluts.empty()) {
       return &page.cluts.front();

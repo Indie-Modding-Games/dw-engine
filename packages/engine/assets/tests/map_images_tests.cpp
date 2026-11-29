@@ -215,6 +215,21 @@ TEST_CASE("sprites take the page and palette their texture X and CLUT reference 
   CHECK(none.placements.at(0).texture == MapSpriteSheet::NoTexture);
 }
 
+TEST_CASE("8-bit entries that upload a CLUT to the same row leave the last one there") {
+  const std::vector<MapTexturePage> pages{
+      page(8, 640, 484, {solidPalette(1, 256)}),
+      page(8, 384, 484, {solidPalette(2, 256)}),
+  };
+  const std::vector<std::vector<PaletteColor>> background{solidPalette(10, 256)};
+  const MapSpriteSheet sheet = dwe::assets::buildMapSpriteSheet(
+      std::vector{sprite(0, 16), sprite(512, 16)}, pages, background);
+  CHECK(redOf(sheet, 0) == 2);
+  CHECK(redOf(sheet, 1) == 2);
+  const auto* palette = dwe::assets::mapClutPalette(16, pages, background);
+  REQUIRE(palette != nullptr);
+  CHECK(palette->front().red == 2);
+}
+
 TEST_CASE("semi-transparency modes map to blends") {
   CHECK(dwe::assets::spriteBlend(0) == SpriteBlend::Average);
   CHECK(dwe::assets::spriteBlend(1) == SpriteBlend::Add);
