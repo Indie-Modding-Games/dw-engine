@@ -206,12 +206,10 @@ The same rules hold for every size of room; nothing scales with the number of pl
 - **One session per player.** A player's game runs one course at a time (`GymScreen::start` does nothing while a
   course runs); a batch runs its sessions one after the other.
 - **The same machine.** Each game runs the gym on its own copy of the map, so two players can use the same machine at
-  once. On each screen a second partner on a course at a used machine is drawn one step (300 units) beside the first, to
-  either side, up to four (`machineSpotBeside`, T8): the host does it for the guests' partners on its field, so its
-  snapshots carry it, and each guest for the partners it draws next to its own. Only a partner playing a course's clip
-  moves aside, and its player moves aside with it, so two players at one machine do not stand on one spot either
-  (`machinePairBeside`); off the course both stand where their game has them. Only each player's own screen moves the machine's objects
-  (the boulder, the log).
+  once. Every view draws each player and each partner where that player's own game has them, the same in all views
+  (#452): the course runs on the machine's spot in every game, so two partners at one machine share it while both
+  courses run, and each walks back to its own player when its course ends. Spots reserved by the host come with #460.
+  Only each player's own screen moves the machine's objects (the boulder, the log).
 - **Training and exploring.** A player on a course is busy: no trades, no battle ally offers, not pulled into a battle.
   The others keep exploring, fighting and trading; the world is never held for a trainer.
 
@@ -294,7 +292,7 @@ The cases the issue lists:
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
-| A second partner beside a used machine | `apps/game` (`coop_machine_spot.hpp`, `CoopHostWorld::showHeld`, `presentCoopPlayers`) |
+| A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
 | The tag | `content/packs/game/ui/coop_hud`, UI API 0.25.0 |
 
 ## 7. Limits and follow-ups
@@ -305,8 +303,8 @@ The cases the issue lists:
   and ending scenes (§4.8).
 - **A host's partner held for long** lives that time in one go when let go: more than an hour of a talk is a time skip
   for it, as for a guest.
-- **Partners side by side (T8)** is drawing only: each game still runs the course on its own spot. A partner walking to
-  or from the machine past another on a course may step aside for a moment.
+- **Two partners at one machine** stand on the same spot while both courses run (#452 dropped the per-view step aside,
+  which drew them in different places in each view); host-reserved spots are #460.
 - **The remote partner's training animation** is drawn on the other machines since protocol 14 (#420): the course's
   clips and the partner's place on the equipment travel in the snapshots and the guest's states
   ([multiplayer](multiplayer.md) §5.7, "What a script plays").
@@ -327,7 +325,8 @@ The cases the issue lists:
   `CoopLink`.
 - `apps/game/tests/coop_training_tests.cpp`: a host and three guests on loopback links training at once.
 - `apps/game/tests/coop_replication_tests.cpp`: a guest's course drawn on the host's field and in its snapshot, and
-  let go when it ends; a second partner on the same machine drawn beside the first, and the free spot to either side.
+  let go when it ends; two courses at one machine, ending in either order, draw every player and partner where its own
+  game has it, on the host's field and in its snapshot (#452).
 - `apps/game/tests/coop_host_clock_tests.cpp`: a host and a guest on a `CoopPair`: a host's script and a host's screen
   run the world's clock on for the guest while the host's partner stands, then lives it as it would have played it;
   alone a script stands the clock; a guest's own talk stands its clock and catches up; the gym's menu is lived before
@@ -346,6 +345,6 @@ What was built, and what is left, as implementation tickets. Each keeps rule zer
 | T5. Co-op sleep | A guest's sleep waits for the world's morning | Done (#424) |
 | T6. A session lasts its hour | The course waited for the world's hour before it ended (#411); replaced by #446: the player is free when the award is counted | Done (#446) |
 | T7. Host dialogs and the world's clock | The world's clock runs while a script of the host's own holds it; its partner lives that time once let go (§4.8) | Done |
-| T8. Shared machines | A second partner on a course at a used machine is drawn beside the first (§4.6) | Done |
+| T8. Shared machines | Two players can use one machine at once; the per-view step aside was dropped in #452 because it drew the partners in different places in each view (§4.6) | Done (#452) |
 | T9. Host local screens | The host's shops and other full screens of its own run the world's clock on (`GameSession::tickHeldPlayer`, §4.8) | Done |
 | T10. Host validation of gains | Optional: the host checks a guest's gains against the formula's bounds | Open, only if cheating matters |

@@ -3,9 +3,7 @@
 #include <algorithm>
 #include <optional>
 #include <set>
-#include <vector>
 
-#include "coop_machine_spot.hpp"
 #include "coop_snapshot.hpp"
 #include "coop_snapshot_interpolation.hpp"
 #include "coop_world.hpp"
@@ -54,30 +52,6 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
       const PresentedCoopEntity* found = entityOf(owner, role);
       return found != nullptr ? playedClipOf(found->action) : std::nullopt;
     };
-    // Another partner on the same machine is drawn beside them (coop-training.md T8).
-    std::vector<glm::vec3> taken;
-    if (field.scriptedClipOf(field.partnerEntity())) {
-      taken.push_back(field.partner().position);
-    }
-    struct Drawn {
-      std::optional<game::field::CharacterState> player;
-      std::optional<game::field::CharacterState> partner;
-    };
-    const auto drawnOf = [&](coop::PlayerId owner) {
-      Drawn drawn{.player = stateOf(owner, coop::EntityRole::Player),
-                  .partner = stateOf(owner, coop::EntityRole::Partner)};
-      if (drawn.partner && clipOf(owner, coop::EntityRole::Partner)) {
-        const MachinePair pair =
-            machinePairBeside(drawn.player ? drawn.player->position : drawn.partner->position,
-                              drawn.partner->position, drawn.partner->yaw, taken);
-        if (drawn.player) {
-          drawn.player->position = pair.player;
-        }
-        drawn.partner->position = pair.partner;
-        taken.push_back(pair.partner);
-      }
-      return drawn;
-    };
     for (const PresentedCoopEntity& entity : world->entities) {
       const coop::PlayerId owner = entity.owner;
       if (entity.role != coop::EntityRole::Player || owner == guest.self() ||
@@ -88,9 +62,9 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
       if (partner.empty() && owner == coop::HostPlayerId) {
         partner = std::string{hostPartner};
       }
-      Drawn drawn = drawnOf(owner);
-      if (auto presented = scene.presentCoopPlayer(owner, drawn.player, drawn.partner, partner,
-                                                   clipOf(owner, coop::EntityRole::Player),
+      if (auto presented = scene.presentCoopPlayer(owner, stateOf(owner, coop::EntityRole::Player),
+                                                   stateOf(owner, coop::EntityRole::Partner),
+                                                   partner, clipOf(owner, coop::EntityRole::Player),
                                                    clipOf(owner, coop::EntityRole::Partner));
           !presented) {
         core::logWarning("coop: could not present player {}: {}", owner, presented.error().message);

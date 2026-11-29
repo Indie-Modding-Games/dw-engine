@@ -92,9 +92,8 @@ public:
 private:
   struct OwnerHeld;
   // `partner` smooths the guest's partner as its body; without it the partner follows the body.
-  // Returns how far the partner was moved beside another on its machine, for the body to follow.
-  glm::vec3 showHeld(game::field::Field& field, game::coop::PlayerId id, const OwnerHeld& held,
-                     std::optional<game::field::CharacterState> partner = std::nullopt);
+  void showHeld(game::field::Field& field, game::coop::PlayerId id, const OwnerHeld& held,
+                std::optional<game::field::CharacterState> partner = std::nullopt);
   [[nodiscard]] std::optional<game::field::CharacterState>
   partnerAt(game::coop::PlayerId id, std::string_view mapId, net::Millis now) const;
   void forgetTracks(game::coop::PlayerId id);
@@ -125,8 +124,6 @@ private:
     std::optional<game::coop::HeldPartner> partner;
   };
   std::map<game::coop::PlayerId, OwnerHeld> held_;
-  // Course partners on the host's screen this tick, for machineSpotBeside.
-  std::vector<glm::vec3> takenSpots_;
   // Guests put in the field on the current map (the others get a correction on the next tick).
   std::set<game::coop::PlayerId> placed_;
   std::optional<std::uint32_t> mapSerial_;

@@ -216,12 +216,11 @@ Las mismas reglas valen para cualquier tamaño de sala; nada escala con el núme
 - **Una sesión por jugador.** La partida de un jugador corre un curso a la vez (`GymScreen::start` no hace nada mientras
   corre uno); una tanda corre sus sesiones una tras otra.
 - **La misma máquina.** Cada partida corre el gimnasio en su propia copia del mapa, así que dos jugadores pueden usar la
-  misma máquina a la vez. En cada pantalla, un segundo compañero en un curso en una máquina usada se dibuja un paso (300
-  unidades) al lado del primero, a uno u otro lado, hasta cuatro (`machineSpotBeside`, T8): el anfitrión lo hace con los
-  compañeros de los invitados en su campo, así que sus instantáneas lo llevan, y cada invitado con los compañeros que
-  dibuja junto al suyo. Solo se aparta un compañero que reproduce un clip de curso, y su jugador se aparta con él, así que
-  dos jugadores en una máquina tampoco quedan en el mismo sitio (`machinePairBeside`); fuera del curso los dos están
-  donde su partida los tiene. Solo la pantalla de cada jugador mueve los objetos de la máquina (la roca, el tronco).
+  misma máquina a la vez. Cada vista dibuja a cada jugador y a cada compañero donde los tiene la partida de ese jugador,
+  igual en todas las vistas (#452): el curso corre en el sitio de la máquina en cada partida, así que dos compañeros en
+  una máquina lo comparten mientras corren los dos cursos, y cada uno vuelve junto a su jugador al acabar el suyo. Los
+  sitios reservados por el anfitrión llegan con #460. Solo la pantalla de cada jugador mueve los objetos de la máquina (la
+  roca, el tronco).
 - **Entrenar y explorar.** Un jugador en un curso está ocupado: sin intercambios, sin ofertas de aliado, no se le mete
   en un combate. Los demás siguen explorando, luchando e intercambiando; el mundo nunca se retiene por quien entrena.
 
@@ -307,7 +306,7 @@ Los casos que lista el issue:
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
-| Un segundo compañero junto a una máquina usada | `apps/game` (`coop_machine_spot.hpp`, `CoopHostWorld::showHeld`, `presentCoopPlayers`) |
+| El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
 | La etiqueta | `content/packs/game/ui/coop_hud`, API de UI 0.25.0 |
 
 ## 7. Límites y pendientes
@@ -318,8 +317,8 @@ Los casos que lista el issue:
   escenas de muerte y de final (§4.8).
 - **Un compañero del anfitrión retenido mucho rato** vive ese tiempo de golpe al quedar libre: más de una hora de charla
   es para él un salto de tiempo, como para un invitado.
-- **Compañeros lado a lado (T8)** es solo dibujo: cada partida sigue corriendo el curso en su sitio. Un compañero que va
-  o vuelve de la máquina pasando junto a otro en un curso puede apartarse un momento.
+- **Dos compañeros en una máquina** quedan en el mismo sitio mientras corren los dos cursos (#452 quitó el paso a un lado
+  de cada vista, que los dibujaba en sitios distintos en cada vista); los sitios reservados por el anfitrión son #460.
 - **La animación de entrenamiento del compañero remoto** se dibuja en las otras máquinas desde el protocolo 14 (#420):
   los clips del curso y el sitio del compañero en la máquina viajan en las instantáneas y en los estados del invitado
   ([multijugador](multiplayer.md) §5.7, «Lo que reproduce un script»).
@@ -340,8 +339,8 @@ Los casos que lista el issue:
 - `packages/game/coop/tests/training_tests.cpp`: ida y vuelta, rechazos y las reglas de sentido con un `CoopLink` real.
 - `apps/game/tests/coop_training_tests.cpp`: un anfitrión y tres invitados en enlaces loopback entrenando a la vez.
 - `apps/game/tests/coop_replication_tests.cpp`: el curso de un invitado dibujado en el campo del anfitrión y en su
-  instantánea, y soltado al acabar; un segundo compañero en la misma máquina dibujado junto al primero, y el sitio libre
-  a uno u otro lado.
+  instantánea, y soltado al acabar; dos cursos en una máquina, acabando en cualquier orden, dibujan a cada jugador y
+  compañero donde lo tiene su partida, en el campo del anfitrión y en su instantánea (#452).
 - `apps/game/tests/coop_host_clock_tests.cpp`: un anfitrión y un invitado en un `CoopPair`: un script y una pantalla del
   anfitrión dejan correr el reloj del mundo para el invitado mientras el compañero del anfitrión se queda quieto, y luego
   lo vive como lo habría jugado; a solas un script para el reloj; la charla propia de un invitado para su reloj y luego
@@ -360,6 +359,6 @@ Lo que se construyó y lo que queda, como tickets de implementación. Todos mant
 | T5. Dormir en cooperativo | El sueño de un invitado espera la mañana del mundo | Hecho (#424) |
 | T6. Una sesión dura su hora | El curso esperaba la hora del mundo antes de terminar (#411); lo sustituye #446: el jugador queda libre al contarse el premio | Hecho (#446) |
 | T7. Diálogos del anfitrión y el reloj del mundo | El reloj del mundo corre mientras un script propio del anfitrión lo retiene; su compañero vive ese tiempo al quedar libre (§4.8) | Hecho |
-| T8. Máquinas compartidas | Un segundo compañero en un curso en una máquina usada se dibuja junto al primero (§4.6) | Hecho |
+| T8. Máquinas compartidas | Dos jugadores pueden usar una máquina a la vez; el paso a un lado de cada vista se quitó en #452 porque dibujaba a los compañeros en sitios distintos en cada vista (§4.6) | Hecho (#452) |
 | T9. Pantallas locales del anfitrión | Las tiendas y otras pantallas completas propias del anfitrión dejan correr el reloj del mundo (`GameSession::tickHeldPlayer`, §4.8) | Hecho |
 | T10. Validación de ganancias por el anfitrión | Opcional: el anfitrión comprueba las ganancias de un invitado contra los límites de la fórmula | Abierto, solo si importan las trampas |

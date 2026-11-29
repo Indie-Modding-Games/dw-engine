@@ -9,7 +9,6 @@
 #include <cmath>
 #include <vector>
 
-#include "coop_machine_spot.hpp"
 #include "coop_snapshot.hpp"
 #include "coop_world.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
@@ -200,50 +199,17 @@ TEST_CASE("co-op training: a guest's course shows on the host where and as the g
   CHECK_FALSE(session.field.scriptedClipOf(*session.field.playerEntity(coop::GuestPlayerId)));
 }
 
-TEST_CASE("co-op training: a second partner on the same machine is drawn beside the first (T8)") {
+TEST_CASE("co-op training: two courses at one machine draw everyone where its game has it, ending "
+          "in either order (#452)") {
   HostSession session;
   const glm::vec3 equipment{600.0F, 0.0F, 300.0F};
-  session.field.holdForScript(true);
-  session.field.placeByScript(session.field.partnerEntity(), equipment);
-  session.field.animateByScript(session.field.partnerEntity(), 41);
-  // The guest's game runs the same course on its own copy of the map: the same spot.
-  coop::PlayerState state{
-      .player = coop::GuestPlayerId,
-      .sequence = 3,
-      .epoch = session.placed.epoch,
-      .mapId = "room",
-      .x = session.placed.x,
-      .y = 0,
-      .z = session.placed.z,
-      .partner = coop::HeldPartner{.x = 600, .z = 300, .action = coop::ActionClip{.clip = 41}}};
-  session.host.receive(coop::GuestPlayerId, state, Millis{50});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{200});
-  session.field.tick(1.0F / 60.0F);
-  const auto partner = session.field.partner(coop::GuestPlayerId);
-  REQUIRE(partner);
-  const float apart = glm::distance(partner->position, equipment);
-  CHECK(apart >= MachineSpotStep - 1.0F);
-  CHECK(apart <= MachineSpotStep + 1.0F);
-
-  // Off its clip, the guest's partner stands where its game has it, as before.
-  state.sequence = 4;
-  state.partner->action.reset();
-  session.host.receive(coop::GuestPlayerId, state, Millis{100});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{400});
-  session.field.tick(1.0F / 60.0F);
-  const auto following = session.field.partner(coop::GuestPlayerId);
-  REQUIRE(following);
-  CHECK(glm::distance(following->position, equipment) < 1.0F);
-}
-
-TEST_CASE("co-op training: a player at a used machine stands beside the other with its partner") {
-  HostSession session;
-  const glm::vec3 equipment{600.0F, 0.0F, 300.0F};
-  session.field.holdForScript(true);
-  session.field.placeByScript(session.field.partnerEntity(), equipment);
-  session.field.animateByScript(session.field.partnerEntity(), 41);
   const glm::vec3 placed{static_cast<float>(session.placed.x), 0.0F,
                          static_cast<float>(session.placed.z)};
+  const glm::vec3 guestBack = placed + glm::vec3{200.0F, 0.0F, 0.0F};
+  const glm::vec3 hostBack{0.0F, 0.0F, 200.0F};
+  session.field.holdForScript(true);
+  session.field.placeByScript(session.field.partnerEntity(), equipment);
+  session.field.animateByScript(session.field.partnerEntity(), 41);
   coop::PlayerState state{
       .player = coop::GuestPlayerId,
       .sequence = 3,
@@ -253,54 +219,70 @@ TEST_CASE("co-op training: a player at a used machine stands beside the other wi
       .y = 0,
       .z = session.placed.z,
       .partner = coop::HeldPartner{.x = 600, .z = 300, .action = coop::ActionClip{.clip = 41}}};
-  session.host.receive(coop::GuestPlayerId, state, Millis{50});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{200});
-  session.field.tick(1.0F / 60.0F);
-  const auto partner = session.field.partner(coop::GuestPlayerId);
-  const auto body = session.field.player(coop::GuestPlayerId);
-  REQUIRE(partner);
-  REQUIRE(body);
-  CHECK(glm::distance(partner->position, equipment) >= MachineSpotStep - 1.0F);
-  CHECK(glm::distance(body->position, placed + (partner->position - equipment)) < 1.0F);
+  std::int64_t sent = 50;
+  std::int64_t now = 200;
+  const auto hear = [&] {
+    session.host.receive(coop::GuestPlayerId, state, Millis{sent});
+    (void)session.host.tick(session.field, 1, std::nullopt, Millis{now});
+    session.field.tick(1.0F / 60.0F);
+    ++state.sequence;
+    sent += 50;
+    now += 200;
+  };
+  const auto entityAt = [&](coop::PlayerId owner, coop::EntityRole role) {
+    const auto snapshot = makeCoopSnapshot(session.field, "room", 1, 0, {});
+    REQUIRE(snapshot);
+    const auto found = std::ranges::find_if(snapshot->entities, [&](const coop::EntityState& e) {
+      return e.owner == owner && e.role == role;
+    });
+    REQUIRE(found != snapshot->entities.end());
+    return glm::vec3{static_cast<float>(found->x), 0.0F, static_cast<float>(found->z)};
+  };
+  const auto everyoneWhereTheirGameHasThem = [&](glm::vec3 hostPartner, glm::vec3 guestPartner) {
+    const auto partner = session.field.partner(coop::GuestPlayerId);
+    const auto body = session.field.player(coop::GuestPlayerId);
+    REQUIRE(partner);
+    REQUIRE(body);
+    CHECK(glm::distance(partner->position, guestPartner) < 1.0F);
+    CHECK(glm::distance(body->position, placed) < 1.0F);
+    CHECK(glm::distance(session.field.partner().position, hostPartner) < 1.0F);
+    CHECK(glm::distance(entityAt(coop::GuestPlayerId, coop::EntityRole::Partner), guestPartner) <
+          1.5F);
+    CHECK(glm::distance(entityAt(coop::GuestPlayerId, coop::EntityRole::Player), placed) < 1.5F);
+    CHECK(glm::distance(entityAt(coop::HostPlayerId, coop::EntityRole::Partner), hostPartner) <
+          1.5F);
+  };
+  const auto guestEnds = [&] {
+    state.partner->x = static_cast<std::int32_t>(guestBack.x);
+    state.partner->z = static_cast<std::int32_t>(guestBack.z);
+    state.partner->action.reset();
+  };
+  const auto hostEnds = [&] {
+    session.field.releaseClipByScript(session.field.partnerEntity());
+    session.field.holdForScript(false);
+    session.field.placeByScript(session.field.partnerEntity(), hostBack);
+  };
 
-  // Off its clip, the body stands where its game has it.
-  state.sequence = 4;
-  state.partner->action.reset();
-  session.host.receive(coop::GuestPlayerId, state, Millis{100});
-  (void)session.host.tick(session.field, 1, std::nullopt, Millis{400});
-  session.field.tick(1.0F / 60.0F);
-  CHECK(glm::distance(session.field.player(coop::GuestPlayerId)->position, placed) < 1.0F);
-}
-
-TEST_CASE("co-op training: a pair at a used machine moves together beside the first") {
-  const glm::vec3 machine{0.0F, 0.0F, 0.0F};
-  const glm::vec3 owner{0.0F, 0.0F, -400.0F};
-  const std::vector<glm::vec3> none;
-  const MachinePair alone = machinePairBeside(owner, machine, 0.0F, none);
-  CHECK(alone.player == owner);
-  CHECK(alone.partner == machine);
-  const std::vector<glm::vec3> one{machine};
-  const MachinePair second = machinePairBeside(owner, machine, 0.0F, one);
-  CHECK(std::abs(second.partner.x - MachineSpotStep) < 0.01F);
-  CHECK(std::abs(second.player.x - MachineSpotStep) < 0.01F);
-  CHECK(std::abs(second.player.z - owner.z) < 0.01F);
-}
-
-TEST_CASE("co-op training: the spot beside a used machine is free, to either side") {
-  const glm::vec3 machine{0.0F, 0.0F, 0.0F};
-  const std::vector<glm::vec3> none;
-  CHECK(machineSpotBeside(machine, 0.0F, none) == machine);
-  // Facing +z, the first spot is one step to +x, the second one step to -x.
-  const std::vector<glm::vec3> one{machine};
-  const glm::vec3 first = machineSpotBeside(machine, 0.0F, one);
-  CHECK(std::abs(first.x - MachineSpotStep) < 0.01F);
-  CHECK(std::abs(first.z) < 0.01F);
-  const std::vector<glm::vec3> two{machine, first};
-  const glm::vec3 second = machineSpotBeside(machine, 0.0F, two);
-  CHECK(std::abs(second.x + MachineSpotStep) < 0.01F);
-  // A partner far enough away takes nothing.
-  const std::vector<glm::vec3> far{{MachineSpotStep * 2.0F, 0.0F, 0.0F}};
-  CHECK(machineSpotBeside(machine, 0.0F, far) == machine);
+  hear();
+  everyoneWhereTheirGameHasThem(equipment, equipment);
+  SUBCASE("the guest's course ends first") {
+    guestEnds();
+    hear();
+    everyoneWhereTheirGameHasThem(equipment, guestBack);
+    hostEnds();
+    hear();
+    everyoneWhereTheirGameHasThem(session.field.partner().position, guestBack);
+  }
+  SUBCASE("the host's course ends first") {
+    hostEnds();
+    const glm::vec3 hostPartner = session.field.partner().position;
+    hear();
+    everyoneWhereTheirGameHasThem(session.field.partner().position, equipment);
+    CHECK(glm::distance(hostPartner, hostBack) < 1.0F);
+    guestEnds();
+    hear();
+    everyoneWhereTheirGameHasThem(session.field.partner().position, guestBack);
+  }
 }
 
 TEST_CASE("co-op training: a held partner reported far from its player is not drawn there") {

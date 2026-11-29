@@ -7,7 +7,6 @@
 #include <cmath>
 #include <numbers>
 
-#include "coop_machine_spot.hpp"
 #include "coop_snapshot.hpp"
 
 namespace dwe::app {
@@ -232,10 +231,6 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
     placed_.clear();
   }
   const float radius = field.rules().player.radius;
-  takenSpots_.clear();
-  if (field.scriptedClipOf(field.partnerEntity())) {
-    takenSpots_.push_back(field.partner().position);
-  }
   for (const coop::PlayerRecord& record : authority_.players()) {
     const coop::PlayerId id = record.id;
     if (id == coop::HostPlayerId) {
@@ -275,14 +270,10 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
       continue;
     }
     const auto held = held_.find(id);
-    const glm::vec3 aside = showHeld(field, id, held != held_.end() ? held->second : OwnerHeld{},
-                                     partnerAt(id, mapId, now));
+    showHeld(field, id, held != held_.end() ? held->second : OwnerHeld{},
+             partnerAt(id, mapId, now));
     if (const auto pose = track->second.sample(now)) {
-      game::field::CharacterState driven = fieldStateOf(*pose);
-      if (const glm::vec3 beside = driven.position + aside;
-          game::field::fitsOnGrid(field.collision(), beside, radius)) {
-        driven.position = beside;
-      }
+      const game::field::CharacterState driven = fieldStateOf(*pose);
       // The host's map is the judge of where a body can stand: a pose in a wall is not taken.
       if (game::field::fitsOnGrid(field.collision(), driven.position, radius)) {
         (void)field.drivePlayer(id, driven);
@@ -301,15 +292,14 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
   return out;
 }
 
-glm::vec3 CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id,
-                                  const OwnerHeld& held,
-                                  std::optional<game::field::CharacterState> partnerPose) {
+void CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id, const OwnerHeld& held,
+                             std::optional<game::field::CharacterState> partnerPose) {
   if (const auto player = field.playerEntity(id)) {
     field.showOwnerClip(*player, playedClipOf(held.action));
   }
   const auto partner = field.partnerEntity(id);
   if (!partner) {
-    return {};
+    return;
   }
   std::optional<game::field::CharacterState> at;
   if (held.partner && partnerPose) {
@@ -318,16 +308,8 @@ glm::vec3 CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id,
       at = partnerPose;
     }
   }
-  glm::vec3 aside{};
-  if (at && held.partner->action) {
-    const glm::vec3 beside = machineSpotBeside(at->position, at->yaw, takenSpots_);
-    aside = beside - at->position;
-    at->position = beside;
-    takenSpots_.push_back(at->position);
-  }
   (void)field.drivePartner(id, at);
   field.showOwnerClip(*partner, at ? playedClipOf(held.partner->action) : std::nullopt);
-  return aside;
 }
 
 void CoopGuestWorld::receive(const coop::Message& message) {
