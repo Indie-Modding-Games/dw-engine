@@ -130,7 +130,8 @@ private:
             std::unique_ptr<RequirementScoring> scoring);
 
   [[nodiscard]] std::optional<Species> naturalTarget(const EvolutionInputs& inputs,
-                                                     const EvolutionState& state) const;
+                                                     const EvolutionState& state,
+                                                     ruleset::Random& random) const;
   [[nodiscard]] std::optional<Species> specialTarget(const std::vector<SpecialRule>& specials,
                                                      const EvolutionInputs& inputs,
                                                      const std::optional<PraiseScold>& event,

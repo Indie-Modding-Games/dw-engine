@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace dwe::game::evolution {
 
@@ -252,9 +253,40 @@ std::optional<Species> originalFirst(const EvolutionQuery& query, const Requirem
   return pick(query, scoring, Tier::Fallback);
 }
 
-std::optional<Species> rookieTarget(const EvolutionQuery& query,
-                                    const RequirementScoring& scoring) {
-  if (const auto target = originalFirst(query, scoring, bestAverage); target) {
+// The targets of a tier that qualify, in the path's order: each scores against the last one let
+// in, so a form not raised yet keeps out the raised ones after it, as preferNew does.
+std::vector<Species> qualifying(const EvolutionQuery& query, const RequirementScoring& scoring,
+                                Tier tier) {
+  std::vector<Species> found;
+  std::optional<Species> last;
+  for (const Species target : query.tables->pathTargets(query.inputs->species)) {
+    if (!inTier(query, target, tier) ||
+        scoring.score(query, target, last) < query.rules->requirements.passPoints) {
+      continue;
+    }
+    found.push_back(target);
+    last = target;
+  }
+  return found;
+}
+
+std::optional<Species> drawQualifying(const EvolutionQuery& query,
+                                      const RequirementScoring& scoring, Tier tier) {
+  const std::vector<Species> found = qualifying(query, scoring, tier);
+  if (found.empty()) {
+    return std::nullopt;
+  }
+  if (found.size() == 1 || query.random == nullptr) {
+    return found.front();
+  }
+  const auto drawn = query.random->below(static_cast<std::int32_t>(found.size()));
+  return found.at(static_cast<std::size_t>(drawn));
+}
+
+template <typename Pick>
+std::optional<Species> rookieTarget(const EvolutionQuery& query, const RequirementScoring& scoring,
+                                    Pick pick) {
+  if (const auto target = originalFirst(query, scoring, pick); target) {
     return target;
   }
   if (query.inputs->evolutionTimer >= query.rules->fallback.rookieHours) {
@@ -304,7 +336,7 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
   case Level::InTraining:
     return originalFirst(query, scoring, bestScored);
   case Level::Rookie:
-    return rookieTarget(query, scoring);
+    return rookieTarget(query, scoring, bestAverage);
   case Level::Champion:
     return originalFirst(query, scoring, bestAverage);
   case Level::Ultimate:
@@ -318,6 +350,26 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
     return std::nullopt;
   }
   return std::nullopt;
+}
+
+std::optional<Species> RandomEligibleSelection::select(const EvolutionQuery& query,
+                                                       const RequirementScoring& scoring) const {
+  switch (query.tables->levelOf(query.inputs->species)) {
+  case Level::Rookie:
+    return rookieTarget(query, scoring, drawQualifying);
+  case Level::Champion:
+    return originalFirst(query, scoring, drawQualifying);
+  case Level::Ultimate:
+    if (query.tables->megaStep() != nullptr && !query.tables->isMega(query.inputs->species)) {
+      return originalFirst(query, scoring, drawQualifying);
+    }
+    return std::nullopt;
+  case Level::Baby:
+  case Level::InTraining:
+  case Level::None:
+    break;
+  }
+  return OriginalSelection{}.select(query, scoring);
 }
 
 const ruleset::StrategyRegistry<RequirementScoring>& scoringStrategies() {
@@ -335,6 +387,8 @@ const ruleset::StrategyRegistry<EvolutionSelection>& selectionStrategies() {
     ruleset::StrategyRegistry<EvolutionSelection> strategies{std::string{messages::SelectionWhat}};
     strategies.add(std::string{OriginalStrategy},
                    [] { return std::make_unique<OriginalSelection>(); });
+    strategies.add(std::string{RandomEligibleStrategy},
+                   [] { return std::make_unique<RandomEligibleSelection>(); });
     return strategies;
   }();
   return registry;

@@ -6,7 +6,7 @@
   "required": ["selection", "scoring", "check_hours", "baby_targets", "requirements", "fallback", "specials", "items", "stat_gains", "moves", "rebirth", "quirks"],
   "additionalProperties": false,
   "properties": {
-    "selection": { "description": "The strategy that picks the target among the candidates (packages/game/evolution: original).", "$ref": "#/$defs/name" },
+    "selection": { "description": "The strategy that picks the target among the candidates (packages/game/evolution: original, or random_eligible, which draws among every qualifying target).", "$ref": "#/$defs/name" },
     "scoring": { "description": "The strategy that scores a candidate against its requirements (packages/game/evolution: original).", "$ref": "#/$defs/name" },
     "check_hours": {
       "description": "From how many hours of the counter the evolution is checked, by level.",

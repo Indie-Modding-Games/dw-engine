@@ -219,13 +219,15 @@ Species Evolution::mapped(Species from, Species target) const {
 }
 
 std::optional<Species> Evolution::naturalTarget(const EvolutionInputs& inputs,
-                                                const EvolutionState& state) const {
+                                                const EvolutionState& state,
+                                                ruleset::Random& random) const {
   const auto hours = checkHoursFor(inputs.species);
   if (!hours || inputs.evolutionTimer < *hours) {
     return std::nullopt;
   }
   return selection_->select(
-      {.tables = &tables_, .rules = &rules_, .inputs = &inputs, .state = &state}, *scoring_);
+      {.tables = &tables_, .rules = &rules_, .inputs = &inputs, .state = &state, .random = &random},
+      *scoring_);
 }
 
 std::optional<RequirementReport> Evolution::report(const EvolutionInputs& inputs,
@@ -340,7 +342,7 @@ NaturalCheck Evolution::checkNatural(const EvolutionInputs& inputs, const Evolut
     std::optional<Species> target;
     EvolutionReason reason = EvolutionReason::Normal;
     if (inputs.tamerFree) {
-      const auto normal = naturalTarget(atHour, state);
+      const auto normal = naturalTarget(atHour, state, random);
       target = timerSpecialTarget(atHour, normal, checks.frames, random);
       if (target != normal) {
         reason = EvolutionReason::Special;
