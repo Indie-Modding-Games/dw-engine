@@ -1461,7 +1461,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     ask.x = in.get<std::int16_t>();
     ask.y = in.get<std::int16_t>();
     ask.size = in.get<std::int32_t>();
-    if (!in.ok() || ask.ask == 0 || action > static_cast<std::uint8_t>(PileAction::Eat) ||
+    if (!in.ok() || ask.ask == 0 || action > static_cast<std::uint8_t>(PileAction::Scoop) ||
         ask.mapId.empty() || ask.mapId.size() > MaxPileMapText) {
       return core::fail("invalid cooperative pile ask");
     }

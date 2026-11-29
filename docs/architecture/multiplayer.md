@@ -534,7 +534,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | The canyon shop's job: customers served, the tally and its meter, each turn's result, the halfway line (#423) | story variables and a trigger (`player_own_variables`, `player_own_triggers`), the tally and the haggle | local: each player runs its own job; one player opening the shop never moves the other's meter | never sent |
 | What a script hands to the engine's routines right before the call: a map object and its animation, a mood bubble's character and face, the bird's map and entrance (variables 247 and 248); the scratch roll in 110 (the Toy Mansion's doors roll it on map entry, scripts 142 to 144) | story variables (`player_own_variables`) | local: no script reads them back, so another player's call never changes them under a running script | never sent |
 | The bag, bits, the partner and its care, menus, dialogs on screen, the camera | session systems | local | never sent (battles: §6.1) |
-| Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten once; what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
+| Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten or scooped up once (the host grants each scoop, so two players never take one pile; score, bag and achievements stay each player's own); what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
 
 The local facts come from the story rules (`StoryAdapter::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
 moves the freeze or the talk facing to another number moves them too.
@@ -614,8 +614,8 @@ host does. Nothing of the world goes into the guest's own save: only its partner
 | `0x94` | `ItemClaim` | reliable | client → host | The guest's claim number, chest or ground item, the chest's trigger or the item's slot and id, the map. |
 | `0x95` | `ClaimAnswer` | reliable | host → client | The claim number and whether it was granted. |
 | `0x96` | `PoopPiles` | reliable | host → client | A map, whether it restarts the guest's piles (protocol version 15), and each pile on it: tile and size. |
-| `0x97` | `PileAsk` | reliable | client → host | The guest's ask number, left or eaten, the map, the tile, and a left pile's size (protocol version 15). |
-| `0x98` | `PileAnswer` | reliable | host → client | The ask number, whether the eat was granted, and the pile's size (protocol version 15). |
+| `0x97` | `PileAsk` | reliable | client → host | The guest's ask number, left or eaten or (protocol version 17) scooped up with the poop cleanup, the map, the tile, and a left pile's size (protocol version 15). |
+| `0x98` | `PileAnswer` | reliable | host → client | The ask number, whether the eat or (protocol version 17) the scoop was granted, and the pile's size (protocol version 15). |
 
 **World changes shown at once.** A map's head section decides on load which characters stand on it, from the story's
 triggers and variables (a recruited character is gone, its helper stands in its place, a shop keeper comes by day). The

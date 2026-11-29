@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <limits>
 #include <span>
 #include <utility>
@@ -572,7 +573,8 @@ void CoopHostWorld::takePileAsks(CoopWorldView& view, CoopWorldShare& share) {
     } else {
       const std::optional<std::int32_t> size =
           view.piles != nullptr ? view.piles->remove(ask.mapId, tile) : std::nullopt;
-      core::logInfo("coop: player {}'s partner eats the pile on {} at ({}, {}): {}", from,
+      core::logInfo("coop: player {} {} the pile on {} at ({}, {}): {}", from,
+                    ask.action == coop::PileAction::Scoop ? "scoops" : "has its partner eat",
                     ask.mapId, tile.x, tile.y, size ? "granted" : "refused: gone");
       share.out.push_back({.to = from,
                            .message = coop::PileAnswer{.ask = ask.ask,
@@ -599,15 +601,19 @@ void CoopGuestWorld::sharePiles(CoopWorldView& view, CoopWorldShare& share) {
                                                     .y = wireTile(pile.tile.y),
                                                     .size = pile.size}});
     }
-    if (mine.eat.state == FieldPileShare::Eat::State::Asked) {
-      mine.eat.number = ++pileAsks_;
-      mine.eat.state = FieldPileShare::Eat::State::Sent;
+    for (auto [take, action] : {std::pair{&mine.eat, coop::PileAction::Eat},
+                                std::pair{&mine.scoop, coop::PileAction::Scoop}}) {
+      if (take->state != FieldPileShare::Eat::State::Asked) {
+        continue;
+      }
+      take->number = ++pileAsks_;
+      take->state = FieldPileShare::Eat::State::Sent;
       share.out.push_back({.to = coop::HostPlayerId,
-                           .message = coop::PileAsk{.ask = mine.eat.number,
-                                                    .action = coop::PileAction::Eat,
-                                                    .mapId = mine.eat.mapId,
-                                                    .x = wireTile(mine.eat.tile.x),
-                                                    .y = wireTile(mine.eat.tile.y),
+                           .message = coop::PileAsk{.ask = take->number,
+                                                    .action = action,
+                                                    .mapId = take->mapId,
+                                                    .x = wireTile(take->tile.x),
+                                                    .y = wireTile(take->tile.y),
                                                     .size = 0}});
     }
   }
@@ -620,11 +626,12 @@ void CoopGuestWorld::sharePiles(CoopWorldView& view, CoopWorldShare& share) {
     if (view.pileShare == nullptr) {
       continue;
     }
-    FieldPileShare::Eat& eat = view.pileShare->eat;
-    if (eat.state == FieldPileShare::Eat::State::Sent && eat.number == answer.ask) {
-      eat.state = answer.granted ? FieldPileShare::Eat::State::Granted
-                                 : FieldPileShare::Eat::State::Refused;
-      eat.size = answer.size;
+    for (FieldPileShare::Eat* take : {&view.pileShare->eat, &view.pileShare->scoop}) {
+      if (take->state == FieldPileShare::Eat::State::Sent && take->number == answer.ask) {
+        take->state = answer.granted ? FieldPileShare::Eat::State::Granted
+                                     : FieldPileShare::Eat::State::Refused;
+        take->size = answer.size;
+      }
     }
   }
 }

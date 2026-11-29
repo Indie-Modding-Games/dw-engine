@@ -38,7 +38,7 @@ inline constexpr std::size_t MaxPlayers = 4;
 // off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
 // guests' views run the techniques' effects and the hit sparks from; friendly duels between players
-// (#458).
+// (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -782,10 +782,10 @@ struct PoopPiles {
   friend bool operator==(const PoopPiles&, const PoopPiles&) = default;
 };
 
-enum class PileAction : std::uint8_t { Leave, Eat };
+enum class PileAction : std::uint8_t { Leave, Eat, Scoop };
 
-// `ask` is the guest's own count; an eat waits for the host's PileAnswer so two partners never
-// eat one pile.
+// `ask` is the guest's own count; an eat or a scoop waits for the host's PileAnswer so a pile is
+// never taken twice.
 struct PileAsk {
   std::uint32_t ask = 0;
   PileAction action = PileAction::Leave;
@@ -797,7 +797,7 @@ struct PileAsk {
   friend bool operator==(const PileAsk&, const PileAsk&) = default;
 };
 
-// The host's answer to an eat: granted with the pile's size, or refused (it was gone).
+// The host's answer to an eat or a scoop: granted with the pile's size, or refused (it was gone).
 struct PileAnswer {
   std::uint32_t ask = 0;
   bool granted = false;

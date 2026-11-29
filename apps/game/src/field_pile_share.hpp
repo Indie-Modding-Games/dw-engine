@@ -9,7 +9,7 @@
 namespace dwe::app {
 
 // A guest's poop piles go through the host (multiplayer.md "Shared world interactions"); an eat
-// waits for the host's word so two partners never eat one pile.
+// or a scoop (the poop cleanup) waits for the host's word so a pile is never taken twice.
 struct FieldPileShare {
   struct Eat {
     enum class State : std::uint8_t { None, Asked, Sent, Granted, Refused };
@@ -25,6 +25,7 @@ struct FieldPileShare {
 
   std::vector<game::partner::PoopPile> left;
   Eat eat;
+  Eat scoop;
 };
 
 } // namespace dwe::app
