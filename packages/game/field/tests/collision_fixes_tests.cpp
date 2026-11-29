@@ -98,6 +98,25 @@ TEST_CASE("a collision put in place again gets the fixes") {
   CHECK(field.collision().value(Pocket) == 128);
 }
 
+TEST_CASE("cells a script blocked open again to the values the map entered with") {
+  // The pond's dirt pile (script 29): the entry blocks its cells and the field opens them once the
+  // pile is gone, triggers and fixes as the map had them.
+  dwe::assets::MapDocument room = roomMap("room");
+  fill(room, Edge, Edge, MapCollision::BlockedBit);
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.setCollisionFixes(roomFixes());
+  field.enterMapAt(room, spawnAt(-1000.0F, -1000.0F));
+  field.blockCells({.column = 44, .row = 50}, 3, 1);
+  CHECK(field.collision().value(Edge) == MapCollision::BlockedBit);
+  CHECK(field.collision().value(Taken) == MapCollision::BlockedBit);
+  field.openCells({.column = 44, .row = 50}, 3, 1);
+  CHECK(field.collision().trigger(Edge) == ExitTrigger);
+  CHECK(field.collision().value(Taken) == 128);
+  CHECK(field.collision().value({.column = 44, .row = 50}) == 0);
+  field.openCells({.column = 99, .row = 99}, 5, 5);
+}
+
 TEST_CASE("the game pack's collision fixes name each cell once") {
   const dwe::assets::DiskFileSystem disk;
   const auto bytes =
@@ -106,7 +125,7 @@ TEST_CASE("the game pack's collision fixes name each cell once") {
   const auto fixes = dwe::game::field::parseCollisionFixes(
       std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
   REQUIRE_MESSAGE(fixes.has_value(), (fixes ? std::string{} : fixes.error().message));
-  CHECK(fixes->size() == 175);
+  CHECK(fixes->size() == 268);
   std::set<std::pair<std::string, std::pair<std::int32_t, std::int32_t>>> cells;
   for (const CollisionFix& fix : *fixes) {
     CHECK(fix.original != fix.fixed);
@@ -127,7 +146,7 @@ TEST_CASE("the user's disc, extracted: every collision fix's original value is t
   for (const CollisionFix& fix : *fixes) {
     maps.insert(fix.map);
   }
-  CHECK(maps.size() == 59);
+  CHECK(maps.size() == 73);
   for (const std::string& map : maps) {
     const auto document = dwe::assets::loadMapDocument(*vfs, map);
     REQUIRE_MESSAGE(document.has_value(), map);
