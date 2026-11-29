@@ -87,6 +87,8 @@ them"), and it still jumps the world for players who are not training.
   - **a guest far ahead** (its own sleep or its own skip) goes back to the world's time. Its partner already lived
     those hours, so it does not live them again: the session remembers how far the partner lived and gives it no
     frames until the world passes that point.
+  - **a skip while the partner leads the world** (§10.4) is played as frames, so the hours the partner already lived
+    on a course are not paid again as skipped hours.
 - Before the host's first word, a guest runs its own clock as before. The first word only sets the guest's clock: whole
   hours it is behind (a guest joining a world that is days ahead) are not a time skip, because its partner was not in
   that world for them (#459). Its age, lifespan, evolution timer and care keep counting from where its own save left
@@ -104,11 +106,15 @@ every cost of §1 **without** the clock jump and without the day roll:
   unchanged, so ten sessions give the same partner as ten sessions alone;
 - the unhappy-lifetime check and the sleepiness use the hour the session would have reached (the clock's hour + 1);
 - age, the day counter and the daily trigger come only from the world's midnights, as the partner lives them on the
-  shared clock. A session at 23:30 does not add a day; the world's midnight does.
+  shared clock. A session at 23:30 does not add a day; the world's midnight does, once, even while the partner leads
+  the world (§10.4).
 
-While a course runs in co-op the world's clock keeps running, but the partner's care is held (no frames of hunger or
-energy), as the original's stands still for it. When the course ends the partner lives the world's time again. The
-hold is `GameSession::holdForCourse`, set by the gym's field port next to the field hold.
+While a course runs in co-op the world's clock keeps running. The course takes the partner's next hour when it starts
+(`GameSession::holdForCourse`): from then on the partner lives none of the world's frames until the world passes that
+hour, so it lives each hour once, on the course or on the field (the partner's **lead**, §10.4). A whole course takes
+about an hour of the world, so it leaves no lead, and the few frames it runs past its hour are lived as usual. A course
+let go without its award gives the hour back. The sleepiness and the unhappy-lifetime checks of the award read the
+partner's own time (the world's plus its lead).
 
 **The player is free when the award is counted (#446).** A whole session is 1200 course frames, a real minute, so
 the world's clock already runs about an hour through it (measured: 1241 frames from the course's start to its last
@@ -118,8 +124,10 @@ actors until the world's clock had run that hour, so the player stood up to a re
 Now the course ends, in co-op as alone, when its animation and the stats box end: the player gets control back, the
 tag clears and the next session of a batch starts at once. The partner's hour (tiredness, hunger, sleep, toilet,
 lifetime, evolution timer) is charged in full by `passTrainingHour`; the world's clock is neither moved nor stopped, and
-nobody waits. Age and the day counter still come from the world's midnights only (above), so a day is never counted
-twice. Alone nothing changes: the session's jump is the original's.
+nobody waits. Since #460 a skipped session is not lived twice: its partner leads the world by the rest of that hour and
+waits for it (§10.4), and when every player is busy the world jumps as alone. Age and the day counter still come from
+the world's midnights only (above), so a day is never counted twice. Alone nothing changes: the session's jump is the
+original's.
 
 ### 4.3 Who trains
 
@@ -207,8 +215,8 @@ The same rules hold for every size of room; nothing scales with the number of pl
   course runs); a batch runs its sessions one after the other.
 - **The same machine.** Each game runs the gym on its own copy of the map, so two players can use the same machine at
   once. Every view draws each player and each partner where that player's own game has them, the same in all views
-  (#452): the course runs on the machine's spot in every game, so two partners at one machine share it while both
-  courses run, and each walks back to its own player when its course ends. Spots reserved by the host come with #460.
+  (#452). Since #460 the host gives each partner at a machine its own spot (§10.2), so two or more partners stand side
+  by side while their courses run, and each walks back to its own player when its course ends.
   Only each player's own screen moves the machine's objects (the boulder, the log).
 - **Training and exploring.** A player on a course is busy: no trades, no battle ally offers, not pulled into a battle.
   The others keep exploring, fighting and trading; the world is never held for a trainer.
@@ -290,6 +298,9 @@ The cases the issue lists:
 | The partner's hour without a jump | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
 | Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
+| Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
+| The partner's lead | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -303,8 +314,12 @@ The cases the issue lists:
   and ending scenes (§4.8).
 - **A host's partner held for long** lives that time in one go when let go: more than an hour of a talk is a time skip
   for it, as for a guest.
-- **Two partners at one machine** stand on the same spot while both courses run (#452 dropped the per-view step aside,
-  which drew them in different places in each view); host-reserved spots are #460.
+- **The lead on the HUD** is a notice when a session ends with a lead («+1 h»), not a standing clock: a standing one
+  needs a new UI API setting, left for a later round.
+- **A course let go without its award** (a watchdog, a lost link) gives the partner's hour back but does not replay the
+  frames the partner stood on the machine.
+- **Side spots** stand 260 units beside the machine's own; the host does not check them against the map's walls, so a
+  side spot in a wall makes the course's walk hang until its watchdog ends it.
 - **The remote partner's training animation** is drawn on the other machines since protocol 14 (#420): the course's
   clips and the partner's place on the equipment travel in the snapshots and the guest's states
   ([multiplayer](multiplayer.md) §5.7, "What a script plays").
@@ -327,6 +342,13 @@ The cases the issue lists:
 - `apps/game/tests/coop_replication_tests.cpp`: a guest's course drawn on the host's field and in its snapshot, and
   let go when it ends; two courses at one machine, ending in either order, draw every player and partner where its own
   game has it, on the host's field and in its snapshot (#452).
+- `packages/game/coop/tests/training_session_tests.cpp` (#460): every transition, timeout and refusal of the host's
+  table, and a deterministic soak: 2 to 4 players, 6 seeds each, 20 000 ticks per run on links that drop, repeat, delay
+  and reorder, with the invariants checked every tick.
+- `packages/session/tests/coop_lead_tests.cpp` (#460): the lead of a skipped, whole and let-go course, a midnight inside
+  the lead, the all-busy jump on host and guest, and two and four players over two world days.
+- `apps/game/tests/coop_training_tests.cpp` (#460): spots at one machine, the lead cap refusal, the all-busy jump alone in
+  a room, the lead notice and a watchdog recovery through real links.
 - `apps/game/tests/coop_host_clock_tests.cpp`: a host and a guest on a `CoopPair`: a host's script and a host's screen
   run the world's clock on for the guest while the host's partner stands, then lives it as it would have played it;
   alone a script stands the clock; a guest's own talk stands its clock and catches up; the gym's menu is lived before
@@ -348,3 +370,112 @@ What was built, and what is left, as implementation tickets. Each keeps rule zer
 | T8. Shared machines | Two players can use one machine at once; the per-view step aside was dropped in #452 because it drew the partners in different places in each view (§4.6) | Done (#452) |
 | T9. Host local screens | The host's shops and other full screens of its own run the world's clock on (`GameSession::tickHeldPlayer`, §4.8) | Done |
 | T10. Host validation of gains | Optional: the host checks a guest's gains against the formula's bounds | Open, only if cheating matters |
+| T11. Session table | `TrainingHost`/`TrainingClient`, protocol 17 messages, idempotent by session id (§10.1) | Done (#460) |
+| T12. Reserved spots | Per-machine spots granted by the host, side spots in every game (§10.2) | Done (#460) |
+| T13. Watchdogs and interruptions | Phase bounds, release on expiry, link loss, replaced and cancelled sessions (§10.3) | Done (#460) |
+| T14. Partner lead | The course takes the partner's hour; midnights once; the cap; the all-busy jump (§10.4) | Done (#460) |
+| T15. Lead on the HUD | A standing partner clock on the player's HUD; today a notice | Open |
+| T16. Debug invariant checks in the game | `TrainingHost::broken` and the partner-place check run each tick in debug builds | Open |
+| T17. Side spots checked against walls | The host picks side spots that fit the map's collision | Open |
+
+## 10. Robust sessions (#460)
+
+Testers kept finding training bugs: a player stuck under **Training** (#446), partners out of place after training at
+the same time (#452), and odd sleep or battle cases (#448). Patching each case did not hold. Since protocol 17 every
+course goes through one explicit, host-owned flow that heals itself. Alone nothing changes: no gate, no table, the
+session's jump is the original's.
+
+### 10.1 One state machine per player, the host's
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Requested: the player's game asks (TrainingAsk)
+  Requested --> Granted: the host grants a spot (TrainingAnswer)
+  Requested --> Idle: refused (lead, no spot) or no answer in 6 s
+  Granted --> Running: the course starts
+  Running --> Awarding: the award is counted
+  Awarding --> Releasing: the stats box closes
+  Releasing --> Idle: the partner is back, the course let go
+  Granted --> Idle: watchdog
+  Running --> Idle: watchdog, link lost, interrupted
+  Awarding --> Idle: watchdog
+  Releasing --> Idle: watchdog
+```
+
+- **The host owns the table** (`game::coop::TrainingHost`). Each seat holds a player's phase, its session id, its
+  course and spot, its lead and whether it sleeps, and how its last session ended.
+- **Each player's game** (the host's own included) holds a `TrainingClient`. The game asks for a course, takes the
+  answer, and reports its phases. It sends its ask or phase again every half second until the host's table shows it.
+- **Session ids** count per player. A repeated ask gets the same answer. A late or older word is ignored. A phase only
+  moves forward. A new ask while the host still holds the last session replaces it, since a game asks only once its
+  last course let go.
+- **The table travels** (`TrainingTable`, host to guests) on every change and every two seconds. A guest that joins or
+  comes back gets it at once (resync). The **Training** tag, the trade and battle busy rules read only this table.
+
+Messages (protocol 17, reliable, their own block `0xC8`-`0xCB`):
+
+| Id | Message | Direction | What it carries |
+|---|---|---|---|
+| `0xC8` | `TrainingAsk` | guest → host | Session id, course, the partner's lead in minutes |
+| `0xC9` | `TrainingAnswer` | host → guest | Session id, refusal (none, exhausted, no spot, busy), spot, minutes to wait |
+| `0xCA` | `TrainingReport` | guest → host | Session id, phase, lead in minutes, asleep |
+| `0xCB` | `TrainingTable` | host → guests | Revision, and per player: phase, session, course, spot, lead, asleep, how it ended |
+
+### 10.2 Spots
+
+- Every machine (a course id) has four spots: its own (0) and three side spots 260 units beside it (`gymSpotOffset`).
+- The host grants the lowest free spot of that machine and never gives one spot to two partners. With none free it
+  refuses with **no spot** (`online.coop.training_full`).
+- The trainer's game runs its course on that spot (`GymFieldPorts::setSpot`): the partner walks to the spot and the
+  course sees it as on the machine's own. Every view draws each partner where its own game has it (#452), so every view
+  draws the side spot. When the course ends the partner walks back to its own player; nobody collides with it (#438).
+
+### 10.3 Watchdogs and interruptions
+
+| Phase | Bound |
+|---|---|
+| Requested (the player's game) | 6 s without an answer: the ask gives up (`online.coop.training_no_answer`) |
+| Granted | 10 s |
+| Running | 150 s (a whole session is about 62 s) |
+| Awarding | 30 s |
+| Releasing | 10 s |
+
+On expiry the host releases the seat (`TrainingEnd::Watchdog`) and logs why. The trainer's game hears it in the table,
+lets its course go (`GymScreen::followGate`: the field hold ends, the course's sounds stop) and its partner walks back to
+it. Nothing can stay under **Training** past its bound. The same path ends a session on a lost link
+(`TrainingHost::leave`), a replaced one, or a course the game cancelled. A battle is refused while a player trains (as
+before), and a sleeper or a dead partner cannot start a course.
+
+### 10.4 The passage of time
+
+- **The partner's lead** is how far its own time is past the world's. A course adds the hour it charges, less the world
+  time the course took. A whole course takes about an hour of the world, so its lead stays about 0. A skipped one (41
+  frames) leaves about 59 minutes. While the lead is positive the partner lives no world frames: no hunger, energy,
+  lifetime or evolution time twice. It waits for the world, as a guest's partner already did after its own sleep
+  (§4.1). Host and guests work the same way.
+- **The cap** is 3 hours. A course that would take the lead past it is refused, by the player's own game before it asks
+  and again by the host, with a notice of the minutes left (`online.coop.training_exhausted`). A pause or a sleep resets
+  nothing.
+- **Everyone busy moves the world.** When every connected player is on a course, in its award or asleep at the moment
+  a session ends, the host jumps the world's clock by the smallest lead among them, as one session alone would. The
+  leads shrink, and every guest follows the jump. One player alone in a co-op room gets exactly the solo behaviour: a
+  skipped session moves the world about an hour.
+- **Sleep** uses the lead up first: the world's jump to morning passes the partner's own time, and a sleeper counts as
+  busy for the jump.
+- **Days.** Age and the day counter stay on the world's midnights. A midnight the partner was ahead of still starts its
+  day once (`Partner::startWorldDay`), and a midnight a guest's own sleep or skip already counted is not counted again.
+- **The HUD** shows a notice when a session ends with a lead: «Your partner lived this hour ahead of the world (+1 h)»
+  (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).
+
+### 10.5 Invariants
+
+Checked by `TrainingHost::broken` every tick of the soak test:
+
+- no spot is held twice;
+- every active seat has a course and a spot, and stays within its phase's bound;
+- an idle seat holds nothing, and a player that left holds nothing;
+- a lead never passes the cap (the soak also checks it right after every award);
+- a partner's lived frames equal the world's since it joined plus its lead, whenever it is not on a course.
+
+The tags read the table, so the tag always equals the state.

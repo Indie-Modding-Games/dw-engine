@@ -94,6 +94,8 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   - **un invitado muy adelantado** (su propio sueño o salto) vuelve a la hora del mundo. Su compañero ya vivió esas
     horas, así que no las vive otra vez: la sesión recuerda hasta dónde vivió y no le da frames hasta que el mundo pase
     ese punto.
+  - **un salto mientras el compañero va por delante del mundo** (§10.4) se juega como frames, así que las horas que el
+    compañero ya vivió en un curso no se pagan otra vez como horas saltadas.
 - Antes del primer aviso del anfitrión, un invitado corre su propio reloj como antes. El primer aviso solo pone el reloj
   del invitado: las horas enteras que va atrasado (un invitado que se une a un mundo varios días adelante) no son un
   salto, porque su compañero no estaba en ese mundo (#459). Su edad, vida, contador de evolución y cuidados siguen
@@ -111,12 +113,15 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   evolución de la hora: sin cambios, así que diez sesiones dan el mismo compañero que diez sesiones a solas;
 - la comprobación de vida infeliz y el sueño usan la hora a la que habría llegado la sesión (la hora del reloj + 1);
 - la edad, el contador de días y el disparador diario salen solo de las medianoches del mundo, tal como el compañero
-  las vive en el reloj compartido. Una sesión a las 23:30 no suma un día; la medianoche del mundo sí.
+  las vive en el reloj compartido. Una sesión a las 23:30 no suma un día; la medianoche del mundo sí, una vez, aunque el
+  compañero vaya por delante del mundo (§10.4).
 
-Mientras corre un curso en cooperativo el reloj del mundo sigue, pero los cuidados del compañero se retienen (ni hambre
-ni energía), igual que el reloj del original se queda quieto para él. Al terminar el curso el compañero vuelve a vivir
-el tiempo del mundo. La retención es `GameSession::holdForCourse`, que pone el puerto de campo del gimnasio junto a la
-retención del campo.
+Mientras corre un curso en cooperativo el reloj del mundo sigue. El curso toma la siguiente hora del compañero al
+empezar (`GameSession::holdForCourse`): desde entonces el compañero no vive ningún frame del mundo hasta que el mundo
+pase esa hora, así que vive cada hora una vez, en el curso o en el campo (la **ventaja** del compañero, §10.4). Un curso
+completo ocupa más o menos una hora del mundo, así que no deja ventaja, y los pocos frames que corre de más se viven
+como siempre. Un curso soltado sin su premio devuelve la hora. El sueño y la comprobación de vida infeliz del premio
+leen el tiempo propio del compañero (el del mundo más su ventaja).
 
 **El jugador queda libre al contarse el premio (#446).** Una sesión completa son 1200 frames de curso, un minuto real,
 así que el reloj del mundo ya corre más o menos una hora durante ella (medido: 1241 frames del inicio del curso a su
@@ -126,9 +131,11 @@ retenía entonces a sus actores hasta que el reloj del mundo había corrido esa 
 minuto real bajo la etiqueta **Entrenando**. Ahora el curso termina, en cooperativo igual que a solas, cuando acaban su
 animación y el recuadro de estadísticas: el jugador recupera el control, la etiqueta se borra y la siguiente sesión de
 una tanda empieza al momento. La hora del compañero (cansancio, hambre, sueño, baño, vida, temporizador de evolución)
-la cobra entera `passTrainingHour`; el reloj del mundo ni se mueve ni se para, y nadie espera. La edad y el contador de
-días siguen saliendo solo de las medianoches del mundo (arriba), así que un día nunca se cuenta dos veces. A solas nada
-cambia: el salto de la sesión es el del original.
+la cobra entera `passTrainingHour`; el reloj del mundo ni se mueve ni se para, y nadie espera. Desde #460 una sesión
+cortada no se vive dos veces: su compañero va por delante del mundo el resto de esa hora y lo espera (§10.4), y cuando
+todos los jugadores están ocupados el mundo salta como a solas. La edad y el contador de días siguen saliendo solo de
+las medianoches del mundo (arriba), así que un día nunca se cuenta dos veces. A solas nada cambia: el salto de la sesión
+es el del original.
 
 ### 4.3 Quién entrena
 
@@ -217,10 +224,9 @@ Las mismas reglas valen para cualquier tamaño de sala; nada escala con el núme
   corre uno); una tanda corre sus sesiones una tras otra.
 - **La misma máquina.** Cada partida corre el gimnasio en su propia copia del mapa, así que dos jugadores pueden usar la
   misma máquina a la vez. Cada vista dibuja a cada jugador y a cada compañero donde los tiene la partida de ese jugador,
-  igual en todas las vistas (#452): el curso corre en el sitio de la máquina en cada partida, así que dos compañeros en
-  una máquina lo comparten mientras corren los dos cursos, y cada uno vuelve junto a su jugador al acabar el suyo. Los
-  sitios reservados por el anfitrión llegan con #460. Solo la pantalla de cada jugador mueve los objetos de la máquina (la
-  roca, el tronco).
+  igual en todas las vistas (#452). Desde #460 el anfitrión da a cada compañero de una máquina su propio sitio (§10.2),
+  así que dos o más compañeros quedan uno al lado del otro mientras corren sus cursos, y cada uno vuelve junto a su
+  jugador al acabar el suyo. Solo la pantalla de cada jugador mueve los objetos de la máquina (la roca, el tronco).
 - **Entrenar y explorar.** Un jugador en un curso está ocupado: sin intercambios, sin ofertas de aliado, no se le mete
   en un combate. Los demás siguen explorando, luchando e intercambiando; el mundo nunca se retiene por quien entrena.
 
@@ -304,6 +310,9 @@ Los casos que lista el issue:
 | La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
 | Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
+| Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
+| La ventaja del compañero | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
+| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -317,8 +326,12 @@ Los casos que lista el issue:
   escenas de muerte y de final (§4.8).
 - **Un compañero del anfitrión retenido mucho rato** vive ese tiempo de golpe al quedar libre: más de una hora de charla
   es para él un salto de tiempo, como para un invitado.
-- **Dos compañeros en una máquina** quedan en el mismo sitio mientras corren los dos cursos (#452 quitó el paso a un lado
-  de cada vista, que los dibujaba en sitios distintos en cada vista); los sitios reservados por el anfitrión son #460.
+- **La ventaja en el HUD** es un aviso cuando una sesión acaba con ventaja («+1 h»), no un reloj fijo: uno fijo necesita
+  un ajuste nuevo en la API de UI, que queda para otra ronda.
+- **Un curso soltado sin su premio** (un vigilante, un enlace perdido) devuelve la hora del compañero pero no repone los
+  frames que el compañero pasó en la máquina.
+- **Los sitios laterales** quedan a 260 unidades del de la máquina; el anfitrión no los comprueba contra las paredes del
+  mapa, así que un sitio lateral dentro de una pared deja colgado el paseo del curso hasta que su vigilante lo termina.
 - **La animación de entrenamiento del compañero remoto** se dibuja en las otras máquinas desde el protocolo 14 (#420):
   los clips del curso y el sitio del compañero en la máquina viajan en las instantáneas y en los estados del invitado
   ([multijugador](multiplayer.md) §5.7, «Lo que reproduce un script»).
@@ -341,6 +354,14 @@ Los casos que lista el issue:
 - `apps/game/tests/coop_replication_tests.cpp`: el curso de un invitado dibujado en el campo del anfitrión y en su
   instantánea, y soltado al acabar; dos cursos en una máquina, acabando en cualquier orden, dibujan a cada jugador y
   compañero donde lo tiene su partida, en el campo del anfitrión y en su instantánea (#452).
+- `packages/game/coop/tests/training_session_tests.cpp` (#460): cada transición, límite de tiempo y rechazo de la tabla
+  del anfitrión, y una prueba de resistencia determinista: de 2 a 4 jugadores, 6 semillas cada uno, 20 000 pasos por
+  pasada en enlaces que pierden, repiten, retrasan y desordenan, con los invariantes comprobados en cada paso.
+- `packages/session/tests/coop_lead_tests.cpp` (#460): la ventaja de un curso cortado, completo y soltado, una
+  medianoche dentro de la ventaja, el salto con todos ocupados en anfitrión e invitado, y dos y cuatro jugadores durante
+  dos días del mundo.
+- `apps/game/tests/coop_training_tests.cpp` (#460): sitios en una máquina, el rechazo por el tope de ventaja, el salto
+  con todos ocupados a solas en una sala, el aviso de ventaja y una recuperación por vigilante con enlaces reales.
 - `apps/game/tests/coop_host_clock_tests.cpp`: un anfitrión y un invitado en un `CoopPair`: un script y una pantalla del
   anfitrión dejan correr el reloj del mundo para el invitado mientras el compañero del anfitrión se queda quieto, y luego
   lo vive como lo habría jugado; a solas un script para el reloj; la charla propia de un invitado para su reloj y luego
@@ -362,3 +383,118 @@ Lo que se construyó y lo que queda, como tickets de implementación. Todos mant
 | T8. Máquinas compartidas | Dos jugadores pueden usar una máquina a la vez; el paso a un lado de cada vista se quitó en #452 porque dibujaba a los compañeros en sitios distintos en cada vista (§4.6) | Hecho (#452) |
 | T9. Pantallas locales del anfitrión | Las tiendas y otras pantallas completas propias del anfitrión dejan correr el reloj del mundo (`GameSession::tickHeldPlayer`, §4.8) | Hecho |
 | T10. Validación de ganancias por el anfitrión | Opcional: el anfitrión comprueba las ganancias de un invitado contra los límites de la fórmula | Abierto, solo si importan las trampas |
+| T11. Tabla de sesiones | `TrainingHost`/`TrainingClient`, mensajes del protocolo 17, idempotentes por id de sesión (§10.1) | Hecho (#460) |
+| T12. Sitios reservados | Sitios por máquina que da el anfitrión, sitios laterales en cada partida (§10.2) | Hecho (#460) |
+| T13. Vigilantes e interrupciones | Límites por fase, liberación al vencer, enlace perdido, sesiones sustituidas y canceladas (§10.3) | Hecho (#460) |
+| T14. Ventaja del compañero | El curso toma la hora del compañero; medianoches una vez; el tope; el salto con todos ocupados (§10.4) | Hecho (#460) |
+| T15. Ventaja en el HUD | Un reloj fijo del compañero en el HUD del jugador; hoy un aviso | Abierto |
+| T16. Comprobación de invariantes en el juego | `TrainingHost::broken` y la del sitio del compañero en cada paso de las compilaciones de depuración | Abierto |
+| T17. Sitios laterales contra paredes | El anfitrión elige sitios laterales que caben en la colisión del mapa | Abierto |
+
+## 10. Sesiones robustas (#460)
+
+Los testers seguían encontrando fallos al entrenar: un jugador atascado bajo **Entrenando** (#446), compañeros fuera de
+sitio tras entrenar a la vez (#452) y casos raros de sueño o combate (#448). Parchear cada caso no aguantaba. Desde el
+protocolo 17 cada curso pasa por un flujo explícito, del anfitrión, que se cura solo. A solas nada cambia: sin puerta,
+sin tabla, el salto de la sesión es el del original.
+
+### 10.1 Una máquina de estados por jugador, la del anfitrión
+
+```mermaid
+stateDiagram-v2
+  [*] --> Libre
+  Libre --> Pedida: la partida del jugador pide (TrainingAsk)
+  Pedida --> Concedida: el anfitrión da un sitio (TrainingAnswer)
+  Pedida --> Libre: rechazada (ventaja, sin sitio) o sin respuesta en 6 s
+  Concedida --> Corriendo: empieza el curso
+  Corriendo --> Premio: se cuenta el premio
+  Premio --> Soltando: se cierra el recuadro de estadísticas
+  Soltando --> Libre: el compañero ha vuelto, el curso soltado
+  Concedida --> Libre: vigilante
+  Corriendo --> Libre: vigilante, enlace perdido, interrumpido
+  Premio --> Libre: vigilante
+  Soltando --> Libre: vigilante
+```
+
+- **La tabla es del anfitrión** (`game::coop::TrainingHost`). Cada asiento guarda la fase de un jugador, su id de
+  sesión, su curso y su sitio, su ventaja, si duerme y cómo acabó su última sesión.
+- **La partida de cada jugador** (la del anfitrión también) tiene un `TrainingClient`. La partida pide un curso, toma la
+  respuesta e informa de sus fases. Repite su petición o su fase cada medio segundo hasta que la tabla del anfitrión la
+  muestra.
+- **Los ids de sesión** cuentan por jugador. Una petición repetida recibe la misma respuesta. Un mensaje tardío o viejo
+  se ignora. Una fase solo avanza. Una petición nueva mientras el anfitrión aún guarda la última sesión la sustituye,
+  porque una partida solo pide cuando su último curso ya se soltó.
+- **La tabla viaja** (`TrainingTable`, del anfitrión a los invitados) en cada cambio y cada dos segundos. Un invitado
+  que se une o vuelve la recibe al momento (resincronización). La etiqueta **Entrenando** y las reglas de ocupado del
+  intercambio y del combate leen solo esta tabla.
+
+Mensajes (protocolo 17, fiables, en su propio bloque `0xC8`-`0xCB`):
+
+| Id | Mensaje | Sentido | Qué lleva |
+|---|---|---|---|
+| `0xC8` | `TrainingAsk` | invitado → anfitrión | Id de sesión, curso, la ventaja del compañero en minutos |
+| `0xC9` | `TrainingAnswer` | anfitrión → invitado | Id de sesión, rechazo (ninguno, agotado, sin sitio, ocupado), sitio, minutos de espera |
+| `0xCA` | `TrainingReport` | invitado → anfitrión | Id de sesión, fase, ventaja en minutos, dormido |
+| `0xCB` | `TrainingTable` | anfitrión → invitados | Revisión y, por jugador: fase, sesión, curso, sitio, ventaja, dormido, cómo acabó |
+
+### 10.2 Sitios
+
+- Cada máquina (un id de curso) tiene cuatro sitios: el suyo (0) y tres laterales a 260 unidades (`gymSpotOffset`).
+- El anfitrión da el sitio libre más bajo de esa máquina y nunca da un sitio a dos compañeros. Sin ninguno libre
+  rechaza con **sin sitio** (`online.coop.training_full`).
+- La partida del que entrena corre su curso en ese sitio (`GymFieldPorts::setSpot`): el compañero camina hasta el sitio
+  y el curso lo ve como si estuviera en el de la máquina. Cada vista dibuja a cada compañero donde lo tiene su partida
+  (#452), así que todas dibujan el sitio lateral. Al acabar el curso el compañero vuelve a su jugador; nadie choca con
+  él (#438).
+
+### 10.3 Vigilantes e interrupciones
+
+| Fase | Límite |
+|---|---|
+| Pedida (la partida del jugador) | 6 s sin respuesta: la petición se rinde (`online.coop.training_no_answer`) |
+| Concedida | 10 s |
+| Corriendo | 150 s (una sesión completa dura unos 62 s) |
+| Premio | 30 s |
+| Soltando | 10 s |
+
+Al vencer, el anfitrión libera el asiento (`TrainingEnd::Watchdog`) y anota el motivo en el registro. La partida del que
+entrena lo oye en la tabla, suelta su curso (`GymScreen::followGate`: acaba la retención del campo, paran los sonidos del
+curso) y su compañero vuelve con él. Nadie puede quedarse bajo **Entrenando** más allá de su límite. El mismo camino
+termina una sesión con el enlace perdido (`TrainingHost::leave`), una sesión sustituida o un curso que la partida
+canceló. Un combate se rechaza mientras un jugador entrena (como antes), y un jugador dormido o con el compañero muerto
+no puede empezar un curso.
+
+### 10.4 El paso del tiempo
+
+- **La ventaja del compañero** es cuánto va su propio tiempo por delante del del mundo. Un curso suma la hora que cobra
+  menos el tiempo del mundo que duró. Un curso completo ocupa más o menos una hora del mundo, así que su ventaja queda en
+  0. Uno cortado (41 frames) deja unos 59 minutos. Mientras la ventaja es positiva el compañero no vive frames del mundo:
+  ni hambre, ni energía, ni vida ni tiempo de evolución dos veces. Espera al mundo, como ya esperaba el compañero de un
+  invitado tras su propio sueño (§4.1). El anfitrión y los invitados funcionan igual.
+- **El tope** son 3 horas. Un curso que llevaría la ventaja más allá se rechaza, primero en la partida del jugador antes
+  de pedir y otra vez en el anfitrión, con un aviso de los minutos que faltan (`online.coop.training_exhausted`). Una
+  pausa o un sueño no reinician nada.
+- **Con todos ocupados se mueve el mundo.** Cuando al acabar una sesión cada jugador conectado está en un curso, en su
+  premio o dormido, el anfitrión salta el reloj del mundo la ventaja más pequeña entre ellos, como haría una sesión a
+  solas. Las ventajas se reducen y cada invitado sigue el salto. Un jugador solo en una sala cooperativa tiene
+  exactamente lo de a solas: una sesión cortada mueve el mundo más o menos una hora.
+- **El sueño** gasta primero la ventaja: el salto del mundo a la mañana pasa el tiempo propio del compañero, y un
+  jugador dormido cuenta como ocupado para el salto.
+- **Los días.** La edad y el contador de días siguen las medianoches del mundo. Una medianoche que el compañero ya había
+  adelantado empieza su día una vez (`Partner::startWorldDay`), y una medianoche que ya contó el propio sueño o salto de
+  un invitado no se cuenta otra vez.
+- **El HUD** muestra un aviso cuando una sesión acaba con ventaja: «Tu compañero vivió esta hora por delante del mundo
+  (+1 h)» (`online.coop.training_lead`, `online.coop.lead_hours`, `online.coop.lead_minutes`).
+
+### 10.5 Invariantes
+
+Los comprueba `TrainingHost::broken` en cada paso de la prueba de resistencia:
+
+- ningún sitio está ocupado dos veces;
+- cada asiento activo tiene curso y sitio, y no pasa del límite de su fase;
+- un asiento libre no guarda nada, y un jugador que se fue no guarda nada;
+- una ventaja nunca pasa del tope (la prueba de resistencia también lo comprueba justo después de cada premio);
+- los frames vividos por un compañero son los del mundo desde que se unió más su ventaja, siempre que no esté en un
+  curso.
+
+Las etiquetas leen la tabla, así que la etiqueta es siempre el estado.

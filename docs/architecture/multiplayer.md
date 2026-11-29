@@ -293,6 +293,9 @@ shows "Waiting for" and its name instead of a frozen screen.
 
 The snapshot's game clock above was never built: the world's clock reaches the guests with `WorldClock` (`0xC0`), and
 who trains with `TrainingStatus` (`0xC1`), both from protocol 11 ([training in a shared world](coop-training.md), #365).
+Since protocol 17 every course goes through the host's session table: `TrainingAsk`, `TrainingAnswer`,
+`TrainingReport` and `TrainingTable` (`0xC8`-`0xCB`, [robust sessions](coop-training.md), #460). The **Training** tag
+reads that table.
 
 The weather is the host's too (#455, protocol 17). The field's weather is a pure function of a seed, the area and the
 game hour, weighted by the seasons when that option is on. The guest's copy of the host's world brings the seed, but

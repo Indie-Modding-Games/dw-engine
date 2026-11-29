@@ -371,7 +371,9 @@ una sesión nueva con otro identificador; no se reenvían acciones pendientes de
 
 El reloj de juego de la instantánea nunca se hizo: el reloj del mundo llega a los invitados con `WorldClock` (`0xC0`), y
 quién entrena con `TrainingStatus` (`0xC1`), ambos desde el protocolo 11
-([entrenar en un mundo compartido](coop-training.md), #365).
+([entrenar en un mundo compartido](coop-training.md), #365). Desde el protocolo 17 cada curso pasa por la tabla de
+sesiones del anfitrión: `TrainingAsk`, `TrainingAnswer`, `TrainingReport` y `TrainingTable` (`0xC8`-`0xCB`,
+[sesiones robustas](coop-training.md), #460). La etiqueta **Entrenando** lee esa tabla.
 
 El clima también es el del anfitrión (#455, protocolo 17). El clima del campo es una función pura de una semilla, la zona
 y la hora del juego, con el peso de las estaciones cuando esa opción está activa. La copia del mundo del anfitrión que
