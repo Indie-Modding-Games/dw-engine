@@ -226,9 +226,8 @@ The shape of the module:
   `SET_SELECTION`, `local choice <const> = story.set_selection(key, n)` with the cancellation (`choice == n`) in the
   last `else`. If the choice does not have its end mark (`cancel_marker` in the listing; 23 of the game's 330), the
   original's cancel continues into the code that follows, that of the first option, and that `else` starts with
-  `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`): the "Cancel closes choices" option
-  ([game](../modules/apps/game.md#cancel-closes-choices)) ends the script there, and without it everything goes on as in the
-  original. The Lua reader removes that line and leaves the choice without a mark; a choice without it is read with a mark (modules from
+  `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`): dwe always ends the script there, so the
+  cancel just closes the choice (the original's fall-through into the first option is a bug). The Lua reader removes that line and leaves the choice without a mark; a choice without it is read with a mark (modules from
   before version 4 play the same). Loops are `while true do` with `break`; a state machine, a `while true do` that dispatches
   over a variable `stateN`.
 - There are never jumps. The output is the same byte for byte for the same listing, whether it comes from the YAML or from the disassembly.

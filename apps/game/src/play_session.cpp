@@ -1469,8 +1469,6 @@ void PlaySession::applyPlayOptions() {
   const std::string_view roamingRares = roamingRareStep(settings.roamingRareChance);
   context_.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (game_.systems.story != nullptr) {
-    game_.systems.story->dialogue().setCancelClosesChoice(
-        settings.choiceCancelCloses.value_or(false));
     game_.systems.story->setRoamingRareChance(roamingRarePercent(roamingRares));
   }
   ruleOptions_.choose(rules);
