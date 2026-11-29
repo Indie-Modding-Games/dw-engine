@@ -264,6 +264,16 @@ TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own trac
   const auto onHost = host.takeWorldMessages();
   REQUIRE(onHost.size() == 1);
   CHECK(std::get<LeadNpcs>(onHost.front()) == npcs);
+  // «Go to» goes the same way.
+  REQUIRE(guest.send(Message{TravelAsk{.to = HostPlayerId}}));
+  for (int i = 0; i < 4; ++i) {
+    network.advance(dwe::net::Millis{1});
+    guest.poll(network.now());
+    host.poll(network.now());
+  }
+  const auto asked = host.takeWorldMessages();
+  REQUIRE(asked.size() == 1);
+  CHECK(std::holds_alternative<TravelAsk>(asked.front()));
 
   CHECK_FALSE(guest.presentedLeadNpcs(network.now()));
   REQUIRE(host.send(Message{npcs}));

@@ -57,9 +57,9 @@
 				<div class="region" id="region-38"></div>
 				<div class="region" id="region-39"></div>
 			</div>
-			<div class="player hidden" id="player-0" onclick="go_to(document, 0)"><div class="player-dot"></div><div class="player-name" id="player-name-0"></div><div class="player-go hidden" id="player-go-0"></div></div>
-			<div class="player hidden" id="player-1" onclick="go_to(document, 1)"><div class="player-dot"></div><div class="player-name" id="player-name-1"></div><div class="player-go hidden" id="player-go-1"></div></div>
-			<div class="player hidden" id="player-2" onclick="go_to(document, 2)"><div class="player-dot"></div><div class="player-name" id="player-name-2"></div><div class="player-go hidden" id="player-go-2"></div></div>
+			<div class="player hidden" id="player-0" onclick="go_to(document, 0)"><div class="player-dot"></div><div class="player-name" id="player-name-0"></div></div>
+			<div class="player hidden" id="player-1" onclick="go_to(document, 1)"><div class="player-dot"></div><div class="player-name" id="player-name-1"></div></div>
+			<div class="player hidden" id="player-2" onclick="go_to(document, 2)"><div class="player-dot"></div><div class="player-name" id="player-name-2"></div></div>
 			<div id="marker" class="hidden"><div id="marker-pulse"></div><div id="marker-dot"></div></div>
 		</div>
 		<div id="exits">
@@ -74,6 +74,7 @@
 			<span class="exit-row hidden" id="exit-7"><span class="exit-name" id="exit-name-7"></span><span class="exit-area" id="exit-area-7"></span></span>
 			<span id="no-exits" class="hidden" text-key="world_map.no_exits"></span>
 		</div>
+		<div id="go-to" class="hidden"><span class="key" id="go-to-key"></span><span id="go-to-text"></span></div>
 		<div id="footer">
 			<span id="legends"><span class="legend-dot legend-here"></span><span id="legend-here" class="legend" text-key="world_map.legend_here"></span><span class="legend-dot legend-exit"></span><span id="legend-exit" class="legend" text-key="world_map.legend_exit"></span><span class="legend-dot legend-unknown"></span><span id="legend-unknown" class="legend" text-key="world_map.legend_unknown"></span></span>
 			<span id="close"><span class="key" id="close-key"></span><span text-key="world_map.close"></span></span>

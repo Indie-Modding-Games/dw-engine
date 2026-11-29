@@ -116,17 +116,21 @@ local function draw_players(document)
       local fighting = ui.setting(prefix .. "fighting") == true
       marker:set_class("fighting", fighting)
       local name = player_name(prefix)
-      local go = string.gsub(t("world_map.go_to"), "{name}", function()
-        return name
-      end)
       if fighting then
         name = name .. " (" .. t("world_map.fighting") .. ")"
       end
       document:get("player-name-" .. slot):set_text(name)
-      document:get("player-go-" .. slot):set_text(ui.prompt("confirm") .. " " .. go)
     end
     marker:set_class("selected", shown and picked == slot)
-    document:get("player-go-" .. slot):set_class("hidden", not shown or picked ~= slot)
+  end
+  -- The pick's prompt under the exits: its marker may stand in a crowd of names.
+  document:get("go-to"):set_class("hidden", picked == nil)
+  if picked ~= nil then
+    local name = player_name("world_map.player." .. picked .. ".")
+    document:get("go-to-key"):set_text(ui.prompt("confirm"))
+    document:get("go-to-text"):set_text((string.gsub(t("world_map.go_to"), "{name}", function()
+      return name
+    end)))
   end
 end
 

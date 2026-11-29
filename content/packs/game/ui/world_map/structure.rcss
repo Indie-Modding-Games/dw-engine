@@ -167,22 +167,24 @@ body {
 	background-color: #ff3030;
 }
 
-/* The player «Go to» picks (arrows, confirm or a click): a ring round its dot and the prompt under it. */
+/* The player «Go to» picks (arrows, confirm or a click): a ring round its dot, and its prompt on the band's last line. */
 .player.selected .player-dot {
 	border: 3dp #ffd58a;
 }
 
-.player-go {
+#go-to {
 	position: absolute;
-	width: 240dp;
-	height: 18dp;
-	left: -120dp;
-	top: 12dp;
-	text-align: center;
-	font-size: 13dp;
-	font-weight: bold;
+	left: 24dp;
+	top: 646dp;
+	width: 912dp;
+	height: 26dp;
+	font-size: 16dp;
+	line-height: 26dp;
 	color: #ffd58a;
-	font-effect: outline(2dp #0b0f15d0);
+}
+
+#go-to-key {
+	margin-right: 8dp;
 }
 
 .player-name {
