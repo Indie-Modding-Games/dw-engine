@@ -79,30 +79,25 @@ namespace {
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
 
-// Where the original's need bubble hangs over the partner, in world units: it starts 20 below the
-// top of its species' height (bubble.c: addConditionBubble: baseHeight = -height + 20) and rises 65
-// over its first 10 frames, where it settles (bubble.c: tickConditionBubble: activeHeight =
-// baseHeight - 65). Its bob of 12 up and down around that point is the skin's animation and is not
-// published. Across the ground it hangs where the partner's condition effects do
+// Across the ground the need bubble hangs where the partner's condition effects do
 // (renderConditionBubble: translateConditionFXToEntity's x and z), over its feet without that
-// point.
-constexpr float BubbleDrop = 20.0F;
-constexpr float BubbleRise = 65.0F;
+// point; its height is partnerBubbleLift's.
 // The danger alert's mark hangs this far over the top of the wild one's species height.
 constexpr float DangerMarkLift = 30.0F;
 
 // Where the partner's need bubble settles in the window; nothing off the map's camera.
 std::optional<screens::WindowFraction> partnerBubbleOf(const FieldScene& scene,
                                                        const assets::DigimonTable* species,
-                                                       std::string_view partnerSpecies) {
+                                                       std::string_view partnerSpecies,
+                                                       float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
-  const float height = row != nullptr ? static_cast<float>(row->height) - BubbleDrop : 0.0F;
   glm::vec3 bubble = scene.field().partner().position;
   if (const std::optional<glm::vec3> condition = scene.partnerConditionPoint()) {
     bubble.x = condition->x;
     bubble.z = condition->z;
   }
-  bubble.y += height + BubbleRise;
+  bubble.y += row != nullptr ? partnerBubbleLift(static_cast<float>(row->height), fieldScale)
+                             : PartnerBubbleRise;
   const std::optional<glm::vec2> fraction = scene.worldToWindowFraction(bubble);
   if (!fraction) {
     return std::nullopt;
@@ -2057,11 +2052,16 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
     const assets::DigimonRow* row =
         species_ ? species_->find(session.partnerView().species) : nullptr;
     const glm::vec3 feet = field.partner().position;
+    const float size = speciesScale(scene_->drawnSpeciesOf(session.partnerView().species));
+    const auto sized = [size](std::int32_t length) {
+      return static_cast<std::int32_t>(static_cast<float>(length) * size);
+    };
     // The original's axes: y and z point the other way.
-    scene_->fieldEffects().addHealing(
-        {static_cast<std::int32_t>(feet.x), static_cast<std::int32_t>(-feet.y),
-         static_cast<std::int32_t>(-feet.z)},
-        row != nullptr ? row->height : 0, row != nullptr ? row->radius : 0, healing->ring);
+    scene_->fieldEffects().addHealing({static_cast<std::int32_t>(feet.x),
+                                       static_cast<std::int32_t>(-feet.y),
+                                       static_cast<std::int32_t>(-feet.z)},
+                                      row != nullptr ? sized(row->height) : 0,
+                                      row != nullptr ? sized(row->radius) : 0, healing->ring);
   }
   const auto partnerEvents = session.takePartnerEvents();
   if (!battleScreen_.active()) {
@@ -2117,7 +2117,8 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   fieldHud_.update(
       fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
       partnerBubblePlaced(partnerHeld, evolutionScene_.active(), worldShared_ && localMenusOpen())
-          ? partnerBubbleOf(*scene_, species, bubbleSpecies)
+          ? partnerBubbleOf(*scene_, species, bubbleSpecies,
+                            speciesScale(scene_->drawnSpeciesOf(bubbleSpecies)))
           : std::nullopt,
       evolutionScene_.bubbleFrame());
   publishShopJob();

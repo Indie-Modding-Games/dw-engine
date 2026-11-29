@@ -34,3 +34,11 @@ TEST_CASE("in a shared world the partner's bubble hides under the player's menus
   CHECK_FALSE(partnerBubblePlaced(true, true, true));
   CHECK(partnerBubblePlaced(false, false, false));
 }
+
+TEST_CASE("the need bubble settles over the top of the partner as big as the field draws it") {
+  // bubble.c: 20 below the top of the species' height, then 65 up: 45 over it at size 1.
+  CHECK(dwe::app::partnerBubbleLift(400.0F, 1.0F) == doctest::Approx(445.0F));
+  // A form a ruleset draws at 0.32 (field_scale) is 0.32 of its species' height tall.
+  CHECK(dwe::app::partnerBubbleLift(1500.0F, 0.32F) == doctest::Approx(525.0F));
+  CHECK(dwe::app::partnerBubbleLift(1500.0F, 0.32F) < dwe::app::partnerBubbleLift(1500.0F, 1.0F));
+}

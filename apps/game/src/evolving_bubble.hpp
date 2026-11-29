@@ -31,4 +31,18 @@ inline constexpr std::int32_t EvolvingBubbleLastFrame = 51;
   return !menusCover && (!partnerHeld || evolving);
 }
 
+// Where the original's need bubble hangs over the partner, in world units: it starts 20 below the
+// top of its species' height (bubble.c: addConditionBubble: baseHeight = -height + 20) and rises 65
+// over its first 10 frames, where it settles (bubble.c: tickConditionBubble: activeHeight =
+// baseHeight - 65). Its bob of 12 up and down around that point is the skin's animation and is not
+// published.
+inline constexpr float PartnerBubbleDrop = 20.0F;
+inline constexpr float PartnerBubbleRise = 65.0F;
+
+// How high over the partner's feet its need bubble settles: over the top of its species' height at
+// the size it is drawn in the field (a ruleset's field_scale), as the original's is at size 1.
+[[nodiscard]] constexpr float partnerBubbleLift(float speciesHeight, float fieldScale) {
+  return (speciesHeight * fieldScale) - PartnerBubbleDrop + PartnerBubbleRise;
+}
+
 } // namespace dwe::app
