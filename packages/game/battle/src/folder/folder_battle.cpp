@@ -14,6 +14,7 @@
 #include "folder/strip.hpp"
 #include "folder/techniques/techniques.hpp"
 #include "mechanics/decisions/decisions.hpp"
+#include "mechanics/movement/movement.hpp"
 
 namespace dwe::game::battle {
 
@@ -47,6 +48,9 @@ public:
     BattleState& state = *context.state;
     for (FighterId id = 0; id < state.fighters.size(); ++id) {
       if (state.commanded(id) && !state.fighters[id].gone()) {
+        if (!state.fighters[id].fainted) {
+          testRootStep(context, id);
+        }
         tickFolderCommanded(context, id);
       }
     }

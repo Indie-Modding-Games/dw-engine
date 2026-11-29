@@ -1,4 +1,5 @@
 #include <dwe/game/battle/folder/formulas.hpp>
+#include <dwe/game/battle/motion.hpp>
 
 #include <doctest/doctest.h>
 
@@ -98,6 +99,30 @@ TEST_CASE("an order runs its whole cycle and hits the ordered target") {
   CHECK(started.size() == 1);
   CHECK_FALSE(eventsOf(events, EventKind::OrderDone, PartnerId).empty());
   CHECK(battle.folderOf(PartnerId)->phase == OrderPhase::Idle);
+}
+
+TEST_CASE("a melee order walks a partner with clips into contact and lands") {
+  BattleSetup setup =
+      folderDuel(evenStats(300, 200), evenStats(1500, 50), {"punch", "shot"}, {"shot"});
+  Battle battle = startBattle(std::move(setup), 5);
+  const ClipMotion stance{.steps = {RootStep{}}, .repeatFrom = 0};
+  const ClipMotion walk{.steps = {RootStep{.side = 0, .forward = 30}}, .repeatFrom = 0};
+  const ClipMotion move{.steps = std::vector<RootStep>(20), .repeatFrom = std::nullopt};
+  const FighterClips clips{{0x21, stance}, {0x22, stance}, {0x23, walk},
+                           {0x24, walk},   {0x2E, move},   {0x2F, move}};
+  for (FighterId id = 0; id < battle.state().fighters.size(); ++id) {
+    battle.setClips(id, clips);
+  }
+  REQUIRE(battle.order(0, 1));
+  const BattleEvents first = runFrames(battle, 300);
+  REQUIRE(battle.folderOf(PartnerId)->phase == OrderPhase::Idle);
+  REQUIRE(battle.order(0, 1));
+  const BattleEvents second = runFrames(battle, 300);
+  CHECK(eventsOf(first, EventKind::OrderInvalid, PartnerId).empty());
+  CHECK(eventsOf(second, EventKind::OrderInvalid, PartnerId).empty());
+  const std::vector<BattleEvent> started = eventsOf(second, EventKind::AttackStarted, PartnerId);
+  REQUIRE_FALSE(started.empty());
+  CHECK(started.front().move == refOf(testCatalog(), "punch"));
 }
 
 TEST_CASE("an order the partner cannot pay is invalid and says why") {

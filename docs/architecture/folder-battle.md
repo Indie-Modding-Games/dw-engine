@@ -375,5 +375,7 @@ Nothing of the alternative is built in Folder until that model is chosen.
 - **Give-up:** positioning gives an order up after `give_up_frames` without reaching range; a preparation that ends out
   of reach goes back to positioning with a fresh count, so a foe that keeps escaping is chased until the order is
   replaced or cancelled (the design's "retries it").
+- **Walking into contact (#468):** a commanded fighter's root step is tested before its order moves it, as in Classic,
+  so the walk toward a melee target is not held one step short of contact by the target itself.
 - **Order and Stance actions** exist in the protocol but the guest's client sends its strip as commands (see Co-op).
 - **UI:** the skins do not draw a technique's area, functions or friendly fire yet; the API gives them.

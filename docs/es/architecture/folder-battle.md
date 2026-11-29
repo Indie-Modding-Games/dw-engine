@@ -384,6 +384,8 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
 - **Abandono:** el posicionamiento abandona una orden tras `give_up_frames` sin llegar al alcance; una preparación que
   termina fuera de alcance vuelve a posicionarse con la cuenta a cero, así que un enemigo que sigue escapando se
   persigue hasta que la orden se reemplaza o se cancela (el "la reintenta" del diseño).
+- **Llegar al contacto (#468):** el paso de raíz de un luchador comandado se comprueba antes de que su orden lo mueva,
+  como en Clásico, así que el propio objetivo no frena la marcha hacia un ataque cuerpo a cuerpo a un paso del contacto.
 - **Las acciones Order y Stance** existen en el protocolo pero el cliente del invitado envía su tira como comandos (ver
   Co-op).
 - **Interfaz:** las skins aún no dibujan el área, las funciones ni el fuego amigo de una técnica; la API los da.
