@@ -2,11 +2,14 @@
 -- publishes it as settings, bumping world_map.revision when they change: world_map.image (the
 -- painted island) and .aspect, .here_key and .area_key (the player's place and area, text keys),
 -- .marker with .marker_x and .marker_y (percent of the map), .regions and
--- world_map.region.<n>.name/x/y/known/here/exit, .exits and world_map.exit.<n>.name/area. The map
+-- world_map.region.<n>.name/x/y/known/here/exit, .exits and world_map.exit.<n>.name/area, and in
+-- a co-op game's free roam .players and world_map.player.<n>.name (else .name_key with .number)
+-- /x/y/fighting. The map
 -- waits for nothing: M or cancel close it, through the game (world_map_action).
 
 local Slots = 40
 local ExitSlots = 8
+local PlayerSlots = 3
 -- The map's box in dp (structure.rcss #map): the island keeps its proportions inside it.
 local MapWidth = 912
 local MapHeight = 520
@@ -67,6 +70,32 @@ local function draw_marker(document)
   end
 end
 
+local function draw_players(document)
+  local total = math.floor(number("world_map.players"))
+  for slot = 0, PlayerSlots - 1 do
+    local prefix = "world_map.player." .. slot .. "."
+    local shown = slot < total
+    local marker = document:get("player-" .. slot)
+    marker:set_class("hidden", not shown)
+    if shown then
+      marker:set_property("left", string.format("%.2f%%", number(prefix .. "x")))
+      marker:set_property("top", string.format("%.2f%%", number(prefix .. "y")))
+      local fighting = ui.setting(prefix .. "fighting") == true
+      marker:set_class("fighting", fighting)
+      local name = ui.setting(prefix .. "name") or ""
+      local key = ui.setting(prefix .. "name_key") or ""
+      if name == "" and key ~= "" then
+        local count = tostring(math.floor(number(prefix .. "number")))
+        name = (string.gsub(t(key), "{number}", count))
+      end
+      if fighting then
+        name = name .. " (" .. t("world_map.fighting") .. ")"
+      end
+      document:get("player-name-" .. slot):set_text(name)
+    end
+  end
+end
+
 local function draw_exits(document)
   local total = math.floor(number("world_map.exits"))
   for slot = 0, ExitSlots - 1 do
@@ -110,6 +139,7 @@ local function refresh(document)
   document:get("map-image"):set_attribute("src", ui.setting("world_map.image") or "")
   fit_map(document)
   draw_regions(document)
+  draw_players(document)
   draw_marker(document)
   draw_exits(document)
   draw_here(document)

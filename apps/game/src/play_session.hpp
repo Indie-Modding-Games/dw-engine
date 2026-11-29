@@ -432,6 +432,10 @@ public:
   // Whether the rules make `mapId` a map the whole group plays together (story.yaml:
   // coop_group_maps).
   [[nodiscard]] bool coopGroupMap(std::string_view mapId) const;
+  // The other players on the island map (WorldMapScreen::setPlayers); none outside free roam.
+  void showCoopOnWorldMap(std::vector<WorldMapPlayer> players) {
+    worldMapScreen_.setPlayers(*scene_, std::move(players));
+  }
   // The gym course this player's partner runs now (gym.yaml: courses), empty when none: the other
   // co-op players see who trains (#365).
   [[nodiscard]] std::string trainingCourse() const;

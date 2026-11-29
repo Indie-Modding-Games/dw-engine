@@ -17,6 +17,7 @@ namespace {
 constexpr std::string_view Revision = "world_map.revision";
 constexpr std::string_view RegionList = "world_map.region";
 constexpr std::string_view ExitList = "world_map.exit";
+constexpr std::string_view PlayerList = "world_map.player";
 constexpr std::string_view ImageName = "world_map";
 
 // In percent of the map's frame, which the document positions the labels and the marker in.
@@ -89,6 +90,16 @@ bool WorldMapScreen::open(const FieldScene& scene,
   return true;
 }
 
+void WorldMapScreen::setPlayers(const FieldScene& scene, std::vector<WorldMapPlayer> players) {
+  if (players == players_) {
+    return;
+  }
+  players_ = std::move(players);
+  if (open_ && scene.mapTable() != nullptr) {
+    screens::publish(*desc_.ui, settings(scene, paintedKnown_), Revision);
+  }
+}
+
 void WorldMapScreen::close() {
   if (open_) {
     desc_.ui->hide(WorldMapDocument);
@@ -136,6 +147,22 @@ screens::ScreenSettings WorldMapScreen::settings(const FieldScene& scene,
     out.push_back({.name = screens::listEntryName(RegionList, i, "known"), .value = known[i]});
     out.push_back({.name = screens::listEntryName(RegionList, i, "here"), .value = here == i});
     out.push_back({.name = screens::listEntryName(RegionList, i, "exit"), .value = exit});
+  }
+  const std::vector<WorldMapPlayerMark> marks = worldMapPlayerMarks(layout, maps, players_, here);
+  out.push_back({.name = "world_map.players", .value = static_cast<double>(marks.size())});
+  for (std::size_t i = 0; i < marks.size(); ++i) {
+    const WorldMapPlayer& player = players_[marks[i].player];
+    out.push_back({.name = screens::listEntryName(PlayerList, i, "name"), .value = player.name});
+    out.push_back(
+        {.name = screens::listEntryName(PlayerList, i, "name_key"), .value = player.nameKey});
+    out.push_back({.name = screens::listEntryName(PlayerList, i, "number"),
+                   .value = static_cast<double>(player.number)});
+    out.push_back(
+        {.name = screens::listEntryName(PlayerList, i, "x"), .value = percent(marks[i].at.u)});
+    out.push_back(
+        {.name = screens::listEntryName(PlayerList, i, "y"), .value = percent(marks[i].at.v)});
+    out.push_back(
+        {.name = screens::listEntryName(PlayerList, i, "fighting"), .value = player.fighting});
   }
   for (std::size_t i = 0; i < exits.size(); ++i) {
     const std::optional<std::size_t> region = exits[i].region;

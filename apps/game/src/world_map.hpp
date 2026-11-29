@@ -71,6 +71,31 @@ struct WorldMapLayout {
 [[nodiscard]] std::optional<ui::WorldMapPoint> worldMapMarker(const WorldMapLayout& layout,
                                                               std::optional<std::size_t> here);
 
+// Another player of a co-op game in free roam (#450): its name (else a text key whose "{number}"
+// takes `number`), the map it stands on and whether it fights.
+struct WorldMapPlayer {
+  std::string name;
+  std::string nameKey;
+  std::int32_t number = 0;
+  std::string mapId;
+  bool fighting = false;
+
+  friend bool operator==(const WorldMapPlayer&, const WorldMapPlayer&) = default;
+};
+
+// Where such a player's marker goes: its area's centre, set around it when the player's own
+// marker or another stands there.
+struct WorldMapPlayerMark {
+  std::size_t player = 0;
+  std::size_t region = 0;
+  ui::WorldMapPoint at;
+};
+
+// The markers of the players whose map lies in an area, in their order.
+[[nodiscard]] std::vector<WorldMapPlayerMark>
+worldMapPlayerMarks(const WorldMapLayout& layout, const assets::MapTable& maps,
+                    std::span<const WorldMapPlayer> players, std::optional<std::size_t> here);
+
 // The maps a map's exits lead to, in order and without repeats: its walk warps whose trigger cell
 // (110 + exit) the map has and that lead to a map (checkMapInteraction), then the map
 // changes its event scripts make on a step or a confirm (field/script_warps), whatever their

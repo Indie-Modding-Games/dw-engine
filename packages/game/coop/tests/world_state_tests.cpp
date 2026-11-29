@@ -328,3 +328,49 @@ TEST_CASE("a guest's asks say the newest revision it took") {
       replica.take(WorldChange{.revision = 5, .origin = 0, .ask = 0, .mapId = "M", .edits = {}}));
   CHECK(replica.ask("M", std::vector{trigger(1)}).front().seen == 5);
 }
+
+TEST_CASE("in free roam the host takes a guest's map edits on its own map, named by it (#450)") {
+  WorldLedger ledger{sharedRule};
+  ledger.setRoam(CoopRoam::Free);
+  const auto always = [](const WorldEdit&) { return true; };
+  const WorldEdit door{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
+  const auto cave =
+      ledger.accept(1, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door, trigger(20)}},
+                    "START", true, always);
+  REQUIRE(cave.verdict == AskVerdict::Accepted);
+  REQUIRE(cave.change);
+  CHECK(cave.change->mapId == "CAVE");
+  CHECK(cave.change->edits == std::vector<WorldEdit>{door, trigger(20)});
+  // A room reset on the host's map does not overtake what is done on another one.
+  ledger.newMapLoad();
+  CHECK(
+      ledger
+          .accept(2, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door}}, "START", true, always)
+          .verdict == AskVerdict::Accepted);
+  // Together it stays refused.
+  WorldLedger together{sharedRule};
+  CHECK(
+      together
+          .accept(1, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door}}, "START", true, always)
+          .verdict == AskVerdict::WrongMap);
+}
+
+TEST_CASE("the map edit log keeps each map's live edits once, newest door flag, until it empties") {
+  MapEditLog log;
+  const WorldEdit open{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
+  const WorldEdit shut{.kind = WorldEditKind::MapObject, .key = 3, .value = 0};
+  const WorldEdit block{
+      .kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1};
+  log.record("CAVE", std::vector<WorldEdit>{open, trigger(9), block});
+  log.record("CAVE", std::vector<WorldEdit>{shut, block});
+  log.record("", std::vector<WorldEdit>{open});
+  log.record("TOWN", std::vector<WorldEdit>{open});
+  CHECK(log.of("CAVE") == std::vector<WorldEdit>{block, shut});
+  CHECK(log.of("TOWN") == std::vector<WorldEdit>{open});
+  CHECK(log.of("NONE").empty());
+  const std::vector<std::string> occupied{"CAVE"};
+  log.keepOnly(occupied);
+  CHECK(log.of("TOWN").empty());
+  log.clear("CAVE");
+  CHECK(log.empty());
+}

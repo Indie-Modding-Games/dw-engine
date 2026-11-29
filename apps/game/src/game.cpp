@@ -2226,6 +2226,7 @@ int runGame(const Options& requested) {
         if (play != nullptr) {
           play->scene().field().holdExits(false);
           play->setCoopMapGate({});
+          play->gameSession().setRoamsFree(false);
         }
         coopWhereabouts.reset();
         coopHostWorld.reset();
@@ -2263,6 +2264,7 @@ int runGame(const Options& requested) {
         if (!coopHostWorld) {
           coopHostWorld.emplace(online.profile().name(), std::string{});
           coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Together));
+          play->gameSession().setRoamsFree(coopHostWorld->roam() == game::coop::CoopRoam::Free);
         }
         // A guest that picked its save while the game is under way gets the host's world as it is
         // now (#356): its game starts there, and it gets its bridge below as the others did.
@@ -3211,6 +3213,7 @@ int runGame(const Options& requested) {
       }
       coopHud.showTags(coopTags);
       std::vector<CoopAwayView> coopAway;
+      std::vector<WorldMapPlayer> coopOnMap;
       const bool coopFreeRoam =
           coopHostWorld ? coopHostWorld->roam() == game::coop::CoopRoam::Free
                         : coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free;
@@ -3232,8 +3235,17 @@ int runGame(const Options& requested) {
             coopAway.push_back({.peer = coopLabelOf(away.id), .zoneKey = away.zoneKey});
           }
         }
+        for (const CoopWhere& where : others) {
+          const CoopPeerLabel label = coopLabelOf(where.id);
+          coopOnMap.push_back({.name = label.name,
+                               .nameKey = label.key,
+                               .number = label.number,
+                               .mapId = where.mapId,
+                               .fighting = false});
+        }
       }
       coopHud.showAway(coopAway);
+      play->showCoopOnWorldMap(std::move(coopOnMap));
       screenFade->setDarkness(play->fadeLevel());
       screenFade->setWhiteness(play->whiteLevel());
       mapChangeView.show(play->scene(), play->fadeLevel());
