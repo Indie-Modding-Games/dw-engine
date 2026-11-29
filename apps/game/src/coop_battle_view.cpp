@@ -5,6 +5,7 @@
 #include <dwe/session/session_sound.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <limits>
@@ -608,6 +609,23 @@ void withdrawCoopAlly(game::battle::Battle& battle, FighterId ally) {
   battle.closeBag(ally);
   static_cast<void>(battle.command(Command::Flee, ally));
   battle.releaseAlly(ally);
+}
+
+std::optional<glm::vec2> coopFightCentre(std::span<const coop::BattleFigure> figures) {
+  if (figures.empty()) {
+    return std::nullopt;
+  }
+  glm::vec2 sum{0.0F};
+  for (const coop::BattleFigure& figure : figures) {
+    sum += glm::vec2{static_cast<float>(figure.x), static_cast<float>(figure.z)};
+  }
+  return sum / static_cast<float>(figures.size());
+}
+
+glm::vec2 coopFollowFight(glm::vec2 from, glm::vec2 to, std::uint32_t frames) {
+  constexpr float EasePerFrame = 0.1F;
+  const float kept = std::pow(1.0F - EasePerFrame, static_cast<float>(frames));
+  return to + ((from - to) * kept);
 }
 
 } // namespace dwe::app

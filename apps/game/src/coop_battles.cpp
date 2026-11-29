@@ -315,7 +315,7 @@ void CoopBattles::reset() {
   target_.reset();
   purse_.reset();
   actions_.clear();
-  cameraOnBattle_ = false;
+  fightCamera_.reset();
   play_ = nullptr;
   hideDocument();
 }
@@ -862,7 +862,7 @@ void CoopBattles::showFrame(PlaySession& play) {
   }
   followThrows(play, *frame, frames);
   effects_.follow(*frame, play.scene());
-  lookAtBattle(play, *frame);
+  lookAtBattle(play, *frame, frames);
   publish(play);
 }
 
@@ -970,31 +970,33 @@ void CoopBattles::stopThrows(PlaySession& play) {
   play.useCoopBattleSounds({}, {});
 }
 
-// The helper's camera jumps to the fighting partner once, as the host's own camera stands where
-// the battle is; the starter's already looks at it.
-void CoopBattles::lookAtBattle(PlaySession& play, const coop::BattleFrame& frame) {
-  if (ownBattle_ || allyBattle_ || duelShown_ || cameraOnBattle_) {
+// Every guest's camera follows the host's fight, the one it started too: the host's own camera
+// stands where the battle began, and the fighters it keeps on that screen can stand away from this
+// player's.
+void CoopBattles::lookAtBattle(PlaySession& play, const coop::BattleFrame& frame,
+                               std::uint32_t frames) {
+  if (duelShown_) {
     return;
   }
   const render::MapCamera* camera = play.scene().camera();
-  const auto partner =
-      std::ranges::find(frame.figures, coop::PartnerFigureSlot, &coop::BattleFigure::slot);
-  if (camera == nullptr || partner == frame.figures.end()) {
+  const std::optional<glm::vec2> centre = coopFightCentre(frame.figures);
+  if (camera == nullptr || !centre) {
     return;
   }
   const float ground = play.scene().field().player().position.y;
-  const auto point = camera->projectToBackground(
-      {static_cast<float>(partner->x), ground, static_cast<float>(partner->z)});
-  if (point) {
-    play.scene().setCameraPixel(point->pixel);
-    cameraOnBattle_ = true;
+  const auto point = camera->projectToBackground({centre->x, ground, centre->y});
+  if (!point) {
+    return;
   }
+  const glm::vec2 from = fightCamera_.value_or(camera->scroll() + (camera->visibleSize() * 0.5F));
+  fightCamera_ = coopFollowFight(from, point->pixel, frames);
+  play.scene().setCameraPixel(fightCamera_);
 }
 
 void CoopBattles::lookBack(PlaySession& play) {
-  if (cameraOnBattle_) {
+  if (fightCamera_) {
     play.scene().setCameraPixel(std::nullopt);
-    cameraOnBattle_ = false;
+    fightCamera_.reset();
   }
 }
 

@@ -2,8 +2,10 @@
 #include <dwe/session/session_sound.hpp>
 
 #include <doctest/doctest.h>
+#include <glm/vec2.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -11,6 +13,8 @@
 
 namespace coop = dwe::game::coop;
 using dwe::app::coopBattleSoundsOf;
+using dwe::app::coopFightCentre;
+using dwe::app::coopFollowFight;
 using dwe::app::CoopThrowFollower;
 using dwe::app::CoopThrowPurse;
 
@@ -233,4 +237,24 @@ TEST_CASE("a duelist sees its own partner and the other duelist's as the foe (#4
   CHECK(starter.fighters[0].id == 0);
   CHECK(starter.fighters[1].id == 1);
   CHECK(starter.allies.empty());
+}
+
+TEST_CASE("a guest's camera eases toward the middle of the host's fighters") {
+  CHECK_FALSE(coopFightCentre({}).has_value());
+  const std::vector<coop::BattleFigure> figures{
+      {.slot = coop::PartnerFigureSlot, .x = 100, .z = 300},
+      {.slot = 4, .x = 500, .z = 700},
+      {.slot = 7, .x = 300, .z = -100}};
+  const std::optional<glm::vec2> centre = coopFightCentre(figures);
+  REQUIRE(centre.has_value());
+  CHECK(centre->x == doctest::Approx(300.0));
+  CHECK(centre->y == doctest::Approx(300.0));
+  const glm::vec2 from{0.0F, 0.0F};
+  const glm::vec2 to{100.0F, 0.0F};
+  const glm::vec2 oneFrame = coopFollowFight(from, to, 1);
+  CHECK(oneFrame.x > 0.0F);
+  CHECK(oneFrame.x < 100.0F);
+  CHECK(coopFollowFight(oneFrame, to, 1).x == doctest::Approx(coopFollowFight(from, to, 2).x));
+  CHECK(coopFollowFight(from, to, 120).x == doctest::Approx(100.0).epsilon(0.001));
+  CHECK(coopFollowFight(to, to, 5).x == doctest::Approx(100.0));
 }

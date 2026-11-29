@@ -9,6 +9,8 @@
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <glm/vec2.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -88,6 +90,12 @@ void closeCoopHudBag(ui::Ui& ui, CoopThrowPick& throwTarget);
 
 // The bag's Use (sent once the bag closed, partner_menu/logic.lua) or the battle throw.
 [[nodiscard]] std::optional<std::size_t> coopHudThrownSlot(const ui::UiCommand& command);
+
+// A guest's camera follows the host's fight: the middle of the fighters shown (world x and z),
+// eased toward over `frames` battle frames from where the camera stands.
+[[nodiscard]] std::optional<glm::vec2>
+coopFightCentre(std::span<const game::coop::BattleFigure> figures);
+[[nodiscard]] glm::vec2 coopFollowFight(glm::vec2 from, glm::vec2 to, std::uint32_t frames);
 
 // The host's battle takes this screen: the field bag's Use would feed the field partner.
 void closeFieldBag(ui::Ui& ui);

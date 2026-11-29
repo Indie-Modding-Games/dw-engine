@@ -215,7 +215,9 @@ el escalado se recalcula.
   jugador local es la más grande y contiene la tira de órdenes.
 - El grito de orden del domador aparece sobre cada domador, en el color de su jugador.
 - Cámara: la vista de cada jugador sigue a su propio compañero y a su objetivo como la cámara de combate del original,
-  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`).
+  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`). Hoy la vista de un
+  invitado se desliza hacia el centro de los luchadores de los frames del anfitrión en todo combate que muestra,
+  incluido el suyo (#468).
 - Skins: la tarjeta es un bloque nuevo del documento `battle`; la skin original muestra una tarjeta por compañero con
   el estilo de marco del original.
 

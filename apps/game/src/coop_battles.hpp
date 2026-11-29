@@ -10,6 +10,8 @@
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <glm/vec2.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -165,7 +167,7 @@ private:
   void stopShowing(PlaySession& play, const game::coop::BattleEnd& end);
   // The enemies the host's battle took off its map, while this player stands on that map.
   void takeOffBeaten(PlaySession& play, const game::coop::BattleEnd& end);
-  void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame);
+  void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
   void followThrows(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
   void showStatuses(const game::coop::BattleFrame& frame);
   void stepThrowClips(PlaySession& play);
@@ -238,8 +240,8 @@ private:
   screens::PartnerBarsMotion hudBars_;
   std::optional<game::battle::Fighter> hudPartner_;
   std::vector<FoeHp> hudFoes_;
-  // Whether the helper's camera was turned to the battle.
-  bool cameraOnBattle_ = false;
+  // The background pixel this guest's camera shows while it follows the host's fight.
+  std::optional<glm::vec2> fightCamera_;
   // The host's running duel and how its last one ended; a guest shows a duel's battle.
   std::optional<std::uint32_t> duel_;
   std::optional<DuelEnded> duelEnded_;

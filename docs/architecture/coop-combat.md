@@ -199,7 +199,8 @@ is not fixed and there is a free slot, their partner can step in (enters from th
   strip.
 - The tamer's command shout shows over each tamer, in the player's colour.
 - Camera: each player's view follows their own partner and its target like the original's battle camera, and pulls
-  back to fit the group when partners spread (option `group_camera`).
+  back to fit the group when partners spread (option `group_camera`). Today a guest's view eases toward the middle
+  of the fighters in the host's frames, every battle it shows, its own included (#468).
 - Skins: the card is a new block in the `battle` document; the original skin shows one card per partner in the
   original frame style.
 
