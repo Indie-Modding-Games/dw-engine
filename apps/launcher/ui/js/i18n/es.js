@@ -406,6 +406,7 @@ export default {
     cancelled: "Detenido.",
     "disc-moved": "Tu disco ya no está donde estaba. Elígelo de nuevo.",
     "game-failed": "El juego no arrancó. {detail}",
+    "game-unavailable": "El juego aún no funciona en este dispositivo. Tu disco está leído y guardado para cuando llegue.",
     "no-previous": "No hay una versión anterior guardada.",
     "addon-invalid": "El complemento no es válido: {detail}.",
     "addon-api": "El complemento está hecho para la versión {detail} de la API de complementos; este lanzador solo conoce la 1. Busca una versión del complemento para este lanzador.",

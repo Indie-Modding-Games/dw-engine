@@ -406,6 +406,7 @@ export default {
     cancelled: "已停止。",
     "disc-moved": "你的光盘已经不在原来的位置了。请重新选择。",
     "game-failed": "游戏没有启动。{detail}",
+    "game-unavailable": "游戏暂时还不能在此设备上运行。你的光盘已读取，并会保留到那时。",
     "no-previous": "没有保留上一个版本。",
     "addon-invalid": "插件无效：{detail}。",
     "addon-api": "这个插件是为插件API的{detail}版制作的；这个启动器只认识1版。请找适用于这个启动器的插件版本。",

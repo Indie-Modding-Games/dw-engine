@@ -406,6 +406,7 @@ export default {
     cancelled: "Gestoppt.",
     "disc-moved": "Deine Disc ist nicht mehr dort, wo sie war. Wähle sie erneut.",
     "game-failed": "Das Spiel ist nicht gestartet. {detail}",
+    "game-unavailable": "Das Spiel läuft auf diesem Gerät noch nicht. Deine Disc ist gelesen und bleibt dafür bereit.",
     "no-previous": "Es wird keine vorherige Version aufbewahrt.",
     "addon-invalid": "Das Add-on ist nicht gültig: {detail}.",
     "addon-api": "Das Add-on ist für Version {detail} der Add-on-API gemacht; dieser Launcher kennt nur 1. Such eine Version des Add-ons für diesen Launcher.",

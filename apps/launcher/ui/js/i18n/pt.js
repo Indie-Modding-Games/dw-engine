@@ -406,6 +406,7 @@ export default {
     cancelled: "Parado.",
     "disc-moved": "Seu disco não está mais onde estava. Escolha-o de novo.",
     "game-failed": "O jogo não iniciou. {detail}",
+    "game-unavailable": "O jogo ainda não funciona neste dispositivo. O seu disco já foi lido e fica guardado para quando ele chegar.",
     "no-previous": "Nenhuma versão anterior foi guardada.",
     "addon-invalid": "O complemento não é válido: {detail}.",
     "addon-api": "O complemento foi feito para a versão {detail} da API de complementos; este launcher só conhece a 1. Procure uma versão do complemento para este launcher.",

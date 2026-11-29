@@ -48,6 +48,8 @@ pub const MAC_APP: &str = "dwe-game.app";
 /// A program of a game package: bin/<name> (bin/<name>.exe on Windows) or, in a macOS package,
 /// inside its application bundle, dwe-game.app/Contents/MacOS/<name>.
 pub fn program_in(dir: &Path, name: &str, mac: bool) -> PathBuf {
+    #[cfg(target_os = "android")]
+    return crate::android::program(name);
     let bundled = dir.join(MAC_APP).join("Contents").join("MacOS").join(name);
     if mac && bundled.is_file() {
         return bundled;
@@ -131,6 +133,8 @@ impl GameStore {
     /// The game to run: the development override, else the current installed version (when its
     /// folder still has the game).
     pub fn current(&self) -> Option<Game> {
+        #[cfg(target_os = "android")]
+        return crate::android::bundled_game();
         if let Some(dir) = std::env::var_os(GAME_DIR_ENV).map(PathBuf::from) {
             let commit = fs::read_to_string(dir.join("VERSION")).unwrap_or_default().trim().to_string();
             return Some(Game { extractor_version: read_extractor_version(&dir), dir, version: "dev".into(), commit });

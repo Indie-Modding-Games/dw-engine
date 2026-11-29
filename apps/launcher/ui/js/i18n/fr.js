@@ -406,6 +406,7 @@ export default {
     cancelled: "Arrêté.",
     "disc-moved": "Ton disque n'est plus à son emplacement. Choisis-le à nouveau.",
     "game-failed": "Le jeu n'a pas démarré. {detail}",
+    "game-unavailable": "Le jeu ne fonctionne pas encore sur cet appareil. Ton disque est lu et gardé pour quand il arrivera.",
     "no-previous": "Aucune version précédente n'est conservée.",
     "addon-invalid": "L'extension n'est pas valide : {detail}.",
     "addon-api": "L'extension est faite pour la version {detail} de l'API des extensions ; ce lanceur ne connaît que la 1. Cherche une version de l'extension pour ce lanceur.",

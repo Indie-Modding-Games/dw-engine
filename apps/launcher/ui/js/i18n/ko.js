@@ -407,6 +407,7 @@ export default {
     cancelled: "중지했어요.",
     "disc-moved": "디스크가 원래 위치에 없어요. 다시 골라 주세요.",
     "game-failed": "게임이 시작되지 않았어요. {detail}",
+    "game-unavailable": "이 기기에서는 아직 게임을 실행할 수 없어요. 디스크는 읽어 두었으니 그때까지 보관돼요.",
     "no-previous": "보관된 이전 버전이 없어요.",
     "addon-invalid": "올바른 애드온이 아니에요: {detail}.",
     "addon-api": "이 애드온은 애드온 API 버전 {detail}용이에요. 이 런처는 버전 1만 지원해요. 이 런처에 맞는 애드온 버전을 찾아 보세요.",

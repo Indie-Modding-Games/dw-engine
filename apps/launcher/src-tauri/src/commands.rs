@@ -406,6 +406,8 @@ async fn download_game(app: &AppHandle, state: &AppState, release: &Release) -> 
 /// older (its dwx may carry a fix for reading discs), or the installed one when the newest cannot
 /// be reached.
 async fn ensure_game(app: &AppHandle, state: &AppState) -> Result<Game> {
+    #[cfg(target_os = "android")]
+    return crate::android::bundled_game().ok_or_else(|| Failure::new(code::NO_GAME, ""));
     if let Some(game) = GameStore::new(&data_folder(state)).current() {
         return match cached_or_latest(state).await {
             Ok((release, _)) if updates::is_update(&release, Some(&game)) => {
@@ -667,6 +669,8 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
     if !content::has_base_pack(&content) {
         return Err(Failure::new(code::MISSING_FILE, content.display().to_string()));
     }
+    #[cfg(target_os = "android")]
+    return crate::android::play(&app, &game, &data, own, graphics_flags, &extra_args);
     require_space(&state, system_check::PLAY_BYTES)?;
     let auto = launch_mode == LaunchMode::Auto;
     let graphics = if auto {

@@ -37,6 +37,8 @@ __pycache__/
 /apps/launcher/ui/fonts/
 /apps/launcher/src-tauri/notices/
 # Tauri's generated schemas
-/apps/launcher/src-tauri/gen/
+/apps/launcher/src-tauri/gen/*
+# The Android Gradle project is kept (docs/architecture/android.md)
+!/apps/launcher/src-tauri/gen/android/
 # Local Cargo build output when building the launcher directly (launcher.sh uses CARGO_TARGET_DIR)
 /apps/launcher/src-tauri/target/
