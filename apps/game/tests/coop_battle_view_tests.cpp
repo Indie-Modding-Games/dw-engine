@@ -206,3 +206,31 @@ TEST_CASE("a guest's battle HUD letters the foes of one species as the host's do
   CHECK(view.fighters[1].tag == "A");
   CHECK(view.fighters[2].tag == "B");
 }
+
+TEST_CASE("a duelist sees its own partner and the other duelist's as the foe (#458)") {
+  const coop::BattleBegin begin{.battle = 4,
+                                .starter = 1,
+                                .ask = 3,
+                                .mapId = "m",
+                                .enemyNpcs = {coop::allyFigureSlot(3)},
+                                .species = {"botamon", "tokomon"},
+                                .fixedFight = true,
+                                .allies = {},
+                                .duelRival = 3};
+  const std::vector<coop::BattleFighterState> fighters{{.hp = 77, .maxHp = 90},
+                                                       {.hp = 94, .maxHp = 100}};
+  const dwe::screens::NameKeys names{nullptr, nullptr, nullptr};
+  CHECK(dwe::app::coopOwnFighterOf(begin, coop::BattleRole::Ally, 3) == 1);
+  const dwe::screens::BattleView rival = dwe::app::coopBattleViewOf(
+      {.begin = &begin, .fighters = fighters, .role = coop::BattleRole::Ally, .self = 3}, names);
+  REQUIRE(rival.fighters.size() == 2);
+  CHECK(rival.fighters[0].id == 1);
+  CHECK(rival.fighters[1].id == 0);
+  CHECK(rival.allies.empty());
+  const dwe::screens::BattleView starter = dwe::app::coopBattleViewOf(
+      {.begin = &begin, .fighters = fighters, .role = coop::BattleRole::Starter, .self = 1}, names);
+  REQUIRE(starter.fighters.size() == 2);
+  CHECK(starter.fighters[0].id == 0);
+  CHECK(starter.fighters[1].id == 1);
+  CHECK(starter.allies.empty());
+}

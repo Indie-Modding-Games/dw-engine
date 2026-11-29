@@ -106,6 +106,9 @@ std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t 
                                     std::span<const coop::BattleFighterState> fighters) {
   const std::size_t enemies = begin.enemyNpcs.size();
   std::vector<std::size_t> rows;
+  if (begin.duelRival) {
+    return rows;
+  }
   for (std::size_t index = 0; index < 1 + enemies + begin.allies.size(); ++index) {
     const bool ranOff = index < fighters.size() && fighters[index].ranOff;
     if (index != own && (index == 0 || index > enemies) && !ranOff) {
