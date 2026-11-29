@@ -23,8 +23,6 @@ constexpr std::string_view RebornSlotKey = "reborn_slot";
 constexpr std::string_view LearnedKey = "learned";
 constexpr std::string_view EquippedKey = "equipped";
 constexpr std::string_view NullText = "null";
-// partner_moves.quirks: unlearnMove's 16-bit mask.
-constexpr std::string_view ForgetMaskQuirk = "forget_mask_16_bits";
 
 MoveSlot slotOf(YamlReader& reader, const YamlNode& node) {
   const auto slot = reader.integer<MoveSlot>(node);
@@ -39,17 +37,13 @@ MoveSlot slotOf(YamlReader& reader, const YamlNode& node) {
 core::Result<PartnerMoveRules> readPartnerMoveRules(const ruleset::Section& section) {
   YamlReader reader;
   const YamlNode& root = section.node;
-  if (!reader.expectKeys(root, messages::PartnerMovesSectionText,
-                         {NewGameSlotKey, RebornSlotKey, ruleset::QuirksKey},
+  if (!reader.expectKeys(root, messages::PartnerMovesSectionText, {NewGameSlotKey, RebornSlotKey},
                          {NewGameSpeciesSlotsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   PartnerMoveRules rules{.newGameSlot = slotOf(reader, reader.field(root, NewGameSlotKey)),
                          .newGameSpeciesSlots = {},
                          .rebornSlot = slotOf(reader, reader.field(root, RebornSlotKey))};
-  rules.forgetMask16Bits =
-      ruleset::readQuirks(reader, reader.field(root, ruleset::QuirksKey), {ForgetMaskQuirk})
-          .on(ForgetMaskQuirk);
   if (const YamlNode* species = root.find(NewGameSpeciesSlotsKey);
       species != nullptr && !YamlReader::isNull(*species)) {
     if (!species->isMapping()) {
@@ -221,10 +215,6 @@ constexpr std::int32_t ForgetLevelBase = 10;
 constexpr std::int32_t ForgetPercentPerLevel = 2;
 constexpr std::int32_t Hundred = 100;
 constexpr std::int32_t HalfHundred = 50;
-// unlearnMove: the learned bits are two words of 32, cleared through a 16-bit mask.
-constexpr std::int32_t WordBits = 32;
-constexpr std::uint32_t MaskBits = 0xFFFF;
-constexpr std::uint32_t SharedBit = 0x1000;
 
 } // namespace
 
@@ -237,28 +227,6 @@ std::int32_t movesToForget(std::int32_t known, std::int32_t trainerLevel) {
     hundredths += Hundred;
   }
   return hundredths / Hundred;
-}
-
-std::vector<std::int32_t> movesClearedBy(std::int32_t number, bool mask16Bits) {
-  if (!mask16Bits) {
-    return {number};
-  }
-  std::uint32_t mask = 0;
-  if (number == 0x2C || number == 0x30) {
-    mask = SharedBit;
-  } else if (number != 0x37 && number != 0x39) {
-    mask = (1U << static_cast<std::uint32_t>(number % WordBits)) & MaskBits;
-  }
-  // learnedMoves[number / 32] &= (mask ^ 0xFFFF): the bits the kept mask lacks go.
-  const std::uint32_t kept = mask ^ MaskBits;
-  std::vector<std::int32_t> cleared;
-  const std::int32_t word = number / WordBits;
-  for (std::int32_t bit = 0; bit < WordBits; ++bit) {
-    if ((kept & (1U << static_cast<std::uint32_t>(bit))) == 0) {
-      cleared.push_back((word * WordBits) + bit);
-    }
-  }
-  return cleared;
 }
 
 bool forget(PartnerMoves& moves, std::string_view move) {

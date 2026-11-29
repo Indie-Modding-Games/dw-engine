@@ -269,9 +269,9 @@ public:
   // The original numbers below ForgettableMoves of the moves the partner knows, from the lowest
   // (script_common.c: lostAllLives's pool, hasMove).
   [[nodiscard]] std::vector<std::int32_t> knownMoveNumbers() const;
-  // utils2.c: unlearnMove: the partner forgets the move with this original number and the ones
-  // its mask clears (movesClearedBy), and the first of the four places that holds it empties. The
-  // ids it forgot.
+  // utils2.c: unlearnMove: the partner forgets the move with this original number, and the first
+  // of the four places that holds it empties. The ids it forgot (the original's 16-bit mask also
+  // cleared the upper half of the move's word; dwe forgets only the move).
   std::vector<std::string> unlearnMoveNumber(const GameSession& session, std::int32_t number);
   [[nodiscard]] const game::battle::BattleRules& rules() const;
   // The species each variant borrows its effect points from (effect_common.c: getOriginalType),
