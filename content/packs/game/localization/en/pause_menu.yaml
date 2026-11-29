@@ -335,7 +335,7 @@ help.whamon_in_water: "Before the Ogremon event, Whamon waits in the water by th
 help.boosted_techniques: "Each species has one technique it is best at. Once your partner knows it, it hits 25% harder and costs 25% less MP. The original has no such technique."
 help.coop_difficulty: "In co-op, the enemies grow tougher with each partner that fights and each player who helps. Standard keeps the fight fair, hard pushes it, off keeps the original's numbers. Only the host's choice counts."
 help.coop_open_to_join: "When you host co-op, new players can join your game once it is under way. Turn it off to keep it to the players already in; those who drop out can still come back. It applies at once to the room you host."
-help.coop_roam: "When you host co-op, together keeps the group where you go. In free roam each player may go their own way across the same world; players on the same map still meet and fight side by side, and the final dungeon and the ending wait for the host. Only the host's choice counts, and it is set before the game starts."
+help.coop_roam: "When you host co-op: together keeps the group where you go; in free roam each player goes their own way, and the final dungeon and the ending wait for you. Set it before the game starts."
 help.status_extras: "The status page shows tiredness, mistakes, battles, waking hours, lifetime and evolution."
 help.display_mode: "Play in a window or full screen."
 help.vsync: "Syncs the frames with the display so the picture does not tear."
