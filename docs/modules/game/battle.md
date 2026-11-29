@@ -216,6 +216,49 @@ is a technique the species can learn in the original, of its own element or them
 | Master Tyrannomon (`tirs`) | Prominence Beam (`prominence_beam`) | The master of fire breath |
 | Brachiomon (`brak`) | Megaton Punch (`megaton_punch`) | A huge body that crushes |
 
+## Hard difficulty
+
+An engine improvement, not in the original: the solo Difficulty's Hard level ([game](../apps/game.md#difficulty))
+sets the `enemy_difficulty` group of the battle rules, all neutral in the original ruleset (100 %, floor 0), so Normal
+and Easy play the original's numbers. It follows the hard level of the dw1horizon mod (MIT,
+`content/packs/game/rules/dw1horizon_license.txt`).
+
+- **Stats:** `difficultyStats` (`enemy_difficulty.hpp`) multiplies each enemy's HP, offense, defense, speed and brains
+  by their percent (rounded down; HP up to `hp_cap` 30000 and the others up to `stat_cap` 9999, or the enemy's own
+  value if it is higher); MP stays. `Battle::create` builds the enemy with them, keeping the share of HP it starts with, and
+  `startStats` keeps the enemy's own stats, which rewards and stat gains read.
+- **Late-game step:** an enemy of more than `late.from_hp` (3500) HP first gets up to `late.hp_percent` (150 %) HP, in a
+  straight line to `late.full_hp` (6500) and all of it from there; its floor rises with it to
+  `late.damage_floor_percent` (20 %).
+- **Floor:** an enemy's ordinary hit on the partner side does at least `damage_floor_percent` (15 %) of the same hit
+  against defense 0, rounded up (`withDamageFloor`), in Classic (`OriginalDamage::damage`, the same variance roll for
+  both) and Folder (`damageOf` of `defense.cpp`, hits the guard did not cover).
+- **Finishers:** an enemy finisher's power is multiplied by `finisher_power_percent` (150 %).
+- **Not touched:** versus, and fixed fights (`BattleSetup::scripted`: story bosses and the other set fights) unless
+  `fixed_fights` is true. Co-op scaling (`scaleEnemies`) multiplies the difficulty's stats, not the enemy's own.
+- A buff on a stat already above 999 no longer lowers it to the cap (`attack_hits.cpp`); in the original no enemy
+  reaches that, so nothing changes there.
+
+Balance probe (`difficulty_tests.cpp`, "hard balance probe", `--no-skip`): duels of the partner against one enemy, 40
+seeds each, every fighter with 9999 MP; in Classic the partner gets the Attack command, in Folder it orders its shot
+when it has the MP and its punch otherwise. Frames are battle frames (20 per second), averaged; a duel still going at
+frame 20000 is stopped and counts as lost. Without commands or items the late Classic fights are long, and the
+last Classic one on Hard only ends with the player's help, as in the mod.
+
+| Partner vs enemy (HP / other stats) | System | Normal: wins, frames, HP left | Hard: wins, frames, HP left |
+|---|---|---|---|
+| 1000/300 vs 1000/300 | Classic | 100 %, 2178, 698 | 100 %, 2546, 540 |
+| 1000/300 vs 1000/300 | Folder | 80 %, 423, 591 | 50 %, 454, 314 |
+| 1500/500 vs 1000/300 | Classic | 100 %, 2401, 1291 | 100 %, 2784, 1130 |
+| 1500/500 vs 1000/300 | Folder | 100 %, 244, 1424 | 100 %, 248, 1248 |
+| 8000/800 vs 4500/600 | Classic | 100 %, 12371, 6967 | 100 %, 17565, 5067 |
+| 8000/800 vs 4500/600 | Folder | 100 %, 488, 7530 | 100 %, 617, 6293 |
+| 9999/999 vs 6800/780 | Classic | 40 %, 19688, 3444 | 0 %, 20000, 0 |
+| 9999/999 vs 6800/780 | Folder | 100 %, 596, 9252 | 100 %, 952, 6939 |
+
+Tests: `difficulty_tests.cpp` (the original ruleset changes nothing, each stat and its caps, the late step, the
+floor's rounding and in both systems, fixed fights, a boss battle frame by frame against the original rules).
+
 ## Parity with the original
 
 Status: **Same** (does the same as the decomp), **Assumption** (the decomp is unclear; the most

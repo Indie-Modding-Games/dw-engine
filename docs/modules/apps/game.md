@@ -1115,6 +1115,28 @@ drawn that fraction of a tick after the last (see `docs/guides/remote-control.md
 | Fighters' animations between ticks | The body changes pose on each frame | `ClipTween`: the clip at the time between the last two ticks, one tick behind; a new or restarted clip from its start; a scene clip put on top without `follow` (the victory pose) is drawn with the player (`ClipTween::follows`) | `battle_glide_tests.cpp` ("a held fighter's clip is drawn between its last two ticks…", "a fighter's new clip…", "a clip played over a held fighter…"); captures | Optional improvement (`smooth_motion`) |
 | Hit sparks and status effects between frames | Redrawn on each frame | Those of the previous frame paired by slot and owner (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` ("the status visuals' counts…", "a hit spark and a cloud…") | Optional improvement (`smooth_motion`) |
 | The battle's logic with and without smooth motion | | Same sequence of ticks: the per-tick hash of the battle and of what it reads from the drawing is the same on and off | `battle_glide_tests.cpp` ("smooth motion changes only the drawing…") | Same |
+| Thrown item in battle | Drawn at each frame's place of its flight | `FieldScene::setFlyingItem` glides it with its own `PoseGlide`, one frame behind like the fighters | `battle_glide_tests.cpp` ("smooth motion: a thrown item glides along its flight…") | Optional improvement (`smooth_motion`) |
+| Damage numbers (battle and field) | Rise and fall once per frame | Drawn between the last two frames' heights (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` publishes them again on each tick between battle frames | `damage_numbers_tests.cpp` ("smooth motion: a number is drawn between…"), `field_numbers_tests.cpp` ("smooth motion: a field number…") | Optional improvement (`smooth_motion`) |
+| Field particles: dust clouds, sparks, healing | Redrawn on each frame | `FieldEffects::progress` gives the share of the frame drawn; a cloud or spark older than its first frame is drawn one frame behind, a healing particle fades from the previous counter's shade | `field_effects_tests.cpp` ("smooth motion: the field's effects…", "…a healing particle fades…") | Optional improvement (`smooth_motion`) |
+| Butterfly over a confused partner | Jumps between the circle's points | Drawn between its last two points, on the partner's glided place; it stands still when the field is paused | `field_effects_tests.cpp` ("smooth motion: the butterfly circles…") | Optional improvement (`smooth_motion`) |
+
+Horizon 0.0.11 (the dw1horizon mod) lists what it draws between frames at 60 images per second. Against dwe:
+
+| Element | dwe |
+|---|---|
+| Clock hand | Already smooth with or without the option: the interface slides it with a transition in real time (`transition: left`, the HUD style of each skin); the hand moves once per game minute |
+| Care bars | Already smooth with or without the option: their fill slides with a transition in real time (`transition: right`) |
+| Thrown items | Interpolated (new, above) |
+| Doors and lids | Not ported yet: `Field::turnMapObjectByScript` logs `TurnNotPorted`, so there is nothing to glide |
+| Snow | Already smooth: the weather moves the flakes with the real time of each image (`updateWeather`) |
+| Butterflies | Interpolated (new, above) |
+| Damage numbers | Interpolated, in battle and on the field (new, above) |
+| Particles | Battle sparks and status effects already interpolated; the field's clouds, sparks and healing particles now too (above) |
+| Gym training boxes | Not interpolated: they change once per frame as in the original |
+
+The logic stays at 20 frames per second (60 ticks): the new interpolations only read the logic's state and the
+loop's alpha; the battle's per-tick hash with the option on and off stays the same ("smooth motion changes only the
+drawing…"), and the extra publishes between battle frames change no battle value.
 
 ## Chibi style
 
@@ -2368,29 +2390,46 @@ in the Game tab of the pause menu's options and the title's, saved in the user's
 ## Difficulty
 
 An optional improvement, `normal` by default (the original's): the `difficulty` setting (row "Difficulty",
-values Normal and Easy, Game tab of the pause menu's options and the title's, saved in the user's
+values Normal, Easy and Hard, Game tab of the pause menu's options and the title's, saved in the user's
 settings). `RuleOptions` (`rule_options.hpp`) changes values of the game's ruleset with the same changes as the tuning
 panel (`RulesetStore::setValue`), so each system reads them like any rule; on going back to Normal each value goes back
 to its own, and after reloading or changing ruleset the changes are made again (a value the panel changed in between
 stays as the panel left it).
 
-What Easy changes is given by the ruleset's `difficulty` section (`rules/original/difficulty.yaml`, schema
+What Easy and Hard change is given by the ruleset's `difficulty` section (`rules/original/difficulty.yaml`, schema
 `ruleset_difficulty`): each level is a list of changes `{ section, path, value | percent }`, a new YAML value or a
 percentage of the ruleset's value, rounded down. A mod adjusts difficulty with its own section. The
 original ruleset:
 
-| What | Normal (original) | Easy |
-|---|---|---|
-| Damage the partner deals (hits, finishers, blocks; also in cups) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % |
-| Damage the partner takes | 100 % (`battle.damage.partner_taken_percent`) | 50 % |
-| Gains of each training session | 100 % (`training.gain_percent`) | 150 % |
-| Time to feed it before the care mistake | 90 minutes (`care.hunger.window_minutes`) | 180 minutes |
-| Part of the sickness probability that grows with the occasions | 5 (`care.sickness.tries_percent`) | 2 |
+| What | Normal (original) | Easy | Hard |
+|---|---|---|---|
+| Damage the partner deals (hits, finishers, blocks; also in cups) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % | 95 % |
+| Damage the partner takes | 100 % (`battle.damage.partner_taken_percent`) | 50 % | 100 % |
+| Enemies' HP, offense, brains, defense and speed | 100 % (`battle.enemy_difficulty.*_percent`) | 100 % | 110 %, 150 %, 150 %, 105 %, 115 % |
+| Power of the enemies' finishers | 100 % (`battle.enemy_difficulty.finisher_power_percent`) | 100 % | 150 % |
+| Least an enemy's hit does to the partner, as a share of the same hit against defense 0 | 0 % (`battle.enemy_difficulty.damage_floor_percent`) | 0 % | 15 % |
+| Late-game step: enemies of more than 3500 HP, in a straight line to 6500 | none (`battle.enemy_difficulty.late`) | none | up to 150 % HP and a floor up to 20 % |
+| Gains of each training session | 100 % (`training.gain_percent`) | 150 % | 100 % |
+| Time to feed it before the care mistake | 90 minutes (`care.hunger.window_minutes`) | 180 minutes | 90 minutes |
+| Part of the sickness probability that grows with the occasions | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 The two battle percentages and the training one are new ruleset values, at 100 in the original: the damage in
 `attack_hits.cpp` (`damageOf`) and the gains in `strategies.cpp` are multiplied by them (rounded down, with
 the usual damage limits). Tests: `rule_options_tests.cpp` (Easy's changes exist in the ruleset, are
 applied, are kept after reloading and are undone).
+
+Hard follows the hard level of the dw1horizon mod (MIT; its `docs/reference/hard-difficulty.md`), with its late-game
+step kept inside Hard only: Normal stays the original's. The enemies' numbers are applied where the battle builds
+them (`difficultyStats`, [battle](../game/battle.md#hard-difficulty)), in Classic and Folder battles and in cups, not
+in versus. Story bosses and other fixed fights stay as they are (`enemy_difficulty.fixed_fights: false`; the mod
+scales them too, which a mod gets with that flag). Rewards and stat gains are still read from the enemy's own
+stats.
+
+Hard and [co-op difficulty](#co-op-difficulty) are separate settings that add up: in co-op the host's Hard sets each
+enemy's base first and the co-op scaling multiplies that base by the number of helpers; a guest's own Difficulty
+does not count, as only the host's game runs the battles. Tests: `difficulty_tests.cpp` of the battle (each stat, the
+caps, the late step, the floor in Classic and Folder, fixed fights and bosses frame by frame, the original ruleset
+changing nothing) and `rule_options_tests.cpp` ("the game pack's hard makes the battle's enemies tougher…").
 
 ## Skip evolutions
 
@@ -2667,15 +2706,4 @@ does not cut the series for silence.
 | Abandoning and network failures | — (one console) | Messages by reason, timeouts of 10 s and 8 s, 30 s to open the route and rooms of 5 minutes | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Improvement (online) |
 | Versus demo | `VS_playDemo` only exists in the Japanese trial version | The title demo stays as it was, without network | — | Does not apply |
 | Arena loading | — (the original loads versus before its menu) | The versus screen opens without loading the arena (35 ms in Release; before, 1.7 s all at once). `VersusScreen` builds it while the players connect, one tick after the wait is seen (1.5 to 3 s in Release), and during the wait it loads the models of the other arenas, one per tick, so the battle does not wait for its own | — | Improvement (loading) |
-| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus_arena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not shared | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Same |
-| Entrance and banner | `vs_intro.c: VS__runIntro` (the cup's entrance: each fighter walks in with their data and their music), `vs_combat.c: VS__combatSetup` (the "BATTLE" banner without the anger marks, which bursts at 60 frames, sounds 0x16, 0x10 and 0x11, clip 0x21) | `VersusArena`: the cup's `MatchIntro` and `BattleIntro` with `skipAnger` and `burstAfter(60)`; while it is presented, the flow does not advance the lockstep (both machines wait the same) and accepting shortens the entrance | `vs_combat.c VS__combatSetup: a versus banner opens at once and bursts after 60`; the two-machine test | Same |
-| Music | `vs_scene.c: VS_loadVSAssets`: each arena's bank (30, 32, 31) and its entrance, battle, victory and defeat tracks | The versus's `SessionMusic` with the tracks of `tournament.yaml` (`music_font` per arena) | — | Same |
-| Battle HUD | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Measured in the capture `versus2-original-fight.png` | `ui/versus` (`#hud`) with the story's sprites (frame and icons of BI_IN, "FINISH!!", "PUSH", BTLCOMND, the cup's clock) and the clock's 2P piece; the commands with the versus names ("Auto", "Defensive"). Differences: the rival's strip points at its current command (the other's cursor does not travel over the network); the letters' flash on filling is not there and "!!" appears at once; the local side's "PUSH" box carries the finisher key instead of the square button; in a wide window each side stays at its edge at the original's distance, as in the story | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; the two-machine test (icons, pointed-at, name) | Same; Improvement (widescreen) |
-| Camera | `vs_combat.c: VS__tickBattle`: the cup's, which returns to the orbit as soon as nobody attacks or is sent flying | `MatchCamera` with `Kind::Versus` | `match_show_tests` | Same |
-| End of each battle | `vs_combat.c: VS__deinitializeCombat`; `vs_hud.c: VS_addResultModelScene`, `VS_tickResultModelScene` (1P2PWIN.TMD; DRAW with both fallen), TIME UP, the winner's pose 0x2a | `VersusArena`: `VersusWinLetters` or the draw letters, TIME UP with the cup's box, the winner's pose 140 frames and its track; the techniques' effects go on until they end (`vs_combat.c: VS__deinitializeCombat` continues with `VS_tickFrame`) and the scoreboard removes them; it is seen between battles, when the result is already settled on both machines | `match_show_tests` | Same |
-| Scoreboard between battles | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 and 16TAISEN; panels 0x5b7080 and 0x805b5b; the row comes out, flashes and returns; at the end the series winner's letters from frame 0x3c) | `VersusScoreShow` and `#score` of `ui/versus` with the sprites of STDDAT. Differences: the panels go at half opacity with the color doubled (over black they give the original's, and the 3D letters, which here end up under the UI, are seen through); "Win" and "Lose" and their numbers are text in the player's language (the original's text texture is not identified) | `vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides back and the next` | Same, with the differences noted |
-
-With direct UDP it was tested live with two games on the same machine: joining, choosing, orders from both sides and one
-leaving, which the other sees as "The other player left the series." With WebRTC the connection is tested with
-two real `RtcPeerLink`s and an in-memory signaling server (`dwe_net_tests`); the live test of two
-games waits for the server to be deployed.
+| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus_arena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh

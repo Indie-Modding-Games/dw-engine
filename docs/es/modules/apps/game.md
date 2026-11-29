@@ -1123,6 +1123,28 @@ dibuja esa fracción de tick después del último (ver `docs/guides/remote-contr
 | Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `battle_glide_tests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
 | Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
 | La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `battle_glide_tests.cpp` («smooth motion changes only the drawing…») | Igual |
+| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `FieldScene::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `battle_glide_tests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
+| Números de daño (combate y campo) | Suben y bajan una vez por fotograma | Dibujados entre las alturas de los dos últimos fotogramas (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` los vuelve a publicar en cada tick entre fotogramas del combate | `damage_numbers_tests.cpp` («smooth motion: a number is drawn between…»), `field_numbers_tests.cpp` («smooth motion: a field number…») | Mejora opcional (`smooth_motion`) |
+| Partículas del campo: nubes de polvo, chispas, curación | Redibujadas en cada fotograma | `FieldEffects::progress` da la parte del fotograma dibujada; una nube o chispa más vieja que su primer fotograma se dibuja un fotograma por detrás, una partícula de curación se funde desde el tono del contador anterior | `field_effects_tests.cpp` («smooth motion: the field's effects…», «…a healing particle fades…») | Mejora opcional (`smooth_motion`) |
+| Mariposa sobre un compañero confundido | Salta entre los puntos del círculo | Dibujada entre sus dos últimos puntos, sobre el sitio deslizado del compañero; se queda quieta con el campo en pausa | `field_effects_tests.cpp` («smooth motion: the butterfly circles…») | Mejora opcional (`smooth_motion`) |
+
+Horizon 0.0.11 (el mod dw1horizon) enumera lo que dibuja entre fotogramas a 60 imágenes por segundo. Frente a dwe:
+
+| Elemento | dwe |
+|---|---|
+| Aguja del reloj | Ya suave con o sin la opción: la interfaz la desliza con una transición en tiempo real (`transition: left`, el estilo del HUD de cada aspecto); la aguja se mueve una vez por minuto de juego |
+| Barras de cuidado | Ya suaves con o sin la opción: su relleno se desliza con una transición en tiempo real (`transition: right`) |
+| Objetos lanzados | Interpolados (nuevo, arriba) |
+| Puertas y tapas | Aún sin portar: `Field::turnMapObjectByScript` registra `TurnNotPorted`, así que no hay nada que deslizar |
+| Nieve | Ya suave: el clima mueve los copos con el tiempo real de cada imagen (`updateWeather`) |
+| Mariposas | Interpoladas (nuevo, arriba) |
+| Números de daño | Interpolados, en combate y en el campo (nuevo, arriba) |
+| Partículas | Chispas y efectos de estado del combate ya interpolados; las nubes, chispas y partículas de curación del campo ahora también (arriba) |
+| Cajas de entrenamiento del gimnasio | Sin interpolar: cambian una vez por fotograma como en el original |
+
+La lógica sigue a 20 fotogramas por segundo (60 ticks): las interpolaciones nuevas solo leen el estado de la lógica y el
+alfa del bucle; el hash por tick del combate con la opción encendida y apagada sigue igual («smooth motion changes only
+the drawing…»), y las publicaciones extra entre fotogramas del combate no cambian ningún valor del combate.
 
 ## Estilo chibi
 
@@ -2388,29 +2410,47 @@ en inglés, pestaña Juego de las opciones del menú de pausa y del título, gua
 ## Dificultad
 
 Mejora opcional, `normal` por defecto (el original): el ajuste `difficulty` (fila «Dificultad», «Difficulty» en inglés,
-valores Normal y Fácil, pestaña Juego de las opciones del menú de pausa y del título, guardado en los ajustes del
+valores Normal, Fácil y Difícil, pestaña Juego de las opciones del menú de pausa y del título, guardado en los ajustes del
 usuario). `RuleOptions` (`rule_options.hpp`) cambia valores del ruleset de la partida con los mismos cambios que el panel
 de ajuste (`RulesetStore::setValue`), así cada sistema los lee como cualquier regla; al volver a Normal cada valor vuelve
 al suyo, y tras recargar o cambiar de ruleset los cambios se hacen otra vez (un valor que el panel cambió entre medias se
 queda como lo dejó el panel).
 
-Qué cambia Fácil lo dice la sección `difficulty` del ruleset (`rules/original/difficulty.yaml`, esquema
+Qué cambian Fácil y Difícil lo dice la sección `difficulty` del ruleset (`rules/original/difficulty.yaml`, esquema
 `ruleset_difficulty`): cada nivel es una lista de cambios `{ section, path, value | percent }`, un valor YAML nuevo o un
 tanto por ciento del valor del ruleset, redondeado hacia abajo. Un mod ajusta la dificultad con su propia sección. El
 ruleset original:
 
-| Qué | Normal (original) | Fácil |
-|---|---|---|
-| Daño que hace el compañero (golpes, remates, bloqueos; también en copas) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % |
-| Daño que recibe el compañero | 100 % (`battle.damage.partner_taken_percent`) | 50 % |
-| Ganancias de cada sesión de entrenamiento | 100 % (`training.gain_percent`) | 150 % |
-| Tiempo para darle de comer antes del error de cuidado | 90 minutos (`care.hunger.window_minutes`) | 180 minutos |
-| Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 |
+| Qué | Normal (original) | Fácil | Difícil |
+|---|---|---|---|
+| Daño que hace el compañero (golpes, remates, bloqueos; también en copas) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % | 95 % |
+| Daño que recibe el compañero | 100 % (`battle.damage.partner_taken_percent`) | 50 % | 100 % |
+| PV, ataque, inteligencia, defensa y velocidad de los enemigos | 100 % (`battle.enemy_difficulty.*_percent`) | 100 % | 110 %, 150 %, 150 %, 105 %, 115 % |
+| Potencia de los remates de los enemigos | 100 % (`battle.enemy_difficulty.finisher_power_percent`) | 100 % | 150 % |
+| Lo mínimo que hace un golpe enemigo al compañero, como parte del mismo golpe contra defensa 0 | 0 % (`battle.enemy_difficulty.damage_floor_percent`) | 0 % | 15 % |
+| Escalón de final de juego: enemigos de más de 3500 PV, en línea recta hasta 6500 | ninguno (`battle.enemy_difficulty.late`) | ninguno | hasta 150 % de PV y un mínimo de hasta 20 % |
+| Ganancias de cada sesión de entrenamiento | 100 % (`training.gain_percent`) | 150 % | 100 % |
+| Tiempo para darle de comer antes del error de cuidado | 90 minutos (`care.hunger.window_minutes`) | 180 minutos | 90 minutos |
+| Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 Los dos porcentajes de combate y el de entrenamiento son valores nuevos del ruleset, a 100 en el original: el daño de
 `attack_hits.cpp` (`damageOf`) y las ganancias de `strategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
+
+Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `docs/reference/hard-difficulty.md`), con su escalón de
+final de juego solo dentro de Difícil: Normal sigue siendo el original. Los números de los enemigos se aplican donde el
+combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-dificil)), en combates Clásico y Carpeta
+y en copas, no en versus. Los jefes de la historia y los demás combates fijos se quedan como están
+(`enemy_difficulty.fixed_fights: false`; el mod también los escala, y un mod lo consigue con esa marca). Las
+recompensas y las ganancias de estadísticas se siguen leyendo de las estadísticas propias del enemigo.
+
+Difícil y la [dificultad cooperativa](#dificultad-cooperativa) son ajustes separados que se suman: en cooperativo el
+Difícil del anfitrión fija primero la base de cada enemigo y el escalado cooperativo multiplica esa base según los
+ayudantes; la Dificultad de un invitado no cuenta, porque solo la partida del anfitrión corre los combates. Pruebas:
+`difficulty_tests.cpp` del combate (cada estadística, los topes, el escalón tardío, el mínimo en Clásico y Carpeta,
+combates fijos y jefes fotograma a fotograma, el ruleset original sin cambios) y `rule_options_tests.cpp` («the game
+pack's hard makes the battle's enemies tougher…»).
 
 ## Saltar evoluciones
 
@@ -2703,9 +2743,4 @@ no cortan la serie por silencio.
 | HUD del combate | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Medido en la captura `versus2-original-fight.png` | `ui/versus` (`#hud`) con los sprites de la historia (marco y iconos de BI_IN, «FINISH!!», «PUSH», BTLCOMND, el reloj de la copa) y la pieza 2P del reloj; las órdenes con los nombres del versus («Auto», «A la defensiva»). Diferencias: la tira del rival señala su orden actual (el cursor del otro no viaja por la red); el destello de las letras al llenarse no está y «!!» sale a la vez; el cuadro «PUSH» del lado local lleva la tecla del remate en vez del botón cuadrado; en una ventana ancha cada lado se queda en su borde a la distancia del original, como en la historia | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; el test de las dos máquinas (iconos, señalada, nombre) | Igual; Mejora (pantalla ancha) |
 | Cámara | `vs_combat.c: VS__tickBattle`: la de la copa, que vuelve a la órbita en cuanto nadie ataca ni sale despedido | `MatchCamera` con `Kind::Versus` | `match_show_tests` | Igual |
 | Final de cada combate | `vs_combat.c: VS__deinitializeCombat`; `vs_hud.c: VS_addResultModelScene`, `VS_tickResultModelScene` (1P2PWIN.TMD; DRAW con los dos caídos), TIME UP, la pose 0x2a del ganador | `VersusArena`: `VersusWinLetters` o las letras de empate, TIME UP con la caja de la copa, la pose del ganador 140 frames y su pista; los efectos de las técnicas siguen hasta acabar (`vs_combat.c: VS__deinitializeCombat` sigue con `VS_tickFrame`) y el marcador los quita; se ve entre combates, cuando el resultado ya está asentado en las dos máquinas | `match_show_tests` | Igual |
-| Marcador entre combates | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 y 16TAISEN; paneles 0x5b7080 y 0x805b5b; la fila sale, destella y vuelve; al final las letras del ganador de la serie desde el frame 0x3c) | `VersusScoreShow` y `#score` de `ui/versus` con los sprites de STDDAT. Diferencias: los paneles van a media opacidad con el color doblado (sobre el negro dan el del original, y las letras 3D, que aquí quedan debajo de la UI, se ven a través); «Win» y «Lose» y sus cifras son texto en el idioma del jugador (la textura de textos del original no está identificada) | `vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides back and the next` | Igual, con las diferencias anotadas |
-
-Con UDP directo se probó en vivo con dos juegos en la misma máquina: unirse, elegir, órdenes de los dos lados y el
-abandono de uno, que el otro ve como «El otro jugador ha abandonado la serie». Con WebRTC la conexión se prueba con
-dos `RtcPeerLink` de verdad y un servidor de señalización en memoria (`dwe_net_tests`); la prueba en vivo de dos
-juegos espera a que el servidor esté desplegado.
+| Marcador entre combates | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 y 16TAISEN; paneles 0x5b7080 y 0x805b5b; la fil

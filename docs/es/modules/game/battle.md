@@ -222,6 +222,52 @@ técnica final.
 | Master Tyrannomon (`tirs`) | Prominence Beam (`prominence_beam`) | El maestro del aliento de fuego |
 | Brachiomon (`brak`) | Megaton Punch (`megaton_punch`) | Un cuerpo enorme que aplasta |
 
+## Dificultad difícil
+
+Mejora del motor, no está en el original: el nivel Difícil de la Dificultad de un jugador
+([juego](../apps/game.md#dificultad)) fija el grupo `enemy_difficulty` de las reglas de combate, neutro en el ruleset
+original (100 %, mínimo 0), así que Normal y Fácil juegan con los números del original. Sigue el nivel difícil del mod
+dw1horizon (MIT, `content/packs/game/rules/dw1horizon_license.txt`).
+
+- **Estadísticas:** `difficultyStats` (`enemy_difficulty.hpp`) multiplica los PV, el ataque, la defensa, la velocidad y
+  la inteligencia de cada enemigo por su porcentaje (redondeo hacia abajo; PV hasta `hp_cap` 30000, el resto hasta
+  `stat_cap` 9999, o el valor del enemigo si es mayor); los PM no cambian. `Battle::create` construye el enemigo con
+  ellas, conservando la parte de PV con la que empieza, y `startStats` guarda las estadísticas propias del enemigo, que
+  son las que leen las recompensas y las ganancias de estadísticas.
+- **Escalón de final de juego:** un enemigo de más de `late.from_hp` (3500) PV recibe primero hasta `late.hp_percent`
+  (150 %) de PV, en línea recta hasta `late.full_hp` (6500) y entero desde ahí; su mínimo sube con él hasta
+  `late.damage_floor_percent` (20 %).
+- **Mínimo:** un golpe normal de un enemigo al lado del compañero hace al menos `damage_floor_percent` (15 %) del mismo
+  golpe contra defensa 0, redondeado hacia arriba (`withDamageFloor`), en Clásico (`OriginalDamage::damage`, con la
+  misma tirada de variación para los dos) y en Carpeta (`damageOf` de `defense.cpp`, golpes que la guardia no cubrió).
+- **Remates:** la potencia del remate de un enemigo se multiplica por `finisher_power_percent` (150 %).
+- **Sin cambios:** el versus y los combates fijos (`BattleSetup::scripted`: jefes de la historia y demás combates
+  fijados) salvo con `fixed_fights` a true. El escalado cooperativo (`scaleEnemies`) multiplica las estadísticas de la
+  dificultad, no las propias del enemigo.
+- Una mejora sobre una estadística que ya pasa de 999 ya no la baja al tope (`attack_hits.cpp`); en el original ningún
+  enemigo llega ahí, así que allí no cambia nada.
+
+Sonda de equilibrio (`difficulty_tests.cpp`, «hard balance probe», `--no-skip`): duelos del compañero contra un
+enemigo, 40 semillas cada uno, todos los luchadores con 9999 PM; en Clásico el compañero recibe la orden Atacar, en
+Carpeta ordena su disparo cuando tiene los PM y si no su puñetazo. Los fotogramas son del combate (20 por segundo), de
+media; un duelo que sigue en el fotograma 20000 se para y cuenta como perdido. Sin órdenes ni objetos los combates
+tardíos en Clásico son largos, y el último en Difícil solo se acaba con ayuda del jugador, como en el mod.
+
+| Compañero contra enemigo (PV / resto de estadísticas) | Sistema | Normal: victorias, fotogramas, PV restantes | Difícil: victorias, fotogramas, PV restantes |
+|---|---|---|---|
+| 1000/300 vs 1000/300 | Clásico | 100 %, 2178, 698 | 100 %, 2546, 540 |
+| 1000/300 vs 1000/300 | Carpeta | 80 %, 423, 591 | 50 %, 454, 314 |
+| 1500/500 vs 1000/300 | Clásico | 100 %, 2401, 1291 | 100 %, 2784, 1130 |
+| 1500/500 vs 1000/300 | Carpeta | 100 %, 244, 1424 | 100 %, 248, 1248 |
+| 8000/800 vs 4500/600 | Clásico | 100 %, 12371, 6967 | 100 %, 17565, 5067 |
+| 8000/800 vs 4500/600 | Carpeta | 100 %, 488, 7530 | 100 %, 617, 6293 |
+| 9999/999 vs 6800/780 | Clásico | 40 %, 19688, 3444 | 0 %, 20000, 0 |
+| 9999/999 vs 6800/780 | Carpeta | 100 %, 596, 9252 | 100 %, 952, 6939 |
+
+Pruebas: `difficulty_tests.cpp` (el ruleset original no cambia nada, cada estadística y sus topes, el escalón tardío,
+el redondeo del mínimo y en los dos sistemas, combates fijos, un combate de jefe fotograma a fotograma contra las reglas
+originales).
+
 ## Paridad con el original
 
 Estado: **Igual** (hace lo mismo que el decomp), **Suposición** (el decomp no lo deja claro; se eligió lo más
