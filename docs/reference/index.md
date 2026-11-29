@@ -37,6 +37,7 @@ One file per system (`care.md`, `evolution.md`, `battle.md`…) with these secti
 | [Inventory](inventory.md) | Bag, money, item use and their effects, shops, losses when falling in combat |
 | [Fishing](fishing.md) | Rod, bait, casting, bite, line tension, catches and the sea serpent |
 | [Field](field.md) | Player movement, grid collision, triggers and warps, partner following and the phase 2 route |
+| [Poop cleanup](poop-care.md) | The engine's poop cleanup: the bag and scoop, the trash bins and their maps, the carer score, levels, prizes, streaks, achievements and the File City residents' praise |
 | [Shop job](shop-job.md) | Monochromon's job at the canyon shop: the original and the engine's improved version (customer lineup, haggling, pay and bonus) |
 | [Scripts](scripts.md) | The event script machine: execution model, state, entry points, each disc command, `IF`, combat, `call_routine` routines and the shape of the control flow |
 

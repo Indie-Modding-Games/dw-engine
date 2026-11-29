@@ -35,6 +35,7 @@ options:
   rare_items: false
   free_exploration: false
   extra_toilets: false
+  poop_cleanup: false
   choose_egg_after_lives_lost: false
 ```
 

@@ -222,6 +222,19 @@ Pruebas: «an extra toilet's booth is solid and its front takes the toilet trigg
 on 2 x 2 cells and its trigger strip is in front» y «the game pack's field data is valid», que además carga cada
 modelo (`rules_tests.cpp`).
 
+### Recogida de cacas
+
+Una mejora opcional, activa por defecto (el modo Clásico la apaga). El ajuste `poop_cleanup` (fila «Recoger cacas»,
+"Poop cleanup" en inglés, pestaña Juego, guardado en los ajustes del usuario) enciende o apaga
+`session::PoopCareAdapter`; apagada no dibuja, no retiene y no dice nada, y el juego es el original. `FieldCare`
+(`field_care.hpp`) la lleva en el campo: el aviso de Recoger junto a una caca (con el kit) y el de Tirar junto a una
+caneca (con la bolsita no vacía), el agacharse con el clip de recoger del ruleset, las canecas de `field/trash_bins.yaml`
+dibujadas con `setProps` (modelo `props/trash_bin`) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
+que se cruzan y los ajustes `poop_care.*` del espacio `carer` de la API de interfaz (pantallas `care_hud` y
+`care_achievements`). La recogida de un invitado en cooperativo espera la respuesta del anfitrión
+(`FieldPileShare::scoop`). Las reglas, los mapas de las canecas y los premios están en
+[Recogida de cacas](../../reference/poop-care.md); el modelo es [`game/carer`](../game/carer.md).
+
 ### Zona del evento de Angemon
 
 Una mejora opcional, activa por defecto, pedida por un tester. En el original, el evento de Angemon en la planta baja

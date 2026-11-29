@@ -222,6 +222,18 @@ Tests: "an extra toilet's booth is solid and its front takes the toilet trigger 
 on 2 x 2 cells and its trigger strip is in front" and "the game pack's field data is valid", which also loads each
 model (`rules_tests.cpp`).
 
+### Poop cleanup
+
+An optional improvement, on by default (the Classic mode turns it off). The `poop_cleanup` setting (row "Poop cleanup",
+"Recoger cacas" in Spanish, Game tab, saved in the user's settings) turns `session::PoopCareAdapter` on or off; off, it
+draws, holds and says nothing and the game is the original's. `FieldCare` (`field_care.hpp`) runs it on the field: the
+scoop prompt next to a pile (with the kit) and the throw prompt next to a bin (with the bag not empty), the crouch on the
+ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (model `props/trash_bin`) and made solid
+on each map entry, the recruited File City residents met, and the `poop_care.*` settings of the UI API's `carer`
+namespace (screens `care_hud` and `care_achievements`). A co-op guest's scoop waits for the host's answer
+(`FieldPileShare::scoop`). The rules, the bins' maps and the prizes are in [Poop cleanup](../../reference/poop-care.md);
+the model is [`game/carer`](../game/carer.md).
+
 ### Angemon's event zone
 
 An optional improvement, on by default, asked for by a tester. In the original, Angemon's event on the Ice Sanctuary's
