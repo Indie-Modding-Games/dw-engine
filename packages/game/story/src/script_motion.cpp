@@ -97,10 +97,19 @@ glm::vec3 worldAxis(std::int64_t axis) {
 }
 
 // Whether a coordinate moving by `step` reached `target`, as tickEntityMoveTo tests it: a step
-// down ends at or below the target, any other at or above (tamer.c:1150-1170).
+// down ends at or below the target, a step up at or above (tamer.c:1150-1170). A zero step is
+// there at once: the original tests it as a step up, so an axis short of its target by less than
+// the frame count never got there and the script waited for ever.
 bool reached(float value, float target, float step) {
+  if (step == 0.0F) {
+    return true;
+  }
   return step < 0.0F ? value <= target : value >= target;
 }
+
+// How many of the original's frames a partner's scripted walk may take before it is put on its
+// point: a walk that never gets there would hold the script for ever.
+constexpr std::int64_t PartnerWalkFrames = 600;
 
 // The yaw `turn` closer to `wanted`, the short way (overworld.c: getRotationDifference,
 // rotateEntity); nothing once it gets there.
@@ -487,6 +496,15 @@ bool ScriptMotion::tick(std::int64_t character, Walk& move) {
   const bool onCell = assets::originalCellAt(position) == assets::originalCellAt(*point);
   const bool touching = move.target && move.stepped && actors_->wouldTouchCharacter(character);
   if (onCell || touching) {
+    actors_->drive(character, {}, Glide::Walk);
+    return true;
+  }
+  if (character == PartnerScriptId && ++move.frames > PartnerWalkFrames) {
+    core::logWarning("{}",
+                     messages::formatMessage(messages::PartnerWalkTimedOut, PartnerWalkFrames));
+    if (!move.target) {
+      actors_->place(character, glm::vec3{point->x, position.y, point->z});
+    }
     actors_->drive(character, {}, Glide::Walk);
     return true;
   }

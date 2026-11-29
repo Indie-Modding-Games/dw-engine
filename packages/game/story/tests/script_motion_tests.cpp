@@ -4,6 +4,7 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <numbers>
 #include <utility>
@@ -378,4 +379,113 @@ TEST_CASE("the camera's pan to the player starts where the player stands and hol
   motion.scriptFrame();
   CHECK_FALSE(motion.cameraMoving());
   CHECK(floor.pans.size() == 1);
+}
+
+TEST_CASE("a move to a point whose step rounds to zero on the way up still ends") {
+  // Meteormon leaving (script 82, screen 86) starts its move again each time it looks round: less
+  // than its frame count from the point, the whole-unit step is 0 and tickEntityMoveTo tests a 0
+  // step as a step up, so an axis short of the point never got there and the script hung.
+  constexpr std::int64_t Walker = 10;
+  Floor floor;
+  floor.actors[Walker] = {.slot = 7, .position = {-4570.0F, 0.0F, -60.0F}};
+  ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds}};
+  motion.moveTo(Walker, -4562, 41, 20);
+  const auto done = motion.waitFor(Walker);
+  for (int frame = 0; frame < 10 && !done(); ++frame) {
+    motion.scriptFrame();
+    floor.step();
+  }
+  REQUIRE(done());
+  CHECK(floor.actors[Walker].velocity == glm::vec3{0.0F});
+
+  floor.actors[Walker].position = {-4570.0F, 0.0F, 0.0F};
+  motion.moveToAxis(Walker, -4562, 0, 20);
+  const auto alongAxis = motion.waitFor(Walker);
+  for (int frame = 0; frame < 10 && !alongAxis(); ++frame) {
+    motion.scriptFrame();
+    floor.step();
+  }
+  REQUIRE(alongAxis());
+}
+
+TEST_CASE("a turn to a character exactly behind picks a way and ends") {
+  // rotateEntity chose neither way on an exact half turn, so a scripted look never ended in the
+  // original. The engine's turn takes the remainder's sign, which is never zero there.
+  Floor floor;
+  floor.actors[PlayerScriptId] = {.slot = 0, .position = {0.0F, 0.0F, 0.0F}};
+  floor.actors[Vegiemon] = {.slot = 3, .position = {0.0F, 0.0F, 500.0F}};
+  const float facingAway =
+      std::remainder(dwe::assets::yawOfDirection({0.0F, 0.0F, 500.0F}) + std::numbers::pi_v<float>,
+                     2.0F * std::numbers::pi_v<float>);
+  floor.actors[PlayerScriptId].yaw = facingAway;
+  ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds,
+                                         .lookTurnPerFrame = std::numbers::pi_v<float> / 8.0F}};
+  motion.lookAt(PlayerScriptId, Vegiemon);
+  const auto done = motion.waitFor(PlayerScriptId);
+  for (int frame = 0; frame < 30 && !done(); ++frame) {
+    motion.scriptFrame();
+  }
+  REQUIRE(done());
+  CHECK(floor.actors[PlayerScriptId].yaw ==
+        doctest::Approx(dwe::assets::yawOfDirection({0.0F, 0.0F, 500.0F})));
+}
+
+TEST_CASE("the player's walks to points by a cell's edge end from every side") {
+  // dw1horizon's simulation of the original found walks that turn in place for ever at Freezeland,
+  // Lava Cave, Leomon's cave, Native Forest, Toy Mansion and File City (and the scripts hold 53
+  // such points); the engine ends a walk that would step past its point on the point. Those six,
+  // then a sweep of a whole cell, walking (20 units a frame) and running (50).
+  std::vector<std::pair<std::int64_t, std::int64_t>> points{
+      {93, -1700}, {-1210, -193}, {-1878, 2900}, {-1115, -1503}, {-996, 694}, {2594, 630}};
+  for (std::int64_t x = 300; x < 400; x += 7) {
+    for (std::int64_t z = 300; z < 400; z += 7) {
+      points.emplace_back(x, z);
+    }
+  }
+  for (const auto& [x, z] : points) {
+    const glm::vec3 point{static_cast<float>(x), 0.0F, static_cast<float>(-z)};
+    for (const float speed : {600.0F, 1500.0F}) {
+      for (int side = 0; side < 16; ++side) {
+        const float angle = static_cast<float>(side) * std::numbers::pi_v<float> / 8.0F;
+        Floor floor;
+        floor.speed = speed;
+        floor.actors[PlayerScriptId] = {
+            .slot = 0,
+            .position = point + glm::vec3{std::cos(angle), 0.0F, std::sin(angle)} * 330.0F};
+        ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds}};
+        motion.walkTo(PlayerScriptId, x, z, speed > 1000.0F ? 1 : 0);
+        const auto done = motion.waitFor(PlayerScriptId);
+        for (int frame = 0; frame < 60 && !done(); ++frame) {
+          motion.scriptFrame();
+          floor.step();
+        }
+        CAPTURE(x);
+        CAPTURE(z);
+        CAPTURE(speed);
+        CAPTURE(side);
+        REQUIRE(done());
+      }
+    }
+  }
+}
+
+TEST_CASE("a partner's walk that never gets there ends on its point after 600 frames") {
+  // tickEntityWalkTo has no limit: a partner whose walk clip does not carry it, or that never
+  // enters the point's cell, held the script for ever (dw1horizon bounds it the same way).
+  using dwe::game::story::PartnerScriptId;
+  Floor floor;
+  floor.speed = 0.0F;
+  floor.actors[PartnerScriptId] = {.slot = 1, .position = {0.0F, 0.0F, 0.0F}};
+  ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds}};
+  motion.walkTo(PartnerScriptId, 1000, -1000, 0);
+  const auto done = motion.waitFor(PartnerScriptId);
+  int frame = 0;
+  for (; frame < 700 && !done(); ++frame) {
+    motion.scriptFrame();
+    floor.step();
+  }
+  REQUIRE(done());
+  CHECK(frame == 601);
+  CHECK(floor.actors[PartnerScriptId].position.x == doctest::Approx(1000.0F));
+  CHECK(floor.actors[PartnerScriptId].position.z == doctest::Approx(1000.0F));
 }

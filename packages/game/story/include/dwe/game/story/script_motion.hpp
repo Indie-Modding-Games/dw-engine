@@ -164,6 +164,7 @@ private:
     // Whether a frame of the walk went by. On the first the walk's clip has just started, with no
     // momentum (anim.c: startAnimation), so entityCheckCollision steps nowhere and meets nobody.
     bool stepped = false;
+    std::int64_t frames = 0;
   };
   struct MoveTo {
     std::optional<std::int64_t> target;
