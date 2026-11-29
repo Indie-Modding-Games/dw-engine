@@ -1808,7 +1808,7 @@ local function entry_by_id(id)
   return nil
 end
 
-local slot_parts = { "label", "value", "less", "more", "bar", "fill" }
+local slot_parts = { "label", "value", "less", "more", "bar", "fill", "cell" }
 
 local function bind_slots(document)
   if slots ~= nil then
@@ -2497,8 +2497,50 @@ function on_hide(document)
   ui.report("pause_menu.medal", -1)
 end
 
+-- The toggles', lists' and info rows' values share one column (#453): every cell is as wide as the
+-- tab's widest value, so a long text in one language moves no other row.
+local value_column = nil
+
+local function in_value_column(parts)
+  if parts.row:has_class("hidden") then
+    return false
+  end
+  for _, kind in ipairs({ "toggle", "list", "info" }) do
+    if parts.row:has_class("kind-" .. kind) then
+      return true
+    end
+  end
+  return false
+end
+
+local function align_option_values()
+  if slots == nil or current ~= "options" then
+    return
+  end
+  local widest = 0
+  for _, parts in ipairs(slots) do
+    if in_value_column(parts) then
+      local _, _, width = parts.value:rect()
+      widest = math.max(widest, math.ceil(width or 0))
+    end
+  end
+  local column = option_tab .. ":" .. widest
+  if widest == 0 or column == value_column then
+    return
+  end
+  value_column = column
+  for _, parts in ipairs(slots) do
+    if in_value_column(parts) then
+      parts.cell:set_property("min-width", widest .. "dp")
+    else
+      parts.cell:remove_property("min-width")
+    end
+  end
+end
+
 function on_tick(document, seconds)
   send_portraits(document)
+  align_option_values()
   fit_text.tick()
   original_box.tick(document, seconds)
   panel_enter.tick(document)

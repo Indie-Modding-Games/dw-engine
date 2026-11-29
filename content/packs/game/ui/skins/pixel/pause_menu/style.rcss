@@ -292,11 +292,13 @@
 	color: #efc63c;
 }
 
+#page-options .option .cell { min-width: 250dp; }
+#page-options .option.kind-range .cell { min-width: 0; }
+
 #page-options .option.kind-toggle .value {
 	min-width: 84dp;
 	width: 84dp;
 	height: 30dp;
-	margin-right: 36dp;
 	padding: 0;
 	box-sizing: border-box;
 	border: 3dp #4a5a64;

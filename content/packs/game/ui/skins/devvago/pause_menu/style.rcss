@@ -118,6 +118,7 @@
 	#panel.on-options { width: 916dp; margin-left: -470dp; }
 	.tab-key { display: none; }
 	#page-options .option .value { min-width: 200dp; }
+	#page-options .option .cell { min-width: 200dp; }
 }
 /* Over the title the page covers the title's picture: a darker box keeps the rows readable. */
 #panel.on-options.at-title { background-color: #2d3840e8; }
@@ -145,7 +146,9 @@
 #page-options .option .label { flex: 1 1 auto; overflow: hidden; }
 #page-options .option .control { display: flex; align-items: center; }
 #page-options .option .value { float: none; min-width: 240dp; text-align: center; }
-#page-options .option.kind-toggle .value { min-width: 78dp; height: 24dp; margin-right: 36dp; padding: 0 6dp; border: 3dp #4a5a64; line-height: 24dp; color: #b2b2b2; }
+#page-options .option .cell { min-width: 240dp; }
+#page-options .option.kind-range .cell { min-width: 0; }
+#page-options .option.kind-toggle .value { min-width: 78dp; height: 24dp; padding: 0 6dp; border: 3dp #4a5a64; line-height: 24dp; color: #b2b2b2; }
 #page-options .option.kind-toggle .value.on { border-color: #90d9fa; color: #fff371; }
 #page-options .option .arrow { width: 36dp; height: 30dp; image-color: #90d9fa; }
 #page-options .option .arrow.less { decorator: image(battle-up-arrow scale-none center center); transform: rotate(-90deg); }

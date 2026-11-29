@@ -1910,7 +1910,9 @@ original, on the first line of the box), with their description in the box below
 "Save" and from there wraps around to "Back".
 
 How each value looks: a yes/no is a pill ("Yes" lit, "No" off); a list goes between arrows
-(‹ Keyboard/pad ›) and the two volumes are a bar from 0 to 10 with its number. Below the list, a box describes
+(‹ Keyboard/pad ›) and the two volumes are a bar from 0 to 10 with its number. The yes/no pills and the lists share
+one value column on every tab, skin and language: each value sits centred in a cell as wide as the tab's widest value,
+and a pill keeps the room of the arrows it does not show. Below the list, a box describes
 the focused row in one or two lines (`pause_menu.help.<row>`, in es and en) with a tag: "As the original"
 while the value is the original's and "Improvement" if not (the volumes and the options the original lacks are
 always "Improvement"); display, sync, scale and language carry no tag.

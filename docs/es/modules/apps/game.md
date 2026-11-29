@@ -1924,7 +1924,9 @@ original, en la primera línea del recuadro), con su descripción en el recuadro
 «Guardar» y desde ahí da la vuelta a «Volver».
 
 Cómo se ve cada valor: un sí/no es una píldora («Sí» encendida, «No» apagada); una lista va entre flechas
-(‹ Teclado/mando ›) y los dos volúmenes son una barra de 0 a 10 con su número. Debajo de la lista, un recuadro describe
+(‹ Teclado/mando ›) y los dos volúmenes son una barra de 0 a 10 con su número. Las píldoras de sí/no y las listas
+comparten una columna de valores en cada pestaña, skin e idioma: cada valor va centrado en una celda tan ancha como el
+valor más ancho de la pestaña, y una píldora guarda el sitio de las flechas que no muestra. Debajo de la lista, un recuadro describe
 la fila con foco en una o dos líneas (`pause_menu.help.<fila>`, en es y en) con una etiqueta: «Como el original»
 mientras el valor es el del original y «Mejora» si no (los volúmenes y las opciones que el original no tiene son
 siempre «Mejora»); pantalla, sincronía, escala e idioma no llevan etiqueta.

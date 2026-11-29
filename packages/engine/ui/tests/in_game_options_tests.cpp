@@ -12,10 +12,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -1042,6 +1044,44 @@ TEST_CASE("the options page fits the window at large UI scales, over the title a
             CHECK(box.bottom <= static_cast<float>(window.height) + 0.5F);
           }
         }
+      }
+    }
+  }
+}
+
+TEST_CASE("toggles and lists show their values in one column, in every skin and language (#453)") {
+  // The tester's report: the list values sat centred between their arrows and the yes/no boxes
+  // further right, so the two kinds of rows did not line up.
+  for (const std::string_view language : {"en", "es", "de", "fr", "pt", "ru", "ja", "ko", "zh"}) {
+    for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+      CAPTURE(language);
+      CAPTURE(skin);
+      Screen screen{"pause_menu", language};
+      screen.skin(skin);
+      openOnOptions(screen);
+      for (const Tab& tab : Tabs) {
+        showTab(screen, tab.id);
+        screen.frames(3);
+        std::optional<float> column;
+        for (const std::string_view row : tab.rows) {
+          const std::string id{row};
+          if (!screen.ui->elementShown(Menu, id) ||
+              (!screen.ui->elementHasClass(Menu, id, "kind-toggle") &&
+               !screen.ui->elementHasClass(Menu, id, "kind-list"))) {
+            continue;
+          }
+          CAPTURE(row);
+          const auto value = screen.ui->elementRect(Menu, id + "-value");
+          REQUIRE(value.has_value());
+          const float centre = (value->left + value->right) / 2.0F;
+          if (!column) {
+            column = centre;
+          }
+          CAPTURE(centre);
+          CAPTURE(*column);
+          CHECK(std::abs(centre - *column) <= 2.0F);
+        }
+        CHECK(column.has_value());
       }
     }
   }
