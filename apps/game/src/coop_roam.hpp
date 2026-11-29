@@ -16,6 +16,7 @@ namespace dwe::app {
 struct CoopWhere {
   game::coop::PlayerId id = game::coop::HostPlayerId;
   std::string mapId;
+  bool fighting = false;
 
   friend bool operator==(const CoopWhere&, const CoopWhere&) = default;
 };

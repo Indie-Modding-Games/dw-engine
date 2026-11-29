@@ -62,6 +62,8 @@ void CoopGameplayBridge::poll(net::Millis now) {
       (void)snapshotWatch_.observe(snapshot->worldTick);
       lastSnapshot_ = now;
       (void)snapshots_.push(*snapshot, now);
+    } else if (const auto* players = std::get_if<game::coop::MapPlayers>(&*message)) {
+      mapPlayers_.receive(players->mapId, players->players, now);
     } else if (std::holds_alternative<game::coop::SyncWatch>(*message) ||
                std::holds_alternative<game::coop::SyncReport>(*message)) {
       sync_.push_back(std::move(*message));
@@ -81,6 +83,7 @@ void CoopGameplayBridge::poll(net::Millis now) {
                std::holds_alternative<game::coop::WorldAsk>(*message) ||
                std::holds_alternative<game::coop::WorldChange>(*message) ||
                std::holds_alternative<game::coop::WorldSync>(*message) ||
+               std::holds_alternative<game::coop::MapEdits>(*message) ||
                std::holds_alternative<game::coop::GroundItems>(*message) ||
                std::holds_alternative<game::coop::ItemClaim>(*message) ||
                std::holds_alternative<game::coop::ClaimAnswer>(*message) ||

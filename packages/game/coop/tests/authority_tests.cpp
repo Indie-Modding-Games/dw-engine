@@ -431,3 +431,16 @@ TEST_CASE("the roster moves on when the host changes map") {
   CHECK(authority.revision() != before);
   CHECK(authority.roster().players[0].mapId == "mayo02");
 }
+
+TEST_CASE("the roster says who fights, and moves on only when that changes (#450)") {
+  WorldAuthority authority = sessionWithGuest();
+  const std::uint32_t before = authority.revision();
+  authority.setFighting(GuestPlayerId, false);
+  CHECK(authority.revision() == before);
+  authority.setFighting(GuestPlayerId, true);
+  CHECK(authority.revision() != before);
+  CHECK(authority.roster().players[1].fighting);
+  CHECK_FALSE(authority.roster().players[0].fighting);
+  authority.setFighting(9, true);
+  CHECK(authority.roster().players.size() == 2);
+}

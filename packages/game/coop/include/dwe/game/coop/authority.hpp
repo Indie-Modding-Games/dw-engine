@@ -41,6 +41,8 @@ struct PlayerRecord {
   net::Millis acceptedAt{0};
   // States refused since the newest one taken: past a few, the host corrects the player.
   std::uint32_t refusedInRow = 0;
+  // Its partner fights (the roster tells everyone, #450).
+  bool fighting = false;
 };
 
 // What the authority made of a player state. Only Accepted changes the record.
@@ -97,11 +99,13 @@ public:
   // Removes a guest (left, dropped or timed out); false when it was not there. The host stays.
   bool leave(PlayerId id);
   void setPartner(PlayerId id, std::string partnerSpecies);
+  void setFighting(PlayerId id, bool fighting);
   [[nodiscard]] const PlayerRecord* find(PlayerId id) const;
   [[nodiscard]] std::span<const PlayerRecord> players() const { return players_; }
   [[nodiscard]] std::size_t size() const { return players_.size(); }
   [[nodiscard]] bool full() const { return players_.size() >= MaxPlayers; }
-  // Changes on every join, leave or partner change: the roster to send when it moved on.
+  // Changes on every join, leave, partner change, map change or fight: the roster to send when it
+  // moved on.
   [[nodiscard]] std::uint32_t revision() const { return revision_; }
   [[nodiscard]] Roster roster() const;
 

@@ -60,7 +60,10 @@ public:
   [[nodiscard]] const game::coop::WorldAuthority& authority() const { return authority_; }
   // The room's roam, fixed for the game (#450). In free roam the host's map change takes nobody:
   // only a reload of the same map (a room reset) puts the guests standing on it back at the host.
-  void setRoam(game::coop::CoopRoam roam) { authority_.setRoam(roam); }
+  void setRoam(game::coop::CoopRoam roam) {
+    authority_.setRoam(roam);
+    ledger_.setRoam(roam);
+  }
   [[nodiscard]] game::coop::CoopRoam roam() const { return authority_.roam(); }
   // Whether guest `id` has a body in the host's field on map `mapId`: always together; in free
   // roam only while it reports that map (or has reported none yet, as it joins at the host).
@@ -90,6 +93,14 @@ public:
   // guests' poop piles left and eaten (an eat answered).
   [[nodiscard]] CoopWorldShare share(CoopWorldView& view);
   [[nodiscard]] const game::coop::WorldLedger& ledger() const { return ledger_; }
+  // Who fights in the host's own battle now (the host's partner and the guests' that joined it):
+  // with the guests that report a battle of their own, the roster says who fights (#450).
+  void setBattle(std::vector<game::coop::PlayerId> fighters) { battle_ = std::move(fighters); }
+  // Free roam (#450): for each guest on a map the host is not on, the newest states of the other
+  // players there heard within MapPlayersQuiet (MapPlayers), and once an empty list when it no
+  // longer shares its map. Sent at the snapshots' pace.
+  static constexpr net::Millis MapPlayersQuiet{1000};
+  [[nodiscard]] std::vector<CoopOutgoing> mapPlayers(net::Millis now);
   // Guests not to draw on map `mapId`: in a scene of their own (PlayerState::away) or reporting
   // another map.
   [[nodiscard]] std::vector<game::coop::PlayerId> away(std::string_view mapId) const;
@@ -110,6 +121,9 @@ private:
              bool& chestsMayChange);
   // In arrival order, each once.
   void takePileAsks(CoopWorldView& view, CoopWorldShare& share);
+  // Free roam: the map edit log follows who stands where, and a guest that comes to a map gets its
+  // live edits (MapEdits).
+  void shareMapEdits(const CoopWorldView& view, CoopWorldShare& share);
 
   game::coop::WorldAuthority authority_;
   game::coop::WorldLedger ledger_;
@@ -142,8 +156,18 @@ private:
     std::uint32_t sequence = 0;
     std::string mapId;
     bool away = false;
+    bool fighting = false;
   };
   std::map<game::coop::PlayerId, Whereabouts> whereabouts_;
+  // Free roam (#450): each guest's newest state for the others on its map, the guests told their
+  // map's players last time, the live map edits of the maps someone stands on and the map each
+  // guest was last sent them for.
+  std::map<game::coop::PlayerId, game::coop::PlayerState> states_;
+  std::set<game::coop::PlayerId> sharing_;
+  game::coop::MapEditLog mapEdits_;
+  std::map<game::coop::PlayerId, std::string> editsSentFor_;
+  std::string hostMap_;
+  std::vector<game::coop::PlayerId> battle_;
 };
 
 // A guest's side of the shared world: it follows the host's corrections of its own player, keeps
@@ -186,6 +210,8 @@ public:
                                                               bool moving, std::uint64_t tick,
                                                               bool away = false,
                                                               const CoopSceneClips& own = {}) const;
+  // The reports say whether this player fights (the markers on the others' island maps).
+  void setFighting(bool fighting) { fighting_ = fighting; }
   // Told at most once a second while the host's roster lists another, so a lost form is retold.
   [[nodiscard]] std::optional<game::coop::PartnerForm> partnerForm(std::string_view species,
                                                                    std::uint64_t tick);
@@ -211,8 +237,11 @@ private:
   // Sends the notice's take to the host (an item of this game's own ground is granted at once).
   void claim(const CoopWorldView& view, CoopWorldShare& share);
   void sharePiles(CoopWorldView& view, CoopWorldShare& share);
+  void takeMapEdit(const CoopWorldView& view, const game::coop::WorldEdit& edit,
+                   CoopWorldShare& share);
 
   game::coop::PlayerId self_;
+  bool fighting_ = false;
   game::coop::WorldReplica replica_;
   CoopStoryBaseline facts_;
   CoopGroundMirror ground_;

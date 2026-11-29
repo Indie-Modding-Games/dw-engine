@@ -39,8 +39,9 @@ inline constexpr std::size_t MaxPlayers = 4;
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
 // guests' views run the techniques' effects and the hit sparks from; friendly duels between players
 // (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461); each
-// player's Folder starting stance in its battle profile (#406); the room's free roam in the lobby
-// and each player's map in the roster (#450).
+// player's Folder starting stance in its battle profile (#406); the room's free roam in the lobby,
+// each player's map and fight in the roster, the players of a host-less map and a map's live edits
+// for a player that comes to it (#450).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -586,6 +587,8 @@ struct PlayerState {
   // The player is in a scene of its own (its partner's death or rebirth, an evolution): the others
   // do not draw it, and the host takes no pose from it.
   bool away = false;
+  // The player's partner fights a battle of its own game (free roam's markers, #450).
+  bool fighting = false;
 
   friend bool operator==(const PlayerState&, const PlayerState&) = default;
 };
@@ -616,6 +619,8 @@ struct RosterEntry {
   std::string partnerSpecies;
   // The map the player stands on, as the host last took it (empty before its first place).
   std::string mapId;
+  // The player's partner fights (a battle of the host's or of its own game, #450).
+  bool fighting = false;
 
   friend bool operator==(const RosterEntry&, const RosterEntry&) = default;
 };
@@ -625,6 +630,16 @@ struct Roster {
   std::vector<RosterEntry> players;
 
   friend bool operator==(const Roster&, const Roster&) = default;
+};
+
+// Co-op free roam (#450): the other players on a map the host is not on, as their own games last
+// reported them, for a guest on that map (unreliable, about 20 a second while it shares the map
+// with another player; once empty when it no longer does).
+struct MapPlayers {
+  std::string mapId;
+  std::vector<PlayerState> players;
+
+  friend bool operator==(const MapPlayers&, const MapPlayers&) = default;
 };
 
 // A guest's partner as its own game has it now (it evolved, or a load gave it another form).
@@ -670,6 +685,15 @@ struct WorldEdit {
 
 // A reliable message holds at most this many edits (each a few bytes, under the 1200-byte limit).
 inline constexpr std::size_t MaxWorldEdits = 64;
+
+// Co-op free roam (#450): the live map edits of a map since it was loaded, for a player that comes
+// to it while others stand there (reliable; one message per MaxWorldEdits edits).
+struct MapEdits {
+  std::string mapId;
+  std::vector<WorldEdit> edits;
+
+  friend bool operator==(const MapEdits&, const MapEdits&) = default;
+};
 
 // A guest's game changed the shared world (its script set a trigger, a door moved): the host takes
 // what is shared. `ask` is the guest's own count, `seen` the newest host revision its game had
@@ -1220,7 +1244,7 @@ using Message =
                  TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
                  TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer,
                  TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer,
-                 DuelCancel, DuelState, DuelClosed>;
+                 DuelCancel, DuelState, DuelClosed, MapPlayers, MapEdits>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1242,6 +1266,8 @@ inline constexpr std::uint8_t PlayerStateKind = 0x70;
 inline constexpr std::uint8_t PlayerCorrectionKind = 0x71;
 inline constexpr std::uint8_t RosterKind = 0x72;
 inline constexpr std::uint8_t PartnerFormKind = 0x73;
+inline constexpr std::uint8_t MapPlayersKind = 0x74;
+inline constexpr std::uint8_t MapEditsKind = 0x76;
 // Co-op combat owns 0x80-0x8F.
 inline constexpr std::uint8_t BattleOfferKind = 0x80;
 // Friendly duels (#458).

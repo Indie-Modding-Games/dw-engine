@@ -141,14 +141,40 @@ TEST_CASE("cooperative control and state messages round trip") {
   // Where each player stands (#450).
   roundTrip(Roster{
       .revision = 3,
-      .players = {{.id = HostPlayerId, .name = "h", .partnerSpecies = "agu", .mapId = "mayo02"},
-                  {.id = 2, .name = "g", .partnerSpecies = {}, .mapId = "drim01"}}});
+      .players = {
+          {.id = HostPlayerId, .name = "h", .partnerSpecies = "agu", .mapId = "mayo02"},
+          {.id = 2, .name = "g", .partnerSpecies = {}, .mapId = "drim01", .fighting = true}}});
   CHECK_FALSE(decode(
       encode(Message{Roster{.revision = 1,
                             .players = {{.id = HostPlayerId,
                                          .name = "h",
                                          .partnerSpecies = {},
                                          .mapId = std::string(MaxEventMapText + 1, 'm')}}}})));
+  // Free roam's relay of a host-less map's players and a map's live edits (#450).
+  roundTrip(PlayerState{
+      .player = 2, .sequence = 9, .epoch = 1, .mapId = "drim01", .away = false, .fighting = true});
+  const PlayerState walker{.player = 2,
+                           .sequence = 30,
+                           .epoch = 2,
+                           .mapId = "drim01",
+                           .x = 100,
+                           .y = 0,
+                           .z = -40,
+                           .yaw = 900,
+                           .motion = Motion::Run,
+                           .action = ActionClip{.clip = 0x21, .starts = 3},
+                           .partner = HeldPartner{.x = 150, .y = 0, .z = -40, .yaw = 900}};
+  PlayerState other = walker;
+  other.player = 3;
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {walker, other}});
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {}});
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = "drim01", .players = {walker, walker}}})));
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = {}, .players = {}}})));
+  roundTrip(MapEdits{
+      .mapId = "drim01",
+      .edits = {{.kind = WorldEditKind::MapObject, .key = 3, .value = 1},
+                {.kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1}}});
+  CHECK_FALSE(decode(encode(Message{MapEdits{.mapId = {}, .edits = {}}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -312,6 +338,13 @@ TEST_CASE(
   CHECK(host.send(Message{PileAnswer{.ask = 1, .granted = false, .size = 0}}));
   CHECK_FALSE(guest.send(piles));
   CHECK_FALSE(host.send(pileAsk));
+  // Free roam's relays come from the host only (#450).
+  const Message mapPlayers{MapPlayers{.mapId = "m", .players = {}}};
+  const Message mapEdits{MapEdits{.mapId = "m", .edits = {}}};
+  CHECK(host.send(mapPlayers));
+  CHECK(host.send(mapEdits));
+  CHECK_FALSE(guest.send(mapPlayers));
+  CHECK_FALSE(guest.send(mapEdits));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {

@@ -147,15 +147,16 @@ skips), joining and the room's options stay the host's, as today.
 
 ## 7. Network
 
-Protocol **17** (from 16):
+Protocol **17** (from 16) carries F1 and F2; the later phases move it on:
 
 | Version | Change | Phase |
 |---|---|---|
 | 17 | `Lobby.roam` (`CoopRoam`: together or free); `RosterEntry.mapId` (where each player stands; the roster's revision moves when a player changes map) | F1 |
-| 18 | `MapPlayers` (`0x74`, unreliable, host → guest): the players and partners on a host-less map, for the guests on it | F2 |
-| 18 | `WorldAsk` map edits for the asker's map, `WorldChange` to the guests on that map | F2 |
-| 19 | `LeadNpcs` (`0x75`, unreliable, lead → host → followers): the map's NPCs; `RosterEntry.lead` | F3 |
-| 20 | the battle messages relayed by the host for a lead's battle (same kinds, a `lead` battle number range) | F4 |
+| 17 | `MapPlayers` (`0x74`, unreliable, host → guest): the players and partners on a host-less map, for the guests on it | F2 |
+| 17 | `MapEdits` (`0x76`, reliable, host → guest): a map's live edits for a guest that comes to it; `WorldAsk` map edits for the asker's own map, kept per map by the host | F2 |
+| 17 | `PlayerState.fighting`, `RosterEntry.fighting`: who fights, for the island map's markers | F2 |
+| 18 | `LeadNpcs` (`0x75`, unreliable, lead → host → followers): the map's NPCs; `RosterEntry.lead` | F3 |
+| 19 | the battle messages relayed by the host for a lead's battle (same kinds, a `lead` battle number range) | F4 |
 
 **Snapshots keep their meaning:** the host's `Snapshot` is the host's map only, and its `mapId` tells a guest where
 the host is (battles, NPC mirroring and claims read it that way). Players on another map are never in it: their place
@@ -179,8 +180,10 @@ on the host, four players on three maps: 3 × 24 KB/s of snapshots plus 2 × 24 
   (`online.coop.entered_zone`), at most once every 10 seconds per player; a player that comes to this map says
   «{name} is here» (`online.coop.came_here`).
 - **Group maps.** The refused way says `online.coop.group_map`.
-- **Later (F2, F5):** the world map screen marks each player's area; «Go to {name}» from the pause menu (F5, optional):
-  a map change to that player's map at its arrival, only from a free field and never into a group map.
+- **Island map (F2).** In free roam the world map screen (M) marks every other player's area with a dot and its name,
+  red with «fighting» (`world_map.fighting`) while that player fights.
+- **Later (F5):** «Go to {name}» from the pause menu (optional): a map change to that player's map at its arrival,
+  only from a free field and never into a group map.
 
 ## 9. Phases
 
@@ -224,10 +227,44 @@ another player when the host leaves; local split screen.
   row and switch (the host presses E, the next-tab key, before the game starts; the choice is saved as `coop_roam`);
   strings in the nine languages.
 
-Not in F1 (F2 onward): guests seeing each other on a host-less map, live map edits there, the map's lead, shared
+Not in F1 (F2 onward, see §11): guests seeing each other on a host-less map, live map edits there, the map's lead, shared
 battles away from the host, rejoin onto one's map, the world map markers.
 
 Tests: `packages/game/coop/tests/authority_tests.cpp` (free roam cases), `packages/game/coop/tests/protocol_tests.cpp`
 (lobby and roster round trip), `apps/game/tests/coop_roam_tests.cpp`, `apps/game/tests/coop_world_tests.cpp` (no
 relocation on the host's map change in free roam, a reset still relocates), `packages/session/tests/story_adapter_tests.cpp`
 (`coop_group_maps`).
+
+## 11. F2 in detail
+
+- **Guests together without the host.** The host keeps each guest's newest state (`CoopHostWorld::receive`) and, at
+  the snapshot's cadence, sends every guest on a map the host is not on the states of the others there
+  (`CoopHostWorld::mapPlayers`, `MapPlayers`); once nobody is left with it, one empty list says so. On the guest,
+  `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) puts each player and partner on a track of its own, timed by
+  that player's own sequence, with its clips (the w170 replication), and `game.cpp` presents it instead of the host's
+  snapshot while the snapshot names another map. A player in a scene of its own is not drawn; one the host has not
+  heard for a second (a dropped link whose seat waits) is not relayed, so it never stands frozen.
+- **Live map edits per map.** In free roam the ledger takes a guest's door or mechanism edits on the asker's own map
+  (`WorldLedger::setRoam`); the change names that map and only the guests standing there move it. The host moves it
+  in its own field only on its own map. `MapEditLog` keeps each occupied map's live edits (a door's newest flag, a
+  closed rectangle once): a guest that comes to that map gets them (`MapEdits`, in batches), the host's field takes
+  them when the host comes to a map the guests stand on, and a map nobody stands on any more is dropped, so it loads
+  fresh as in the single game. «Together» keeps no log.
+- **Clock.** The host's own map change no longer stands the shared clock in free roam
+  (`GameSession::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
+- **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and
+  `WorldMapScreen::setPlayers` publish `world_map.players` and `world_map.player.<i>.*`; the document draws up to three
+  dots with names, spread around an area's centre when several stand there. `RosterEntry.fighting` (from a guest's
+  `PlayerState.fighting`, the host's battle screen and the shared battles' fighters) turns a dot red.
+- **Late join, leave, come back.** A joining guest gets the roster and the story sync as before, then the edits of the
+  map it reports. A guest that leaves is dropped from the relay and the edit bookkeeping; the others on its map get
+  the shorter list. Coming back to a map that was left empty loads it fresh.
+- **Not in F2 (F3):** the NPCs and the ground items of a host-less map stay each guest's own until the map's lead
+  runs them; battles there stay solo.
+
+Tests: `packages/game/coop/tests/protocol_tests.cpp` (`MapPlayers`, `MapEdits`, fighting flags, directions),
+`packages/game/coop/tests/authority_tests.cpp` (fighting in the roster), `packages/game/coop/tests/world_state_tests.cpp`
+(free roam ledger, `MapEditLog`), `apps/game/tests/coop_world_tests.cpp` (relay with two guests on one host-less map,
+leaving, together unchanged), `apps/game/tests/coop_world_state_tests.cpp` (edits only on that map, on arrival, on the
+host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp`, `apps/game/tests/world_map_tests.cpp`,
+`apps/game/tests/coop_host_clock_tests.cpp`.

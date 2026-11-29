@@ -158,15 +158,16 @@ como hoy.
 
 ## 7. Red
 
-Protocolo **17** (desde 16):
+Protocolo **17** (desde 16) lleva F1 y F2; las fases siguientes lo suben:
 
 | Versión | Cambio | Fase |
 |---|---|---|
 | 17 | `Lobby.roam` (`CoopRoam`: juntos o libre); `RosterEntry.mapId` (dónde está cada jugador; la revisión de la lista avanza cuando un jugador cambia de mapa) | F1 |
-| 18 | `MapPlayers` (`0x74`, no fiable, anfitrión → invitado): los jugadores y compañeros de un mapa sin anfitrión, para los invitados que están en él | F2 |
-| 18 | Ediciones de mapa de `WorldAsk` para el mapa de quien pide, `WorldChange` a los invitados de ese mapa | F2 |
-| 19 | `LeadNpcs` (`0x75`, no fiable, guía → anfitrión → seguidores): los NPC del mapa; `RosterEntry.lead` | F3 |
-| 20 | los mensajes de combate que reenvía el anfitrión para el combate de un guía (los mismos tipos, un rango de números de combate de guía) | F4 |
+| 17 | `MapPlayers` (`0x74`, no fiable, anfitrión → invitado): los jugadores y compañeros de un mapa sin anfitrión, para los invitados que están en él | F2 |
+| 17 | `MapEdits` (`0x76`, fiable, anfitrión → invitado): las ediciones en vivo de un mapa para el invitado que llega a él; ediciones de mapa de `WorldAsk` para el mapa propio de quien pide, que el anfitrión guarda por mapa | F2 |
+| 17 | `PlayerState.fighting`, `RosterEntry.fighting`: quién combate, para los marcadores del mapa de la isla | F2 |
+| 18 | `LeadNpcs` (`0x75`, no fiable, guía → anfitrión → seguidores): los NPC del mapa; `RosterEntry.lead` | F3 |
+| 19 | los mensajes de combate que reenvía el anfitrión para el combate de un guía (los mismos tipos, un rango de números de combate de guía) | F4 |
 
 **Las instantáneas conservan su significado:** la `Snapshot` del anfitrión es solo su mapa, y su `mapId` le dice al
 invitado dónde está el anfitrión (los combates, el reflejo de NPC y las reclamaciones la leen así). Los jugadores de
@@ -191,9 +192,10 @@ instantáneas más 2 × 24 KB/s reenviados, menos de 150 KB/s de subida.
   (`online.coop.entered_zone`), como mucho una vez cada 10 segundos por jugador; un jugador que llega a este mapa dice
   «{name} está aquí» (`online.coop.came_here`).
 - **Mapas de grupo.** El camino rechazado dice `online.coop.group_map`.
-- **Más adelante (F2, F5):** el mapa del mundo marca la zona de cada jugador; «Ir con {name}» desde el menú de pausa
-  (F5, opcional): un cambio de mapa al mapa de ese jugador en su llegada, solo desde el campo libre y nunca a un mapa de
-  grupo.
+- **Mapa de la isla (F2).** En exploración libre la pantalla del mapa del mundo (M) marca la zona de cada otro jugador
+  con un punto y su nombre, en rojo y con «en combate» (`world_map.fighting`) mientras ese jugador combate.
+- **Más adelante (F5):** «Ir con {name}» desde el menú de pausa (opcional): un cambio de mapa al mapa de ese jugador en
+  su llegada, solo desde el campo libre y nunca a un mapa de grupo.
 
 ## 9. Fases
 
@@ -241,10 +243,47 @@ la autoridad a otro jugador cuando el anfitrión se va; pantalla partida local.
   de información y el cambio de la pantalla de la sala (el anfitrión pulsa E, la tecla de pestaña siguiente, antes de
   empezar; la elección se guarda como `coop_roam`); textos en los nueve idiomas.
 
-Fuera de F1 (de F2 en adelante): que los invitados se vean en un mapa sin anfitrión, las ediciones en vivo allí, el guía
+Fuera de F1 (de F2 en adelante, ver §11): que los invitados se vean en un mapa sin anfitrión, las ediciones en vivo allí, el guía
 del mapa, los combates compartidos lejos del anfitrión, volver en el propio mapa, los marcadores del mapa del mundo.
 
 Pruebas: `packages/game/coop/tests/authority_tests.cpp` (casos de exploración libre),
 `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta del lobby y de la lista), `apps/game/tests/coop_roam_tests.cpp`,
 `apps/game/tests/coop_world_tests.cpp` (sin recolocar al cambiar el mapa del anfitrión en exploración libre, un
 reinicio sigue recolocando), `packages/session/tests/story_adapter_tests.cpp` (`coop_group_maps`).
+
+## 11. F2 en detalle
+
+- **Invitados juntos sin el anfitrión.** El anfitrión guarda el estado más nuevo de cada invitado
+  (`CoopHostWorld::receive`) y, al ritmo de la instantánea, manda a cada invitado de un mapa en el que no está los
+  estados de los demás que están allí (`CoopHostWorld::mapPlayers`, `MapPlayers`); cuando ya no queda nadie con él, una
+  lista vacía lo dice una vez. En el invitado, `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) pone a cada
+  jugador y compañero en una pista propia, medida con la secuencia de ese jugador, con sus clips (la replicación de
+  w170), y `game.cpp` la presenta en lugar de la instantánea del anfitrión mientras esta nombra otro mapa. Un jugador en
+  una escena propia no se dibuja; uno del que el anfitrión no sabe nada desde hace un segundo (un enlace caído cuyo
+  asiento espera) no se reenvía, así que nunca se queda congelado.
+- **Ediciones de mapa en vivo por mapa.** En exploración libre el registro acepta las ediciones de puertas y mecanismos
+  de un invitado en su propio mapa (`WorldLedger::setRoam`); el cambio nombra ese mapa y solo lo aplican los invitados
+  que están allí. El anfitrión lo aplica en su campo solo en su propio mapa. `MapEditLog` guarda las ediciones en vivo
+  de cada mapa ocupado (el valor más nuevo de una puerta, un rectángulo cerrado una vez): el invitado que llega a ese
+  mapa las recibe (`MapEdits`, por lotes), el campo del anfitrión las toma cuando él llega a un mapa donde hay
+  invitados, y un mapa en el que ya no queda nadie se descarta, así que se carga de nuevo como en el juego de uno.
+  «Juntos» no guarda registro.
+- **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
+  (`GameSession::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
+- **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y
+  `WorldMapScreen::setPlayers` publican `world_map.players` y `world_map.player.<i>.*`; el documento dibuja hasta tres
+  puntos con nombre, repartidos alrededor del centro de una zona cuando hay varios. `RosterEntry.fighting` (del
+  `PlayerState.fighting` de un invitado, de la pantalla de combate del anfitrión y de los luchadores de los combates
+  compartidos) pone el punto en rojo.
+- **Entrar tarde, salir, volver.** Un invitado que entra recibe la lista y la sincronización de la historia como antes,
+  y luego las ediciones del mapa que informa. Un invitado que sale se quita del reenvío y del registro de ediciones; los
+  demás de su mapa reciben la lista más corta. Volver a un mapa que quedó vacío lo carga de nuevo.
+- **Fuera de F2 (F3):** los NPC y los objetos del suelo de un mapa sin anfitrión siguen siendo de cada invitado hasta
+  que el guía del mapa los lleve; los combates allí siguen siendo en solitario.
+
+Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (`MapPlayers`, `MapEdits`, marcas de combate, direcciones),
+`packages/game/coop/tests/authority_tests.cpp` (quién combate en la lista), `packages/game/coop/tests/world_state_tests.cpp`
+(registro en exploración libre, `MapEditLog`), `apps/game/tests/coop_world_tests.cpp` (reenvío con dos invitados en un
+mapa sin anfitrión, salida, «Juntos» sin cambios), `apps/game/tests/coop_world_state_tests.cpp` (ediciones solo en ese
+mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/game/tests/coop_map_players_tests.cpp`,
+`apps/game/tests/world_map_tests.cpp`, `apps/game/tests/coop_host_clock_tests.cpp`.

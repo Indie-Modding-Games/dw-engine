@@ -1207,8 +1207,9 @@ int runGame(const Options& requested) {
   coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
   coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
-  coop.setCoopRoam(coopRoamOf(userSettings.coopRoam.value_or(std::string{})));
-  (*ui)->setSetting(CoopRoamSetting, std::string{coopRoamName(*coop.coopRoam())});
+  const game::coop::CoopRoam savedRoam = coopRoamOf(userSettings.coopRoam.value_or(std::string{}));
+  coop.setCoopRoam(savedRoam);
+  (*ui)->setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (options.onlineSample) {
     online.setSample(true, platform->nowSeconds());
   }
@@ -2507,6 +2508,11 @@ int runGame(const Options& requested) {
           if (coopHostWorld) {
             coopHostWorld->setPartner(game::coop::HostPlayerId,
                                       std::string{play->partnerSpecies()});
+            std::vector<game::coop::PlayerId> fighters = coopBattles.fighting();
+            if (play->battleScreen().active()) {
+              fighters.push_back(game::coop::HostPlayerId);
+            }
+            coopHostWorld->setBattle(std::move(fighters));
             outgoing = coopHostWorld->tick(play->scene().field(), play->scene().mapSerial(),
                                            play->scene().mapArrival().exit, coopNow);
             const auto away = coopHostWorld->away(play->scene().field().mapId());
@@ -2514,6 +2520,7 @@ int runGame(const Options& requested) {
               play->scene().showCoopGuest(id, !std::ranges::contains(away, id));
             }
           } else if (coopGuestWorld) {
+            coopGuestWorld->setFighting(play->battleScreen().active());
             if (auto state = coopGuestWorld->report(
                     play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
                     play->ownDeathHoldsMap() || !play->scene().stage().showsOtherPlayers(),
@@ -2717,6 +2724,18 @@ int runGame(const Options& requested) {
           } else {
             core::logWarning("coop: could not capture world snapshot: {}",
                              snapshot.error().message);
+          }
+          if (coopHostWorld) {
+            for (const CoopOutgoing& relay : coopHostWorld->mapPlayers(coopNow)) {
+              const auto peer = std::ranges::find(coopPeers, relay.to, &CoopPeer::id);
+              if (peer == coopPeers.end()) {
+                continue;
+              }
+              if (auto sent = peer->bridge->send(relay.message); !sent) {
+                core::logWarning("coop: could not send map players to player {}: {}", relay.to,
+                                 sent.error().message);
+              }
+            }
           }
         }
         if (trace) {
@@ -3176,8 +3195,17 @@ int runGame(const Options& requested) {
                    std::ranges::contains(hidden, entity.owner);
           });
         }
-        presentCoopPlayers(play->scene(), presented ? &*presented : nullptr, *coopGuestWorld,
-                           coop.remotePartnerSpecies(), coopBattles.fighting());
+        // Free roam: on a map the host is not on, the others there as the host relays them.
+        std::optional<PresentedCoopWorld> mapPlayers;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && coopBridge()->mapPlayersMap() == here) {
+          mapPlayers = coopBridge()->presentedMapPlayers(drawnAt);
+        }
+        const PresentedCoopWorld* shown = mapPlayers  ? &*mapPlayers
+                                          : presented ? &*presented
+                                                      : nullptr;
+        presentCoopPlayers(play->scene(), shown, *coopGuestWorld, coop.remotePartnerSpecies(),
+                           coopBattles.fighting());
         play->mirrorCoopNpcs(presented ? &*presented : nullptr, drawnAt);
       } else {
         play->mirrorCoopNpcs(nullptr, {});
@@ -3241,7 +3269,7 @@ int runGame(const Options& requested) {
                                .nameKey = label.key,
                                .number = label.number,
                                .mapId = where.mapId,
-                               .fighting = false});
+                               .fighting = where.fighting});
         }
       }
       coopHud.showAway(coopAway);

@@ -440,10 +440,23 @@ CoopWorldShare CoopHostWorld::share(CoopWorldView& view) {
     synced_.clear();
     ledger_.newMapLoad();
   }
+  const bool freeRoam = authority_.roam() == coop::CoopRoam::Free;
+  if (newMap) {
+    if (freeRoam && view.mapId != hostMap_) {
+      // The host came to a map the guests stand on: what they moved there is in its field too.
+      share.mapEdits = mapEdits_.of(view.mapId);
+    } else {
+      mapEdits_.clear(view.mapId);
+    }
+    hostMap_ = view.mapId;
+  }
   // The host's own interactions: its game is the world, so they only need telling.
   std::vector<coop::WorldEdit> own = facts_.changes(story, view.shared, &share.ownFacts);
   if (view.settled) {
     own.insert(own.end(), view.mapEdits.begin(), view.mapEdits.end());
+    if (freeRoam) {
+      mapEdits_.record(view.mapId, view.mapEdits);
+    }
   }
   for (const coop::WorldChange& change : ledger_.record(view.mapId, own)) {
     append(share.out, toEveryGuest(authority_, change));
@@ -476,9 +489,12 @@ CoopWorldShare CoopHostWorld::share(CoopWorldView& view) {
       for (const coop::WorldEdit& edit : taken.change->edits) {
         if (isFact(edit)) {
           chestsMayChange |= facts_.apply(story, edit, share.facts);
-        } else if (isMapEdit(edit)) {
+        } else if (isMapEdit(edit) && view.settled && taken.change->mapId == view.mapId) {
           share.mapEdits.push_back(edit);
         }
+      }
+      if (freeRoam) {
+        mapEdits_.record(taken.change->mapId, taken.change->edits);
       }
       core::logInfo("coop: player {} changed the shared world ({} edits, revision {})", from,
                     taken.change->edits.size(), taken.change->revision);
@@ -549,7 +565,41 @@ CoopWorldShare CoopHostWorld::share(CoopWorldView& view) {
   if (auto ground = ground_.update(view)) {
     append(share.out, toEveryGuest(authority_, *ground));
   }
+  if (freeRoam) {
+    shareMapEdits(view, share);
+  }
   return share;
+}
+
+void CoopHostWorld::shareMapEdits(const CoopWorldView& view, CoopWorldShare& share) {
+  std::vector<std::string> occupied;
+  if (!view.mapId.empty()) {
+    occupied.push_back(view.mapId);
+  }
+  for (const auto& [id, where] : whereabouts_) {
+    if (!where.mapId.empty()) {
+      occupied.push_back(where.mapId);
+    }
+  }
+  mapEdits_.keepOnly(occupied);
+  // A guest that comes to a map someone stands on gets what was moved there since its load.
+  for (const auto& [id, where] : whereabouts_) {
+    std::string& sent = editsSentFor_[id];
+    if (where.away || where.mapId.empty() || sent == where.mapId) {
+      continue;
+    }
+    sent = where.mapId;
+    const std::vector<coop::WorldEdit> live = mapEdits_.of(where.mapId);
+    if (live.empty()) {
+      continue;
+    }
+    for (std::vector<coop::WorldEdit>& batch : coop::worldEditBatches(live)) {
+      core::logInfo("coop: player {} came to {}: {} live edits there", id, where.mapId,
+                    batch.size());
+      share.out.push_back(
+          {.to = id, .message = coop::MapEdits{.mapId = where.mapId, .edits = std::move(batch)}});
+    }
+  }
 }
 
 void CoopHostWorld::takePileAsks(CoopWorldView& view, CoopWorldShare& share) {
@@ -672,13 +722,13 @@ CoopWorldShare CoopGuestWorld::share(CoopWorldView& view) {
             chestsMayChange |= facts_.apply(story, edit, share.facts);
           }
         } else if (isMapEdit(edit) && change->origin != self_ && change->mapId == view.mapId) {
-          if (view.settled) {
-            share.mapEdits.push_back(edit);
-          } else {
-            // This game is loading that map again: the edits wait for its load to end.
-            heldMap_ = view.mapId;
-            heldEdits_.push_back(edit);
-          }
+          takeMapEdit(view, edit, share);
+        }
+      }
+    } else if (const auto* edits = std::get_if<coop::MapEdits>(&message)) {
+      if (edits->mapId == view.mapId) {
+        for (const coop::WorldEdit& edit : edits->edits) {
+          takeMapEdit(view, edit, share);
         }
       }
     } else if (const auto* sync = std::get_if<coop::WorldSync>(&message)) {
@@ -711,6 +761,17 @@ CoopWorldShare CoopGuestWorld::share(CoopWorldView& view) {
     }
   }
   return share;
+}
+
+void CoopGuestWorld::takeMapEdit(const CoopWorldView& view, const coop::WorldEdit& edit,
+                                 CoopWorldShare& share) {
+  if (view.settled) {
+    share.mapEdits.push_back(edit);
+  } else {
+    // This game is loading that map again: the edits wait for its load to end.
+    heldMap_ = view.mapId;
+    heldEdits_.push_back(edit);
+  }
 }
 
 void CoopGuestWorld::claim(const CoopWorldView& view, CoopWorldShare& share) {

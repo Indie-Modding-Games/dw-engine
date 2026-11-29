@@ -10,7 +10,7 @@ std::vector<CoopWhere> coopWhereOf(const coop::Roster& roster, coop::PlayerId se
   std::vector<CoopWhere> where;
   for (const coop::RosterEntry& entry : roster.players) {
     if (entry.id != self) {
-      where.push_back({.id = entry.id, .mapId = entry.mapId});
+      where.push_back({.id = entry.id, .mapId = entry.mapId, .fighting = entry.fighting});
     }
   }
   return where;

@@ -6,6 +6,7 @@
 #include <deque>
 
 #include "coop_commands.hpp"
+#include "coop_map_players.hpp"
 #include "coop_snapshot_interpolation.hpp"
 
 namespace dwe::app {
@@ -33,6 +34,12 @@ public:
   [[nodiscard]] std::optional<game::coop::Message> receiveDuel();
   // The host's snapshots smoothed for a frame drawn at `now` (the poll clock).
   [[nodiscard]] std::optional<PresentedCoopWorld> presentedWorld(net::Millis now) const;
+  // Free roam on a guest (#450): the others on this guest's map while the host is elsewhere, as
+  // the host relays them (MapPlayers), smoothed for `now`.
+  [[nodiscard]] std::optional<PresentedCoopWorld> presentedMapPlayers(net::Millis now) const {
+    return mapPlayers_.present(now);
+  }
+  [[nodiscard]] const std::string& mapPlayersMap() const { return mapPlayers_.mapId(); }
   // Presence on a guest (for what is shared per map, such as battles): the players the host's
   // newest snapshot shows on `mapId`. The host asks its CoopHostWorld's authority instead.
   [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const {
@@ -69,6 +76,7 @@ private:
   std::deque<game::coop::Message> duels_;
   std::size_t ignored_ = 0;
   CoopSnapshotInterpolation snapshots_;
+  CoopMapPlayers mapPlayers_;
   std::vector<game::coop::Message> world_;
   std::vector<game::coop::Message> sync_;
   std::vector<game::coop::Message> training_;

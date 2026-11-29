@@ -443,3 +443,78 @@ TEST_CASE("a door a guest's script moves moves on the host's map and for the oth
   session.exchange();
   CHECK(session.exchange().mapEdits.empty());
 }
+
+TEST_CASE("in free roam a door moved where the host is not reaches the players there, and those "
+          "who come later, until nobody stands there (#450)") {
+  Session session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  std::uint32_t sequence = 10;
+  const auto standOn = [&](coop::PlayerId id, Game& game, const std::string& map) {
+    session.host.receive(id,
+                         coop::PlayerState{.player = id,
+                                           .sequence = sequence += 3,
+                                           .epoch = 1,
+                                           .mapId = map,
+                                           .motion = coop::Motion::Idle},
+                         Millis{0});
+    game.mapId = map;
+    ++game.serial;
+  };
+  standOn(1, session.firstGame, "cave");
+  standOn(2, session.secondGame, "cave");
+  session.exchange();
+  session.exchange();
+
+  const coop::WorldEdit door{.kind = coop::WorldEditKind::MapObject, .key = 3, .value = 1};
+  session.firstGame.mapEdits = {door};
+  session.exchange();
+  // The host stands elsewhere: its field keeps its own map; the other guest there moves it.
+  CHECK(session.exchange().mapEdits.empty());
+  CHECK(session.lastSecond.mapEdits == std::vector{door});
+
+  // The second guest goes and comes back: its new load gets the door as it is now.
+  standOn(2, session.secondGame, "plains");
+  session.exchange();
+  standOn(2, session.secondGame, "cave");
+  const CoopWorldShare back = session.exchange();
+  const auto edits = sent<coop::MapEdits>(back.out, 2);
+  REQUIRE(edits.size() == 1);
+  CHECK(edits.front().mapId == "cave");
+  CHECK(edits.front().edits == std::vector{door});
+  CHECK(session.lastSecond.mapEdits == std::vector{door});
+  CHECK(sent<coop::MapEdits>(session.exchange().out, 2).empty());
+
+  // The host comes to the guests' map: its field takes the door too.
+  session.hostGame.mapId = "cave";
+  ++session.hostGame.serial;
+  CHECK(session.exchange().mapEdits == std::vector{door});
+
+  // Once nobody stands on it, the map is loaded fresh again.
+  session.hostGame.mapId = "room";
+  ++session.hostGame.serial;
+  standOn(1, session.firstGame, "plains");
+  standOn(2, session.secondGame, "plains");
+  session.exchange();
+  standOn(1, session.firstGame, "cave");
+  CHECK(sent<coop::MapEdits>(session.exchange().out, 1).empty());
+}
+
+TEST_CASE("together a door only moves on the host's map, and no map's edits are kept (#450)") {
+  Session session;
+  const coop::WorldEdit door{.kind = coop::WorldEditKind::MapObject, .key = 3, .value = 1};
+  session.firstGame.mapEdits = {door};
+  session.exchange();
+  CHECK(session.exchange().mapEdits == std::vector{door});
+  session.host.receive(
+      2,
+      coop::PlayerState{
+          .player = 2, .sequence = 40, .epoch = 1, .mapId = "plains", .motion = coop::Motion::Idle},
+      Millis{0});
+  session.exchange();
+  session.host.receive(
+      2,
+      coop::PlayerState{
+          .player = 2, .sequence = 43, .epoch = 1, .mapId = "room", .motion = coop::Motion::Idle},
+      Millis{0});
+  CHECK(sent<coop::MapEdits>(session.exchange().out, 2).empty());
+}

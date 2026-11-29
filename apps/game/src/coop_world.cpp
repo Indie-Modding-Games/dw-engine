@@ -99,6 +99,9 @@ void CoopHostWorld::leave(coop::PlayerId id) {
   placed_.erase(id);
   verdicts_.erase(id);
   whereabouts_.erase(id);
+  states_.erase(id);
+  sharing_.erase(id);
+  editsSentFor_.erase(id);
   ledger_.leave(id);
   synced_.erase(id);
   std::erase_if(asks_, [id](const auto& ask) { return ask.first == id; });
@@ -141,8 +144,13 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
     if (const auto known = whereabouts_.find(from);
         known == whereabouts_.end() ||
         static_cast<std::int32_t>(state->sequence - known->second.sequence) > 0) {
-      whereabouts_[from] = {
-          .sequence = state->sequence, .mapId = state->mapId, .away = state->away};
+      whereabouts_[from] = {.sequence = state->sequence,
+                            .mapId = state->mapId,
+                            .away = state->away,
+                            .fighting = state->fighting};
+      if (state->away) {
+        states_[from] = *state;
+      }
     }
     if (state->away) {
       authority_.heard(from, now);
@@ -175,6 +183,36 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
                                     now);
   }
   held_[from] = {.action = state->action, .partner = state->partner};
+  states_[from] = *state;
+}
+
+std::vector<CoopOutgoing> CoopHostWorld::mapPlayers(net::Millis now) {
+  std::vector<CoopOutgoing> out;
+  if (authority_.roam() != coop::CoopRoam::Free) {
+    return out;
+  }
+  const std::string& hostMap = authority_.worldMap();
+  for (const auto& [id, where] : whereabouts_) {
+    coop::MapPlayers list{.mapId = where.mapId, .players = {}};
+    if (!where.mapId.empty() && where.mapId != hostMap) {
+      for (const auto& [other, there] : whereabouts_) {
+        const auto state = states_.find(other);
+        const coop::PlayerRecord* record = authority_.find(other);
+        if (other != id && there.mapId == where.mapId && state != states_.end() &&
+            state->second.mapId == where.mapId && record != nullptr &&
+            now - record->heardAt <= MapPlayersQuiet) {
+          list.players.push_back(state->second);
+        }
+      }
+    }
+    if (!list.players.empty()) {
+      sharing_.insert(id);
+    } else if (sharing_.erase(id) == 0 || where.mapId.empty()) {
+      continue;
+    }
+    out.push_back({.to = id, .message = std::move(list)});
+  }
+  return out;
 }
 
 std::vector<coop::PlayerId> CoopHostWorld::away(std::string_view mapId) const {
@@ -298,6 +336,11 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
       }
     }
   }
+  for (const coop::PlayerRecord& record : authority_.players()) {
+    const auto where = whereabouts_.find(record.id);
+    authority_.setFighting(record.id, std::ranges::contains(battle_, record.id) ||
+                                          (where != whereabouts_.end() && where->second.fighting));
+  }
   if (authority_.revision() != rosterSent_) {
     rosterSent_ = authority_.revision();
     const coop::Roster roster = authority_.roster();
@@ -348,7 +391,8 @@ void CoopGuestWorld::receive(const coop::Message& message) {
   } else if (const auto* pileAnswer = std::get_if<coop::PileAnswer>(&message)) {
     pileAnswers_.push_back(*pileAnswer);
   } else if (std::holds_alternative<coop::WorldChange>(message) ||
-             std::holds_alternative<coop::WorldSync>(message)) {
+             std::holds_alternative<coop::WorldSync>(message) ||
+             std::holds_alternative<coop::MapEdits>(message)) {
     worldIn_.push_back(message);
   }
 }
@@ -424,7 +468,8 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                              .sequence = static_cast<std::uint32_t>(tick),
                              .epoch = epoch_,
                              .mapId = field.mapId(),
-                             .away = true};
+                             .away = true,
+                             .fighting = fighting_};
   }
   if (field.mapChangePending() || moving) {
     return std::nullopt;
@@ -450,7 +495,8 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                            .motion = pose.motion,
                            .action =
                                coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player),
-                           .partner = partner};
+                           .partner = partner,
+                           .fighting = fighting_};
 }
 
 std::optional<coop::PartnerForm> CoopGuestWorld::partnerForm(std::string_view species,

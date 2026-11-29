@@ -45,7 +45,8 @@ RejectReason identityMismatch(const Identity& expected, const Identity& actual) 
 net::Lane laneFor(const Message& message) {
   if (std::holds_alternative<Commands>(message) || std::holds_alternative<Snapshot>(message) ||
       std::holds_alternative<ViewState>(message) || std::holds_alternative<BattleFrame>(message) ||
-      std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message))
+      std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message) ||
+      std::holds_alternative<MapPlayers>(message))
     return net::Lane::Unreliable;
   return net::Lane::Reliable;
 }
@@ -106,6 +107,9 @@ bool directionAllowed(Side receiver, const Message& message) {
       std::holds_alternative<GroundItems>(message) ||
       std::holds_alternative<ClaimAnswer>(message) || std::holds_alternative<PoopPiles>(message) ||
       std::holds_alternative<PileAnswer>(message))
+    return true;
+  // Free roam (#450): the players of a host-less map and a map's live edits, relayed by the host.
+  if (std::holds_alternative<MapPlayers>(message) || std::holds_alternative<MapEdits>(message))
     return true;
   if (std::holds_alternative<BattleBegin>(message) ||
       std::holds_alternative<BattleRefused>(message) ||

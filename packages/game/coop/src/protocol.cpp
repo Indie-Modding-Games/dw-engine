@@ -566,6 +566,48 @@ bool getEdits(net::WireReader& in, std::vector<WorldEdit>& edits) {
   return in.ok();
 }
 
+void putPlayerState(net::WireWriter& out, const PlayerState& state) {
+  out.put(state.player).put(state.sequence).put(state.epoch);
+  out.put(std::string_view{state.mapId});
+  out.put(state.x).put(state.y).put(state.z).put(state.yaw);
+  putMotion(out, state.motion, state.action);
+  out.put(state.partner.has_value());
+  if (state.partner) {
+    out.put(state.partner->x).put(state.partner->y).put(state.partner->z);
+    out.put(state.partner->yaw);
+    putMotion(out, state.partner->motion, state.partner->action);
+  }
+  out.put(state.away).put(state.fighting);
+}
+
+bool getPlayerState(net::WireReader& in, PlayerState& state) {
+  state.player = in.get<PlayerId>();
+  state.sequence = in.get<std::uint32_t>();
+  state.epoch = in.get<std::uint16_t>();
+  state.mapId = in.text();
+  state.x = in.get<std::int32_t>();
+  state.y = in.get<std::int32_t>();
+  state.z = in.get<std::int32_t>();
+  state.yaw = in.get<std::uint16_t>();
+  bool motionKnown = getMotion(in, state.motion, state.action);
+  if (in.get<bool>()) {
+    HeldPartner partner{.x = in.get<std::int32_t>(),
+                        .y = in.get<std::int32_t>(),
+                        .z = in.get<std::int32_t>(),
+                        .yaw = in.get<std::uint16_t>()};
+    motionKnown = getMotion(in, partner.motion, partner.action) && motionKnown &&
+                  validCoordinate(partner.x, MaxWorldCoordinate) &&
+                  validCoordinate(partner.y, MaxWorldCoordinate) &&
+                  validCoordinate(partner.z, MaxWorldCoordinate);
+    state.partner = partner;
+  }
+  return getFlag(in, state.away) && getFlag(in, state.fighting) && in.ok() &&
+         validGuest(state.player) && !state.mapId.empty() && motionKnown &&
+         validCoordinate(state.x, MaxWorldCoordinate) &&
+         validCoordinate(state.y, MaxWorldCoordinate) &&
+         validCoordinate(state.z, MaxWorldCoordinate);
+}
+
 } // namespace
 
 net::Bytes encode(const Message& message) {
@@ -632,17 +674,17 @@ net::Bytes encode(const Message& message) {
           out.put(std::string_view{body.mapId});
           out.put(body.left).put(body.top).put(body.right).put(body.bottom);
         } else if constexpr (std::is_same_v<T, PlayerState>) {
-          out.put(PlayerStateKind).put(body.player).put(body.sequence).put(body.epoch);
-          out.put(std::string_view{body.mapId});
-          out.put(body.x).put(body.y).put(body.z).put(body.yaw);
-          putMotion(out, body.motion, body.action);
-          out.put(body.partner.has_value());
-          if (body.partner) {
-            out.put(body.partner->x).put(body.partner->y).put(body.partner->z);
-            out.put(body.partner->yaw);
-            putMotion(out, body.partner->motion, body.partner->action);
+          out.put(PlayerStateKind);
+          putPlayerState(out, body);
+        } else if constexpr (std::is_same_v<T, MapPlayers>) {
+          out.put(MapPlayersKind).put(std::string_view{body.mapId});
+          out.put(static_cast<std::uint8_t>(body.players.size()));
+          for (const PlayerState& state : body.players) {
+            putPlayerState(out, state);
           }
-          out.put(body.away);
+        } else if constexpr (std::is_same_v<T, MapEdits>) {
+          out.put(MapEditsKind).put(std::string_view{body.mapId});
+          putEdits(out, body.edits);
         } else if constexpr (std::is_same_v<T, PlayerCorrection>) {
           out.put(PlayerCorrectionKind).put(body.player).put(body.epoch);
           out.put(std::string_view{body.mapId}).put(body.exit.has_value());
@@ -656,6 +698,7 @@ net::Bytes encode(const Message& message) {
           for (const RosterEntry& entry : body.players) {
             out.put(entry.id).put(std::string_view{entry.name});
             out.put(std::string_view{entry.partnerSpecies}).put(std::string_view{entry.mapId});
+            out.put(entry.fighting);
           }
         } else if constexpr (std::is_same_v<T, PartnerForm>) {
           out.put(PartnerFormKind).put(body.player).put(std::string_view{body.species});
@@ -1256,33 +1299,36 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
   }
   case PlayerStateKind: {
     PlayerState state;
-    state.player = in.get<PlayerId>();
-    state.sequence = in.get<std::uint32_t>();
-    state.epoch = in.get<std::uint16_t>();
-    state.mapId = in.text();
-    state.x = in.get<std::int32_t>();
-    state.y = in.get<std::int32_t>();
-    state.z = in.get<std::int32_t>();
-    state.yaw = in.get<std::uint16_t>();
-    bool motionKnown = getMotion(in, state.motion, state.action);
-    if (in.get<bool>()) {
-      HeldPartner partner{.x = in.get<std::int32_t>(),
-                          .y = in.get<std::int32_t>(),
-                          .z = in.get<std::int32_t>(),
-                          .yaw = in.get<std::uint16_t>()};
-      motionKnown = getMotion(in, partner.motion, partner.action) && motionKnown &&
-                    validCoordinate(partner.x, MaxWorldCoordinate) &&
-                    validCoordinate(partner.y, MaxWorldCoordinate) &&
-                    validCoordinate(partner.z, MaxWorldCoordinate);
-      state.partner = partner;
-    }
-    if (!getFlag(in, state.away) || !in.ok() || !validGuest(state.player) || state.mapId.empty() ||
-        !motionKnown || !validCoordinate(state.x, MaxWorldCoordinate) ||
-        !validCoordinate(state.y, MaxWorldCoordinate) ||
-        !validCoordinate(state.z, MaxWorldCoordinate)) {
+    if (!getPlayerState(in, state)) {
       return core::fail("invalid cooperative player state");
     }
     message = std::move(state);
+    break;
+  }
+  case MapPlayersKind: {
+    MapPlayers players{.mapId = in.text(), .players = {}};
+    const std::uint8_t count = in.get<std::uint8_t>();
+    if (!in.ok() || players.mapId.empty() || players.mapId.size() > MaxEventMapText ||
+        count >= MaxPlayers) {
+      return core::fail("invalid cooperative map players");
+    }
+    for (std::uint8_t i = 0; i < count; ++i) {
+      PlayerState state;
+      if (!getPlayerState(in, state) ||
+          std::ranges::contains(players.players, state.player, &PlayerState::player)) {
+        return core::fail("invalid cooperative map players");
+      }
+      players.players.push_back(std::move(state));
+    }
+    message = std::move(players);
+    break;
+  }
+  case MapEditsKind: {
+    MapEdits edits{.mapId = in.text(), .edits = {}};
+    if (!getEdits(in, edits.edits) || edits.mapId.empty() || edits.mapId.size() > MaxEventMapText) {
+      return core::fail("invalid cooperative map edits");
+    }
+    message = std::move(edits);
     break;
   }
   case PlayerCorrectionKind: {
@@ -1324,7 +1370,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
                         .name = in.text(),
                         .partnerSpecies = in.text(),
                         .mapId = in.text()};
-      if (!validPlayer(entry.id) || !ids.insert(entry.id).second ||
+      if (!getFlag(in, entry.fighting) || !validPlayer(entry.id) || !ids.insert(entry.id).second ||
           entry.name.size() > MaxRosterText || entry.partnerSpecies.size() > MaxRosterText ||
           entry.mapId.size() > MaxEventMapText) {
         return core::fail("invalid or duplicate player in cooperative roster");

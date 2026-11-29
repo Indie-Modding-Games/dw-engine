@@ -715,3 +715,76 @@ TEST_CASE("in free roam a room reset still puts the guests on that map back at t
   const auto out = elsewhere.host.tick(elsewhere.field, elsewhere.serial + 1, 2, Millis{100});
   CHECK(messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId).empty());
 }
+
+TEST_CASE("in free roam two guests on a map the host is not on are told of each other (#450)") {
+  HostSession session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  constexpr coop::PlayerId Second = 2;
+  REQUIRE(session.host.join("Other", "patamon", Millis{0}) == Second);
+  REQUIRE(session.field.addPlayer(Second, at(-500.0F, 0.0F)));
+  const auto placed = session.host.tick(session.field, session.serial, std::nullopt, Millis{10});
+  const auto second = messagesOf<coop::PlayerCorrection>(placed, Second);
+  REQUIRE(second.size() == 1);
+  const std::uint16_t secondEpoch = second.front().epoch;
+  CHECK(session.host.mapPlayers(Millis{20}).empty());
+
+  auto firstState = stateOf(coop::GuestPlayerId, 3, 1, 100, 0, "cave");
+  session.host.receive(coop::GuestPlayerId, firstState, Millis{50});
+  auto secondState = stateOf(Second, 3, secondEpoch, -100, 40, "cave");
+  secondState.fighting = true;
+  session.host.receive(Second, secondState, Millis{50});
+  const auto relay = session.host.mapPlayers(Millis{60});
+  const auto toFirst = messagesOf<coop::MapPlayers>(relay, coop::GuestPlayerId);
+  REQUIRE(toFirst.size() == 1);
+  CHECK(toFirst.front().mapId == "cave");
+  REQUIRE(toFirst.front().players.size() == 1);
+  CHECK(toFirst.front().players.front().player == Second);
+  CHECK(toFirst.front().players.front().z == 40);
+  const auto toSecond = messagesOf<coop::MapPlayers>(relay, Second);
+  REQUIRE(toSecond.size() == 1);
+  REQUIRE(toSecond.front().players.size() == 1);
+  CHECK(toSecond.front().players.front().player == coop::GuestPlayerId);
+
+  // The roster says who fights, for the island map's markers.
+  const auto out = session.host.tick(session.field, session.serial, std::nullopt, Millis{100});
+  const auto roster = messagesOf<coop::Roster>(out, coop::GuestPlayerId);
+  REQUIRE_FALSE(roster.empty());
+  const auto fighter = std::ranges::find(roster.back().players, Second, &coop::RosterEntry::id);
+  REQUIRE(fighter != roster.back().players.end());
+  CHECK(fighter->fighting);
+
+  // The first walks to the host's map: both are told once that nobody is with them any more.
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 0, 0, "room"),
+                       Millis{150});
+  const auto apart = session.host.mapPlayers(Millis{160});
+  REQUIRE(messagesOf<coop::MapPlayers>(apart, coop::GuestPlayerId).size() == 1);
+  CHECK(messagesOf<coop::MapPlayers>(apart, coop::GuestPlayerId).front().players.empty());
+  REQUIRE(messagesOf<coop::MapPlayers>(apart, Second).size() == 1);
+  CHECK(messagesOf<coop::MapPlayers>(apart, Second).front().players.empty());
+  CHECK(session.host.mapPlayers(Millis{170}).empty());
+
+  // Back together on the cave, then the second leaves the session: the first is alone again.
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 100, 0, "cave"),
+                       Millis{200});
+  session.host.receive(Second, stateOf(Second, 6, secondEpoch, -100, 60, "cave"), Millis{200});
+  CHECK(messagesOf<coop::MapPlayers>(session.host.mapPlayers(Millis{210}), coop::GuestPlayerId)
+            .front()
+            .players.size() == 1);
+  // A player whose link went quiet (its seat waits for it) is not shown frozen.
+  const auto quiet = messagesOf<coop::MapPlayers>(session.host.mapPlayers(Millis{1500}), Second);
+  REQUIRE(quiet.size() == 1);
+  CHECK(quiet.front().players.empty());
+  session.host.receive(Second, stateOf(Second, 9, secondEpoch, -100, 80, "cave"), Millis{1600});
+  CHECK(messagesOf<coop::MapPlayers>(session.host.mapPlayers(Millis{1610}), coop::GuestPlayerId)
+            .front()
+            .players.size() == 1);
+  session.host.leave(Second);
+  const auto alone =
+      messagesOf<coop::MapPlayers>(session.host.mapPlayers(Millis{1620}), coop::GuestPlayerId);
+  REQUIRE(alone.size() == 1);
+  CHECK(alone.front().players.empty());
+
+  // Together nothing is relayed.
+  session.host.setRoam(coop::CoopRoam::Together);
+  CHECK(session.host.mapPlayers(Millis{1630}).empty());
+}
