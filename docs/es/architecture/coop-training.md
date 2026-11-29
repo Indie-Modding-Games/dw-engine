@@ -94,7 +94,10 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   - **un invitado muy adelantado** (su propio sueño o salto) vuelve a la hora del mundo. Su compañero ya vivió esas
     horas, así que no las vive otra vez: la sesión recuerda hasta dónde vivió y no le da frames hasta que el mundo pase
     ese punto.
-- Antes del primer aviso del anfitrión, un invitado corre su propio reloj como antes.
+- Antes del primer aviso del anfitrión, un invitado corre su propio reloj como antes. El primer aviso solo pone el reloj
+  del invitado: las horas enteras que va atrasado (un invitado que se une a un mundo varios días adelante) no son un
+  salto, porque su compañero no estaba en ese mundo (#459). Su edad, vida, contador de evolución y cuidados siguen
+  contando desde donde los dejó su partida, con las horas y medianoches del mundo a partir de ahí.
 - En una partida cooperativa el campo pone la hora del día del reloj a cualquier hora, no solo en las horas en que
   cambia el día, así que un invitado que se une o se pone al día ve la hora del mundo. En solitario solo cambia en esas
   horas, como antes.

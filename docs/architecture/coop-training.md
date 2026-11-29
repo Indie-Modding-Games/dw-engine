@@ -87,7 +87,10 @@ them"), and it still jumps the world for players who are not training.
   - **a guest far ahead** (its own sleep or its own skip) goes back to the world's time. Its partner already lived
     those hours, so it does not live them again: the session remembers how far the partner lived and gives it no
     frames until the world passes that point.
-- Before the host's first word, a guest runs its own clock as before.
+- Before the host's first word, a guest runs its own clock as before. The first word only sets the guest's clock: whole
+  hours it is behind (a guest joining a world that is days ahead) are not a time skip, because its partner was not in
+  that world for them (#459). Its age, lifespan, evolution timer and care keep counting from where its own save left
+  them, on the world's hours and midnights from then on.
 - In a co-op game the field turns its time of day to the clock's hour at any hour, not only at the hours the day
   changes, so a guest that joins or catches up sees the world's time of day. Solo play turns only at those hours, as
   before.

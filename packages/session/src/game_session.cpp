@@ -664,10 +664,11 @@ ruleset::ClockAdvance GameSession::followWorld(double realSeconds) {
   }
   if (step.skippedHours > 0) {
     // The host slept or a story skipped time: the guest's partner skips those hours as a script's
-    // time skip does (partner_impl.c: skipHours), and does not live them frame by frame.
-    core::logInfo("[coop] the world skipped {} hours: the guest's clock follows",
-                  step.skippedHours);
-    if (state_->playing) {
+    // time skip does (partner_impl.c: skipHours), and does not live them frame by frame. The first
+    // word only sets the guest's clock: its partner was not in that world for those hours (#459).
+    core::logInfo("[coop] the world {} {} hours: the guest's clock follows",
+                  first ? "is ahead by" : "skipped", step.skippedHours);
+    if (state_->playing && !first) {
       state_->partner.skipHours(step.skippedHours, clock);
     }
     const auto framesPerHour =
