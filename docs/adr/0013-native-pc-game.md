@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-18
 - **Note (2026-11-06):** accepted because the code already follows it, in the game (`apps/game`).
-- **Amended by:** [ADR 0027](0027-android-as-a-target.md) (2026-11-29), which adds Android as a second target
+- **Amended by:** [ADR 0027](0027-android-as-a-target.md) (2026-11-29), which adds the launcher on Android
 
 ## Context
 
@@ -29,8 +29,9 @@ All the interface, controls and experience design starts from PC conventions:
 
 - The UI is designed for mouse and gamepad at the same time. This affects every menu in the GDD.
 - The visual style (prerendered backgrounds with 3D models on top) is kept, with HD and widescreen backgrounds.
-- Consoles are not targets ([ADR 0003](0003-vulkan-and-sdl3.md)). macOS builds exist, and Android is a second
-  target since [ADR 0027](0027-android-as-a-target.md); PC stays the main one and its experience is not cut for them.
+- Consoles are not targets ([ADR 0003](0003-vulkan-and-sdl3.md)). macOS builds exist, and the launcher builds for
+  Android since [ADR 0027](0027-android-as-a-target.md); PC stays the main target and its experience is not cut for
+  other devices.
 
 ## Alternatives rejected
 

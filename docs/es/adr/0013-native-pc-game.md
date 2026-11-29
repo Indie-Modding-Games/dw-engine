@@ -3,7 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-10-18
 - **Nota (2026-11-06):** aceptada porque el código ya la sigue, en el juego (`apps/game`).
-- **Modificada por:** [ADR 0027](0027-android-as-a-target.md) (2026-11-29), que añade Android como segundo objetivo
+- **Modificada por:** [ADR 0027](0027-android-as-a-target.md) (2026-11-29), que añade el launcher en Android
 
 ## Contexto
 
@@ -30,9 +30,9 @@ Todo el diseño de interfaz, controles y experiencia parte de las convenciones d
 
 - La UI se diseña para ratón y para mando a la vez. Esto afecta a cada menú del GDD.
 - El estilo visual (fondos prerenderizados con modelos 3D encima) se mantiene, con fondos HD y panorámicos.
-- Las consolas no son objetivo ([ADR 0003](0003-vulkan-and-sdl3.md)). Hay builds de macOS, y Android es un segundo
-  objetivo desde la [ADR 0027](0027-android-as-a-target.md); el PC sigue siendo el principal y su experiencia no se
-  recorta por ellos.
+- Las consolas no son objetivo ([ADR 0003](0003-vulkan-and-sdl3.md)). Hay builds de macOS, y el launcher se compila
+  para Android desde la [ADR 0027](0027-android-as-a-target.md); el PC sigue siendo el objetivo principal y su
+  experiencia no se recorta por otros dispositivos.
 
 ## Alternativas descartadas
 
