@@ -76,6 +76,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 
 | Módulo | Qué hace |
 |---|---|
+| [content/extra-species-animations](content/extra-species-animations.md) | Inventario de los clips de compañero de las especies que añaden los conjuntos de reglas, y cómo se rellena cada hueco |
 | [shaders](shaders.md) | Módulos de Slang compartidos por los shaders del motor (`packages/engine/rhi/shaders/`) |
 | [tests/support](tests/support.md) | Lo que comparten los tests de todos los módulos |
 | [tests/mods](tests/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |

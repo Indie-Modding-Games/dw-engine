@@ -188,9 +188,13 @@ struct ModelData {
   [[nodiscard]] const AnimationClip* findClip(std::string_view name) const;
 };
 
-// Fills the clips a model lacks with copies of others (a stand-in id -> the id it copies): an
-// enemy model made a partner (the hidden content) has no care or gym clips. A clip the model has,
-// or one whose stand-in it lacks too, is left alone. The ids added, in order.
+// Whether any channel of the clip changes value over its length.
+[[nodiscard]] bool clipMoves(const AnimationClip& clip);
+
+// Fills the clips a model lacks, or has as a still pose, with copies of others (a stand-in id ->
+// the id it copies): an enemy model made a partner (the hidden content) has no care or gym clips.
+// A clip of its own that moves, or one whose stand-in it lacks too, is left alone. The ids added,
+// in order.
 std::vector<std::uint32_t> addClipStandIns(ModelData& model,
                                            const std::map<std::uint32_t, std::uint32_t>& standIns);
 

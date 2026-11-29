@@ -583,7 +583,7 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   }
   std::vector<std::uint32_t> wanted = book.clips;
   for (const AnimationClip& clip : donor.clips) {
-    if (clip.id && *clip.id >= book.firstTechnique) {
+    if (!recipe.keepAll && clip.id && *clip.id >= book.firstTechnique) {
       wanted.push_back(*clip.id);
     }
   }
@@ -598,7 +598,8 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   PartnerClipsMade out;
   std::vector<AnimationClip> made;
   for (const std::uint32_t id : wanted) {
-    if (model.findClip(id) != nullptr && std::ranges::contains(recipe.keep, id)) {
+    if (model.findClip(id) != nullptr &&
+        (recipe.keepAll || std::ranges::contains(recipe.keep, id))) {
       continue;
     }
     const AnimationClip* donorClip = donor.findClip(id);
@@ -624,7 +625,9 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   for (AnimationClip& clip : made) {
     model.clips.push_back(std::move(clip));
   }
-  out.effectJoints = effectJointsOf(from, recipe);
+  if (!recipe.keepAll) {
+    out.effectJoints = effectJointsOf(from, recipe);
+  }
   return out;
 }
 

@@ -103,7 +103,7 @@ only what it adds in the `species_extra` section (schema `ruleset_species_extra`
 | `moves` | Techniques in the empty slots of its species row; or `{copy: id}`, another species' whole row (the disc's), before those slots: the form whose [partner clips](../modules/engine/animation.md#partner-clips) come from that species plays the technique clip of the same slot |
 | `level` | Its level in its species row (1 Fresh to 5 Ultimate), for a species that the table leaves at 0 |
 | `partner_type`, `partner_moves`, `effect_type` | The type it fights with as a partner, partner-only technique values (`power`, `iframes`) and the species whose effects its techniques use |
-| `clips`, `field_scale` | Original clips it lacks → the one that plays in their place, and its size in the field and in battle (the partner fights with its radius and height at that size) |
+| `clips`, `field_scale` | Original clips it lacks or has as a still pose → the one that plays in their place, and its size in the field and in battle (the partner fights with its radius and height at that size) |
 | `chart` | Its tree cell: `x`, `y` (tree pixels; outside its box's grid, or in an occupied slot, it goes to that box's first free slot, on the next page if the box is full), `icon` (another species' cell) and `palette` |
 
 An id that the table does not have, or a `copy` of a species without a row, is an error when loading. The paths rows

@@ -17,6 +17,7 @@ using core::YamlNode;
 
 constexpr std::string_view Context = "partner clips";
 constexpr std::string_view SameBones = "same";
+constexpr std::string_view KeepAll = "all";
 
 // The most clips or joints a list may name: the extracted models stay far below.
 constexpr std::uint32_t MaxClipId = 255;
@@ -185,7 +186,11 @@ PartnerClipRecipe readRecipe(YamlReader& reader, const YamlNode& node) {
     reader.fail(bones, "bones must be 'same' or map joints to the donor's joints");
   }
   if (const YamlNode* value = node.find("keep")) {
-    recipe.keep = idList(reader, *value, "keep", MaxClipId);
+    if (value->isScalar() && value->text() == KeepAll) {
+      recipe.keepAll = true;
+    } else {
+      recipe.keep = idList(reader, *value, "keep", MaxClipId);
+    }
   }
   if (const YamlNode* value = node.find("groups")) {
     recipe.groups = readGroups(reader, *value);

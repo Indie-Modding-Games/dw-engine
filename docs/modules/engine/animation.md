@@ -44,11 +44,20 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
 - **Partner only.** The field makes them in `FieldScene::loadActor` when it loads the partner model of
   a species with a recipe, before the stand-in clips (`MissingClips::StandIn`); the characters in scenes keep
   their model and their clips. `keep` leaves the own clips that the partner keeps (its idle, its walk).
+- **Enemy models** (`keep: all`). The 49 enemy and boss models that enter as a partner have their own idle, walk,
+  combat and technique clips but no care, gym or gesture clip. Their recipe keeps every clip of their own and makes
+  only the ones of the set they lack; it makes none of the donor's techniques and leaves their effects on their own
+  bones. The donor is the partner form they copy their raising from when the skeleton is the same, else the closest
+  partner form through a bone map; two with no similar partner form get made motions. The per-species list is
+  [extra species animations](../content/extra-species-animations.md).
 
 Tests: `packages/engine/animation/tests/clip_synthesis_tests.cpp`, with made-up models (the retargeting rotates
 the same in model space with another rest, copies the timings and the root motion, leaves the voice; `keep` and the ones that
 cannot be made; the effect map; the lunge at its hit; the book's errors) and, with `DWE_CONTENT`, that each
 species in the book receives all the partner and combat clips with the donor's duration and root motion.
+`apps/game/tests/partner_species_clips_tests.cpp`, with `DWE_CONTENT`: every new partner species plays a moving clip
+that is not its idle for each clip of the set and each technique of its row, and the original's partners keep their own
+clips (no recipe, no stand-in).
 
 ## Chibi style
 

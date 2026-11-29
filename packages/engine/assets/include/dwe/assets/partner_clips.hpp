@@ -102,6 +102,9 @@ struct PartnerClipRecipe {
   std::map<std::uint32_t, std::uint32_t> bones = {};
   // Clips of its own the partner keeps; the others of the partner set are replaced.
   std::vector<std::uint32_t> keep = {};
+  // Keeps every clip of its own and its own techniques (an enemy model): only the clips of the
+  // partner set it lacks are made, and its effects stay on its own joints.
+  bool keepAll = false;
   std::optional<BoneGroups> groups = {};
   // Motions of this species that replace the book's for these clip ids.
   std::map<std::uint32_t, MotionRecipe> motions = {};

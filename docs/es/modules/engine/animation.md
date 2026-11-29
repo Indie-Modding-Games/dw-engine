@@ -44,11 +44,21 @@ usuario extrajo de su disco: en git solo están las recetas, `animations/partner
 - **Solo el compañero.** El campo los hace en `FieldScene::loadActor` cuando carga el modelo del compañero de una
   especie con receta, antes de los clips sustitutos (`MissingClips::StandIn`); los personajes de las escenas siguen
   con su modelo y sus clips. `keep` deja los clips propios que el compañero conserva (su espera, su caminar).
+- **Modelos de enemigo** (`keep: all`). Los 49 modelos de enemigo y de jefe que entran como compañero traen su espera,
+  su caminar y sus clips de combate y de técnicas, pero ninguno de cuidado, de gimnasio ni de gestos. Su receta conserva
+  todos sus clips propios y solo hace los del conjunto que les faltan; no hace las técnicas del donante y deja sus
+  efectos en sus propios huesos. El donante es la forma de compañero de la que copian la crianza cuando el esqueleto es
+  el mismo y, si no, la forma de compañero más parecida con un mapa de huesos; dos sin ninguna parecida reciben
+  movimientos hechos. La lista por especie está en
+  [animaciones de las especies extra](../content/extra-species-animations.md).
 
 Pruebas: `packages/engine/animation/tests/clip_synthesis_tests.cpp`, con modelos inventados (la reasignación gira
 igual en el espacio del modelo con otro reposo, copia los tiempos y el movimiento raíz, deja la voz; `keep` y los que
 no se pueden hacer; el mapa de efectos; la estocada en su golpe; los errores del libro) y, con `DWE_CONTENT`, que cada
 especie del libro recibe todos los clips del compañero y del combate con la duración y el movimiento raíz del donante.
+`apps/game/tests/partner_species_clips_tests.cpp`, con `DWE_CONTENT`: cada especie nueva de compañero toca un clip que
+se mueve y que no es su espera para cada clip del conjunto y cada técnica de su fila, y los compañeros del original
+conservan sus propios clips (sin receta ni sustituto).
 
 ## Estilo chibi
 
