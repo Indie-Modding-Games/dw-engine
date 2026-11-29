@@ -317,6 +317,16 @@ local descriptors = {
     help = "pause_menu.help.extra_toilets",
     original = false,
   },
+  -- Poop cleanup: the bag and scoop, the bins of field/trash_bins and the carer score with its
+  -- prizes and achievements (on by default; off, as the original, nobody picks up the poop).
+  {
+    name = "poop_cleanup",
+    label = "pause_menu.poop_cleanup",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.poop_cleanup",
+    original = false,
+  },
   -- Angemon's event zone: once Angemon's light is freed, his event also starts on the Ice
   -- Sanctuary ground floor's corridor, whatever way the player came in (on by default; off, as
   -- the original, only the stairs up from the trapdoor passage start it).

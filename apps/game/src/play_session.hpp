@@ -53,6 +53,7 @@ class InventoryAdapter;
 #include "egg_box_screen.hpp"
 #include "evolution_scene.hpp"
 #include "feed_scene.hpp"
+#include "field_care.hpp"
 #include "field_hud.hpp"
 #include "field_items_screen.hpp"
 #include "field_numbers.hpp"
@@ -149,6 +150,9 @@ inline constexpr std::string_view GenerousTalkSetting = "generous_talk";
 // Extra toilets (an engine improvement, off unless turned on; game::field::ExtraToilet): the toilet
 // booths field/extra_toilets of the game pack lists stand on their maps.
 inline constexpr std::string_view ExtraToiletsSetting = "extra_toilets";
+// Poop cleanup (an engine improvement, on unless turned off; session::PoopCareAdapter): the bag
+// and scoop, the bins and the carer score.
+inline constexpr std::string_view PoopCleanupSetting = "poop_cleanup";
 // Angemon's event zone (an engine improvement, on unless turned off;
 // session::StoryImprovement::AngemonZone): once Angemon's light is freed, his event also starts on
 // the Ice Sanctuary ground floor's corridor, whatever way the player came in.
@@ -690,6 +694,8 @@ private:
   MeritShopScreen meritShopScreen_;
   MoneyBoxScreen moneyBoxScreen_;
   FieldItemsScreen fieldItemsScreen_;
+  // The poop cleanup on the field; none without the session's poop care.
+  std::unique_ptr<FieldCare> fieldCare_;
   // The numbers over the partner the story's deal_damage shows on the field.
   std::optional<FieldNumbers> fieldNumbers_;
   AwardScreen awardScreen_;

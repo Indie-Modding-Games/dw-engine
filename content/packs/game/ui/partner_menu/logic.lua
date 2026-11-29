@@ -209,6 +209,23 @@ local function draw_meter(document, index)
   document:get(prefix .. "-high"):set_property("width", high .. "%")
 end
 
+-- The carer's level and bar under the status (the poop cleanup, carer namespace), with the key
+-- that opens the achievements; hidden while the cleanup is off.
+local function draw_carer(document)
+  local state = carer.state()
+  local shown = state ~= nil and state.kit and current == "status"
+  document:get("status-carer"):set_class("hidden", not shown)
+  if not shown then
+    return
+  end
+  document
+    :get("status-carer-level")
+    :set_text(t("poop_care.bar.label") .. ": " .. t(state.level_key))
+  document:get("status-carer-score"):set_text(t("poop_care.bar.score", { score = state.score }))
+  document:get("status-carer-fill"):set_property("width", string.format("%d%%", state.progress))
+  document:get("status-carer-key"):set_prompt("tab_next", true)
+end
+
 -- The page's extras, which the original keeps hidden (the status_extras option, on by default):
 -- the tiredness as a plain bar after the care meters, the numbers of the care bars, the counts of
 -- care mistakes and battles, the hours it is awake today, the hours of life left and the evolution
@@ -401,6 +418,7 @@ local function draw_status(document)
     document:get("meter-2-label"):set_text(words[3] or "")
   end
   draw_extras(document)
+  draw_carer(document)
   local count = number("partner.condition.count")
   for index = 0, max_conditions - 1 do
     local condition = document:get("condition-" .. index)
@@ -1157,6 +1175,10 @@ function on_hide(document)
 end
 
 function on_setting(document, name)
+  if name == "poop_care.revision" or name == "poop_care.on" then
+    draw_carer(document)
+    return
+  end
   if name == "art_fixes" then
     draw_art_fixes(document)
     return
@@ -1236,6 +1258,17 @@ end
 function on_action(document, action)
   -- tickUIBox: a box takes no input until it is in place.
   if original_box.busy() then
+    return true
+  end
+  if
+    action == "tab_next"
+    and current == "status"
+    and box == nil
+    and not editing_tech
+    and carer.state() ~= nil
+    and carer.state().kit
+  then
+    ui.show("care_achievements", true)
     return true
   end
   -- tickDigimonMenu: on the help page only cancel works, back to the change view (MENU_STATE 9).

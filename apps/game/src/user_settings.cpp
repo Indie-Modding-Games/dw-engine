@@ -101,6 +101,7 @@ constexpr std::string_view FairCardStockKey = "fair_card_stock";
 constexpr std::string_view ChooseEggAfterLivesLostKey = "choose_egg_after_lives_lost";
 constexpr std::string_view GenerousTalkKey = "generous_talk";
 constexpr std::string_view ExtraToiletsKey = "extra_toilets";
+constexpr std::string_view PoopCleanupKey = "poop_cleanup";
 constexpr std::string_view AngemonEventZoneKey = "angemon_event_zone";
 constexpr std::string_view WhamonInWaterKey = "whamon_in_water";
 constexpr std::string_view BoostedTechniquesKey = "boosted_techniques";
@@ -297,6 +298,7 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
           std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
           std::pair{GenerousTalkKey, &UserSettings::generousTalk},
           std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
+          std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
           std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
           std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
           std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},
@@ -559,6 +561,7 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
         std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
         std::pair{GenerousTalkKey, &UserSettings::generousTalk},
         std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
+        std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
         std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
         std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
         std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},

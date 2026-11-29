@@ -1,0 +1,17 @@
+<rml>
+<head>
+	<title>Care HUD</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="prompt" class="hidden"><span id="prompt-key"></span><span id="prompt-text"></span></div>
+	<div id="carer" class="hidden">
+		<div id="bag"><span id="bag-text"></span><span id="popup" class="hidden"></span></div>
+		<div id="level"><span id="level-name"></span><span id="level-score"></span></div>
+		<div id="bar"><div id="bar-fill"></div></div>
+	</div>
+	<div id="toast" class="hidden"><p id="toast-text"></p></div>
+</body>
+</rml>

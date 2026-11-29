@@ -60,6 +60,7 @@ constexpr std::array Toggles{
                .fallback = false},
     GameToggle{.setting = "generous_talk", .saved = &UserSettings::generousTalk, .fallback = false},
     GameToggle{.setting = "extra_toilets", .saved = &UserSettings::extraToilets, .fallback = false},
+    GameToggle{.setting = "poop_cleanup", .saved = &UserSettings::poopCleanup, .fallback = true},
     GameToggle{.setting = "angemon_event_zone",
                .saved = &UserSettings::angemonEventZone,
                .fallback = true},

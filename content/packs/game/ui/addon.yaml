@@ -65,3 +65,5 @@ screens:
   coop_battle: coop_battle/document
   coop_trade: coop_trade/document
   coop_duel: coop_duel/document
+  care_hud: care_hud/document
+  care_achievements: care_achievements/document

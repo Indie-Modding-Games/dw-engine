@@ -437,6 +437,10 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   // Co-op (#357): a guest's chest or ground take waits for the host's word.
   play->fieldItemsScreen_.setCoop(start.coop(), start.coopGuest());
   play->fieldPoop_.setCoopGuest(start.coopGuest());
+  if (play->fieldCare_ != nullptr) {
+    play->game_.systems.poopCare->setCoop(start.coop());
+    play->fieldCare_->setCoopGuest(start.coopGuest() ? &play->fieldPoop_.pileShare() : nullptr);
+  }
   if (cleared) {
     // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
     core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
@@ -638,6 +642,16 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     game_.systems.cards->setDigimon(species_ ? &*species_ : nullptr);
   }
   storyScenes_.attachSaveMachine(&saveMachine_);
+  if (game_.systems.poopCare != nullptr && game_.systems.poop != nullptr) {
+    fieldCare_ = std::make_unique<FieldCare>(session, *game_.systems.poopCare, *game_.systems.poop,
+                                             *context.ui, session.sound());
+    fieldCare_->loadBins(*context.files);
+    fieldCare_->setNames(species_ ? &*species_ : nullptr, &game_.systems.inventory->items());
+    if (const auto& rules = game_.systems.fieldItems->rules(); rules) {
+      fieldCare_->setPickup(rules->pickupPlayerClip, rules->pickupSound);
+    }
+    fieldPoop_.setCare(game_.systems.poopCare);
+  }
   if (auto newGameScene = loadNewGameSceneRules(*context.files, session.rules().current().id())) {
     namingBox_ = std::make_unique<NamingBox>(*context.ui, std::move(newGameScene->naming),
                                              newGameScene->sounds);
@@ -1149,6 +1163,12 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
         fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
       fieldIntent.confirm = false;
     }
+    if (fieldCare_ != nullptr && !field.mapChangePending() && field.fadeLevel() == 0.0F &&
+        fieldCare_->tick(*scene_, fieldIntent.confirm, TickSeconds,
+                         !field.heldByScript() && !fieldItemsScreen_.active() &&
+                             !fieldPoop_.active() && !game_.systems.story->scriptRunning())) {
+      fieldIntent.confirm = false;
+    }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
     // player walks freely; the notice stops the field and the game time until it is confirmed.
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F && !gymScreen_.active() &&
@@ -1276,6 +1296,8 @@ constexpr std::array PlayOptions{
                .saved = &UserSettings::chooseEggAfterLivesLost},
     PlayOption{.setting = GenerousTalkSetting, .saved = &UserSettings::generousTalk},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &UserSettings::extraToilets},
+    PlayOption{
+        .setting = PoopCleanupSetting, .saved = &UserSettings::poopCleanup, .fallback = true},
     PlayOption{.setting = AngemonEventZoneSetting,
                .saved = &UserSettings::angemonEventZone,
                .fallback = true},
@@ -1414,6 +1436,13 @@ void PlaySession::applyPlayOptions() {
   scene_->field().setGenerousTalk(settings.generousTalk.value_or(false));
   scene_->field().setExtraToiletsOn(settings.extraToilets.value_or(false));
   scene_->showExtraToilets();
+  if (game_.systems.poopCare != nullptr) {
+    const bool wasOn = game_.systems.poopCare->active();
+    game_.systems.poopCare->setEnabled(settings.poopCleanup.value_or(true));
+    if (fieldCare_ != nullptr && !wasOn && game_.systems.poopCare->active()) {
+      fieldCare_->enterMap(*scene_);
+    }
+  }
   const std::string_view roamingRares = roamingRareStep(settings.roamingRareChance);
   context_.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (game_.systems.story != nullptr) {
@@ -1930,6 +1959,18 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   if (scene_->mapSerial() != mapSerial_) {
     mapSerial_ = scene_->mapSerial();
     scene_->showExtraToilets();
+    if (fieldCare_ != nullptr) {
+      std::vector<std::int32_t> residents;
+      if (game_.systems.city != nullptr) {
+        for (const game::story::CityResident& resident : game_.systems.city->residents()) {
+          if (resident.recruited) {
+            residents.push_back(resident.species);
+          }
+        }
+      }
+      fieldCare_->setResidents(std::move(residents));
+      fieldCare_->enterMap(*scene_);
+    }
     refreshMinimap();
     fishingScreen_.enterMap(*scene_, scene_->field().mapId());
     if (const auto& change = scene_->lastMapChange(); change && autotest != nullptr) {
@@ -2092,6 +2133,9 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   storyProps_.show();
   bossArrival_.show();
   fieldItemsScreen_.show(*scene_);
+  if (fieldCare_ != nullptr) {
+    fieldCare_->show(*scene_);
+  }
   const game::partner::PartnerState& partner = session.partner().state();
   scene_->setPartnerMood(partner.conditions, partner.mood.happiness);
   scene_->update(frameSeconds, alpha, fieldClock());

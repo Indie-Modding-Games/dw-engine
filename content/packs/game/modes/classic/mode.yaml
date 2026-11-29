@@ -19,6 +19,8 @@ options:
   free_exploration: false
   # Extra toilet booths change the care's map.
   extra_toilets: false
+  # Scooping the poop, the bins and the carer score are not in the original.
+  poop_cleanup: false
   # Taking the egg after losing every life changes the original's rebirth rule.
   choose_egg_after_lives_lost: false
   # The boosted techniques change the original's battle balance.

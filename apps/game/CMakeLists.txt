@@ -185,6 +185,7 @@ dwe_add_app(game
         src/tournament_bracket_screen.cpp
         src/tournament_match_screen.cpp
         src/tournament_schedule_screen.cpp
+        src/field_care.cpp
         src/field_items_screen.cpp
         src/field_numbers.cpp
         src/award_screen.cpp
@@ -217,7 +218,7 @@ dwe_add_app(game
         src/weather_particles.cpp
         src/weather_drawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job weather modes randomizer versus coop net
+    DEPS core platform audio video rhi assets localization animation render signs input script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net
     OUTPUT_NAME dwe-game)
 
 dwe_add_shaders(game FILES shaders/test_scene.slang shaders/scene_prims.slang shaders/weather.slang
@@ -301,7 +302,7 @@ if(BUILD_TESTING)
     target_link_libraries(dwe_game_tests PRIVATE dwe::core dwe::assets dwe::platform dwe::input dwe::localization dwe::ui dwe::content
                                                  dwe::script dwe::save dwe::partner dwe::session dwe::field dwe::evolution
                                                  dwe::inventory dwe::screens dwe::animation dwe::battle dwe::render dwe::signs
-                                                 dwe::ruleset dwe::curling dwe::shop_job dwe::weather dwe::audio dwe::debug dwe::modes dwe::randomizer
+                                                 dwe::ruleset dwe::curling dwe::shop_job dwe::carer dwe::weather dwe::audio dwe::debug dwe::modes dwe::randomizer
                                                  dwe::versus dwe::coop dwe::net dwe_test_main)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src

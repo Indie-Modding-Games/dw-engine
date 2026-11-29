@@ -50,6 +50,7 @@ UserSettings everythingOn() {
   settings.rareItems = true;
   settings.freeExploration = true;
   settings.extraToilets = true;
+  settings.poopCleanup = true;
   settings.chooseEggAfterLivesLost = true;
   settings.boostedTechniques = true;
   settings.fairSicknessChance = true;
@@ -66,13 +67,14 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
   REQUIRE(classic != nullptr);
   ModeOptions fixed{classic, nullptr};
-  CHECK(fixed.pins().size() == 7);
+  CHECK(fixed.pins().size() == 8);
   const UserSettings player = everythingOn();
   const UserSettings played = fixed.over(player);
   CHECK(played.difficulty == "normal");
   CHECK(played.rareItems == false);
   CHECK(played.freeExploration == false);
   CHECK(played.extraToilets == false);
+  CHECK(played.poopCleanup == false);
   CHECK(played.chooseEggAfterLivesLost == false);
   CHECK(played.boostedTechniques == false);
   CHECK(played.roamingRareChance == "original");

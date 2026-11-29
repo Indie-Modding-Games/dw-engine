@@ -1,0 +1,49 @@
+/* The carer's achievements (apps/game/src/field_care.hpp): the level and its bar, the player's achievements, the
+   partner's, and the ones earlier partners kept. Opened from the partner page; cancel closes it. */
+body {
+	width: 100%;
+	height: 100%;
+	z-index: 120;
+	background-color: #0b0e1399;
+}
+
+#panel {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 560dp;
+	max-height: 92%;
+	overflow-y: auto;
+	padding: 16dp 22dp;
+	border: 3dp #7fd18b;
+	border-radius: 10dp;
+	background-color: #1a1f27f4;
+	color: #f2f4f7;
+	font-size: 16dp;
+}
+
+h1 { display: block; font-size: 24dp; text-align: center; margin-bottom: 8dp; }
+h2 { display: block; font-size: 18dp; color: #7fd18b; margin-top: 10dp; }
+
+#summary { display: block; }
+#level-score { float: right; color: #c9d3de; }
+#bar { display: block; height: 8dp; margin: 4dp 0; border-radius: 4dp; background-color: #3a4352; }
+#bar-fill { display: block; height: 8dp; border-radius: 4dp; background-color: #7fd18b; }
+#level-next { display: block; font-size: 14dp; color: #c9d3de; }
+
+.row { display: block; padding: 3dp 0; }
+.row .state { float: right; font-size: 14dp; color: #8a94a3; }
+.row.held .state { color: #ffd479; }
+.row .desc { display: block; font-size: 13dp; color: #c9d3de; }
+.row.locked .name { color: #8a94a3; }
+
+#back { display: block; margin-top: 12dp; text-align: right; color: #c9d3de; }
+#back-key { margin-right: 6dp; }
+
+@media (max-width: 600dp) {
+	#panel { width: 94%; }
+}
+
+/* The class rules above outrank .hidden on their own. */
+.row.hidden { display: none; }

@@ -67,7 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
-| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9) |
+| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); The `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()`, its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens |
 | 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
 | 0.36.0 | How the host's battle ended on a co-op guest's end box: `coop_battle.outcome` (victory, fled or defeat), which the `coop_battle` headline names instead of the battle's invitation |
 | 0.35.0 | The ally a co-op guest's next item flies to: `battle.ally.<n>.throw_target` and `throw_target` in `battle.allies()` (the skins light that ally's card with the class `throw-target`), and `bag.throw_pick`, set while the bag is a guest's battle bag whose Q and E pick it (the bag shows that hint) |
@@ -368,6 +368,7 @@ UI API version: **0.38.0**.
 | `choose_egg_after_lives_lost` | option | yes/no | Choose the egg when the lives are lost. |
 | `generous_talk` | option | yes/no | Generous talk. |
 | `extra_toilets` | option | yes/no | Extra toilets. |
+| `poop_cleanup` | option | yes/no | The bag and scoop, the bins and the carer score. |
 | `angemon_event_zone` | option | yes/no | Angemon's event zone. |
 | `whamon_in_water` | option | yes/no | Whamon in the water. |
 | `boosted_techniques` | option | yes/no | Boosted techniques. |
@@ -1234,5 +1235,45 @@ UI API version: **0.38.0**.
 | `online.dismiss(): boolean` | action | yes/no | Clears the notice, the quick match's answer and a closed room. |
 | `online.set_sample(on: boolean): boolean, string?` | action | yes/no | Switches to the sample rooms and back. |
 | `online.changed` | event | table | The list, the room or the screens' state changed. Comes from `online.revision`. |
+
+### `carer`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `poop_care.revision` | setting | number | Goes up each time the score, the bag or the achievements change. |
+| `poop_care.on` | setting | yes/no | Whether the poop cleanup is on (the poop_cleanup option). |
+| `poop_care.kit` | setting | yes/no | Whether the player has the bag and scoop. |
+| `poop_care.prompt` | setting | text | What the action key does here: scoop next to a pile, throw next to a bin, or empty. |
+| `poop_care.bag` | setting | number | How many piles the bag holds now. |
+| `poop_care.capacity` | setting | number | How many piles the bag holds at most. |
+| `poop_care.score` | setting | number | The carer score, never below 0. |
+| `poop_care.level` | setting | text | The text key of the carer level. |
+| `poop_care.level_index` | setting | number | The carer level, from 0 (novice) to 4 (master carer). |
+| `poop_care.level_from` | setting | number | The score the current level starts at. |
+| `poop_care.level_next` | setting | number | The score the next level starts at, or -1 at the top level. |
+| `poop_care.progress` | setting | number | How far the score is toward the next level, from 0 to 100. |
+| `poop_care.title` | setting | yes/no | Whether the player holds the master title. |
+| `poop_care.popup` | setting | number | The last points won (positive) or lost (negative). |
+| `poop_care.popup_revision` | setting | number | Goes up each time points are won or lost. |
+| `poop_care.achievement.count` | setting | number | How many achievements there are. |
+| `poop_care.achievement.<n>.id` | setting | text | The achievement's id. |
+| `poop_care.achievement.<n>.held` | setting | yes/no | Whether the achievement is unlocked. |
+| `poop_care.achievement.<n>.partner` | setting | yes/no | Whether it is the partner's own, of its current life. |
+| `poop_care.legacy.count` | setting | number | How many achievements earlier partners kept. |
+| `poop_care.legacy.<n>.species` | setting | text | The text key of the earlier partner's species. |
+| `poop_care.legacy.<n>.life` | setting | number | Which life it was, from 1. |
+| `poop_care.legacy.<n>.id` | setting | text | The achievement's id. |
+| `poop_care.toast.shown` | setting | yes/no | Whether a notice is shown now. |
+| `poop_care.toast.key` | setting | text | The notice's text key. |
+| `poop_care.toast.name` | setting | text | The text key the notice's {name} stands for, or empty. |
+| `poop_care.toast.thing` | setting | text | The text key the notice's {thing} stands for, or empty. |
+| `poop_care.toast.number` | setting | number | The notice's {number}. |
+| `poop_care.toast.revision` | setting | number | Goes up each time a new notice is shown. |
+| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
+| `carer.notice(): table?` | query | table | The notice shown now, or nil: key, name_key, thing_key and number. |
+| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held and partner. |
+| `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
+| `carer.changed` | event | table | The score, the bag or the achievements changed. Comes from `poop_care.revision`. |
+| `carer.notice` | event | table | A new notice is shown. Comes from `poop_care.toast.revision`. |
 
 <!-- /ui-api:generated -->

@@ -204,6 +204,9 @@ struct UserSettings {
   // Extra toilets (extra_toilets: true, false; game::field::ExtraToilet): the toilet booths the
   // game pack lists stand on their maps; off when not chosen yet.
   std::optional<bool> extraToilets = std::nullopt;
+  // Poop cleanup (poop_cleanup: true, false; session::PoopCareAdapter): the bag and scoop, the
+  // bins and the carer score; on when not chosen yet.
+  std::optional<bool> poopCleanup = std::nullopt;
   // Angemon's event zone (angemon_event_zone: true, false; session::StoryImprovement::AngemonZone):
   // once Angemon's light is freed, his event also starts on the Ice Sanctuary ground floor's
   // corridor, whatever way the player came in; on when not chosen yet.
