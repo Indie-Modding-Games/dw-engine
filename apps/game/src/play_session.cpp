@@ -1301,12 +1301,6 @@ constexpr std::array PlayOptions{
     PlayOption{.setting = EvolutionTimerInfoSetting,
                .saved = &UserSettings::evolutionTimerInfo,
                .fallback = true},
-    PlayOption{.setting = ChoiceCancelClosesSetting, .saved = &UserSettings::choiceCancelCloses},
-    PlayOption{.setting = FairSicknessChanceSetting, .saved = &UserSettings::fairSicknessChance},
-    PlayOption{.setting = FairEvolutionAverageSetting,
-               .saved = &UserSettings::fairEvolutionAverage},
-    PlayOption{.setting = FairMoveForgettingSetting, .saved = &UserSettings::fairMoveForgetting},
-    PlayOption{.setting = FairCardStockSetting, .saved = &UserSettings::fairCardStock},
     PlayOption{.setting = ChooseEggAfterLivesLostSetting,
                .saved = &UserSettings::chooseEggAfterLivesLost},
     PlayOption{.setting = RandomEligibleEvolutionSetting,
@@ -1329,10 +1323,6 @@ RuleChoices ruleChoicesOf(const UserSettings& settings) {
   return {.difficulty = difficulty == DifficultyEasy || difficulty == DifficultyHard
                             ? difficulty
                             : std::string{DifficultyNormal},
-          .fairSicknessChance = settings.fairSicknessChance.value_or(false),
-          .fairEvolutionAverage = settings.fairEvolutionAverage.value_or(false),
-          .fairMoveForgetting = settings.fairMoveForgetting.value_or(false),
-          .fairCardStock = settings.fairCardStock.value_or(false),
           .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false),
           .randomEligibleEvolution = settings.randomEligibleEvolution.value_or(false)};
 }

@@ -74,7 +74,6 @@ constexpr std::string_view ReverbKey = "reverb";
 constexpr std::string_view BattleSpeedKey = "battle_speed";
 constexpr std::string_view EnemyHpBarsKey = "enemy_hp_bars";
 constexpr std::string_view ShopExtrasKey = "shop_extras";
-constexpr std::string_view ArtFixesKey = "art_fixes";
 constexpr std::string_view FavoriteFoodKey = "favorite_food";
 constexpr std::string_view WidescreenPicturesKey = "widescreen_pictures";
 constexpr std::string_view DevToolsKey = "dev_tools";
@@ -95,11 +94,6 @@ constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
 constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
 constexpr std::string_view EvolutionTimerInfoKey = "evolution_timer_info";
-constexpr std::string_view ChoiceCancelClosesKey = "choice_cancel_closes";
-constexpr std::string_view FairSicknessChanceKey = "fair_sickness_chance";
-constexpr std::string_view FairEvolutionAverageKey = "fair_evolution_average";
-constexpr std::string_view FairMoveForgettingKey = "fair_move_forgetting";
-constexpr std::string_view FairCardStockKey = "fair_card_stock";
 constexpr std::string_view ChooseEggAfterLivesLostKey = "choose_egg_after_lives_lost";
 constexpr std::string_view RandomEligibleEvolutionKey = "random_eligible_evolution";
 constexpr std::string_view GenerousTalkKey = "generous_talk";
@@ -295,11 +289,6 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
           std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
           std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
           std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
-          std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
-          std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
-          std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
-          std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
-          std::pair{FairCardStockKey, &UserSettings::fairCardStock},
           std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
           std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
           std::pair{GenerousTalkKey, &UserSettings::generousTalk},
@@ -330,9 +319,6 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* extras = tree->find(ShopExtrasKey)) {
       settings.shopExtras = reader.boolean(*extras);
-    }
-    if (const core::YamlNode* fixes = tree->find(ArtFixesKey)) {
-      settings.artFixes = reader.boolean(*fixes);
     }
     if (const core::YamlNode* favorite = tree->find(FavoriteFoodKey)) {
       settings.favoriteFood = reader.boolean(*favorite);
@@ -561,11 +547,6 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
         std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
         std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
         std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
-        std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
-        std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
-        std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
-        std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
-        std::pair{FairCardStockKey, &UserSettings::fairCardStock},
         std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
         std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
         std::pair{GenerousTalkKey, &UserSettings::generousTalk},
@@ -602,7 +583,6 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     }
   };
   flag(ShopExtrasKey, settings.shopExtras);
-  flag(ArtFixesKey, settings.artFixes);
   flag(FavoriteFoodKey, settings.favoriteFood);
   flag(WidescreenPicturesKey, settings.widescreenPictures);
   flag(DevToolsKey, settings.devTools);

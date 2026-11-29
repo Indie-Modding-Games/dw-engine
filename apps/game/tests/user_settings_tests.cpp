@@ -50,11 +50,6 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
                               .roamingRareChance = "percent_25",
                               .battleStartStance = "guard",
                               .skipEvolution = true,
-                              .choiceCancelCloses = true,
-                              .fairSicknessChance = true,
-                              .fairEvolutionAverage = false,
-                              .fairMoveForgetting = true,
-                              .fairCardStock = false,
                               .chooseEggAfterLivesLost = true,
                               .generousTalk = true,
                               .extraToilets = true,
@@ -109,11 +104,6 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->battleStartStance == std::optional<std::string>{"guard"});
   CHECK(read->coopOpenToJoin == std::optional<bool>{false});
   CHECK(read->skipEvolution == std::optional<bool>{true});
-  CHECK(read->choiceCancelCloses == std::optional<bool>{true});
-  CHECK(read->fairSicknessChance == std::optional<bool>{true});
-  CHECK(read->fairEvolutionAverage == std::optional<bool>{false});
-  CHECK(read->fairMoveForgetting == std::optional<bool>{true});
-  CHECK(read->fairCardStock == std::optional<bool>{false});
   CHECK(read->chooseEggAfterLivesLost == std::optional<bool>{true});
   CHECK(read->generousTalk == std::optional<bool>{true});
   CHECK(read->extraToilets == std::optional<bool>{true});
@@ -150,15 +140,27 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK_FALSE(older->quickBattleStart.has_value());
   CHECK_FALSE(older->difficulty.has_value());
   CHECK_FALSE(older->skipEvolution.has_value());
-  CHECK_FALSE(older->choiceCancelCloses.has_value());
-  CHECK_FALSE(older->fairSicknessChance.has_value());
-  CHECK_FALSE(older->fairEvolutionAverage.has_value());
-  CHECK_FALSE(older->fairMoveForgetting.has_value());
   CHECK_FALSE(older->generousTalk.has_value());
   CHECK_FALSE(older->extraToilets.has_value());
-  CHECK_FALSE(older->fairCardStock.has_value());
   CHECK_FALSE(older->chooseEggAfterLivesLost.has_value());
   CHECK_FALSE(formatUserSettings(UserSettings{})->contains("ui_skin"));
+}
+
+TEST_CASE("settings of the removed bug-fix options still load and are dropped on the next save") {
+  const auto old = parseUserSettings(
+      "language: en\nchoice_cancel_closes: true\nfair_sickness_chance: true\n"
+      "fair_evolution_average: false\nfair_move_forgetting: true\nfair_card_stock: true\n"
+      "art_fixes: true\nskip_evolution: true\n");
+  REQUIRE_MESSAGE(old.has_value(), old.error().message);
+  CHECK(old->language == std::optional<std::string>{"en"});
+  CHECK(old->skipEvolution == std::optional<bool>{true});
+  const auto text = formatUserSettings(*old);
+  REQUIRE(text.has_value());
+  for (const char* key : {"choice_cancel_closes", "fair_sickness_chance", "fair_evolution_average",
+                          "fair_move_forgetting", "fair_card_stock", "art_fixes"}) {
+    CAPTURE(key);
+    CHECK_FALSE(text->contains(key));
+  }
 }
 
 TEST_CASE("the player's settings file is written and read back") {

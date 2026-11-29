@@ -53,7 +53,7 @@ UserSettings everythingOn() {
   settings.poopCleanup = true;
   settings.chooseEggAfterLivesLost = true;
   settings.boostedTechniques = true;
-  settings.fairSicknessChance = true;
+  settings.skipEvolution = true;
   settings.battleSpeed = "fast";
   settings.smoothMotion = false;
   settings.roamingRareChance = "percent_50";
@@ -78,7 +78,7 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   CHECK(played.chooseEggAfterLivesLost == false);
   CHECK(played.boostedTechniques == false);
   CHECK(played.roamingRareChance == "original");
-  CHECK(played.fairSicknessChance == true);
+  CHECK(played.skipEvolution == true);
   CHECK(played.battleSpeed == "fast");
   CHECK(played.smoothMotion == false);
   CHECK(player.difficulty == "easy");
@@ -128,7 +128,7 @@ TEST_CASE("a change of a fixed option is refused; any other goes through") {
   CHECK(fixed.fixes("rare_items"));
   CHECK(fixed.refuse("rare_items"));
   CHECK(fixed.refuse("difficulty"));
-  CHECK_FALSE(fixed.refuse("fair_sickness_chance"));
+  CHECK_FALSE(fixed.refuse("skip_evolution"));
   CHECK_FALSE(fixed.refuse("battle_speed"));
 }
 

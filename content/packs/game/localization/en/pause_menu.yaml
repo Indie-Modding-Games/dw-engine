@@ -98,7 +98,6 @@ shop_extras: "Shop extras"
 favorite_food: "Show favourite food"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
-art_fixes: "Art fixes"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "Continuous music"
@@ -274,15 +273,10 @@ battle_start_stance: "Starting stance"
 skip_evolution: "Skip evolutions"
 hold_to_cancel_evolution: "Hold cancel to stop evolving"
 # Cancel closes choices: a cancel in a choice only closes it (off by default: the original's cancel).
-choice_cancel_closes: "Cancel closes choices"
 # Fair sickness chance, evolution averages, move forgetting and card stock: the original's quirks turned off
 # (off by default).
-fair_sickness_chance: "Fair sickness chance"
-fair_evolution_average: "Fair evolution average"
 random_eligible_evolution: "Random eligible evolution"
 evolution_timer_info: "Evolution timer info"
-fair_move_forgetting: "Fair move forgetting"
-fair_card_stock: "Card stock without repeats"
 roaming_rare_chance: "Roaming rares"
 roaming_rare_chance.original: "Original"
 roaming_rare_chance.percent_5: "5%"
@@ -326,13 +320,8 @@ help.battle_start_stance: "The stance your partner starts each Folder battle in.
 help.difficulty: "Normal is the original. Easy: your partner hits harder, takes less, trains more, has longer to eat and gets sick less. Hard: enemies are tougher, faster and hit harder, every hit on your partner does real damage and your partner hits a little less; story bosses stay as they are."
 help.skip_evolution: "Confirm or cancel ends an evolution's scene at once. The new form is the same."
 help.hold_to_cancel_evolution: "When an evolution that time brought on begins, holding cancel for about a second stops it. Your partner stays as it is and may evolve again after its next sleep. Evolutions the story or an item causes cannot be stopped."
-help.choice_cancel_closes: "Cancelling a choice only closes it. In the original some choices run their first answer."
-help.fair_sickness_chance: "A sickness chance below zero means no sickness. In the original it always makes your partner sick."
-help.fair_evolution_average: "Each evolution candidate is weighed by its own stats, not by sums left over from the one before."
 help.random_eligible_evolution: "When several evolutions qualify, one of them is drawn at random instead of the original's pick. The draw comes from your save."
 help.evolution_timer_info: "The partner's page shows the hours left until its next evolution check instead of the counter, and its lifetime turns red when little is left: under a day, or less than the evolution still needs. A short notice warns you once a day on the field."
-help.fair_move_forgetting: "Forgetting a move removes only that move. In the original it can take another move with it."
-help.fair_card_stock: "The card shop never offers the same card twice in a day. In the original it can."
 help.roaming_rare_chance: "How often Mamemon, MetalMamemon and Piximon show up each time you enter their map. The original's chance is 3%."
 help.choose_egg_after_lives_lost: "When your partner loses all its lives, you choose the new egg, as after a natural death. In the original it is random."
 help.generous_talk: "Talk to characters and read signs from a little further, whichever way you face. The original needs you closer."
@@ -387,7 +376,6 @@ help.shop_job_bar: "A bar shows how close you are while a job or a match decides
 help.name_spacing: "A name inside a text never runs into the next word."
 help.shop_extras: "In shops: the chosen item's description, how many you have and the money you will have left."
 help.favorite_food: "The status page shows your partner's favourite food, and item lists mark it in gold with a heart."
-help.art_fixes: "Fixes pictures the original takes from the wrong part of its texture (the status page's happiness)."
 help.options_reset: "Puts this tab's options back to their defaults. Asks first."
 help.options_back: "Back to the menu."
 help.quick_save: "Saves the game now to its slot."

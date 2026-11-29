@@ -226,12 +226,7 @@
       {"name": "skip_evolution", "kind": "option", "value": "boolean", "summary": "Skip the evolution scene."},
       {"name": "hold_to_cancel_evolution", "kind": "option", "value": "boolean", "summary": "Holding cancel stops an evolution the hours chose."},
       {"name": "evolution_timer_info", "kind": "option", "value": "boolean", "summary": "The hours left to the evolution check and the short-life warning."},
-      {"name": "choice_cancel_closes", "kind": "option", "value": "boolean", "summary": "Cancel closes a choice."},
-      {"name": "fair_sickness_chance", "kind": "option", "value": "boolean", "summary": "Fair chance of falling sick."},
-      {"name": "fair_evolution_average", "kind": "option", "value": "boolean", "summary": "Fair evolution average."},
       {"name": "random_eligible_evolution", "kind": "option", "value": "boolean", "summary": "A natural evolution draws among every qualifying target."},
-      {"name": "fair_move_forgetting", "kind": "option", "value": "boolean", "summary": "Fair move forgetting."},
-      {"name": "fair_card_stock", "kind": "option", "value": "boolean", "summary": "Fair card stock."},
       {"name": "choose_egg_after_lives_lost", "kind": "option", "value": "boolean", "summary": "Choose the egg when the lives are lost."},
       {"name": "generous_talk", "kind": "option", "value": "boolean", "summary": "Generous talk."},
       {"name": "extra_toilets", "kind": "option", "value": "boolean", "summary": "Extra toilets."},
@@ -273,7 +268,6 @@
       {"name": "name_spacing", "kind": "option", "value": "boolean", "summary": "Name spacing."},
       {"name": "shop_extras", "kind": "option", "value": "boolean", "summary": "Shop extras."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
-      {"name": "art_fixes", "kind": "option", "value": "boolean", "summary": "Art fixes."},
       {"name": "entry", "kind": "argument", "value": "text", "summary": "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."}
     ],
     "ui_notice": [
@@ -510,7 +504,6 @@
       {"name": "status_extras", "kind": "option", "value": "boolean", "summary": "The extras of the status page."},
       {"name": "evolution_timer_info", "kind": "option", "value": "boolean", "summary": "The hours left to the evolution check and the short-life mark."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
-      {"name": "art_fixes", "kind": "option", "value": "boolean", "summary": "Art fixes."}
     ],
     "skin_picker": [
       {"name": "ui_skin", "kind": "option", "value": "text", "summary": "The skin shown; on confirming a row, the chosen one, which is saved in the settings."},

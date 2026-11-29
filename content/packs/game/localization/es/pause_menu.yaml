@@ -100,7 +100,6 @@ shop_extras: "Extras de la tienda"
 favorite_food: "Mostrar la comida favorita"
 # Graphics fixes: the original look draws correctly what the original reads from a wrong part of its textures (the
 # status page's happiness label). Off by default, like the original.
-art_fixes: "Arreglos gráficos"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "Música continua"
@@ -277,15 +276,10 @@ battle_start_stance: "Postura inicial"
 skip_evolution: "Saltar evoluciones"
 hold_to_cancel_evolution: "Mantener cancelar para no evolucionar"
 # Cancel closes choices: a cancel in a choice only closes it (off by default: the original's cancel).
-choice_cancel_closes: "Cancelar cierra elecciones"
 # Fair sickness chance, evolution averages, move forgetting and card stock: the original's quirks turned off
 # (off by default).
-fair_sickness_chance: "Enfermar justo"
-fair_evolution_average: "Media de evolución justa"
 random_eligible_evolution: "Evolución al azar entre las válidas"
 evolution_timer_info: "Info del tiempo de evolución"
-fair_move_forgetting: "Olvidar técnicas justo"
-fair_card_stock: "Tienda de cartas sin repetidas"
 roaming_rare_chance: "Raros errantes"
 roaming_rare_chance.original: "Original"
 roaming_rare_chance.percent_5: "5%"
@@ -329,13 +323,8 @@ help.battle_start_stance: "La postura con la que tu compañero empieza cada bata
 help.difficulty: "Normal es el original. Fácil: tu compañero pega más, recibe menos, entrena más, tiene más tiempo para comer y enferma menos. Difícil: los enemigos aguantan más, son más rápidos y pegan más fuerte, cada golpe a tu compañero hace daño de verdad y tu compañero pega algo menos; los jefes de la historia no cambian."
 help.skip_evolution: "Confirmar o cancelar acaba al momento la escena de una evolución. La nueva forma es la misma."
 help.hold_to_cancel_evolution: "Cuando empieza una evolución que llegó con el tiempo, mantener cancelar cerca de un segundo la detiene. Tu compañero se queda como está y puede volver a evolucionar tras su próximo sueño. Las evoluciones de la historia o de un objeto no se pueden detener."
-help.choice_cancel_closes: "Cancelar una elección solo la cierra. En el original algunas ejecutan su primera respuesta."
-help.fair_sickness_chance: "Una probabilidad de enfermar bajo cero no enferma. En el original enferma siempre."
-help.fair_evolution_average: "Cada candidato a evolución se mide por sus propios stats, no con sumas que arrastra del anterior."
 help.random_eligible_evolution: "Si varias evoluciones cumplen, se sortea una de ellas en vez de la que elige el original. El sorteo sale de tu partida."
 help.evolution_timer_info: "La página del compañero muestra las horas que faltan para su próxima comprobación de evolución en vez del contador, y su vida restante se pone roja cuando queda poca: menos de un día, o menos de lo que aún necesita la evolución. Un aviso breve te lo recuerda una vez al día en el campo."
-help.fair_move_forgetting: "Olvidar una técnica quita solo esa. En el original puede llevarse otra con ella."
-help.fair_card_stock: "La tienda de cartas no ofrece la misma carta dos veces el mismo día. En el original puede."
 help.roaming_rare_chance: "Con qué frecuencia aparecen Mamemon, MetalMamemon y Piximon cada vez que entras en su mapa. En el original es un 3%."
 help.choose_egg_after_lives_lost: "Cuando tu compañero pierde todas sus vidas, eliges tú el huevo nuevo, como tras una muerte natural. En el original sale al azar."
 help.generous_talk: "Habla con los personajes y lee los carteles desde un poco más lejos, mires hacia donde mires. El original pide estar más cerca."
@@ -390,7 +379,6 @@ help.shop_job_bar: "Una barra enseña cuánto falta mientras un trabajo o una pa
 help.name_spacing: "Un nombre dentro de un texto nunca queda pegado a la palabra siguiente."
 help.shop_extras: "En las tiendas: descripción del objeto elegido, cuántos tienes y el dinero que te quedará."
 help.favorite_food: "La ficha muestra la comida favorita de tu compañero y las listas de objetos la marcan en dorado con un corazón."
-help.art_fixes: "Corrige dibujos que el original saca de una zona equivocada de su textura (felicidad en la ficha)."
 help.options_reset: "Devuelve las opciones de esta pestaña a sus valores por defecto. Pregunta antes."
 help.options_back: "Vuelve al menú."
 help.quick_save: "Guarda la partida ahora en su ranura, sin cerrar nada más."

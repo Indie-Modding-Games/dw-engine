@@ -39,7 +39,7 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-constexpr std::array<std::string_view, 34> GameRows{"walk-control",
+constexpr std::array<std::string_view, 29> GameRows{"walk-control",
                                                     "autosave",
                                                     "world-map",
                                                     "minimap-items",
@@ -58,11 +58,6 @@ constexpr std::array<std::string_view, 34> GameRows{"walk-control",
                                                     "battle-start-stance",
                                                     "shop-job-mode",
                                                     "skip-evolution",
-                                                    "choice-cancel-closes",
-                                                    "fair-sickness-chance",
-                                                    "fair-evolution-average",
-                                                    "fair-move-forgetting",
-                                                    "fair-card-stock",
                                                     "roaming-rare-chance",
                                                     "choose-egg-after-lives-lost",
                                                     "generous-talk",
@@ -94,11 +89,10 @@ constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                         "seasons"};
 constexpr std::array<std::string_view, 4> SoundRows{"music-volume", "effects-volume",
                                                     "continuous-music", "reverb"};
-constexpr std::array<std::string_view, 16> InterfaceRows{
-    "ui-skin",          "ui-scale",          "language",        "text-font",
-    "translated-signs", "show-minimap",      "minimap-enemies", "digital-time",
-    "save-notice",      "need-bubble-stack", "need-meters",     "danger-alert",
-    "shop-job-bar",     "shop-extras",       "favorite-food",   "art-fixes"};
+constexpr std::array<std::string_view, 15> InterfaceRows{
+    "ui-skin",      "ui-scale",        "language",     "text-font",   "translated-signs",
+    "show-minimap", "minimap-enemies", "digital-time", "save-notice", "need-bubble-stack",
+    "need-meters",  "danger-alert",    "shop-job-bar", "shop-extras", "favorite-food"};
 const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                {.id = "graphics", .rows = GraphicsRows},
                                {.id = "sound", .rows = SoundRows},

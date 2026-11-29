@@ -98,7 +98,6 @@ shop_extras: "상점 추가 정보"
 favorite_food: "좋아하는 음식 표시"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
-art_fixes: "그래픽 수정"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "음악 이어 듣기"
@@ -272,15 +271,10 @@ battle_start_stance: "시작 자세"
 skip_evolution: "진화 장면 건너뛰기"
 hold_to_cancel_evolution: "취소 길게 눌러 진화 중지"
 # Cancel closes choices: a cancel in a choice only closes it (off by default: the original's cancel).
-choice_cancel_closes: "취소로 선택지 닫기"
 # Fair sickness chance, evolution averages, move forgetting and card stock: the original's quirks turned off
 # (off by default).
-fair_sickness_chance: "공정한 발병 확률"
-fair_evolution_average: "공정한 진화 평균"
 random_eligible_evolution: "조건을 채운 진화 중 무작위"
 evolution_timer_info: "진화 시간 정보"
-fair_move_forgetting: "공정한 기술 잊기"
-fair_card_stock: "카드 중복 없는 진열"
 roaming_rare_chance: "떠도는 희귀종"
 roaming_rare_chance.original: "오리지널"
 roaming_rare_chance.percent_5: "5%"
@@ -324,13 +318,8 @@ help.battle_start_stance: "Folder 배틀을 시작할 때 파트너의 자세입
 help.difficulty: "보통은 원작 그대로. 쉬움: 파트너가 더 세게 때리고, 덜 맞고, 더 많이 성장하고, 밥 먹을 시간이 길고, 병에 덜 걸려요. 어려움: 적이 더 단단하고 빠르고 세게 때리며, 파트너가 받는 공격은 늘 제대로 아프고, 파트너는 조금 약하게 때려요. 스토리 보스는 그대로예요."
 help.skip_evolution: "선택이나 취소를 누르면 진화 장면이 바로 끝나요. 진화 결과는 같아요."
 help.hold_to_cancel_evolution: "시간이 지나 일어난 진화가 시작될 때 취소를 약 1초 누르고 있으면 멈춥니다. 파트너는 그대로이며 다음에 잠든 뒤 다시 진화할 수 있습니다. 스토리나 아이템으로 인한 진화는 멈출 수 없습니다."
-help.choice_cancel_closes: "선택지에서 취소하면 닫히기만 해요. 원작에서는 첫 번째 답을 고르는 선택지도 있어요."
-help.fair_sickness_chance: "발병 확률이 0보다 낮으면 병에 걸리지 않아요. 원작에서는 오히려 꼭 병에 걸려요."
-help.fair_evolution_average: "진화 후보마다 자기 능력치로 비교해요. 앞 후보의 합계가 남아 섞이지 않아요."
 help.random_eligible_evolution: "조건을 채운 진화가 여럿이면 원작의 선택 대신 그중 하나를 무작위로 골라요. 추첨은 저장 데이터로 정해져요."
 help.evolution_timer_info: "파트너 페이지에 카운터 대신 다음 진화 판정까지 남은 시간을 표시하고, 수명이 얼마 남지 않으면(하루 미만이거나 진화에 필요한 시간보다 적으면) 수명을 빨간색으로 표시합니다. 필드에서 하루에 한 번 짧은 알림이 나옵니다."
-help.fair_move_forgetting: "기술을 잊으면 그 기술만 사라져요. 원작에서는 다른 기술까지 사라질 수 있어요."
-help.fair_card_stock: "카드 가게가 하루에 같은 카드를 두 번 내놓지 않아요. 원작에서는 그럴 수 있어요."
 help.roaming_rare_chance: "맵에 들어갈 때마다 마메몬, 메탈마메몬, 픽시몬이 나타날 확률이에요. 오리지널은 3%예요."
 help.choose_egg_after_lives_lost: "파트너가 목숨을 다 잃으면 수명이 다했을 때처럼 새 알을 직접 골라요. 원작에서는 무작위예요."
 help.generous_talk: "조금 더 멀리서, 어느 쪽을 보고 있든 말을 걸고 표지판을 읽어요. 원작은 더 가까이 가야 해요."
@@ -385,7 +374,6 @@ help.shop_job_bar: "일이나 시합으로 누군가 마을에 합류할지 정�
 help.name_spacing: "텍스트 속 이름이 다음 단어와 붙지 않아요."
 help.shop_extras: "상점에서: 고른 아이템의 설명, 가진 개수, 거래 뒤 남는 돈."
 help.favorite_food: "상태 화면에 파트너가 좋아하는 음식이 나오고, 아이템 목록에서는 금색과 하트로 표시돼요."
-help.art_fixes: "원작이 텍스처의 엉뚱한 부분에서 가져오는 그림(상태 화면의 행복)을 바로잡아요."
 help.options_reset: "이 탭의 설정을 기본값으로 되돌려요. 먼저 물어봐요."
 help.options_back: "메뉴로 돌아가요."
 help.quick_save: "지금 게임을 슬롯에 저장해요."

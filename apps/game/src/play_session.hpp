@@ -144,10 +144,6 @@ inline constexpr std::string_view SkipEvolutionSetting = "skip_evolution";
 // Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
 // holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
 inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";
-// A cancel closes a choice (an engine improvement, off unless turned on;
-// game::story::Dialogue::setCancelClosesChoice): a cancel in a script's choice that has no end
-// marker ends the script instead of running on into the first option.
-inline constexpr std::string_view ChoiceCancelClosesSetting = "choice_cancel_closes";
 // The generous talk range (an engine improvement, off unless turned on;
 // game::field::Field::setGenerousTalk): a confirm reaches characters and signs a little further.
 inline constexpr std::string_view GenerousTalkSetting = "generous_talk";

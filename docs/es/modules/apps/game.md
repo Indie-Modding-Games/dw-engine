@@ -790,7 +790,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
   `DOOA_getSequenceState` sortea el huevo (`lives == 0`: `eggSlot = rand() % 4`). dwe hace lo mismo
   (`Partner::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
   No es un fallo. Mejora (opción, apagada por defecto): «Elegir el huevo al perder las vidas»
-  (`choose_egg_after_lives_lost`, [Rarezas como opciones](#rarezas-como-opciones)) apaga
+  (`choose_egg_after_lives_lost`, [Opciones de reglas](#opciones-de-reglas)) apaga
   `life.rebirth.random_egg_without_lives`; entonces la rutina 4 de la sección 0x49 abre antes la caja de los huevos
   (`rebirthOpensEggBox`, `StoryScenes::screenClosed` sigue con el renacer) y cuenta el huevo elegido. Los textos, la
   bajada de nivel y las técnicas olvidadas de esa sección siguen igual. Pruebas: `story_death_tests.cpp`,
@@ -1528,15 +1528,14 @@ Apagada, la ficha y las listas se ven como en el original.
 | Fila de la comida favorita en la ficha | No existe | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: «the status page names the partner's favourite food…»; ruta `route-favorite-food.yaml` (en las dos pieles: la fila, el texto cabe, sigue la evolución y se oculta con la opción apagada) | Mejora (opción) |
 | Favorita marcada en la bolsa y la tienda | No existe | `BagSlotView::favorite`, `ShopScreen::settings`, `bag_slot.lua`, `shop_menu/logic.lua` | `bag_view_tests`, `ui_tests`: «the bag marks the partner's favourite food…»; ruta `route-favorite-food.yaml` | Mejora (opción) |
 
-## Arreglos gráficos
+## Rótulo de la felicidad
 
-Mejora opcional, apagada por defecto: el ajuste `art_fixes` (fila «Arreglos gráficos», «Art fixes», pestaña
-Interfaz). Junta los dibujos que el original saca de una zona equivocada de su textura; el original los enseña mal
-igual, así que apagado se ven como en él.
+Un fallo del original que dwe corrige siempre: la ficha de la piel original saca el rótulo de la felicidad de una zona
+equivocada de su textura, así que sale cortado. dwe lo dibuja desde donde está la palabra.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Rótulo de la felicidad en la ficha del compañero (piel original) | La vista de estado dibuja el rótulo con columnas que no son las de la palabra (sale cortado, igual en el original) | Con la opción, la clase `fixed` de `#status-happiness-name` usa el sprite `status-happiness-name-fixed` (columnas 214–254, filas 60–67, medido en la textura) y acaba donde empieza la barra; sin ella, el dibujo del original | Ruta `route-art-fixes.yaml` (con `--lang en --ui-skin original`, donde la ficha usa el rótulo de la textura) | Mejora (opción) |
+| Rótulo de la felicidad en la ficha del compañero (piel original) | La vista de estado dibuja el rótulo con columnas que no son las de la palabra (sale cortado, igual en el original) | La clase `fixed` de `#status-happiness-name` usa el sprite `status-happiness-name-fixed` (columnas 214–254, filas 60–67, medido en la textura) y acaba donde empieza la barra | Ruta `route-happiness-label.yaml` (con `--lang en --ui-skin original`, donde la ficha usa el rótulo de la textura) | Corregido |
 
 ## Herramientas de desarrollo
 
@@ -1971,10 +1970,10 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 
 | Pestaña | Filas |
 |---|---|
-| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Cancelar cierra elecciones, Enfermar justo, Media de evolución justa, Olvidar técnicas justo, Tienda de cartas sin repetidas, Espacio tras los nombres, Exploración libre |
+| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Espacio tras los nombres, Exploración libre |
 | Gráficos | Pantalla, Sincronización vertical, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Personajes en 3D, Imágenes a pantalla ancha, Luz mejorada, Colores vivos, Sombras, Estilo chibi, Clima, Estaciones |
 | Sonido | Volumen de música, Volumen de efectos, Música continua, Reverberación |
-| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Arreglos gráficos, Herramientas de desarrollo |
+| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Herramientas de desarrollo |
 
 Exploración libre va la última de Juego (decidido por el coordinador, 2026-11-10): la pestaña se abre con el foco en
 su primera fila, así que abrir las opciones con Escape y confirmar nunca la enciende sin querer.
@@ -2507,35 +2506,31 @@ forma fija del bebé y las evoluciones especiales no cambian. Pruebas: `selectio
 
 ## Cancelar cierra elecciones
 
-Mejora opcional, apagada por defecto: el ajuste `choice_cancel_closes` (fila «Cancelar cierra elecciones», «Cancel
-closes choices» en inglés, pestaña Juego, guardado en los ajustes del usuario) llega a
-`game::story::Dialogue::setCancelClosesChoice`.
+Un fallo del original que dwe corrige siempre: en 23 de las 330 elecciones el cancel sigue en el código de la primera
+opción (en la venta del manual de entrenamiento, cancelar compra). dwe cierra la elección.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Cancelar una elección con marca de fin | `script_interp.c: tickSelectionDialogue`: el cancel sigue tras la marca `0x12 0x00` que cierra la elección | Igual: el brazo `else` de `story.set_selection` es el código tras la marca | `lua_emitter_tests.cpp` | Igual |
-| Cancelar una elección sin marca | 23 de las 330 elecciones no la tienen: el cancel sigue en el código que va detrás, el de la primera opción (en la venta del manual de entrenamiento, cancelar compra) | Igual sin la opción | «a selection without its end marker asks before its cancel arm, and reads back so» | Igual |
-| Con la opción | — | dwx escribe al principio del brazo de cancelar de esas elecciones `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, ver [guiones](../../formats/scripts.md)): con la opción el guion acaba ahí y la elección solo se cierra | la misma prueba | Mejora (opción) |
+| Cancelar una elección sin marca | 23 de las 330 elecciones no la tienen: el cancel sigue en el código que va detrás, el de la primera opción | dwx escribe al principio del brazo de cancelar de esas elecciones `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, ver [guiones](../../formats/scripts.md)), que siempre es cierto: el guion acaba ahí y la elección solo se cierra | «a selection without its end marker asks before its cancel arm, and reads back so» | Corregido |
 
-La opción necesita contenido extraído con `ExtractorVersion` 13 o posterior (módulos `-- dwx lua 4`): la partida vuelve
-a leer el disco del jugador sola cuando su contenido es de otra versión. Un contenido más viejo (`-- dwx lua 3`) sigue
-cargando y se juega como el original, con la opción sin efecto.
+Necesita contenido extraído con `ExtractorVersion` 13 o posterior (módulos `-- dwx lua 4`): la partida vuelve a leer el
+disco del jugador sola cuando su contenido es de otra versión. Un contenido más viejo (`-- dwx lua 3`) sigue cargando y
+se juega como el original.
 
-## Rarezas como opciones
+## Opciones de reglas
 
-Mejoras opcionales, apagadas por defecto (las rarezas del original se mantienen): cinco filas de la pestaña Juego,
-guardadas en los ajustes del usuario, que apagan una rareza o una regla del ruleset de la partida con `RuleOptions`,
-igual que la dificultad.
+Mejora opcional, apagada por defecto: una fila de la pestaña Juego, guardada en los ajustes del usuario, que apaga una
+regla del ruleset de la partida con `RuleOptions`, igual que la dificultad. Los fallos del original que versiones
+anteriores ofrecían aquí como opciones (probabilidad de enfermar, media de evolución, olvido de técnicas, existencias de
+cartas) ahora se corrigen siempre: ver [compañero](../game/partner.md), [evolución](../game/evolution.md) y
+[sesión](session.md). Los ajustes guardados que aún tienen esas claves cargan como antes y las pierden al guardar.
 
 | Fila | Ajuste | Valor que apaga | Original |
 |---|---|---|---|
-| Enfermar justo («Fair sickness chance») | `fair_sickness_chance` | `care.quirks.sickness_chance_wraps` | `tickSicknessMechanics` guarda la probabilidad en un `uint8_t`: una negativa da la vuelta y la tirada siempre acierta. Con la opción una negativa no enferma |
-| Media de evolución justa («Fair evolution average») | `fair_evolution_average` | `evolution.quirks.selection_average_carries_over` | `getRookieEvolutionTarget` y `getChampionEvolutionTarget` solo reinician la suma y la cuenta de stats cuando un candidato pasa a ser el mejor; si no, se arrastran a la media del siguiente. Con la opción cada candidato se mide por la suya |
-| Olvidar técnicas justo («Fair move forgetting») | `fair_move_forgetting` | `partner_moves.quirks.forget_mask_16_bits` | `unlearnMove` (`utils2.c`) borra el bit de la técnica con una máscara de 16 bits, así que con ella se va la técnica 16 puestos más allá en su palabra de 32. Con la opción solo se olvida la elegida |
-| Tienda de cartas sin repetidas («Card stock without repeats») | `fair_card_stock` | `card_shop.quirks.stock_repeats` | `dailyPStatTrigger` compara el hueco consigo mismo, así que una carta puede ocupar dos huecos el mismo día. Con la opción la repetida se vuelve a sortear |
 | Elegir el huevo al perder las vidas («Choose the egg after losing all lives») | `choose_egg_after_lives_lost` | `life.rebirth.random_egg_without_lives` | Sin vidas, la sección 0x49 del script 212 no abre la caja y `DOOA_getSequenceState` sortea el huevo (`rand() % 4`). Con la opción la caja se abre antes del renacer y cuenta el huevo elegido; el resto de la sección no cambia |
 
-Prueba: `rule_options_tests.cpp`.
+Prueba: `rule_options_tests.cpp`, `user_settings_tests.cpp` (`settings of the removed bug-fix options…`).
 
 ## Hablar desde más lejos
 

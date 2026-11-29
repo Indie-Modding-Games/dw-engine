@@ -691,13 +691,8 @@ constexpr auto Contract =
               "Holding cancel stops an evolution the hours chose."),
         entry(PauseMenu, Option, "evolution_timer_info", Boolean,
               "The hours left to the evolution check and the short-life warning."),
-        entry(PauseMenu, Option, "choice_cancel_closes", Boolean, "Cancel closes a choice."),
-        entry(PauseMenu, Option, "fair_sickness_chance", Boolean, "Fair chance of falling sick."),
-        entry(PauseMenu, Option, "fair_evolution_average", Boolean, "Fair evolution average."),
         entry(PauseMenu, Option, "random_eligible_evolution", Boolean,
               "A natural evolution draws among every qualifying target."),
-        entry(PauseMenu, Option, "fair_move_forgetting", Boolean, "Fair move forgetting."),
-        entry(PauseMenu, Option, "fair_card_stock", Boolean, "Fair card stock."),
         entry(PauseMenu, Option, "choose_egg_after_lives_lost", Boolean,
               "Choose the egg when the lives are lost."),
         entry(PauseMenu, Option, "generous_talk", Boolean, "Generous talk."),
@@ -751,7 +746,6 @@ constexpr auto Contract =
         entry(PauseMenu, Option, "name_spacing", Boolean, "Name spacing."),
         entry(PauseMenu, Option, "shop_extras", Boolean, "Shop extras."),
         entry(PauseMenu, Option, "favorite_food", Boolean, "The partner's favorite food."),
-        entry(PauseMenu, Option, "art_fixes", Boolean, "Art fixes."),
         // What the menu is shown with (ui.show from another menu).
         entry(
             PauseMenu, Argument, "entry", Text,
@@ -854,7 +848,6 @@ constexpr auto Contract =
         entry(PartnerMenu, Option, "evolution_timer_info", Boolean,
               "The hours left to the evolution check and the short-life mark."),
         entry(PartnerMenu, Option, "favorite_food", Boolean, "The partner's favorite food."),
-        entry(PartnerMenu, Option, "art_fixes", Boolean, "Art fixes."),
 
         // The boot's skin picker (apps/game: title_screen.cpp, ui_skin_setting.cpp).
         entry(

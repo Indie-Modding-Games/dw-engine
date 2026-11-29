@@ -782,7 +782,7 @@ the egg and confirm picks one; you cannot leave without choosing. What is missin
   `DOOA_getSequenceState` rolls the egg (`lives == 0`: `eggSlot = rand() % 4`). dwe does the same
   (`Partner::rebirth`: the box's egg only counts with lives; without them `life.rebirth.baby_choice` decides, at random).
   It is not a bug. Improvement (option, off by default): "Choose the egg after losing all lives"
-  (`choose_egg_after_lives_lost`, [Quirks as options](#quirks-as-options)) turns off
+  (`choose_egg_after_lives_lost`, [Rule options](#rule-options)) turns off
   `life.rebirth.random_egg_without_lives`; then routine 4 of section 0x49 first opens the egg box
   (`rebirthOpensEggBox`, `StoryScenes::screenClosed` goes on with the rebirth) and counts the chosen egg. The texts, the
   level drop and the forgotten techniques of that section stay the same. Tests: `story_death_tests.cpp`,
@@ -1516,15 +1516,14 @@ Off, the sheet and the lists look like the original.
 | Favorite food row on the sheet | Does not exist | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: "the status page names the partner's favourite food…"; route `route-favorite-food.yaml` (in both skins: the row, the text fits, it follows evolution and is hidden with the option off) | Improvement (option) |
 | Favorite marked in the bag and the shop | Does not exist | `BagSlotView::favorite`, `ShopScreen::settings`, `bag_slot.lua`, `shop_menu/logic.lua` | `bag_view_tests`, `ui_tests`: "the bag marks the partner's favourite food…"; route `route-favorite-food.yaml` | Improvement (option) |
 
-## Art fixes
+## Happiness label
 
-An optional improvement, off by default: the `art_fixes` setting (row "Art fixes", Interface
-tab). It gathers the drawings that the original takes from a wrong area of its texture; the original shows them wrong
-just the same, so off they look as in it.
+A bug of the original that dwe always fixes: the original skin's status page takes the happiness label from a wrong
+area of its texture, so it comes out cut. dwe draws it from where the word is.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Happiness label on the partner's sheet (original skin) | The status view draws the label with columns that are not the word's (it comes out cut, the same in the original) | With the option, the `fixed` class of `#status-happiness-name` uses the sprite `status-happiness-name-fixed` (columns 214–254, rows 60–67, measured on the texture) and ends where the bar starts; without it, the original's drawing | Route `route-art-fixes.yaml` (with `--lang en --ui-skin original`, where the sheet uses the label of the texture) | Improvement (option) |
+| Happiness label on the partner's sheet (original skin) | The status view draws the label with columns that are not the word's (it comes out cut, the same in the original) | The `fixed` class of `#status-happiness-name` uses the sprite `status-happiness-name-fixed` (columns 214–254, rows 60–67, measured on the texture) and ends where the bar starts | Route `route-happiness-label.yaml` (with `--lang en --ui-skin original`, where the sheet uses the label of the texture) | Fixed |
 
 ## Developer tools
 
@@ -1956,10 +1955,10 @@ The page is divided into four tabs; each row appears in only one:
 
 | Tab | Rows |
 |---|---|
-| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Cancel closes choices, Fair sickness chance, Fair evolution average, Fair move forgetting, Card stock without repeats, Space after names, Free exploration |
+| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Space after names, Free exploration |
 | Graphics | Display, Vertical sync, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, 3D characters, Widescreen pictures, Enhanced lighting, Vivid colors, Shadows, Chibi style, Weather, Seasons |
 | Sound | Music volume, Effects volume, Continuous music, Reverb |
-| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Art fixes, Developer tools |
+| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Developer tools |
 
 Free exploration goes last in Game (decided by the coordinator, 2026-11-10): the tab opens with focus on its
 first row, so opening the options with Escape and confirming never turns it on by accident.
@@ -2484,35 +2483,31 @@ baby's fixed form and the special evolutions do not change. Tests: `selection_te
 
 ## Cancel closes choices
 
-An optional improvement, off by default: the `choice_cancel_closes` setting (row "Cancel closes choices", Game tab,
-saved in the user's settings) reaches
-`game::story::Dialogue::setCancelClosesChoice`.
+A bug of the original that dwe always fixes: in 23 of the 330 choices the cancel runs on into the first option's code
+(in the training manual's sale, cancelling buys). dwe closes the choice.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Cancelling a choice with an end marker | `script_interp.c: tickSelectionDialogue`: the cancel continues after the marker `0x12 0x00` that closes the choice | Same: the `else` arm of `story.set_selection` is the code after the marker | `lua_emitter_tests.cpp` | Same |
-| Cancelling a choice without a marker | 23 of the 330 choices lack it: the cancel continues in the code that follows, the first option's (in the training manual's sale, cancelling buys) | Same without the option | "a selection without its end marker asks before its cancel arm, and reads back so" | Same |
-| With the option | — | dwx writes at the start of the cancel arm of those choices `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, see [scripts](../../formats/scripts.md)): with the option the script ends there and the choice just closes | the same test | Improvement (option) |
+| Cancelling a choice without a marker | 23 of the 330 choices lack it: the cancel continues in the code that follows, the first option's | dwx writes at the start of the cancel arm of those choices `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, see [scripts](../../formats/scripts.md)), which is always true: the script ends there and the choice just closes | "a selection without its end marker asks before its cancel arm, and reads back so" | Fixed |
 
-The option needs content extracted with `ExtractorVersion` 13 or later (modules `-- dwx lua 4`): the game
-reads the player's disc again by itself when its content is of another version. Older content (`-- dwx lua 3`) still
-loads and plays like the original, with the option having no effect.
+It needs content extracted with `ExtractorVersion` 13 or later (modules `-- dwx lua 4`): the game reads the player's disc
+again by itself when its content is of another version. Older content (`-- dwx lua 3`) still loads and plays like the
+original.
 
-## Quirks as options
+## Rule options
 
-Optional improvements, off by default (the original's quirks are kept): five rows of the Game tab,
-saved in the user's settings, that turn off a quirk or a rule of the game's ruleset with `RuleOptions`,
-like difficulty.
+An optional improvement, off by default: a row of the Game tab, saved in the user's settings, that turns off a rule of
+the game's ruleset with `RuleOptions`, like difficulty. The original's bugs that earlier versions offered here as
+options (sickness chance, evolution average, move forgetting, card stock) are now always fixed: see
+[partner](../game/partner.md), [evolution](../game/evolution.md) and [session](session.md). Saved settings that still
+carry those keys load as before and drop them on the next save.
 
 | Row | Setting | Value it turns off | Original |
 |---|---|---|---|
-| Fair sickness chance | `fair_sickness_chance` | `care.quirks.sickness_chance_wraps` | `tickSicknessMechanics` stores the probability in a `uint8_t`: a negative one wraps around and the roll always succeeds. With the option a negative one does not make it sick |
-| Fair evolution average | `fair_evolution_average` | `evolution.quirks.selection_average_carries_over` | `getRookieEvolutionTarget` and `getChampionEvolutionTarget` only reset the sum and the stat count when a candidate becomes the best; otherwise they carry over into the next one's average. With the option each candidate is measured by its own |
-| Fair move forgetting | `fair_move_forgetting` | `partner_moves.quirks.forget_mask_16_bits` | `unlearnMove` (`utils2.c`) clears the technique's bit with a 16-bit mask, so with it the technique 16 places further along in its 32-bit word goes away. With the option only the chosen one is forgotten |
-| Card stock without repeats | `fair_card_stock` | `card_shop.quirks.stock_repeats` | `dailyPStatTrigger` compares the slot with itself, so a card can fill two slots on the same day. With the option the repeated one is rolled again |
 | Choose the egg after losing all lives | `choose_egg_after_lives_lost` | `life.rebirth.random_egg_without_lives` | Without lives, section 0x49 of script 212 does not open the box and `DOOA_getSequenceState` rolls the egg (`rand() % 4`). With the option the box opens before the rebirth and the chosen egg counts; the rest of the section does not change |
 
-Test: `rule_options_tests.cpp`.
+Test: `rule_options_tests.cpp`, `user_settings_tests.cpp` (`settings of the removed bug-fix options…`).
 
 ## Talking from farther away
 

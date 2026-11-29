@@ -1,5 +1,5 @@
 // The options that change the game's rules (rule_options.hpp; docs/modules/apps/game.md,
-// «Difficulty» and «Quirks as options»): the game pack's own difficulty levels and quirks,
+// «Difficulty» and «Rule options»): the game pack's own difficulty levels and quirks,
 // applied to and taken back from a running game's ruleset.
 
 #include <dwe/core/yaml.hpp>
@@ -62,15 +62,11 @@ TEST_CASE("normal changes nothing and the game pack's easy names values its rule
   CHECK(unknown->empty());
 }
 
-TEST_CASE("easy and the fair quirks change the running ruleset and give its values back") {
+TEST_CASE("easy and the egg choice change the running ruleset and give its values back") {
   const TestPacks packs;
   ruleset::RulesetStore store = originalRules(packs);
   const std::string window = valueAt(store, "care", "hunger.window_minutes");
   const std::string dealt = valueAt(store, "battle", "damage.partner_dealt_percent");
-  REQUIRE(valueAt(store, "care", "quirks.sickness_chance_wraps") == "true");
-  REQUIRE(valueAt(store, "evolution", "quirks.selection_average_carries_over") == "true");
-  REQUIRE(valueAt(store, "partner_moves", "quirks.forget_mask_16_bits") == "true");
-  REQUIRE(valueAt(store, "card_shop", "quirks.stock_repeats") == "true");
   REQUIRE(valueAt(store, "life", "rebirth.random_egg_without_lives") == "true");
 
   RuleOptions options;
@@ -80,20 +76,11 @@ TEST_CASE("easy and the fair quirks change the running ruleset and give its valu
   options.keep(store);
   CHECK(store.revision() == unchanged);
 
-  options.choose({.difficulty = std::string{DifficultyEasy},
-                  .fairSicknessChance = true,
-                  .fairEvolutionAverage = true,
-                  .fairMoveForgetting = true,
-                  .fairCardStock = true,
-                  .chooseEggAfterLivesLost = true});
+  options.choose({.difficulty = std::string{DifficultyEasy}, .chooseEggAfterLivesLost = true});
   options.keep(store);
   CHECK(valueAt(store, "care", "hunger.window_minutes") == std::to_string(std::stoi(window) * 2));
   CHECK(valueAt(store, "battle", "damage.partner_dealt_percent") ==
         std::to_string(std::stoi(dealt) * 3 / 2));
-  CHECK(valueAt(store, "care", "quirks.sickness_chance_wraps") == "false");
-  CHECK(valueAt(store, "evolution", "quirks.selection_average_carries_over") == "false");
-  CHECK(valueAt(store, "partner_moves", "quirks.forget_mask_16_bits") == "false");
-  CHECK(valueAt(store, "card_shop", "quirks.stock_repeats") == "false");
   CHECK(valueAt(store, "life", "rebirth.random_egg_without_lives") == "false");
   // Kept every frame, the changes are made once: the percent is of the ruleset's own value.
   options.keep(store);
@@ -111,10 +98,6 @@ TEST_CASE("easy and the fair quirks change the running ruleset and give its valu
   options.keep(store);
   CHECK(valueAt(store, "care", "hunger.window_minutes") == window);
   CHECK(valueAt(store, "battle", "damage.partner_dealt_percent") == dealt);
-  CHECK(valueAt(store, "care", "quirks.sickness_chance_wraps") == "true");
-  CHECK(valueAt(store, "evolution", "quirks.selection_average_carries_over") == "true");
-  CHECK(valueAt(store, "partner_moves", "quirks.forget_mask_16_bits") == "true");
-  CHECK(valueAt(store, "card_shop", "quirks.stock_repeats") == "true");
   CHECK(valueAt(store, "life", "rebirth.random_egg_without_lives") == "true");
 }
 
@@ -178,9 +161,7 @@ TEST_CASE("a value the tuning panel changed after a choice is not taken back wit
   ruleset::RulesetStore store = originalRules(packs);
   const std::string window = valueAt(store, "care", "hunger.window_minutes");
   RuleOptions options;
-  options.choose({.difficulty = std::string{DifficultyEasy},
-                  .fairSicknessChance = false,
-                  .fairEvolutionAverage = false});
+  options.choose({.difficulty = std::string{DifficultyEasy}});
   options.keep(store);
   REQUIRE(valueAt(store, "care", "hunger.window_minutes") != window);
   REQUIRE(store.setValue("care", "hunger.window_minutes", "100").has_value());

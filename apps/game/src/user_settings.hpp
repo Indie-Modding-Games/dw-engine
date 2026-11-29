@@ -185,22 +185,6 @@ struct UserSettings {
   // check and the short-life warning on the partner page, the requirements and the field; on when
   // not chosen yet.
   std::optional<bool> evolutionTimerInfo = std::nullopt;
-  // A cancel closes a choice (choice_cancel_closes: true, false; story.cancel_closes_choice): a
-  // cancel in a script's choice without its end marker ends the script instead of running the
-  // first option; off when not chosen yet.
-  std::optional<bool> choiceCancelCloses = std::nullopt;
-  // Fair sickness chance (fair_sickness_chance: true, false; rule_options.hpp): the care quirk
-  // sickness_chance_wraps off, so a negative chance is none; off when not chosen yet.
-  std::optional<bool> fairSicknessChance = std::nullopt;
-  // Fair evolution average (fair_evolution_average: true, false; rule_options.hpp): the evolution
-  // quirk selection_average_carries_over off; off when not chosen yet.
-  std::optional<bool> fairEvolutionAverage = std::nullopt;
-  // Fair move forgetting (fair_move_forgetting: true, false; rule_options.hpp): the partner moves
-  // quirk forget_mask_16_bits off, so forgetting a move clears only that one; off when not chosen.
-  std::optional<bool> fairMoveForgetting = std::nullopt;
-  // Fair card stock (fair_card_stock: true, false; rule_options.hpp): the card shop quirk
-  // stock_repeats off, so a day's stock shows each card once; off when not chosen yet.
-  std::optional<bool> fairCardStock = std::nullopt;
   // Choose the egg after losing all lives (choose_egg_after_lives_lost: true, false;
   // rule_options.hpp): life.rebirth.random_egg_without_lives off, so a partner reborn with no
   // lives left comes from the egg the player takes in the egg box; off when not chosen yet.
@@ -233,10 +217,6 @@ struct UserSettings {
   // description under a shop's list, the bag's count of each item and the money a trade leaves; off
   // when not chosen yet.
   std::optional<bool> shopExtras = std::nullopt;
-  // Art fixes (art_fixes: true, false): the original skin draws the pictures the original reads
-  // from the wrong part of its textures (the partner card's happiness label) where they are; off,
-  // as the original, when not chosen yet.
-  std::optional<bool> artFixes = std::nullopt;
   // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
   // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
   std::optional<bool> favoriteFood = std::nullopt;

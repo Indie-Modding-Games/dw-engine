@@ -67,7 +67,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
-| 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9); El espacio `carer`: la bolsita, el aviso de la tecla y la puntuación de cuidador de la recogida de cacas en `carer.state()`, sus avisos en `carer.notice()`, `carer.achievements()` y `carer.legacy()`, los eventos `carer.changed` y `carer.notice`, y las pantallas `care_hud` y `care_achievements`; Los avisos de la evolución: el documento `evolution_notice` con `evolution_notice.cancel`, `evolution_notice.fill` y `evolution_notice.life`; `partner.evolution.hours_left` y `partner.life_short` en la página del compañero; `evoreq.random` para la evolución elegible al azar; las opciones `hold_to_cancel_evolution`, `evolution_timer_info` y `random_eligible_evolution`; El ajuste `battle_start_stance` (la opción Postura inicial de la pestaña Juego), y `battle.command` aceptando una postura durante la entrada de un combate Folder |
+| 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9); El espacio `carer`: la bolsita, el aviso de la tecla y la puntuación de cuidador de la recogida de cacas en `carer.state()`, sus avisos en `carer.notice()`, `carer.achievements()` y `carer.legacy()`, los eventos `carer.changed` y `carer.notice`, y las pantallas `care_hud` y `care_achievements`; Los avisos de la evolución: el documento `evolution_notice` con `evolution_notice.cancel`, `evolution_notice.fill` y `evolution_notice.life`; `partner.evolution.hours_left` y `partner.life_short` en la página del compañero; `evoreq.random` para la evolución elegible al azar; las opciones `hold_to_cancel_evolution`, `evolution_timer_info` y `random_eligible_evolution`; El ajuste `battle_start_stance` (la opción Postura inicial de la pestaña Juego), y `battle.command` aceptando una postura durante la entrada de un combate Folder; se quitan las opciones `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` y `art_fixes`: esos fallos del original se corrigen siempre |
 | 0.37.0 | `helper` en `battle.state()`: un invitado en cooperativo cuyo compañero no está en el combate, cuya tira indica su tecla de ánimo |
 | 0.36.0 | Cómo acabó el combate del anfitrión en el cuadro final de un invitado en cooperativo: `coop_battle.outcome` (victory, fled o defeat), que el titular de `coop_battle` nombra en vez de la invitación del combate |
 | 0.35.0 | El aliado al que vuela el próximo objeto de un invitado en cooperativo: `battle.ally.<n>.throw_target` y `throw_target` en `battle.allies()` (las skins iluminan su tarjeta con la clase `throw-target`), y `bag.throw_pick`, activo mientras la bolsa es la de combate de un invitado, cuyas Q y E lo eligen (la bolsa enseña esa pista) |
@@ -360,11 +360,6 @@ Versión de la API de la interfaz: **0.38.0**.
 | `coop_open_to_join` | opción | sí/no | Si una partida cooperativa que aloja este jugador admite jugadores nuevos una vez en marcha. |
 | `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
 | `skip_evolution` | opción | sí/no | Saltar la escena de evolución. |
-| `choice_cancel_closes` | opción | sí/no | Cancelar cierra una elección. |
-| `fair_sickness_chance` | opción | sí/no | Probabilidad justa de enfermar. |
-| `fair_evolution_average` | opción | sí/no | Media justa de evolución. |
-| `fair_move_forgetting` | opción | sí/no | Olvido justo de técnicas. |
-| `fair_card_stock` | opción | sí/no | Existencias justas de cartas. |
 | `choose_egg_after_lives_lost` | opción | sí/no | Elegir el huevo al perder las vidas. |
 | `generous_talk` | opción | sí/no | Conversación generosa. |
 | `extra_toilets` | opción | sí/no | Baños extra. |
@@ -401,7 +396,6 @@ Versión de la API de la interfaz: **0.38.0**.
 | `name_spacing` | opción | sí/no | Espaciado de los nombres. |
 | `shop_extras` | opción | sí/no | Extras de las tiendas. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
 
 ### `ui_notice`
@@ -564,7 +558,6 @@ Versión de la API de la interfaz: **0.38.0**.
 | `language` | opción | texto | El idioma, para el texto que la página maqueta a mano. |
 | `status_extras` | opción | sí/no | Los extras de la página de estado. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
 
 ### `skin_picker`
 

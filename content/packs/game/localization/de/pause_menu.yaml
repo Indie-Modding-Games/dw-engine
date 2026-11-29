@@ -98,7 +98,6 @@ shop_extras: "Laden-Extras"
 favorite_food: "Lieblingsessen zeigen"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
-art_fixes: "Grafikfehler beheben"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "Durchgehende Musik"
@@ -272,15 +271,10 @@ battle_start_stance: "Starthaltung"
 skip_evolution: "Evolutionen überspringen"
 hold_to_cancel_evolution: "Abbrechen halten stoppt die Evolution"
 # Cancel closes choices: a cancel in a choice only closes it (off by default: the original's cancel).
-choice_cancel_closes: "Abbrechen schließt Auswahl"
 # Fair sickness chance, evolution averages, move forgetting and card stock: the original's quirks turned off
 # (off by default).
-fair_sickness_chance: "Faire Krankheitschance"
-fair_evolution_average: "Fairer Evolutionsschnitt"
 random_eligible_evolution: "Zufällige Evolution unter den möglichen"
 evolution_timer_info: "Evolutionszeit-Info"
-fair_move_forgetting: "Faires Vergessen"
-fair_card_stock: "Kartenangebot ohne Doppelte"
 roaming_rare_chance: "Seltene Wanderer"
 roaming_rare_chance.original: "Original"
 roaming_rare_chance.percent_5: "5 %"
@@ -324,13 +318,8 @@ help.battle_start_stance: "Die Haltung, mit der dein Partner jeden Folder-Kampf 
 help.difficulty: "Normal ist das Original. Leicht: dein Partner trifft härter, steckt mehr ein, trainiert mehr, hat länger Zeit zum Essen und wird seltener krank. Schwer: Gegner halten mehr aus, sind schneller und treffen härter, jeder Treffer auf deinen Partner richtet echten Schaden an und dein Partner trifft etwas schwächer; die Bosse der Geschichte bleiben gleich."
 help.skip_evolution: "Bestätigen oder Abbrechen beendet die Szene einer Evolution sofort. Die neue Form bleibt gleich."
 help.hold_to_cancel_evolution: "Beginnt eine Evolution, die mit der Zeit kam, stoppt sie etwa eine Sekunde langes Halten von Abbrechen. Dein Partner bleibt, wie er ist, und kann sich nach dem nächsten Schlaf erneut entwickeln. Evolutionen durch die Geschichte oder einen Gegenstand lassen sich nicht stoppen."
-help.choice_cancel_closes: "Abbrechen schließt eine Auswahl nur. Im Original wählen manche Auswahlen dann ihre erste Antwort."
-help.fair_sickness_chance: "Eine Krankheitschance unter null heißt keine Krankheit. Im Original macht sie deinen Partner immer krank."
-help.fair_evolution_average: "Jeder Evolutionskandidat wird nach seinen eigenen Werten gewogen, nicht nach Resten vom vorigen."
 help.random_eligible_evolution: "Erfüllen mehrere Evolutionen die Bedingungen, wird eine davon ausgelost statt der Wahl des Originals. Die Auslosung hängt an deinem Spielstand."
 help.evolution_timer_info: "Die Partnerseite zeigt statt des Zählers die Stunden bis zur nächsten Evolutionsprüfung, und die Lebenszeit wird rot, wenn wenig übrig ist: unter einem Tag oder weniger, als die Evolution noch braucht. Ein kurzer Hinweis warnt dich einmal am Tag im Feld."
-help.fair_move_forgetting: "Beim Vergessen einer Technik geht nur diese verloren. Im Original kann eine andere mitgehen."
-help.fair_card_stock: "Der Kartenladen bietet dieselbe Karte nie zweimal am Tag an. Im Original schon."
 help.roaming_rare_chance: "Wie oft Mamemon, MetalMamemon und Piximon erscheinen, wenn du ihre Karte betrittst. Im Original sind es 3 %."
 help.choose_egg_after_lives_lost: "Wenn dein Partner alle Leben verliert, wählst du das neue Ei, wie nach einem natürlichen Tod. Im Original ist es zufällig."
 help.generous_talk: "Sprich mit Figuren und lies Schilder aus etwas größerer Entfernung, egal wohin du schaust. Im Original musst du näher ran."
@@ -385,7 +374,6 @@ help.shop_job_bar: "Ein Balken zeigt, wie nah du dran bist, während ein Job ode
 help.name_spacing: "Ein Name in einem Text klebt nie am nächsten Wort."
 help.shop_extras: "In Läden: die Beschreibung des gewählten Items, wie viele du hast und wie viel Geld dir bleibt."
 help.favorite_food: "Die Statusseite zeigt das Lieblingsessen deines Partners, und Itemlisten markieren es in Gold mit einem Herz."
-help.art_fixes: "Behebt Bilder, die das Original aus dem falschen Teil seiner Textur nimmt (das Glück auf der Statusseite)."
 help.options_reset: "Setzt die Optionen dieses Reiters auf Standard zurück. Fragt vorher."
 help.options_back: "Zurück zum Menü."
 help.quick_save: "Speichert das Spiel jetzt in seinem Platz."

@@ -47,20 +47,6 @@ constexpr std::array Toggles{
     GameToggle{.setting = "evolution_timer_info",
                .saved = &UserSettings::evolutionTimerInfo,
                .fallback = true},
-    GameToggle{.setting = "choice_cancel_closes",
-               .saved = &UserSettings::choiceCancelCloses,
-               .fallback = false},
-    GameToggle{.setting = "fair_sickness_chance",
-               .saved = &UserSettings::fairSicknessChance,
-               .fallback = false},
-    GameToggle{.setting = "fair_evolution_average",
-               .saved = &UserSettings::fairEvolutionAverage,
-               .fallback = false},
-    GameToggle{.setting = "fair_move_forgetting",
-               .saved = &UserSettings::fairMoveForgetting,
-               .fallback = false},
-    GameToggle{
-        .setting = "fair_card_stock", .saved = &UserSettings::fairCardStock, .fallback = false},
     GameToggle{.setting = "choose_egg_after_lives_lost",
                .saved = &UserSettings::chooseEggAfterLivesLost,
                .fallback = false},
@@ -104,7 +90,6 @@ constexpr std::array Toggles{
 // alert (the game also reads it, to publish no marks while it is off).
 constexpr std::array UiToggles{
     GameToggle{.setting = "shop_extras", .saved = &UserSettings::shopExtras, .fallback = false},
-    GameToggle{.setting = "art_fixes", .saved = &UserSettings::artFixes, .fallback = false},
     GameToggle{.setting = "favorite_food", .saved = &UserSettings::favoriteFood, .fallback = true},
     GameToggle{.setting = WidescreenPicturesSetting,
                .saved = &UserSettings::widescreenPictures,

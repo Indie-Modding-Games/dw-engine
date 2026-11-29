@@ -236,36 +236,6 @@ local descriptors = {
     help = "pause_menu.help.hold_to_cancel_evolution",
     original = false,
   },
-  -- Cancel closes choices: a cancel in a choice the original lets run on into its first option's
-  -- code only closes it (off by default: the original's cancel).
-  {
-    name = "choice_cancel_closes",
-    label = "pause_menu.choice_cancel_closes",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.choice_cancel_closes",
-    original = false,
-  },
-  -- Fair sickness chance: a sickness chance below zero is none, not a sure one (off by
-  -- default: the original's quirk).
-  {
-    name = "fair_sickness_chance",
-    label = "pause_menu.fair_sickness_chance",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_sickness_chance",
-    original = false,
-  },
-  -- Fair evolution averages: each evolution candidate is weighed by its own average, not one
-  -- carried over from the candidate before it (off by default: the original's quirk).
-  {
-    name = "fair_evolution_average",
-    label = "pause_menu.fair_evolution_average",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_evolution_average",
-    original = false,
-  },
   -- Random eligible evolution: when several targets qualify, the natural evolution draws one of
   -- them (off by default: the original keeps the best).
   {
@@ -284,26 +254,6 @@ local descriptors = {
     default = true,
     tab = "game",
     help = "pause_menu.help.evolution_timer_info",
-    original = false,
-  },
-  -- Fair move forgetting: forgetting a move clears only that move, not another one sixteen places
-  -- after it too (off by default: the original's quirk).
-  {
-    name = "fair_move_forgetting",
-    label = "pause_menu.fair_move_forgetting",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_move_forgetting",
-    original = false,
-  },
-  -- Fair card stock: the card shop's daily stock never shows the same card twice (off by
-  -- default: the original's quirk).
-  {
-    name = "fair_card_stock",
-    label = "pause_menu.fair_card_stock",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_card_stock",
     original = false,
   },
   -- Roaming rares' chance: how often a map entry places a roaming rare, the same single roll (10%
@@ -756,16 +706,6 @@ local descriptors = {
     default = true,
     tab = "interface",
     help = "pause_menu.help.favorite_food",
-    original = false,
-  },
-  -- Art fixes: the original look draws right what the original reads from the wrong part of its
-  -- textures, the status page's happiness label (off by default, as the original).
-  {
-    name = "art_fixes",
-    label = "pause_menu.art_fixes",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.art_fixes",
     original = false,
   },
 }
