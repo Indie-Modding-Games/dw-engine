@@ -315,6 +315,10 @@ Co-op never changes or breaks either player's single-player saves. The rule:
   machine) and the copy names no slot, so nothing can take a slot of the guest's disk as its own. The pause menu's
   save and quit say what happens, and a notice says it as the game starts (`online.coop.guest_not_saved`,
   `save.coop_guest`, `save.coop_guest_quit_confirm`).
+- **The guest's player page is its own (#463).** The copy also keeps the guest's tamer name, play time and tamer record
+  (the `tamer` section: level, raised count, merit) and its own player-page triggers (medals, the key items, the raised
+  species), so the player page and the partner sheet show the guest's, never the host's. Those triggers are local
+  (§5.8), so the host's world never overwrites them. They still stay out of what goes home (below).
 - **The guest takes its own progress home (decision 4, phase C4).** Those four sections go back into the slot the
   guest brought its save from; the rest of that slot stays exactly as it was on disk.
 - **The host's variant rules.** The copy keeps the host's game mode, so a guest plays the host's

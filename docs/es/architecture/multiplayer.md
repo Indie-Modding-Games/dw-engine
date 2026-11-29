@@ -397,6 +397,11 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
   nada puede tomar como propia una ranura del disco del invitado. El guardar y el salir del menú de pausa dicen qué
   pasa, y un aviso lo dice al empezar la partida (`online.coop.guest_not_saved`, `save.coop_guest`,
   `save.coop_guest_quit_confirm`).
+- **La página del jugador del invitado es la suya (#463).** La copia también conserva el nombre del domador, el tiempo
+  de juego y el historial del domador del invitado (la sección `tamer`: nivel, criados, méritos) y sus propios triggers
+  de la página del jugador (medallas, objetos clave, especies criadas), así que la página del jugador y la ficha del
+  compañero muestran los del invitado, nunca los del anfitrión. Esos triggers son locales (§5.8), así que el mundo del
+  anfitrión nunca los pisa. Siguen fuera de lo que vuelve a casa (abajo).
 - **El invitado se lleva a casa su propio progreso (decisión 4, fase C4).** Esas cuatro secciones vuelven a la ranura de
   la que el invitado trajo su guardado; el resto de esa ranura queda exactamente como estaba en disco.
 - **Rige la variante del anfitrión.** La copia conserva el modo de juego del anfitrión, así que un invitado juega la

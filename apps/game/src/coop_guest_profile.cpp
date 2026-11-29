@@ -4,11 +4,17 @@
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/game/partner/state_yaml.hpp>
 #include <dwe/game/save/save_file.hpp>
+#include <dwe/game/story/story_state_yaml.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
+#include <dwe/session/session_rules.hpp>
+#include <dwe/session/story_adapter.hpp>
 
+#include <algorithm>
+#include <array>
 #include <format>
+#include <optional>
 
 #include "coop_guest_return.hpp"
 
@@ -21,6 +27,70 @@ static_assert(CoopGuestOwnSections[0] == PartnerSection);
 static_assert(CoopGuestOwnSections[1] == session::MovesSaveName);
 static_assert(CoopGuestOwnSections[2] == session::EvolutionSaveName);
 static_assert(CoopGuestOwnSections[3] == session::InventorySaveName);
+
+struct TriggerRange {
+  std::int32_t first;
+  std::int32_t count;
+};
+
+constexpr std::array PlayerPageTriggers{
+    TriggerRange{session::FirstMedalTrigger, session::MedalCount},
+    TriggerRange{session::FirstPlayerItemTrigger, session::PlayerItemCount},
+    TriggerRange{session::FirstRaisedTrigger, session::RaisedSpeciesLimit}};
+
+std::optional<game::story::StoryState> storyOf(const game::save::SaveFile& file) {
+  const auto section = file.sections.find(session::StorySaveName);
+  if (section == file.sections.end()) {
+    return std::nullopt;
+  }
+  core::YamlNode state = section->second.state;
+  if (section->second.version == 1) {
+    auto migrated = game::story::storyStateFromVersion1(std::move(state));
+    if (!migrated) {
+      return std::nullopt;
+    }
+    state = std::move(*migrated);
+  } else if (section->second.version != game::story::StoryStateVersion) {
+    return std::nullopt;
+  }
+  const core::YamlNode* triggers = state.isMapping() ? state.find("triggers") : nullptr;
+  const core::YamlNode* extra = state.isMapping() ? state.find("extra_variables") : nullptr;
+  if (triggers == nullptr || !triggers->isScalar()) {
+    return std::nullopt;
+  }
+  const auto bits = static_cast<std::int32_t>(triggers->text().size() / 2 * 8);
+  const std::size_t extras = extra != nullptr && extra->isSequence() ? extra->items().size() : 0;
+  const game::story::StoryCapacity capacity{.extraTriggers =
+                                                std::max(0, bits - game::story::BaseTriggerCount),
+                                            .extraVariables = static_cast<std::int32_t>(extras)};
+  auto story = game::story::fromYaml(state, capacity);
+  if (!story) {
+    return std::nullopt;
+  }
+  return std::move(*story);
+}
+
+void takeGuestPlayerPage(game::save::SaveFile& world, const game::save::SaveFile& guest) {
+  world.header.summary.tamer = guest.header.summary.tamer;
+  world.header.playSeconds = guest.header.playSeconds;
+  if (const auto own = guest.sections.find(session::TamerSection); own != guest.sections.end()) {
+    world.sections.insert_or_assign(std::string{session::TamerSection}, own->second);
+  }
+  auto story = storyOf(world);
+  const auto guestStory = storyOf(guest);
+  if (!story || !guestStory) {
+    return;
+  }
+  for (const auto [first, count] : PlayerPageTriggers) {
+    for (std::int32_t trigger = first; trigger < first + count; ++trigger) {
+      (void)story->setTrigger(trigger, guestStory->trigger(trigger).value_or(false));
+    }
+  }
+  world.sections.insert_or_assign(
+      std::string{session::StorySaveName},
+      game::save::SavedSection{.version = game::story::StoryStateVersion,
+                               .state = game::story::toYaml(*story)});
+}
 } // namespace
 
 core::Result<CoopGuestPartnerProfile> extractCoopGuestPartnerProfile(std::string_view saveText) {
@@ -67,6 +137,7 @@ core::Result<std::string> hostWorldWithGuestPartner(std::string_view hostSaveTex
       game::save::SavedSection{.version = game::partner::PartnerStateVersion,
                                .state = game::partner::toYaml(guest->state)});
   if (auto parsedGuest = game::save::parseSaveFile(guestSaveText)) {
+    takeGuestPlayerPage(*host, *parsedGuest);
     for (const std::string_view name : CoopGuestOwnSections) {
       if (name == PartnerSection) {
         continue;
