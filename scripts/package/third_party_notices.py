@@ -59,16 +59,19 @@ MPL_SOURCES = {
 }
 
 
-# Projects whose code the game adapts, with their licence text in licenses/<name>.txt: credited in
-# every game package.
+# Projects whose code or data the game adapts, with their licence text in the game pack: credited in
+# every game package, and their text included once (the packager also copies it as
+# licenses/<name>.txt).
+GAME_PACK = Path(__file__).resolve().parents[2] / "content" / "packs" / "game"
 ADAPTED_CODE = {
-    "dw1horizon": "https://github.com/felixcarmona/dw1horizon (the evolution improvements)",
+    "dw1horizon": ("https://github.com/felixcarmona/dw1horizon (the collision and original-bug fixes, the evolution "
+                   "improvements and the hard difficulty)", GAME_PACK / "field" / "dw1horizon_license.txt"),
 }
 
 
 def adapted_credit() -> list[str]:
     lines = ["Parts of the game's code are adapted from these projects, under the licences that follow:"]
-    lines += [f"  {name}: {source}" for name, source in ADAPTED_CODE.items()]
+    lines += [f"  {name}: {source}" for name, (source, _) in ADAPTED_CODE.items()]
     return ["\n".join(lines)]
 
 
@@ -156,7 +159,7 @@ def game(args) -> int:
     credits = [freetype_credit()] if "freetype" in names else []
     credits += mpl_credit(names)
     credits += adapted_credit()
-    texts += [([name], read(STANDARD / f"{name}.txt")) for name in ADAPTED_CODE]
+    texts += [([name], read(licence)) for name, (_, licence) in ADAPTED_CODE.items() if name not in names]
     intro = ("dwe is under the MIT License (LICENSE). The game is built with the software below, under "
              "their own licences,\nwhose texts follow.")
     Path(args.out).write_text(render(intro, credits, notices, texts), encoding="utf-8")

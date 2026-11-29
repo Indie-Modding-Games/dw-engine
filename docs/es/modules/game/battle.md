@@ -227,7 +227,7 @@ técnica final.
 Mejora del motor, no está en el original: el nivel Difícil de la Dificultad de un jugador
 ([juego](../apps/game.md#dificultad)) fija el grupo `enemy_difficulty` de las reglas de combate, neutro en el ruleset
 original (100 %, mínimo 0), así que Normal y Fácil juegan con los números del original. Sigue el nivel difícil del mod
-dw1horizon (MIT, `content/packs/game/rules/dw1horizon_license.txt`).
+dw1horizon (MIT, `content/packs/game/field/dw1horizon_license.txt`).
 
 - **Estadísticas:** `difficultyStats` (`enemy_difficulty.hpp`) multiplica los PV, el ataque, la defensa, la velocidad y
   la inteligencia de cada enemigo por su porcentaje (redondeo hacia abajo; PV hasta `hp_cap` 30000, el resto hasta

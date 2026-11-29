@@ -39,7 +39,7 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-constexpr std::array<std::string_view, 29> GameRows{"walk-control",
+constexpr std::array<std::string_view, 33> GameRows{"walk-control",
                                                     "autosave",
                                                     "world-map",
                                                     "minimap-items",
@@ -58,10 +58,14 @@ constexpr std::array<std::string_view, 29> GameRows{"walk-control",
                                                     "battle-start-stance",
                                                     "shop-job-mode",
                                                     "skip-evolution",
+                                                    "hold-to-cancel-evolution",
+                                                    "random-eligible-evolution",
+                                                    "evolution-timer-info",
                                                     "roaming-rare-chance",
                                                     "choose-egg-after-lives-lost",
                                                     "generous-talk",
                                                     "extra-toilets",
+                                                    "poop-cleanup",
                                                     "angemon-event-zone",
                                                     "whamon-in-water",
                                                     "boosted-techniques",

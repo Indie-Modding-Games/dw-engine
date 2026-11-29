@@ -31,6 +31,7 @@ constexpr std::string_view QuirkOff = "false";
 // The rule the option choose_egg_after_lives_lost turns off (life.yaml).
 constexpr std::string_view LifeSection = "life";
 constexpr std::string_view RandomEggPath = "rebirth.random_egg_without_lives";
+constexpr std::string_view EvolutionSection = "evolution";
 constexpr std::string_view SelectionPath = "selection";
 constexpr std::string_view RandomEligibleSelection = "random_eligible";
 

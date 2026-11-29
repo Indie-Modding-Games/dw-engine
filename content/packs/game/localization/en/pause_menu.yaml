@@ -317,7 +317,7 @@ help.quick_battle_start: "A fight in the field starts as soon as it triggers, wi
 help.shop_job_mode: "Improved: a fair line of customers and a haggle screen that shows each price's odds. Original: the original's price menus."
 help.battle_system: "Classic is the original battle. Folder: you give your partner orders and stances, and it only uses the techniques you order. The next battle plays it."
 help.battle_start_stance: "The stance your partner starts each Folder battle in. Aggressive charges in at once; the others hold your partner back until your first order."
-help.difficulty: "Normal is the original. Easy: your partner hits harder, takes less, trains more, has longer to eat and gets sick less. Hard: enemies are tougher, faster and hit harder, every hit on your partner does real damage and your partner hits a little less; story bosses stay as they are."
+help.difficulty: "Normal is the original. Easy: your partner hits harder, takes less, trains more, has longer to eat and gets sick less. Hard: stronger, faster enemies whose every hit hurts; your partner hits a bit less. Story bosses stay."
 help.skip_evolution: "Confirm or cancel ends an evolution's scene at once. The new form is the same."
 help.hold_to_cancel_evolution: "When an evolution that time brought on begins, holding cancel for about a second stops it. Your partner stays as it is and may evolve again after its next sleep. Evolutions the story or an item causes cannot be stopped."
 help.random_eligible_evolution: "When several evolutions qualify, one of them is drawn at random instead of the original's pick. The draw comes from your save."

@@ -320,7 +320,7 @@ help.quick_battle_start: "Un combate en el mapa empieza en cuanto salta, sin la 
 help.shop_job_mode: "Mejorado: una fila de clientes justa y una pantalla de regateo que enseña las opciones de cada precio. Original: los menús de precios del original."
 help.battle_system: "Clásico es la batalla original. Folder: das a tu compañero órdenes y posturas, y solo usa las técnicas que le ordenas. Se aplica desde la próxima batalla."
 help.battle_start_stance: "La postura con la que tu compañero empieza cada batalla Folder. Agresiva se lanza de inmediato; las demás lo contienen hasta tu primera orden."
-help.difficulty: "Normal es el original. Fácil: tu compañero pega más, recibe menos, entrena más, tiene más tiempo para comer y enferma menos. Difícil: los enemigos aguantan más, son más rápidos y pegan más fuerte, cada golpe a tu compañero hace daño de verdad y tu compañero pega algo menos; los jefes de la historia no cambian."
+help.difficulty: "Normal es el original. Fácil: tu compañero pega más, recibe menos, entrena más, tiene más tiempo para comer y enferma menos. Difícil: enemigos más duros y rápidos cuyos golpes siempre dañan; tu compañero pega algo menos. Los jefes no cambian."
 help.skip_evolution: "Confirmar o cancelar acaba al momento la escena de una evolución. La nueva forma es la misma."
 help.hold_to_cancel_evolution: "Cuando empieza una evolución que llegó con el tiempo, mantener cancelar cerca de un segundo la detiene. Tu compañero se queda como está y puede volver a evolucionar tras su próximo sueño. Las evoluciones de la historia o de un objeto no se pueden detener."
 help.random_eligible_evolution: "Si varias evoluciones cumplen, se sortea una de ellas en vez de la que elige el original. El sorteo sale de tu partida."

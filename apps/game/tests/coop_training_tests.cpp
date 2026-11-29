@@ -263,106 +263,108 @@ TEST_CASE("coop weather (#455): a game alone hears no host weather and keeps its
   CoopTraining alone;
   alone.shareWeather({.seed = 7, .seasonal = true});
   CHECK_FALSE(alone.hostWeather().has_value());
-  TEST_CASE("coop training: two courses at one machine get its own spot and a side spot; the tags "
-            "read the host's table (#460)") {
-    Room room{3};
-    room.run(0.2);
-    REQUIRE(room.ask(room.guests.at(0)->training, "trn_hp") == GymGate::Answer::Go);
-    REQUIRE(room.ask(room.guests.at(1)->training, "trn_hp") == GymGate::Answer::Go);
-    CHECK(room.guests.at(0)->training.spot() == 0);
-    CHECK(room.guests.at(1)->training.spot() == 1);
-    room.run(0.3);
-    for (const CoopTraining* view :
-         {&room.training, &room.guests.at(0)->training, &room.guests.at(1)->training}) {
-      CHECK(view->training(1));
-      CHECK(view->training(2));
-      CHECK_FALSE(view->training(0));
-      CHECK(view->table().seats.at(2).spot == 1);
-    }
-    // The first lets go: its spot is free for the host's own course.
-    room.guests.at(0)->training.phase(coop::TrainingPhase::Idle);
-    room.run(0.3);
-    REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
-    CHECK(room.training.spot() == 0);
-  }
+}
 
-  TEST_CASE("coop training: a partner three hours ahead of the world is refused with the minutes "
-            "left (#460)") {
-    Room room{2};
-    room.run(0.2);
-    Guest& guest = *room.guests.at(0);
-    for (int session = 0; session < 3; ++session) {
-      guest.session->holdForCourse(true);
-      REQUIRE(guest.session->train(hpCourse()).has_value());
-      guest.session->holdForCourse(false);
-    }
-    room.run(0.2);
-    REQUIRE(guest.session->partnerLeadMinutes() > 120);
-    CHECK(room.ask(guest.training, "trn_hp") == GymGate::Answer::Refused);
-    const auto notice = guest.training.takeNotice();
-    REQUIRE(notice);
-    CHECK(notice->text == CoopTrainingExhaustedText);
-    CHECK(notice->label.key == CoopLeadMinutesText);
-    CHECK(notice->label.number > 0);
-    CHECK_FALSE(guest.training.training(1));
+TEST_CASE("coop training: two courses at one machine get its own spot and a side spot; the tags "
+          "read the host's table (#460)") {
+  Room room{3};
+  room.run(0.2);
+  REQUIRE(room.ask(room.guests.at(0)->training, "trn_hp") == GymGate::Answer::Go);
+  REQUIRE(room.ask(room.guests.at(1)->training, "trn_hp") == GymGate::Answer::Go);
+  CHECK(room.guests.at(0)->training.spot() == 0);
+  CHECK(room.guests.at(1)->training.spot() == 1);
+  room.run(0.3);
+  for (const CoopTraining* view :
+       {&room.training, &room.guests.at(0)->training, &room.guests.at(1)->training}) {
+    CHECK(view->training(1));
+    CHECK(view->training(2));
+    CHECK_FALSE(view->training(0));
+    CHECK(view->table().seats.at(2).spot == 1);
   }
+  // The first lets go: its spot is free for the host's own course.
+  room.guests.at(0)->training.phase(coop::TrainingPhase::Idle);
+  room.run(0.3);
+  REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
+  CHECK(room.training.spot() == 0);
+}
 
-  TEST_CASE("coop training: alone in a co-op room a skipped session moves the world as alone; the "
-            "lead shows once (#460)") {
-    Room room{1};
-    room.run(0.2);
-    REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
-    const std::int64_t start = room.host->clock().elapsedFrames();
-    room.host->holdForCourse(true);
-    room.run(2.0);
-    REQUIRE(room.host->train(hpCourse()).has_value());
-    room.training.phase(coop::TrainingPhase::Awarding);
-    room.run(0.2);
-    room.host->holdForCourse(false);
-    room.training.phase(coop::TrainingPhase::Idle);
-    room.run(0.2);
-    // The world ran the course's seconds, then jumped by the partner's lead: about an hour in all.
-    const std::int64_t ran = room.host->clock().elapsedFrames() - start;
-    CHECK(ran >= 59 * FramesPerMinute);
-    CHECK(ran <= 62 * FramesPerMinute);
-    CHECK(room.host->partnerLeadMinutes() <= 1);
-  }
-
-  TEST_CASE("coop training: the world does not jump while another player plays on; the trainer's "
-            "HUD tells its lead once (#460)") {
-    Room room{2};
-    room.run(0.2);
-    Guest& guest = *room.guests.at(0);
-    REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
-    const std::int64_t start = room.host->clock().elapsedFrames();
+TEST_CASE("coop training: a partner three hours ahead of the world is refused with the minutes "
+          "left (#460)") {
+  Room room{2};
+  room.run(0.2);
+  Guest& guest = *room.guests.at(0);
+  for (int session = 0; session < 3; ++session) {
     guest.session->holdForCourse(true);
-    room.run(2.0);
     REQUIRE(guest.session->train(hpCourse()).has_value());
-    guest.training.phase(coop::TrainingPhase::Awarding);
-    room.run(0.5);
-    CHECK(room.host->clock().elapsedFrames() - start < 4 * FramesPerMinute);
-    CHECK(guest.session->partnerLeadMinutes() > 50);
-    const auto notice = guest.training.takeNotice();
-    REQUIRE(notice);
-    CHECK(notice->text == CoopTrainingLeadText);
-    CHECK(notice->label.key == CoopLeadHoursText);
-    CHECK(notice->label.number == 1);
+    guest.session->holdForCourse(false);
   }
+  room.run(0.2);
+  REQUIRE(guest.session->partnerLeadMinutes() > 120);
+  CHECK(room.ask(guest.training, "trn_hp") == GymGate::Answer::Refused);
+  const auto notice = guest.training.takeNotice();
+  REQUIRE(notice);
+  CHECK(notice->text == CoopTrainingExhaustedText);
+  CHECK(notice->label.key == CoopLeadMinutesText);
+  CHECK(notice->label.number > 0);
+  CHECK_FALSE(guest.training.training(1));
+}
 
-  TEST_CASE("coop training: a course the guest never reports past its bound is released by the "
-            "host's watchdog; the guest's game hears it and lets its course go (#460)") {
-    Room room{2};
-    room.run(0.2);
-    Guest& guest = *room.guests.at(0);
-    REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
-    room.run(1.0);
-    CHECK(room.training.training(1));
-    // The guest's course hangs: it never reports its award.
-    room.run(coop::TrainingBounds{}.running + 1.0);
-    CHECK_FALSE(room.training.training(1));
-    CHECK(room.training.table().seats.at(1).ended == coop::TrainingEnd::Watchdog);
-    CHECK(guest.training.takeAbort());
-    guest.training.phase(coop::TrainingPhase::Idle);
-    room.run(0.5);
-    REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
-  }
+TEST_CASE("coop training: alone in a co-op room a skipped session moves the world as alone; the "
+          "lead shows once (#460)") {
+  Room room{1};
+  room.run(0.2);
+  REQUIRE(room.ask(room.training, "trn_hp") == GymGate::Answer::Go);
+  const std::int64_t start = room.host->clock().elapsedFrames();
+  room.host->holdForCourse(true);
+  room.run(2.0);
+  REQUIRE(room.host->train(hpCourse()).has_value());
+  room.training.phase(coop::TrainingPhase::Awarding);
+  room.run(0.2);
+  room.host->holdForCourse(false);
+  room.training.phase(coop::TrainingPhase::Idle);
+  room.run(0.2);
+  // The world ran the course's seconds, then jumped by the partner's lead: about an hour in all.
+  const std::int64_t ran = room.host->clock().elapsedFrames() - start;
+  CHECK(ran >= 59 * FramesPerMinute);
+  CHECK(ran <= 62 * FramesPerMinute);
+  CHECK(room.host->partnerLeadMinutes() <= 1);
+}
+
+TEST_CASE("coop training: the world does not jump while another player plays on; the trainer's "
+          "HUD tells its lead once (#460)") {
+  Room room{2};
+  room.run(0.2);
+  Guest& guest = *room.guests.at(0);
+  REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
+  const std::int64_t start = room.host->clock().elapsedFrames();
+  guest.session->holdForCourse(true);
+  room.run(2.0);
+  REQUIRE(guest.session->train(hpCourse()).has_value());
+  guest.training.phase(coop::TrainingPhase::Awarding);
+  room.run(0.5);
+  CHECK(room.host->clock().elapsedFrames() - start < 4 * FramesPerMinute);
+  CHECK(guest.session->partnerLeadMinutes() > 50);
+  const auto notice = guest.training.takeNotice();
+  REQUIRE(notice);
+  CHECK(notice->text == CoopTrainingLeadText);
+  CHECK(notice->label.key == CoopLeadHoursText);
+  CHECK(notice->label.number == 1);
+}
+
+TEST_CASE("coop training: a course the guest never reports past its bound is released by the "
+          "host's watchdog; the guest's game hears it and lets its course go (#460)") {
+  Room room{2};
+  room.run(0.2);
+  Guest& guest = *room.guests.at(0);
+  REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
+  room.run(1.0);
+  CHECK(room.training.training(1));
+  // The guest's course hangs: it never reports its award.
+  room.run(coop::TrainingBounds{}.running + 1.0);
+  CHECK_FALSE(room.training.training(1));
+  CHECK(room.training.table().seats.at(1).ended == coop::TrainingEnd::Watchdog);
+  CHECK(guest.training.takeAbort());
+  guest.training.phase(coop::TrainingPhase::Idle);
+  room.run(0.5);
+  REQUIRE(room.ask(guest.training, "trn_hp") == GymGate::Answer::Go);
+}

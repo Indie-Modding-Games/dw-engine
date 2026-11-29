@@ -108,7 +108,7 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
   CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
   CHECK(hostClassic.over(everythingOn()).chooseEggAfterLivesLost == true);
   CHECK(hostClassic.over(everythingOn()).rareItems == false);
-  CHECK(hostClassic.pins().size() == 6);
+  CHECK(hostClassic.pins().size() == 7);
 
   ModeOptions hostFolder{folder, nullptr};
   hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
@@ -119,7 +119,7 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
 
   ModeOptions same{classic, nullptr};
   same.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
-  CHECK(same.pins().size() == 7);
+  CHECK(same.pins().size() == 8);
 }
 
 TEST_CASE("a change of a fixed option is refused; any other goes through") {

@@ -15,6 +15,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using namespace dwe::game::coop;
@@ -743,4 +744,23 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   CHECK(stranger.phase() == LinkPhase::Rejected);
   CHECK(stranger.failure() == LinkFailure::RoomClosed);
   CHECK(closedHost.phase() == LinkPhase::Rejected);
+}
+
+TEST_CASE("every message has its own kind byte, which decodes back to the same message") {
+  std::array<bool, 256> taken{};
+  [&]<std::size_t... Index>(std::index_sequence<Index...>) {
+    (
+        [&] {
+          CAPTURE(Index);
+          const net::Bytes bytes = encode(Message{std::in_place_index<Index>});
+          REQUIRE_FALSE(bytes.empty());
+          CHECK_FALSE(taken.at(bytes.front()));
+          taken.at(bytes.front()) = true;
+          const auto decoded = decode(bytes);
+          if (decoded && decoded->has_value()) {
+            CHECK((*decoded)->index() == Index);
+          }
+        }(),
+        ...);
+  }(std::make_index_sequence<std::variant_size_v<Message>>{});
 }

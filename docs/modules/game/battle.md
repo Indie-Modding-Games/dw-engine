@@ -221,7 +221,7 @@ is a technique the species can learn in the original, of its own element or them
 An engine improvement, not in the original: the solo Difficulty's Hard level ([game](../apps/game.md#difficulty))
 sets the `enemy_difficulty` group of the battle rules, all neutral in the original ruleset (100 %, floor 0), so Normal
 and Easy play the original's numbers. It follows the hard level of the dw1horizon mod (MIT,
-`content/packs/game/rules/dw1horizon_license.txt`).
+`content/packs/game/field/dw1horizon_license.txt`).
 
 - **Stats:** `difficultyStats` (`enemy_difficulty.hpp`) multiplies each enemy's HP, offense, defense, speed and brains
   by their percent (rounded down; HP up to `hp_cap` 30000 and the others up to `stat_cap` 9999, or the enemy's own

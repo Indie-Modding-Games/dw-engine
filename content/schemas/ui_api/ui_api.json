@@ -503,7 +503,7 @@
       {"name": "language", "kind": "option", "value": "text", "summary": "The language, for the text the page lays out by hand."},
       {"name": "status_extras", "kind": "option", "value": "boolean", "summary": "The extras of the status page."},
       {"name": "evolution_timer_info", "kind": "option", "value": "boolean", "summary": "The hours left to the evolution check and the short-life mark."},
-      {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
+      {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."}
     ],
     "skin_picker": [
       {"name": "ui_skin", "kind": "option", "value": "text", "summary": "The skin shown; on confirming a row, the chosen one, which is saved in the settings."},
