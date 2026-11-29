@@ -1,5 +1,5 @@
 {
-  "version": "0.37.0",
+  "version": "0.38.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -266,11 +266,9 @@
       {"name": "danger_alert", "kind": "option", "value": "boolean", "summary": "The danger alert."},
       {"name": "shop_job_bar", "kind": "option", "value": "boolean", "summary": "The shop job bar."},
       {"name": "name_spacing", "kind": "option", "value": "boolean", "summary": "Name spacing."},
-      {"name": "free_exploration", "kind": "option", "value": "boolean", "summary": "Free exploration."},
       {"name": "shop_extras", "kind": "option", "value": "boolean", "summary": "Shop extras."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
       {"name": "art_fixes", "kind": "option", "value": "boolean", "summary": "Art fixes."},
-      {"name": "dev_tools", "kind": "option", "value": "boolean", "summary": "Development tools."},
       {"name": "entry", "kind": "argument", "value": "text", "summary": "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."}
     ],
     "ui_notice": [

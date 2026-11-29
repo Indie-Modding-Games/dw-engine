@@ -59,8 +59,6 @@ ui_addon: "Interfaz"
 ui_addon.default: "La del juego"
 ui_addon.safe: "La del juego (modo seguro)"
 ui_plugins: "Complementos"
-# Free exploration: scripts open all their paths, whatever the story says (off by default).
-free_exploration: "Exploración libre"
 # Smooth motion: characters and the camera glide between the original's frames (on by default).
 smooth_motion: "Movimiento suave"
 # Save notice: a small figure and «Guardando» in a corner while the game saves (on by default).
@@ -103,8 +101,6 @@ favorite_food: "Mostrar la comida favorita"
 # Graphics fixes: the original look draws correctly what the original reads from a wrong part of its textures (the
 # status page's happiness label). Off by default, like the original.
 art_fixes: "Arreglos gráficos"
-# Dev tools: the console (F1), the dev menu (F2) and the map layer (F3).
-dev_tools: "Herramientas de desarrollo"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "Música continua"
@@ -309,7 +305,6 @@ reset_question: "¿Restablecer los valores de «{tab}»?"
 reset_note: "Pantalla, aspecto, idioma y letra no cambian."
 reset_confirm: "Restablecer"
 # The row descriptions: one or two lines under the list.
-help.free_exploration: "Los caminos de los mapas se abren todos, diga lo que diga la historia."
 help.walk_control: "Camina con el teclado y el mando o con el ratón (nunca los dos a la vez)."
 help.autosave: "El juego guarda solo en la ranura de tu aventura cuando las reglas lo piden."
 help.world_map: "M (L1 en el mando) abre un mapa de toda la isla con dónde estás."
@@ -386,7 +381,6 @@ help.name_spacing: "Un nombre dentro de un texto nunca queda pegado a la palabra
 help.shop_extras: "En las tiendas: descripción del objeto elegido, cuántos tienes y el dinero que te quedará."
 help.favorite_food: "La ficha muestra la comida favorita de tu compañero y las listas de objetos la marcan en dorado con un corazón."
 help.art_fixes: "Corrige dibujos que el original saca de una zona equivocada de su textura (felicidad en la ficha)."
-help.dev_tools: "Activa la consola (F1), el menú de desarrollo (F2) y la capa del mapa (F3). Para pruebas."
 help.options_reset: "Devuelve las opciones de esta pestaña a sus valores por defecto. Pregunta antes."
 help.options_back: "Vuelve al menú."
 help.quick_save: "Guarda la partida ahora en su ranura, sin cerrar nada más."

@@ -59,8 +59,6 @@ ui_addon: "Oberfläche"
 ui_addon.default: "Spieleigene"
 ui_addon.safe: "Spieleigene (sicher)"
 ui_plugins: "Plugins"
-# Free exploration: the scripts open every way they have, whatever the story (off by default).
-free_exploration: "Freies Erkunden"
 # Smooth motion: the characters and the camera glide between the original's frames (on by default).
 smooth_motion: "Flüssige Bewegung"
 # Save notice: a small figure and "Saving" in a corner while the game saves (on by default).
@@ -101,8 +99,6 @@ favorite_food: "Lieblingsessen zeigen"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 art_fixes: "Grafikfehler beheben"
-# Developer tools: the console (F1), the developer menu (F2) and the map overlay (F3).
-dev_tools: "Entwicklerwerkzeuge"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "Durchgehende Musik"
@@ -304,7 +300,6 @@ reset_question: "Optionen von „{tab}“ zurücksetzen?"
 reset_note: "Fenstermodus, Design, Sprache und Schrift bleiben."
 reset_confirm: "Zurücksetzen"
 # The rows' descriptions: one or two lines under the list.
-help.free_exploration: "Jeder Weg auf den Karten ist offen, egal was die Geschichte sagt."
 help.walk_control: "Laufe mit Tastatur und Pad oder mit der Maus (nie beides zugleich)."
 help.autosave: "Das Spiel speichert von selbst im Platz deines Abenteuers, wenn die Regeln es sagen."
 help.world_map: "M (L1 am Pad) öffnet eine Karte der ganzen Insel, die zeigt, wo du bist."
@@ -381,7 +376,6 @@ help.name_spacing: "Ein Name in einem Text klebt nie am nächsten Wort."
 help.shop_extras: "In Läden: die Beschreibung des gewählten Items, wie viele du hast und wie viel Geld dir bleibt."
 help.favorite_food: "Die Statusseite zeigt das Lieblingsessen deines Partners, und Itemlisten markieren es in Gold mit einem Herz."
 help.art_fixes: "Behebt Bilder, die das Original aus dem falschen Teil seiner Textur nimmt (das Glück auf der Statusseite)."
-help.dev_tools: "Schaltet die Konsole (F1), das Entwicklermenü (F2) und die Kartenebene (F3) ein. Zum Testen."
 help.options_reset: "Setzt die Optionen dieses Reiters auf Standard zurück. Fragt vorher."
 help.options_back: "Zurück zum Menü."
 help.quick_save: "Speichert das Spiel jetzt in seinem Platz."

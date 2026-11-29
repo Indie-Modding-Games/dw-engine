@@ -695,17 +695,6 @@ local descriptors = {
     help = "pause_menu.help.name_spacing",
     original = false,
   },
-  -- Free exploration: the scripts' map changes go anywhere they can, whatever the story (off by
-  -- default). Last of its tab, after the gameplay options: the tab opens focused on its first row,
-  -- so opening the options and confirming never turns it on by chance.
-  {
-    name = "free_exploration",
-    label = "pause_menu.free_exploration",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.free_exploration",
-    original = false,
-  },
   -- Shop extras: the focused item's description under a shop's list, how many of each the bag
   -- holds and the money a trade leaves (off by default: the original's shop shows a description
   -- only when Pause asks for it). The shop document reads the setting itself.
@@ -737,15 +726,6 @@ local descriptors = {
     tab = "interface",
     help = "pause_menu.help.art_fixes",
     original = false,
-  },
-  -- Developer tools: the debug console, the developer menu and the map overlay. Its default is the
-  -- game's (on in a development build, off in a package), which it publishes at start.
-  {
-    name = "dev_tools",
-    label = "pause_menu.dev_tools",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.dev_tools",
   },
 }
 

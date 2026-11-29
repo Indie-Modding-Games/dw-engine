@@ -1014,7 +1014,7 @@ borraban al empezar cada tick y se perdían en los cuadros que corren más de un
 ## Exploración libre
 
 `free_exploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
-la enciende el ajuste `free_exploration` (menú de pausa, guardado en los ajustes del usuario) o `--explore` (solo en
+la enciende el ajuste `free_exploration` (menú de desarrollo, Ctrl+Shift+F9, guardado en los ajustes del usuario) o `--explore` (solo en
 esa ejecución). Cuando el campo para en una casilla con varios sitios (o en una de pisar cerrada por la historia),
 abre `ui/destination_choice` con los sitios (`exploration_place_name.N`, `exploration_place_map.N`,
 `exploration_places`, `exploration_story`) y pasa al campo lo que se elige (`choose_destination`) o quedarse
@@ -1475,13 +1475,21 @@ igual, así que apagado se ven como en él.
 
 ## Herramientas de desarrollo
 
-El ajuste `dev_tools` (fila «Herramientas de desarrollo», «Developer tools», pestaña Interfaz) enciende la consola
-(F1 o `), el menú de desarrollo (F2) y la capa del mapa (F3). Apagado, esas teclas no hacen nada y, si la consola o el
-menú estaban abiertos, se cierran. Su valor por defecto depende de la compilación (`dev_tools.hpp`): apagado en los
-paquetes (`DWE_PACKAGE`) y encendido en las compilaciones de desarrollo; `--tuning` las enciende siempre.
-«Restablecer valores» lo deja apagado.
+El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren y lo
+cierran (`developerMenuAsked`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
+partida o sobre la portada. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
+desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
+los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
 
-El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) es un menú modal sobre la partida que solo escribe líneas de
+- `dev_tools` («Herramientas de desarrollo»): la consola (F1 o `) y la capa del mapa (F3). Apagado, esas teclas no
+  hacen nada y una consola abierta se cierra. Su valor por defecto depende de la compilación (`dev_tools.hpp`): apagado
+  en los paquetes (`DWE_PACKAGE`) y encendido en las compilaciones de desarrollo; `--tuning` las enciende siempre.
+- `free_exploration` («Atajos de exploración (dev)», [exploración libre](../../architecture/script-warps.md#exploración-libre));
+  `--explore` la enciende para una sesión.
+
+Un archivo de ajustes que tenía alguno encendido desde la antigua página de opciones lo apaga una vez
+(`migrateDevOptions`, la clave `dev_options_moved`); encendido otra vez desde este menú, se queda. Sobre la portada el
+menú solo ofrece esa página (`dev_menu.game` falso). Sobre una partida es un menú modal que además escribe líneas de
 consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
@@ -1514,8 +1522,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   especie con receta en `animations/partner_clips.yaml` (los modelos de personaje) recibe todos sus clips de compañero
   y de combate ([clips de compañero](../engine/animation.md#clips-de-compañero)), así que no le falta ninguno.
 
-`Game` solo ejecuta una línea `dev_menu_run` si las herramientas
-están encendidas y la orden es de las que ofrece el menú (`devMenuLineAllowed`). Para ello la consola ganó:
+`Game` solo ejecuta una línea `dev_menu_run` mientras el menú está abierto sobre una partida y la orden es de las que ofrece el menú (`devMenuLineAllowed`). Para ello la consola ganó:
 
 - `warp("<mapa> [salida]")`: cambia de mapa como un guion (`startScriptedMapChange`), con la salida 0 si no se da.
 - `partner_set("happiness <n>")` y `partner_set("tiredness <n>")`, de 0 a 100.
@@ -1535,7 +1542,9 @@ Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus
 `partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `battle_adapter_tests.cpp` (los ataques prestados;
 `learn_all`: el conjunto aprendible, una vez, equipado y guardado, y los dos compañeros iniciales con el contenido
 extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
-y la ruta `route-dev-menu.yaml` (F2, dinero, un objeto, y con la opción apagada F2 no abre nada).
+y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
+apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
+que solo las tres teclas juntas lo abren, y `user_settings_tests.cpp` la migración de una sola vez.
 
 ## Barras de reclutamiento
 

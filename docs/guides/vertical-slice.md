@@ -48,7 +48,7 @@ The game starts where `field/warps` in the `game` pack says (`start`: `twna01`, 
 | `--autotest <route.yaml>` | Runs a route and exits with 0 if it passes (see below) |
 | `--shots <folder>` | Where it saves an autotest's captures |
 | `--lang en\|es` | This run's language, for autotests; it is not saved. Without it, the game uses the one chosen in the main menu or, the first time, the system's ([localization](../architecture/localization.md)) |
-| `--explore` | Starts with [free exploration](../architecture/script-warps.md#free-exploration) turned on for this run, without saving it; without it, the game uses the pause menu's setting (off by default) |
+| `--explore` | Starts with [free exploration](../architecture/script-warps.md#free-exploration) turned on for this run, without saving it; without it, the game uses the developer menu's switch (Ctrl+Shift+F9, off by default) |
 | `--skip-steps <type>[,<type>...]` | Skips the steps of those types (`fullscreen` on an X without a window manager); the report says so, and skipping `walk_to` or `wait` leaves the run partial (it exits with 2) |
 
 The development views are still available: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
@@ -296,7 +296,7 @@ scripts/dev.sh run --content <folder> --lang en --saves $saves --load slot_01 \
   the player at each arrival; it takes a capture in each zone. It is run in both languages, like
   `route-language.yaml`.
 - `route-free-exploration.yaml`: [free exploration](../architecture/script-warps.md#free-exploration) with the
-  keyboard, from a new game: it turns it on in the pause menu's options and goes through the doors that the story
+  keyboard, from a new game: it turns it on in the developer menu (Ctrl+Shift+F9) and goes through the doors that the story
   still has closed toward two zones that a new game does not reach (`mayo02_2` and `mayo08b`), with the destination
   selector and with a way back. It checks that the selector starts at the story's place, that it turns pages and that
   Escape leaves the player on the map. In `mayo00` it first plays the forest's first battle, like a new game, and its

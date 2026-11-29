@@ -82,6 +82,7 @@
 #include "coop_training.hpp"
 #include "coop_world.hpp"
 #include "dev_assets_banner.hpp"
+#include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"
 #include "display_settings.hpp"
 #include "field_scene.hpp"
@@ -607,6 +608,10 @@ int runGame(const Options& requested) {
   const std::optional<std::filesystem::path> settingsFile =
       autotest || options.control ? std::nullopt : userSettingsFile();
   UserSettings userSettings = settingsFile ? loadUserSettings(*settingsFile) : UserSettings{};
+  if (std::error_code missing; settingsFile && std::filesystem::exists(*settingsFile, missing) &&
+                               migrateDevOptions(userSettings)) {
+    saveUserSettings(*settingsFile, userSettings);
+  }
   // Read before the window opens: its mode, vsync and the UI's scale are the player's from the
   // first frame (display_settings.hpp).
   const DisplayStart display = startDisplay(options.fullscreen, options.vsync, userSettings);
@@ -909,6 +914,8 @@ int runGame(const Options& requested) {
     return EXIT_FAILURE;
   }
   settings.uiScale = (*ui)->scale();
+  // The hidden developer menu over the title (Ctrl+Shift+F9): its settings page only.
+  DevMenuScreen titleDevMenu{**ui};
   // The prologue's naming box hides its documents in its destructor: it must be destroyed
   // before the UI (locals go in reverse order).
   std::unique_ptr<NewGameInterview> interview;
@@ -1936,16 +1943,25 @@ int runGame(const Options& requested) {
         }
       }
       // The developer tools (dev_tools.hpp): while the option is off their keys do nothing, and
-      // turning it off closes the console and the developer menu. --tuning asks for the console.
+      // turning it off closes the console. --tuning asks for the console.
       const bool devTools = userSettings.devTools.value_or(DevToolsDefault) || options.tuning;
       if (!devTools && (*debugUi)->visible()) {
         (*debugUi)->toggle();
       }
-      if (PlaySession* play = flow.playing();
-          play != nullptr && play->devMenuOpen() && (!devTools || input.wasPressed("dev_menu"))) {
-        play->toggleDevMenu();
-      } else if (play != nullptr && devTools && input.wasPressed("dev_menu")) {
-        play->toggleDevMenu();
+      // The hidden developer menu: only Ctrl+Shift+F9 opens and closes it, over a game or the
+      // title.
+      const bool devMenuAsked = developerMenuAsked(input);
+      if (PlaySession* play = flow.playing(); play != nullptr) {
+        if (titleDevMenu.isOpen()) {
+          titleDevMenu.close();
+        }
+        if (devMenuAsked) {
+          play->toggleDevMenu();
+        }
+      } else if (devMenuAsked && titleDevMenu.isOpen()) {
+        titleDevMenu.close();
+      } else if (devMenuAsked && !(*ui)->hasModal()) {
+        titleDevMenu.open(DevMenuLists{.items = {}, .species = {}, .maps = {}, .game = false});
       }
       if (devTools && input.wasPressed("debug_console")) {
         (*debugUi)->toggle();
@@ -2702,10 +2718,11 @@ int runGame(const Options& requested) {
         continue;
       }
       if (command.name == DevMenuRunCommand) {
-        // The developer menu's console line, only while the developer tools are on and only the
+        // The developer menu's console line, only while that menu is open over a game and only the
         // commands the menu offers.
         const std::string* line = std::get_if<std::string>(&command.value);
-        if (line == nullptr || !userSettings.devTools.value_or(DevToolsDefault) ||
+        const PlaySession* play = flow.playing();
+        if (line == nullptr || play == nullptr || !play->devMenuOpen() ||
             !devMenuLineAllowed(*line)) {
           core::logWarning("game: developer menu: refused {}",
                            line != nullptr ? *line : std::string{"?"});
@@ -2904,6 +2921,9 @@ int runGame(const Options& requested) {
           }
         }
         (*ui)->setSetting(SeasonsSetting, userSettings.seasons.value_or(true));
+        continue;
+      }
+      if (flow.playing() == nullptr && titleDevMenu.handle(command)) {
         continue;
       }
       // With no game the options page's rows that only a game applies are kept for the next one.

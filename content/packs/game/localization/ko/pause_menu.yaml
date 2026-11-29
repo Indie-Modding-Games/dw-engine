@@ -59,8 +59,6 @@ ui_addon: "인터페이스"
 ui_addon.default: "게임 기본"
 ui_addon.safe: "게임 기본 (안전 모드)"
 ui_plugins: "플러그인"
-# Free exploration: the scripts open every way they have, whatever the story (off by default).
-free_exploration: "자유 탐험"
 # Smooth motion: the characters and the camera glide between the original's frames (on by default).
 smooth_motion: "부드러운 움직임"
 # Save notice: a small figure and "Saving" in a corner while the game saves (on by default).
@@ -101,8 +99,6 @@ favorite_food: "좋아하는 음식 표시"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 art_fixes: "그래픽 수정"
-# Developer tools: the console (F1), the developer menu (F2) and the map overlay (F3).
-dev_tools: "개발자 도구"
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
 # (on by default).
 continuous_music: "음악 이어 듣기"
@@ -304,7 +300,6 @@ reset_question: "{tab} 설정을 기본값으로 되돌릴까요?"
 reset_note: "창 모드, 스타일, 언어, 글꼴은 그대로예요."
 reset_confirm: "되돌리기"
 # The rows' descriptions: one or two lines under the list.
-help.free_exploration: "스토리와 상관없이 맵의 모든 길이 열려요."
 help.walk_control: "키보드와 패드로, 또는 마우스로 걸어요(둘을 함께 쓸 수는 없어요)."
 help.autosave: "규칙에 따라 게임이 모험의 슬롯에 알아서 저장해요."
 help.world_map: "M(패드는 L1)을 누르면 섬 전체 지도에 지금 있는 곳이 나와요."
@@ -381,7 +376,6 @@ help.name_spacing: "텍스트 속 이름이 다음 단어와 붙지 않아요."
 help.shop_extras: "상점에서: 고른 아이템의 설명, 가진 개수, 거래 뒤 남는 돈."
 help.favorite_food: "상태 화면에 파트너가 좋아하는 음식이 나오고, 아이템 목록에서는 금색과 하트로 표시돼요."
 help.art_fixes: "원작이 텍스처의 엉뚱한 부분에서 가져오는 그림(상태 화면의 행복)을 바로잡아요."
-help.dev_tools: "콘솔(F1), 개발자 메뉴(F2), 맵 오버레이(F3)를 켜요. 테스트용이에요."
 help.options_reset: "이 탭의 설정을 기본값으로 되돌려요. 먼저 물어봐요."
 help.options_back: "메뉴로 돌아가요."
 help.quick_save: "지금 게임을 슬롯에 저장해요."

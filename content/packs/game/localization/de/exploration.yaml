@@ -9,3 +9,5 @@ previous: "Vorherige"
 next: "Weiter"
 # {page} of {pages}.
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Die Erkundungsabkürzungen (dev) sind an. Im Entwicklermenü (Strg+Umschalt+F9) schaltest du sie aus."

@@ -5,3 +5,5 @@ stay: "ここにとどまる"
 previous: "前へ"
 next: "次へ"
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "探索ショートカット（dev）がオンです。開発者メニュー（Ctrl+Shift+F9）でオフにできます。"

@@ -84,7 +84,7 @@ std::optional<platform::KeyCode> keyNamed(std::string_view name) {
     return Zero;
   }
   namespace keys = input::keys;
-  constexpr std::array<std::pair<std::string_view, platform::KeyCode>, 21> Names{{
+  constexpr std::array<std::pair<std::string_view, platform::KeyCode>, 22> Names{{
       {"return", keys::Return},
       {"escape", keys::Escape},
       {"backspace", keys::Backspace},
@@ -102,6 +102,7 @@ std::optional<platform::KeyCode> keyNamed(std::string_view name) {
       {"f1", keys::F1},
       {"f2", keys::F2},
       {"f3", keys::F3},
+      {"f9", keys::F9},
       {"f10", keys::F10},
       {"f12", keys::F12},
       {"delete", keys::Delete},

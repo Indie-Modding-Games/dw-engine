@@ -1007,7 +1007,7 @@ deleted at the start of each tick and lost on frames that run more than one tick
 ## Free exploration
 
 `free_exploration.cpp` runs [free exploration](../../architecture/script-warps.md#free-exploration):
-it is turned on by the `free_exploration` setting (pause menu, saved in the user's settings) or `--explore` (only in
+it is turned on by the `free_exploration` setting (developer menu, Ctrl+Shift+F9, saved in the user's settings) or `--explore` (only in
 that run). When the field stops on a cell with several places (or on a step-on one closed by the story),
 it opens `ui/destination_choice` with the places (`exploration_place_name.N`, `exploration_place_map.N`,
 `exploration_places`, `exploration_story`) and passes to the field what is chosen (`choose_destination`) or staying
@@ -1464,13 +1464,21 @@ just the same, so off they look as in it.
 
 ## Developer tools
 
-The `dev_tools` setting (row "Developer tools" of the Interface tab) turns on the console
-(F1 or `), the development menu (F2) and the map layer (F3). Off, those keys do nothing and, if the console or the
-menu were open, they are closed. Its default value depends on the build (`dev_tools.hpp`): off in
-packages (`DWE_PACKAGE`) and on in development builds; `--tuning` always turns them on.
-"Reset values" leaves it off.
+The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens and closes it
+(`developerMenuAsked`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+No player menu names it, links to it or hints at it, and it does not depend on the developer tools. Its first entry,
+"Developer settings", holds the developer switches, which left every player menu (pause, options, title options, new
+game and randomizer setup):
 
-The development menu (`ui/dev_menu`, `DevMenuScreen`) is a modal menu over the game that only writes console lines:
+- `dev_tools` ("Developer tools"): the console (F1 or `) and the map layer (F3). Off, those keys do nothing and an open
+  console closes. Its default value depends on the build (`dev_tools.hpp`): off in packages (`DWE_PACKAGE`) and on in
+  development builds; `--tuning` always turns them on.
+- `free_exploration` ("Exploration shortcuts (dev)", [free exploration](../../architecture/script-warps.md#free-exploration));
+  `--explore` turns it on for one run.
+
+A settings file that had either switch on from the old options page turns it off once (`migrateDevOptions`, the key
+`dev_options_moved`); turned on again from this menu, it stays. Over the title the menu offers only that page
+(`dev_menu.game` false). Over a game it is a modal menu that also writes console lines:
 giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
@@ -1503,8 +1511,7 @@ then of the same level and type, then of the same level and if not that of a Roo
   species with a recipe in `animations/partner_clips.yaml` (the character models) receives all its partner and
   battle clips ([partner clips](../engine/animation.md#partner-clips)), so it lacks none.
 
-`Game` only runs a `dev_menu_run` line if the tools
-are on and the command is one the menu offers (`devMenuLineAllowed`). For this the console gained:
+`Game` only runs a `dev_menu_run` line while the menu is open over a game and the command is one the menu offers (`devMenuLineAllowed`). For this the console gained:
 
 - `warp("<map> [exit]")`: changes map like a script (`startScriptedMapChange`), with exit 0 if none is given.
 - `partner_set("happiness <n>")` and `partner_set("tiredness <n>")`, from 0 to 100.
@@ -1524,7 +1531,9 @@ Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes 
 `partner_clip_fallbacks_tests.cpp` (the stand-in clips), `battle_adapter_tests.cpp` (the borrowed attacks; `learn_all`:
 the learnable set, once, equipped and saved, and the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
-and the route `route-dev-menu.yaml` (F2, money, an item, and with the option off F2 opens nothing).
+and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
+settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
+together open it, and `user_settings_tests.cpp` the one-time migration.
 
 ## Recruit bars
 

@@ -693,11 +693,9 @@ constexpr auto Contract =
         entry(PauseMenu, Option, "danger_alert", Boolean, "The danger alert."),
         entry(PauseMenu, Option, "shop_job_bar", Boolean, "The shop job bar."),
         entry(PauseMenu, Option, "name_spacing", Boolean, "Name spacing."),
-        entry(PauseMenu, Option, "free_exploration", Boolean, "Free exploration."),
         entry(PauseMenu, Option, "shop_extras", Boolean, "Shop extras."),
         entry(PauseMenu, Option, "favorite_food", Boolean, "The partner's favorite food."),
         entry(PauseMenu, Option, "art_fixes", Boolean, "Art fixes."),
-        entry(PauseMenu, Option, "dev_tools", Boolean, "Development tools."),
         // What the menu is shown with (ui.show from another menu).
         entry(
             PauseMenu, Argument, "entry", Text,

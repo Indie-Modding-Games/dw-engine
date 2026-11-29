@@ -25,16 +25,35 @@ local function place_of(slot)
   return nil
 end
 
--- A place's label, and apart the story mark when the story goes on there (empty otherwise).
-local function label_of(place)
+-- A place's name: its map's, or the map id when the map has none.
+local function name_of(place)
   local key = ui.setting("exploration_place_name." .. place) or ""
   local map = ui.setting("exploration_place_map." .. place) or ""
-  local name = key ~= "" and t(key) or map
+  return key ~= "" and t(key) or map, map
+end
+
+-- Whether another place of the list has the same name (several maps share one).
+local function name_shared(place, name)
+  for other = 0, count() - 1 do
+    if other ~= place and name_of(other) == name then
+      return true
+    end
+  end
+  return false
+end
+
+-- A place's label, and apart the story mark when the story goes on there (empty otherwise). The
+-- map id follows the name only when two places share it.
+local function label_of(place)
+  local name, map = name_of(place)
   local story = ""
   if place == math.floor(ui.setting("exploration_story") or -1) then
     story = " · " .. t("exploration.story")
   end
-  return t("exploration.place", { name = name, map = map }), story
+  if name ~= map and name_shared(place, name) then
+    return t("exploration.place", { name = name, map = map }), story
+  end
+  return name, story
 end
 
 local function refresh(document)

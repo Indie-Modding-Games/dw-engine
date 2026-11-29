@@ -176,3 +176,34 @@ TEST_CASE("the player's settings file is written and read back") {
 }
 
 } // namespace dwe::app
+
+TEST_CASE("the developer switches a player turned on go off once, when they leave the menus") {
+  dwe::app::UserSettings settings;
+  settings.freeExploration = true;
+  settings.devTools = true;
+  settings.extraToilets = true;
+  CHECK(dwe::app::migrateDevOptions(settings));
+  CHECK(settings.freeExploration == false);
+  CHECK(settings.devTools == false);
+  CHECK(settings.extraToilets == true);
+  CHECK(settings.devOptionsMoved == true);
+
+  // Turned on again from the developer menu, they stay: the move happens once.
+  settings.freeExploration = true;
+  settings.devTools = true;
+  CHECK_FALSE(dwe::app::migrateDevOptions(settings));
+  CHECK(settings.freeExploration == true);
+  CHECK(settings.devTools == true);
+
+  auto text = dwe::app::formatUserSettings(settings);
+  REQUIRE(text.has_value());
+  auto read = dwe::app::parseUserSettings(*text);
+  REQUIRE(read.has_value());
+  CHECK(read->devOptionsMoved == true);
+  CHECK_FALSE(dwe::app::migrateDevOptions(*read));
+
+  dwe::app::UserSettings untouched;
+  CHECK(dwe::app::migrateDevOptions(untouched));
+  CHECK_FALSE(untouched.freeExploration.has_value());
+  CHECK_FALSE(untouched.devTools.has_value());
+}

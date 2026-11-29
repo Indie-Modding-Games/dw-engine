@@ -1,4 +1,4 @@
-# The developer menu (F2 with the developer tools on; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
 # test the game.
 title: "Developer menu"
 items: "Items"
@@ -29,3 +29,10 @@ sleep: "Sleep"
 toilet: "Go to the toilet"
 # What the menu did last, {what}.
 done: "Done: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Developer settings"
+dev_tools: "Developer tools: {value}"
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
+exploration: "Exploration shortcuts (dev): {value}"
+on: "On"
+off: "Off"

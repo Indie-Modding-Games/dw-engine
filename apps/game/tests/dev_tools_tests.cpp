@@ -1,6 +1,14 @@
+#include <dwe/input/action_map.hpp>
+#include <dwe/input/input_state.hpp>
+#include <dwe/input/keys.hpp>
+#include <dwe/platform/events.hpp>
+
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <initializer_list>
 #include <string>
+#include <string_view>
 #include <variant>
 
 #include "dev_menu_screen.hpp"
@@ -58,4 +66,40 @@ TEST_CASE("developer tools: the menu's lists are published with their ids and na
   CHECK(number(settings, "dev_menu.species.count") == doctest::Approx(1.0));
   CHECK(text(settings, "dev_menu.species.0.id") == "form_a");
   CHECK(number(settings, "dev_menu.maps.count") == doctest::Approx(0.0));
+}
+
+namespace {
+
+// Presses `keys` in order and holds them, as one tick of the game reads them.
+bool askedWith(std::initializer_list<dwe::platform::KeyCode> keys) {
+  dwe::input::InputState input{dwe::input::defaultActionMap()};
+  for (const dwe::platform::KeyCode key : keys) {
+    input.handle(dwe::platform::KeyChanged{.key = key, .down = true, .repeat = false});
+  }
+  return dwe::app::developerMenuAsked(input);
+}
+
+} // namespace
+
+TEST_CASE("developer tools: only Ctrl+Shift+F9 opens the hidden developer menu") {
+  namespace keys = dwe::input::keys;
+  CHECK(askedWith({keys::LeftCtrl, keys::LeftShift, keys::F9}));
+  CHECK(askedWith({keys::RightShift, keys::RightCtrl, keys::F9}));
+  CHECK_FALSE(askedWith({keys::F9}));
+  CHECK_FALSE(askedWith({keys::LeftCtrl, keys::F9}));
+  CHECK_FALSE(askedWith({keys::LeftShift, keys::F9}));
+  CHECK_FALSE(askedWith({keys::LeftCtrl, keys::LeftShift}));
+  CHECK_FALSE(askedWith({keys::LeftCtrl, keys::LeftShift, keys::F10}));
+  CHECK_FALSE(askedWith({keys::F2}));
+  CHECK_FALSE(askedWith({keys::Escape}));
+  CHECK_FALSE(askedWith({keys::F10}));
+}
+
+TEST_CASE("developer tools: over the title the menu is told no game is played") {
+  const dwe::screens::ScreenSettings settings = dwe::app::devMenuSettings(
+      dwe::app::DevMenuLists{.items = {}, .species = {}, .maps = {}, .game = false});
+  const auto game = std::ranges::find(settings, std::string_view{"dev_menu.game"},
+                                      &dwe::screens::ScreenSetting::name);
+  REQUIRE(game != settings.end());
+  CHECK(std::get<bool>(game->value) == false);
 }

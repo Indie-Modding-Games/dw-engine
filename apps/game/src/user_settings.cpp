@@ -78,6 +78,7 @@ constexpr std::string_view ArtFixesKey = "art_fixes";
 constexpr std::string_view FavoriteFoodKey = "favorite_food";
 constexpr std::string_view WidescreenPicturesKey = "widescreen_pictures";
 constexpr std::string_view DevToolsKey = "dev_tools";
+constexpr std::string_view DevOptionsMovedKey = "dev_options_moved";
 constexpr std::string_view GymSessionsKey = "gym_sessions";
 constexpr std::string_view OnlineNameKey = "online_name";
 constexpr std::string_view OnlineIconKey = "online_icon";
@@ -333,6 +334,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* tools = tree->find(DevToolsKey)) {
       settings.devTools = reader.boolean(*tools);
+    }
+    if (const core::YamlNode* moved = tree->find(DevOptionsMovedKey)) {
+      settings.devOptionsMoved = reader.boolean(*moved);
     }
   }
   return reader.finish(std::move(settings), messages::UserSettingsContext);
@@ -590,7 +594,22 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   flag(FavoriteFoodKey, settings.favoriteFood);
   flag(WidescreenPicturesKey, settings.widescreenPictures);
   flag(DevToolsKey, settings.devTools);
+  flag(DevOptionsMovedKey, settings.devOptionsMoved);
   return core::emitYaml(root);
+}
+
+bool migrateDevOptions(UserSettings& settings) {
+  if (settings.devOptionsMoved.value_or(false)) {
+    return false;
+  }
+  settings.devOptionsMoved = true;
+  if (settings.freeExploration.value_or(false)) {
+    settings.freeExploration = false;
+  }
+  if (settings.devTools.value_or(false)) {
+    settings.devTools = false;
+  }
+  return true;
 }
 
 std::optional<std::filesystem::path> userSettingsFile() {

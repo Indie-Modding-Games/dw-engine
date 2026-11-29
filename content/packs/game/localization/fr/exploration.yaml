@@ -5,3 +5,5 @@ stay: "Rester ici"
 previous: "Précédent"
 next: "Suivant"
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Les raccourcis d'exploration (dev) sont activés. Désactive-les dans le menu développeur (Ctrl+Maj+F9)."

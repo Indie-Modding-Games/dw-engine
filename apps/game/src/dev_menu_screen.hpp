@@ -24,6 +24,8 @@ struct DevMenuLists {
   std::vector<DevMenuEntry> items;
   std::vector<DevMenuEntry> species;
   std::vector<DevMenuEntry> maps;
+  // Whether a game is played (dev_menu.game): over the title only its settings page is offered.
+  bool game = true;
 };
 
 // The developer menu (docs/modules/apps/game.md, «Developer tools»): F2 opens it over a

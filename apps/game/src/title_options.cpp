@@ -21,9 +21,10 @@ namespace {
 // minimap, the display, skin, language and font) are the game's own handlers at the title too
 // (game.cpp).
 constexpr std::array Toggles{
-    // Game tab.
+    // The developer menu's switch, at the title too (dev_menu).
     GameToggle{
         .setting = "free_exploration", .saved = &UserSettings::freeExploration, .fallback = false},
+    // Game tab.
     GameToggle{.setting = "world_map", .saved = &UserSettings::worldMap, .fallback = true},
     GameToggle{.setting = "bulk_trades", .saved = &UserSettings::bulkTrades, .fallback = true},
     GameToggle{.setting = "long_names", .saved = &UserSettings::longNames, .fallback = true},

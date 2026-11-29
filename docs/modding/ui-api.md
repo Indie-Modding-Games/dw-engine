@@ -67,6 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9) |
 | 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
 | 0.36.0 | How the host's battle ended on a co-op guest's end box: `coop_battle.outcome` (victory, fled or defeat), which the `coop_battle` headline names instead of the battle's invitation |
 | 0.35.0 | The ally a co-op guest's next item flies to: `battle.ally.<n>.throw_target` and `throw_target` in `battle.allies()` (the skins light that ally's card with the class `throw-target`), and `bag.throw_pick`, set while the bag is a guest's battle bag whose Q and E pick it (the bag shows that hint) |
@@ -114,7 +115,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.37.0**.
+UI API version: **0.38.0**.
 
 ### `ui`
 
@@ -402,11 +403,9 @@ UI API version: **0.37.0**.
 | `danger_alert` | option | yes/no | The danger alert. |
 | `shop_job_bar` | option | yes/no | The shop job bar. |
 | `name_spacing` | option | yes/no | Name spacing. |
-| `free_exploration` | option | yes/no | Free exploration. |
 | `shop_extras` | option | yes/no | Shop extras. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
 | `art_fixes` | option | yes/no | Art fixes. |
-| `dev_tools` | option | yes/no | Development tools. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
 
 ### `ui_notice`

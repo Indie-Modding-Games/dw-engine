@@ -1,12 +1,14 @@
 #pragma once
 
+#include <dwe/input/input_state.hpp>
+
 #include <string_view>
 
 namespace dwe::app {
 
 // The developer tools (docs/modules/apps/game.md, «Developer tools»): the debug console
-// (F1 or the key left of 1), the developer menu (F2) and the map overlay (F3), behind one option of
-// the Interface tab. While it is off their keys do nothing. A package (DWE_PACKAGE) starts with it
+// (F1 or the key left of 1) and the map overlay (F3), behind one switch of the hidden developer
+// menu. While it is off their keys do nothing. A package (DWE_PACKAGE) starts with it
 // off and a development build with it on, until the player chooses.
 inline constexpr std::string_view DevToolsSetting = "dev_tools";
 #ifdef DWE_PACKAGE
@@ -14,6 +16,10 @@ inline constexpr bool DevToolsDefault = false;
 #else
 inline constexpr bool DevToolsDefault = true;
 #endif
+
+// The hidden developer menu opens and closes only with Ctrl+Shift+F9 pressed together (F9 going
+// down while both are held), whatever the developer tools option says.
+[[nodiscard]] bool developerMenuAsked(const input::InputState& input);
 
 // The UI command the developer menu sends with a console line to run (dev_menu document).
 inline constexpr std::string_view DevMenuRunCommand = "dev_menu_run";

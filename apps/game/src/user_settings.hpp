@@ -231,9 +231,12 @@ struct UserSettings {
   // MovieScreen::setFillWindow): the title's pictures and the movies fill the window; on when not
   // chosen yet.
   std::optional<bool> widescreenPictures = std::nullopt;
-  // Developer tools (dev_tools: true, false; dev_tools.hpp): the debug console, the developer menu
-  // and the map overlay; when not chosen yet, on in a development build and off in a package.
+  // Developer tools (dev_tools: true, false; dev_tools.hpp): the debug console and the map
+  // overlay; when not chosen yet, on in a development build and off in a package.
   std::optional<bool> devTools = std::nullopt;
+  // Whether the developer switches left the player's menus already (dev_options_moved: true;
+  // migrateDevOptions): the hidden developer menu holds them since.
+  std::optional<bool> devOptionsMoved = std::nullopt;
   // The online profile (online_profile.hpp; kept here, not in a save, so it is the same whatever
   // game is loaded): the name the other players see (online_name), the icon next to it
   // (online_icon: an id of the fixed list) and the online versus record (online_wins,
@@ -259,6 +262,11 @@ std::optional<std::filesystem::path> userSettingsFile();
 // Reads the settings from a file: the defaults when it does not exist, and (logged) when it cannot
 // be read.
 UserSettings loadUserSettings(const std::filesystem::path& file);
+
+// Once per settings file, the developer switches a player turned on from the old options page
+// (free exploration, the developer tools) go off, as they now live in the hidden developer menu.
+// True when it changed the settings, which the caller then saves.
+bool migrateDevOptions(UserSettings& settings);
 
 // Writes the settings to a file, logging a failure.
 void saveUserSettings(const std::filesystem::path& file, const UserSettings& settings);

@@ -67,6 +67,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9) |
 | 0.37.0 | `helper` en `battle.state()`: un invitado en cooperativo cuyo compañero no está en el combate, cuya tira indica su tecla de ánimo |
 | 0.36.0 | Cómo acabó el combate del anfitrión en el cuadro final de un invitado en cooperativo: `coop_battle.outcome` (victory, fled o defeat), que el titular de `coop_battle` nombra en vez de la invitación del combate |
 | 0.35.0 | El aliado al que vuela el próximo objeto de un invitado en cooperativo: `battle.ally.<n>.throw_target` y `throw_target` en `battle.allies()` (las skins iluminan su tarjeta con la clase `throw-target`), y `bag.throw_pick`, activo mientras la bolsa es la de combate de un invitado, cuyas Q y E lo eligen (la bolsa enseña esa pista) |
@@ -115,7 +116,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.32.0**.
+Versión de la API de la interfaz: **0.38.0**.
 
 ### `ui`
 
@@ -398,11 +399,9 @@ Versión de la API de la interfaz: **0.32.0**.
 | `danger_alert` | opción | sí/no | El aviso de peligro. |
 | `shop_job_bar` | opción | sí/no | La barra del trabajo en la tienda. |
 | `name_spacing` | opción | sí/no | Espaciado de los nombres. |
-| `free_exploration` | opción | sí/no | Exploración libre. |
 | `shop_extras` | opción | sí/no | Extras de las tiendas. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
 | `art_fixes` | opción | sí/no | Arreglos de arte. |
-| `dev_tools` | opción | sí/no | Herramientas de desarrollo. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
 
 ### `ui_notice`
