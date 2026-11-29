@@ -1610,6 +1610,41 @@ TEST_CASE("the original skin's chart draws the Mega box and pages past a full bo
   CHECK(pagesTop() == "0dp");
 }
 
+// The randomizer's presets (ui/new_game_randomizer): the one in force keeps a rule under it in
+// every look, wherever the focus is, so Chaos shows it is on after the cursor leaves it.
+TEST_CASE("every skin marks the randomizer's preset in force, wherever the focus is") {
+  Content content;
+  addOriginalArt(content);
+  const assets::VirtualFileSystem& files = content.mount();
+  const localization::Catalog texts = catalogIn(files, "en");
+  auto ui = createUi(files, texts);
+  REQUIRE(ui->loadDocument("new_game_randomizer", idOf("ui/new_game_randomizer/document")));
+  for (const std::string_view option : {"evolutions", "starter", "enemies", "items", "drops"}) {
+    ui->setSetting(std::format("new_game_randomizer.{}", option), true);
+  }
+  ui->setSetting("new_game_randomizer.learn", std::string{"100"});
+  ui->setSetting("new_game_randomizer.active", true);
+  input::InputState input{input::defaultActionMap()};
+  ui->show("new_game_randomizer", true);
+  frame(*ui, input);
+  const auto rule = [&](std::string_view preset) {
+    return ui->styleProperty("new_game_randomizer", preset, "border-bottom-width") + " " +
+           ui->styleProperty("new_game_randomizer", preset, "border-bottom-color");
+  };
+  std::optional<std::string> gold;
+  for (const std::string_view skin : {"original", "modern", "pixel"}) {
+    CAPTURE(skin);
+    REQUIRE(ui->setSkin(skin));
+    frame(*ui, input);
+    CHECK(ui->focusedElementId("new_game_randomizer") == "preset-off");
+    CHECK(ui->elementHasClass("new_game_randomizer", "preset-chaos", "selected"));
+    CHECK(rule("preset-chaos").starts_with("3dp "));
+    CHECK(rule("preset-off") != rule("preset-chaos"));
+    CHECK(rule("preset-chaos") == gold.value_or(rule("preset-chaos")));
+    gold = rule("preset-chaos");
+  }
+}
+
 TEST_CASE("the modern skin's partner tabs switch the page on left and right, as the original's") {
   Content content;
   const assets::VirtualFileSystem& files = content.mount();

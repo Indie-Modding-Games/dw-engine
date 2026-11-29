@@ -46,7 +46,7 @@ screens:
   new_game_mode:
     styles: [pause_menu/style, new_game_rules/style, new_game_mode/style]
   new_game_randomizer:
-    styles: [pause_menu/style, new_game_rules/style]
+    styles: [pause_menu/style, new_game_rules/style, new_game_randomizer/style]
   skin_picker:
     styles: [pause_menu/style, new_game_rules/style, skin_picker/style]
   sleep_menu:

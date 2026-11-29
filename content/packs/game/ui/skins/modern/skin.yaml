@@ -38,7 +38,7 @@ screens:
     styles: [ui/skins/modern/pause_menu/style]
   # The randomizer of a new game (a mode that offers it), too.
   new_game_randomizer:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/new_game_randomizer/style]
   # The box of each start that asks for the look, too.
   skin_picker:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/skin_picker/style]

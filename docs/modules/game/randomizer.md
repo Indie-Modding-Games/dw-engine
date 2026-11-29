@@ -21,7 +21,8 @@ offer it.
 | Field items | Items lying on the ground or in chests | `FieldItemsAdapter::spawnItem`, `spawnChest` |
 | Drops | Each species drops one random item instead of its table's | `BattleAdapter::randomizeDrops` |
 
-The presets are **Off** (everything off) and **Chaos** (everything on, techniques always learned).
+The presets are **Off** (everything off) and **Chaos** (every option on and a 100% learning chance: every technique
+seen in battle is learned).
 
 ### Evolutions
 
@@ -107,6 +108,9 @@ Start. The game publishes `new_game_randomizer.*` and the document sends `new_ga
 `back`). A test route asks for it with `new_game_randomizer: true` (with `new_game_rules: true`); the others start no
 randomized run. The pixel skin draws the presets with its shared four-corner cursor. The original look uses the rules
 box, wider, higher and with closer rows (`skins/original/new_game_randomizer`), so its eleven rows fit a 720dp window.
+Every look underlines the preset in force (`.selected`) wherever the focus is and leaves room for three lines of
+description, so the rows do not move when it changes; the modern and DevVago looks hold the panel under the window's
+top edge on closer rows, so the title stays in view.
 
 ## Ruleset data
 
