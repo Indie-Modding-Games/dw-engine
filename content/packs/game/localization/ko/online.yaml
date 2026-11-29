@@ -214,6 +214,12 @@ coop.came_home: "{name}의 세계에서 돌아왔어요: 파트너와 가방도 
 coop.training: "훈련 중"
 coop.training_clock: "함께 훈련해요: 훈련하는 동안에도 세계의 시간은 계속 흐르고, 훈련마다 파트너는 여전히 한 시간을 써요."
 coop.sleep_wait: "아침까지 자는 중: 함께하는 세계에서는 세계의 시계가 일어날 시간이 되거나 호스트도 잠들면 파트너가 깨어나요."
+coop.training_exhausted: "파트너가 세계보다 앞서 훈련해서 지쳤어요: 세계가 따라잡을 때까지 {name} 기다려 주세요."
+coop.training_full: "이 기구의 자리가 모두 찼어요: 다른 파트너가 끝날 때까지 기다려 주세요."
+coop.training_no_answer: "호스트가 응답하지 않았어요: 훈련을 다시 시도해 주세요."
+coop.training_lead: "파트너가 이 한 시간을 세계보다 앞서 보냈어요({name}): 세계가 따라잡을 때까지 배고프거나 지치지 않아요."
+coop.lead_hours: "+{number}시간"
+coop.lead_minutes: "{number}분"
 coop.sleep_left: "아침까지 {time}"
 coop.sleep_wake: "지금 일어나기"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").

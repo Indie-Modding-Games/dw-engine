@@ -316,6 +316,7 @@ public:
   void pressBattle(const input::InputState& input);
   // Batch training (gym_batch.hpp): the sessions a course the story starts runs in a row.
   void setGymSessions(int sessions) { gymScreen_.setSessions(sessions); }
+  void setGymGate(GymGate* gate) { gymScreen_.setGate(gate); }
   // Applies the play options of the user's settings (quick battle start, skip the evolution, a
   // cancel closes a choice and the rules' options: rule_options.hpp) after one of them changed.
   void applyPlayOptions();

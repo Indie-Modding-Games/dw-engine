@@ -211,6 +211,12 @@ coop.came_home: "De vuelta del mundo de {name}: tu compañero y tu bolsa volvier
 coop.training: "Entrenando"
 coop.training_clock: "Entrenas en compañía: el tiempo del mundo sigue corriendo mientras entrenas y cada sesión sigue costando una hora a tu compañero."
 coop.sleep_wait: "Dormido hasta la mañana: en un mundo compartido tu compañero despierta cuando el reloj del mundo llega a su hora, o cuando el anfitrión también duerme."
+coop.training_exhausted: "Tu compañero está agotado de entrenar por delante del mundo: espera {name} a que el mundo lo alcance."
+coop.training_full: "Todos los puestos de esta máquina están ocupados: espera a que un compañero termine."
+coop.training_no_answer: "El anfitrión no respondió: vuelve a intentar el entrenamiento."
+coop.training_lead: "Tu compañero vivió esta hora por delante del mundo ({name}): no tendrá hambre ni cansancio hasta que el mundo lo alcance."
+coop.lead_hours: "+{number} h"
+coop.lead_minutes: "{number} min"
 coop.sleep_left: "Amanece en {time}"
 coop.sleep_wake: "Despertar ya"
 # Un invitado que trajo una partida de la otra variante, y el aviso del anfitrión (game-variants.md, "Cooperativo").

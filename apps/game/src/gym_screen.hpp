@@ -2,6 +2,7 @@
 
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/error.hpp>
+#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/gym/course_flow.hpp>
 #include <dwe/game/gym/growing_box.hpp>
@@ -51,6 +52,28 @@ struct GymNotice {
   bool move = false;
 };
 
+// Co-op (#460, coop-training.md "Robust sessions"): a course asks the host for a spot of its
+// machine before it starts and tells it how the course goes; the host may refuse it or end it.
+class GymGate {
+public:
+  enum class Answer : std::uint8_t { Wait, Go, Refused };
+
+  GymGate() = default;
+  GymGate(const GymGate&) = delete;
+  GymGate& operator=(const GymGate&) = delete;
+  GymGate(GymGate&&) = delete;
+  GymGate& operator=(GymGate&&) = delete;
+  virtual ~GymGate() = default;
+
+  virtual void want(std::string_view course) = 0;
+  // Go or Refused once, then Wait again.
+  [[nodiscard]] virtual Answer answer() = 0;
+  [[nodiscard]] virtual std::uint8_t spot() const = 0;
+  virtual void phase(game::coop::TrainingPhase phase) = 0;
+  // The host ended the running course: true once.
+  [[nodiscard]] virtual bool takeAbort() = 0;
+};
+
 // The town gym on the field (src/trn): a course runs while the field goes on without the player's
 // control, and its stats box counts the gains. The story starts it with routines 39 and 7 and
 // waits for takeComplete(); the console starts a course directly.
@@ -79,8 +102,11 @@ public:
   // field is idle (`moment`, whose map this screen fills in).
   void continueBatch(GymBatchMoment moment);
 
-  // Whether a course runs: the player has no control meanwhile.
-  [[nodiscard]] bool active() const { return run_ != nullptr; }
+  // Whether a course runs (or waits for the co-op host's answer): the player has no control
+  // meanwhile.
+  [[nodiscard]] bool active() const { return run_ != nullptr || pending_.has_value(); }
+  // Co-op: the host's gate for every course; none alone, where a course starts at once.
+  void setGate(GymGate* gate);
   // The running course's id (gym.yaml: courses), empty when none runs.
   [[nodiscard]] std::string courseId() const;
 
@@ -98,6 +124,10 @@ public:
 
 private:
   class Ports;
+
+  void launch(const game::gym::CourseRules& course, bool withSlots);
+  void followGate();
+  void tellPhase();
 
   void updateSlots();
   // The roulette's and the stats' boxes grow and shrink (ui.c: renderUIBoxAnim).
@@ -135,6 +165,10 @@ private:
   bool slotsShown_ = false;
   std::optional<game::gym::GymStats> published_;
   std::size_t publishedNotices_ = 0;
+  GymGate* gate_ = nullptr;
+  // A course that waits for the host's answer, and whether it has the roulette.
+  std::optional<std::string> pending_;
+  bool pendingSlots_ = false;
 };
 
 } // namespace dwe::app

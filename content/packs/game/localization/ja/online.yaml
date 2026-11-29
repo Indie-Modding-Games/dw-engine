@@ -189,6 +189,12 @@ coop.came_home: "{name}の世界からもどりました。パートナーと持
 coop.training: "トレーニング中"
 coop.training_clock: "いっしょにトレーニング：トレーニング中も世界の時間は止まりません。それでもセッションごとにパートナーは1時間分を消費します。"
 coop.sleep_wait: "朝までおやすみ：共有の世界では、世界の時計が起きる時間になるか、ホストも眠るとパートナーが目を覚まします。"
+coop.training_exhausted: "パートナーは世界より先にトレーニングしてヘトヘトです：世界が追いつくまで{name}待ってください。"
+coop.training_full: "このマシンの場所はすべて埋まっています：ほかのパートナーが終わるまで待ってください。"
+coop.training_no_answer: "ホストから返事がありません：もう一度トレーニングしてください。"
+coop.training_lead: "パートナーはこの1時間を世界より先に過ごしました（{name}）：世界が追いつくまで、おなかもすかず疲れもしません。"
+coop.lead_hours: "+{number}時間"
+coop.lead_minutes: "{number}分"
 coop.sleep_left: "朝まで {time}"
 coop.sleep_wake: "今すぐ起きる"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").

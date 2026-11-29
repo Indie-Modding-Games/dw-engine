@@ -2524,12 +2524,15 @@ int runGame(const Options& requested) {
             trainees.push_back({.id = peer.id, .bridge = peer.bridge.get()});
           }
           coopTraining.shareWeather(play->scene().weatherRoll());
-          coopTraining.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds);
+          coopTraining.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds,
+                                play->asleep());
         } else if (coopLinked && coopGuestWorld) {
           coopTraining.guestTick(play->gameSession(), play->trainingCourse(),
-                                 coopGuestWorld->self(), *coopBridge());
+                                 coopGuestWorld->self(), *coopBridge(), TickSeconds,
+                                 play->asleep());
           play->scene().followWeather(coopTraining.hostWeather());
         }
+        play->setGymGate(coopLinked && (coop.isHost() || coopGuestWorld) ? &coopTraining : nullptr);
         // An event starts once in the shared world: the NPCs in the others' events are left be.
         if (coopLinked && (coop.isHost() || coopGuestWorld)) {
           const std::string_view eventMap = play->scene().field().mapId();
@@ -2562,6 +2565,9 @@ int runGame(const Options& requested) {
         }
         if (coopLinked && coopTraining.takeClockNotice()) {
           coopHud.notice(CoopTrainingClockText);
+        }
+        if (const auto notice = coopTraining.takeNotice(); coopLinked && notice) {
+          coopHud.notice(notice->text, notice->label);
         }
         // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
         const std::string& coopMap = play->scene().field().mapId();

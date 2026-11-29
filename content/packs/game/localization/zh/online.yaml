@@ -189,6 +189,12 @@ coop.came_home: "已从{name}的世界回来：伙伴和背包跟你一起回家
 coop.training: "训练"
 coop.training_clock: "一起训练：训练时世界的时间照常流逝，每次训练仍会消耗你的伙伴一小时。"
 coop.sleep_wait: "睡到早上：在共享世界中，当世界的时钟走到伙伴醒来的时间，或房主也睡觉时，伙伴就会醒来。"
+coop.training_exhausted: "你的伙伴领先世界训练，已经累坏了：请等待{name}，让世界赶上它。"
+coop.training_full: "这台器械的位置都满了：请等其他伙伴训练完。"
+coop.training_no_answer: "主机没有回应：请再试一次训练。"
+coop.training_lead: "你的伙伴领先世界度过了这一小时（{name}）：在世界赶上之前，它不会饿也不会累。"
+coop.lead_hours: "+{number}小时"
+coop.lead_minutes: "{number}分钟"
 coop.sleep_left: "距早上 {time}"
 coop.sleep_wake: "立即醒来"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").

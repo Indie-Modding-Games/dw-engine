@@ -215,6 +215,12 @@ coop.came_home: "Back from {name}'s world: your partner and your bag came home w
 coop.training: "Training"
 coop.training_clock: "Training in company: the world's time keeps running while you train, and each session still costs your partner one hour."
 coop.sleep_wait: "Asleep until morning: in a shared world your partner wakes when the world's clock reaches its hour, or when the host sleeps too."
+coop.training_exhausted: "Your partner is worn out from training ahead of the world: wait {name} for the world to catch up."
+coop.training_full: "Every spot of this machine is taken: wait for a partner to finish."
+coop.training_no_answer: "The host did not answer: try the course again."
+coop.training_lead: "Your partner lived this hour ahead of the world ({name}): it will not get hungry or tired until the world catches up."
+coop.lead_hours: "+{number} h"
+coop.lead_minutes: "{number} min"
 coop.sleep_left: "Morning in {time}"
 coop.sleep_wake: "Wake up now"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").

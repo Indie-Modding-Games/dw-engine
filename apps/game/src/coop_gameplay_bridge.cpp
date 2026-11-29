@@ -58,7 +58,11 @@ void CoopGameplayBridge::poll(net::Millis now) {
                std::holds_alternative<game::coop::SyncReport>(*message)) {
       sync_.push_back(std::move(*message));
     } else if (std::holds_alternative<game::coop::WorldClock>(*message) ||
-               std::holds_alternative<game::coop::TrainingStatus>(*message)) {
+               std::holds_alternative<game::coop::TrainingStatus>(*message) ||
+               std::holds_alternative<game::coop::TrainingAsk>(*message) ||
+               std::holds_alternative<game::coop::TrainingAnswer>(*message) ||
+               std::holds_alternative<game::coop::TrainingReport>(*message) ||
+               std::holds_alternative<game::coop::TrainingTable>(*message)) {
       training_.push_back(std::move(*message));
     } else if (std::holds_alternative<game::coop::EventStatus>(*message)) {
       events_.push_back(std::move(*message));

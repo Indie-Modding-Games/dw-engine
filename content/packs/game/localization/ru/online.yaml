@@ -189,6 +189,12 @@ coop.came_home: "Ты вернулся из мира {name}: напарник и
 coop.training: "Тренировка"
 coop.training_clock: "Тренировка вместе: время в мире идёт дальше, пока ты тренируешься, и каждое занятие всё равно стоит твоему напарнику один час."
 coop.sleep_wait: "Сон до утра: в общем мире напарник проснётся, когда часы мира дойдут до его часа или когда хозяин тоже ляжет спать."
+coop.training_exhausted: "Твой напарник выдохся, тренируясь впереди мира: подожди {name}, пока мир его догонит."
+coop.training_full: "Все места у этого тренажёра заняты: подожди, пока кто-то закончит."
+coop.training_no_answer: "Хост не ответил: попробуй тренировку ещё раз."
+coop.training_lead: "Твой напарник прожил этот час впереди мира ({name}): он не проголодается и не устанет, пока мир его не догонит."
+coop.lead_hours: "+{number} ч"
+coop.lead_minutes: "{number} мин"
 coop.sleep_left: "До утра {time}"
 coop.sleep_wake: "Проснуться сейчас"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").
