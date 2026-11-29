@@ -63,7 +63,6 @@ TEST_CASE("libgte SquareRoot0 reads its table: quantized, so 150 squared is not 
   CHECK(squareRoot0(22500) == 149);
   CHECK(squareRoot0(22527) == 149);
   CHECK(squareRoot0(22528) == 150);
-  // Never more than the exact root, and within a step of the table below it.
   for (std::uint32_t value = 1; value < (1U << 20); value += 7) {
     CAPTURE(value);
     const double exact = std::sqrt(static_cast<double>(value));

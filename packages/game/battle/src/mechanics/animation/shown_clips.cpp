@@ -133,8 +133,6 @@ void updateShownClip(const BattleContext& context, FighterId id) {
   case Pose::Standing:
     // btl.c: handleBattleIdle keeps either stance it shows. A match starts in the same one
     // (std_main.c: STD_startWalkingAnimation2, weak at a fifth of the HP or less).
-    // An original bug: the squash shows the weak stance whatever the HP, and the original kept it
-    // once restored. The fighter takes its own stance again.
     if (!showsAnyOf(fighter, StanceClip, WeakStanceClip) ||
         (unsquashed && shown.clip != stanceClipOf(fighter))) {
       start(fighter, id, stanceClipOf(fighter), "handleBattleIdle (btl.c:161)");

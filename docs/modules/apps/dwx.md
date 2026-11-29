@@ -168,6 +168,13 @@ exit, and exits whose trigger no walk reaches (`apps/dwx/src/map_reach.cpp`, `ma
 dw1horizon's reach checker (MIT). Findings dwe cannot fix are allowed in `map_reach.cpp` with their reason: today only
 twna01's arrivals 3 to 5, which no door leads to while their warps are live.
 
+A point is dead when none of the field's longest steps (running, 50 units a frame) in 32 directions is free. A step
+counts from the body's leading edge, as dw1horizon's checker tests it, so a cell beside a wall that the edge touches
+counts as walked. An exit's trigger fires only when the walk steps onto it from another value, so a point the walk
+starts on is not an exit. A map that only a script's teleport enters starts from its warps' spawns. Only NPCs that
+talk on touch (`field/npc_spawns` `autotalk`) count for arrivals: the field lets a body walk out of a square it starts
+in. A section run on arrival places the player itself, so its warp is no arrival.
+
 ## `dwx evolution-guide`
 
 ```sh

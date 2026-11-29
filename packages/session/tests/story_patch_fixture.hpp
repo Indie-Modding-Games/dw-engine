@@ -16,7 +16,6 @@
 #include "session_fixture.hpp"
 #include "story_lua_fixture.hpp"
 
-// A game pack's story patch over a stand-in of the script it patches.
 namespace story_patch {
 
 inline std::string gamePackFile(std::string_view path) {

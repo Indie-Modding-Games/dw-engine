@@ -420,8 +420,7 @@ public:
   // script closes an area (map_collision.c: setImpassableRect); cells outside the grid are left
   // alone.
   void blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
-  // Gives a rectangle of cells back the values the map entered with (its fixes applied), as when a
-  // prop that blocked them is gone; cells outside the grid are left alone.
+  // Gives cells back the values the map entered with, its fixes applied.
   void openCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
   // Puts another collision grid in place of the current map's without entering it again (a map
   // editor's preview of its collision). The cells blockCells closed open again until the next map

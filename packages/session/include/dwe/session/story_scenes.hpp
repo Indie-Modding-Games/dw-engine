@@ -56,8 +56,7 @@ inline constexpr std::int64_t StoryImprovementRoutine = 261;
 // to run after the map's entry section (game::story::StoryRunner::arrivalAhead), NoArrivalSection
 // (0xFF) when none: a patched entry section tells a ride in from a walk in.
 inline constexpr std::int64_t ArrivalSectionRoutine = 262;
-// The engine routine that takes the pond's dirt pile away for good once its digging is done
-// (story/patches/dirt_pile_029.lua): the next load of the pile shows nothing.
+// Takes the dug dirt pile away for good (story/patches/dirt_pile_029.lua).
 inline constexpr std::int64_t DirtPileGoneRoutine = 263;
 
 // A sound of the story's scenes: the bank slot and the sound in it.

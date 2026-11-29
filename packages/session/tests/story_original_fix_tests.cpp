@@ -22,7 +22,6 @@ using story_play::Played;
 using story_play::SectionRef;
 using story_play::StoryPlay;
 
-// The orders the patches give that the recorded state does not take: each is recorded by name.
 void recordOrders(StoryPlay& play) {
   for (const std::string_view order :
        {"set_dialog_owner", "show_textbox", "fadeout_hud", "start_battle", "store_partner_species",
@@ -39,8 +38,7 @@ bool ran(const Played& played, std::string_view event) {
   return std::ranges::contains(played.events, std::string{event});
 }
 
-// A stand-in for story/<script>.lua whose sections set trigger 1, so the tests tell the original
-// ran.
+// Each stand-in section sets trigger 1, so a test sees the original ran.
 std::string standIn(std::uint16_t script, std::initializer_list<std::uint16_t> sections) {
   std::string module = std::format(
       "-- dwx lua 3: a module of the tests\nlocal story <const> = story\nreturn {{ script = {}, "
@@ -102,7 +100,6 @@ TEST_CASE("the attribute doors let any partner through once their guardian joine
   const Played open = play(ice, SectionRef{.script = 88, .section = Door}, {220});
   CHECK(open.status == "ended");
   CHECK_FALSE(ran(open, "trigger 1 = 1"));
-  // The back dimension's portal (variable 16) stays the original's.
   const Played portal = play(ice, SectionRef{.script = 88, .section = Door}, {220}, {{16, 1}});
   CHECK(ran(portal, "trigger 1 = 1"));
 

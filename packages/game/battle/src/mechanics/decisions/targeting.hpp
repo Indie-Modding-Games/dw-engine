@@ -14,9 +14,7 @@ namespace dwe::game::battle {
 std::int32_t targetScore(const BattleView& view, FighterId self, FighterId other);
 
 // The weakest other fighter by targetScore, leaving out the current target, and its score
-// (battle_main.c: BTL_getWeakestEnemy). The original starts from a score of 1000, which no fighter
-// within its stat cap reaches; dwe has no such ceiling, so one with a defense far past the cap is
-// still a target.
+// (battle_main.c: BTL_getWeakestEnemy, without its ceiling of 1000).
 struct WeakestChoice {
   std::optional<FighterId> fighter;
   std::int32_t score = 0;

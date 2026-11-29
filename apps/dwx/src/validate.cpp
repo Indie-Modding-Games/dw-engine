@@ -383,7 +383,6 @@ private:
     }
   }
 
-  // Where the player's body cannot walk on the maps as the field loads them (map_reach.hpp).
   void checkReach() {
     auto maps = auditStackReach(*stack_);
     if (!maps) {

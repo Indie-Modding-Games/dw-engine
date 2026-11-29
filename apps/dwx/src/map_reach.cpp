@@ -82,8 +82,6 @@ std::uint8_t valueAt(const MapCollision& collision, CollisionCell cell) {
                                       : MapCollision::BlockedBit;
 }
 
-// Where a start's body can walk within LocalReach steps of its own lattice, and the points of the
-// shared lattice it steps onto from there: a start need not stand on the shared lattice.
 struct Seeds {
   std::vector<std::int32_t> points;
   std::vector<std::size_t> cells;
@@ -93,8 +91,6 @@ struct Seeds {
 
 constexpr std::int32_t LocalReach = 10;
 
-// The walk of bodies over the shared lattice, ReachStep units apart from the grid's corner. A
-// point on an exit's trigger is reached but not walked on from: the field changes the map there.
 class Walk {
 public:
   static constexpr std::uint8_t Reached = 1;
@@ -184,8 +180,6 @@ public:
           continue;
         }
         const std::int32_t to = (nv * LatticeSize) + nu;
-        // The leading edge where the body stands before the step, as dw1horizon's checker tests it:
-        // a body's edge may touch the cell beside a wall, which then counts as walked.
         if (reached_[static_cast<std::size_t>(to)] == 0 &&
             !probe_->collidesOnLattice(u, v, dx / ReachStep, dz / ReachStep)) {
           visit(to);
@@ -194,8 +188,6 @@ public:
     }
   }
 
-  // Which groups of reached points hold one from which the walk goes on to a point standing on one
-  // of `targets`: the walk run backwards from them, until every group has one.
   [[nodiscard]] std::vector<bool>
   leadingTo(const ValueSet& targets, const std::vector<std::vector<std::int32_t>>& groups) const {
     constexpr std::uint8_t Leads = 1;
@@ -266,15 +258,13 @@ private:
     return valueAt(*collision_, {.column = column, .row = row});
   }
 
-  // From a point of a start's lattice to the corners of its square of the shared lattice, a step
-  // along x and one along z, in either order.
   void stepOntoLattice(glm::ivec2 at, Seeds& seeds) const {
     const std::int32_t lowX = floorToStep(at.x);
     const std::int32_t lowZ = floorToStep(at.y);
     for (const std::int32_t x : {lowX, lowX + ReachStep}) {
       for (const std::int32_t z : {lowZ, lowZ + ReachStep}) {
         if ((x != lowX && x - ReachStep == at.x) || (z != lowZ && z - ReachStep == at.y)) {
-          continue; // on the lattice line already: the low corner is the same point
+          continue;
         }
         const std::int32_t dx = x - at.x;
         const std::int32_t dz = z - at.y;
@@ -303,8 +293,7 @@ private:
     if ((value & MapCollision::BlockedBit) == 0 && value != 0) {
       values_[value] = true;
     }
-    // The field takes a trigger only when the player steps onto it from another value: one it
-    // arrives on is left alone.
+    // A trigger fires only when stepped onto from another value.
     if (!(*wayOut_)[value] || startValues_[value]) {
       reached_[static_cast<std::size_t>(point)] = Walked;
       queue_.push_back(point);
@@ -396,7 +385,7 @@ bool ReachProbe::lineBlocked(const std::vector<std::int32_t>& counts, std::int32
     return false;
   }
   if (along < 0 || along >= Size || from < 0 || to >= Size) {
-    return true; // cells outside the grid are blocked
+    return true;
   }
   const auto base = static_cast<std::size_t>(along) * (Size + 1);
   return counts[base + static_cast<std::size_t>(to) + 1] !=
@@ -490,7 +479,7 @@ std::vector<ReachFinding> auditReach(const ReachMap& map, float radius) {
   }
   if (!started) {
     std::ranges::stable_sort(findings, {}, &ReachFinding::problem);
-    return findings; // nothing says where the player walks
+    return findings;
   }
   walk.run();
 
@@ -602,7 +591,6 @@ core::Result<std::vector<MapReach>> auditStackReach(const assets::VirtualFileSys
       }
     }
   }
-  // A section run on arrival places the player itself.
   for (const game::field::ScriptWarp& warp : facts.scriptWarps) {
     if (warp.targetMap && !warp.arrivalSection) {
       arrivals[*warp.targetMap].insert(warp.targetExit);
@@ -638,8 +626,6 @@ core::Result<std::vector<MapReach>> auditStackReach(const assets::VirtualFileSys
     }
     for (std::size_t slot = 0; slot < document.npcs.size(); ++slot) {
       const assets::MapNpc& record = document.npcs[slot];
-      // Only a touch starts an NPC's section: the field lets a body walk out of a square it
-      // starts in (FieldNpcs::blocks stops steps toward its centre only).
       const bool touched = std::ranges::any_of(facts.spawns, [&](const auto& rule) {
         return rule.map == id && rule.slot == slot && rule.autotalk;
       });

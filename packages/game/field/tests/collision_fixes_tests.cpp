@@ -99,8 +99,6 @@ TEST_CASE("a collision put in place again gets the fixes") {
 }
 
 TEST_CASE("cells a script blocked open again to the values the map entered with") {
-  // The pond's dirt pile (script 29): the entry blocks its cells and the field opens them once the
-  // pile is gone, triggers and fixes as the map had them.
   dwe::assets::MapDocument room = roomMap("room");
   fill(room, Edge, Edge, MapCollision::BlockedBit);
   dwe::scene::World world;

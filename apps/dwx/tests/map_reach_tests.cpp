@@ -38,8 +38,6 @@ void fill(MapCollision& collision, CollisionCell from, CollisionCell to, std::ui
   }
 }
 
-// A walled room of 20 x 20 free cells, (30, 30) to (49, 49), with exit 0's trigger in its top
-// three rows and the player arriving through exit 0 in its middle.
 dwe::dwx::ReachMap room() {
   ReachMap map;
   map.id = "room";

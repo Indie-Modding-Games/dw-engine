@@ -10,8 +10,6 @@ namespace battle_test {
 
 namespace {
 
-// The partner against three enemies of the same special as its own (affinity x1, a target score
-// weight of 10).
 Bench trio(std::int32_t defenseA, std::int32_t defenseB, std::int32_t defenseC) {
   BattleSetup setup = duel(evenStats(500, 200), evenStats(500, defenseA));
   setup.enemies.push_back(
@@ -49,9 +47,6 @@ TEST_CASE(
 }
 
 TEST_CASE("the weakest: a defense far past the cap still leaves a target") {
-  // BTL_getWeakestEnemy starts from 1000: within the cap no score gets there (100 + 20 * 100 / 10
-  // at most), but an enemy's stats may pass it in dwe (enemy_difficulty.stat_cap 9999), and one
-  // scoring 1000 or more was no target at all.
   Bench bench = trio(9999, 9999, 9999);
   const BattleView view = bench.context().view();
   CHECK(targetScore(view, PartnerId, 1) >= 1000);

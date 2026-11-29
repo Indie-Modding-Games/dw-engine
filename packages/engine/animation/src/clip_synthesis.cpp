@@ -73,8 +73,6 @@ glm::vec4 fromQuat(glm::quat q) {
   return {q.x, q.y, q.z, q.w};
 }
 
-// The donor's scale of a bone relative to its rest, on the same bone of the target; a donor bone
-// at rest with no size gives its posed size as it is.
 glm::vec3 scaledLike(glm::vec3 targetRest, glm::vec3 donorRest, glm::vec3 donorPosed) {
   glm::vec3 out{};
   for (glm::length_t axis = 0; axis < 3; ++axis) {

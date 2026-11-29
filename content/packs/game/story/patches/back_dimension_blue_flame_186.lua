@@ -1,7 +1,4 @@
--- The Back Dimension's second blue flame guard (mgen12, entity 8), an original bug fixed by default
--- (docs/architecture/game-variants.md, «Original bugs»). The other three start their battle when
--- touched; this one only says its line and sets trigger 304, so it joins the city without a fight.
--- It now fights like the one of section 7. The fix comes from the MIT-licensed dw1horizon project.
+-- Original bug fix, after dw1horizon (MIT): docs/architecture/game-variants.md.
 local story <const> = story
 
 local Guard <const> = 8

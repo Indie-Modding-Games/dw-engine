@@ -1,5 +1,3 @@
-# An original bug (docs/architecture/game-variants.md, «Original bugs»): the arrival from the elevator side (exit 1)
-# stood inside the post-game Machinedramon's body square (record 3), so its section started as the player arrived. The
-# arrival moves west onto the open floor by the north door, clear of the square; `dwx validate`'s reach audit checks it.
+# Original bug fix: the arrival moves clear of record 3's body square (docs/architecture/game-variants.md).
 warps:
   - {exit: 1, spawn: {x: -700, y: 0, z: 942}}

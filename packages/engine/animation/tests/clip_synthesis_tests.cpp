@@ -190,8 +190,6 @@ TEST_CASE("a retargeted clip turns each joint as the donor's turns from its rest
 TEST_CASE(
     "a retarget onto the same skeleton keeps the donor's scale keys, another skeleton its rest") {
   ModelData donor = donorModel();
-  // The donor's clip 2 hides its arm on tick 2 and swells it on tick 3, as the native clips hide a
-  // weapon or squash a body with scale keys.
   AnimationClip& walk = *std::ranges::find(donor.clips, 2U, &AnimationClip::id);
   std::vector<glm::vec4> sizes;
   for (std::uint32_t t = 0; t < Ticks; ++t) {

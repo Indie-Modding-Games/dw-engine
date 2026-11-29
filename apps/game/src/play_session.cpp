@@ -79,9 +79,6 @@ namespace {
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
 
-// Across the ground the need bubble hangs where the partner's condition effects do
-// (renderConditionBubble: translateConditionFXToEntity's x and z), over its feet without that
-// point; its height is partnerBubbleLift's.
 // The danger alert's mark hangs this far over the top of the wild one's species height.
 constexpr float DangerMarkLift = 30.0F;
 
@@ -92,6 +89,7 @@ std::optional<screens::WindowFraction> partnerBubbleOf(const FieldScene& scene,
                                                        float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
   glm::vec3 bubble = scene.field().partner().position;
+  // renderConditionBubble: translateConditionFXToEntity's x and z.
   if (const std::optional<glm::vec3> condition = scene.partnerConditionPoint()) {
     bubble.x = condition->x;
     bubble.z = condition->z;

@@ -151,8 +151,6 @@ TEST_CASE("the natural check runs on every frame of the game clock, not only whe
 }
 
 TEST_CASE("a due natural evolution is not held by the hour after loading or waking") {
-  // partner_impl.c: tickConditions returned early in the immortal hour, an original bug: that hour
-  // guards against death only.
   const TestPacks packs;
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;

@@ -289,9 +289,6 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
                    "time-of-day fade");
     return;
   }
-  // An original bug: tickConditions returned before the evolution checks during the hour after
-  // loading or waking (HAS_IMMORTAL_HOUR, IMMORTAL_HOUR == HOUR), which guards against death, so a
-  // due evolution waited an hour. The death and sickness checks keep their own grace.
   const game::partner::PartnerState& partner = session.partner().state();
   // IS_SCRIPT_PAUSED: the check runs every frame, so a story script may be running.
   const bool scriptRunning = desc_.story != nullptr && desc_.story->scriptRunning();

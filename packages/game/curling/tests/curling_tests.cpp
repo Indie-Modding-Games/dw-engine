@@ -487,8 +487,7 @@ TEST_CASE("classifyStoneRings and the tally: each team scores its rings, newest 
 
 TEST_CASE(
     "classifyStoneRings measures with SquareRoot0: 146 off the centre is in the ring of 145") {
-  // libgte SquareRoot0 reads a table, so the root of 146 * 146 comes out 145 (kar.c:
-  // KAR_distance): the original scores a stone just past the inner ring's edge as inside it.
+  // kar.c: KAR_distance: the table root of 146 * 146 is 145.
   const CurlingRules rules = originalRules();
   Random random{7};
   Match match{rules, Opponent::Penguinmon, random};

@@ -15,8 +15,7 @@ bool isAttacking(const BattleState& state, FighterId fighter) {
   return state.fighters.at(fighter).attack.has_value() || state.finisher.fighter == fighter;
 }
 
-// battle_main.c: BTL_calculateHitChance, with the speed gap kept to the stat scale (999 either
-// way) that the original's stats stay within: a speed past it cannot make a fighter all but immune.
+// battle_main.c: BTL_calculateHitChance, the speed gap kept within the 999 stat scale.
 class OriginalDamage final : public DamageFormula {
 public:
   HitChance hitChance(const BattleView& view, FighterId attacker, FighterId defender,

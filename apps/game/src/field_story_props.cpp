@@ -53,8 +53,7 @@ constexpr std::string_view SmallBoxModel = "model/etcna/smabox";
 constexpr glm::ivec3 SmallBoxLocation{-400, -400, 600};
 // map_object.c: DIRT_PILE_LOCATION.
 constexpr glm::ivec3 PileLocation{2037, 0, 849};
-// The cells under it that the pond's entry blocks while the digging is not done (script 29,
-// set_rect_impassable(0, 69, 41, 3, 2)).
+// script 29: set_rect_impassable(0, 69, 41, 3, 2).
 constexpr assets::CollisionCell PileCells{.column = 69, .row = 41};
 constexpr std::int32_t PileCellsWidth = 3;
 constexpr std::int32_t PileCellsHeight = 2;
@@ -126,8 +125,6 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
   while (const auto request = scenes.takePropRequest()) {
     take(*request);
   }
-  // An original bug: the cells stayed blocked once the pile was too small to draw, an invisible
-  // wall until the next map.
   if (pileSize_ && *pileSize_ < session::DirtPileSmallestShown) {
     scene_->field().openCells(PileCells, PileCellsWidth, PileCellsHeight);
   }

@@ -170,6 +170,15 @@ sin poder dar un paso o sin alcanzar ninguna salida, y de salidas cuyo disparado
 hallazgos que dwe no puede arreglar se permiten en `map_reach.cpp` con su razón: hoy solo las llegadas 3 a 5 de
 twna01, a las que ninguna puerta lleva mientras sus warps están activos.
 
+Un punto está muerto cuando ninguno de los pasos más largos del campo (correr, 50 unidades por cuadro) en 32
+direcciones está libre. Un paso cuenta desde el borde delantero del cuerpo, como lo prueba el comprobador de
+dw1horizon, así que una celda junto a una pared que el borde toca cuenta como recorrida. El disparador de una salida
+solo salta cuando el recorrido lo pisa viniendo de otro valor, así que un punto donde empieza el recorrido no es una salida.
+Un mapa al que solo entra el teletransporte de un script empieza desde los puntos de aparición de sus warps. Para las
+llegadas solo cuentan los NPC que hablan al tocarlos (`autotalk` de `field/npc_spawns`): el campo deja salir a un cuerpo
+de un cuadrado en el que empieza. Una sección que corre al llegar coloca ella misma al jugador, así que su warp no es una
+llegada.
+
 ## `dwx evolution-guide`
 
 ```sh

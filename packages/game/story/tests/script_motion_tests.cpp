@@ -382,9 +382,6 @@ TEST_CASE("the camera's pan to the player starts where the player stands and hol
 }
 
 TEST_CASE("a move to a point whose step rounds to zero on the way up still ends") {
-  // Meteormon leaving (script 82, screen 86) starts its move again each time it looks round: less
-  // than its frame count from the point, the whole-unit step is 0 and tickEntityMoveTo tests a 0
-  // step as a step up, so an axis short of the point never got there and the script hung.
   constexpr std::int64_t Walker = 10;
   Floor floor;
   floor.actors[Walker] = {.slot = 7, .position = {-4570.0F, 0.0F, -60.0F}};
@@ -409,8 +406,6 @@ TEST_CASE("a move to a point whose step rounds to zero on the way up still ends"
 }
 
 TEST_CASE("a turn to a character exactly behind picks a way and ends") {
-  // rotateEntity chose neither way on an exact half turn, so a scripted look never ended in the
-  // original. The engine's turn takes the remainder's sign, which is never zero there.
   Floor floor;
   floor.actors[PlayerScriptId] = {.slot = 0, .position = {0.0F, 0.0F, 0.0F}};
   floor.actors[Vegiemon] = {.slot = 3, .position = {0.0F, 0.0F, 500.0F}};
@@ -431,11 +426,6 @@ TEST_CASE("a turn to a character exactly behind picks a way and ends") {
 }
 
 TEST_CASE("the player's walks to points by a cell's edge end from every side") {
-  // dw1horizon's simulation of the original found walks that turn in place for ever at Freezeland,
-  // Lava Cave, Leomon's cave, Native Forest, Toy Mansion and File City (and the scripts hold 53
-  // such points); the engine ends a walk that would step past its point on the point. Those six,
-  // the two of Tyrannomon's recruiting scene, then a sweep of a whole cell, walking (20 units a
-  // frame) and running (50).
   std::vector<std::pair<std::int64_t, std::int64_t>> points{
       {93, -1700}, {-1210, -193}, {-1878, 2900}, {-1115, -1503},
       {-996, 694}, {2594, 630},   {64, 1093},    {-243, -614}};
@@ -472,8 +462,6 @@ TEST_CASE("the player's walks to points by a cell's edge end from every side") {
 }
 
 TEST_CASE("a partner's walk that never gets there ends on its point after 600 frames") {
-  // tickEntityWalkTo has no limit: a partner whose walk clip does not carry it, or that never
-  // enters the point's cell, held the script for ever (dw1horizon bounds it the same way).
   using dwe::game::story::PartnerScriptId;
   Floor floor;
   floor.speed = 0.0F;

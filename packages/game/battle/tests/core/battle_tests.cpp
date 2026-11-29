@@ -777,8 +777,6 @@ TEST_CASE("the flattening's squash scales the body and swaps it for the paper sp
 }
 
 TEST_CASE("a fighter back up from a squash takes its own stance, not the weak one") {
-  // BTL_tickStatusEffects shows the weak stance while squashed whatever the HP, and the original
-  // kept it once restored: a healthy fighter stood tired for the rest of the battle.
   Bench bench{duel(evenStats(1000, 100), evenStats(1000, 100))};
   BattleContext context = bench.context();
   Fighter& enemy = bench.fighter(1);

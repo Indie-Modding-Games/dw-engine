@@ -97,9 +97,7 @@ glm::vec3 worldAxis(std::int64_t axis) {
 }
 
 // Whether a coordinate moving by `step` reached `target`, as tickEntityMoveTo tests it: a step
-// down ends at or below the target, a step up at or above (tamer.c:1150-1170). A zero step is
-// there at once: the original tests it as a step up, so an axis short of its target by less than
-// the frame count never got there and the script waited for ever.
+// down ends at or below the target, a step up at or above (tamer.c:1150-1170), a zero step at once.
 bool reached(float value, float target, float step) {
   if (step == 0.0F) {
     return true;
@@ -107,8 +105,6 @@ bool reached(float value, float target, float step) {
   return step < 0.0F ? value <= target : value >= target;
 }
 
-// How many of the original's frames a partner's scripted walk may take before it is put on its
-// point: a walk that never gets there would hold the script for ever.
 constexpr std::int64_t PartnerWalkFrames = 600;
 
 // The yaw `turn` closer to `wanted`, the short way (overworld.c: getRotationDifference,
