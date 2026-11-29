@@ -148,8 +148,10 @@ PlayerRecord* WorldAuthority::record(PlayerId id) {
 Roster WorldAuthority::roster() const {
   Roster roster{.revision = revision_, .players = {}};
   for (const PlayerRecord& player : players_) {
-    roster.players.push_back(
-        {.id = player.id, .name = player.name, .partnerSpecies = player.partnerSpecies});
+    roster.players.push_back({.id = player.id,
+                              .name = player.name,
+                              .partnerSpecies = player.partnerSpecies,
+                              .mapId = player.pose ? player.pose->mapId : std::string{}});
   }
   return roster;
 }
@@ -170,6 +172,9 @@ std::vector<PlayerId> WorldAuthority::playersOn(std::string_view mapId) const {
 
 void WorldAuthority::setHostPose(PlayerPose pose, net::Millis now) {
   PlayerRecord& host = *record(HostPlayerId);
+  if (!host.pose || host.pose->mapId != pose.mapId) {
+    ++revision_;
+  }
   host.pose = std::move(pose);
   host.heardAt = now;
   host.acceptedAt = now;
@@ -201,8 +206,11 @@ StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net
     ++player->refusedInRow;
     return verdict;
   };
-  if (!worldMap_.empty() && state.mapId != worldMap_) {
+  if (roam_ == CoopRoam::Together && !worldMap_.empty() && state.mapId != worldMap_) {
     return refuse(StateVerdict::WrongMap);
+  }
+  if (!player->pose || player->pose->mapId != pose.mapId) {
+    ++revision_;
   }
   if (player->pose && player->pose->mapId == pose.mapId) {
     // The time the owner had to move: its ticks since the newest state taken (the first state of an
@@ -237,6 +245,9 @@ std::optional<PlayerCorrection> WorldAuthority::relocate(PlayerId id, PlayerPose
   }
   ++player->epoch;
   player->sequence.reset();
+  if (!player->pose || player->pose->mapId != pose.mapId) {
+    ++revision_;
+  }
   player->pose = std::move(pose);
   player->refusedInRow = 0;
   return correctionOf(*player, exit);

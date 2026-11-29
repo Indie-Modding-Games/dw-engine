@@ -6,8 +6,9 @@
 -- named by their own name (*.name), else by a text key (*.name_key) whose "{number}" takes
 -- *.number. Under each name, the trade key's hint while that player can be asked for a trade
 -- (coop_hud.tag.trade, coop_hud.tag.<n>.trade), and a line while that player trains at the gym
--- (coop_hud.tag.training, coop_hud.tag.<n>.training). Each part redraws when its revision counts
--- up.
+-- (coop_hud.tag.training, coop_hud.tag.<n>.training). In free roam the notice's "{zone}" takes
+-- the text key coop_hud.notice.zone_key, and the players on other maps are listed with their zone
+-- (coop_hud.away.<n>.*, n 1 to 3). Each part redraws when its revision counts up.
 
 local function named(name, key, number)
   if type(name) == "string" and name ~= "" then
@@ -124,16 +125,47 @@ local function draw_notice(document)
     ui.setting("coop_hud.notice.name_key"),
     ui.setting("coop_hud.notice.number")
   )
+  local zone_key = ui.setting("coop_hud.notice.zone_key")
+  local zone = type(zone_key) == "string" and zone_key ~= "" and t(zone_key) or ""
   -- A function as the replacement keeps a "%" in a player's name as it is.
   local text = string.gsub(t(key), "{name}", function()
     return who
   end)
+  text = string.gsub(text, "{zone}", function()
+    return zone
+  end)
   document:get("notice-text"):set_text(text)
+end
+
+local function draw_away(document)
+  local any = false
+  for n = 1, 3 do
+    local prefix = "coop_hud.away." .. n .. "."
+    local row = document:get("away-" .. n)
+    local visible = ui.setting(prefix .. "visible") == true
+    row:set_class("hidden", not visible)
+    if visible then
+      any = true
+      document:get("away-" .. n .. "-name"):set_text(
+        named(
+          ui.setting(prefix .. "name"),
+          ui.setting(prefix .. "name_key"),
+          ui.setting(prefix .. "number")
+        )
+      )
+      local zone_key = ui.setting(prefix .. "zone_key")
+      document
+        :get("away-" .. n .. "-zone")
+        :set_text(type(zone_key) == "string" and zone_key ~= "" and t(zone_key) or "")
+    end
+  end
+  document:get("away"):set_class("hidden", not any)
 end
 
 function on_show(document)
   draw_tag(document)
   draw_notice(document)
+  draw_away(document)
 end
 
 function on_setting(document, name)
@@ -141,12 +173,15 @@ function on_setting(document, name)
     draw_tag(document)
   elseif name == "coop_hud.notice.revision" then
     draw_notice(document)
+  elseif name == "coop_hud.away.revision" then
+    draw_away(document)
   end
 end
 
 function on_language(document)
   draw_tag(document)
   draw_notice(document)
+  draw_away(document)
 end
 
 function on_tick(document)

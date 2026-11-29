@@ -20,6 +20,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -426,6 +427,11 @@ public:
   // Whether this is a co-op guest's game: the host's world in memory, never saved; its save
   // entries say so and its quit closes without saving (multiplayer.md, "Saves in co-op").
   [[nodiscard]] bool coopGuest() const { return coopGuest_; }
+  // Co-op free roam (#450): the maps this player may go to now (StoryFieldLink::setCoopMapGate).
+  void setCoopMapGate(std::function<bool(std::string_view to)> gate);
+  // Whether the rules make `mapId` a map the whole group plays together (story.yaml:
+  // coop_group_maps).
+  [[nodiscard]] bool coopGroupMap(std::string_view mapId) const;
   // The gym course this player's partner runs now (gym.yaml: courses), empty when none: the other
   // co-op players see who trains (#365).
   [[nodiscard]] std::string trainingCourse() const;
@@ -665,6 +671,7 @@ private:
   // The story's textboxes, when the game runs the story.
   std::optional<StoryTextbox> storyTextbox_;
   std::unique_ptr<StoryFieldLink> storyLink_;
+  std::function<bool(std::string_view to)> coopMapGate_;
   EvolutionScene evolutionScene_;
   DeathScene deathScene_;
   bool deathScript_ = false;

@@ -12,6 +12,7 @@
 #include <dwe/session/messages.hpp>
 #include <dwe/session/session_music.hpp>
 #include <dwe/session/story_adapter.hpp>
+#include <dwe/session/story_lock.hpp>
 #include <dwe/session/story_music_api.hpp>
 
 #include <algorithm>
@@ -55,6 +56,7 @@ constexpr std::string_view HighestKey = "highest";
 constexpr std::string_view HitsAtMostKey = "hits_at_most";
 constexpr std::string_view PlayerOwnVariablesKey = "player_own_variables";
 constexpr std::string_view PlayerOwnTriggersKey = "player_own_triggers";
+constexpr std::string_view CoopGroupMapsKey = "coop_group_maps";
 // An engine guard, not a rule: past a second per frame of the original the story would crawl.
 constexpr std::int64_t MaxTicksPerFrame = 60;
 // A story variable is one byte in the state and in saves (script.h:158: ScriptState.pstats).
@@ -186,17 +188,35 @@ std::vector<std::int32_t> readPlayerOwn(assets::YamlReader& reader, const core::
   return numbers;
 }
 
+std::vector<std::string> readGroupMaps(assets::YamlReader& reader, const core::YamlNode& root) {
+  const core::YamlNode* list = root.isMapping() ? root.find(CoopGroupMapsKey) : nullptr;
+  if (list == nullptr || !reader.ok()) {
+    return {};
+  }
+  std::vector<std::string> patterns;
+  for (const core::YamlNode& item : reader.sequence(*list, CoopGroupMapsKey)) {
+    std::string pattern = reader.ok() ? reader.text(item) : std::string{};
+    const auto wildcard = pattern.find(MapPatternWildcard);
+    if (reader.ok() &&
+        (pattern.empty() || (wildcard != std::string::npos && wildcard + 1 != pattern.size()))) {
+      reader.fail(item, formatMessage(messages::StoryLockBadPattern, pattern));
+    }
+    patterns.push_back(std::move(pattern));
+  }
+  return patterns;
+}
+
 } // namespace
 
 core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) {
   assets::YamlReader reader;
   const core::YamlNode& root = section.node;
-  if (!reader.expectKeys(
-          root, messages::StorySectionText,
-          {TicksPerFrameKey, VariableMaxKey, FrozenVariableKey, FrozenValueKey,
-           TalkFacingTriggerKey, ShowNameVariableKey, ShowNameByEventKey, ShowNameAlwaysKey,
-           ShowNameNeverKey},
-          {CapacityKey, RoamingRaresKey, PlayerOwnVariablesKey, PlayerOwnTriggersKey})) {
+  if (!reader.expectKeys(root, messages::StorySectionText,
+                         {TicksPerFrameKey, VariableMaxKey, FrozenVariableKey, FrozenValueKey,
+                          TalkFacingTriggerKey, ShowNameVariableKey, ShowNameByEventKey,
+                          ShowNameAlwaysKey, ShowNameNeverKey},
+                         {CapacityKey, RoamingRaresKey, PlayerOwnVariablesKey, PlayerOwnTriggersKey,
+                          CoopGroupMapsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   const core::YamlNode& ticksNode = reader.field(root, TicksPerFrameKey);
@@ -229,7 +249,8 @@ core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) 
                           .playerOwnVariables = readPlayerOwn(reader, root, PlayerOwnVariablesKey,
                                                               game::story::BaseVariableCount),
                           .playerOwnTriggers = readPlayerOwn(reader, root, PlayerOwnTriggersKey,
-                                                             game::story::BaseTriggerCount)};
+                                                             game::story::BaseTriggerCount),
+                          .coopGroupMaps = readGroupMaps(reader, root)};
   readCapacity(reader, root, rules);
   return reader.finish(rules, section.file);
 }
@@ -616,6 +637,12 @@ bool StoryAdapter::playerOwnTrigger(std::int32_t trigger) const {
          std::ranges::contains(playerOwnTriggers_, trigger);
 }
 
+bool StoryAdapter::coopGroupMap(std::string_view mapId) const {
+  return std::ranges::any_of(coopGroupMaps_, [&](const std::string& pattern) {
+    return mapPatternMatches(pattern, mapId);
+  });
+}
+
 bool StoryAdapter::playerOwnVariable(std::int32_t variable) const {
   return std::cmp_equal(variable, flow_.frozenVariable) ||
          std::cmp_equal(variable, flow_.showNameVariable) ||
@@ -656,6 +683,7 @@ core::Result<void> StoryAdapter::wire(const StorySectionRules& story,
   roamingRares_ = story.roamingRares;
   playerOwnVariables_ = story.playerOwnVariables;
   playerOwnTriggers_ = story.playerOwnTriggers;
+  coopGroupMaps_ = story.coopGroupMaps;
   sound_ = std::make_unique<SoundRelay>();
   music_ = std::make_unique<MusicRelay>();
   orders_ = std::make_unique<game::story::StoryOrders>(*statePort_, *randomPort_, story.rules,
@@ -722,6 +750,7 @@ void StoryAdapter::followRules(const StorySectionRules& story,
   roamingRares_ = story.roamingRares;
   playerOwnVariables_ = story.playerOwnVariables;
   playerOwnTriggers_ = story.playerOwnTriggers;
+  coopGroupMaps_ = story.coopGroupMaps;
   dialogue_->dialogue().setRules(dialogue);
   if (story.ticksPerFrame == ticksPerFrame_ && sameFlow(story.flow, flow_)) {
     return;

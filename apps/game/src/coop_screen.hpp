@@ -29,6 +29,8 @@ inline constexpr std::string_view CoopJoinCommand = "coop_join";
 inline constexpr std::string_view CoopConnectCommand = "coop_connect";
 inline constexpr std::string_view CoopReadyCommand = "coop_ready";
 inline constexpr std::string_view CoopOpenToJoinCommand = "coop_open_to_join";
+// The host's room option before the game starts (#450): "together" or "free".
+inline constexpr std::string_view CoopRoamCommand = "coop_roam";
 inline constexpr std::string_view CoopStartCommand = "coop_start";
 inline constexpr std::string_view CoopCloseCommand = "coop_close";
 
@@ -50,6 +52,12 @@ struct CoopLobbyMember {
 };
 
 inline constexpr std::string_view CoopOpenToJoinSetting = "coop_open_to_join";
+inline constexpr std::string_view CoopRoamSetting = "coop_roam";
+inline constexpr std::string_view CoopRoamTogether = "together";
+inline constexpr std::string_view CoopRoamFree = "free";
+// The saved coop_roam as the room takes it (together when not chosen or unknown), and its name.
+[[nodiscard]] game::coop::CoopRoam coopRoamOf(std::string_view saved);
+[[nodiscard]] std::string_view coopRoamName(game::coop::CoopRoam roam);
 
 // The main-menu cooperative lobby: creates or joins a WebRTC room and keeps the validated coop
 // handshake alive. The connected links are exposed for the gameplay bridges to attach next. The
@@ -151,6 +159,13 @@ public:
   }
   void setCoopDifficulty(game::coop::CoopDifficulty difficulty) { difficulty_ = difficulty; }
   [[nodiscard]] std::optional<game::coop::CoopDifficulty> coopDifficulty() const;
+  // The room's roam (#450): the host's own choice, which it changes only before its game starts;
+  // on a guest, what the host's lobby says (none before it).
+  void setCoopRoam(game::coop::CoopRoam roam);
+  [[nodiscard]] std::optional<game::coop::CoopRoam> coopRoam() const;
+  [[nodiscard]] std::optional<game::coop::CoopRoam> takeRoamChange() {
+    return std::exchange(roamChange_, std::nullopt);
+  }
   // On a guest that dropped out of a game under way: the room's code, to go back to it (it keeps
   // its seat for a while, CoopRejoinGrace); empty when the host ended the game itself.
   [[nodiscard]] std::string droppedFrom() const;
@@ -211,6 +226,8 @@ private:
   std::string remotePartnerSpecies_;
   std::optional<game::coop::Lobby> lobby_;
   game::coop::CoopDifficulty difficulty_ = game::coop::CoopDifficulty::Standard;
+  game::coop::CoopRoam roam_ = game::coop::CoopRoam::Together;
+  std::optional<game::coop::CoopRoam> roamChange_;
   bool openToJoin_ = true;
   std::optional<bool> openToJoinChange_;
   // On the host: each guest in, by id, and the lobby each guest's link was last told.

@@ -187,6 +187,14 @@ std::vector<coop::PlayerId> CoopHostWorld::away(std::string_view mapId) const {
   return gone;
 }
 
+bool CoopHostWorld::bodyWanted(coop::PlayerId id, std::string_view mapId) const {
+  if (authority_.roam() == coop::CoopRoam::Together) {
+    return true;
+  }
+  const auto where = whereabouts_.find(id);
+  return where == whereabouts_.end() || where->second.mapId == mapId;
+}
+
 std::vector<coop::PlayerId> CoopHostWorld::playersOn(std::string_view mapId) const {
   std::vector<coop::PlayerId> here = authority_.playersOn(mapId);
   std::erase_if(here, [&](coop::PlayerId id) {
@@ -226,9 +234,16 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
   authority_.setHostPose(coopPoseOf(mapId, field.player()), now);
   if (mapSerial_ != mapSerial) {
     // A new map: the field put every guest near the host (Field::placeOtherPlayersNearHost); each
-    // one is told so, with the exit the host came in by.
+    // one is told so, with the exit the host came in by. In free roam only a reload of the same
+    // map does, for the guests on it.
+    const bool reload = mapSerial_ && mapOfSerial_ == mapId;
     mapSerial_ = mapSerial;
-    placed_.clear();
+    mapOfSerial_ = mapId;
+    if (authority_.roam() == coop::CoopRoam::Together) {
+      placed_.clear();
+    } else if (reload) {
+      std::erase_if(placed_, [&](coop::PlayerId id) { return bodyWanted(id, mapId); });
+    }
   }
   const float radius = field.rules().player.radius;
   for (const coop::PlayerRecord& record : authority_.players()) {
@@ -238,6 +253,9 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
     }
     const auto body = field.player(id);
     if (!body) {
+      if (auto correction = placed_.contains(id) ? authority_.correctionDue(id) : std::nullopt) {
+        out.push_back({.to = id, .message = std::move(*correction)});
+      }
       continue;
     }
     if (!placed_.contains(id)) {

@@ -602,6 +602,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       [this] { return scene_ != nullptr && scene_->daytimeFadeRunning(); });
   game_.systems.story->attachNpcs(&scene_->npcs());
   storyLink_ = std::make_unique<StoryFieldLink>(*game_.systems.story, *scene_);
+  storyLink_->setCoopMapGate(coopMapGate_);
   if (game_.systems.scenes != nullptr) {
     storyLink_->followScreens(&game_.systems.scenes->screens());
   }
@@ -1228,6 +1229,17 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
       showLockNotice(*notice);
     }
   }
+}
+
+void PlaySession::setCoopMapGate(std::function<bool(std::string_view to)> gate) {
+  coopMapGate_ = std::move(gate);
+  if (storyLink_) {
+    storyLink_->setCoopMapGate(coopMapGate_);
+  }
+}
+
+bool PlaySession::coopGroupMap(std::string_view mapId) const {
+  return game_.systems.story != nullptr && game_.systems.story->coopGroupMap(mapId);
 }
 
 void PlaySession::showLockNotice(const std::string& textKey) {

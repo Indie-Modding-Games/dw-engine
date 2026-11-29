@@ -1,6 +1,6 @@
 # Co-op free roam (design document)
 
-**Status:** design approved by the coordinator (2026-11-28); F1 under way. ADR:
+**Status:** design approved by the coordinator (2026-11-28); F1 built on branch `feat/coop-free-roam`. ADR:
 [0027](../adr/0027-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
 combat](coop-combat.md) and [training in a shared world](coop-training.md).
 
@@ -221,7 +221,8 @@ another player when the host leaves; local split screen.
   `StoryFieldLink` refuses an exit or a script's map change into one while the host's roster entry names another map,
   with `online.coop.group_map`.
 - **UI.** `coop_roam` option (Game tab), `online.current.coop_roam`, `online_coop_roam` command, the room screen's info
-  row and switch; strings in the nine languages.
+  row and switch (the host presses E, the next-tab key, before the game starts; the choice is saved as `coop_roam`);
+  strings in the nine languages.
 
 Not in F1 (F2 onward): guests seeing each other on a host-less map, live map edits there, the map's lead, shared
 battles away from the host, rejoin onto one's map, the world map markers.

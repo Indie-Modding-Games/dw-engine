@@ -58,6 +58,11 @@ void CoopRoomBackend::setOpenToNewPlayers(bool open) {
       coop_->handle(ui::UiCommand{.name = std::string{CoopOpenToJoinCommand}, .value = open}));
 }
 
+void CoopRoomBackend::setCoopRoam(std::string_view roam) {
+  static_cast<void>(coop_->handle(
+      ui::UiCommand{.name = std::string{CoopRoamCommand}, .value = std::string{roam}}));
+}
+
 std::optional<std::string> CoopRoomBackend::start() {
   if (!coop_->canStart()) {
     return std::string{"not_ready"};
@@ -93,6 +98,9 @@ std::optional<RoomView> CoopRoomBackend::room() const {
                 .coopDifficulty = {}};
   if (const auto difficulty = coop_->coopDifficulty()) {
     room.coopDifficulty = std::string{coopDifficultyName(*difficulty)};
+  }
+  if (const auto roam = coop_->coopRoam()) {
+    room.coopRoam = std::string{coopRoamName(*roam)};
   }
   // The room session keeps the phase (net::RoomSession); the lobby's error closes it.
   const net::RoomSession* session = coop_->room();

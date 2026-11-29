@@ -439,6 +439,8 @@ bool OnlineRooms::handle(std::string_view name, const std::string& text, bool fl
     quickMatch(nowSeconds);
   } else if (name == "online_open_to_join") {
     backend().setOpenToNewPlayers(flag);
+  } else if (name == "online_coop_roam") {
+    backend().setCoopRoam(text);
   } else if (name == "online_mode") {
     const auto room = backend().room();
     if (room && room->isHost && modeAvailable(text)) {
@@ -618,6 +620,7 @@ screens::ScreenSettings OnlineRooms::settings() const {
     add("online.current.in_progress", room->inProgress);
     add("online.current.open_to_join", room->openToNewPlayers);
     add("online.current.coop_difficulty", room->coopDifficulty);
+    add("online.current.coop_roam", room->coopRoam);
     for (std::size_t index = 0; index < room->members.size(); ++index) {
       const RoomMember& member = room->members[index];
       // This player shows with its profile's name and icon; the others with theirs when known.

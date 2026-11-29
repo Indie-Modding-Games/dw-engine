@@ -136,8 +136,19 @@ TEST_CASE("cooperative control and state messages round trip") {
   // Only guests send states and get corrections; a roster always has its host.
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = HostPlayerId, .mapId = "m"}})));
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = MaxPlayers, .mapId = "m"}})));
-  CHECK_FALSE(decode(encode(
-      Message{Roster{.revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}}}}})));
+  CHECK_FALSE(decode(encode(Message{Roster{
+      .revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}, .mapId = {}}}}})));
+  // Where each player stands (#450).
+  roundTrip(Roster{
+      .revision = 3,
+      .players = {{.id = HostPlayerId, .name = "h", .partnerSpecies = "agu", .mapId = "mayo02"},
+                  {.id = 2, .name = "g", .partnerSpecies = {}, .mapId = "drim01"}}});
+  CHECK_FALSE(decode(
+      encode(Message{Roster{.revision = 1,
+                            .players = {{.id = HostPlayerId,
+                                         .name = "h",
+                                         .partnerSpecies = {},
+                                         .mapId = std::string(MaxEventMapText + 1, 'm')}}}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -184,11 +195,29 @@ TEST_CASE("the lobby of up to four seats and the sync diagnostics round-trip and
                                       .open = true,
                                       .difficulty = CoopDifficulty::Hard}});
     bytes.pop_back();
+    bytes.pop_back();
     const auto older = decode(bytes);
     REQUIRE(older);
     REQUIRE(older->has_value());
     CHECK(std::get<Lobby>(**older).difficulty == CoopDifficulty::Standard);
+    CHECK(std::get<Lobby>(**older).roam == CoopRoam::Together);
     bytes.push_back(3);
+    CHECK_FALSE(decode(bytes));
+  }
+  roundTrip(Lobby{.capacity = 4,
+                  .seats = {seat(HostPlayerId, "Mika")},
+                  .playing = true,
+                  .open = true,
+                  .difficulty = CoopDifficulty::Standard,
+                  .roam = CoopRoam::Free});
+  {
+    auto bytes = encode(Message{Lobby{.capacity = 2,
+                                      .seats = {seat(HostPlayerId, "Mika")},
+                                      .playing = false,
+                                      .open = true,
+                                      .difficulty = CoopDifficulty::Hard,
+                                      .roam = CoopRoam::Free}});
+    bytes.back() = 2;
     CHECK_FALSE(decode(bytes));
   }
   roundTrip(Welcome{.identity = identity(),

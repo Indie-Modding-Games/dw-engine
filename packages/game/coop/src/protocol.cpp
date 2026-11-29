@@ -598,7 +598,7 @@ net::Bytes encode(const Message& message) {
           for (const LobbySeat& seat : body.seats) {
             out.put(seat.id).put(std::string_view{seat.name}).put(seat.state);
           }
-          out.put(body.playing).put(body.open).put(body.difficulty);
+          out.put(body.playing).put(body.open).put(body.difficulty).put(body.roam);
         } else if constexpr (std::is_same_v<T, SyncWatch>) {
           out.put(SyncWatchKind).put(body.on);
         } else if constexpr (std::is_same_v<T, SyncReport>) {
@@ -655,7 +655,7 @@ net::Bytes encode(const Message& message) {
           out.put(static_cast<std::uint8_t>(body.players.size()));
           for (const RosterEntry& entry : body.players) {
             out.put(entry.id).put(std::string_view{entry.name});
-            out.put(std::string_view{entry.partnerSpecies});
+            out.put(std::string_view{entry.partnerSpecies}).put(std::string_view{entry.mapId});
           }
         } else if constexpr (std::is_same_v<T, PartnerForm>) {
           out.put(PartnerFormKind).put(body.player).put(std::string_view{body.species});
@@ -1320,9 +1320,13 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     }
     std::unordered_set<PlayerId> ids;
     for (std::uint8_t i = 0; i < count && in.ok(); ++i) {
-      RosterEntry entry{.id = in.get<PlayerId>(), .name = in.text(), .partnerSpecies = in.text()};
+      RosterEntry entry{.id = in.get<PlayerId>(),
+                        .name = in.text(),
+                        .partnerSpecies = in.text(),
+                        .mapId = in.text()};
       if (!validPlayer(entry.id) || !ids.insert(entry.id).second ||
-          entry.name.size() > MaxRosterText || entry.partnerSpecies.size() > MaxRosterText) {
+          entry.name.size() > MaxRosterText || entry.partnerSpecies.size() > MaxRosterText ||
+          entry.mapId.size() > MaxEventMapText) {
         return core::fail("invalid or duplicate player in cooperative roster");
       }
       roster.players.push_back(std::move(entry));
@@ -1516,6 +1520,13 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
         return core::fail("invalid cooperative lobby difficulty");
       }
       lobby.difficulty = static_cast<CoopDifficulty>(difficulty);
+    }
+    if (!in.done()) {
+      const auto roam = in.get<std::uint8_t>();
+      if (!in.ok() || roam > static_cast<std::uint8_t>(CoopRoam::Free)) {
+        return core::fail("invalid cooperative lobby roam");
+      }
+      lobby.roam = static_cast<CoopRoam>(roam);
     }
     message = std::move(lobby);
     break;

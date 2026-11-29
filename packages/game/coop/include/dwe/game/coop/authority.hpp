@@ -105,9 +105,12 @@ public:
   [[nodiscard]] std::uint32_t revision() const { return revision_; }
   [[nodiscard]] Roster roster() const;
 
-  // The map the session is on: the host's. A player's state on another map is refused.
+  // The map the session is on: the host's. Together, a player's state on another map is refused;
+  // in free roam it is that player's own map change (#450).
   void setWorldMap(std::string mapId);
   [[nodiscard]] const std::string& worldMap() const { return worldMap_; }
+  void setRoam(CoopRoam roam) { roam_ = roam; }
+  [[nodiscard]] CoopRoam roam() const { return roam_; }
 
   // Presence (for what is shared per map, such as battles): the players whose newest valid pose is
   // on `mapId`, the host included, by id.
@@ -136,6 +139,7 @@ private:
   AuthorityRules rules_;
   std::vector<PlayerRecord> players_;
   std::string worldMap_;
+  CoopRoam roam_ = CoopRoam::Together;
   std::uint32_t revision_ = 1;
 };
 

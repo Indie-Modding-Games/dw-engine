@@ -47,6 +47,7 @@ info.players: "Spieler:"
 info.visibility: "Zugang:"
 info.difficulty: "Schwierigkeit:"
 info.difficulty_own: "{host} · deine: {own} (zählt nicht)"
+info.roam: "Erkundung:"
 visibility.public: "Öffentlich"
 visibility.private: "Privat"
 # Access, and whether a game under way takes new players (#356).
@@ -55,6 +56,8 @@ join_open: "offen"
 join_closed: "gesperrt"
 open_to_join: "Neue Spieler zulassen"
 close_to_join: "Für neue Spieler schließen"
+roam_free: "Zu freiem Erkunden wechseln"
+roam_together: "Zu gemeinsam wechseln"
 # A listed game already under way that takes players.
 mode_in_progress: "Läuft"
 untitled_room: "Raum ohne Namen"
@@ -199,6 +202,9 @@ coop.item_gone: "Zu spät! Jemand anderes hat es genommen."
 # A guest whose host is busy with a long load.
 coop.waiting_host: "Warte auf {name}..."
 coop.host_changed_zone: "{name} ist in ein anderes Gebiet gegangen."
+coop.entered_zone: "{name} hat {zone} betreten."
+coop.came_here: "{name} ist hier."
+coop.group_map: "Dieser Ort ist für die ganze Gruppe: Du kannst hinein, sobald der Gastgeber dort ist."
 coop.battle_waits_rebirth: "Ein Partner wird wiedergeboren: Der Kampf wartet, bis er zurück ist."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.

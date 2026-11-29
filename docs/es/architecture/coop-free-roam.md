@@ -1,6 +1,6 @@
 # Exploración libre en cooperativo (documento de diseño)
 
-**Estado:** diseño aprobado por el coordinador (2026-11-28); F1 en curso. ADR:
+**Estado:** diseño aprobado por el coordinador (2026-11-28); F1 hecha en la rama `feat/coop-free-roam`. ADR:
 [0027](../adr/0027-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
 [combate cooperativo](coop-combat.md) y [entrenar en un mundo compartido](coop-training.md).
 
@@ -238,7 +238,8 @@ la autoridad a otro jugador cuando el anfitrión se va; pantalla partida local.
   `StoryFieldLink` del invitado rechaza una salida o un cambio de mapa de script hacia uno mientras la entrada del
   anfitrión en la lista nombra otro mapa, con `online.coop.group_map`.
 - **Interfaz.** La opción `coop_roam` (pestaña Juego), `online.current.coop_roam`, la orden `online_coop_roam`, la fila
-  de información y el cambio de la pantalla de la sala; textos en los nueve idiomas.
+  de información y el cambio de la pantalla de la sala (el anfitrión pulsa E, la tecla de pestaña siguiente, antes de
+  empezar; la elección se guarda como `coop_roam`); textos en los nueve idiomas.
 
 Fuera de F1 (de F2 en adelante): que los invitados se vean en un mapa sin anfitrión, las ediciones en vivo allí, el guía
 del mapa, los combates compartidos lejos del anfitrión, volver en el propio mapa, los marcadores del mapa del mundo.

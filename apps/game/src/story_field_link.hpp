@@ -3,9 +3,11 @@
 #include <dwe/assets/map_document.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "story_stage.hpp"
@@ -54,6 +56,10 @@ public:
   // The text key of the story lock's message, once, when something the stage keeps closed was
   // asked for since the last call.
   [[nodiscard]] std::optional<std::string> takeLockNotice();
+  // Co-op free roam (#450): whether this player may go to a map now; one it may not is closed
+  // like the story lock's, with the co-op notice. None lets every map through.
+  using CoopMapGate = std::function<bool(std::string_view to)>;
+  void setCoopMapGate(CoopMapGate gate) { coopGate_ = std::move(gate); }
 
 private:
   bool playMapChange(std::int32_t map, std::int32_t exit, bool showName);
@@ -62,6 +68,7 @@ private:
   // The player's cell sections the stage lets the story run; a newly asked closed one notices.
   [[nodiscard]] std::vector<std::int32_t> openCellSections();
   void noticeLock();
+  [[nodiscard]] bool coopClosed(std::string_view to) const;
 
   session::StoryAdapter* story_;
   FieldScene* scene_;
@@ -79,6 +86,8 @@ private:
   // repeat every frame.
   std::optional<assets::CollisionCell> stalledCell_;
   bool lockNoticed_ = false;
+  CoopMapGate coopGate_;
+  bool coopNoticed_ = false;
 };
 
 } // namespace dwe::app

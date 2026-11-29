@@ -362,6 +362,18 @@ local descriptors = {
     help = "pause_menu.help.coop_open_to_join",
     original = true,
   },
+  -- Where the players of a co-op room this player hosts may go: together (where the host goes) or
+  -- free (each their own map; docs/architecture/coop-free-roam.md). Only the host's counts.
+  {
+    name = "coop_roam",
+    label = "pause_menu.coop_roam",
+    values = { "together", "free" },
+    texts = "pause_menu.coop_roam",
+    default = "together",
+    tab = "game",
+    help = "pause_menu.help.coop_roam",
+    original = "together",
+  },
   -- Graphics tab.
   {
     name = "graphics_preset",

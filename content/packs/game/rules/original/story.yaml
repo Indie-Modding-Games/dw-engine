@@ -29,6 +29,9 @@ show_name_never: 2
 # the Toy Mansion's doors (scripts 142 to 144), whose map entry rolls the right door for that game's own walk.
 player_own_variables: [31, 110, 117, 123, 243, 244, 247, 248]
 player_own_triggers: [101]
+# Maps a co-op group enters together in free roam (docs/architecture/coop-free-roam.md, «Group maps»): a guest
+# goes in only while the host stands there. Mt Infinity and the ending change the game for everyone at once.
+coop_group_maps: [mgen0*, mgen10, mgen98, mgen99, tend*]
 # What the ruleset adds to the original's 800 triggers and 256 variables, for mods with more story or more
 # species (docs/modding/story.md, «Capacity»). The extra variables are integers from 0 to extra_variable_max and
 # all of them are saved; extra_raised gives "raised" triggers to species from 63 on (the original only has

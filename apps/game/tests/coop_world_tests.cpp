@@ -472,19 +472,22 @@ TEST_CASE("only the host's lead to another map tells the guest the zone changed 
 TEST_CASE("a guest keeps the newest roster and knows who is in the session") {
   CoopGuestWorld guest{coop::GuestPlayerId};
   CHECK(guest.inSession(coop::HostPlayerId));
-  guest.receive(coop::Roster{.revision = 3,
-                             .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon"},
-                                         {.id = 1, .name = "Me", .partnerSpecies = "gabumon"},
-                                         {.id = 2, .name = "Other", .partnerSpecies = "patamon"}}});
+  guest.receive(coop::Roster{
+      .revision = 3,
+      .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
+                  {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}},
+                  {.id = 2, .name = "Other", .partnerSpecies = "patamon", .mapId = {}}}});
   CHECK(guest.inSession(2));
   CHECK(guest.partnerOf(2) == "patamon");
   // An older roster arriving late changes nothing; a newer one drops the player that left.
-  guest.receive(coop::Roster{.revision = 2,
-                             .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon"}}});
+  guest.receive(coop::Roster{
+      .revision = 2,
+      .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}}}});
   CHECK(guest.inSession(2));
-  guest.receive(coop::Roster{.revision = 4,
-                             .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon"},
-                                         {.id = 1, .name = "Me", .partnerSpecies = "gabumon"}}});
+  guest.receive(
+      coop::Roster{.revision = 4,
+                   .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
+                               {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}}}});
   CHECK_FALSE(guest.inSession(2));
   CHECK(guest.partnerOf(2).empty());
 }
@@ -503,10 +506,11 @@ TEST_CASE("a guest keeps another guest's bodies that left while its partner stil
                                    .folder = false});
   CHECK(mirror.fighting() == std::vector<coop::PlayerId>{2, coop::HostPlayerId, 3});
   // Player 2 started the battle and left: the host's roster drops it, its partner fights on.
-  guest.receive(coop::Roster{.revision = 1,
-                             .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon"},
-                                         {.id = 1, .name = "Other", .partnerSpecies = "elecmon"},
-                                         {.id = 3, .name = "Me", .partnerSpecies = "gabumon"}}});
+  guest.receive(
+      coop::Roster{.revision = 1,
+                   .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
+                               {.id = 1, .name = "Other", .partnerSpecies = "elecmon", .mapId = {}},
+                               {.id = 3, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}}}});
   CHECK_FALSE(guest.inSession(2));
   CHECK(guest.keepsBodies(2, mirror.fighting()));
   CHECK(guest.keepsBodies(1, mirror.fighting()));
@@ -661,4 +665,53 @@ TEST_CASE("the host's snapshot carries its own scenes' clips, a script's first (
   CHECK(coopActionOf(dwe::game::field::PlayedClip{.clip = 4, .starts = 1},
                      dwe::game::field::PlayedClip{.clip = 0x13, .starts = 1}) ==
         coop::ActionClip{.clip = 4, .starts = 1});
+}
+
+TEST_CASE(
+    "in free roam the host's map change takes nobody, and a guest's own map is taken (#450)") {
+  HostSession session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 550, 0), Millis{50});
+  CHECK(session.host.bodyWanted(coop::GuestPlayerId, "room"));
+  session.field.enterMapAt(roomMap("next"), at(-300.0F, 0.0F));
+  const auto out = session.host.tick(session.field, session.serial + 1, 2, Millis{100});
+  CHECK(messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId).empty());
+  CHECK_FALSE(session.host.bodyWanted(coop::GuestPlayerId, "next"));
+  // The guest walks on where it was, then through an exit of its own.
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 600, 0),
+                       Millis{150});
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 0, 0, "cave"),
+                       Millis{200});
+  CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->mapId == "cave");
+  CHECK(session.host.playersOn("cave") == std::vector<coop::PlayerId>{coop::GuestPlayerId});
+  CHECK(session.host.away("next") == std::vector<coop::PlayerId>{coop::GuestPlayerId});
+  // Coming to the host's map, it has a body there again, and is driven, not put back.
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 12, 1, -200, 0, "next"),
+                       Millis{250});
+  CHECK(session.host.bodyWanted(coop::GuestPlayerId, "next"));
+  const auto back = session.host.tick(session.field, session.serial + 1, 2, Millis{400});
+  CHECK(messagesOf<coop::PlayerCorrection>(back, coop::GuestPlayerId).empty());
+  const auto roster = messagesOf<coop::Roster>(back, coop::GuestPlayerId);
+  REQUIRE_FALSE(roster.empty());
+  CHECK(roster.back().players.back().mapId == "next");
+}
+
+TEST_CASE("in free roam a room reset still puts the guests on that map back at the host (#450)") {
+  HostSession session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 550, 0), Millis{50});
+  session.field.enterMapAt(roomMap("room"), at(-300.0F, 0.0F));
+  const auto reset = session.host.tick(session.field, session.serial + 1, 2, Millis{100});
+  const auto corrections = messagesOf<coop::PlayerCorrection>(reset, coop::GuestPlayerId);
+  REQUIRE(corrections.size() == 1);
+  CHECK(corrections.front().mapId == "room");
+  CHECK(corrections.front().exit == 2);
+
+  HostSession elsewhere;
+  elsewhere.host.setRoam(coop::CoopRoam::Free);
+  elsewhere.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 0, 0, "cave"),
+                         Millis{50});
+  elsewhere.field.enterMapAt(roomMap("room"), at(-300.0F, 0.0F));
+  const auto out = elsewhere.host.tick(elsewhere.field, elsewhere.serial + 1, 2, Millis{100});
+  CHECK(messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId).empty());
 }

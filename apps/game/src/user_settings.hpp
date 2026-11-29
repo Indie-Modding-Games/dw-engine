@@ -169,6 +169,8 @@ struct UserSettings {
   // chosen.
   std::optional<std::string> coopDifficulty = std::nullopt;
   std::optional<bool> coopOpenToJoin = std::nullopt;
+  // The co-op room's roam (coop_roam: together, free; coop_screen.hpp): together when not chosen.
+  std::optional<std::string> coopRoam = std::nullopt;
   // The roaming rares' chance (roaming_rare_chance: original, percent_5, percent_10, percent_25,
   // percent_50; rule_options.hpp): percent_10 when not chosen.
   std::optional<std::string> roamingRareChance = std::nullopt;

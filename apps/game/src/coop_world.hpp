@@ -58,6 +58,13 @@ public:
   CoopHostWorld(std::string hostName, std::string hostPartner);
 
   [[nodiscard]] const game::coop::WorldAuthority& authority() const { return authority_; }
+  // The room's roam, fixed for the game (#450). In free roam the host's map change takes nobody:
+  // only a reload of the same map (a room reset) puts the guests standing on it back at the host.
+  void setRoam(game::coop::CoopRoam roam) { authority_.setRoam(roam); }
+  [[nodiscard]] game::coop::CoopRoam roam() const { return authority_.roam(); }
+  // Whether guest `id` has a body in the host's field on map `mapId`: always together; in free
+  // roam only while it reports that map (or has reported none yet, as it joins at the host).
+  [[nodiscard]] bool bodyWanted(game::coop::PlayerId id, std::string_view mapId) const;
   // A guest's handshake completed: its record (none when the session is full), with the id its
   // link gave it when `as` says one (none when that id is taken).
   [[nodiscard]] std::optional<game::coop::PlayerId>
@@ -128,6 +135,7 @@ private:
   // Guests put in the field on the current map (the others get a correction on the next tick).
   std::set<game::coop::PlayerId> placed_;
   std::optional<std::uint32_t> mapSerial_;
+  std::string mapOfSerial_;
   std::uint32_t rosterSent_ = 0;
   std::map<game::coop::PlayerId, game::coop::StateVerdict> verdicts_;
   struct Whereabouts {

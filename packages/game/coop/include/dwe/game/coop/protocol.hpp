@@ -39,7 +39,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
 // guests' views run the techniques' effects and the hit sparks from; friendly duels between players
 // (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461); each
-// player's Folder starting stance in its battle profile (#406).
+// player's Folder starting stance in its battle profile (#406); the room's free roam in the lobby
+// and each player's map in the roster (#450).
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -613,6 +614,8 @@ struct RosterEntry {
   std::string name;
   // The species of the player's partner (empty when it has none).
   std::string partnerSpecies;
+  // The map the player stands on, as the host last took it (empty before its first place).
+  std::string mapId;
 
   friend bool operator==(const RosterEntry&, const RosterEntry&) = default;
 };
@@ -1038,6 +1041,10 @@ enum class SeatState : std::uint8_t {
 
 enum class CoopDifficulty : std::uint8_t { Off, Standard, Hard };
 
+// Whether the group goes where the host goes (Together) or each player goes its own way on the
+// same world (Free, docs/architecture/coop-free-roam.md).
+enum class CoopRoam : std::uint8_t { Together, Free };
+
 struct LobbySeat {
   PlayerId id = HostPlayerId;
   std::string name;
@@ -1056,6 +1063,7 @@ struct Lobby {
   bool playing = false;
   bool open = true;
   CoopDifficulty difficulty = CoopDifficulty::Standard;
+  CoopRoam roam = CoopRoam::Together;
 
   friend bool operator==(const Lobby&, const Lobby&) = default;
 };
