@@ -95,6 +95,31 @@ TEST_CASE("Folder Mode fixes nothing: the game applies the player's settings as 
   CHECK(none.over(everythingOn()).freeExploration == true);
 }
 
+TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#451)") {
+  const ModeCatalog modes = shippedModes();
+  const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
+  const GameMode* folder = modes.find(dwe::game::modes::FolderMode);
+  REQUIRE(classic != nullptr);
+  REQUIRE(folder != nullptr);
+  ModeOptions hostClassic{classic, nullptr};
+  hostClassic.follow(dwe::app::ChooseEggAfterLivesLostSetting, folder);
+  CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
+  CHECK(hostClassic.over(everythingOn()).chooseEggAfterLivesLost == true);
+  CHECK(hostClassic.over(everythingOn()).rareItems == false);
+  CHECK(hostClassic.pins().size() == 6);
+
+  ModeOptions hostFolder{folder, nullptr};
+  hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
+  CHECK(hostFolder.fixes("choose_egg_after_lives_lost"));
+  CHECK(hostFolder.over(everythingOn()).chooseEggAfterLivesLost == false);
+  CHECK(hostFolder.over(everythingOn()).rareItems == true);
+  CHECK(hostFolder.refuse("choose_egg_after_lives_lost"));
+
+  ModeOptions same{classic, nullptr};
+  same.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
+  CHECK(same.pins().size() == 7);
+}
+
 TEST_CASE("a change of a fixed option is refused; any other goes through") {
   const ModeCatalog modes = shippedModes();
   ModeOptions fixed{modes.find(dwe::game::modes::ClassicMode), nullptr};

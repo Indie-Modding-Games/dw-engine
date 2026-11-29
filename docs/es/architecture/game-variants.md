@@ -143,7 +143,9 @@ en el log, y los demás se mantienen.
 ## Cooperativo
 
 Un invitado del cooperativo juega la partida del host, así que la partida del invitado tiene el modo del host: la
-variante del host rige el mundo compartido, y la página de opciones del invitado muestra las mismas filas fijas. Cuando
+variante del host rige el mundo compartido, y la página de opciones del invitado muestra las mismas filas fijas. Una fila es del invitado: la elección del huevo
+tras la última vida (`choose_egg_after_lives_lost`) solo toca a su compañero, así que sigue la variante de la partida
+que trajo, como en su propia partida (`ModeOptions::follow`, #451). Cuando
 la partida que trae el invitado juega la otra variante, nada se mezcla en silencio: el aviso de inicio del invitado
 dice que el mundo juega otra variante, y el host oye qué jugador la trajo. Ambos lados comparan las partidas que ya
 intercambian, así que el protocolo no cambia. El compañero y la bolsa del invitado vuelven a su partida solo cuando su

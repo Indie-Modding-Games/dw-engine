@@ -135,7 +135,9 @@ take, is left out with its reason in the log, and the others stay.
 ## Co-op
 
 A co-op guest plays the host's save, so the guest's game has the host's mode: the host's variant rules the shared
-world, and the guest's options page shows the same fixed rows. When the save the guest brought plays the other
+world, and the guest's options page shows the same fixed rows. One row is the guest's own: the egg choice after the
+last life (`choose_egg_after_lives_lost`) concerns only its partner, so it follows the variant of the save the guest
+brought, as in its own game (`ModeOptions::follow`, #451). When the save the guest brought plays the other
 variant, nothing is mixed silently: the guest's start notice says the world plays another variant, and the host hears
 which player brought it. Both sides compare the saves they already exchange, so the protocol does not change. The
 guest's partner and bag go home to its save only when its variant takes everything the host's can give

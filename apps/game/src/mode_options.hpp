@@ -54,6 +54,9 @@ public:
 
   bool refuse(std::string_view command);
 
+  // `option` takes `own`'s pin instead of this mode's: none when `own` leaves it free.
+  void follow(std::string_view option, const game::modes::GameMode* own);
+
 private:
   std::vector<game::modes::OptionPin> pins_;
   ui::Ui* ui_ = nullptr;

@@ -397,7 +397,10 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
   variante de su partida admite todo lo que puede dar la del anfitrión (Modo Folder desde un mundo de Clásico Mejorado,
   `game::modes::takesProgressFrom`, `online.coop.guest_other_variant`); si no, nada vuelve y la partida queda como
   estaba (`online.coop.guest_other_variant_kept`), así que una partida de Clásico Mejorado nunca recibe lo que hicieron
-  las reglas del Modo Folder.
+  las reglas del Modo Folder. La elección del huevo tras la última vida es del invitado: sigue la variante de su partida
+  y su propia opción, así que el jugador cuyo compañero muere elige su Digitama como en su propia partida (#451).
+  Mientras la caja espera la elección, los combates de los demás en ese mapa siguen; las escenas de muerte y de
+  renacimiento todavía los retienen.
 
 **Qué vuelve a casa y qué nunca.**
 

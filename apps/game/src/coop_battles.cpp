@@ -427,7 +427,7 @@ bool CoopBattles::partnersDying(const PlaySession& play) const {
       here.push_back(guest);
     }
   }
-  return play.partnerDying() || referee_.partnerDying(here);
+  return play.partnerDeathHoldsBattles() || referee_.partnerDying(here);
 }
 
 // The guests whose partners join a battle `starter` begins (docs/architecture/coop-combat.md §3):
@@ -725,7 +725,8 @@ void CoopBattles::sendOffer(PlaySession& play, CoopGameplayBridge& bridge) {
   const bool available = mirror_.partnerFree(!play.coopBattleBlocked()) &&
                          !play.heldForCoopBattle() && !play.localScreensBusy() &&
                          coopPlayerHere(play.scene().field(), here_, coop::HostPlayerId);
-  if (auto offer = mirror_.offer(available, profileOf(play.coopFighter()), play.partnerDying())) {
+  if (auto offer = mirror_.offer(available, profileOf(play.coopFighter()),
+                                 play.partnerDeathHoldsBattles())) {
     send(&bridge, std::move(*offer));
   }
 }

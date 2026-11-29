@@ -1349,6 +1349,11 @@ UserSettings PlaySession::playSettings() const {
   return modeOptions_.over(*context_.userSettings);
 }
 
+void PlaySession::followOwnVariant(const game::modes::GameMode* own) {
+  modeOptions_.follow(ChooseEggAfterLivesLostSetting, own);
+  applyPlayOptions();
+}
+
 bool PlaySession::refusesFixedOption(const ui::UiCommand& command) {
   return modeOptions_.refuse(command.name);
 }

@@ -316,6 +316,9 @@ Co-op never changes or breaks either player's single-player saves. The rule:
   host's can give (Folder Mode from a Classic Enhanced world, `game::modes::takesProgressFrom`,
   `online.coop.guest_other_variant`); otherwise nothing goes home and the save stays as it was
   (`online.coop.guest_other_variant_kept`), so a Classic Enhanced save never takes in what Folder Mode's rules made.
+  The egg choice after the last life is the guest's own: it follows its save's variant and its own option, so a
+  player whose partner dies picks its Digitama as in its own game (#451). While the box waits for the pick, the
+  others' battles on that map go on; the death and the rebirth scenes still hold them.
 
 **What goes home and what never does.**
 

@@ -2085,6 +2085,7 @@ int runGame(const Options& requested) {
             const bool otherVariant = coop.startedInOtherVariant();
             const game::modes::GameMode* ownMode = modeCatalog.find(coop.ownVariant());
             const game::modes::GameMode* hostMode = modeCatalog.find(coop.hostVariant());
+            flow.playing()->followOwnVariant(ownMode);
             const bool goesHome =
                 !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
                                   game::modes::takesProgressFrom(*ownMode, *hostMode));

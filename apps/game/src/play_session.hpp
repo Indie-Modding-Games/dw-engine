@@ -319,6 +319,9 @@ public:
   // Applies the play options of the user's settings (quick battle start, skip the evolution, a
   // cancel closes a choice and the rules' options: rule_options.hpp) after one of them changed.
   void applyPlayOptions();
+  // A co-op guest's own partner (#451): the egg choice after the last life follows the guest's
+  // variant, as in its own game, not the host's.
+  void followOwnVariant(const game::modes::GameMode* own);
   void changeBattleSystem(std::string_view name);
   // What the fight on screen asks of a quick battle's speed (battle_speed.hpp).
   [[nodiscard]] BattleSpeedMoment battleSpeedMoment() const {
@@ -497,6 +500,10 @@ public:
   // The guest: the battles its story asks for go to the host (StorySceneGlue::handBattlesOver).
   void handBattlesToHost(bool on) { storyScenes_.handBattlesOver(on); }
   [[nodiscard]] bool partnerDying() const { return deathScene_.active(); }
+  // The death holds co-op battles on its map, but not while the player picks its egg (#451).
+  [[nodiscard]] bool partnerDeathHoldsBattles() const {
+    return deathScene_.active() && !eggBoxScreen_.open();
+  }
   // deathHoldsWakeMap: a co-op guest stays on its own wake map meanwhile.
   [[nodiscard]] bool ownDeathHoldsMap() const { return deathScene_.active() || deathScript_; }
   void holdCoopBattles(bool on) { storyScenes_.holdBattles(on); }
