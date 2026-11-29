@@ -100,6 +100,7 @@ void CoopGameplayBridge::poll(net::Millis now) {
                std::holds_alternative<game::coop::LeadNpcs>(*message) ||
                std::holds_alternative<game::coop::NpcsGone>(*message) ||
                std::holds_alternative<game::coop::GroundTaken>(*message) ||
+               std::holds_alternative<game::coop::LeadBattle>(*message) ||
                std::holds_alternative<game::coop::GroundItems>(*message) ||
                std::holds_alternative<game::coop::ItemClaim>(*message) ||
                std::holds_alternative<game::coop::ClaimAnswer>(*message) ||

@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <iterator>
 #include <numbers>
 #include <optional>
@@ -43,6 +44,11 @@ namespace coop = game::coop;
 constexpr std::uint64_t FrameTicks = 3;
 constexpr std::uint32_t PlayerThrowClip = 6;
 constexpr std::uint32_t ThrowHandNode = 9;
+
+std::string runnerName(coop::PlayerId runner) {
+  return runner == coop::HostPlayerId ? std::string{"the host"}
+                                      : std::format("player {}'s game", runner);
+}
 // The guest is not told how long a stun lasts: its rings turn until the frames say it is over.
 constexpr std::int32_t GuestStunFrames = 0x7FFF;
 // How often the guest checks its partner's offer for the host's battles (20 times a second at 60
@@ -271,12 +277,18 @@ void CoopBattles::tick(PlaySession& play, std::span<const Peer> peers, Role role
     play_ = &play;
   }
   ++ticks_;
-  CoopGameplayBridge* host =
-      role == Role::Guest && !peers_.empty() ? peers_.front().bridge : nullptr;
-  // A battle the guest's story starts is shared while the host stands on its map (#351); elsewhere
-  // it is a solo battle of the guest's own game, asked of the host first on a map shared with
-  // another guest, so one enemy is not fought twice (#450).
-  const bool hostHere = coopPlayerHere(play.scene().field(), here_, coop::HostPlayerId);
+  CoopBattleLink* host = role == Role::Guest && !peers_.empty() ? peers_.front().bridge : nullptr;
+  if (host != nullptr && peers_.front().id != runner_) {
+    runner_ = peers_.front().id;
+    if (!mirror_.pendingAsk() && !(mirror_.running() && watching_)) {
+      mirror_ = coop::BattleMirror{self};
+      watching_ = false;
+    }
+  }
+  // A battle the guest's story starts is shared while the host (or its map's lead, #450) stands on
+  // its map (#351); elsewhere it is a solo battle of the guest's own game, asked of the host first
+  // on a map shared with another guest, so one enemy is not fought twice (#450).
+  const bool hostHere = coopPlayerHere(play.scene().field(), here_, runner_);
   const bool handOver =
       host != nullptr && !play.battleScreen().active() && (hostHere || roamShared_);
   play.handBattlesToHost(handOver);
@@ -323,7 +335,7 @@ void CoopBattles::reset() {
   hideDocument();
 }
 
-void CoopBattles::send(CoopGameplayBridge* bridge, coop::Message message) {
+void CoopBattles::send(CoopBattleLink* bridge, coop::Message message) {
   if (bridge == nullptr) {
     return;
   }
@@ -435,6 +447,7 @@ void CoopBattles::endBattle(PlaySession& play) {
     }
   }
   const std::int32_t bits = visitor ? visitor->bits : 0;
+  ranHere_ = std::exchange(runningEnemies_, {});
   for (coop::BattleReferee::Addressed& end :
        referee_.end(coopOutcomeOf(outcome), std::move(leftMap), bits, spoils)) {
     core::logInfo("coop: battle {} ended for player {}", end.end.battle, end.to);
@@ -480,7 +493,7 @@ CoopBattles::scalingOf(const PlaySession& play, coop::PlayerId starter,
       ++helpers;
     }
   }
-  return {.level = play.coopLevel(), .helpers = helpers};
+  return {.level = sessionLevel_.value_or(play.coopLevel()), .helpers = helpers};
 }
 
 // The partners that join the host's next field battle, and how it scales.
@@ -625,6 +638,7 @@ coop::BattleBegin CoopBattles::beginOf(PlaySession& play, coop::PlayerId starter
     }
   }
   frames_ = 0;
+  runningEnemies_ = enemies;
   coop::BattleBegin begin =
       referee_.begin(starter, ask, play.scene().field().mapId(), std::move(enemies),
                      std::move(species), screen.fixedFight(), std::move(allies), folder);
@@ -663,7 +677,7 @@ coop::BattleFrame CoopBattles::frameOf(const PlaySession& play, coop::PlayerId t
 
 // ---- The guest ----
 
-void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
+void CoopBattles::guestTick(PlaySession& play, CoopBattleLink& bridge) {
   while (auto message = bridge.receiveBattle()) {
     std::visit(
         [&](const auto& received) {
@@ -761,13 +775,13 @@ void CoopBattles::followPurse(PlaySession& play) {
 // The guest offers its partner for the host's battles while it stands on the host's map, free of
 // menus, scenes and battles (docs/architecture/coop-combat.md §3); checked a few times a second,
 // sent when it changes.
-void CoopBattles::sendOffer(PlaySession& play, CoopGameplayBridge& bridge) {
+void CoopBattles::sendOffer(PlaySession& play, CoopBattleLink& bridge) {
   if (ticks_ % OfferTicks != 0) {
     return;
   }
   const bool available = mirror_.partnerFree(!play.coopBattleBlocked()) &&
                          !play.heldForCoopBattle() && !play.localScreensBusy() &&
-                         coopPlayerHere(play.scene().field(), here_, coop::HostPlayerId);
+                         coopPlayerHere(play.scene().field(), here_, runner_);
   if (auto offer = mirror_.offer(available, profileOf(play.coopFighter()),
                                  play.partnerDeathHoldsBattles())) {
     send(&bridge, std::move(*offer));
@@ -795,16 +809,17 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
                                           .soloBattle = play.battleScreen().active(),
                                           .asleep = play.asleep()});
   if (!watching_) {
-    core::logInfo("coop: battle {} began on the host away from this player", begin.battle);
+    core::logInfo("coop: battle {} began on {} away from this player", begin.battle,
+                  runnerName(runner_));
     return;
   }
   shownFixedFight_ = begin.fixedFight;
   shownFolder_ = begin.folder;
   hudPartner_ = play.coopBattleFighter();
-  core::logInfo("coop: battle {} began on the host; this player {}", begin.battle,
+  core::logInfo("coop: battle {} began on {}; this player {}", begin.battle, runnerName(runner_),
                 duelShown_    ? "duels"
                 : ownBattle_  ? "commands its partner"
-                : allyBattle_ ? "commands its partner beside the host's"
+                : allyBattle_ ? "commands its partner beside the runner's"
                               : "helps");
   play.holdForCoopBattle(true);
   // The fighting partner is the starter's: this player's own, or the one this scene draws for it.
@@ -1095,6 +1110,7 @@ void CoopBattles::hostLeft(PlaySession* play) {
       play->finishHandedBattle(game::story::BattleOutcome::NotStarted);
     } else if (dropped.ask) {
       // Asked and not begun: this game runs it, solo.
+      ranHere_ = askedEnemies_;
       play->runHandedBattleHere();
     }
   }

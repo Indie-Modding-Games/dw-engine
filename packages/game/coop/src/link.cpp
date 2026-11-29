@@ -48,11 +48,17 @@ net::Lane laneFor(const Message& message) {
       std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message) ||
       std::holds_alternative<MapPlayers>(message) || std::holds_alternative<LeadNpcs>(message))
     return net::Lane::Unreliable;
+  if (const auto* battle = std::get_if<LeadBattle>(&message);
+      battle != nullptr && std::holds_alternative<BattleFrame>(battle->message))
+    return net::Lane::Unreliable;
   return net::Lane::Reliable;
 }
 
 bool directionAllowed(Side receiver, const Message& message) {
   if (std::holds_alternative<Leave>(message))
+    return true;
+  // Free roam (#450): a map lead's battle, between the lead and another guest through the host.
+  if (std::holds_alternative<LeadBattle>(message))
     return true;
   if (receiver == Side::Host) {
     // The guest's input and its own player's transform; whether that player is the guest's own is

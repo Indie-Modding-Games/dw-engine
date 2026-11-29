@@ -76,6 +76,7 @@
 #include "coop_gameplay_bridge.hpp"
 #include "coop_guest_return.hpp"
 #include "coop_hud.hpp"
+#include "coop_lead_battles.hpp"
 #include "coop_roam.hpp"
 #include "coop_screen.hpp"
 #include "coop_snapshot.hpp"
@@ -1262,6 +1263,8 @@ int runGame(const Options& requested) {
   }};
   // The battles while playing together (coop_battles.hpp).
   CoopBattles coopBattles{**ui};
+  // Free roam (#450): the battles of a map the host is not on, run by its lead.
+  CoopLeadBattles coopLeadBattles;
   // The item trades between the players (coop_trades.hpp).
   CoopTrades coopTrades{**ui};
   // The friendly duels between the players (coop_duels.hpp).
@@ -2213,6 +2216,7 @@ int runGame(const Options& requested) {
           break;
         case CoopLinkLoss::HostLeft:
           coopBattles.hostLeft(play);
+          coopLeadBattles.reset();
           coopTrades.hostLeft();
           coopDuels.hostLeft();
           coopHostLeft = true;
@@ -2249,6 +2253,7 @@ int runGame(const Options& requested) {
       }
       if (play == nullptr) {
         coopBattles.reset();
+        coopLeadBattles.reset();
         coopTrades.reset();
         coopDuels.reset();
         coopLeftBodies.clear();
@@ -2629,10 +2634,39 @@ int runGame(const Options& requested) {
         }
         // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
         const std::string& coopMap = play->scene().field().mapId();
-        const std::vector<game::coop::PlayerId> coopHere =
+        std::vector<game::coop::PlayerId> coopHere =
             !coopLinked     ? std::vector<game::coop::PlayerId>{}
             : coopHostWorld ? coopHostWorld->playersOn(coopMap)
                             : coopBridge()->playersOn(coopMap);
+        // A map a guest leads, shared with another guest: its battles run on the lead's game.
+        CoopLeadBattles::Part leadPart = CoopLeadBattles::Part::None;
+        if (coopLinked && coopGuestWorld) {
+          const bool changing = play->scene().field().mapChangePending();
+          leadPart = coopLeadBattles.update(
+              {.self = coopGuestWorld->self(),
+               .roamsFree = coop.coopRoam() == game::coop::CoopRoam::Free,
+               .map = changing ? std::string_view{} : std::string_view{coopMap},
+               .lead = coopGuestWorld->leadOf(coopMap),
+               .hostHere = coopGuestWorld->hostOn(coopMap),
+               .shared = coopGuestWorld->sharesMap(coopMap),
+               .guests = coopGuestWorld->otherGuests(),
+               .busy = play->battleScreen().active() || coopBattles.runsBattle() ||
+                       coopBattles.followsBattle(),
+               .waiting = coopBattles.followsBattle()},
+              coopGuestWorld->takeLeadBattles(), coopNow,
+              [&](const game::coop::Message& message) { return coopBridge()->send(message); });
+          if (coopLeadBattles.takeRunnerLost()) {
+            coopBattles.hostLeft(play);
+          }
+          for (const game::coop::PlayerId gone : coopLeadBattles.takeGone()) {
+            coopBattles.guestLeft(gone);
+          }
+          if (leadPart != CoopLeadBattles::Part::None) {
+            coopHere = coopGuestWorld->playersOn(coopMap);
+            while (coopBridge()->receiveBattle()) {
+            }
+          }
+        }
         if (const auto fell = std::exchange(coopFell, std::nullopt)) {
           if (!coopLinked || !coop.isHost()) {
             core::logWarning("coop fell: only the host of a co-op game runs its battles");
@@ -2651,10 +2685,17 @@ int runGame(const Options& requested) {
         coopBattles.setRoamShared(roamShared);
         play->battleScreen().setNpcsMirrored(roamShared &&
                                              !coopGuestWorld->leads(play->scene().field().mapId()));
-        coopBattles.tick(*play, coopLinked ? coopBattlePeers() : std::vector<CoopBattles::Peer>{},
-                         !coopLinked     ? CoopBattles::Role::None
-                         : coop.isHost() ? CoopBattles::Role::Host
-                                         : CoopBattles::Role::Guest,
+        coopBattles.setSessionLevel(coopGuestWorld && coop.coopDifficulty()
+                                        ? std::optional{coopLevelOf(*coop.coopDifficulty())}
+                                        : std::nullopt);
+        coopBattles.tick(*play,
+                         leadPart != CoopLeadBattles::Part::None ? coopLeadBattles.peers()
+                         : coopLinked                            ? coopBattlePeers()
+                                                                 : std::vector<CoopBattles::Peer>{},
+                         !coopLinked ? CoopBattles::Role::None
+                         : coop.isHost() || leadPart == CoopLeadBattles::Part::Lead
+                             ? CoopBattles::Role::Host
+                             : CoopBattles::Role::Guest,
                          coopGuestWorld ? coopGuestWorld->self() : game::coop::HostPlayerId,
                          coopHere, coopLabelOf);
         if (auto notice = coopBattles.takeNotice()) {

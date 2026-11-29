@@ -49,6 +49,7 @@ bool CoopRoamMaps::update(std::span<const Guest> guests, std::string_view hostMa
            std::ranges::none_of(guests_, [&](const Guest& guest) { return guest.mapId == mapId; });
   };
   std::erase_if(gone_, [&](const auto& entry) { return vacant(entry.first); });
+  std::erase_if(leadSeen_, [&](const auto& entry) { return now - entry.second.at > HandOverAge; });
   std::erase_if(ground_, [&](const auto& entry) {
     return vacant(entry.first) || leads_.leadOf(entry.first) != entry.second.lead;
   });
@@ -57,6 +58,22 @@ bool CoopRoamMaps::update(std::span<const Guest> guests, std::string_view hostMa
                                 [&](const Guest& guest) { return guest.id == entry.first; });
   });
   return changed;
+}
+
+std::optional<CoopRoamMaps::HandOver> CoopRoamMaps::handOver(std::string_view mapId,
+                                                             net::Millis now) const {
+  HandOver taken;
+  if (const auto seen = leadSeen_.find(mapId);
+      seen != leadSeen_.end() && now - seen->second.at <= HandOverAge) {
+    taken.npcs = seen->second.npcs.npcs;
+  }
+  if (const auto gone = gone_.find(mapId); gone != gone_.end()) {
+    taken.gone.assign(gone->second.begin(), gone->second.end());
+  }
+  if (taken.npcs.empty() && taken.gone.empty()) {
+    return std::nullopt;
+  }
+  return taken;
 }
 
 std::vector<coop::PlayerId> CoopRoamMaps::othersOn(std::string_view mapId,
@@ -71,11 +88,12 @@ std::vector<coop::PlayerId> CoopRoamMaps::othersOn(std::string_view mapId,
 }
 
 void CoopRoamMaps::receive(coop::PlayerId from, std::string_view fromMap,
-                           const coop::Message& message) {
+                           const coop::Message& message, net::Millis now) {
   if (const auto* npcs = std::get_if<coop::LeadNpcs>(&message)) {
     if (npcs->lead != from || npcs->mapId != fromMap || leads_.leadOf(fromMap) != from) {
       return;
     }
+    leadSeen_[std::string{fromMap}] = {.npcs = *npcs, .at = now};
     for (const coop::PlayerId other : othersOn(fromMap, from)) {
       npcRelays_[other] = *npcs;
     }

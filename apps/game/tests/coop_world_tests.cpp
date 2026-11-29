@@ -819,7 +819,64 @@ TEST_CASE("a guest that leads its map sends its NPCs while another player stands
   CHECK(npcs->npcsWhole);
   CHECK_FALSE(guest.leadNpcs(field, 4));
   CHECK(guest.leadNpcs(field, 6)->tick == npcs->tick + 1);
-  // Alone there: nobody needs them.
+  // Alone there: only now and then, for the host if it comes.
   guest.receive(coop::Roster{.revision = 8, .players = rosterWith(true, "plains").players});
   CHECK_FALSE(guest.leadNpcs(field, 9));
+  CHECK(guest.leadNpcs(field, 30));
+}
+
+TEST_CASE("the host that comes to a map a guest led finds its NPCs where the lead's game had "
+          "them, and the ones a battle took off stay off (#450)") {
+  namespace field = dwe::game::field;
+  HostSession session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  session.host.receive(coop::GuestPlayerId,
+                       stateOf(coop::GuestPlayerId, 3, session.placed.epoch, 100, 0, "cave"),
+                       Millis{50});
+  static_cast<void>(session.host.mapPlayers(Millis{60}));
+  REQUIRE(session.host.roamMaps().leadOf("cave") == coop::GuestPlayerId);
+  const coop::EntityState moved{.networkId = coop::NpcNetworkBase + 1,
+                                .owner = coop::HostPlayerId,
+                                .role = coop::EntityRole::Npc,
+                                .x = 1234,
+                                .y = 0,
+                                .z = -567,
+                                .yaw = 16384,
+                                .motion = coop::Motion::Walk};
+  session.host.receive(coop::GuestPlayerId,
+                       coop::LeadNpcs{.mapId = "cave",
+                                      .lead = coop::GuestPlayerId,
+                                      .tick = 1,
+                                      .npcs = {moved},
+                                      .npcsWhole = true},
+                       Millis{70});
+  session.host.receive(coop::GuestPlayerId, coop::NpcsGone{.mapId = "cave", .slots = {2}},
+                       Millis{70});
+
+  session.field.enterMapAt(roomMap("cave"), at(0.0F, 0.0F));
+  std::vector<dwe::assets::MapNpc> records(3);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    records[slot].typeId = 75;
+    records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
+    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
+  }
+  field::FieldNpcs& npcs = session.field.npcs();
+  npcs.enterMap(records);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    REQUIRE(npcs.spawn(
+        {.slot = slot, .species = 75, .autotalk = true, .model = "npc", .radius = 100.0F}));
+  }
+  static_cast<void>(session.host.tick(session.field, 2, std::nullopt, Millis{100}));
+  const auto pose = [&npcs](std::size_t slot) -> std::optional<field::NpcPose> {
+    const auto poses = npcs.poses();
+    const auto found = std::ranges::find(poses, slot, &field::NpcPose::slot);
+    return found != poses.end() ? std::optional{*found} : std::nullopt;
+  };
+  REQUIRE(pose(1));
+  CHECK(pose(1)->position.x == doctest::Approx(1234.0F));
+  CHECK(pose(1)->position.z == doctest::Approx(-567.0F));
+  CHECK_FALSE(npcs.mirrored(1));
+  REQUIRE(pose(0));
+  CHECK(pose(0)->position.x == doctest::Approx(0.0F));
+  CHECK_FALSE(pose(2));
 }

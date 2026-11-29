@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <deque>
 
+#include "coop_battle_link.hpp"
 #include "coop_commands.hpp"
 #include "coop_map_players.hpp"
 #include "coop_snapshot_interpolation.hpp"
@@ -14,7 +15,7 @@ namespace dwe::app {
 // App-layer seam between a link in play and the game: it routes each message to the queue of the
 // part that reads it and drops the rest (ignored()).
 
-class CoopGameplayBridge {
+class CoopGameplayBridge final : public CoopBattleLink {
 public:
   CoopGameplayBridge(game::coop::CoopLink& link, NetworkFieldController& remoteController)
       : link_{&link}, remoteController_{&remoteController} {}
@@ -26,8 +27,8 @@ public:
   // dropped, so a peer that keeps sending them cannot grow a queue nobody drains.
   [[nodiscard]] std::size_t ignored() const { return ignored_; }
   // The co-op battles' messages (coop_battles.hpp), in their own queue, and sending one.
-  [[nodiscard]] std::optional<game::coop::Message> receiveBattle();
-  [[nodiscard]] core::Result<void> sendBattle(game::coop::Message message);
+  [[nodiscard]] std::optional<game::coop::Message> receiveBattle() override;
+  [[nodiscard]] core::Result<void> sendBattle(game::coop::Message message) override;
   // The item trades' messages (coop_trades.hpp), in their own queue; they are sent with send.
   [[nodiscard]] std::optional<game::coop::Message> receiveTrade();
   // The friendly duels' messages (coop_duels.hpp), in their own queue; sent with send.

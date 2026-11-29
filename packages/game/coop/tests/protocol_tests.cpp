@@ -206,6 +206,24 @@ TEST_CASE("cooperative control and state messages round trip") {
   CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {-1}}})));
   roundTrip(GroundTaken{.mapId = "gias01", .slot = 4, .id = 12});
   CHECK_FALSE(decode(encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 0}})));
+  roundTrip(LeadBattle{.peer = 2,
+                       .message = BattleBegin{.battle = 3,
+                                              .starter = HostPlayerId,
+                                              .mapId = "gias01",
+                                              .enemyNpcs = {4},
+                                              .species = {"Agumon", "Kunemon", "Gabumon"},
+                                              .allies = {2}}});
+  roundTrip(LeadBattle{.peer = 3, .message = BattleAction{.battle = 3, .value = 1}});
+  roundTrip(LeadBattle{.peer = 1, .message = BattleFrame{.battle = 3, .frame = 9}});
+  CHECK_FALSE(decode(encode(Message{LeadBattle{.peer = 0, .message = BattleAction{}}})));
+  // Only a battle message goes in the envelope, whole.
+  net::Bytes wrapped{LeadBattleKind, 2};
+  const net::Bytes taken = encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 12}});
+  wrapped.insert(wrapped.end(), taken.begin(), taken.end());
+  CHECK_FALSE(decode(wrapped));
+  net::Bytes cut = encode(Message{LeadBattle{.peer = 2, .message = BattleAction{.battle = 3}}});
+  cut.pop_back();
+  CHECK_FALSE(decode(cut));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -388,6 +406,10 @@ TEST_CASE(
   CHECK(host.send(gone));
   CHECK(host.send(taken));
   CHECK_FALSE(guest.send(taken));
+  // A map lead's battle goes both ways through the host.
+  const Message leadBattle{LeadBattle{.peer = 2, .message = BattleAction{.battle = 1, .value = 1}}};
+  CHECK(guest.send(leadBattle));
+  CHECK(host.send(leadBattle));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {

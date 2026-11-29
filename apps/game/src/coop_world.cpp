@@ -145,7 +145,17 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
     const auto where = whereabouts_.find(from);
     if (authority_.roam() == coop::CoopRoam::Free && where != whereabouts_.end() &&
         (!where->second.away || std::holds_alternative<coop::NpcsGone>(message))) {
-      roamMaps_.receive(from, where->second.mapId, message);
+      roamMaps_.receive(from, where->second.mapId, message, now);
+    }
+    return;
+  }
+  if (const auto* battle = std::get_if<coop::LeadBattle>(&message)) {
+    if (authority_.roam() == coop::CoopRoam::Free && coop::validGuest(from) &&
+        battle->peer != from && authority_.find(from) != nullptr &&
+        authority_.find(battle->peer) != nullptr) {
+      leadBattles_.push_back(
+          {.to = battle->peer,
+           .message = coop::LeadBattle{.peer = from, .message = battle->message}});
     }
     return;
   }
@@ -197,6 +207,37 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
   }
   held_[from] = {.action = state->action, .partner = state->partner};
   states_[from] = *state;
+}
+
+void CoopHostWorld::takeOverNpcs(game::field::Field& field) {
+  if (!arrival_ || field.mapChangePending()) {
+    return;
+  }
+  game::field::FieldNpcs& npcs = field.npcs();
+  if (arrival_->ticks == 0 && !arrival_->handOver.gone.empty()) {
+    std::vector<std::size_t> gone(arrival_->handOver.gone.begin(), arrival_->handOver.gone.end());
+    npcs.keepOffUntilReload(gone);
+  }
+  for (const game::field::NpcPose& pose : npcs.poses()) {
+    const auto seen = std::ranges::find(
+        arrival_->handOver.npcs, static_cast<std::uint16_t>(coop::NpcNetworkBase + pose.slot),
+        &coop::EntityState::networkId);
+    if (seen == arrival_->handOver.npcs.end() || !arrival_->placed.insert(pose.slot).second) {
+      continue;
+    }
+    if (npcs.mirror(
+            {.slot = pose.slot,
+             .position = {static_cast<float>(seen->x), static_cast<float>(seen->y),
+                          static_cast<float>(seen->z)},
+             .yaw = static_cast<float>(seen->yaw) * (std::numbers::pi_v<float> * 2.0F) / 65536.0F,
+             .motion = sceneMotionOf(seen->motion)})) {
+      static_cast<void>(npcs.releaseMirror(pose.slot));
+    }
+  }
+  if (++arrival_->ticks >= ArrivalTicks ||
+      arrival_->placed.size() >= arrival_->handOver.npcs.size()) {
+    arrival_.reset();
+  }
 }
 
 std::vector<CoopOutgoing> CoopHostWorld::mapPlayers(net::Millis now) {
@@ -315,7 +356,19 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
     } else if (reload) {
       std::erase_if(placed_, [&](coop::PlayerId id) { return bodyWanted(id, mapId); });
     }
+    arrival_.reset();
+    if (auto handOver = authority_.roam() == coop::CoopRoam::Free && !reload
+                            ? roamMaps_.handOver(mapId, now)
+                            : std::nullopt) {
+      core::logInfo("coop: the host takes {} over from its lead: {} NPCs where they stand, {} gone",
+                    mapId, handOver->npcs.size(), handOver->gone.size());
+      arrival_ = Arrival{.handOver = std::move(*handOver), .placed = {}, .ticks = 0};
+    }
   }
+  takeOverNpcs(field);
+  out.insert(out.end(), std::make_move_iterator(leadBattles_.begin()),
+             std::make_move_iterator(leadBattles_.end()));
+  leadBattles_.clear();
   const float radius = field.rules().player.radius;
   for (const coop::PlayerRecord& record : authority_.players()) {
     const coop::PlayerId id = record.id;
@@ -427,6 +480,8 @@ void CoopGuestWorld::receive(const coop::Message& message) {
     groundTaken_.push_back(*taken);
   } else if (const auto* gone = std::get_if<coop::NpcsGone>(&message)) {
     goneIn_.push_back(*gone);
+  } else if (const auto* battle = std::get_if<coop::LeadBattle>(&message)) {
+    leadBattles_.push_back(*battle);
   } else if (std::holds_alternative<coop::WorldChange>(message) ||
              std::holds_alternative<coop::WorldSync>(message) ||
              std::holds_alternative<coop::MapEdits>(message)) {
@@ -570,6 +625,40 @@ bool CoopGuestWorld::sharesMap(std::string_view mapId) const {
          });
 }
 
+std::optional<coop::PlayerId> CoopGuestWorld::leadOf(std::string_view mapId) const {
+  if (!roster_ || mapId.empty()) {
+    return std::nullopt;
+  }
+  const auto lead = std::ranges::find_if(roster_->players, [&](const coop::RosterEntry& entry) {
+    return entry.lead && entry.mapId == mapId && coop::validGuest(entry.id);
+  });
+  return lead != roster_->players.end() ? std::optional{lead->id} : std::nullopt;
+}
+
+std::vector<coop::PlayerId> CoopGuestWorld::playersOn(std::string_view mapId) const {
+  std::vector<coop::PlayerId> players;
+  if (roster_ && !mapId.empty()) {
+    for (const coop::RosterEntry& entry : roster_->players) {
+      if (entry.mapId == mapId) {
+        players.push_back(entry.id);
+      }
+    }
+  }
+  return players;
+}
+
+std::vector<coop::PlayerId> CoopGuestWorld::otherGuests() const {
+  std::vector<coop::PlayerId> guests;
+  if (roster_) {
+    for (const coop::RosterEntry& entry : roster_->players) {
+      if (entry.id != self_ && coop::validGuest(entry.id)) {
+        guests.push_back(entry.id);
+      }
+    }
+  }
+  return guests;
+}
+
 bool CoopGuestWorld::hostOn(std::string_view mapId) const {
   if (!roster_) {
     return true;
@@ -581,7 +670,8 @@ bool CoopGuestWorld::hostOn(std::string_view mapId) const {
 std::optional<coop::LeadNpcs> CoopGuestWorld::leadNpcs(const game::field::Field& field,
                                                        std::uint64_t tick) {
   const std::string& mapId = field.mapId();
-  if (tick % LeadTicks != 0 || field.mapChangePending() || !leads(mapId) || !sharesMap(mapId)) {
+  if (tick % (sharesMap(mapId) ? LeadTicks : LeadAloneTicks) != 0 || field.mapChangePending() ||
+      !leads(mapId)) {
     return std::nullopt;
   }
   return makeCoopLeadNpcs(field, mapId, self_, ++leadTick_);

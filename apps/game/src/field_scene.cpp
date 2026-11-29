@@ -387,6 +387,20 @@ std::optional<glm::vec3> FieldScene::coopDrawnPartnerAt(game::field::PlayerId id
   return world_.registry().get<scene::Transform>(partner->actor->entity).position;
 }
 
+std::optional<FieldScene::CoopStanding> FieldScene::coopStandingOf(game::field::PlayerId id) const {
+  const auto player = field_->player(id);
+  const auto partner = field_->partner(id);
+  if (player && partner) {
+    return CoopStanding{.player = player->position, .partner = partner->position};
+  }
+  const auto drawn = coopDrawnPose(id);
+  const auto drawnPartner = coopDrawnPartnerAt(id);
+  if (drawn && drawnPartner) {
+    return CoopStanding{.player = drawn->position, .partner = *drawnPartner};
+  }
+  return std::nullopt;
+}
+
 FieldScene::CoopPartner* FieldScene::coopPartnerOf(game::field::PlayerId id) {
   const auto found = coopBodies_.find(id);
   return found != coopBodies_.end() ? &found->second.partner : nullptr;

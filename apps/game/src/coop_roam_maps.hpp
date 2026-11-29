@@ -40,7 +40,15 @@ public:
   }
   // A guest's LeadNpcs, GroundItems or NpcsGone; `from` stands on `fromMap`. The rest is ignored.
   void receive(game::coop::PlayerId from, std::string_view fromMap,
-               const game::coop::Message& message);
+               const game::coop::Message& message, net::Millis now);
+  // What the host takes over when it comes to a map a guest led: the lead's newest NPCs (sent
+  // within HandOverAge) and the NPCs a battle there took off; none without them.
+  static constexpr net::Millis HandOverAge{5000};
+  struct HandOver {
+    std::vector<game::coop::EntityState> npcs;
+    std::vector<std::int16_t> gone;
+  };
+  [[nodiscard]] std::optional<HandOver> handOver(std::string_view mapId, net::Millis now) const;
   // The lead's NPCs for the others on its map, newest only (sent at the snapshots' pace).
   [[nodiscard]] std::vector<CoopOutgoing> takeNpcRelays();
   // The NPCs gone and the ground for the others on each map, and what a guest that came to a
@@ -66,6 +74,11 @@ private:
   std::string hostMap_;
   std::map<game::coop::PlayerId, game::coop::LeadNpcs> npcRelays_;
   std::map<std::string, std::set<std::int16_t>, std::less<>> gone_;
+  struct LeadSeen {
+    game::coop::LeadNpcs npcs;
+    net::Millis at{0};
+  };
+  std::map<std::string, LeadSeen, std::less<>> leadSeen_;
   std::vector<std::pair<game::coop::PlayerId, game::coop::NpcsGone>> goneNews_;
   struct LeadGround {
     game::coop::PlayerId lead = game::coop::GuestPlayerId;

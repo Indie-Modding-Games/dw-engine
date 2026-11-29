@@ -81,7 +81,8 @@ el siguiente por orden de llegada. La partida del guía simula los NPC del mapa 
 cuyo `CoopNpcMirror` los toma como toma la instantánea del anfitrión. El suelo del guía es el suelo del mapa: los demás
 ven su lista y reclaman a través del anfitrión (§12). Cuando el anfitrión entra en un mapa, pasa a ser
 su guía al momento (su campo carga el mapa con los hechos del mundo, como hoy; los invitados de allí pasan a reflejar la
-instantánea del anfitrión, cosa que `CoopNpcMirror` ya hace cuando la instantánea nombra su mapa).
+instantánea del anfitrión, cosa que `CoopNpcMirror` ya hace cuando la instantánea nombra su mapa). El campo del
+anfitrión toma los NPC del guía donde la partida del guía los tenía (F4, §13), así que nada salta.
 
 ## 3. Los scripts de la historia en el mapa de un invitado
 
@@ -135,10 +136,10 @@ como hoy.
 - **Un invitado solo en un mapa sin anfitrión** combate en solitario en su propia partida
   (`BattleRefused::NotHere`, hecho). El resultado de su compañero es suyo; sus bits son suyos; los triggers de historia
   que pone el combate (un jefe vencido) llegan al mundo como hechos.
-- **Varios invitados en un mapa sin anfitrión (F4):** el guía del mapa juega el combate con el código de combate del
-  anfitrión (lado anfitrión de `CoopBattles`) y el anfitrión reenvía `BattleBegin`/`BattleFrame`/`BattleEnd` entre el
-  guía y los demás de ese mapa. Hasta F4 cada uno combate en solitario, pero un enemigo salvaje con el que combate un
-  invitado no lo combate otro a la vez (F3: el anfitrión responde `Busy` a esa petición), así que nadie tiene un doble.
+- **Varios invitados en un mapa sin anfitrión (F4, §13):** el guía del mapa juega el combate con el código de combate
+  del anfitrión (`CoopBattles` en el papel del anfitrión) y el anfitrión reenvía los mensajes de combate entre el guía y
+  los demás de ese mapa (`LeadBattle`). Un enemigo salvaje con el que combate un invitado sigue sin combatirlo otro a la
+  vez (F3: el anfitrión responde `Busy` a esa petición), así que nadie tiene un doble.
 - **El combate del anfitrión mientras un invitado está en otra parte:** el invitado no entra (presencia) ni lo ve; su
   marcador dice que el anfitrión combate (F2).
 - **Enemigos vencidos.** En el original los enemigos salvajes vuelven con cada carga del mapa; un combate quita sus NPC
@@ -171,9 +172,9 @@ Protocolo **17** (desde 16) lleva F1 y F2, **18** lleva F3; F4 lo sube:
 | 18 | `LeadNpcs` (`0xD0`, no fiable, guía → anfitrión → seguidores): los NPC del mapa; `RosterEntry.lead` | F3 |
 | 18 | `NpcsGone` (`0xD1`, fiable, invitado → anfitrión → los demás de allí): los NPC que un combate quitó de un mapa sin anfitrión | F3 |
 | 18 | `GroundTaken` (`0xD2`, fiable, anfitrión → guía): un objeto del suelo del guía concedido a otro jugador; `GroundItems` también invitado → anfitrión (el suelo del guía) | F3 |
-| 19 | los mensajes de combate que reenvía el anfitrión para el combate de un guía (los mismos tipos, un rango de números de combate de guía) | F4 |
+| 19 | `LeadBattle` (`0xD3`, invitado → anfitrión → invitado): un mensaje de combate (`BattleAsk`, `BattleBegin`, `BattleRefused`, `BattleFrame`, `BattleAction`, `BattleEnd`, `BattleOffer`) envuelto con el id del otro invitado: el destino de camino al anfitrión, el remitente de camino al otro; no fiable cuando lleva un fotograma | F4 |
 
-Los tipos de F3 tienen su propio rango (`0xD0`–`0xD2`) para no chocar nunca con los que otras ramas añaden por debajo;
+Los tipos de F3 y F4 tienen su propio rango (`0xD0`–`0xD3`) para no chocar nunca con los que otras ramas añaden por debajo;
 la prueba de unicidad (`protocol_tests.cpp`) revisa cada byte de tipo.
 
 **Las instantáneas conservan su significado:** la `Snapshot` del anfitrión es solo su mapa, y su `mapId` le dice al
@@ -184,7 +185,9 @@ otro mapa nunca van en ella: su sitio llega en `MapPlayers` (F2) y su zona en la
 `MapPlayers` solo se manda a un invitado que comparte un mapa sin anfitrión con otro jugador: dos o tres jugadores, unos
 150 bytes, 3 KB/s. El `LeadNpcs` de un guía es como mucho un datagrama a 20 Hz (24 KB/s de subida desde el guía,
 reenviados a dos seguidores como mucho). El peor caso en el anfitrión, cuatro jugadores en tres mapas: 3 × 24 KB/s de
-instantáneas más 2 × 24 KB/s reenviados, menos de 150 KB/s de subida.
+instantáneas más 2 × 24 KB/s reenviados, menos de 150 KB/s de subida. Los fotogramas del combate de un guía pasan por
+el anfitrión como van los suyos a un invitado (uno cada 3 ticks, recortado a un datagrama), solo mientras dura ese
+combate.
 
 ## 8. Interfaz
 
@@ -214,7 +217,7 @@ deja la compilación y las pruebas en verde y se apoya en la anterior.
 | **F1** (hecha, §10) | La opción de la sala de punta a punta (ajuste, pantalla de la sala, `Lobby`, protocolo 17). Salidas de los invitados abiertas; la autoridad acepta estados en cualquier mapa; el anfitrión no recoloca a nadie al cambiar de mapa (solo el reinicio de una sala, a los invitados de ese mapa); el campo del anfitrión solo tiene los cuerpos de los invitados de su mapa. Lista de jugadores con el mapa de cada uno; lista en el HUD de los jugadores que están en otra parte con su zona; avisos de zona. Mapas de grupo rechazados con un aviso. Combates fuera del mapa del anfitrión en solitario (como ya está). | autoridad (cualquier mapa, revisión de la lista, «Juntos» sin cambios), mundo del anfitrión (sin recolocar, el reinicio recoloca), paradero y avisos, la puerta de grupo, ida y vuelta del protocolo, reglas de historia | Dos PC: separarse, reclutar en un lado y recorrer una cueva en el otro; anfitrión e invitado ven la zona del otro; la montaña Infinito rechazada al invitado solo |
 | **F2** (hecha, §11) | Los invitados de un mapa sin anfitrión se ven (`MapPlayers`); ediciones en vivo por mapa; el cambio de mapa del anfitrión ya no para el reloj; marcadores en el mapa del mundo; el marcador dice que un jugador combate | reenvío con dos invitados en un mapa, ediciones solo a ese mapa, reloj | Tres PC: dos invitados juntos en una cueva sin el anfitrión |
 | **F3** (hecha, §12) | Guía del mapa: los NPC de un mapa sin anfitrión los simula el guía y los demás los reflejan; el suelo del guía; relevo del guía; un enemigo salvaje lo combate un solo invitado a la vez; protocolo 18 | elección y relevo del guía, reflejo desde un guía, combates en curso, el suelo del guía reclamado | Dos invitados combaten al mismo enemigo salvaje sin duplicarlo |
-| **F4** | Combates compartidos en un mapa sin anfitrión que juega su guía, con el anfitrión de relevo; dificultad cooperativa por los combatientes de allí | combate de guía sobre enlaces loopback, desconexión del guía | Dos invitados vencen juntos a un jefe lejos del anfitrión |
+| **F4** (hecha, §13) | Combates compartidos en un mapa sin anfitrión que juega su guía, con el anfitrión de relevo; dificultad cooperativa por los combatientes de allí | combate de guía sobre enlaces loopback, desconexión del guía | Dos invitados vencen juntos a un jefe lejos del anfitrión |
 | **F5** | Volver a la partida en el propio mapa; «Ir con {name}»; pulido; la opción por defecto pasa a exploración libre tras una ronda en vivo | el asiento guarda el mapa, reglas del viaje | Ronda completa en vivo de cuatro |
 
 **Riesgos.** Scripts que daban por hecho que el grupo se movía con el anfitrión (un salto de historia del anfitrión se
@@ -339,3 +342,42 @@ combate, el suelo del guía reclamado por el otro invitado y por ambos a la vez,
 invitado avisa solo de los enemigos que combatió y quita los que le avisan), `apps/game/tests/coop_world_tests.cpp` (el guía
 manda sus NPC solo si comparte mapa), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (reparto en anfitrión e
 invitado).
+
+## 13. F4 en detalle
+
+- **Quién juega un combate.** En un invitado, `CoopLeadBattles` (`apps/game/src/coop_lead_battles.hpp`) elige su papel
+  cada tick: en un mapa de juego libre donde no está el anfitrión y que comparte otro invitado, el guía del mapa juega
+  allí los combates y cada otro invitado los sigue. El `CoopBattles` del guía hace el papel del anfitrión con un enlace
+  de relevo por cada otro invitado (`CoopBattleLink`); el de un seguidor hace el del invitado con un solo enlace, hacia
+  su guía. En otra parte los combates van al anfitrión como antes. Un papel tomado mientras corre su combate, o
+  mientras espera una petición, se queda hasta que eso acaba, sea quien sea el guía del mapa entonces.
+- **Relevo.** Cada mensaje de combate entre ellos viaja en un `LeadBattle` por el anfitrión, que solo lo pasa entre dos
+  invitados sentados de una sesión de juego libre. El guía manda justo lo que mandaría el anfitrión (su propio
+  compañero con el id del anfitrión); el seguidor cambia el id del anfitrión por el del guía al recibirlo
+  (`swapBattlePlayers`), así que el compañero del guía se ve como del guía. Los fotogramas se recortan a un datagrama.
+  Una petición que llega a una partida que ya no guía se rechaza con `NotHere` y quien la pidió lo combate por su cuenta.
+- **Aliados y dificultad.** El guía coloca los compañeros de los otros invitados desde sus cuerpos en su campo, o desde
+  sus poses dibujadas cuando no están en su campo (`FieldScene::coopStandingOf`). El combate escala con la dificultad
+  cooperativa del anfitrión (un invitado la toma del lobby, `CoopBattles::setSessionLevel`) y ayudan los invitados de
+  ese mapa que no combaten, como en el mapa del anfitrión (`CoopGuestWorld::playersOn`).
+- **El guía se va.** Un seguidor deja el combate del guía (`CoopBattles::hostLeft`, como cuando se va el anfitrión) en
+  cuanto el guía dejó la sesión, en cuanto otro invitado guía el mapa y el guía lleva un segundo callado
+  (`CoopLeadBattles::LeadQuiet`), o tras 10 segundos sin noticias de todos modos (`RunnerQuiet`); vuelve a su campo y
+  el siguiente combate de allí es del nuevo guía. Un guía cuyo seguidor se fue sigue sin él (`CoopBattles::guestLeft`).
+- **Llega el anfitrión.** El anfitrión guarda los `LeadNpcs` más nuevos de cada mapa sin anfitrión (5 segundos) y los
+  NPC que un combate quitó allí (`CoopRoamMaps::handOver`). Cuando su propio mapa cambia a uno de esos, su campo coloca
+  cada NPC una vez donde lo tenía la partida del guía y deja fuera los quitados hasta la siguiente carga
+  (`CoopHostWorld`, 60 ticks); después los NPC del anfitrión son los del mapa y los invitados reflejan su instantánea.
+  Un guía solo en su mapa sigue mandando sus NPC cada 30 ticks, para que el anfitrión los encuentre donde están.
+
+Prueba en vivo (anfitrión en room08, dos invitados lejos): el guía juega un combate salvaje y un combate de historia
+con el compañero del otro invitado al lado del suyo o ayudando; las dos partidas lo terminan juntas. Parar la partida
+del guía a mitad de combate pasa el mapa al otro invitado, que deja el combate tras un segundo y toma el siguiente. El
+anfitrión que viaja al mapa encuentra al enemigo salvaje donde lo tenía el guía.
+
+Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de `LeadBattle`, tipos internos erróneos,
+direcciones, unicidad del tipo), `packages/game/coop/tests/battle_tests.cpp` (el compañero del guía visto como del
+guía), `apps/game/tests/coop_lead_battles_tests.cpp` (el combate de un guía por el anfitrión hasta el otro invitado y
+su orden de vuelta, el relevo solo en juego libre, un guía perdido, el rechazo de una petición, invitados que se
+fueron), `apps/game/tests/coop_world_tests.cpp` (el ritmo de NPC del guía solo, el anfitrión que toma un mapa de su
+guía).

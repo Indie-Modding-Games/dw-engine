@@ -12,7 +12,7 @@ namespace dwe::game::coop {
 namespace {
 
 // The highest kind: the ranges below it that hold no kind decode as another protocol's.
-constexpr std::uint8_t LastKind = GroundTakenKind;
+constexpr std::uint8_t LastKind = LeadBattleKind;
 // A motion byte with this bit set is followed by the character's scripted clip (ActionClip).
 constexpr std::uint8_t ActionBit = 0x80;
 
@@ -20,6 +20,12 @@ constexpr std::uint8_t ActionBit = 0x80;
 constexpr bool coopKind(std::uint8_t kind) {
   return kind >= HelloKind && kind <= LastKind;
 }
+template <typename T, typename Variant>
+struct IsAlternative;
+template <typename T, typename... Types>
+struct IsAlternative<T, std::variant<Types...>>
+    : std::bool_constant<(std::is_same_v<T, Types> || ...)> {};
+
 // A roster name or partner species longer than this is damaged.
 constexpr std::size_t MaxRosterText = 64;
 
@@ -700,6 +706,10 @@ net::Bytes encode(const Message& message) {
           }
         } else if constexpr (std::is_same_v<T, GroundTaken>) {
           out.put(GroundTakenKind).put(std::string_view{body.mapId}).put(body.slot).put(body.id);
+        } else if constexpr (std::is_same_v<T, LeadBattle>) {
+          const net::Bytes inner =
+              encode(std::visit([](const auto& battle) { return Message{battle}; }, body.message));
+          out.put(LeadBattleKind).put(body.peer).put(std::span<const std::uint8_t>{inner});
         } else if constexpr (std::is_same_v<T, PlayerCorrection>) {
           out.put(PlayerCorrectionKind).put(body.player).put(body.epoch);
           out.put(std::string_view{body.mapId}).put(body.exit.has_value());
@@ -1389,6 +1399,35 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative ground taken");
     }
     message = std::move(taken);
+    break;
+  }
+  case LeadBattleKind: {
+    const auto peer = in.get<PlayerId>();
+    if (!in.ok() || !validGuest(peer) || bytes.size() <= 2) {
+      return core::fail("invalid cooperative lead battle");
+    }
+    auto inner = decode(bytes.subspan(2));
+    if (!inner || !inner->has_value()) {
+      return core::fail("invalid cooperative lead battle message");
+    }
+    std::optional<LeadBattleMessage> battle = std::visit(
+        [](auto&& body) -> std::optional<LeadBattleMessage> {
+          using T = std::decay_t<decltype(body)>;
+          if constexpr (IsAlternative<T, LeadBattleMessage>::value) {
+            return LeadBattleMessage{std::forward<decltype(body)>(body)};
+          } else {
+            return std::nullopt;
+          }
+        },
+        std::move(**inner));
+    if (!battle ||
+        (std::holds_alternative<BattleFrame>(*battle) && bytes.size() + 1 > net::MaxDatagram)) {
+      return core::fail("invalid cooperative lead battle message");
+    }
+    while (in.ok() && !in.done()) {
+      static_cast<void>(in.get<std::uint8_t>());
+    }
+    message = LeadBattle{.peer = peer, .message = std::move(*battle)};
     break;
   }
   case MapEditsKind: {

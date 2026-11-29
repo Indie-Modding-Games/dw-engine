@@ -829,6 +829,13 @@ public:
   coopDrawnPose(game::field::PlayerId id) const;
   // Where co-op player `id`'s partner is drawn now; nothing while it is hidden.
   [[nodiscard]] std::optional<glm::vec3> coopDrawnPartnerAt(game::field::PlayerId id) const;
+  // Where co-op player `id` and its partner stand for a battle: its bodies in this field (a host's
+  // guest), or as drawn when another game runs it (a map lead's battles, #450).
+  struct CoopStanding {
+    glm::vec3 player{};
+    glm::vec3 partner{};
+  };
+  [[nodiscard]] std::optional<CoopStanding> coopStandingOf(game::field::PlayerId id) const;
   // Where co-op player `id`'s head lands in the window (fractions of it, outside 0..1 off it).
   // Nothing while it is not drawn in this field or the map's camera cannot project it.
   [[nodiscard]] std::optional<glm::vec2> coopHeadInWindow(game::field::PlayerId id) const;

@@ -78,7 +78,8 @@ public:
   void leave(game::coop::PlayerId id);
   // The roster goes to every guest with the next tick.
   void setPartner(game::coop::PlayerId id, std::string species);
-  // Only PlayerState, PartnerForm, WorldAsk and ItemClaim matter.
+  // Only PlayerState, PartnerForm, WorldAsk and ItemClaim matter, and in free roam the map leads'
+  // messages: a lead's battle goes on to the guest it is for in the next tick's messages.
   void receive(game::coop::PlayerId from, const game::coop::Message& message, net::Millis now);
   // After the host's field tick: the host's pose and map into the authority, the guests' bodies
   // driven or put in place, and what to send (corrections, the roster when it changed).
@@ -176,6 +177,18 @@ private:
   CoopRoamMaps roamMaps_;
   // The host's map its ground was last sent to each guest for (free roam drops the others').
   std::map<game::coop::PlayerId, std::string> groundSentFor_;
+  // Free roam (#450): a map lead's battle messages on their way to the other guest.
+  std::vector<CoopOutgoing> leadBattles_;
+  // The map the host came to from a lead (CoopRoamMaps::handOver), for its first ArrivalTicks:
+  // its NPCs start where the lead's game had them, each once, as they appear.
+  static constexpr std::uint32_t ArrivalTicks = 60;
+  struct Arrival {
+    CoopRoamMaps::HandOver handOver;
+    std::set<std::size_t> placed;
+    std::uint32_t ticks = 0;
+  };
+  std::optional<Arrival> arrival_;
+  void takeOverNpcs(game::field::Field& field);
 };
 
 // A guest's side of the shared world: it follows the host's corrections of its own player, keeps
@@ -244,12 +257,26 @@ public:
   // whether another player stands there too.
   [[nodiscard]] bool leads(std::string_view mapId) const;
   [[nodiscard]] bool sharesMap(std::string_view mapId) const;
-  // Every LeadTicks while it leads a map someone else stands on: its NPCs for the others there.
+  // The guest that leads map `mapId`, the players the roster puts there and the session's guests
+  // but this one.
+  [[nodiscard]] std::optional<game::coop::PlayerId> leadOf(std::string_view mapId) const;
+  [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const;
+  [[nodiscard]] std::vector<game::coop::PlayerId> otherGuests() const;
+  // Whether the roster puts the host on map `mapId` (true without a roster).
+  [[nodiscard]] bool hostOn(std::string_view mapId) const;
+  // Every LeadTicks while it leads a map someone else stands on: its NPCs for the others there;
+  // every LeadAloneTicks alone there, for the host to take them over if it comes.
   static constexpr std::uint64_t LeadTicks = 3;
+  static constexpr std::uint64_t LeadAloneTicks = 30;
   [[nodiscard]] std::optional<game::coop::LeadNpcs> leadNpcs(const game::field::Field& field,
                                                              std::uint64_t tick);
   // The enemies of a battle this game ran on its map: the ones of them it takes off are told to
   // the others there (not the NPCs that only left its screen).
+  // Free roam (#450): the battle messages of a map lead's battles the host relayed, in order
+  // (CoopLeadBattles).
+  [[nodiscard]] std::vector<game::coop::LeadBattle> takeLeadBattles() {
+    return std::exchange(leadBattles_, {});
+  }
   void noteFought(std::span<const std::int16_t> enemies) {
     fought_.insert(enemies.begin(), enemies.end());
   }
@@ -264,7 +291,6 @@ private:
   // NPCs the others' battles took off this map and the ones this game's took off for them.
   void shareLeadGround(CoopWorldView& view, CoopWorldShare& share);
   void shareGoneNpcs(CoopWorldView& view, CoopWorldShare& share);
-  [[nodiscard]] bool hostOn(std::string_view mapId) const;
 
   game::coop::PlayerId self_;
   bool fighting_ = false;
@@ -294,6 +320,7 @@ private:
   CoopGroundTracker leadGround_;
   std::vector<game::coop::GroundTaken> groundTaken_;
   std::vector<game::coop::NpcsGone> goneIn_;
+  std::vector<game::coop::LeadBattle> leadBattles_;
   std::optional<std::uint32_t> goneSerial_;
   std::set<std::int16_t> goneKnown_;
   std::set<std::int16_t> fought_;

@@ -185,6 +185,7 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(const std::optional<std::string>& saved);
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
+[[nodiscard]] game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty);
 // The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
 // aggressive, the default, hold, distance or guard; the saved one as the battles take it
 // (aggressive when not chosen or unknown).

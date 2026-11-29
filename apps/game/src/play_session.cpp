@@ -1363,6 +1363,18 @@ std::string_view coopLevelName(game::battle::CoopLevel level) {
   return CoopDifficultyStandard;
 }
 
+game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty) {
+  switch (difficulty) {
+  case game::coop::CoopDifficulty::Off:
+    return game::battle::CoopLevel::Off;
+  case game::coop::CoopDifficulty::Hard:
+    return game::battle::CoopLevel::Hard;
+  case game::coop::CoopDifficulty::Standard:
+    break;
+  }
+  return game::battle::CoopLevel::Standard;
+}
+
 game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
   switch (level) {
   case game::battle::CoopLevel::Off:

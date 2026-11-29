@@ -26,6 +26,7 @@
 #include "battle_screen.hpp"
 #include "coop_battle_cues.hpp"
 #include "coop_battle_effects.hpp"
+#include "coop_battle_link.hpp"
 #include "coop_battle_view.hpp"
 #include "coop_hud.hpp"
 #include "field_scene.hpp"
@@ -93,12 +94,9 @@ public:
   enum class Role : std::uint8_t { None, Host, Guest };
   using LabelOf = std::function<CoopPeerLabel(game::coop::PlayerId)>;
 
-  // The other side of a link the battles go through: each guest's on the host, the host's on a
-  // guest.
-  struct Peer {
-    game::coop::PlayerId id = game::coop::HostPlayerId;
-    CoopGameplayBridge* bridge = nullptr;
-  };
+  // The other side of a link the battles go through: each guest's on the host (or on a map lead,
+  // relayed), the host's (or the lead's) on a guest.
+  using Peer = CoopBattlePeer;
 
   explicit CoopBattles(ui::Ui& ui) : ui_{&ui} {}
 
@@ -114,9 +112,21 @@ public:
   // A guest in free roam on a map the host is not on, shared with another guest: its battles are
   // asked of the host, which answers NotHere (its own) or Busy (another fights that enemy).
   void setRoamShared(bool shared) { roamShared_ = shared; }
-  // The guest: the enemies of the asked battle the host let run in this game, once.
+  // The enemies of a battle this game ran on its map, once: a guest's asked battle the host let
+  // run here, or one it ran as its map's lead.
   [[nodiscard]] std::optional<std::vector<std::int16_t>> takeEnemiesRunHere() {
     return std::exchange(ranHere_, std::nullopt);
+  }
+  // The session's co-op difficulty, for a guest that runs its map's battles (#450); the host's own
+  // setting when none.
+  void setSessionLevel(std::optional<game::battle::CoopLevel> level) { sessionLevel_ = level; }
+  // In the host's role: a battle runs or an ask waits. In the guest's: its ask waits, or it shows
+  // the battle on its map.
+  [[nodiscard]] bool runsBattle() const {
+    return referee_.running().has_value() || !referee_.waiting().empty();
+  }
+  [[nodiscard]] bool followsBattle() const {
+    return mirror_.pendingAsk().has_value() || (mirror_.running().has_value() && watching_);
   }
   // The guest's battle document's commands; false for any other.
   bool handle(const ui::UiCommand& command);
@@ -169,8 +179,8 @@ private:
   [[nodiscard]] game::coop::BattleBegin beginOf(PlaySession& play, game::coop::PlayerId starter,
                                                 std::uint32_t ask);
   [[nodiscard]] game::coop::BattleFrame frameOf(const PlaySession& play, game::coop::PlayerId to);
-  void guestTick(PlaySession& play, CoopGameplayBridge& bridge);
-  void sendOffer(PlaySession& play, CoopGameplayBridge& bridge);
+  void guestTick(PlaySession& play, CoopBattleLink& bridge);
+  void sendOffer(PlaySession& play, CoopBattleLink& bridge);
   void followPurse(PlaySession& play);
   void startShowing(PlaySession& play, const game::coop::BattleBegin& begin);
   void applySpoils(PlaySession& play, const game::coop::BattleEnd& end);
@@ -195,7 +205,7 @@ private:
   void openHudBag();
   void hideDocument();
   void walkAway(PlaySession& play);
-  void send(CoopGameplayBridge* bridge, game::coop::Message message);
+  void send(CoopBattleLink* bridge, game::coop::Message message);
   void sendTo(game::coop::PlayerId to, game::coop::Message message);
   void sendAll(const game::coop::Message& message);
 
@@ -213,7 +223,12 @@ private:
   bool roamShared_ = false;
   std::vector<std::int16_t> askedEnemies_;
   std::optional<std::vector<std::int16_t>> ranHere_;
+  // The enemies of the battle this game runs for the others.
+  std::vector<std::int16_t> runningEnemies_;
+  std::optional<game::battle::CoopLevel> sessionLevel_;
   game::coop::BattleMirror mirror_;
+  // The player whose game runs the battles a guest follows: the host, or its map's lead.
+  game::coop::PlayerId runner_ = game::coop::HostPlayerId;
   // The guest's ask waiting for its answer, and whether the battle shown is the one it asked for.
   std::optional<std::uint32_t> asked_;
   std::optional<std::string_view> notice_;
