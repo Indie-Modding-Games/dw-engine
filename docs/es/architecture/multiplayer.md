@@ -572,6 +572,12 @@ allí en las instantáneas del anfitrión. Un invitado que no manda compañero l
 antes. Un compañero a más de 2000 unidades de su jugador no se dibuja allí. Un clip que un script ya no reproduce no
 deja nada: el cuerpo vuelve al clip de su movimiento en todas las máquinas.
 
+**Lo que reproducen las escenas propias de la partida (#456).** Comer, una felicitación o una regañina, el retrete, el
+sueño, un objeto usado en el compañero y las poses de la pesca no son scripts: las escenas de la partida mantienen esos
+clips en su jugador y su compañero. El mismo `action` de las instantáneas y los estados del invitado los lleva también
+(el clip de un script va primero), con cuántas veces arrancó cada uno, para que los demás jugadores los vean como su
+dueño. Sin cambio de protocolo.
+
 **Los NPC del mapa (#419).** Antes cada partida movía sus NPC del mapa por su cuenta, así que uno salvaje estaba,
 perseguía y se iba distinto en cada pantalla. Desde el protocolo 14 las instantáneas del anfitrión listan también los
 NPC de su mapa, con id `0x100` más el hueco, después de los jugadores (ninguno si no caben en un datagrama). En un

@@ -40,6 +40,11 @@ std::optional<game::coop::ActionClip> coopActionOf(std::optional<game::field::Pl
                                 .starts = static_cast<std::uint8_t>(clip->starts & 0xFFU)};
 }
 
+std::optional<game::coop::ActionClip> coopActionOf(std::optional<game::field::PlayedClip> scripted,
+                                                   std::optional<game::field::PlayedClip> scene) {
+  return coopActionOf(scripted ? scripted : scene);
+}
+
 std::optional<game::field::PlayedClip> playedClipOf(std::optional<game::coop::ActionClip> action) {
   if (!action) {
     return std::nullopt;
@@ -76,7 +81,8 @@ core::Result<game::coop::EntityState> toCoopEntityState(std::uint16_t networkId,
 core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& field,
                                                     std::string mapId, std::uint32_t worldTick,
                                                     std::uint32_t acknowledgedCommand,
-                                                    std::span<const game::coop::PlayerId> away) {
+                                                    std::span<const game::coop::PlayerId> away,
+                                                    const CoopSceneClips& own) {
   if (mapId.empty())
     return core::fail("cooperative snapshot has no map id");
   game::coop::Snapshot snapshot{.mapId = std::move(mapId),
@@ -87,13 +93,13 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
                                 field.player());
   if (!host)
     return std::unexpected{host.error()};
-  host->action = coopActionOf(field.scriptedClipOf(field.playerEntity()));
+  host->action = coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player);
   snapshot.entities.push_back(*host);
   auto partner = toCoopEntityState(2, game::coop::HostPlayerId, game::coop::EntityRole::Partner,
                                    field.partner());
   if (!partner)
     return std::unexpected{partner.error()};
-  partner->action = coopActionOf(field.scriptedClipOf(field.partnerEntity()));
+  partner->action = coopActionOf(field.scriptedClipOf(field.partnerEntity()), own.partner);
   snapshot.entities.push_back(*partner);
   // Every guest body in the host's field, and its partner: ids 2n+1 and 2n+2 for player n.
   for (game::coop::PlayerId id = game::coop::GuestPlayerId; game::coop::validPlayer(id); ++id) {

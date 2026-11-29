@@ -588,6 +588,9 @@ void FieldScene::playPartnerClip(std::optional<std::uint32_t> clipId, bool moves
   partnerClipOnceAt_.reset();
   partnerClip_ = clipId;
   partnerClipStarted_ = false;
+  if (clipId) {
+    ++partnerClipStarts_;
+  }
   // A held fighter's tween starts over with the next battle clip, even the same one again.
   partnerActor_->clipTween = {};
   // The clip's root motion carries the partner as a script's clip does (Field::moveByClip); a
@@ -1659,6 +1662,7 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
   }
   actor.heldClip = clip;
   if (clip) {
+    ++playerClipStarts_;
     if (!actor.player->play(*clip, ClipFadeSeconds)) {
       core::logWarning("{}", core::formatMessage(messages::NoPlayerClip, *clip));
     }
@@ -1670,6 +1674,20 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
 
 bool FieldScene::playerClipPlaying() const {
   return playerActor_->heldClip && !playerActor_->player->finished();
+}
+
+std::optional<game::field::PlayedClip> FieldScene::playerHeldClip() const {
+  if (!playerActor_->heldClip) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *playerActor_->heldClip, .starts = playerClipStarts_};
+}
+
+std::optional<game::field::PlayedClip> FieldScene::partnerSceneClip() const {
+  if (!partnerClip_) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *partnerClip_, .starts = partnerClipStarts_};
 }
 
 void FieldScene::playPlayerSceneClip(std::optional<std::uint32_t> clip) {

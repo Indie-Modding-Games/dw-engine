@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "coop_snapshot.hpp"
 #include "coop_world_state.hpp"
 
 namespace dwe::app {
@@ -173,8 +174,10 @@ public:
   // After the field tick `tick` (it counts the guest's ticks): the state to report, every few
   // ticks, while the player stands on the map the host put it on. `away`: the player is in a scene
   // of its own (PlayerState::away), reported without a pose.
-  [[nodiscard]] std::optional<game::coop::PlayerState>
-  report(const game::field::Field& field, bool moving, std::uint64_t tick, bool away = false) const;
+  [[nodiscard]] std::optional<game::coop::PlayerState> report(const game::field::Field& field,
+                                                              bool moving, std::uint64_t tick,
+                                                              bool away = false,
+                                                              const CoopSceneClips& own = {}) const;
   // Told at most once a second while the host's roster lists another, so a lost form is retold.
   [[nodiscard]] std::optional<game::coop::PartnerForm> partnerForm(std::string_view species,
                                                                    std::uint64_t tick);

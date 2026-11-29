@@ -132,6 +132,15 @@
 namespace dwe::app {
 namespace {
 
+// What the scenes play on the player and the partner, for the others' views; a battle draws its
+// fighters itself (coop_battles.hpp).
+CoopSceneClips sceneClipsOf(PlaySession& play, bool fighting) {
+  if (fighting) {
+    return {};
+  }
+  return {.player = play.scene().playerHeldClip(), .partner = play.scene().partnerSceneClip()};
+}
+
 // The launcher reads this log line (docs/architecture/graphics-diagnosis.md).
 void logDiagnosis(std::optional<rhi::StartFailure> failure) {
   const rhi::SystemFacts facts = rhi::gatherSystemFacts(std::move(failure));
@@ -2469,7 +2478,8 @@ int runGame(const Options& requested) {
           } else if (coopGuestWorld) {
             if (auto state = coopGuestWorld->report(
                     play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
-                    play->ownDeathHoldsMap() || !play->scene().stage().showsOtherPlayers())) {
+                    play->ownDeathHoldsMap() || !play->scene().stage().showsOtherPlayers(),
+                    sceneClipsOf(*play, play->heldForCoopBattle()))) {
               outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*state)});
             }
             if (auto form = coopGuestWorld->partnerForm(play->partnerSpecies(), ticksRun)) {
@@ -2634,7 +2644,8 @@ int runGame(const Options& requested) {
           const std::string& mapId = play->scene().field().mapId();
           auto snapshot = makeCoopSnapshot(play->scene().field(), mapId, ++coopWorldTick, 0,
                                            coopHostWorld ? coopHostWorld->away(mapId)
-                                                         : std::vector<game::coop::PlayerId>{});
+                                                         : std::vector<game::coop::PlayerId>{},
+                                           sceneClipsOf(*play, play->battleScreen().active()));
           if (snapshot) {
             for (CoopPeer& peer : coopPeers) {
               snapshot->acknowledgedCommand = peer.controller->latestSequence().value_or(0);

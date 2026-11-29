@@ -474,6 +474,11 @@ it there in the host's snapshots. A guest that sends no partner gets the follow 
 2000 units from its player is not drawn there. A clip a script no longer plays leaves nothing behind: the body goes
 back to its motion's clip on every machine.
 
+**What the game's own scenes play (#456).** Eating, a praise or a scold, a toilet, the sleep, an item used on the
+partner and the fishing's poses are no scripts: the game's scenes hold those clips on its player and partner. The same
+`action` of the snapshots and guest states carries them too (a script's clip goes first), with how often each started,
+so the other players see them as the owner does. No protocol change.
+
 **The map's NPCs (#419).** Each game used to walk its map NPCs on its own, so a wild one stood, chased and left
 differently on each screen. With protocol 14 the host's snapshots also list its map's NPCs, id `0x100` plus the slot,
 after the players (none when they do not fit in one datagram). On a guest standing on the host's map, every NPC the

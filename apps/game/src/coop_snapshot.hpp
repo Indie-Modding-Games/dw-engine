@@ -13,6 +13,16 @@ coopActionOf(std::optional<game::field::PlayedClip> clip);
 [[nodiscard]] std::optional<game::field::PlayedClip>
 playedClipOf(std::optional<game::coop::ActionClip> action);
 
+// What this game's own scenes play on its player and partner (FieldScene::playerHeldClip,
+// partnerSceneClip: eating, sleeping, a praise, a toilet, fishing...); a script's clip goes first.
+struct CoopSceneClips {
+  std::optional<game::field::PlayedClip> player;
+  std::optional<game::field::PlayedClip> partner;
+};
+[[nodiscard]] std::optional<game::coop::ActionClip>
+coopActionOf(std::optional<game::field::PlayedClip> scripted,
+             std::optional<game::field::PlayedClip> scene);
+
 [[nodiscard]] core::Result<game::coop::EntityState>
 toCoopEntityState(std::uint16_t networkId, game::coop::PlayerId owner, game::coop::EntityRole role,
                   const game::field::CharacterState& state);
@@ -23,7 +33,7 @@ toCoopEntityState(std::uint16_t networkId, game::coop::PlayerId owner, game::coo
 // `away` (CoopHostWorld::away) are left out, so the guests do not draw them.
 [[nodiscard]] core::Result<game::coop::Snapshot>
 makeCoopSnapshot(const game::field::Field& field, std::string mapId, std::uint32_t worldTick,
-                 std::uint32_t acknowledgedCommand,
-                 std::span<const game::coop::PlayerId> away = {});
+                 std::uint32_t acknowledgedCommand, std::span<const game::coop::PlayerId> away = {},
+                 const CoopSceneClips& own = {});
 
 } // namespace dwe::app

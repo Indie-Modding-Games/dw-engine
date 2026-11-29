@@ -396,8 +396,8 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
 }
 
 std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field& field,
-                                                        bool moving, std::uint64_t tick,
-                                                        bool away) const {
+                                                        bool moving, std::uint64_t tick, bool away,
+                                                        const CoopSceneClips& own) const {
   if (tick % ReportTicks != 0 || pending_ || epoch_ == 0 || field.mapId().empty()) {
     return std::nullopt;
   }
@@ -414,13 +414,13 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
   const coop::PlayerPose pose = coopPoseOf(field.mapId(), field.player());
   // The host draws the partner where this game has it, not on its own drifting follow.
   const coop::PlayerPose at = coopPoseOf(field.mapId(), field.partner());
-  const coop::HeldPartner partner{.x = at.x,
-                                  .y = at.y,
-                                  .z = at.z,
-                                  .yaw = at.yaw,
-                                  .motion = at.motion,
-                                  .action =
-                                      coopActionOf(field.scriptedClipOf(field.partnerEntity()))};
+  const coop::HeldPartner partner{
+      .x = at.x,
+      .y = at.y,
+      .z = at.z,
+      .yaw = at.yaw,
+      .motion = at.motion,
+      .action = coopActionOf(field.scriptedClipOf(field.partnerEntity()), own.partner)};
   return coop::PlayerState{.player = self_,
                            .sequence = static_cast<std::uint32_t>(tick),
                            .epoch = epoch_,
@@ -430,7 +430,8 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                            .z = pose.z,
                            .yaw = pose.yaw,
                            .motion = pose.motion,
-                           .action = coopActionOf(field.scriptedClipOf(field.playerEntity())),
+                           .action =
+                               coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player),
                            .partner = partner};
 }
 

@@ -324,6 +324,11 @@ public:
   void playPlayerSceneClip(std::optional<std::uint32_t> clip);
   // Whether the clip setPlayerClip gave still plays.
   [[nodiscard]] bool playerClipPlaying() const;
+  // The clip a scene holds the player in (setPlayerClip, playPlayerSceneClip) and the partner's
+  // scene clip (playPartnerClip), with how often one started: what the other players of a co-op
+  // game draw on them (docs/architecture/multiplayer.md).
+  [[nodiscard]] std::optional<game::field::PlayedClip> playerHeldClip() const;
+  [[nodiscard]] std::optional<game::field::PlayedClip> partnerSceneClip() const;
   // Whether that clip has reached the end of its first pass, one that repeats too (animFrame ==
   // frameCount); true without a clip.
   [[nodiscard]] bool playerClipPlayedThrough() const;
@@ -1188,6 +1193,7 @@ private:
   FieldStage stage_;
   // The partner's scene clip, and whether its actor plays it already (a new model's does not).
   std::optional<std::uint32_t> partnerClip_;
+  std::uint32_t partnerClipStarts_ = 0;
   bool partnerClipStarted_ = false;
   bool partnerClipPlays_ = false;
   bool partnerClipMoves_ = false;
@@ -1215,6 +1221,7 @@ private:
   bool partnerFollowDrawn_ = false;
   // Whether the player's held clip is a scene's (playPlayerSceneClip), which runs while paused.
   bool playerSceneClip_ = false;
+  std::uint32_t playerClipStarts_ = 0;
 
   scene::World world_;
   std::unique_ptr<game::field::Field> field_;
