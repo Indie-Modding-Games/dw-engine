@@ -71,6 +71,9 @@ std::optional<game::battle::FighterId> BattleScreen::fighterOf(game::coop::Playe
   if (!battle_) {
     return std::nullopt;
   }
+  if (duelRival_ && owner == *duelRival_) {
+    return game::battle::RivalId;
+  }
   for (const game::battle::AllyState& ally : battle_->state().allies) {
     if (ally.owner == owner) {
       return ally.id;

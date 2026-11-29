@@ -498,6 +498,14 @@ public:
                                         const std::vector<std::int32_t>& npcs,
                                         session::VisitingPartner visitor, bool fixedFight,
                                         bool predefined);
+  // The host: a friendly duel (#458, play_session_duel.cpp): `rival`'s partner against this
+  // player's own, or against `visitor`'s when two guests duel, where they stand in this field.
+  // Nothing of it reaches the session (BattleScreen::duelRival).
+  struct DuelFighter {
+    game::field::PlayerId owner = 0;
+    session::VisitingPartner partner;
+  };
+  core::Result<void> startDuelBattle(std::optional<DuelFighter> visitor, DuelFighter rival);
   // The guest: the battles its story asks for go to the host (StorySceneGlue::handBattlesOver).
   void handBattlesToHost(bool on) { storyScenes_.handBattlesOver(on); }
   [[nodiscard]] bool partnerDying() const { return deathScene_.active(); }

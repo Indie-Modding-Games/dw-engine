@@ -64,3 +64,4 @@ screens:
   coop_hud: coop_hud/document
   coop_battle: coop_battle/document
   coop_trade: coop_trade/document
+  coop_duel: coop_duel/document

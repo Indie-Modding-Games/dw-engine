@@ -83,6 +83,8 @@ screens:
     styles: [coop_hud/style]
   coop_trade:
     styles: [coop_trade/style]
+  coop_duel:
+    styles: [coop_duel/style]
   bug_report:
     styles: [bug_report/style]
   coop_battle:

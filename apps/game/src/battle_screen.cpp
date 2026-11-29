@@ -149,8 +149,14 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   // After the music's facts: trigger 1 changes the battle's rules, not its song.
   applyFixedFight(request, fixedFight);
   const bool visiting = request.visitor.has_value();
+  const std::optional<game::coop::PlayerId> duelRival =
+      request.duel ? std::optional<game::coop::PlayerId>{request.duel->owner} : std::nullopt;
   addCoopAllies(request);
   std::vector<std::int32_t> fighterNpcs = enemyNpcs;
+  if (duelRival) {
+    request.allies.clear();
+    fighterNpcs.push_back(FieldScene::allyFighterSlot(*duelRival));
+  }
   for (const session::BattleAlly& ally : request.allies) {
     fighterNpcs.push_back(FieldScene::allyFighterSlot(ally.owner));
   }
@@ -159,6 +165,8 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
     return std::unexpected{battle.error()};
   }
   visiting_ = visiting;
+  duelRival_ = duelRival;
+  duelResult_.reset();
   visitorResult_.reset();
   allyResults_.clear();
   enemiesLeft_ = false;
@@ -226,7 +234,7 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   publishNumbers();
   publishHpBars();
   fixedFight_ = fixedFight;
-  onScreenAtStart_ = npcsOnScreen();
+  onScreenAtStart_ = duelRival_ ? std::vector<std::int32_t>{} : npcsOnScreen();
   takeFigures();
   showFighters(0.0);
   if (session::SessionMusic* sessionMusic = desc_.session->music(); sessionMusic != nullptr) {
@@ -900,6 +908,11 @@ bool BattleScreen::handle(const ui::UiCommand& command) {
     if (battle_) {
       // Another player's finisher takes this player's press as a cheer (co-op).
       const game::battle::FinisherState& finisher = battle_->state().finisher;
+      // A duelist charges only its own finisher; a duel's spectator does nothing.
+      if (duelRival_ &&
+          (!localFighter_ || (finisher.fighter && finisher.fighter != localFighter_))) {
+        return true;
+      }
       if (!finisher.fighter || finisher.fighter == localFighter_) {
         battle_->pressFinisherCharge();
       } else {
@@ -972,10 +985,12 @@ void BattleScreen::publish() const {
   if (!battle_) {
     return;
   }
-  screens::publish(*desc_.ui,
-                   screens::settingsOf(screens::battleViewOf(
-                       *battle_, names(), localFighter_.value_or(game::battle::PartnerId))),
-                   screens::BattleRevisionSetting);
+  screens::BattleView view =
+      screens::battleViewOf(*battle_, names(), localFighter_.value_or(game::battle::PartnerId));
+  if (duelRival_ && !localFighter_) {
+    view.menu.clear();
+  }
+  screens::publish(*desc_.ui, screens::settingsOf(view), screens::BattleRevisionSetting);
 }
 
 void BattleScreen::openBag() {
@@ -1100,6 +1115,10 @@ void BattleScreen::finish() {
     return;
   }
   const game::battle::BattleResult& result = *finished;
+  if (duelRival_) {
+    finishDuel(result);
+    return;
+  }
   outcome_ = result.outcome;
   coopOutcome_ = result.outcome;
   won_ = result.outcome == game::battle::Outcome::Victory;

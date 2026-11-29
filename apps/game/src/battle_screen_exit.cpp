@@ -233,7 +233,7 @@ void BattleScreen::startExit() {
 void BattleScreen::startFlight() {
   fleers_.clear();
   fleeSeconds_ = 0.0;
-  if (desc_.scene == nullptr) {
+  if (desc_.scene == nullptr || duelRival_) {
     return;
   }
   // btl.c: handleBattleStart:251/277: an NPC off the screen as the battle starts leaves the map

@@ -117,6 +117,22 @@ public:
   // No game is played any more: everything goes.
   void reset();
   [[nodiscard]] std::vector<game::coop::PlayerId> fighting() const { return mirror_.fighting(); }
+  // Friendly duels (coop_duels.hpp; coop-combat.md, "Friendly duels"). The host: starts duel
+  // `duel`'s battle with both partners where they stand (false when it cannot), gives it up for a
+  // player that left, and tells once how it ended (no winner: a draw; failed: it never ran).
+  bool startDuel(PlaySession& play, const game::coop::DuelState& duel);
+  void concedeDuel(PlaySession& play, game::coop::PlayerId player);
+  struct DuelEnded {
+    std::uint32_t duel = 0;
+    std::optional<game::coop::PlayerId> winner;
+    bool failed = false;
+  };
+  [[nodiscard]] std::optional<DuelEnded> takeDuelEnded() {
+    return std::exchange(duelEnded_, std::nullopt);
+  }
+  // A guest: the players of the host's duel whose partners this player does not draw (it plays
+  // on beside the duel), none while it fights it or none runs.
+  [[nodiscard]] std::vector<game::coop::PlayerId> hiddenPartners() const;
   // The notice for this player since the last call: its battle waits for a partner's rebirth.
   [[nodiscard]] std::optional<std::string_view> takeNotice() {
     return std::exchange(notice_, std::nullopt);
@@ -127,6 +143,9 @@ private:
   void answer(PlaySession& play, game::coop::PlayerId from, const game::coop::BattleAsk& ask);
   void apply(PlaySession& play, game::coop::PlayerId from, const game::coop::BattleAction& action);
   void endBattle(PlaySession& play);
+  void endDuel(PlaySession& play, game::coop::PlayerId starter, game::coop::PlayerId rival);
+  [[nodiscard]] static bool duelAllows(const BattleScreen& screen, game::coop::PlayerId from,
+                                       game::coop::BattleActionKind kind);
   void offerAllies(PlaySession& play);
   [[nodiscard]] bool partnersDying(const PlaySession& play) const;
   [[nodiscard]] std::vector<BattleScreen::CoopAlly> freeAllies(const PlaySession& play,
@@ -221,6 +240,10 @@ private:
   std::vector<FoeHp> hudFoes_;
   // Whether the helper's camera was turned to the battle.
   bool cameraOnBattle_ = false;
+  // The host's running duel and how its last one ended; a guest shows a duel's battle.
+  std::optional<std::uint32_t> duel_;
+  std::optional<DuelEnded> duelEnded_;
+  bool duelShown_ = false;
 };
 
 } // namespace dwe::app

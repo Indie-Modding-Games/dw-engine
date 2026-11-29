@@ -39,6 +39,7 @@ constexpr std::string_view SaveIndicator = "save_indicator";
 constexpr std::string_view CoopHud = "coop_hud";
 constexpr std::string_view CoopBattle = "coop_battle";
 constexpr std::string_view CoopTrade = "coop_trade";
+constexpr std::string_view CoopDuel = "coop_duel";
 constexpr std::string_view MoneyBox = "money_box";
 constexpr std::string_view LivesBox = "lives_box";
 constexpr std::string_view TournamentMatch = "tournament_match";
@@ -578,6 +579,43 @@ constexpr auto Contract =
               "Says ready (true) or takes it back (false)."),
         entry(CoopTrade, Command, "coop_trade_cancel",
               None, "Calls the trade (or this player's ask) off."),
+        entry(CoopDuel, Setting, "coop_duel.shown", Boolean,
+              "Whether a friendly duel's box or the duel's banner shows."),
+        entry(
+            CoopDuel, Setting, "coop_duel.phase", Text,
+            "What shows: menu (the menu next to another player), asking (this player waits for the "
+            "answer), invited (another player challenges this one) or watching (the host watches "
+            "two guests duel)."),
+        entry(CoopDuel, Setting, "coop_duel.other.name",
+              Text, "The other player's own name; empty when named by a text key."),
+        entry(CoopDuel, Setting, "coop_duel.other.name_key",
+              Text, "The text key that names the other player without a name of their own."),
+        entry(CoopDuel, Setting, "coop_duel.other.number", Number,
+              "The number that fills {number} in that text key."),
+        entry(CoopDuel, Setting, "coop_duel.seconds", Number,
+              "The seconds left to answer a challenge before it declines by itself."),
+        entry(
+            CoopDuel, Setting, "coop_duel.first.name", Text,
+            "While watching: the first duelist's own name; empty when named by a text key."),
+        entry(CoopDuel, Setting, "coop_duel.first.name_key",
+              Text, "The text key that names the first duelist without a name of their own."),
+        entry(CoopDuel, Setting, "coop_duel.first.number", Number,
+              "The number that fills {number} in that text key."),
+        entry(
+            CoopDuel, Setting, "coop_duel.second.name", Text,
+            "While watching: the second duelist's own name; empty when named by a text key."),
+        entry(CoopDuel, Setting, "coop_duel.second.name_key",
+              Text, "The text key that names the second duelist without a name of their own."),
+        entry(CoopDuel, Setting, "coop_duel.second.number", Number,
+              "The number that fills {number} in that text key."),
+        entry(CoopDuel, Setting, "coop_duel.revision", Number,
+              "Goes up each time the values above change: the box is drawn again."),
+        entry(CoopDuel, Command, "coop_duel_challenge",
+              None, "Challenges the player of the menu to a duel."),
+        entry(CoopDuel, Command, "coop_duel_answer", Boolean,
+              "The answer to a challenge: true accepts."),
+        entry(CoopDuel, Command, "coop_duel_cancel",
+              None, "Closes the menu or calls this player's challenge off."),
         entry(MoneyBox, Setting, "money_box.money", Number, "The player's money."),
         entry(MoneyBox, Setting, "money_box.bits_key",
               Text, "The text key of the currency's name."),

@@ -826,6 +826,8 @@ public:
   // Where co-op player `id` is drawn now; nothing while it is hidden.
   [[nodiscard]] std::optional<game::field::CharacterState>
   coopDrawnPose(game::field::PlayerId id) const;
+  // Where co-op player `id`'s partner is drawn now; nothing while it is hidden.
+  [[nodiscard]] std::optional<glm::vec3> coopDrawnPartnerAt(game::field::PlayerId id) const;
   // Where co-op player `id`'s head lands in the window (fractions of it, outside 0..1 off it).
   // Nothing while it is not drawn in this field or the map's camera cannot project it.
   [[nodiscard]] std::optional<glm::vec2> coopHeadInWindow(game::field::PlayerId id) const;

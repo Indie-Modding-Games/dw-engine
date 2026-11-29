@@ -71,6 +71,7 @@
 #include "control_log.hpp"
 #include "control_socket.hpp"
 #include "coop_battles.hpp"
+#include "coop_duels.hpp"
 #include "coop_events.hpp"
 #include "coop_gameplay_bridge.hpp"
 #include "coop_guest_return.hpp"
@@ -1251,6 +1252,8 @@ int runGame(const Options& requested) {
   CoopBattles coopBattles{**ui};
   // The item trades between the players (coop_trades.hpp).
   CoopTrades coopTrades{**ui};
+  // The friendly duels between the players (coop_duels.hpp).
+  CoopDuels coopDuels{**ui, coopBattles};
   // The world's clock and who trains (#365).
   CoopTraining coopTraining;
   CoopEvents coopEvents;
@@ -2191,6 +2194,7 @@ int runGame(const Options& requested) {
           coopBattles.guestLeft(peer->id);
           // A trade with that player closes; a swap the host applied for it is undone.
           coopTrades.playerLeft(peer->id);
+          coopDuels.playerLeft(play, peer->id);
           coopTraining.playerLeft(peer->id);
           coopEvents.playerLeft(peer->id);
           coopHud.notice(CoopDisconnectedText, peer->label);
@@ -2198,6 +2202,7 @@ int runGame(const Options& requested) {
         case CoopLinkLoss::HostLeft:
           coopBattles.hostLeft(play);
           coopTrades.hostLeft();
+          coopDuels.hostLeft();
           coopHostLeft = true;
           break;
         case CoopLinkLoss::Quiet:
@@ -2230,6 +2235,7 @@ int runGame(const Options& requested) {
       if (play == nullptr) {
         coopBattles.reset();
         coopTrades.reset();
+        coopDuels.reset();
         coopLeftBodies.clear();
       } else if (!coopLeftBodies.empty() && !play->battleScreen().active()) {
         for (const game::field::PlayerId id : coopLeftBodies) {
@@ -2438,6 +2444,7 @@ int runGame(const Options& requested) {
         play->pressBattle(input);
         coopBattles.press(input);
         coopTrades.press(input, *play);
+        coopDuels.press(input, *play);
         play->pressItemKeeper(input);
         play->pressPartnerMenu(input);
         play->pressDestinationChoice(input);
@@ -2638,6 +2645,28 @@ int runGame(const Options& requested) {
         if (auto notice = coopTrades.takeNotice()) {
           coopHud.notice(notice->key, coopLabelOf(notice->player));
         }
+        // The duels: on the host, what keeps each player of the session from one. A guest's own
+        // game judges its sleep and rebirth; the host sees its battles and gym courses.
+        std::vector<game::coop::DuelPlace> duelWorld;
+        for (const game::coop::TradePlace& place : tradeWorld) {
+          duelWorld.push_back({.player = place.player,
+                               .map = place.map,
+                               .block = place.player == game::coop::HostPlayerId
+                                            ? CoopDuels::localBlock(*play)
+                                        : place.busy && coopTraining.training(place.player)
+                                            ? game::coop::DuelBlock::Busy
+                                        : place.busy ? game::coop::DuelBlock::Battling
+                                                     : game::coop::DuelBlock::None});
+        }
+        coopDuels.tick(*play, tradeLinks,
+                       !coopLinked     ? CoopDuels::Role::None
+                       : coop.isHost() ? CoopDuels::Role::Host
+                                       : CoopDuels::Role::Guest,
+                       coopGuestWorld ? coopGuestWorld->self() : game::coop::HostPlayerId,
+                       duelWorld, coopLabelOf);
+        if (auto notice = coopDuels.takeNotice()) {
+          coopHud.notice(notice->key, coopLabelOf(notice->player));
+        }
         if (coopLinked && coop.isHost() && ticksRun % 3 == 0) {
           // One capture of the world for every guest, each told the newest of its own commands
           // the host took.
@@ -2761,6 +2790,9 @@ int runGame(const Options& requested) {
         continue;
       }
       if (flow.playing() != nullptr && coopTrades.handle(command)) {
+        continue;
+      }
+      if (flow.playing() != nullptr && coopDuels.handle(command)) {
         continue;
       }
       if (flow.playing() != nullptr && flow.playing()->handle(command)) {
@@ -3082,7 +3114,14 @@ int runGame(const Options& requested) {
     if (PlaySession* play = flow.playing()) {
       if (!coopPeers.empty() && coop.connected() && coopGuestWorld) {
         const net::Millis drawnAt{static_cast<std::int64_t>(platform->nowSeconds() * 1000.0)};
-        const auto presented = coopBridge()->presentedWorld(drawnAt);
+        auto presented = coopBridge()->presentedWorld(drawnAt);
+        // A duel this guest does not watch takes both partners into the host's battle.
+        if (const auto hidden = coopBattles.hiddenPartners(); presented && !hidden.empty()) {
+          std::erase_if(presented->entities, [&](const PresentedCoopEntity& entity) {
+            return entity.role == game::coop::EntityRole::Partner &&
+                   std::ranges::contains(hidden, entity.owner);
+          });
+        }
         presentCoopPlayers(play->scene(), presented ? &*presented : nullptr, *coopGuestWorld,
                            coop.remotePartnerSpecies(), coopBattles.fighting());
         play->mirrorCoopNpcs(presented ? &*presented : nullptr, drawnAt);

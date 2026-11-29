@@ -29,6 +29,8 @@ public:
   [[nodiscard]] core::Result<void> sendBattle(game::coop::Message message);
   // The item trades' messages (coop_trades.hpp), in their own queue; they are sent with send.
   [[nodiscard]] std::optional<game::coop::Message> receiveTrade();
+  // The friendly duels' messages (coop_duels.hpp), in their own queue; sent with send.
+  [[nodiscard]] std::optional<game::coop::Message> receiveDuel();
   // The host's snapshots smoothed for a frame drawn at `now` (the poll clock).
   [[nodiscard]] std::optional<PresentedCoopWorld> presentedWorld(net::Millis now) const;
   // Presence on a guest (for what is shared per map, such as battles): the players the host's
@@ -64,6 +66,7 @@ private:
   NetworkFieldController* remoteController_;
   std::deque<game::coop::Message> battles_;
   std::deque<game::coop::Message> trades_;
+  std::deque<game::coop::Message> duels_;
   std::size_t ignored_ = 0;
   CoopSnapshotInterpolation snapshots_;
   std::vector<game::coop::Message> world_;

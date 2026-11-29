@@ -38,6 +38,14 @@ bool isTradeMessage(const game::coop::Message& message) {
       message);
 }
 
+bool isDuelMessage(const game::coop::Message& message) {
+  return std::holds_alternative<game::coop::DuelAsk>(message) ||
+         std::holds_alternative<game::coop::DuelAnswer>(message) ||
+         std::holds_alternative<game::coop::DuelCancel>(message) ||
+         std::holds_alternative<game::coop::DuelState>(message) ||
+         std::holds_alternative<game::coop::DuelClosed>(message);
+}
+
 } // namespace
 
 void CoopGameplayBridge::poll(net::Millis now) {
@@ -84,6 +92,8 @@ void CoopGameplayBridge::poll(net::Millis now) {
       battles_.push_back(std::move(*message));
     } else if (isTradeMessage(*message)) {
       trades_.push_back(std::move(*message));
+    } else if (isDuelMessage(*message)) {
+      duels_.push_back(std::move(*message));
     } else {
       ++ignored_;
     }
@@ -139,6 +149,15 @@ std::optional<game::coop::Message> CoopGameplayBridge::receiveTrade() {
   }
   game::coop::Message message = std::move(trades_.front());
   trades_.pop_front();
+  return message;
+}
+
+std::optional<game::coop::Message> CoopGameplayBridge::receiveDuel() {
+  if (duels_.empty()) {
+    return std::nullopt;
+  }
+  game::coop::Message message = std::move(duels_.front());
+  duels_.pop_front();
   return message;
 }
 

@@ -300,6 +300,10 @@ std::string coopOrderLabelKey(Command command, bool folder) {
 
 std::size_t coopOwnFighterOf(const coop::BattleBegin& begin, coop::BattleRole role,
                              coop::PlayerId self) {
+  // A duel's rival is the battle's one enemy (game::battle::RivalId).
+  if (begin.duelRival == self) {
+    return 1;
+  }
   if (role == coop::BattleRole::Ally) {
     if (const auto ally = std::ranges::find(begin.allies, self); ally != begin.allies.end()) {
       return 1 + begin.enemyNpcs.size() +
@@ -329,7 +333,7 @@ std::vector<coop::BattleMoveIds> coopBattleMovesOf(const game::battle::Battle& b
   for (FighterId id = 0; id < state.fighters.size() && moves.size() < coop::MaxBattleFighters;
        ++id) {
     coop::BattleMoveIds& ids = moves.emplace_back();
-    if (!state.isPlayerSide(id)) {
+    if (!state.isPlayerSide(id) && !(state.versus() && id == game::battle::RivalId)) {
       continue;
     }
     for (std::size_t slot = 0; slot < ids.size(); ++slot) {
@@ -401,12 +405,17 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
   const std::size_t own = coopOwnFighterOf(begin, source.role, source.self);
   screens::BattleView view;
   view.fighters.push_back(fighterViewOf(source, own, names));
+  // A duel shows the other duelist's partner as the foe, whichever side this player is.
+  const bool duel = begin.duelRival.has_value();
+  if (duel) {
+    view.fighters.push_back(fighterViewOf(source, own == 0 ? 1 : 0, names));
+  }
   std::map<std::string, int> sameSpecies;
   for (std::size_t enemy = 1; enemy <= enemies && enemy < begin.species.size(); ++enemy) {
     ++sameSpecies[begin.species[enemy]];
   }
   std::map<std::string, char> nextTag;
-  for (std::size_t enemy = 1; enemy <= enemies; ++enemy) {
+  for (std::size_t enemy = 1; enemy <= enemies && !duel; ++enemy) {
     screens::FighterView fighter = fighterViewOf(source, enemy, names);
     if (enemy < begin.species.size() && sameSpecies[begin.species[enemy]] > 1) {
       char& tag = nextTag.try_emplace(begin.species[enemy], 'A').first->second;

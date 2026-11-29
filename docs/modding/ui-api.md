@@ -572,6 +572,27 @@ UI API version: **0.38.0**.
 | `coop_trade_confirm` | command | yes/no | Says ready (true) or takes it back (false). |
 | `coop_trade_cancel` | command | — | Calls the trade (or this player's ask) off. |
 
+### `coop_duel`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `coop_duel.shown` | setting | yes/no | Whether a friendly duel's box or the duel's banner shows. |
+| `coop_duel.phase` | setting | text | What shows: menu (the menu next to another player), asking (this player waits for the answer), invited (another player challenges this one) or watching (the host watches two guests duel). |
+| `coop_duel.other.name` | setting | text | The other player's own name; empty when named by a text key. |
+| `coop_duel.other.name_key` | setting | text | The text key that names the other player without a name of their own. |
+| `coop_duel.other.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.seconds` | setting | number | The seconds left to answer a challenge before it declines by itself. |
+| `coop_duel.first.name` | setting | text | While watching: the first duelist's own name; empty when named by a text key. |
+| `coop_duel.first.name_key` | setting | text | The text key that names the first duelist without a name of their own. |
+| `coop_duel.first.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.second.name` | setting | text | While watching: the second duelist's own name; empty when named by a text key. |
+| `coop_duel.second.name_key` | setting | text | The text key that names the second duelist without a name of their own. |
+| `coop_duel.second.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.revision` | setting | number | Goes up each time the values above change: the box is drawn again. |
+| `coop_duel_challenge` | command | — | Challenges the player of the menu to a duel. |
+| `coop_duel_answer` | command | yes/no | The answer to a challenge: true accepts. |
+| `coop_duel_cancel` | command | — | Closes the menu or calls this player's challenge off. |
+
 ### `money_box`
 
 | Name | Kind | Value | What it is |

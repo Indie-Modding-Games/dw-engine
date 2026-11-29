@@ -303,6 +303,9 @@ void CoopBattles::reset() {
   asked_.reset();
   ownBattle_ = false;
   allyBattle_ = false;
+  duelShown_ = false;
+  duel_.reset();
+  duelEnded_.reset();
   watching_ = false;
   shownFrame_.reset();
   fighters_.clear();
@@ -403,6 +406,10 @@ void CoopBattles::endBattle(PlaySession& play) {
   cues_.reset();
   BattleScreen& screen = play.battleScreen();
   const coop::PlayerId starter = referee_.running()->starter;
+  if (const std::optional<coop::PlayerId> rival = referee_.running()->duelRival) {
+    endDuel(play, starter, *rival);
+    return;
+  }
   const game::battle::Outcome outcome =
       screen.takeCoopOutcome().value_or(game::battle::Outcome::Fled);
   std::vector<std::int16_t> leftMap;
@@ -547,6 +554,9 @@ void CoopBattles::apply(PlaySession& play, coop::PlayerId from, const coop::Batt
     return;
   }
   BattleScreen& screen = play.battleScreen();
+  if (duel_ && !duelAllows(screen, from, action.kind)) {
+    return;
+  }
   switch (action.kind) {
   case coop::BattleActionKind::Command:
     static_cast<void>(
@@ -711,6 +721,7 @@ void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
       }
       applySpoils(play, *ended);
       allyBattle_ = false;
+      duelShown_ = false;
     }
   }
 }
@@ -746,20 +757,24 @@ void CoopBattles::sendOffer(PlaySession& play, CoopGameplayBridge& bridge) {
 
 void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin) {
   const coop::PlayerId self = mirror_.self();
-  ownBattle_ = begin.starter == self && asked_ && *asked_ == begin.ask;
+  // A duel is nobody's story battle and leaves nothing to take back; only its two players see it.
+  duelShown_ = begin.duelRival.has_value();
+  const bool duelist = duelShown_ && (begin.starter == self || begin.duelRival == self);
+  ownBattle_ = !duelShown_ && begin.starter == self && asked_ && *asked_ == begin.ask;
   if (ownBattle_) {
     asked_.reset();
   }
-  allyBattle_ = std::ranges::contains(begin.allies, self);
+  allyBattle_ = !duelShown_ && std::ranges::contains(begin.allies, self);
   battleMap_ = begin.mapId;
   target_.reset();
   // A battle not this player's to watch leaves its field going on (its partner, when it joined,
   // still fights).
-  watching_ = watchesBattle({.ownBattle = ownBattle_,
-                             .sameMap = begin.mapId == play.scene().field().mapId(),
-                             .mapChanging = play.scene().field().mapChangePending(),
-                             .soloBattle = play.battleScreen().active(),
-                             .asleep = play.asleep()});
+  watching_ = duelShown_ ? duelist && !play.scene().field().mapChangePending()
+                         : watchesBattle({.ownBattle = ownBattle_,
+                                          .sameMap = begin.mapId == play.scene().field().mapId(),
+                                          .mapChanging = play.scene().field().mapChangePending(),
+                                          .soloBattle = play.battleScreen().active(),
+                                          .asleep = play.asleep()});
   if (!watching_) {
     core::logInfo("coop: battle {} began on the host away from this player", begin.battle);
     return;
@@ -768,7 +783,8 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
   shownFolder_ = begin.folder;
   hudPartner_ = play.coopBattleFighter();
   core::logInfo("coop: battle {} began on the host; this player {}", begin.battle,
-                ownBattle_    ? "commands its partner"
+                duelShown_    ? "duels"
+                : ownBattle_  ? "commands its partner"
                 : allyBattle_ ? "commands its partner beside the host's"
                               : "helps");
   play.holdForCoopBattle(true);
@@ -954,7 +970,7 @@ void CoopBattles::stopThrows(PlaySession& play) {
 // The helper's camera jumps to the fighting partner once, as the host's own camera stands where
 // the battle is; the starter's already looks at it.
 void CoopBattles::lookAtBattle(PlaySession& play, const coop::BattleFrame& frame) {
-  if (ownBattle_ || allyBattle_ || cameraOnBattle_) {
+  if (ownBattle_ || allyBattle_ || duelShown_ || cameraOnBattle_) {
     return;
   }
   const render::MapCamera* camera = play.scene().camera();
@@ -993,6 +1009,7 @@ void CoopBattles::stopShowing(PlaySession& play, const coop::BattleEnd& end) {
   core::logInfo("coop: battle {} ended", end.battle);
   ownBattle_ = false;
   allyBattle_ = false;
+  duelShown_ = false;
   watching_ = false;
   shownFrame_.reset();
   fighters_.clear();
@@ -1063,6 +1080,7 @@ void CoopBattles::hostLeft(PlaySession* play) {
   asked_.reset();
   ownBattle_ = false;
   allyBattle_ = false;
+  duelShown_ = false;
   watching_ = false;
   shownFrame_.reset();
   fighters_.clear();
@@ -1454,6 +1472,109 @@ void CoopBattles::hideDocument() {
   documentShown_ = false;
   ui_->setSetting("coop_battle.shown", false);
   ui_->hide(CoopBattleDocument);
+}
+
+// ---- Friendly duels ----
+
+// The host's own partner is always the duel's partner side when the host duels; between two
+// guests the challenger's is, as a visitor's, and the host only watches.
+bool CoopBattles::startDuel(PlaySession& play, const coop::DuelState& duel) {
+  if (referee_.running() || play.battleScreen().active()) {
+    return false;
+  }
+  const auto [challenger, challenged] = duel.players;
+  const coop::PlayerId starter = challenged == coop::HostPlayerId ? challenged : challenger;
+  const coop::PlayerId rival = starter == challenger ? challenged : challenger;
+  const auto partnerOf = [&](coop::PlayerId player) -> std::optional<session::VisitingPartner> {
+    const auto profile = referee_.lastProfile(player);
+    return profile ? std::optional{visitorOf(*profile)} : std::nullopt;
+  };
+  std::optional<PlaySession::DuelFighter> visitor;
+  if (starter != coop::HostPlayerId) {
+    auto partner = partnerOf(starter);
+    if (!partner) {
+      core::logWarning("coop: duel {} did not start: player {}'s partner is unknown", duel.duel,
+                       starter);
+      return false;
+    }
+    visitor = PlaySession::DuelFighter{.owner = starter, .partner = std::move(*partner)};
+  }
+  auto rivalPartner = partnerOf(rival);
+  if (!rivalPartner) {
+    core::logWarning("coop: duel {} did not start: player {}'s partner is unknown", duel.duel,
+                     rival);
+    return false;
+  }
+  if (auto started = play.startDuelBattle(std::move(visitor),
+                                          {.owner = rival, .partner = std::move(*rivalPartner)});
+      !started) {
+    core::logWarning("coop: duel {} did not start: {}", duel.duel, started.error().message);
+    return false;
+  }
+  const game::battle::Battle* battle = play.battleScreen().battle();
+  std::vector<std::string> species;
+  for (const auto& fighter : battle->state().fighters) {
+    species.push_back(fighter.combatant.species);
+  }
+  frames_ = 0;
+  coop::BattleBegin begin = referee_.beginDuel(starter, rival, duel.duel,
+                                               play.scene().field().mapId(), std::move(species));
+  begin.moves = coopBattleMovesOf(*battle);
+  duel_ = duel.duel;
+  core::logInfo("coop: duel {} began: player {}'s partner against player {}'s", duel.duel, starter,
+                rival);
+  sendAll(begin);
+  return true;
+}
+
+void CoopBattles::concedeDuel(PlaySession& play, coop::PlayerId player) {
+  if (duel_) {
+    static_cast<void>(play.battleScreen().concedeDuel(player));
+  }
+}
+
+// Nothing of a duel is sent back: each player's partner stays as it was before it.
+void CoopBattles::endDuel(PlaySession& play, coop::PlayerId starter, coop::PlayerId rival) {
+  BattleScreen& screen = play.battleScreen();
+  const std::optional<game::battle::BattleResult> result = screen.takeDuelResult();
+  static_cast<void>(screen.takeCoopOutcome());
+  static_cast<void>(screen.takeLeftMap());
+  static_cast<void>(screen.takeVisitorResult());
+  static_cast<void>(screen.takeAllyResults());
+  const coop::BattleOutcome outcome =
+      result ? coopOutcomeOf(result->outcome) : coop::BattleOutcome::Fled;
+  for (coop::BattleReferee::Addressed& end : referee_.end(outcome, {}, 0, {})) {
+    sendTo(end.to, std::move(end.end));
+  }
+  DuelEnded ended{.duel = duel_.value_or(0), .winner = std::nullopt, .failed = !result};
+  if (result && !result->draw) {
+    ended.winner = result->outcome == game::battle::Outcome::Victory ? starter : rival;
+  }
+  duelEnded_ = ended;
+  duel_.reset();
+  play.scene().setBattlePartner(std::nullopt);
+}
+
+// A duelist commands its own partner and charges its own finisher; no items, cheers or orders.
+bool CoopBattles::duelAllows(const BattleScreen& screen, coop::PlayerId from,
+                             coop::BattleActionKind kind) {
+  if (kind == coop::BattleActionKind::Command || kind == coop::BattleActionKind::CloseEnd) {
+    return true;
+  }
+  const game::battle::Battle* battle = screen.battle();
+  if (kind != coop::BattleActionKind::Cheer || battle == nullptr) {
+    return false;
+  }
+  const game::battle::FinisherState& finisher = battle->state().finisher;
+  return finisher.charging && screen.fighterOf(from) == finisher.fighter;
+}
+
+std::vector<coop::PlayerId> CoopBattles::hiddenPartners() const {
+  const auto& running = mirror_.running();
+  if (!running || !running->duelRival || watching_) {
+    return {};
+  }
+  return {running->starter, *running->duelRival};
 }
 
 } // namespace dwe::app

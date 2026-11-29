@@ -101,7 +101,8 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
              .predefined = false,
              .visitor = std::nullopt,
              .allies = {},
-             .coopScaling = {}};
+             .coopScaling = {},
+             .duel = std::nullopt};
   for (const std::size_t index : chosen) {
     if (index >= map.npcs.size()) {
       return core::fail(core::formatMessage(messages::NoMapNpc, field.mapId(), index));

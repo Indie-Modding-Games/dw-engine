@@ -408,6 +408,24 @@
       {"name": "coop_trade_confirm", "kind": "command", "value": "boolean", "summary": "Says ready (true) or takes it back (false)."},
       {"name": "coop_trade_cancel", "kind": "command", "value": "none", "summary": "Calls the trade (or this player's ask) off."}
     ],
+    "coop_duel": [
+      {"name": "coop_duel.shown", "kind": "setting", "value": "boolean", "summary": "Whether a friendly duel's box or the duel's banner shows."},
+      {"name": "coop_duel.phase", "kind": "setting", "value": "text", "summary": "What shows: menu (the menu next to another player), asking (this player waits for the answer), invited (another player challenges this one) or watching (the host watches two guests duel)."},
+      {"name": "coop_duel.other.name", "kind": "setting", "value": "text", "summary": "The other player's own name; empty when named by a text key."},
+      {"name": "coop_duel.other.name_key", "kind": "setting", "value": "text", "summary": "The text key that names the other player without a name of their own."},
+      {"name": "coop_duel.other.number", "kind": "setting", "value": "number", "summary": "The number that fills {number} in that text key."},
+      {"name": "coop_duel.seconds", "kind": "setting", "value": "number", "summary": "The seconds left to answer a challenge before it declines by itself."},
+      {"name": "coop_duel.first.name", "kind": "setting", "value": "text", "summary": "While watching: the first duelist's own name; empty when named by a text key."},
+      {"name": "coop_duel.first.name_key", "kind": "setting", "value": "text", "summary": "The text key that names the first duelist without a name of their own."},
+      {"name": "coop_duel.first.number", "kind": "setting", "value": "number", "summary": "The number that fills {number} in that text key."},
+      {"name": "coop_duel.second.name", "kind": "setting", "value": "text", "summary": "While watching: the second duelist's own name; empty when named by a text key."},
+      {"name": "coop_duel.second.name_key", "kind": "setting", "value": "text", "summary": "The text key that names the second duelist without a name of their own."},
+      {"name": "coop_duel.second.number", "kind": "setting", "value": "number", "summary": "The number that fills {number} in that text key."},
+      {"name": "coop_duel.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the values above change: the box is drawn again."},
+      {"name": "coop_duel_challenge", "kind": "command", "value": "none", "summary": "Challenges the player of the menu to a duel."},
+      {"name": "coop_duel_answer", "kind": "command", "value": "boolean", "summary": "The answer to a challenge: true accepts."},
+      {"name": "coop_duel_cancel", "kind": "command", "value": "none", "summary": "Closes the menu or calls this player's challenge off."}
+    ],
     "money_box": [
       {"name": "money_box.money", "kind": "setting", "value": "number", "summary": "The player's money."},
       {"name": "money_box.bits_key", "kind": "setting", "value": "text", "summary": "The text key of the currency's name."},
