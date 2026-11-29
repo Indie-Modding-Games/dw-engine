@@ -26,6 +26,7 @@
 #include <dwe/session/messages.hpp>
 #include <dwe/session/mod_scripts.hpp>
 #include <dwe/session/poop_adapter.hpp>
+#include <dwe/session/poop_care_adapter.hpp>
 #include <dwe/session/shop_counter.hpp>
 #include <dwe/session/shop_job_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>
@@ -265,6 +266,19 @@ GameSystems createGameSystems(const assets::VirtualFileSystem& files, SystemTabl
   game.shopJob = shopJob.get();
   game.scenes->attachShopJob(game.shopJob);
   game.systems.push_back(std::move(shopJob));
+  auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = game.inventory,
+                                                                 .keeper = game.itemKeeper,
+                                                                 .cards = game.cards,
+                                                                 .evolution = game.evolution,
+                                                                 .story = game.story,
+                                                                 .poop = game.poop});
+  game.poopCare = poopCare.get();
+  if (game.shop != nullptr) {
+    game.shop->setExtraStock([care = poopCare.get()](const assets::ItemEntry& item) {
+      return care->sellsInShop(item.id);
+    });
+  }
+  game.systems.push_back(std::move(poopCare));
   return game;
 }
 

@@ -150,7 +150,7 @@ TEST_CASE("buying a key item says so, for the session's autosave") {
   CHECK(inventory.countOf(handleOf(Rod)) == 1);
 }
 
-TEST_CASE("an item a pack adds is never in stock, whatever number the engine gave it") {
+TEST_CASE("an item a pack adds is in stock only while stocksExtra says so, whatever its number") {
   std::vector<dwe::assets::ItemEntry> entries{std::from_range, fixtureItems().entries()};
   entries.push_back({.id = "mymod:lantern", .index = 130, .originalIndex = false, .value = 10});
   const dwe::assets::ItemTable items{std::move(entries)};
@@ -169,4 +169,35 @@ TEST_CASE("an item a pack adds is never in stock, whatever number the engine gav
   REQUIRE(lantern != nullptr);
   CHECK_FALSE(buy(inventory, items, items.handleOf(*lantern), 1, Adult, Every{}).has_value());
   CHECK(shopStock(inventory, items, stock).size() == 1);
+}
+
+TEST_CASE("an extra item is sold after the triggered ones, and buying it needs it in stock") {
+  std::vector<dwe::assets::ItemEntry> entries{std::from_range, fixtureItems().entries()};
+  entries.push_back({.id = "game:poop_kit", .index = 130, .originalIndex = false, .value = 100});
+  const dwe::assets::ItemTable items{std::move(entries)};
+  Inventory inventory = originalInventory();
+  inventory.addMoney(1000);
+  class KitToo final : public StockTriggers {
+  public:
+    explicit KitToo(bool sold) : sold_(sold) {}
+    [[nodiscard]] bool isSet(std::int32_t trigger) const override {
+      return trigger - 384 == numberOf(Tonic);
+    }
+    [[nodiscard]] bool stocksExtra(const dwe::assets::ItemEntry& item) const override {
+      return sold_ && item.id == "game:poop_kit";
+    }
+
+  private:
+    bool sold_;
+  };
+  const std::vector<ShopOffer> offers = shopStock(inventory, items, KitToo{true});
+  REQUIRE(offers.size() == 2);
+  CHECK(items.at(offers[0].item).id == Tonic);
+  CHECK(items.at(offers[1].item).id == "game:poop_kit");
+  CHECK(offers[1].buyable);
+  const dwe::assets::ItemHandle kit = offers[1].item;
+  CHECK_FALSE(buy(inventory, items, kit, 1, Adult, KitToo{false}).has_value());
+  REQUIRE(buy(inventory, items, kit, 1, Adult, KitToo{true}).has_value());
+  CHECK(inventory.countOf(kit) == 1);
+  CHECK(shopStock(inventory, items, KitToo{false}).size() == 1);
 }

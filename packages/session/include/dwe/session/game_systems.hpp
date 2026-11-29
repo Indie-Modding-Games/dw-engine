@@ -37,6 +37,7 @@ class EvolutionAdapter;
 class FishingAdapter;
 class InventoryAdapter;
 class PoopAdapter;
+class PoopCareAdapter;
 class ShopCounter;
 class ItemKeeper;
 class DiscardMenu;
@@ -75,8 +76,8 @@ core::Result<SystemTables> loadSystemTables(const assets::VirtualFileSystem& fil
 // inventory, battle, the story's game orders, story scenes, story, mod scripts, gym, shop, item
 // keeper, discard menu, jukebox, item trader, calendar, field items, cards, card shop, merit
 // exchange, fishing, poop piles, city, medals, battle registry, map visits, weather seed, shop
-// job), and the adapters by type for the commands of the game and its menus. The session owns the
-// adapters once given them: the typed pointers are valid while it lives.
+// job, poop care), and the adapters by type for the commands of the game and its menus. The session
+// owns the adapters once given them: the typed pointers are valid while it lives.
 struct GameSystems {
   std::vector<std::unique_ptr<SessionSystem>> systems;
   EvolutionAdapter* evolution = nullptr;
@@ -124,6 +125,8 @@ struct GameSystems {
   WeatherSeed* weather = nullptr;
   // The canyon shop's improved job (an engine improvement, the option shop_job.mode).
   ShopJobAdapter* shopJob = nullptr;
+  // The poop cleanup and the carer score (an engine improvement, the option poop_cleanup).
+  PoopCareAdapter* poopCare = nullptr;
 };
 
 // The adapters of every game system on the packs, which must outlive them, wired to each other: the

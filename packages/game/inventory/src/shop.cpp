@@ -41,7 +41,9 @@ bool isBuyable(const Inventory& inventory, const assets::ItemTable& items,
 // stock.
 bool inStock(const Inventory& inventory, const assets::ItemEntry& item,
              const StockTriggers& triggers) {
-  return item.originalIndex && triggers.isSet(inventory.rules().shop.stockTriggerBase + item.index);
+  return (item.originalIndex &&
+          triggers.isSet(inventory.rules().shop.stockTriggerBase + item.index)) ||
+         triggers.stocksExtra(item);
 }
 
 } // namespace
