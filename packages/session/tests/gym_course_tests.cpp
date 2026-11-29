@@ -368,16 +368,13 @@ TEST_CASE("training check: alone a course stands the clock still and its award j
   }
 }
 
-TEST_CASE("training check: in co-op a course lasts at least the world's hour it costs") {
-  // A skipped session waits for the rest of its hour; a whole one (1200 frames) is already an hour.
+TEST_CASE("training check: in co-op a course frees its player when its award is counted") {
   for (const auto share : {dwe::session::ClockShare::Host, dwe::session::ClockShare::Guest}) {
-    for (const bool skipped : {false, true}) {
-      CAPTURE(static_cast<int>(share));
-      CAPTURE(skipped);
-      const std::int64_t ran = clockOverCourse(share, skipped);
-      CHECK(ran >= 1200);
-      CHECK(ran <= 1300);
-    }
+    CAPTURE(static_cast<int>(share));
+    const std::int64_t whole = clockOverCourse(share, false);
+    CHECK(whole >= 1200);
+    CHECK(whole <= 1300);
+    CHECK(clockOverCourse(share, true) < 600);
   }
 }
 

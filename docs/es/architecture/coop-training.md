@@ -115,17 +115,17 @@ ni energía), igual que el reloj del original se queda quieto para él. Al termi
 el tiempo del mundo. La retención es `GameSession::holdForCourse`, que pone el puerto de campo del gimnasio junto a la
 retención del campo.
 
-**Una sesión dura su hora del reloj del mundo (#411).** Una sesión completa son 1200 frames de curso, un minuto real,
+**El jugador queda libre al contarse el premio (#446).** Una sesión completa son 1200 frames de curso, un minuto real,
 así que el reloj del mundo ya corre más o menos una hora durante ella (medido: 1241 frames del inicio del curso a su
-último recuadro, frente al salto de 1200 a solas). Una sesión cortada corría solo segundos: cancelar, o parar pronto la
-ruleta del intento extra, cobraba una hora al compañero mientras el mundo avanzaba un minuto o dos (medido: 41 frames),
-así que un jugador que saltaba diez sesiones no veía pasar el tiempo para nadie. Ahora, en cooperativo, el curso
-retiene a sus actores tras el recuadro de estadísticas hasta que el reloj del mundo ha corrido una hora desde el inicio
-del curso (`GameSession::courseHourRuns`, `GymPorts::hourRuns`; el curso espera antes de `TRAINING_COMPLETE`). Los
-cuidados del compañero siguen retenidos mientras tanto, así que paga justo la hora que se le cobró, la etiqueta del
-jugador sigue diciendo **Entrenando** y la siguiente sesión de una tanda empieza después. Las sesiones de varios
-jugadores se solapan sobre la misma hora del mundo; ninguna mueve el reloj. A solas nada espera: el salto de la sesión
-es el del original.
+último recuadro). Una sesión cortada (cancelar, o parar pronto la ruleta del intento extra) corre solo segundos del
+mundo (medido: 41 frames) y aun así cobra al compañero la hora entera, como a solas. Antes de #446 (desde #411) el curso
+retenía entonces a sus actores hasta que el reloj del mundo había corrido esa hora, así que el jugador quedaba hasta un
+minuto real bajo la etiqueta **Entrenando**. Ahora el curso termina, en cooperativo igual que a solas, cuando acaban su
+animación y el recuadro de estadísticas: el jugador recupera el control, la etiqueta se borra y la siguiente sesión de
+una tanda empieza al momento. La hora del compañero (cansancio, hambre, sueño, baño, vida, temporizador de evolución)
+la cobra entera `passTrainingHour`; el reloj del mundo ni se mueve ni se para, y nadie espera. La edad y el contador de
+días siguen saliendo solo de las medianoches del mundo (arriba), así que un día nunca se cuenta dos veces. A solas nada
+cambia: el salto de la sesión es el del original.
 
 ### 4.3 Quién entrena
 
@@ -138,8 +138,7 @@ enlace, nunca el del mensaje, y dice a cada invitado los cursos de los demás cu
 - Un jugador que entrena está ocupado para intercambios y no se ofrece como aliado de combate; a un jugador en el
   gimnasio no se le puede meter en un combate.
 - El primer curso de un jugador en una partida cooperativa muestra un aviso una vez: el tiempo del mundo sigue
-  corriendo, cada sesión dura una hora de ese tiempo y una sesión saltada espera el resto de su hora
-  (`online.coop.training_clock`).
+  corriendo mientras entrena y cada sesión sigue costando una hora a su compañero (`online.coop.training_clock`).
 
 ### 4.4 Flujo
 
@@ -162,17 +161,15 @@ La sesión de un jugador en cooperativo, de la casilla de confirmar al siguiente
 ```mermaid
 stateDiagram-v2
   [*] --> Script: casilla de confirmar (el reloj del mundo sigue; el compañero de quien lee se queda quieto, T7)
-  Script --> Curso: rutina 7; holdForCourse(true), se guarda el inicio
+  Script --> Curso: rutina 7; holdForCourse(true)
   Curso --> Premio: se acaban los frames, cancelar mantenido o paran los rodillos
   Premio --> Cuenta: se cobra una hora al compañero (sharedClock, sin salto)
-  Cuenta --> EsperaHora: recuadro cerrado, el mundo corrió menos de una hora
-  Cuenta --> Hecho: el mundo ya corrió su hora
-  EsperaHora --> Hecho: el reloj del mundo llega al inicio + 1 hora
+  Cuenta --> Hecho: recuadro cerrado
   Hecho --> [*]: holdForCourse(false), TRAINING_COMPLETE, el script sigue
   Curso --> [*]: enlace perdido en un invitado (vuelve al título)
 ```
 
-### 4.5 Dormir en un mundo compartido (#424, #411)
+### 4.5 Dormir en un mundo compartido (#424, #411, #448)
 
 Dormir salta la noche, y la noche es del mundo. Las reglas:
 
@@ -206,7 +203,7 @@ Las mismas reglas valen para cualquier tamaño de sala; nada escala con el núme
 | 4 | Igual | Los cuatro, por separado | Igual; cuatro sesiones a la vez siguen corriendo el mundo una hora por minuto real (probado) |
 
 - **Una sesión por jugador.** La partida de un jugador corre un curso a la vez (`GymScreen::start` no hace nada mientras
-  corre uno); una tanda corre sus sesiones una tras otra, cada una esperando su hora.
+  corre uno); una tanda corre sus sesiones una tras otra.
 - **La misma máquina.** Cada partida corre el gimnasio en su propia copia del mapa, así que dos jugadores pueden usar la
   misma máquina a la vez. En cada pantalla, un segundo compañero en un curso en una máquina usada se dibuja un paso (300
   unidades) al lado del primero, a uno u otro lado, hasta cuatro (`machineSpotBeside`, T8): el anfitrión lo hace con los
@@ -225,8 +222,9 @@ Las mismas reglas valen para cualquier tamaño de sala; nada escala con el núme
 - **El anfitrión no valida las ganancias de un invitado**, igual que no valida sus cuidados: el cooperativo confía a cada
   partida su propio compañero ([ADR 0024](../adr/0024-co-op-with-authoritative-host.md)). Una sesión la aplica una sola
   vez una sola partida, así que no puede contarse dos veces.
-- **La hora se comprueba contra el mundo.** La retención del curso dura hasta que el reloj del mundo corrió la hora que
-  cobró (§4.2), así que ni el anfitrión ni un invitado pueden encadenar sesiones más rápido que el tiempo del mundo.
+- **La hora es del compañero, no del mundo.** Una sesión cobra una hora a su compañero tanto si corrió un minuto del
+  mundo como si corrió segundos (§4.2), como a solas: saltar sesiones compra ganancias con los cuidados del compañero,
+  nunca con el tiempo del mundo.
 - **El progreso vuelve a casa.** El compañero entrenado de un invitado vuelve a su propio guardado con el resto de su
   progreso (#383, [multijugador](multiplayer.md), «Qué vuelve a casa»).
 
@@ -279,23 +277,22 @@ Los casos que lista el issue:
 
 | Caso | Qué pasa |
 |---|---|
-| Un jugador termina antes que los demás | Queda libre al momento (tras su hora); las sesiones de los demás siguen, ninguna espera a otra. |
+| Un jugador termina antes que los demás | Queda libre al contarse su premio; las sesiones de los demás siguen, ninguna espera a otra. |
 | Un jugador empieza mientras otro entrena | Se puede, en cualquier gimnasio, incluso en la misma máquina (§4.6). Al reloj le da igual. |
 | Un invitado se desconecta en mitad de un curso | Su partida vuelve al título y conserva su último punto seguro (#383); el anfitrión borra su curso y su etiqueta. |
 | El anfitrión se va en mitad de un curso | Todos los invitados vuelven al título con su último punto seguro (#383); una sesión en curso puede perderse. |
 | El compañero no tiene energía | El script del gimnasio no se niega: la sesión corre y se aplican el hambre de la hora y el error de cuidado, como a solas. |
 | Cambia el día durante una sesión | Solo la medianoche del mundo cambia el día; una sesión nunca suma uno (§4.2). |
 | Salta un evento con hora durante una sesión | Los eventos del mundo siguen el reloj del mundo; en la partida de quien entrena el curso retiene el campo, así que un evento que lo necesita empieza tras el curso, como a solas. |
-| Un jugador intenta varias sesiones a la vez | Un curso por partida; una tanda las corre seguidas, cada una dura su hora. |
-| Latencia o pérdida de paquetes | `WorldClock` y `TrainingStatus` son fiables; un invitado corre como mucho dos segundos más allá del último aviso y luego espera; un aviso tardío se juega como frames o un salto. Un curso que espera su hora espera más mientras el reloj del anfitrión está parado (un cambio de mapa o un combate del anfitrión). |
+| Un jugador intenta varias sesiones a la vez | Un curso por partida; una tanda las corre seguidas, cada una cobra su hora. |
+| Latencia o pérdida de paquetes | `WorldClock` y `TrainingStatus` son fiables; un invitado corre como mucho dos segundos más allá del último aviso y luego espera; un aviso tardío se juega como frames o un salto. |
 
 ## 6. Código
 
 | Pieza | Dónde |
 |---|---|
 | La hora del compañero sin salto | `packages/game/partner` (`TrainingRequest::sharedClock`, `Partner::passTrainingHour`) |
-| Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`, `courseHourRuns`) |
-| El curso espera su hora | `packages/game/gym` (`GymPorts::hourRuns`, `CourseRun::finish`), `packages/session` (`GymFieldPorts::hourRuns`) |
+| Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `GameSession::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `link.cpp` `directionAllowed`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
@@ -310,8 +307,6 @@ Los casos que lista el issue:
   escenas de muerte y de final (§4.8).
 - **Un compañero del anfitrión retenido mucho rato** vive ese tiempo de golpe al quedar libre: más de una hora de charla
   es para él un salto de tiempo, como para un invitado.
-- **Un curso espera la hora del mundo (#411)**: una sesión que el jugador salta retiene a sus actores hasta un minuto real
-  en cooperativo.
 - **Compañeros lado a lado (T8)** es solo dibujo: cada partida sigue corriendo el curso en su sitio. Un compañero que va
   o vuelve de la máquina pasando junto a otro en un curso puede apartarse un momento.
 - **La animación de entrenamiento del compañero remoto** se dibuja en las otras máquinas desde el protocolo 14 (#420):
@@ -322,8 +317,8 @@ Los casos que lista el issue:
 
 - `packages/session/tests/gym_course_tests.cpp`: un curso entero en un campo real retenido por la historia, a solas (el
   reloj se queda quieto y luego salta 1200 frames, saltado o no) y en cooperativo como anfitrión e invitado (el mundo
-  corre de 1200 a 1300 frames, saltado o no).
-- `packages/game/gym/tests/course_flow_tests.cpp`: una sesión cortada retiene a sus actores hasta que acaba la hora.
+  corre de 1200 a 1300 frames en una sesión entera; una saltada libera a su jugador en segundos).
+- `packages/game/gym/tests/course_flow_tests.cpp`: una sesión cortada suelta a sus actores en cuanto se cuenta su premio.
 - `packages/game/partner/tests/training_tests.cpp`: una sesión con reloj compartido no mueve el reloj y paga las mismas
   ganancias y costes que a solas; una a las 23:30 no suma edad.
 - `packages/session/tests/shared_clock_tests.cpp`: seguir (diferencia, salto, esperar, volver), el aviso, a solas
@@ -350,7 +345,7 @@ Lo que se construyó y lo que queda, como tickets de implementación. Todos mant
 | T3. Quién entrena | `TrainingStatus`, la etiqueta **Entrenando**, ocupado para intercambios y combates | Hecho (#381) |
 | T4. Clips de entrenamiento remotos | Clips y sitio del compañero en instantáneas y estados del invitado | Hecho (#420) |
 | T5. Dormir en cooperativo | El sueño de un invitado espera la mañana del mundo | Hecho (#424) |
-| T6. Una sesión dura su hora | El curso espera la hora del mundo antes de terminar | Hecho (#411) |
+| T6. Una sesión dura su hora | El curso esperaba la hora del mundo antes de terminar (#411); lo sustituye #446: el jugador queda libre al contarse el premio | Hecho (#446) |
 | T7. Diálogos del anfitrión y el reloj del mundo | El reloj del mundo corre mientras un script propio del anfitrión lo retiene; su compañero vive ese tiempo al quedar libre (§4.8) | Hecho |
 | T8. Máquinas compartidas | Un segundo compañero en un curso en una máquina usada se dibuja junto al primero (§4.6) | Hecho |
 | T9. Pantallas locales del anfitrión | Las tiendas y otras pantallas completas propias del anfitrión dejan correr el reloj del mundo (`GameSession::tickHeldPlayer`, §4.8) | Hecho |

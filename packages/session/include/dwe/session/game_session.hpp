@@ -345,12 +345,10 @@ public:
   // The host: its clock as the world's, to tell the guests.
   [[nodiscard]] WorldTime worldTime() const;
   // A training course holds its player and partner (tamerSetState(8)). In co-op the world's clock
-  // runs on meanwhile, and the partner's care waits for the session's hour (train), as the
-  // original's clock stands still for it.
+  // runs on meanwhile and the partner's care stands until the course ends: the session pays the
+  // hour (train), as the original's clock stands still for it.
   void holdForCourse(bool held);
   [[nodiscard]] bool heldForCourse() const { return courseHeld_; }
-  // Co-op: the partner paid this held course's hour, which the world's clock has not run yet.
-  [[nodiscard]] bool courseHourRuns() const;
 
   // After a system's command changed the partner (an item, an evolution): routes the partner's
   // events and writes a requested autosave, as the session's own commands do.
@@ -517,7 +515,6 @@ private:
   ClockShare clockShare_ = ClockShare::Own;
   WorldClockFollower follower_;
   bool courseHeld_ = false;
-  std::int64_t courseStart_ = 0;
   // Whether the clock ran on the last tick (the world's, told to the guests on the host).
   bool clockRan_ = false;
   // A guest's partner lived up to this frame of the clock: a guest that went back to the world's
