@@ -132,21 +132,22 @@ raros, y solo se usa con el ajuste «Objetos raros» encendido. Añadir un mapa 
 
 ### Rarezas: `quirks`
 
-El ruleset `original` reproduce todas las rarezas y bugs del original (decisión del responsable de diseño,
-2026-10-20), cada una detrás de una bandera con nombre que otro ruleset puede apagar. Cada sección las agrupa en su
-mapping `quirks:`. `true` reproduce el original y `false` lo corrige. Todas son obligatorias, así que cada ruleset
-decide cada rareza:
+El original es solo la referencia mínima (decisión del 2026-11-28, que sustituye a la del 2026-10-20 que reproducía
+todas las rarezas y bugs): sus fallos se corrigen en el código sin bandera ni opción, y cada uno figura como
+«Corregido» en la tabla de paridad de su módulo. Solo queda una bandera `quirks:` para una rareza que es diseño
+previsto, que un ruleset todavía puede cambiar. Cada sección las agrupa en su mapping `quirks:`; `true` mantiene el
+comportamiento del original. Todas son obligatorias, así que cada ruleset decide cada rareza:
 
 ```yaml
 # rules/original/care.yaml
 quirks:
-  # partner_impl.c: handleSleeping quita el hambre antes de mirarla para bajar el peso.
-  sleeping_hungry_keeps_weight: true
+  # partner_impl.c: handleToilet: en la versión americana el siguiente aviso tarda el doble.
+  toilet_doubles_poop_interval: true
 ```
 
-El sistema las lee con `readQuirks(reader, nodo, {"sleeping_hungry_keeps_weight", ...})` y pregunta
-`quirks.on("sleeping_hungry_keeps_weight")`. El esquema de la sección las declara todas (`required` y
-`additionalProperties: false`).
+El sistema las lee con `readQuirks(reader, nodo, {"toilet_doubles_poop_interval", ...})` y pregunta
+`quirks.on("toilet_doubles_poop_interval")`. El esquema de la sección las declara todas (`required` y
+`additionalProperties: false`); una sección sin rarezas no tiene la clave `quirks`.
 
 ### Desviaciones aprobadas
 
@@ -166,7 +167,8 @@ Estas cuatro reglas del formato están aprobadas y son definitivas:
 
 1. `extends` sustituye secciones y tablas **enteras**; no hay mezcla profunda de valores.
 2. `reload()` **descarta** los valores ajustados en vivo: los ficheros mandan.
-3. Cada rareza que lee una sección se **declara en cada ruleset**; no hay valores por defecto.
+3. Cada rareza que lee una sección se **declara en cada ruleset**; no hay valores por defecto. (Desde el 2026-11-28
+   solo quedan como rarezas las de diseño previsto; los fallos del original se corrigen en el código.)
 4. La velocidad del reloj es un **multiplicador real** (`setSpeed(x)`), no una lista de pasos.
 
 ## Rangos e ids

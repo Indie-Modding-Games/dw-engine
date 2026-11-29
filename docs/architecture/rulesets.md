@@ -132,20 +132,22 @@ has no rare items, and it is only used with the "Rare items" setting on. Adding 
 
 ### Quirks: `quirks`
 
-The `original` ruleset reproduces all the original's quirks and bugs (design lead decision, 2026-10-20), each one
-behind a named flag that another ruleset can turn off. Each section groups them in its `quirks:` mapping. `true`
-reproduces the original and `false` fixes it. All are mandatory, so each ruleset decides each quirk:
+The original is only the minimum reference (decision of 2026-11-28, which supersedes the 2026-10-20 one that reproduced
+every quirk and bug): its bugs are fixed in code with no flag and no option, and each one is listed as «Fixed» in its
+module's parity table. A `quirks:` flag is only left for an oddity that is intended design, which a ruleset may still
+change. Each section groups them in its `quirks:` mapping; `true` keeps the original's behaviour. All are mandatory,
+so each ruleset decides each quirk:
 
 ```yaml
 # rules/original/care.yaml
 quirks:
-  # partner_impl.c: handleSleeping removes the hunger before looking at it to lower the weight.
-  sleeping_hungry_keeps_weight: true
+  # partner_impl.c: handleToilet: in the American version the next warning takes twice as long.
+  toilet_doubles_poop_interval: true
 ```
 
-The system reads them with `readQuirks(reader, node, {"sleeping_hungry_keeps_weight", ...})` and asks
-`quirks.on("sleeping_hungry_keeps_weight")`. The section's schema declares them all (`required` and
-`additionalProperties: false`).
+The system reads them with `readQuirks(reader, node, {"toilet_doubles_poop_interval", ...})` and asks
+`quirks.on("toilet_doubles_poop_interval")`. The section's schema declares them all (`required` and
+`additionalProperties: false`); a section with no quirk left has no `quirks` key.
 
 ### Approved deviations
 
@@ -164,7 +166,8 @@ These four format rules are approved and final:
 
 1. `extends` replaces **whole** sections and tables; there is no deep merge of values.
 2. `reload()` **discards** the values tuned live: the files rule.
-3. Each quirk that a section reads is **declared in every ruleset**; there are no default values.
+3. Each quirk that a section reads is **declared in every ruleset**; there are no default values. (Since 2026-11-28
+   only intended-design oddities stay as quirks; the original's bugs are fixed in code.)
 4. The clock speed is a **real multiplier** (`setSpeed(x)`), not a list of steps.
 
 ## Ranges and ids

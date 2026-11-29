@@ -141,7 +141,6 @@ comportamiento, no guardan datos.
 | `new_game_slot` | 0 | a | Posición en la lista de técnicas de la especie, no una técnica concreta. |
 | `new_game_species_slots` | 1 especie (referencia) y su posición 2 | a | Referencia a una especie (criterio 2) y una posición en su lista de técnicas, no una técnica concreta. |
 | `reborn_slot` | 0 | a | Posición en la lista de técnicas de la especie, no una técnica concreta. |
-| `quirks.forget_mask_16_bits` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ### `calendar.yaml`
 
@@ -316,10 +315,6 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `effects.food.poop_level_change` | -1 | a | Incremento. |
 | `effects.evolution.requires_previous_level` | `true` | a | Regla. |
 | `effects.evolution.fixed` | 3 objetos → especie | **b** | Mapa objeto → especie (`handleEvoItems`, item.c, objetos ≥ 0x7d). Destino: `data/item_effects` (`evolves_to`, que ya existe para `EVOLUTION_ITEM_TARGET`). Duplica `evolution.yaml: items.fixed`. |
-| `quirks.stack_overflow_is_lost` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.baby_discount_limited_by_full_price` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.omni_disk_ignores_limit` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.useless_items_consumed` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ### `evolution.yaml`
 
@@ -338,6 +333,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `requirements.mastered_moves_below` | 64 | a | Límite de la máscara de bits (estructura). |
 | `fallback.rookie_hours` | 96 | a | Temporizador o duración. |
 | `fallback.rookie_target` | una especie (referencia) | a | Referencia (criterio 2): una sola entidad, sujeto de una regla. |
+| `fallback.baby_target` | una especie (referencia) | a | Referencia (criterio 2): una sola entidad, sujeto de una regla. |
 | `specials.roll_limit` | 100 | a | Rango de una tirada. |
 | `specials.wake_up` | 4 reglas: destino, orígenes, tirada, condiciones | **b** | D1. «Decidido por el coordinador (2026-10-21)»: `data/evolution: specials`. |
 | `specials.praise_scold` | 3 reglas | **b** | D1. «Decidido por el coordinador (2026-10-21)»: `data/evolution: specials`. |
@@ -366,11 +362,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `scene.burst_sounds`, `scene.roar_sound` | [1, 0], 5 | a | Referencia a sonidos del banco. |
 | `scene.camera.*` | 8 enteros (ángulo, paso, distancia, subida, proyección, caída) | a | Término de una fórmula de cámara. |
 | `scene.clips.*` | 0, 1, 12, 11 | a | Referencia a animaciones por su id. |
-| `quirks.evolution_item_sticks` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.selection_average_carries_over` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.unlisted_baby_restarts_timer` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 | `quirks.rookie_stat_tie_picks_last` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.timer_special_overrides_normal` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ### `training.yaml`
 
@@ -392,7 +384,6 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `overwork_discipline` | -3 | a | Incremento. |
 | `gain_formula` | `original` | a | Nombre de estrategia. |
 | `places` | 2 módulos de entrenamiento: temporizadores y 15 cursos | a | D8. «Decidido por el coordinador (2026-10-21)»: `trn` y `trn2` son módulos de código (TRN_REL y TRN2_REL), no mapas; sus temporizadores y cursos son reglas del gimnasio, por stat (categoría). |
-| `quirks.brain_training_uses_mp_aptitude` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ### `care.yaml`
 
@@ -523,17 +514,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `strategies.care_mistakes` | `original` | a | Nombre de estrategia. |
 | `strategies.sickness_roll` | `original` | a | Nombre de estrategia. |
 | `strategies.item_refusal` | `original` | a | Nombre de estrategia. |
-| `quirks.sleeping_hungry_keeps_weight` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.sleep_adds_default_hours_to_evolution` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.sickness_chance_wraps` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.young_sleep_without_variation` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.battle_midnight_skips_age` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 | `quirks.toilet_doubles_poop_interval` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.food_clears_training_boost` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.skipped_hunger_window_counts_twice` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.skipped_hours_add_sickness_tries` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.skipped_hours_unhappiness_only_at_midnight` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
-| `quirks.wake_searches_from_last_meal` | `true` | a | Bandera de rareza: dice si se reproduce un comportamiento. |
 
 ### `battle.yaml`
 
