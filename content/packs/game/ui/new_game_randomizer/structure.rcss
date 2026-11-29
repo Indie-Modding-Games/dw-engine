@@ -11,3 +11,5 @@
 .about { margin: 0 0 8dp 18dp; }
 .code { margin: 4dp 0 0 18dp; }
 #picture { display: none; pointer-events: none; }
+/* Every look marks the preset in force, focused or not (logic.lua: refresh), with a rule under it. */
+#panel #presets .preset.selected { border-bottom: 3dp #efc63c; }

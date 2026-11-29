@@ -137,6 +137,7 @@ title.tools: "Engine-Werkzeuge"
 chart_select: "Wählen"
 
 chart_tree: "Baum"
+chart_partner_outside: "{name} hat keinen Platz in diesem Baum."
 chart_level.1: "Baby"
 chart_level.2: "Training"
 chart_level.3: "Neuling"

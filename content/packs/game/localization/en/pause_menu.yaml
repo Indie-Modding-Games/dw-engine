@@ -139,6 +139,7 @@ title.tools: "Engine tools"
 chart_select: "Select"
 
 chart_tree: "Tree"
+chart_partner_outside: "{name} has no place in this chart."
 chart_level.1: "Fresh"
 chart_level.2: "Training"
 chart_level.3: "Rookie"

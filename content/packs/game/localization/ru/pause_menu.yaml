@@ -99,6 +99,7 @@ title.tools: "Инструменты движка"
 chart_select: "Выбор"
 
 chart_tree: "Древо"
+chart_partner_outside: "{name}: нет места в этом древе."
 chart_level.1: "Малыш"
 chart_level.2: "Ученик"
 chart_level.3: "Новичок"

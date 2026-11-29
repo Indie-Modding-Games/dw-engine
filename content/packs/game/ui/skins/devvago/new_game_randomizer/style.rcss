@@ -1,0 +1,64 @@
+/* The randomizer's setup in this look, over its rules box (../new_game_rules/style.rcss): held under the window's top
+   edge with closer rows, so its rows and a three-line description fit a 720dp window and the title never slides off;
+   Start and Back side by side as the rules' buttons. */
+
+#panel {
+	top: 12dp;
+	transform: none;
+	padding: 14dp 30dp 12dp 30dp;
+}
+
+#title {
+	margin-bottom: 8dp;
+	padding-bottom: 8dp;
+}
+
+#presets {
+	margin-bottom: 4dp;
+}
+
+#panel button {
+	line-height: 28dp;
+}
+
+.code {
+	color: #ffd51e;
+}
+
+.about {
+	min-height: 72dp;
+	margin: 6dp 0 0 0;
+}
+
+#panel #start {
+	display: inline-block;
+	width: 48%;
+	height: 44dp;
+	margin: 6dp 1% 0 0;
+	box-sizing: border-box;
+	border: 1dp #ffd51e;
+	border-radius: 0;
+	background-color: #ffd51e;
+	color: #081724;
+	font-size: 18dp;
+	font-weight: bold;
+	line-height: 41dp;
+	text-align: center;
+}
+
+#panel #back {
+	height: 44dp;
+	margin-top: 6dp;
+	line-height: 41dp;
+}
+
+#panel #start:focus {
+	border: 2dp #72c7ff;
+	background-color: #153653;
+	color: #ffe64a;
+}
+
+#panel #prompts {
+	margin-top: 10dp;
+	padding-top: 6dp;
+}

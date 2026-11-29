@@ -67,3 +67,7 @@
 
 /* The options' key hints keep to one line, squeezed into their room when long (common/fit_text.lua). */
 #options-hints-row { display: inline-block; white-space: nowrap; }
+
+/* A partner the chart has no cell for is named under the chart, where the prompts were (logic.lua: refresh_chart). */
+#chart-partner-note { position: absolute; top: 510dp; left: 270dp; right: 12dp; height: 36dp; font-size: 22dp; line-height: 36dp; white-space: nowrap; overflow: hidden; }
+#chart-partner-note.hidden, #player-chart.partner-outside #chart-prompts { display: none; }

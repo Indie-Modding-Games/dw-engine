@@ -158,6 +158,8 @@
       {"name": "player.chart.detail.paths_ready", "kind": "setting", "value": "boolean", "summary": "The cells' from and to lists are published."},
       {"name": "player.chart.raised", "kind": "setting", "value": "text", "summary": "The cells raised so far, as a list of numbers."},
       {"name": "player.chart.mega", "kind": "setting", "value": "text", "summary": "The species of the Mega step, separated by commas."},
+      {"name": "player.chart.partner", "kind": "setting", "value": "number", "summary": "The partner's species number, -1 for none."},
+      {"name": "player.chart.partner_name", "kind": "setting", "value": "text", "summary": "The partner's species name."},
       {"name": "player.chart.preview", "kind": "setting", "value": "boolean", "summary": "Opens the player page on the chart (previews)."},
       {"name": "player.city.species", "kind": "setting", "value": "text", "summary": "The city's residents, as a list."},
       {"name": "player.city.levels", "kind": "setting", "value": "text", "summary": "The residents' levels, as a list."},

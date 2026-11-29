@@ -20,3 +20,13 @@
 #presets {
 	margin-bottom: 2dp;
 }
+
+/* The run code and the description on the rows' own line height, and room for three lines of description, so the rows
+   under it keep their place from one row to the next. */
+.code, .about {
+	line-height: 30dp;
+}
+
+.about {
+	min-height: 90dp;
+}

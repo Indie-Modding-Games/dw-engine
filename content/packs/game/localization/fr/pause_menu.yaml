@@ -99,6 +99,7 @@ title.tools: "Outils du moteur"
 chart_select: "Choisir"
 
 chart_tree: "Arbre"
+chart_partner_outside: "{name} n'a pas de place dans cet arbre."
 chart_level.1: "Bébé"
 chart_level.2: "Apprenti"
 chart_level.3: "Novice"

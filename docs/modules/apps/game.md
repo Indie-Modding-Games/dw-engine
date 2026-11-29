@@ -2182,6 +2182,11 @@ the detail work the same on all pages. The wheel reaches Lua with `event.wheel`
 ([editing menus](../../guides/edit-menus.md)). Without Mega species and with everything in its grid (the original's rules)
 there is no Mega box, nor arrows, nor page 2, and the tree is the original's pixel for pixel.
 
+The tree opens on the page of the partner's cell with the cursor on it (`player.chart.partner`, its species number,
+-1 for none), and the partner always counts as known, so a randomized starter is marked from day 0. A partner the
+tree has no cell for is named under it, where the prompts go («{name} has no place in this chart.»,
+`pause_menu.chart_partner_outside`, `#chart-partner-note`), and the tree opens on page 1.
+
 Off, the tree is the original's and its names those of [decision 4 of the glossary](../../guides/spanish-glossary.md);
 level 5 is called "Ultra" in Spanish in the tree too (before "Definitivo").
 

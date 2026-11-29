@@ -2197,6 +2197,12 @@ el detalle funcionan igual en todas las páginas. La rueda llega a Lua con `even
 ([editar menús](../../guides/edit-menus.md)). Sin especies Mega y con todo en su rejilla (las reglas del original)
 no hay caja Mega, ni flechas, ni página 2, y el árbol es el del original píxel a píxel.
 
+El árbol se abre en la página de la celda del compañero con el cursor sobre ella (`player.chart.partner`, su número de
+especie, -1 si no hay), y el compañero siempre cuenta como conocido, así que un compañero inicial aleatorio se marca
+desde el día 0. Un compañero sin celda en el árbol se nombra debajo, donde van los avisos de botones («{name} no
+tiene lugar en este árbol.», `pause_menu.chart_partner_outside`, `#chart-partner-note`), y el árbol se abre en la
+página 1.
+
 Apagado, el árbol es el del original y sus nombres los de la [decisión 4 del glosario](../../guides/spanish-glossary.md);
 el nivel 5 se llama «Ultra» también en el árbol (antes «Definitivo»).
 

@@ -99,6 +99,7 @@ title.tools: "エンジンツール"
 chart_select: "選ぶ"
 
 chart_tree: "ツリー"
+chart_partner_outside: "{name}はこのツリーに載っていない。"
 chart_level.1: "フレッシュ"
 chart_level.2: "見習い"
 chart_level.3: "ルーキー"
