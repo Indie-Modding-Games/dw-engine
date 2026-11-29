@@ -38,7 +38,10 @@ usuario extrajo de su disco: en git solo están las recetas, `animations/partner
   modelo → hueso del donante, o `same` si la jerarquía es la misma). Cada hueso gira, en el espacio del modelo, lo que
   gira el del donante respecto a su reposo, así que da igual que los huesos de los dos apunten a otro lado en reposo;
   los que el mapa deja fuera se quedan en reposo bajo su padre. El sube y baja de la cadera se escala con la altura de
-  la cadera de cada modelo.
+  la cadera de cada modelo. Con el mismo esqueleto (`same`) cada hueso toma además las claves de escala del donante
+  respecto a su reposo (el estirar y encoger de un salto, una pieza que un clip esconde a tamaño 0); con otro esqueleto
+  los huesos conservan su tamaño de reposo. Un clip procedural conserva los tamaños de la espera propia del modelo de la
+  que parte.
 - **Procedural** (`mode: procedural`): para el modelo sin donante que se le parezca, el clip es su propia espera
   (clip 0) más un movimiento (`breathe`, `stride`, `bounce`, `shake`, `nod`, `lie`, `squat`, `droop`, `guard`,
   `recoil`, `fall`, `rise`, `lunge`) sobre los grupos de huesos de la receta (`groups`: cuerpo, cabeza, brazos,

@@ -39,7 +39,9 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
   bone → donor bone, or `same` if the hierarchy is the same). Each bone rotates, in model space, what the donor's
   rotates relative to its rest, so it does not matter that the bones of the two point elsewhere at rest;
   the ones the map leaves out stay at rest under their parent. The hip's up and down is scaled with the height of
-  each model's hip.
+  each model's hip. On the same skeleton (`same`) each bone also takes the donor's scale keys relative to its rest
+  (the squash and stretch of a jump, a part a clip hides at size 0); on another skeleton the bones keep their own
+  rest size. A procedural clip keeps the sizes of the model's own idle it starts from.
 - **Procedural** (`mode: procedural`): for the model with no donor that resembles it, the clip is its own idle
   (clip 0) plus a motion (`breathe`, `stride`, `bounce`, `shake`, `nod`, `lie`, `squat`, `droop`, `guard`,
   `recoil`, `fall`, `rise`, `lunge`) on the bone groups of the recipe (`groups`: body, head, arms,
