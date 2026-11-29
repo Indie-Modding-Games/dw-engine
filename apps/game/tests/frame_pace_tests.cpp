@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <optional>
 #include <random>
+#include <span>
 #include <vector>
 
 #include "common.hpp"
@@ -22,7 +23,6 @@
 namespace {
 
 using dwe::app::MaxFrameSeconds;
-using dwe::app::MaxTicksPerFrame;
 using dwe::app::TickSeconds;
 
 // One joint and a 20-tick clip that does not repeat: the player's time is the sum of what it ran.
@@ -57,7 +57,7 @@ struct Paced {
 // As game.cpp: the frame's real time becomes fixed ticks, each tick advances the game clock by a
 // tick, and the drawing (the clips) moves on by the time the step took in.
 Paced runLoop(const std::vector<double>& frames) {
-  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds};
   dwe::ruleset::GameClock clock{dwe::ruleset::ClockRules{}};
   const std::int64_t clockStart = clock.elapsedFrames();
   const dwe::assets::ModelData model = oneJointModel();
@@ -129,8 +129,7 @@ TEST_CASE("after a stall the clips stand where the logic does, not ahead of it")
   const Paced paced = runLoop(frames);
   const double logicSeconds = static_cast<double>(paced.ticks) * TickSeconds;
   CHECK(paced.clipSeconds == doctest::Approx(logicSeconds + (paced.alpha * TickSeconds)));
-  CHECK(paced.clipSeconds > 2.0 + (MaxTicksPerFrame * TickSeconds) - 0.002);
-  CHECK(paced.clipSeconds < 2.0 + ((MaxTicksPerFrame + 1) * TickSeconds) + 0.002);
+  CHECK(paced.clipSeconds == doctest::Approx(2.0 + MaxFrameSeconds).epsilon(0.001));
   CHECK(paced.clockFrames == doctest::Approx(logicSeconds * 20.0).epsilon(0.001));
 }
 
@@ -141,7 +140,7 @@ TEST_CASE("a clip with broken timing cannot change the tick rate") {
   dwe::assets::ModelData model = oneJointModel();
   model.clips.front().repeat = dwe::assets::ClipRepeat{.start = 0.5F, .end = 0.5F, .gap = 0.0F};
   CHECK(dwe::animation::repairClipTiming(model).size() == 1);
-  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds};
   dwe::animation::AnimationPlayer player{model};
   REQUIRE(player.play(0U, 0.0F, 1e9F));
   std::int64_t ticks = 0;
@@ -154,20 +153,65 @@ TEST_CASE("a clip with broken timing cannot change the tick rate") {
   CHECK(player.time() <= dwe::animation::MaxClipSpeed * Seconds * 1.0001);
 }
 
-TEST_CASE("ticks that cost more than their time slow the game down evenly, without bursts") {
-  // A scene whose every tick takes 1.5 ticks of real time: each frame runs at most
-  // MaxTicksPerFrame ticks, so the frames settle instead of growing to the long-frame cap.
-  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
-  constexpr double DisplaySeconds = 1.0 / 60.0;
-  constexpr double TickCost = 1.5 * TickSeconds;
-  double frame = DisplaySeconds;
-  double longest = 0.0;
-  for (int n = 0; n < 60 * 30; ++n) {
+namespace {
+
+// A loop whose frames take renderSeconds to draw plus the cost of the ticks they run, as the
+// game reports it to the step after the ticks.
+struct Simulated {
+  std::vector<int> ticks;
+  std::vector<double> frames;
+  int spiralChanges = 0;
+};
+
+Simulated simulate(double renderSeconds, const std::vector<double>& tickCosts, int count) {
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds};
+  Simulated out;
+  double frame = renderSeconds;
+  bool spiralling = false;
+  for (int n = 0; n < count; ++n) {
     const int ticks = step.advance(frame);
-    CHECK(ticks <= MaxTicksPerFrame);
-    frame = DisplaySeconds + (ticks * TickCost);
-    longest = std::max(longest, frame);
+    const double cost = tickCosts[static_cast<std::size_t>(n) % tickCosts.size()];
+    step.logicTook(ticks * cost, ticks);
+    out.spiralChanges += step.spiralling() != spiralling ? 1 : 0;
+    spiralling = step.spiralling();
+    frame = renderSeconds + (ticks * cost);
+    out.ticks.push_back(ticks);
+    out.frames.push_back(frame);
   }
-  CHECK(longest <= DisplaySeconds + (MaxTicksPerFrame * TickCost) + 1e-9);
-  CHECK(longest < MaxFrameSeconds);
+  return out;
+}
+
+} // namespace
+
+TEST_CASE("cheap ticks keep real time on a slow display: 8 images a second still run 60 ticks") {
+  const Simulated run = simulate(1.0 / 8.0, {0.0005}, 8 * 30);
+  double seconds = 0.0;
+  int ticks = 0;
+  for (std::size_t n = 0; n + 1 < run.frames.size(); ++n) {
+    seconds += run.frames[n];
+    ticks += run.ticks[n + 1];
+  }
+  CHECK(ticks / seconds == doctest::Approx(60.0).epsilon(0.01));
+  CHECK(run.spiralChanges == 0);
+}
+
+TEST_CASE("ticks that cost more than their time are dropped instead of feeding longer frames") {
+  constexpr double TickCost = 1.5 * TickSeconds;
+  const Simulated run = simulate(TickSeconds, {TickCost}, 60 * 30);
+  CHECK(run.spiralChanges == 1);
+  const double longest = *std::ranges::max_element(run.frames);
+  CHECK(longest <= TickSeconds + (2 * TickCost) + 1e-9);
+  CHECK(longest < MaxFrameSeconds / 2);
+}
+
+TEST_CASE("the pace settles: expensive ticks run the same count every frame") {
+  const Simulated run = simulate(TickSeconds, {2.0 * TickSeconds}, 60 * 10);
+  const std::span<const int> settled = std::span{run.ticks}.subspan(60);
+  const auto [fewest, most] = std::ranges::minmax(settled);
+  CHECK(most - fewest <= 1);
+}
+
+TEST_CASE("a cost that wavers around a tick does not switch dropping on and off") {
+  const Simulated run = simulate(TickSeconds, {0.8 * TickSeconds, 1.25 * TickSeconds}, 60 * 30);
+  CHECK(run.spiralChanges <= 1);
 }

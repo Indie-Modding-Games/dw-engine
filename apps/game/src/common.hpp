@@ -16,10 +16,6 @@ inline constexpr double TickSeconds = 1.0 / 60.0;
 // A longer frame (a stall, a breakpoint) runs at most this much logic, so the game slows down
 // instead of spiralling.
 inline constexpr double MaxFrameSeconds = 0.25;
-// And at most this many ticks (a tenth of a second): ticks that cost more than their time, on a
-// slow machine or a heavy scene, slow the game down evenly instead of running in bursts that make
-// the next frames longer still.
-inline constexpr int MaxTicksPerFrame = 6;
 // The pause menu, and the title screen's menu (R3.9).
 inline constexpr std::string_view MenuDocument = "pause_menu";
 inline constexpr std::string_view MainMenuDocument = "main_menu";

@@ -517,6 +517,7 @@ public:
     seconds_.at(phase) = now - last_;
     last_ = now;
   }
+  [[nodiscard]] double seconds(Phase phase) const { return seconds_.at(phase); }
   [[nodiscard]] std::string text() const {
     return std::format("ticks {:.1f} ms, update {:.1f} ms, ui {:.1f} ms, render {:.1f} ms",
                        seconds_.at(Ticks) * 1000.0, seconds_.at(Update) * 1000.0,
@@ -1439,7 +1440,7 @@ int runGame(const Options& requested) {
       .saves = options.saves,
   };
 
-  core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
+  core::FixedStep step{TickSeconds, MaxFrameSeconds};
   FpsCounter fps;
   MouseSteering mouse;
   std::vector<platform::Event> events;
@@ -2698,6 +2699,7 @@ int runGame(const Options& requested) {
       ++ticksRun;
     }
     phases.mark(FramePhases::Ticks, platform->nowSeconds());
+    step.logicTook(phases.seconds(FramePhases::Ticks), ticks / ticksPerTick);
     if (control) {
       control->afterFrame(ticksRun);
       for (const ControlReply& reply : control->takeReplies()) {

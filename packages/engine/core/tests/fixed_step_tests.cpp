@@ -59,28 +59,54 @@ TEST_CASE("the time taken in is the frame's, capped as the ticks are") {
   CHECK(step.takenSeconds() == doctest::Approx(0.0));
 }
 
-TEST_CASE("a frame runs at most maxTicks ticks and drops the rest") {
-  FixedStep step{0.01, 0.25, 4};
-  CHECK(step.advance(0.105) == 4);
-  CHECK(step.droppedTicks() == 6);
-  CHECK(step.alpha() == doctest::Approx(0.5));
-  CHECK(step.takenSeconds() == doctest::Approx(0.045));
-  CHECK(step.advance(0.01) == 1);
+TEST_CASE("cheap ticks all run, however slow the frames") {
+  FixedStep step{0.01, 0.25};
+  for (int n = 0; n < 10; ++n) {
+    step.logicTook(0.0005, 1);
+  }
+  CHECK(step.advance(0.2) == 20);
   CHECK(step.droppedTicks() == 0);
-  CHECK(step.takenSeconds() == doctest::Approx(0.01));
+  CHECK_FALSE(step.spiralling());
 }
 
-TEST_CASE("ticks that cost more than their time do not feed longer frames") {
-  // Each tick takes twice its own time: without a cap every frame would run more ticks than the
-  // last, up to the long frame's cap.
-  constexpr double Tick = 1.0 / 60.0;
-  constexpr int MaxTicks = 4;
-  FixedStep step{Tick, 0.25, MaxTicks};
-  double frame = Tick;
-  for (int n = 0; n < 600; ++n) {
-    const int ticks = step.advance(frame);
-    CHECK(ticks <= MaxTicks);
-    frame = Tick + (ticks * 2.0 * Tick);
+TEST_CASE("ticks that cost more than their time run only what fits in half the frame") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(0.04, 2);
+  REQUIRE(step.spiralling());
+  CHECK(step.advance(0.105) == 2);
+  CHECK(step.droppedTicks() == 8);
+  CHECK(step.alpha() == doctest::Approx(0.5));
+  CHECK(step.takenSeconds() == doctest::Approx(0.025));
+  CHECK(step.advance(0.001) == 0);
+  CHECK(step.advance(0.01) == 1);
+}
+
+TEST_CASE("one slow tick drops nothing: the cost is smoothed") {
+  FixedStep step{0.01, 0.25};
+  for (int n = 0; n < 10; ++n) {
+    step.logicTook(0.001, 1);
   }
-  CHECK(frame <= Tick * (1 + (2 * MaxTicks)) + 1e-9);
+  step.logicTook(0.03, 1);
+  CHECK_FALSE(step.spiralling());
+}
+
+TEST_CASE("dropping stops only once the cost is well under a tick") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(0.012, 1);
+  REQUIRE(step.spiralling());
+  for (int n = 0; n < 20; ++n) {
+    step.logicTook(0.009, 1);
+  }
+  CHECK(step.spiralling());
+  for (int n = 0; n < 20; ++n) {
+    step.logicTook(0.005, 1);
+  }
+  CHECK_FALSE(step.spiralling());
+}
+
+TEST_CASE("a bad measurement is ignored") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(-1.0, 1);
+  step.logicTook(1.0, 0);
+  CHECK_FALSE(step.spiralling());
 }
