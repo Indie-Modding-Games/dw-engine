@@ -355,6 +355,42 @@ sequenceDiagram
 - Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al
   volver atrás, horas saltadas) y cuando queda retenido por un combate.
 
+### 7.6 Duelos amistosos (#458)
+
+Dos jugadores de la sesión enfrentan a sus compañeros, uno contra uno, sin nada en juego.
+
+- **Reto.** Junto a otro jugador o a su compañero (a 300 unidades como mucho, tres celdas de colisión) la
+  tecla de acción (Espacio, Enter, F o el botón izquierdo del ratón; el botón Sur del mando) abre un menú pequeño,
+  «Retar a duelo». El otro jugador recibe «X te reta a un duelo» con Aceptar y Rechazar; se rechaza solo a los 15 s. Quien
+  reta puede retirar el reto mientras espera.
+- **Quién puede batirse.** Los dos en el mapa del anfitrión; ninguno en un combate, un menú, un diálogo, una escena, un
+  script o un curso de entrenamiento; los dos compañeros despiertos y sin estar renaciendo. El juego de cada jugador
+  juzga su sueño, su renacer y sus pantallas (quien reta antes de pedirlo; el retado rechaza solo y dice por qué); el
+  anfitrión juzga dónde está cada uno, sus propios combates y los cursos del gimnasio. Quien reta recibe un motivo corto.
+  Cada jugador está en un duelo a la vez y solo un duelo combate a la vez, como el único combate del mapa.
+- **El combate.** El combate cooperativo compartido del anfitrión corre un versus entre los dos compañeros
+  (`VersusSetup::duel`): las órdenes y los remates normales, los objetos desactivados por el reloj del versus, sin
+  aliados ni enemigos del mapa. El `game::coop::DuelBroker` del anfitrión arbitra los retos; `BattleReferee::beginDuel`
+  empieza el combate y el rival manda a su compañero como lo hace un aliado. El anfitrión es quien empieza siempre que se
+  bate; entre dos invitados lo es quien retó.
+- **Final.** Un KO a 0 PV lo termina (sin cuenta atrás de muerte ni renacer); Huir se rinde y gana el otro; a los 90 s
+  gana la mayor proporción de PV y una proporción igual es empate. El HUD dice «¡Gana X!» o «¡Empate!». Quien deja la
+  sesión o el mapa a mitad de duelo lo pierde.
+- **Nada en juego.** El combate se salta el final de la sesión: PV, PM y estados quedan como antes, y nada cambia la vida,
+  la disciplina, la felicidad, el cansancio, el peso, los errores de cuidado, los bits, los objetos, las estadísticas, la
+  cuenta de combates ni los disparadores de evolución. Su `BattleEnd` no lleva botín.
+- **Los demás.** Los jugadores que no se baten siguen jugando; su vista oculta a los dos compañeros mientras dura el
+  duelo. Los NPC del mapa no huyen de él.
+- **El anfitrión mirando a dos invitados.** El juego del anfitrión corre el combate pero solo lo mira: un cartel «Duelo
+  entre X y Y» / «Mirando el duelo» en lugar de la tira de órdenes, y su propio compañero no se juega nada. Mientras
+  mira, al anfitrión no se le puede retar y no puede empezar nada (cuenta como en un combate).
+
+**Límites (v1).** El duelo corre en la `BattleScreen` del anfitrión, así que los dos duelistas deben estar en el mapa del
+anfitrión, y el anfitrión queda retenido en el combate mientras dos invitados se baten. Su tiempo de campo se detiene
+entonces como en cualquier combate; esa pausa no cuenta para la edad, la vida ni los temporizadores de cuidado de ningún
+compañero, y el duelo no añade ningún avance de reloj propio (la edad por compañero es de #459). Los duelos en cualquier
+mapa, sin retener al anfitrión, quedan como seguimiento del modo libre cooperativo (#450).
+
 ## 8. Mecánicas cooperativas (mejoras opcionales)
 
 Cada una es un interruptor en las opciones del cooperativo, desactivado en un jugador por construcción.

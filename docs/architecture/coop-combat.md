@@ -330,6 +330,40 @@ sequenceDiagram
 - A guest takes the world's time of day at once, with no fade, when its clock jumps to the world's (joining, going back,
   skipped hours) and when it is held for a battle.
 
+### 7.6 Friendly duels (#458)
+
+Two players of the session pit their partners against each other, one on one, with nothing at stake.
+
+- **Challenge.** Next to another player or its partner (at most 300 units, three collision cells) the action key
+  (Space, Enter, F or the left mouse button; the pad's South button) opens a small menu, «Challenge to a duel». The
+  other player gets «X challenges you to a duel» with Accept and Decline; it declines by itself after 15 s. The
+  challenger can withdraw the challenge while it waits.
+- **Who can duel.** Both on the host's map; neither in a battle, a menu, a dialog, a scene, a script or a training
+  course; both partners awake and not being reborn. Each player's own game judges its sleep, rebirth and screens (the
+  challenger before asking, the challenged one declines by itself and says why); the host judges where each one
+  stands, its own battles and the gym courses. The challenger gets a short reason. A player is in one duel at a time and
+  one duel fights at a time, as the map's one battle.
+- **The battle.** The host's shared co-op battle runs a versus between the two partners (`VersusSetup::duel`): the
+  normal commands and finishers, items disabled by the versus clock, no allies, no enemies of the map. The host's
+  `game::coop::DuelBroker` referees the challenges; `BattleReferee::beginDuel` starts the battle, and the rival commands
+  its partner as an ally does. The host is the starter whenever it duels; between two guests the challenger is.
+- **End.** A knockout at 0 HP ends it (no death countdown, no rebirth); Run gives up and the other wins; after 90 s the
+  higher HP share wins and an equal share is a draw. The HUD says «X wins!» or «It's a draw!». A player that leaves the
+  session or the map mid-duel loses it.
+- **Nothing at stake.** The battle skips the session's end: HP, MP and statuses are as before, and nothing changes
+  lifespan, discipline, happiness, tiredness, weight, care mistakes, bits, items, stats, the battle count or the
+  evolution triggers. Its `BattleEnd` carries no spoils.
+- **The others.** Players that do not duel keep playing; their view hides the two partners while the duel runs. The map's
+  NPCs do not flee from it.
+- **The host watching two guests.** The host's game runs the battle but only watches it: a banner «Duel between X and Y»
+  / «Watching the duel» in place of the command strip, and its own partner has nothing at stake. While it watches, the
+  host can't be challenged and can't start anything (it counts as in a battle).
+
+**Limits (v1).** The duel runs on the host's `BattleScreen`, so both duelists must stand on the host's map, and the host
+is held in the battle while two guests duel. Its field time holds then as in any battle; that pause counts toward no
+partner's age, lifespan or care timers, and the duel adds no ticking of its own (per-partner age belongs to #459).
+Duels on any map, without holding the host, are a follow-up for co-op free roam (#450).
+
 ## 8. Cooperative mechanics (optional improvements)
 
 Each one is a toggle in the co-op options, off in single player by construction.

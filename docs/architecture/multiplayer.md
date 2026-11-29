@@ -861,12 +861,17 @@ The battle messages (each guest's link carries its own):
 | Type | Name | Channel | Direction | Content |
 |---|---|---|---|---|
 | `0x64` | `BattleAsk` | reliable | client → host | The guest's ask number, map, the enemies' NPC slots, the fixed-fight and predefined flags, and its partner's fighter. |
-| `0x65` | `BattleBegin` | reliable | host → client | Battle number, starter, the ask it answers, map, the enemies' NPC slots, every fighter's species, fixed fight, the allies' players, whether it is a Folder battle and (protocol version 15) every fighter's four equipped move ids, the enemies' empty, which name the partners' orders on the guest's HUD. |
+| `0x65` | `BattleBegin` | reliable | host → client | Battle number, starter, the ask it answers, map, the enemies' NPC slots, every fighter's species, fixed fight, the allies' players, whether it is a Folder battle and (protocol version 15) every fighter's four equipped move ids, the enemies' empty, which name the partners' orders on the guest's HUD and (protocol version 17) a friendly duel's rival, whose partner is the starter's only enemy. |
 | `0x67` | `BattleRefused` | reliable | host → client | The ask number and why (busy, not here, failed, a partner is reborn). |
 | `0x68` | `BattleFrame` | unreliable | host → client | Battle and frame number, phase; for the guest's own partner (the fighting one for a helper) its current command, the strip, the bag, and (protocol version 15) its finisher gauge's progress and goal and, in a Folder battle, its plate (active order with phase and progress, commit, waiting orders with their targets, target, stance, defense bar and capacity, break seconds, the last order's notice); whether a finisher charges; every fighter's HP, MP, maxima, down, revive seconds and (protocol version 15) current order, stance, status and whether its HP bar shows and (protocol version 16) whether it ran off; the held figures; the items thrown; (protocol version 15) how the battle ended, once it has. |
 | `0x69` | `BattleAction` | reliable | client → host | A command, an order, a stance, a cheer, the end box's close, or an item thrown with the partner it flies to (fighter plus one, 0 for its own or the fighting one). |
 | `0x6B` | `BattleEnd` | reliable | host → client | Outcome, the NPCs that left the map, bits, and this guest's partner's spoils. |
 | `0x80` | `BattleOffer` | reliable | client → host | Whether the guest's partner can join the host's battles, and as what fighter; (protocol version 15) whether it dies or waits to be reborn. |
+| `0x81` | `DuelAsk` | reliable | client → host | (protocol version 17, #458) The player this one challenges to a friendly duel. |
+| `0x82` | `DuelAnswer` | reliable | client → host | The duel's number, whether the challenged player accepts and, for a no its game gave by itself, why (battling, busy, asleep, reborn). |
+| `0x83` | `DuelCancel` | reliable | client → host | The challenger calls its challenge off. |
+| `0x84` | `DuelState` | reliable | host → client | The duel's number, its two players, whether it is asked or fighting, and the seconds left to answer. |
+| `0x85` | `DuelClosed` | reliable | host → client | The duel's number, how it ended (won, draw, refused, expired, cancelled, left, failed, apart, battling, busy, asleep, reborn), the player it is about (the winner of a won one) and both players. |
 
 ### 6.2 Item trades (#360)
 
