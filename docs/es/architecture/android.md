@@ -30,7 +30,7 @@ La pantalla *Instalar desde el disco* es la de PC. Solo cambia cómo llega el ar
    La copia aparece como un paso de la misma barra de progreso.
 3. **Extraer.** Desde ahí es el flujo de PC sobre la copia: identificar, extraer, cocinar `base.pak`, los mismos
    errores (otra región, no es el juego, una imagen dañada) y los mismos resultados.
-4. **Limpiar.** Tras una instalación correcta se borra la copia: ocupa lo mismo que el disco. El registro de
+4. **Limpiar.** Al terminar la lectura, bien o mal, se borra la copia: ocupa lo mismo que el disco. El registro de
    instalación la sigue nombrando, así que cuando un `dwx` nuevo tiene que volver a leer el disco el launcher muestra
    el aviso de PC de que el disco se movió, y el jugador lo vuelve a elegir.
 

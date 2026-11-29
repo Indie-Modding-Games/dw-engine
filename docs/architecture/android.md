@@ -29,7 +29,7 @@ The *Install from disc* screen is the PC one. Only how the file arrives changes:
    shows as a step of the same progress bar.
 3. **Extract.** From there it is the PC flow on the copy: identify, extract, cook `base.pak`, the same errors (another
    region, not the game, a damaged image) and the same results.
-4. **Clean up.** After a good install the copy is deleted: it is as large as the disc. The install record still names
+4. **Clean up.** Once the read ends, well or not, the copy is deleted: it is as large as the disc. The install record still names
    it, so when a new `dwx` must read the disc again the launcher shows the PC notice that the disc moved, and the player
    picks it again.
 

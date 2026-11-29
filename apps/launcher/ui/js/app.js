@@ -3,7 +3,7 @@
 // register in. The settings view is settings.js; the add-on manager is addon-manager.js.
 import { initAddonManager, installAddonFrom, setAddonDragging, setSafeMode } from "./addon-manager.js";
 import { addonsView, initAddons, publishStatus, reloadAddons, setView } from "./addons.js";
-import { api, listen, onDragDrop, openUrl, pickDisc, pickFolder } from "./api.js";
+import { api, listen, onDragDrop, openUrl, pickDisc, pickDocuments, pickFolder } from "./api.js";
 import { emblem, GAMES } from "./art.js";
 import { $, add, ask, el, icon, reconcile, toast } from "./dom.js";
 import { dropOnImages, showImages } from "./custom-images.js";
@@ -106,6 +106,10 @@ function renderViews() {
   renderNewsPill();
 }
 
+// The launcher on Android (docs/architecture/android.md): no game downloads, no GPU checks, a
+// private and fixed data folder.
+const onAndroid = () => Boolean(state.status?.platform?.startsWith("android"));
+
 function dropzoneButton() {
   const button = el(
     "button",
@@ -153,6 +157,9 @@ function renderNotice() {
       el("button", { class: "button primary", type: "button", text: t("launcherRestart"), disabled: playing || Boolean(state.task), onclick: restartLauncher }),
       el("button", { class: "button", type: "button", text: t("launcherLater"), onclick: () => { state.launcherLater = true; renderAll(); } }),
     );
+  } else if (state.status.content_installed && state.status.game_available === false) {
+    title = t("unavailableTitle");
+    body = t("failure.game-unavailable");
   }
   notice.hidden = !title;
   if (!title) return;
@@ -194,7 +201,7 @@ async function enableCompatibility() {
 const compatButton = () => el("button", { class: "button primary", type: "button", text: t("req.vulkan12Enable"), onclick: enableCompatibility });
 
 async function checkRequirements(again = false) {
-  if (state.checkingSystem) return;
+  if (state.checkingSystem || onAndroid()) return;
   state.checkingSystem = true;
   renderAll();
   try {
@@ -494,6 +501,7 @@ function mainAction() {
     };
   }
   if (!s.game) return { label: t("btnInstall"), run: chooseDisc };
+  if (s.game_available === false) return { label: t("btnUnavailable"), disabled: true };
   return { label: t("btnPlay"), run: play };
 }
 
@@ -514,7 +522,7 @@ function renderActionBar() {
   }
 
   const task = state.task;
-  $("stopButton").hidden = !task || !["download", "extract", "convert", "identify", "unpack"].includes(task.task);
+  $("stopButton").hidden = !task || !["download", "copy", "extract", "convert", "identify", "unpack"].includes(task.task);
   renderPills();
 }
 
@@ -565,7 +573,7 @@ const MENU_ICONS = {
 function configureItems() {
   const s = state.status;
   const busy = Boolean(state.task);
-  return [
+  const items = [
     { id: "settings", label: t("cfg.settings"), run: () => openSettings("general") },
     {
       id: "reread", label: t("cfg.reread"), disabled: busy || !s.game || s.game_running,
@@ -574,6 +582,7 @@ function configureItems() {
     { id: "rollback", label: t("cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
     { id: "logs", label: t("cfg.logs"), run: () => settingCall(() => api.openLogs().then(api.status)) },
   ];
+  return onAndroid() ? items.filter((item) => item.id !== "rollback" && item.id !== "logs") : items;
 }
 
 function renderConfigureMenu(focus) {
@@ -827,6 +836,11 @@ async function convertLooseContent() {
 }
 
 async function chooseDisc() {
+  if (onAndroid()) {
+    const uris = await pickDocuments(t("pickTitle"));
+    if (uris.length) runTask(() => api.installDocuments(uris));
+    return;
+  }
   const f = state.status?.formats;
   const extensions = f ? [...f.images, ...f.archives] : ["cue", "bin", "iso", "zip", "7z"];
   const path = await pickDisc(t("pickTitle"), t("pickFilter"), extensions, t("pickAll"));
@@ -1076,8 +1090,8 @@ function registerBuiltIns() {
     const last = lastCheckLine(s);
     add(box,
       toggle("autoUpdates", t("s.updatesAuto"), t("s.updatesAutoHint"), s.check_updates, (on) => api.setCheckUpdates(on)),
-      toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)),
-      toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)),
+      onAndroid() ? null : toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)),
+      onAndroid() ? null : toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)),
       el("div", { class: "row between" }, el("label", { for: "updateChannel", class: "row-label" }, el("span", { text: t("s.channel") }), el("span", { class: "muted small", text: t("s.channelHint") })), channel),
       el(
         "div",
@@ -1108,8 +1122,8 @@ function registerBuiltIns() {
         ...fact(t("s.factExtractor"), String(s.game?.extractor_version ?? t("s.none"))),
         ...fact(t("s.factPlatform"), s.platform),
       ),
-      el("p", { text: s.has_previous ? t("s.rollbackBody") : t("s.rollbackNone") }),
-      s.has_previous
+      onAndroid() ? null : el("p", { text: s.has_previous ? t("s.rollbackBody") : t("s.rollbackNone") }),
+      s.has_previous && !onAndroid()
         ? el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("s.rollback"), disabled: Boolean(state.task), onclick: () => { $("settingsDialog").close(); runTask(() => api.rollbackGame()); } }))
         : null,
     );
@@ -1412,6 +1426,12 @@ async function start() {
   });
 
   await refresh();
+  if (onAndroid()) {
+    for (const id of ["data", "requirements", "launch", "logs"]) slots.unregister("settings", id);
+    slots.unregister("news", "launcher-update");
+    slots.unregister("sidebar", "images");
+    slots.renderAll(context());
+  }
   checkRequirements();
   try {
     await reloadAddons();

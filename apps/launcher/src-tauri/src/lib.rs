@@ -173,6 +173,7 @@ pub fn run() {
             commands::check_updates,
             commands::install_disc,
             commands::reextract,
+            commands::install_documents,
             commands::convert_content,
             commands::update_game,
             commands::rollback_game,

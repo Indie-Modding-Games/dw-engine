@@ -71,6 +71,8 @@ pub struct Status {
     signing_ready: bool,
     busy: bool,
     game_running: bool,
+    /// False on an Android device whose APK has no game yet (android.rs).
+    game_available: bool,
     formats: Formats,
     /// The main screen's links, built in (links.rs); none by default.
     links: Vec<crate::links::Link>,
@@ -153,6 +155,16 @@ fn data_folder(state: &AppState) -> PathBuf {
     state.settings.lock().unwrap().data_folder()
 }
 
+#[cfg(target_os = "android")]
+fn game_available() -> bool {
+    crate::android::game_available()
+}
+
+#[cfg(not(target_os = "android"))]
+fn game_available() -> bool {
+    true
+}
+
 fn status_of(app: &AppHandle, state: &AppState) -> Status {
     let settings = state.settings.lock().unwrap().clone();
     let data = settings.data_folder();
@@ -191,6 +203,7 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         signing_ready: public_key(app).is_some(),
         busy: state.busy.load(Ordering::SeqCst),
         game_running: state.game_running.load(Ordering::SeqCst),
+        game_available: game_available(),
         formats: Formats {
             images: &disc::IMAGE_EXTENSIONS,
             archives: &disc::ARCHIVE_EXTENSIONS,
@@ -341,6 +354,9 @@ async fn look_for_updates(app: &AppHandle, state: &AppState) -> Result<UpdateInf
         }
     }
     let game_update = updates::is_update(&release, game.as_ref());
+    // The APK carries the launcher and its dwx: there is nothing to download on Android.
+    #[cfg(target_os = "android")]
+    let (game_update, launcher_update) = (false, None::<String>);
     log_line!(
         "release {} ({} channel): game {} (update: {game_update}), launcher {launcher_update:?}",
         release.tag,
@@ -506,6 +522,44 @@ pub async fn reextract(app: AppHandle, state: State<'_, AppState>, path: Option<
     };
     install_from(&app, &state, &source).await?;
     Ok(status_of(&app, &state))
+}
+
+/// Android: the disc arrives as picked documents (content:// addresses). They are copied into the
+/// app's storage, read like a disc on PC, and the copy is deleted afterwards.
+#[tauri::command]
+pub async fn install_documents(app: AppHandle, state: State<'_, AppState>, uris: Vec<String>) -> Result<Status> {
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (app, state, uris);
+        Err(Failure::new(code::UNSUPPORTED_FORMAT, ""))
+    }
+    #[cfg(target_os = "android")]
+    {
+        let _busy = state.begin()?;
+        log_line!("the player picked {} documents", uris.len());
+        require_space(&state, system_check::INSTALL_BYTES)?;
+        emit(&app, "copy", Some(0.0), None, 0, 0);
+        let (handle, cancel, free) = (app.clone(), state.cancel.clone(), system_check::free_bytes(&data_folder(&state)));
+        let image = joined(
+            tauri::async_runtime::spawn_blocking(move || {
+                let shown = std::cell::Cell::new(-1i64);
+                crate::android::copy_disc(&handle, &uris, free, &cancel, |percent, done, total| {
+                    if percent as i64 != shown.get() {
+                        shown.set(percent as i64);
+                        emit(&handle, "copy", Some(percent), None, done, total);
+                    }
+                })
+            })
+            .await,
+        );
+        let result = match image {
+            Ok(image) => install_from(&app, &state, &image).await,
+            Err(failure) => Err(failure),
+        };
+        let _ = std::fs::remove_dir_all(crate::android::disc_dir());
+        result?;
+        Ok(status_of(&app, &state))
+    }
 }
 
 fn remembered_disc(state: &AppState) -> Result<PathBuf> {
