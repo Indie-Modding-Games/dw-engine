@@ -117,4 +117,4 @@ order: a small shim in `core`, as the engine has for floating-point `std::from_c
 |---|---|---|
 | ABI | `arm64-v8a`; `x86_64` for the emulator | Phones are 64-bit ARM; CI's emulator is x86_64 |
 | Minimum Android | API 29 (Android 10) | The rule that only the library folder may hold programs (W^X) is settled from API 29, and `posix_spawn` is in bionic from API 28 |
-| Target | API 36 | What the stores ask for new apps |
+| Target | API 37 | The newest, as the Tauri template sets it; the stores ask for at least 35 |

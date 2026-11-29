@@ -421,6 +421,7 @@ async fn download_game(app: &AppHandle, state: &AppState, release: &Release) -> 
 /// The game that reads the disc: the newest release's, downloaded first when the installed one is
 /// older (its dwx may carry a fix for reading discs), or the installed one when the newest cannot
 /// be reached.
+#[cfg_attr(target_os = "android", allow(unreachable_code, unused_variables))]
 async fn ensure_game(app: &AppHandle, state: &AppState) -> Result<Game> {
     #[cfg(target_os = "android")]
     return crate::android::bundled_game().ok_or_else(|| Failure::new(code::NO_GAME, ""));
@@ -701,6 +702,7 @@ pub fn open_driver_page(app: AppHandle, page: String) -> Result<()> {
 /// package's software driver when nothing else works; the manual modes in settings.rs skip that
 /// decision. Neither a failed probe nor a wrong detection refuses the start: the game writes the
 /// reason to its own log, whose end the launcher then shows.
+#[cfg_attr(target_os = "android", allow(unreachable_code, unused_variables))]
 #[tauri::command]
 pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
     if state.game_running.load(Ordering::SeqCst) {
@@ -820,6 +822,7 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
         app.state::<AppState>().game_running.store(false, Ordering::SeqCst);
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.show();
+            #[cfg(desktop)]
             let _ = window.unminimize();
             let _ = window.set_focus();
         }

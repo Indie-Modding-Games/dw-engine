@@ -47,6 +47,7 @@ pub const MAC_APP: &str = "dwe-game.app";
 
 /// A program of a game package: bin/<name> (bin/<name>.exe on Windows) or, in a macOS package,
 /// inside its application bundle, dwe-game.app/Contents/MacOS/<name>.
+#[cfg_attr(target_os = "android", allow(unreachable_code, unused_variables))]
 pub fn program_in(dir: &Path, name: &str, mac: bool) -> PathBuf {
     #[cfg(target_os = "android")]
     return crate::android::program(name);
@@ -132,6 +133,7 @@ impl GameStore {
 
     /// The game to run: the development override, else the current installed version (when its
     /// folder still has the game).
+    #[cfg_attr(target_os = "android", allow(unreachable_code, unused_variables))]
     pub fn current(&self) -> Option<Game> {
         #[cfg(target_os = "android")]
         return crate::android::bundled_game();

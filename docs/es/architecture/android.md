@@ -121,4 +121,4 @@ para Android contra el sysroot del NDK, como hace `scripts/package/macos_cross_l
 |---|---|---|
 | ABI | `arm64-v8a`; `x86_64` para el emulador | Los teléfonos son ARM de 64 bits; el emulador de la CI es x86_64 |
 | Android mínimo | API 29 (Android 10) | La regla de que solo la carpeta de bibliotecas puede tener programas (W^X) está asentada desde la API 29, y `posix_spawn` está en bionic desde la API 28 |
-| Objetivo | API 36 | Lo que piden las tiendas para apps nuevas |
+| Objetivo | API 37 | La más nueva, como la pone la plantilla de Tauri; las tiendas piden al menos la 35 |
