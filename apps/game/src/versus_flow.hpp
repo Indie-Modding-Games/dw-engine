@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -46,9 +47,10 @@ public:
   // A battle of the series starts: the view shows its fighters and readies the battle before its
   // first tick (session::VersusSeries::BattlePrep: the same on both machines).
   virtual void battleStarted(game::battle::Battle& battle) = 0;
-  // A battle frame played the ticks of `events` (none while the other machine is behind).
+  // A battle frame played these ticks, each with its events (none while the other machine is
+  // behind, several when it catches up).
   virtual void battleFrame(const game::battle::Battle& battle,
-                           const game::battle::BattleEvents& events) = 0;
+                           std::span<const game::battle::BattleEvents> ticks) = 0;
   // The series is over, failed or left: the battle it showed goes.
   virtual void battlesOver() = 0;
 

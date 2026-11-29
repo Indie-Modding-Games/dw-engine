@@ -259,6 +259,16 @@ are in [Sharpness](high-definition.md#sharpness)):
   outlines. The textures that are rewritten in game (`updateImage`, the faces) are doubled the same way. Changing the
   filter re-uploads each model's textures.
 
+## Checking a frame
+
+`render::compareFrames` (`frame_compare.hpp`) tells whether two captured frames show the same scene: `layout` is the
+mean color difference of a 32×18 grid of cells and `detail` the frame's fine detail (the mean difference between
+neighboring pixels) over the reference's. Another look (lighting, colors, filters, edge smoothing, render scale) keeps
+`layout` low and `detail` near 1; a frame turned into colored noise over the scene raises `detail` several times
+(5.4 in #462's capture), and a black or blank one lowers it. `framesAlike` passes with `layout` at most 0.08 and
+`detail` between 1/1.6 and 1.6. Autotests use it through `remember_frame` and `expect_frame`
+(`route-graphics-switch`).
+
 ## Models
 
 `render::ModelRenderer` uploads each `assets::ModelData` once and draws the instances sent to it each frame with their

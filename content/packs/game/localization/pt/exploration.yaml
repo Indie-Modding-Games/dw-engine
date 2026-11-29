@@ -5,3 +5,5 @@ stay: "Ficar aqui"
 previous: "Anterior"
 next: "Próximo"
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Os atalhos de exploração (dev) estão ligados. Desligue-os no menu de desenvolvedor (Ctrl+Shift+F9)."

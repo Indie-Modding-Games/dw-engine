@@ -14,10 +14,5 @@ new_game_species_slots: { gabu: 2 }
 # evolution.c: reincarnatePartner: the reborn partner equips only position 0 (moves[0] = 0x2E, the rest 0xFF) and keeps
 # the learned moves.
 reborn_slot: 0
-# Quirks of the original (true reproduces the original; another ruleset turns them off).
-quirks:
-  # utils2.c: unlearnMove (routine 47, lostAllLives) clears the move's bit with a 16-bit mask over a
-  # 32-bit word (andi 0xffff, xori 0xffff, and over lw/sw; measured in the original's code on 2026-11-07): with it
-  # the 16 high moves of the word go away; 0x30 clears the bit of 0x2C and 0x37 and 0x39 only that high half. false forgets
-  # only the chosen move.
-  forget_mask_16_bits: true
+# utils2.c: unlearnMove (routine 47, lostAllLives) clears the move's bit with a 16-bit mask over a 32-bit word, so the
+# original also forgets the word's 16 high moves (measured on 2026-11-07). dwe forgets only the chosen move.

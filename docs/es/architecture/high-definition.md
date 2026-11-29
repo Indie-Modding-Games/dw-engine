@@ -44,7 +44,8 @@ flowchart LR
   partida y desde el título, y se aplican al instante. Se guardan en los ajustes del usuario.
 - `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled` cambia los tres últimos para una
   ejecución (`graphics_options.hpp`); la consola y las rutas tienen `hd_scenery("on"|"off")`,
-  `scenery_quality("smooth")`, `antialiasing("off")` y `texture_filter("nearest")`.
+  `scenery_quality("smooth")`, `antialiasing("off")`, `texture_filter("nearest")`, `render_scale("75")` y
+  `graphics_preset("performance"|"balanced"|"quality")`.
 - `texture_filter` llega a todos los modelos: el campo y el combate, y las figuras 3D de los menús. Con `upscaled`, un
   modelo que se carga con el juego en marcha recibe sus texturas de un hilo propio (`TextureUpscaleJob`) y se dibuja con
   las normales hasta que están listas, así que ningún fotograma lo espera.

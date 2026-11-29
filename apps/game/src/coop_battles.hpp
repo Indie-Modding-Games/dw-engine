@@ -10,6 +10,8 @@
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <glm/vec2.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -21,6 +23,8 @@
 #include <vector>
 
 #include "battle_screen.hpp"
+#include "coop_battle_cues.hpp"
+#include "coop_battle_effects.hpp"
 #include "coop_battle_view.hpp"
 #include "coop_hud.hpp"
 #include "field_scene.hpp"
@@ -54,6 +58,20 @@ inline constexpr std::string_view CoopBattleRevisionSetting = "coop_battle.revis
 [[nodiscard]] game::battle::BattleResult resultOf(const game::coop::BattleSpoils& spoils,
                                                   game::coop::BattleOutcome outcome,
                                                   std::string partnerSpecies);
+
+// Where a guest stands when the host's battle begins.
+struct BattleWatch {
+  bool ownBattle = false;
+  bool sameMap = false;
+  bool mapChanging = false;
+  bool soloBattle = false;
+  bool asleep = false;
+};
+// Whether that guest shows the battle: its own always; another one only on its map, out of its
+// own solo battle and awake (#448).
+[[nodiscard]] constexpr bool watchesBattle(const BattleWatch& at) {
+  return at.ownBattle || (at.sameMap && !at.mapChanging && !at.soloBattle && !at.asleep);
+}
 
 // The co-op battles of a played game (docs/architecture/multiplayer.md, §6 decision 3;
 // coop-combat.md): the shared world runs one battle at a time on the host's game. The partner of
@@ -101,6 +119,22 @@ public:
   // No game is played any more: everything goes.
   void reset();
   [[nodiscard]] std::vector<game::coop::PlayerId> fighting() const { return mirror_.fighting(); }
+  // Friendly duels (coop_duels.hpp; coop-combat.md, "Friendly duels"). The host: starts duel
+  // `duel`'s battle with both partners where they stand (false when it cannot), gives it up for a
+  // player that left, and tells once how it ended (no winner: a draw; failed: it never ran).
+  bool startDuel(PlaySession& play, const game::coop::DuelState& duel);
+  void concedeDuel(PlaySession& play, game::coop::PlayerId player);
+  struct DuelEnded {
+    std::uint32_t duel = 0;
+    std::optional<game::coop::PlayerId> winner;
+    bool failed = false;
+  };
+  [[nodiscard]] std::optional<DuelEnded> takeDuelEnded() {
+    return std::exchange(duelEnded_, std::nullopt);
+  }
+  // A guest: the players of the host's duel whose partners this player does not draw (it plays
+  // on beside the duel), none while it fights it or none runs.
+  [[nodiscard]] std::vector<game::coop::PlayerId> hiddenPartners() const;
   // The notice for this player since the last call: its battle waits for a partner's rebirth.
   [[nodiscard]] std::optional<std::string_view> takeNotice() {
     return std::exchange(notice_, std::nullopt);
@@ -111,6 +145,9 @@ private:
   void answer(PlaySession& play, game::coop::PlayerId from, const game::coop::BattleAsk& ask);
   void apply(PlaySession& play, game::coop::PlayerId from, const game::coop::BattleAction& action);
   void endBattle(PlaySession& play);
+  void endDuel(PlaySession& play, game::coop::PlayerId starter, game::coop::PlayerId rival);
+  [[nodiscard]] static bool duelAllows(const BattleScreen& screen, game::coop::PlayerId from,
+                                       game::coop::BattleActionKind kind);
   void offerAllies(PlaySession& play);
   [[nodiscard]] bool partnersDying(const PlaySession& play) const;
   [[nodiscard]] std::vector<BattleScreen::CoopAlly> freeAllies(const PlaySession& play,
@@ -128,8 +165,11 @@ private:
   void applySpoils(PlaySession& play, const game::coop::BattleEnd& end);
   void showFrame(PlaySession& play);
   void stopShowing(PlaySession& play, const game::coop::BattleEnd& end);
-  void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame);
+  // The enemies the host's battle took off its map, while this player stands on that map.
+  void takeOffBeaten(PlaySession& play, const game::coop::BattleEnd& end);
+  void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
   void followThrows(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
+  void showStatuses(const game::coop::BattleFrame& frame);
   void stepThrowClips(PlaySession& play);
   void stopThrows(PlaySession& play);
   void lookBack(PlaySession& play);
@@ -170,6 +210,8 @@ private:
   bool watching_ = false;
   bool shownFixedFight_ = false;
   bool shownFolder_ = false;
+  // The map of the host's battle, watched or not.
+  std::string battleMap_;
   std::optional<std::uint32_t> shownFrame_;
   // The fighters as the last frame with them showed them (the end's frames have none).
   std::vector<game::coop::BattleFighterState> fighters_;
@@ -178,8 +220,12 @@ private:
   CoopThrowFollower throws_;
   CoopThrowPurse purse_;
   std::vector<game::coop::PlayerId> throwing_;
+  // The host's: what its battle's frames started; the guest's: the effects it plays of them.
+  CoopCueRecorder cues_;
+  CoopBattleEffects effects_;
   std::optional<game::battle::StatusVisuals> glows_;
   std::vector<FieldScene::StatusBody> glowBodies_;
+  CoopStatusFollower statuses_;
   std::vector<std::string> shownSpecies_;
   // The guest's actions from its document, sent on the next tick.
   std::vector<game::coop::BattleAction> actions_;
@@ -194,8 +240,12 @@ private:
   screens::PartnerBarsMotion hudBars_;
   std::optional<game::battle::Fighter> hudPartner_;
   std::vector<FoeHp> hudFoes_;
-  // Whether the helper's camera was turned to the battle.
-  bool cameraOnBattle_ = false;
+  // The background pixel this guest's camera shows while it follows the host's fight.
+  std::optional<glm::vec2> fightCamera_;
+  // The host's running duel and how its last one ended; a guest shows a duel's battle.
+  std::optional<std::uint32_t> duel_;
+  std::optional<DuelEnded> duelEnded_;
+  bool duelShown_ = false;
 };
 
 } // namespace dwe::app

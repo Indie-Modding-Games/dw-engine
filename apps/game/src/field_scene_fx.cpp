@@ -103,10 +103,20 @@ std::vector<ScenePrim> FieldScene::drawEffects() {
                  .glow = sceneImage(GlowImage),
                  .fighterParticles = stpSceneImage(EffectSheet, FighterParticlePalette)},
       .butterflyCentre = std::nullopt,
-      .battle = nullptr};
+      .battle = nullptr,
+      .progress = 1.0F};
+  const bool smooth = field_->smoothMotion() && drawAhead_.has_value();
+  if (smooth) {
+    view.progress = fieldEffects_.progress(*drawAhead_, field_->rules().transition.frameSeconds);
+  }
   if (fieldEffects_.hasButterfly() && partnerConditionPoint_ && !stage_.partnerHidden) {
     view.butterflyCentre =
         nodePoint(*partnerActor_, partnerConditionPoint_->first, partnerConditionPoint_->second);
+    // The partner as it is drawn gliding, not where its tick left it.
+    if (smooth && view.butterflyCentre) {
+      *view.butterflyCentre += drawnPose(partnerActor_->entity, drawAlpha_).position -
+                               heldPlace(*partnerActor_).position;
+    }
   }
   const FieldBattleParticles battle = battleParticles();
   if (hitParticles_) {

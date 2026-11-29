@@ -83,6 +83,8 @@ public:
   // Sleeps until its wake hour: the clock jumps there and the night is accounted (partner.c:
   // partnerTickSleep, sleepRegen, handleSleeping). Emits Slept, and NewDay if midnight passed.
   void sleep(ruleset::GameClock& clock, const SleepContext& context);
+  // A night cut short: takes back the part of its rest (HP, MP and tiredness) it did not sleep.
+  void loseRest(std::int32_t hp, std::int32_t mp, std::int32_t tiredness);
 
   // Goes at a toilet (handleToilet).
   void useToilet();
@@ -125,6 +127,9 @@ public:
   // A script's time skip (resting, waiting): the hours' effects on the care, before the session
   // moves the clock (partner_impl.c: skipHours).
   void skipHours(std::int32_t hours, const ruleset::GameClock& clock);
+  // Co-op: a world midnight at `clock`'s time that the partner was ahead of (a training course's
+  // hour already lived it) still starts its day, without the hour's accounting.
+  void startWorldDay(const ruleset::GameClock& clock);
 
   // The partner entered a map: the area effects count from 0 (setupPartnerOnWarp).
   void enterMap();

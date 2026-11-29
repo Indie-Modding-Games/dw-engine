@@ -190,7 +190,7 @@ especialidades del defensor (10 si la ranura está vacía), así que A / 30 es e
 Al fallar (`BTL_tickAttackHits`) **(comprobado)**:
 
 - Contra un ataque cuerpo a cuerpo, el defensor puede contraatacar si tiene la técnica de contraataque y al menos
-  165 de MP, con probabilidad velocidad / nivel %.
+  165 de MP, con probabilidad velocidad / nivel % (dwe quita el requisito de MP, #470).
 - Si no, bloquea: 3 fotogramas de invulnerabilidad, y un ataque cuerpo a cuerpo bloqueado aún hace entre el 10 y el
   30 % del daño.
 
@@ -345,6 +345,13 @@ Todas **(comprobado)** salvo donde se indica:
   tiempo máximo de combate.
 - El torneo (`src/std/`) y el modo versus (`src/vs/`) tienen copias casi iguales de esta lógica; no se han comparado
   en detalle **(suposición: pueden diferir)**.
+
+dwe corrige estas por defecto, sin opción (#470): el cansancio por MP roto, la enfermedad como acierto seguro, el
+Atacar y Moderado que desaparecen, el MP del contraataque, el bucle de poca vida, la puntuación de objetivo, la del
+enemigo más débil, la espera de la confusión, la lesión por cualquier golpe, el redondeo del MP y la falta de límite
+de tiempo ([módulo de combate](../modules/game/battle.md#paridad-con-el-original)). El retraso de órdenes
+descartado, el MP gratis de los enemigos de guion y la entrada de todos en los combates de guion siguen como en el
+original.
 
 ## Dónde está en el decomp
 

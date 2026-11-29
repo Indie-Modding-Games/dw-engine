@@ -133,6 +133,11 @@ Command stanceCommand(Stance stance) {
   return Command::Attack;
 }
 
+void folderStartStance(BattleContext& context, Stance stance, FighterId side) {
+  folderFighter(context, side).stance = stance;
+  context.state->commandsOf(side).current = stanceCommand(stance);
+}
+
 void folderSetStance(BattleContext& context, Stance stance, FighterId side) {
   FolderFighter& own = folderFighter(context, side);
   if (own.stance == stance) {

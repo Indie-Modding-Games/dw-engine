@@ -321,6 +321,9 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 - Se aplica igual que la dificultad existente (`RuleOptions` en `apps/game/src/rule_options.hpp`, cambios a través de
   `RulesetStore`), pero el escalado no es un cambio fijo: depende de `N`, así que se calcula en cada combate.
 - Con `N = 1` y sin ayudantes, todos los factores valen 100 sea cual sea el ajuste: el juego de un jugador nunca se toca.
+- La Dificultad de un jugador (`difficulty`: normal, fácil o difícil; [juego](../modules/apps/game.md#dificultad)) es un
+  ajuste aparte. Su Difícil escala primero las estadísticas de cada enemigo (`difficultyStats`), y los factores
+  cooperativos multiplican esa base; con `N = 1` solo cuenta la Dificultad. Solo cuentan los dos ajustes del anfitrión.
 
 ### 9.2 Datos
 

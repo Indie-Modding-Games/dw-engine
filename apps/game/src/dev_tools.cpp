@@ -16,6 +16,18 @@ constexpr std::string_view ArgumentClose = "\")";
 
 } // namespace
 
+bool developerMenuAsked(const input::InputState& input) {
+  return input.wasPressed("dev_menu") && input.isDown("dev_menu_ctrl") &&
+         input.isDown("dev_menu_shift");
+}
+
+bool DeveloperMenuChord::asked(const input::InputState& input, bool menuOpen) {
+  const bool ctrl = input.isDown("dev_menu_ctrl");
+  spent_ = ctrl && (spent_ || (wasOpen_ && !menuOpen));
+  wasOpen_ = menuOpen;
+  return !spent_ && developerMenuAsked(input);
+}
+
 bool devMenuLineAllowed(std::string_view line) {
   const std::size_t open = line.find(ArgumentOpen);
   if (open == std::string_view::npos || !line.ends_with(ArgumentClose)) {

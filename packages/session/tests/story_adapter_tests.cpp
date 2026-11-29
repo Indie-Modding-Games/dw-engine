@@ -16,6 +16,7 @@
 #include <format>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -109,6 +110,19 @@ TEST_CASE("without data/new_game_story a new game's story has only the first par
   const auto [session, story] = storySession(packs);
   CHECK(story->state().triggersSet() == 1);
   CHECK(isSet(*story, FirstRaisedTrigger + FirstPartnerNumber));
+}
+
+TEST_CASE("a new game raises a first partner numbered past the raised triggers") {
+  // A randomized starter can be any partner species, as one the original never raises (101).
+  constexpr std::int32_t PastTriggers = 101;
+  const std::string table = "digimon:\n" + digimonRow("agum", PastTriggers);
+  const TestPacks packs{{"data/digimon.yaml", table}};
+  const auto [session, story] = storySession(packs);
+  CHECK(story->raised(PastTriggers));
+  CHECK(story->raisedSpecies() == std::set<std::int32_t>{PastTriggers});
+  CHECK(story->state().triggersSet() == 0);
+  REQUIRE(story->startNewGame(*session).has_value());
+  CHECK(story->raised(PastTriggers));
 }
 
 TEST_CASE("the player page counts the medals the story's triggers hold") {

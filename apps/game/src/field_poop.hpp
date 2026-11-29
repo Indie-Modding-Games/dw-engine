@@ -3,6 +3,7 @@
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
+#include <dwe/session/poop_care_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
@@ -30,6 +31,8 @@ public:
   // A guest's piles are the host's: its partner's go to the host, an eat waits for its word.
   void setCoopGuest(bool guest) { coopGuest_ = guest; }
   [[nodiscard]] FieldPileShare& pileShare() { return share_; }
+  // The poop cleanup learns of each pile the partner leaves.
+  void setCare(session::PoopCareAdapter* care) { care_ = care; }
 
   // Keeps the pause menu shut during a scene; false for any other command.
   [[nodiscard]] bool handle(const ui::UiCommand& command) const;
@@ -62,6 +65,7 @@ private:
   game::partner::Tile pileTile_{};
   bool coopGuest_ = false;
   FieldPileShare share_;
+  session::PoopCareAdapter* care_ = nullptr;
   float eatWait_ = 0.0F;
 };
 

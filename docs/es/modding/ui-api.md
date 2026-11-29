@@ -67,6 +67,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9); la pantalla `coop_duel` de los duelos amistosos entre jugadores en cooperativo, con sus ajustes `coop_duel.*` y los comandos `coop_duel_challenge`, `coop_duel_answer` y `coop_duel_cancel`; el espacio `carer`: la bolsita, el aviso de la tecla y la puntuación de cuidador de la recogida de cacas en `carer.state()`, sus avisos en `carer.notice()`, `carer.achievements()` y `carer.legacy()`, los eventos `carer.changed` y `carer.notice`, y las pantallas `care_hud` y `care_achievements`; los avisos de la evolución: el documento `evolution_notice` con `evolution_notice.cancel`, `evolution_notice.fill` y `evolution_notice.life`; `partner.evolution.hours_left` y `partner.life_short` en la página del compañero; `evoreq.random` para la evolución elegible al azar; las opciones `hold_to_cancel_evolution`, `evolution_timer_info` y `random_eligible_evolution`; `hard` como valor de la opción `difficulty`; el ajuste `battle_start_stance` (la opción Postura inicial de la pestaña Juego), y `battle.command` aceptando una postura durante la entrada de un combate Folder; se quitan las opciones `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` y `art_fixes`: esos fallos del original se corrigen siempre |
 | 0.37.0 | `helper` en `battle.state()`: un invitado en cooperativo cuyo compañero no está en el combate, cuya tira indica su tecla de ánimo |
 | 0.36.0 | Cómo acabó el combate del anfitrión en el cuadro final de un invitado en cooperativo: `coop_battle.outcome` (victory, fled o defeat), que el titular de `coop_battle` nombra en vez de la invitación del combate |
 | 0.35.0 | El aliado al que vuela el próximo objeto de un invitado en cooperativo: `battle.ally.<n>.throw_target` y `throw_target` en `battle.allies()` (las skins iluminan su tarjeta con la clase `throw-target`), y `bag.throw_pick`, activo mientras la bolsa es la de combate de un invitado, cuyas Q y E lo eligen (la bolsa enseña esa pista) |
@@ -115,7 +116,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.32.0**.
+Versión de la API de la interfaz: **0.38.0**.
 
 ### `ui`
 
@@ -295,6 +296,8 @@ Versión de la API de la interfaz: **0.32.0**.
 | `player.chart.detail.paths_ready` | ajuste | sí/no | Las listas from y to de las casillas están publicadas. |
 | `player.chart.raised` | ajuste | texto | Las casillas criadas hasta ahora, como lista de números. |
 | `player.chart.mega` | ajuste | texto | Las especies del paso Mega, separadas por comas. |
+| `player.chart.partner` | ajuste | número | El número de especie del compañero, -1 si no hay. |
+| `player.chart.partner_name` | ajuste | texto | El nombre de la especie del compañero. |
 | `player.chart.preview` | ajuste | sí/no | Abre la página del jugador en la tabla (vistas previas). |
 | `player.city.species` | ajuste | texto | Los habitantes de la ciudad, como lista. |
 | `player.city.levels` | ajuste | texto | Los niveles de los habitantes, como lista. |
@@ -350,17 +353,13 @@ Versión de la API de la interfaz: **0.32.0**.
 | `enemy_hp_bars` | opción | sí/no | Barras de PV de los enemigos. |
 | `gym_sessions` | opción | número | Sesiones de gimnasio seguidas. |
 | `quick_battle_start` | opción | sí/no | Inicio rápido de combate. |
-| `difficulty` | opción | texto | Dificultad: normal o easy. |
+| `difficulty` | opción | texto | Dificultad: normal, easy o hard. |
 | `shop_job_mode` | opción | texto | Trabajo en la tienda del cañón: improved (mejorado) u original. |
+| `battle_start_stance` | opción | texto | La postura con la que el compañero empieza una batalla Folder: aggressive (agresiva), hold (mantener), distance (distancia) o guard (protegerse). |
 | `coop_difficulty` | opción | texto | Cómo escalan los enemigos en los combates cooperativos: off (desactivada), standard (estándar) o hard (difícil). |
 | `coop_open_to_join` | opción | sí/no | Si una partida cooperativa que aloja este jugador admite jugadores nuevos una vez en marcha. |
 | `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
 | `skip_evolution` | opción | sí/no | Saltar la escena de evolución. |
-| `choice_cancel_closes` | opción | sí/no | Cancelar cierra una elección. |
-| `fair_sickness_chance` | opción | sí/no | Probabilidad justa de enfermar. |
-| `fair_evolution_average` | opción | sí/no | Media justa de evolución. |
-| `fair_move_forgetting` | opción | sí/no | Olvido justo de técnicas. |
-| `fair_card_stock` | opción | sí/no | Existencias justas de cartas. |
 | `choose_egg_after_lives_lost` | opción | sí/no | Elegir el huevo al perder las vidas. |
 | `generous_talk` | opción | sí/no | Conversación generosa. |
 | `extra_toilets` | opción | sí/no | Baños extra. |
@@ -395,11 +394,8 @@ Versión de la API de la interfaz: **0.32.0**.
 | `danger_alert` | opción | sí/no | El aviso de peligro. |
 | `shop_job_bar` | opción | sí/no | La barra del trabajo en la tienda. |
 | `name_spacing` | opción | sí/no | Espaciado de los nombres. |
-| `free_exploration` | opción | sí/no | Exploración libre. |
 | `shop_extras` | opción | sí/no | Extras de las tiendas. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
-| `dev_tools` | opción | sí/no | Herramientas de desarrollo. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
 
 ### `ui_notice`
@@ -562,7 +558,6 @@ Versión de la API de la interfaz: **0.32.0**.
 | `language` | opción | texto | El idioma, para el texto que la página maqueta a mano. |
 | `status_extras` | opción | sí/no | Los extras de la página de estado. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
 
 ### `skin_picker`
 
@@ -829,7 +824,7 @@ Versión de la API de la interfaz: **0.32.0**.
 | `battle.shout.y` | ajuste | número | La línea del grito. |
 | `battle.shout.hop` | ajuste | número | El salto del grito. |
 | `battle.shout.scale` | ajuste | número | El tamaño del grito. |
-| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight. |
+| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle_bag_open` | comando | — | Abre la bolsa del jugador. Un addon, solo en la fase fight. |
 | `battle_bag_close` | comando | — | Cierra la bolsa del jugador y vuelve al combate. Un addon, solo con la bolsa abierta. |
 | `battle_charge` | comando | — | Una pulsación de la carga del golpe final. Un addon, solo en la fase fight. |
@@ -851,7 +846,7 @@ Versión de la API de la interfaz: **0.32.0**.
 | `battle.shout(): table?` | consulta | tabla | El grito del jugador (text_key, x, y, node_x, node_y, line, hop, scale), o nil. |
 | `battle.result(): table` | consulta | tabla | La caja del final: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames y wait_frames. |
 | `battle.match(): table` | consulta | tabla | Lo que un combate de copa enseña encima: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken y wipe. |
-| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight. |
+| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle.charge(): boolean, string?` | acción | sí/no | Una pulsación de la carga del golpe final; solo en la fase fight. |
 | `battle.open_bag(): boolean, string?` | acción | sí/no | Pide abrir la bolsa sobre el combate (la pantalla partner_menu); solo en la fase fight. |
 | `battle.close_bag(): boolean, string?` | acción | sí/no | Pide cerrar la bolsa y volver al combate. |

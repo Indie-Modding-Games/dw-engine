@@ -9,3 +9,5 @@ previous: "Anterior"
 next: "Siguiente"
 # {page} of {pages}.
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Los atajos de exploración (dev) están encendidos. Se apagan en el menú de desarrollo (Ctrl+Shift+F9)."

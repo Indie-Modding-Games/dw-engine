@@ -5,6 +5,7 @@
 #include <dwe/assets/map_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/math.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/field/partner_follow.hpp>
@@ -424,6 +425,10 @@ public:
   // entry; a trigger under the player fires only once stepped onto again.
   void setCollision(const assets::MapCollision& collision);
 
+  // The collision fixes of every map (collision_fixes.hpp), applied on each map entry and to a
+  // collision setCollision puts in place.
+  void setCollisionFixes(std::vector<CollisionFix> fixes);
+
   // Extra toilets (extra_toilets.hpp, an engine improvement, off by default): the list of every
   // map's, and whether they are on. While on, the free cells under the current map's booths are
   // solid and those in front of them take the toilet trigger (set on each map entry); turned off,
@@ -694,8 +699,10 @@ private:
   void placeOtherPlayersNearHost();
   [[nodiscard]] bool spotTaken(glm::vec3 spot, PlayerId self) const;
   [[nodiscard]] std::optional<glm::vec3> freeSpotNearHost(PlayerId self) const;
-  [[nodiscard]] bool playerTouchesOtherPlayer(scene::Entity entity, glm::vec3 from,
-                                              glm::vec2 step) const;
+  // In co-op the players and the other players' partners pass through each other (#438): a body
+  // stops only at its own partner.
+  [[nodiscard]] bool touchesOwnPartner(const PlayerRuntime& player, glm::vec3 from,
+                                       glm::vec2 step) const;
   void planPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,
                 glm::vec3 position, glm::vec3 target, bool allowTargetWarp = false);
   glm::vec2 followPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,
@@ -852,6 +859,7 @@ private:
   bool fieldRan_ = false;
   bool smoothMotion_ = true;
   bool generousTalk_ = false;
+  std::vector<CollisionFix> collisionFixes_;
   std::vector<ExtraToilet> extraToilets_;
   bool extraToiletsOn_ = false;
   // A cell an extra toilet of the current map took: solid under the booth, the toilet trigger in

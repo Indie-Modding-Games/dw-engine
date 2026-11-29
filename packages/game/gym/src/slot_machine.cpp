@@ -117,7 +117,7 @@ void SlotMachine::spinFrame(GymPorts& ports, bool confirm) {
       }
     }
     if (reel == pressed && confirm) {
-      chooseReelStop(reel, ports);
+      chooseReelStop(reel);
     }
     if (step(reel) >= rules_->cellPixels && stopSteps_.at(reel) <= 0 &&
         (reel < pressed || (reel == pressed && confirm))) {
@@ -169,7 +169,7 @@ void SlotMachine::scanFor(std::size_t reel, std::int32_t target) {
   target_.at(reel).reset();
 }
 
-void SlotMachine::chooseReelStop(std::size_t reel, GymPorts& ports) {
+void SlotMachine::chooseReelStop(std::size_t reel) {
   const std::int32_t jackpot = rules_->jackpotSymbol;
   const std::optional<std::int32_t>& first = target_.at(0);
   switch (reel) {
@@ -208,22 +208,15 @@ void SlotMachine::chooseReelStop(std::size_t reel, GymPorts& ports) {
     }
     break;
   default:
-    // The last reel: a near miss is pushed past the match on purpose, while the assist completes
-    // a pair it aimed at.
+    // The last reel stops where the player pressed, or the assist completes a pair it aimed at.
+    // The original pushed a near miss one or two cells past the match (docs/architecture/
+    // game-variants.md, «Original bugs»).
     switch (assist_) {
     case Assist::None:
-      if (first && first == target_.at(1) && *first == symbolAhead(reel, 1)) {
-        stopSteps_.at(reel) = ports.randomBelow(2) + 1;
-      }
       break;
     case Assist::Match:
-      if (!first || first != target_.at(1)) {
-        break;
-      }
-      if (*first != jackpot) {
+      if (first && first == target_.at(1) && *first != jackpot) {
         scanFor(reel, *first);
-      } else if (symbolAhead(reel, 1) == jackpot) {
-        stopSteps_.at(reel) = ports.randomBelow(2) + 1;
       }
       break;
     case Assist::Jackpot:

@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.37.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.38.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -535,7 +535,7 @@ function battle.result() end
 ---@return table
 function battle.match() end
 
---- Asks the partner to follow a command of the strip (its command); only in the fight phase.
+--- Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening.
 ---@param command integer
 ---@return boolean
 ---@return string?
@@ -779,6 +779,24 @@ function online.dismiss() end
 ---@return string?
 function online.set_sample(on) end
 
+carer = {}
+
+--- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision.
+---@return table?
+function carer.state() end
+
+--- The notice shown now, or nil: key, name_key, thing_key and number.
+---@return table?
+function carer.notice() end
+
+--- The achievements in order: id, name_key, description_key, held and partner.
+---@return table
+function carer.achievements() end
+
+--- The achievements earlier partners kept: species_key, life, id and name_key.
+---@return table
+function carer.legacy() end
+
 ---@alias UiEventName string
 ---| "story.changed" The box changed: it opened, grew, another page, the cursor.
 ---| "story.text" A new page appears.
@@ -809,3 +827,5 @@ function online.set_sample(on) end
 ---| "battle.match" What a cup battle shows on top changed.
 ---| "versus.changed" The versus changed.
 ---| "online.changed" The list, the room or the screens' state changed.
+---| "carer.changed" The score, the bag or the achievements changed.
+---| "carer.notice" A new notice is shown.

@@ -51,8 +51,10 @@ class InventoryAdapter;
 #include "death_scene.hpp"
 #include "dev_menu_screen.hpp"
 #include "egg_box_screen.hpp"
+#include "evolution_notice.hpp"
 #include "evolution_scene.hpp"
 #include "feed_scene.hpp"
+#include "field_care.hpp"
 #include "field_hud.hpp"
 #include "field_items_screen.hpp"
 #include "field_numbers.hpp"
@@ -139,16 +141,18 @@ inline constexpr std::string_view QuickBattleStartSetting = "quick_battle_start"
 // Skip the evolution (an engine improvement, off unless turned on; EvolutionScene::skip): confirm
 // or cancel ends the evolution's scene at once.
 inline constexpr std::string_view SkipEvolutionSetting = "skip_evolution";
-// A cancel closes a choice (an engine improvement, off unless turned on;
-// game::story::Dialogue::setCancelClosesChoice): a cancel in a script's choice that has no end
-// marker ends the script instead of running on into the first option.
-inline constexpr std::string_view ChoiceCancelClosesSetting = "choice_cancel_closes";
+// Hold to cancel the evolution (an engine improvement, on unless turned off; EvolutionScene::
+// holdCancel): holding cancel stops an evolution the hours chose; never in co-op.
+inline constexpr std::string_view HoldToCancelEvolutionSetting = "hold_to_cancel_evolution";
 // The generous talk range (an engine improvement, off unless turned on;
 // game::field::Field::setGenerousTalk): a confirm reaches characters and signs a little further.
 inline constexpr std::string_view GenerousTalkSetting = "generous_talk";
 // Extra toilets (an engine improvement, off unless turned on; game::field::ExtraToilet): the toilet
 // booths field/extra_toilets of the game pack lists stand on their maps.
 inline constexpr std::string_view ExtraToiletsSetting = "extra_toilets";
+// Poop cleanup (an engine improvement, on unless turned off; session::PoopCareAdapter): the bag
+// and scoop, the bins and the carer score.
+inline constexpr std::string_view PoopCleanupSetting = "poop_cleanup";
 // Angemon's event zone (an engine improvement, on unless turned off;
 // session::StoryImprovement::AngemonZone): once Angemon's light is freed, his event also starts on
 // the Ice Sanctuary ground floor's corridor, whatever way the player came in.
@@ -180,6 +184,11 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(const std::optional<std::string>& saved);
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
+// The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
+// aggressive, the default, hold, distance or guard; the saved one as the battles take it
+// (aggressive when not chosen or unknown).
+inline constexpr std::string_view BattleStartStanceSetting = "battle_start_stance";
+[[nodiscard]] game::battle::Stance startStanceOf(const std::optional<std::string>& saved);
 // The console's and the developer menu's warp("<map> [exit]"): the player goes to that map, at that
 // exit (0 when not given), as a script's map change takes him (FieldScene::startScriptedMapChange),
 // whatever the story. A debug aid.
@@ -311,9 +320,13 @@ public:
   void pressBattle(const input::InputState& input);
   // Batch training (gym_batch.hpp): the sessions a course the story starts runs in a row.
   void setGymSessions(int sessions) { gymScreen_.setSessions(sessions); }
+  void setGymGate(GymGate* gate) { gymScreen_.setGate(gate); }
   // Applies the play options of the user's settings (quick battle start, skip the evolution, a
   // cancel closes a choice and the rules' options: rule_options.hpp) after one of them changed.
   void applyPlayOptions();
+  // A co-op guest's own partner (#451): the egg choice after the last life follows the guest's
+  // variant, as in its own game, not the host's.
+  void followOwnVariant(const game::modes::GameMode* own);
   void changeBattleSystem(std::string_view name);
   // What the fight on screen asks of a quick battle's speed (battle_speed.hpp).
   [[nodiscard]] BattleSpeedMoment battleSpeedMoment() const {
@@ -489,9 +502,21 @@ public:
                                         const std::vector<std::int32_t>& npcs,
                                         session::VisitingPartner visitor, bool fixedFight,
                                         bool predefined);
+  // The host: a friendly duel (#458, play_session_duel.cpp): `rival`'s partner against this
+  // player's own, or against `visitor`'s when two guests duel, where they stand in this field.
+  // Nothing of it reaches the session (BattleScreen::duelRival).
+  struct DuelFighter {
+    game::field::PlayerId owner = 0;
+    session::VisitingPartner partner;
+  };
+  core::Result<void> startDuelBattle(std::optional<DuelFighter> visitor, DuelFighter rival);
   // The guest: the battles its story asks for go to the host (StorySceneGlue::handBattlesOver).
   void handBattlesToHost(bool on) { storyScenes_.handBattlesOver(on); }
   [[nodiscard]] bool partnerDying() const { return deathScene_.active(); }
+  // The death holds co-op battles on its map, but not while the player picks its egg (#451).
+  [[nodiscard]] bool partnerDeathHoldsBattles() const {
+    return deathScene_.active() && !eggBoxScreen_.open();
+  }
   // deathHoldsWakeMap: a co-op guest stays on its own wake map meanwhile.
   [[nodiscard]] bool ownDeathHoldsMap() const { return deathScene_.active() || deathScript_; }
   void holdCoopBattles(bool on) { storyScenes_.holdBattles(on); }
@@ -508,9 +533,14 @@ public:
   [[nodiscard]] session::VisitingPartner coopFighter() const;
   [[nodiscard]] std::optional<game::battle::Fighter> coopBattleFighter() const;
   [[nodiscard]] const game::battle::MoveCatalog* coopMoves() const;
+  // The guest: what its view of the host's battle plays the techniques' effects with.
+  [[nodiscard]] const assets::VirtualFileSystem* files() const { return context_.files; }
+  [[nodiscard]] game::story::SoundPort* coopSound();
+  [[nodiscard]] const game::battle::EffectRules* coopEffectRules() const;
   // The NPCs the other players' events hold here (coop_events.hpp): their contacts are dropped.
   void leaveNpcsBe(std::vector<std::int32_t> npcs) { npcsLeftBe_ = std::move(npcs); }
   [[nodiscard]] bool sleepWaitsForWorld() const { return sleepScreen_.waitsForWorld(); }
+  [[nodiscard]] bool asleep() const { return sleepScreen_.active(); }
   [[nodiscard]] std::optional<std::int32_t> eventNpc() const;
   [[nodiscard]] const std::string& modeId() const;
   // The co-op difficulty the battles this game runs scale their enemies by (coop_difficulty).
@@ -566,6 +596,9 @@ private:
   // Keeps a snapshot of the game while the field is free, every few seconds, for a bug report
   // made while it is not.
   void keepFieldSnapshot(double frameSeconds);
+  // The evolution notices for this frame: the cancel prompt and the short-life warning.
+  void publishEvolutionNotice(double frameSeconds);
+  [[nodiscard]] bool partnerLifeShort() const;
   // The sulking partner's butterfly (butterfly.c), shown or taken away.
   void showButterfly(bool partnerNormal, const session::GameSession& session);
   // The shop job's progress bar (shop_job_bar.hpp), published when what it shows changed.
@@ -664,6 +697,8 @@ private:
   MeritShopScreen meritShopScreen_;
   MoneyBoxScreen moneyBoxScreen_;
   FieldItemsScreen fieldItemsScreen_;
+  // The poop cleanup on the field; none without the session's poop care.
+  std::unique_ptr<FieldCare> fieldCare_;
   // The numbers over the partner the story's deal_damage shows on the field.
   std::optional<FieldNumbers> fieldNumbers_;
   AwardScreen awardScreen_;
@@ -682,6 +717,7 @@ private:
   // The play options (applyPlayOptions): skip the evolution's scene on confirm or cancel, and the
   // options that change the running game's rules.
   bool skipEvolution_ = false;
+  bool holdToCancelEvolution_ = true;
   game::battle::CoopLevel coopLevel_ = game::battle::CoopLevel::Standard;
   RuleOptions ruleOptions_;
   // What hud.minimap_allowed last said (minimap_setting.hpp: minimapAllowed); nothing before the
@@ -715,6 +751,12 @@ private:
   std::optional<MovieMoment> movieRequest_;
   // Built once the HUD's settings are in, before its document is shown.
   std::optional<SaveIndicator> saveIndicator_;
+  // The evolution notices (evolution_notice.hpp) and the timer info option, on unless turned off.
+  std::optional<EvolutionNotice> evolutionNotice_;
+  LifeWarning lifeWarning_;
+  bool evolutionTimerInfo_ = true;
+  std::optional<std::int64_t> lifeCheckedHour_;
+  bool lifeShort_ = false;
   // The last save of a free field (keepFieldSnapshot) and the real seconds since it was taken.
   std::optional<game::save::SaveFile> fieldSnapshot_;
   double snapshotSeconds_ = 0.0;

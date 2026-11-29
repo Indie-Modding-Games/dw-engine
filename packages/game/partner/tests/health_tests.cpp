@@ -19,21 +19,24 @@ using testing::Raising;
 } // namespace
 
 TEST_CASE(
-    "care.md sickness: ten sleepy hours start the sickness rolls; the original's chance wraps to a high one") {
+    "care.md sickness: ten sleepy hours start the sickness rolls; a full chance always hits") {
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
-  raising.edit([](PartnerState& state) { state.sleep.sleepyHoursForSickness = 10; });
-  // (1 - 10) × 5 + (0 - 50) = -95, kept in a byte: 161, more than any roll.
+  raising.edit([](PartnerState& state) {
+    state.sleep.sleepyHoursForSickness = 10;
+    state.health.sicknessTries = 39;
+  });
+  // (40 - 10) × 5 + (0 - 50) = 100.
   CHECK(has(raising.playHours(1), EventKind::GotSick));
   CHECK(raising.state().health.timesSick == 1);
-  CHECK(raising.state().health.sicknessTries == 1);
+  CHECK(raising.state().health.sicknessTries == 40);
   CHECK(raising.state().sleep.sleepyHoursForSickness == 0);
 }
 
-TEST_CASE("care.md sickness: without the quirk a negative chance never makes the partner sick") {
+TEST_CASE("care.md sickness: a negative chance never makes the partner sick") {
+  // The original keeps (1 - 10) × 5 + (0 - 50) = -95 in a byte, 161, and always hits.
   OriginalRuleset original;
-  original.set("care", "quirks.sickness_chance_wraps", "false");
   Raising raising(original.rules());
   raising.quiet();
   raising.edit([](PartnerState& state) { state.sleep.sleepyHoursForSickness = 10; });

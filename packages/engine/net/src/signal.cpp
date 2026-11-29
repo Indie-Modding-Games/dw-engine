@@ -421,6 +421,9 @@ void SignalClient::poll() {
   switch (socket_->state()) {
   case SocketState::Open:
     opened_ = true;
+    if (pendingSeats_) {
+      socket_->send(*std::exchange(pendingSeats_, std::nullopt));
+    }
     break;
   case SocketState::Connecting:
     break;
@@ -457,7 +460,13 @@ void SignalClient::tellSeats(const SeatsNotice& notice) {
     message["playing"] = true;
     message["open"] = notice.joinable;
   }
-  socket_->send(message.dump());
+  // A socket still connecting would drop it: it goes once the socket opens.
+  if (socket_->state() == SocketState::Open) {
+    pendingSeats_.reset();
+    socket_->send(message.dump());
+  } else {
+    pendingSeats_ = message.dump();
+  }
 }
 
 std::optional<std::string> SignalClient::receive() {

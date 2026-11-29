@@ -10,7 +10,9 @@
 #include <dwe/ruleset/ruleset.hpp>
 #include <dwe/ruleset/species_extra.hpp>
 #include <dwe/scene/components.hpp>
+#include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
+#include <dwe/screens/partner_status_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
@@ -436,6 +438,10 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   // Co-op (#357): a guest's chest or ground take waits for the host's word.
   play->fieldItemsScreen_.setCoop(start.coop(), start.coopGuest());
   play->fieldPoop_.setCoopGuest(start.coopGuest());
+  if (play->fieldCare_ != nullptr) {
+    play->game_.systems.poopCare->setCoop(start.coop());
+    play->fieldCare_->setCoopGuest(start.coopGuest() ? &play->fieldPoop_.pileShare() : nullptr);
+  }
   if (cleared) {
     // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
     core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
@@ -637,6 +643,16 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     game_.systems.cards->setDigimon(species_ ? &*species_ : nullptr);
   }
   storyScenes_.attachSaveMachine(&saveMachine_);
+  if (game_.systems.poopCare != nullptr && game_.systems.poop != nullptr) {
+    fieldCare_ = std::make_unique<FieldCare>(session, *game_.systems.poopCare, *game_.systems.poop,
+                                             *context.ui, session.sound());
+    fieldCare_->loadBins(*context.files);
+    fieldCare_->setNames(species_ ? &*species_ : nullptr, &game_.systems.inventory->items());
+    if (const auto& rules = game_.systems.fieldItems->rules(); rules) {
+      fieldCare_->setPickup(rules->pickupPlayerClip, rules->pickupSound);
+    }
+    fieldPoop_.setCare(game_.systems.poopCare);
+  }
   if (auto newGameScene = loadNewGameSceneRules(*context.files, session.rules().current().id())) {
     namingBox_ = std::make_unique<NamingBox>(*context.ui, std::move(newGameScene->naming),
                                              newGameScene->sounds);
@@ -779,6 +795,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   // The save indicator's document goes up before the HUD's, which takes the focus.
   saveIndicator_.emplace(*context_.ui, game_.session->savesWritten(),
                          context.userSettings->saveNotice.value_or(true));
+  evolutionNotice_.emplace(*context_.ui);
   // The autosave, on unless turned off.
   const bool autosave = context.userSettings->autosave.value_or(true);
   game_.session->setAutosaveEnabled(autosave);
@@ -858,8 +875,12 @@ bool PlaySession::holdsMenu() const {
 void PlaySession::pressStory(const PlayerCommands& commands,
                              const input::InputState& pointerInput) {
   const StoryButtons& story = commands.story;
-  // Skip the evolution (an engine improvement): confirm or cancel ends its scene.
-  if (skipEvolution_ && evolutionScene_.active() && (story.confirmPressed || story.cancelPressed)) {
+  evolutionScene_.holdCancel(story.cancelDown);
+  // Skip the evolution (an engine improvement): confirm or cancel ends its scene; a scene the hold
+  // can still stop keeps cancel for it.
+  const bool skipPressed =
+      story.confirmPressed || (story.cancelPressed && !evolutionScene_.stoppable());
+  if (skipEvolution_ && evolutionScene_.active() && skipPressed) {
     evolutionScene_.skip();
     return;
   }
@@ -1085,6 +1106,9 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     return;
   }
   // partner.c: partnerTickEvolving stops the game time and holds the player for the scene.
+  if (game_.systems.evolution != nullptr) {
+    game_.systems.evolution->setHoldNaturalEvolutions(holdToCancelEvolution_ && !coopGame_);
+  }
   evolutionScene_.tick(TickSeconds);
   if (evolutionScene_.active()) {
     session.tickHeldPlayer(TickSeconds);
@@ -1148,6 +1172,12 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
         fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
       fieldIntent.confirm = false;
     }
+    if (fieldCare_ != nullptr && !field.mapChangePending() && field.fadeLevel() == 0.0F &&
+        fieldCare_->tick(*scene_, fieldIntent.confirm, TickSeconds,
+                         !field.heldByScript() && !fieldItemsScreen_.active() &&
+                             !fieldPoop_.active() && !game_.systems.story->scriptRunning())) {
+      fieldIntent.confirm = false;
+    }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
     // player walks freely; the notice stops the field and the game time until it is confirmed.
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F && !gymScreen_.active() &&
@@ -1185,7 +1215,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
       }
       fieldNumbers_->add(damage, feet);
     }
-    fieldNumbers_->tick(TickSeconds);
+    fieldNumbers_->tick(TickSeconds, scene_->field().smoothMotion());
     scene_->finishTick();
     // map.c: changeMap clears the last load's dropped items and chests as a map loads, the same
     // map's too (a script's warp back onto it), before its head script spawns this load's: none of
@@ -1265,16 +1295,20 @@ struct PlayOption {
 constexpr std::array PlayOptions{
     PlayOption{.setting = QuickBattleStartSetting, .saved = &UserSettings::quickBattleStart},
     PlayOption{.setting = SkipEvolutionSetting, .saved = &UserSettings::skipEvolution},
-    PlayOption{.setting = ChoiceCancelClosesSetting, .saved = &UserSettings::choiceCancelCloses},
-    PlayOption{.setting = FairSicknessChanceSetting, .saved = &UserSettings::fairSicknessChance},
-    PlayOption{.setting = FairEvolutionAverageSetting,
-               .saved = &UserSettings::fairEvolutionAverage},
-    PlayOption{.setting = FairMoveForgettingSetting, .saved = &UserSettings::fairMoveForgetting},
-    PlayOption{.setting = FairCardStockSetting, .saved = &UserSettings::fairCardStock},
+    PlayOption{.setting = HoldToCancelEvolutionSetting,
+               .saved = &UserSettings::holdToCancelEvolution,
+               .fallback = true},
+    PlayOption{.setting = EvolutionTimerInfoSetting,
+               .saved = &UserSettings::evolutionTimerInfo,
+               .fallback = true},
     PlayOption{.setting = ChooseEggAfterLivesLostSetting,
                .saved = &UserSettings::chooseEggAfterLivesLost},
+    PlayOption{.setting = RandomEligibleEvolutionSetting,
+               .saved = &UserSettings::randomEligibleEvolution},
     PlayOption{.setting = GenerousTalkSetting, .saved = &UserSettings::generousTalk},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &UserSettings::extraToilets},
+    PlayOption{
+        .setting = PoopCleanupSetting, .saved = &UserSettings::poopCleanup, .fallback = true},
     PlayOption{.setting = AngemonEventZoneSetting,
                .saved = &UserSettings::angemonEventZone,
                .fallback = true},
@@ -1286,12 +1320,11 @@ constexpr std::array PlayOptions{
 
 RuleChoices ruleChoicesOf(const UserSettings& settings) {
   const std::string difficulty = settings.difficulty.value_or(std::string{DifficultyNormal});
-  return {.difficulty = difficulty == DifficultyEasy ? difficulty : std::string{DifficultyNormal},
-          .fairSicknessChance = settings.fairSicknessChance.value_or(false),
-          .fairEvolutionAverage = settings.fairEvolutionAverage.value_or(false),
-          .fairMoveForgetting = settings.fairMoveForgetting.value_or(false),
-          .fairCardStock = settings.fairCardStock.value_or(false),
-          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false)};
+  return {.difficulty = difficulty == DifficultyEasy || difficulty == DifficultyHard
+                            ? difficulty
+                            : std::string{DifficultyNormal},
+          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false),
+          .randomEligibleEvolution = settings.randomEligibleEvolution.value_or(false)};
 }
 
 } // namespace
@@ -1330,12 +1363,27 @@ game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
   return game::coop::CoopDifficulty::Standard;
 }
 
+game::battle::Stance startStanceOf(const std::optional<std::string>& saved) {
+  using game::battle::Stance;
+  for (const Stance stance : {Stance::Hold, Stance::Distance, Stance::Guard}) {
+    if (saved == screens::stanceName(stance)) {
+      return stance;
+    }
+  }
+  return Stance::Aggressive;
+}
+
 const std::string& PlaySession::modeId() const {
   return game_.session->mode();
 }
 
 UserSettings PlaySession::playSettings() const {
   return modeOptions_.over(*context_.userSettings);
+}
+
+void PlaySession::followOwnVariant(const game::modes::GameMode* own) {
+  modeOptions_.follow(ChooseEggAfterLivesLostSetting, own);
+  applyPlayOptions();
 }
 
 bool PlaySession::refusesFixedOption(const ui::UiCommand& command) {
@@ -1386,20 +1434,31 @@ void PlaySession::applyPlayOptions() {
                                          settings.whamonInWater.value_or(true));
   }
   battleScreen_.setQuickStart(settings.quickBattleStart.value_or(false));
+  const game::battle::Stance startStance = startStanceOf(settings.battleStartStance);
+  context_.ui->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(startStance)});
   if (game_.systems.battle != nullptr) {
     game_.systems.battle->setBoostedMoves(settings.boostedTechniques.value_or(true));
+    game_.systems.battle->setStartStance(startStance);
   }
   skipEvolution_ = settings.skipEvolution.value_or(false);
+  holdToCancelEvolution_ = settings.holdToCancelEvolution.value_or(true);
+  evolutionTimerInfo_ = settings.evolutionTimerInfo.value_or(true);
+  lifeCheckedHour_.reset();
   coopLevel_ = coopLevelOf(settings.coopDifficulty);
   context_.ui->setSetting(CoopDifficultySetting, std::string{coopLevelName(coopLevel_)});
   scene_->field().setGenerousTalk(settings.generousTalk.value_or(false));
   scene_->field().setExtraToiletsOn(settings.extraToilets.value_or(false));
   scene_->showExtraToilets();
+  if (game_.systems.poopCare != nullptr) {
+    const bool wasOn = game_.systems.poopCare->active();
+    game_.systems.poopCare->setEnabled(settings.poopCleanup.value_or(true));
+    if (fieldCare_ != nullptr && !wasOn && game_.systems.poopCare->active()) {
+      fieldCare_->enterMap(*scene_);
+    }
+  }
   const std::string_view roamingRares = roamingRareStep(settings.roamingRareChance);
   context_.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (game_.systems.story != nullptr) {
-    game_.systems.story->dialogue().setCancelClosesChoice(
-        settings.choiceCancelCloses.value_or(false));
     game_.systems.story->setRoamingRareChance(roamingRarePercent(roamingRares));
   }
   ruleOptions_.choose(rules);
@@ -1911,6 +1970,18 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   if (scene_->mapSerial() != mapSerial_) {
     mapSerial_ = scene_->mapSerial();
     scene_->showExtraToilets();
+    if (fieldCare_ != nullptr) {
+      std::vector<std::int32_t> residents;
+      if (game_.systems.city != nullptr) {
+        for (const game::story::CityResident& resident : game_.systems.city->residents()) {
+          if (resident.recruited) {
+            residents.push_back(resident.species);
+          }
+        }
+      }
+      fieldCare_->setResidents(std::move(residents));
+      fieldCare_->enterMap(*scene_);
+    }
     refreshMinimap();
     fishingScreen_.enterMap(*scene_, scene_->field().mapId());
     if (const auto& change = scene_->lastMapChange(); change && autotest != nullptr) {
@@ -2073,6 +2144,9 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   storyProps_.show();
   bossArrival_.show();
   fieldItemsScreen_.show(*scene_);
+  if (fieldCare_ != nullptr) {
+    fieldCare_->show(*scene_);
+  }
   const game::partner::PartnerState& partner = session.partner().state();
   scene_->setPartnerMood(partner.conditions, partner.mood.happiness);
   scene_->update(frameSeconds, alpha, fieldClock());
@@ -2089,6 +2163,37 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // Last, after every save this frame could write (the autosave, a command, the save machine).
   saveIndicator_->noteSkippedAutosaves(session.autosavesSkipped());
   saveIndicator_->update(session.savesWritten(), frameSeconds);
+  publishEvolutionNotice(frameSeconds);
+}
+
+void PlaySession::publishEvolutionNotice(double frameSeconds) {
+  const ruleset::GameTime now = game_.session->clock().time();
+  const std::int64_t day = (static_cast<std::int64_t>(now.year) * 1000) + now.day;
+  const std::int64_t hour = (day * ruleset::HoursPerDay) + now.hour;
+  if (evolutionTimerInfo_ && fieldRunning_ && lifeCheckedHour_ != hour) {
+    lifeCheckedHour_ = hour;
+    lifeShort_ = partnerLifeShort();
+  }
+  lifeWarning_.update(evolutionTimerInfo_, lifeShort_, day, fieldRunning_, frameSeconds);
+  evolutionNotice_->update(evolutionScene_.cancelPrompt(), fieldRunning_ && lifeWarning_.shown());
+}
+
+bool PlaySession::partnerLifeShort() const {
+  const session::GameSession& session = *game_.session;
+  const session::PartnerView view = session.partnerView();
+  if (!view.alive) {
+    return false;
+  }
+  std::optional<std::int32_t> check;
+  if (const auto* evolution =
+          game_.systems.evolution != nullptr ? game_.systems.evolution->evolution() : nullptr;
+      evolution != nullptr) {
+    if (const auto form = evolution->tables().find(session.partner().state().species)) {
+      check = evolution->checkHoursFor(*form);
+    }
+  }
+  return screens::lifeIsShort(view.lifetimeHoursLeft,
+                              screens::evolutionHoursLeft(view.evolutionHours, check));
 }
 
 // The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they

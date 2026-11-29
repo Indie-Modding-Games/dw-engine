@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -125,6 +126,39 @@ bool ModeOptions::refuse(std::string_view command) {
   }
   core::logInfo(messages::ModeOptionLocked, pin->option, pin->value);
   return true;
+}
+
+void ModeOptions::follow(std::string_view option, const game::modes::GameMode* own) {
+  std::optional<game::modes::OptionPin> next;
+  if (own != nullptr) {
+    const auto found = std::ranges::find(own->options, option, &game::modes::OptionPin::option);
+    if (found != own->options.end()) {
+      next = *found;
+    }
+  }
+  const auto current = std::ranges::find(pins_, option, &game::modes::OptionPin::option);
+  if (current != pins_.end() && next == *current) {
+    return;
+  }
+  if (current != pins_.end()) {
+    pins_.erase(current);
+    const auto saved =
+        std::ranges::find(before_, option, &std::pair<std::string, ui::UiValue>::first);
+    if (ui_ != nullptr && saved != before_.end()) {
+      ui_->setSetting(saved->first, std::move(saved->second));
+      ui_->setSetting(std::string{OptionsLockedPrefix} + saved->first, false);
+      before_.erase(saved);
+    }
+  }
+  if (!next || !std::ranges::contains(FixableOptions, std::string_view{next->option})) {
+    return;
+  }
+  pins_.push_back(*next);
+  if (ui_ != nullptr) {
+    before_.emplace_back(next->option, ui_->setting(next->option));
+    ui_->setSetting(next->option, pinnedUiValue(next->value));
+    ui_->setSetting(std::string{OptionsLockedPrefix} + next->option, true);
+  }
 }
 
 } // namespace dwe::app

@@ -1,4 +1,5 @@
 #include <dwe/game/battle/folder/formulas.hpp>
+#include <dwe/game/battle/motion.hpp>
 
 #include <doctest/doctest.h>
 
@@ -35,6 +36,50 @@ TEST_CASE("without orders the partner only moves by its stance and never attacks
   CHECK(battle.state().fighters.at(1).hp == 300);
 }
 
+TEST_CASE("a folder battle starts the partner in the setup's stance, aggressive by default") {
+  Battle charging = startBattle(folderDuel(evenStats(300, 100), evenStats(300, 100)), 3);
+  CHECK(charging.folderOf(PartnerId)->stance == Stance::Aggressive);
+  const Point from = charging.state().fighters[PartnerId].position;
+  runFrames(charging, 60);
+  CHECK(charging.state().fighters[PartnerId].position != from);
+
+  BattleSetup setup = folderDuel(evenStats(300, 100), evenStats(300, 100));
+  setup.startStance = Stance::Hold;
+  Battle holding = startBattle(std::move(setup), 3);
+  CHECK(holding.folderOf(PartnerId)->stance == Stance::Hold);
+  CHECK(holding.state().commandsOf(PartnerId).current == Command::Moderate);
+  const Point stays = holding.state().fighters[PartnerId].position;
+  const BattleEvents events = runFrames(holding, 60);
+  CHECK(eventsOf(events, EventKind::StanceChanged, PartnerId).empty());
+  CHECK(holding.state().fighters[PartnerId].position == stays);
+}
+
+TEST_CASE("every co-op ally starts a folder battle in its own player's stance") {
+  BattleSetup setup = folderDuel(evenStats(300, 100), evenStats(300, 100));
+  setup.allies.push_back(
+      {.partner = fighterWith("buddy", evenStats(300, 100), {"punch"}, {.x = 300, .z = 0}),
+       .condition = {},
+       .tamer = {.x = 300, .z = -800},
+       .owner = 1,
+       .startStance = Stance::Hold});
+  setup.allies.push_back(
+      {.partner = fighterWith("pal", evenStats(300, 100), {"punch"}, {.x = -300, .z = 0}),
+       .condition = {},
+       .tamer = {.x = -300, .z = -800},
+       .owner = 2});
+  Battle battle = startBattle(std::move(setup), 3);
+  REQUIRE(battle.state().allies.size() == 2);
+  const FighterId holding = battle.state().allies[0].id;
+  const FighterId charging = battle.state().allies[1].id;
+  CHECK(battle.folderOf(PartnerId)->stance == Stance::Aggressive);
+  CHECK(battle.folderOf(holding)->stance == Stance::Hold);
+  CHECK(battle.state().commandsOf(holding).current == Command::Moderate);
+  CHECK(battle.folderOf(charging)->stance == Stance::Aggressive);
+  const Point stays = battle.state().fighters[holding].position;
+  runFrames(battle, 60);
+  CHECK(battle.state().fighters[holding].position == stays);
+}
+
 TEST_CASE("an order runs its whole cycle and hits the ordered target") {
   Battle battle = startBattle(folderDuel(evenStats(300, 200), evenStats(1500, 50)), 5);
   REQUIRE(battle.setStance(Stance::Hold));
@@ -54,6 +99,30 @@ TEST_CASE("an order runs its whole cycle and hits the ordered target") {
   CHECK(started.size() == 1);
   CHECK_FALSE(eventsOf(events, EventKind::OrderDone, PartnerId).empty());
   CHECK(battle.folderOf(PartnerId)->phase == OrderPhase::Idle);
+}
+
+TEST_CASE("a melee order walks a partner with clips into contact and lands") {
+  BattleSetup setup =
+      folderDuel(evenStats(300, 200), evenStats(1500, 50), {"punch", "shot"}, {"shot"});
+  Battle battle = startBattle(std::move(setup), 5);
+  const ClipMotion stance{.steps = {RootStep{}}, .repeatFrom = 0};
+  const ClipMotion walk{.steps = {RootStep{.side = 0, .forward = 30}}, .repeatFrom = 0};
+  const ClipMotion move{.steps = std::vector<RootStep>(20), .repeatFrom = std::nullopt};
+  const FighterClips clips{{0x21, stance}, {0x22, stance}, {0x23, walk},
+                           {0x24, walk},   {0x2E, move},   {0x2F, move}};
+  for (FighterId id = 0; id < battle.state().fighters.size(); ++id) {
+    battle.setClips(id, clips);
+  }
+  REQUIRE(battle.order(0, 1));
+  const BattleEvents first = runFrames(battle, 300);
+  REQUIRE(battle.folderOf(PartnerId)->phase == OrderPhase::Idle);
+  REQUIRE(battle.order(0, 1));
+  const BattleEvents second = runFrames(battle, 300);
+  CHECK(eventsOf(first, EventKind::OrderInvalid, PartnerId).empty());
+  CHECK(eventsOf(second, EventKind::OrderInvalid, PartnerId).empty());
+  const std::vector<BattleEvent> started = eventsOf(second, EventKind::AttackStarted, PartnerId);
+  REQUIRE_FALSE(started.empty());
+  CHECK(started.front().move == refOf(testCatalog(), "punch"));
 }
 
 TEST_CASE("an order the partner cannot pay is invalid and says why") {

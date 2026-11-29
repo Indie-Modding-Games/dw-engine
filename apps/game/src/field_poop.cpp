@@ -61,6 +61,9 @@ void FieldPoop::placeOne() {
   if (placed && pending && coopGuest_) {
     share_.left.push_back({.map = field.mapId(), .tile = *placed, .size = pending->size});
   }
+  if (placed && care_ != nullptr) {
+    care_->noteDropped(*session_, field.mapId(), *placed);
+  }
   if (placed) {
     // partner_impl.c: createPoopPile puffs a cloud over the pile's tile (createCloudFX).
     scene_->fieldEffects().addCloud(((placed->x - PileTileOrigin) * PileTileSide) + PileTileHalf,

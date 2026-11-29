@@ -204,17 +204,7 @@ struct YearRules {
 // The original's oddities of the care section (docs/reference/care.md, "Rarezas"); true reproduces
 // the original.
 struct CareQuirks {
-  bool sleepingHungryKeepsWeight = true;
-  bool sleepAddsDefaultHoursToEvolution = true;
-  bool sicknessChanceWraps = true;
-  bool youngSleepWithoutVariation = true;
-  bool battleMidnightSkipsAge = true;
   bool toiletDoublesPoopInterval = true;
-  bool foodClearsTrainingBoost = true;
-  bool skippedHungerWindowCountsTwice = true;
-  bool skippedHoursAddSicknessTries = true;
-  bool skippedHoursUnhappinessOnlyAtMidnight = true;
-  bool wakeSearchesFromLastMeal = true;
 };
 
 // The names of the strategies the section picks.

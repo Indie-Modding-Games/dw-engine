@@ -204,6 +204,14 @@ struct Tension {
   glm::u8vec3 color{0xFF};
 };
 
+// One frame of a reeled-in sea serpent swimming to the player, at most 50 a frame: its new yaw and
+// position (the original swims to FISH_REEL_TARGET, never written, so to the world's origin).
+struct ReelStep {
+  float yaw = 0.0F;
+  glm::vec3 position{0.0F};
+};
+[[nodiscard]] ReelStep reelStep(glm::vec3 fish, glm::vec3 player);
+
 class Fishing {
 public:
   Fishing(FishingRules rules, FishingTables tables, FishingPlace place);

@@ -80,6 +80,7 @@ struct VisitingPartner {
   // The positions of its species' moves equipped in the four places.
   std::array<std::optional<MoveSlot>, game::battle::EquippedSlots> equipped{};
   game::battle::PartnerCondition condition;
+  game::battle::Stance startStance = game::battle::Stance::Aggressive;
 };
 
 // Another player's partner fighting beside the partner in a co-op battle
@@ -90,6 +91,14 @@ struct BattleAlly {
   std::optional<VisitingPartner> visitor;
   game::battle::Point partner;
   game::battle::Point tamer;
+  std::uint8_t owner = 0;
+};
+
+// A co-op friendly duel's other side (docs/architecture/coop-combat.md, "Friendly duels"): another
+// player's partner as the battle's commanded rival, where it stands, and its player.
+struct BattleDuel {
+  VisitingPartner rival;
+  game::battle::Point position;
   std::uint8_t owner = 0;
 };
 
@@ -122,6 +131,8 @@ struct BattleRequest {
   std::vector<BattleAlly> allies;
   // A co-op battle's difficulty (game::battle::BattleSetup::coopScaling); off outside co-op.
   game::battle::CoopScaling coopScaling;
+  // A friendly duel: the rival is the one enemy, and nothing of the session hears of the battle.
+  std::optional<BattleDuel> duel;
 };
 
 // Where a versus battle's two fighters stand, on which map, and the spot off the field the
@@ -258,9 +269,9 @@ public:
   // The original numbers below ForgettableMoves of the moves the partner knows, from the lowest
   // (script_common.c: lostAllLives's pool, hasMove).
   [[nodiscard]] std::vector<std::int32_t> knownMoveNumbers() const;
-  // utils2.c: unlearnMove: the partner forgets the move with this original number and the ones
-  // its mask clears (movesClearedBy), and the first of the four places that holds it empties. The
-  // ids it forgot.
+  // utils2.c: unlearnMove: the partner forgets the move with this original number, and the first
+  // of the four places that holds it empties. The ids it forgot (the original's 16-bit mask also
+  // cleared the upper half of the move's word; dwe forgets only the move).
   std::vector<std::string> unlearnMoveNumber(const GameSession& session, std::int32_t number);
   [[nodiscard]] const game::battle::BattleRules& rules() const;
   // The species each variant borrows its effect points from (effect_common.c: getOriginalType),
@@ -286,6 +297,8 @@ public:
   // the catalog's boosted copy of it. Off until the game turns them on.
   void setBoostedMoves(bool on) { boostedOn_ = on; }
   [[nodiscard]] bool boostedMoves() const { return boostedOn_; }
+  // The stance the partner starts a Folder battle in (the option battle_start_stance).
+  void setStartStance(game::battle::Stance stance) { startStance_ = stance; }
   // The species' boosted technique, if the ruleset gives it one it can learn.
   [[nodiscard]] std::optional<std::string_view> boostedMoveOf(std::string_view species) const;
 
@@ -325,6 +338,7 @@ private:
   // own variant of it when it has one.
   std::map<std::string, std::pair<std::string, std::size_t>, std::less<>> boostedVariants_;
   bool boostedOn_ = false;
+  game::battle::Stance startStance_ = game::battle::Stance::Aggressive;
   PartnerMoves moves_;
   // The rows of the species with a model and no move, with their stand-in's moves (borrowMoves).
   std::map<std::string, assets::DigimonRow, std::less<>> movesBorrowed_;

@@ -209,6 +209,23 @@ local function draw_meter(document, index)
   document:get(prefix .. "-high"):set_property("width", high .. "%")
 end
 
+-- The carer's level and bar under the status (the poop cleanup, carer namespace), with the key
+-- that opens the achievements; hidden while the cleanup is off.
+local function draw_carer(document)
+  local state = carer.state()
+  local shown = state ~= nil and state.kit and current == "status"
+  document:get("status-carer"):set_class("hidden", not shown)
+  if not shown then
+    return
+  end
+  document
+    :get("status-carer-level")
+    :set_text(t("poop_care.bar.label") .. ": " .. t(state.level_key))
+  document:get("status-carer-score"):set_text(t("poop_care.bar.score", { score = state.score }))
+  document:get("status-carer-fill"):set_property("width", string.format("%d%%", state.progress))
+  document:get("status-carer-key"):set_prompt("tab_next", true)
+end
+
 -- The page's extras, which the original keeps hidden (the status_extras option, on by default):
 -- the tiredness as a plain bar after the care meters, the numbers of the care bars, the counts of
 -- care mistakes and battles, the hours it is awake today, the hours of life left and the evolution
@@ -226,9 +243,17 @@ local function draw_extras(document)
   local evolution = check >= 0
       and t("partner_menu.evolution.value", { hours = hours, check = check })
     or t("partner_menu.hours.value", { hours = hours })
-  document
-    :get("status-lifetime-value")
-    :set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  -- The evolution timer info (the evolution_timer_info option, on by default): the hours left to
+  -- the check instead of the counter, and the lifetime marked when it is short.
+  local timer_info = options.get("evolution_timer_info")
+  local left = math.floor(setting("partner.evolution.hours_left", -1))
+  if timer_info and check >= 0 and left >= 0 then
+    evolution = left > 0 and t("partner_menu.evolution.left", { left = left })
+      or t("partner_menu.evolution.due")
+  end
+  local lifetime = document:get("status-lifetime-value")
+  lifetime:set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  lifetime:set_class("life-short", timer_info and setting("partner.life_short", false) == true)
   document:get("status-evolution-value"):set_text(evolution)
   if not extras then
     return
@@ -401,6 +426,7 @@ local function draw_status(document)
     document:get("meter-2-label"):set_text(words[3] or "")
   end
   draw_extras(document)
+  draw_carer(document)
   local count = number("partner.condition.count")
   for index = 0, max_conditions - 1 do
     local condition = document:get("condition-" .. index)
@@ -1096,10 +1122,10 @@ local function fit_to_window(document)
 end
 
 -- inventory.c: initializeInventoryUI: the bag opens with no box and no move under way.
--- Art fixes (the art_fixes setting): the happiness label's picture from where the word is in the
--- texture, instead of the original's columns, which cut its last letter and show a stray mark.
-local function draw_art_fixes(document)
-  document:get("status-happiness-name"):set_class("fixed", options.get("art_fixes"))
+-- The happiness label's picture from where the word is in the texture, instead of the original's
+-- columns, which cut its last letter and show a stray mark.
+local function draw_happiness_label(document)
+  document:get("status-happiness-name"):set_class("fixed", true)
 end
 
 local TimerLabels = { "status-lifetime-label", "status-evolution-label" }
@@ -1116,7 +1142,7 @@ end
 
 function on_show(document)
   draw_navigation(document)
-  draw_art_fixes(document)
+  draw_happiness_label(document)
   panel_enter.start(document)
   fit_timer_labels(document)
   status_condition_bob = nil
@@ -1157,8 +1183,8 @@ function on_hide(document)
 end
 
 function on_setting(document, name)
-  if name == "art_fixes" then
-    draw_art_fixes(document)
+  if name == "poop_care.revision" or name == "poop_care.on" then
+    draw_carer(document)
     return
   end
   -- tickDigimonMenu: the square opens the help page from the change view, with playSound(0, 3).
@@ -1172,6 +1198,7 @@ function on_setting(document, name)
   if
     name == "partner.revision"
     or name == "status_extras"
+    or name == "evolution_timer_info"
     or name == "favorite_food"
     or name == "bag.revision"
     or name == "bag.result"
@@ -1236,6 +1263,17 @@ end
 function on_action(document, action)
   -- tickUIBox: a box takes no input until it is in place.
   if original_box.busy() then
+    return true
+  end
+  if
+    action == "tab_next"
+    and current == "status"
+    and box == nil
+    and not editing_tech
+    and carer.state() ~= nil
+    and carer.state().kit
+  then
+    ui.show("care_achievements", true)
     return true
   end
   -- tickDigimonMenu: on the help page only cancel works, back to the change view (MENU_STATE 9).

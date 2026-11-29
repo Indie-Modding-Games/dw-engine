@@ -202,10 +202,13 @@ void VersusArena::battleStarted(game::battle::Battle& battle) {
     const std::array<std::string, 1> rival{drawn_[1]};
     sound_->useEnemyBanks(rival);
     effects_.emplace(*desc_.files, *sound_);
-    if (const Rig* rig = rigOf(battle)) {
-      effects_->setBodies(*rig->bodies);
-    }
+  } else {
+    effects_.emplace(*desc_.files);
   }
+  if (const Rig* rig = rigOf(battle)) {
+    effects_->setBodies(*rig->bodies);
+  }
+  effects_->useRolls(battle.originalRolls(), &battle.hitParticles());
   // vs_combat.c: VS__combatSetup, as the tournament's STD_combatSetup: the arena's camera.
   camera_.emplace(arena().camera, game::tournament::MatchCamera::Kind::Versus);
   attackFrames_ = {};
@@ -244,7 +247,7 @@ void VersusArena::noteMoveStarts(const game::battle::Battle& battle) {
 }
 
 void VersusArena::battleFrame(const game::battle::Battle& battle,
-                              const game::battle::BattleEvents& events) {
+                              std::span<const game::battle::BattleEvents> ticks) {
   if (&battle != shown_ || phase_ != Phase::Fight) {
     return;
   }
@@ -259,8 +262,10 @@ void VersusArena::battleFrame(const game::battle::Battle& battle,
     if (const render::MapCamera* camera = scene_->camera()) {
       effects_->setView(effectViewOf(*camera));
     }
-    effects_->frame(events, battle.moves());
-    ++effectFrames_;
+    for (const game::battle::BattleEvents& events : ticks) {
+      effects_->frame(events, battle.moves());
+      ++effectFrames_;
+    }
   }
   // BTL_battleTickFrame: tickObjects, the field's effects among them.
   scene_->fieldEffects().tickFrame();

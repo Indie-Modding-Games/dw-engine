@@ -29,6 +29,7 @@ screens::ScreenSettings devMenuSettings(const DevMenuLists& lists) {
   addList(out, "items", lists.items);
   addList(out, "species", lists.species);
   addList(out, "maps", lists.maps);
+  out.push_back({.name = "dev_menu.game", .value = lists.game});
   return out;
 }
 

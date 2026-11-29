@@ -108,13 +108,13 @@ TEST_CASE("items join the first stack of their kind, or the first empty slot") {
 }
 
 TEST_CASE(
-    "a stack holds 99: the rest is lost, and a full stack takes nothing even with empty slots") {
+    "a stack holds 99: the rest is refused, and a full stack takes nothing even with empty slots") {
   Inventory inventory = originalInventory();
   REQUIRE(inventory.add(handleOf(Tonic), 95).added == 95);
   const AddResult over = inventory.add(handleOf(Tonic), 10);
   CHECK(over.taken());
   CHECK(over.added == 4);
-  CHECK(over.lost == 6);
+  CHECK(over.refused == 6);
   CHECK(inventory.countOf(handleOf(Tonic)) == 99);
   const AddResult full = inventory.add(handleOf(Tonic), 1);
   CHECK_FALSE(full.taken());

@@ -43,6 +43,13 @@ strip has every entry, whatever its brain, and each entry means something else.
 | Your call | Clears the queue: drops the waiting orders; the one being executed goes on |
 | Run | The flee, as in Classic |
 
+**Starting stance** (an engine improvement): the partner starts each Folder battle in the stance of the **Starting
+stance** option (`battle_start_stance`, Game tab), Aggressive by default as before; Hold, Distance or Guard keep a frail
+partner from charging in before the first order. During the battle's opening, once the banner is up, the strip already
+takes the stances: left and right move along them and confirm picks one, so the stance can change before the fight
+starts. Classic's opening still reads no buttons, as the original's. In co-op each partner starts in its own player's
+stance: the host's, and every guest's from the profile the guest sends.
+
 The modern skin groups the strip in three blocks: the techniques with their MP cost, the four stances side by side as
 one control, then the target, clearing the queue, the bag and fleeing. The skins with the original's icon strip
 (`strip: icons`) keep its places and tint the stances' frames apart. A technique the partner has not the MP for is
@@ -195,7 +202,8 @@ small function, so it can change without touching the rest.
 | Aggressive and range | Aggressive chases its target to point-blank for `folder.chase_frames`, then uses the technique from its reach, so a target that keeps away still gets hit (§2.9 leaves the tolerances open). The technique goes off when its preparation ends if the target is still in reach; a ranged one keeps the Classic band around its distance. |
 | Technique timings | Each technique prepares and recovers by its MP cost in `folder.timings` tiers (the dearer the slower), the finishers by `folder.finisher_timing`, and `folder.techniques` gives one technique its own; VEL still cuts the preparation (§5, §6.4). The tiers read the move table's cost, not the Folder cost, so the timings did not move when the costs did. |
 | Unreachable range | After `folder.give_up_frames` positioning without reaching range the order fails as unreachable (§4.6). A finisher is never given up: a ranged one shoots from where it stands, as the original's partner does once its patience runs out, and a melee one keeps closing in. The finisher is ordered only with a full gauge and once at a time; another press while it waits does nothing. |
-| Attribute modifier (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: at 100 % DEF outweighs ATK and a slightly stronger foe always wins. The balance probe in `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) plays 40 seeded duels per matchup in Classic and in Folder; at 200 % Folder's odds stay closest to Classic's and a duel lasts about a third as long. |
+| Attribute modifier (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: at 100 % DEF outweighs ATK and a slightly stronger foe always wins. The balance probe in `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) plays 40 seeded duels per matchup in Classic and in Folder; at 200 % Folder's odds stay closest to Classic's and with the damage share at 65 % a duel lasts about half as long. |
+| Damage share | A hit does `folder.damage_percent` (65 %) of the formula's damage. ATK enters the formula twice (as itself and through the attribute modifier), so at 100 % an early wild rookie (ATK 110, Water Blit 211) does 351 to a starting partner (DEF 80, 700 HP) and the fight ends in two hits, where Classic's formula does 223. At 65 % the early fights take Classic's three or four hits and the probe's odds stay as they were (both sides scale); later fights stay a little faster than Classic's. |
 | Elemental base | The ±20 % steps and STAB are computed on the technique's power (§3.8 "base damage"). |
 | Minimum damage | 1 for a hit, 0 for a covered hit (§2.9 "may reach 0" when covering). |
 | Hit chance | Every attack that reaches a fighter lands; the defensive roll is cover. The original's evasion is not used. |
@@ -347,7 +355,8 @@ Nothing of the alternative is built in Folder until that model is chosen.
 
 ## Pending balance
 
-- The attribute modifier's scale (`attack_percent`), tuned only against the test moves; real techniques may move it.
+- The attribute modifier's scale (`attack_percent`) and the damage share (`damage_percent`), tuned against the test
+  moves and the first wild fights; real techniques and later fights may move them.
 - The block chance bonus by distance (§7.4): direction and size (`cover_near_bonus_percent`, `cover_far_bonus_percent`,
   `cover_far_pixels`).
 - The timing tiers and the finisher's timing (`folder.timings`, `folder.finisher_timing`), and per-technique entries.
@@ -366,5 +375,7 @@ Nothing of the alternative is built in Folder until that model is chosen.
 - **Give-up:** positioning gives an order up after `give_up_frames` without reaching range; a preparation that ends out
   of reach goes back to positioning with a fresh count, so a foe that keeps escaping is chased until the order is
   replaced or cancelled (the design's "retries it").
+- **Walking into contact (#468):** a commanded fighter's root step is tested before its order moves it, as in Classic,
+  so the walk toward a melee target is not held one step short of contact by the target itself.
 - **Order and Stance actions** exist in the protocol but the guest's client sends its strip as commands (see Co-op).
 - **UI:** the skins do not draw a technique's area, functions or friendly fire yet; the API gives them.

@@ -9,3 +9,5 @@ previous: "Previous"
 next: "Next"
 # {page} of {pages}.
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Exploration shortcuts (dev) are on. Turn them off in the developer menu (Ctrl+Shift+F9)."

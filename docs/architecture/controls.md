@@ -57,6 +57,7 @@ one the prompts show.
 | `help` | H | — | Left trigger | On-screen rules of the minigame (the shop job: opens and closes its panel while its bar is visible). A dwe improvement; F1 belongs to the console. |
 | `trade` | T | — | RightStick (R3) | Co-op only: asks the nearest player in reach for an item trade ([multiplayer, §6.2](multiplayer.md)). The hint under that player's tag names the key. |
 | `debug_console` | ` or F1 | — | — | Development console. |
+| `dev_menu` | Ctrl+Shift+F9 | — | — | The hidden developer menu, only with the three keys together (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); no player menu names it. It holds the developer switches (developer tools, exploration shortcuts) and, in a game, the console's actions. Ctrl+Shift+F10 was asked for, but F10 is `settings` and would open the options too. |
 | `report_bug` | F12 | — | — | In-game bug report. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Development views (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Development views. |

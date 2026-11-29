@@ -3,7 +3,9 @@
 
 #include <doctest/doctest.h>
 
+#include <memory>
 #include <ostream>
+#include <set>
 
 #include "fixture.hpp"
 
@@ -109,18 +111,21 @@ TEST_CASE("no natural evolution while the tamer is busy") {
   CHECK(check.evolutionTimer == 6);
 }
 
-TEST_CASE(
-    "quirk unlisted_baby_restarts_timer: a baby with no in-training form starts its counter again") {
+TEST_CASE("a baby baby_targets does not list evolves into fallback.baby_target") {
+  // The original's getFreshEvolutionTarget sets its counter to 0 and it never evolves.
   EvolutionRules rules = testing::originalRules();
   rules.babyTargets.erase(rules.babyTargets.find("bota"));
+  REQUIRE(rules.fallback.babyTarget == "koro");
   const Evolution evolution = TableFixture{}.makeEvolution(rules);
   const NaturalCheck check = checkAt(evolution, inputsOf("bota", 8));
-  CHECK_FALSE(check.evolution);
-  CHECK(check.evolutionTimer == 0);
+  REQUIRE(check.evolution);
+  CHECK(valueOf(check.evolution).target == TableFixture::index("koro"));
 
-  rules.quirks = testing::originalRulesWithQuirk(UnlistedBabyRestartsTimer, false).quirks;
-  const Evolution fixed = TableFixture{}.makeEvolution(rules);
-  CHECK(checkAt(fixed, inputsOf("bota", 8)).evolutionTimer == 8);
+  rules.fallback.babyTarget.clear();
+  const Evolution none = TableFixture{}.makeEvolution(rules);
+  const NaturalCheck kept = checkAt(none, inputsOf("bota", 8));
+  CHECK_FALSE(kept.evolution);
+  CHECK(kept.evolutionTimer == 8);
 }
 
 TEST_CASE(
@@ -306,20 +311,17 @@ TEST_CASE(
   CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("aird"));
 }
 
-TEST_CASE(
-    "quirk selection_average_carries_over: a candidate that is not the best leaves its sum to the next") {
+TEST_CASE("each candidate's average is its own") {
   TableFixture fixture;
   fixture.setPath("agum", {"species_b", "species_d", "aird"});
   asksFor(fixture, "species_b", &BaseStats::offense, 50);
   asksFor(fixture, "species_d", &BaseStats::defense, 10);
   asksFor(fixture, "aird", &BaseStats::speed, 10);
   EvolutionInputs inputs = inputsOf("agum", 72);
-  // species_b averages 100 and becomes the best; species_d's 50 stays in the sum, so aird's 120
-  // averages 85.
+  // species_b averages 100; aird's 120 beats it. The original leaves species_d's 50 in the sum,
+  // so aird averages 85 and species_b wins.
   inputs.stats = {.hp = 0, .mp = 0, .offense = 100, .defense = 50, .speed = 120, .brains = 0};
-  CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("species_b"));
-  const EvolutionRules apart = testing::originalRulesWithQuirk(SelectionAverageCarriesOver, false);
-  CHECK(selectionOf(fixture.build(), inputs, apart) == TableFixture::index("aird"));
+  CHECK(selectionOf(fixture.build(), inputs) == TableFixture::index("aird"));
 }
 
 TEST_CASE("a rookie with no candidate becomes the fallback form after the fallback hours") {
@@ -329,6 +331,107 @@ TEST_CASE("a rookie with no candidate becomes the fallback form after the fallba
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("nume"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
+}
+
+// --- The random_eligible_evolution option (selection random_eligible) ---
+
+namespace {
+
+std::optional<Species> drawnOf(const EvolutionTables& tables, const EvolutionInputs& inputs,
+                               ruleset::Random* random) {
+  const EvolutionRules rules = testing::originalRules();
+  const EvolutionState state;
+  const EvolutionQuery query{
+      .tables = &tables, .rules = &rules, .inputs = &inputs, .state = &state, .random = random};
+  return RandomEligibleSelection{}.select(query, OriginalScoring{});
+}
+
+TableFixture threeQualifying() {
+  TableFixture fixture;
+  fixture.setPath("agum", {"species_b", "species_d", "aird"});
+  asksFor(fixture, "species_b", &BaseStats::offense, 50);
+  asksFor(fixture, "species_d", &BaseStats::defense, 10);
+  asksFor(fixture, "aird", &BaseStats::speed, 10);
+  return fixture;
+}
+
+EvolutionInputs strongRookie() {
+  EvolutionInputs inputs = inputsOf("agum", 72);
+  inputs.stats = {.hp = 0, .mp = 0, .offense = 100, .defense = 50, .speed = 120, .brains = 0};
+  return inputs;
+}
+
+} // namespace
+
+TEST_CASE("random_eligible: the same seed draws the same qualifying target") {
+  const EvolutionTables tables = threeQualifying().build();
+  ruleset::Random first{Seed};
+  ruleset::Random again{Seed};
+  const auto drawn = drawnOf(tables, strongRookie(), &first);
+  REQUIRE(drawn);
+  CHECK(drawnOf(tables, strongRookie(), &again) == drawn);
+}
+
+TEST_CASE("random_eligible: every qualifying target can be drawn, and only those") {
+  const EvolutionTables tables = threeQualifying().build();
+  EvolutionInputs inputs = strongRookie();
+  inputs.stats.defense = 9;
+  std::set<Species> seen;
+  for (std::uint64_t seed = 1; seed <= 64; ++seed) {
+    ruleset::Random random{seed};
+    if (const auto drawn = drawnOf(tables, inputs, &random)) {
+      seen.insert(*drawn);
+    }
+  }
+  CHECK(seen == std::set{TableFixture::index("species_b"), TableFixture::index("aird")});
+}
+
+TEST_CASE("random_eligible: a preview takes the first qualifying target and never rolls") {
+  const EvolutionTables tables = threeQualifying().build();
+  CHECK(drawnOf(tables, strongRookie(), nullptr) == TableFixture::index("species_b"));
+}
+
+TEST_CASE("random_eligible: one qualifying target is taken without a roll") {
+  const EvolutionTables tables = threeQualifying().build();
+  EvolutionInputs inputs = strongRookie();
+  inputs.stats.defense = 9;
+  inputs.stats.speed = 9;
+  ruleset::Random random{Seed};
+  const std::uint64_t before = random.state();
+  CHECK(drawnOf(tables, inputs, &random) == TableFixture::index("species_b"));
+  CHECK(random.state() == before);
+}
+
+TEST_CASE("random_eligible: the periodic check draws with the session's random") {
+  auto built = Evolution::create(testing::originalRules(), threeQualifying().build(),
+                                 std::make_unique<RandomEligibleSelection>(),
+                                 std::make_unique<OriginalScoring>());
+  REQUIRE(built.has_value());
+  ruleset::Random random{Seed};
+  ruleset::Random same{Seed};
+  const NaturalCheck check = built->checkNatural(strongRookie(), {}, CheckSpan::hourly(1), random);
+  REQUIRE(check.evolution);
+  CHECK(drawnOf(threeQualifying().build(), strongRookie(), &same) == check.evolution->target);
+}
+
+TEST_CASE("random_eligible: the rookie fallback and the baby's fixed form stay") {
+  auto built = Evolution::create(testing::originalRules(), TableFixture{}.build(),
+                                 std::make_unique<RandomEligibleSelection>(),
+                                 std::make_unique<OriginalScoring>());
+  REQUIRE(built.has_value());
+  ruleset::Random random{Seed};
+  const NaturalCheck fallback =
+      built->checkNatural(inputsOf("agum", 96), {}, CheckSpan::hourly(1), random);
+  REQUIRE(fallback.evolution);
+  CHECK(fallback.evolution->target == TableFixture::index("nume"));
+  const NaturalCheck baby =
+      built->checkNatural(inputsOf("bota", 6), {}, CheckSpan::hourly(1), random);
+  REQUIRE(baby.evolution);
+  CHECK(baby.evolution->target == TableFixture::index("koro"));
+}
+
+TEST_CASE("random_eligible is a selection a ruleset can name") {
+  CHECK(selectionStrategies().contains(RandomEligibleStrategy));
 }
 
 } // namespace dwe::game::evolution

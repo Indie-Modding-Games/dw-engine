@@ -63,6 +63,8 @@ local card_open = false
 local card_palettes = {}
 local chart_index = 0
 local chart_cells = {}
+-- The partner's cell (player.chart.partner), drawn whether raised or not; nil off the chart.
+local chart_partner = nil
 local chart_signature = ""
 local chart_flash = false
 -- The chart's pages (docs/modules/apps/game.md, «Canonical stages»): more than one when a box has
@@ -655,11 +657,15 @@ local function refresh_chart(document)
   local count = math.min(ChartCells, tonumber(ui.setting("player.chart.count")) or 0)
   local raised_text = ui.setting("player.chart.raised") or ""
   local canonical = canonical_stages()
+  local partner = math.tointeger(math.floor(tonumber(ui.setting("player.chart.partner")) or -1))
+  local partner_name = ui.setting("player.chart.partner_name") or ""
   local signature = table.concat({
     tostring(count),
     raised_text,
     tostring(canonical),
     ui.setting("player.chart.mega") or "",
+    tostring(partner),
+    partner_name,
   }, ":")
   if signature == chart_signature then
     return
@@ -669,7 +675,11 @@ local function refresh_chart(document)
   for index in string.gmatch(raised_text, "%d+") do
     raised[tonumber(index)] = true
   end
+  if partner >= 0 then
+    raised[partner] = true
+  end
   chart_cells = {}
+  chart_partner = nil
   local places, mega = chart_places(count)
   -- The Mega box makes the panel as wide as the original's screen; more pages than one draw the
   -- arrows and the page number under the chart.
@@ -698,6 +708,9 @@ local function refresh_chart(document)
         species = math.tointeger(math.floor(tonumber(ui.setting(base .. "index")) or -1)),
       }
       chart_cells[i + 1] = cell
+      if cell.species == partner then
+        chart_partner = i
+      end
       button:set_property("left", ((cell.x - 12) * 3) .. "dp")
       button:set_property("top", chart_top(cell, 33))
       local icon = document:get("chart-icon-" .. i)
@@ -708,6 +721,11 @@ local function refresh_chart(document)
       end
     end
   end
+  local outside = partner >= 0 and chart_partner == nil
+  local note = document:get("chart-partner-note")
+  note:set_class("hidden", not outside)
+  document:get("player-chart"):set_class("partner-outside", outside)
+  note:set_text(outside and t("pause_menu.chart_partner_outside", { name = t(partner_name) }) or "")
   -- The cursor stays on the page shown while it still has cells.
   chart_page = math.min(chart_page, chart_pages)
   chart_slide = nil
@@ -1008,7 +1026,16 @@ local function draw_requirements(document, outlook)
     score:set_class("met", partner.passes)
     score:set_class("unmet", not partner.passes)
   end
-  if outlook and outlook.next == target.species then
+  if
+    outlook
+    and outlook.next ~= -1
+    and ui.setting("evoreq.random") == true
+    and source_level > 2
+    and partner
+    and partner.passes
+  then
+    next_line:set_text(t("pause_menu.evoreq.next_random"))
+  elseif outlook and outlook.next == target.species then
     next_line:set_text(t("pause_menu.evoreq.next"))
   elseif outlook and outlook.next == UNDISCOVERED then
     -- A form not discovered yet: only that the check picks one.
@@ -1557,8 +1584,13 @@ function show_player_tab(document, tab)
     refresh_city(document)
   end
   city_cursor(document)
-  -- The chart opens on page 1.
-  chart_go_page(document, 1, chart_index_on(1), true)
+  -- The chart opens on the partner's cell, or on page 1 when the chart has none for it.
+  local partner = chart_partner and chart_cells[chart_partner + 1]
+  if partner then
+    chart_go_page(document, partner.page, chart_partner, true)
+  else
+    chart_go_page(document, 1, chart_index_on(1), true)
+  end
   document:get("player-tab-" .. tab):focus()
 end
 
@@ -1785,7 +1817,7 @@ local function entry_by_id(id)
   return nil
 end
 
-local slot_parts = { "label", "value", "less", "more", "bar", "fill" }
+local slot_parts = { "label", "value", "less", "more", "bar", "fill", "cell" }
 
 local function bind_slots(document)
   if slots ~= nil then
@@ -2102,6 +2134,10 @@ local function draw_date_words(document)
   document:get("title-date"):set_class("date-units", units)
 end
 
+-- The field menu's entries, whose words are squeezed into the room between their neighbours.
+local field_entries =
+  { "open-items", "open-partner", "open-player", "praise", "scold", "sleep", "fish" }
+
 local function refresh(document)
   refresh_medals(document)
   draw_player_tab_labels(document)
@@ -2115,6 +2151,9 @@ local function refresh(document)
   draw_season(document)
   local original = original_menu()
   document:get("panel"):set_class("use-menu-art", (ui.setting("language") or "en") == "en")
+  for _, id in ipairs(field_entries) do
+    fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") }, nil, "50% 50%")
+  end
   document:get("sleep"):set_class("unavailable", not can_sleep())
   document:get("panel"):set_class("has-fishing", original and fishing() ~= 0)
   document:get("sleep"):set_class("hidden", false)
@@ -2467,8 +2506,50 @@ function on_hide(document)
   ui.report("pause_menu.medal", -1)
 end
 
+-- The toggles', lists' and info rows' values share one column (#453): every cell is as wide as the
+-- tab's widest value, so a long text in one language moves no other row.
+local value_column = nil
+
+local function in_value_column(parts)
+  if parts.row:has_class("hidden") then
+    return false
+  end
+  for _, kind in ipairs({ "toggle", "list", "info" }) do
+    if parts.row:has_class("kind-" .. kind) then
+      return true
+    end
+  end
+  return false
+end
+
+local function align_option_values()
+  if slots == nil or current ~= "options" then
+    return
+  end
+  local widest = 0
+  for _, parts in ipairs(slots) do
+    if in_value_column(parts) then
+      local _, _, width = parts.value:rect()
+      widest = math.max(widest, math.ceil(width or 0))
+    end
+  end
+  local column = option_tab .. ":" .. widest
+  if widest == 0 or column == value_column then
+    return
+  end
+  value_column = column
+  for _, parts in ipairs(slots) do
+    if in_value_column(parts) then
+      parts.cell:set_property("min-width", widest .. "dp")
+    else
+      parts.cell:remove_property("min-width")
+    end
+  end
+end
+
 function on_tick(document, seconds)
   send_portraits(document)
+  align_option_values()
   fit_text.tick()
   original_box.tick(document, seconds)
   panel_enter.tick(document)

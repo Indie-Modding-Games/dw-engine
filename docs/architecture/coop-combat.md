@@ -110,7 +110,8 @@ The next step, this document, is **every present partner fighting on one side**.
 - `PartnerId` is replaced by queries: `isPlayerSide(id)`, `partnerOf(PlayerId)`, `partners()`, `enemies()`. With one
   partner `partnerOf(starter) == 0`.
 - Who joins: every partner whose player is on the battle's map and not busy (in a menu that cannot close, in a scene).
-  Players that cannot join are helpers, as in PR #363.
+  Players that cannot join are helpers, as in PR #363. A sleeping player neither joins nor watches: its sleep goes on
+  (#448, [training](coop-training.md) §4.5).
 - Placement: each partner starts where it stands in the field (PR #363 already does it for the visitor), clamped to the
   battle area; enemies as in the original.
 
@@ -198,7 +199,8 @@ is not fixed and there is a free slot, their partner can step in (enters from th
   strip.
 - The tamer's command shout shows over each tamer, in the player's colour.
 - Camera: each player's view follows their own partner and its target like the original's battle camera, and pulls
-  back to fit the group when partners spread (option `group_camera`).
+  back to fit the group when partners spread (option `group_camera`). Today a guest's view eases toward the middle
+  of the fighters in the host's frames, every battle it shows, its own included (#468).
 - Skins: the card is a new block in the `battle` document; the original skin shows one card per partner in the
   original frame style.
 
@@ -258,6 +260,20 @@ slot and stance) and the status its row names, and the frame for one guest carri
 its partner's plate: active order and phase, the queue with targets, the target, stance, defense bar, break countdown,
 commit lock and the last order's notice. A plate costs at most 23 bytes.
 
+Protocol 17 adds the battle's cues so the guests' views play the techniques' effects and the hit sparks themselves (#456).
+The host reads its battle every tick and lists, for the last 8 battle frames, each attack that started (fighter, move
+number in the move table, target, start frame), each attack that touched a fighter, each fighter that was hit or
+blocked, and each hit spark (kind, colour, place, lifetime), with the battle's frame count. A lost frame loses nothing:
+the next one repeats them. The guest runs its own effect runner on the bodies its scene holds for the battle, one step
+per battle frame of the host, and draws the effects and sparks as the host does; the scripts roll their own numbers,
+so a scattered particle may land elsewhere than on the host. When a frame would not fit one datagram, the oldest
+sparks and then the oldest cues are dropped.
+The poison bubbles, the confusion swirl and the stun rings follow the status each fighter's frame carries; the guest
+is not told how long a stun lasts, so its rings turn until the status clears.
+
+Protocol 17 adds the player's Folder starting stance («Starting stance») to the fighter profile of `BattleAsk` and
+`BattleOffer`. The host keeps authority: it starts each partner, its own and every guest's, in its player's stance.
+
 ```mermaid
 sequenceDiagram
     participant G as Guest
@@ -289,8 +305,14 @@ sequenceDiagram
 ### 7.4 Disconnection
 
 - **A guest drops or leaves the map:** the host closes its bag and its partner runs off, counted as fled; the battle
-  goes on without it. In a story battle the partner stays on Your Call until the end. The guest that changed map drops
-  its battle HUD at once and gets the result when the battle ends.
+  goes on without it. In a story battle the partner stays on Your Call until the end. Once it has run off, every view
+  stops drawing it on the battle's field and drops its row from the HUD. The guest that changed map drops its battle
+  HUD at once and gets the result when the battle ends; if it stands on the battle's map again by then, the beaten
+  enemies leave its map as they leave the host's.
+- **A guest touches an enemy the host no longer has (#447):** its map still shows an NPC the host beat or took off,
+  so the host would fight it unseen. The host leaves such enemies out of a guest's wild battle (`enemiesOnField`); with
+  none left it refuses the battle (`Busy`, no solo battle on the guest) and the guest's NPC leaves with the host's next
+  whole snapshot. A story battle keeps its enemies.
 - **The host drops:** the session ends (ADR 0024); each guest's battle ends with no result and the guest returns to its
   own game.
 
@@ -311,6 +333,40 @@ sequenceDiagram
   partner, until it is back.
 - A guest takes the world's time of day at once, with no fade, when its clock jumps to the world's (joining, going back,
   skipped hours) and when it is held for a battle.
+
+### 7.6 Friendly duels (#458)
+
+Two players of the session pit their partners against each other, one on one, with nothing at stake.
+
+- **Challenge.** Next to another player or its partner (at most 300 units, three collision cells) the action key
+  (Space, Enter, F or the left mouse button; the pad's South button) opens a small menu, «Challenge to a duel». The
+  other player gets «X challenges you to a duel» with Accept and Decline; it declines by itself after 15 s. The
+  challenger can withdraw the challenge while it waits.
+- **Who can duel.** Both on the host's map; neither in a battle, a menu, a dialog, a scene, a script or a training
+  course; both partners awake and not being reborn. Each player's own game judges its sleep, rebirth and screens (the
+  challenger before asking, the challenged one declines by itself and says why); the host judges where each one
+  stands, its own battles and the gym courses. The challenger gets a short reason. A player is in one duel at a time and
+  one duel fights at a time, as the map's one battle.
+- **The battle.** The host's shared co-op battle runs a versus between the two partners (`VersusSetup::duel`): the
+  normal commands and finishers, items disabled by the versus clock, no allies, no enemies of the map. The host's
+  `game::coop::DuelBroker` referees the challenges; `BattleReferee::beginDuel` starts the battle, and the rival commands
+  its partner as an ally does. The host is the starter whenever it duels; between two guests the challenger is.
+- **End.** A knockout at 0 HP ends it (no death countdown, no rebirth); Run gives up and the other wins; after 90 s the
+  higher HP share wins and an equal share is a draw. The HUD says «X wins!» or «It's a draw!». A player that leaves the
+  session or the map mid-duel loses it.
+- **Nothing at stake.** The battle skips the session's end: HP, MP and statuses are as before, and nothing changes
+  lifespan, discipline, happiness, tiredness, weight, care mistakes, bits, items, stats, the battle count or the
+  evolution triggers. Its `BattleEnd` carries no spoils.
+- **The others.** Players that do not duel keep playing; their view hides the two partners while the duel runs. The map's
+  NPCs do not flee from it.
+- **The host watching two guests.** The host's game runs the battle but only watches it: a banner «Duel between X and Y»
+  / «Watching the duel» in place of the command strip, and its own partner has nothing at stake. While it watches, the
+  host can't be challenged and can't start anything (it counts as in a battle).
+
+**Limits (v1).** The duel runs on the host's `BattleScreen`, so both duelists must stand on the host's map, and the host
+is held in the battle while two guests duel. Its field time holds then as in any battle; that pause counts toward no
+partner's age, lifespan or care timers, and the duel adds no ticking of its own (per-partner age belongs to #459).
+Duels on any map, without holding the host, are a follow-up for co-op free roam (#450).
 
 ## 8. Cooperative mechanics (optional improvements)
 

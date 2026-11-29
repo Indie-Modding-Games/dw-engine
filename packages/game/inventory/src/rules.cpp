@@ -276,14 +276,13 @@ void readDisks(YamlReader& reader, const YamlNode& node, EffectRules& effects) {
   effects.diskLimitPercent = positive(reader, node, "limit_percent");
   effects.diskLimitCap = positive(reader, node, "limit_cap");
   for (const YamlNode& item : reader.sequence(reader.field(node, "disks"), "disks")) {
-    if (!reader.expectKeys(item, "a disk", {"item", "offense", "defense", "speed"}, {"omni"})) {
+    if (!reader.expectKeys(item, "a disk", {"item", "offense", "defense", "speed"})) {
       return;
     }
     effects.disks.push_back({.item = itemId(reader, item, "item"),
                              .offense = nonNegative(reader, item, "offense"),
                              .defense = nonNegative(reader, item, "defense"),
-                             .speed = nonNegative(reader, item, "speed"),
-                             .omni = booleanOr(reader, item, "omni", false)});
+                             .speed = nonNegative(reader, item, "speed")});
   }
 }
 
@@ -364,17 +363,6 @@ EffectRules readEffects(YamlReader& reader, const YamlNode& node) {
   return effects;
 }
 
-InventoryQuirks readInventoryQuirks(YamlReader& reader, const YamlNode& node) {
-  const ruleset::Quirks quirks =
-      ruleset::readQuirks(reader, node,
-                          {StackOverflowIsLost, BabyDiscountLimitedByFullPrice,
-                           OmniDiskIgnoresLimit, UselessItemsConsumed});
-  return {.stackOverflowIsLost = quirks.on(StackOverflowIsLost),
-          .babyDiscountLimitedByFullPrice = quirks.on(BabyDiscountLimitedByFullPrice),
-          .omniDiskIgnoresLimit = quirks.on(OmniDiskIgnoresLimit),
-          .uselessItemsConsumed = quirks.on(UselessItemsConsumed)};
-}
-
 // Each item has at most one rule of its handler.
 template <typename Rule>
 void checkUniqueItems(YamlReader& reader, const YamlNode& at, const std::vector<Rule>& rules) {
@@ -436,8 +424,7 @@ core::Result<InventoryRules> parseInventoryRules(const ruleset::Section& section
   YamlReader reader;
   const YamlNode& root = section.node;
   if (!reader.expectKeys(root, "the inventory section",
-                         {"bag", "money", "sort", "use", "defeat", "shop", "effects",
-                          std::string_view{ruleset::QuirksKey}})) {
+                         {"bag", "money", "sort", "use", "defeat", "shop", "effects"})) {
     return std::unexpected{reader.error(section.file)};
   }
   InventoryRules rules{.bag = readBag(reader, reader.field(root, "bag")),
@@ -446,9 +433,7 @@ core::Result<InventoryRules> parseInventoryRules(const ruleset::Section& section
                        .use = readUse(reader, reader.field(root, "use")),
                        .defeatLostPercent = 0,
                        .shop = readShop(reader, reader.field(root, "shop")),
-                       .effects = readEffects(reader, reader.field(root, "effects")),
-                       .quirks =
-                           readInventoryQuirks(reader, reader.field(root, ruleset::QuirksKey))};
+                       .effects = readEffects(reader, reader.field(root, "effects"))};
   const YamlNode& money = reader.field(root, "money");
   if (reader.expectKeys(money, "money", {"max"})) {
     rules.maxMoney = positive(reader, money, "max");

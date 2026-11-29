@@ -230,6 +230,14 @@ public:
   // the last call.
   [[nodiscard]] std::vector<std::int32_t> takeLeftMap() { return std::exchange(leftMap_, {}); }
   // How the last battle ended, once, for the other player's screen (the story takes takeOutcome).
+  // A friendly duel (battle_screen_duel.cpp; session::BattleRequest::duel): the rival's player,
+  // while one runs; its result once, after it ended (no end box, nothing applied to the session).
+  [[nodiscard]] std::optional<game::coop::PlayerId> duelRival() const { return duelRival_; }
+  [[nodiscard]] std::optional<game::battle::BattleResult> takeDuelResult() {
+    return std::exchange(duelResult_, std::nullopt);
+  }
+  // Player `owner` gives its duel up (it left the session or the map): the other side wins.
+  bool concedeDuel(game::coop::PlayerId owner);
   [[nodiscard]] std::optional<game::battle::Outcome> takeCoopOutcome() {
     return std::exchange(coopOutcome_, std::nullopt);
   }
@@ -280,6 +288,8 @@ private:
   void playSound(std::int64_t sound) const;
   void publishIntro() const;
   void tickBattle(double seconds);
+  // A Folder stance chosen on the strip, which the opening takes.
+  [[nodiscard]] bool openingStance(const ui::UiCommand& command) const;
   void takeFigures();
   void showEffects() const;
   void showStatusVisuals() const;
@@ -288,6 +298,7 @@ private:
   void stepNumbers(const game::battle::BattleEvents& frame);
   void tickNumbers(double seconds);
   void publishNumbers() const;
+  void publishNumbersBetween() const;
   // The enemies' HP bars beside them (battle_main.c: BTL_renderEnemyHPBars); none without a battle.
   void publishHpBars();
   void showFighters(double seconds);
@@ -339,6 +350,7 @@ private:
   void publishShout() const;
   void tickMenu(double seconds);
   void closeMenu();
+  void finishDuel(const game::battle::BattleResult& result);
   [[nodiscard]] session::BattleMusicFacts musicFactsOf(const session::BattleRequest& request) const;
 
   BattleScreenDesc desc_;
@@ -368,6 +380,8 @@ private:
   game::coop::PlayerId visitorOwner_ = game::coop::GuestPlayerId;
   game::battle::CoopScaling coopScaling_;
   std::optional<game::battle::FighterId> localFighter_;
+  std::optional<game::coop::PlayerId> duelRival_;
+  std::optional<game::battle::BattleResult> duelResult_;
   std::vector<game::battle::AllyResult> allyResults_;
   // The field's bag document is open over the battle.
   // Enemy life bars over every enemy still standing (setEnemyHpBars).
@@ -379,6 +393,8 @@ private:
   // battle is over: they go on through the victory until the last one goes.
   screens::DamageNumbers numbers_;
   double numbersSeconds_ = 0.0;
+  // Since the numbers last stepped: smooth motion draws them between their last two steps.
+  double numbersShownFor_ = 0.0;
   // The opening before the fight (battle_setup.c: BTL_handleBattleIntro), the enemies it marks and
   // where, and the time it has not run yet. Each battle seeds its own from their count.
   std::optional<screens::BattleIntro> intro_;

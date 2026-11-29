@@ -209,6 +209,7 @@ private:
   // Any guest got in: from then a guest leaving no longer closes the room (a room of more seats).
   bool guestEverIn_ = false;
   net::SeatsNotice announced_;
+  bool seatsDue_ = false;
   bool playing_ = false;
   bool openToNewPlayers_ = true;
   // A guest that dropped out of the game under way: its seat waits for it until `at` plus the

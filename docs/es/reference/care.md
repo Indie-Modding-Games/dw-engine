@@ -211,10 +211,10 @@ Es parte del cuidado porque gasta tiempo, cansa y baja la felicidad (`src/trn/`)
 - **Ruleta de bonus** (`trn_slots.c`): multiplica el resultado entre ×0,5 y ×10 **(comprobado)**.
 - **Comidas de entrenamiento:** activan durante un tiempo un bonus para uno o varios stats (`setTrainingBoost` en
   `item.c`) **(comprobado)**. Toda comida llama a `setTrainingBoost`, así que una sin bonus borra el que hubiera
-  (ver rarezas) **(comprobado)**.
+  (ver rarezas) **(comprobado)**; dwe solo lo fija con una comida que lo tenga.
 - **Inteligencia:** su sesión pide el multiplicador del MP (modo 1), no el de inteligencia
   (`TRN_awardBrainTrainingGains`) **(comprobado)**. Con las tablas del original las dos aptitudes coinciden, así que
-  no se nota.
+  no se nota; dwe usa la de inteligencia.
 - **Tope:** una ganancia de 1000 o más se queda en 999; en el original solo se limita la primera ganancia de cada
   sesión (`TRN_award*`) **(comprobado)**. Los objetos (`handleFood`), la evolución (`EVL_applyEvolution`) y la
   herencia al renacer (`setReincarnateStats`) no limitan cada ganancia, solo el stat (9999 y 999) **(comprobado)**.
@@ -282,6 +282,9 @@ Las vidas no están aquí, sino en la entidad del partner. Las estructuras de `R
 
 ## Rarezas
 
+Describen el original. dwe corrige sus bugs sin bandera (issue #470); mantiene por diseño el baño americano, el
+contador muerto y, como hueco conocido, el año de 31 días del entrenamiento.
+
 - **Enfermedad casi segura.** La probabilidad de enfermar se guarda en un byte sin signo; un valor negativo se
   convierte en uno grande y la tirada siempre acierta **(comprobado)**. Por eso, con 10 horas sin dormir acumuladas,
   enfermar es prácticamente seguro **(suposición sobre el efecto en juego)**.
@@ -314,14 +317,11 @@ Las vidas no están aquí, sino en la entidad del partner. Las estructuras de `R
   despierta antes de esa hora, se salta esa comida **(comprobado)**. Con las tablas del disco, un partner que se
   duerme a las 16 con la comida de las 18 pendiente y despierta a la 1 no vuelve a tener hambre hasta las 22 o las 23
   (patrón de sueño 0 con comidas a las 3, 8, 13, 18 y 23, o 2, 6, 10, 14, 18 y 22): 21 o 22 horas sin pedir comida,
-  y la energía llega a 0 y el peso baja **(comprobado en el decomp; el efecto en juego, suposición)**. El ruleset
-  `original` lo reproduce (`care.quirks.wake_searches_from_last_meal: true`); con `false` busca desde la hora de
-  despertar.
+  y la energía llega a 0 y el peso baja **(comprobado en el decomp; el efecto en juego, suposición)**. dwe busca desde la hora
+  de despertar.
 - **Infelicidad al saltar horas.** `skipHours` comprueba `(HORA + horas % 4) == 0` en vez de cruzar un múltiplo de 4:
-  solo resta vida por infelicidad a medianoche con grupos de 4 horas **(comprobado)**. El ruleset `original` lo
-  reproduce (`care.quirks.skipped_hours_unhappiness_only_at_midnight: true`); con `false`, la resta una vez por cada
-  múltiplo de 4 horas que crucen las horas saltadas, como si se jugaran (decisión del responsable de diseño,
-  2026-10-20).
+  solo resta vida por infelicidad a medianoche con grupos de 4 horas **(comprobado)**. dwe la resta una vez por
+  cada múltiplo de 4 horas que crucen las horas saltadas, como si se jugaran.
 
 ## Dónde está en el decomp
 

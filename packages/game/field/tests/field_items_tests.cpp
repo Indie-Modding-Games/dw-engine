@@ -141,6 +141,51 @@ TEST_CASE("item.c spawnDroppedItems: a drop on a wall lies on the nearest free c
   }
 }
 
+TEST_CASE("a drop out of the player's reach moves toward the player to room to stand") {
+  // An original bug (#408 of the MIT-licensed dw1horizon project): battle moves skip the map's
+  // collision, so a beaten enemy can stand inside a wall and its drop lie where the player never
+  // gets within one cell of it.
+  using dwe::assets::CollisionCell;
+  using dwe::assets::collisionCellCenter;
+  using dwe::game::field::dropCell;
+  dwe::assets::MapCollision collision;
+  for (std::int32_t row = 40; row <= 60; ++row) {
+    for (std::int32_t column = 46; column <= 51; ++column) {
+      collision.setValue({.column = column, .row = row}, 0x80);
+    }
+  }
+  constexpr CollisionCell East{.column = 56, .row = 50};
+  const glm::vec3 deep = collisionCellCenter({.column = 47, .row = 50});
+
+  SUBCASE("deep in a wall it comes out on the player's side, not the nearest") {
+    CHECK(dropCell(collision, deep) == CollisionCell{.column = 45, .row = 50});
+    CHECK(dropCell(collision, deep, East) == CollisionCell{.column = 53, .row = 50});
+    FieldItems items = itemsWithRoom();
+    REQUIRE(items.drop(table().handleOf(table().entries().front()), deep, collision, East));
+    REQUIRE(items.ground()[0]);
+    CHECK(items.ground()[0]->cell == CollisionCell{.column = 53, .row = 50});
+  }
+  SUBCASE("a free pocket inside the wall with no room near it moves out too") {
+    collision.setValue({.column = 48, .row = 50}, 0);
+    const glm::vec3 pocket = collisionCellCenter({.column = 48, .row = 50});
+    CHECK(dropCell(collision, pocket) == CollisionCell{.column = 48, .row = 50});
+    CHECK(dropCell(collision, pocket, East) == CollisionCell{.column = 53, .row = 50});
+  }
+  SUBCASE("on open ground it stays where the enemy fell") {
+    const glm::vec3 open = collisionCellCenter({.column = 54, .row = 44});
+    CHECK(dropCell(collision, open, East) == CollisionCell{.column = 54, .row = 44});
+  }
+  SUBCASE("with nowhere to stand on the way it lies on the player's cell") {
+    dwe::assets::MapCollision walled;
+    for (std::int32_t row = 30; row <= 70; ++row) {
+      for (std::int32_t column = 30; column <= 70; ++column) {
+        walled.setValue({.column = column, .row = row}, 0x80);
+      }
+    }
+    CHECK(dropCell(walled, collisionCellCenter({.column = 50, .row = 50}), East) == East);
+  }
+}
+
 TEST_CASE("map.c changeMap: another map clears the last one's ground and chests, its own stay") {
   FieldItems items{{.groundSlots = 2, .chestSlots = 2, .reachCells = 1}};
   items.enterMap("room08");

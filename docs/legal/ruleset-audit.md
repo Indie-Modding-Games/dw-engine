@@ -141,7 +141,6 @@ do not store data.
 | `new_game_slot` | 0 | a | Position in the species' technique list, not a specific technique. |
 | `new_game_species_slots` | 1 species (reference) and its position 2 | a | Reference to a species (criterion 2) and a position in its technique list, not a specific technique. |
 | `reborn_slot` | 0 | a | Position in the species' technique list, not a specific technique. |
-| `quirks.forget_mask_16_bits` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ### `calendar.yaml`
 
@@ -316,10 +315,6 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `effects.food.poop_level_change` | -1 | a | Increment. |
 | `effects.evolution.requires_previous_level` | `true` | a | Rule. |
 | `effects.evolution.fixed` | 3 items → species | **b** | Item → species map (`handleEvoItems`, item.c, items ≥ 0x7d). Target: `data/item_effects` (`evolves_to`, which already exists for `EVOLUTION_ITEM_TARGET`). Duplicates `evolution.yaml: items.fixed`. |
-| `quirks.stack_overflow_is_lost` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.baby_discount_limited_by_full_price` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.omni_disk_ignores_limit` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.useless_items_consumed` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ### `evolution.yaml`
 
@@ -338,6 +333,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `requirements.mastered_moves_below` | 64 | a | Limit of the bit mask (structure). |
 | `fallback.rookie_hours` | 96 | a | Timer or duration. |
 | `fallback.rookie_target` | a species (reference) | a | Reference (criterion 2): a single entity, subject of a rule. |
+| `fallback.baby_target` | a species (reference) | a | Reference (criterion 2): a single entity, subject of a rule. |
 | `specials.roll_limit` | 100 | a | Range of a roll. |
 | `specials.wake_up` | 4 rules: target, sources, roll, conditions | **b** | D1. "Decided by the coordinator (2026-10-21)": `data/evolution: specials`. |
 | `specials.praise_scold` | 3 rules | **b** | D1. "Decided by the coordinator (2026-10-21)": `data/evolution: specials`. |
@@ -366,11 +362,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `scene.burst_sounds`, `scene.roar_sound` | [1, 0], 5 | a | Reference to sounds of the bank. |
 | `scene.camera.*` | 8 integers (angle, step, distance, rise, projection, drop) | a | Term of a camera formula. |
 | `scene.clips.*` | 0, 1, 12, 11 | a | Reference to animations by their id. |
-| `quirks.evolution_item_sticks` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.selection_average_carries_over` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.unlisted_baby_restarts_timer` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.rookie_stat_tie_picks_last` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.timer_special_overrides_normal` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ### `training.yaml`
 
@@ -392,7 +384,6 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `overwork_discipline` | -3 | a | Increment. |
 | `gain_formula` | `original` | a | Strategy name. |
 | `places` | 2 training modules: timers and 15 courses | a | D8. "Decided by the coordinator (2026-10-21)": `trn` and `trn2` are code modules (TRN_REL and TRN2_REL), not maps; their timers and courses are gym rules, per stat (category). |
-| `quirks.brain_training_uses_mp_aptitude` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ### `care.yaml`
 
@@ -523,17 +514,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `strategies.care_mistakes` | `original` | a | Strategy name. |
 | `strategies.sickness_roll` | `original` | a | Strategy name. |
 | `strategies.item_refusal` | `original` | a | Strategy name. |
-| `quirks.sleeping_hungry_keeps_weight` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.sleep_adds_default_hours_to_evolution` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.sickness_chance_wraps` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.young_sleep_without_variation` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.battle_midnight_skips_age` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.toilet_doubles_poop_interval` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.food_clears_training_boost` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.skipped_hunger_window_counts_twice` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.skipped_hours_add_sickness_tries` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.skipped_hours_unhappiness_only_at_midnight` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.wake_searches_from_last_meal` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ### `battle.yaml`
 
@@ -632,7 +613,6 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `hit.block_frames` | 3 | a | Timer or duration. |
 | `hit.blocked_melee_min_percent` | 10 | a | Percentage or probability. |
 | `hit.blocked_melee_max_percent` | 30 | a | Percentage or probability. |
-| `hit.counter_min_mp` | 165 | a | Threshold. |
 | `hit.big_hit_percent` | 20 | a | Percentage or probability. |
 | `damage.affinity_divisor` | 30 | a | Divisor of a formula. |
 | `damage.difference_cap` | 500 | a | Cap. |
@@ -671,6 +651,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `ending.flee_ignores_hits_from` | 19 | a | Threshold. |
 | `ending.revive_frames` | 171 | a | Timer or duration. |
 | `ending.revive_countdown_shown_at` | 20 | a | Threshold. |
+| `ending.stalemate_seconds` | 30 | a | The engine's value (a fix, #470). |
 | `item_throw.release_frame` | 7 | a | Timer or duration. |
 | `item_throw.flight_frames` | 24 | a | Timer or duration. |
 | `hud.enemy_hp_bar_frames` | 21 | a | Timer or duration. |
@@ -728,19 +709,9 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `timing.retreat_trail_area_height` | 230 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0xe6), not disc data. |
 | `timing.retreat_entry_area_width` | 300 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0x12c), not disc data. |
 | `timing.retreat_entry_area_height` | 220 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0xdc), not disc data. |
-| `quirks.broken_mp_tiredness` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.command_delay_discarded` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.sickness_always_hits` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.smart_menu_drops_attack_and_moderate` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.counter_needs_mp` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.low_hp_weights_loop_bug` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.target_score_uses_own_stats` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.weakest_reports_last_score` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.confusion_waits_for_partner_attack` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.scripted_enemies_free_mp` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.injury_counts_any_hit` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 | `quirks.scripted_battle_everyone_joins` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
-| `quirks.mp_check_and_payment_round_differently` | `true` | a | Quirk flag: says whether a behavior is reproduced. |
 
 ---
 

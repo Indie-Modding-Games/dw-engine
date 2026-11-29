@@ -12,10 +12,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -37,7 +39,7 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-constexpr std::array<std::string_view, 34> GameRows{"walk-control",
+constexpr std::array<std::string_view, 33> GameRows{"walk-control",
                                                     "autosave",
                                                     "world-map",
                                                     "minimap-items",
@@ -53,24 +55,23 @@ constexpr std::array<std::string_view, 34> GameRows{"walk-control",
                                                     "quick-battle-start",
                                                     "difficulty",
                                                     "battle-system",
+                                                    "battle-start-stance",
                                                     "shop-job-mode",
                                                     "skip-evolution",
-                                                    "choice-cancel-closes",
-                                                    "fair-sickness-chance",
-                                                    "fair-evolution-average",
-                                                    "fair-move-forgetting",
-                                                    "fair-card-stock",
+                                                    "hold-to-cancel-evolution",
+                                                    "random-eligible-evolution",
+                                                    "evolution-timer-info",
                                                     "roaming-rare-chance",
                                                     "choose-egg-after-lives-lost",
                                                     "generous-talk",
                                                     "extra-toilets",
+                                                    "poop-cleanup",
                                                     "angemon-event-zone",
                                                     "whamon-in-water",
                                                     "boosted-techniques",
                                                     "coop-difficulty",
                                                     "coop-open-to-join",
-                                                    "name-spacing",
-                                                    "free-exploration"};
+                                                    "name-spacing"};
 constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                         "vsync",
                                                         "graphics-preset",
@@ -92,11 +93,10 @@ constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                         "seasons"};
 constexpr std::array<std::string_view, 4> SoundRows{"music-volume", "effects-volume",
                                                     "continuous-music", "reverb"};
-constexpr std::array<std::string_view, 17> InterfaceRows{
+constexpr std::array<std::string_view, 15> InterfaceRows{
     "ui-skin",      "ui-scale",        "language",     "text-font",   "translated-signs",
     "show-minimap", "minimap-enemies", "digital-time", "save-notice", "need-bubble-stack",
-    "need-meters",  "danger-alert",    "shop-job-bar", "shop-extras", "favorite-food",
-    "art-fixes",    "dev-tools"};
+    "need-meters",  "danger-alert",    "shop-job-bar", "shop-extras", "favorite-food"};
 const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                {.id = "graphics", .rows = GraphicsRows},
                                {.id = "sound", .rows = SoundRows},
@@ -185,8 +185,7 @@ TEST_CASE("the options key's start page opens the pause menu on its options, and
     CHECK_FALSE(screen.ui->elementHasClass(Menu, "panel", "box-closed"));
     CHECK_FALSE(screen.ui->elementHasClass(Menu, "page-options", "hidden"));
     CHECK(screen.ui->elementHasClass(Menu, "page-main", "hidden"));
-    // On its first tab, its first row: never free exploration, so opening the options and
-    // confirming at once cannot turn it on.
+    // On its first tab, its first row: confirming at once changes no option.
     CHECK(screen.ui->elementHasClass(Menu, "tab-game", "selected"));
     CHECK(screen.ui->focusedElementId(Menu) == "walk-control");
     CHECK(screen.ui->elementShown(Menu, "menu-tabs"));
@@ -195,7 +194,7 @@ TEST_CASE("the options key's start page opens the pause menu on its options, and
       screen.press(confirm);
       screen.frames();
     }
-    CHECK_FALSE(sentAny(screen.ui->takeCommands(), "free_exploration"));
+    CHECK_FALSE(sentAny(screen.ui->takeCommands(), "extra_toilets"));
     screen.press(input::keys::LeftCtrl);
     screen.frames();
     CHECK_FALSE(screen.ui->isVisible(Menu));
@@ -274,15 +273,15 @@ TEST_CASE("each tab of the options page lists its rows, and only those, fitting 
 TEST_CASE("the options page shows each row's value and sends its setting") {
   Screen screen{"pause_menu", "es"};
   screen.skin("modern");
-  screen.ui->setSetting("free_exploration", false);
+  screen.ui->setSetting("extra_toilets", false);
   screen.ui->setSetting("long_names", true);
   openOnOptions(screen);
-  CHECK(screen.ui->elementText(Menu, "free-exploration-label") == "Exploración libre");
-  CHECK(screen.ui->elementText(Menu, "free-exploration-value") == "No");
+  CHECK(screen.ui->elementText(Menu, "extra-toilets-label") == "Baños extra");
+  CHECK(screen.ui->elementText(Menu, "extra-toilets-value") == "No");
   CHECK(screen.ui->elementText(Menu, "long-names-value") == "Sí");
   // A switch is a Yes/No pill, lit while on.
-  CHECK(screen.ui->elementHasClass(Menu, "free-exploration", "kind-toggle"));
-  CHECK_FALSE(screen.ui->elementHasClass(Menu, "free-exploration-value", "on"));
+  CHECK(screen.ui->elementHasClass(Menu, "extra-toilets", "kind-toggle"));
+  CHECK_FALSE(screen.ui->elementHasClass(Menu, "extra-toilets-value", "on"));
   CHECK(screen.ui->elementHasClass(Menu, "long-names-value", "on"));
   // A choice has its arrows.
   CHECK(screen.ui->elementHasClass(Menu, "walk-control", "kind-list"));
@@ -302,11 +301,11 @@ TEST_CASE("the options page shows each row's value and sends its setting") {
 
   // A row sends its setting; the menu never changes it itself.
   std::ignore = screen.ui->takeCommands();
-  adjust(screen, "free-exploration", 1);
+  adjust(screen, "extra-toilets", 1);
   adjust(screen, "chibi-style", 1);
   adjust(screen, "text-font", 1);
   const std::vector<UiCommand> commands = screen.ui->takeCommands();
-  CHECK(sent(commands, "free_exploration", UiValue{true}));
+  CHECK(sent(commands, "extra_toilets", UiValue{true}));
   CHECK(sent(commands, "chibi_style", UiValue{std::string{"off"}}));
   CHECK(sent(commands, "text_font", UiValue{std::string{"original"}}));
 }
@@ -348,14 +347,14 @@ TEST_CASE("Q and E, the pad's shoulders and a click switch the options' tabs, wr
 TEST_CASE("the description panel says what the focused row does, tagged improvement or original") {
   Screen screen{"pause_menu", "es"};
   screen.skin("modern");
-  screen.ui->setSetting("free_exploration", false);
+  screen.ui->setSetting("extra_toilets", false);
   openOnOptions(screen);
-  focusRow(screen, "free-exploration");
-  CHECK(screen.ui->elementText(Menu, "option-help").contains("caminos"));
-  // Off, free exploration plays as the original.
+  focusRow(screen, "extra-toilets");
+  CHECK(screen.ui->elementText(Menu, "option-help").contains("casetas"));
+  // Off, the extra toilets play as the original.
   CHECK(screen.ui->elementText(Menu, "option-tag") == "Como el original");
   CHECK(screen.ui->elementHasClass(Menu, "option-tag", "original"));
-  screen.ui->setSetting("free_exploration", true);
+  screen.ui->setSetting("extra_toilets", true);
   CHECK(screen.ui->elementText(Menu, "option-tag") == "Mejora");
   CHECK(screen.ui->elementHasClass(Menu, "option-tag", "improvement"));
   focusRow(screen, "walk-control");
@@ -1041,6 +1040,68 @@ TEST_CASE("the options page fits the window at large UI scales, over the title a
             CHECK(box.bottom <= static_cast<float>(window.height) + 0.5F);
           }
         }
+      }
+    }
+  }
+}
+
+TEST_CASE("toggles and lists show their values in one column, in every skin and language (#453)") {
+  // The tester's report: the list values sat centred between their arrows and the yes/no boxes
+  // further right, so the two kinds of rows did not line up.
+  for (const std::string_view language : {"en", "es", "de", "fr", "pt", "ru", "ja", "ko", "zh"}) {
+    for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+      CAPTURE(language);
+      CAPTURE(skin);
+      Screen screen{"pause_menu", language};
+      screen.skin(skin);
+      openOnOptions(screen);
+      for (const Tab& tab : Tabs) {
+        showTab(screen, tab.id);
+        screen.frames(3);
+        std::optional<float> column;
+        for (const std::string_view row : tab.rows) {
+          const std::string id{row};
+          if (!screen.ui->elementShown(Menu, id) ||
+              (!screen.ui->elementHasClass(Menu, id, "kind-toggle") &&
+               !screen.ui->elementHasClass(Menu, id, "kind-list"))) {
+            continue;
+          }
+          CAPTURE(row);
+          const auto value = screen.ui->elementRect(Menu, id + "-value");
+          REQUIRE(value.has_value());
+          const float centre = (value->left + value->right) / 2.0F;
+          if (!column) {
+            column = centre;
+          }
+          CAPTURE(centre);
+          CAPTURE(*column);
+          CHECK(std::abs(centre - *column) <= 2.0F);
+        }
+        CHECK(column.has_value());
+      }
+    }
+  }
+}
+
+TEST_CASE("the developer switches are in no player menu: options in a game and over the title") {
+  for (const bool title : {false, true}) {
+    CAPTURE(title);
+    Screen screen{"pause_menu", "en"};
+    screen.skin("modern");
+    if (title) {
+      openAtTitle(screen);
+    } else {
+      openOnOptions(screen);
+    }
+    for (const Tab& tab : Tabs) {
+      showTab(screen, tab.id);
+      CHECK_FALSE(screen.ui->elementShown(Menu, "free-exploration"));
+      CHECK_FALSE(screen.ui->elementShown(Menu, "dev-tools"));
+      for (const std::string_view row : tab.rows) {
+        const std::string label = screen.ui->elementText(Menu, std::string{row} + "-label");
+        CAPTURE(label);
+        CHECK_FALSE(label.contains("xploration"));
+        CHECK_FALSE(label.contains("eveloper"));
       }
     }
   }

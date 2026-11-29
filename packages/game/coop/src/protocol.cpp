@@ -12,7 +12,7 @@ namespace dwe::game::coop {
 namespace {
 
 // The highest kind: the ranges below it that hold no kind decode as another protocol's.
-constexpr std::uint8_t LastKind = EventStatusKind;
+constexpr std::uint8_t LastKind = TrainingTableKind;
 // A motion byte with this bit set is followed by the character's scripted clip (ActionClip).
 constexpr std::uint8_t ActionBit = 0x80;
 
@@ -104,6 +104,12 @@ bool validEntity(const EntityState& entity) {
          validCoordinate(entity.z, MaxWorldCoordinate);
 }
 
+// A lead or a wait of more than a few days is damaged.
+constexpr std::int32_t MaxLeadMinutes = 60 * 24 * 7;
+bool validLead(std::int32_t minutes) {
+  return minutes >= 0 && minutes <= MaxLeadMinutes;
+}
+
 bool getFlag(net::WireReader& in, bool& value) {
   const std::uint8_t byte = in.get<std::uint8_t>();
   if (byte > 1 || !in.ok()) {
@@ -132,9 +138,12 @@ bool getField(net::WireReader& in, FieldCommand& field) {
 // Battles (protocol.hpp: BattleAsk and the others).
 constexpr std::size_t MaxBattleText = 64;
 constexpr std::int8_t MaxEquippedSlot = 15;
+constexpr std::uint8_t MaxStartStance = 3;
 constexpr std::uint8_t LastBattleCommand = 11;
 constexpr std::uint8_t LastMenuEntry = 8;
 constexpr std::uint8_t LastDeparture = 2;
+constexpr std::uint8_t NoCueFighter = 0xFF;
+constexpr std::uint8_t MaxSparkType = 2;
 
 void putTexts(net::WireWriter& out, const std::vector<std::string>& texts) {
   out.put(static_cast<std::uint8_t>(texts.size()));
@@ -208,6 +217,12 @@ void putTradePlayers(net::WireWriter& out, const std::array<PlayerId, 2>& player
   out.put(players[0]).put(players[1]);
 }
 
+// Two different players of the session.
+bool getTradePlayers(net::WireReader& in, std::array<PlayerId, 2>& players) {
+  players = {in.get<PlayerId>(), in.get<PlayerId>()};
+  return in.ok() && validPlayer(players[0]) && validPlayer(players[1]) && players[0] != players[1];
+}
+
 void putSlots(net::WireWriter& out, const std::vector<std::int16_t>& slots) {
   out.put(static_cast<std::uint8_t>(slots.size()));
   for (const std::int16_t slot : slots) {
@@ -215,14 +230,15 @@ void putSlots(net::WireWriter& out, const std::vector<std::int16_t>& slots) {
   }
 }
 
-bool getSlots(net::WireReader& in, std::vector<std::int16_t>& slots, std::size_t limit) {
+bool getSlots(net::WireReader& in, std::vector<std::int16_t>& slots, std::size_t limit,
+              std::int16_t lowest = 0) {
   const std::uint8_t count = in.get<std::uint8_t>();
   if (!in.ok() || count > limit) {
     return false;
   }
   for (std::uint8_t i = 0; i < count && in.ok(); ++i) {
     const auto slot = in.get<std::int16_t>();
-    if (slot < 0) {
+    if (slot < lowest) {
       return false;
     }
     slots.push_back(slot);
@@ -253,6 +269,7 @@ void put(net::WireWriter& out, const BattleFighterProfile& fighter) {
   }
   out.put(fighter.discipline).put(fighter.tiredness).put(fighter.sick).put(fighter.injured);
   putTexts(out, fighter.knownMoves);
+  out.put(fighter.startStance);
 }
 
 bool getFighter(net::WireReader& in, BattleFighterProfile& fighter) {
@@ -270,8 +287,10 @@ bool getFighter(net::WireReader& in, BattleFighterProfile& fighter) {
       !getTexts(in, fighter.knownMoves, MaxBattleMoves)) {
     return false;
   }
-  return !fighter.species.empty() && fighter.species.size() <= MaxBattleText &&
-         fighter.chargeMode <= 2 && fighter.hp >= 0 && fighter.mp >= 0 &&
+  fighter.startStance = in.get<std::uint8_t>();
+  return !fighter.species.empty() && fighter.startStance <= MaxStartStance &&
+         fighter.species.size() <= MaxBattleText && fighter.chargeMode <= 2 && fighter.hp >= 0 &&
+         fighter.mp >= 0 &&
          std::ranges::all_of(fighter.stats, [](std::int32_t stat) { return stat >= 0; }) &&
          std::ranges::all_of(fighter.equipped, [](std::int8_t slot) {
            return slot >= -1 && slot <= MaxEquippedSlot;
@@ -297,6 +316,45 @@ bool getFigure(net::WireReader& in, BattleFigure& figure) {
   return in.ok() && figure.slot >= LowestFigureSlot &&
          validCoordinate(figure.x, MaxWorldCoordinate) &&
          validCoordinate(figure.z, MaxWorldCoordinate);
+}
+
+void put(net::WireWriter& out, const BattleCue& cue) {
+  out.put(cue.tick).put(cue.kind).put(cue.fighter).put(cue.other.value_or(NoCueFighter));
+  out.put(cue.move);
+}
+
+bool getCue(net::WireReader& in, BattleCue& cue) {
+  cue.tick = in.get<std::uint32_t>();
+  const auto kind = in.get<std::uint8_t>();
+  cue.fighter = in.get<std::uint8_t>();
+  const auto other = in.get<std::uint8_t>();
+  cue.move = in.get<std::uint16_t>();
+  if (!in.ok() || kind > static_cast<std::uint8_t>(BattleCueKind::Struck) ||
+      cue.fighter >= MaxBattleFighters || (other != NoCueFighter && other >= MaxBattleFighters)) {
+    return false;
+  }
+  cue.kind = static_cast<BattleCueKind>(kind);
+  cue.other = other == NoCueFighter ? std::nullopt : std::optional<std::uint8_t>{other};
+  return true;
+}
+
+void put(net::WireWriter& out, const BattleSpark& spark) {
+  out.put(spark.tick).put(spark.spark).put(spark.kind).put(spark.fighter);
+  out.put(spark.at[0]).put(spark.at[1]).put(spark.at[2]).put(spark.lifetime);
+}
+
+bool getSpark(net::WireReader& in, BattleSpark& spark) {
+  spark.tick = in.get<std::uint32_t>();
+  spark.spark = in.get<std::uint8_t>();
+  spark.kind = in.get<std::uint8_t>();
+  spark.fighter = in.get<std::uint8_t>();
+  for (std::int32_t& axis : spark.at) {
+    axis = in.get<std::int32_t>();
+  }
+  spark.lifetime = in.get<std::int16_t>();
+  return in.ok() && spark.spark <= MaxSparkType && spark.fighter < MaxBattleFighters &&
+         std::ranges::all_of(
+             spark.at, [](std::int32_t axis) { return validCoordinate(axis, MaxWorldCoordinate); });
 }
 
 void put(net::WireWriter& out, const BattleThrow& thrown) {
@@ -672,6 +730,7 @@ net::Bytes encode(const Message& message) {
               out.put(std::string_view{move});
             }
           }
+          out.put(body.duelRival.has_value()).put(body.duelRival.value_or(HostPlayerId));
         } else if constexpr (std::is_same_v<T, BattleOffer>) {
           out.put(BattleOfferKind).put(body.available);
           put(out, body.fighter);
@@ -693,7 +752,8 @@ net::Bytes encode(const Message& message) {
                 .put(fighter.order)
                 .put(fighter.stance)
                 .put(fighter.status)
-                .put(fighter.hpBarShown);
+                .put(fighter.hpBarShown)
+                .put(fighter.ranOff);
           }
           out.put(static_cast<std::uint8_t>(body.figures.size()));
           for (const BattleFigure& figure : body.figures) {
@@ -710,6 +770,14 @@ net::Bytes encode(const Message& message) {
           out.put(body.outcome.has_value());
           if (body.outcome) {
             out.put(*body.outcome);
+          }
+          out.put(body.tick).put(static_cast<std::uint8_t>(body.cues.size()));
+          for (const BattleCue& cue : body.cues) {
+            put(out, cue);
+          }
+          out.put(static_cast<std::uint8_t>(body.sparks.size()));
+          for (const BattleSpark& spark : body.sparks) {
+            put(out, spark);
           }
         } else if constexpr (std::is_same_v<T, BattleAction>) {
           out.put(BattleActionMessageKind).put(body.battle).put(body.kind).put(body.value);
@@ -751,13 +819,41 @@ net::Bytes encode(const Message& message) {
           out.put(TradeReplyKind).put(body.trade).put(body.step).put(body.check);
         } else if constexpr (std::is_same_v<T, TradeClosed>) {
           out.put(TradeClosedKind).put(body.trade).put(body.outcome).put(body.by);
+        } else if constexpr (std::is_same_v<T, DuelAsk>) {
+          out.put(DuelAskKind).put(body.with);
+        } else if constexpr (std::is_same_v<T, DuelAnswer>) {
+          out.put(DuelAnswerKind).put(body.duel).put(body.accept).put(body.reason);
+        } else if constexpr (std::is_same_v<T, DuelCancel>) {
+          out.put(DuelCancelKind).put(body.duel);
+        } else if constexpr (std::is_same_v<T, DuelState>) {
+          out.put(DuelStateKind).put(body.duel);
+          putTradePlayers(out, body.players);
+          out.put(body.phase).put(body.secondsLeft);
+        } else if constexpr (std::is_same_v<T, DuelClosed>) {
+          out.put(DuelClosedKind).put(body.duel).put(body.outcome).put(body.by);
+          putTradePlayers(out, body.players);
         } else if constexpr (std::is_same_v<T, WorldClock>) {
           out.put(WorldClockKind).put(body.elapsedFrames).put(body.running);
-          out.put(body.speedThousandths);
+          out.put(body.speedThousandths).put(body.weatherSeed).put(body.seasonalWeather);
         } else if constexpr (std::is_same_v<T, TrainingStatus>) {
           out.put(TrainingStatusKind).put(body.player).put(std::string_view{body.course});
         } else if constexpr (std::is_same_v<T, EventStatus>) {
           out.put(EventStatusKind).put(body.player).put(std::string_view{body.mapId}).put(body.npc);
+        } else if constexpr (std::is_same_v<T, TrainingAsk>) {
+          out.put(TrainingAskKind).put(body.player).put(body.session);
+          out.put(std::string_view{body.course}).put(body.leadMinutes);
+        } else if constexpr (std::is_same_v<T, TrainingAnswer>) {
+          out.put(TrainingAnswerKind).put(body.player).put(body.session).put(body.refusal);
+          out.put(body.spot).put(body.waitMinutes);
+        } else if constexpr (std::is_same_v<T, TrainingReport>) {
+          out.put(TrainingReportKind).put(body.player).put(body.session).put(body.phase);
+          out.put(body.leadMinutes).put(body.asleep);
+        } else if constexpr (std::is_same_v<T, TrainingTable>) {
+          out.put(TrainingTableKind).put(body.revision);
+          for (const TrainingSeat& seat : body.seats) {
+            out.put(seat.phase).put(seat.session).put(std::string_view{seat.course});
+            out.put(seat.spot).put(seat.leadMinutes).put(seat.asleep).put(seat.ended);
+          }
         } else {
           out.put(ProfileChunkKind)
               .put(body.transferId)
@@ -941,7 +1037,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     begin.starter = in.get<PlayerId>();
     begin.ask = in.get<std::uint32_t>();
     begin.mapId = in.text();
-    if (!getSlots(in, begin.enemyNpcs, MaxBattleEnemies) ||
+    if (!getSlots(in, begin.enemyNpcs, MaxBattleEnemies, LowestFigureSlot) ||
         !getTexts(in, begin.species, MaxBattleFighters) || !getFlag(in, begin.fixedFight)) {
       return core::fail("invalid cooperative battle begin");
     }
@@ -949,9 +1045,21 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     for (std::uint8_t i = 0; i < allies && in.ok() && allies < MaxPlayers; ++i) {
       begin.allies.push_back(in.get<PlayerId>());
     }
-    if (!getFlag(in, begin.folder) || !getMoves(in, begin.moves) || allies >= MaxPlayers ||
-        begin.battle == 0 || !validPlayer(begin.starter) || begin.mapId.empty() ||
-        begin.enemyNpcs.empty() ||
+    bool duel = false;
+    PlayerId rival = HostPlayerId;
+    if (!getFlag(in, begin.folder) || !getMoves(in, begin.moves) || !getFlag(in, duel)) {
+      return core::fail("invalid cooperative battle begin");
+    }
+    rival = in.get<PlayerId>();
+    if (duel) {
+      begin.duelRival = rival;
+    }
+    const bool slotsFit =
+        duel ? validPlayer(rival) && rival != begin.starter && begin.allies.empty() &&
+                   begin.enemyNpcs == std::vector{allyFigureSlot(rival)}
+             : std::ranges::all_of(begin.enemyNpcs, [](std::int16_t slot) { return slot >= 0; });
+    if (!in.ok() || !slotsFit || allies >= MaxPlayers || begin.battle == 0 ||
+        !validPlayer(begin.starter) || begin.mapId.empty() || begin.enemyNpcs.empty() ||
         begin.species.size() != begin.enemyNpcs.size() + 1 + begin.allies.size() ||
         (!begin.moves.empty() && begin.moves.size() != begin.species.size()) ||
         (begin.starter != HostPlayerId) != (begin.ask != 0) ||
@@ -1023,7 +1131,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       fighter.order = in.get<std::uint8_t>();
       fighter.stance = in.get<std::uint8_t>();
       fighter.status = in.get<std::uint8_t>();
-      if (!getFlag(in, fighter.hpBarShown)) {
+      if (!getFlag(in, fighter.hpBarShown) || !getFlag(in, fighter.ranOff)) {
         return core::fail("invalid cooperative battle fighter");
       }
       if (!in.ok() || fighter.order > LastBattleCommand || fighter.stance > LastStance ||
@@ -1070,6 +1178,25 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
         return core::fail("invalid cooperative battle frame outcome");
       }
       frame.outcome = static_cast<BattleOutcome>(outcome);
+    }
+    frame.tick = in.get<std::uint32_t>();
+    const std::uint8_t cues = in.get<std::uint8_t>();
+    if (!in.ok() || cues > MaxBattleCues) {
+      return core::fail("invalid cooperative battle frame cues");
+    }
+    for (std::uint8_t i = 0; i < cues && in.ok(); ++i) {
+      if (!getCue(in, frame.cues.emplace_back())) {
+        return core::fail("invalid cooperative battle cue");
+      }
+    }
+    const std::uint8_t sparks = in.get<std::uint8_t>();
+    if (!in.ok() || sparks > MaxBattleSparks) {
+      return core::fail("invalid cooperative battle frame sparks");
+    }
+    for (std::uint8_t i = 0; i < sparks && in.ok(); ++i) {
+      if (!getSpark(in, frame.sparks.emplace_back())) {
+        return core::fail("invalid cooperative battle spark");
+      }
     }
     if (bytes.size() + 1 > net::MaxDatagram) {
       return core::fail("cooperative battle frame exceeds the unreliable datagram limit");
@@ -1338,7 +1465,7 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     ask.x = in.get<std::int16_t>();
     ask.y = in.get<std::int16_t>();
     ask.size = in.get<std::int32_t>();
-    if (!in.ok() || ask.ask == 0 || action > static_cast<std::uint8_t>(PileAction::Eat) ||
+    if (!in.ok() || ask.ask == 0 || action > static_cast<std::uint8_t>(PileAction::Scoop) ||
         ask.mapId.empty() || ask.mapId.size() > MaxPileMapText) {
       return core::fail("invalid cooperative pile ask");
     }
@@ -1545,6 +1672,66 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     message = closed;
     break;
   }
+  case DuelAskKind: {
+    DuelAsk ask{.with = in.get<PlayerId>()};
+    if (!in.ok() || !validPlayer(ask.with)) {
+      return core::fail("invalid cooperative duel ask");
+    }
+    message = ask;
+    break;
+  }
+  case DuelAnswerKind: {
+    DuelAnswer answer;
+    answer.duel = in.get<std::uint32_t>();
+    const bool flag = getFlag(in, answer.accept);
+    const auto reason = in.get<std::uint8_t>();
+    const bool why = reason == static_cast<std::uint8_t>(DuelOutcome::Refused) ||
+                     (reason >= static_cast<std::uint8_t>(DuelOutcome::Battling) &&
+                      reason <= static_cast<std::uint8_t>(DuelOutcome::Reborn));
+    if (!flag || !in.ok() || answer.duel == 0 || !why) {
+      return core::fail("invalid cooperative duel answer");
+    }
+    answer.reason = static_cast<DuelOutcome>(reason);
+    message = answer;
+    break;
+  }
+  case DuelCancelKind: {
+    DuelCancel cancel{.duel = in.get<std::uint32_t>()};
+    if (!in.ok() || cancel.duel == 0) {
+      return core::fail("invalid cooperative duel cancel");
+    }
+    message = cancel;
+    break;
+  }
+  case DuelStateKind: {
+    DuelState state;
+    state.duel = in.get<std::uint32_t>();
+    const bool players = getTradePlayers(in, state.players);
+    const std::uint8_t phase = in.get<std::uint8_t>();
+    state.secondsLeft = in.get<std::uint16_t>();
+    if (!in.ok() || !players || state.duel == 0 ||
+        phase > static_cast<std::uint8_t>(DuelPhase::Fighting) ||
+        state.secondsLeft > DuelAskSeconds) {
+      return core::fail("invalid cooperative duel state");
+    }
+    state.phase = static_cast<DuelPhase>(phase);
+    message = state;
+    break;
+  }
+  case DuelClosedKind: {
+    DuelClosed closed;
+    closed.duel = in.get<std::uint32_t>();
+    const std::uint8_t outcome = in.get<std::uint8_t>();
+    closed.by = in.get<PlayerId>();
+    const bool players = getTradePlayers(in, closed.players);
+    if (!in.ok() || !players || closed.duel == 0 ||
+        outcome > static_cast<std::uint8_t>(DuelOutcome::Reborn) || !validPlayer(closed.by)) {
+      return core::fail("invalid cooperative duel close");
+    }
+    closed.outcome = static_cast<DuelOutcome>(outcome);
+    message = closed;
+    break;
+  }
   case WorldClockKind: {
     WorldClock clock;
     clock.elapsedFrames = in.get<std::int64_t>();
@@ -1552,7 +1739,8 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative world clock");
     }
     clock.speedThousandths = in.get<std::uint32_t>();
-    if (!in.ok() || clock.elapsedFrames < 0) {
+    clock.weatherSeed = in.get<std::uint64_t>();
+    if (!getFlag(in, clock.seasonalWeather) || !in.ok() || clock.elapsedFrames < 0) {
       return core::fail("invalid cooperative world clock");
     }
     message = clock;
@@ -1574,6 +1762,75 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative training status");
     }
     message = std::move(status);
+    break;
+  }
+  case TrainingAskKind: {
+    TrainingAsk ask;
+    ask.player = in.get<PlayerId>();
+    ask.session = in.get<std::uint32_t>();
+    ask.course = in.text();
+    ask.leadMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !validPlayer(ask.player) || ask.course.size() > MaxCourseText ||
+        !validLead(ask.leadMinutes)) {
+      return core::fail("invalid cooperative training ask");
+    }
+    message = std::move(ask);
+    break;
+  }
+  case TrainingAnswerKind: {
+    TrainingAnswer answer;
+    answer.player = in.get<PlayerId>();
+    answer.session = in.get<std::uint32_t>();
+    const std::uint8_t refusal = in.get<std::uint8_t>();
+    answer.spot = in.get<std::uint8_t>();
+    answer.waitMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !validPlayer(answer.player) ||
+        refusal > static_cast<std::uint8_t>(TrainingRefusal::Busy) || answer.spot >= MaxPlayers ||
+        !validLead(answer.waitMinutes)) {
+      return core::fail("invalid cooperative training answer");
+    }
+    answer.refusal = static_cast<TrainingRefusal>(refusal);
+    message = answer;
+    break;
+  }
+  case TrainingReportKind: {
+    TrainingReport report;
+    report.player = in.get<PlayerId>();
+    report.session = in.get<std::uint32_t>();
+    const std::uint8_t phase = in.get<std::uint8_t>();
+    report.leadMinutes = in.get<std::int32_t>();
+    if (!in.ok() || !getFlag(in, report.asleep) || !validPlayer(report.player) ||
+        phase > static_cast<std::uint8_t>(TrainingPhase::Aborted) ||
+        !validLead(report.leadMinutes)) {
+      return core::fail("invalid cooperative training report");
+    }
+    report.phase = static_cast<TrainingPhase>(phase);
+    message = report;
+    break;
+  }
+  case TrainingTableKind: {
+    TrainingTable table;
+    table.revision = in.get<std::uint32_t>();
+    for (TrainingSeat& seat : table.seats) {
+      const std::uint8_t phase = in.get<std::uint8_t>();
+      seat.session = in.get<std::uint32_t>();
+      seat.course = in.text();
+      seat.spot = in.get<std::uint8_t>();
+      seat.leadMinutes = in.get<std::int32_t>();
+      if (!in.ok() || !getFlag(in, seat.asleep)) {
+        return core::fail("invalid cooperative training table");
+      }
+      const std::uint8_t ended = in.get<std::uint8_t>();
+      if (!in.ok() || phase > static_cast<std::uint8_t>(TrainingPhase::Aborted) ||
+          ended > static_cast<std::uint8_t>(TrainingEnd::Replaced) ||
+          seat.course.size() > MaxCourseText || seat.spot >= MaxPlayers ||
+          !validLead(seat.leadMinutes)) {
+        return core::fail("invalid cooperative training table");
+      }
+      seat.phase = static_cast<TrainingPhase>(phase);
+      seat.ended = static_cast<TrainingEnd>(ended);
+    }
+    message = std::move(table);
     break;
   }
   case EventStatusKind: {

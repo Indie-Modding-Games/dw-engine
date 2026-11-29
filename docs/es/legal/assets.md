@@ -71,7 +71,7 @@ Lo que hay que tener claro:
 
 | Mecanismo | Qué hace |
 |---|---|
-| **`provenance.yaml`** | Previsto: cada asset del equipo declarará su autor, su licencia y su origen (original o derivado). Aún no hay ninguno: el paquete del juego solo lleva YAML, Lua, la interfaz, dos banderas, las fuentes Noto Sans, con su licencia (`noto_sans_license.txt`), y dos fuentes de píxel de dominio público para el aspecto new (`pixel_fonts_license.txt`) |
+| **`provenance.yaml`** | Previsto: cada asset del equipo declarará su autor, su licencia y su origen (original o derivado). Aún no hay ninguno: el paquete del juego solo lleva YAML, Lua, la interfaz, dos banderas, las fuentes Noto Sans, con su licencia (`noto_sans_license.txt`), y dos fuentes de píxel de dominio público para el aspecto new (`pixel_fonts_license.txt`); la licencia MIT del mod dw1horizon, cuya dificultad difícil sigue el nivel Difícil, va con las reglas (`rules/dw1horizon_license.txt`) |
 | **Hooks de git** (`scripts/dev.sh setup-hooks`) | `pre-commit` y `commit-msg` rechazan las rutas del original (imágenes de disco, ficheros del juego, savestates, trazas), otra identidad de autor y las palabras prohibidas en el mensaje (en los ficheros solo avisan) (`scripts/hooks/policy.sh`) |
 | **Paquetes sin datos del disco** | Antes de publicar, `scripts/package/no_disc_data.sh` (y su versión de macOS) comprueba que ningún paquete lleva el paquete base ni ficheros del original. Cada paquete lleva `LICENSE`, `THIRD_PARTY_NOTICES.txt` y las licencias de terceros |
 | **Chequeo de hashes en la CI** | Previsto: rechazar cualquier fichero cuyo hash coincida con uno extraído del disco. Hoy la CI no lo hace |
@@ -95,6 +95,12 @@ Las reglas de la [alta definición](../architecture/high-definition.md#legal)
 
 - **Código:** MIT (ver [`LICENSE`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/LICENSE)). Las dependencias conservan sus propias licencias.
 - **Assets originales del equipo:** CC BY-SA 4.0.
+- **dw1horizon** (MIT, Copyright (c) 2026 felixcarmona): los arreglos de colisión (`field/collision_fixes.yaml`), la
+  profundidad del mostrador del restaurante, los arreglos de los [fallos del original](../architecture/game-variants.md#fallos-del-original),
+  las mejoras de la evolución (la evolución elegible al azar, mantener cancelar para detenerla, el contador de
+  evolución) y los números de los enemigos y el escalón final de la dificultad difícil (`rules/original/difficulty.yaml`,
+  `enemy_difficulty` en `rules/original/battle.yaml`) vienen de este mod. Su licencia va en el pack del juego (`field/dw1horizon_license.txt`) y junto a las demás
+  licencias del juego en los paquetes.
 
 Ver [ADR 0011](../adr/0011-asset-legal-policy.md).
 

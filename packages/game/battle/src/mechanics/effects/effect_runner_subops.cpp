@@ -800,20 +800,31 @@ bool EffectRunner::touchOp(Slot& slot, std::string_view name,
     return true;
   }
   if (target) {
-    // BTL_checkTargetCollision: within `radius` of the target's root on the ground; it marks
-    // nothing.
+    // BTL_checkTargetCollision(offset, angle, hit, radius): within `radius` of the target's root
+    // on the ground; it marks nothing. A touch also leaves the angle around the target and the
+    // point `radius` from its root on that side, which Meteor Wing adds to the target's bone to
+    // place its hit.
     if (args.size() < 4) {
       return true;
     }
     const std::optional<EffectMatrix> root = nodeOf(self.target, 0);
-    bool near = false;
-    if (root) {
-      const std::int64_t dx = at.x - root->t.x;
-      const std::int64_t dz = at.z - root->t.z;
-      const std::int64_t r = args[3];
-      near = (dx * dx) + (dz * dz) <= r * r;
-    }
+    const std::int64_t dx = root ? at.x - root->t.x : 0;
+    const std::int64_t dz = root ? at.z - root->t.z : 0;
+    const std::int32_t r = args[3];
+    const bool near = root && (dx * dx) + (dz * dz) <= static_cast<std::int64_t>(r) * r;
     write(slot, args[2], EffectWidth::Int32, near ? 1 : 0);
+    if (near) {
+      const std::int32_t angle =
+          ((-(fx::atan4096(static_cast<std::int32_t>(dx), static_cast<std::int32_t>(dz)) -
+              QuarterTurn)) &
+           AngleMask) +
+          HalfTurn;
+      write(slot, args[1], EffectWidth::Int32, angle);
+      // The angle again, 512 a turn.
+      const std::int32_t turn = Quarter512 - (angle >> 3);
+      write(slot, args[0], EffectWidth::Int32, (r * fx::cos512(turn)) >> FixedShift);
+      write(slot, args[0] + PairBytes, EffectWidth::Int32, (r * fx::sin512(turn)) >> FixedShift);
+    }
     return true;
   }
   if (args.size() < 2) {

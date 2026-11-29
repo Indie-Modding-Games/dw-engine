@@ -303,7 +303,7 @@ TEST_CASE("the guest waits on its warp until the host enters the next map") {
   CHECK_FALSE(field.waitingAtWarp(dwe::game::field::GuestPlayerId));
 }
 
-TEST_CASE("two player bodies stop at each other's collision boundary") {
+TEST_CASE("co-op: two players walking into each other pass through (#438)") {
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-200.0F, 0.0F));
@@ -317,22 +317,21 @@ TEST_CASE("two player bodies stop at each other's collision boundary") {
   const auto guest = field.player(dwe::game::field::GuestPlayerId);
   REQUIRE(host.has_value());
   REQUIRE(guest.has_value());
-  CHECK(guest->position.x - host->position.x >= 100.0F);
+  CHECK(host->position.x > 200.0F);
+  CHECK(guest->position.x < -200.0F);
 }
 
-TEST_CASE("the guest body also respects the host partner's collision boundary") {
+TEST_CASE("co-op: a guest walks through the host's partner (#438)") {
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-500.0F, 0.0F), at(0.0F, 0.0F));
   REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(500.0F, 0.0F, Pi)));
 
   CHECK(field.setInput(dwe::game::field::GuestPlayerId, {.stick = {-1.0F, 0.0F}, .run = true}));
-  for (int tick = 0; tick < 60; ++tick) {
-    field.tick(Tick);
-    const auto guest = field.player(dwe::game::field::GuestPlayerId);
-    REQUIRE(guest.has_value());
-    CHECK(std::abs(guest->position.x - field.partner().position.x) >= 110.0F);
-  }
+  run(field, 1.0F);
+  const auto guest = field.player(dwe::game::field::GuestPlayerId);
+  REQUIRE(guest.has_value());
+  CHECK(guest->position.x < field.partner().position.x - 200.0F);
 }
 
 TEST_CASE("a partner left on another player's body walks off it to its own player (#413)") {
@@ -2584,6 +2583,23 @@ TEST_CASE("an NPC put on the player stays where it was put; the player walks off
   run(field, 1.0F);
   CHECK(groundDistance(field.player().position, *field.npcs().positionOf(7)) > 300.0F);
   CHECK(*field.npcs().positionOf(7) == glm::vec3{30.0F, 0.0F, 0.0F});
+}
+
+TEST_CASE("co-op: a player still stops at an NPC with another player beside it (#438)") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t slot = addNpc(map, 700.0F, 0.0F, 7);
+  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F), at(-300.0F, 0.0F));
+  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(150.0F, 0.0F, Pi)));
+  run(field, 0.2F);
+  REQUIRE(spawnNpc(field, slot));
+  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  run(field, 1.0F);
+  CHECK(field.player().position.x > 250.0F);
+  CHECK(field.player().position.x < field.npcs().positionOf(7)->x);
+  CHECK_FALSE(Field::overlaps(squareAt(field.player().position, field.rules().player.radius),
+                              squareAt(*field.npcs().positionOf(7), 100.0F)));
 }
 
 TEST_CASE("after a load the player steps off an enemy the map spawns on him, until he plays") {

@@ -58,9 +58,13 @@ screens:
   curling_hud: curling_hud/document
   bug_report: bug_report/document
   save_indicator: save_indicator/document
+  evolution_notice: evolution_notice/document
   world_map: world_map/document
   ui_notice: ui_notice/document
   software_notice: software_notice/document
   coop_hud: coop_hud/document
   coop_battle: coop_battle/document
   coop_trade: coop_trade/document
+  coop_duel: coop_duel/document
+  care_hud: care_hud/document
+  care_achievements: care_achievements/document

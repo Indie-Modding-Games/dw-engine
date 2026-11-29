@@ -1,3 +1,4 @@
+#include <dwe/game/battle/enemy_difficulty.hpp>
 #include <dwe/game/battle/folder/formulas.hpp>
 #include <dwe/game/battle/messages.hpp>
 
@@ -114,6 +115,20 @@ core::Result<Fighter> makeFighter(const Combatant& combatant, const BattleRules&
   return fighter;
 }
 
+// The hard difficulty's enemy (enemy_difficulty.hpp), with the same share of its HP.
+Combatant withDifficulty(const Combatant& combatant, const BattleRules& rules, bool fixed) {
+  Combatant scaled = combatant;
+  scaled.stats = difficultyStats(rules.enemyDifficulty, combatant.stats, fixed);
+  if (scaled.stats.maxHp != combatant.stats.maxHp) {
+    scaled.hp = combatant.hp >= combatant.stats.maxHp
+                    ? scaled.stats.maxHp
+                    : std::max<std::int32_t>(
+                          1, static_cast<std::int32_t>(static_cast<std::int64_t>(combatant.hp) *
+                                                       scaled.stats.maxHp / combatant.stats.maxHp));
+  }
+  return scaled;
+}
+
 // battle_setup.c: BTL_initializeCombat: a sick or injured partner fights with less of each stat but
 // its HP and MP.
 void applySicknessPenalty(Fighter& partner, const BattleRules& rules) {
@@ -162,7 +177,7 @@ std::vector<Command> buildMenu(const BattleRules& rules, const Fighter& partner,
   }
   std::vector<MenuEntry> entries = tier->entries;
   const bool hasTechniques = std::ranges::find(entries, MenuEntry::Techniques) != entries.end();
-  if (hasTechniques && !rules.quirks.on(quirk::SmartMenuDropsAttackAndModerate)) {
+  if (hasTechniques) {
     for (const MenuEntry missing : {MenuEntry::Moderate, MenuEntry::Attack}) {
       if (std::ranges::find(entries, missing) == entries.end()) {
         entries.insert(std::ranges::find(entries, MenuEntry::Techniques), missing);
@@ -207,6 +222,35 @@ bool enemiesDown(const BattleState& state) {
     }
   }
   return true;
+}
+
+bool canAct(const BattleContext& context, FighterId id) {
+  const Fighter& fighter = context.fighter(id);
+  if (fighter.attack || fighter.queuedMove) {
+    return true;
+  }
+  const bool free = !context.state->commanded(id) && context.state->scripted &&
+                    context.rules->quirks.on(quirk::ScriptedEnemiesFreeMp);
+  return std::ranges::any_of(fighter.moves, [&](const std::optional<MoveRef>& move) {
+    if (!move || context.moves->at(*move).counter || context.moves->at(*move).finisher) {
+      return false;
+    }
+    const std::int32_t cost = free ? 0
+                              : context.state->commanded(id)
+                                  ? context.system->commandedMpCost(context, id, *move)
+                                  : context.moves->at(*move).mpCost;
+    return fighter.mp >= cost;
+  });
+}
+
+std::int64_t hpPercentOf(const BattleState& state, const std::vector<FighterId>& side) {
+  std::int64_t hp = 0;
+  std::int64_t maxHp = 0;
+  for (const FighterId id : side) {
+    hp += std::max(state.fighters[id].hp - state.fighters[id].pendingDamage, 0);
+    maxHp += std::max(state.fighters[id].stats.maxHp, 1);
+  }
+  return maxHp == 0 ? 0 : hp * Hundred / maxHp;
 }
 
 } // namespace
@@ -255,10 +299,12 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   state.fighters.push_back(std::move(*partner));
   for (const Combatant& combatant : setup.enemies) {
     // vs_combat.c: VS_loadFighterEntities: a versus rival equips as a partner does.
-    auto enemy = makeFighter(combatant, rules, moves, versus ? Side::Partner : Side::Enemy);
+    auto enemy = makeFighter(versus ? combatant : withDifficulty(combatant, rules, setup.scripted),
+                             rules, moves, versus ? Side::Partner : Side::Enemy);
     if (!enemy) {
       return std::unexpected{enemy.error()};
     }
+    enemy->startStats = combatant.stats;
     state.fighters.push_back(std::move(*enemy));
   }
   state.enemies = setup.enemies.size();
@@ -299,12 +345,13 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   if (setup.condition.sick || setup.condition.injured) {
     applySicknessPenalty(fighter, rules);
   }
-  state.commands.menu = buildMenu(rules, fighter, setup.scripted, versus);
+  const bool versusMenus = versus && !setup.versus->duel;
+  state.commands.menu = buildMenu(rules, fighter, setup.scripted, versusMenus);
   state.commands.savedChargeMode = fighter.chargeMode;
   if (versus) {
     const Fighter& rival = state.fighters.at(RivalId);
     state.rival = VersusRival{.commands = {}, .discipline = setup.versus->rivalDiscipline};
-    state.rival->commands.menu = buildMenu(rules, rival, false, true);
+    state.rival->commands.menu = buildMenu(rules, rival, setup.scripted, versusMenus);
     state.rival->commands.savedChargeMode = rival.chargeMode;
   }
   state.frame = FirstFrame;
@@ -347,6 +394,13 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   battle.scaleEnemies();
   BattleContext context = battle.contextOf(battle.pending());
   battle.system_->start(context);
+  if (battle.system() == BattleSystemId::Folder && !battle.state_.tamerless) {
+    folderStartStance(context, battle.setup_.startStance, PartnerId);
+    for (std::size_t index = 0; index < battle.state_.allies.size(); ++index) {
+      folderStartStance(context, battle.setup_.allies[index].startStance,
+                        battle.state_.allies[index].id);
+    }
+  }
   return battle;
 }
 
@@ -375,7 +429,8 @@ void Battle::scaleEnemies() {
   };
   for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
     Fighter& enemy = state_.fighters[id];
-    const CombatStats& base = enemy.startStats;
+    const CombatStats base =
+        difficultyStats(rules_->enemyDifficulty, enemy.startStats, setup_.scripted);
     const std::int32_t maxHp = std::max(1, percentOf(base.maxHp, next.hp));
     const std::int32_t maxMp = percentOf(base.maxMp, next.mp);
     enemy.hp = std::min(keepShare(enemy.hp, enemy.stats.maxHp, maxHp), maxHp);
@@ -435,6 +490,10 @@ core::Result<void> Battle::command(Command command, FighterId side) {
     return core::fail(std::string{messages::CommandNotInMenu});
   }
   if (state_.remainingOthers(side).empty()) {
+    return {};
+  }
+  if (command == Command::Flee && setup_.versus && setup_.versus->duel) {
+    concede(side);
     return {};
   }
   if (command == Command::Flee) {
@@ -588,6 +647,13 @@ void Battle::runOutClock(std::optional<bool> partnerWins) {
   state_.matchClock->seconds = 0;
 }
 
+void Battle::concede(FighterId side) {
+  if (result_ || !state_.rival || (side != PartnerId && side != RivalId)) {
+    return;
+  }
+  finish(side == PartnerId ? Outcome::Defeat : Outcome::Victory);
+}
+
 void Battle::pressFinisherCharge() {
   chargePressed_ = true;
 }
@@ -653,8 +719,7 @@ std::optional<std::int32_t> Battle::partnerMoveCost(std::size_t slot, FighterId 
     return folderMpCost(*rules_, *moves_, *ref, condition);
   }
   const bool unwell = condition.sick || condition.injured;
-  return partnerMpCost(*rules_, moves_->at(*ref).mpCost, fighter.stats.brain, unwell,
-                       MpCostUse::Payment);
+  return partnerMpCost(*rules_, moves_->at(*ref).mpCost, fighter.stats.brain, unwell);
 }
 
 bool Battle::bagAvailable() const {
@@ -824,6 +889,9 @@ const BattleEvents& Battle::step() {
     finish(Outcome::Victory);
     return events_;
   }
+  if (!state_.matchClock && endStalemate(context)) {
+    return events_;
+  }
   system_->tickDecisions(context);
   tickFighterStates(context);
   tickThrownItem(context);
@@ -905,9 +973,16 @@ bool Battle::endMatch() {
   if (clock.seconds != 0 || partner.defeated() || state_.livingEnemies() == 0) {
     return false;
   }
-  // STD_DAMAGE: the HP each side lost since the match started.
-  const std::int32_t partnerDamage = clock.partnerStartHp - partner.hp;
-  const std::int32_t enemyDamage = clock.enemyStartHp - state_.fighters.at(1).hp;
+  // STD_DAMAGE: the HP each side lost since the match started; a duel compares the share of HP
+  // each side has left.
+  const Fighter& enemy = state_.fighters.at(1);
+  const bool duel = setup_.versus && setup_.versus->duel;
+  const std::int64_t partnerDamage =
+      duel ? static_cast<std::int64_t>(enemy.hp) * std::max(partner.stats.maxHp, 1)
+           : clock.partnerStartHp - partner.hp;
+  const std::int64_t enemyDamage =
+      duel ? static_cast<std::int64_t>(partner.hp) * std::max(enemy.stats.maxHp, 1)
+           : clock.enemyStartHp - enemy.hp;
   if (partnerDamage == enemyDamage) {
     finish(Outcome::Defeat, true);
   } else {
@@ -917,6 +992,40 @@ bool Battle::endMatch() {
     const FighterId loser = won ? FighterId{1} : PartnerId;
     faintAtTimeUp(state_.fighters.at(loser), loser);
   }
+  return true;
+}
+
+// An engine fix (docs/modules/game/battle.md): a battle without flee where no standing fighter can
+// pay for a move would never end; after ending.stalemate_seconds of that, the side with the larger
+// share of its HP left wins, the partners on a tie.
+bool Battle::endStalemate(const BattleContext& context) {
+  if (std::ranges::contains(state_.commands.menu, Command::Flee)) {
+    state_.stalemateFrames = 0;
+    return false;
+  }
+  std::vector<FighterId> partners;
+  for (const FighterId id : state_.partnersIn()) {
+    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+      partners.push_back(id);
+    }
+  }
+  std::vector<FighterId> enemies;
+  for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
+    if (!state_.fighters[id].fainted && !state_.fighters[id].defeated()) {
+      enemies.push_back(id);
+    }
+  }
+  const auto acts = [&context](FighterId id) { return canAct(context, id); };
+  if (partners.empty() || enemies.empty() || std::ranges::any_of(partners, acts) ||
+      std::ranges::any_of(enemies, acts) || state_.thrownItem || state_.finisher.fighter) {
+    state_.stalemateFrames = 0;
+    return false;
+  }
+  if (++state_.stalemateFrames < rules_->ending.stalemateSeconds * FramesPerSecond) {
+    return false;
+  }
+  const bool won = hpPercentOf(state_, partners) >= hpPercentOf(state_, enemies);
+  finish(won ? Outcome::Victory : Outcome::Defeat);
   return true;
 }
 

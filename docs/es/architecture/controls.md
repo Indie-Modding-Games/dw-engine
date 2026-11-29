@@ -57,6 +57,7 @@ que muestran los avisos.
 | `help` | H | — | Gatillo izq. | Reglas del minijuego en pantalla (el trabajo en la tienda: abre y cierra su panel mientras se ve su barra). Mejora de dwe; F1 es de la consola. |
 | `trade` | T | — | RightStick (R3) | Solo en cooperativo: pide un intercambio de objetos al jugador más cercano a su alcance ([multijugador, §6.2](multiplayer.md)). La pista bajo la etiqueta de ese jugador nombra la tecla. |
 | `debug_console` | ` o F1 | — | — | Consola de desarrollo. |
+| `dev_menu` | Ctrl+Shift+F9 | — | — | El menú de desarrollo oculto, solo con las tres teclas juntas (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); ningún menú del jugador lo nombra. Guarda los interruptores de desarrollo (herramientas de desarrollo, atajos de exploración) y, en partida, las acciones de la consola. Se pidió Ctrl+Shift+F10, pero F10 es `settings` y abriría también las opciones. |
 | `report_bug` | F12 | — | — | Reporte de bug de la partida. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Vistas de desarrollo (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Vistas de desarrollo. |

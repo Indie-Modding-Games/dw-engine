@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace dwe::game::evolution {
 
@@ -152,12 +153,26 @@ std::int32_t preferNew(const EvolutionQuery& query, Species target,
   return points;
 }
 
+// getFreshEvolutionTarget: the baby's entry of baby_targets. A baby the list lacks (the original
+// restarts its counter and never evolves) takes its first in-training path target, else
+// fallback.baby_target.
 std::optional<Species> babyTarget(const EvolutionQuery& query) {
-  const auto found = query.rules->babyTargets.find(query.tables->idOf(query.inputs->species));
-  if (found == query.rules->babyTargets.end()) {
+  const EvolutionRules& rules = *query.rules;
+  const EvolutionTables& tables = *query.tables;
+  const Species baby = query.inputs->species;
+  if (const auto found = rules.babyTargets.find(tables.idOf(baby));
+      found != rules.babyTargets.end()) {
+    return tables.find(found->second);
+  }
+  for (const Species target : tables.pathTargets(baby)) {
+    if (tables.levelOf(target) == Level::InTraining) {
+      return target;
+    }
+  }
+  if (rules.fallback.babyTarget.empty()) {
     return std::nullopt;
   }
-  return query.tables->find(found->second);
+  return tables.find(rules.fallback.babyTarget);
 }
 
 // The targets of a path in one tier: the original's (and every pack's but all_species'), or the
@@ -210,13 +225,12 @@ struct StatAverage {
 
 // getRookieEvolutionTarget and getChampionEvolutionTarget: among the passing targets, the one with
 // the highest average of the stats it asks for. The original only resets the sum and the count when
-// a target becomes the best.
+// a target becomes the best, so a passing target's sum carries into the next one; here each target
+// has its own.
 std::optional<Species> bestAverage(const EvolutionQuery& query, const RequirementScoring& scoring,
                                    Tier tier) {
-  const bool carriesOver = query.rules->quirks.on(SelectionAverageCarriesOver);
   std::optional<Species> best;
   std::int32_t bestValue = 0;
-  StatAverage average;
   for (const Species target : query.tables->pathTargets(query.inputs->species)) {
     if (!inTier(query, target, tier)) {
       continue;
@@ -224,9 +238,7 @@ std::optional<Species> bestAverage(const EvolutionQuery& query, const Requiremen
     if (scoring.score(query, target, best) < query.rules->requirements.passPoints) {
       continue;
     }
-    if (!carriesOver) {
-      average = {};
-    }
+    StatAverage average;
     average.add(query, target);
     // The original would divide by zero; no target of the original's tables asks for no stat.
     if (average.count == 0) {
@@ -236,7 +248,6 @@ std::optional<Species> bestAverage(const EvolutionQuery& query, const Requiremen
     if (bestValue < average.total) {
       best = target;
       bestValue = average.total;
-      average = {};
     }
   }
   return best;
@@ -252,9 +263,40 @@ std::optional<Species> originalFirst(const EvolutionQuery& query, const Requirem
   return pick(query, scoring, Tier::Fallback);
 }
 
-std::optional<Species> rookieTarget(const EvolutionQuery& query,
-                                    const RequirementScoring& scoring) {
-  if (const auto target = originalFirst(query, scoring, bestAverage); target) {
+// The targets of a tier that qualify, in the path's order: each scores against the last one let
+// in, so a form not raised yet keeps out the raised ones after it, as preferNew does.
+std::vector<Species> qualifying(const EvolutionQuery& query, const RequirementScoring& scoring,
+                                Tier tier) {
+  std::vector<Species> found;
+  std::optional<Species> last;
+  for (const Species target : query.tables->pathTargets(query.inputs->species)) {
+    if (!inTier(query, target, tier) ||
+        scoring.score(query, target, last) < query.rules->requirements.passPoints) {
+      continue;
+    }
+    found.push_back(target);
+    last = target;
+  }
+  return found;
+}
+
+std::optional<Species> drawQualifying(const EvolutionQuery& query,
+                                      const RequirementScoring& scoring, Tier tier) {
+  const std::vector<Species> found = qualifying(query, scoring, tier);
+  if (found.empty()) {
+    return std::nullopt;
+  }
+  if (found.size() == 1 || query.random == nullptr) {
+    return found.front();
+  }
+  const auto drawn = query.random->below(static_cast<std::int32_t>(found.size()));
+  return found.at(static_cast<std::size_t>(drawn));
+}
+
+template <typename Pick>
+std::optional<Species> rookieTarget(const EvolutionQuery& query, const RequirementScoring& scoring,
+                                    Pick pick) {
+  if (const auto target = originalFirst(query, scoring, pick); target) {
     return target;
   }
   if (query.inputs->evolutionTimer >= query.rules->fallback.rookieHours) {
@@ -304,7 +346,7 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
   case Level::InTraining:
     return originalFirst(query, scoring, bestScored);
   case Level::Rookie:
-    return rookieTarget(query, scoring);
+    return rookieTarget(query, scoring, bestAverage);
   case Level::Champion:
     return originalFirst(query, scoring, bestAverage);
   case Level::Ultimate:
@@ -318,6 +360,26 @@ std::optional<Species> OriginalSelection::select(const EvolutionQuery& query,
     return std::nullopt;
   }
   return std::nullopt;
+}
+
+std::optional<Species> RandomEligibleSelection::select(const EvolutionQuery& query,
+                                                       const RequirementScoring& scoring) const {
+  switch (query.tables->levelOf(query.inputs->species)) {
+  case Level::Rookie:
+    return rookieTarget(query, scoring, drawQualifying);
+  case Level::Champion:
+    return originalFirst(query, scoring, drawQualifying);
+  case Level::Ultimate:
+    if (query.tables->megaStep() != nullptr && !query.tables->isMega(query.inputs->species)) {
+      return originalFirst(query, scoring, drawQualifying);
+    }
+    return std::nullopt;
+  case Level::Baby:
+  case Level::InTraining:
+  case Level::None:
+    break;
+  }
+  return OriginalSelection{}.select(query, scoring);
 }
 
 const ruleset::StrategyRegistry<RequirementScoring>& scoringStrategies() {
@@ -335,6 +397,8 @@ const ruleset::StrategyRegistry<EvolutionSelection>& selectionStrategies() {
     ruleset::StrategyRegistry<EvolutionSelection> strategies{std::string{messages::SelectionWhat}};
     strategies.add(std::string{OriginalStrategy},
                    [] { return std::make_unique<OriginalSelection>(); });
+    strategies.add(std::string{RandomEligibleStrategy},
+                   [] { return std::make_unique<RandomEligibleSelection>(); });
     return strategies;
   }();
   return registry;

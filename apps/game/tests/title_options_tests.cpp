@@ -25,6 +25,9 @@
 namespace dwe::app {
 namespace {
 
+// The developer menu's switch: no tab of the page shows it.
+constexpr std::string_view DeveloperSwitch = "free_exploration";
+
 // The page's row of a setting: its name with dashes.
 std::string rowOf(std::string_view setting) {
   std::string row{setting};
@@ -70,6 +73,9 @@ TEST_CASE("every game option's row on the title's options page changes and saves
     menu.ui->update();
     for (const GameToggle& toggle : gameToggles()) {
       const std::string row = rowOf(toggle.setting);
+      if (toggle.setting == DeveloperSwitch) {
+        CHECK_FALSE(menu.ui->elementShown("pause_menu", row));
+      }
       if (!menu.ui->elementShown("pause_menu", row)) {
         continue;
       }
@@ -85,10 +91,13 @@ TEST_CASE("every game option's row on the title's options page changes and saves
       changed.push_back(toggle.setting);
     }
   }
-  // Each one is on one of the tabs, and each one is saved flipped.
-  CHECK(changed.size() == gameToggles().size());
+  // Each one but the developer switch is on one of the tabs, and each one is saved flipped.
+  CHECK(changed.size() == gameToggles().size() - 1);
   const UserSettings saved = loadUserSettings(file);
   for (const GameToggle& toggle : gameToggles()) {
+    if (toggle.setting == DeveloperSwitch) {
+      continue;
+    }
     CAPTURE(toggle.setting);
     CHECK(saved.*toggle.saved == std::optional<bool>{!toggle.fallback});
   }

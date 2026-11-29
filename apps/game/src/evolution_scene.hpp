@@ -9,12 +9,14 @@
 #include <dwe/session/game_session.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "evolution_effects.hpp"
+#include "evolution_notice.hpp"
 #include "evolving_bubble.hpp"
 #include "field_scene.hpp"
 #include "scene_sounds.hpp"
@@ -31,8 +33,8 @@ struct EvolutionSceneDesc {
   // The sizes of the forms (DIGIMON_DATA radius and height); nullptr keeps the partner's size.
   const assets::DigimonTable* species = nullptr;
   // Whose ruleset has the scene (EvolutionAdapter::sceneRules); without one, or without a scene in
-  // it, a new form is drawn at once.
-  const session::EvolutionAdapter* evolution = nullptr;
+  // it, a new form is drawn at once. It also holds the evolutions a scene may stop.
+  session::EvolutionAdapter* evolution = nullptr;
   // The length of one frame of the original (field rules, transition.frame_seconds).
   float frameSeconds = 0.0F;
   // The map's fishing, which stops while the scene runs (partnerTickEvolving); nullptr for none.
@@ -69,6 +71,18 @@ public:
 
   void tick(double seconds);
 
+  // Hold to cancel (an engine improvement, the hold_to_cancel_evolution option): whether the cancel
+  // control is down this tick. The scene of an evolution the session holds
+  // (EvolutionAdapter::heldTarget) stops when it is held for CancelHold::Frames while the old form
+  // is still all there is to see, from the camera's close-in until the partner starts to grow;
+  // released, the hold drains twice as fast. The screen fades to black, the scene's changes go,
+  // and the field fades back in with the partner as it was.
+  void holdCancel(bool down) { cancelDown_ = down; }
+  // How full the hold is, 0 to 1, while the scene can be stopped; nothing otherwise.
+  [[nodiscard]] std::optional<float> cancelPrompt() const;
+  // Whether the scene can still be stopped: skip_evolution then answers to confirm only.
+  [[nodiscard]] bool stoppable() const { return heldScene_; }
+
   // Skip the evolution (an engine improvement, play_session.hpp: SkipEvolutionSetting): the scene
   // ends at once, as its own end leaves it (the scenery, the camera and the map's sounds back, the
   // new form drawn idle); the evolution itself, done by the session before the scene, is the same.
@@ -88,7 +102,8 @@ private:
     Closing,
     Bursting,
     Restoring,
-    Finishing
+    Finishing,
+    Cancelling
   };
 
   // A form's sizes in the original's units.
@@ -118,6 +133,13 @@ private:
   void stepBursting();
   void restore();
   void finish();
+  // The window in which the hold stops the scene.
+  [[nodiscard]] bool cancelWindow() const;
+  // One frame of the hold; whether it filled and the scene now stops.
+  bool stepCancelHold();
+  // The held evolution goes on: the partner becomes the new form.
+  void commitHeld();
+  void stepCancelling();
   void setPhase(Phase phase);
   // A sound of the scene's bank, kept until stopSounds (sound.c: playSound2).
   void playSound(std::int32_t sound);
@@ -138,7 +160,7 @@ private:
   session::GameSession* session_;
   FieldScene* scene_;
   const assets::DigimonTable* species_;
-  const session::EvolutionAdapter* evolution_;
+  session::EvolutionAdapter* evolution_;
   session::FishingAdapter* fishing_;
   // The scene's rules as they were when it started: a tuned ruleset changes the next scene. Only
   // read while the scene is active, which start() sets after copying them.
@@ -179,6 +201,12 @@ private:
   std::uint32_t effectSeed_ = 0;
   // The scene's sounds: the burst's two loop until the roar stops them (evl.c:504, stopSound).
   HeldSceneSounds sounds_;
+  // Hold to cancel: the scene shows an evolution the session holds, the control's state, the
+  // frames held and the frames of the fade out once full.
+  bool heldScene_ = false;
+  bool cancelDown_ = false;
+  CancelHold cancelHold_;
+  std::int32_t cancelFade_ = 0;
 };
 
 } // namespace dwe::app

@@ -21,3 +21,10 @@ no_mistakes: "お世話ミスをなくす"
 sleep: "ねる"
 toilet: "トイレに行く"
 done: "完了: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "開発者設定"
+dev_tools: "開発者ツール：{value}"
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
+exploration: "探索ショートカット（dev）：{value}"
+on: "オン"
+off: "オフ"

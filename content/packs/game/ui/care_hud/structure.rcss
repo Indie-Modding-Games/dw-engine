@@ -1,0 +1,91 @@
+/* The poop cleanup's HUD (apps/game/src/field_care.hpp): the action key's prompt next to a pile or a bin, the bag's
+   count with the points popping and the carer bar for a moment after they change, and the notices (level, prizes,
+   achievements, the residents' praise) at the top. It takes no input. Over the field, under the interface's own
+   notice (ui_notice). */
+body {
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 104;
+}
+
+#prompt {
+	position: absolute;
+	left: 50%;
+	bottom: 22%;
+	transform: translate(-50%, 0);
+	padding: 4dp 12dp;
+	border-radius: 6dp;
+	background-color: #1a1f27d0;
+	color: #f2f4f7;
+	font-size: 18dp;
+	white-space: nowrap;
+}
+
+#prompt-key {
+	margin-right: 8dp;
+}
+
+#carer {
+	position: absolute;
+	right: 16dp;
+	bottom: 16dp;
+	width: 190dp;
+	padding: 6dp 10dp;
+	border-radius: 8dp;
+	background-color: #1a1f27c8;
+	color: #f2f4f7;
+	font-size: 15dp;
+}
+
+#bag, #level {
+	display: block;
+}
+
+#popup {
+	margin-left: 10dp;
+	color: #ffd479;
+}
+
+#popup.lost {
+	color: #ff8f8f;
+}
+
+#level-score {
+	float: right;
+	color: #c9d3de;
+}
+
+#bar {
+	display: block;
+	height: 6dp;
+	margin-top: 4dp;
+	border-radius: 3dp;
+	background-color: #3a4352;
+}
+
+#bar-fill {
+	display: block;
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #7fd18b;
+}
+
+#toast {
+	position: absolute;
+	left: 18%;
+	right: 18%;
+	top: 64dp;
+	padding: 10dp 18dp;
+	border: 3dp #7fd18b;
+	border-radius: 8dp;
+	background-color: #1a1f27f0;
+	color: #f2f4f7;
+	text-align: center;
+	font-size: 19dp;
+}
+
+@media (max-width: 560dp) {
+	#toast { left: 3%; right: 3%; top: 40dp; }
+	#carer { right: 4dp; bottom: 4dp; }
+}

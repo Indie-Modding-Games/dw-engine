@@ -59,6 +59,7 @@ private:
   // Shows or hides the item in the player's hand for the step (renderFeedingItem).
   void showItem();
   [[nodiscard]] float frames(std::int32_t count) const;
+  [[nodiscard]] std::uint32_t acceptClip() const;
 
   session::GameSession* session_;
   session::InventoryAdapter* inventory_;
@@ -70,6 +71,7 @@ private:
   // The item held out; the partner took it when the offer was Accepted.
   std::optional<assets::ItemHandle> item_;
   bool accepted_ = false;
+  bool relieves_ = false;
   bool fieldIdle_ = false;
   // The time since the step's clip started.
   float seconds_ = 0.0F;

@@ -51,7 +51,8 @@ sección `fishing` del ruleset ([auditoría](../legal/ruleset-audit.md)).
 
 ## Rarezas
 
-- `FISH_REEL_TARGET` no se escribe nunca: un pez que se recoge nada hacia el origen del mapa **(comprobado)**.
+- `FISH_REEL_TARGET` no se escribe nunca: un pez que se recoge nada hacia el origen del mapa **(comprobado)**. `dwe`
+  lo corrige: la serpiente recogida nada hacia el jugador.
 - Las zonas y el agua están en píxeles de la pantalla del fondo, no en el mundo: con otra cámara cambian de sitio
   **(comprobado)**.
 

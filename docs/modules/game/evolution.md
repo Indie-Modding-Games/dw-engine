@@ -82,7 +82,9 @@ The `evolution` section of the ruleset
 [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
 each level, the babies' targets, scoring, fallback, specials (as data rules: target, roll, source forms and
 requirements), virus, fixed items, stat gains, techniques, the rebirth babies and the oddities in `quirks:`.
-`selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`).
+`selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`). `selection` also takes
+`random_eligible`, which the `random_eligible_evolution` option sets: it draws among the qualifying targets
+([Evolution QoL](../apps/game.md#evolution-qol)).
 
 The tables come from the ruleset's manifest (`tables:`): `digimon`, `raise`, `moves`, `evolution` and `item_effects`,
 read with the readers in [`assets`](../engine/assets.md#techniques-and-evolution). `EvolutionTables` resolves the
@@ -96,11 +98,16 @@ extracted again.
 
 | Oddity (`quirks:`) | With `true` (original) |
 |---|---|
-| `evolution_item_sticks` | After using an evolution item, no evolution gives stats or extra life |
-| `selection_average_carries_over` | The average of a candidate that does not improve carries over to the next |
-| `unlisted_baby_restarts_timer` | A baby with no target starts its counter over (decided by the design lead (2026-10-20): faithful to the original) |
-| `rookie_stat_tie_picks_last` | In a rookie stat tie the last one counts |
-| `timer_special_overrides_normal` | At the champion's 360 hours, a failed special cancels the normal choice (decided by the design lead (2026-10-20): faithful to the original) |
+| `rookie_stat_tie_picks_last` | In a rookie stat tie the last one counts (intended design, kept) |
+
+Bugs of the original that dwe fixes with no option (the original is only the minimum reference):
+
+| Bug in the original | Fix |
+|---|---|
+| After an evolution item, no later evolution gives stats or extra life (`handleEvoItems` leaves the mark set) | Only the item evolution itself gives no stats; the next one gives them again |
+| A rookie or champion candidate that does not beat the best keeps adding to the accumulator, so the next one is compared with a mixed average | Each candidate's average is its own |
+| A baby with no `baby_targets` entry restarts its counter forever (uninitialized target) | It evolves into its first in-training path, else into `fallback.baby_target` (`koro` in `original`); loading warns about babies with neither |
+| At the champion's 360 hours a failed praise/scold special cancels the normal choice | The normal choice stays |
 
 ## Hidden content
 
@@ -243,22 +250,22 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Thresholds 6/24/72/144 h and the check with the tamer free | `partner_impl.c`: `tickConditions` | `Evolution::checkNatural`, `check_hours` | `each level checks from its own hours…`, `no natural evolution while the tamer is busy` | Same |
 | One check per clock frame, also when advancing it | `clock.c`: `tickGameClock`; `partner_impl.c`: `tickConditions` | `checkNatural(CheckSpan)` | `a check over several hours…`, `a span checks each counter value…`, `at the timer hours the special rolls on every checked frame…` | Same |
 | Baby → fixed in-training | `evolution.c`: `getFreshEvolutionTarget` | `OriginalSelection` (`babyTarget`), `baby_targets` | `a baby becomes its in-training form…` | Same |
-| Baby with no target restarts the counter | `evolution.c`: `getFreshEvolutionTarget` | `quirks.unlisted_baby_restarts_timer` | `quirk unlisted_baby_restarts_timer…` | Same (the uninitialized value is not reproduced: it does not evolve); decided by the design lead (2026-10-20): faithful to the original |
+| Baby with no target restarts the counter | `evolution.c`: `getFreshEvolutionTarget` | `OriginalSelection` (`babyTarget`), `fallback.baby_target` | `a baby baby_targets does not list evolves into fallback.baby_target` | Fixed: the original restarts the counter forever; dwe evolves it into its in-training path or `fallback.baby_target` |
 | Care points, weight, stats and bonus | `evolution.c`: `calculateRequirementScore` | `OriginalScoring`, `requirements` | `a target scores a point each…`, `the battles bonus…`, `the happiness and learned moves bonuses` | Same |
 | Only learned techniques with an index below 64 count | `evolution.c`: `getNumMasteredMoves` (two 32-bit words) | `requirements.mastered_moves_below`, `countMasteredMoves` | `the moves requirement counts only the learned moves below…` | Same |
 | Rookie's favored stat and tie | `evolution.c`: `calculateRequirementScore` | `OriginalScoring`, `quirks.rookie_stat_tie_picks_last` | `a rookie target scores…`, `quirk rookie_stat_tie_picks_last…` | Same |
 | Preference for unraised forms | `evolution.c`: `calculateRequirementScore` | `OriginalScoring` (`preferNew`) | `against a best candidate…` | Same |
 | In-training: most points, first on a tie | `evolution.c`: `getInTrainingEvolutionTarget` | `OriginalSelection` (`bestScored`) | `an in-training partner takes…` | Same |
-| Rookie and champion: best average, accumulator | `evolution.c`: `getRookieEvolutionTarget`, `getChampionEvolutionTarget` | `OriginalSelection` (`bestAverage`), `quirks.selection_average_carries_over` | `rookies and champions take…`, `quirk selection_average_carries_over…` | Same (without dividing by 0) |
+| Rookie and champion: best average, accumulator | `evolution.c`: `getRookieEvolutionTarget`, `getChampionEvolutionTarget` | `OriginalSelection` (`bestAverage`) | `rookies and champions take…`, `each candidate's average is its own` | Fixed: the original carries a losing candidate's sums into the next average; dwe averages each one alone (without dividing by 0) |
 | Rookie fallback at 96 h | `evolution.c`: `getRookieEvolutionTarget` | `fallback` | `a rookie with no candidate…`, slow `the known paths` | Same |
 | Specials on waking up | `evolution.c`: `handleSpecialEvolutions` (mode 2) | `Evolution::wakeUp`, `specials.wake_up` | `waking up: …`, `a special needs its roll…`, `one roll for every rule…` | Same |
 | Specials on praising or scolding; scold warning | `evolution.c`: `handleSpecialEvolutions` (mode 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Same |
-| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `quirks.timer_special_overrides_normal` | `a champion at the timer hours…`, `quirk timer_special_overrides_normal…` | Same; decided by the design lead (2026-10-20): faithful to the original |
+| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `Evolution::timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
 | Virus bar and the copy on entering | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` and `virus_form` (owner: `care`), `Evolution::fillVirusBar` with `EvolutionInputs::virusForm` (the partner's warning), `EvolutionResult::virusBackup` (the partner saves it, with the form) | `the partner's full virus bar…` | Same |
 | Return from the virus form and rebuilt stats | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Same: they are restored with `setStats` and the session leaves them at each stat's cap, like `EVL_clampBaseStats`; without the cap of 999 per gain (decided by the design lead, 2026-10-20) |
 | Evolution by script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Same |
 | Fixed and table evolution items | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Same |
-| Contagious item mark | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `quirks.evolution_item_sticks` | `quirk evolution_item_sticks…` | Same |
+| Contagious item mark | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Fixed: the original keeps the mark and suppresses every later gain; dwe suppresses only the item evolution |
 | Stat gains and scale | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Same |
 | Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |

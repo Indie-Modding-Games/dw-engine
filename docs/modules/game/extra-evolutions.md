@@ -142,9 +142,12 @@ checks that each new path is picked by the check with legal values.
   with type 3 and goes at 0.6 size in the field.
 - **Technique on evolving.** A reserve form whose first specialty teaches none of its attacks (`clea`, `sabd`) learns and
   equips the first one in its list, like the developer's evolve command.
-- **Animations.** Enemy models have no care or gym clips: the field puts in their place one they do have
-  (`MissingClips::StandIn`), as it already does with any partner. Character models first receive all their partner clips
-  from their recipe (see below), so none is left to substitute.
+- **Animations.** Enemy models have no care or gym clips: their recipe in `animations/partner_clips.yaml` (`keep: all`)
+  retargets them from a partner form with the same or a similar skeleton, or makes them as motions on their own idle
+  (`tank`, `otam`). A finisher put in an empty slot has no clip of its own and plays the species' first technique
+  (`clips: {51: 46}` and so on), and where the donor lacks the rebirth (28) the partner cheers (11). Character models
+  receive all their partner clips from their recipe (see below). The full inventory, per species and clip, is
+  [extra species animations](../content/extra-species-animations.md).
 
 ## Character models
 
@@ -158,18 +161,18 @@ their radius and height at that size). Their partner clips come from a recipe in
 |---|---|---|---|
 | `tirs` | reassigned, same hierarchy | `tyra` | — |
 | `scud` | reassigned, same hierarchy | `scum` | — |
-| `puti` | reassigned, same hierarchy | `tuno` | no rebirth clip (28) |
+| `puti` | reassigned, same hierarchy | `tuno` | the rebirth (28) cheers (11) |
 | `anlg` | reassigned with a bone map | `andr` | — |
 | `jiji` | reassigned with a bone map | `mtma` | the beard and the staff follow their parent; the staff rises with the arm |
 | `tens` | reassigned with a bone map | `mame` | — |
 | `brak` | reassigned with a bone map | `mono` | the long neck moves stiffly with its base |
-| `tono` | procedural, the donor's timings | `etem` | all are simple body movements; no rebirth clip (28) |
+| `tono` | procedural, the donor's timings | `etem` | all are simple body movements; the rebirth (28) cheers (11) |
 | `jure` | procedural, the donor's timings | `vegi` | all are simple body movements |
-| `hagu` | procedural, the donor's timings | `elec` | simple movements; the body does not lean (`upright`), it shifts; no rebirth clip (28) |
-| `brik` | procedural, the donor's timings | `ogre` | all are simple body movements; no rebirth clip (28) |
+| `hagu` | procedural, the donor's timings | `elec` | simple movements; the body does not lean (`upright`), it shifts; the rebirth (28) cheers (11) |
+| `brik` | procedural, the donor's timings | `ogre` | all are simple body movements; the rebirth (28) cheers (11) |
 
-The rebirth clip (28) does not exist in `tuno`, `etem`, `elec` or `ogre`, so their four species go without it, just like
-those donors. `puti` is small and floats at the height of the player's chest: right after the evolution it is behind the
+The rebirth clip (28) does not exist in `tuno`, `etem`, `elec` or `ogre`, so their four species play their cheer (11)
+instead (`clips: {28: 11}` in `all_species`). `puti` is small and floats at the height of the player's chest: right after the evolution it is behind the
 player, like any small partner, and it is seen as soon as they move. The characters in the scenes do not change: only the
 partner's model receives the new clips.
 

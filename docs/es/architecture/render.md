@@ -239,6 +239,16 @@ medidas están en [Nitidez](high-definition.md#nitidez)):
   texturas que se reescriben en juego (`updateImage`, las caras) se doblan igual. Cambiar el filtro vuelve a subir
   las texturas de cada modelo.
 
+## Comprobar un fotograma
+
+`render::compareFrames` (`frame_compare.hpp`) dice si dos fotogramas capturados muestran la misma escena: `layout` es
+la diferencia media de color de una rejilla de 32×18 celdas y `detail` el detalle fino del fotograma (la diferencia
+media entre píxeles vecinos) sobre el de la referencia. Otro aspecto (luz, colores, filtros, suavizado de bordes,
+escala de renderizado) deja `layout` bajo y `detail` cerca de 1; un fotograma convertido en ruido de colores sobre la
+escena sube `detail` varias veces (5,4 en la captura de #462), y uno negro o vacío lo baja. `framesAlike` pasa con
+`layout` como mucho 0,08 y `detail` entre 1/1,6 y 1,6. Los autotests lo usan con `remember_frame` y `expect_frame`
+(`route-graphics-switch`).
+
 ## Modelos
 
 `render::ModelRenderer` sube cada `assets::ModelData` una vez y dibuja las instancias que se le envían cada frame

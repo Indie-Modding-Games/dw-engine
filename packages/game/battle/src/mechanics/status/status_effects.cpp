@@ -285,7 +285,6 @@ void applyMoveStatus(BattleContext& context, FighterId id, MoveRef move) {
 // STD_applyMoveResult, its copy).
 void tickStatusEffects(BattleContext& context) {
   BattleState& state = *context.state;
-  const bool waitForPartner = context.rules->quirks.on(quirk::ConfusionWaitsForPartnerAttack);
   for (FighterId id = 0; id < state.fighters.size(); ++id) {
     Fighter& fighter = state.fighters[id];
     if (fighter.fainted) {
@@ -298,8 +297,7 @@ void tickStatusEffects(BattleContext& context) {
       if (!state.frozenByFinisher() && fighter.status.confusionFrames != 0) {
         --fighter.status.confusionFrames;
       }
-      const Fighter& watched = waitForPartner ? state.partner() : fighter;
-      if (fighter.status.confusionFrames == 0 && !watched.attack) {
+      if (fighter.status.confusionFrames == 0 && !fighter.attack) {
         clearConfusion(context, id);
       }
     }

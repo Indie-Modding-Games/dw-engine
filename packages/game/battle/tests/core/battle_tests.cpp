@@ -140,11 +140,9 @@ TEST_CASE("a boosted technique hits harder and costs less for the partner alone"
   REQUIRE_MESSAGE(battle, errorOf(battle));
   CHECK(battle->state().partner().moves.at(0) == boosted);
   CHECK(battle->state().fighters.at(1).moves.at(0) == punch);
-  CHECK(battle->partnerMoveCost(0, PartnerId) ==
-        partnerMpCost(originalRules(), 12, 100, false, MpCostUse::Payment));
+  CHECK(battle->partnerMoveCost(0, PartnerId) == partnerMpCost(originalRules(), 12, 100, false));
   Battle unboosted = startBattle(duel(evenStats(500, 100), evenStats(500, 100)), 1);
-  CHECK(unboosted.partnerMoveCost(0, PartnerId) ==
-        partnerMpCost(originalRules(), 15, 100, false, MpCostUse::Payment));
+  CHECK(unboosted.partnerMoveCost(0, PartnerId) == partnerMpCost(originalRules(), 15, 100, false));
 }
 
 TEST_CASE("a sick partner loses a fifth of its offense, defense, speed and brain") {
@@ -164,10 +162,10 @@ TEST_CASE("the menu grows with brain, and a story battle has no flee") {
   CHECK(startBattle(low, 1).menu() ==
         std::vector{Command::Finisher, Command::Flee, Command::YourCall});
   BattleSetup smart = duel(evenStats(100, 600), evenStats(100, 50), {"punch", "shot", ""});
-  CHECK(startBattle(smart, 1).menu() == std::vector{Command::Finisher, Command::Flee,
-                                                    Command::Change, Command::Defend,
-                                                    Command::Distance, Command::Technique2,
-                                                    Command::Technique1, Command::YourCall});
+  CHECK(startBattle(smart, 1).menu() ==
+        std::vector{Command::Finisher, Command::Flee, Command::Change, Command::Defend,
+                    Command::Distance, Command::Moderate, Command::Attack, Command::Technique2,
+                    Command::Technique1, Command::YourCall});
   // Equipped techniques open no command below brain 500: measured in the original at brain 70,
   // three commands (finisher, flee, your call) with a technique equipped.
   BattleSetup belowTechniques =
@@ -178,13 +176,6 @@ TEST_CASE("the menu grows with brain, and a story battle has no flee") {
   smart.scripted = true;
   const std::vector<Command> scripted = startBattle(smart, 1).menu();
   CHECK(std::ranges::find(scripted, Command::Flee) == scripted.end());
-
-  const BattleRules fixed = rulesOf(originalWith("smart_menu_drops_attack_and_moderate: true",
-                                                 "smart_menu_drops_attack_and_moderate: false"));
-  smart.scripted = false;
-  const std::vector<Command> full = startBattle(smart, 1, fixed).menu();
-  CHECK(std::ranges::find(full, Command::Attack) != full.end());
-  CHECK(std::ranges::find(full, Command::Moderate) != full.end());
 }
 
 TEST_CASE("commands outside the menu, in a battle without the tamer or after the end are refused") {
@@ -416,8 +407,7 @@ TEST_CASE("a partner called back takes no other command, the finisher included, 
 TEST_CASE(
     "fleeing costs happiness and discipline and tires more; a battle that ends without MP tires 10 more") {
   // tamer.c: startBattle (a flight); partner_impl.c: handlePostBattleTiredness: +5, and with the MP
-  // under 80 % spent / max × 10, which the original divides first (broken_mp_tiredness): only an
-  // empty MP adds anything.
+  // under 80 % spent × 10 / max (the original divided first, so only an empty MP added anything).
   const auto fleeWithMp = [](std::int32_t mp, const BattleRules& rules) {
     BattleSetup setup = duel(evenStats(300, 100), evenStats(300, 100));
     setup.partner.mp = mp;
@@ -433,10 +423,7 @@ TEST_CASE(
   CHECK(fled.care.tiredness == 2 + 5);
   CHECK(fled.foodChange == -15);
   CHECK(fleeWithMp(0, originalRules()).care.tiredness == 2 + 5 + 10);
-  CHECK(fleeWithMp(250, originalRules()).care.tiredness == 2 + 5);
-  const BattleRules exact =
-      rulesOf(originalWith("broken_mp_tiredness: true", "broken_mp_tiredness: false"));
-  CHECK(fleeWithMp(250, exact).care.tiredness == 2 + 5 + 5);
+  CHECK(fleeWithMp(250, originalRules()).care.tiredness == 2 + 5 + 5);
 }
 
 TEST_CASE("the same seed replays the same battle, event by event") {
@@ -502,14 +489,10 @@ TEST_CASE("the speed reserve grows every other frame by speed/100+1 up to 100") 
   CHECK(bench.fighter(PartnerId).speedReserve == 13);
 }
 
-TEST_CASE("the MP check and the payment round in different orders") {
+TEST_CASE("the MP check and the payment round the same way") {
   const BattleRules& rules = originalRules();
-  CHECK(partnerMpCost(rules, 15, 999, true, MpCostUse::Check) == 18);
-  CHECK(partnerMpCost(rules, 15, 999, true, MpCostUse::Payment) == 17);
-  CHECK(partnerMpCost(rules, 15, 100, false, MpCostUse::Payment) == 15);
-  const BattleRules fixed = rulesOf(originalWith("mp_check_and_payment_round_differently: true",
-                                                 "mp_check_and_payment_round_differently: false"));
-  CHECK(partnerMpCost(fixed, 15, 999, true, MpCostUse::Check) == 17);
+  CHECK(partnerMpCost(rules, 15, 999, true) == 17);
+  CHECK(partnerMpCost(rules, 15, 100, false) == 15);
 }
 
 TEST_CASE("a move is usable with the MP for it, a target when it needs one and buff uses left") {
@@ -878,17 +861,13 @@ TEST_CASE("the finisher's charge gauge goes with its aura, before the move start
   CHECK_FALSE(battle.state().finisher.charging);
 }
 
-TEST_CASE("a counter needs 165 MP under the quirk") {
+TEST_CASE("a counter needs no MP") {
   BattleSetup setup = duel(evenStats(2000, 100), evenStats(2000, 100), {"punch"}, {"counter"});
   setup.enemies.front().stats.speed = 999;
   setup.enemies.front().level = 5;
-  setup.enemies.front().mp = 100;
+  setup.enemies.front().mp = 0;
   Battle poor = startBattle(setup, 5);
-  CHECK_FALSE(hasEvent(runToEnd(poor, 4000), EventKind::Countered));
-  setup.enemies.front().mp = 500;
-  Battle rich = startBattle(setup, 5);
-  const BattleEvents events = runToEnd(rich, 4000);
-  CHECK(hasEvent(events, EventKind::Countered));
+  CHECK(hasEvent(runToEnd(poor, 4000), EventKind::Countered));
 }
 
 TEST_CASE("the change command walks through the enemies") {
@@ -945,13 +924,38 @@ TEST_CASE("a beaten partner on a map with no drops gets none") {
   CHECK(resultOf(none).drops.empty());
 }
 
-TEST_CASE("the injury roll comes after any hit under the quirk") {
+TEST_CASE("the injury roll comes only after a hit on the partner") {
   BattleSetup setup = duel(evenStats(400, 300), evenStats(40, 20));
   setup.condition.tiredness = 300;
   Battle battle = startBattle(setup, 6);
   runToEnd(battle);
   REQUIRE(resultOf(battle).outcome == Outcome::Victory);
-  CHECK(resultOf(battle).injured == resultOf(battle).counters.anyoneHit);
+  CHECK(resultOf(battle).injured == resultOf(battle).counters.partnerHit);
+}
+
+TEST_CASE("a battle without flee that nobody can act in ends by the share of HP left") {
+  const std::int64_t limit = originalRules().ending.stalemateSeconds * FramesPerSecond;
+  const auto stalled = [limit](std::int32_t partnerHp) {
+    BattleSetup setup = duel(evenStats(300, 100), evenStats(300, 100), {"punch"}, {""});
+    setup.scripted = true;
+    setup.partner.mp = 0;
+    setup.partner.hp = partnerHp;
+    setup.enemies.front().hp = 200;
+    Battle battle = startBattle(setup, 3);
+    runToEnd(battle, limit + 200);
+    REQUIRE(battle.finished());
+    CHECK(battle.state().frame >= limit);
+    return resultOf(battle).outcome;
+  };
+  CHECK(stalled(300) == Outcome::Victory);
+  CHECK(stalled(200) == Outcome::Victory);
+  CHECK(stalled(100) == Outcome::Defeat);
+
+  BattleSetup flee = duel(evenStats(300, 100), evenStats(300, 100), {"punch"}, {""});
+  flee.partner.mp = 0;
+  Battle open = startBattle(flee, 3);
+  runToEnd(open, limit + 200);
+  CHECK_FALSE(open.finished());
 }
 
 TEST_CASE("enemies on screen join by the type table, the bell and the story") {

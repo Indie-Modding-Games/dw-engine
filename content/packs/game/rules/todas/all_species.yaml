@@ -85,6 +85,9 @@ wake_up:
       map: { equals: fact01 }
 
 species:
+  # `clips` (missing id: id it plays): the partner clips (animations/partner_clips.yaml) give each enemy model its care
+  # and gym clips; a finisher put in an empty slot has no clip of its own and plays its first technique (46), and
+  # where the donor lacks the rebirth (28) it cheers (11).
   # Rookies.
   flar:
     evolves_to: [mera, bird, varm, blmr]
@@ -92,6 +95,7 @@ species:
     raise: {copy: agum, favorite_food: meat}
     moves: [pepper_breath]
     effect_type: agum
+    clips: {51: 46}
     chart: {x: 104, y: 0, icon: agum, palette: 2}
   toya:
     evolves_to: [mono, tank, gard, brik]
@@ -108,6 +112,7 @@ species:
     stats_gains: {copy: gabu}
     raise: {copy: gabu, favorite_food: ice_mushrm}
     moves: [blue_blaster]
+    clips: {51: 46}
     chart: {x: 104, y: 0, icon: agum, palette: 2}
   icem:
     evolves_to: [yuki, hyog, gole]
@@ -116,6 +121,7 @@ species:
     moves: [howling_blaster]
     partner_moves: {howling_blaster: {power: 95}}
     effect_type: garu
+    clips: {49: 46}
     chart: {x: 104, y: 0, icon: gabu, palette: 2}
   sngb:
     evolves_to: [ogre, hyog, tuti]
@@ -134,6 +140,7 @@ species:
     moves: [pummel_whack]
     partner_moves: {pummel_whack: {power: 95}}
     effect_type: ogre
+    clips: {51: 46}
     chart: {x: 104, y: 0, icon: gabu, palette: 2}
   gobr:
     evolves_to: [ogre, fuga, pcsc]
@@ -145,6 +152,7 @@ species:
     stats_gains: {copy: gabu}
     raise: {copy: gabu, favorite_food: meat}
     moves: [blue_blaster]
+    clips: {51: 46}
     chart: {x: 104, y: 0, icon: gabu, palette: 2}
   gotu:
     evolves_to: [dori, nise, gole, tank]
@@ -153,17 +161,20 @@ species:
     moves: [pummel_whack]
     partner_moves: {pummel_whack: {power: 95}}
     effect_type: ogre
+    clips: {49: 46}
     chart: {x: 104, y: 0, icon: gabu, palette: 2}
   inse:
     evolves_to: [mono, varm, gole]
     stats_gains: {copy: agum}
     raise: {copy: agum, favorite_food: gold_acorn}
+    clips: {28: 11}
     chart: {x: 104, y: 0, icon: agum, palette: 2}
   tuka:
     evolves_to: [bake, soul, icdv, pidd]
     stats_gains: {copy: pata}
     raise: {copy: pata, favorite_food: digimushrm}
     moves: [boom_bubble]
+    clips: {28: 11, 52: 46}
     chart: {x: 104, y: 0, icon: pata, palette: 2}
   modo:
     requirement: {from: tane, offense: 1, care: 0, care_is_maximum: true, weight: 25, techs: 0}
@@ -172,6 +183,7 @@ species:
     stats_gains: {copy: beta}
     raise: {copy: beta, favorite_food: digisnapper}
     moves: [electric_shock]
+    clips: {28: 11, 51: 46}
     chart: {x: 104, y: 0, icon: beta, palette: 2}
   otam:
     requirement: {from: tane, offense: 1, care: 0, care_is_maximum: true, weight: 5, techs: 0}
@@ -182,6 +194,7 @@ species:
     moves: [blasting_spout]
     partner_moves: {blasting_spout: {power: 95}}
     effect_type: hoee
+    clips: {48: 46}
     chart: {x: 104, y: 0, icon: beta, palette: 2}
   arur:
     requirement: {from: tane, offense: 1, care: 2, weight: 25, techs: 0}
@@ -190,6 +203,7 @@ species:
     stats_gains: {copy: palm}
     raise: {copy: palm, favorite_food: digimushrm}
     moves: [poison_ivy]
+    clips: {28: 11, 51: 46}
     chart: {x: 104, y: 0, icon: palm, palette: 2}
   doku:
     requirement: {from: tane, offense: 1, care: 2, weight: 5, techs: 0}
@@ -198,6 +212,7 @@ species:
     stats_gains: {copy: kune}
     raise: {copy: kune, favorite_food: happymushrm}
     moves: [electric_thread]
+    clips: {51: 46}
     chart: {x: 104, y: 0, icon: kune, palette: 2}
   tent:
     requirement: {from: tane, offense: 1, care: 0, care_is_maximum: true, weight: 35, techs: 0}
@@ -208,6 +223,7 @@ species:
     moves: [electro_shocker]
     partner_moves: {electro_shocker: {power: 95}}
     effect_type: hkab
+    clips: {28: 11, 51: 46}
     chart: {x: 104, y: 0, icon: kune, palette: 2}
   yanm:
     requirement: {from: tane, offense: 1, care: 2, weight: 35, techs: 0}
@@ -215,6 +231,7 @@ species:
     evolves_to: [kuwa, akat, sabd]
     stats_gains: {copy: piyo}
     raise: {copy: piyo, favorite_food: power_fruit}
+    clips: {28: 11}
     chart: {x: 104, y: 0, icon: kune, palette: 2}
   sndy:
     requirement: {from: tane, offense: 1, care: 2, weight: 45, techs: 0}
@@ -224,6 +241,7 @@ species:
     raise: {copy: piyo, favorite_food: power_fruit}
     moves: [spiral_twister]
     effect_type: piyo
+    clips: {28: 11, 49: 46}
     chart: {x: 104, y: 0, icon: kune, palette: 2}
   mcho:
     requirement: {from: tane, offense: 1, care: 0, care_is_maximum: true, weight: 45, techs: 0}
@@ -232,6 +250,7 @@ species:
     stats_gains: {copy: piyo}
     raise: {copy: piyo, favorite_food: red_berry}
     moves: [super_slap]
+    clips: {50: 46}
     chart: {x: 104, y: 0, icon: piyo, palette: 2}
   # Character models (docs/modules/game/extra-evolutions.md, "Character models"): level gives them
   # their stage, which the table leaves at 0, and moves: {copy} the moves row of the species whose
@@ -243,6 +262,7 @@ species:
     raise: {copy: tuno, favorite_food: meat}
     moves: {copy: tuno}
     effect_type: tuno
+    clips: {28: 11}
     chart: {x: 67, y: 0, icon: tuno, palette: 2}
   hagu:
     level: 3
@@ -251,6 +271,7 @@ species:
     raise: {copy: elec, favorite_food: chain_melon}
     moves: {copy: elec}
     effect_type: elec
+    clips: {28: 11}
     chart: {x: 104, y: 0, icon: elec, palette: 2}
   # Champions.
   hyog:
@@ -260,6 +281,7 @@ species:
     stats_gains: {copy: ogre}
     raise: {copy: ogre, favorite_food: gold_acorn}
     moves: [pummel_whack]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: ogre, palette: 2}
   pcsc:
     requirement: {brains: 80, care: 8, weight: 50, happiness: 60}
@@ -268,6 +290,7 @@ species:
     stats_gains: {copy: vegi}
     raise: {copy: scum, favorite_food: orange_bana}
     moves: [party_time]
+    clips: {51: 46}
     chart: {x: 141, y: 0, icon: scum, palette: 2}
   sima:
     requirement: {speed: 80, brains: 70, care: 3, care_is_maximum: true, weight: 50, discipline: 70}
@@ -276,6 +299,7 @@ species:
     stats_gains: {copy: unim}
     raise: {copy: unim, favorite_food: giant_meat}
     moves: [aerial_attack]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: unim, palette: 2}
   tank:
     requirement: {hp: 80, defense: 80, care: 5, care_is_maximum: true, weight: 60, battles: 15}
@@ -285,6 +309,7 @@ species:
     raise: {copy: tyra, favorite_food: big_berry}
     moves: [blaze_blast]
     effect_type: tyra
+    clips: {50: 46}
     chart: {x: 141, y: 0, icon: mono, palette: 2}
   redv:
     requirement: {mp: 70, offense: 70, care: 6, weight: 50, techs: 21}
@@ -293,6 +318,7 @@ species:
     stats_gains: {copy: vegi}
     raise: {copy: vegi, favorite_food: hawk_radish}
     moves: [sweet_breath]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: vegi, palette: 2}
   jmoj:
     requirement: {hp: 80, offense: 70, care: 5, care_is_maximum: true, weight: 55, battles: 10}
@@ -301,6 +327,7 @@ species:
     stats_gains: {copy: moja}
     raise: {copy: moja, favorite_food: digisnapper}
     moves: [bone_boomerang]
+    clips: {51: 46}
     chart: {x: 141, y: 0, icon: moja, palette: 2}
   nise:
     requirement: {offense: 80, speed: 60, care: 4, weight: 60, happiness: 50}
@@ -309,6 +336,7 @@ species:
     stats_gains: {copy: dori}
     raise: {copy: dori, favorite_food: giant_meat}
     moves: [drill_spin]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: dori, palette: 2}
   tuti:
     requirement: {hp: 70, brains: 70, care: 4, weight: 55, happiness: 40}
@@ -317,6 +345,7 @@ species:
     stats_gains: {copy: yuki}
     raise: {copy: yuki, favorite_food: ice_mushrm}
     moves: [subzero_ice_punch]
+    clips: {28: 11, 51: 46}
     chart: {x: 141, y: 0, icon: yuki, palette: 2}
   pidd:
     requirement: {mp: 80, speed: 70, care: 1, care_is_maximum: true, weight: 50, discipline: 80}
@@ -325,6 +354,7 @@ species:
     stats_gains: {copy: ange}
     raise: {copy: ange, favorite_food: sage_fruit}
     moves: [hand_of_fate]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: ange, palette: 2}
   gere:
     requirement: {hp: 70, care: 8, weight: 60, battles: 20}
@@ -333,6 +363,7 @@ species:
     stats_gains: {copy: vegi}
     raise: {copy: nume, favorite_food: moldy_meat}
     moves: [party_time_108]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: nume, palette: 2}
   varm:
     requirement: {hp: 70, offense: 80, care: 3, care_is_maximum: true, weight: 60, battles: 15}
@@ -341,6 +372,7 @@ species:
     stats_gains: {copy: mono}
     raise: {copy: mono, favorite_food: digicatfish}
     moves: [volcanic_strike]
+    clips: {54: 46}
     chart: {x: 141, y: 0, icon: mono, palette: 2}
   fuga:
     requirement: {mp: 60, offense: 80, care: 6, weight: 50, battles: 20}
@@ -349,6 +381,7 @@ species:
     stats_gains: {copy: ogre}
     raise: {copy: ogre, favorite_food: gold_acorn}
     moves: [pummel_whack]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: ogre, palette: 2}
   mris:
     requirement: {mp: 70, defense: 80, care: 5, weight: 60, techs: 21}
@@ -357,6 +390,7 @@ species:
     stats_gains: {copy: shel}
     raise: {copy: shel, favorite_food: pricklypear}
     moves: [hydro_pressure]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: shel, palette: 2}
   gard:
     requirement: {defense: 90, brains: 70, care: 3, care_is_maximum: true, weight: 60, discipline: 70}
@@ -372,6 +406,7 @@ species:
     stats_gains: {copy: coca}
     raise: {copy: coca, favorite_food: black_trout}
     moves: [frozen_fire_shot]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: coca, palette: 2}
   zass:
     requirement: {mp: 70, defense: 60, care: 6, weight: 55, happiness: 30}
@@ -380,6 +415,7 @@ species:
     stats_gains: {copy: vegi}
     raise: {copy: vegi, favorite_food: hawk_radish}
     moves: [sweet_breath]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: vegi, palette: 2}
   icdv:
     requirement: {mp: 70, offense: 80, care: 6, weight: 55, battles: 20}
@@ -388,6 +424,7 @@ species:
     stats_gains: {copy: garu}
     raise: {copy: devi, favorite_food: deluxmushrm}
     moves: [death_claw]
+    clips: {51: 46}
     chart: {x: 141, y: 0, icon: devi, palette: 2}
   blmr:
     requirement: {mp: 80, brains: 70, care: 3, care_is_maximum: true, weight: 50, techs: 25}
@@ -396,6 +433,7 @@ species:
     stats_gains: {copy: mera}
     raise: {copy: mera, favorite_food: power_ice}
     moves: [fireball]
+    clips: {28: 11, 54: 46}
     chart: {x: 141, y: 0, icon: mera, palette: 2}
   grur:
     requirement: {offense: 80, speed: 70, care: 6, weight: 60, battles: 20}
@@ -404,6 +442,7 @@ species:
     stats_gains: {copy: garu}
     raise: {copy: garu, favorite_food: giant_meat}
     moves: [howling_blaster]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: garu, palette: 2}
   sabd:
     requirement: {offense: 70, speed: 80, care: 6, weight: 55, techs: 21}
@@ -412,6 +451,7 @@ species:
     stats_gains: {copy: bird}
     raise: {copy: bird, favorite_food: red_berry}
     moves: [meteor_wing]
+    clips: {52: 46}
     chart: {x: 141, y: 0, icon: bird, palette: 2}
   soul:
     requirement: {mp: 80, brains: 60, care: 5, weight: 50, techs: 21}
@@ -420,6 +460,7 @@ species:
     stats_gains: {copy: bake}
     raise: {copy: bake, favorite_food: happymushrm}
     moves: [dark_claw]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: bake, palette: 2}
   gole:
     requirement: {hp: 70, defense: 80, care: 3, care_is_maximum: true, weight: 55, battles: 10}
@@ -428,6 +469,7 @@ species:
     stats_gains: {copy: yuki}
     raise: {copy: yuki, favorite_food: gold_acorn}
     moves: [subzero_ice_punch]
+    clips: {28: 11, 52: 46}
     chart: {x: 141, y: 0, icon: yuki, palette: 2}
   geco:
     requirement: {hp: 70, mp: 70, care: 5, care_is_maximum: true, weight: 50, happiness: 50}
@@ -437,6 +479,7 @@ species:
     raise: {copy: sira, favorite_food: digitrout}
     moves: [hydro_pressure]
     effect_type: shel
+    clips: {50: 46}
     chart: {x: 141, y: 0, icon: shel, palette: 2}
   brik:
     level: 4
@@ -447,6 +490,7 @@ species:
     raise: {copy: ogre, favorite_food: gold_acorn}
     moves: {copy: ogre}
     effect_type: ogre
+    clips: {28: 11}
     chart: {x: 141, y: 0, icon: ogre, palette: 2}
   # Ultimates.
   waru:
@@ -456,6 +500,7 @@ species:
     raise: {copy: monz, favorite_food: deluxmushrm}
     moves: [lovely_attack]
     effect_type: monz
+    clips: {28: 11, 50: 46}
     chart: {x: 250, y: 0, icon: monz, palette: 2}
   tkka:
     requirement:
@@ -470,6 +515,7 @@ species:
     stats_gains: {copy: giro}
     raise: {copy: giro, favorite_food: gold_acorn}
     moves: [deadly_bomb]
+    clips: {50: 46}
     chart: {x: 250, y: 0, icon: giro, palette: 2}
   wrse:
     requirement: {mp: 300, defense: 250, brains: 250, care: 8, weight: 75, battles: 40}
@@ -477,6 +523,7 @@ species:
     stats_gains: {copy: mgsd}
     raise: {copy: mgsd, favorite_food: black_trout}
     moves: [mail_strome]
+    clips: {28: 11, 50: 46}
     chart: {x: 250, y: 0, icon: mgsd, palette: 2}
   vand:
     requirement:
@@ -492,6 +539,7 @@ species:
     raise: {copy: devi, favorite_food: meat}
     moves: [death_claw]
     effect_type: devi
+    clips: {51: 46}
     chart: {x: 250, y: 0, icon: devi, palette: 2}
   muge:
     requirement:
@@ -561,6 +609,7 @@ species:
     moves: {copy: etem}
     effect_type: etem
     field_scale: 0.45
+    clips: {28: 11}
     chart: {x: 250, y: 0, icon: etem, palette: 2}
   jiji:
     level: 5

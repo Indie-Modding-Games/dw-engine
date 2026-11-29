@@ -53,15 +53,14 @@ auto used = useItem(*inventory, item, UseContext::Field, *items, effects, partne
 
 ## Quirks
 
-Each one is a `quirks` flag in the section; `original` has them all at `true` (decided by the design
-lead, 2026-10-20). The corrected variants will come later in a design ruleset, not in `original`.
+The section has no `quirks` flags: the original's bugs are fixed in every ruleset (issue #470).
 
-| Quirk | What it does |
+| Original bug | dwe |
 |---|---|
-| `stack_overflow_is_lost` | What goes over 99 when stacking is lost; with `false`, it does not go in and stays where it was. |
-| `baby_discount_limited_by_full_price` | The maximum that can be bought with a baby is computed with the full price. |
-| `omni_disk_ignores_limit` | The three-stat disk does not look at the battle cap. |
-| `useless_items_consumed` | An item with no effect is spent when used; with `false`, it stays in the bag. |
+| `giveItem` loses what goes over 99 when stacking, after the shop charged for it | It does not go in and stays where it was; the shop and pickups stop at the cap |
+| `createItemMenuAmountBox` and `shopFillBuyItemList` limit a baby's purchase by the full price | The discounted price limits it |
+| `handleBuffDisks` case 0x12: the Omni Disk ignores the battle limit | It keeps the limit, as the other disks |
+| Keys, rods and chips 0x21 to 0x25 given to the partner are spent with no effect | `useItem` returns `Useless` and keeps them |
 
 ## Design decisions (2026-10-20)
 
@@ -82,7 +81,7 @@ Status: **Same** (same behavior), **Approved deviation** (a change decided by de
 
 | Rule | Decomp | Our code | Test | Status |
 |---|---|---|---|---|
-| Stack in the first stack, cap 99, the rest is lost | `item.c: giveItem` | `stacking.cpp: OriginalStackingRule`; `bag.max_stack` | `bag_tests`: "a stack holds 99…" | Same |
+| Stack in the first stack, cap 99, the rest is lost | `item.c: giveItem` | `stacking.cpp: OriginalStackingRule`; `bag.max_stack` | `bag_tests`: "a stack holds 99…" | Fixed: the original loses the rest; dwe refuses it |
 | A full stack blocks even if there are free slots | `item.c: giveItem` | `OriginalStackingRule::addToStack` | `bag_tests`: "a stack holds 99…" | Same |
 | Full bag: the item does not go in | `item.c: giveItem`, `pickupItem` | `Inventory::add`, `hasRoomFor` | `bag_tests`: "a full bag refuses…" | Same |
 | Removing leaves a gap | `item.c: removeItem` | `Inventory::remove` | `bag_tests`: "a stack that runs out…" | Same |
@@ -102,12 +101,12 @@ Status: **Same** (same behavior), **Approved deviation** (a change decided by de
 | Use according to `item_color` | `inventory.c: selectOptionMenu` | `use.cpp: usableIn`; `use.*_colors` | `use_tests`: "colour 0…" | Same |
 | Field: refusal without spending; spend and apply | `partner.c` (states 4 to 6); `partner_impl.c: partnerWillRefuseItem` | `useItem`, `ItemEffectTarget::accepts` | `use_tests`: "in the field…" | Same (the partner decides the refusal) |
 | Battle: spent on throwing, always arrives | `main.c: startThrowingItem`, `tickThrownItem` | `useItem` with `UseContext::Battle` | `use_tests`: "in the field…" | Same (the throw's delay belongs to the battle) |
-| Items with no effect are spent | `partner.c`; null `ITEM_FUNCTIONS` | `useless_items_consumed` | `use_tests`: "an item that does nothing…" | Same |
+| Items with no effect are spent | `partner.c`; null `ITEM_FUNCTIONS` | `useItem` → `Useless` | `use_tests`: "an item that does nothing is kept…" | Fixed: the original spends them; dwe keeps them |
 | HP and MP heals | `item.c: handleHPHealingItem`, `handleMPHealingItem`, `HEALING_VALUES` | `ItemEffects::describe`; `data/item_effects` | `effects_tests`: "healing items…" | Same |
 | Double heal 1500 | `item.c: handleDoubleFloppy` | `effects.double_floppy` | `effects_tests`: "healing items…" | Same |
 | Statuses, protection, medicine | `item.c: handleStatusItems`, `handleMedicineHealing` | `describeStatus`; `effects.status` | `effects_tests`: "status items…" | Same |
 | Revive | `item.c: handleRestore` | `describeRevive`; `effects.revive` | `effects_tests`: "status items…" | Same |
-| Disks with a +30% cap, 999 | `main.c: handleBuffDisks` | `describeDisk`; `effects.battle_disk` | `effects_tests`: "status items…", "the omni disk…" | Same |
+| Disks with a +30% cap, 999 | `main.c: handleBuffDisks` | `describeDisk`; `effects.battle_disk` | `effects_tests`: "status items…", "the omni disk…" | Fixed: the original's Omni Disk skips the +30% limit; dwe keeps it |
 | Chips: stats, life, Tamer level | `item.c: handleChips` | `describeChip`; `data/item_effects`, `effects.chip` | `effects_tests`: "chips give…" | Same |
 | Autopilot and potty | `item.c: handleChips`, `handlePortaPotty` | `effects.chip.script`, `effects.chip.toilet` | `effects_tests`: "chips give…" | Same |
 | Food, favorite, potty −1 | `item.c: handleFood` | `describeFood`; `data/item_effects`, `effects.food` | `effects_tests`: "food gives…" | Same |
@@ -116,7 +115,7 @@ Status: **Same** (same behavior), **Approved deviation** (a change decided by de
 | Stock by trigger `0x180 + i` | `script_common.c: shopFillBuyItemList` | `shopStock`, `StockTriggers`; `shop.stock_trigger_base` | `shop_tests`: "the stock is…" | Same |
 | When it can be bought | `script_common.c: shopFillBuyItemList` | `shop.cpp: isBuyable` | `shop_tests`: "the stock is…", "with the bag full…" | Same |
 | Price, 90% baby discount | `script_common.c: tickItemMenuAmountBox`, `isPartnerBaby` | `buyPrice`, `buy`; `shop.baby_discount_percent` | `shop_tests`: "buying pays…" | Same |
-| Maximum purchase | `script_common.c: createItemMenuAmountBox` | `maxPurchase`; `shop.max_amount` | `shop_tests`: "buying pays…", "the stack's room…" | Same |
+| Maximum purchase | `script_common.c: createItemMenuAmountBox` | `maxPurchase`; `shop.max_amount` | `shop_tests`: "buying pays…", "the stack's room…" | Fixed: the original limits a baby by the full price; dwe by the discounted one |
 | Sale at half price, only what can be discarded | `script_common.c: shopFillSellItemList`, `createItemMenuAmountBox` | `saleOffers`, `sell`; `shop.sell_divisor` | `shop_tests`: "selling pays…" | Same |
 | The merit exchange list: items 0 to 127 with merit, by number; it can be taken if the merits suffice and it fits in the bag (a free slot or a stack below the cap) | `shop/script_menu.c: shopFillMeritItemList` | `meritOffers` | `merit_shop_tests`: "the merit list is every item…", "with a full bag…" | Same |
 | A card is worth its `meritValue`; merits do not exceed 9999 | `shop/script_menu.c: createMeritCardTradeDialogue`, `openMeritShop` (state 8) | `cardMerit`, `addMerit` | `merit_shop_tests`: "a card is worth…" | Same |

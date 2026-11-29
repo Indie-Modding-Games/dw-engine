@@ -159,7 +159,7 @@ struct UserSettings {
   // Quick battle start (quick_battle_start: true, false; BattleScreen::setQuickStart): a field
   // fight starts the moment it triggers, without the original's opening; off when not chosen yet.
   std::optional<bool> quickBattleStart = std::nullopt;
-  // The difficulty (difficulty: normal, easy; rule_options.hpp): a level of the ruleset's
+  // The difficulty (difficulty: normal, easy, hard; rule_options.hpp): a level of the ruleset's
   // difficulty section; normal, the original's, when not chosen yet.
   std::optional<std::string> difficulty = std::nullopt;
   // The shop job (shop_job_mode: improved, original; play_session.hpp): improved when not chosen
@@ -172,35 +172,35 @@ struct UserSettings {
   // The roaming rares' chance (roaming_rare_chance: original, percent_5, percent_10, percent_25,
   // percent_50; rule_options.hpp): percent_10 when not chosen.
   std::optional<std::string> roamingRareChance = std::nullopt;
+  // The stance a Folder battle starts in (battle_start_stance: aggressive, hold, distance, guard;
+  // play_session.hpp): aggressive when not chosen.
+  std::optional<std::string> battleStartStance = std::nullopt;
   // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
   // the evolution's scene at once; off when not chosen yet.
   std::optional<bool> skipEvolution = std::nullopt;
-  // A cancel closes a choice (choice_cancel_closes: true, false; story.cancel_closes_choice): a
-  // cancel in a script's choice without its end marker ends the script instead of running the
-  // first option; off when not chosen yet.
-  std::optional<bool> choiceCancelCloses = std::nullopt;
-  // Fair sickness chance (fair_sickness_chance: true, false; rule_options.hpp): the care quirk
-  // sickness_chance_wraps off, so a negative chance is none; off when not chosen yet.
-  std::optional<bool> fairSicknessChance = std::nullopt;
-  // Fair evolution average (fair_evolution_average: true, false; rule_options.hpp): the evolution
-  // quirk selection_average_carries_over off; off when not chosen yet.
-  std::optional<bool> fairEvolutionAverage = std::nullopt;
-  // Fair move forgetting (fair_move_forgetting: true, false; rule_options.hpp): the partner moves
-  // quirk forget_mask_16_bits off, so forgetting a move clears only that one; off when not chosen.
-  std::optional<bool> fairMoveForgetting = std::nullopt;
-  // Fair card stock (fair_card_stock: true, false; rule_options.hpp): the card shop quirk
-  // stock_repeats off, so a day's stock shows each card once; off when not chosen yet.
-  std::optional<bool> fairCardStock = std::nullopt;
+  // Hold to cancel the evolution (hold_to_cancel_evolution: true, false; EvolutionScene::
+  // holdCancel): holding cancel stops an evolution the hours chose; on when not chosen yet.
+  std::optional<bool> holdToCancelEvolution = std::nullopt;
+  // The evolution timer info (evolution_timer_info: true, false): the hours left to the evolution
+  // check and the short-life warning on the partner page, the requirements and the field; on when
+  // not chosen yet.
+  std::optional<bool> evolutionTimerInfo = std::nullopt;
   // Choose the egg after losing all lives (choose_egg_after_lives_lost: true, false;
   // rule_options.hpp): life.rebirth.random_egg_without_lives off, so a partner reborn with no
   // lives left comes from the egg the player takes in the egg box; off when not chosen yet.
   std::optional<bool> chooseEggAfterLivesLost = std::nullopt;
+  // Random eligible evolution (random_eligible_evolution: true, false; rule_options.hpp): the
+  // natural check draws among every qualifying target; off when not chosen yet.
+  std::optional<bool> randomEligibleEvolution = std::nullopt;
   // Generous talk range (generous_talk: true, false; game::field::Field::setGenerousTalk): a
   // confirm reaches characters and signs a little further; off when not chosen yet.
   std::optional<bool> generousTalk = std::nullopt;
   // Extra toilets (extra_toilets: true, false; game::field::ExtraToilet): the toilet booths the
   // game pack lists stand on their maps; off when not chosen yet.
   std::optional<bool> extraToilets = std::nullopt;
+  // Poop cleanup (poop_cleanup: true, false; session::PoopCareAdapter): the bag and scoop, the
+  // bins and the carer score; on when not chosen yet.
+  std::optional<bool> poopCleanup = std::nullopt;
   // Angemon's event zone (angemon_event_zone: true, false; session::StoryImprovement::AngemonZone):
   // once Angemon's light is freed, his event also starts on the Ice Sanctuary ground floor's
   // corridor, whatever way the player came in; on when not chosen yet.
@@ -217,10 +217,6 @@ struct UserSettings {
   // description under a shop's list, the bag's count of each item and the money a trade leaves; off
   // when not chosen yet.
   std::optional<bool> shopExtras = std::nullopt;
-  // Art fixes (art_fixes: true, false): the original skin draws the pictures the original reads
-  // from the wrong part of its textures (the partner card's happiness label) where they are; off,
-  // as the original, when not chosen yet.
-  std::optional<bool> artFixes = std::nullopt;
   // Favourite food (favorite_food: true, false; the partner menu and the shop read it): the status
   // page names the partner's favourite food and the item lists mark it; on when not chosen yet.
   std::optional<bool> favoriteFood = std::nullopt;
@@ -228,9 +224,12 @@ struct UserSettings {
   // MovieScreen::setFillWindow): the title's pictures and the movies fill the window; on when not
   // chosen yet.
   std::optional<bool> widescreenPictures = std::nullopt;
-  // Developer tools (dev_tools: true, false; dev_tools.hpp): the debug console, the developer menu
-  // and the map overlay; when not chosen yet, on in a development build and off in a package.
+  // Developer tools (dev_tools: true, false; dev_tools.hpp): the debug console and the map
+  // overlay; when not chosen yet, on in a development build and off in a package.
   std::optional<bool> devTools = std::nullopt;
+  // Whether the developer switches left the player's menus already (dev_options_moved: true;
+  // migrateDevOptions): the hidden developer menu holds them since.
+  std::optional<bool> devOptionsMoved = std::nullopt;
   // The online profile (online_profile.hpp; kept here, not in a save, so it is the same whatever
   // game is loaded): the name the other players see (online_name), the icon next to it
   // (online_icon: an id of the fixed list) and the online versus record (online_wins,
@@ -256,6 +255,11 @@ std::optional<std::filesystem::path> userSettingsFile();
 // Reads the settings from a file: the defaults when it does not exist, and (logged) when it cannot
 // be read.
 UserSettings loadUserSettings(const std::filesystem::path& file);
+
+// Once per settings file, the developer switches a player turned on from the old options page
+// (free exploration, the developer tools) go off, as they now live in the hidden developer menu.
+// True when it changed the settings, which the caller then saves.
+bool migrateDevOptions(UserSettings& settings);
 
 // Writes the settings to a file, logging a failure.
 void saveUserSettings(const std::filesystem::path& file, const UserSettings& settings);

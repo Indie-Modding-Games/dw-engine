@@ -21,7 +21,8 @@ ofrece.
 | Objetos del mapa | Los objetos del suelo y de los cofres | `FieldItemsAdapter::spawnItem`, `spawnChest` |
 | Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `BattleAdapter::randomizeDrops` |
 
-Los preajustes son **Apagado** (todo apagado) y **Caos** (todo encendido, técnicas siempre aprendidas).
+Los preajustes son **Apagado** (todo apagado) y **Caos** (todas las opciones encendidas y probabilidad de aprender
+del 100%: toda técnica vista en combate se aprende).
 
 ### Evoluciones
 
@@ -48,7 +49,9 @@ generador del propio combate, que la sesión siembra una vez por combate, así q
 
 El compañero que eligió la apertura pasa a ser un Novato al azar de la tabla de especies del compañero, con la
 semilla como única clave: cualquier respuesta de la entrevista da el mismo. Empieza con los stats de partida nueva
-para las especies que no tienen los suyos.
+para las especies que no tienen los suyos. Un compañero inicial con número más allá de los disparadores de criado
+(una especie que añade el conjunto de reglas) cuenta como criado desde el inicio (`StoryAdapter::startNewGame`), así
+que el árbol de evolución lo marca.
 
 ### Enemigos salvajes
 
@@ -111,6 +114,9 @@ semilla**, el código de partida y Empezar. El juego publica `new_game_randomize
 `new_game_rules: true`); las demás no empiezan partidas aleatorizadas. La skin pixel dibuja los preajustes con su
 cursor compartido de cuatro esquinas. El aspecto original usa la caja de las reglas, más ancha, más alta y con las
 filas más juntas (`skins/original/new_game_randomizer`), para que sus once filas quepan en una ventana de 720dp.
+Todos los aspectos subrayan el preajuste vigente (`.selected`) esté donde esté el foco y dejan sitio para tres líneas
+de descripción, así las filas no se mueven al cambiar; los aspectos moderno y DevVago fijan el panel bajo el borde
+superior de la ventana con las filas más juntas, para que el título no se salga.
 
 ## Datos del conjunto de reglas
 

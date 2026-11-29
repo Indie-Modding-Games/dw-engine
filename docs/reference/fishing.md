@@ -51,7 +51,8 @@ reach, serpent route). The rules' constants are in the `fishing` section of the 
 
 ## Oddities
 
-- `FISH_REEL_TARGET` is never written: a fish that is reeled in swims toward the map's origin **(verified)**.
+- `FISH_REEL_TARGET` is never written: a fish that is reeled in swims toward the map's origin **(verified)**. `dwe`
+  fixes it: the reeled-in sea serpent swims to the player.
 - The zones and the water are in pixels of the background screen, not in the world: with another camera they change
   place **(verified)**.
 

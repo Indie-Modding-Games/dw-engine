@@ -11,13 +11,16 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using dwe::animation::addPartnerClips;
@@ -202,6 +205,21 @@ TEST_CASE("the made clips replace the model's own but those it keeps") {
   CHECK(made->effectJoints.empty());
 }
 
+TEST_CASE("a recipe that keeps all makes only the set's clips the model lacks") {
+  const ModelData donor = donorModel();
+  ModelData target = targetModel();
+  const PartnerClipRecipe recipe{
+      .donor = "made_up", .mode = PartnerClipMode::Retarget, .bones = {{2, 1}}, .keepAll = true};
+  const auto made = addPartnerClips(target, donor, bookOf({0, 2, 3, 40}), recipe);
+  REQUIRE(made.has_value());
+  // Its own 0 and 40 stay, the donor has no 3, and the donor's techniques are not its own.
+  CHECK(made->made == std::vector<std::uint32_t>{2});
+  CHECK(made->unmade == std::vector<std::uint32_t>{3});
+  CHECK(target.findClip(std::uint32_t{40})->name == "own scene");
+  CHECK(target.findClip(std::uint32_t{46}) == nullptr);
+  CHECK(made->effectJoints.empty());
+}
+
 TEST_CASE("the effects' donor joints go on the joint the map ties to them or to an ancestor") {
   const ModelData donor = donorModel();
   ModelData target = targetModel();
@@ -275,6 +293,7 @@ motions:
 technique: {kind: lunge, angle: 25, strike: 0.45}
 species:
   aaaa: {donor: bbbb, bones: same, keep: [0]}
+  eeee: {donor: bbbb, bones: same, keep: all}
   cccc:
     donor: bbbb
     mode: procedural
@@ -288,6 +307,11 @@ species:
   REQUIRE(same != nullptr);
   CHECK(same->sameBones);
   CHECK(same->donorJoint(5) == 5U);
+  CHECK_FALSE(same->keepAll);
+  const PartnerClipRecipe* enemy = book->find("eeee");
+  REQUIRE(enemy != nullptr);
+  CHECK(enemy->keepAll);
+  CHECK(enemy->keep.empty());
   const PartnerClipRecipe* made = book->find("cccc");
   REQUIRE(made != nullptr);
   CHECK(made->mode == PartnerClipMode::Procedural);
@@ -337,7 +361,7 @@ TEST_CASE("the game pack's partner clip book reads") {
   const auto book =
       parsePartnerClipBook({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  CHECK(book->species.size() == 11);
+  CHECK(book->species.size() == 60);
   for (const std::uint32_t clip : book->clips) {
     CAPTURE(clip);
     CHECK(book->motions.contains(clip));
@@ -385,6 +409,16 @@ TEST_CASE("the user's disc, extracted: the partner clip book gives each species 
     const auto donor = modelOf(recipe.donor);
     REQUIRE(model.has_value());
     REQUIRE(donor.has_value());
+    std::vector<std::uint32_t> own;
+    for (const AnimationClip& clip : model->clips) {
+      if (clip.id) {
+        own.push_back(*clip.id);
+      }
+    }
+    const auto keeps = [&](std::uint32_t id) {
+      return std::ranges::contains(own, id) &&
+             (recipe.keepAll || std::ranges::contains(recipe.keep, id));
+    };
     const auto made = addPartnerClips(*model, *donor, *book, recipe);
     REQUIRE_MESSAGE(made.has_value(), (made ? "" : made.error().message));
     // Only a clip the donor lacks too is left out (28, the rebirth, which some partner forms of
@@ -404,7 +438,7 @@ TEST_CASE("the user's disc, extracted: the partner clip book gives each species 
       wanted.push_back(clip);
     }
     for (const AnimationClip& clip : donor->clips) {
-      if (clip.id && *clip.id >= book->firstTechnique) {
+      if (!recipe.keepAll && clip.id && *clip.id >= book->firstTechnique) {
         wanted.push_back(*clip.id);
       }
     }
@@ -413,7 +447,7 @@ TEST_CASE("the user's disc, extracted: the partner clip book gives each species 
       const AnimationClip* clip = model->findClip(id);
       REQUIRE(clip != nullptr);
       // A clip it keeps is its own; the others last and move as the donor's.
-      if (std::ranges::find(recipe.keep, id) == recipe.keep.end()) {
+      if (!keeps(id)) {
         const AnimationClip* from = donor->findClip(id);
         REQUIRE(from != nullptr);
         CHECK(clip->tickCount == from->tickCount);
@@ -433,4 +467,80 @@ TEST_CASE("the user's disc, extracted: the partner clip book gives each species 
       }
     }
   }
+}
+
+// Runs only when DWE_CONTENT names a content folder. Every species model, with the book's clips
+// for the species that have a recipe, needs no timing repair and plays two seconds of each clip at
+// 60 frames a second with finite joints; the slowest species are named.
+TEST_CASE("the user's disc, extracted: every species' clips have sound timing and a steady cost") {
+  const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
+  if (!content) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+    return;
+  }
+  const dwe::assets::DiskFileSystem disk;
+  auto packs = dwe::assets::findPacks(disk, *content);
+  REQUIRE(packs.has_value());
+  packs->packs.push_back({.path = DWE_GAME_PACK_DIR, .kind = dwe::assets::FoundPack::Kind::Folder});
+  const auto opened = dwe::assets::openPacks(disk, packs->packs, dwe::assets::PackOrigin::Engine);
+  REQUIRE_MESSAGE(opened.has_value(), (opened ? "" : opened.error().message));
+  const auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
+  REQUIRE_MESSAGE(vfs.has_value(), (vfs ? "" : vfs.error().message));
+  const auto book = dwe::assets::loadPartnerClipBook(
+      *vfs, *dwe::assets::AssetId::parse(dwe::assets::PartnerClipBookAsset));
+  REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
+  const auto partner =
+      dwe::assets::loadCharacterModel(*vfs, *dwe::assets::AssetId::parse("models/partner"));
+  REQUIRE(partner.has_value());
+  const std::filesystem::path speciesFolder =
+      std::filesystem::path{partner->model.str()}.parent_path().parent_path();
+  const auto modelOf = [&](const std::string& species) {
+    return dwe::assets::loadModel(
+        *vfs, *dwe::assets::AssetId::parse((speciesFolder / species / "model").generic_string()));
+  };
+
+  std::vector<std::pair<double, std::string>> costs;
+  for (const auto& entry : std::filesystem::directory_iterator{*content / "base" / speciesFolder}) {
+    const std::string species = entry.path().filename().string();
+    if (!std::filesystem::exists(entry.path() / "model.glb")) {
+      continue;
+    }
+    CAPTURE(species);
+    auto model = modelOf(species);
+    REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
+    if (const auto recipe = book->species.find(species); recipe != book->species.end()) {
+      const auto donor = modelOf(recipe->second.donor);
+      REQUIRE(donor.has_value());
+      REQUIRE(addPartnerClips(*model, *donor, *book, recipe->second).has_value());
+    }
+    const std::vector<std::string> fixed = dwe::animation::repairClipTiming(*model);
+    CHECK_MESSAGE(fixed.empty(), (fixed.empty() ? std::string{} : fixed.front()));
+    const auto start = std::chrono::steady_clock::now();
+    std::size_t frames = 0;
+    for (const AnimationClip& clip : model->clips) {
+      dwe::animation::AnimationPlayer player{*model};
+      REQUIRE(player.play(clip));
+      for (int frame = 0; frame < 120; ++frame, ++frames) {
+        player.advance(1.0F / 60.0F);
+      }
+      CHECK(std::isfinite(player.time()));
+      for (const glm::mat4& joint : player.jointMatrices()) {
+        CHECK(std::isfinite(joint[3][0] + joint[3][1] + joint[3][2]));
+      }
+    }
+    const std::chrono::duration<double, std::micro> took = std::chrono::steady_clock::now() - start;
+    if (frames > 0) {
+      costs.emplace_back(took.count() / static_cast<double>(frames), species);
+    }
+  }
+  REQUIRE_FALSE(costs.empty());
+  std::ranges::sort(costs, std::greater{});
+  std::string slowest;
+  for (std::size_t i = 0; i < std::min<std::size_t>(5, costs.size()); ++i) {
+    slowest += std::format(" {} {:.2f} us", costs[i].second, costs[i].first);
+  }
+  const double median = costs[costs.size() / 2].first;
+  MESSAGE(std::format("{} species; median {:.2f} us a frame; slowest:{}", costs.size(), median,
+                      slowest));
+  WARN(costs.front().first < median * 20.0);
 }

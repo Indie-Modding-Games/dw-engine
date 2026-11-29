@@ -1,5 +1,6 @@
 #include "folder/defense/defense.hpp"
 
+#include <dwe/game/battle/enemy_difficulty.hpp>
 #include <dwe/game/battle/folder/formulas.hpp>
 
 #include <algorithm>
@@ -42,11 +43,24 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack, bool
       folder::elementPercent(rules, move.special, attacker.combatant.specials,
                              defender.combatant.specials) +
       folder::typePercent(rules, attacker.combatant.type, defender.combatant.type);
-  std::int32_t damage = folder::damage(rules, {.power = move.power,
-                                               .attack = offense.offense,
-                                               .modifierPercent = modifiers,
-                                               .defense = defense.defense,
-                                               .covered = covered});
+  const EnemyDifficultyRules& difficulty = context.rules->enemyDifficulty;
+  const bool enemyHit = !state.versus() && !state.isPlayerSide(attack.attacker);
+  const std::int32_t power = enemyHit && move.finisher
+                                 ? enemyFinisherPower(difficulty, move.power, state.scripted)
+                                 : move.power;
+  const auto against = [&](std::int32_t defenseValue) {
+    return folder::damage(rules, {.power = power,
+                                  .attack = offense.offense,
+                                  .modifierPercent = modifiers,
+                                  .defense = defenseValue,
+                                  .covered = covered});
+  };
+  std::int32_t damage = against(defense.defense);
+  if (enemyHit && !covered && state.isPlayerSide(attack.defender)) {
+    damage = withDamageFloor(damage, against(0),
+                             damageFloorPercent(difficulty, attacker.startStats, state.scripted));
+  }
+  damage = std::max(damage * rules.damagePercent / Hundred, covered ? 0 : 1);
   const DamageRules& classic = context.rules->damage;
   if (move.finisher && state.commanded(attack.attacker) &&
       state.finisher.charge > classic.finisherChargeDivisor) {

@@ -33,8 +33,9 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
 - **Slot machine** (`SlotMachine`, `trn_slots.c`): with variable 246 at 1, the slot machine decides when the session ends and the
   pace of the gains in tenths: the player stops three reels and the line pays more with three sevens or with three of the
   course's symbol (`slot_symbol`). A hidden help, drawn per session, brings the stop closer to a pair or to the seven
-  (or pushes the last reel past a near miss). The `slots` section has the reels, the helps, the
-  payouts and the sounds.
+  The original also pushed the last reel one or two cells past a near miss; dwe lets it stop where the player pressed
+  ([original bugs](../../architecture/game-variants.md#original-bugs); `course_flow_tests`: "slots: the third reel
+  stops where the player pressed…"). The `slots` section has the reels, the helps, the payouts and the sounds.
 - **Ports** (`GymPorts`): everything the course asks of the game (walking, animating, moving map objects, clouds,
   particles, sounds, camera and the reward). What is common over the field and the game is
   `session::GymFieldPorts` ([session](../apps/session.md#gym-in-the-field-gymfieldports)); `apps/game`

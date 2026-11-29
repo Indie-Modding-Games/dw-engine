@@ -145,9 +145,13 @@ alcance comprueba que cada camino nuevo lo elige la revisión con valores legale
   con los valores de compañero del paso Mega (potencia 240), lucha con el tipo 3 y va a 0,6 de tamaño en el campo.
 - **Técnica al evolucionar.** Una forma de reserva cuya primera especialidad no enseña ninguno de sus ataques (`clea`,
   `sabd`) aprende y equipa el primero de su lista, como la orden de evolucionar del desarrollador.
-- **Animaciones.** Los modelos de enemigo no tienen los clips de cuidado ni de gimnasio: el campo pone en su lugar uno
-  que sí tienen (`MissingClips::StandIn`), como ya hace con cualquier compañero. Los modelos de personaje reciben antes
-  todos sus clips de compañero de su receta (ver abajo), así que no les queda ninguno por sustituir.
+- **Animaciones.** Los modelos de enemigo no tienen los clips de cuidado ni de gimnasio: su receta de
+  `animations/partner_clips.yaml` (`keep: all`) los reasigna desde una forma de compañero con el mismo esqueleto o uno
+  parecido, o los hace como movimientos sobre su propia espera (`tank`, `otam`). Un remate puesto en una ranura vacía no
+  tiene clip propio y toca la primera técnica de la especie (`clips: {51: 46}` y demás), y donde al donante le falta el
+  renacer (28) el compañero se alegra (11). Los modelos de personaje reciben todos sus clips de compañero de su receta
+  (ver abajo). El inventario completo, por especie y clip, está en
+  [animaciones de las especies extra](../content/extra-species-animations.md).
 
 ## Modelos de personaje
 
@@ -161,18 +165,18 @@ desde los huesos que esa especie usa, `effect_type`) y un tamaño para los gigan
 |---|---|---|---|
 | `tirs` | reasignados, misma jerarquía | `tyra` | — |
 | `scud` | reasignados, misma jerarquía | `scum` | — |
-| `puti` | reasignados, misma jerarquía | `tuno` | sin clip de renacer (28) |
+| `puti` | reasignados, misma jerarquía | `tuno` | el renacer (28) se alegra (11) |
 | `anlg` | reasignados con mapa de huesos | `andr` | — |
 | `jiji` | reasignados con mapa de huesos | `mtma` | la barba y el bastón siguen a su padre; el bastón se levanta con el brazo |
 | `tens` | reasignados con mapa de huesos | `mame` | — |
 | `brak` | reasignados con mapa de huesos | `mono` | el cuello largo se mueve rígido con su base |
-| `tono` | procedurales, tiempos del donante | `etem` | todos son movimientos sencillos del cuerpo; sin clip de renacer (28) |
+| `tono` | procedurales, tiempos del donante | `etem` | todos son movimientos sencillos del cuerpo; el renacer (28) se alegra (11) |
 | `jure` | procedurales, tiempos del donante | `vegi` | todos son movimientos sencillos del cuerpo |
-| `hagu` | procedurales, tiempos del donante | `elec` | movimientos sencillos; el cuerpo no se inclina (`upright`), se desplaza; sin clip de renacer (28) |
-| `brik` | procedurales, tiempos del donante | `ogre` | todos son movimientos sencillos del cuerpo; sin clip de renacer (28) |
+| `hagu` | procedurales, tiempos del donante | `elec` | movimientos sencillos; el cuerpo no se inclina (`upright`), se desplaza; el renacer (28) se alegra (11) |
+| `brik` | procedurales, tiempos del donante | `ogre` | todos son movimientos sencillos del cuerpo; el renacer (28) se alegra (11) |
 
-El clip de renacer (28) no existe en `tuno`, `etem`, `elec` ni `ogre`, así que sus cuatro especies se quedan sin él,
-igual que esos donantes. `puti` es pequeño y flota a la altura del pecho del jugador: justo tras la evolución queda
+El clip de renacer (28) no existe en `tuno`, `etem`, `elec` ni `ogre`, así que sus cuatro especies tocan en su lugar su
+alegría (11) (`clips: {28: 11}` en `all_species`). `puti` es pequeño y flota a la altura del pecho del jugador: justo tras la evolución queda
 detrás de él, como cualquier compañero pequeño, y se ve en cuanto se mueven. Los personajes de las escenas no cambian:
 solo el modelo del compañero recibe los clips nuevos.
 

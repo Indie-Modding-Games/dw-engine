@@ -129,8 +129,7 @@ game::battle::ThrownItem thrownItemOf(const game::inventory::ItemEffect& effect)
                                          .defense = boost.defense,
                                          .speed = boost.speed,
                                          .limitPercent = boost.limitPercent,
-                                         .limitCap = boost.limitCap,
-                                         .ignoresLimit = boost.ignoresLimit};
+                                         .limitCap = boost.limitCap};
   }
   item.consciousOnly = effect.consciousOnly;
   // The medicines raise them only when they cure the sickness, which a throw never does.
@@ -559,7 +558,8 @@ VisitingPartner BattleAdapter::visitorOf(const GameSession& session) const {
                         .tiredness = state.mood.tiredness,
                         .sick = state.conditions.has(game::partner::Condition::Sick),
                         .injured = state.conditions.has(game::partner::Condition::Injured),
-                        .knownMoves = moves_.learned}};
+                        .knownMoves = moves_.learned},
+          .startStance = startStance_};
 }
 
 core::Result<game::battle::Combatant>
@@ -606,6 +606,7 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
   if (!rules_ || !section_) {
     return core::fail(std::string{messages::BattleNotRead});
   }
+  const bool duel = request.duel.has_value();
   const VisitingPartner fighting = request.visitor ? *request.visitor : visitorOf(session);
   auto partner = visitingCombatant(fighting);
   if (!partner) {
@@ -640,9 +641,26 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
                                   .allies = {},
                                   .system = game::battle::battleSystemOf(session.battleSystem())
                                                 .value_or(game::battle::BattleSystemId::Classic),
+                                  .startStance = fighting.startStance,
                                   .coopScaling = request.coopScaling,
                                   .learnChance = session.randomizer().learnChance()};
-  randomizeDrops(session, setup.enemies);
+  if (request.duel) {
+    auto rival = visitingCombatant(request.duel->rival);
+    if (!rival) {
+      return std::unexpected{rival.error()};
+    }
+    rival->position = request.duel->position;
+    setup.enemies.assign(1, std::move(*rival));
+    setup.kind = game::battle::BattleKind::Versus;
+    setup.versus = game::battle::VersusSetup{
+        .rivalDiscipline = request.duel->rival.condition.discipline, .duel = true};
+    setup.system = game::battle::BattleSystemId::Classic;
+    setup.coopScaling = {};
+    setup.learnChance = std::nullopt;
+    setup.recruitOnVictory.reset();
+  } else {
+    randomizeDrops(session, setup.enemies);
+  }
   for (const BattleAlly& ally : request.allies) {
     const VisitingPartner joining = ally.visitor ? *ally.visitor : visitorOf(session);
     auto fighter = visitingCombatant(joining);
@@ -653,7 +671,8 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
     setup.allies.push_back({.partner = std::move(*fighter),
                             .condition = joining.condition,
                             .tamer = ally.tamer,
-                            .owner = ally.owner});
+                            .owner = ally.owner,
+                            .startStance = joining.startStance});
   }
   ruleset::Random& random = session.random();
   const std::uint64_t high = random.next();
@@ -663,7 +682,7 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
   if (battle && originalRolls_) {
     battle->useOriginalRolls(*originalRolls_);
   }
-  if (battle) {
+  if (battle && !duel) {
     session.hooks().battleStarted(started);
   }
   return battle;

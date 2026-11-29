@@ -5,6 +5,7 @@
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/state.hpp>
 #include <dwe/game/evolution/tables.hpp>
+#include <dwe/ruleset/random.hpp>
 #include <dwe/ruleset/strategy.hpp>
 
 #include <cstdint>
@@ -15,6 +16,8 @@ namespace dwe::game::evolution {
 
 // The name of the original game's strategies.
 inline constexpr std::string_view OriginalStrategy = "original";
+// The selection that draws among every qualifying target (the random_eligible_evolution option).
+inline constexpr std::string_view RandomEligibleStrategy = "random_eligible";
 
 // What a strategy reads: the tables, the section and the partner's inputs and evolution state.
 struct EvolutionQuery {
@@ -23,6 +26,8 @@ struct EvolutionQuery {
   const EvolutionRules* rules = nullptr;
   const EvolutionInputs* inputs = nullptr;
   const EvolutionState* state = nullptr;
+  // The periodic check's rolls; null for a preview, which never rolls.
+  ruleset::Random* random = nullptr;
 };
 
 // Scores a candidate target against its requirements. `currentBest` is the best candidate so far,
@@ -81,6 +86,14 @@ public:
 // The original game's selection (evolution.c: getFreshEvolutionTarget,
 // getInTrainingEvolutionTarget, getRookieEvolutionTarget, getChampionEvolutionTarget).
 class OriginalSelection final : public EvolutionSelection {
+public:
+  [[nodiscard]] std::optional<Species> select(const EvolutionQuery& query,
+                                              const RequirementScoring& scoring) const override;
+};
+
+// The original's selection, except that the Rookie, Champion and Mega steps draw evenly among
+// every target that qualifies instead of keeping the best average; a preview takes the first.
+class RandomEligibleSelection final : public EvolutionSelection {
 public:
   [[nodiscard]] std::optional<Species> select(const EvolutionQuery& query,
                                               const RequirementScoring& scoring) const override;

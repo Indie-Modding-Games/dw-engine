@@ -35,6 +35,7 @@ options:
   rare_items: false
   free_exploration: false
   extra_toilets: false
+  poop_cleanup: false
   choose_egg_after_lives_lost: false
 ```
 
@@ -50,6 +51,7 @@ Everything the engine does is shared; the variants only differ in the rules a ga
 | Engine and technical improvements (HD scenery, smooth motion, lighting, weather, widescreen, sound) | Yes, the player's options | Yes, the player's options |
 | Comfort options (autosave, island map, minimap, quick battles, skip evolutions, bulk trades, long names, shop extras...) | Yes, the player's options | Yes, the player's options |
 | Bug fixes as options (the four "fair" quirks, the art fixes, Angemon's and Whamon's story fixes) | Yes, the player's options | Yes, the player's options |
+| Original bugs ([list](#original-bugs)) | Always fixed | Always fixed |
 | Rules | `original` only | `original`, hidden content (`oculto`), Mega step (`oculto_mega`), every species as a partner (`todas` and its two mixes) |
 | Easy difficulty | Fixed at normal | The player's option |
 | Rare items in the field | Fixed off | The player's option |
@@ -71,6 +73,26 @@ changes gameplay: extra content, rule changes, balance and progression changes, 
 
 The extras that are not options (hidden content, Mega step, every species as a partner) are rulesets, so Classic
 Enhanced leaves them out simply by not admitting those rulesets, and its new game skips the rules screen.
+
+## Original bugs
+
+These are bugs of the original that dwe always fixes, in both variants and with no option to bring them back. Each one
+was checked against the original's code or the running original (the dw-original rig); the fixes and the collision
+cells come from the dw1horizon mod (MIT, credited in [assets](../legal/assets.md#licenses)).
+
+| Bug in the original | What dwe does | Where |
+|---|---|---|
+| 175 collision cells in 59 maps are wrong: open cells inside rocks, walls and furniture, pockets the player's body cannot leave, a factory exit trigger that covers only part of its edge, broken stones that stay solid | The game pack's table `field/collision_fixes.yaml` sets each cell on top of the disc's collision, only where the disc holds the value the table expects; any other value is logged and left alone | [game](../modules/apps/game.md#collision-fixes), `packages/game/field` |
+| The restaurant's counter (ROOM05A and ROOM05B) is drawn in front of the order cells behind it: its depth is 10657, nearer than theirs | The counter sprite's `z` moves to 1255 in each map's `patch.yaml`, so it sorts behind them | `content/packs/game/map/room05a`, `room05b` |
+| Curling: two stones that overlap while moving apart get no push, so the last substep reruns for ever and the game hangs | The separation loops and the reruns are capped, and a hit exchanges the stones' motion along the line between their centres | [curling](../modules/game/curling.md) |
+| A scripted walk ends only in its point's cell; a point a few units from the cell's edge, like the File City steps' transport, can make every step overshoot the cell and the player turns in place for ever | A walk that would step past its point without entering the cell stops on the point; `dwx validate` warns about a mod's walk of the player to a point closer than half a step to its cell's edge | `packages/game/story`, `apps/dwx` |
+| A battle's loot can land inside a wall or a pocket the player cannot reach | The drop moves to the nearest cell toward the player with room to stand | `packages/game/field` (`dropCell`) |
+| Deadly Bomb is thrown straight ahead and misses an enemy that is not in line | The throw flies to where the target stands | `packages/session` (`effect_fixes`) |
+| Giving the partner a Portable Potty from the item menu plays the eating clip (8) | It plays the toilet clip (10) and the item leaves the hand at once | `apps/game` (feeding scene) |
+| The Bonus Try slot machine moves the third reel one or two cells past a triple in rounds with no assist (half of them) and past a third jackpot symbol in rounds with the matching assist | The third reel stops where the player pressed; the assists that complete a pair stay | `packages/game/gym` (`SlotMachine`) |
+
+The first partner starting with less lifetime than later partners is the original's data, not a bug, and stays as it
+is.
 
 ## Choosing a variant
 
@@ -135,7 +157,9 @@ take, is left out with its reason in the log, and the others stay.
 ## Co-op
 
 A co-op guest plays the host's save, so the guest's game has the host's mode: the host's variant rules the shared
-world, and the guest's options page shows the same fixed rows. When the save the guest brought plays the other
+world, and the guest's options page shows the same fixed rows. One row is the guest's own: the egg choice after the
+last life (`choose_egg_after_lives_lost`) concerns only its partner, so it follows the variant of the save the guest
+brought, as in its own game (`ModeOptions::follow`, #451). When the save the guest brought plays the other
 variant, nothing is mixed silently: the guest's start notice says the world plays another variant, and the host hears
 which player brought it. Both sides compare the saves they already exchange, so the protocol does not change. The
 guest's partner and bag go home to its save only when its variant takes everything the host's can give

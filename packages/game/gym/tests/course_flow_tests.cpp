@@ -39,7 +39,6 @@ using dwe::game::gym::TreadmillCourse;
 class FakePorts final : public GymPorts {
 public:
   void setTraining(bool training) override { trainings.push_back(training); }
-  bool hourRuns() override { return hourLeft; }
   void animate(Actor actor, std::int32_t animation) override {
     if (actor == Actor::Tamer) {
       tamerClips.push_back(animation);
@@ -104,7 +103,6 @@ public:
 
   int awards = 0;
   std::vector<bool> trainings;
-  bool hourLeft = false;
   int textboxesClosed = 0;
   std::int64_t loops = 0;
   // The looping voices still sounding.
@@ -260,6 +258,37 @@ TEST_CASE("gym.md slots: the box grows before the reels start and the rate waits
   CHECK(ports.textboxesClosed == 1);
 }
 
+TEST_CASE("gym.md slots: the third reel stops where the player pressed, so a round with no "
+          "assist can still be won") {
+  using dwe::game::gym::SlotMachine;
+  using dwe::game::gym::SlotRules;
+  SlotRules rules;
+  rules.reels = {{1, 1, 1}, {1, 1, 1}, {1, 2, 3}};
+  rules.assistByRoll = {0};
+  rules.jackpotSymbol = 7;
+  rules.spinSpeed = 8;
+  rules.cellPixels = 32;
+  rules.resultFrames = 30;
+  rules.payouts = {.jackpot = 100, .ownSymbol = 40, .triple = 20, .miss = 5};
+  int triples = 0;
+  for (int pressFrame = 0; pressFrame < 24; ++pressFrame) {
+    FakePorts ports;
+    SlotMachine slots{rules, 5, ports};
+    slots.startSpin();
+    int frame = 0;
+    while (!slots.closing() && frame < 2000) {
+      const bool confirm = frame == 10 || frame == 20 || frame == 30 + pressFrame;
+      slots.tick(ports, confirm);
+      ++frame;
+    }
+    REQUIRE(slots.closing());
+    REQUIRE(slots.payout().has_value());
+    triples += *slots.payout() == rules.payouts.triple ? 1 : 0;
+  }
+  // The original slipped the third reel one or two cells past a triple, so this never paid.
+  CHECK(triples > 0);
+}
+
 TEST_CASE("gym.md sites: routine 7 picks the course of the map the player is on") {
   GymRules gym = gymRules();
   CourseRules savanna = gym.courses.front();
@@ -311,23 +340,16 @@ TEST_CASE("gym.md clip: the speed course lets the run clip carry the partner, ne
         static_cast<std::ptrdiff_t>(ports.placed.size()) + 1);
 }
 
-TEST_CASE("gym.md co-op hour: a session cut short holds its actors until the world ran its hour") {
-  // In co-op the partner pays the session's hour, so the course lasts it.
+TEST_CASE("gym.md cut short: a session cancelled lets its actors go once the award is counted") {
   const GymRules gym = gymRules();
   FakePorts ports;
-  ports.hourLeft = true;
   CourseRun run{gym, gym.courses.front(), false};
   frames(run, ports, 10);
   frames(run, ports, 1, GymInput{.cancel = true});
   frames(run, ports, 400, GymInput{.confirm = true});
   CHECK(ports.awards == 1);
-  CHECK_FALSE(run.finished());
-  CHECK(ports.trainings == std::vector<bool>{true});
-  ports.hourLeft = false;
-  frames(run, ports, 1);
   CHECK(run.finished());
   CHECK(ports.trainings == std::vector<bool>{true, false});
-  CHECK(ports.awards == 1);
 }
 
 TEST_CASE("gym.md sites: the treadmill runs in place, loops its sound and leaves to its spot") {

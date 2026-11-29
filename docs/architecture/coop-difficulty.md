@@ -307,6 +307,9 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 - It is applied the same way as the existing difficulty (`RuleOptions` in `apps/game/src/rule_options.hpp`, changes
   through `RulesetStore`), but scaling is not a fixed change: it depends on `N`, so it is computed per battle.
 - With `N = 1` and no helpers, every factor is 100 whatever the setting: single player is never touched.
+- The solo Difficulty (`difficulty`: normal, easy or hard; [game](../modules/apps/game.md#difficulty)) is a separate
+  setting. Its Hard scales each enemy's stats first (`difficultyStats`), and the co-op factors multiply that base; with
+  `N = 1` only the Difficulty applies. Only the host's two settings count.
 
 ### 9.2 Data
 

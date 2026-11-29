@@ -108,8 +108,8 @@ effects:
       - { item: off_disk, offense: 20, defense: 0, speed: 0 }
       - { item: def_disk, offense: 0, defense: 20, speed: 0 }
       - { item: hispeed_dsk, offense: 0, defense: 0, speed: 20 }
-      # case 0x12: adds 20 to all three without checking the cap (quirk omni_disk_ignores_limit).
-      - { item: omni_disk, offense: 20, defense: 20, speed: 20, omni: true }
+      # case 0x12: adds 20 to all three; the original skips the limit, dwe keeps it.
+      - { item: omni_disk, offense: 20, defense: 20, speed: 20 }
       - { item: s_off_disk, offense: 50, defense: 0, speed: 0 }
       - { item: s_def_disk, offense: 0, defense: 50, speed: 0 }
       - { item: s_speed_disk, offense: 0, defense: 0, speed: 50 }
@@ -148,14 +148,3 @@ effects:
     plain: [sm_recovery, med_recovery, mp_floppy, medium_mp, double_flop, omnipotent]
     ring: [lrg_recovery, sup_recovery, large_mp, restore, sup_restore]
     sickness_cured: [bandage, medicine]
-# Quirks of the original (docs/reference/inventory.md, "Quirks"). true reproduces the original.
-quirks:
-  # item.c: giveItem: what goes past 99 when stacking is lost (and the shop has already charged for it).
-  stack_overflow_is_lost: true
-  # script_common.c: createItemMenuAmountBox and shopFillBuyItemList look at the full price, not the Baby discount.
-  baby_discount_limited_by_full_price: true
-  # main.c: handleBuffDisks: case 0x12 does not check the cap.
-  omni_disk_ignores_limit: true
-  # partner.c: with ITEM_FUNCTIONS NULL (keys, rods) or a chip with no case (0x21 to 0x25) the item is still given and is
-  # used up with no effect.
-  useless_items_consumed: true

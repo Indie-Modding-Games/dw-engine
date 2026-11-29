@@ -39,7 +39,6 @@ public:
   explicit GymFieldPorts(const GymFieldPortsDesc& desc);
 
   void setTraining(bool training) override;
-  [[nodiscard]] bool hourRuns() override;
   void animate(game::gym::Actor actor, std::int32_t animation) override;
   void holdInPlace(game::gym::Actor actor, bool held) override;
   void face(game::gym::Actor actor, std::int32_t angle) override;
@@ -61,6 +60,10 @@ public:
 
   // A course that never reached its end (the screen goes with the map) leaves no voice behind.
   void stopHeldSounds();
+  // Co-op (#460): the machine's spot the host granted. Spot 0 is the course's own; the others stand
+  // beside it, and the course sees its partner as on its own spot.
+  void setSpot(std::uint8_t spot);
+  [[nodiscard]] game::gym::Point spotOffset() const { return offset_; }
 
 protected:
   // The ground speed of a clip of the entity's model, 0 without one: the walks go at the speed of
@@ -93,10 +96,15 @@ private:
   bool ownHold_ = false;
   std::array<bool, 2> walks_{};
   std::array<std::optional<std::uint32_t>, 2> clips_{};
+  game::gym::Point offset_{};
   // Only the clouds' scatter and the moves taught are random; seeded from the partner's numbers, a
   // replayed game does the same.
   std::minstd_rand random_;
 };
+
+// Where a co-op machine's spot stands from the course's own, in the original's units (#460): far
+// enough apart that two partners on side spots never overlap.
+[[nodiscard]] game::gym::Point gymSpotOffset(std::uint8_t spot);
 
 // The gym's points are in the original's axes (gym.yaml), whose z runs the other way to the
 // world's: a course spot taken as a world point sent the partner and the camera off the map.

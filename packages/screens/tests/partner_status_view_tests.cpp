@@ -200,6 +200,51 @@ TEST_CASE("the status page's extras carry the battles, the lifetime, the evoluti
         doctest::Approx(72.0));
 }
 
+TEST_CASE("evolution timer info: the hours left to the check, never below 0") {
+  using dwe::screens::evolutionHoursLeft;
+  CHECK(evolutionHoursLeft(29, 72) == std::optional<std::int32_t>{43});
+  CHECK(evolutionHoursLeft(72, 72) == std::optional<std::int32_t>{0});
+  CHECK(evolutionHoursLeft(90, 72) == std::optional<std::int32_t>{0});
+  CHECK_FALSE(evolutionHoursLeft(30, std::nullopt));
+}
+
+TEST_CASE("evolution timer info: life is short below the evolution's wait or at 24 hours") {
+  using dwe::screens::lifeIsShort;
+  CHECK(lifeIsShort(40, 43));
+  CHECK_FALSE(lifeIsShort(43, 43));
+  CHECK_FALSE(lifeIsShort(100, 43));
+  CHECK(lifeIsShort(24, std::nullopt));
+  CHECK(lifeIsShort(10, 0));
+  CHECK_FALSE(lifeIsShort(25, std::nullopt));
+  CHECK_FALSE(lifeIsShort(25, 0));
+}
+
+TEST_CASE("evolution timer info: the page's settings carry the hours left and the short life") {
+  dwe::screens::PartnerStatusView view;
+  view.evolutionHours = 29;
+  view.evolutionCheckHours = 72;
+  view.lifetimeHours = 40;
+  const auto settings = dwe::screens::settingsOf(view);
+  const auto valueOf = [&settings](std::string_view name) {
+    const auto found =
+        std::ranges::find_if(settings, [name](const dwe::screens::ScreenSetting& setting) {
+          return setting.name == name;
+        });
+    REQUIRE(found != settings.end());
+    return found->value;
+  };
+  CHECK(std::get<double>(valueOf("partner.evolution.hours_left")) == doctest::Approx(43.0));
+  CHECK(std::get<bool>(valueOf("partner.life_short")));
+  view.evolutionCheckHours.reset();
+  view.lifetimeHours = 300;
+  const auto never = dwe::screens::settingsOf(view);
+  const auto left = std::ranges::find_if(never, [](const dwe::screens::ScreenSetting& setting) {
+    return setting.name == "partner.evolution.hours_left";
+  });
+  REQUIRE(left != never.end());
+  CHECK(std::get<double>(left->value) == doctest::Approx(-1.0));
+}
+
 TEST_CASE(
     "the tech page shows the partner's boosted technique with its boosted values, and only it") {
   dwe::game::battle::MoveCatalog catalog = battle_test::testCatalog();

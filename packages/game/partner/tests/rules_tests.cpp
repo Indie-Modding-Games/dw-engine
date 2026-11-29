@@ -70,10 +70,7 @@ TEST_CASE("the original ruleset gives the partner the original's numbers") {
   CHECK(rules.training.findPlace("trn") != nullptr);
   CHECK(rules.training.findPlace("trn2") != nullptr);
   // Every quirk reproduces the original.
-  CHECK(rules.care.quirks.sicknessChanceWraps);
   CHECK(rules.care.quirks.toiletDoublesPoopInterval);
-  CHECK(rules.care.quirks.skippedHoursUnhappinessOnlyAtMidnight);
-  CHECK(rules.training.quirks.brainTrainingUsesMpAptitude);
 }
 
 TEST_CASE(

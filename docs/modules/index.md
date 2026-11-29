@@ -76,6 +76,7 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 
 | Module | What it does |
 |---|---|
+| [content/extra-species-animations](content/extra-species-animations.md) | Inventory of the partner clips of the species the rulesets add, and how each gap is filled |
 | [shaders](shaders.md) | Slang modules shared by the engine's shaders (`packages/engine/rhi/shaders/`) |
 | [tests/support](tests/support.md) | What the tests of all the modules share |
 | [tests/mods](tests/mods.md) | Synthetic packs the tests use to check the mods |

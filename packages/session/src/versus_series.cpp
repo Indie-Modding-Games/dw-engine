@@ -49,10 +49,10 @@ core::Result<void> VersusSeries::startNext(const BattlePrep& prepare) {
   return {};
 }
 
-game::battle::BattleEvents VersusSeries::frame() {
-  game::battle::BattleEvents events;
+std::vector<game::battle::BattleEvents> VersusSeries::frame() {
+  std::vector<game::battle::BattleEvents> ticks;
   if (!battle_ || link_.lockstep() == nullptr || link_.awaitingResult()) {
-    return events;
+    return ticks;
   }
   if (link_.lockstep()->wantsInput()) {
     link_.submitInput(versusInputOf(pending_.value_or(game::battle::Command::None)));
@@ -64,14 +64,13 @@ game::battle::BattleEvents VersusSeries::frame() {
       break;
     }
     commandVersus(*battle_, *inputs);
-    const game::battle::BattleEvents& tick = battle_->step();
-    events.insert(events.end(), tick.begin(), tick.end());
+    ticks.push_back(battle_->step());
     link_.playedTick(battle_->checksum());
     if (battle_->finished()) {
       link_.finishRound(roundResultOf(*battle_->result()), battle_->checksum());
     }
   }
-  return events;
+  return ticks;
 }
 
 bool VersusSeries::roundSettled() const {

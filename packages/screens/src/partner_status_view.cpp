@@ -1,5 +1,6 @@
 #include <dwe/screens/partner_status_view.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <optional>
@@ -76,6 +77,18 @@ std::string countName(std::string_view list) {
 }
 
 } // namespace
+
+std::optional<std::int32_t> evolutionHoursLeft(std::int32_t hours,
+                                               std::optional<std::int32_t> checkHours) {
+  if (!checkHours) {
+    return std::nullopt;
+  }
+  return std::max(*checkHours - hours, 0);
+}
+
+bool lifeIsShort(std::int32_t lifetimeHours, std::optional<std::int32_t> hoursLeft) {
+  return lifetimeHours <= ShortLifeHours || (hoursLeft && lifetimeHours < *hoursLeft);
+}
 
 PartnerStatusView partnerStatusViewOf(const session::PartnerView& partner, const NameKeys& names) {
   PartnerStatusView view{.nameKey = names.species(partner.species),
@@ -272,6 +285,11 @@ ScreenSettings settingsOf(const PartnerStatusView& view) {
   for (const auto& [name, value] : extras) {
     settings.push_back({.name = std::string{name}, .value = static_cast<double>(value)});
   }
+  const auto left = evolutionHoursLeft(view.evolutionHours, view.evolutionCheckHours);
+  settings.push_back({.name = std::string{PartnerEvolutionLeftSetting},
+                      .value = static_cast<double>(left.value_or(NoCheckHours))});
+  settings.push_back({.name = std::string{PartnerLifeShortSetting},
+                      .value = lifeIsShort(view.lifetimeHours, left)});
   settings.push_back({.name = countName(PartnerConditionList),
                       .value = static_cast<double>(view.conditionKeys.size())});
   for (std::size_t index = 0; index < view.conditionKeys.size(); ++index) {

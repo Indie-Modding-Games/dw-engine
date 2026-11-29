@@ -39,11 +39,12 @@ constexpr std::array<std::string_view, 6> Screens{"hud",    "pause_menu",   "mai
                                                   "battle", "partner_menu", "save_slots"};
 
 // The other screens that take the pause menu's panel and entries in both looks (skin.yaml).
-constexpr std::array<std::string_view, 16> PanelScreens{
+constexpr std::array<std::string_view, 17> PanelScreens{
     "destination_choice", "dialog",    "new_game_rules", "sleep_menu",
     "gym_stats",          "shop_menu", "naming_box",     "fishing_bait",
     "fishing_notice",     "gym_slots", "egg_box",        "new_game_mode",
-    "dev_menu",           "versus",    "skin_picker",    "new_game_randomizer"};
+    "dev_menu",           "versus",    "skin_picker",    "new_game_randomizer",
+    "story_textbox"};
 
 // The screens with a look of their own in every skin, loaded with the rest to check they load
 // cleanly.
@@ -1608,6 +1609,97 @@ TEST_CASE("the original skin's chart draws the Mega box and pages past a full bo
   CHECK_FALSE(offPage("chart-cell-3"));
   CHECK(left(3) == "714dp");
   CHECK(pagesTop() == "0dp");
+}
+
+// The randomizer's presets (ui/new_game_randomizer): the one in force keeps a rule under it in
+// every look, wherever the focus is, so Chaos shows it is on after the cursor leaves it.
+TEST_CASE("every skin marks the randomizer's preset in force, wherever the focus is") {
+  Content content;
+  addOriginalArt(content);
+  const assets::VirtualFileSystem& files = content.mount();
+  const localization::Catalog texts = catalogIn(files, "en");
+  auto ui = createUi(files, texts);
+  REQUIRE(ui->loadDocument("new_game_randomizer", idOf("ui/new_game_randomizer/document")));
+  for (const std::string_view option : {"evolutions", "starter", "enemies", "items", "drops"}) {
+    ui->setSetting(std::format("new_game_randomizer.{}", option), true);
+  }
+  ui->setSetting("new_game_randomizer.learn", std::string{"100"});
+  ui->setSetting("new_game_randomizer.active", true);
+  input::InputState input{input::defaultActionMap()};
+  ui->show("new_game_randomizer", true);
+  frame(*ui, input);
+  const auto rule = [&](std::string_view preset) {
+    return ui->styleProperty("new_game_randomizer", preset, "border-bottom-width") + " " +
+           ui->styleProperty("new_game_randomizer", preset, "border-bottom-color");
+  };
+  std::optional<std::string> gold;
+  for (const std::string_view skin : {"original", "modern", "pixel"}) {
+    CAPTURE(skin);
+    REQUIRE(ui->setSkin(skin));
+    frame(*ui, input);
+    CHECK(ui->focusedElementId("new_game_randomizer") == "preset-off");
+    CHECK(ui->elementHasClass("new_game_randomizer", "preset-chaos", "selected"));
+    CHECK(rule("preset-chaos").starts_with("3dp "));
+    CHECK(rule("preset-off") != rule("preset-chaos"));
+    CHECK(rule("preset-chaos") == gold.value_or(rule("preset-chaos")));
+    gold = rule("preset-chaos");
+  }
+}
+
+// The partner on the chart (player.chart.partner): its cell drawn even when not raised yet and the
+// chart opened on it, on its page; a partner the chart has no cell for is named under it.
+TEST_CASE("the original skin's chart opens on the partner and names one it has no cell for") {
+  Content content;
+  addOriginalArt(content);
+  const assets::VirtualFileSystem& files = content.mount();
+  const localization::Catalog texts = catalogIn(files, "en");
+  auto ui = createUi(files, texts);
+  loadScreens(*ui);
+  ui->setSetting("ui_skin", std::string{"original"});
+  ui->setSetting("canonical_stages", false);
+  ui->setSetting("player.chart.mega", std::string{});
+  ui->setSetting("player.chart.raised", std::string{});
+  publishSmallChart(*ui, 10);
+  ui->setSetting("player.chart.8.source", std::string{"texture/etcdat/sboy?palette=0"});
+  ui->setSetting("player.chart.partner", 8.0);
+  ui->setSetting("player.chart.partner_name", std::string{"Fresh five"});
+  input::InputState input{input::defaultActionMap()};
+  const auto settle = [&] {
+    for (int tick = 0; tick < 30; ++tick) {
+      frame(*ui, input);
+    }
+  };
+  const auto hidden = [&](std::string_view element) {
+    return ui->elementHasClass("pause_menu", element, "hidden");
+  };
+
+  ui->show("pause_menu", true);
+  settle();
+  REQUIRE(clickElement(*ui, "pause_menu", "open-player"));
+  settle();
+  press(*ui, input, input::keys::Right);
+  settle();
+  REQUIRE(ui->elementHasClass("pause_menu", "player-tab-chart", "selected"));
+  CHECK(ui->elementText("pause_menu", "chart-page") == "2/2");
+  CHECK_FALSE(hidden("chart-icon-8"));
+  CHECK(hidden("chart-icon-7"));
+  CHECK(hidden("chart-partner-note"));
+  press(*ui, input, input::keys::Return);
+  CHECK(ui->focusedElementId("pause_menu") == "chart-cell-8");
+  press(*ui, input, input::keys::LeftCtrl);
+
+  ui->setSetting("player.chart.partner", 42.0);
+  settle();
+  CHECK_FALSE(hidden("chart-partner-note"));
+  CHECK(ui->elementText("pause_menu", "chart-partner-note") ==
+        "Fresh five has no place in this chart.");
+  CHECK(ui->elementHasClass("pause_menu", "player-chart", "partner-outside"));
+  CHECK(hidden("chart-icon-8"));
+
+  ui->setSetting("player.chart.partner", -1.0);
+  settle();
+  CHECK(hidden("chart-partner-note"));
+  CHECK_FALSE(ui->elementHasClass("pause_menu", "player-chart", "partner-outside"));
 }
 
 TEST_CASE("the modern skin's partner tabs switch the page on left and right, as the original's") {

@@ -7,6 +7,7 @@
 #include <dwe/assets/map_warps.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
@@ -113,6 +114,15 @@ render::TimeOfDaySchedule scheduleOf(const game::field::TimeOfDayRules& rules) {
           .nightStart = rules.nightStart,
           .duskLight = rules.duskLight,
           .nightLight = rules.nightLight};
+}
+
+void loadCollisionFixesInto(game::field::Field& field, const assets::VirtualFileSystem& files) {
+  auto fixes = game::field::loadCollisionFixes(files);
+  if (!fixes) {
+    core::logWarning("field: no collision fixes: {}", fixes.error().message);
+    fixes.emplace();
+  }
+  field.setCollisionFixes(std::move(*fixes));
 }
 
 // The extra toilets of the packs (an improvement the option turns on); a pack without the list has
@@ -369,6 +379,14 @@ FieldScene::coopDrawnPose(game::field::PlayerId id) const {
   return game::field::CharacterState{.position = transform.position, .yaw = transform.yaw};
 }
 
+std::optional<glm::vec3> FieldScene::coopDrawnPartnerAt(game::field::PlayerId id) const {
+  const CoopPartner* partner = coopPartnerOf(id);
+  if (partner == nullptr || !partner->actor || !partner->shown) {
+    return std::nullopt;
+  }
+  return world_.registry().get<scene::Transform>(partner->actor->entity).position;
+}
+
 FieldScene::CoopPartner* FieldScene::coopPartnerOf(game::field::PlayerId id) {
   const auto found = coopBodies_.find(id);
   return found != coopBodies_.end() ? &found->second.partner : nullptr;
@@ -500,6 +518,7 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
                                      const auto id = assets::mapDataId(map);
                                      return id && files.resolve(*id) != nullptr;
                                    }});
+  loadCollisionFixesInto(*scene->field_, files);
   loadExtraToiletsInto(*scene->field_, files);
   scene->schedule_ = scheduleOf(rules->timeOfDay);
   scene->clock_ = desc.clock;
@@ -588,6 +607,9 @@ void FieldScene::playPartnerClip(std::optional<std::uint32_t> clipId, bool moves
   partnerClipOnceAt_.reset();
   partnerClip_ = clipId;
   partnerClipStarted_ = false;
+  if (clipId) {
+    ++partnerClipStarts_;
+  }
   // A held fighter's tween starts over with the next battle clip, even the same one again.
   partnerActor_->clipTween = {};
   // The clip's root motion carries the partner as a script's clip does (Field::moveByClip); a
@@ -695,6 +717,9 @@ FieldScene::loadActor(std::string_view characterId, scene::Entity entity,
       core::logDebug("field: {} has no clip {}: the partner plays {} instead",
                      character->model.str(), clip, fallbacks.at(clip));
     }
+  }
+  for (const std::string& fix : animation::repairClipTiming(*model)) {
+    core::logWarning("field: {}: {}", character->model.str(), fix);
   }
   if (missingClips == MissingClips::Drop) {
     for (const std::string& animation : assets::dropMissingClips(*character, *model)) {
@@ -908,6 +933,7 @@ core::Result<void> FieldScene::reloadMap(std::optional<std::int32_t> exit) {
                      table.error().message);
   }
   field_->reloadData(std::move(*rules), std::move(*scriptWarps));
+  loadCollisionFixesInto(*field_, *files_);
   loadExtraToiletsInto(*field_, *files_);
   schedule_ = scheduleOf(field_->rules().timeOfDay);
   // The packs are what is shown from now on.
@@ -1108,6 +1134,8 @@ void FieldScene::matchClock() {
   }
   lightingDelay_ = 0.0;
   applyLighting();
+  weatherBlend_.snap(weatherTarget());
+  seasonBlend_.snap(seasonTarget());
 }
 
 bool FieldScene::daytimeFadeRunning() const {
@@ -1657,6 +1685,7 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
   }
   actor.heldClip = clip;
   if (clip) {
+    ++playerClipStarts_;
     if (!actor.player->play(*clip, ClipFadeSeconds)) {
       core::logWarning("{}", core::formatMessage(messages::NoPlayerClip, *clip));
     }
@@ -1668,6 +1697,20 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
 
 bool FieldScene::playerClipPlaying() const {
   return playerActor_->heldClip && !playerActor_->player->finished();
+}
+
+std::optional<game::field::PlayedClip> FieldScene::playerHeldClip() const {
+  if (!playerActor_->heldClip) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *playerActor_->heldClip, .starts = playerClipStarts_};
+}
+
+std::optional<game::field::PlayedClip> FieldScene::partnerSceneClip() const {
+  if (!partnerClip_) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *partnerClip_, .starts = partnerClipStarts_};
 }
 
 void FieldScene::playPlayerSceneClip(std::optional<std::uint32_t> clip) {

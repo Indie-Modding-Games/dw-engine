@@ -432,7 +432,10 @@ void tickFighter(BattleContext& context, FighterId id) {
     }
     return;
   }
-  testRootStep(context, id);
+  // A Folder order steps its fighter in tickDecisions, after its own root step test.
+  if (!context.state->folder || !context.state->commanded(id)) {
+    testRootStep(context, id);
+  }
   if (fighter.attack) {
     tickAttackState(context, id);
     return;

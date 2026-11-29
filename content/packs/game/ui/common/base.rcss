@@ -96,3 +96,8 @@ button {
 .family-positions.face-east .glyph-art { decorator: image(/glyph/modern/@east); }
 .family-positions.face-west .glyph-art { decorator: image(/glyph/modern/@west); }
 .family-positions.face-north .glyph-art { decorator: image(/glyph/modern/@north); }
+
+/* The partner page's lifetime when little is left (the evolution_timer_info option). */
+#scrim #status-timers #status-lifetime-value.life-short {
+	color: #ff6a6a;
+}

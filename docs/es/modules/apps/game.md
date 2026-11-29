@@ -49,7 +49,9 @@ startFeedingItem`, `partner.c: partnerTickFeedItem`, en `feed_scene.cpp`). El me
 mientras el tiempo corre (`Field::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
 está lejos y se aleja si está cerca (`Field::walkPartnerToRange`, `checkEatDistance`). Esa distancia va por especie en
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). El jugador le tiende el objeto y suena el sonido. Pasado el
-cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Mientras
+cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Un
+Portable Potty no se come: el compañero reproduce la animación del baño (`toilet_walk.partner_clip`, 10) y el objeto
+sale de la mano enseguida, donde el original ponía la de comer ([fallos del original](../../architecture/game-variants.md#fallos-del-original)). Mientras
 dura, la muerte y la evolución esperan, porque el jugador no está libre. Al abrir la escena se cierra el menú
 (`startFeedingItem` pone `IS_IN_MENU = 0`). Las escenas de cuidado esperan a que un clip acabe su primera vuelta, también
 si tiene bucle (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
@@ -178,6 +180,23 @@ fotogramas) con la cámara encima; luego vuelve andando (animación 2) al primer
 atascos (`dwe_assets_tests`: "a toilet's points turn the original's z the other way into world space"; `field_tests`:
 "a care walk to a point goes through walls and ends on the point's cell").
 
+### Arreglos de colisión
+
+La colisión del original tiene celdas mal en 59 mapas ([fallos del original](../../architecture/game-variants.md#fallos-del-original)).
+`field/collision_fixes.yaml` del paquete del juego (esquema `field_collision_fixes.schema.json`) lista cada una:
+
+```yaml
+  - {map: <id del mapa>, cell: [columna, fila], original: <valor en el disco>, fixed: <valor>, reason: "..."}
+```
+
+`FieldScene` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
+la aplican sobre la colisión del mapa (`applyCollisionFixes`). Una celda cambia solo mientras tiene `original`, así
+un mod o un disco con otros datos conserva su valor, y el campo registra cada entrada saltada. `columna` va a lo largo
+de x y `fila` a lo largo de la z del original, las mismas celdas que `originalCellAt`; 0 es libre, 128 es sólida y los
+demás valores son disparadores (`field/triggers`). Las 175 celdas vienen de dw1horizon (MIT). Pruebas:
+`collision_fixes_tests` (la tabla solo se aplica sobre su valor original y, con `DWE_CONTENT`, cada valor original es
+el del disco).
+
 ### Baños extra
 
 Mejora opcional, apagada por defecto, que propuso un probador para no tener que volver siempre al mismo baño. El
@@ -221,6 +240,19 @@ Pruebas: «an extra toilet's booth is solid and its front takes the toilet trigg
 «extra toilets read their booth's map, place, facing and model, and refuse a bad one», «an extra toilet's booth stands
 on 2 x 2 cells and its trigger strip is in front» y «the game pack's field data is valid», que además carga cada
 modelo (`rules_tests.cpp`).
+
+### Recogida de cacas
+
+Una mejora opcional, activa por defecto (el modo Clásico la apaga). El ajuste `poop_cleanup` (fila «Recoger cacas»,
+"Poop cleanup" en inglés, pestaña Juego, guardado en los ajustes del usuario) enciende o apaga
+`session::PoopCareAdapter`; apagada no dibuja, no retiene y no dice nada, y el juego es el original. `FieldCare`
+(`field_care.hpp`) la lleva en el campo: el aviso de Recoger junto a una caca (con el kit) y el de Tirar junto a una
+caneca (con la bolsita no vacía), el agacharse con el clip de recoger del ruleset, las canecas de `field/trash_bins.yaml`
+dibujadas con `setProps` (modelo `props/trash_bin`) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
+que se cruzan y los ajustes `poop_care.*` del espacio `carer` de la API de interfaz (pantallas `care_hud` y
+`care_achievements`). La recogida de un invitado en cooperativo espera la respuesta del anfitrión
+(`FieldPileShare::scoop`). Las reglas, los mapas de las canecas y los premios están en
+[Recogida de cacas](../../reference/poop-care.md); el modelo es [`game/carer`](../game/carer.md).
 
 ### Zona del evento de Angemon
 
@@ -288,6 +320,17 @@ de `PlaySession`, así que vale desde el siguiente combate. Activo, el compañer
 especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)). El Clásico Mejorado lo fija en
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
 `SeriesSetup::boostedMoves`).
+
+## Postura inicial
+
+El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
+`aggressive`, el de por defecto, `hold`, `distance` y `guard`, guardado en los ajustes del usuario) llega a
+`session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
+`game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
+([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
+pasar una postura Folder durante la entrada, que no acepta ninguna otra orden. En el cooperativo el compañero de cada
+jugador empieza en la postura de ese jugador: el perfil `coopFighter` de un invitado la lleva al anfitrión
+(`session::VisitingPartner::startStance`, protocolo 17), que fija el `AllySetup::startStance` de cada aliado.
 
 ## Dificultad cooperativa
 
@@ -747,7 +790,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
   `DOOA_getSequenceState` sortea el huevo (`lives == 0`: `eggSlot = rand() % 4`). dwe hace lo mismo
   (`Partner::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
   No es un fallo. Mejora (opción, apagada por defecto): «Elegir el huevo al perder las vidas»
-  (`choose_egg_after_lives_lost`, [Rarezas como opciones](#rarezas-como-opciones)) apaga
+  (`choose_egg_after_lives_lost`, [Opciones de reglas](#opciones-de-reglas)) apaga
   `life.rebirth.random_egg_without_lives`; entonces la rutina 4 de la sección 0x49 abre antes la caja de los huevos
   (`rebirthOpensEggBox`, `StoryScenes::screenClosed` sigue con el renacer) y cuenta el huevo elegido. Los textos, la
   bajada de nivel y las técnicas olvidadas de esa sección siguen igual. Pruebas: `story_death_tests.cpp`,
@@ -1005,7 +1048,7 @@ borraban al empezar cada tick y se perdían en los cuadros que corren más de un
 ## Exploración libre
 
 `free_exploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
-la enciende el ajuste `free_exploration` (menú de pausa, guardado en los ajustes del usuario) o `--explore` (solo en
+la enciende el ajuste `free_exploration` (menú de desarrollo, Ctrl+Shift+F9, guardado en los ajustes del usuario) o `--explore` (solo en
 esa ejecución). Cuando el campo para en una casilla con varios sitios (o en una de pisar cerrada por la historia),
 abre `ui/destination_choice` con los sitios (`exploration_place_name.N`, `exploration_place_map.N`,
 `exploration_places`, `exploration_story`) y pasa al campo lo que se elige (`choose_destination`) o quedarse
@@ -1020,6 +1063,15 @@ un fotograma por tick (`anim.c: tickAnimation`). El juego corre la lógica a 60 
 (`core::FixedStep`, tope de 0,25 s por imagen) y cada sistema cuenta sus fotogramas de 1/20 s; lo que se dibuja entre
 ticks (los clips de los personajes, los fundidos, los efectos) avanza con el tiempo que tomó el paso
 (`FixedStep::takenSeconds`), con el mismo tope que los ticks, nunca con el tiempo real de la imagen.
+
+Corren todos los ticks que tocan, por lentas que sean las imágenes: a 8 imágenes por segundo la lógica sigue
+corriendo 60 ticks por segundo. El bucle solo descarta ticks cuando cuestan más que el tiempo que representan,
+porque entonces ponerse al día en una imagen tarda más que la imagen y la siguiente aún más, y el juego se
+aceleraba y frenaba a tirones (#467). Tras los ticks el bucle le dice al paso cuánto tardaron
+(`FixedStep::logicTook`); el coste de un tick se suaviza (un cuarto de cada medida nueva), y cuando llega a un
+tick entero una imagen corre solo los ticks que caben en la mitad de su tiempo y descarta el resto
+(`FixedStep::droppedTicks`), así el juego se frena de forma pareja. Vuelve a correrlos todos cuando el coste
+baja de tres cuartos de tick, para que un coste que oscila alrededor de un tick no lo encienda y apague.
 
 | Medida (30 s) | Original (DuckStation) | dwe a 45 fps (vsync) | dwe a 100 fps | dwe a 280-300 fps (sin vsync) | Estado |
 |---|---|---|---|---|---|
@@ -1082,6 +1134,28 @@ dibuja esa fracción de tick después del último (ver `docs/guides/remote-contr
 | Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `battle_glide_tests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
 | Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
 | La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `battle_glide_tests.cpp` («smooth motion changes only the drawing…») | Igual |
+| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `FieldScene::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `battle_glide_tests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
+| Números de daño (combate y campo) | Suben y bajan una vez por fotograma | Dibujados entre las alturas de los dos últimos fotogramas (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` los vuelve a publicar en cada tick entre fotogramas del combate | `damage_numbers_tests.cpp` («smooth motion: a number is drawn between…»), `field_numbers_tests.cpp` («smooth motion: a field number…») | Mejora opcional (`smooth_motion`) |
+| Partículas del campo: nubes de polvo, chispas, curación | Redibujadas en cada fotograma | `FieldEffects::progress` da la parte del fotograma dibujada; una nube o chispa más vieja que su primer fotograma se dibuja un fotograma por detrás, una partícula de curación se funde desde el tono del contador anterior | `field_effects_tests.cpp` («smooth motion: the field's effects…», «…a healing particle fades…») | Mejora opcional (`smooth_motion`) |
+| Mariposa sobre un compañero confundido | Salta entre los puntos del círculo | Dibujada entre sus dos últimos puntos, sobre el sitio deslizado del compañero; se queda quieta con el campo en pausa | `field_effects_tests.cpp` («smooth motion: the butterfly circles…») | Mejora opcional (`smooth_motion`) |
+
+Horizon 0.0.11 (el mod dw1horizon) enumera lo que dibuja entre fotogramas a 60 imágenes por segundo. Frente a dwe:
+
+| Elemento | dwe |
+|---|---|
+| Aguja del reloj | Ya suave con o sin la opción: la interfaz la desliza con una transición en tiempo real (`transition: left`, el estilo del HUD de cada aspecto); la aguja se mueve una vez por minuto de juego |
+| Barras de cuidado | Ya suaves con o sin la opción: su relleno se desliza con una transición en tiempo real (`transition: right`) |
+| Objetos lanzados | Interpolados (nuevo, arriba) |
+| Puertas y tapas | Aún sin portar: `Field::turnMapObjectByScript` registra `TurnNotPorted`, así que no hay nada que deslizar |
+| Nieve | Ya suave: el clima mueve los copos con el tiempo real de cada imagen (`updateWeather`) |
+| Mariposas | Interpoladas (nuevo, arriba) |
+| Números de daño | Interpolados, en combate y en el campo (nuevo, arriba) |
+| Partículas | Chispas y efectos de estado del combate ya interpolados; las nubes, chispas y partículas de curación del campo ahora también (arriba) |
+| Cajas de entrenamiento del gimnasio | Sin interpolar: cambian una vez por fotograma como en el original |
+
+La lógica sigue a 20 fotogramas por segundo (60 ticks): las interpolaciones nuevas solo leen el estado de la lógica y el
+alfa del bucle; el hash por tick del combate con la opción encendida y apagada sigue igual («smooth motion changes only
+the drawing…»), y las publicaciones extra entre fotogramas del combate no cambian ningún valor del combate.
 
 ## Estilo chibi
 
@@ -1454,25 +1528,33 @@ Apagada, la ficha y las listas se ven como en el original.
 | Fila de la comida favorita en la ficha | No existe | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: «the status page names the partner's favourite food…»; ruta `route-favorite-food.yaml` (en las dos pieles: la fila, el texto cabe, sigue la evolución y se oculta con la opción apagada) | Mejora (opción) |
 | Favorita marcada en la bolsa y la tienda | No existe | `BagSlotView::favorite`, `ShopScreen::settings`, `bag_slot.lua`, `shop_menu/logic.lua` | `bag_view_tests`, `ui_tests`: «the bag marks the partner's favourite food…»; ruta `route-favorite-food.yaml` | Mejora (opción) |
 
-## Arreglos gráficos
+## Rótulo de la felicidad
 
-Mejora opcional, apagada por defecto: el ajuste `art_fixes` (fila «Arreglos gráficos», «Art fixes», pestaña
-Interfaz). Junta los dibujos que el original saca de una zona equivocada de su textura; el original los enseña mal
-igual, así que apagado se ven como en él.
+Un fallo del original que dwe corrige siempre: la ficha de la piel original saca el rótulo de la felicidad de una zona
+equivocada de su textura, así que sale cortado. dwe lo dibuja desde donde está la palabra.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Rótulo de la felicidad en la ficha del compañero (piel original) | La vista de estado dibuja el rótulo con columnas que no son las de la palabra (sale cortado, igual en el original) | Con la opción, la clase `fixed` de `#status-happiness-name` usa el sprite `status-happiness-name-fixed` (columnas 214–254, filas 60–67, medido en la textura) y acaba donde empieza la barra; sin ella, el dibujo del original | Ruta `route-art-fixes.yaml` (con `--lang en --ui-skin original`, donde la ficha usa el rótulo de la textura) | Mejora (opción) |
+| Rótulo de la felicidad en la ficha del compañero (piel original) | La vista de estado dibuja el rótulo con columnas que no son las de la palabra (sale cortado, igual en el original) | La clase `fixed` de `#status-happiness-name` usa el sprite `status-happiness-name-fixed` (columnas 214–254, filas 60–67, medido en la textura) y acaba donde empieza la barra | Ruta `route-happiness-label.yaml` (con `--lang en --ui-skin original`, donde la ficha usa el rótulo de la textura) | Corregido |
 
 ## Herramientas de desarrollo
 
-El ajuste `dev_tools` (fila «Herramientas de desarrollo», «Developer tools», pestaña Interfaz) enciende la consola
-(F1 o `), el menú de desarrollo (F2) y la capa del mapa (F3). Apagado, esas teclas no hacen nada y, si la consola o el
-menú estaban abiertos, se cierran. Su valor por defecto depende de la compilación (`dev_tools.hpp`): apagado en los
-paquetes (`DWE_PACKAGE`) y encendido en las compilaciones de desarrollo; `--tuning` las enciende siempre.
-«Restablecer valores» lo deja apagado.
+El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren
+(`DeveloperMenuChord`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
+partida o sobre la portada. Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
+lo vuelve a abrir hasta soltar Ctrl. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
+desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
+los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
 
-El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) es un menú modal sobre la partida que solo escribe líneas de
+- `dev_tools` («Herramientas de desarrollo»): la consola (F1 o `) y la capa del mapa (F3). Apagado, esas teclas no
+  hacen nada y una consola abierta se cierra. Su valor por defecto depende de la compilación (`dev_tools.hpp`): apagado
+  en los paquetes (`DWE_PACKAGE`) y encendido en las compilaciones de desarrollo; `--tuning` las enciende siempre.
+- `free_exploration` («Atajos de exploración (dev)», [exploración libre](../../architecture/script-warps.md#exploración-libre));
+  `--explore` la enciende para una sesión.
+
+Un archivo de ajustes que tenía alguno encendido desde la antigua página de opciones lo apaga una vez
+(`migrateDevOptions`, la clave `dev_options_moved`); encendido otra vez desde este menú, se queda. Sobre la portada el
+menú solo ofrece esa página (`dev_menu.game` falso). Sobre una partida es un menú modal que además escribe líneas de
 consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
@@ -1505,8 +1587,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   especie con receta en `animations/partner_clips.yaml` (los modelos de personaje) recibe todos sus clips de compañero
   y de combate ([clips de compañero](../engine/animation.md#clips-de-compañero)), así que no le falta ninguno.
 
-`Game` solo ejecuta una línea `dev_menu_run` si las herramientas
-están encendidas y la orden es de las que ofrece el menú (`devMenuLineAllowed`). Para ello la consola ganó:
+`Game` solo ejecuta una línea `dev_menu_run` mientras el menú está abierto sobre una partida y la orden es de las que ofrece el menú (`devMenuLineAllowed`). Para ello la consola ganó:
 
 - `warp("<mapa> [salida]")`: cambia de mapa como un guion (`startScriptedMapChange`), con la salida 0 si no se da.
 - `partner_set("happiness <n>")` y `partner_set("tiredness <n>")`, de 0 a 100.
@@ -1526,7 +1607,9 @@ Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus
 `partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `battle_adapter_tests.cpp` (los ataques prestados;
 `learn_all`: el conjunto aprendible, una vez, equipado y guardado, y los dos compañeros iniciales con el contenido
 extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
-y la ruta `route-dev-menu.yaml` (F2, dinero, un objeto, y con la opción apagada F2 no abre nada).
+y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
+apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
+que solo las tres teclas juntas lo abren, y `user_settings_tests.cpp` la migración de una sola vez.
 
 ## Barras de reclutamiento
 
@@ -1736,8 +1819,8 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
   muestras por píxel, contornos de los modelos sin dientes) y `texture_filter` (`upscaled`, las texturas de los
   modelos ampliadas al cargar y filtradas con mipmaps; `smooth`, solo filtradas; `nearest`, los texels del original).
   Se guardan en los ajustes del usuario, `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled`
-  los cambia para una partida y la consola y las rutas con `scenery_quality("smooth")`, `antialiasing("off")` y
-  `texture_filter("nearest")`. La pestaña «Gráficos» tiene sus filas, tras «Escenarios en alta definición»:
+  los cambia para una partida y la consola y las rutas con `scenery_quality("smooth")`, `antialiasing("off")`,
+  `texture_filter("nearest")`, `render_scale("75")` y `graphics_preset("quality")`. La pestaña «Gráficos» tiene sus filas, tras «Escenarios en alta definición»:
   «Calidad de escenarios» (Ampliada / Suave, siempre «Mejora»), «Suavizado de bordes» (Sí / No) y «Texturas de
   modelos» (Ampliadas / Suaves / Píxeles, «Como el original» en Píxeles). `texture_filter` vale para todos los modelos:
   el campo y el combate (los luchadores y los modelos de las técnicas son del `ModelRenderer` del campo) y las figuras
@@ -1887,10 +1970,10 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 
 | Pestaña | Filas |
 |---|---|
-| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Cancelar cierra elecciones, Enfermar justo, Media de evolución justa, Olvidar técnicas justo, Tienda de cartas sin repetidas, Espacio tras los nombres, Exploración libre |
+| Juego | Caminar con, Autoguardado, Mapa de la isla, Objetos en el minimapa, Cambios en lote, Nombres largos, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Saltar evoluciones, Espacio tras los nombres, Exploración libre |
 | Gráficos | Pantalla, Sincronización vertical, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Personajes en 3D, Imágenes a pantalla ancha, Luz mejorada, Colores vivos, Sombras, Estilo chibi, Clima, Estaciones |
 | Sonido | Volumen de música, Volumen de efectos, Música continua, Reverberación |
-| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Arreglos gráficos, Herramientas de desarrollo |
+| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, Texto con aspecto original, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Aviso de guardado, Varias necesidades, Barra de reclutamiento, Extras de la tienda, Herramientas de desarrollo |
 
 Exploración libre va la última de Juego (decidido por el coordinador, 2026-11-10): la pestaña se abre con el foco en
 su primera fila, así que abrir las opciones con Escape y confirmar nunca la enciende sin querer.
@@ -1915,7 +1998,9 @@ original, en la primera línea del recuadro), con su descripción en el recuadro
 «Guardar» y desde ahí da la vuelta a «Volver».
 
 Cómo se ve cada valor: un sí/no es una píldora («Sí» encendida, «No» apagada); una lista va entre flechas
-(‹ Teclado/mando ›) y los dos volúmenes son una barra de 0 a 10 con su número. Debajo de la lista, un recuadro describe
+(‹ Teclado/mando ›) y los dos volúmenes son una barra de 0 a 10 con su número. Las píldoras de sí/no y las listas
+comparten una columna de valores en cada pestaña, skin e idioma: cada valor va centrado en una celda tan ancha como el
+valor más ancho de la pestaña, y una píldora guarda el sitio de las flechas que no muestra. Debajo de la lista, un recuadro describe
 la fila con foco en una o dos líneas (`pause_menu.help.<fila>`, en es y en) con una etiqueta: «Como el original»
 mientras el valor es el del original y «Mejora» si no (los volúmenes y las opciones que el original no tiene son
 siempre «Mejora»); pantalla, sincronía, escala e idioma no llevan etiqueta.
@@ -2197,6 +2282,12 @@ el detalle funcionan igual en todas las páginas. La rueda llega a Lua con `even
 ([editar menús](../../guides/edit-menus.md)). Sin especies Mega y con todo en su rejilla (las reglas del original)
 no hay caja Mega, ni flechas, ni página 2, y el árbol es el del original píxel a píxel.
 
+El árbol se abre en la página de la celda del compañero con el cursor sobre ella (`player.chart.partner`, su número de
+especie, -1 si no hay), y el compañero siempre cuenta como conocido, así que un compañero inicial aleatorio se marca
+desde el día 0. Un compañero sin celda en el árbol se nombra debajo, donde van los avisos de botones («{name} no
+tiene lugar en este árbol.», `pause_menu.chart_partner_outside`, `#chart-partner-note`), y el árbol se abre en la
+página 1.
+
 Apagado, el árbol es el del original y sus nombres los de la [decisión 4 del glosario](../../guides/spanish-glossary.md);
 el nivel 5 se llama «Ultra» también en el árbol (antes «Definitivo»).
 
@@ -2329,29 +2420,47 @@ en inglés, pestaña Juego de las opciones del menú de pausa y del título, gua
 ## Dificultad
 
 Mejora opcional, `normal` por defecto (el original): el ajuste `difficulty` (fila «Dificultad», «Difficulty» en inglés,
-valores Normal y Fácil, pestaña Juego de las opciones del menú de pausa y del título, guardado en los ajustes del
+valores Normal, Fácil y Difícil, pestaña Juego de las opciones del menú de pausa y del título, guardado en los ajustes del
 usuario). `RuleOptions` (`rule_options.hpp`) cambia valores del ruleset de la partida con los mismos cambios que el panel
 de ajuste (`RulesetStore::setValue`), así cada sistema los lee como cualquier regla; al volver a Normal cada valor vuelve
 al suyo, y tras recargar o cambiar de ruleset los cambios se hacen otra vez (un valor que el panel cambió entre medias se
 queda como lo dejó el panel).
 
-Qué cambia Fácil lo dice la sección `difficulty` del ruleset (`rules/original/difficulty.yaml`, esquema
+Qué cambian Fácil y Difícil lo dice la sección `difficulty` del ruleset (`rules/original/difficulty.yaml`, esquema
 `ruleset_difficulty`): cada nivel es una lista de cambios `{ section, path, value | percent }`, un valor YAML nuevo o un
 tanto por ciento del valor del ruleset, redondeado hacia abajo. Un mod ajusta la dificultad con su propia sección. El
 ruleset original:
 
-| Qué | Normal (original) | Fácil |
-|---|---|---|
-| Daño que hace el compañero (golpes, remates, bloqueos; también en copas) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % |
-| Daño que recibe el compañero | 100 % (`battle.damage.partner_taken_percent`) | 50 % |
-| Ganancias de cada sesión de entrenamiento | 100 % (`training.gain_percent`) | 150 % |
-| Tiempo para darle de comer antes del error de cuidado | 90 minutos (`care.hunger.window_minutes`) | 180 minutos |
-| Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 |
+| Qué | Normal (original) | Fácil | Difícil |
+|---|---|---|---|
+| Daño que hace el compañero (golpes, remates, bloqueos; también en copas) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % | 95 % |
+| Daño que recibe el compañero | 100 % (`battle.damage.partner_taken_percent`) | 50 % | 100 % |
+| PV, ataque, inteligencia, defensa y velocidad de los enemigos | 100 % (`battle.enemy_difficulty.*_percent`) | 100 % | 110 %, 150 %, 150 %, 105 %, 115 % |
+| Potencia de los remates de los enemigos | 100 % (`battle.enemy_difficulty.finisher_power_percent`) | 100 % | 150 % |
+| Lo mínimo que hace un golpe enemigo al compañero, como parte del mismo golpe contra defensa 0 | 0 % (`battle.enemy_difficulty.damage_floor_percent`) | 0 % | 15 % |
+| Escalón de final de juego: enemigos de más de 3500 PV, en línea recta hasta 6500 | ninguno (`battle.enemy_difficulty.late`) | ninguno | hasta 150 % de PV y un mínimo de hasta 20 % |
+| Ganancias de cada sesión de entrenamiento | 100 % (`training.gain_percent`) | 150 % | 100 % |
+| Tiempo para darle de comer antes del error de cuidado | 90 minutos (`care.hunger.window_minutes`) | 180 minutos | 90 minutos |
+| Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 Los dos porcentajes de combate y el de entrenamiento son valores nuevos del ruleset, a 100 en el original: el daño de
 `attack_hits.cpp` (`damageOf`) y las ganancias de `strategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
+
+Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `docs/reference/hard-difficulty.md`), con su escalón de
+final de juego solo dentro de Difícil: Normal sigue siendo el original. Los números de los enemigos se aplican donde el
+combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-dificil)), en combates Clásico y Carpeta
+y en copas, no en versus. Los jefes de la historia y los demás combates fijos se quedan como están
+(`enemy_difficulty.fixed_fights: false`; el mod también los escala, y un mod lo consigue con esa marca). Las
+recompensas y las ganancias de estadísticas se siguen leyendo de las estadísticas propias del enemigo.
+
+Difícil y la [dificultad cooperativa](#dificultad-cooperativa) son ajustes separados que se suman: en cooperativo el
+Difícil del anfitrión fija primero la base de cada enemigo y el escalado cooperativo multiplica esa base según los
+ayudantes; la Dificultad de un invitado no cuenta, porque solo la partida del anfitrión corre los combates. Pruebas:
+`difficulty_tests.cpp` del combate (cada estadística, los topes, el escalón tardío, el mínimo en Clásico y Carpeta,
+combates fijos y jefes fotograma a fotograma, el ruleset original sin cambios) y `rule_options_tests.cpp` («the game
+pack's hard makes the battle's enemies tougher…»).
 
 ## Saltar evoluciones
 
@@ -2361,37 +2470,67 @@ evolución ([La escena de evolución](#la-escena-de-evolución)) la acaba al mom
 campo y se dibuja la forma nueva. El resultado es el mismo: la evolución ya está hecha en el estado del compañero antes
 de la escena, que solo la enseña. Sin la opción la escena del original dura sus 0x162 cuadros y no atiende botones.
 
+## Mejoras de evolución
+
+Tres mejoras opcionales adaptadas de los cambios de evolución de dw1horizon (MIT, con su crédito en los avisos de
+terceros del paquete); el original no tiene ninguna.
+
+**Mantener para cancelar** (`hold_to_cancel_evolution`, fila «Mantener cancelar para no evolucionar», encendida por
+defecto). Una evolución que eligieron las horas (`EvolutionReason::Normal`, con la de respaldo del novato) la retiene
+`session::EvolutionAdapter` en vez de aplicarla: la escena empieza con la forma vieja y la evolución se aplica cuando se
+cierra la ventana de cancelar (el acercamiento de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la
+escena acaba o se salta. Mantener cancelar (Ctrl o Retroceso en el teclado, el botón Este del mando) 20 cuadros de la escena (cerca de 1 s; se
+vacía al doble de rápido al soltar) funde a negro en 16 cuadros y acaba la escena: el compañero se queda como estaba y la
+comprobación de las horas espera a que duerma (`PartnerEvent::Slept`, un despertar o un renacer), así que puede
+evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, de la hora del elogio y del virus se
+aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
+nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
+la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
+Pruebas: `evolution_adapter_tests.cpp` («hold to cancel: …»).
+
+**Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
+La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
+`screens::evolutionHoursLeft`, nunca bajo 0: «Ya toca» cuando ya toca, nunca «0+») en vez del contador, y su vida en
+rojo cuando es corta (`partner.life_short`, `screens::lifeIsShort`: 24 horas o menos, o menos de las horas que aún
+espera la evolución, la regla de dw1horizon). En el campo un aviso lo dice una vez por día de juego (`LifeWarning`,
+`evolution_notice.life`, 4 s). Pruebas: `partner_status_view_tests.cpp` («evolution timer info: …»),
+`evolution_notice_tests.cpp`.
+
+**Evolución elegible al azar** (`random_eligible_evolution`, fila «Evolución al azar entre las válidas», apagada por defecto). La
+opción cambia `evolution.selection` del ruleset a `random_eligible` (`RandomEligibleSelection`): donde el original se
+queda con la mejor media entre los destinos que cumplen, sortea uno con los números aleatorios de la sesión (se guardan
+con la partida, así que al recargar sale el mismo). Los destinos que cumplen se toman en el orden del árbol, cada uno
+puntuado contra el último tomado; con uno solo no se sortea, la vista previa de los requisitos muestra el primero, y la
+forma fija del bebé y las evoluciones especiales no cambian. Pruebas: `selection_tests.cpp` («random_eligible: …»),
+`rule_options_tests.cpp`.
+
 ## Cancelar cierra elecciones
 
-Mejora opcional, apagada por defecto: el ajuste `choice_cancel_closes` (fila «Cancelar cierra elecciones», «Cancel
-closes choices» en inglés, pestaña Juego, guardado en los ajustes del usuario) llega a
-`game::story::Dialogue::setCancelClosesChoice`.
+Un fallo del original que dwe corrige siempre: en 23 de las 330 elecciones el cancel sigue en el código de la primera
+opción (en la venta del manual de entrenamiento, cancelar compra). dwe cierra la elección.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Cancelar una elección con marca de fin | `script_interp.c: tickSelectionDialogue`: el cancel sigue tras la marca `0x12 0x00` que cierra la elección | Igual: el brazo `else` de `story.set_selection` es el código tras la marca | `lua_emitter_tests.cpp` | Igual |
-| Cancelar una elección sin marca | 23 de las 330 elecciones no la tienen: el cancel sigue en el código que va detrás, el de la primera opción (en la venta del manual de entrenamiento, cancelar compra) | Igual sin la opción | «a selection without its end marker asks before its cancel arm, and reads back so» | Igual |
-| Con la opción | — | dwx escribe al principio del brazo de cancelar de esas elecciones `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, ver [guiones](../../formats/scripts.md)): con la opción el guion acaba ahí y la elección solo se cierra | la misma prueba | Mejora (opción) |
+| Cancelar una elección sin marca | 23 de las 330 elecciones no la tienen: el cancel sigue en el código que va detrás, el de la primera opción | dwx escribe al principio del brazo de cancelar de esas elecciones `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, ver [guiones](../../formats/scripts.md)), que siempre es cierto: el guion acaba ahí y la elección solo se cierra | «a selection without its end marker asks before its cancel arm, and reads back so» | Corregido |
 
-La opción necesita contenido extraído con `ExtractorVersion` 13 o posterior (módulos `-- dwx lua 4`): la partida vuelve
-a leer el disco del jugador sola cuando su contenido es de otra versión. Un contenido más viejo (`-- dwx lua 3`) sigue
-cargando y se juega como el original, con la opción sin efecto.
+Necesita contenido extraído con `ExtractorVersion` 13 o posterior (módulos `-- dwx lua 4`): la partida vuelve a leer el
+disco del jugador sola cuando su contenido es de otra versión. Un contenido más viejo (`-- dwx lua 3`) sigue cargando y
+se juega como el original.
 
-## Rarezas como opciones
+## Opciones de reglas
 
-Mejoras opcionales, apagadas por defecto (las rarezas del original se mantienen): cinco filas de la pestaña Juego,
-guardadas en los ajustes del usuario, que apagan una rareza o una regla del ruleset de la partida con `RuleOptions`,
-igual que la dificultad.
+Mejora opcional, apagada por defecto: una fila de la pestaña Juego, guardada en los ajustes del usuario, que apaga una
+regla del ruleset de la partida con `RuleOptions`, igual que la dificultad. Los fallos del original que versiones
+anteriores ofrecían aquí como opciones (probabilidad de enfermar, media de evolución, olvido de técnicas, existencias de
+cartas) ahora se corrigen siempre: ver [compañero](../game/partner.md), [evolución](../game/evolution.md) y
+[sesión](session.md). Los ajustes guardados que aún tienen esas claves cargan como antes y las pierden al guardar.
 
 | Fila | Ajuste | Valor que apaga | Original |
 |---|---|---|---|
-| Enfermar justo («Fair sickness chance») | `fair_sickness_chance` | `care.quirks.sickness_chance_wraps` | `tickSicknessMechanics` guarda la probabilidad en un `uint8_t`: una negativa da la vuelta y la tirada siempre acierta. Con la opción una negativa no enferma |
-| Media de evolución justa («Fair evolution average») | `fair_evolution_average` | `evolution.quirks.selection_average_carries_over` | `getRookieEvolutionTarget` y `getChampionEvolutionTarget` solo reinician la suma y la cuenta de stats cuando un candidato pasa a ser el mejor; si no, se arrastran a la media del siguiente. Con la opción cada candidato se mide por la suya |
-| Olvidar técnicas justo («Fair move forgetting») | `fair_move_forgetting` | `partner_moves.quirks.forget_mask_16_bits` | `unlearnMove` (`utils2.c`) borra el bit de la técnica con una máscara de 16 bits, así que con ella se va la técnica 16 puestos más allá en su palabra de 32. Con la opción solo se olvida la elegida |
-| Tienda de cartas sin repetidas («Card stock without repeats») | `fair_card_stock` | `card_shop.quirks.stock_repeats` | `dailyPStatTrigger` compara el hueco consigo mismo, así que una carta puede ocupar dos huecos el mismo día. Con la opción la repetida se vuelve a sortear |
 | Elegir el huevo al perder las vidas («Choose the egg after losing all lives») | `choose_egg_after_lives_lost` | `life.rebirth.random_egg_without_lives` | Sin vidas, la sección 0x49 del script 212 no abre la caja y `DOOA_getSequenceState` sortea el huevo (`rand() % 4`). Con la opción la caja se abre antes del renacer y cuenta el huevo elegido; el resto de la sección no cambia |
 
-Prueba: `rule_options_tests.cpp`.
+Prueba: `rule_options_tests.cpp`, `user_settings_tests.cpp` (`settings of the removed bug-fix options…`).
 
 ## Hablar desde más lejos
 
@@ -2610,9 +2749,4 @@ no cortan la serie por silencio.
 | HUD del combate | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Medido en la captura `versus2-original-fight.png` | `ui/versus` (`#hud`) con los sprites de la historia (marco y iconos de BI_IN, «FINISH!!», «PUSH», BTLCOMND, el reloj de la copa) y la pieza 2P del reloj; las órdenes con los nombres del versus («Auto», «A la defensiva»). Diferencias: la tira del rival señala su orden actual (el cursor del otro no viaja por la red); el destello de las letras al llenarse no está y «!!» sale a la vez; el cuadro «PUSH» del lado local lleva la tecla del remate en vez del botón cuadrado; en una ventana ancha cada lado se queda en su borde a la distancia del original, como en la historia | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; el test de las dos máquinas (iconos, señalada, nombre) | Igual; Mejora (pantalla ancha) |
 | Cámara | `vs_combat.c: VS__tickBattle`: la de la copa, que vuelve a la órbita en cuanto nadie ataca ni sale despedido | `MatchCamera` con `Kind::Versus` | `match_show_tests` | Igual |
 | Final de cada combate | `vs_combat.c: VS__deinitializeCombat`; `vs_hud.c: VS_addResultModelScene`, `VS_tickResultModelScene` (1P2PWIN.TMD; DRAW con los dos caídos), TIME UP, la pose 0x2a del ganador | `VersusArena`: `VersusWinLetters` o las letras de empate, TIME UP con la caja de la copa, la pose del ganador 140 frames y su pista; los efectos de las técnicas siguen hasta acabar (`vs_combat.c: VS__deinitializeCombat` sigue con `VS_tickFrame`) y el marcador los quita; se ve entre combates, cuando el resultado ya está asentado en las dos máquinas | `match_show_tests` | Igual |
-| Marcador entre combates | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 y 16TAISEN; paneles 0x5b7080 y 0x805b5b; la fila sale, destella y vuelve; al final las letras del ganador de la serie desde el frame 0x3c) | `VersusScoreShow` y `#score` de `ui/versus` con los sprites de STDDAT. Diferencias: los paneles van a media opacidad con el color doblado (sobre el negro dan el del original, y las letras 3D, que aquí quedan debajo de la UI, se ven a través); «Win» y «Lose» y sus cifras son texto en el idioma del jugador (la textura de textos del original no está identificada) | `vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides back and the next` | Igual, con las diferencias anotadas |
-
-Con UDP directo se probó en vivo con dos juegos en la misma máquina: unirse, elegir, órdenes de los dos lados y el
-abandono de uno, que el otro ve como «El otro jugador ha abandonado la serie». Con WebRTC la conexión se prueba con
-dos `RtcPeerLink` de verdad y un servidor de señalización en memoria (`dwe_net_tests`); la prueba en vivo de dos
-juegos espera a que el servidor esté desplegado.
+| Marcador entre combates | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 y 16TAISEN; paneles 0x5b7080 y 0x805b5b; la fil

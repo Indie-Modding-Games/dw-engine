@@ -41,7 +41,8 @@ BattleFighterProfile fighter() {
           .tiredness = 10,
           .sick = false,
           .injured = true,
-          .knownMoves = {"spit_fire", "sticky_net"}};
+          .knownMoves = {"spit_fire", "sticky_net"},
+          .startStance = 1};
 }
 
 BattleSpoils spoils() {
@@ -189,7 +190,8 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {}, .fighter = fighter()});
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1, 2, 3, 4}, .fighter = fighter()});
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {-2}, .fighter = fighter()});
-  // A fighter without a species, with a move slot past its row, with an unknown charge mode.
+  // A fighter without a species, with a move slot past its row, with an unknown charge mode or
+  // starting stance.
   BattleFighterProfile broken = fighter();
   broken.species.clear();
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
@@ -198,6 +200,9 @@ TEST_CASE("cooperative battle messages reject what the battle cannot be") {
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
   broken = fighter();
   broken.chargeMode = 3;
+  rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
+  broken = fighter();
+  broken.startStance = 4;
   rejects(BattleAsk{.ask = 1, .mapId = "m", .enemyNpcs = {1}, .fighter = broken});
   // A begin whose species do not match its fighters, or a guest's begin with no ask.
   rejects(BattleBegin{.battle = 1,
@@ -258,8 +263,41 @@ TEST_CASE("an end frame says how the battle ended") {
     roundTrip(end);
   }
   auto bytes = encode(Message{end});
-  bytes.back() = static_cast<std::uint8_t>(BattleOutcome::Defeat) + 1;
+  // The outcome comes before the frame's tick and its (empty) cues and sparks.
+  bytes[bytes.size() - 7] = static_cast<std::uint8_t>(BattleOutcome::Defeat) + 1;
   CHECK_FALSE(decode(bytes));
+}
+
+TEST_CASE("a frame carries the battle's cues and sparks for the guests' effects") {
+  const auto rejects = [](const BattleFrame& bad) { CHECK_FALSE(decode(encode(Message{bad}))); };
+  BattleFrame cued = frame(1, 4);
+  cued.tick = 120;
+  cued.cues = {{.tick = 118, .kind = BattleCueKind::Attack, .fighter = 0, .other = 1, .move = 57},
+               {.tick = 119, .kind = BattleCueKind::Attack, .fighter = 1, .move = 3},
+               {.tick = 120, .kind = BattleCueKind::Landed, .fighter = 0, .other = 1, .move = 57},
+               {.tick = 120, .kind = BattleCueKind::Struck, .fighter = 1}};
+  cued.sparks = {{.tick = 120,
+                  .spark = 1,
+                  .kind = 3,
+                  .fighter = 1,
+                  .at = {-1200, -150, -3400},
+                  .lifetime = 26}};
+  roundTrip(cued);
+  BattleFrame strange = cued;
+  strange.cues[0].fighter = MaxBattleFighters;
+  rejects(strange);
+  strange = cued;
+  strange.cues[0].other = static_cast<std::uint8_t>(MaxBattleFighters);
+  rejects(strange);
+  strange = cued;
+  strange.cues.resize(MaxBattleCues + 1);
+  rejects(strange);
+  strange = cued;
+  strange.sparks[0].spark = 3;
+  rejects(strange);
+  strange = cued;
+  strange.sparks.resize(MaxBattleSparks + 1);
+  rejects(strange);
 }
 
 TEST_CASE("a full battle frame fits one unreliable datagram") {
@@ -812,13 +850,16 @@ TEST_CASE("a guest that is not in the battle helps; its mirror knows its own id"
   CHECK_FALSE(mirror.pendingAsk());
 }
 
-TEST_CASE("a battle frame carries each partner's revive countdown, a foe's hidden HP bar and an "
-          "item's target") {
+TEST_CASE("a battle frame carries each partner's revive countdown, a foe's hidden HP bar, an "
+          "ally that ran off and an item's target") {
   BattleFrame withCountdown = frame(3, 4);
   withCountdown.fighters.front().down = true;
   withCountdown.fighters.front().reviveSeconds = 7;
   withCountdown.fighters.back().hpBarShown = false;
   roundTrip(withCountdown);
+  BattleFrame ranOff = frame(3, 5);
+  ranOff.fighters.front().ranOff = true;
+  roundTrip(ranOff);
   const auto rejects = [](const Message& message) {
     const auto decoded = decode(encode(message));
     CHECK_FALSE(decoded);
@@ -1030,4 +1071,55 @@ TEST_CASE("at the end box the allies and helpers wait on the starter, who alone 
   starter.receive(end);
   CHECK_FALSE(starter.waitingFor());
   CHECK(starter.action(BattleActionKind::CloseEnd));
+}
+
+TEST_CASE("a duel's rival commands its own partner and ends with nothing at stake (#458)") {
+  BattleReferee referee;
+  referee.guestJoined(1);
+  referee.guestJoined(2);
+  referee.guestJoined(3);
+  referee.receive(2, BattleOffer{.available = false, .fighter = fighter()});
+  REQUIRE(referee.lastProfile(2));
+  CHECK(referee.lastProfile(2)->species == "agumon");
+  CHECK_FALSE(referee.offered(2));
+  CHECK_FALSE(referee.lastProfile(3));
+
+  const BattleBegin begin = referee.beginDuel(1, 2, 9, "forest", {"gabumon", "agumon"});
+  CHECK(begin.starter == 1);
+  CHECK(begin.ask == 9);
+  CHECK(begin.duelRival == PlayerId{2});
+  CHECK(begin.fixedFight);
+  CHECK(begin.allies.empty());
+  CHECK(begin.enemyNpcs == std::vector<std::int16_t>{allyFigureSlot(2)});
+  REQUIRE(referee.running());
+  CHECK(referee.running()->duelRival == PlayerId{2});
+  CHECK(referee.roleOf(1) == BattleRole::Starter);
+  CHECK(referee.roleOf(2) == BattleRole::Ally);
+  CHECK(referee.roleOf(3) == BattleRole::Helper);
+  CHECK(referee.allows(2, act(begin.battle, BattleActionKind::Command, 8)));
+
+  BattleMirror rival{2};
+  rival.receive(begin);
+  CHECK(rival.role() == BattleRole::Ally);
+  CHECK(rival.fighting() == std::vector<PlayerId>{1, 2});
+  BattleMirror other{3};
+  other.receive(begin);
+  CHECK(other.role() == BattleRole::Helper);
+
+  const auto ends = referee.end(BattleOutcome::Victory, {}, 0, {});
+  CHECK(ends.size() == 3);
+  for (const auto& addressed : ends) {
+    CHECK_FALSE(addressed.end.spoils);
+  }
+  CHECK_FALSE(referee.running());
+}
+
+TEST_CASE("the host's own duel has no ask to answer") {
+  BattleReferee referee;
+  referee.guestJoined(1);
+  const BattleBegin begin = referee.beginDuel(HostPlayerId, 1, 4, "forest", {"gabumon", "agumon"});
+  CHECK(begin.starter == HostPlayerId);
+  CHECK(begin.ask == 0);
+  CHECK(begin.duelRival == PlayerId{1});
+  CHECK(referee.roleOf(1) == BattleRole::Ally);
 }

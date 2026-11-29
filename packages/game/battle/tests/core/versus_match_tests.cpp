@@ -55,13 +55,13 @@ TEST_CASE("vs_combat.c VS__combatInit: the versus menus by brain, without flee o
                                              Command::YourCall});
   CHECK(low.menuOf(RivalId) == std::vector{Command::Finisher, Command::YourCall});
   // Measured: brain 600 without a third technique gives [finisher, defend, distance, technique 2,
-  // technique 1, your call].
+  // technique 1, your call]; dwe keeps moderate and attack there (#470).
   BattleSetup smart = versusMatch(evenStats(900, 600), evenStats(900, 600), {"punch", "shot"},
                                   {"punch", "shot", "", "big_finish"});
   Battle high = startBattle(smart, 1);
   CHECK(high.menuOf(RivalId) == std::vector{Command::Finisher, Command::Defend, Command::Distance,
-                                            Command::Technique2, Command::Technique1,
-                                            Command::YourCall});
+                                            Command::Moderate, Command::Attack, Command::Technique2,
+                                            Command::Technique1, Command::YourCall});
 }
 
 TEST_CASE("vs_combat.c VS___tickVSInput: each side takes its own commands at once") {

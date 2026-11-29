@@ -167,12 +167,12 @@ local descriptors = {
     help = "pause_menu.help.quick_battle_start",
     original = false,
   },
-  -- Difficulty: normal is the original's; easy takes the ruleset's difficulty changes
+  -- Difficulty: normal is the original's; easy and hard take the ruleset's difficulty changes
   -- (rules/<id>/difficulty.yaml), so a mod tunes it.
   {
     name = "difficulty",
     label = "pause_menu.difficulty",
-    values = { "normal", "easy" },
+    values = { "normal", "easy", "hard" },
     texts = "pause_menu.difficulty",
     default = "normal",
     tab = "game",
@@ -190,6 +190,18 @@ local descriptors = {
     tab = "game",
     help = "pause_menu.help.battle_system",
     original = "classic",
+  },
+  -- The stance a Folder battle starts the partner in: aggressive (the default) or one the player
+  -- picks, so a frail partner does not charge in before the first order.
+  {
+    name = "battle_start_stance",
+    label = "pause_menu.battle_start_stance",
+    values = { "aggressive", "hold", "distance", "guard" },
+    texts = "battle.stance",
+    default = "aggressive",
+    tab = "game",
+    help = "pause_menu.help.battle_start_stance",
+    original = "aggressive",
   },
   -- The canyon shop's job: improved (the default) plays a fair line of customers and a haggle
   -- screen with the odds in sight; original plays the original's price menus.
@@ -213,54 +225,35 @@ local descriptors = {
     help = "pause_menu.help.skip_evolution",
     original = false,
   },
-  -- Cancel closes choices: a cancel in a choice the original lets run on into its first option's
-  -- code only closes it (off by default: the original's cancel).
+  -- Hold to stop an evolution: holding cancel for a second while an evolution the hours chose
+  -- starts stops it, and the partner stays as it is until it has slept (on by default; the
+  -- original has no way to stop one).
   {
-    name = "choice_cancel_closes",
-    label = "pause_menu.choice_cancel_closes",
-    default = false,
+    name = "hold_to_cancel_evolution",
+    label = "pause_menu.hold_to_cancel_evolution",
+    default = true,
     tab = "game",
-    help = "pause_menu.help.choice_cancel_closes",
+    help = "pause_menu.help.hold_to_cancel_evolution",
     original = false,
   },
-  -- Fair sickness chance: a sickness chance below zero is none, not a sure one (off by
-  -- default: the original's quirk).
+  -- Random eligible evolution: when several targets qualify, the natural evolution draws one of
+  -- them (off by default: the original keeps the best).
   {
-    name = "fair_sickness_chance",
-    label = "pause_menu.fair_sickness_chance",
+    name = "random_eligible_evolution",
+    label = "pause_menu.random_eligible_evolution",
     default = false,
     tab = "game",
-    help = "pause_menu.help.fair_sickness_chance",
+    help = "pause_menu.help.random_eligible_evolution",
     original = false,
   },
-  -- Fair evolution averages: each evolution candidate is weighed by its own average, not one
-  -- carried over from the candidate before it (off by default: the original's quirk).
+  -- Evolution timer info: the partner's page shows the hours left to its evolution check and warns
+  -- when its life is short, with a notice once a day (on by default; the original shows neither).
   {
-    name = "fair_evolution_average",
-    label = "pause_menu.fair_evolution_average",
-    default = false,
+    name = "evolution_timer_info",
+    label = "pause_menu.evolution_timer_info",
+    default = true,
     tab = "game",
-    help = "pause_menu.help.fair_evolution_average",
-    original = false,
-  },
-  -- Fair move forgetting: forgetting a move clears only that move, not another one sixteen places
-  -- after it too (off by default: the original's quirk).
-  {
-    name = "fair_move_forgetting",
-    label = "pause_menu.fair_move_forgetting",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_move_forgetting",
-    original = false,
-  },
-  -- Fair card stock: the card shop's daily stock never shows the same card twice (off by
-  -- default: the original's quirk).
-  {
-    name = "fair_card_stock",
-    label = "pause_menu.fair_card_stock",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_card_stock",
+    help = "pause_menu.help.evolution_timer_info",
     original = false,
   },
   -- Roaming rares' chance: how often a map entry places a roaming rare, the same single roll (10%
@@ -303,6 +296,16 @@ local descriptors = {
     default = false,
     tab = "game",
     help = "pause_menu.help.extra_toilets",
+    original = false,
+  },
+  -- Poop cleanup: the bag and scoop, the bins of field/trash_bins and the carer score with its
+  -- prizes and achievements (on by default; off, as the original, nobody picks up the poop).
+  {
+    name = "poop_cleanup",
+    label = "pause_menu.poop_cleanup",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.poop_cleanup",
     original = false,
   },
   -- Angemon's event zone: once Angemon's light is freed, his event also starts on the Ice
@@ -683,17 +686,6 @@ local descriptors = {
     help = "pause_menu.help.name_spacing",
     original = false,
   },
-  -- Free exploration: the scripts' map changes go anywhere they can, whatever the story (off by
-  -- default). Last of its tab, after the gameplay options: the tab opens focused on its first row,
-  -- so opening the options and confirming never turns it on by chance.
-  {
-    name = "free_exploration",
-    label = "pause_menu.free_exploration",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.free_exploration",
-    original = false,
-  },
   -- Shop extras: the focused item's description under a shop's list, how many of each the bag
   -- holds and the money a trade leaves (off by default: the original's shop shows a description
   -- only when Pause asks for it). The shop document reads the setting itself.
@@ -715,25 +707,6 @@ local descriptors = {
     tab = "interface",
     help = "pause_menu.help.favorite_food",
     original = false,
-  },
-  -- Art fixes: the original look draws right what the original reads from the wrong part of its
-  -- textures, the status page's happiness label (off by default, as the original).
-  {
-    name = "art_fixes",
-    label = "pause_menu.art_fixes",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.art_fixes",
-    original = false,
-  },
-  -- Developer tools: the debug console, the developer menu and the map overlay. Its default is the
-  -- game's (on in a development build, off in a package), which it publishes at start.
-  {
-    name = "dev_tools",
-    label = "pause_menu.dev_tools",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.dev_tools",
   },
 }
 

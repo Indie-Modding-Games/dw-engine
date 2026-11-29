@@ -305,8 +305,8 @@ public:
   [[nodiscard]] bool daytimeFadeRunning() const;
   // A co-op game's clock is the world's (timeOfDayTurn).
   void shareClock(bool on) { sharedClock_ = on; }
-  // The clock's time of day at once, its fade and lights done: a co-op guest's clock that took the
-  // world's time, or a battle beginning while the field still fades.
+  // The clock's time of day at once, its fade, lights and weather done: a co-op guest's clock that
+  // took the world's time, or a battle beginning while the field still fades.
   void matchClock();
   // The player turns to the partner (Field::playerFacePartner).
   void playerFacePartner();
@@ -324,6 +324,11 @@ public:
   void playPlayerSceneClip(std::optional<std::uint32_t> clip);
   // Whether the clip setPlayerClip gave still plays.
   [[nodiscard]] bool playerClipPlaying() const;
+  // The clip a scene holds the player in (setPlayerClip, playPlayerSceneClip) and the partner's
+  // scene clip (playPartnerClip), with how often one started: what the other players of a co-op
+  // game draw on them (docs/architecture/multiplayer.md).
+  [[nodiscard]] std::optional<game::field::PlayedClip> playerHeldClip() const;
+  [[nodiscard]] std::optional<game::field::PlayedClip> partnerSceneClip() const;
   // Whether that clip has reached the end of its first pass, one that repeats too (animFrame ==
   // frameCount); true without a clip.
   [[nodiscard]] bool playerClipPlayedThrough() const;
@@ -378,7 +383,8 @@ public:
   // The item the player holds out, drawn until replaced; nullopt for none.
   void setHeldItem(std::optional<HeldItemSprite> item) { heldItem_ = item; }
   // The item flying through the air, drawn until replaced; nullopt for none.
-  void setFlyingItem(std::optional<FlyingItemSprite> item) { flyingItem_ = item; }
+  // With smooth motion the item glides to each new place over a battle frame (PoseGlide).
+  void setFlyingItem(std::optional<FlyingItemSprite> item);
   // Copies of a model of the packs drawn on the map at these world transforms until replaced for
   // that model (the partner's poop piles: partner_impl.c: renderPoop; the story's props:
   // field_story_props.hpp); no places draws none of it. A model loads the first time it has
@@ -422,6 +428,12 @@ public:
   void setWeatherEnabled(bool enabled);
   void forceWeather(std::optional<game::weather::WeatherKind> kind);
   [[nodiscard]] bool weatherEnabled() const { return weatherEnabled_; }
+  // Co-op (#455): this world's roll, the one a host tells its guests, and a guest's field rolling
+  // the host's in place of its own (nothing goes back to its own).
+  [[nodiscard]] game::weather::WeatherRoll weatherRoll() const {
+    return {.seed = weatherSeed_, .seasonal = seasonsEnabled_};
+  }
+  void followWeather(std::optional<game::weather::WeatherRoll> host);
   // The weather shown this frame, read-only, faded between kinds: its kind, cloud cover, rain,
   // snow and sunshine, each 0 to 1 (WeatherLook). For the lighting pass (dim the light and the
   // shadows under clouds) and the ambience; None on maps without weather or with the option off.
@@ -815,6 +827,8 @@ public:
   // Where co-op player `id` is drawn now; nothing while it is hidden.
   [[nodiscard]] std::optional<game::field::CharacterState>
   coopDrawnPose(game::field::PlayerId id) const;
+  // Where co-op player `id`'s partner is drawn now; nothing while it is hidden.
+  [[nodiscard]] std::optional<glm::vec3> coopDrawnPartnerAt(game::field::PlayerId id) const;
   // Where co-op player `id`'s head lands in the window (fractions of it, outside 0..1 off it).
   // Nothing while it is not drawn in this field or the map's camera cannot project it.
   [[nodiscard]] std::optional<glm::vec2> coopHeadInWindow(game::field::PlayerId id) const;
@@ -900,6 +914,11 @@ private:
     std::map<std::int32_t, std::int32_t> effectJoints{};
   };
 
+  // The battle's hold on it ends where it stands; false when it held none.
+  bool letGo(Actor& actor);
+  // A co-op ally that ran off (FighterFigure::ranOff): let go, and drawn again only where its
+  // player is.
+  void letGoRanOff(Actor& actor, std::optional<std::int32_t> npc);
   // Behind the game menu: the actor's idle clip from its start, played on by `seconds`
   // (setPartnerIdling; FieldClock::MenuRest).
   void restOnIdle(Actor& actor, double seconds);
@@ -1177,6 +1196,7 @@ private:
   FieldStage stage_;
   // The partner's scene clip, and whether its actor plays it already (a new model's does not).
   std::optional<std::uint32_t> partnerClip_;
+  std::uint32_t partnerClipStarts_ = 0;
   bool partnerClipStarted_ = false;
   bool partnerClipPlays_ = false;
   bool partnerClipMoves_ = false;
@@ -1204,6 +1224,7 @@ private:
   bool partnerFollowDrawn_ = false;
   // Whether the player's held clip is a scene's (playPlayerSceneClip), which runs while paused.
   bool playerSceneClip_ = false;
+  std::uint32_t playerClipStarts_ = 0;
 
   scene::World world_;
   std::unique_ptr<game::field::Field> field_;
@@ -1251,6 +1272,7 @@ private:
   bool outdoor_ = false;
   std::optional<HeldItemSprite> heldItem_;
   std::optional<FlyingItemSprite> flyingItem_;
+  PoseGlide flyingGlide_;
   // The billboard textures of the items' image by palette, and of the shadow (nullopt as the key),
   // or nothing for one that failed to load.
   std::map<std::optional<std::uint8_t>, std::optional<std::size_t>> groundItemTextures_;
@@ -1394,6 +1416,7 @@ private:
   std::optional<game::weather::ClimateRules> climate_;
   const game::weather::ClimateArea* weatherArea_ = nullptr;
   std::uint64_t weatherSeed_ = 0;
+  std::optional<game::weather::WeatherRoll> hostWeather_;
   bool weatherEnabled_ = true;
   std::optional<game::weather::WeatherKind> forcedWeather_;
   game::weather::WeatherBlend weatherBlend_;

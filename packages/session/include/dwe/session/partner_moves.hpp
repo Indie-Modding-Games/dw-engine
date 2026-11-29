@@ -59,9 +59,6 @@ struct PartnerMoveRules {
   // evolution.c: reincarnatePartner: the reborn partner's only equipped move; it keeps the learned
   // ones.
   MoveSlot rebornSlot = 0;
-  // The quirk partner_moves.quirks.forget_mask_16_bits (movesClearedBy): forgetting a move also
-  // clears other learned bits, as the original's 16-bit mask does.
-  bool forgetMask16Bits = true;
 
   // The position a new game's partner of this species equips and learns.
   [[nodiscard]] MoveSlot newGameSlotOf(std::string_view species) const;
@@ -82,12 +79,6 @@ inline constexpr std::int32_t ForgettableMoves = 0x3A;
 // lostAllLives: how many of the moves it knows the reborn partner forgets: (10 - trainer level) * 2
 // percent of them, rounded half up; none at trainer level 10 or more.
 [[nodiscard]] std::int32_t movesToForget(std::int32_t known, std::int32_t trainerLevel);
-
-// utils2.c: unlearnMove: the original numbers whose learned bits forgetting a move clears. With
-// `mask16Bits` (the original) the mask is 16 bits wide, so the upper sixteen moves of the move's
-// word of 32 always go with it; 0x30 clears 0x2C's bit and 0x37 and 0x39 only that upper half.
-// Without it only the move itself goes.
-[[nodiscard]] std::vector<std::int32_t> movesClearedBy(std::int32_t number, bool mask16Bits = true);
 
 // The moves the partner of this species can learn (battle_ui.c: battleMoveLearning and
 // trn_reward.c: TRN_tryLearnMove only teach these): the moves of its list the catalog marks

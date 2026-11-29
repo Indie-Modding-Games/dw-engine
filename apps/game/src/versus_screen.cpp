@@ -18,6 +18,7 @@
 #include <functional>
 #include <optional>
 #include <random>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -77,7 +78,7 @@ public:
   explicit ReadiedOnly(VersusArena& arena) : arena_{&arena} {}
   void battleStarted(game::battle::Battle& battle) override { arena_->prepare(battle); }
   void battleFrame(const game::battle::Battle& /*battle*/,
-                   const game::battle::BattleEvents& /*events*/) override {}
+                   std::span<const game::battle::BattleEvents> /*ticks*/) override {}
   void battlesOver() override {}
 
 private:

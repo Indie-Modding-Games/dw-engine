@@ -130,7 +130,8 @@ private:
             std::unique_ptr<RequirementScoring> scoring);
 
   [[nodiscard]] std::optional<Species> naturalTarget(const EvolutionInputs& inputs,
-                                                     const EvolutionState& state) const;
+                                                     const EvolutionState& state,
+                                                     ruleset::Random& random) const;
   [[nodiscard]] std::optional<Species> specialTarget(const std::vector<SpecialRule>& specials,
                                                      const EvolutionInputs& inputs,
                                                      const std::optional<PraiseScold>& event,
@@ -149,8 +150,7 @@ private:
   // of its list.
   void fightWithFirstMove(EvolutionResult& result) const;
   // Applies EVL_applyEvolution's rules for a target.
-  [[nodiscard]] std::optional<EvolutionResult> evolve(const EvolutionInputs& inputs,
-                                                      const EvolutionState& state, Species target,
+  [[nodiscard]] std::optional<EvolutionResult> evolve(const EvolutionInputs& inputs, Species target,
                                                       EvolutionReason reason) const;
 
   EvolutionRules rules_;

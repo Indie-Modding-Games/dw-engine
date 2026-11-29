@@ -576,11 +576,9 @@ void Fishing::tickHooked() {
     }
     break;
   case FishState::Landing: {
-    // FISH_REEL_TARGET is never written: the sea serpent swims to the world's origin.
-    const glm::vec3 shore{0.0F};
-    const float distance = std::clamp(groundDistance(shore, fish.position), 0.0F, MaxLandingStep);
-    fish.yaw = yawTowards(fish.position, shore);
-    fish.position += forward(fish.yaw) * distance;
+    const ReelStep step = reelStep(fish.position, input_->player);
+    fish.yaw = step.yaw;
+    fish.position = step.position;
     spawnRipple(0, fish.position, FightScare, 1, rippleScale());
     if (roll(1, TurnRoll) < LandingSoundBelow) {
       sound(rules_.sounds.run);
@@ -595,6 +593,12 @@ void Fishing::tickHooked() {
   if (fish.kind == SeaSerpentKind) {
     pushSeaSerpentTurn(fish.turns, fish.yaw);
   }
+}
+
+ReelStep reelStep(glm::vec3 fish, glm::vec3 player) {
+  const float distance = std::clamp(groundDistance(player, fish), 0.0F, MaxLandingStep);
+  const float yaw = yawTowards(fish, player);
+  return {.yaw = yaw, .position = fish + (forward(yaw) * distance)};
 }
 
 } // namespace dwe::game::fishing

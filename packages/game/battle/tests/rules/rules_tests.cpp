@@ -22,8 +22,9 @@ TEST_CASE("the original battle section reads with the decomp's numbers") {
   CHECK(rules.ending.fleeFrames == 41);
   CHECK(rules.rewards.enemyFactors.size() == 3);
   CHECK(rules.menus.size() == 6);
-  CHECK(rules.quirks.on(quirk::SicknessAlwaysHits));
-  CHECK(rules.quirks.on(quirk::InjuryCountsAnyHit));
+  CHECK(rules.quirks.on(quirk::CommandDelayDiscarded));
+  CHECK(rules.quirks.on(quirk::ScriptedEnemiesFreeMp));
+  CHECK_FALSE(rules.quirks.on("sickness_always_hits"));
   CHECK(checkBattleSection(sectionOf(originalSectionText())));
 }
 

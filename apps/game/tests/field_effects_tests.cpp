@@ -252,6 +252,98 @@ TEST_CASE("field effects: the butterfly flaps every 2 frames and waits in a menu
   CHECK(effects.empty());
 }
 
+namespace {
+
+float widthOf(const ScenePrim& prim) {
+  return prim.corners[3].offset.x - prim.corners[0].offset.x;
+}
+
+glm::vec2 centreOf(const ScenePrim& prim) {
+  const glm::vec4 clip = prim.corners[0].clip;
+  return glm::vec2{clip} / clip.w * 1000.0F;
+}
+
+} // namespace
+
+TEST_CASE("smooth motion: the field's effects are drawn between their last two frames") {
+  constexpr double Frame = 0.05;
+  FieldEffects effects{Seed};
+  effects.addCloud(0, Ahead);
+  FieldEffectView view = viewOf();
+  // A cloud first drawn as made has no frame before it.
+  view.progress = 0.0F;
+  const float made = widthOf(effects.draw(view).front());
+  view.progress = 1.0F;
+  CHECK(widthOf(effects.draw(view).front()) == doctest::Approx(made));
+  effects.advance(Frame, Frame);
+  const float next = widthOf(effects.draw(view).front());
+  REQUIRE(next != doctest::Approx(made));
+  CHECK(effects.progress(0.0, Frame) == doctest::Approx(0.0F));
+  CHECK(effects.progress(Frame / 2.0, Frame) == doctest::Approx(0.5F));
+  CHECK(effects.progress(Frame * 2.0, Frame) == doctest::Approx(1.0F));
+  view.progress = 0.0F;
+  CHECK(widthOf(effects.draw(view).front()) == doctest::Approx(made));
+  view.progress = 0.5F;
+  CHECK(widthOf(effects.draw(view).front()) == doctest::Approx((made + next) / 2.0F));
+
+  // A gym's cloud is first drawn a frame on: that frame is drawn as it is.
+  FieldEffects gym{Seed};
+  gym.addCloud(0, Ahead, FieldEffects::Birth::InObjects);
+  view.progress = 1.0F;
+  const float first = widthOf(gym.draw(view).front());
+  view.progress = 0.0F;
+  CHECK(widthOf(gym.draw(view).front()) == doctest::Approx(first));
+}
+
+TEST_CASE("smooth motion: the butterfly circles between its frames, and stands still in a menu") {
+  FieldEffects effects{Seed};
+  effects.setButterfly();
+  FieldEffectView view = viewOf();
+  view.butterflyCentre = glm::vec3{0.0F, 0.0F, -static_cast<float>(Ahead)};
+  effects.tickFrame();
+  effects.tickFrame();
+  const glm::vec2 before = centreOf(effects.draw(view).front());
+  effects.tickFrame();
+  const glm::vec2 after = centreOf(effects.draw(view).front());
+  REQUIRE(glm::distance(before, after) > 0.1F);
+  view.progress = 0.0F;
+  CHECK(glm::distance(centreOf(effects.draw(view).front()), before) < 0.01F);
+  view.progress = 0.5F;
+  const glm::vec2 half = centreOf(effects.draw(view).front());
+  CHECK(glm::distance(half, (before + after) / 2.0F) < 0.5F);
+  // Its wings still flap on the frame.
+  view.progress = 1.0F;
+  const float wings = effects.draw(view).front().corners[0].uv.x;
+  view.progress = 0.0F;
+  CHECK(effects.draw(view).front().corners[0].uv.x == doctest::Approx(wings));
+  effects.tickFrame(true);
+  CHECK(glm::distance(centreOf(effects.draw(view).front()), after) < 0.01F);
+}
+
+TEST_CASE("smooth motion: a healing particle fades from its last frame's shade") {
+  FieldEffects effects{Seed};
+  REQUIRE(effects.addHealing({100, 0, Ahead}, 200, 50, false));
+  FieldEffectView view = viewOf();
+  effects.tickFrame();
+  // Just lit: its shade is its frame's.
+  view.progress = 1.0F;
+  const glm::vec4 lit = effects.draw(view).front().color;
+  view.progress = 0.0F;
+  CHECK(effects.draw(view).front().color.r == doctest::Approx(lit.r));
+  effects.tickFrame();
+  effects.tickFrame();
+  view.progress = 1.0F;
+  std::vector<ScenePrim> now = effects.draw(view);
+  view.progress = 0.0F;
+  std::vector<ScenePrim> behind = effects.draw(view);
+  REQUIRE(now.size() == behind.size());
+  bool faded = false;
+  for (std::size_t i = 0; i < now.size(); ++i) {
+    faded = faded || glm::any(glm::epsilonNotEqual(now[i].color, behind[i].color, 0.001F));
+  }
+  CHECK(faded);
+}
+
 TEST_CASE("object smoke: the objects drift right and down, start over past x 160, hide at 60") {
   // overworld.c: createNinjamonEffect rolls randomLimit(10) + 12 across and + 3 down for each of
   // the 41 objects; renderNinjamonEffect moves them a frame at a time.

@@ -208,9 +208,10 @@ It is part of care because it spends time, tires and lowers happiness (`src/trn/
 - **Bonus roulette** (`trn_slots.c`): it multiplies the result between ×0.5 and ×10 **(verified)**.
 - **Training foods:** they activate for some time a bonus for one or several stats (`setTrainingBoost` in `item.c`)
   **(verified)**. Every food calls `setTrainingBoost`, so one without a bonus erases the one there was (see oddities)
-  **(verified)**.
+  **(verified)**; dwe only sets it with a food that has one.
 - **Brains:** its session asks for the MP multiplier (mode 1), not the Brains one (`TRN_awardBrainTrainingGains`)
-  **(verified)**. With the original's tables the two aptitudes coincide, so it is not noticeable.
+  **(verified)**. With the original's tables the two aptitudes coincide, so it is not noticeable;
+  dwe uses the Brains one.
 - **Cap:** a gain of 1000 or more stays at 999; in the original only the first gain of each session is limited
   (`TRN_award*`) **(verified)**. Items (`handleFood`), evolution (`EVL_applyEvolution`) and the inheritance on rebirth
   (`setReincarnateStats`) do not limit each gain, only the stat (9999 and 999) **(verified)**. Approved deviation
@@ -278,6 +279,9 @@ Lives are not here, but in the partner's entity. The `RAISE_DATA` structures are
 
 ## Oddities
 
+These describe the original. dwe fixes its bugs with no flag (issue #470); it keeps the American bathroom by
+design, the dead counter, and the 31-day training year as a known gap.
+
 - **Almost certain sickness.** The chance of getting sick is stored in an unsigned byte; a negative value becomes a
   large one and the roll always succeeds **(verified)**. That is why, with 10 accumulated hours without sleep, getting
   sick is practically certain **(assumption about the in-game effect)**.
@@ -310,13 +314,10 @@ Lives are not here, but in the partner's entity. The `RAISE_DATA` structures are
   hour, that meal is skipped **(verified)**. With the disc tables, a partner that goes to sleep at 16 with the 18
   o'clock meal pending and wakes at 1 does not get hungry again until 22 or 23 (sleep pattern 0 with meals at 3, 8,
   13, 18 and 23, or 2, 6, 10, 14, 18 and 22): 21 or 22 hours without asking for food, and energy reaches 0 and weight
-  drops **(verified in the decomp; the in-game effect, assumption)**. The `original` ruleset reproduces it
-  (`care.quirks.wake_searches_from_last_meal: true`); with `false` it searches from the wake-up hour.
+  drops **(verified in the decomp; the in-game effect, assumption)**. dwe searches from the wake-up hour.
 - **Unhappiness when skipping hours.** `skipHours` checks `(HOUR + hours % 4) == 0` instead of crossing a multiple of
-  4: it only subtracts life for unhappiness at midnight with groups of 4 hours **(verified)**. The `original` ruleset
-  reproduces it (`care.quirks.skipped_hours_unhappiness_only_at_midnight: true`); with `false`, it subtracts once for
-  each multiple of 4 hours that the skipped hours cross, as if they were played (design owner's decision,
-  2026-10-20).
+  4: it only subtracts life for unhappiness at midnight with groups of 4 hours **(verified)**. dwe subtracts once for each multiple of 4
+  hours that the skipped hours cross, as if they were played.
 
 ## Where it is in the decomp
 

@@ -488,12 +488,18 @@ local function whole_number(number)
   return type(number) == "number" and number == math.floor(number)
 end
 
+-- A Folder battle's stances (Attack, Moderate, Distance, Defend), which its opening takes too.
+local stance_commands = { [2] = true, [4] = true, [5] = true, [6] = true }
+
 -- Asks the partner to follow a command of the strip (its command number, battle.commands()).
 function battle.command(command)
   if not whole_number(command) or command < 0 or command > 255 then
     return false, "command must be a whole number from 0 to 255"
   end
-  if phase() ~= "fight" then
+  local opening_stance = phase() == "intro"
+    and value("battle.folder.active", false)
+    and stance_commands[command] ~= nil
+  if phase() ~= "fight" and not opening_stance then
     return false, not_now
   end
   ui.send("battle_command", command)

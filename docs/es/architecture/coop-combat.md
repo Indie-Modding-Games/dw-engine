@@ -116,7 +116,8 @@ El paso siguiente, este documento, es **que todos los compañeros presentes pele
 - `PartnerId` se sustituye por consultas: `isPlayerSide(id)`, `partnerOf(PlayerId)`, `partners()`, `enemies()`. Con un
   compañero, `partnerOf(starter) == 0`.
 - Quién entra: todo compañero cuyo jugador esté en el mapa del combate y no esté ocupado (en un menú que no se puede
-  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363.
+  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363. Un jugador que duerme
+  ni entra ni mira: su sueño sigue (#448, [entrenamiento](coop-training.md) §4.5).
 - Colocación: cada compañero empieza donde está en el campo (el PR #363 ya lo hace con el visitante), limitado al área
   del combate; los enemigos, como en el original.
 
@@ -214,7 +215,9 @@ el escalado se recalcula.
   jugador local es la más grande y contiene la tira de órdenes.
 - El grito de orden del domador aparece sobre cada domador, en el color de su jugador.
 - Cámara: la vista de cada jugador sigue a su propio compañero y a su objetivo como la cámara de combate del original,
-  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`).
+  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`). Hoy la vista de un
+  invitado se desliza hacia el centro de los luchadores de los frames del anfitrión en todo combate que muestra,
+  incluido el suyo (#468).
 - Skins: la tarjeta es un bloque nuevo del documento `battle`; la skin original muestra una tarjeta por compañero con
   el estilo de marco del original.
 
@@ -277,6 +280,23 @@ Folder, la placa de su compañero: orden activa y su fase, la cola con objetivos
 defensa, la cuenta atrás de la ruptura, el compromiso y el aviso de la última orden. Una placa ocupa como mucho 23
 bytes.
 
+El protocolo 17 añade las señales del combate para que las vistas de los invitados reproduzcan por sí mismas los efectos
+de las técnicas y las chispas de los golpes (#456). El anfitrión lee su combate en cada tick y lista, de los últimos 8
+fotogramas de combate, cada ataque que empezó (luchador, número de la técnica en la tabla de técnicas, objetivo,
+fotograma de inicio), cada ataque que alcanzó a un luchador, cada luchador golpeado o que bloqueó y cada chispa (tipo,
+color, lugar, duración), con la cuenta de fotogramas del combate. Un fotograma perdido no pierde nada: el siguiente
+los repite. El invitado ejecuta su propio motor de efectos sobre los cuerpos que su escena tiene para el combate, un
+paso por fotograma de combate del anfitrión, y dibuja los efectos y las chispas como el anfitrión; los guiones tiran
+sus propios números, así que una partícula dispersa puede caer en otro sitio que en el anfitrión. Si un fotograma no
+cabe en un datagrama, se quitan primero las chispas más antiguas y luego las señales más antiguas.
+Las burbujas del veneno, el remolino de la confusión y los anillos del aturdimiento siguen el estado que lleva el
+fotograma de cada luchador; al invitado no se le dice cuánto dura un aturdimiento, así que sus anillos giran hasta que
+el estado se quita.
+
+El protocolo 17 añade la postura inicial Folder del jugador («Postura inicial») al perfil de luchador de `BattleAsk` y
+`BattleOffer`. El anfitrión sigue mandando: empieza cada compañero, el suyo y el de cada invitado, en la postura de su
+jugador.
+
 ```mermaid
 sequenceDiagram
     participant G as Invitado
@@ -308,8 +328,15 @@ sequenceDiagram
 ### 7.4 Desconexión
 
 - **Un invitado se desconecta o deja el mapa:** el anfitrión cierra su bolsa y su compañero huye, contado como huido; el
-  combate sigue sin él. En un combate de la historia el compañero se queda en A tu modo hasta el final. El invitado que
-  cambió de mapa quita su HUD de combate al momento y recibe el resultado cuando el combate termina.
+  combate sigue sin él. En un combate de la historia el compañero se queda en A tu modo hasta el final. Cuando termina de
+  huir, ninguna vista lo dibuja ya en el campo del combate y su fila sale del HUD. El invitado que cambió de mapa quita
+  su HUD de combate al momento y recibe el resultado cuando el combate termina; si para entonces vuelve a estar en el
+  mapa del combate, los enemigos vencidos salen de su mapa igual que del del anfitrión.
+- **Un invitado toca un enemigo que el anfitrión ya no tiene (#447):** su mapa aún muestra un NPC que el anfitrión
+  venció o quitó, así que el anfitrión lo combatiría sin verlo. El anfitrión deja fuera esos enemigos del combate salvaje
+  de un invitado (`enemiesOnField`); si no queda ninguno rechaza el combate (`Busy`, sin combate en solitario en el
+  invitado) y el NPC del invitado se va con la siguiente instantánea completa del anfitrión. Un combate de la historia
+  conserva sus enemigos.
 - **Se desconecta el anfitrión:** la sesión termina (ADR 0024); el combate de cada invitado termina sin resultado y el
   invitado vuelve a su propia partida.
 
@@ -333,6 +360,42 @@ sequenceDiagram
   demás, con su compañero, hasta que vuelve.
 - Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al
   volver atrás, horas saltadas) y cuando queda retenido por un combate.
+
+### 7.6 Duelos amistosos (#458)
+
+Dos jugadores de la sesión enfrentan a sus compañeros, uno contra uno, sin nada en juego.
+
+- **Reto.** Junto a otro jugador o a su compañero (a 300 unidades como mucho, tres celdas de colisión) la
+  tecla de acción (Espacio, Enter, F o el botón izquierdo del ratón; el botón Sur del mando) abre un menú pequeño,
+  «Retar a duelo». El otro jugador recibe «X te reta a un duelo» con Aceptar y Rechazar; se rechaza solo a los 15 s. Quien
+  reta puede retirar el reto mientras espera.
+- **Quién puede batirse.** Los dos en el mapa del anfitrión; ninguno en un combate, un menú, un diálogo, una escena, un
+  script o un curso de entrenamiento; los dos compañeros despiertos y sin estar renaciendo. El juego de cada jugador
+  juzga su sueño, su renacer y sus pantallas (quien reta antes de pedirlo; el retado rechaza solo y dice por qué); el
+  anfitrión juzga dónde está cada uno, sus propios combates y los cursos del gimnasio. Quien reta recibe un motivo corto.
+  Cada jugador está en un duelo a la vez y solo un duelo combate a la vez, como el único combate del mapa.
+- **El combate.** El combate cooperativo compartido del anfitrión corre un versus entre los dos compañeros
+  (`VersusSetup::duel`): las órdenes y los remates normales, los objetos desactivados por el reloj del versus, sin
+  aliados ni enemigos del mapa. El `game::coop::DuelBroker` del anfitrión arbitra los retos; `BattleReferee::beginDuel`
+  empieza el combate y el rival manda a su compañero como lo hace un aliado. El anfitrión es quien empieza siempre que se
+  bate; entre dos invitados lo es quien retó.
+- **Final.** Un KO a 0 PV lo termina (sin cuenta atrás de muerte ni renacer); Huir se rinde y gana el otro; a los 90 s
+  gana la mayor proporción de PV y una proporción igual es empate. El HUD dice «¡Gana X!» o «¡Empate!». Quien deja la
+  sesión o el mapa a mitad de duelo lo pierde.
+- **Nada en juego.** El combate se salta el final de la sesión: PV, PM y estados quedan como antes, y nada cambia la vida,
+  la disciplina, la felicidad, el cansancio, el peso, los errores de cuidado, los bits, los objetos, las estadísticas, la
+  cuenta de combates ni los disparadores de evolución. Su `BattleEnd` no lleva botín.
+- **Los demás.** Los jugadores que no se baten siguen jugando; su vista oculta a los dos compañeros mientras dura el
+  duelo. Los NPC del mapa no huyen de él.
+- **El anfitrión mirando a dos invitados.** El juego del anfitrión corre el combate pero solo lo mira: un cartel «Duelo
+  entre X y Y» / «Mirando el duelo» en lugar de la tira de órdenes, y su propio compañero no se juega nada. Mientras
+  mira, al anfitrión no se le puede retar y no puede empezar nada (cuenta como en un combate).
+
+**Límites (v1).** El duelo corre en la `BattleScreen` del anfitrión, así que los dos duelistas deben estar en el mapa del
+anfitrión, y el anfitrión queda retenido en el combate mientras dos invitados se baten. Su tiempo de campo se detiene
+entonces como en cualquier combate; esa pausa no cuenta para la edad, la vida ni los temporizadores de cuidado de ningún
+compañero, y el duelo no añade ningún avance de reloj propio (la edad por compañero es de #459). Los duelos en cualquier
+mapa, sin retener al anfitrión, quedan como seguimiento del modo libre cooperativo (#450).
 
 ## 8. Mecánicas cooperativas (mejoras opcionales)
 

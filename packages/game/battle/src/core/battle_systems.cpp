@@ -32,7 +32,7 @@ std::int32_t BattleSystem::commandedMpCost(const BattleContext& context, Fighter
   const bool unwell = context.state->isPlayerSide(id) &&
                       (context.conditionOf(id).sick || context.conditionOf(id).injured);
   return partnerMpCost(*context.rules, context.moves->at(move).mpCost,
-                       context.fighter(id).stats.brain, unwell, MpCostUse::Payment);
+                       context.fighter(id).stats.brain, unwell);
 }
 
 std::vector<FighterId> BattleSystem::reached(const BattleContext& /*context*/, FighterId /*id*/,

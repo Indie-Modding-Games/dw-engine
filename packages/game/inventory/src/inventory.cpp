@@ -81,14 +81,12 @@ core::Result<void> Inventory::restore(InventoryState state) {
 }
 
 AddResult Inventory::add(assets::ItemHandle item, std::int32_t count) {
-  return stacking_->add(usableSlots(), item, count, rules_.bag.maxStack,
-                        rules_.quirks.stackOverflowIsLost);
+  return stacking_->add(usableSlots(), item, count, rules_.bag.maxStack);
 }
 
 bool Inventory::hasRoomFor(assets::ItemHandle item) const {
   std::vector<std::optional<Stack>> trial{slots().begin(), slots().end()};
-  return stacking_->add(trial, item, 1, rules_.bag.maxStack, rules_.quirks.stackOverflowIsLost)
-             .added > 0;
+  return stacking_->add(trial, item, 1, rules_.bag.maxStack).added > 0;
 }
 
 std::int32_t Inventory::countOf(assets::ItemHandle item) const {
@@ -155,9 +153,8 @@ SwapCheck Inventory::swapOn(std::vector<std::optional<Stack>>& slots, std::span<
     if (got.count <= 0) {
       return SwapCheck::NoRoom;
     }
-    // Overflow past a stack's limit is never lost in a swap: it does not fit.
-    const AddResult added = stacking_->add(slots, got.item, got.count, rules_.bag.maxStack, false);
-    if (added.added != got.count || added.lost > 0) {
+    const AddResult added = stacking_->add(slots, got.item, got.count, rules_.bag.maxStack);
+    if (added.added != got.count) {
       return SwapCheck::NoRoom;
     }
   }

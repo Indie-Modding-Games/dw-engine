@@ -215,12 +215,72 @@ TEST_CASE("coop clock: the host slept: a guest skips those hours, as a script's 
   const auto guest = newGame(packs, &storage);
   guest->shareClock(ClockShare::Guest);
   const std::int64_t world = guest->clock().elapsedFrames();
+  guest->hearWorldClock({.elapsedFrames = world, .running = true, .speed = 1.0});
+  guest->tick(Tick);
   const std::int32_t hours = guest->partner().state().evolution.hours;
   guest->hearWorldClock(
       {.elapsedFrames = world + (8 * FramesPerHour), .running = true, .speed = 1.0});
   guest->tick(Tick);
   CHECK(guest->clock().time().hour == 16);
   CHECK(guest->partner().state().evolution.hours == hours + 8);
+}
+
+TEST_CASE(
+    "coop clock: a guest joining a world days ahead takes its clock, and its partner does not "
+    "age for them (#459)") {
+  TestPacks packs;
+  MemorySaveStorage storage;
+  const auto guest = newGame(packs, &storage);
+  guest->shareClock(ClockShare::Guest);
+  const std::int64_t world = guest->clock().elapsedFrames();
+  const dwe::game::partner::PartnerState before = guest->partner().state();
+  guest->hearWorldClock({.elapsedFrames = world + (3 * 24 * FramesPerHour) + (5 * FramesPerHour),
+                         .running = true,
+                         .speed = 1.0});
+  guest->tick(Tick);
+  CHECK(guest->clock().time().hour == 13);
+  CHECK(guest->clock().elapsedFrames() >= world + (3 * 24 * FramesPerHour));
+  const auto& after = guest->partner().state();
+  CHECK(after.life.age == before.life.age);
+  CHECK(after.life.remainingLifetime == before.life.remainingLifetime);
+  CHECK(after.evolution.hours == before.evolution.hours);
+  // From there it lives the world's hours as they pass.
+  guest->hearWorldClock({.elapsedFrames = world + (3 * 24 * FramesPerHour) + (6 * FramesPerHour),
+                         .running = true,
+                         .speed = 1.0});
+  run(*guest, 0.1);
+  CHECK(guest->partner().state().evolution.hours == before.evolution.hours + 1);
+}
+
+TEST_CASE("coop clock: partners of different ages each age on their own counters through the "
+          "world's day (#459)") {
+  TestPacks packs;
+  MemorySaveStorage hostStorage;
+  MemorySaveStorage guestStorage;
+  const auto host = newGame(packs, &hostStorage);
+  const auto guest = newGame(packs, &guestStorage);
+  host->shareClock(ClockShare::Host);
+  guest->shareClock(ClockShare::Guest);
+  host->partner().skipHours(3 * 24, host->clock());
+  host->clock().setSpeed(60.0);
+  const dwe::game::partner::PartnerState hostBefore = host->partner().state();
+  const dwe::game::partner::PartnerState guestBefore = guest->partner().state();
+  REQUIRE(hostBefore.life.age == guestBefore.life.age + 3);
+  const std::int64_t world = host->clock().elapsedFrames();
+  while (host->clock().elapsedFrames() < world + (24 * FramesPerHour)) {
+    host->tick(Tick);
+    guest->hearWorldClock(host->worldTime());
+    guest->tick(Tick);
+  }
+  const auto& hostAfter = host->partner().state();
+  const auto& guestAfter = guest->partner().state();
+  CHECK(hostAfter.life.age == hostBefore.life.age + 1);
+  CHECK(guestAfter.life.age == guestBefore.life.age + 1);
+  CHECK(hostAfter.evolution.hours - hostBefore.evolution.hours ==
+        guestAfter.evolution.hours - guestBefore.evolution.hours);
+  CHECK(hostBefore.life.remainingLifetime - hostAfter.life.remainingLifetime >= 24);
+  CHECK(guestBefore.life.remainingLifetime - guestAfter.life.remainingLifetime >= 24);
+  CHECK(guestAfter.evolution.hours >= guestBefore.evolution.hours + 23);
 }
 
 TEST_CASE("coop clock: a guest's sleep waits for the world's morning; it neither goes back to the "
@@ -257,6 +317,76 @@ TEST_CASE("coop clock: a guest's sleep waits for the world's morning; it neither
   CHECK(guest->clock().elapsedFrames() >= morning);
   CHECK(guest->partner().state().evolution.hours == hours);
   CHECK(guest->partner().state().life.age == age);
+}
+
+namespace {
+
+struct Night {
+  std::unique_ptr<GameSession> guest;
+  std::int64_t start = 0;
+  std::int64_t morning = 0;
+  std::int32_t hpBefore = 0;
+  std::int32_t hpRested = 0;
+};
+
+// A guest put to bed hurt at its sleepy hour, its clock at the world's.
+Night hurtGuestAsleep(TestPacks& packs, MemorySaveStorage& storage) {
+  Night night{.guest = newGame(packs, &storage)};
+  GameSession& guest = *night.guest;
+  const auto& sleep = guest.partner().state().sleep;
+  static_cast<void>(guest.clock().jumpTo(sleep.sleepyHour, sleep.sleepyMinute));
+  run(guest, 0.2);
+  dwe::game::partner::PartnerState hurt = guest.partner().state();
+  hurt.stats.currentHp = 1;
+  REQUIRE(guest.partner().restore(hurt).has_value());
+  REQUIRE(guest.partner().canSleep());
+  guest.shareClock(ClockShare::Guest);
+  night.start = guest.clock().elapsedFrames();
+  guest.hearWorldClock({.elapsedFrames = night.start, .running = true, .speed = 1.0});
+  night.hpBefore = guest.partner().state().stats.currentHp;
+  REQUIRE(guest.fallAsleep({}));
+  night.morning = guest.clock().elapsedFrames();
+  night.hpRested = guest.partner().state().stats.currentHp;
+  REQUIRE(night.hpRested > night.hpBefore + 100);
+  return night;
+}
+
+} // namespace
+
+TEST_CASE("coop clock: a guest that wakes early keeps only the rest of the night it slept (#448)") {
+  TestPacks packs;
+  MemorySaveStorage storage;
+  Night night = hurtGuestAsleep(packs, storage);
+  GameSession& guest = *night.guest;
+  const std::int64_t half = night.start + ((night.morning - night.start) / 2);
+  guest.hearWorldClock({.elapsedFrames = half, .running = true, .speed = 1.0});
+  REQUIRE(guest.aheadOfWorld());
+  guest.wakeEarly();
+  guest.wakeUp();
+  const std::int32_t healed = guest.partner().state().stats.currentHp - night.hpBefore;
+  const std::int32_t full = night.hpRested - night.hpBefore;
+  CHECK(healed >= (full / 2) - 1);
+  CHECK(healed <= (full / 2) + 1);
+}
+
+TEST_CASE("coop clock: a guest woken at once keeps none of the night's rest; at the world's "
+          "morning all of it (#448)") {
+  TestPacks packs;
+  MemorySaveStorage storage;
+  {
+    Night night = hurtGuestAsleep(packs, storage);
+    night.guest->wakeEarly();
+    night.guest->wakeUp();
+    CHECK(night.guest->partner().state().stats.currentHp == night.hpBefore);
+  }
+  {
+    Night night = hurtGuestAsleep(packs, storage);
+    night.guest->hearWorldClock(
+        {.elapsedFrames = night.morning - FramesPerMinute, .running = true, .speed = 1.0});
+    night.guest->wakeEarly();
+    night.guest->wakeUp();
+    CHECK(night.guest->partner().state().stats.currentHp == night.hpRested);
+  }
 }
 
 TEST_CASE("coop clock: a guest asleep ahead of the world knows how long it still waits (#424)") {

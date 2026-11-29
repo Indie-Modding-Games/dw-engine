@@ -31,7 +31,7 @@ The logic without widgets is in `src/tuning_model.hpp` (`TuningModel`, `buildTun
    45` comes out in green.
 3. In `clock › frames_per_minute` type `0` and Enter: `... frames_per_minute must be more than zero` comes out in red, the
    field goes back to `20` and the revision does not change.
-4. Uncheck `care › quirks › sleeping_hungry_keeps_weight`: revision 3.
+4. Uncheck `care › quirks › toilet_doubles_poop_interval`: revision 3.
 5. *What would reloading change?*: lists `care.hunger.window_minutes: 45 -> 90` and the quirk. *Reload from files*: the
    values go back to those in the file and the revision goes up.
 6. Change `window_minutes` again and *save to file*: `git diff content/packs/game/rules/original/care.yaml` shows

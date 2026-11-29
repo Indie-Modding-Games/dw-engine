@@ -58,6 +58,10 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "software_notice",
      .files = {"software_notice/logic.lua", "software_notice/document.rml"}},
     {.screen = "coop_hud", .files = {"coop_hud/logic.lua", "coop_hud/document.rml"}},
+    {.screen = "coop_duel", .files = {"coop_duel/logic.lua", "coop_duel/document.rml"}},
+    {.screen = "care_hud", .files = {"care_hud/logic.lua", "care_hud/document.rml"}},
+    {.screen = "care_achievements",
+     .files = {"care_achievements/logic.lua", "care_achievements/document.rml"}},
     {.screen = "battle", .files = {"battle/logic.lua", "battle/document.rml"}},
     {.screen = "tournament_match",
      .files = {"tournament_match/logic.lua", "tournament_match/document.rml"}},
@@ -92,6 +96,8 @@ constexpr auto ApiOnlyScripts = std::to_array<std::string_view>({
     "dialog/logic.lua",
     "dialog/document.rml",
     "naming_box/logic.lua",
+    "care_hud/logic.lua",
+    "care_achievements/logic.lua",
 });
 
 std::string readText(const std::filesystem::path& path) {

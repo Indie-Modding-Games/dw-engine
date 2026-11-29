@@ -122,14 +122,14 @@ food and chip case, which it reads from the code without copying it ([tables](..
 
 ## Oddities
 
-- **What does not fit in the stack is lost** (`giveItem`), and the shop already charged for it. Quirk
-  `stack_overflow_is_lost`.
+- **What does not fit in the stack is lost** (`giveItem`), and the shop already charged for it. dwe refuses it and
+  it stays where it was.
 - **A full stack blocks the item even if there are free slots** (`giveItem` only looks at the first stack).
 - **A Fresh Digimon's purchase cap uses the full price** (`createItemMenuAmountBox`, `shopFillBuyItemList`): with the
-  discount a few more would fit. Quirk `baby_discount_limited_by_full_price`.
-- **The Omni Disk does not look at the cap** (`handleBuffDisks`). Quirk `omni_disk_ignores_limit`.
+  discount a few more would fit. dwe uses the discounted price.
+- **The Omni Disk does not look at the cap** (`handleBuffDisks`). dwe keeps the cap.
 - **Items without effect that are spent:** keys, rods and the like (null function) and five chips whose case does
-  nothing can be given to the partner and are spent without effect. Quirk `useless_items_consumed`.
+  nothing can be given to the partner and are spent without effect. dwe keeps them.
 - **Food does not check life at 0** (it adds `remainingLifetime` directly) and chips do (`modifyLifetime`).
 
 ## Where it is in the decomp

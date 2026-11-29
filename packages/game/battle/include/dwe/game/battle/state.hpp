@@ -428,6 +428,8 @@ struct BattleState {
   std::optional<std::int32_t> fleeFrames;
   // After the partner faints, the frames left to revive it.
   std::int32_t deathFrames = 0;
+  // The frames no fighter could act in a battle without flee (Battle::endStalemate).
+  std::int32_t stalemateFrames = 0;
   // The tamer's bag is open: the partner takes no command meanwhile (battle_tick.c:
   // handleCommands).
   bool bagOpen = false;

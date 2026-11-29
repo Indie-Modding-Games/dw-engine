@@ -160,8 +160,8 @@ public:
   void finish();
   // The host of a room of more than two seats tells how many guests it holds now, so the server
   // offers a seat that freed again, and whether its game is under way and takes new players
-  // (only while this socket is still open). A server that predates games in progress ignores the
-  // last two.
+  // (only while this socket is still open; one told while it connects goes once it opens). A
+  // server that predates games in progress ignores the last two.
   void tellSeats(const SeatsNotice& notice);
 
   // The next JSON object the other peer relayed, if any.
@@ -191,6 +191,7 @@ private:
   bool finished_ = false;
   std::optional<PeerFailure> failure_;
   std::deque<std::string> inbox_;
+  std::optional<std::string> pendingSeats_;
 };
 
 // One question to the server on a socket of its own, which the server answers with one message

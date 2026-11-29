@@ -42,7 +42,8 @@ flowchart LR
   title, and apply at once. They are saved in the user's settings.
 - `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled` changes the last three for one run
   (`graphics_options.hpp`); the console and the routes have `hd_scenery("on"|"off")`, `scenery_quality("smooth")`,
-  `antialiasing("off")` and `texture_filter("nearest")`.
+  `antialiasing("off")`, `texture_filter("nearest")`, `render_scale("75")` and
+  `graphics_preset("performance"|"balanced"|"quality")`.
 - `texture_filter` reaches every model: the field and battle, and the 3D figures of the menus. With `upscaled`, a
   model that loads while the game runs gets its textures from a thread of its own (`TextureUpscaleJob`) and draws with
   plain ones until they are ready, so no frame waits for it.

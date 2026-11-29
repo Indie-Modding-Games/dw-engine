@@ -295,7 +295,7 @@ core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {
   if (auto checked = checkItemUseItems(*itemUse, items()); !checked) {
     return checked;
   }
-  effects_.emplace(*desc_.effects, inventoryRules.effects, inventoryRules.quirks);
+  effects_.emplace(*desc_.effects, inventoryRules.effects);
   if (inventory_) {
     auto stacking =
         game::inventory::stackingRules().create(*section_, game::inventory::StackingPath);

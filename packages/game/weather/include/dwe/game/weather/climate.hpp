@@ -270,6 +270,15 @@ struct Front {
                                         std::uint64_t seed, std::int64_t gameHour,
                                         bool seasonal = false);
 
+// What rolls a world's weather: its seed and whether the seasons weigh the rolls. The same roll at
+// the same game hour gives the same weather on every map (co-op guests roll the host's, #455).
+struct WeatherRoll {
+  std::uint64_t seed = 0;
+  bool seasonal = false;
+
+  friend bool operator==(const WeatherRoll&, const WeatherRoll&) = default;
+};
+
 // A playthrough's weather seed from its game seed, so a new game started with --seed has the same
 // weather every time (a mix of the seed, never a roll of the game's random stream).
 [[nodiscard]] std::uint64_t weatherSeedOf(std::uint64_t gameSeed);

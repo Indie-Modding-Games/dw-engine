@@ -7,7 +7,6 @@
 #include <cmath>
 #include <numbers>
 
-#include "coop_machine_spot.hpp"
 #include "coop_snapshot.hpp"
 
 namespace dwe::app {
@@ -232,10 +231,6 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
     placed_.clear();
   }
   const float radius = field.rules().player.radius;
-  takenSpots_.clear();
-  if (field.scriptedClipOf(field.partnerEntity())) {
-    takenSpots_.push_back(field.partner().position);
-  }
   for (const coop::PlayerRecord& record : authority_.players()) {
     const coop::PlayerId id = record.id;
     if (id == coop::HostPlayerId) {
@@ -275,14 +270,10 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
       continue;
     }
     const auto held = held_.find(id);
-    const glm::vec3 aside = showHeld(field, id, held != held_.end() ? held->second : OwnerHeld{},
-                                     partnerAt(id, mapId, now));
+    showHeld(field, id, held != held_.end() ? held->second : OwnerHeld{},
+             partnerAt(id, mapId, now));
     if (const auto pose = track->second.sample(now)) {
-      game::field::CharacterState driven = fieldStateOf(*pose);
-      if (const glm::vec3 beside = driven.position + aside;
-          game::field::fitsOnGrid(field.collision(), beside, radius)) {
-        driven.position = beside;
-      }
+      const game::field::CharacterState driven = fieldStateOf(*pose);
       // The host's map is the judge of where a body can stand: a pose in a wall is not taken.
       if (game::field::fitsOnGrid(field.collision(), driven.position, radius)) {
         (void)field.drivePlayer(id, driven);
@@ -301,15 +292,14 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
   return out;
 }
 
-glm::vec3 CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id,
-                                  const OwnerHeld& held,
-                                  std::optional<game::field::CharacterState> partnerPose) {
+void CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id, const OwnerHeld& held,
+                             std::optional<game::field::CharacterState> partnerPose) {
   if (const auto player = field.playerEntity(id)) {
     field.showOwnerClip(*player, playedClipOf(held.action));
   }
   const auto partner = field.partnerEntity(id);
   if (!partner) {
-    return {};
+    return;
   }
   std::optional<game::field::CharacterState> at;
   if (held.partner && partnerPose) {
@@ -318,16 +308,8 @@ glm::vec3 CoopHostWorld::showHeld(game::field::Field& field, coop::PlayerId id,
       at = partnerPose;
     }
   }
-  glm::vec3 aside{};
-  if (at && held.partner->action) {
-    const glm::vec3 beside = machineSpotBeside(at->position, at->yaw, takenSpots_);
-    aside = beside - at->position;
-    at->position = beside;
-    takenSpots_.push_back(at->position);
-  }
   (void)field.drivePartner(id, at);
   field.showOwnerClip(*partner, at ? playedClipOf(held.partner->action) : std::nullopt);
-  return aside;
 }
 
 void CoopGuestWorld::receive(const coop::Message& message) {
@@ -414,8 +396,8 @@ std::optional<CoopGuestWorld::Move> CoopGuestWorld::apply(const game::field::Fie
 }
 
 std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field& field,
-                                                        bool moving, std::uint64_t tick,
-                                                        bool away) const {
+                                                        bool moving, std::uint64_t tick, bool away,
+                                                        const CoopSceneClips& own) const {
   if (tick % ReportTicks != 0 || pending_ || epoch_ == 0 || field.mapId().empty()) {
     return std::nullopt;
   }
@@ -432,13 +414,13 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
   const coop::PlayerPose pose = coopPoseOf(field.mapId(), field.player());
   // The host draws the partner where this game has it, not on its own drifting follow.
   const coop::PlayerPose at = coopPoseOf(field.mapId(), field.partner());
-  const coop::HeldPartner partner{.x = at.x,
-                                  .y = at.y,
-                                  .z = at.z,
-                                  .yaw = at.yaw,
-                                  .motion = at.motion,
-                                  .action =
-                                      coopActionOf(field.scriptedClipOf(field.partnerEntity()))};
+  const coop::HeldPartner partner{
+      .x = at.x,
+      .y = at.y,
+      .z = at.z,
+      .yaw = at.yaw,
+      .motion = at.motion,
+      .action = coopActionOf(field.scriptedClipOf(field.partnerEntity()), own.partner)};
   return coop::PlayerState{.player = self_,
                            .sequence = static_cast<std::uint32_t>(tick),
                            .epoch = epoch_,
@@ -448,7 +430,8 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                            .z = pose.z,
                            .yaw = pose.yaw,
                            .motion = pose.motion,
-                           .action = coopActionOf(field.scriptedClipOf(field.playerEntity())),
+                           .action =
+                               coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player),
                            .partner = partner};
 }
 

@@ -22,9 +22,6 @@ struct EvolutionState {
   // The forms raised at least once (setDigimonRaised), which the scoring prefers to leave for new
   // ones.
   std::set<Species> raised;
-  // Whether an evolution item was used in this session (HAS_USED_EVOITEM). Like the original, it is
-  // not saved: it only goes back to false when the game starts.
-  bool evolutionItemUsed = false;
 
   friend bool operator==(const EvolutionState&, const EvolutionState&) = default;
 };

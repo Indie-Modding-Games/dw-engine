@@ -78,8 +78,7 @@ TEST_CASE(
   CHECK(buyPrice(inventory, steak, Adult) == 120);
   CHECK(buyPrice(inventory, steak, Baby) == 108);
   CHECK(maxPurchase(inventory, items, handleOf(Steak), Adult) == 8);
-  // The original limits the amount by the full price even with the discount.
-  CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 8);
+  CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 9);
   CHECK(canAfford(inventory, steak, 9, Baby));
   CHECK_FALSE(canAfford(inventory, steak, 9, Adult));
 
@@ -96,13 +95,10 @@ TEST_CASE(
   CHECK_FALSE(buy(inventory, items, handleOf(Tonic), 1, Adult, stock).has_value());
 }
 
-TEST_CASE("without the quirk a baby's discount counts for the most it can buy") {
+TEST_CASE("a baby's discount counts for the most it can buy") {
+  // The original's createItemMenuAmountBox limits by the full price: 8 here.
   const auto& items = fixtureItems();
   Inventory inventory = originalInventory();
-  InventoryRules rules = inventory.rules();
-  rules.quirks.babyDiscountLimitedByFullPrice = false;
-  inventory.setRules(
-      rules, stackingRules().create(*originalRuleset().section(SectionName), StackingPath).value());
   inventory.addMoney(1000);
   CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 9);
 }
@@ -150,7 +146,7 @@ TEST_CASE("buying a key item says so, for the session's autosave") {
   CHECK(inventory.countOf(handleOf(Rod)) == 1);
 }
 
-TEST_CASE("an item a pack adds is never in stock, whatever number the engine gave it") {
+TEST_CASE("an item a pack adds is in stock only while stocksExtra says so, whatever its number") {
   std::vector<dwe::assets::ItemEntry> entries{std::from_range, fixtureItems().entries()};
   entries.push_back({.id = "mymod:lantern", .index = 130, .originalIndex = false, .value = 10});
   const dwe::assets::ItemTable items{std::move(entries)};
@@ -169,4 +165,35 @@ TEST_CASE("an item a pack adds is never in stock, whatever number the engine gav
   REQUIRE(lantern != nullptr);
   CHECK_FALSE(buy(inventory, items, items.handleOf(*lantern), 1, Adult, Every{}).has_value());
   CHECK(shopStock(inventory, items, stock).size() == 1);
+}
+
+TEST_CASE("an extra item is sold after the triggered ones, and buying it needs it in stock") {
+  std::vector<dwe::assets::ItemEntry> entries{std::from_range, fixtureItems().entries()};
+  entries.push_back({.id = "game:poop_kit", .index = 130, .originalIndex = false, .value = 100});
+  const dwe::assets::ItemTable items{std::move(entries)};
+  Inventory inventory = originalInventory();
+  inventory.addMoney(1000);
+  class KitToo final : public StockTriggers {
+  public:
+    explicit KitToo(bool sold) : sold_(sold) {}
+    [[nodiscard]] bool isSet(std::int32_t trigger) const override {
+      return trigger - 384 == numberOf(Tonic);
+    }
+    [[nodiscard]] bool stocksExtra(const dwe::assets::ItemEntry& item) const override {
+      return sold_ && item.id == "game:poop_kit";
+    }
+
+  private:
+    bool sold_;
+  };
+  const std::vector<ShopOffer> offers = shopStock(inventory, items, KitToo{true});
+  REQUIRE(offers.size() == 2);
+  CHECK(items.at(offers[0].item).id == Tonic);
+  CHECK(items.at(offers[1].item).id == "game:poop_kit");
+  CHECK(offers[1].buyable);
+  const dwe::assets::ItemHandle kit = offers[1].item;
+  CHECK_FALSE(buy(inventory, items, kit, 1, Adult, KitToo{false}).has_value());
+  REQUIRE(buy(inventory, items, kit, 1, Adult, KitToo{true}).has_value());
+  CHECK(inventory.countOf(kit) == 1);
+  CHECK(shopStock(inventory, items, KitToo{false}).size() == 1);
 }

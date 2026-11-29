@@ -375,7 +375,12 @@ row, which only lists the entries whose trigger is set.
 
 ### Free exploration
 
-Setting `free_exploration` (in the pause menu) and `--explore`, off by default. Vanilla never shows it.
+Setting `free_exploration` and `--explore`, off by default. Vanilla never shows it. It is a developer switch, not a
+player option: no player menu lists it (pause, options, title options, new game or randomizer setup). The hidden
+developer menu (Ctrl+Shift+F9, see [controls](controls.md)) turns it on and off as «Exploration shortcuts (dev)», and
+`--explore` turns it on for one run. Settings files that had it on from the old options page turn it off once
+(`migrateDevOptions`, `dev_options_moved`). The selector's subtitle says the shortcuts are on and where to turn them
+off, and a place shows its map id only when another place of the list has the same name.
 With it, a script warp on a tile leads to any of the places that the warps of that
 tile lead to, whatever their condition (`explorationWarps`: the first warp of each different map and exit, only to
 maps that the pack has):

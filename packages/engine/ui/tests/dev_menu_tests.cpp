@@ -1,9 +1,11 @@
 // The developer menu (docs/modules/apps/game.md, «Developer tools»): its first page offers the
-// Techniques entry, which runs learn_all and says what it did, in every skin and language, and
-// the whole page stays inside the window.
+// developer switches and the Techniques entry, which runs learn_all and says what it did, in every
+// skin and language, and the whole page stays inside the window. Over the title it shows only the
+// switches.
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <format>
 #include <string>
 #include <string_view>
@@ -45,10 +47,12 @@ TEST_CASE("the developer menu's Techniques entry runs learn_all and says so, in 
       screen.frames();
       std::ignore = screen.ui->takeCommands();
       const bool english = language == "en";
-      CHECK(screen.ui->elementText(Menu, "entry-7") == (english ? "Techniques" : "Técnicas"));
-      CHECK(screen.ui->elementText(Menu, "entry-9") == (english ? "Save now" : "Guardar ahora"));
+      CHECK(screen.ui->elementText(Menu, "entry-1") ==
+            (english ? "Developer settings" : "Ajustes de desarrollo"));
+      CHECK(screen.ui->elementText(Menu, "entry-8") == (english ? "Techniques" : "Técnicas"));
+      CHECK(screen.ui->elementText(Menu, "entry-10") == (english ? "Save now" : "Guardar ahora"));
       // Every entry of the first page, the last one and the way back in the window.
-      for (const std::string_view id : {"entry-1", "entry-9", "back", "done"}) {
+      for (const std::string_view id : {"entry-1", "entry-10", "back", "done"}) {
         CAPTURE(id);
         const auto rect = screen.ui->elementRect(Menu, id);
         REQUIRE(rect.has_value());
@@ -56,25 +60,25 @@ TEST_CASE("the developer menu's Techniques entry runs learn_all and says so, in 
         CHECK(rect->bottom <= Height);
         CHECK(rect->right <= Width);
       }
-      CHECK(screen.ui->elementShown(Menu, "entry-9"));
-      // Down six times from the first entry reaches Techniques.
-      for (int step = 0; step < 6; ++step) {
+      CHECK(screen.ui->elementShown(Menu, "entry-10"));
+      // Down seven times from the first entry reaches Techniques.
+      for (int step = 0; step < 7; ++step) {
         screen.press(input::keys::Down);
       }
       screen.frames();
-      CHECK(screen.ui->focusedElementId(Menu) == "entry-7");
+      CHECK(screen.ui->focusedElementId(Menu) == "entry-8");
       screen.press(input::keys::Return);
       screen.frames();
       CHECK(runLines(screen.ui->takeCommands()) == std::vector<std::string>{R"(learn_all(""))"});
       CHECK(screen.ui->elementText(Menu, "done") ==
             (english ? "Learned every technique it can" : "Aprendió todas las técnicas que puede"));
       // The menu stays open, on the same entry.
-      CHECK(screen.ui->focusedElementId(Menu) == "entry-7");
+      CHECK(screen.ui->focusedElementId(Menu) == "entry-8");
     }
   }
 }
 
-TEST_CASE("a list page of the developer menu leaves the first page's ninth slot empty") {
+TEST_CASE("a list page of the developer menu leaves the first page's last two slots empty") {
   Screen screen{Menu};
   screen.ui->setSetting("dev_menu.species.count", 12.0);
   for (int index = 0; index < 12; ++index) {
@@ -84,8 +88,8 @@ TEST_CASE("a list page of the developer menu leaves the first page's ninth slot 
   }
   screen.ui->show(Menu, true);
   screen.frames();
-  // Evolve, the sixth entry.
-  for (int step = 0; step < 5; ++step) {
+  // Evolve, the seventh entry.
+  for (int step = 0; step < 6; ++step) {
     screen.press(input::keys::Down);
   }
   screen.press(input::keys::Return);
@@ -93,6 +97,48 @@ TEST_CASE("a list page of the developer menu leaves the first page's ninth slot 
   CHECK(screen.ui->elementText(Menu, "entry-8") == "form_7");
   CHECK(screen.ui->elementShown(Menu, "entry-8"));
   CHECK_FALSE(screen.ui->elementShown(Menu, "entry-9"));
+  CHECK_FALSE(screen.ui->elementShown(Menu, "entry-10"));
+}
+
+TEST_CASE("the developer switches page sends the switch and shows what the game took back") {
+  for (const bool title : {false, true}) {
+    CAPTURE(title);
+    Screen screen{Menu};
+    screen.ui->setSetting("free_exploration", false);
+    screen.ui->setSetting("dev_tools", true);
+    if (title) {
+      screen.ui->setSetting("dev_menu.game", false);
+    }
+    screen.ui->show(Menu, true);
+    screen.frames();
+    if (!title) {
+      CHECK(screen.ui->elementText(Menu, "entry-1") == "Developer settings");
+      screen.press(input::keys::Return);
+      screen.frames();
+    }
+    // Over the title the menu opens on the switches and has nothing else.
+    CHECK(screen.ui->elementText(Menu, "entry-1") == "Developer tools: On");
+    CHECK(screen.ui->elementText(Menu, "entry-2") == "Exploration shortcuts (dev): Off");
+    CHECK_FALSE(screen.ui->elementShown(Menu, "entry-3"));
+    std::ignore = screen.ui->takeCommands();
+    screen.press(input::keys::Down);
+    screen.press(input::keys::Return);
+    screen.frames();
+    const std::vector<UiCommand> commands = screen.ui->takeCommands();
+    CHECK(std::ranges::any_of(commands, [](const UiCommand& command) {
+      return command.name == "free_exploration" && command.value == UiValue{true};
+    }));
+    screen.ui->setSetting("free_exploration", true);
+    screen.frames();
+    CHECK(screen.ui->elementText(Menu, "entry-2") == "Exploration shortcuts (dev): On");
+    // Back closes the menu over the title and returns to the first page in a game.
+    screen.press(input::keys::Backspace);
+    screen.frames();
+    const std::vector<UiCommand> back = screen.ui->takeCommands();
+    const bool closed = std::ranges::any_of(
+        back, [](const UiCommand& command) { return command.name == "dev_menu_close"; });
+    CHECK(closed == title);
+  }
 }
 
 } // namespace dwe::ui

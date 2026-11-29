@@ -5,6 +5,7 @@
 #include <dwe/session/session_sound.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <limits>
@@ -102,11 +103,16 @@ coop::BattleFolderPlate plateOf(const game::battle::Battle& battle,
   return plate;
 }
 
-std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t own) {
+std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t own,
+                                    std::span<const coop::BattleFighterState> fighters) {
   const std::size_t enemies = begin.enemyNpcs.size();
   std::vector<std::size_t> rows;
+  if (begin.duelRival) {
+    return rows;
+  }
   for (std::size_t index = 0; index < 1 + enemies + begin.allies.size(); ++index) {
-    if (index != own && (index == 0 || index > enemies)) {
+    const bool ranOff = index < fighters.size() && fighters[index].ranOff;
+    if (index != own && (index == 0 || index > enemies) && !ranOff) {
       rows.push_back(index);
     }
   }
@@ -298,6 +304,10 @@ std::string coopOrderLabelKey(Command command, bool folder) {
 
 std::size_t coopOwnFighterOf(const coop::BattleBegin& begin, coop::BattleRole role,
                              coop::PlayerId self) {
+  // A duel's rival is the battle's one enemy (game::battle::RivalId).
+  if (begin.duelRival == self) {
+    return 1;
+  }
   if (role == coop::BattleRole::Ally) {
     if (const auto ally = std::ranges::find(begin.allies, self); ally != begin.allies.end()) {
       return 1 + begin.enemyNpcs.size() +
@@ -307,13 +317,27 @@ std::size_t coopOwnFighterOf(const coop::BattleBegin& begin, coop::BattleRole ro
   return 0;
 }
 
+std::vector<std::size_t> coopBeatenNpcsHere(const coop::BattleEnd& end, std::string_view battleMap,
+                                            std::string_view here) {
+  std::vector<std::size_t> npcs;
+  if (battleMap.empty() || battleMap != here) {
+    return npcs;
+  }
+  for (const std::int16_t npc : end.leftMap) {
+    if (npc >= 0) {
+      npcs.push_back(static_cast<std::size_t>(npc));
+    }
+  }
+  return npcs;
+}
+
 std::vector<coop::BattleMoveIds> coopBattleMovesOf(const game::battle::Battle& battle) {
   const game::battle::BattleState& state = battle.state();
   std::vector<coop::BattleMoveIds> moves;
   for (FighterId id = 0; id < state.fighters.size() && moves.size() < coop::MaxBattleFighters;
        ++id) {
     coop::BattleMoveIds& ids = moves.emplace_back();
-    if (!state.isPlayerSide(id)) {
+    if (!state.isPlayerSide(id) && !(state.versus() && id == game::battle::RivalId)) {
       continue;
     }
     for (std::size_t slot = 0; slot < ids.size(); ++slot) {
@@ -355,6 +379,7 @@ coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle, FighterI
                                  .reviveSeconds = clampedTo<std::uint8_t>(revive.value_or(0))});
     shown.status = static_cast<std::uint8_t>(screens::shownStatusOf(fighter.status));
     shown.hpBarShown = battle.hpBarShown(id);
+    shown.ranOff = fighter.departure == game::battle::Departure::Fled;
     addOrderOf(shown, battle, id);
   }
   return frame;
@@ -362,8 +387,10 @@ coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle, FighterI
 
 std::optional<std::size_t> coopNextThrowTarget(const coop::BattleBegin& begin,
                                                coop::BattleRole role, coop::PlayerId self,
-                                               std::optional<std::size_t> current, int step) {
-  const std::vector<std::size_t> rows = allyRowsOf(begin, coopOwnFighterOf(begin, role, self));
+                                               std::optional<std::size_t> current, int step,
+                                               std::span<const coop::BattleFighterState> fighters) {
+  const std::vector<std::size_t> rows =
+      allyRowsOf(begin, coopOwnFighterOf(begin, role, self), fighters);
   const auto count = static_cast<std::ptrdiff_t>(rows.size()) + 1;
   std::ptrdiff_t at = 0;
   if (current) {
@@ -382,12 +409,17 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
   const std::size_t own = coopOwnFighterOf(begin, source.role, source.self);
   screens::BattleView view;
   view.fighters.push_back(fighterViewOf(source, own, names));
+  // A duel shows the other duelist's partner as the foe, whichever side this player is.
+  const bool duel = begin.duelRival.has_value();
+  if (duel) {
+    view.fighters.push_back(fighterViewOf(source, own == 0 ? 1 : 0, names));
+  }
   std::map<std::string, int> sameSpecies;
   for (std::size_t enemy = 1; enemy <= enemies && enemy < begin.species.size(); ++enemy) {
     ++sameSpecies[begin.species[enemy]];
   }
   std::map<std::string, char> nextTag;
-  for (std::size_t enemy = 1; enemy <= enemies; ++enemy) {
+  for (std::size_t enemy = 1; enemy <= enemies && !duel; ++enemy) {
     screens::FighterView fighter = fighterViewOf(source, enemy, names);
     if (enemy < begin.species.size() && sameSpecies[begin.species[enemy]] > 1) {
       char& tag = nextTag.try_emplace(begin.species[enemy], 'A').first->second;
@@ -395,7 +427,7 @@ screens::BattleView coopBattleViewOf(const CoopBattleViewSource& source,
     }
     view.fighters.push_back(std::move(fighter));
   }
-  for (const std::size_t index : allyRowsOf(begin, own)) {
+  for (const std::size_t index : allyRowsOf(begin, own, source.fighters)) {
     screens::FighterView& ally = view.allies.emplace_back(fighterViewOf(source, index, names));
     ally.orderKey = allyOrderKeyOf(source, index, names);
     ally.throwTarget = source.throwTarget == index;
@@ -577,6 +609,23 @@ void withdrawCoopAlly(game::battle::Battle& battle, FighterId ally) {
   battle.closeBag(ally);
   static_cast<void>(battle.command(Command::Flee, ally));
   battle.releaseAlly(ally);
+}
+
+std::optional<glm::vec2> coopFightCentre(std::span<const coop::BattleFigure> figures) {
+  if (figures.empty()) {
+    return std::nullopt;
+  }
+  glm::vec2 sum{0.0F};
+  for (const coop::BattleFigure& figure : figures) {
+    sum += glm::vec2{static_cast<float>(figure.x), static_cast<float>(figure.z)};
+  }
+  return sum / static_cast<float>(figures.size());
+}
+
+glm::vec2 coopFollowFight(glm::vec2 from, glm::vec2 to, std::uint32_t frames) {
+  constexpr float EasePerFrame = 0.1F;
+  const float kept = std::pow(1.0F - EasePerFrame, static_cast<float>(frames));
+  return to + ((from - to) * kept);
 }
 
 } // namespace dwe::app

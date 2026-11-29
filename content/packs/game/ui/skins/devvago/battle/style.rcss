@@ -429,7 +429,7 @@
 	color: #d0d0d0;
 }
 
-#fight.opening #command-cursor {
+#fight.opening:not(.picking) #command-cursor {
 	display: none;
 }
 

@@ -19,6 +19,25 @@ SocketOpener openerOf(FakeSignalServer& server) {
   return [&server](const std::string& url) { return server.open(url); };
 }
 
+// A socket that connects for a while, as a real WebSocket does, and drops what is sent meanwhile.
+class SlowSocket final : public SignalSocket {
+public:
+  explicit SlowSocket(std::vector<std::string>& sent) : sent_{&sent} {}
+  void send(std::string text) override {
+    if (current == SocketState::Open) {
+      sent_->push_back(std::move(text));
+    }
+  }
+  std::optional<std::string> receive() override { return std::nullopt; }
+  [[nodiscard]] SocketState state() const override { return current; }
+  void close() override { current = SocketState::Closed; }
+
+  SocketState current = SocketState::Connecting;
+
+private:
+  std::vector<std::string>* sent_;
+};
+
 } // namespace
 
 TEST_CASE("a typed room code is read without case, spaces or dashes") {
@@ -300,4 +319,23 @@ TEST_CASE("a channel peer link keeps the lanes apart over one datagram link") {
   one.send(Lane::Unreliable, loose);
   CHECK_FALSE(two.receive(Lane::Unreliable));
   CHECK(two.lastHeard());
+}
+
+TEST_CASE("a seat notice told while the host's next seat still connects goes once it opens") {
+  std::vector<std::string> sent;
+  auto owned = std::make_unique<SlowSocket>(sent);
+  SlowSocket& socket = *owned;
+  SignalClient seat{std::move(owned)};
+  seat.tellSeats({.taken = 3, .playing = true, .joinable = true});
+  seat.tellSeats({.taken = 2, .playing = true, .joinable = true});
+  seat.poll();
+  CHECK(sent.empty());
+  socket.current = SocketState::Open;
+  seat.poll();
+  seat.poll();
+  REQUIRE(sent.size() == 1);
+  CHECK(sent.front() == R"({"open":true,"playing":true,"taken":2,"type":"seats"})");
+  seat.tellSeats({.taken = 1, .playing = true, .joinable = false});
+  REQUIRE(sent.size() == 2);
+  CHECK(sent.back() == R"({"open":false,"playing":true,"taken":1,"type":"seats"})");
 }

@@ -237,6 +237,10 @@ In the first version, **each client moves its own player** and sends the host it
 - Everything else belongs to the host: triggers, tiles, NPCs, story, partners and battle. The client stepping on an exit
   does not change the map until the host decides.
 - Among friends, someone cheating is not a risk that justifies more complexity.
+- **Players do not collide with each other (#438).** A player passes through the other players and their partners, and
+  they through it, in every view: no one can block another by standing in the way, and a hidden body (a guest in a
+  private scene) stops no one. Each player still stops at its own partner, at NPCs, at enemies and at walls
+  (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
 
 Later it can move to full host authority with prediction and reconciliation on the client, without changing the
 rest of the pieces.
@@ -289,6 +293,17 @@ shows "Waiting for" and its name instead of a frozen screen.
 
 The snapshot's game clock above was never built: the world's clock reaches the guests with `WorldClock` (`0xC0`), and
 who trains with `TrainingStatus` (`0xC1`), both from protocol 11 ([training in a shared world](coop-training.md), #365).
+Since protocol 17 every course goes through the host's session table: `TrainingAsk`, `TrainingAnswer`,
+`TrainingReport` and `TrainingTable` (`0xC8`-`0xCB`, [robust sessions](coop-training.md), #460). The **Training** tag
+reads that table.
+
+The weather is the host's too (#455, protocol 17). The field's weather is a pure function of a seed, the area and the
+game hour, weighted by the seasons when that option is on. The guest's copy of the host's world brings the seed, but
+each game rolled with its own seasons option, so one could see rain while the other saw sun. Now `WorldClock` carries the
+host's roll: its weather seed and whether its seasons weigh the rolls. A guest's field rolls that on every map it walks,
+the host's or another, so both see the same rain, snow, fog or clear sky and the same changes at the same hour. A guest
+that joins late or comes back hears it with its first clock, and a change on the host is told at once. Whether the
+weather and the seasons' colours show at all stays each player's option.
 
 ### 5.6 Saves in co-op
 
@@ -307,6 +322,10 @@ Co-op never changes or breaks either player's single-player saves. The rule:
   machine) and the copy names no slot, so nothing can take a slot of the guest's disk as its own. The pause menu's
   save and quit say what happens, and a notice says it as the game starts (`online.coop.guest_not_saved`,
   `save.coop_guest`, `save.coop_guest_quit_confirm`).
+- **The guest's player page is its own (#463).** The copy also keeps the guest's tamer name, play time and tamer record
+  (the `tamer` section: level, raised count, merit) and its own player-page triggers (medals, the key items, the raised
+  species), so the player page and the partner sheet show the guest's, never the host's. Those triggers are local
+  (§5.8), so the host's world never overwrites them. They still stay out of what goes home (below).
 - **The guest takes its own progress home (decision 4, phase C4).** Those four sections go back into the slot the
   guest brought its save from; the rest of that slot stays exactly as it was on disk.
 - **The host's variant rules.** The copy keeps the host's game mode, so a guest plays the host's
@@ -316,6 +335,9 @@ Co-op never changes or breaks either player's single-player saves. The rule:
   host's can give (Folder Mode from a Classic Enhanced world, `game::modes::takesProgressFrom`,
   `online.coop.guest_other_variant`); otherwise nothing goes home and the save stays as it was
   (`online.coop.guest_other_variant_kept`), so a Classic Enhanced save never takes in what Folder Mode's rules made.
+  The egg choice after the last life is the guest's own: it follows its save's variant and its own option, so a
+  player whose partner dies picks its Digitama as in its own game (#451). While the box waits for the pick, the
+  others' battles on that map go on; the death and the rebirth scenes still hold them.
 
 **What goes home and what never does.**
 
@@ -452,6 +474,11 @@ it there in the host's snapshots. A guest that sends no partner gets the follow 
 2000 units from its player is not drawn there. A clip a script no longer plays leaves nothing behind: the body goes
 back to its motion's clip on every machine.
 
+**What the game's own scenes play (#456).** Eating, a praise or a scold, a toilet, the sleep, an item used on the
+partner and the fishing's poses are no scripts: the game's scenes hold those clips on its player and partner. The same
+`action` of the snapshots and guest states carries them too (a script's clip goes first), with how often each started,
+so the other players see them as the owner does. No protocol change.
+
 **The map's NPCs (#419).** Each game used to walk its map NPCs on its own, so a wild one stood, chased and left
 differently on each screen. With protocol 14 the host's snapshots also list its map's NPCs, id `0x100` plus the slot,
 after the players (none when they do not fit in one datagram). On a guest standing on the host's map, every NPC the
@@ -507,7 +534,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | The canyon shop's job: customers served, the tally and its meter, each turn's result, the halfway line (#423) | story variables and a trigger (`player_own_variables`, `player_own_triggers`), the tally and the haggle | local: each player runs its own job; one player opening the shop never moves the other's meter | never sent |
 | What a script hands to the engine's routines right before the call: a map object and its animation, a mood bubble's character and face, the bird's map and entrance (variables 247 and 248); the scratch roll in 110 (the Toy Mansion's doors roll it on map entry, scripts 142 to 144) | story variables (`player_own_variables`) | local: no script reads them back, so another player's call never changes them under a running script | never sent |
 | The bag, bits, the partner and its care, menus, dialogs on screen, the camera | session systems | local | never sent (battles: §6.1) |
-| Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten once; what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
+| Poop piles the partners leave on the field | the host's `poop_piles`, every map's | shared: every game shows the host's piles of the map it stands on, a pile any partner leaves shows in every game on that map, and a pile is eaten or scooped up once (the host grants each scoop, so two players never take one pile; score, bag and achievements stay each player's own); what leaving or eating one does to the partner and its stats stays its player's own | `PoopPiles` from the host; a guest's pile left or eaten is a `PileAsk`, an eat answered by `PileAnswer` |
 
 The local facts come from the story rules (`StoryAdapter::playerOwnTrigger` and `playerOwnVariable`): a ruleset that
 moves the freeze or the talk facing to another number moves them too.
@@ -587,8 +614,8 @@ host does. Nothing of the world goes into the guest's own save: only its partner
 | `0x94` | `ItemClaim` | reliable | client → host | The guest's claim number, chest or ground item, the chest's trigger or the item's slot and id, the map. |
 | `0x95` | `ClaimAnswer` | reliable | host → client | The claim number and whether it was granted. |
 | `0x96` | `PoopPiles` | reliable | host → client | A map, whether it restarts the guest's piles (protocol version 15), and each pile on it: tile and size. |
-| `0x97` | `PileAsk` | reliable | client → host | The guest's ask number, left or eaten, the map, the tile, and a left pile's size (protocol version 15). |
-| `0x98` | `PileAnswer` | reliable | host → client | The ask number, whether the eat was granted, and the pile's size (protocol version 15). |
+| `0x97` | `PileAsk` | reliable | client → host | The guest's ask number, left or eaten or (protocol version 17) scooped up with the poop cleanup, the map, the tile, and a left pile's size (protocol version 15). |
+| `0x98` | `PileAnswer` | reliable | host → client | The ask number, whether the eat or (protocol version 17) the scoop was granted, and the pile's size (protocol version 15). |
 
 **World changes shown at once.** A map's head section decides on load which characters stand on it, from the story's
 triggers and variables (a recruited character is gone, its helper stands in its place, a shop keeper comes by day). The
@@ -714,6 +741,11 @@ old link is still open (the host has not noticed the drop yet) takes its seat ov
 closed. Past the grace window
 it is a new player. A departed guest's id is held during the window, so a late joiner never takes it.
 
+**Seat counts.** The signaling server holds a seat for a pair that said `done` only until the host next tells how many
+guests it holds, or for 30 s (its game link may still fail). The host tells it again whenever one of its seats ends,
+with or without a guest getting in, and a count told while its waiting seat's socket still connects goes once it opens,
+so a failed rejoin no longer leaves the room «full».
+
 **Where they stand.** A guest who joins or comes back stands on the nearest free spot around the host
 (`Field::addPlayerNearHost`: ring by ring, clear of the walls, the host pair, the NPCs and the other players and their
 partners), the same search a map change uses to put everyone near the host, so three players who join one after the
@@ -828,13 +860,18 @@ The battle messages (each guest's link carries its own):
 
 | Type | Name | Channel | Direction | Content |
 |---|---|---|---|---|
-| `0x64` | `BattleAsk` | reliable | client → host | The guest's ask number, map, the enemies' NPC slots, the fixed-fight and predefined flags, and its partner's fighter. |
-| `0x65` | `BattleBegin` | reliable | host → client | Battle number, starter, the ask it answers, map, the enemies' NPC slots, every fighter's species, fixed fight, the allies' players, whether it is a Folder battle and (protocol version 15) every fighter's four equipped move ids, the enemies' empty, which name the partners' orders on the guest's HUD. |
+| `0x64` | `BattleAsk` | reliable | client → host | The guest's ask number, map, the enemies' NPC slots, the fixed-fight and predefined flags, and its partner's fighter, with (protocol version 17) the stance it starts a Folder battle in. |
+| `0x65` | `BattleBegin` | reliable | host → client | Battle number, starter, the ask it answers, map, the enemies' NPC slots, every fighter's species, fixed fight, the allies' players, whether it is a Folder battle and (protocol version 15) every fighter's four equipped move ids, the enemies' empty, which name the partners' orders on the guest's HUD and (protocol version 17) a friendly duel's rival, whose partner is the starter's only enemy. |
 | `0x67` | `BattleRefused` | reliable | host → client | The ask number and why (busy, not here, failed, a partner is reborn). |
-| `0x68` | `BattleFrame` | unreliable | host → client | Battle and frame number, phase; for the guest's own partner (the fighting one for a helper) its current command, the strip, the bag, and (protocol version 15) its finisher gauge's progress and goal and, in a Folder battle, its plate (active order with phase and progress, commit, waiting orders with their targets, target, stance, defense bar and capacity, break seconds, the last order's notice); whether a finisher charges; every fighter's HP, MP, maxima, down, revive seconds and (protocol version 15) current order, stance, status and whether its HP bar shows; the held figures; the items thrown; (protocol version 15) how the battle ended, once it has. |
+| `0x68` | `BattleFrame` | unreliable | host → client | Battle and frame number, phase; for the guest's own partner (the fighting one for a helper) its current command, the strip, the bag, and (protocol version 15) its finisher gauge's progress and goal and, in a Folder battle, its plate (active order with phase and progress, commit, waiting orders with their targets, target, stance, defense bar and capacity, break seconds, the last order's notice); whether a finisher charges; every fighter's HP, MP, maxima, down, revive seconds and (protocol version 15) current order, stance, status and whether its HP bar shows and (protocol version 16) whether it ran off; the held figures; the items thrown; (protocol version 15) how the battle ended, once it has. |
 | `0x69` | `BattleAction` | reliable | client → host | A command, an order, a stance, a cheer, the end box's close, or an item thrown with the partner it flies to (fighter plus one, 0 for its own or the fighting one). |
 | `0x6B` | `BattleEnd` | reliable | host → client | Outcome, the NPCs that left the map, bits, and this guest's partner's spoils. |
-| `0x80` | `BattleOffer` | reliable | client → host | Whether the guest's partner can join the host's battles, and as what fighter; (protocol version 15) whether it dies or waits to be reborn. |
+| `0x80` | `BattleOffer` | reliable | client → host | Whether the guest's partner can join the host's battles, and as what fighter (with, from protocol version 17, the stance it starts a Folder battle in); (protocol version 15) whether it dies or waits to be reborn. |
+| `0x81` | `DuelAsk` | reliable | client → host | (protocol version 17, #458) The player this one challenges to a friendly duel. |
+| `0x82` | `DuelAnswer` | reliable | client → host | The duel's number, whether the challenged player accepts and, for a no its game gave by itself, why (battling, busy, asleep, reborn). |
+| `0x83` | `DuelCancel` | reliable | client → host | The challenger calls its challenge off. |
+| `0x84` | `DuelState` | reliable | host → client | The duel's number, its two players, whether it is asked or fighting, and the seconds left to answer. |
+| `0x85` | `DuelClosed` | reliable | host → client | The duel's number, how it ended (won, draw, refused, expired, cancelled, left, failed, apart, battling, busy, asleep, reborn), the player it is about (the winner of a won one) and both players. |
 
 ### 6.2 Item trades (#360)
 

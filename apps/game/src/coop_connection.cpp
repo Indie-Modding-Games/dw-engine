@@ -237,6 +237,7 @@ void CoopConnection::close() {
   seatsOpen_ = false;
   guestEverIn_ = false;
   announced_ = {};
+  seatsDue_ = false;
   playing_ = false;
   openToNewPlayers_ = true;
   departed_.clear();
@@ -389,6 +390,7 @@ void CoopConnection::openSeat() {
   watchHello(seats_.back());
   // The seat's address told the server how many guests are in; how the game goes follows.
   announced_ = {.taken = taken, .playing = false, .joinable = true};
+  seatsDue_ = false;
 }
 
 bool CoopConnection::host(bool listed) {
@@ -410,6 +412,7 @@ bool CoopConnection::host(bool listed) {
   roomToken_.clear();
   guestEverIn_ = false;
   announced_ = {};
+  seatsDue_ = false;
   playing_ = false;
   departed_.clear();
   seatRetryAt_ = net::Millis{0};
@@ -607,6 +610,8 @@ void CoopConnection::tickHost(net::Millis now) {
     }
     lastReason = reasonOf(*seat);
     inPlay_.erase(seat->generation);
+    // The server counted its pair as a guest once both said done: it hears the real count again.
+    seatsDue_ = true;
     // What its link said last (a refusal's welcome, a goodbye) goes out before the link does.
     seat->peer->poll(now);
     seat = seats_.erase(seat);
@@ -630,10 +635,11 @@ void CoopConnection::tickHost(net::Millis now) {
   // lists a game under way that takes players.
   const net::SeatsNotice notice{
       .taken = readyGuests(), .playing = playing_, .joinable = openToNewPlayers_};
-  if (notice != announced_) {
+  if (notice != announced_ || seatsDue_) {
     if (const Seat* waiting = waitingSeat()) {
       waiting->peer->announceSeats(notice);
       announced_ = notice;
+      seatsDue_ = false;
     }
   }
 }

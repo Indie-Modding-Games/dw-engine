@@ -1,5 +1,6 @@
 #include <dwe/animation/animation_player.hpp>
 #include <dwe/assets/model_data.hpp>
+#include <dwe/game/battle/items.hpp>
 
 #include <doctest/doctest.h>
 
@@ -112,6 +113,30 @@ TEST_CASE("a fighter glides over the battle's frame from where it was drawn, one
   // It never draws past the frame's place.
   CHECK(glide.drawn(Tick).position.x == doctest::Approx(30.0F));
   CHECK(BattleFrameSeconds == doctest::Approx(3.0 * Tick));
+}
+
+TEST_CASE("smooth motion: a thrown item glides along its flight, a frame behind, as a fighter") {
+  using namespace dwe::game::battle;
+  ItemFlight flight{.point = {.x = 0, .z = 0}, .height = 0xF0};
+  const Point partner{.x = 0, .z = 900};
+  const auto placeOf = [](const ItemFlight& at) {
+    return glm::vec3{static_cast<float>(at.point.x), static_cast<float>(at.height),
+                     static_cast<float>(at.point.z)};
+  };
+  PoseGlide glide;
+  glide.moveTo({.position = placeOf(flight), .yaw = 0.0F});
+  for (std::int32_t frame = 0; frame < 6; ++frame) {
+    const ItemFlight next = stepItemFlight(flight, partner, frame);
+    glide.advance(Tick);
+    glide.moveTo({.position = placeOf(next), .yaw = 0.0F});
+    CHECK(glide.drawn(0.0).position.y == doctest::Approx(static_cast<float>(flight.height)));
+    CHECK(glide.drawn(Tick * 1.5).position.y ==
+          doctest::Approx(static_cast<float>(flight.height + next.height) / 2.0F));
+    glide.advance(Tick);
+    glide.advance(Tick);
+    CHECK(glide.drawn(Tick).position.z == doctest::Approx(static_cast<float>(next.point.z)));
+    flight = next;
+  }
 }
 
 TEST_CASE("a fighter's turn glides the short way and a jump is drawn at once") {

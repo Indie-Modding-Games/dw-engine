@@ -36,6 +36,8 @@ evolution: "진화 타이머"
 hours.value: "{hours}시간"
 # {hours} is the evolution counter and {check} the hours its level checks its evolution from.
 evolution.value: "{hours}/{check}h"
+evolution.left: "{left}시간 남음"
+evolution.due: "판정 중"
 # Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
 favorite_food: "좋아하는 음식"
 favorite_food.none: "없음"

@@ -5,3 +5,5 @@ stay: "Остаться здесь"
 previous: "Предыдущая"
 next: "Следующая"
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "Сокращения исследования (dev) включены. Выключить их можно в меню разработчика (Ctrl+Shift+F9)."

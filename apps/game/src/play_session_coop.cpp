@@ -39,7 +39,7 @@ bool throwable(const assets::ItemEntry& entry) {
 bool PlaySession::coopBattleBlocked() const {
   // A partner on a gym course is busy too: it trains on until its session ends (#365).
   return battleScreen_.active() || screenStops() || storyBusy() || gymScreen_.active() ||
-         scene_->field().mapChangePending();
+         sleepScreen_.active() || scene_->field().mapChangePending();
 }
 
 std::string PlaySession::trainingCourse() const {
@@ -59,12 +59,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   if (!guest || !guestPartner) {
     return core::fail("the guest or its partner is not in this field");
   }
-  std::vector<std::size_t> slots;
-  for (const std::int32_t npc : npcs) {
-    if (npc >= 0) {
-      slots.push_back(static_cast<std::size_t>(npc));
-    }
-  }
+  const std::vector<std::size_t> slots = enemiesOnField(field, npcs, fixedFight || predefined);
   if (slots.empty()) {
     return core::fail("no enemy of the map's NPCs");
   }
@@ -111,6 +106,14 @@ std::optional<game::battle::Fighter> PlaySession::coopBattleFighter() const {
 
 const game::battle::MoveCatalog* PlaySession::coopMoves() const {
   return game_.systems.battle != nullptr ? &game_.systems.battle->catalog() : nullptr;
+}
+
+game::story::SoundPort* PlaySession::coopSound() {
+  return game_.session->sound();
+}
+
+const game::battle::EffectRules* PlaySession::coopEffectRules() const {
+  return game_.systems.battle != nullptr ? &game_.systems.battle->rules().effects : nullptr;
 }
 
 std::optional<std::int32_t> PlaySession::eventNpc() const {

@@ -51,6 +51,17 @@ std::size_t indexOf(Actor actor) {
 
 } // namespace
 
+Point gymSpotOffset(std::uint8_t spot) {
+  constexpr std::int32_t Step = 260;
+  constexpr std::array<Point, 4> Offsets{Point{.x = 0, .z = 0}, Point{.x = Step, .z = 0},
+                                         Point{.x = -Step, .z = 0}, Point{.x = 0, .z = Step}};
+  return spot < Offsets.size() ? Offsets.at(spot) : Point{};
+}
+
+void GymFieldPorts::setSpot(std::uint8_t spot) {
+  offset_ = gymSpotOffset(spot);
+}
+
 glm::vec3 gymWorldOf(Point spot, float height) {
   glm::vec3 world = assets::toWorldPosition({spot.x, 0, spot.z});
   world.y = height;
@@ -82,10 +93,6 @@ void GymFieldPorts::setTraining(bool training) {
   if (std::exchange(ownHold_, false)) {
     field.holdForScript(false);
   }
-}
-
-bool GymFieldPorts::hourRuns() {
-  return session().courseHourRuns();
 }
 
 void GymFieldPorts::animate(Actor actor, std::int32_t animation) {
@@ -144,6 +151,10 @@ bool GymFieldPorts::walk(Actor actor, std::optional<Point> spot) {
   const scene::Entity entity = entityOf(actor);
   const glm::vec3 position = positionOf(actor);
   const bool toPlayer = !spot.has_value();
+  if (spot && actor == Actor::Partner) {
+    spot->x += offset_.x;
+    spot->z += offset_.z;
+  }
   const glm::vec3 target = toPlayer ? field.player().position : gymWorldOf(*spot, position.y);
   glm::vec3 toward = target - position;
   toward.y = 0.0F;
@@ -210,7 +221,8 @@ void GymFieldPorts::stopHeldSounds() {
 }
 
 std::optional<Point> GymFieldPorts::partnerPosition() {
-  return originalOf(field().partner().position);
+  const Point at = originalOf(field().partner().position);
+  return Point{.x = at.x - offset_.x, .z = at.z - offset_.z};
 }
 
 void GymFieldPorts::movePartner(Point delta) {
@@ -233,9 +245,9 @@ void GymFieldPorts::placePartner(game::gym::Axis axis, std::int32_t value) {
   game::field::Field& field = this->field();
   glm::vec3 position = field.partner().position;
   if (axis == game::gym::Axis::X) {
-    position.x = static_cast<float>(value);
+    position.x = static_cast<float>(value + offset_.x);
   } else {
-    position.z = -static_cast<float>(value);
+    position.z = -static_cast<float>(value + offset_.z);
   }
   field.placeByScript(field.partnerEntity(), position);
 }
@@ -263,7 +275,7 @@ Award GymFieldPorts::award(const CourseRules& course, std::int32_t slotTenths) {
   if (const auto* place = training.findPlace(course.place);
       place != nullptr && desc_.story != nullptr) {
     if (const auto* trained = place->findCourse(course.gains); trained != nullptr) {
-      const auto flag = training.upgradeFlags[training.multiplierStat(*trained)];
+      const auto flag = training.upgradeFlags[trained->aptitude];
       const auto set = desc_.story->state().trigger(flag);
       upgraded = set && *set;
     }

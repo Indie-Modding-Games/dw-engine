@@ -20,10 +20,15 @@ void Field::blockCells(assets::CollisionCell from, std::int32_t width, std::int3
 
 void Field::setCollision(const assets::MapCollision& collision) {
   collision_ = collision;
+  applyCollisionFixes(collision_, mapId_, collisionFixes_);
   extraToiletCells_.clear();
   placeExtraToilets();
   lastTrigger_ = collision_.trigger(assets::originalCellAt(player().position)).value_or(0);
   core::logDebug("field: the collision of {} replaced in place", mapId_);
+}
+
+void Field::setCollisionFixes(std::vector<CollisionFix> fixes) {
+  collisionFixes_ = std::move(fixes);
 }
 
 void Field::setExtraToilets(std::vector<ExtraToilet> toilets) {

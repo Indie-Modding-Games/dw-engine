@@ -1,5 +1,8 @@
--- The developer menu (docs/modules/apps/game.md, «Developer tools»): F2 opens it over a
--- game while the developer tools option is on. Each entry runs console lines with
+-- The hidden developer menu (docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9
+-- opens it, over a game or the title; no player menu names it. Its first entry is the developer
+-- switches' page (dev_tools, free_exploration: it sends the setting's name with the new value, as
+-- the options page did, and shows what the game publishes back); over the title
+-- (dev_menu.game false) it is the only page. Each other entry runs console lines with
 -- ui.send("dev_menu_run", line) (the game runs only the commands this menu offers), opens a page,
 -- or sends the game menu's quick_save. The first page has a slot more than a list's page. The game
 -- publishes the lists it picks from:
@@ -7,7 +10,7 @@
 -- and maps (the maps the adventure visited). dev_menu_close closes it.
 
 local PageSize = 8
-local Slots = 9
+local Slots = 10
 local Amounts = { 1, 10, 99 }
 
 local page_name = "main"
@@ -35,6 +38,7 @@ local Pages = {
   main = {
     title = "dev_menu.title",
     entries = {
+      { label = "dev_menu.settings", page = "settings" },
       { label = "dev_menu.items", page = "items" },
       { label = "dev_menu.money", page = "money" },
       { label = "dev_menu.clock", page = "clock" },
@@ -48,6 +52,13 @@ local Pages = {
       },
       { label = "dev_menu.warp", page = "maps" },
       { label = "dev_menu.save", send = "quick_save" },
+    },
+  },
+  settings = {
+    title = "dev_menu.settings",
+    entries = {
+      { label = "dev_menu.dev_tools", toggle = "dev_tools" },
+      { label = "dev_menu.exploration", toggle = "free_exploration" },
     },
   },
   money = {
@@ -162,9 +173,17 @@ local function entry_of(slot)
   return { name = key ~= "" and t(key) or id, id = id, line = list.line(id) }
 end
 
+local function at_title()
+  return ui.setting("dev_menu.game") == false
+end
+
 local function label_of(entry)
   if entry.name ~= nil then
     return entry.name
+  end
+  if entry.toggle ~= nil then
+    local on = ui.setting(entry.toggle) == true
+    return t(entry.label, { value = t(on and "dev_menu.on" or "dev_menu.off") })
   end
   return t(entry.label, entry.args or {})
 end
@@ -188,7 +207,8 @@ local function refresh(document)
   document:get("next-page"):set_class("hidden", not paged)
   document:get("amount"):set_class("hidden", page_name ~= "items")
   document:get("amount"):set_text(t("dev_menu.amount", { amount = amount }))
-  document:get("back"):set_text(t(page_name == "main" and "dev_menu.close" or "common.back"))
+  local closes = page_name == "main" or (page_name == "settings" and at_title())
+  document:get("back"):set_text(t(closes and "dev_menu.close" or "common.back"))
 end
 
 local function show_page(document, name)
@@ -210,6 +230,10 @@ function choose(document, slot)
   end
   if entry.page ~= nil then
     show_page(document, entry.page)
+    return
+  end
+  if entry.toggle ~= nil then
+    ui.send(entry.toggle, ui.setting(entry.toggle) ~= true)
     return
   end
   if entry.send ~= nil then
@@ -240,7 +264,7 @@ function turn(document, step)
 end
 
 function back(document)
-  if page_name == "main" then
+  if page_name == "main" or at_title() then
     ui.send("dev_menu_close", true)
   else
     show_page(document, "main")
@@ -249,13 +273,20 @@ end
 
 function on_show(document)
   document:get("done"):set_text("")
-  show_page(document, "main")
+  show_page(document, at_title() and "settings" or "main")
   refresh_prompts(document)
 end
 
 function on_language(document)
   refresh(document)
   refresh_prompts(document)
+end
+
+-- The switches show what the game publishes back once it took the change.
+function on_setting(document, name)
+  if name == "dev_tools" or name == "free_exploration" then
+    refresh(document)
+  end
 end
 
 function on_device(document)

@@ -33,7 +33,9 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
 - **Ruleta** (`SlotMachine`, `trn_slots.c`): con la variable 246 a 1, la ruleta decide cuándo acaba la sesión y el
   ritmo de las ganancias en décimas: el jugador para tres rodillos y la línea paga más con tres sietes o con tres del
   símbolo del curso (`slot_symbol`). Una ayuda oculta, sorteada por sesión, acerca la parada a una pareja o al siete
-  (o empuja el último rodillo más allá de un casi acierto). La sección `slots` tiene los rodillos, las ayudas, los
+  El original además empujaba el último rodillo una o dos casillas más allá de un casi acierto; dwe lo deja parar donde
+  pulsó el jugador ([fallos del original](../../architecture/game-variants.md#fallos-del-original); `course_flow_tests`:
+  "slots: the third reel stops where the player pressed…"). La sección `slots` tiene los rodillos, las ayudas, los
   pagos y los sonidos.
 - **Puertos** (`GymPorts`): todo lo que el curso pide al juego (caminar, animar, mover objetos del mapa, nubes,
   partículas, sonidos, cámara y la recompensa). Lo común sobre el campo y la partida es

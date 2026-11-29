@@ -102,7 +102,7 @@ sleep:
   # handleSleeping: sleeping while sick: happiness -20, discipline -10, tiredness +10; injured: -10, -5, +5.
   sick_penalty: { happiness: -20, discipline: -10, tiredness: 10 }
   injured_penalty: { happiness: -10, discipline: -5, tiredness: 5 }
-  # handleSleeping: falling asleep hungry drops weight by 1 (see the quirk sleeping_hungry_keeps_weight).
+  # handleSleeping: falling asleep hungry drops weight by 1 (the original clears the hunger first and never does; fixed).
   hungry_weight_loss: 1
   # partnerTickSleep: fadeToBlack(40), sleep when FADE_OUT_CURRENT passes 39; fadeFromBlack(40), and control
   # returns (with the special evolution on waking) when FADE_IN_CURRENT passes 34. In original frames.
@@ -206,38 +206,8 @@ strategies:
   sickness_roll: original
   # Whether it refuses an item or a food (partnerWillRefuseItem).
   item_refusal: original
-# Quirks of the original (docs/reference/care.md, "Quirks"). true reproduces the original; another ruleset turns them off.
+# Quirks of the original kept by design (docs/reference/care.md, "Quirks"); its bugs are fixed with no flag.
 quirks:
-  # handleSleeping removes hunger (condition &= ~4) before checking it to lower weight, so falling asleep hungry
-  # never lowers weight.
-  sleeping_hungry_keeps_weight: true
-  # handleSleeping adds the default sleep hours (hoursAsleepDefault) to the evolution counter, even if it slept
-  # less.
-  sleep_adds_default_hours_to_evolution: true
-  # tickSicknessMechanics stores the probability in a uint8_t: a negative one wraps around and the roll always hits.
-  sickness_chance_wraps: true
-  # setSleepTimes rolls randomLimit(1), which always gives 0: the baby's schedule does not vary.
-  young_sleep_without_variation: true
-  # tamer.c: advanceBattleTime: a battle that crosses midnight adds no age, and the hour it crosses adds no
-  # evolution.
-  battle_midnight_skips_age: true
   # partner_impl.c: handleToilet and handleWildPoop: only in the American version the next warning takes twice as long
   # (poopTimer + poopTimer).
   toilet_doubles_poop_interval: true
-  # item.c: handleFood always calls setTrainingBoost: a food with no training bonus erases the one there was.
-  food_clears_training_boost: true
-  # TRN_advanceTrainingTime and skipHours count the hunger window error when skipping hours without closing it; on
-  # return, tickHungerMechanics closes it and counts it again.
-  skipped_hunger_window_counts_twice: true
-  # tamer.c: advanceBattleTime and skipHours add to sicknessTries, not to the sickness hours, every hour sick.
-  skipped_hours_add_sickness_tries: true
-  # skipHours checks (HOUR + hours % 4) == 0 and not whether the skipped hours cross a multiple of 4: it only subtracts life for
-  # unhappiness at midnight and in groups of 4 hours. false: it subtracts once per multiple of 4 hours crossed,
-  # as if those hours were played.
-  skipped_hours_unhappiness_only_at_midnight: true
-  # partner_impl.c: setFoodTimer (American version) looks for the next food starting from the last one it set
-  # (nextHungerHour, an hour without a day) when the current hour has not passed it. handleSleeping calls it on waking with
-  # the one from before sleeping: if it wakes before that hour, it skips that food and the earlier ones. A partner that
-  # falls asleep at 16 with the 18 food pending and wakes at 1 is not hungry until 22 or 23.
-  # false: on waking it searches from the wake-up hour, like the Japanese version.
-  wake_searches_from_last_meal: true

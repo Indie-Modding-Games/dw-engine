@@ -37,6 +37,7 @@ Un fichero por sistema (`care.md`, `evolution.md`, `battle.md`…) con estas sec
 | [Inventario](inventory.md) | Bolsa, dinero, uso de objetos y sus efectos, tiendas, pérdidas al caer en combate |
 | [Pesca](fishing.md) | Caña, cebo, lanzamiento, picada, tensión del sedal, capturas y la serpiente marina |
 | [Campo](field.md) | Movimiento del jugador, colisión con la rejilla, disparadores y warps, seguimiento del partner y la ruta de la fase 2 |
+| [Recogida de cacas](poop-care.md) | La recogida de cacas del motor: la bolsita y la pala, las canecas y sus mapas, la puntuación de cuidador, niveles, premios, rachas, logros y los elogios de los vecinos de File City |
 | [Trabajo en la tienda](shop-job.md) | El trabajo de Monochromon en la tienda del cañón: el original y la versión mejorada del motor (fila de clientes, regateo, pagas y premio) |
 | [Scripts](scripts.md) | La máquina de scripts de eventos: modelo de ejecución, estado, puntos de entrada, cada orden del disco, `IF`, combate, rutinas de `call_routine` y la forma del control de flujo |
 

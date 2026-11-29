@@ -1,0 +1,43 @@
+<rml>
+<head>
+	<title>Carer achievements</title>
+	<link type="text/rcss" href="../common/base.rcss"/>
+	<link type="text/rcss" href="structure.rcss"/>
+	<script src="logic.lua"></script>
+</head>
+<body>
+	<div id="panel">
+		<h1 id="title" text-key="poop_care.screen.title"></h1>
+		<div id="summary"><span id="level-name"></span><span id="level-score"></span><div id="bar"><div id="bar-fill"></div></div><span id="level-next"></span></div>
+		<h2 text-key="poop_care.screen.player"></h2>
+		<div id="player" class="list">
+			<div class="row hidden" id="player-0"><span class="name" id="player-0-name"></span><span class="state" id="player-0-state"></span><span class="desc" id="player-0-desc"></span></div>
+			<div class="row hidden" id="player-1"><span class="name" id="player-1-name"></span><span class="state" id="player-1-state"></span><span class="desc" id="player-1-desc"></span></div>
+			<div class="row hidden" id="player-2"><span class="name" id="player-2-name"></span><span class="state" id="player-2-state"></span><span class="desc" id="player-2-desc"></span></div>
+			<div class="row hidden" id="player-3"><span class="name" id="player-3-name"></span><span class="state" id="player-3-state"></span><span class="desc" id="player-3-desc"></span></div>
+			<div class="row hidden" id="player-4"><span class="name" id="player-4-name"></span><span class="state" id="player-4-state"></span><span class="desc" id="player-4-desc"></span></div>
+			<div class="row hidden" id="player-5"><span class="name" id="player-5-name"></span><span class="state" id="player-5-state"></span><span class="desc" id="player-5-desc"></span></div>
+			<div class="row hidden" id="player-6"><span class="name" id="player-6-name"></span><span class="state" id="player-6-state"></span><span class="desc" id="player-6-desc"></span></div>
+			<div class="row hidden" id="player-7"><span class="name" id="player-7-name"></span><span class="state" id="player-7-state"></span><span class="desc" id="player-7-desc"></span></div>
+		</div>
+		<h2 text-key="poop_care.screen.partner"></h2>
+		<div id="partner" class="list">
+			<div class="row hidden" id="partner-0"><span class="name" id="partner-0-name"></span><span class="state" id="partner-0-state"></span><span class="desc" id="partner-0-desc"></span></div>
+			<div class="row hidden" id="partner-1"><span class="name" id="partner-1-name"></span><span class="state" id="partner-1-state"></span><span class="desc" id="partner-1-desc"></span></div>
+		</div>
+		<h2 text-key="poop_care.screen.legacy"></h2>
+		<div id="legacy" class="list">
+			<div class="row locked" id="legacy-none"><span class="name" text-key="poop_care.screen.none"></span></div>
+			<div class="row hidden" id="legacy-0"><span class="name" id="legacy-0-name"></span><span class="state" id="legacy-0-state"></span></div>
+			<div class="row hidden" id="legacy-1"><span class="name" id="legacy-1-name"></span><span class="state" id="legacy-1-state"></span></div>
+			<div class="row hidden" id="legacy-2"><span class="name" id="legacy-2-name"></span><span class="state" id="legacy-2-state"></span></div>
+			<div class="row hidden" id="legacy-3"><span class="name" id="legacy-3-name"></span><span class="state" id="legacy-3-state"></span></div>
+			<div class="row hidden" id="legacy-4"><span class="name" id="legacy-4-name"></span><span class="state" id="legacy-4-state"></span></div>
+			<div class="row hidden" id="legacy-5"><span class="name" id="legacy-5-name"></span><span class="state" id="legacy-5-state"></span></div>
+			<div class="row hidden" id="legacy-6"><span class="name" id="legacy-6-name"></span><span class="state" id="legacy-6-state"></span></div>
+			<div class="row hidden" id="legacy-7"><span class="name" id="legacy-7-name"></span><span class="state" id="legacy-7-state"></span></div>
+		</div>
+		<div id="back"><span id="back-key"></span><span text-key="poop_care.screen.back"></span></div>
+	</div>
+</body>
+</rml>

@@ -1,10 +1,13 @@
+#include <dwe/test_support/user_assets.hpp>
 #include <dwe/ui/minimap.hpp>
+#include <dwe/ui/text_font.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -40,10 +43,21 @@ std::string fileText(const std::filesystem::path& path) {
   return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
 }
 
-std::unique_ptr<Screen> screenIn(std::string_view document, std::string_view language) {
+// With `font`, the original's font from the user's extracted content (DWE_CONTENT), when there is
+// one: its letters are wider than the fallback's.
+std::unique_ptr<Screen> screenIn(std::string_view document, std::string_view language,
+                                 bool font = false) {
   const std::filesystem::path texts = translationTexts(language);
+  const std::optional<std::filesystem::path> content =
+      font ? dwe::test_support::userContent() : std::nullopt;
   return std::make_unique<Screen>(
-      document, language, [&texts, language](assets::MemoryFileSystem& memory) {
+      document, language, [&texts, &content, language](assets::MemoryFileSystem& memory) {
+        if (content) {
+          for (const std::string_view file : {"main.png", "main_meta.yaml"}) {
+            memory.addFile(std::filesystem::path{"packs/base/font"} / file,
+                           fileText(*content / "base" / "font" / file));
+          }
+        }
         if (!std::filesystem::is_directory(texts)) {
           return;
         }
@@ -370,6 +384,49 @@ TEST_CASE("the minimap's name and clock stay inside their boxes in every skin an
         CHECK(inside(*drawn, {.left = 0.0F, .top = 0.0F, .right = 1280.0F, .bottom = 720.0F}));
         screen->ui->hide("hud");
         screen->frames(1);
+      }
+    }
+  }
+}
+
+TEST_CASE("the field menu's words stay apart from their neighbours' in every skin and language") {
+  constexpr float MinGap = 3.0F;
+  constexpr std::array<std::array<std::string_view, 3>, 2> Rows{
+      {{"open-items", "open-partner", "open-player"}, {"praise", "scold", "sleep"}}};
+  for (const std::string_view language : Languages) {
+    const auto screen = screenIn("pause_menu", language, true);
+    // The original's bitmap font keeps its size in a small window, a co-op guest's.
+    for (const auto [width, height] : {std::pair{960, 540}, {1280, 720}, {1920, 1080}}) {
+      for (const std::string_view skin : Skins) {
+        for (const std::string_view font : {"original", "modern"}) {
+          CAPTURE(language);
+          CAPTURE(width);
+          CAPTURE(skin);
+          CAPTURE(font);
+          screen->ui->resize(width, height);
+          screen->skin(skin);
+          screen->ui->setTextFont(*dwe::ui::textFontNamed(font));
+          screen->ui->setSetting("text_font", std::string{font});
+          screen->ui->show("pause_menu", true);
+          screen->frames(40);
+          REQUIRE(screen->ui->elementHasClass("pause_menu", "panel", "on-main"));
+          for (const auto& row : Rows) {
+            for (std::size_t index = 1; index < row.size(); ++index) {
+              CAPTURE(row[index]);
+              const auto left = screen->ui->elementDrawnRect(
+                  "pause_menu", std::format("{}-text", row[index - 1]));
+              const auto right =
+                  screen->ui->elementDrawnRect("pause_menu", std::format("{}-text", row[index]));
+              REQUIRE(left.has_value());
+              REQUIRE(right.has_value());
+              if (left->top < right->bottom && right->top < left->bottom) {
+                CHECK(left->right + MinGap <= right->left);
+              }
+            }
+          }
+          screen->ui->hide("pause_menu");
+          screen->frames(1);
+        }
       }
     }
   }

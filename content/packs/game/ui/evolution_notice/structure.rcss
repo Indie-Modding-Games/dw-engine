@@ -1,0 +1,61 @@
+/* The evolution notices (an engine improvement, apps/game/src/evolution_notice.hpp): the prompt to hold cancel while
+   an evolution can still be stopped, at the bottom with the hold's bar, and the once-a-day warning that the partner's
+   life runs out soon, at the top. The game keeps this document shown for the whole game, empty between notices; it
+   never takes the pointer or the focus. */
+
+body {
+	pointer-events: none;
+	z-index: 890;
+}
+
+#cancel,
+#life {
+	position: absolute;
+	left: 0;
+	right: 0;
+	margin: 0 auto;
+	width: 520dp;
+	padding: 8dp 16dp;
+	border-radius: 8dp;
+	background-color: #101820d0;
+	color: #ffffff;
+	font-size: 22dp;
+	text-align: center;
+}
+
+#cancel {
+	bottom: 48dp;
+}
+
+#life {
+	top: 96dp;
+	color: #ffd0d0;
+}
+
+#cancel-line {
+	white-space: nowrap;
+}
+
+#cancel-key {
+	margin-right: 8dp;
+}
+
+#cancel-key.glyph-key .glyph-label {
+	padding: 0 6dp;
+	border: 2dp #ffffff;
+	border-radius: 4dp;
+}
+
+#cancel-bar {
+	height: 8dp;
+	margin-top: 6dp;
+	border-radius: 4dp;
+	background-color: #ffffff40;
+}
+
+#cancel-fill {
+	height: 8dp;
+	width: 0%;
+	border-radius: 4dp;
+	background-color: #ff8a5c;
+}

@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "coop_snapshot.hpp"
 #include "coop_world_state.hpp"
 
 namespace dwe::app {
@@ -92,9 +93,8 @@ public:
 private:
   struct OwnerHeld;
   // `partner` smooths the guest's partner as its body; without it the partner follows the body.
-  // Returns how far the partner was moved beside another on its machine, for the body to follow.
-  glm::vec3 showHeld(game::field::Field& field, game::coop::PlayerId id, const OwnerHeld& held,
-                     std::optional<game::field::CharacterState> partner = std::nullopt);
+  void showHeld(game::field::Field& field, game::coop::PlayerId id, const OwnerHeld& held,
+                std::optional<game::field::CharacterState> partner = std::nullopt);
   [[nodiscard]] std::optional<game::field::CharacterState>
   partnerAt(game::coop::PlayerId id, std::string_view mapId, net::Millis now) const;
   void forgetTracks(game::coop::PlayerId id);
@@ -125,8 +125,6 @@ private:
     std::optional<game::coop::HeldPartner> partner;
   };
   std::map<game::coop::PlayerId, OwnerHeld> held_;
-  // Course partners on the host's screen this tick, for machineSpotBeside.
-  std::vector<glm::vec3> takenSpots_;
   // Guests put in the field on the current map (the others get a correction on the next tick).
   std::set<game::coop::PlayerId> placed_;
   std::optional<std::uint32_t> mapSerial_;
@@ -176,8 +174,10 @@ public:
   // After the field tick `tick` (it counts the guest's ticks): the state to report, every few
   // ticks, while the player stands on the map the host put it on. `away`: the player is in a scene
   // of its own (PlayerState::away), reported without a pose.
-  [[nodiscard]] std::optional<game::coop::PlayerState>
-  report(const game::field::Field& field, bool moving, std::uint64_t tick, bool away = false) const;
+  [[nodiscard]] std::optional<game::coop::PlayerState> report(const game::field::Field& field,
+                                                              bool moving, std::uint64_t tick,
+                                                              bool away = false,
+                                                              const CoopSceneClips& own = {}) const;
   // Told at most once a second while the host's roster lists another, so a lost form is retold.
   [[nodiscard]] std::optional<game::coop::PartnerForm> partnerForm(std::string_view species,
                                                                    std::uint64_t tick);

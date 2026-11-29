@@ -105,7 +105,7 @@ void applyBuff(BattleContext& context, FighterId id, MoveRef move) {
       return;
     }
     const std::int32_t gain = stat * percent / Hundred;
-    stat = std::min(stat + gain, cap);
+    stat = std::max(stat, std::min(stat + gain, cap));
     context.emit({.kind = shown,
                   .fighter = id,
                   .other = std::nullopt,

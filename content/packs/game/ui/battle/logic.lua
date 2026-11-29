@@ -51,6 +51,13 @@ local commands = {}
 -- The Folder battle's state (battle.folder()) as the last draw read it.
 local folder = { active = false }
 local intro_step = "done"
+
+-- A Folder battle's opening takes a stance (an engine improvement): left and right go along the
+-- stances and confirm picks one, so the partner can be held back before it charges.
+local function picking_stance()
+  return phase == "intro" and folder.active and intro_step ~= "anger"
+end
+
 local icon_classes = {}
 local frame_classes = {}
 local kind_classes = {}
@@ -328,14 +335,33 @@ end
 local action_places = { [7] = 1, [3] = 2, [1] = 4 }
 -- The grouped strip's buttons in the order they show, which left and right walk; empty otherwise.
 local strip_order = {}
--- Ticks left to lay the strip out again: a label that changed (the target's) measures its new
--- width only on the next frame.
-local strip_settle = 0
+-- The sizes the strip was last laid out with: a label measures its new width only on a later
+-- frame (the target's, or every one while the strip is still hidden as the battle opens or a co-op
+-- guest's HUD first shows), so the strip is laid out again whenever they change, in any phase.
+local strip_sizes = nil
+
+local function strip_ids()
+  local ids = { "commands", "open-bag" }
+  for index = 0, command_count() - 1 do
+    ids[#ids + 1] = "command-" .. index
+  end
+  return ids
+end
+
+local function measured_strip(document)
+  local sizes = {}
+  for _, id in ipairs(strip_ids()) do
+    local _, _, width, height = lookup(document, id):rect()
+    sizes[#sizes + 1] = string.format("%.1f %.1f", width, height)
+  end
+  return table.concat(sizes, " ")
+end
 
 local function lay_out_strip(document)
   local grouped = folder.active and ui.layout("strip") ~= "icons"
   set_class(document, "command-row", "grouped", grouped)
   strip_order = {}
+  strip_sizes = grouped and measured_strip(document) or nil
   if not grouped then
     return
   end
@@ -426,7 +452,7 @@ local function draw_cursor(document)
       hovered = index
     end
   end
-  cursor:set_class("hidden", hovered == nil or phase ~= "fight")
+  cursor:set_class("hidden", hovered == nil or (phase ~= "fight" and not picking_stance()))
   if hovered ~= nil then
     local place, up = command_place(hovered, count)
     swap_class(cursor, frame_classes, "cursor", place)
@@ -566,6 +592,36 @@ local function step_along_strip(document, step)
   end
   best.button:focus()
   return true
+end
+
+-- The stances' buttons from left to right on screen, and the place of the focused one.
+local function focused_stance(document)
+  local stances = {}
+  for index = 0, command_count() - 1 do
+    if command_kinds[command(index).command] == "stance" then
+      local left = lookup(document, "command-" .. index):rect()
+      stances[#stances + 1] = { index = index, left = left or 0 }
+    end
+  end
+  table.sort(stances, function(a, b)
+    return a.left < b.left or (a.left == b.left and a.index < b.index)
+  end)
+  local focused = nil
+  for place, stance in ipairs(stances) do
+    stances[place] = stance.index
+    if lookup(document, "command-" .. stance.index):has_focus() then
+      focused = place
+    end
+  end
+  return stances, focused
+end
+
+local function step_stance(document, step)
+  local stances, focused = focused_stance(document)
+  if #stances > 0 then
+    local next_place = focused == nil and 1 or (focused - 1 + step) % #stances + 1
+    lookup(document, "command-" .. stances[next_place]):focus()
+  end
 end
 
 -- The charge gauge over the partner while the finisher's aura lasts (command_menu.c:
@@ -1785,6 +1841,7 @@ local function draw_intro(document)
   lookup(document, "intro"):set_class("hidden", phase ~= "intro")
   -- The HUD is already there under the banner, without the cursor or the hovered command's name.
   lookup(document, "fight"):set_class("opening", phase == "intro")
+  lookup(document, "fight"):set_class("picking", picking_stance())
   if intro == nil then
     return
   end
@@ -1909,11 +1966,12 @@ end
 local function draw(document)
   local state = battle.state()
   phase = state.phase
+  folder = battle.folder()
   -- In the original look the strip and the partner's bars stay through the victory and the end box,
   -- the strip without its cursor or name, and then go (battle_main.c:777); the rest of the fight's
   -- screen goes. A Folder battle's HUD goes at once.
   local after = phase == "victory" or phase == "end" or phase == "closing"
-  local strip_after = after and ui.layout("menu") == "original" and not battle.folder().active
+  local strip_after = after and ui.layout("menu") == "original" and not folder.active
   lookup(document, "fight"):set_class(
     "hidden",
     phase ~= "fight" and phase ~= "intro" and not strip_after
@@ -1934,7 +1992,6 @@ local function draw(document)
     return
   end
   ending = nil
-  folder = battle.folder()
   -- A co-op helper gives no orders; its finisher key cheers instead (coop-combat.md).
   local helper = state.helper
   set_class(document, "prompt-command", "hidden", helper)
@@ -1951,7 +2008,6 @@ local function draw(document)
   draw_bag(document, state)
   draw_commands(document)
   lay_out_strip(document)
-  strip_settle = 2
   -- Under the open bag the row keeps its cursor and the hovered command's name: the bag's
   -- document holds the focus meanwhile.
   if not bag_open then
@@ -2060,13 +2116,12 @@ on("battle.speed", draw_speed)
 
 function on_tick(document, seconds)
   fit_text.tick()
+  if strip_sizes ~= nil and measured_strip(document) ~= strip_sizes then
+    lay_out_strip(document)
+  end
   if phase == "end" and ending ~= nil then
     tick_end(document, seconds)
   elseif phase == "fight" then
-    if strip_settle > 0 then
-      strip_settle = strip_settle - 1
-      lay_out_strip(document)
-    end
     if not bag_open then
       draw_command_name(document)
       draw_cursor(document)
@@ -2087,9 +2142,20 @@ end
 -- buttons until it closes; confirm charges the finisher while its aura lasts; `cancel` does nothing
 -- on the fight itself (the UI's default for a modal's `cancel` would close the battle).
 function on_action(document, action)
-  -- Nothing answers while the battle opens, nor during the victory poses before the end box
-  -- (BTL_handleVictorySequence reads no buttons until handleBattleEndBox), nor while the command
-  -- strip goes back up after it.
+  -- Nothing answers while the battle opens (but a Folder stance), nor during the victory poses
+  -- before the end box (BTL_handleVictorySequence reads no buttons until handleBattleEndBox), nor
+  -- while the command strip goes back up after it.
+  if picking_stance() then
+    if action == "left" or action == "right" then
+      step_stance(document, action == "right" and 1 or -1)
+    elseif action == "confirm" then
+      local stances, focused = focused_stance(document)
+      if focused ~= nil then
+        choose(stances[focused])
+      end
+    end
+    return true
+  end
   if phase == "intro" or phase == "victory" or phase == "closing" then
     return true
   end

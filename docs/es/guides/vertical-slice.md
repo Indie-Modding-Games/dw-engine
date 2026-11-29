@@ -48,7 +48,7 @@ El juego empieza donde dice `field/warps` del paquete `game` (`start`: `twna01`,
 | `--autotest <ruta.yaml>` | Recorre una ruta y sale con 0 si pasa (ver abajo) |
 | `--shots <carpeta>` | Dónde guarda las capturas de un autotest |
 | `--lang en\|es` | El idioma de esta ejecución, para autotests; no se guarda. Sin él, el juego usa el que se eligió en el menú principal o, la primera vez, el del sistema ([localización](../architecture/localization.md)) |
-| `--explore` | Empieza con la [exploración libre](../architecture/script-warps.md#exploración-libre) encendida en esta ejecución, sin guardarlo; sin él, el juego usa el ajuste del menú de pausa (apagado por defecto) |
+| `--explore` | Empieza con la [exploración libre](../architecture/script-warps.md#exploración-libre) encendida en esta ejecución, sin guardarlo; sin él, el juego usa el interruptor del menú de desarrollo (Ctrl+Shift+F9, apagado por defecto) |
 | `--skip-steps <tipo>[,<tipo>...]` | Salta los pasos de esos tipos (`fullscreen` en un X sin gestor de ventanas); el informe lo dice, y saltar `walk_to` o `wait` deja la ejecución en parcial (sale con 2) |
 
 Las vistas de desarrollo siguen disponibles: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
@@ -294,7 +294,7 @@ scripts/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
   [warps de script](../architecture/script-warps.md), y que el compañero sigue al jugador en cada llegada; hace
   una captura en cada zona. Se corre en los dos idiomas, como `route-language.yaml`.
 - `route-free-exploration.yaml`: la [exploración libre](../architecture/script-warps.md#exploración-libre) con el
-  teclado, desde una partida nueva: la enciende en las opciones del menú de pausa y pasa las puertas que la historia
+  teclado, desde una partida nueva: la enciende en el menú de desarrollo (Ctrl+Shift+F9) y pasa las puertas que la historia
   aún tiene cerradas hacia dos zonas a las que una partida nueva no llega (`mayo02_2` y `mayo08b`), con el
   selector de destinos y con camino de vuelta. Comprueba que el selector empieza en el lugar de la historia, que pasa
   de página y que Escape deja al jugador en el mapa. En `mayo00` juega antes el primer combate del bosque, como

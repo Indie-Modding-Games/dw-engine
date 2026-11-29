@@ -1,0 +1,4 @@
+# The evolution notices (ui/evolution_notice): the prompt to hold cancel while an evolution can still be
+# stopped, and the once-a-day warning that the partner's life runs out soon.
+cancel: "길게 눌러 진화 중지"
+life_short: "파트너의 수명이 얼마 남지 않았습니다."

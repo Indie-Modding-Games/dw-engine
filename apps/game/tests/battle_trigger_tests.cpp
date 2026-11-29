@@ -130,3 +130,22 @@ TEST_CASE("a predefined story battle's song is the event battle theme, a wild on
   CHECK(facts.firstEnemy == "foe");
   CHECK(facts.firstEnemyType == 1);
 }
+
+TEST_CASE("a guest's wild battle leaves out the enemies this game's field no longer has (#447)") {
+  dwe::scene::World world;
+  Field field{world, dwe::game::field::testing::originalRules()};
+  MapDocument map = dwe::game::field::testing::roomMap("room");
+  const std::size_t standing = addFighter(map, 300, 0);
+  const std::size_t beaten = addFighter(map, 900, 600);
+  field.enterMapAt(map, {.position = {0.0F, 0.0F, 0.0F}, .yaw = 0.0F});
+  for (const std::size_t slot : {standing, beaten}) {
+    REQUIRE(field.npcs().spawn(
+        {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 100.0F}));
+  }
+  REQUIRE(field.npcs().takeOffUntilReload(beaten));
+  const std::vector<std::int32_t> asked{static_cast<std::int32_t>(standing),
+                                        static_cast<std::int32_t>(beaten)};
+  CHECK(dwe::app::enemiesOnField(field, asked, false) == std::vector<std::size_t>{standing});
+  CHECK(dwe::app::enemiesOnField(field, asked, true) == std::vector<std::size_t>{standing, beaten});
+  CHECK(dwe::app::enemiesOnField(field, {static_cast<std::int32_t>(beaten)}, false).empty());
+}

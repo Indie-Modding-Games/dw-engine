@@ -158,6 +158,8 @@ screens:
     styles: [ui/skins/original/fishing_hud/style]
   coop_trade:
     styles: [ui/skins/original/coop_trade/style]
+  coop_duel:
+    styles: [ui/skins/original/coop_duel/style]
   online_status:
     styles: [ui/skins/original/online/style, ui/skins/original/online_status/style]
   online_rooms:
@@ -195,6 +197,8 @@ document_classes:
     panel: [skin-original]
   dialog:
     panel: [skin-original]
+  story_textbox:
+    box: [skin-original]
   new_game_rules:
     panel: [skin-original]
   new_game_mode:

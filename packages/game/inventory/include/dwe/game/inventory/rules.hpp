@@ -25,13 +25,6 @@ inline constexpr std::string_view StackingPath = "bag.stacking";
 // The categories of sorting_value (item.c: sortItems).
 inline constexpr std::size_t SortCategoryCount = 6;
 
-// The quirk flags of the section.
-inline constexpr std::string_view StackOverflowIsLost = "stack_overflow_is_lost";
-inline constexpr std::string_view BabyDiscountLimitedByFullPrice =
-    "baby_discount_limited_by_full_price";
-inline constexpr std::string_view OmniDiskIgnoresLimit = "omni_disk_ignores_limit";
-inline constexpr std::string_view UselessItemsConsumed = "useless_items_consumed";
-
 // An item a new game starts with: its id in data/items and how many.
 struct StartingItem {
   std::string item;
@@ -92,8 +85,6 @@ struct BattleDiskRule {
   std::int32_t offense = 0;
   std::int32_t defense = 0;
   std::int32_t speed = 0;
-  // The disk that raises all three (main.c: handleBuffDisks case 0x12).
-  bool omni = false;
 };
 
 struct ScriptItemRule {
@@ -146,13 +137,6 @@ struct EffectRules {
   HealingParticleRules healingParticles;
 };
 
-struct InventoryQuirks {
-  bool stackOverflowIsLost = false;
-  bool babyDiscountLimitedByFullPrice = false;
-  bool omniDiskIgnoresLimit = false;
-  bool uselessItemsConsumed = false;
-};
-
 struct InventoryRules {
   BagRules bag{};
   std::int32_t maxMoney = 0;
@@ -162,7 +146,6 @@ struct InventoryRules {
   std::int32_t defeatLostPercent = 0;
   ShopRules shop{};
   EffectRules effects{};
-  InventoryQuirks quirks{};
 };
 
 // Reads the `inventory` section. Unknown and missing keys and values out of range are errors at

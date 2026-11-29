@@ -125,6 +125,7 @@ void FieldScene::settleActors(double seconds) {
   for (const auto& staged : stageFighters_) {
     glide(*staged.second);
   }
+  flyingGlide_.advance(seconds);
   effectsSeconds_ = std::min(effectsSeconds_ + seconds, BattleFrameSeconds);
   visualsSeconds_ = std::min(visualsSeconds_ + seconds, BattleFrameSeconds);
 }
@@ -185,6 +186,10 @@ bool FieldScene::holdFighter(std::optional<std::int32_t> npc, const FighterFigur
   Actor* actor = fighterActor(npc);
   if (actor == nullptr) {
     return false;
+  }
+  if (figure.ranOff) {
+    letGoRanOff(*actor, npc);
+    return true;
   }
   auto& transform = world_.registry().get<scene::Transform>(actor->entity);
   scene::beginTick(transform);
@@ -297,6 +302,35 @@ std::int32_t FieldScene::fighterEffectJoint(std::optional<std::int32_t> npc,
   return found != actor->effectJoints.end() ? found->second : joint;
 }
 
+bool FieldScene::letGo(Actor& actor) {
+  if (!actor.fighter) {
+    return false;
+  }
+  actor.fighter.reset();
+  actor.fighterSlot.reset();
+  actor.fighterGlide = {};
+  actor.clipTween = {};
+  actor.motion.reset();
+  scene::beginTick(world_.registry().get<scene::Transform>(actor.entity));
+  return true;
+}
+
+void FieldScene::letGoRanOff(Actor& actor, std::optional<std::int32_t> npc) {
+  if (!letGo(actor)) {
+    return;
+  }
+  const std::optional<game::field::PlayerId> owner =
+      !npc        ? battlePartner_
+      : *npc < -1 ? std::optional{static_cast<game::field::PlayerId>(-2 - *npc)}
+                  : std::nullopt;
+  const auto body = owner ? coopBodies_.find(*owner) : coopBodies_.end();
+  if (body != coopBodies_.end() && body->second.partner.actor.get() == &actor) {
+    body->second.partner.shown = body->second.fieldBody && body->second.shown;
+  }
+  core::logInfo("field: a fighter ran off the battle (slot {}); the field takes it back",
+                npc.value_or(-1));
+}
+
 void FieldScene::releaseFighters(bool fixedFight) {
   // A fight can end with a fighter on ground the field will not let an NPC stand on: inside a
   // wall it crossed thin, behind a counter, past the map's edge. NPCs never move on their own, so
@@ -324,15 +358,9 @@ void FieldScene::releaseFighters(bool fixedFight) {
     transform.position = *spot;
   };
   const auto release = [this, &standOnFreeGround](Actor& actor) {
-    if (!actor.fighter) {
+    if (!letGo(actor)) {
       return;
     }
-    actor.fighter.reset();
-    actor.fighterSlot.reset();
-    actor.fighterGlide = {};
-    actor.clipTween = {};
-    actor.motion.reset();
-    scene::beginTick(world_.registry().get<scene::Transform>(actor.entity));
     // The battle moved it: an NPC's path starts over from where it stands (the engine's, as a
     // hold does), so it does not head back to a waypoint target it had before the fight.
     if (const auto slot = field_->npcs().slotOf(actor.entity)) {

@@ -37,6 +37,9 @@ requirements:
 fallback:
   rookie_hours: 96
   rookie_target: nume
+  # A baby that baby_targets does not list and with no in-training path (reachable with all partners on) evolves into
+  # this form; the original restarts its counter and it never evolves.
+  baby_target: koro
 
 # evolution.c: handleSpecialEvolutions. A single randomLimit(100) roll per call, shared by all the
 # rules; they are checked in order and the last one that holds wins. `require` compares with `equals` or `at_least`.
@@ -176,22 +179,8 @@ scene:
   # The partner's animations by their original id: idle, ready, the burst and the finish (0xb).
   clips: { idle: 0, ready: 1, burst: 12, finish: 11 }
 
-# Quirks of the original (docs/reference/evolution.md, "Rarezas"). true reproduces the original; another ruleset turns them off.
+# The quirk of the original kept by design (docs/reference/evolution.md, "Rarezas"); its bugs are fixed with no flag.
 quirks:
-  # item.c: handleEvoItems sets HAS_USED_EVOITEM, which only goes back to 0 when the game starts: the following
-  # natural evolutions of the session get no stat gains or lifetime bonus.
-  evolution_item_sticks: true
-  # evolution.c: getRookieEvolutionTarget and getChampionEvolutionTarget only reset the stat sum and count
-  # when a candidate becomes the best; otherwise they carry over into the next one's average.
-  selection_average_carries_over: true
-  # evolution.c: getFreshEvolutionTarget sets the counter to 0 also for a baby that is not in its list (and returns
-  # an uninitialized value, which here is "no target"). Decided by the design lead (2026-10-20): faithful to the
-  # original.
-  unlisted_baby_restarts_timer: true
   # evolution.c: calculateRequirementScore: with tied stats, the highest is the last in the order HP, MP, attack,
   # defense, speed, intelligence.
   rookie_stat_tie_picks_last: true
-  # partner_impl.c: tickConditions: with the counter at exactly 360 hours, the result of the specials replaces the
-  # Champion's normal evolution one, also when it finds none. Decided by the design lead
-  # (2026-10-20): faithful to the original.
-  timer_special_overrides_normal: true

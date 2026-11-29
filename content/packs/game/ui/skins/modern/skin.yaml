@@ -28,6 +28,9 @@ screens:
   # The slot list, the save dialog and the sleep menu, too.
   save_slots:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/save_slots/style]
+  # The story's textboxes: the pause menu's slate panel.
+  story_textbox:
+    styles: [ui/skins/modern/story_textbox/style]
   dialog:
     styles: [ui/skins/modern/pause_menu/style]
   # The new game's rules (hidden content, Ultra → Mega step), too.
@@ -38,7 +41,7 @@ screens:
     styles: [ui/skins/modern/pause_menu/style]
   # The randomizer of a new game (a mode that offers it), too.
   new_game_randomizer:
-    styles: [ui/skins/modern/pause_menu/style]
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/new_game_randomizer/style]
   # The box of each start that asks for the look, too.
   skin_picker:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/skin_picker/style]
@@ -107,6 +110,8 @@ screens:
     styles: [ui/skins/modern/coop_battle/style]
   coop_trade:
     styles: [ui/skins/modern/coop_trade/style]
+  coop_duel:
+    styles: [ui/skins/modern/coop_duel/style]
   online_status:
     styles: [ui/skins/modern/online_status/style]
   online_rooms:

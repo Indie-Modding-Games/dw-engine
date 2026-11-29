@@ -127,13 +127,24 @@ void FieldScene::drawGroundItems() {
   }
   // main.c: renderThrownItem: the thrown item through renderOverworldItem.
   if (flyingItem_) {
-    addIcon(flyingItem_->position, flyingItem_->icon, flyingItem_->palette);
+    const bool glides = drawAhead_ && field_->smoothMotion() && flyingGlide_.started();
+    addIcon(glides ? flyingGlide_.drawn(*drawAhead_).position : flyingItem_->position,
+            flyingItem_->icon, flyingItem_->palette);
   }
   addEffectBillboards(billboards);
   addStatusBillboards(billboards);
   addBattleVisualBillboards(billboards);
   addFlatFighterBillboards(billboards);
   mapRenderer_->setBillboards(billboards);
+}
+
+void FieldScene::setFlyingItem(std::optional<FlyingItemSprite> item) {
+  if (!item || !field_->smoothMotion()) {
+    flyingGlide_ = {};
+  } else {
+    flyingGlide_.moveTo({.position = item->position, .yaw = 0.0F});
+  }
+  flyingItem_ = item;
 }
 
 } // namespace dwe::app

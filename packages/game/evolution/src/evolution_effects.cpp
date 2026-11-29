@@ -41,12 +41,14 @@ std::int32_t rebuiltStat(std::int32_t stat, std::int32_t kept) {
 
 } // namespace
 
-EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, const EvolutionState& state,
-                                        Species target, const StatReference& reference,
+EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, Species target,
+                                        const StatReference& reference,
                                         EvolutionReason reason) const {
   const Species form = reference.loads;
   const SpeciesData& formData = *tables_->species(form);
-  const bool suppressed = gainsSuppressed(state, reason);
+  // The stats and the life bonus are left alone by an item evolution only; the original's
+  // HAS_USED_EVOITEM also blocks every later one of the session.
+  const bool suppressed = reason == EvolutionReason::Item;
   const bool scales = scalesStats(inputs, target);
   EvolutionResult result{.target = form,
                          .reason = reason,
@@ -61,8 +63,7 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, const Evo
                          .learnedMove = learnedMove(formData),
                          .equippedMoves = {},
                          .restartsVirusBar = reason == EvolutionReason::Virus,
-                         .virusBackup = std::nullopt,
-                         .evolutionItemUsed = false};
+                         .virusBackup = std::nullopt};
   if (!suppressed && inVirusForm(inputs)) {
     result.restoredStats = rebuiltStats(inputs);
     result.restartsVirusBar = true;
@@ -91,8 +92,6 @@ EvolutionResult EvolutionEffects::apply(const EvolutionInputs& inputs, const Evo
   if (reason == EvolutionReason::Virus) {
     result.virusBackup = VirusBackup{.species = inputs.species, .stats = inputs.stats};
   }
-  result.evolutionItemUsed = rules_->quirks.on(EvolutionItemSticks) &&
-                             (state.evolutionItemUsed || reason == EvolutionReason::Item);
   return result;
 }
 
@@ -110,15 +109,9 @@ EvolutionResult EvolutionEffects::rebirth(const EvolutionInputs& inputs, Species
                          .learnedMove = std::nullopt,
                          .equippedMoves = {},
                          .restartsVirusBar = false,
-                         .virusBackup = std::nullopt,
-                         .evolutionItemUsed = false};
+                         .virusBackup = std::nullopt};
   result.equippedMoves.front() = BasicSlot;
   return result;
-}
-
-bool EvolutionEffects::gainsSuppressed(const EvolutionState& state, EvolutionReason reason) const {
-  return reason == EvolutionReason::Item ||
-         (rules_->quirks.on(EvolutionItemSticks) && state.evolutionItemUsed);
 }
 
 bool EvolutionEffects::scalesStats(const EvolutionInputs& inputs, Species target) const {

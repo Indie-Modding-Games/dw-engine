@@ -18,15 +18,9 @@ std::int32_t discountPercent(const ConditionRules& condition, std::int32_t brain
 } // namespace
 
 std::int32_t partnerMpCost(const BattleRules& rules, std::int32_t cost, std::int32_t brain,
-                           bool sickOrInjured, MpCostUse use) {
+                           bool sickOrInjured) {
   const std::int32_t discount = discountPercent(rules.condition, brain);
   const std::int32_t extra = sickOrInjured ? rules.condition.mpCostExtraPercent : 0;
-  const bool checkOrder =
-      use == MpCostUse::Check && rules.quirks.on(quirk::MpCheckAndPaymentRoundDifferently);
-  if (checkOrder) {
-    const std::int32_t discounted = cost - (cost * discount / Hundred);
-    return discounted + (discounted * extra / Hundred);
-  }
   const std::int32_t surcharged = cost + (cost * extra / Hundred);
   return surcharged * (Hundred - discount) / Hundred;
 }
@@ -54,7 +48,7 @@ bool moveUsable(const BattleView& view, FighterId fighter, std::size_t slot) {
     const bool unwell = ally != nullptr
                             ? ally->condition.sick || ally->condition.injured
                             : fighter == PartnerId && (view.partnerSick || view.partnerInjured);
-    cost = partnerMpCost(*view.rules, cost, self.stats.brain, unwell, MpCostUse::Check);
+    cost = partnerMpCost(*view.rules, cost, self.stats.brain, unwell);
   }
   return self.mp >= cost;
 }

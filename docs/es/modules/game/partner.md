@@ -115,26 +115,32 @@ una elección del jugador. La herencia de stats (un % por nivel del tamer, solo 
 `life.yaml`; la elección del huevo es lógica y por eso va detrás de una interfaz que recibe el partner muerto.
 `Partner::rebirth` usa el huevo de la caja si quedan vidas; sin ellas solo si `life.rebirth.random_egg_without_lives`
 es `false` (en el original es `true`: el huevo sale al azar). La opción «Elegir el huevo al perder las vidas»
-lo apaga ([game.md](../apps/game.md#rarezas-como-opciones)).
+lo apaga ([game.md](../apps/game.md#opciones-de-reglas)).
 
 ## Rarezas
 
-Cada rareza de la ficha que el juego nota va detrás de una bandera de `quirks:` (todas a `true` en `original`):
+Los bugs del original se corrigen sin bandera (issue #470; el original es solo una referencia mínima). Una rareza queda
+por diseño detrás de una bandera de `quirks:`:
 
 | Bandera | Rareza |
 |---|---|
-| `sleeping_hungry_keeps_weight` | Dormir con hambre no baja el peso |
-| `sleep_adds_default_hours_to_evolution` | Dormir suma las horas de sueño del patrón al contador de evolución |
-| `sickness_chance_wraps` | La probabilidad de enfermar vive en un byte y un negativo da casi el 100 % |
-| `young_sleep_without_variation` | El horario del bebé no varía (`randomLimit(1)`) |
-| `battle_midnight_skips_age` | Un combate que cruza la medianoche no suma edad |
-| `toilet_doubles_poop_interval` | Tras el baño o una caca en el suelo el aviso tarda el doble |
-| `food_clears_training_boost` | Cualquier comida borra el bonus de entrenamiento |
-| `skipped_hunger_window_counts_twice` | Saltar horas cuenta el error de la ventana de hambre dos veces |
-| `skipped_hours_add_sickness_tries` | Saltar horas enfermo suma intentos de enfermar |
-| `skipped_hours_unhappiness_only_at_midnight` | Saltar horas solo resta vida por infelicidad a medianoche y con grupos de 4 horas; `false` la resta por cada múltiplo de 4 horas cruzado |
-| `wake_searches_from_last_meal` | Al despertar busca la comida siguiente desde la última que fijó antes de dormir y se salta las anteriores; `false` busca desde la hora de despertar |
-| `training.quirks.brain_training_uses_mp_aptitude` | La inteligencia usa el multiplicador del MP |
+| `toilet_doubles_poop_interval` | Tras el baño o una caca en el suelo el aviso tarda el doble (solo la versión americana; la japonesa espera el intervalo una vez) |
+
+Bugs corregidos de la ficha de cuidados:
+
+| Bug del original | dwe |
+|---|---|
+| `handleSleeping` quita el hambre antes de mirarla: dormir con hambre nunca baja el peso | Mira el hambre primero: dormir con hambre resta `sleep.hungry_weight_loss` |
+| `handleSleeping` suma las horas de sueño del patrón al contador de evolución, duerma lo que duerma | Suma las horas dormidas de verdad |
+| `tickSicknessMechanics` guarda la probabilidad en un byte: una negativa da la vuelta y siempre acierta | Una probabilidad negativa es 0 |
+| `setSleepTimes` tira `randomLimit(1)`, siempre 0: el horario del bebé nunca varía | Tira 0 o 1 hora más (`young_awake_variation_hours`) |
+| `advanceBattleTime`: un combate que cruza la medianoche no suma edad, y la hora que acaba no suma hora de evolución | Suma el día de edad y la hora de evolución |
+| `handleFood` siempre fija el bonus de entrenamiento: cualquier comida borra el que había | Solo una comida con bonus lo fija |
+| `skipHours`, los combates y el entrenamiento cuentan el error de la ventana de hambre y luego `tickHungerMechanics` lo cuenta otra vez | Se cuenta una vez, al cerrarse la ventana |
+| `skipHours` y `advanceBattleTime` suman intentos de enfermar por cada hora enfermo | Solo suben las horas enfermo |
+| `skipHours` mira `(HOUR + hours % 4) == 0`: la vida por infelicidad solo baja a medianoche | Una vez por cada múltiplo de 4 horas cruzado |
+| El `setFoodTimer` americano busca la comida siguiente desde la fijada antes de dormir y se salta las anteriores | Busca desde la hora de despertar, como la versión japonesa |
+| `TRN_awardBrainsTrainingGains` pide el multiplicador del MP: la inteligencia usa la aptitud, la mejora del gimnasio y la práctica del MP | La inteligencia usa su propia aptitud |
 
 Dos rarezas no tienen bandera: el contador muerto `subTiredness`, porque nada lo sube, y el año de 31 días del
 entrenamiento, que se queda como hueco conocido sin bandera (decisión del responsable de diseño, 2026-10-20; ver la
@@ -142,7 +148,7 @@ tabla).
 
 ## Paridad con el original
 
-Igual: hace lo mismo que el decomp. Desviación aprobada: distinto a propósito. Hueco: falta.
+Igual: hace lo mismo que el decomp. Corregido: un bug del original que dwe arregla. Desviación aprobada: distinto a propósito. Hueco: falta.
 
 | Regla | Decomp | Nuestro | Test | Estado |
 |---|---|---|---|---|
@@ -151,17 +157,17 @@ Igual: hace lo mismo que el decomp. Desviación aprobada: distinto a propósito.
 | Orden de las reglas por fotograma | `partner_impl.c: tickConditions` | `Partner::stepCare` | `simulation_tests`: three days at once | Igual |
 | Las reglas de cuidado y el baño solo corren en el estado normal del compañero, no en una escena de cuidado (comer, baño, montón); el reloj sigue | `partner.c: partnerTickNormal` (`PARTNER_STATE` 1 llama a `tickConditions` y `tickPoopingMechanic`) | `CareContext::partnerNormal` (la sesión lo quita con `Field::heldForCare`) | `hunger_tests`: care scene; `toilet_tests`: the urge runs only in the normal state... | Igual: comprobado contra el decomp (2026-11-01): el margen de las ganas no corre en una escena de cuidado ni con el jugador retenido, aunque ya esté en −1 |
 | Horario de comida | `partner_impl.c: setFoodTimer` | `setFoodTimer`, `nextAdultMealHour` | `hunger_tests`: meal hours, baby every 2 | Igual |
-| Comida al despertar: busca desde la última que fijó, sin día, y puede saltarse comidas | `partner_impl.c: handleSleeping`, `setFoodTimer` (rama de la versión americana) | `wakeUp` → `setFoodTimer` (`care.quirks.wake_searches_from_last_meal`) | `waking searches the next meal from the one set before sleeping ...` | Igual (rareza con bandera) |
+| Comida al despertar: busca desde la última que fijó, sin día, y puede saltarse comidas | `partner_impl.c: handleSleeping`, `setFoodTimer` (rama de la versión americana) | `wakeUp` → `setFoodTimer` | `waking searches the next meal from the wake hour` | Corregido: la rama americana se salta comidas; dwe busca desde la hora de despertar, como la versión japonesa |
 | Ventana de hambre y error de cuidado | `partner_impl.c: tickHungerMechanics` | `tickHunger`, `closeHungerWindow` | `hunger_tests`: unfed window | Igual |
 | Energía y peso sin energía | `partner_impl.c: tickHungerMechanics` | `tickHunger` | `hunger_tests`: energy falls | Igual |
 | Cansancio adelanta el hambre | `partner_impl.c: tickTirednessMechanics` | `tickTiredness`, `tickHunger` | `hunger_tests`: long tiredness | Igual |
-| Comer: alimentado, sobrealimentado, favorita, tope | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Igual |
+| Comer: alimentado, sobrealimentado, favorita, tope | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Corregido: `handleFood` borra el bonus de entrenamiento con cualquier comida; dwe solo lo fija con una comida que lo tenga |
 | Celebra al comer con hambre si come bastante o su favorita (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` | `answerHunger` → `EventKind::Cheered`; `FeedScene::cheer` | `hunger_tests`: a hungry partner cheers... | Igual |
 | Rechazo de objetos; la marca de favorita dura un ofrecimiento; el chequeo de disciplina sigue al de la favorita | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal` | `hunger_tests`, `mood_tests` | Igual |
-| Horario de sueño | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Igual |
+| Horario de sueño | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Corregido: el horario del bebé del original nunca varía (`randomLimit(1)`); dwe suma 0 o 1 hora |
 | El cansancio adelanta el sueño | `partner_impl.c: tickSleepMechanics` | `tickSleep`, `cutAwakeTime` | `sleep_tests`: cut of 10 minutes | Igual |
 | Penalización con sueño, sueño perdido | `partner_impl.c: tickSleepMechanics` | `tickSleep`, `missSleep` | `sleep_tests`: sleepy adult, misses its sleep | Igual |
-| Dormir y recuperación | `partner_impl.c: handleSleeping`, `sleepRegen` | `sleep`, `regenerateWhileAsleep`, `wakeUp` | `sleep_tests` | Igual |
+| Dormir y recuperación | `partner_impl.c: handleSleeping`, `sleepRegen` | `sleep`, `regenerateWhileAsleep`, `wakeUp` | `sleep_tests` | Corregido: el original nunca baja el peso al dormir con hambre y suma las horas del patrón a la evolución; dwe mira el hambre primero y suma las horas dormidas |
 | Hora protegida | `partner_impl.c: setImmortalHour`, `tickDeathCondition` | `inProtectedHour` | `life_tests`: death waits | Igual |
 | Baño: aviso, margen, en el suelo | `partner_impl.c: tickPoopingMechanic`, `handleWildPoop`; `partner.c: tickWildPoop` | `tickPoop`, `poopOnGround`; con `CareContext::fieldScenes`, `wildPoopDue`, `leaveWildPile` y `finishWildPoop` para la escena del campo | `toilet_tests` | Igual |
 | Baño y orinal portátil | `partner_impl.c: handleToilet`; `item.c: handlePortaPotty` | `useToilet`, `usePortableToilet` | `toilet_tests` | Igual |
@@ -171,7 +177,7 @@ Igual: hace lo mismo que el decomp. Desviación aprobada: distinto a propósito.
 | Comer caca | `partner_impl.c: handleEatingPoop` | `eatPoop` | `toilet_tests`, `health_tests` | Igual |
 | Barra de virus | `partner_impl.c: tickConditions` | `tickVirusBar` | `toilet_tests`: sixteenth pile | Igual |
 | Copia de la forma virus: forma y stats | `partner_impl.c: tickConditions` (`sukaBackup*`); variable de guion `PSTAT_SUKAMON_BACKUP_DIGIMON` | `PartnerState::virusBackup` (`VirusBackup`), versión 2 del estado | `toilet_tests`: sixteenth pile; `state_yaml_tests`: version 1 | Igual (2026-10-20): la forma se guarda con el partner y no en una variable de guion; las partidas de la versión 1 la cargan vacía |
-| Enfermar por no dormir, por zona, por herida | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `OriginalSicknessRoll` | `health_tests` | Igual |
+| Enfermar por no dormir, por zona, por herida | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `OriginalSicknessRoll` | `health_tests` | Corregido: la probabilidad en un byte del original convierte una negativa en acierto; dwe la toma como 0 |
 | Enfermedad sin tratar: vida | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `loseLife` | `health_tests`: twelve hours sick | Igual |
 | Comida que enferma | `item.c: handleItemSickness` | `rollFoodSickness` | `health_tests`: a food | Igual |
 | Venda y medicina | `item.c: handleStatusItems`, `handleMedicineHealing` | `cure` | `health_tests`: cures | Igual |
@@ -184,11 +190,11 @@ Igual: hace lo mismo que el decomp. Desviación aprobada: distinto a propósito.
 | Vida por infelicidad | `partner_impl.c: tickConditions` | `tickUnhappyLifetime`, `loseUnhappyLifetime` | `life_tests`: unhappy | Igual |
 | Muerte natural | `partner_impl.c: tickDeathCondition` | `tickDeath`: espera al tamer libre (`tamerIdle`) y a que no corra ningún guion (`scriptIdle`); la vida que quita una enfermedad sin tratar, también | `life_tests`: natural death, death waits | Igual |
 | Renacer y herencia | `evolution.c: reincarnatePartner`; `partner_impl.c: initializeReincarnatedPartner`; `dooa.c` | `rebirth`, `OriginalRebirthChoice` | `life_tests`: rebirth | Igual |
-| Combate: tiempo, comida y caca | `tamer.c: advanceBattleTime` | `passBattleTime` (los pasos de caca salen de `toilet.poop_step_minutes`) | `a battle's minutes bring the meal closer ...`, `a battle across midnight ...` | Igual |
+| Combate: tiempo, comida y caca | `tamer.c: advanceBattleTime` | `passBattleTime` (los pasos de caca salen de `toilet.poop_step_minutes`) | `a battle's minutes bring the meal closer ...`, `a battle across midnight ...` | Corregido: el original no suma edad a medianoche ni hora de evolución; dwe suma las dos |
 | Combate que ya resolvió `packages/game/battle`: sus números y la cuenta horaria si acaba una hora | `tamer.c: startBattle`, `advanceBattleTime` | `applyBattle` (`BattleConsequences`), `passBattleTime` | `a battle the battle system settled ...`, `a settled battle that ends an hour ...` | Igual |
-| Saltar horas | `partner_impl.c: skipHours` | `skipHours` | `activity_tests`: rest | Igual |
-| Infelicidad al saltar horas | `partner_impl.c: skipHours` | `unhappyChecksWhileSkipping`, `care.quirks.skipped_hours_unhappiness_only_at_midnight` | `activity_tests`: rest, only at midnight | Igual (2026-10-20): la rareza queda por defecto; `false` resta por cada múltiplo de 4 horas cruzado |
-| Multiplicador de entrenamiento | `trn_reward.c: TRN_calculateTrainingMultiplier` | `OriginalGainFormula` | `training_tests` | Igual |
+| Saltar horas | `partner_impl.c: skipHours` | `skipHours` | `activity_tests`: rest | Corregido: el original cuenta la ventana de hambre dos veces y suma intentos de enfermar; dwe la cuenta una vez y suma horas enfermo |
+| Infelicidad al saltar horas | `partner_impl.c: skipHours` | `unhappyChecksWhileSkipping` | `activity_tests`: rest, once per four-hour mark | Corregido: el original solo resta a medianoche; dwe resta por cada múltiplo de 4 horas cruzado |
+| Multiplicador de entrenamiento | `trn_reward.c: TRN_calculateTrainingMultiplier` | `OriginalGainFormula` | `training_tests` | Corregido: el original da a la inteligencia el multiplicador del MP; dwe usa la aptitud de inteligencia |
 | Ganancias y cansado del todo | `trn_reward.c: TRN_award*TrainingGains` | `OriginalGainFormula` | `training_tests` | Igual |
 | Tope de cada ganancia: 999 | `trn_reward.c: TRN_award*TrainingGains` (solo la primera ganancia de la sesión); sin tope por ganancia en `item.c: handleFood`, `evl.c: EVL_applyEvolution` y `partner_impl.c: setReincarnateStats` | `addStatGains`, `care.limits.stat_gain_max` | `stat_gain_tests` | Desviación aprobada (2026-10-20): toda ganancia se queda en 999, también la de un objeto (un objeto de +1000 HP da +999), la media de la evolución (sube 999 como mucho) y la herencia; los dos efectos se aceptan |
 | Tope de cada stat: 9999 y 999 | `item.c: addWithLimit`; `evl.c: EVL_clampBaseStats` | `addStatGains`, `care.limits` | `training_tests`: stop at 9999 | Igual |

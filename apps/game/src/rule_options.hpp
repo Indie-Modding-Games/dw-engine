@@ -16,24 +16,21 @@
 namespace dwe::app {
 
 // The options of the options page that change the game's rules (docs/modules/apps/game.md,
-// «Difficulty» and «Quirks as options»), engine improvements off by default: each one changes
+// «Difficulty» and «Rule options»), engine improvements off by default: each one changes
 // values of the running game's ruleset, as the tuning panel does, so the systems read them as any
 // other rule.
 
 // The difficulty (a UI setting and the options' command with the same name): normal, the
-// original's, changes nothing; easy takes the changes of the ruleset's difficulty section
+// original's, changes nothing; easy and hard take the changes of the ruleset's difficulty section
 // (rules/<id>/difficulty.yaml), so a mod tunes it.
 inline constexpr std::string_view DifficultySetting = "difficulty";
 inline constexpr std::string_view DifficultyNormal = "normal";
 inline constexpr std::string_view DifficultyEasy = "easy";
+inline constexpr std::string_view DifficultyHard = "hard";
 inline constexpr std::string_view DifficultySection = "difficulty";
-// The original's quirks the player may turn off (true or false; on turns the quirk off).
-inline constexpr std::string_view FairSicknessChanceSetting = "fair_sickness_chance";
-inline constexpr std::string_view FairEvolutionAverageSetting = "fair_evolution_average";
-inline constexpr std::string_view FairMoveForgettingSetting = "fair_move_forgetting";
-inline constexpr std::string_view FairCardStockSetting = "fair_card_stock";
 // An improvement of the original's rules the player may turn on (true or false).
 inline constexpr std::string_view ChooseEggAfterLivesLostSetting = "choose_egg_after_lives_lost";
+inline constexpr std::string_view RandomEligibleEvolutionSetting = "random_eligible_evolution";
 
 // The roaming rares' chance (session::StoryAdapter::setRoamingRareChance): how often a map
 // entry's roll places a roaming rare, with the original's single draw. percent_10 is the default;
@@ -57,16 +54,10 @@ struct RuleChange {
 // What the player chose of the options that change the rules.
 struct RuleChoices {
   std::string difficulty{DifficultyNormal};
-  // care.quirks.sickness_chance_wraps off: a negative sickness chance is none, not nearly all.
-  bool fairSicknessChance = false;
-  // evolution.quirks.selection_average_carries_over off: each candidate's average is its own.
-  bool fairEvolutionAverage = false;
-  // partner_moves.quirks.forget_mask_16_bits off: forgetting a move clears only that move.
-  bool fairMoveForgetting = false;
-  // card_shop.quirks.stock_repeats off: the card shop's daily stock never shows a card twice.
-  bool fairCardStock = false;
   // life.rebirth.random_egg_without_lives off: the egg box opens after losing all lives too.
   bool chooseEggAfterLivesLost = false;
+  // evolution.selection random_eligible: a draw among every qualifying target.
+  bool randomEligibleEvolution = false;
 
   friend bool operator==(const RuleChoices&, const RuleChoices&) = default;
 };
@@ -77,7 +68,7 @@ struct RuleChoices {
 core::Result<std::vector<RuleChange>> difficultyChanges(const ruleset::Ruleset& rules,
                                                         std::string_view level);
 
-// Every change the choices make on the ruleset: the quirks', then the difficulty's.
+// Every change the choices make on the ruleset: the rule options', then the difficulty's.
 core::Result<std::vector<RuleChange>> ruleChanges(const ruleset::Ruleset& rules,
                                                   const RuleChoices& choices);
 

@@ -34,8 +34,9 @@ public:
   // Queues each damage over the partner, whose feet show at `feet` now (nothing when off the
   // camera). The frame a number is added draws it.
   void add(std::span<const std::int32_t> damage, std::optional<screens::WindowFraction> feet);
-  // One field tick of `seconds`: every number moves on once each field frame.
-  void tick(double seconds);
+  // One field tick of `seconds`: every number moves on once each field frame. With `smooth`
+  // (smooth motion) they are drawn between their last two frames, one frame behind.
+  void tick(double seconds, bool smooth = false);
   // Takes every number away (a battle or another screen replaces the field).
   void clear();
 

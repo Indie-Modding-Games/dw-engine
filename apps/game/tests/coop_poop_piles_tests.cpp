@@ -68,6 +68,9 @@ struct PileGame {
   void eat(Tile tile) {
     share.eat = {.state = EatState::Asked, .mapId = mapId, .tile = tile, .number = 0, .size = 0};
   }
+  void scoop(Tile tile) {
+    share.scoop = {.state = EatState::Asked, .mapId = mapId, .tile = tile, .number = 0, .size = 0};
+  }
   [[nodiscard]] bool shows(Tile tile) const { return piles.at(mapId, tile).has_value(); }
   [[nodiscard]] std::size_t count(const std::string& map) const { return piles.onMap(map).size(); }
 };
@@ -201,6 +204,30 @@ TEST_CASE("two partners eat one pile at once: the first eats it, the other gets 
   session.ticks(2);
   CHECK(session.games[0].share.eat.state == EatState::Refused);
   CHECK_FALSE(session.games[0].shows(pile));
+}
+
+TEST_CASE("two players scoop one pile at once: the host grants the first, refuses the other") {
+  PileRoom session;
+  const Tile pile{.x = 7, .y = 3};
+  session.games[0].leave(pile, 10);
+  session.ticks(2);
+  REQUIRE(session.games[1].shows(pile));
+  session.games[1].scoop(pile);
+  session.games[0].scoop(pile);
+  session.ticks(2);
+  CHECK(session.games[0].share.scoop.state == EatState::Granted);
+  CHECK(session.games[1].share.scoop.state == EatState::Refused);
+  CHECK_FALSE(session.hostGame.shows(pile));
+  CHECK_FALSE(session.games[1].shows(pile));
+
+  // The host scoops first (its game is the world): the guest's scoop finds the pile gone.
+  session.hostGame.piles.placeAt("room", pile, 6, session.hostGame.random);
+  session.tick();
+  session.games[1].scoop(pile);
+  REQUIRE(session.hostGame.piles.remove("room", pile) == 6);
+  session.ticks(2);
+  CHECK(session.games[1].share.scoop.state == EatState::Refused);
+  CHECK(session.games[0].share.eat.state == EatState::None);
 }
 
 TEST_CASE("a guest's pile ask sent twice is taken once") {

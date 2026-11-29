@@ -62,10 +62,10 @@ core::Result<ApiValue> giveItem(const StoryGameContext& context, std::int64_t it
   }
   const game::inventory::AddResult added = (*bag)->add(*handle, amountOf(amount));
   // script_interp.c:1108: trigger 0 says the bag did not take them.
-  core::logDebug("[port:story] give_item (script_interp.c:1106): item {} x{}: added {}, lost {}, "
-                 "refused {}; trigger 0 {}",
-                 item, amount, added.added, added.lost, added.refused,
-                 added.taken() ? "cleared" : "set");
+  core::logDebug(
+      "[port:story] give_item (script_interp.c:1106): item {} x{}: added {}, refused {}; "
+      "trigger 0 {}",
+      item, amount, added.added, added.refused, added.taken() ? "cleared" : "set");
   return done(context.setTrigger(0, !added.taken()));
 }
 

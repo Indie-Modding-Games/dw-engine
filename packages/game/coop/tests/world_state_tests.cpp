@@ -109,6 +109,9 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
   const PileAsk eat{
       .ask = 3, .action = PileAction::Eat, .mapId = "START", .x = 5, .y = 7, .size = 0};
   CHECK(roundTrip(eat) == eat);
+  const PileAsk scoop{
+      .ask = 4, .action = PileAction::Scoop, .mapId = "START", .x = 5, .y = 7, .size = 0};
+  CHECK(roundTrip(scoop) == scoop);
   CHECK(roundTrip(PileAnswer{.ask = 3, .granted = true, .size = 12}) ==
         PileAnswer{.ask = 3, .granted = true, .size = 12});
   CHECK(roundTrip(PileAnswer{.ask = 4, .granted = false, .size = 0}) ==

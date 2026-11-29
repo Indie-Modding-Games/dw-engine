@@ -46,7 +46,7 @@ class Game(unittest.TestCase):
         text = self.text()
         for part in ("zlib licence text", "The FreeType Project LICENSE", "mesa text", "lavapipe/mesa",
                      "Portions of this software are copyright", "vulkan-loader:\nNo NOTICE file upstream.",
-                     "Apache License 2.0 (the full text)"):
+                     "Apache License 2.0 (the full text)", "dw1horizon", "felixcarmona"):
             self.assertIn(part, text)
 
     def test_mpl_components_say_where_their_source_is(self):
@@ -66,7 +66,7 @@ class Game(unittest.TestCase):
         self.write("a.txt", MIT)
         self.write("b.txt", MIT.replace("\n\n", "\n \n"))
         self.assertEqual(self.run_game(), 0)
-        self.assertEqual(self.text().count("Permission is hereby granted"), 1)
+        self.assertEqual(self.text().count("Copyright (c) 2020 Someone"), 1)
         self.assertIn("a, b\n", self.text())
 
     def test_check(self):

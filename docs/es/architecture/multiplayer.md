@@ -300,6 +300,11 @@ Todos esos efectos ocurren solo cuando los confirma la simulación del host. El 
 de secuencia, demasiado antiguos o con valores fuera de rango; tras pérdida sostenida el controlador remoto vuelve a
 entrada neutral. No se envía `OwnPose` ni `PoseFix` en esta versión.
 
+**Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
+él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
+privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPC, con los enemigos y con
+las paredes (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+
 ### 5.3 Unirse a una partida
 
 1. El host abre sala: código de 4 letras por el Worker de señalización, igual que el versus.
@@ -366,7 +371,18 @@ una sesión nueva con otro identificador; no se reenvían acciones pendientes de
 
 El reloj de juego de la instantánea nunca se hizo: el reloj del mundo llega a los invitados con `WorldClock` (`0xC0`), y
 quién entrena con `TrainingStatus` (`0xC1`), ambos desde el protocolo 11
-([entrenar en un mundo compartido](coop-training.md), #365).
+([entrenar en un mundo compartido](coop-training.md), #365). Desde el protocolo 17 cada curso pasa por la tabla de
+sesiones del anfitrión: `TrainingAsk`, `TrainingAnswer`, `TrainingReport` y `TrainingTable` (`0xC8`-`0xCB`,
+[sesiones robustas](coop-training.md), #460). La etiqueta **Entrenando** lee esa tabla.
+
+El clima también es el del anfitrión (#455, protocolo 17). El clima del campo es una función pura de una semilla, la zona
+y la hora del juego, con el peso de las estaciones cuando esa opción está activa. La copia del mundo del anfitrión que
+juega el invitado trae la semilla, pero cada juego tiraba con su propia opción de estaciones, así que uno podía ver lluvia
+y el otro sol. Ahora `WorldClock` lleva la tirada del anfitrión: su semilla de clima y si sus estaciones pesan en las
+tiradas. El campo de un invitado tira esa en cada mapa que pisa, el del anfitrión u otro, así que los dos ven la misma
+lluvia, nieve, niebla o cielo despejado y los mismos cambios a la misma hora. Un invitado que entra tarde o vuelve la oye
+con su primer reloj, y un cambio en el anfitrión se dice al momento. Si el clima y los colores de las estaciones se ven o
+no sigue siendo una opción de cada jugador.
 
 ### 5.6 Guardado en cooperativo
 
@@ -388,6 +404,11 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
   nada puede tomar como propia una ranura del disco del invitado. El guardar y el salir del menú de pausa dicen qué
   pasa, y un aviso lo dice al empezar la partida (`online.coop.guest_not_saved`, `save.coop_guest`,
   `save.coop_guest_quit_confirm`).
+- **La página del jugador del invitado es la suya (#463).** La copia también conserva el nombre del domador, el tiempo
+  de juego y el historial del domador del invitado (la sección `tamer`: nivel, criados, méritos) y sus propios triggers
+  de la página del jugador (medallas, objetos clave, especies criadas), así que la página del jugador y la ficha del
+  compañero muestran los del invitado, nunca los del anfitrión. Esos triggers son locales (§5.8), así que el mundo del
+  anfitrión nunca los pisa. Siguen fuera de lo que vuelve a casa (abajo).
 - **El invitado se lleva a casa su propio progreso (decisión 4, fase C4).** Esas cuatro secciones vuelven a la ranura de
   la que el invitado trajo su guardado; el resto de esa ranura queda exactamente como estaba en disco.
 - **Rige la variante del anfitrión.** La copia conserva el modo de juego del anfitrión, así que un invitado juega la
@@ -397,7 +418,10 @@ El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de nin
   variante de su partida admite todo lo que puede dar la del anfitrión (Modo Folder desde un mundo de Clásico Mejorado,
   `game::modes::takesProgressFrom`, `online.coop.guest_other_variant`); si no, nada vuelve y la partida queda como
   estaba (`online.coop.guest_other_variant_kept`), así que una partida de Clásico Mejorado nunca recibe lo que hicieron
-  las reglas del Modo Folder.
+  las reglas del Modo Folder. La elección del huevo tras la última vida es del invitado: sigue la variante de su partida
+  y su propia opción, así que el jugador cuyo compañero muere elige su Digitama como en su propia partida (#451).
+  Mientras la caja espera la elección, los combates de los demás en ese mapa siguen; las escenas de muerte y de
+  renacimiento todavía los retienen.
 
 **Qué vuelve a casa y qué nunca.**
 
@@ -548,6 +572,12 @@ allí en las instantáneas del anfitrión. Un invitado que no manda compañero l
 antes. Un compañero a más de 2000 unidades de su jugador no se dibuja allí. Un clip que un script ya no reproduce no
 deja nada: el cuerpo vuelve al clip de su movimiento en todas las máquinas.
 
+**Lo que reproducen las escenas propias de la partida (#456).** Comer, una felicitación o una regañina, el retrete, el
+sueño, un objeto usado en el compañero y las poses de la pesca no son scripts: las escenas de la partida mantienen esos
+clips en su jugador y su compañero. El mismo `action` de las instantáneas y los estados del invitado los lleva también
+(el clip de un script va primero), con cuántas veces arrancó cada uno, para que los demás jugadores los vean como su
+dueño. Sin cambio de protocolo.
+
 **Los NPC del mapa (#419).** Antes cada partida movía sus NPC del mapa por su cuenta, así que uno salvaje estaba,
 perseguía y se iba distinto en cada pantalla. Desde el protocolo 14 las instantáneas del anfitrión listan también los
 NPC de su mapa, con id `0x100` más el hueco, después de los jugadores (ninguno si no caben en un datagrama). En un
@@ -606,7 +636,7 @@ el resultado.
 | El trabajo de la tienda del cañón: los clientes atendidos, la cuenta y su medidor, el resultado de cada turno, la frase de la mitad (#423) | variables de historia y un trigger (`player_own_variables`, `player_own_triggers`), la cuenta y el regateo | local: cada jugador hace su propio trabajo; que un jugador abra la tienda nunca mueve el medidor del otro | nunca se envían |
 | Lo que un script pasa a las rutinas del motor justo antes de llamarlas: un objeto del mapa y su animación, el personaje y la cara de una burbuja de humor, el mapa y la entrada del pájaro (variables 247 y 248); la tirada de trabajo en 110 (las puertas de la Mansión de juguetes la tiran al entrar al mapa, scripts 142 a 144) | variables de historia (`player_own_variables`) | local: ningún script las vuelve a leer, así que la llamada de otro jugador nunca las cambia bajo un script en marcha | nunca se envían |
 | La bolsa, los bits, el compañero y sus cuidados, los menús, los diálogos en pantalla, la cámara | sistemas de la sesión | local | nunca se envían (batallas: §6.1) |
-| Las cacas que los compañeros dejan en el campo | el `poop_piles` del anfitrión, el de cada mapa | compartida: cada partida muestra las cacas del anfitrión del mapa en el que está, la que deja cualquier compañero se ve en todas las partidas de ese mapa, y una caca se come una sola vez; lo que dejar o comerse una hace al compañero y a sus estadísticas sigue siendo de su jugador | `PoopPiles` del anfitrión; la caca que deja o se come el compañero de un invitado es un `PileAsk`, y comerse una se responde con `PileAnswer` |
+| Las cacas que los compañeros dejan en el campo | el `poop_piles` del anfitrión, el de cada mapa | compartida: cada partida muestra las cacas del anfitrión del mapa en el que está, la que deja cualquier compañero se ve en todas las partidas de ese mapa, y una caca se come o se recoge una sola vez (el anfitrión concede cada recogida, así dos jugadores nunca se llevan la misma; la puntuación, la bolsita y los logros son de cada jugador); lo que dejar o comerse una hace al compañero y a sus estadísticas sigue siendo de su jugador | `PoopPiles` del anfitrión; la caca que deja o se come el compañero de un invitado es un `PileAsk`, y comerse una se responde con `PileAnswer` |
 
 Los hechos locales salen de las reglas de la historia (`StoryAdapter::playerOwnTrigger` y `playerOwnVariable`): un
 ruleset que mueve la congelación o el encarar a otro número los mueve también.
@@ -695,8 +725,8 @@ vuelven a casa su compañero y su bolsa (§5.6).
 | `0x94` | `ItemClaim` | fiable | cliente → anfitrión | El número de reclamación del invitado, cofre u objeto del suelo, el trigger del cofre o la ranura y el id del objeto, el mapa. |
 | `0x95` | `ClaimAnswer` | fiable | anfitrión → cliente | El número de reclamación y si se concedió. |
 | `0x96` | `PoopPiles` | fiable | anfitrión → cliente | Un mapa, si reinicia las cacas del invitado (versión 15 del protocolo), y cada caca en él: casilla y tamaño. |
-| `0x97` | `PileAsk` | fiable | cliente → anfitrión | El número de petición del invitado, dejada o comida, el mapa, la casilla, y el tamaño de una caca dejada (versión 15 del protocolo). |
-| `0x98` | `PileAnswer` | fiable | anfitrión → cliente | El número de petición, si se concedió comerla, y el tamaño de la caca (versión 15 del protocolo). |
+| `0x97` | `PileAsk` | fiable | cliente → anfitrión | El número de petición del invitado, dejada o comida o (versión 17 del protocolo) recogida con la limpieza de cacas, el mapa, la casilla, y el tamaño de una caca dejada (versión 15 del protocolo). |
+| `0x98` | `PileAnswer` | fiable | anfitrión → cliente | El número de petición, si se concedió comerla o (versión 17 del protocolo) recogerla, y el tamaño de la caca (versión 15 del protocolo). |
 
 **Cambios del mundo al momento.** La sección de cabecera de un mapa decide al cargarlo qué personajes están en él, a
 partir de los triggers y variables de la historia (un personaje reclutado ya no está, su ayudante ocupa su lugar, un
@@ -832,6 +862,11 @@ así nadie que comparta nombre por casualidad (el «Jugador» por defecto) toma 
 viejo sigue abierto (el anfitrión aún no notó la caída) recupera su plaza con su clave, y el enlace viejo se cierra. Pasada la ventana es un jugador nuevo. El id de un
 invitado que se fue queda reservado durante la ventana, así un jugador tardío nunca lo toma.
 
+**Cuenta de plazas.** El servidor de señalización guarda la plaza de una pareja que dijo `done` solo hasta que el
+anfitrión vuelve a decir cuántos invitados tiene, o durante 30 s (su enlace de juego aún puede fallar). El anfitrión la
+dice otra vez cada vez que termina una de sus plazas, haya entrado o no un invitado, y una cuenta dicha mientras el
+socket de su plaza en espera aún conecta sale cuando se abre, así una vuelta fallida ya no deja la sala «llena».
+
 **Dónde aparecen.** Un invitado que entra o vuelve aparece en el sitio libre más cercano alrededor del anfitrión
 (`Field::addPlayerNearHost`: anillo a anillo, lejos de las paredes, de la pareja del anfitrión, de los NPC y de los
 demás jugadores y sus compañeros), la misma búsqueda que usa un cambio de mapa para poner a todos junto al anfitrión,
@@ -961,13 +996,18 @@ Los mensajes del combate (el enlace de cada invitado lleva los suyos):
 
 | Tipo | Nombre | Canal | Dirección | Contenido |
 |---|---|---|---|---|
-| `0x64` | `BattleAsk` | fiable | cliente → anfitrión | El número de petición del invitado, el mapa, las ranuras NPC de los enemigos, las marcas de combate fijo y predefinido, y el luchador de su compañero. |
-| `0x65` | `BattleBegin` | fiable | anfitrión → cliente | Número de combate, quien lo empezó, la petición que responde, mapa, ranuras NPC de los enemigos, la especie de cada luchador, combate fijo, los jugadores de los aliados, si es un combate Folder y (versión de protocolo 15) los ids de los cuatro movimientos equipados de cada luchador, vacíos los de los enemigos, que nombran las órdenes de los compañeros en el HUD del invitado. |
+| `0x64` | `BattleAsk` | fiable | cliente → anfitrión | El número de petición del invitado, el mapa, las ranuras NPC de los enemigos, las marcas de combate fijo y predefinido, y el luchador de su compañero, con (versión de protocolo 17) la postura con la que empieza un combate Folder. |
+| `0x65` | `BattleBegin` | fiable | anfitrión → cliente | Número de combate, quien lo empezó, la petición que responde, mapa, ranuras NPC de los enemigos, la especie de cada luchador, combate fijo, los jugadores de los aliados, si es un combate Folder y (versión de protocolo 15) los ids de los cuatro movimientos equipados de cada luchador, vacíos los de los enemigos, que nombran las órdenes de los compañeros en el HUD del invitado, y (versión de protocolo 17) el rival de un duelo amistoso, cuyo compañero es el único enemigo del que empieza. |
 | `0x67` | `BattleRefused` | fiable | anfitrión → cliente | El número de petición y por qué (ocupado, no está aquí, falló, un compañero renace). |
-| `0x68` | `BattleFrame` | no fiable | anfitrión → cliente | Número de combate y de frame, fase; del compañero propio del invitado (el que pelea, para un ayudante) su comando actual, la tira, la bolsa y (versión de protocolo 15) el progreso y la meta de su carga de remate y, en un combate Folder, su placa (orden activa con fase y progreso, compromiso, órdenes en espera con sus objetivos, objetivo, postura, barra de defensa y su capacidad, segundos de rotura, el aviso de la última orden); si se carga un remate; de cada luchador PV, PM, máximos, caído, segundos para revivir y (versión de protocolo 15) orden actual, postura, estado y si se ve su barra de PV; las figuras retenidas; los objetos lanzados; (versión de protocolo 15) cómo acabó el combate, cuando ya acabó. |
+| `0x68` | `BattleFrame` | no fiable | anfitrión → cliente | Número de combate y de frame, fase; del compañero propio del invitado (el que pelea, para un ayudante) su comando actual, la tira, la bolsa y (versión de protocolo 15) el progreso y la meta de su carga de remate y, en un combate Folder, su placa (orden activa con fase y progreso, compromiso, órdenes en espera con sus objetivos, objetivo, postura, barra de defensa y su capacidad, segundos de rotura, el aviso de la última orden); si se carga un remate; de cada luchador PV, PM, máximos, caído, segundos para revivir y (versión de protocolo 15) orden actual, postura, estado y si se ve su barra de PV y (versión de protocolo 16) si huyó; las figuras retenidas; los objetos lanzados; (versión de protocolo 15) cómo acabó el combate, cuando ya acabó. |
 | `0x69` | `BattleAction` | fiable | cliente → anfitrión | Un comando, una orden, una postura, un ánimo, el cierre de la caja final, o un objeto lanzado con el compañero al que vuela (luchador más uno, 0 para el propio o el que pelea). |
 | `0x6B` | `BattleEnd` | fiable | anfitrión → cliente | Resultado, los NPC que dejaron el mapa, bits y el botín del compañero de este invitado. |
-| `0x80` | `BattleOffer` | fiable | cliente → anfitrión | Si el compañero del invitado puede unirse a los combates del anfitrión, y como qué luchador; (versión de protocolo 15) si muere o espera a renacer. |
+| `0x80` | `BattleOffer` | fiable | cliente → anfitrión | Si el compañero del invitado puede unirse a los combates del anfitrión, y como qué luchador (con, desde la versión de protocolo 17, la postura con la que empieza un combate Folder); (versión de protocolo 15) si muere o espera a renacer. |
+| `0x81` | `DuelAsk` | fiable | cliente → anfitrión | (versión de protocolo 17, #458) El jugador al que este reta a un duelo amistoso. |
+| `0x82` | `DuelAnswer` | fiable | cliente → anfitrión | El número del duelo, si el retado acepta y, para un no que dio su juego solo, por qué (en combate, ocupado, dormido, renaciendo). |
+| `0x83` | `DuelCancel` | fiable | cliente → anfitrión | Quien reta retira su reto. |
+| `0x84` | `DuelState` | fiable | anfitrión → cliente | El número del duelo, sus dos jugadores, si está pedido o en combate y los segundos que quedan para responder. |
+| `0x85` | `DuelClosed` | fiable | anfitrión → cliente | El número del duelo, cómo acabó (ganado, empate, rechazado, caducado, retirado, se fue, falló, lejos, en combate, ocupado, dormido, renaciendo), el jugador del que trata (el ganador de uno ganado) y los dos jugadores. |
 
 ### 6.2 Intercambio de objetos (#360)
 

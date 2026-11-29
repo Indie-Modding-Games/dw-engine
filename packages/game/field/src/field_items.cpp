@@ -3,6 +3,7 @@
 #include <dwe/game/field/field_items.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <utility>
 
@@ -23,6 +24,14 @@ std::optional<std::size_t> freeSlot(std::vector<std::optional<T>>& slots, std::i
   }
   slots.emplace_back();
   return slots.size() - 1;
+}
+
+// A cell and the eight around it.
+constexpr std::array<glm::ivec2, 9> NeighbourOffsets{
+    {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {0, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}}};
+
+std::int32_t stepToward(std::int32_t from, std::int32_t to) {
+  return (from < to ? 1 : 0) - (from > to ? 1 : 0);
 }
 
 } // namespace
@@ -46,9 +55,32 @@ bool FieldItems::spawn(assets::ItemHandle item, assets::CollisionCell cell, floa
   return place({.item = item, .cell = cell, .position = position});
 }
 
+bool dropRoom(const assets::MapCollision& collision, assets::CollisionCell cell) {
+  return !collision.isBlocked({.column = cell.column - 1, .row = cell.row}) &&
+         !collision.isBlocked(cell) &&
+         !collision.isBlocked({.column = cell.column + 1, .row = cell.row});
+}
+
 std::optional<assets::CollisionCell> dropCell(const assets::MapCollision& collision,
-                                              glm::vec3 position) {
+                                              glm::vec3 position,
+                                              std::optional<assets::CollisionCell> player) {
   const assets::CollisionCell own = assets::collisionCellAt(position);
+  if (player) {
+    const auto roomNear = [&](glm::ivec2 by) {
+      return dropRoom(collision, {.column = own.column + by.x, .row = own.row + by.y});
+    };
+    const bool reachable =
+        !collision.isBlocked(own) && std::ranges::any_of(NeighbourOffsets, roomNear);
+    if (reachable) {
+      return own;
+    }
+    assets::CollisionCell cell = own;
+    while (cell != *player && !dropRoom(collision, cell)) {
+      cell.column += stepToward(cell.column, player->column);
+      cell.row += stepToward(cell.row, player->row);
+    }
+    return cell;
+  }
   if (!collision.isBlocked(own)) {
     return own;
   }
@@ -79,11 +111,12 @@ std::optional<assets::CollisionCell> dropCell(const assets::MapCollision& collis
 }
 
 bool FieldItems::drop(assets::ItemHandle item, glm::vec3 position,
-                      const assets::MapCollision& collision) {
+                      const assets::MapCollision& collision,
+                      std::optional<assets::CollisionCell> player) {
   // spawnDroppedItems lays the item on the ground (y 0) where the enemy stood.
   position.y = 0.0F;
   const assets::CollisionCell own = assets::collisionCellAt(position);
-  const std::optional<assets::CollisionCell> cell = dropCell(collision, position);
+  const std::optional<assets::CollisionCell> cell = dropCell(collision, position, player);
   if (cell && *cell != own) {
     core::logDebug(
         "[port:field_items] spawnDroppedItems (item.c:2403): ({}, {}) is a blocked cell; "

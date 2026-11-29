@@ -48,16 +48,21 @@ enum class BattleKind : std::uint8_t { Normal, Tournament, Arena, Versus };
 struct VersusSetup {
   // VS_DISCIPLINE[1], from the rival's registered record.
   std::int32_t rivalDiscipline = 0;
+  // A co-op friendly duel (docs/architecture/coop-combat.md, "Friendly duels"): both sides keep
+  // the normal menus with Run (Battle::concede), and the clock judges by the share of HP left.
+  bool duel = false;
 };
 
 // Another player's partner fighting beside the partner in a co-op battle
 // (docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`), its
-// care values, where its player stands and which player commands it.
+// care values, where its player stands, which player commands it and the stance it starts a Folder
+// battle in.
 struct AllySetup {
   Combatant partner;
   PartnerCondition condition;
   Point tamer;
   std::uint8_t owner = 0;
+  Stance startStance = Stance::Aggressive;
 };
 
 struct BattleSetup {
@@ -95,6 +100,8 @@ struct BattleSetup {
   std::vector<AllySetup> allies;
   // Classic or Folder (docs/architecture/folder-battle.md); a versus match is always Classic.
   BattleSystemId system = BattleSystemId::Classic;
+  // The stance the partner starts a Folder battle in (the player's battle_start_stance option).
+  Stance startStance = Stance::Aggressive;
   // A co-op battle's difficulty (docs/architecture/coop-difficulty.md): the enemies' HP, MP,
   // offense and finisher grow with the partners that fight (the starter's and the allies) and the
   // helpers. Off, or one partner and no helper: the original numbers.
@@ -249,6 +256,8 @@ public:
   // win (none: a draw) loses HP until its damage is less than the other's (or the same); nothing
   // outside a match.
   void runOutClock(std::optional<bool> partnerWins);
+  // A duel's side gives up (its Run): the other side wins at once.
+  void concede(FighterId side);
   // The tamer's bag (battle_tick.c: tamerTickBattle, inventory.c: addInventoryUI): it opens in a
   // battle with the tamer while the partner is not running away and no thrown item is on its way.
   // While it is open the partner takes no command; the battle goes on.
@@ -373,6 +382,8 @@ private:
   // finish running off or their countdown ends; it is over when the enemies are down with a
   // partner standing, or no partner is left. Whether it ended this frame.
   bool endCoop();
+  // Whether a battle without flee that no fighter can act in ended by HP this frame.
+  bool endStalemate(const BattleContext& context);
   // Scales the enemies for the partners that have not run off, keeping the fraction of HP and MP
   // each has (docs/architecture/coop-difficulty.md §4); their original stats stay in startStats,
   // which the rewards read.

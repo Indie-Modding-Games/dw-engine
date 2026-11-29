@@ -773,8 +773,14 @@ core::Result<void> StoryAdapter::reloadScripts() {
 
 core::Result<void> StoryAdapter::startNewGame(GameSession& session) {
   randomPort_->bind(session.random());
-  state_ = newGameState(session.partner().state().species);
+  const std::string& partner = session.partner().state().species;
+  state_ = newGameState(partner);
   extraRaised_.clear();
+  // A randomized starter numbered past the raised triggers is raised all the same.
+  if (const assets::DigimonRow* row = digimon_ ? digimon_->find(partner) : nullptr;
+      row != nullptr && !raisedTrigger(row->index)) {
+    extraRaised_.insert(row->index);
+  }
   shopTally_ = 0;
   core::logInfo("{}", formatMessage(messages::StoryNewGame, state_.triggersSet()));
   return {};
@@ -790,7 +796,7 @@ game::story::StoryState StoryAdapter::newGameState(std::string_view firstPartner
   if (!firstPartner.empty()) {
     const assets::DigimonRow* row = digimon_ ? digimon_->find(firstPartner) : nullptr;
     raised = row != nullptr ? raisedTrigger(row->index) : std::nullopt;
-    if (!raised) {
+    if (row == nullptr) {
       core::logWarning("{}", formatMessage(messages::StoryPartnerUnnumbered, firstPartner));
     }
   }

@@ -205,7 +205,8 @@ BattleRequest duelWithFoe() {
           .predefined = false,
           .visitor = std::nullopt,
           .allies = {},
-          .coopScaling = {}};
+          .coopScaling = {},
+          .duel = std::nullopt};
 }
 
 } // namespace
@@ -657,49 +658,7 @@ TEST_CASE("script_common.c lostAllLives: (10 - trainer level) * 2 percent of the
   CHECK(dwe::session::movesToForget(0, 0) == 0);
 }
 
-TEST_CASE("utils2.c unlearnMove: the 16-bit mask also clears the upper half of the move's word") {
-  using dwe::session::movesClearedBy;
-  const auto upperHalf = [](std::int32_t word) {
-    std::vector<std::int32_t> moves;
-    for (std::int32_t bit = 16; bit < 32; ++bit) {
-      moves.push_back((word * 32) + bit);
-    }
-    return moves;
-  };
-  std::vector<std::int32_t> expected{1};
-  std::ranges::copy(upperHalf(0), std::back_inserter(expected));
-  CHECK(movesClearedBy(1) == expected);
-  // A move of the upper half: its own bit is among them.
-  CHECK(movesClearedBy(20) == upperHalf(0));
-  // 0x30 clears 0x2C's bit, and itself only through the upper half.
-  expected = {0x2C};
-  std::ranges::copy(upperHalf(1), std::back_inserter(expected));
-  CHECK(movesClearedBy(0x30) == expected);
-  CHECK(movesClearedBy(0x37) == upperHalf(1));
-  // Without the quirk (partner_moves.quirks.forget_mask_16_bits false) only the move goes.
-  CHECK(movesClearedBy(1, false) == std::vector<std::int32_t>{1});
-  CHECK(movesClearedBy(0x30, false) == std::vector<std::int32_t>{0x30});
-  CHECK(movesClearedBy(0x37, false) == std::vector<std::int32_t>{0x37});
-}
-
-TEST_CASE("the original ruleset keeps unlearnMove's 16-bit mask, and another can fix it") {
-  const TestPacks packs;
-  Adapters adapters;
-  auto session = sessionWithBattle(packs, adapters);
-  REQUIRE(adapters.battle->finish(*session, victory()).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(1).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(22).has_value());
-  REQUIRE(session->rules()
-              .setValue("partner_moves", "quirks.forget_mask_16_bits", "false")
-              .has_value());
-  // The session reads changed rules on its next tick.
-  session->tick(0.0);
-  const std::vector<std::string> forgotten = adapters.battle->unlearnMoveNumber(*session, 1);
-  CHECK(forgotten == std::vector<std::string>{"shot"});
-  CHECK(dwe::session::knows(adapters.battle->moves(), "aqua_magic"));
-}
-
-TEST_CASE("utils2.c unlearnMove: the partner forgets the move, its place empties, others go too") {
+TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its place empties") {
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
@@ -712,9 +671,9 @@ TEST_CASE("utils2.c unlearnMove: the partner forgets the move, its place empties
   CHECK(std::ranges::contains(known, 22));
   CHECK(std::ranges::contains(known, 46));
   const std::vector<std::string> forgotten = adapters.battle->unlearnMoveNumber(*session, 1);
-  // shot's bit, and aqua_magic (22) through the mask's upper half.
-  CHECK(std::ranges::contains(forgotten, "shot"));
-  CHECK(std::ranges::contains(forgotten, "aqua_magic"));
+  // The original's 16-bit mask also cleared aqua_magic (22), in the word's upper half.
+  CHECK(forgotten == std::vector<std::string>{"shot"});
+  CHECK(dwe::session::knows(adapters.battle->moves(), "aqua_magic"));
   const PartnerMoves& moves = adapters.battle->moves();
   CHECK_FALSE(moves.equipped.at(1).has_value());
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
@@ -1184,4 +1143,37 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
   CHECK(state.partner().combatant.hp == 900);
   // Throws from the ally's player land on it.
   CHECK(battle->bagAvailableFor(state.allies.front().id));
+}
+
+TEST_CASE("a friendly duel: the other player's partner is the commanded rival, nothing at stake") {
+  using dwe::game::battle::Command;
+  using dwe::game::battle::RivalId;
+  const TestPacks packs;
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  dwe::session::VisitingPartner rival = adapters.battle->visitorOf(*session);
+  rival.hp = 700;
+  rival.condition.discipline = 33;
+  BattleRequest request = duelWithFoe();
+  request.enemies.clear();
+  request.recruitOnVictory.reset();
+  request.kind = BattleKind::Versus;
+  request.timeLimit = 90;
+  request.duel =
+      dwe::session::BattleDuel{.rival = rival, .position = {.x = 0, .z = 500}, .owner = 2};
+  auto battle = adapters.battle->start(*session, std::move(request));
+  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
+  const dwe::game::battle::BattleState& state = battle->state();
+  REQUIRE(state.fighters.size() == 2);
+  CHECK(state.versus());
+  CHECK(state.fighters.at(RivalId).combatant.hp == 700);
+  CHECK(state.fighters.at(RivalId).position.z == 500);
+  CHECK(state.rival->discipline == 33);
+  CHECK(std::ranges::contains(battle->menuOf(RivalId), Command::Flee));
+
+  const PartnerState before = session->partner().state();
+  REQUIRE(battle->command(Command::Flee, RivalId));
+  REQUIRE(battle->finished());
+  CHECK(battle->result()->outcome == Outcome::Victory);
+  CHECK(session->partner().state() == before);
 }

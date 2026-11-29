@@ -34,8 +34,13 @@ inline constexpr std::size_t MaxPlayers = 4;
 // items thrown in a battle in its frames (the guest's screen draws them) and the host's co-op
 // difficulty in the lobby (#351, #361, #352). 13: the folder battle mode. 14: world ask
 // revisions, scripted clips, held partners, partner forms and map NPCs in the snapshots, NPC
-// events per player. 15: the host's poop piles and the guests' battle HUD.
-inline constexpr std::uint32_t ProtocolVersion = 15;
+// events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
+// off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
+// sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
+// guests' views run the techniques' effects and the hit sparks from; friendly duels between players
+// (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461); each
+// player's Folder starting stance in its battle profile (#406).
+inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -230,7 +235,8 @@ inline constexpr std::int16_t LowestFigureSlot = allyFigureSlot(MaxPlayers - 1);
 // The visiting partner as the guest's game has it, for the host to build its fighter from its own
 // tables (session::VisitingPartner): its species, the stats in the original's order (HP, MP,
 // offense, defense, speed, brain), HP and MP now, charge mode, the move slots of its species' row
-// equipped in the four places (-1 for none), the care values the battle reads and what it knows.
+// equipped in the four places (-1 for none), the care values the battle reads, what it knows and
+// the stance its player starts a Folder battle in (game::battle::Stance).
 struct BattleFighterProfile {
   std::string species;
   std::array<std::int32_t, 6> stats{};
@@ -243,6 +249,7 @@ struct BattleFighterProfile {
   bool sick = false;
   bool injured = false;
   std::vector<std::string> knownMoves;
+  std::uint8_t startStance = 0;
 
   friend bool operator==(const BattleFighterProfile&, const BattleFighterProfile&) = default;
 };
@@ -289,13 +296,17 @@ struct BattleBegin {
   std::vector<PlayerId> allies;
   bool folder = false;
   std::vector<BattleMoveIds> moves{};
+  // A friendly duel (protocol version 17): the one enemy is this player's partner, which it
+  // commands (its figure slot is allyFigureSlot of it); the starter's partner is its opponent.
+  std::optional<PlayerId> duelRival{};
 
   friend bool operator==(const BattleBegin&, const BattleBegin&) = default;
 };
 
 // Why the host did not run the battle the guest asked for.
 enum class BattleRefusal : std::uint8_t {
-  // Another battle runs in the world: the guest watches that one instead.
+  // Another battle runs in the world (the guest watches that one instead), or the guest's wild
+  // enemies are already gone from the host's map: no battle.
   Busy,
   // The guest is not on the host's map, or its enemies are not there: the guest's game runs it
   // solo.
@@ -321,7 +332,7 @@ enum class BattlePhase : std::uint8_t { Intro, Fight, Victory, End, Closing };
 // whole seconds its revive countdown shows (0: none shown). `order`: in the Classic battle its
 // command's number, in a Folder battle its active order's move place + 1 (0: none, the row names
 // `stance`). `status` is the game::battle::StatusEffect its row shows; `hpBarShown` follows
-// Battle::hpBarShown.
+// Battle::hpBarShown; `ranOff`: a co-op ally that left the battle (game::battle::Departure::Fled).
 struct BattleFighterState {
   std::int32_t hp = 0;
   std::int32_t mp = 0;
@@ -333,6 +344,7 @@ struct BattleFighterState {
   std::uint8_t stance = 0;
   std::uint8_t status = 0;
   bool hpBarShown = true;
+  bool ranOff = false;
 
   friend bool operator==(const BattleFighterState&, const BattleFighterState&) = default;
 };
@@ -411,6 +423,39 @@ struct BattleFolderPlate {
   friend bool operator==(const BattleFolderPlate&, const BattleFolderPlate&) = default;
 };
 
+// What a battle frame of the host started that the guests' views play themselves
+// (docs/architecture/coop-combat.md §7.2): an attack of `fighter` with move `move` (its number in
+// the move table) at `other`; an attack of `fighter` that touched `other` (its effect learns the
+// hit); `fighter` hit or blocking (it loses its own effect). `tick` is the battle frame it
+// happened on.
+enum class BattleCueKind : std::uint8_t { Attack, Landed, Struck };
+struct BattleCue {
+  std::uint32_t tick = 0;
+  BattleCueKind kind = BattleCueKind::Attack;
+  std::uint8_t fighter = 0;
+  std::optional<std::uint8_t> other{};
+  std::uint16_t move = 0;
+
+  friend bool operator==(const BattleCue&, const BattleCue&) = default;
+};
+
+// A hit spark the battle made (game::battle::HitParticles::spawn): its kind of spark and colour,
+// where it burst (the original's axes), on whom and its lifetime.
+struct BattleSpark {
+  std::uint32_t tick = 0;
+  std::uint8_t spark = 0;
+  std::uint8_t kind = 0;
+  std::uint8_t fighter = 0;
+  std::array<std::int32_t, 3> at{};
+  std::int16_t lifetime = 0;
+
+  friend bool operator==(const BattleSpark&, const BattleSpark&) = default;
+};
+// A frame lists those of the last CueFrames battle frames, so a lost frame loses none.
+inline constexpr std::uint32_t CueFrames = 8;
+inline constexpr std::size_t MaxBattleCues = 24;
+inline constexpr std::size_t MaxBattleSparks = 8;
+
 enum class BattleOutcome : std::uint8_t { Victory, Fled, Defeat };
 
 // One battle frame as the host shows it (20 a second, unreliable: a lost one is followed by the
@@ -418,7 +463,7 @@ enum class BattleOutcome : std::uint8_t { Victory, Fled, Defeat };
 // it has none in the battle) and `menu` the battle command numbers the strip offers it now, in the
 // strip's order; `bagAvailable`, the finisher gauge's progress and goal (0 without a finisher) and
 // the Folder plate (in a Folder battle) are that partner's too; `finisherCharging` is the battle's.
-// `outcome`: how the battle ended, once it has.
+// `outcome`: how the battle ended, once it has. `tick` counts the battle's frames.
 struct BattleFrame {
   std::uint32_t battle = 0;
   std::uint32_t frame = 0;
@@ -434,6 +479,9 @@ struct BattleFrame {
   std::uint16_t finisherGoal = 0;
   std::optional<BattleFolderPlate> folder{};
   std::optional<BattleOutcome> outcome{};
+  std::uint32_t tick = 0;
+  std::vector<BattleCue> cues{};
+  std::vector<BattleSpark> sparks{};
 
   friend bool operator==(const BattleFrame&, const BattleFrame&) = default;
 };
@@ -737,10 +785,10 @@ struct PoopPiles {
   friend bool operator==(const PoopPiles&, const PoopPiles&) = default;
 };
 
-enum class PileAction : std::uint8_t { Leave, Eat };
+enum class PileAction : std::uint8_t { Leave, Eat, Scoop };
 
-// `ask` is the guest's own count; an eat waits for the host's PileAnswer so two partners never
-// eat one pile.
+// `ask` is the guest's own count; an eat or a scoop waits for the host's PileAnswer so a pile is
+// never taken twice.
 struct PileAsk {
   std::uint32_t ask = 0;
   PileAction action = PileAction::Leave;
@@ -752,7 +800,7 @@ struct PileAsk {
   friend bool operator==(const PileAsk&, const PileAsk&) = default;
 };
 
-// The host's answer to an eat: granted with the pile's size, or refused (it was gone).
+// The host's answer to an eat or a scoop: granted with the pile's size, or refused (it was gone).
 struct PileAnswer {
   std::uint32_t ask = 0;
   bool granted = false;
@@ -896,6 +944,82 @@ struct TradeClosed {
   friend bool operator==(const TradeClosed&, const TradeClosed&) = default;
 };
 
+// Friendly duels between two players of the session (#458; docs/architecture/coop-combat.md,
+// "Friendly duels"): a player challenges another on its map, the other accepts or declines, and
+// the host runs the duel as a battle between their two partners, with nothing at stake. The host
+// referees it (duel.hpp).
+inline constexpr std::uint16_t DuelAskSeconds = 15;
+inline constexpr std::int32_t DuelSeconds = 90;
+
+// A player challenges `with` (to the host).
+struct DuelAsk {
+  PlayerId with = HostPlayerId;
+
+  friend bool operator==(const DuelAsk&, const DuelAsk&) = default;
+};
+
+// The challenger calls its challenge off (to the host).
+struct DuelCancel {
+  std::uint32_t duel = 0;
+
+  friend bool operator==(const DuelCancel&, const DuelCancel&) = default;
+};
+
+// Asked: waiting for the answer. Fighting: the duel's battle runs on the host.
+enum class DuelPhase : std::uint8_t { Asked, Fighting };
+
+// The duel as the host holds it, to both players on every change: index 0 is the challenger.
+struct DuelState {
+  std::uint32_t duel = 0;
+  std::array<PlayerId, 2> players{HostPlayerId, GuestPlayerId};
+  DuelPhase phase = DuelPhase::Asked;
+  std::uint16_t secondsLeft = 0;
+
+  friend bool operator==(const DuelState&, const DuelState&) = default;
+};
+
+enum class DuelOutcome : std::uint8_t {
+  // `by` won (a knockout, the other's Run, the clock, or the other left).
+  Won,
+  Draw,
+  Refused,
+  // The challenge got no answer in DuelAskSeconds.
+  Expired,
+  Cancelled,
+  // `by` left the session or the duel's map.
+  Left,
+  // The host's game could not start the battle.
+  Failed,
+  // Why `by` cannot duel now: not on the same map as the other (the host's), in a battle, busy
+  // (a menu, a dialog, a scene, a training course), its partner asleep, its partner dying or
+  // being reborn.
+  Apart,
+  Battling,
+  Busy,
+  Asleep,
+  Reborn,
+};
+
+// The challenged player's yes or no (to the host); a no its own game gave because the player
+// cannot duel now says why (Battling, Busy, Asleep or Reborn), the player's own is Refused.
+struct DuelAnswer {
+  std::uint32_t duel = 0;
+  bool accept = false;
+  DuelOutcome reason = DuelOutcome::Refused;
+
+  friend bool operator==(const DuelAnswer&, const DuelAnswer&) = default;
+};
+
+// The duel is over, and why; `by` is the player the outcome is about. `players` as in DuelState.
+struct DuelClosed {
+  std::uint32_t duel = 0;
+  DuelOutcome outcome = DuelOutcome::Refused;
+  PlayerId by = HostPlayerId;
+  std::array<PlayerId, 2> players{HostPlayerId, GuestPlayerId};
+
+  friend bool operator==(const DuelClosed&, const DuelClosed&) = default;
+};
+
 enum class LeaveReason : std::uint8_t { Quit, Disconnected, SessionEnded };
 struct Leave {
   LeaveReason reason = LeaveReason::Quit;
@@ -971,11 +1095,14 @@ struct SyncReport {
 // The world's clock, the host's (docs/architecture/coop-training.md): its time in frames since year
 // 0, whether it runs now and at what speed (the tuning panel's multiplier, in thousandths). The
 // host tells every guest about once a second and at once when it stops, starts or jumps; a guest's
-// clock follows it.
+// clock follows it. With it the host's weather (#455): its playthrough's weather seed and whether
+// the seasons weigh its rolls, so a guest's field rolls the host's weather on every map.
 struct WorldClock {
   std::int64_t elapsedFrames = 0;
   bool running = false;
   std::uint32_t speedThousandths = 1000;
+  std::uint64_t weatherSeed = 0;
+  bool seasonalWeather = false;
 
   friend bool operator==(const WorldClock&, const WorldClock&) = default;
 };
@@ -1004,6 +1131,78 @@ struct EventStatus {
   friend bool operator==(const EventStatus&, const EventStatus&) = default;
 };
 
+// Robust training sessions (#460, protocol 17; coop-training.md "Robust sessions"). A player's game
+// asks the host for a course, the host grants a spot of the machine or refuses, the game reports
+// its phases and the host tells everyone the table. Every word names its session, so a repeated,
+// late or out-of-order one changes nothing.
+enum class TrainingPhase : std::uint8_t {
+  Idle,
+  Requested,
+  Granted,
+  Running,
+  Awarding,
+  Releasing,
+  Aborted,
+};
+enum class TrainingRefusal : std::uint8_t { None, Exhausted, NoSpot, Busy };
+enum class TrainingEnd : std::uint8_t {
+  Released,
+  Cancelled,
+  Watchdog,
+  LinkLost,
+  MapChanged,
+  Interrupted,
+  Replaced,
+};
+
+struct TrainingAsk {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  std::string course;
+  std::int32_t leadMinutes = 0;
+
+  friend bool operator==(const TrainingAsk&, const TrainingAsk&) = default;
+};
+
+struct TrainingAnswer {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  TrainingRefusal refusal = TrainingRefusal::None;
+  std::uint8_t spot = 0;
+  std::int32_t waitMinutes = 0;
+
+  friend bool operator==(const TrainingAnswer&, const TrainingAnswer&) = default;
+};
+
+struct TrainingReport {
+  PlayerId player = HostPlayerId;
+  std::uint32_t session = 0;
+  TrainingPhase phase = TrainingPhase::Idle;
+  std::int32_t leadMinutes = 0;
+  bool asleep = false;
+
+  friend bool operator==(const TrainingReport&, const TrainingReport&) = default;
+};
+
+struct TrainingSeat {
+  TrainingPhase phase = TrainingPhase::Idle;
+  std::uint32_t session = 0;
+  std::string course;
+  std::uint8_t spot = 0;
+  std::int32_t leadMinutes = 0;
+  bool asleep = false;
+  TrainingEnd ended = TrainingEnd::Released;
+
+  friend bool operator==(const TrainingSeat&, const TrainingSeat&) = default;
+};
+
+struct TrainingTable {
+  std::uint32_t revision = 0;
+  std::array<TrainingSeat, MaxPlayers> seats{};
+
+  friend bool operator==(const TrainingTable&, const TrainingTable&) = default;
+};
+
 using Message =
     std::variant<Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave,
                  ProfileChunk, BattleAsk, BattleBegin, BattleRefused, BattleFrame, BattleAction,
@@ -1011,7 +1210,9 @@ using Message =
                  GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch, SyncReport,
                  TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState,
                  TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
-                 TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer>;
+                 TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer,
+                 TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer,
+                 DuelCancel, DuelState, DuelClosed>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1035,6 +1236,12 @@ inline constexpr std::uint8_t RosterKind = 0x72;
 inline constexpr std::uint8_t PartnerFormKind = 0x73;
 // Co-op combat owns 0x80-0x8F.
 inline constexpr std::uint8_t BattleOfferKind = 0x80;
+// Friendly duels (#458).
+inline constexpr std::uint8_t DuelAskKind = 0x81;
+inline constexpr std::uint8_t DuelAnswerKind = 0x82;
+inline constexpr std::uint8_t DuelCancelKind = 0x83;
+inline constexpr std::uint8_t DuelStateKind = 0x84;
+inline constexpr std::uint8_t DuelClosedKind = 0x85;
 // The shared world's interactions (#357) take 0x90-0x9F.
 inline constexpr std::uint8_t WorldAskKind = 0x90;
 inline constexpr std::uint8_t WorldChangeKind = 0x91;
@@ -1065,6 +1272,11 @@ inline constexpr std::uint8_t TradeClosedKind = 0xBA;
 inline constexpr std::uint8_t WorldClockKind = 0xC0;
 inline constexpr std::uint8_t TrainingStatusKind = 0xC1;
 inline constexpr std::uint8_t EventStatusKind = 0xC2;
+// Robust training sessions (#460): 0xC8-0xCB.
+inline constexpr std::uint8_t TrainingAskKind = 0xC8;
+inline constexpr std::uint8_t TrainingAnswerKind = 0xC9;
+inline constexpr std::uint8_t TrainingReportKind = 0xCA;
+inline constexpr std::uint8_t TrainingTableKind = 0xCB;
 
 [[nodiscard]] net::Bytes encode(const Message& message);
 // Returns empty for a message owned by another protocol. Messages in this range are validated and

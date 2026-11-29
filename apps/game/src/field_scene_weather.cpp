@@ -81,6 +81,14 @@ void FieldScene::setWeatherSeed(std::uint64_t seed) {
   weatherBlend_.snap(weatherTarget());
 }
 
+void FieldScene::followWeather(std::optional<game::weather::WeatherRoll> host) {
+  if (host == hostWeather_) {
+    return;
+  }
+  hostWeather_ = host;
+  weatherBlend_.snap(weatherTarget());
+}
+
 void FieldScene::setWeatherEnabled(bool enabled) {
   weatherEnabled_ = enabled;
   weatherBlend_.snap(weatherTarget());
@@ -99,8 +107,9 @@ game::weather::WeatherKind FieldScene::weatherTarget() const {
     return *forcedWeather_;
   }
   // The area's own weather, or a front from an area around it.
-  return game::weather::weatherAtHour(*climate_, *weatherArea_, weatherSeed_, weatherHour(),
-                                      seasonsEnabled_);
+  const game::weather::WeatherRoll roll = hostWeather_.value_or(weatherRoll());
+  return game::weather::weatherAtHour(*climate_, *weatherArea_, roll.seed, weatherHour(),
+                                      roll.seasonal);
 }
 
 void FieldScene::enterWeatherArea(std::string_view mapId, bool fixedTimeOfDay) {

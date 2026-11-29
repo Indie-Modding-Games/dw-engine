@@ -291,7 +291,6 @@ TEST_CASE(
   REQUIRE(adapter->useItem(*session, "giga_hand"));
   const PartnerState& after = session->partner().state();
   CHECK(after.species == "ggdr");
-  CHECK(adapter->state().evolutionItemUsed);
   const auto evolutions = adapter->takeEvolutions();
   REQUIRE(evolutions.size() == 1);
   CHECK(evolutions.front().reason == EvolutionReason::Item);
@@ -420,8 +419,6 @@ TEST_CASE("the evolution state goes in the save and comes back") {
   const auto read = loaded->loadFile(*file);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading->state().raised == saving->state().raised);
-  // Like the original, the item mark is not saved.
-  CHECK_FALSE(loading->state().evolutionItemUsed);
   CHECK(loaded->partner().state().species == "ggdr");
 }
 
@@ -519,4 +516,87 @@ TEST_CASE("the chart's outlook names the form the next check evolves the partner
   session->clock().setSpeed(GameHourPerSecond);
   session->tick(1.0);
   CHECK(session->partner().state().species == "kune");
+}
+
+TEST_CASE("hold to cancel: the periodic check's evolution waits for its scene to apply it") {
+  const TestPacks packs;
+  const TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  auto session = sessionWithEvolution(packs, fixture, adapter);
+  adapter->setHoldNaturalEvolutions(true);
+  changePartner(*session, [](PartnerState& state) {
+    state.species = "bota";
+    state.evolution.hours = BabyHours;
+  });
+  session->clock().setSpeed(1.0);
+  session->tick(0.1);
+  CHECK(session->partner().state().species == "bota");
+  CHECK(adapter->heldTarget() == std::optional<std::string>{"koro"});
+  CHECK(adapter->takeEvolutions().empty());
+  session->tick(0.1);
+  CHECK(adapter->heldTarget() == std::optional<std::string>{"koro"});
+  adapter->commitHeld(*session);
+  CHECK(session->partner().state().species == "koro");
+  CHECK_FALSE(adapter->heldTarget());
+  CHECK(adapter->takeEvolutions().size() == 1);
+}
+
+TEST_CASE("hold to cancel: a stopped evolution keeps the partner and comes back after a sleep") {
+  const TestPacks packs;
+  const TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  auto session = sessionWithEvolution(packs, fixture, adapter);
+  adapter->setHoldNaturalEvolutions(true);
+  changePartner(*session, [](PartnerState& state) {
+    state.species = "bota";
+    state.evolution.hours = BabyHours;
+  });
+  session->clock().setSpeed(1.0);
+  session->tick(0.1);
+  REQUIRE(adapter->heldTarget());
+  adapter->cancelHeld();
+  CHECK_FALSE(adapter->heldTarget());
+  CHECK(adapter->checkPaused());
+  CHECK(session->partner().state().species == "bota");
+  CHECK(session->partner().state().evolution.hours == BabyHours);
+  for (int frame = 0; frame < 5; ++frame) {
+    session->tick(0.1);
+  }
+  CHECK_FALSE(adapter->heldTarget());
+  CHECK(session->partner().state().species == "bota");
+  adapter->routePartnerEvent(*session, {.kind = EventKind::Slept});
+  CHECK_FALSE(adapter->checkPaused());
+  session->tick(0.1);
+  CHECK(adapter->heldTarget() == std::optional<std::string>{"koro"});
+  adapter->commitHeld(*session);
+  CHECK(session->partner().state().species == "koro");
+}
+
+TEST_CASE("hold to cancel: a story script's evolution applies at once and cannot be stopped") {
+  const TestPacks packs;
+  const TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  auto session = sessionWithEvolution(packs, fixture, adapter);
+  adapter->setHoldNaturalEvolutions(true);
+  const auto evolved = adapter->evolveByScript(*session, "species_b");
+  REQUIRE_MESSAGE(evolved.has_value(), errorOf(evolved));
+  CHECK(session->partner().state().species == "species_b");
+  CHECK_FALSE(adapter->heldTarget());
+}
+
+TEST_CASE("hold to cancel off: the periodic check's evolution applies at once, as the original") {
+  const TestPacks packs;
+  const TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  auto session = sessionWithEvolution(packs, fixture, adapter);
+  changePartner(*session, [](PartnerState& state) {
+    state.species = "bota";
+    state.evolution.hours = BabyHours;
+  });
+  session->clock().setSpeed(1.0);
+  session->tick(0.1);
+  CHECK(session->partner().state().species == "koro");
+  CHECK_FALSE(adapter->heldTarget());
+  adapter->cancelHeld();
+  CHECK_FALSE(adapter->checkPaused());
 }
