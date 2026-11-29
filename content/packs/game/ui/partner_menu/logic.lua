@@ -1122,10 +1122,10 @@ local function fit_to_window(document)
 end
 
 -- inventory.c: initializeInventoryUI: the bag opens with no box and no move under way.
--- Art fixes (the art_fixes setting): the happiness label's picture from where the word is in the
--- texture, instead of the original's columns, which cut its last letter and show a stray mark.
-local function draw_art_fixes(document)
-  document:get("status-happiness-name"):set_class("fixed", options.get("art_fixes"))
+-- The happiness label's picture from where the word is in the texture, instead of the original's
+-- columns, which cut its last letter and show a stray mark.
+local function draw_happiness_label(document)
+  document:get("status-happiness-name"):set_class("fixed", true)
 end
 
 local TimerLabels = { "status-lifetime-label", "status-evolution-label" }
@@ -1142,7 +1142,7 @@ end
 
 function on_show(document)
   draw_navigation(document)
-  draw_art_fixes(document)
+  draw_happiness_label(document)
   panel_enter.start(document)
   fit_timer_labels(document)
   status_condition_bob = nil
@@ -1185,10 +1185,6 @@ end
 function on_setting(document, name)
   if name == "poop_care.revision" or name == "poop_care.on" then
     draw_carer(document)
-    return
-  end
-  if name == "art_fixes" then
-    draw_art_fixes(document)
     return
   end
   -- tickDigimonMenu: the square opens the help page from the change view, with playSound(0, 3).
