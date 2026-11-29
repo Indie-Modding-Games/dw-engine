@@ -159,7 +159,7 @@ struct UserSettings {
   // Quick battle start (quick_battle_start: true, false; BattleScreen::setQuickStart): a field
   // fight starts the moment it triggers, without the original's opening; off when not chosen yet.
   std::optional<bool> quickBattleStart = std::nullopt;
-  // The difficulty (difficulty: normal, easy; rule_options.hpp): a level of the ruleset's
+  // The difficulty (difficulty: normal, easy, hard; rule_options.hpp): a level of the ruleset's
   // difficulty section; normal, the original's, when not chosen yet.
   std::optional<std::string> difficulty = std::nullopt;
   // The shop job (shop_job_mode: improved, original; play_session.hpp): improved when not chosen

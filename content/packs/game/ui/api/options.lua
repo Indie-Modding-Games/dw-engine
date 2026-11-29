@@ -167,12 +167,12 @@ local descriptors = {
     help = "pause_menu.help.quick_battle_start",
     original = false,
   },
-  -- Difficulty: normal is the original's; easy takes the ruleset's difficulty changes
+  -- Difficulty: normal is the original's; easy and hard take the ruleset's difficulty changes
   -- (rules/<id>/difficulty.yaml), so a mod tunes it.
   {
     name = "difficulty",
     label = "pause_menu.difficulty",
-    values = { "normal", "easy" },
+    values = { "normal", "easy", "hard" },
     texts = "pause_menu.difficulty",
     default = "normal",
     tab = "game",

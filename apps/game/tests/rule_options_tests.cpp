@@ -3,6 +3,7 @@
 // applied to and taken back from a running game's ruleset.
 
 #include <dwe/core/yaml.hpp>
+#include <dwe/game/battle/rules.hpp>
 #include <dwe/ruleset/ruleset.hpp>
 #include <dwe/ruleset/ruleset_store.hpp>
 
@@ -128,6 +129,48 @@ TEST_CASE("random_eligible_evolution names the random selection and gives the or
   options.choose({});
   options.keep(store);
   CHECK(valueAt(store, "evolution", "selection") == "original");
+}
+
+TEST_CASE("the game pack's hard makes the battle's enemies tougher and goes back on normal") {
+  const TestPacks packs;
+  ruleset::RulesetStore store = originalRules(packs);
+  const auto hard = difficultyChanges(store.current(), DifficultyHard);
+  REQUIRE_MESSAGE(hard.has_value(), errorOf(hard));
+  REQUIRE_FALSE(hard->empty());
+  for (const RuleChange& change : *hard) {
+    CAPTURE(change.path);
+    const ruleset::Section* section = store.current().section(change.section);
+    REQUIRE(section != nullptr);
+    CHECK(ruleset::findValue(section->node, change.path) != nullptr);
+  }
+  const auto before = game::battle::readBattleRules(store.current());
+  REQUIRE_MESSAGE(before.has_value(), errorOf(before));
+  RuleOptions options;
+  options.choose({.difficulty = std::string{DifficultyHard}});
+  options.keep(store);
+  const auto rules = game::battle::readBattleRules(store.current());
+  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  const game::battle::EnemyDifficultyRules& enemies = rules->enemyDifficulty;
+  CHECK(enemies.hpPercent == 110);
+  CHECK(enemies.offensePercent == 150);
+  CHECK(enemies.brainPercent == 150);
+  CHECK(enemies.defensePercent == 105);
+  CHECK(enemies.speedPercent == 115);
+  CHECK(enemies.finisherPowerPercent == 150);
+  CHECK(enemies.damageFloorPercent == 15);
+  CHECK(enemies.lateHpPercent == 150);
+  CHECK(enemies.lateFloorPercent == 20);
+  CHECK_FALSE(enemies.fixedFights);
+  CHECK(rules->damage.partnerDealtPercent == before->damage.partnerDealtPercent * 95 / 100);
+  CHECK(rules->damage.partnerTakenPercent == before->damage.partnerTakenPercent);
+  options.choose({});
+  options.keep(store);
+  const auto back = game::battle::readBattleRules(store.current());
+  REQUIRE_MESSAGE(back.has_value(), errorOf(back));
+  CHECK(back->enemyDifficulty.hpPercent == before->enemyDifficulty.hpPercent);
+  CHECK(back->enemyDifficulty.damageFloorPercent == before->enemyDifficulty.damageFloorPercent);
+  CHECK(back->enemyDifficulty.lateHpPercent == before->enemyDifficulty.lateHpPercent);
+  CHECK(back->damage.partnerDealtPercent == before->damage.partnerDealtPercent);
 }
 
 TEST_CASE("a value the tuning panel changed after a choice is not taken back with it") {

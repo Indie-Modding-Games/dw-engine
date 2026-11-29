@@ -668,7 +668,7 @@ constexpr auto Contract =
         entry(PauseMenu, Option, "enemy_hp_bars", Boolean, "Enemies' HP bars."),
         entry(PauseMenu, Option, "gym_sessions", Number, "Gym sessions in a row."),
         entry(PauseMenu, Option, "quick_battle_start", Boolean, "Quick battle start."),
-        entry(PauseMenu, Option, "difficulty", Text, "Difficulty: normal or easy."),
+        entry(PauseMenu, Option, "difficulty", Text, "Difficulty: normal, easy or hard."),
         entry(PauseMenu, Option, "shop_job_mode",
               Text, "The canyon shop job: improved or original."),
         entry(

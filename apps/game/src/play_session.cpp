@@ -1326,7 +1326,9 @@ constexpr std::array PlayOptions{
 
 RuleChoices ruleChoicesOf(const UserSettings& settings) {
   const std::string difficulty = settings.difficulty.value_or(std::string{DifficultyNormal});
-  return {.difficulty = difficulty == DifficultyEasy ? difficulty : std::string{DifficultyNormal},
+  return {.difficulty = difficulty == DifficultyEasy || difficulty == DifficultyHard
+                            ? difficulty
+                            : std::string{DifficultyNormal},
           .fairSicknessChance = settings.fairSicknessChance.value_or(false),
           .fairEvolutionAverage = settings.fairEvolutionAverage.value_or(false),
           .fairMoveForgetting = settings.fairMoveForgetting.value_or(false),

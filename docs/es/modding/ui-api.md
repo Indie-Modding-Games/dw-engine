@@ -353,7 +353,7 @@ Versión de la API de la interfaz: **0.38.0**.
 | `enemy_hp_bars` | opción | sí/no | Barras de PV de los enemigos. |
 | `gym_sessions` | opción | número | Sesiones de gimnasio seguidas. |
 | `quick_battle_start` | opción | sí/no | Inicio rápido de combate. |
-| `difficulty` | opción | texto | Dificultad: normal o easy. |
+| `difficulty` | opción | texto | Dificultad: normal, easy o hard. |
 | `shop_job_mode` | opción | texto | Trabajo en la tienda del cañón: improved (mejorado) u original. |
 | `battle_start_stance` | opción | texto | La postura con la que el compañero empieza una batalla Folder: aggressive (agresiva), hold (mantener), distance (distancia) o guard (protegerse). |
 | `coop_difficulty` | opción | texto | Cómo escalan los enemigos en los combates cooperativos: off (desactivada), standard (estándar) o hard (difícil). |

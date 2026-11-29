@@ -11,7 +11,7 @@ rulesets: [original]
 battle: classic
 order: 0
 options:
-  # The easy difficulty changes the original's balance.
+  # The easy and hard difficulties change the original's balance.
   difficulty: normal
   # Rare evolution items lying in the field are not in the original.
   rare_items: false

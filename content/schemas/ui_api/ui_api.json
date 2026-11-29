@@ -216,7 +216,7 @@
       {"name": "enemy_hp_bars", "kind": "option", "value": "boolean", "summary": "Enemies' HP bars."},
       {"name": "gym_sessions", "kind": "option", "value": "number", "summary": "Gym sessions in a row."},
       {"name": "quick_battle_start", "kind": "option", "value": "boolean", "summary": "Quick battle start."},
-      {"name": "difficulty", "kind": "option", "value": "text", "summary": "Difficulty: normal or easy."},
+      {"name": "difficulty", "kind": "option", "value": "text", "summary": "Difficulty: normal, easy or hard."},
       {"name": "shop_job_mode", "kind": "option", "value": "text", "summary": "The canyon shop job: improved or original."},
       {"name": "battle_system", "kind": "option", "value": "text", "summary": "The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both."},
       {"name": "battle_start_stance", "kind": "option", "value": "text", "summary": "The stance a Folder battle starts the partner in: aggressive, hold, distance or guard."},

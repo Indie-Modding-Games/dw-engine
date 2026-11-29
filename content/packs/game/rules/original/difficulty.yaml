@@ -15,3 +15,18 @@ levels:
     # illness probability that grows with the number of times it could have fallen ill.
     - { section: care, path: hunger.window_minutes, percent: 200 }
     - { section: care, path: sickness.tries_percent, percent: 50 }
+  hard:
+    # Combat (also in cups, not in versus): the enemies have 110 % HP, 150 % offense and brains, 105 % defense, 115 %
+    # speed and 150 % finisher power, and each of their hits on the partner does at least 15 % of the same hit against
+    # defense 0. Enemies of more than 3500 HP get up to 150 % HP first, in a straight line to 6500, with a floor up to
+    # 20 %. The partner's hits do 95 %. Story bosses (fixed fights) stay as they are.
+    - { section: battle, path: enemy_difficulty.hp_percent, value: 110 }
+    - { section: battle, path: enemy_difficulty.offense_percent, value: 150 }
+    - { section: battle, path: enemy_difficulty.brain_percent, value: 150 }
+    - { section: battle, path: enemy_difficulty.defense_percent, value: 105 }
+    - { section: battle, path: enemy_difficulty.speed_percent, value: 115 }
+    - { section: battle, path: enemy_difficulty.finisher_power_percent, value: 150 }
+    - { section: battle, path: enemy_difficulty.damage_floor_percent, value: 15 }
+    - { section: battle, path: enemy_difficulty.late.hp_percent, value: 150 }
+    - { section: battle, path: enemy_difficulty.late.damage_floor_percent, value: 20 }
+    - { section: battle, path: damage.partner_dealt_percent, percent: 95 }

@@ -21,11 +21,12 @@ namespace dwe::app {
 // other rule.
 
 // The difficulty (a UI setting and the options' command with the same name): normal, the
-// original's, changes nothing; easy takes the changes of the ruleset's difficulty section
+// original's, changes nothing; easy and hard take the changes of the ruleset's difficulty section
 // (rules/<id>/difficulty.yaml), so a mod tunes it.
 inline constexpr std::string_view DifficultySetting = "difficulty";
 inline constexpr std::string_view DifficultyNormal = "normal";
 inline constexpr std::string_view DifficultyEasy = "easy";
+inline constexpr std::string_view DifficultyHard = "hard";
 inline constexpr std::string_view DifficultySection = "difficulty";
 // The original's quirks the player may turn off (true or false; on turns the quirk off).
 inline constexpr std::string_view FairSicknessChanceSetting = "fair_sickness_chance";

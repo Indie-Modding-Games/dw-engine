@@ -2850,10 +2850,11 @@ int runGame(const Options& requested) {
         continue;
       }
       if (command.name == DifficultySetting) {
-        // The difficulty (rule_options.hpp), from the title's options or the game's: normal or
-        // easy; anything else changes nothing.
+        // The difficulty (rule_options.hpp), from the title's options or the game's: normal, easy
+        // or hard; anything else changes nothing.
         if (const std::string* level = std::get_if<std::string>(&command.value);
-            level != nullptr && (*level == DifficultyNormal || *level == DifficultyEasy)) {
+            level != nullptr &&
+            (*level == DifficultyNormal || *level == DifficultyEasy || *level == DifficultyHard)) {
           userSettings.difficulty = *level;
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);

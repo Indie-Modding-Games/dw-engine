@@ -353,7 +353,7 @@ UI API version: **0.38.0**.
 | `enemy_hp_bars` | option | yes/no | Enemies' HP bars. |
 | `gym_sessions` | option | number | Gym sessions in a row. |
 | `quick_battle_start` | option | yes/no | Quick battle start. |
-| `difficulty` | option | text | Difficulty: normal or easy. |
+| `difficulty` | option | text | Difficulty: normal, easy or hard. |
 | `shop_job_mode` | option | text | The canyon shop job: improved or original. |
 | `battle_system` | option | text | The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both. |
 | `battle_start_stance` | option | text | The stance a Folder battle starts the partner in: aggressive, hold, distance or guard. |
