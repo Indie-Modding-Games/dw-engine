@@ -1768,8 +1768,8 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
   muestras por píxel, contornos de los modelos sin dientes) y `texture_filter` (`upscaled`, las texturas de los
   modelos ampliadas al cargar y filtradas con mipmaps; `smooth`, solo filtradas; `nearest`, los texels del original).
   Se guardan en los ajustes del usuario, `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled`
-  los cambia para una partida y la consola y las rutas con `scenery_quality("smooth")`, `antialiasing("off")` y
-  `texture_filter("nearest")`. La pestaña «Gráficos» tiene sus filas, tras «Escenarios en alta definición»:
+  los cambia para una partida y la consola y las rutas con `scenery_quality("smooth")`, `antialiasing("off")`,
+  `texture_filter("nearest")`, `render_scale("75")` y `graphics_preset("quality")`. La pestaña «Gráficos» tiene sus filas, tras «Escenarios en alta definición»:
   «Calidad de escenarios» (Ampliada / Suave, siempre «Mejora»), «Suavizado de bordes» (Sí / No) y «Texturas de
   modelos» (Ampliadas / Suaves / Píxeles, «Como el original» en Píxeles). `texture_filter` vale para todos los modelos:
   el campo y el combate (los luchadores y los modelos de las técnicas son del `ModelRenderer` del campo) y las figuras

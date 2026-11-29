@@ -7,6 +7,7 @@
 #include <dwe/platform/events.hpp>
 #include <dwe/platform/platform.hpp>
 #include <dwe/platform/window.hpp>
+#include <dwe/render/frame_compare.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/script/script_vm.hpp>
@@ -101,8 +102,12 @@ struct AutotestStep {
                     // button
     ExpectRange,    // expect_range: {name: [low, high]}: a setting's number lies in the range,
                     // ends included (the training check's bounds)
+    RememberFrame,  // remember_frame: <name>: keeps the next frame for a later expect_frame
+    ExpectFrame,    // expect_frame: {like: <name>, layout, detail}: a frame passes for the
+                    // remembered one (render::framesAlike) before the timeout
   };
   Kind kind = Kind::Wait;
+  render::FrameLimits frameLimits;
   std::string text; // what the step is about: a control, an element, a name, a setting's value
   std::string name; // a setting's name
   double seconds = 0.0;
@@ -335,6 +340,7 @@ private:
   bool menuStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool menuSelectStep(const AutotestHost& host, const AutotestStep& step);
   bool screenshotStep(const AutotestHost& host, const AutotestStep& step);
+  bool frameStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool resizeStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool controlStep(const AutotestHost& host, const AutotestStep& step);
   bool clickStep(const AutotestHost& host, const AutotestStep& step);
@@ -418,6 +424,7 @@ private:
   int screenshots_ = 0;
   // The values remember steps kept, by setting name.
   std::map<std::string, std::string, std::less<>> remembered_;
+  std::map<std::string, rhi::CapturedImage, std::less<>> rememberedFrames_;
   // The [error] lines logged since the route was loaded; shared with the log sink, which outlives
   // the driver.
   std::shared_ptr<std::atomic<std::uint64_t>> errors_ =

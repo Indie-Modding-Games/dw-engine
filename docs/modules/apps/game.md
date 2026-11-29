@@ -1753,8 +1753,8 @@ settings) applies at once; off, the original's exact pixels are seen. The why an
   samples per pixel, model outlines without jaggies) and `texture_filter` (`upscaled`, the models' textures
   enlarged on loading and filtered with mipmaps; `smooth`, only filtered; `nearest`, the original's texels).
   They are saved in the user's settings, `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled`
-  changes them for a game and the console and the routes with `scenery_quality("smooth")`, `antialiasing("off")` and
-  `texture_filter("nearest")`. The "Graphics" tab has its rows, after "HD scenery":
+  changes them for a game and the console and the routes with `scenery_quality("smooth")`, `antialiasing("off")`,
+  `texture_filter("nearest")`, `render_scale("75")` and `graphics_preset("quality")`. The "Graphics" tab has its rows, after "HD scenery":
   "Scenery quality" (Upscaled / Smooth, always "Improvement"), "Antialiasing" (Yes / No) and "Model
   textures" (Upscaled / Smooth / Pixels, "Like the original" on Pixels). `texture_filter` applies to all models:
   the field and battle (the fighters and the techniques' models belong to the field's `ModelRenderer`) and the

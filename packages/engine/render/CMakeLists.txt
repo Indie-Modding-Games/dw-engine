@@ -21,6 +21,7 @@ dwe_add_module(render
         src/scene_light.cpp
         src/scene_grade.cpp
         src/ground_shadows.cpp
+        src/frame_compare.cpp
     DEPS core rhi assets
     PRIVATE_LIBS zstd::libzstd
     # tests/link_test.cpp: vk-bootstrap is loaded before assets, the link order that once made AddressSanitizer report

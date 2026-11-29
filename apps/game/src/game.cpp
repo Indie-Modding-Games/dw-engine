@@ -1065,11 +1065,13 @@ int runGame(const Options& requested) {
   (*scripts)->bindCommand(HdScenerySetting, [&consoleHdScenery](std::string_view value) {
     consoleHdScenery = value != "off";
   });
-  // The console's and the routes' scenery_quality("smooth"|"upscaled"), antialiasing("on"|"off")
-  // and texture_filter("nearest"|"smooth"|"upscaled"), the sharpness settings
-  // (graphics_options.hpp), applied between frames in the same way.
+  // The console's and the routes' scenery_quality("smooth"|"upscaled"), antialiasing("on"|"off"),
+  // texture_filter("nearest"|"smooth"|"upscaled"), render_scale("100"|"75"|"50") and
+  // graphics_preset("performance"|"balanced"|"quality") (graphics_options.hpp), applied between
+  // frames in the same way.
   std::vector<ui::UiCommand> consoleGraphics;
-  for (const std::string_view name : {SceneryQualitySetting, TextureFilterSetting}) {
+  for (const std::string_view name :
+       {SceneryQualitySetting, TextureFilterSetting, RenderScaleSetting, GraphicsPresetSetting}) {
     (*scripts)->bindCommand(name, [&consoleGraphics, name](std::string_view value) {
       consoleGraphics.push_back({.name = std::string{name}, .value = std::string{value}});
     });
