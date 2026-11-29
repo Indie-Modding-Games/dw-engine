@@ -14,8 +14,8 @@ El campo, la historia y el conjunto de NPC del anfitrión manejan un único mapa
 
 ## Decisión
 
-La exploración libre es una opción de la sala («Juntos» sigue siendo la opción por defecto hasta que pase una ronda en
-vivo). En exploración libre cada jugador puede estar en cualquier mapa. Un mapa lo simulan las partidas de los
+La exploración libre es una opción de la sala, la opción por defecto desde que pasó su ronda en vivo a cuatro
+(«Juntos» sigue ahí). En exploración libre cada jugador puede estar en cualquier mapa. Un mapa lo simulan las partidas de los
 jugadores que están en él: el mapa del anfitrión, el anfitrión como hoy; un mapa sin el anfitrión, la propia partida del
 invitado, y un invitado **guía** cuando varios lo comparten (los demás reflejan sus NPC y entran en sus combates, con el
 anfitrión de relevo). El anfitrión sigue siendo la única autoridad sobre el mundo (hechos, reclamaciones, montones, el

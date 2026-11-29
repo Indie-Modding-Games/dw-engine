@@ -1,6 +1,7 @@
 # Co-op free roam (design document)
 
-**Status:** design approved by the coordinator (2026-11-28); F1 built on branch `feat/coop-free-roam`. ADR:
+**Status:** design approved by the coordinator (2026-11-28); all phases (F1 to F5) built on branch
+`feat/coop-free-roam`; free roam is the rooms' default since F5. ADR:
 [0027](../adr/0027-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
 combat](coop-combat.md) and [training in a shared world](coop-training.md).
 
@@ -71,7 +72,8 @@ today. Checking a guest's facts against what its map's scripts can set is a hard
 **The map's lead (F3).** Several guests on a host-less map would each walk their own NPCs, so one wild enemy would
 stand in two places and could be fought twice. The host names one lead per host-less map: the first guest that
 arrived (stable: another arrival never takes the lead away), then the next by arrival when it leaves or goes quiet
-for a second. The lead's game simulates the map's NPCs and sends them to the host (`LeadNpcs`, the snapshot's NPC
+(unheard for 3 seconds and for 40 of the host's snapshot paces, `CoopHostWorld::LeadQuiet` and `LeadQuietPaces`, so
+one slow frame on either side drops no lead). The lead's game simulates the map's NPCs and sends them to the host (`LeadNpcs`, the snapshot's NPC
 encoding); the host relays them to the other guests on that map, whose `CoopNpcMirror` takes them as it takes the
 host's snapshot. The lead's ground is the map's ground: the others see its list and claim through the host (§12). When the host enters a map, it becomes the lead there at once (its field loads the map from the world's facts,
 as today; the guests there switch to mirroring the host's snapshot, which `CoopNpcMirror` already does when the
@@ -143,13 +145,13 @@ skips), joining and the room's options stay the host's, as today.
   whatever map it stands on. Unchanged.
 - **A guest that drops** keeps its seat for the grace window (§5.10). F1: it comes back next to the host, as any
   joiner. F5: the seat keeps the guest's last map and place; a returning guest starts on the host's map (its copy of
-  the world is the host's save) and the host sends it a correction to that map with that map's arrival, so it walks on
-  where it dropped. A group map, or a map its story could not enter now, puts it next to the host instead.
+  the world is the host's save) and the host sends it a correction to that map and place, so it walks on where it
+  dropped. A group map, or the host's own map, puts it next to the host instead (§14).
 - **The host drops:** the room ends, as today.
 
 ## 7. Network
 
-Protocol **17** (from 16) carries F1 and F2, **18** carries F3; F4 moves it on:
+Protocol **17** (from 16) carries F1 and F2, **18** carries F3; F4 and F5 move it on:
 
 | Version | Change | Phase |
 |---|---|---|
@@ -161,12 +163,13 @@ Protocol **17** (from 16) carries F1 and F2, **18** carries F3; F4 moves it on:
 | 18 | `NpcsGone` (`0xD1`, reliable, guest → host → the others there): the NPCs a battle took off a host-less map | F3 |
 | 18 | `GroundTaken` (`0xD2`, reliable, host → lead): an item of the lead's ground another player was granted; `GroundItems` also guest → host (the lead's ground) | F3 |
 | 19 | `LeadBattle` (`0xD3`, guest → host → guest): one battle message (`BattleAsk`, `BattleBegin`, `BattleRefused`, `BattleFrame`, `BattleAction`, `BattleEnd`, `BattleOffer`) wrapped with the other guest's id: the target on the way to the host, the sender on the way on; unreliable when it carries a frame | F4 |
+| 20 | `TravelAsk` (`0xD4`, reliable, guest → host): «Go to» another player; the host answers with a `PlayerCorrection` to that player's place, or not at all | F5 |
 
 **Snapshots keep their meaning:** the host's `Snapshot` is the host's map only, and its `mapId` tells a guest where
 the host is (battles, NPC mirroring and claims read it that way). Players on another map are never in it: their place
 comes in `MapPlayers` (F2) and their zone in the roster.
 
-The F3 and F4 kinds have their own range (`0xD0`–`0xD3`) so they never meet the kinds other branches add below it; the
+The F3 to F5 kinds have their own range (`0xD0`–`0xD4`) so they never meet the kinds other branches add below it; the
 uniqueness test (`protocol_tests.cpp`) checks every kind byte.
 
 **Bandwidth.** A snapshot is at most 1200 bytes at 20 Hz, about 24 KB/s per guest, as today. `MapPlayers` is sent only
@@ -178,8 +181,8 @@ datagram), only while that battle runs.
 
 ## 8. UI
 
-- **The room option.** The co-op settings in the options' Game tab gain «Exploration» (`coop_roam`: together, the
-  default, or free). The room screen shows it in the room's info (`online.info.roam`) for everyone and lets the host
+- **The room option.** The co-op settings in the options' Game tab gain «Exploration» (`coop_roam`: free, the
+  default since F5, or together). The room screen shows it in the room's info (`online.info.roam`) for everyone and lets the host
   switch it before the game starts (`tab_next`, `online.set_coop_roam`). It is sent in the host's `Lobby` and fixed
   for the game once it starts.
 - **Where everyone is.** In free roam the co-op HUD lists each player on another map with its zone's name (the map's
@@ -191,8 +194,10 @@ datagram), only while that battle runs.
 - **Group maps.** The refused way says `online.coop.group_map`.
 - **Island map (F2).** In free roam the world map screen (M) marks every other player's area with a dot and its name,
   red with «fighting» (`world_map.fighting`) while that player fights.
-- **Later (F5):** «Go to {name}» from the pause menu (optional): a map change to that player's map at its arrival,
-  only from a free field and never into a group map.
+- **«Go to {name}» (F5).** On the same island map, the arrows pick a player this one may go to now (a ring round its
+  dot and «{confirm} Go to {name}» under it, `world_map.go_to`) and confirm, or a click on the marker, travels there:
+  a map change to that player's map and place, only from a free field and into a group map only with the host there.
+  A refused one says `online.coop.go_to_closed` (§14).
 
 ## 9. Phases
 
@@ -205,7 +210,7 @@ the build and the tests green and builds on the one before.
 | **F2** (done, §11) | Guests on a host-less map see each other (`MapPlayers`); live map edits per map; the host's map change no longer stands the clock; world map markers; the marker says a player fights | relay with two guests on one map, edits forwarded only to that map, clock | Three PCs: two guests together in a cave without the host |
 | **F3** (done, §12) | Map lead: NPCs of a host-less map simulated by the lead and mirrored; the lead's ground; lead hand-over; a wild enemy fought by one guest at a time; protocol 18 | lead election and hand-over, mirror from a lead, engagements, the lead's ground claimed | Two guests fight the same wild enemy without a double |
 | **F4** (done, §13) | Shared battles on a host-less map run by its lead, relayed by the host; co-op difficulty by the fighters there | lead battle over loopback links, disconnection of the lead | Two guests beat a boss together away from the host |
-| **F5** | Rejoin onto one's own map; «Go to {name}»; polish; default switched to free roam after a live round | seat keeps the map, travel rules | Full live round of four |
+| **F5** (done, §14) | Rejoin onto one's own map; «Go to {name}»; a lead kept through slow frames; protocol 20; default switched to free roam after a live round | seat keeps the map, travel rules, lead hand-over by missed paces | Full live round of four |
 
 **Risks.** Scripts that assumed the group moved with the host (a story warp of the host used to take everyone; now it
 takes only the host). Map heads that place NPCs from facts another player changed elsewhere (`CoopNpcPresence`
@@ -338,7 +343,7 @@ hand-over, arrivals, empty map; a guest tells only its fought enemies and takes 
   fight help, as on the host's map (`CoopGuestWorld::playersOn`).
 - **The lead goes.** A follower drops the lead's battle (`CoopBattles::hostLeft`, as when the host leaves) once the
   lead left the session, once another guest leads the map and the lead has been quiet for a second
-  (`CoopLeadBattles::LeadQuiet`), or after 10 seconds without word anyway (`RunnerQuiet`); it is back in its field and
+  (`CoopLeadBattles::LeadQuiet`; any message of the lead counts as word, F5), or after 10 seconds without word anyway (`RunnerQuiet`); it is back in its field and
   the next battle there is the new lead's. A lead whose follower left goes on without it (`CoopBattles::guestLeft`).
 - **The host comes.** The host keeps each host-less map's newest `LeadNpcs` (5 seconds) and the NPCs a battle took
   off there (`CoopRoamMaps::handOver`). When its own map changes onto such a map, its field places each NPC once
@@ -356,3 +361,44 @@ kind's uniqueness), `packages/game/coop/tests/battle_tests.cpp` (the lead's part
 `apps/game/tests/coop_lead_battles_tests.cpp` (a lead's battle through the host to the other guest and its command
 back, the relay only in free roam, a lost lead, refusal of an ask, guests that left),
 `apps/game/tests/coop_world_tests.cpp` (the alone lead's NPC pace, the host taking a map over from its lead).
+
+## 14. F5 in detail
+
+- **Back in one's seat.** When a guest leaves a free-roam game, `CoopHostWorld::leave` keeps its newest pose as its
+  seat's place if it stood on another map than the host's. The seat lasts while the room holds it (`CoopConnection::
+  held`, the 5-minute grace) or the guest is on its way back (`keepSeats`, each frame); a world dropped with its last
+  guest hands the places to the next one (`seats`, `restoreSeats`). A guest that joins again with that id is not put
+  next to the host: the host's next tick sends it a correction to that map and place, and its body leaves the host's
+  field. A place on the host's map, or on a group map (story.yaml: `coop_group_maps`, `setGroupMaps`), puts it next to
+  the host as any joiner.
+- **«Go to {name}».** The island map lists, for each other player, its id and whether this player may go to it now
+  (`WorldMapPlayer::canGo`): this player is in a free field (no battle, no map change, no death scene) and
+  `coopTravelOpen` says that player stands on another map that is open to it (a group map only while the host is
+  there; the host goes anywhere). The pick sends `world_map_go_to` with the id; `PlaySession` closes the map and keeps
+  it for `takeCoopGoTo`. The host goes there itself (`FieldScene::moveCoopSelf` to that player's newest pose); a guest
+  sends `TravelAsk` and the host, after checking the same rules against its own records (the asker reports a free
+  field, no move of its is pending), puts it there with a correction (`CoopHostWorld::travel`). A refusal shows
+  `online.coop.go_to_closed`.
+- **Moves to another map.** A seat or a «Go to» sets the guest's whereabouts to the new map at once and keeps them
+  there until its states carry the correction's epoch, so what it still reports from the old map on its way never
+  puts a body back in the host's field (`CoopHostWorld::moveTo`).
+- **Slow frames.** The host hands a map over only when its lead has been unheard for `LeadQuiet` (3 seconds) and for
+  `LeadQuietPaces` (40) of its own snapshot paces: a long frame of the lead's game, or of the host's own, no longer
+  drops a lead. A follower counts any message of its lead as word before it looks at the lead's silence.
+- **Default.** The rooms' «Exploration» option starts at free roam (`options.lua`, `coop_roam`); the original-like
+  preset keeps «Together».
+
+Live check (four games: the host and three guests, debug builds, about 35 minutes): the guests split from the host,
+two of them on one map and one on another, each map with its own lead; the two together fought a wild battle run by
+their lead, lost it and woke up on room08. The island map showed the other players' markers and the «Go to»
+row; a guest went to another guest's map and the host went to a guest's map, taking it over from its lead with its
+NPCs where they stood. A guest whose link dropped for 20 seconds rejoined on its own map, on the spot it left; a guest
+that joined after the grace landed next to the host. Random walks and map changes on all four games ran on with no
+crash, no refused lead and both games of a shared map agreeing on its NPCs.
+
+Tests: `packages/game/coop/tests/protocol_tests.cpp` (`TravelAsk` round trip and the kind's uniqueness),
+`apps/game/tests/coop_world_tests.cpp` (a guest back in its seat, the stale states on its way, a held seat, a group
+map and the host's map; «Go to» by the rules: self, group map, fighting, a pending move, to the host, together),
+`apps/game/tests/coop_roam_tests.cpp` (`coopTravelOpen`), `apps/game/tests/coop_world_state_tests.cpp` (a hitch of the
+lead's game or of the host's own keeps the lead), `apps/game/tests/coop_lead_battles_tests.cpp` (word behind a hitch
+counts before the quiet), `apps/game/tests/coop_gameplay_bridge_tests.cpp` (a `TravelAsk` reaches the host's world).

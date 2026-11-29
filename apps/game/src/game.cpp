@@ -2274,7 +2274,7 @@ int runGame(const Options& requested) {
       if (play != nullptr && play->coopGame() && coop.connected() && coop.isHost()) {
         if (!coopHostWorld) {
           coopHostWorld.emplace(online.profile().name(), std::string{});
-          coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Together));
+          coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Free));
           coopHostWorld->restoreSeats(std::exchange(coopSeatsKept, {}));
           play->gameSession().setRoamsFree(coopHostWorld->roam() == game::coop::CoopRoam::Free);
         }

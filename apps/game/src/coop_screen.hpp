@@ -226,7 +226,7 @@ private:
   std::string remotePartnerSpecies_;
   std::optional<game::coop::Lobby> lobby_;
   game::coop::CoopDifficulty difficulty_ = game::coop::CoopDifficulty::Standard;
-  game::coop::CoopRoam roam_ = game::coop::CoopRoam::Together;
+  game::coop::CoopRoam roam_ = game::coop::CoopRoam::Free;
   std::optional<game::coop::CoopRoam> roamChange_;
   bool openToJoin_ = true;
   std::optional<bool> openToJoinChange_;

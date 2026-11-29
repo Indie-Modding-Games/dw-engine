@@ -427,7 +427,7 @@ is reachable from the last valid pose at the player's top speed. A body that wou
 is not driven there. After 3 refusals in a row the host sends the player back to its last valid pose, so both sides
 agree again. A guest-side jump (a script's `place`) is one of those refusals: it is corrected, not adopted.
 
-**Maps (decision 2 of §6).** In «Together», the room's default, the group goes where the host goes; «Free roam» is in
+**Maps (decision 2 of §6).** In «Together» the group goes where the host goes; «Free roam», the room's default, is in
 [co-op free roam](coop-free-roam.md). The guest's own exits are held
 (`Field::holdExits`); when the host changes map, every guest gets a correction with the new map, the exit and the
 host's spawn spot, and arrives there exactly. Its partner arrives next to it, as on any map entry, and a correction on

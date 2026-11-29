@@ -13,7 +13,7 @@ map. The details are in [co-op free roam](../architecture/coop-free-roam.md).
 
 ## Decision
 
-Free roam is a room option («Together» stays the default until it passes a live round). In free roam each player may
+Free roam is a room option, the default since it passed its live round of four («Together» is still there). In free roam each player may
 stand on any map. A map is simulated by the games of the players on it: the host's map by the host as today, a map
 with no host on it by the guest's own game, and by one **lead** guest when several share it (the others mirror its
 NPCs and join its battles, relayed by the host). The host stays the only authority over the world (facts, claims,

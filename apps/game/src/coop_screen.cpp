@@ -314,7 +314,7 @@ void CoopScreen::setOpenToJoin(bool open) {
 }
 
 game::coop::CoopRoam coopRoamOf(std::string_view saved) {
-  return saved == CoopRoamFree ? game::coop::CoopRoam::Free : game::coop::CoopRoam::Together;
+  return saved == CoopRoamTogether ? game::coop::CoopRoam::Together : game::coop::CoopRoam::Free;
 }
 
 std::string_view coopRoamName(game::coop::CoopRoam roam) {

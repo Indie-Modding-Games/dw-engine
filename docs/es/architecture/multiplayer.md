@@ -519,8 +519,8 @@ máxima del jugador. Un cuerpo que quedaría dentro de una pared en el mapa del 
 rechazos seguidos el anfitrión devuelve al jugador a su última pose válida, y los dos lados vuelven a coincidir. Un
 salto del lado del invitado (un `place` de un script) es uno de esos rechazos: se corrige, no se adopta.
 
-**Mapas (decisión 2 de §6).** En «Juntos», la opción por defecto de la sala, el grupo va adonde va el anfitrión;
-«Exploración libre» está en [exploración libre en cooperativo](coop-free-roam.md). Las salidas propias del invitado quedan retenidas
+**Mapas (decisión 2 de §6).** En «Juntos» el grupo va adonde va el anfitrión;
+«Exploración libre», la opción por defecto de la sala, está en [exploración libre en cooperativo](coop-free-roam.md). Las salidas propias del invitado quedan retenidas
 (`Field::holdExits`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
 salida y el punto de aparición del anfitrión, y llega justo allí. Su compañero llega a su lado, como en cualquier
 entrada a un mapa, y una corrección en el mapa en el que ya está (al unirse, un reinicio) también lo trae
