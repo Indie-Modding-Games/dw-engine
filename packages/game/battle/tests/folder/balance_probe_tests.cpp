@@ -40,6 +40,11 @@ TEST_CASE("folder balance probe" * doctest::skip()) {
                         rulesOf(originalWith("attack_percent: 200",
                                              "attack_percent: " + std::to_string(percent)))});
   }
+  for (const int percent : {50, 65, 100}) {
+    variants.push_back({"folder damage " + std::to_string(percent), BattleSystemId::Folder,
+                        rulesOf(originalWith("damage_percent: 65",
+                                             "damage_percent: " + std::to_string(percent)))});
+  }
   for (const Matchup& matchup : matchups) {
     for (const Variant& variant : variants) {
       std::int64_t wins = 0;

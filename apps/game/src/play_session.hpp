@@ -180,6 +180,11 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(const std::optional<std::string>& saved);
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
+// The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
+// aggressive, the default, hold, distance or guard; the saved one as the battles take it
+// (aggressive when not chosen or unknown).
+inline constexpr std::string_view BattleStartStanceSetting = "battle_start_stance";
+[[nodiscard]] game::battle::Stance startStanceOf(const std::optional<std::string>& saved);
 // The console's and the developer menu's warp("<map> [exit]"): the player goes to that map, at that
 // exit (0 when not given), as a script's map change takes him (FieldScene::startScriptedMapChange),
 // whatever the story. A debug aid.

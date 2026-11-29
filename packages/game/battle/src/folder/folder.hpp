@@ -32,5 +32,7 @@ void folderCancelOrders(BattleContext& context, FighterId side);
                                         MoveRef move, const PartnerCondition& condition);
 // stances/stances.cpp
 void folderSetStance(BattleContext& context, Stance stance, FighterId side);
+// The stance `side` opens the battle in, with no event: nothing changed it.
+void folderStartStance(BattleContext& context, Stance stance, FighterId side);
 
 } // namespace dwe::game::battle

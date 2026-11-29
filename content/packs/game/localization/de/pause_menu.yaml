@@ -269,6 +269,7 @@ shop_job_mode.original: "Original"
 battle_system: "Kampfsystem"
 battle_system.classic: "Klassisch"
 battle_system.folder: "Folder"
+battle_start_stance: "Starthaltung"
 # Skip evolutions: confirm or cancel ends an evolution's scene at once (off by default).
 skip_evolution: "Evolutionen überspringen"
 # Cancel closes choices: a cancel in a choice only closes it (off by default: the original's cancel).
@@ -318,6 +319,7 @@ help.gym_sessions: "Ein Trainingsgerät trainiert so viele Einheiten am Stück. 
 help.quick_battle_start: "Ein Kampf im Gelände beginnt sofort, ohne Vorlauf. Pokale behalten ihren."
 help.shop_job_mode: "Verbessert: eine faire Kundenschlange und ein Feilsch-Bildschirm mit den Chancen jedes Preises. Original: die Preismenüs des Originals."
 help.battle_system: "Klassisch ist der Originalkampf. Folder: Du gibst deinem Partner Befehle und Haltungen, er nutzt nur befohlene Techniken. Gilt ab dem nächsten Kampf."
+help.battle_start_stance: "Die Haltung, mit der dein Partner jeden Folder-Kampf beginnt. Angriff stürmt sofort los; die anderen halten ihn bis zu deinem ersten Befehl zurück."
 help.difficulty: "Normal ist das Original. Leicht: dein Partner trifft härter, steckt mehr ein, trainiert mehr, hat länger Zeit zum Essen und wird seltener krank."
 help.skip_evolution: "Bestätigen oder Abbrechen beendet die Szene einer Evolution sofort. Die neue Form bleibt gleich."
 help.choice_cancel_closes: "Abbrechen schließt eine Auswahl nur. Im Original wählen manche Auswahlen dann ihre erste Antwort."

@@ -47,6 +47,12 @@ cada luchador comandado tiene todas las entradas, sea cual sea su cerebro, y cad
 | `YourCall` | Anula la cola: descarta las órdenes en espera; la que se está ejecutando continúa |
 | `Run` | La huida, como en Classic |
 
+**Postura inicial** (mejora del motor): el compañero empieza cada combate Folder en la postura de la opción **Postura
+inicial** (`battle_start_stance`, pestaña Juego), Agresiva por defecto como antes; Mantener, Alejarse o Protegerse evitan
+que un compañero frágil se lance antes de la primera orden. Durante la entrada del combate, en cuanto sube el cartel, la
+tira ya acepta las posturas: izquierda y derecha las recorren y confirmar elige una, así la postura cambia antes de que
+empiece la pelea. La entrada de Classic sigue sin leer botones, como la del original.
+
 La skin moderna agrupa la tira en tres bloques: las técnicas con su coste de MP, las cuatro posturas juntas como un solo
 control, y después el objetivo, anular la cola, la bolsa y la huida. Las skins con la tira de iconos del original
 (`strip: icons`) conservan sus sitios y tiñen aparte los marcos de las posturas. Una técnica para la que el partner no
@@ -202,7 +208,8 @@ una función pequeña, así que puede cambiar sin tocar el resto.
 | Agresivo y alcance | Agresivo persigue a su objetivo hasta quemarropa durante `folder.chase_frames` y luego usa la técnica desde su alcance, así un objetivo que se aleja también recibe el golpe (§2.9 deja abiertas las tolerancias). La técnica sale al terminar la preparación si el objetivo sigue a su alcance; una a distancia conserva la banda de Classic alrededor de su distancia. |
 | Tiempos de técnica | Cada técnica prepara y se recupera según su coste de MP en los tramos de `folder.timings` (cuanto más cara, más lenta), los remates según `folder.finisher_timing`, y `folder.techniques` le da a una técnica los suyos; la VEL sigue acortando la preparación (§5, §6.4). Los tramos leen el coste de la tabla de movimientos, no el de Folder, así que los tiempos no cambiaron al cambiar los costes. |
 | Alcance inalcanzable | Tras `folder.give_up_frames` posicionándose sin llegar al alcance, la orden falla por inalcanzable (§4.6). Un remate nunca se abandona: uno a distancia dispara desde donde está, como el compañero del original cuando se le acaba la paciencia, y uno cuerpo a cuerpo sigue acercándose. El remate solo se ordena con el medidor lleno y de uno en uno; otra pulsación mientras espera no hace nada. |
-| Modificador de atributo (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: con 100 % la DEF pesa más que el ATK y un enemigo algo más fuerte siempre gana. La sonda de balance de `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) juega 40 duelos con semilla por enfrentamiento en Classic y en Folder; con 200 % las probabilidades de Folder quedan más cerca de las de Classic y un duelo dura cerca de un tercio. |
+| Modificador de atributo (ATK) | `ATK × folder.attack_percent / 100`, provisional 200 %: con 100 % la DEF pesa más que el ATK y un enemigo algo más fuerte siempre gana. La sonda de balance de `folder/balance_probe_tests.cpp` (`-tc='*balance probe*' --no-skip`) juega 40 duelos con semilla por enfrentamiento en Classic y en Folder; con 200 % las probabilidades de Folder quedan más cerca de las de Classic y, con la parte del daño al 65 %, un duelo dura cerca de la mitad. |
+| Parte del daño | Un golpe hace el `folder.damage_percent` (65 %) del daño de la fórmula. El ATK entra dos veces en la fórmula (por sí mismo y por el modificador de atributo), así que al 100 % un novato salvaje de los primeros (ATK 110, Water Blit 211) le hace 351 a un compañero recién empezado (DEF 80, 700 HP) y la pelea acaba en dos golpes, donde la fórmula de Classic hace 223. Al 65 % los primeros combates duran los tres o cuatro golpes de Classic y las probabilidades de la sonda no cambian (escalan los dos bandos); los combates posteriores siguen algo más rápidos que en Classic. |
 | Base elemental | Los pasos de ±20 % y el STAB se calculan sobre el poder de la técnica (§3.8 "daño base"). |
 | Daño mínimo | 1 para un golpe, 0 para un golpe cubierto (§2.9 "puede quedar en 0" al cubrirse). |
 | Probabilidad de acierto | Todo ataque que alcanza a un luchador acierta; la tirada defensiva es la cobertura. No se usa la evasión del original. |
@@ -355,7 +362,8 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
 
 ## Balance pendiente
 
-- La escala del modificador de atributo (`attack_percent`), ajustada solo con las técnicas de prueba; las técnicas reales pueden moverla.
+- La escala del modificador de atributo (`attack_percent`) y la parte del daño (`damage_percent`), ajustadas con las
+  técnicas de prueba y los primeros combates salvajes; las técnicas reales y los combates posteriores pueden moverlas.
 - El bonus de bloqueo por distancia (§7.4): dirección y tamaño (`cover_near_bonus_percent`, `cover_far_bonus_percent`,
   `cover_far_pixels`).
 - Los tramos de tiempos y el tiempo de los remates (`folder.timings`, `folder.finisher_timing`), y las entradas por técnica.

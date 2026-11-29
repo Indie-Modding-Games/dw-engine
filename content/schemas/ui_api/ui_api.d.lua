@@ -535,7 +535,7 @@ function battle.result() end
 ---@return table
 function battle.match() end
 
---- Asks the partner to follow a command of the strip (its command); only in the fight phase.
+--- Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening.
 ---@param command integer
 ---@return boolean
 ---@return string?

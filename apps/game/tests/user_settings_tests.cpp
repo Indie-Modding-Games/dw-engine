@@ -48,6 +48,7 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
                               .coopDifficulty = "hard",
                               .coopOpenToJoin = false,
                               .roamingRareChance = "percent_25",
+                              .battleStartStance = "guard",
                               .skipEvolution = true,
                               .choiceCancelCloses = true,
                               .fairSicknessChance = true,
@@ -105,6 +106,7 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->difficulty == std::optional<std::string>{"easy"});
   CHECK(read->coopDifficulty == std::optional<std::string>{"hard"});
   CHECK(read->roamingRareChance == std::optional<std::string>{"percent_25"});
+  CHECK(read->battleStartStance == std::optional<std::string>{"guard"});
   CHECK(read->coopOpenToJoin == std::optional<bool>{false});
   CHECK(read->skipEvolution == std::optional<bool>{true});
   CHECK(read->choiceCancelCloses == std::optional<bool>{true});

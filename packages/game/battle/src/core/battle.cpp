@@ -347,6 +347,9 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   battle.scaleEnemies();
   BattleContext context = battle.contextOf(battle.pending());
   battle.system_->start(context);
+  if (battle.system() == BattleSystemId::Folder && !battle.state_.tamerless) {
+    folderStartStance(context, battle.setup_.startStance, PartnerId);
+  }
   return battle;
 }
 

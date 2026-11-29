@@ -289,6 +289,15 @@ especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)).
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
 `SeriesSetup::boostedMoves`).
 
+## Postura inicial
+
+El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
+`aggressive`, el de por defecto, `hold`, `distance` y `guard`, guardado en los ajustes del usuario) llega a
+`session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
+`game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
+([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
+pasar una postura Folder durante la entrada, que no acepta ninguna otra orden.
+
 ## Dificultad cooperativa
 
 Una mejora opcional, estándar por defecto, solo para el cooperativo

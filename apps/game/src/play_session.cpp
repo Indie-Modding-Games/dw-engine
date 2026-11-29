@@ -10,6 +10,7 @@
 #include <dwe/ruleset/ruleset.hpp>
 #include <dwe/ruleset/species_extra.hpp>
 #include <dwe/scene/components.hpp>
+#include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
@@ -1330,6 +1331,16 @@ game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
   return game::coop::CoopDifficulty::Standard;
 }
 
+game::battle::Stance startStanceOf(const std::optional<std::string>& saved) {
+  using game::battle::Stance;
+  for (const Stance stance : {Stance::Hold, Stance::Distance, Stance::Guard}) {
+    if (saved == screens::stanceName(stance)) {
+      return stance;
+    }
+  }
+  return Stance::Aggressive;
+}
+
 const std::string& PlaySession::modeId() const {
   return game_.session->mode();
 }
@@ -1386,8 +1397,11 @@ void PlaySession::applyPlayOptions() {
                                          settings.whamonInWater.value_or(true));
   }
   battleScreen_.setQuickStart(settings.quickBattleStart.value_or(false));
+  const game::battle::Stance startStance = startStanceOf(settings.battleStartStance);
+  context_.ui->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(startStance)});
   if (game_.systems.battle != nullptr) {
     game_.systems.battle->setBoostedMoves(settings.boostedTechniques.value_or(true));
+    game_.systems.battle->setStartStance(startStance);
   }
   skipEvolution_ = settings.skipEvolution.value_or(false);
   coopLevel_ = coopLevelOf(settings.coopDifficulty);

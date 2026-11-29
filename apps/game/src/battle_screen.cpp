@@ -286,6 +286,18 @@ glm::vec3 BattleScreen::partnerWorld() const {
   return {static_cast<float>(at.x), 0.0F, static_cast<float>(at.z)};
 }
 
+bool BattleScreen::openingStance(const ui::UiCommand& command) const {
+  using game::battle::Command;
+  const auto* number = std::get_if<double>(&command.value);
+  if (command.name != BattleCommandName || number == nullptr || !battle_ ||
+      battle_->system() != game::battle::BattleSystemId::Folder) {
+    return false;
+  }
+  const auto chosen = static_cast<Command>(static_cast<int>(*number));
+  return chosen == Command::Attack || chosen == Command::Moderate || chosen == Command::Distance ||
+         chosen == Command::Defend;
+}
+
 void BattleScreen::tickBattle(double seconds) {
   if (intro_) {
     tickIntro(seconds);
@@ -861,9 +873,11 @@ void BattleScreen::publishIntro() const {
 }
 
 bool BattleScreen::handle(const ui::UiCommand& command) {
-  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons).
-  if (intro_ && (command.name == BattleCommandName || command.name == BattleChargeCommand ||
-                 command.name == BattleBagOpenCommand || command.name == BattleThrowCommand)) {
+  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons), but a Folder
+  // battle's stance (an engine improvement): the partner can be held back before it charges.
+  if (intro_ && !openingStance(command) &&
+      (command.name == BattleCommandName || command.name == BattleChargeCommand ||
+       command.name == BattleBagOpenCommand || command.name == BattleThrowCommand)) {
     return true;
   }
   if (command.name == BattleCommandName) {

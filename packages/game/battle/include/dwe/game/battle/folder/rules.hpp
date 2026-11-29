@@ -110,6 +110,9 @@ struct FolderRules {
   std::int32_t processingCutPercent = 0;
   // §6.2: the attribute modifier, ATK times this percent (pending balance).
   std::int32_t attackPercent = 0;
+  // The share of the formula's damage a hit does (dwe balance): fights last about as many hits as
+  // Classic's early on.
+  std::int32_t damagePercent = 0;
   // §3.8: each elemental advantage or resistance, STAB, and the type layer.
   std::int32_t elementPercent = 0;
   std::int32_t stabPercent = 0;

@@ -354,6 +354,7 @@ Versión de la API de la interfaz: **0.32.0**.
 | `quick_battle_start` | opción | sí/no | Inicio rápido de combate. |
 | `difficulty` | opción | texto | Dificultad: normal o easy. |
 | `shop_job_mode` | opción | texto | Trabajo en la tienda del cañón: improved (mejorado) u original. |
+| `battle_start_stance` | opción | texto | La postura con la que el compañero empieza una batalla Folder: aggressive (agresiva), hold (mantener), distance (distancia) o guard (protegerse). |
 | `coop_difficulty` | opción | texto | Cómo escalan los enemigos en los combates cooperativos: off (desactivada), standard (estándar) o hard (difícil). |
 | `coop_open_to_join` | opción | sí/no | Si una partida cooperativa que aloja este jugador admite jugadores nuevos una vez en marcha. |
 | `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
@@ -831,7 +832,7 @@ Versión de la API de la interfaz: **0.32.0**.
 | `battle.shout.y` | ajuste | número | La línea del grito. |
 | `battle.shout.hop` | ajuste | número | El salto del grito. |
 | `battle.shout.scale` | ajuste | número | El tamaño del grito. |
-| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight. |
+| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle_bag_open` | comando | — | Abre la bolsa del jugador. Un addon, solo en la fase fight. |
 | `battle_bag_close` | comando | — | Cierra la bolsa del jugador y vuelve al combate. Un addon, solo con la bolsa abierta. |
 | `battle_charge` | comando | — | Una pulsación de la carga del golpe final. Un addon, solo en la fase fight. |
@@ -853,7 +854,7 @@ Versión de la API de la interfaz: **0.32.0**.
 | `battle.shout(): table?` | consulta | tabla | El grito del jugador (text_key, x, y, node_x, node_y, line, hop, scale), o nil. |
 | `battle.result(): table` | consulta | tabla | La caja del final: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames y wait_frames. |
 | `battle.match(): table` | consulta | tabla | Lo que un combate de copa enseña encima: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken y wipe. |
-| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight. |
+| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle.charge(): boolean, string?` | acción | sí/no | Una pulsación de la carga del golpe final; solo en la fase fight. |
 | `battle.open_bag(): boolean, string?` | acción | sí/no | Pide abrir la bolsa sobre el combate (la pantalla partner_menu); solo en la fase fight. |
 | `battle.close_bag(): boolean, string?` | acción | sí/no | Pide cerrar la bolsa y volver al combate. |

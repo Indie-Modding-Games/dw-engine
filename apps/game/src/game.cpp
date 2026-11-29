@@ -27,6 +27,7 @@
 #include <dwe/rhi/device.hpp>
 #include <dwe/rhi/gpu_diagnosis.hpp>
 #include <dwe/rhi/system_check.hpp>
+#include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/script/script_vm.hpp>
 #include <dwe/session/session_sound.hpp>
@@ -996,6 +997,8 @@ int runGame(const Options& requested) {
                     std::string{coopLevelName(coopLevelOf(userSettings.coopDifficulty))});
   (*ui)->setSetting(RoamingRareChanceSetting,
                     std::string{roamingRareStep(userSettings.roamingRareChance)});
+  (*ui)->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(
+                                                  startStanceOf(userSettings.battleStartStance))});
   (*ui)->setSetting(AutosaveSetting, userSettings.autosave.value_or(true));
   // The options only a game applies, for the title's options page (title_options.hpp).
   publishGameToggles(**ui, userSettings);
@@ -2847,6 +2850,22 @@ int runGame(const Options& requested) {
         }
         (*ui)->setSetting(RoamingRareChanceSetting,
                           std::string{roamingRareStep(userSettings.roamingRareChance)});
+        continue;
+      }
+      if (command.name == BattleStartStanceSetting) {
+        if (const std::string* stance = std::get_if<std::string>(&command.value);
+            stance != nullptr && screens::stanceName(startStanceOf(*stance)) == *stance) {
+          userSettings.battleStartStance = *stance;
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+          if (PlaySession* play = flow.playing()) {
+            play->applyPlayOptions();
+          }
+        }
+        (*ui)->setSetting(
+            BattleStartStanceSetting,
+            std::string{screens::stanceName(startStanceOf(userSettings.battleStartStance))});
         continue;
       }
       if (command.name == WalkControlSetting) {

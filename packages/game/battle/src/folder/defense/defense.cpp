@@ -47,6 +47,7 @@ std::int32_t damageOf(BattleContext& context, const AttackInFlight& attack, bool
                                                .modifierPercent = modifiers,
                                                .defense = defense.defense,
                                                .covered = covered});
+  damage = std::max(damage * rules.damagePercent / Hundred, covered ? 0 : 1);
   const DamageRules& classic = context.rules->damage;
   if (move.finisher && state.commanded(attack.attacker) &&
       state.finisher.charge > classic.finisherChargeDivisor) {

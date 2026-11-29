@@ -280,6 +280,8 @@ private:
   void playSound(std::int64_t sound) const;
   void publishIntro() const;
   void tickBattle(double seconds);
+  // A Folder stance chosen on the strip, which the opening takes.
+  [[nodiscard]] bool openingStance(const ui::UiCommand& command) const;
   void takeFigures();
   void showEffects() const;
   void showStatusVisuals() const;

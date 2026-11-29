@@ -35,6 +35,24 @@ TEST_CASE("without orders the partner only moves by its stance and never attacks
   CHECK(battle.state().fighters.at(1).hp == 300);
 }
 
+TEST_CASE("a folder battle starts the partner in the setup's stance, aggressive by default") {
+  Battle charging = startBattle(folderDuel(evenStats(300, 100), evenStats(300, 100)), 3);
+  CHECK(charging.folderOf(PartnerId)->stance == Stance::Aggressive);
+  const Point from = charging.state().fighters[PartnerId].position;
+  runFrames(charging, 60);
+  CHECK(charging.state().fighters[PartnerId].position != from);
+
+  BattleSetup setup = folderDuel(evenStats(300, 100), evenStats(300, 100));
+  setup.startStance = Stance::Hold;
+  Battle holding = startBattle(std::move(setup), 3);
+  CHECK(holding.folderOf(PartnerId)->stance == Stance::Hold);
+  CHECK(holding.state().commandsOf(PartnerId).current == Command::Moderate);
+  const Point stays = holding.state().fighters[PartnerId].position;
+  const BattleEvents events = runFrames(holding, 60);
+  CHECK(eventsOf(events, EventKind::StanceChanged, PartnerId).empty());
+  CHECK(holding.state().fighters[PartnerId].position == stays);
+}
+
 TEST_CASE("an order runs its whole cycle and hits the ordered target") {
   Battle battle = startBattle(folderDuel(evenStats(300, 200), evenStats(1500, 50)), 5);
   REQUIRE(battle.setStance(Stance::Hold));

@@ -95,6 +95,8 @@ struct BattleSetup {
   std::vector<AllySetup> allies;
   // Classic or Folder (docs/architecture/folder-battle.md); a versus match is always Classic.
   BattleSystemId system = BattleSystemId::Classic;
+  // The stance the partner starts a Folder battle in (the player's battle_start_stance option).
+  Stance startStance = Stance::Aggressive;
   // A co-op battle's difficulty (docs/architecture/coop-difficulty.md): the enemies' HP, MP,
   // offense and finisher grow with the partners that fight (the starter's and the allies) and the
   // helpers. Off, or one partner and no helper: the original numbers.

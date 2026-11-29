@@ -286,6 +286,8 @@ public:
   // the catalog's boosted copy of it. Off until the game turns them on.
   void setBoostedMoves(bool on) { boostedOn_ = on; }
   [[nodiscard]] bool boostedMoves() const { return boostedOn_; }
+  // The stance the partner starts a Folder battle in (the option battle_start_stance).
+  void setStartStance(game::battle::Stance stance) { startStance_ = stance; }
   // The species' boosted technique, if the ruleset gives it one it can learn.
   [[nodiscard]] std::optional<std::string_view> boostedMoveOf(std::string_view species) const;
 
@@ -325,6 +327,7 @@ private:
   // own variant of it when it has one.
   std::map<std::string, std::pair<std::string, std::size_t>, std::less<>> boostedVariants_;
   bool boostedOn_ = false;
+  game::battle::Stance startStance_ = game::battle::Stance::Aggressive;
   PartnerMoves moves_;
   // The rows of the species with a model and no move, with their stand-in's moves (borrowMoves).
   std::map<std::string, assets::DigimonRow, std::less<>> movesBorrowed_;

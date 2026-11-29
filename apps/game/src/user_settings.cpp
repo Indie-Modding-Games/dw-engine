@@ -89,6 +89,7 @@ constexpr std::string_view DifficultyKey = "difficulty";
 constexpr std::string_view ShopJobModeKey = "shop_job_mode";
 constexpr std::string_view CoopDifficultyKey = "coop_difficulty";
 constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
+constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
 constexpr std::string_view ChoiceCancelClosesKey = "choice_cancel_closes";
@@ -314,6 +315,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* roamingRares = tree->find(RoamingRareChanceKey)) {
       settings.roamingRareChance = reader.text(*roamingRares);
+    }
+    if (const core::YamlNode* stance = tree->find(BattleStartStanceKey)) {
+      settings.battleStartStance = reader.text(*stance);
     }
     if (const core::YamlNode* extras = tree->find(ShopExtrasKey)) {
       settings.shopExtras = reader.boolean(*extras);
@@ -571,6 +575,10 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   if (settings.roamingRareChance) {
     root.set(std::string{RoamingRareChanceKey},
              core::YamlNode::scalar(*settings.roamingRareChance));
+  }
+  if (settings.battleStartStance) {
+    root.set(std::string{BattleStartStanceKey},
+             core::YamlNode::scalar(*settings.battleStartStance));
   }
   const auto flag = [&root](std::string_view key, const std::optional<bool>& value) {
     if (value) {

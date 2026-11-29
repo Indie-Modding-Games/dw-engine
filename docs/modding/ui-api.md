@@ -354,6 +354,7 @@ UI API version: **0.37.0**.
 | `difficulty` | option | text | Difficulty: normal or easy. |
 | `shop_job_mode` | option | text | The canyon shop job: improved or original. |
 | `battle_system` | option | text | The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both. |
+| `battle_start_stance` | option | text | The stance a Folder battle starts the partner in: aggressive, hold, distance or guard. |
 | `coop_difficulty` | option | text | How co-op battles scale their enemies: off, standard or hard. |
 | `coop_open_to_join` | option | yes/no | Whether a co-op game this player hosts takes new players once under way. |
 | `roaming_rare_chance` | option | text | How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50. |
@@ -946,7 +947,7 @@ UI API version: **0.37.0**.
 | `battle.shout.y` | setting | number | The shout's line. |
 | `battle.shout.hop` | setting | number | The shout's hop. |
 | `battle.shout.scale` | setting | number | The shout's size. |
-| `battle_command` | command | number | Gives the partner a command (its number, battle.menu.&lt;n&gt;.command). For an addon, only in the fight phase. |
+| `battle_command` | command | number | Gives the partner a command (its number, battle.menu.&lt;n&gt;.command). For an addon, only in the fight phase, or a stance in a Folder battle's opening. |
 | `battle_bag_open` | command | — | Opens the player's bag. For an addon, only in the fight phase. |
 | `battle_bag_close` | command | — | Closes the player's bag and returns to the battle. For an addon, only with the bag open. |
 | `battle_charge` | command | — | A press of the finisher's charge. For an addon, only in the fight phase. |
@@ -969,7 +970,7 @@ UI API version: **0.37.0**.
 | `battle.shout(): table?` | query | table | The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil. |
 | `battle.result(): table` | query | table | The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames. |
 | `battle.match(): table` | query | table | What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe. |
-| `battle.command(command: integer): boolean, string?` | action | yes/no | Asks the partner to follow a command of the strip (its command); only in the fight phase. |
+| `battle.command(command: integer): boolean, string?` | action | yes/no | Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening. |
 | `battle.charge(): boolean, string?` | action | yes/no | A press of the finisher's charge; only in the fight phase. |
 | `battle.open_bag(): boolean, string?` | action | yes/no | Asks to open the bag over the battle (the partner_menu screen); only in the fight phase. |
 | `battle.close_bag(): boolean, string?` | action | yes/no | Asks to close the bag and return to the battle. |

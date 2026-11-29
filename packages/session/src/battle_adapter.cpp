@@ -640,6 +640,7 @@ core::Result<game::battle::Battle> BattleAdapter::start(GameSession& session,
                                   .allies = {},
                                   .system = game::battle::battleSystemOf(session.battleSystem())
                                                 .value_or(game::battle::BattleSystemId::Classic),
+                                  .startStance = startStance_,
                                   .coopScaling = request.coopScaling,
                                   .learnChance = session.randomizer().learnChance()};
   randomizeDrops(session, setup.enemies);

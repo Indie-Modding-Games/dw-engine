@@ -286,6 +286,15 @@ default, saved in the user's settings) reaches `session::BattleAdapter::setBoost
 technique once it knows it ([battle](../game/battle.md#boosted-techniques)). Classic Enhanced fixes it off. The versus
 screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `SeriesSetup::boostedMoves`).
 
+## Starting stance
+
+The `battle_start_stance` setting (row "Starting stance", "Postura inicial" in Spanish, Game tab, values `aggressive`,
+the default, `hold`, `distance` and `guard`, saved in the user's settings) reaches
+`session::BattleAdapter::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
+`game::battle::BattleSetup::startStance`: a Folder battle starts the partner in that stance
+([Folder](../../architecture/folder-battle.md#the-strip)). Classic has no stances and ignores it. `BattleScreen` lets a
+Folder stance through during the opening, which takes no other command.
+
 ## Co-op difficulty
 
 An optional improvement, standard by default, for co-op only ([co-op difficulty](../../architecture/coop-difficulty.md)):

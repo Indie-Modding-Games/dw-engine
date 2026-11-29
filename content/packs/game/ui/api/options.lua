@@ -191,6 +191,18 @@ local descriptors = {
     help = "pause_menu.help.battle_system",
     original = "classic",
   },
+  -- The stance a Folder battle starts the partner in: aggressive (the default) or one the player
+  -- picks, so a frail partner does not charge in before the first order.
+  {
+    name = "battle_start_stance",
+    label = "pause_menu.battle_start_stance",
+    values = { "aggressive", "hold", "distance", "guard" },
+    texts = "battle.stance",
+    default = "aggressive",
+    tab = "game",
+    help = "pause_menu.help.battle_start_stance",
+    original = "aggressive",
+  },
   -- The canyon shop's job: improved (the default) plays a fair line of customers and a haggle
   -- screen with the odds in sight; original plays the original's price menus.
   {

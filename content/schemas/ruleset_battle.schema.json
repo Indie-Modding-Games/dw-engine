@@ -1506,6 +1506,7 @@
         "execution_cut_percent",
         "processing_cut_percent",
         "attack_percent",
+        "damage_percent",
         "element_percent",
         "stab_percent",
         "type_percent",
@@ -1575,6 +1576,10 @@
         "attack_percent": {
           "type": "integer",
           "minimum": 0
+        },
+        "damage_percent": {
+          "type": "integer",
+          "minimum": 1
         },
         "element_percent": {
           "type": "integer",

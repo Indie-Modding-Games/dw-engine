@@ -172,6 +172,9 @@ struct UserSettings {
   // The roaming rares' chance (roaming_rare_chance: original, percent_5, percent_10, percent_25,
   // percent_50; rule_options.hpp): percent_10 when not chosen.
   std::optional<std::string> roamingRareChance = std::nullopt;
+  // The stance a Folder battle starts in (battle_start_stance: aggressive, hold, distance, guard;
+  // play_session.hpp): aggressive when not chosen.
+  std::optional<std::string> battleStartStance = std::nullopt;
   // Skip the evolution (skip_evolution: true, false; EvolutionScene::skip): confirm or cancel ends
   // the evolution's scene at once; off when not chosen yet.
   std::optional<bool> skipEvolution = std::nullopt;

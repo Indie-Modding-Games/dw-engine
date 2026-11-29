@@ -611,6 +611,10 @@ folder:
   # §6.2: the attribute modifier is ATK times this percent. Provisional: 200 keeps the duels' odds closest to Classic's
   # (the balance probe in folder/balance_probe_tests.cpp); at 100 DEF outweighs ATK and any stronger foe always wins.
   attack_percent: 200
+  # What share of the damage above a hit does. The formula adds ATK twice, so at 100 an early wild rookie (ATK 110,
+  # Water Blit 211) does 351 to a starting partner (DEF 80, 700 HP) and fights end in two hits; Classic's formula does
+  # 223 there. 65 brings the early fights back to Classic's three or four hits and keeps the odds (both sides scale).
+  damage_percent: 65
   # §3.8: every elemental advantage or resistance is worth 20 % of the technique's power, STAB 20 % more, and the
   # Vaccine, Data and Virus cycle 25 %.
   element_percent: 20
