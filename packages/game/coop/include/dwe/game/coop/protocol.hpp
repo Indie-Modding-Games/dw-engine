@@ -35,8 +35,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // difficulty in the lobby (#351, #361, #352). 13: the folder battle mode. 14: world ask
 // revisions, scripted clips, held partners, partner forms and map NPCs in the snapshots, NPC
 // events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
-// off a battle in its frames.
-inline constexpr std::uint32_t ProtocolVersion = 16;
+// off a battle in its frames. 17: the host's weather in its world clock (#455).
+inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -974,11 +974,14 @@ struct SyncReport {
 // The world's clock, the host's (docs/architecture/coop-training.md): its time in frames since year
 // 0, whether it runs now and at what speed (the tuning panel's multiplier, in thousandths). The
 // host tells every guest about once a second and at once when it stops, starts or jumps; a guest's
-// clock follows it.
+// clock follows it. With it the host's weather (#455): its playthrough's weather seed and whether
+// the seasons weigh its rolls, so a guest's field rolls the host's weather on every map.
 struct WorldClock {
   std::int64_t elapsedFrames = 0;
   bool running = false;
   std::uint32_t speedThousandths = 1000;
+  std::uint64_t weatherSeed = 0;
+  bool seasonalWeather = false;
 
   friend bool operator==(const WorldClock&, const WorldClock&) = default;
 };

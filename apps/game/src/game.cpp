@@ -2516,16 +2516,19 @@ int runGame(const Options& requested) {
           coopSync.guestTick(play->scene().field(), presented ? &*presented : nullptr,
                              coopGuestWorld->self(), *coopBridge(), ticksRun);
         }
-        // One clock for the world, the host's, and who of the players trains (#365).
+        // One clock for the world, the host's, with its weather (#455), and who of the players
+        // trains (#365).
         if (coopLinked && coop.isHost()) {
           std::vector<CoopTrainingPeer> trainees;
           for (CoopPeer& peer : coopPeers) {
             trainees.push_back({.id = peer.id, .bridge = peer.bridge.get()});
           }
+          coopTraining.shareWeather(play->scene().weatherRoll());
           coopTraining.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds);
         } else if (coopLinked && coopGuestWorld) {
           coopTraining.guestTick(play->gameSession(), play->trainingCourse(),
                                  coopGuestWorld->self(), *coopBridge());
+          play->scene().followWeather(coopTraining.hostWeather());
         }
         // An event starts once in the shared world: the NPCs in the others' events are left be.
         if (coopLinked && (coop.isHost() || coopGuestWorld)) {

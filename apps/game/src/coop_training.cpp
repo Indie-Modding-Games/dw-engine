@@ -43,13 +43,17 @@ void CoopTraining::hostTick(const session::GameSession& session, std::string_vie
     }
   }
   const session::WorldTime now = session.worldTime();
-  const bool due = teller_.due(now, realSeconds, session.clock().rules().framesPerSecond);
+  const bool due = teller_.due(now, realSeconds, session.clock().rules().framesPerSecond) ||
+                   toldWeather_ != weather_;
+  toldWeather_ = weather_;
   for (const CoopTrainingPeer& guest : guests) {
     if (due || !clockTold_.contains(guest.id)) {
       const game::coop::WorldClock clock{
           .elapsedFrames = now.elapsedFrames,
           .running = now.running,
-          .speedThousandths = static_cast<std::uint32_t>(std::lround(now.speed * Thousand))};
+          .speedThousandths = static_cast<std::uint32_t>(std::lround(now.speed * Thousand)),
+          .weatherSeed = weather_.seed,
+          .seasonalWeather = weather_.seasonal};
       if (auto sent = guest.bridge->send(clock); sent) {
         clockTold_.insert(guest.id);
       } else {
@@ -78,6 +82,8 @@ void CoopTraining::guestTick(session::GameSession& session, std::string_view own
       session.hearWorldClock({.elapsedFrames = clock->elapsedFrames,
                               .running = clock->running,
                               .speed = static_cast<double>(clock->speedThousandths) / Thousand});
+      heardWeather_ = game::weather::WeatherRoll{.seed = clock->weatherSeed,
+                                                 .seasonal = clock->seasonalWeather};
     } else if (const auto* status = std::get_if<game::coop::TrainingStatus>(&message);
                status != nullptr && status->player != self) {
       courses_.at(status->player) = status->course;

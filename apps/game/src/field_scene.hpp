@@ -305,8 +305,8 @@ public:
   [[nodiscard]] bool daytimeFadeRunning() const;
   // A co-op game's clock is the world's (timeOfDayTurn).
   void shareClock(bool on) { sharedClock_ = on; }
-  // The clock's time of day at once, its fade and lights done: a co-op guest's clock that took the
-  // world's time, or a battle beginning while the field still fades.
+  // The clock's time of day at once, its fade, lights and weather done: a co-op guest's clock that
+  // took the world's time, or a battle beginning while the field still fades.
   void matchClock();
   // The player turns to the partner (Field::playerFacePartner).
   void playerFacePartner();
@@ -422,6 +422,12 @@ public:
   void setWeatherEnabled(bool enabled);
   void forceWeather(std::optional<game::weather::WeatherKind> kind);
   [[nodiscard]] bool weatherEnabled() const { return weatherEnabled_; }
+  // Co-op (#455): this world's roll, the one a host tells its guests, and a guest's field rolling
+  // the host's in place of its own (nothing goes back to its own).
+  [[nodiscard]] game::weather::WeatherRoll weatherRoll() const {
+    return {.seed = weatherSeed_, .seasonal = seasonsEnabled_};
+  }
+  void followWeather(std::optional<game::weather::WeatherRoll> host);
   // The weather shown this frame, read-only, faded between kinds: its kind, cloud cover, rain,
   // snow and sunshine, each 0 to 1 (WeatherLook). For the lighting pass (dim the light and the
   // shadows under clouds) and the ambience; None on maps without weather or with the option off.
@@ -1399,6 +1405,7 @@ private:
   std::optional<game::weather::ClimateRules> climate_;
   const game::weather::ClimateArea* weatherArea_ = nullptr;
   std::uint64_t weatherSeed_ = 0;
+  std::optional<game::weather::WeatherRoll> hostWeather_;
   bool weatherEnabled_ = true;
   std::optional<game::weather::WeatherKind> forcedWeather_;
   game::weather::WeatherBlend weatherBlend_;

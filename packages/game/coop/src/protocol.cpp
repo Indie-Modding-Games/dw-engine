@@ -754,7 +754,7 @@ net::Bytes encode(const Message& message) {
           out.put(TradeClosedKind).put(body.trade).put(body.outcome).put(body.by);
         } else if constexpr (std::is_same_v<T, WorldClock>) {
           out.put(WorldClockKind).put(body.elapsedFrames).put(body.running);
-          out.put(body.speedThousandths);
+          out.put(body.speedThousandths).put(body.weatherSeed).put(body.seasonalWeather);
         } else if constexpr (std::is_same_v<T, TrainingStatus>) {
           out.put(TrainingStatusKind).put(body.player).put(std::string_view{body.course});
         } else if constexpr (std::is_same_v<T, EventStatus>) {
@@ -1553,7 +1553,8 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
       return core::fail("invalid cooperative world clock");
     }
     clock.speedThousandths = in.get<std::uint32_t>();
-    if (!in.ok() || clock.elapsedFrames < 0) {
+    clock.weatherSeed = in.get<std::uint64_t>();
+    if (!getFlag(in, clock.seasonalWeather) || !in.ok() || clock.elapsedFrames < 0) {
       return core::fail("invalid cooperative world clock");
     }
     message = clock;

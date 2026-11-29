@@ -1108,6 +1108,8 @@ void FieldScene::matchClock() {
   }
   lightingDelay_ = 0.0;
   applyLighting();
+  weatherBlend_.snap(weatherTarget());
+  seasonBlend_.snap(seasonTarget());
 }
 
 bool FieldScene::daytimeFadeRunning() const {

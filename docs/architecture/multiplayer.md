@@ -290,6 +290,14 @@ shows "Waiting for" and its name instead of a frozen screen.
 The snapshot's game clock above was never built: the world's clock reaches the guests with `WorldClock` (`0xC0`), and
 who trains with `TrainingStatus` (`0xC1`), both from protocol 11 ([training in a shared world](coop-training.md), #365).
 
+The weather is the host's too (#455, protocol 17). The field's weather is a pure function of a seed, the area and the
+game hour, weighted by the seasons when that option is on. The guest's copy of the host's world brings the seed, but
+each game rolled with its own seasons option, so one could see rain while the other saw sun. Now `WorldClock` carries the
+host's roll: its weather seed and whether its seasons weigh the rolls. A guest's field rolls that on every map it walks,
+the host's or another, so both see the same rain, snow, fog or clear sky and the same changes at the same hour. A guest
+that joins late or comes back hears it with its first clock, and a change on the host is told at once. Whether the
+weather and the seasons' colours show at all stays each player's option.
+
 ### 5.6 Saves in co-op
 
 Co-op never changes or breaks either player's single-player saves. The rule:

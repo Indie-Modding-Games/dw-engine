@@ -368,6 +368,15 @@ El reloj de juego de la instantánea nunca se hizo: el reloj del mundo llega a l
 quién entrena con `TrainingStatus` (`0xC1`), ambos desde el protocolo 11
 ([entrenar en un mundo compartido](coop-training.md), #365).
 
+El clima también es el del anfitrión (#455, protocolo 17). El clima del campo es una función pura de una semilla, la zona
+y la hora del juego, con el peso de las estaciones cuando esa opción está activa. La copia del mundo del anfitrión que
+juega el invitado trae la semilla, pero cada juego tiraba con su propia opción de estaciones, así que uno podía ver lluvia
+y el otro sol. Ahora `WorldClock` lleva la tirada del anfitrión: su semilla de clima y si sus estaciones pesan en las
+tiradas. El campo de un invitado tira esa en cada mapa que pisa, el del anfitrión u otro, así que los dos ven la misma
+lluvia, nieve, niebla o cielo despejado y los mismos cambios a la misma hora. Un invitado que entra tarde o vuelve la oye
+con su primer reloj, y un cambio en el anfitrión se dice al momento. Si el clima y los colores de las estaciones se ven o
+no sigue siendo una opción de cada jugador.
+
 ### 5.6 Guardado en cooperativo
 
 El cooperativo nunca cambia ni rompe las partidas guardadas de un jugador de ninguno de los dos. La regla:

@@ -20,6 +20,11 @@ TEST_CASE("coop training: the world clock and the training status round trip, da
     CHECK(**decoded == message);
   };
   roundTrip(WorldClock{.elapsedFrames = 9'600, .running = true, .speedThousandths = 1000});
+  roundTrip(WorldClock{.elapsedFrames = 9'600,
+                       .running = true,
+                       .speedThousandths = 1000,
+                       .weatherSeed = 0xFEDC'BA98'7654'3210ULL,
+                       .seasonalWeather = true});
   roundTrip(
       WorldClock{.elapsedFrames = 86'400'000LL * 30, .running = false, .speedThousandths = 0});
   roundTrip(TrainingStatus{.player = 2, .course = "trn_hp"});
@@ -34,10 +39,13 @@ TEST_CASE("coop training: the world clock and the training status round trip, da
       encode(EventStatus{.player = 1, .mapId = std::string(MaxEventMapText + 1, 'a'), .npc = 1})));
   CHECK_FALSE(
       decode(encode(TrainingStatus{.player = 1, .course = std::string(MaxCourseText + 1, 'a')})));
-  // A clock cut short is damaged.
+  // A clock cut short is damaged, and so is one whose weather's seasons flag is not 0 or 1.
   auto bytes = encode(WorldClock{.elapsedFrames = 9'600, .running = true});
+  auto flag = bytes;
   bytes.pop_back();
   CHECK_FALSE(decode(bytes));
+  flag.back() = 2;
+  CHECK_FALSE(decode(flag));
 }
 
 TEST_CASE("coop training: the clock goes only from the host, a training status both ways, over a "
