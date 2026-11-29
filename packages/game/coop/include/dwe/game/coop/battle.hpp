@@ -36,6 +36,10 @@ struct HostMoment {
   bool held = false;
   // A partner on its map dies or waits to be reborn (it holds the host too).
   bool partnerDying = false;
+  // Free roam (#450): an ask from another map is that guest's own battle, whatever the host does,
+  // unless another player there already fights one of its enemies (`enemiesTaken`).
+  bool roamsFree = false;
+  bool enemiesTaken = false;
 };
 
 struct BattleAskVerdict {

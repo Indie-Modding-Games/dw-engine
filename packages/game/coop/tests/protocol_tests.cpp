@@ -175,6 +175,37 @@ TEST_CASE("cooperative control and state messages round trip") {
       .edits = {{.kind = WorldEditKind::MapObject, .key = 3, .value = 1},
                 {.kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1}}});
   CHECK_FALSE(decode(encode(Message{MapEdits{.mapId = {}, .edits = {}}})));
+  // A host-less map's lead (#450, protocol 18).
+  roundTrip(Roster{.revision = 4,
+                   .players = {{.id = 0, .name = "h", .partnerSpecies = {}, .mapId = "room08"},
+                               {.id = 2,
+                                .name = "g",
+                                .partnerSpecies = {},
+                                .mapId = "gias01",
+                                .fighting = false,
+                                .lead = true}}});
+  const EntityState wild{.networkId = NpcNetworkBase + 3,
+                         .owner = 2,
+                         .role = EntityRole::Npc,
+                         .x = 300,
+                         .y = 0,
+                         .z = -900,
+                         .yaw = 1024,
+                         .motion = Motion::Walk};
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 77, .npcs = {wild}, .npcsWhole = true});
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 78, .npcs = {}, .npcsWhole = true});
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 0, .npcs = {}}})));
+  CHECK_FALSE(
+      decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {wild, wild}}})));
+  EntityState player = wild;
+  player.role = EntityRole::Player;
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {player}}})));
+  roundTrip(NpcsGone{.mapId = "gias01", .slots = {3, 5}});
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {3, 3}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {-1}}})));
+  roundTrip(GroundTaken{.mapId = "gias01", .slot = 4, .id = 12});
+  CHECK_FALSE(decode(encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 0}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -345,12 +376,24 @@ TEST_CASE(
   CHECK(host.send(mapEdits));
   CHECK_FALSE(guest.send(mapPlayers));
   CHECK_FALSE(guest.send(mapEdits));
+  // A map lead's NPCs and ground go both ways through the host; a taken item only to the lead.
+  const Message leadNpcs{LeadNpcs{.mapId = "m", .lead = 1, .tick = 1, .npcs = {}}};
+  const Message gone{NpcsGone{.mapId = "m", .slots = {2}}};
+  const Message ground{GroundItems{.mapId = "m", .mapSerial = 1, .items = {}}};
+  const Message taken{GroundTaken{.mapId = "m", .slot = 1, .id = 3}};
+  CHECK(guest.send(leadNpcs));
+  CHECK(guest.send(gone));
+  CHECK(guest.send(ground));
+  CHECK(host.send(leadNpcs));
+  CHECK(host.send(gone));
+  CHECK(host.send(taken));
+  CHECK_FALSE(guest.send(taken));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {
   CHECK(decode(std::vector<std::uint8_t>{})->has_value() == false);
   CHECK(decode(std::vector<std::uint8_t>{0x10, 0x01})->has_value() == false);
-  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xD0, 0x01})->has_value());
+  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xE0, 0x01})->has_value());
   // A kind of the co-op ranges this game does not know is skipped too.
   CHECK_FALSE(decode(std::vector<std::uint8_t>{0x8F, 0x01})->has_value());
   // A known kind cut short is damaged, not foreign.

@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "coop_roam_maps.hpp"
 #include "coop_snapshot.hpp"
 #include "coop_world_state.hpp"
 
@@ -98,7 +99,8 @@ public:
   void setBattle(std::vector<game::coop::PlayerId> fighters) { battle_ = std::move(fighters); }
   // Free roam (#450): for each guest on a map the host is not on, the newest states of the other
   // players there heard within MapPlayersQuiet (MapPlayers), and once an empty list when it no
-  // longer shares its map. Sent at the snapshots' pace.
+  // longer shares its map; with them the lead's NPCs for the others on its map. Sent at the
+  // snapshots' pace. It also elects the maps' leads (the roster tells them).
   static constexpr net::Millis MapPlayersQuiet{1000};
   [[nodiscard]] std::vector<CoopOutgoing> mapPlayers(net::Millis now);
   // Guests not to draw on map `mapId`: in a scene of their own (PlayerState::away) or reporting
@@ -107,6 +109,9 @@ public:
   // The players on map `mapId` for the shared battles: a guest that reports another map is not,
   // though the authority still keeps its last pose here until it is put back.
   [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const;
+  // Free roam: the wild enemies the guests fight on their own on the maps the host is not on.
+  [[nodiscard]] game::coop::NpcEngagements& engagements() { return roamMaps_.engagements(); }
+  [[nodiscard]] const CoopRoamMaps& roamMaps() const { return roamMaps_; }
 
 private:
   struct OwnerHeld;
@@ -117,8 +122,8 @@ private:
   partnerAt(game::coop::PlayerId id, std::string_view mapId, net::Millis now) const;
   void forgetTracks(game::coop::PlayerId id);
   // Whether a claim's item is still there; taking it off the world (and telling the guests) if so.
-  bool grant(CoopWorldView& view, const game::coop::ItemClaim& claim, CoopWorldShare& share,
-             bool& chestsMayChange);
+  bool grant(CoopWorldView& view, game::coop::PlayerId from, const game::coop::ItemClaim& claim,
+             CoopWorldShare& share, bool& chestsMayChange);
   // In arrival order, each once.
   void takePileAsks(CoopWorldView& view, CoopWorldShare& share);
   // Free roam: the map edit log follows who stands where, and a guest that comes to a map gets its
@@ -168,6 +173,9 @@ private:
   std::map<game::coop::PlayerId, std::string> editsSentFor_;
   std::string hostMap_;
   std::vector<game::coop::PlayerId> battle_;
+  CoopRoamMaps roamMaps_;
+  // The host's map its ground was last sent to each guest for (free roam drops the others').
+  std::map<game::coop::PlayerId, std::string> groundSentFor_;
 };
 
 // A guest's side of the shared world: it follows the host's corrections of its own player, keeps
@@ -232,6 +240,14 @@ public:
   // answer to the claim goes to the notice. Poop piles go through the host likewise.
   [[nodiscard]] CoopWorldShare share(CoopWorldView& view);
   [[nodiscard]] std::uint32_t worldRevision() const { return replica_.revision(); }
+  // Free roam (#450): whether the host's roster makes this game the lead of map `mapId`, and
+  // whether another player stands there too.
+  [[nodiscard]] bool leads(std::string_view mapId) const;
+  [[nodiscard]] bool sharesMap(std::string_view mapId) const;
+  // Every LeadTicks while it leads a map someone else stands on: its NPCs for the others there.
+  static constexpr std::uint64_t LeadTicks = 3;
+  [[nodiscard]] std::optional<game::coop::LeadNpcs> leadNpcs(const game::field::Field& field,
+                                                             std::uint64_t tick);
 
 private:
   // Sends the notice's take to the host (an item of this game's own ground is granted at once).
@@ -239,6 +255,11 @@ private:
   void sharePiles(CoopWorldView& view, CoopWorldShare& share);
   void takeMapEdit(const CoopWorldView& view, const game::coop::WorldEdit& edit,
                    CoopWorldShare& share);
+  // Free roam: the lead's own ground for the host (and the items the host gave the others), the
+  // NPCs the others' battles took off this map and the ones this game's took off for them.
+  void shareLeadGround(CoopWorldView& view, CoopWorldShare& share);
+  void shareGoneNpcs(CoopWorldView& view, CoopWorldShare& share);
+  [[nodiscard]] bool hostOn(std::string_view mapId) const;
 
   game::coop::PlayerId self_;
   bool fighting_ = false;
@@ -264,6 +285,13 @@ private:
   std::vector<game::coop::WorldEdit> heldEdits_;
   std::string heldMap_;
   std::optional<game::coop::Roster> roster_;
+  bool leading_ = false;
+  CoopGroundTracker leadGround_;
+  std::vector<game::coop::GroundTaken> groundTaken_;
+  std::vector<game::coop::NpcsGone> goneIn_;
+  std::optional<std::uint32_t> goneSerial_;
+  std::set<std::int16_t> goneKnown_;
+  std::uint32_t leadTick_ = 0;
   std::string formSent_;
   std::optional<std::uint64_t> formSentAt_;
 };

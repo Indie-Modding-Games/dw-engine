@@ -40,6 +40,15 @@ public:
     return mapPlayers_.present(now);
   }
   [[nodiscard]] const std::string& mapPlayersMap() const { return mapPlayers_.mapId(); }
+  // Free roam on a guest (#450): the NPCs of this guest's map as its lead's game simulates them
+  // (LeadNpcs, relayed by the host), smoothed for `now`; none past LeadQuiet without word.
+  static constexpr net::Millis LeadQuiet{1000};
+  [[nodiscard]] std::optional<PresentedCoopWorld> presentedLeadNpcs(net::Millis now) const {
+    if (!leadHeard_ || now - *leadHeard_ > LeadQuiet) {
+      return std::nullopt;
+    }
+    return leadNpcs_.sample(now);
+  }
   // Presence on a guest (for what is shared per map, such as battles): the players the host's
   // newest snapshot shows on `mapId`. The host asks its CoopHostWorld's authority instead.
   [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const {
@@ -77,6 +86,9 @@ private:
   std::size_t ignored_ = 0;
   CoopSnapshotInterpolation snapshots_;
   CoopMapPlayers mapPlayers_;
+  CoopSnapshotInterpolation leadNpcs_;
+  std::optional<game::coop::PlayerId> leadOf_;
+  std::optional<net::Millis> leadHeard_;
   std::vector<game::coop::Message> world_;
   std::vector<game::coop::Message> sync_;
   std::vector<game::coop::Message> training_;

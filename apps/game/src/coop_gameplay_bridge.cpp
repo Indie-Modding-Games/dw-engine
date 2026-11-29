@@ -64,6 +64,19 @@ void CoopGameplayBridge::poll(net::Millis now) {
       (void)snapshots_.push(*snapshot, now);
     } else if (const auto* players = std::get_if<game::coop::MapPlayers>(&*message)) {
       mapPlayers_.receive(players->mapId, players->players, now);
+    } else if (const auto* npcs = std::get_if<game::coop::LeadNpcs>(&*message);
+               npcs != nullptr && link_->localPlayer() != game::coop::HostPlayerId) {
+      if (leadOf_ != npcs->lead) {
+        leadOf_ = npcs->lead;
+        leadNpcs_.reset();
+      }
+      leadHeard_ = now;
+      (void)leadNpcs_.push({.mapId = npcs->mapId,
+                            .worldTick = npcs->tick,
+                            .acknowledgedCommand = 0,
+                            .entities = npcs->npcs,
+                            .npcsWhole = npcs->npcsWhole},
+                           now);
     } else if (std::holds_alternative<game::coop::SyncWatch>(*message) ||
                std::holds_alternative<game::coop::SyncReport>(*message)) {
       sync_.push_back(std::move(*message));
@@ -84,6 +97,9 @@ void CoopGameplayBridge::poll(net::Millis now) {
                std::holds_alternative<game::coop::WorldChange>(*message) ||
                std::holds_alternative<game::coop::WorldSync>(*message) ||
                std::holds_alternative<game::coop::MapEdits>(*message) ||
+               std::holds_alternative<game::coop::LeadNpcs>(*message) ||
+               std::holds_alternative<game::coop::NpcsGone>(*message) ||
+               std::holds_alternative<game::coop::GroundTaken>(*message) ||
                std::holds_alternative<game::coop::GroundItems>(*message) ||
                std::holds_alternative<game::coop::ItemClaim>(*message) ||
                std::holds_alternative<game::coop::ClaimAnswer>(*message) ||

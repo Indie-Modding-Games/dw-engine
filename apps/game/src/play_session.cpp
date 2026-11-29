@@ -2443,6 +2443,7 @@ CoopWorldView PlaySession::takeCoopWorld() {
   CoopWorldView view{
       .story = game_.systems.story != nullptr ? &game_.systems.story->state() : nullptr,
       .items = game_.systems.fieldItems != nullptr ? &game_.systems.fieldItems->items() : nullptr,
+      .npcs = &scene_->npcs(),
       .itemTable = game_.systems.inventory != nullptr ? &game_.systems.inventory->items() : nullptr,
       .mapId = field.mapId(),
       .mapSerial = scene_->mapSerial(),

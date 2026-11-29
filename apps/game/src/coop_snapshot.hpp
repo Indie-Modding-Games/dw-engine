@@ -36,4 +36,10 @@ makeCoopSnapshot(const game::field::Field& field, std::string mapId, std::uint32
                  std::uint32_t acknowledgedCommand, std::span<const game::coop::PlayerId> away = {},
                  const CoopSceneClips& own = {});
 
+// The NPCs of the map a guest leads (#450), the way a host snapshot lists them: none and not whole
+// when they do not fit one datagram.
+[[nodiscard]] game::coop::LeadNpcs makeCoopLeadNpcs(const game::field::Field& field,
+                                                    std::string mapId, game::coop::PlayerId lead,
+                                                    std::uint32_t tick);
+
 } // namespace dwe::app

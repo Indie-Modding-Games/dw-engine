@@ -52,6 +52,10 @@ bool spoilsInRange(const BattleSpoils& spoils) {
 }
 
 BattleAskVerdict BattleReferee::judge(const BattleAsk& ask, const HostMoment& host) const {
+  if (host.roamsFree && !host.map.empty() && ask.mapId != host.map) {
+    return {.waits = false,
+            .refusal = host.enemiesTaken ? BattleRefusal::Busy : BattleRefusal::NotHere};
+  }
   if (running_) {
     return {.waits = false, .refusal = BattleRefusal::Busy};
   }

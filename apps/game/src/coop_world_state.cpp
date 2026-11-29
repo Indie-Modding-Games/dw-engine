@@ -350,17 +350,32 @@ std::optional<std::uint32_t> CoopGroundMirror::idAt(const CoopWorldView& view,
   return shown_[slot];
 }
 
-void CoopGroundMirror::show(CoopWorldView& view) {
-  if (view.items == nullptr || view.itemTable == nullptr || !host_ || !view.settled ||
-      host_->mapId != view.mapId) {
-    // Not on the host's map (or between maps): the ground is this game's own.
+void CoopGroundMirror::receive(coop::GroundItems ground) {
+  // The list of the map this game stands on and the newest other one (the host's next map).
+  std::erase_if(lists_, [&](const auto& list) {
+    return list.first != ground.mapId && list.first != standsOn_;
+  });
+  std::string mapId = ground.mapId;
+  lists_.insert_or_assign(std::move(mapId), std::move(ground));
+}
+
+void CoopGroundMirror::show(CoopWorldView& view, bool own) {
+  if (view.settled && standsOn_ != view.mapId) {
+    // The map left: its list is told again on coming back.
+    lists_.erase(standsOn_);
+    standsOn_ = view.mapId;
+  }
+  const auto list = lists_.find(view.mapId);
+  if (view.items == nullptr || view.itemTable == nullptr || list == lists_.end() || !view.settled ||
+      own) {
+    // No list of this map (or between maps): the ground is this game's own.
     shown_.clear();
     shownSerial_.reset();
     return;
   }
   std::vector<std::optional<game::field::GroundItem>> ground;
   std::vector<std::uint32_t> shown;
-  for (const coop::GroundEntry& entry : host_->items) {
+  for (const coop::GroundEntry& entry : list->second.items) {
     const auto handle = view.itemTable->handleOf(entry.item);
     if (!handle) {
       continue;
@@ -394,8 +409,8 @@ void CoopGroundMirror::show(CoopWorldView& view) {
   shownSerial_ = view.mapSerial;
 }
 
-bool CoopHostWorld::grant(CoopWorldView& view, const coop::ItemClaim& claim, CoopWorldShare& share,
-                          bool& chestsMayChange) {
+bool CoopHostWorld::grant(CoopWorldView& view, coop::PlayerId from, const coop::ItemClaim& claim,
+                          CoopWorldShare& share, bool& chestsMayChange) {
   if (claim.kind == coop::ClaimKind::Chest) {
     // Taken: its trigger set, here and then on every game (the claimer's item notice gives it).
     const coop::WorldEdit taken{.kind = coop::WorldEditKind::Trigger, .key = claim.key, .value = 1};
@@ -408,6 +423,10 @@ bool CoopHostWorld::grant(CoopWorldView& view, const coop::ItemClaim& claim, Coo
       append(share.out, toEveryGuest(authority_, change));
     }
     return true;
+  }
+  if (authority_.roam() == coop::CoopRoam::Free && claim.mapId != view.mapId) {
+    // A map the host is not on: its lead's ground.
+    return roamMaps_.grant(from, claim, share.out);
   }
   // Off the host's ground, for the next claim too: one taker per item.
   const auto slot = static_cast<std::size_t>(claim.key);
@@ -531,7 +550,7 @@ CoopWorldShare CoopHostWorld::share(CoopWorldView& view) {
       continue;
     }
     last = claim.claim;
-    const bool granted = grant(view, claim, share, chestsMayChange);
+    const bool granted = grant(view, from, claim, share, chestsMayChange);
     core::logInfo("coop: player {}'s claim {} on {} {} {}", from, claim.claim,
                   claim.kind == coop::ClaimKind::Chest ? "chest" : "ground slot", claim.key,
                   granted ? "granted" : "refused: taken first");
@@ -567,6 +586,19 @@ CoopWorldShare CoopHostWorld::share(CoopWorldView& view) {
   }
   if (freeRoam) {
     shareMapEdits(view, share);
+    roamMaps_.share(share.out);
+    // A guest that comes back to the host's map gets its ground again (its game kept only the
+    // list of the map it stood on).
+    for (const auto& [id, where] : whereabouts_) {
+      std::string& sent = groundSentFor_[id];
+      if (where.mapId == sent) {
+        continue;
+      }
+      sent = where.mapId;
+      if (where.mapId == view.mapId && ground_.last() && ground_.last()->mapId == view.mapId) {
+        share.out.push_back({.to = id, .message = *ground_.last()});
+      }
+    }
   }
   return share;
 }
@@ -705,6 +737,7 @@ CoopWorldShare CoopGuestWorld::share(CoopWorldView& view) {
       share.out.push_back({.to = coop::HostPlayerId, .message = std::move(ask)});
     }
   }
+  shareLeadGround(view, share);
   if (view.claim != nullptr && view.claim->state == FieldItemClaim::State::Asked) {
     claim(view, share);
   }
@@ -750,7 +783,8 @@ CoopWorldShare CoopGuestWorld::share(CoopWorldView& view) {
   if (chestsMayChange && view.items != nullptr) {
     (void)followChestTriggers(*view.items, story);
   }
-  ground_.show(view);
+  ground_.show(view, leading_);
+  shareGoneNpcs(view, share);
   sharePiles(view, share);
   // The host's word on this game's claim, once the changes it made are in.
   for (const coop::ClaimAnswer& answer : std::exchange(answers_, {})) {
@@ -774,6 +808,69 @@ void CoopGuestWorld::takeMapEdit(const CoopWorldView& view, const coop::WorldEdi
   }
 }
 
+void CoopGuestWorld::shareLeadGround(CoopWorldView& view, CoopWorldShare& share) {
+  const bool leading = leads(view.mapId);
+  if (leading != leading_) {
+    leading_ = leading;
+    leadGround_ = {};
+    if (leading) {
+      core::logInfo("coop: this player leads {}: its NPCs and ground are the others' there",
+                    view.mapId);
+    }
+  }
+  if (!leading_ || !view.settled || view.items == nullptr) {
+    if (view.settled) {
+      groundTaken_.clear();
+    }
+    return;
+  }
+  for (const coop::GroundTaken& taken : std::exchange(groundTaken_, {})) {
+    const auto slot = static_cast<std::size_t>(taken.slot);
+    if (taken.mapId == view.mapId && leadGround_.idAt(slot) == taken.id) {
+      view.items->remove(slot);
+    }
+  }
+  if (auto ground = leadGround_.update(view)) {
+    share.out.push_back({.to = coop::HostPlayerId, .message = std::move(*ground)});
+  }
+}
+
+void CoopGuestWorld::shareGoneNpcs(CoopWorldView& view, CoopWorldShare& share) {
+  if (view.npcs == nullptr || !view.settled) {
+    return;
+  }
+  if (goneSerial_ != view.mapSerial) {
+    goneSerial_ = view.mapSerial;
+    goneKnown_.clear();
+  }
+  for (const coop::NpcsGone& gone : std::exchange(goneIn_, {})) {
+    if (gone.mapId != view.mapId) {
+      continue;
+    }
+    for (const std::int16_t slot : gone.slots) {
+      goneKnown_.insert(slot);
+      static_cast<void>(view.npcs->takeOffUntilReload(static_cast<std::size_t>(slot)));
+    }
+  }
+  // This game's battles on a map the host is not on: the others there take those NPCs off too.
+  const bool tell = !hostOn(view.mapId);
+  coop::NpcsGone news{.mapId = view.mapId, .slots = {}};
+  for (const std::size_t slot : view.npcs->goneUntilReload()) {
+    if (!std::in_range<std::int16_t>(slot) ||
+        !goneKnown_.insert(static_cast<std::int16_t>(slot)).second || !tell) {
+      continue;
+    }
+    news.slots.push_back(static_cast<std::int16_t>(slot));
+    if (news.slots.size() == coop::MaxGoneNpcs) {
+      share.out.push_back({.to = coop::HostPlayerId,
+                           .message = std::exchange(news, {.mapId = view.mapId, .slots = {}})});
+    }
+  }
+  if (!news.slots.empty()) {
+    share.out.push_back({.to = coop::HostPlayerId, .message = std::move(news)});
+  }
+}
+
 void CoopGuestWorld::claim(const CoopWorldView& view, CoopWorldShare& share) {
   FieldItemClaim& asked = *view.claim;
   coop::ItemClaim claim{.claim = 0,
@@ -792,6 +889,9 @@ void CoopGuestWorld::claim(const CoopWorldView& view, CoopWorldShare& share) {
     claim.key = chests[asked.index]->trigger;
   } else if (const auto id = ground_.idAt(view, asked.index); id && !view.mapId.empty()) {
     claim.id = *id;
+  } else if (const auto own = leadGround_.idAt(asked.index); leading_ && own) {
+    // The ground of the map it leads: the others see it, so the host says who takes it.
+    claim.id = *own;
   } else {
     // This game's own ground (off the host's map): no one else sees the item to take it.
     asked.state = FieldItemClaim::State::Granted;

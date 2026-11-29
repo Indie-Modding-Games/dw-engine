@@ -497,12 +497,23 @@ void CoopBattles::guestLeft(coop::PlayerId guest) {
 
 void CoopBattles::answer(PlaySession& play, coop::PlayerId from, const coop::BattleAsk& ask) {
   const game::field::Field& field = play.scene().field();
+  const std::string_view hostMap =
+      field.mapChangePending() ? std::string_view{} : std::string_view{field.mapId()};
+  const bool elsewhere = engagements_ != nullptr && !hostMap.empty() && ask.mapId != hostMap;
   const coop::BattleAskVerdict verdict = referee_.judge(
-      ask, {.map = field.mapChangePending() ? std::string_view{} : std::string_view{field.mapId()},
+      ask, {.map = hostMap,
             .guestHere = coopPlayerHere(field, here_, from),
             .battling = play.battleScreen().active(),
             .held = play.coopBattleBlocked(),
-            .partnerDying = partnersDying(play) || referee_.partnerDying(std::array{from})});
+            .partnerDying = partnersDying(play) || referee_.partnerDying(std::array{from}),
+            .roamsFree = engagements_ != nullptr,
+            .enemiesTaken = elsewhere && engagements_->taken(from, ask.mapId, ask.enemyNpcs)});
+  if (elsewhere && verdict.refusal == coop::BattleRefusal::NotHere && !ask.enemyNpcs.empty()) {
+    engagements_->engage(from, ask.mapId, ask.enemyNpcs);
+  } else if (elsewhere && verdict.refusal == coop::BattleRefusal::Busy) {
+    core::logInfo("coop: player {}'s battle {} on {}: another player fights those enemies", from,
+                  ask.ask, ask.mapId);
+  }
   if (verdict.waits) {
     if (referee_.wait(from, ask, ticks_)) {
       return;

@@ -788,3 +788,38 @@ TEST_CASE("in free roam two guests on a map the host is not on are told of each 
   session.host.setRoam(coop::CoopRoam::Together);
   CHECK(session.host.mapPlayers(Millis{1630}).empty());
 }
+
+TEST_CASE("a guest that leads its map sends its NPCs while another player stands there (#450)") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("cave"), at(0.0F, 0.0F));
+  CoopGuestWorld guest{coop::GuestPlayerId};
+  CHECK_FALSE(guest.leadNpcs(field, 3));
+  const auto rosterWith = [](bool lead, std::string otherMap) {
+    return coop::Roster{
+        .revision = lead ? 7U : 6U,
+        .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = "room"},
+                    {.id = 1,
+                     .name = "One",
+                     .partnerSpecies = {},
+                     .mapId = "cave",
+                     .fighting = false,
+                     .lead = lead},
+                    {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = std::move(otherMap)}}};
+  };
+  guest.receive(rosterWith(false, "cave"));
+  CHECK_FALSE(guest.leads("cave"));
+  CHECK_FALSE(guest.leadNpcs(field, 3));
+  guest.receive(rosterWith(true, "cave"));
+  REQUIRE(guest.leads("cave"));
+  const auto npcs = guest.leadNpcs(field, 3);
+  REQUIRE(npcs);
+  CHECK(npcs->mapId == "cave");
+  CHECK(npcs->lead == coop::GuestPlayerId);
+  CHECK(npcs->npcsWhole);
+  CHECK_FALSE(guest.leadNpcs(field, 4));
+  CHECK(guest.leadNpcs(field, 6)->tick == npcs->tick + 1);
+  // Alone there: nobody needs them.
+  guest.receive(coop::Roster{.revision = 8, .players = rosterWith(true, "plains").players});
+  CHECK_FALSE(guest.leadNpcs(field, 9));
+}

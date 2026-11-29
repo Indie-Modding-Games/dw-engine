@@ -2530,6 +2530,9 @@ int runGame(const Options& requested) {
             if (auto form = coopGuestWorld->partnerForm(play->partnerSpecies(), ticksRun)) {
               outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*form)});
             }
+            if (auto npcs = coopGuestWorld->leadNpcs(play->scene().field(), ticksRun)) {
+              outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*npcs)});
+            }
           }
           // The world's interactions (#357): what this game changed of the shared world, and the
           // others' changes into it, through the host.
@@ -2639,6 +2642,10 @@ int runGame(const Options& requested) {
             core::logInfo("coop fell: player {}'s partner falls", *fell);
           }
         }
+        coopBattles.setEngagements(coopHostWorld &&
+                                           coopHostWorld->roam() == game::coop::CoopRoam::Free
+                                       ? &coopHostWorld->engagements()
+                                       : nullptr);
         coopBattles.tick(*play, coopLinked ? coopBattlePeers() : std::vector<CoopBattles::Peer>{},
                          !coopLinked     ? CoopBattles::Role::None
                          : coop.isHost() ? CoopBattles::Role::Host
@@ -3206,7 +3213,14 @@ int runGame(const Options& requested) {
                                                       : nullptr;
         presentCoopPlayers(play->scene(), shown, *coopGuestWorld, coop.remotePartnerSpecies(),
                            coopBattles.fighting());
-        play->mirrorCoopNpcs(presented ? &*presented : nullptr, drawnAt);
+        // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
+        // lead itself: they are its own).
+        std::optional<PresentedCoopWorld> leadNpcs;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && !coopGuestWorld->leads(here)) {
+          leadNpcs = coopBridge()->presentedLeadNpcs(drawnAt);
+        }
+        play->mirrorCoopNpcs(leadNpcs ? &*leadNpcs : presented ? &*presented : nullptr, drawnAt);
       } else {
         play->mirrorCoopNpcs(nullptr, {});
       }

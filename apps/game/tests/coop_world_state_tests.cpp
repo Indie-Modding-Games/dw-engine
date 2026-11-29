@@ -518,3 +518,126 @@ TEST_CASE("together a door only moves on the host's map, and no map's edits are 
       Millis{0});
   CHECK(sent<coop::MapEdits>(session.exchange().out, 2).empty());
 }
+
+TEST_CASE("in free roam the first guest on a map the host is not on leads it: its NPCs, the NPCs a "
+          "battle there took off and its ground reach the other guest there (#450)") {
+  using State = FieldItemClaim::State;
+  Session session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  std::uint32_t sequence = 10;
+  const auto standOn = [&](coop::PlayerId id, Game& game, const std::string& map,
+                           Millis at = Millis{0}) {
+    session.host.receive(id,
+                         coop::PlayerState{.player = id,
+                                           .sequence = sequence += 3,
+                                           .epoch = 1,
+                                           .mapId = map,
+                                           .motion = coop::Motion::Idle},
+                         at);
+    if (game.mapId != map) {
+      game.mapId = map;
+      ++game.serial;
+      game.items.enterMap(map);
+    }
+  };
+  standOn(1, session.firstGame, "cave");
+  standOn(2, session.secondGame, "cave");
+  static_cast<void>(session.host.mapPlayers(Millis{50}));
+  CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
+  REQUIRE(session.host.authority().find(1) != nullptr);
+  CHECK(session.host.authority().find(1)->lead);
+  CHECK_FALSE(session.host.authority().find(2)->lead);
+  CHECK_FALSE(session.host.roamMaps().leadOf("room"));
+  const coop::Roster roster{
+      .revision = 100,
+      .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = "room"},
+                  {.id = 1,
+                   .name = "One",
+                   .partnerSpecies = {},
+                   .mapId = "cave",
+                   .fighting = false,
+                   .lead = true},
+                  {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = "cave"}}};
+  session.first.receive(wire(roster));
+  session.second.receive(wire(roster));
+  CHECK(session.first.leads("cave"));
+  CHECK_FALSE(session.second.leads("cave"));
+  CHECK(session.second.sharesMap("cave"));
+  session.exchange();
+
+  // The lead's NPCs go to the other guest there; another guest's are not taken.
+  const coop::LeadNpcs npcs{.mapId = "cave", .lead = 1, .tick = 4, .npcs = {}, .npcsWhole = true};
+  session.host.receive(1, wire(npcs), Millis{60});
+  coop::LeadNpcs notLead = npcs;
+  notLead.lead = 2;
+  session.host.receive(2, wire(notLead), Millis{60});
+  const auto relayed = session.host.mapPlayers(Millis{70});
+  CHECK(sent<coop::LeadNpcs>(relayed, 2) == std::vector{npcs});
+  CHECK(sent<coop::LeadNpcs>(relayed, 1).empty());
+
+  // An enemy a battle of the second guest's took off goes off the lead's map too, and is told to
+  // whoever comes there while someone stays.
+  session.host.receive(2, wire(coop::NpcsGone{.mapId = "cave", .slots = {3}}), Millis{80});
+  const CoopWorldShare gone = session.exchange();
+  CHECK(sent<coop::NpcsGone>(gone.out, 1) ==
+        std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
+  CHECK(sent<coop::NpcsGone>(gone.out, 2).empty());
+
+  // The lead's ground is the other guest's too; a pick-up there is claimed through the host.
+  REQUIRE(session.firstGame.items.spawn(itemTable().handleOf(itemTable().entries().front()),
+                                        {.column = 4, .row = 5}, 0.0F));
+  session.exchange();
+  session.exchange();
+  CHECK(session.secondGame.lying(0));
+  session.secondGame.claimTake(false, 0);
+  session.exchange();
+  CHECK(session.secondGame.claimed() == State::Sent);
+  const CoopWorldShare taken = session.exchange();
+  REQUIRE(sent<coop::GroundTaken>(taken.out, 1).size() == 1);
+  CHECK(sent<coop::GroundTaken>(taken.out, 1).front().slot == 0);
+  CHECK(session.secondGame.claimed() == State::Granted);
+  CHECK_FALSE(session.firstGame.lying(0));
+  session.exchange();
+  CHECK_FALSE(session.secondGame.lying(0));
+
+  // Both reach for the same item: the first claim the host takes gets it, the lead's included.
+  REQUIRE(session.firstGame.items.spawn(itemTable().handleOf(itemTable().entries().back()),
+                                        {.column = 6, .row = 5}, 0.0F));
+  session.exchange();
+  session.exchange();
+  REQUIRE(session.secondGame.lying(0));
+  session.firstGame.claimTake(false, 0);
+  session.secondGame.claimTake(false, 0);
+  session.exchange();
+  session.exchange();
+  CHECK(session.firstGame.claimed() == State::Granted);
+  CHECK(session.secondGame.claimed() == State::Refused);
+
+  // The lead goes quiet: the other guest leads, and the old lead's ground is no longer claimed.
+  standOn(2, session.secondGame, "cave", Millis{1400});
+  static_cast<void>(session.host.mapPlayers(Millis{1500}));
+  CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{2});
+  CHECK(session.host.authority().find(2)->lead);
+  CHECK_FALSE(session.host.authority().find(1)->lead);
+  CHECK(session.host.roamMaps().groundOf("cave") == nullptr);
+
+  // The second guest goes and comes back: the NPCs gone there are told again.
+  standOn(1, session.firstGame, "cave", Millis{1500});
+  standOn(2, session.secondGame, "plains", Millis{1500});
+  static_cast<void>(session.host.mapPlayers(Millis{1510}));
+  session.exchange();
+  standOn(2, session.secondGame, "cave", Millis{1520});
+  static_cast<void>(session.host.mapPlayers(Millis{1530}));
+  CHECK(sent<coop::NpcsGone>(session.exchange().out, 2) ==
+        std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
+  CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
+
+  // Once nobody stands there, the map starts fresh.
+  standOn(1, session.firstGame, "plains", Millis{1540});
+  standOn(2, session.secondGame, "plains", Millis{1540});
+  static_cast<void>(session.host.mapPlayers(Millis{1550}));
+  session.exchange();
+  standOn(2, session.secondGame, "cave", Millis{1560});
+  static_cast<void>(session.host.mapPlayers(Millis{1570}));
+  CHECK(sent<coop::NpcsGone>(session.exchange().out, 2).empty());
+}

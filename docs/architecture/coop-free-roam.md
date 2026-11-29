@@ -70,10 +70,10 @@ today. Checking a guest's facts against what its map's scripts can set is a hard
 
 **The map's lead (F3).** Several guests on a host-less map would each walk their own NPCs, so one wild enemy would
 stand in two places and could be fought twice. The host names one lead per host-less map: the first guest that
-arrived (stable: another arrival never takes the lead away), then the next by arrival when it leaves. The lead's game
-simulates the map's NPCs and sends them to the host with its states (`LeadNpcs`, the snapshot's NPC encoding); the
-host relays them to the other guests on that map, whose `CoopNpcMirror` takes them as it takes the host's snapshot
-today. When the host enters a map, it becomes the lead there at once (its field loads the map from the world's facts,
+arrived (stable: another arrival never takes the lead away), then the next by arrival when it leaves or goes quiet
+for a second. The lead's game simulates the map's NPCs and sends them to the host (`LeadNpcs`, the snapshot's NPC
+encoding); the host relays them to the other guests on that map, whose `CoopNpcMirror` takes them as it takes the
+host's snapshot. The lead's ground is the map's ground: the others see its list and claim through the host (§12). When the host enters a map, it becomes the lead there at once (its field loads the map from the world's facts,
 as today; the guests there switch to mirroring the host's snapshot, which `CoopNpcMirror` already does when the
 snapshot names their map).
 
@@ -127,12 +127,13 @@ skips), joining and the room's options stay the host's, as today.
   result is its own; its bits are its own; story triggers the battle sets (a boss beaten) go to the world as facts.
 - **Several guests on a host-less map (F4):** the map's lead runs the battle with the host's battle code
   (`CoopBattles` host side) and the host relays `BattleBegin`/`BattleFrame`/`BattleEnd` between the lead and the
-  others on that map. Until F4 each of them fights solo.
+  others on that map. Until F4 each of them fights solo, but a wild enemy one guest fights is not fought by another
+  at the same time (F3: the host answers that ask `Busy`), so nobody gets a double.
 - **The host's battle while a guest is elsewhere:** the guest is not in it (presence) and does not see it; its marker
   says the host fights (F2).
 - **Enemies' beaten state.** Wild enemies come back on each map load in the original; a battle takes its NPCs off the
-  map of the game that ran it (and of the others on that map through `BattleEnd`). Story bosses are triggers, so they
-  are beaten for everyone. No per-map respawn state is added.
+  map of the game that ran it (and of the others on that map through `BattleEnd`, or `NpcsGone` on a host-less map,
+  F3). Story bosses are triggers, so they are beaten for everyone. No per-map respawn state is added.
 
 ## 6. Saving, going home, disconnects
 
@@ -147,7 +148,7 @@ skips), joining and the room's options stay the host's, as today.
 
 ## 7. Network
 
-Protocol **17** (from 16) carries F1 and F2; the later phases move it on:
+Protocol **17** (from 16) carries F1 and F2, **18** carries F3; F4 moves it on:
 
 | Version | Change | Phase |
 |---|---|---|
@@ -155,12 +156,17 @@ Protocol **17** (from 16) carries F1 and F2; the later phases move it on:
 | 17 | `MapPlayers` (`0x74`, unreliable, host → guest): the players and partners on a host-less map, for the guests on it | F2 |
 | 17 | `MapEdits` (`0x76`, reliable, host → guest): a map's live edits for a guest that comes to it; `WorldAsk` map edits for the asker's own map, kept per map by the host | F2 |
 | 17 | `PlayerState.fighting`, `RosterEntry.fighting`: who fights, for the island map's markers | F2 |
-| 18 | `LeadNpcs` (`0x75`, unreliable, lead → host → followers): the map's NPCs; `RosterEntry.lead` | F3 |
+| 18 | `LeadNpcs` (`0xD0`, unreliable, lead → host → followers): the map's NPCs; `RosterEntry.lead` | F3 |
+| 18 | `NpcsGone` (`0xD1`, reliable, guest → host → the others there): the NPCs a battle took off a host-less map | F3 |
+| 18 | `GroundTaken` (`0xD2`, reliable, host → lead): an item of the lead's ground another player was granted; `GroundItems` also guest → host (the lead's ground) | F3 |
 | 19 | the battle messages relayed by the host for a lead's battle (same kinds, a `lead` battle number range) | F4 |
 
 **Snapshots keep their meaning:** the host's `Snapshot` is the host's map only, and its `mapId` tells a guest where
 the host is (battles, NPC mirroring and claims read it that way). Players on another map are never in it: their place
 comes in `MapPlayers` (F2) and their zone in the roster.
+
+The F3 kinds have their own range (`0xD0`–`0xD2`) so they never meet the kinds other branches add below it; the
+uniqueness test (`protocol_tests.cpp`) checks every kind byte.
 
 **Bandwidth.** A snapshot is at most 1200 bytes at 20 Hz, about 24 KB/s per guest, as today. `MapPlayers` is sent only
 to a guest that shares a host-less map with another player: two to three players, about 150 bytes, 3 KB/s. A lead's
@@ -192,9 +198,9 @@ the build and the tests green and builds on the one before.
 
 | Phase | Content | Tests | Live check |
 |---|---|---|---|
-| **F1** | Room option end to end (setting, room screen, `Lobby`, protocol 17). Guests' exits open; the authority takes states on any map; the host relocates nobody on its map change (only a room reset, for the guests on that map); the host's field holds only the bodies of the guests on its map. Roster with each player's map; HUD list of players elsewhere with their zone; zone notices. Group maps refused with a notice. Battles off the host's map solo (as built). | authority (any map, roster revision, together unchanged), host world (no relocation, reset relocation), whereabouts and notices, group gate, protocol round trip, story rules | Two PCs: split up, recruit on one side and walk a cave on the other; host and guest each see the other's zone; Mt Infinity refused for the guest alone |
-| **F2** | Guests on a host-less map see each other (`MapPlayers`); live map edits per map; the host's map change no longer stands the clock; world map markers; the marker says a player fights | relay with two guests on one map, edits forwarded only to that map, clock | Three PCs: two guests together in a cave without the host |
-| **F3** | Map lead: NPCs of a host-less map simulated by the lead and mirrored; the lead's ground; lead hand-over | lead election and hand-over, mirror from a lead | Two guests fight the same wild enemy without a double |
+| **F1** (done, §10) | Room option end to end (setting, room screen, `Lobby`, protocol 17). Guests' exits open; the authority takes states on any map; the host relocates nobody on its map change (only a room reset, for the guests on that map); the host's field holds only the bodies of the guests on its map. Roster with each player's map; HUD list of players elsewhere with their zone; zone notices. Group maps refused with a notice. Battles off the host's map solo (as built). | authority (any map, roster revision, together unchanged), host world (no relocation, reset relocation), whereabouts and notices, group gate, protocol round trip, story rules | Two PCs: split up, recruit on one side and walk a cave on the other; host and guest each see the other's zone; Mt Infinity refused for the guest alone |
+| **F2** (done, §11) | Guests on a host-less map see each other (`MapPlayers`); live map edits per map; the host's map change no longer stands the clock; world map markers; the marker says a player fights | relay with two guests on one map, edits forwarded only to that map, clock | Three PCs: two guests together in a cave without the host |
+| **F3** (done, §12) | Map lead: NPCs of a host-less map simulated by the lead and mirrored; the lead's ground; lead hand-over; a wild enemy fought by one guest at a time; protocol 18 | lead election and hand-over, mirror from a lead, engagements, the lead's ground claimed | Two guests fight the same wild enemy without a double |
 | **F4** | Shared battles on a host-less map run by its lead, relayed by the host; co-op difficulty by the fighters there | lead battle over loopback links, disconnection of the lead | Two guests beat a boss together away from the host |
 | **F5** | Rejoin onto one's own map; «Go to {name}»; polish; default switched to free roam after a live round | seat keeps the map, travel rules | Full live round of four |
 
@@ -268,3 +274,38 @@ Tests: `packages/game/coop/tests/protocol_tests.cpp` (`MapPlayers`, `MapEdits`, 
 leaving, together unchanged), `apps/game/tests/coop_world_state_tests.cpp` (edits only on that map, on arrival, on the
 host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp`, `apps/game/tests/world_map_tests.cpp`,
 `apps/game/tests/coop_host_clock_tests.cpp`.
+
+## 12. F3 in detail
+
+- **Election and hand-over.** `MapLeads` (`packages/game/coop/include/dwe/game/coop/map_lead.hpp`) keeps every guest
+  heard within a second in the order it came to its map; the first on a map the host is not on leads it. A lead that
+  leaves the map, leaves the session or goes quiet (`CoopHostWorld::MapPlayersQuiet`) hands it to the next by arrival;
+  coming back it queues behind. The host's map has no guest lead. The host elects at the snapshots' pace
+  (`CoopHostWorld::mapPlayers`, through `CoopRoamMaps`) and the roster says who leads (`RosterEntry.lead`).
+- **NPCs.** The lead's game sends its NPCs every 3 ticks while another player stands there
+  (`CoopGuestWorld::leadNpcs`, `makeCoopLeadNpcs`); the host takes them only from that map's lead on that map and
+  relays the newest to the others there. A follower's bridge plays them on a track of their own
+  (`CoopGameplayBridge::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
+  it mirrors the host's snapshot. The lead itself mirrors nothing: its NPCs are its own.
+- **No double.** In free roam an ask from another map is the guest's own battle even while the host fights
+  (`HostMoment::roamsFree`, `NotHere` before `Busy`); the host notes which enemies that guest fights
+  (`NpcEngagements`) and refuses another player's ask with one of them (`Busy`) until the first stops fighting,
+  leaves the map or never shows a fight within 5 seconds. The enemies a battle took off are told to the host
+  (`NpcsGone`, from `FieldNpcs::goneUntilReload` on a map the host is not on), relayed to the others there and to
+  whoever comes later while someone stays; a map left empty loads fresh.
+- **Ground.** The lead's game lists its ground for the host (`CoopGroundTracker`, `GroundItems` guest → host); the
+  host keeps the list of that lead (dropped when the lead changes) and sends it to the others there and to newcomers.
+  A follower's `CoopGroundMirror` keeps the list of the map it stands on; a pick-up is claimed by the item's id and
+  the host grants the first claim (`CoopRoamMaps::grant`), tells the lead (`GroundTaken`) and sends the shorter list.
+  The lead's own pick-ups on a shared map are claimed the same way.
+- **The host comes.** On the host's map its snapshot and ground win at once; the lead there stops leading.
+
+Not in F3 (F4): battles shared between guests on a host-less map (each still fights solo), the lead's battle relayed
+by the host, the NPC positions handed over when the host arrives (they jump to the host's once).
+
+Tests: `packages/game/coop/tests/map_lead_tests.cpp` (election, hand-over on leave and drop, host's map,
+engagements), `packages/game/coop/tests/battle_tests.cpp` (free roam judge), `packages/game/coop/tests/protocol_tests.cpp`
+(the three kinds, `RosterEntry.lead`, directions), `apps/game/tests/coop_world_state_tests.cpp` (relay of the lead's
+NPCs, NPCs gone, the lead's ground claimed by the other guest and by both at once, hand-over, arrivals, empty map),
+`apps/game/tests/coop_world_tests.cpp` (the lead sends its NPCs only while shared),
+`apps/game/tests/coop_gameplay_bridge_tests.cpp` (routing on host and guest).

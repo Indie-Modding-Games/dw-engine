@@ -102,6 +102,8 @@ void CoopHostWorld::leave(coop::PlayerId id) {
   states_.erase(id);
   sharing_.erase(id);
   editsSentFor_.erase(id);
+  groundSentFor_.erase(id);
+  roamMaps_.leave(id);
   ledger_.leave(id);
   synced_.erase(id);
   std::erase_if(asks_, [id](const auto& ask) { return ask.first == id; });
@@ -134,6 +136,16 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
   }
   if (const auto* pile = std::get_if<coop::PileAsk>(&message)) {
     pileAsks_.emplace_back(from, *pile);
+    return;
+  }
+  if (std::holds_alternative<coop::LeadNpcs>(message) ||
+      std::holds_alternative<coop::NpcsGone>(message) ||
+      std::holds_alternative<coop::GroundItems>(message)) {
+    const auto where = whereabouts_.find(from);
+    if (authority_.roam() == coop::CoopRoam::Free && where != whereabouts_.end() &&
+        !where->second.away) {
+      roamMaps_.receive(from, where->second.mapId, message);
+    }
     return;
   }
   const auto* state = std::get_if<coop::PlayerState>(&message);
@@ -187,11 +199,31 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
 }
 
 std::vector<CoopOutgoing> CoopHostWorld::mapPlayers(net::Millis now) {
-  std::vector<CoopOutgoing> out;
   if (authority_.roam() != coop::CoopRoam::Free) {
-    return out;
+    return {};
   }
   const std::string& hostMap = authority_.worldMap();
+  std::vector<CoopRoamMaps::Guest> guests;
+  for (const auto& [id, where] : whereabouts_) {
+    const coop::PlayerRecord* record = authority_.find(id);
+    if (record != nullptr) {
+      guests.push_back({.id = id,
+                        .mapId = where.mapId,
+                        .fighting = where.fighting,
+                        .heard = now - record->heardAt <= MapPlayersQuiet});
+    }
+  }
+  if (roamMaps_.update(guests, hostMap, now)) {
+    for (const CoopRoamMaps::Guest& guest : guests) {
+      if (roamMaps_.leads(guest.id)) {
+        core::logInfo("coop: player {} leads {}", guest.id, guest.mapId);
+      }
+    }
+  }
+  for (const coop::PlayerRecord& record : authority_.players()) {
+    authority_.setLead(record.id, roamMaps_.leads(record.id));
+  }
+  std::vector<CoopOutgoing> out = roamMaps_.takeNpcRelays();
   for (const auto& [id, where] : whereabouts_) {
     coop::MapPlayers list{.mapId = where.mapId, .players = {}};
     if (!where.mapId.empty() && where.mapId != hostMap) {
@@ -390,6 +422,10 @@ void CoopGuestWorld::receive(const coop::Message& message) {
     pilesIn_.push_back(*piles);
   } else if (const auto* pileAnswer = std::get_if<coop::PileAnswer>(&message)) {
     pileAnswers_.push_back(*pileAnswer);
+  } else if (const auto* taken = std::get_if<coop::GroundTaken>(&message)) {
+    groundTaken_.push_back(*taken);
+  } else if (const auto* gone = std::get_if<coop::NpcsGone>(&message)) {
+    goneIn_.push_back(*gone);
   } else if (std::holds_alternative<coop::WorldChange>(message) ||
              std::holds_alternative<coop::WorldSync>(message) ||
              std::holds_alternative<coop::MapEdits>(message)) {
@@ -517,6 +553,37 @@ bool coopPlayerHere(const game::field::Field& field, std::span<const coop::Playe
                     coop::PlayerId player) {
   return !field.mapId().empty() && !field.mapChangePending() &&
          std::ranges::find(here, player) != here.end();
+}
+
+bool CoopGuestWorld::leads(std::string_view mapId) const {
+  if (!roster_ || mapId.empty()) {
+    return false;
+  }
+  const auto self = std::ranges::find(roster_->players, self_, &coop::RosterEntry::id);
+  return self != roster_->players.end() && self->lead && self->mapId == mapId;
+}
+
+bool CoopGuestWorld::sharesMap(std::string_view mapId) const {
+  return roster_ && std::ranges::any_of(roster_->players, [&](const coop::RosterEntry& entry) {
+           return entry.id != self_ && entry.mapId == mapId;
+         });
+}
+
+bool CoopGuestWorld::hostOn(std::string_view mapId) const {
+  if (!roster_) {
+    return true;
+  }
+  const auto host = std::ranges::find(roster_->players, coop::HostPlayerId, &coop::RosterEntry::id);
+  return host == roster_->players.end() || host->mapId == mapId;
+}
+
+std::optional<coop::LeadNpcs> CoopGuestWorld::leadNpcs(const game::field::Field& field,
+                                                       std::uint64_t tick) {
+  const std::string& mapId = field.mapId();
+  if (tick % LeadTicks != 0 || field.mapChangePending() || !leads(mapId) || !sharesMap(mapId)) {
+    return std::nullopt;
+  }
+  return makeCoopLeadNpcs(field, mapId, self_, ++leadTick_);
 }
 
 bool CoopGuestWorld::inSession(coop::PlayerId id) const {

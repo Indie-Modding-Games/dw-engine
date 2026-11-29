@@ -12,7 +12,7 @@ namespace dwe::game::coop {
 namespace {
 
 // The highest kind: the ranges below it that hold no kind decode as another protocol's.
-constexpr std::uint8_t LastKind = TrainingTableKind;
+constexpr std::uint8_t LastKind = GroundTakenKind;
 // A motion byte with this bit set is followed by the character's scripted clip (ActionClip).
 constexpr std::uint8_t ActionBit = 0x80;
 
@@ -685,6 +685,21 @@ net::Bytes encode(const Message& message) {
         } else if constexpr (std::is_same_v<T, MapEdits>) {
           out.put(MapEditsKind).put(std::string_view{body.mapId});
           putEdits(out, body.edits);
+        } else if constexpr (std::is_same_v<T, LeadNpcs>) {
+          out.put(LeadNpcsKind).put(std::string_view{body.mapId}).put(body.lead).put(body.tick);
+          out.put(static_cast<std::uint16_t>(body.npcs.size()));
+          for (const EntityState& entity : body.npcs) {
+            put(out, entity);
+          }
+          out.put(body.npcsWhole);
+        } else if constexpr (std::is_same_v<T, NpcsGone>) {
+          out.put(NpcsGoneKind).put(std::string_view{body.mapId});
+          out.put(static_cast<std::uint8_t>(body.slots.size()));
+          for (const std::int16_t slot : body.slots) {
+            out.put(slot);
+          }
+        } else if constexpr (std::is_same_v<T, GroundTaken>) {
+          out.put(GroundTakenKind).put(std::string_view{body.mapId}).put(body.slot).put(body.id);
         } else if constexpr (std::is_same_v<T, PlayerCorrection>) {
           out.put(PlayerCorrectionKind).put(body.player).put(body.epoch);
           out.put(std::string_view{body.mapId}).put(body.exit.has_value());
@@ -698,7 +713,7 @@ net::Bytes encode(const Message& message) {
           for (const RosterEntry& entry : body.players) {
             out.put(entry.id).put(std::string_view{entry.name});
             out.put(std::string_view{entry.partnerSpecies}).put(std::string_view{entry.mapId});
-            out.put(entry.fighting);
+            out.put(entry.fighting).put(entry.lead);
           }
         } else if constexpr (std::is_same_v<T, PartnerForm>) {
           out.put(PartnerFormKind).put(body.player).put(std::string_view{body.species});
@@ -1323,6 +1338,59 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
     message = std::move(players);
     break;
   }
+  case LeadNpcsKind: {
+    LeadNpcs npcs{.mapId = in.text(),
+                  .lead = in.get<PlayerId>(),
+                  .tick = in.get<std::uint32_t>(),
+                  .npcs = {},
+                  .npcsWhole = false};
+    const std::uint16_t count = in.get<std::uint16_t>();
+    if (!in.ok() || npcs.mapId.empty() || npcs.mapId.size() > MaxEventMapText ||
+        !validGuest(npcs.lead) || count > MaxSnapshotEntities) {
+      return core::fail("invalid cooperative lead NPCs");
+    }
+    std::unordered_set<std::uint16_t> ids;
+    for (std::uint16_t i = 0; i < count && in.ok(); ++i) {
+      const std::optional<EntityState> entity = readEntity(in);
+      if (!entity || !validEntity(*entity) || entity->role != EntityRole::Npc ||
+          entity->networkId < NpcNetworkBase || !ids.insert(entity->networkId).second) {
+        return core::fail("invalid or duplicate NPC in cooperative lead NPCs");
+      }
+      npcs.npcs.push_back(*entity);
+    }
+    if (!getFlag(in, npcs.npcsWhole) || bytes.size() + 1 > net::MaxDatagram) {
+      return core::fail("invalid cooperative lead NPCs");
+    }
+    message = std::move(npcs);
+    break;
+  }
+  case NpcsGoneKind: {
+    NpcsGone gone{.mapId = in.text(), .slots = {}};
+    const std::uint8_t count = in.get<std::uint8_t>();
+    if (!in.ok() || gone.mapId.empty() || gone.mapId.size() > MaxEventMapText || count == 0 ||
+        count > MaxGoneNpcs) {
+      return core::fail("invalid cooperative NPCs gone");
+    }
+    for (std::uint8_t i = 0; i < count; ++i) {
+      const auto slot = in.get<std::int16_t>();
+      if (!in.ok() || slot < 0 || std::ranges::contains(gone.slots, slot)) {
+        return core::fail("invalid cooperative NPCs gone");
+      }
+      gone.slots.push_back(slot);
+    }
+    message = std::move(gone);
+    break;
+  }
+  case GroundTakenKind: {
+    GroundTaken taken{
+        .mapId = in.text(), .slot = in.get<std::int16_t>(), .id = in.get<std::uint32_t>()};
+    if (!in.ok() || taken.mapId.empty() || taken.mapId.size() > MaxEventMapText || taken.slot < 0 ||
+        taken.id == 0) {
+      return core::fail("invalid cooperative ground taken");
+    }
+    message = std::move(taken);
+    break;
+  }
   case MapEditsKind: {
     MapEdits edits{.mapId = in.text(), .edits = {}};
     if (!getEdits(in, edits.edits) || edits.mapId.empty() || edits.mapId.size() > MaxEventMapText) {
@@ -1370,9 +1438,9 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
                         .name = in.text(),
                         .partnerSpecies = in.text(),
                         .mapId = in.text()};
-      if (!getFlag(in, entry.fighting) || !validPlayer(entry.id) || !ids.insert(entry.id).second ||
-          entry.name.size() > MaxRosterText || entry.partnerSpecies.size() > MaxRosterText ||
-          entry.mapId.size() > MaxEventMapText) {
+      if (!getFlag(in, entry.fighting) || !getFlag(in, entry.lead) || !validPlayer(entry.id) ||
+          !ids.insert(entry.id).second || entry.name.size() > MaxRosterText ||
+          entry.partnerSpecies.size() > MaxRosterText || entry.mapId.size() > MaxEventMapText) {
         return core::fail("invalid or duplicate player in cooperative roster");
       }
       roster.players.push_back(std::move(entry));

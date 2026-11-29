@@ -46,7 +46,7 @@ net::Lane laneFor(const Message& message) {
   if (std::holds_alternative<Commands>(message) || std::holds_alternative<Snapshot>(message) ||
       std::holds_alternative<ViewState>(message) || std::holds_alternative<BattleFrame>(message) ||
       std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message) ||
-      std::holds_alternative<MapPlayers>(message))
+      std::holds_alternative<MapPlayers>(message) || std::holds_alternative<LeadNpcs>(message))
     return net::Lane::Unreliable;
   return net::Lane::Reliable;
 }
@@ -92,6 +92,11 @@ bool directionAllowed(Side receiver, const Message& message) {
     if (std::holds_alternative<DuelAsk>(message) || std::holds_alternative<DuelAnswer>(message) ||
         std::holds_alternative<DuelCancel>(message))
       return true;
+    // Free roam (#450): a map lead's NPCs and ground, and the NPCs a guest's battle took off; the
+    // host takes them only from the lead or the player on that map (CoopHostWorld).
+    if (std::holds_alternative<LeadNpcs>(message) || std::holds_alternative<GroundItems>(message) ||
+        std::holds_alternative<NpcsGone>(message))
+      return true;
     if (const auto* chunk = std::get_if<ProfileChunk>(&message))
       return chunk->kind == ProfilePayloadKind::GuestSave;
     return false;
@@ -109,7 +114,9 @@ bool directionAllowed(Side receiver, const Message& message) {
       std::holds_alternative<PileAnswer>(message))
     return true;
   // Free roam (#450): the players of a host-less map and a map's live edits, relayed by the host.
-  if (std::holds_alternative<MapPlayers>(message) || std::holds_alternative<MapEdits>(message))
+  if (std::holds_alternative<MapPlayers>(message) || std::holds_alternative<MapEdits>(message) ||
+      std::holds_alternative<LeadNpcs>(message) || std::holds_alternative<NpcsGone>(message) ||
+      std::holds_alternative<GroundTaken>(message))
     return true;
   if (std::holds_alternative<BattleBegin>(message) ||
       std::holds_alternative<BattleRefused>(message) ||

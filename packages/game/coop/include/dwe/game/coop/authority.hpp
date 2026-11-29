@@ -43,6 +43,8 @@ struct PlayerRecord {
   std::uint32_t refusedInRow = 0;
   // Its partner fights (the roster tells everyone, #450).
   bool fighting = false;
+  // It leads its host-less map: its game simulates the NPCs and ground there (#450).
+  bool lead = false;
 };
 
 // What the authority made of a player state. Only Accepted changes the record.
@@ -100,12 +102,13 @@ public:
   bool leave(PlayerId id);
   void setPartner(PlayerId id, std::string partnerSpecies);
   void setFighting(PlayerId id, bool fighting);
+  void setLead(PlayerId id, bool lead);
   [[nodiscard]] const PlayerRecord* find(PlayerId id) const;
   [[nodiscard]] std::span<const PlayerRecord> players() const { return players_; }
   [[nodiscard]] std::size_t size() const { return players_.size(); }
   [[nodiscard]] bool full() const { return players_.size() >= MaxPlayers; }
-  // Changes on every join, leave, partner change, map change or fight: the roster to send when it
-  // moved on.
+  // Changes on every join, leave, partner change, map change, fight or lead change: the roster to
+  // send when it moved on.
   [[nodiscard]] std::uint32_t revision() const { return revision_; }
   [[nodiscard]] Roster roster() const;
 

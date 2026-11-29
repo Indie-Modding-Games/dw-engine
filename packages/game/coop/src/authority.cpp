@@ -143,6 +143,14 @@ void WorldAuthority::setFighting(PlayerId id, bool fighting) {
   }
 }
 
+void WorldAuthority::setLead(PlayerId id, bool lead) {
+  PlayerRecord* player = record(id);
+  if (player != nullptr && player->lead != lead) {
+    player->lead = lead;
+    ++revision_;
+  }
+}
+
 const PlayerRecord* WorldAuthority::find(PlayerId id) const {
   const auto found = std::ranges::find(players_, id, &PlayerRecord::id);
   return found != players_.end() ? &*found : nullptr;
@@ -160,7 +168,8 @@ Roster WorldAuthority::roster() const {
                               .name = player.name,
                               .partnerSpecies = player.partnerSpecies,
                               .mapId = player.pose ? player.pose->mapId : std::string{},
-                              .fighting = player.fighting});
+                              .fighting = player.fighting,
+                              .lead = player.lead});
   }
   return roster;
 }

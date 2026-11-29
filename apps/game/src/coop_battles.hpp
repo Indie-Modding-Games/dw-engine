@@ -3,6 +3,7 @@
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
 #include <dwe/game/coop/battle.hpp>
+#include <dwe/game/coop/map_lead.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/screens/command_menu.hpp>
@@ -107,6 +108,9 @@ public:
   // query (coopPlayerHere). `labelOf` names a player of the session on the guest's document.
   void tick(PlaySession& play, std::span<const Peer> peers, Role role, game::coop::PlayerId self,
             std::span<const game::coop::PlayerId> here, const LabelOf& labelOf);
+  // The host in free roam (#450): the wild enemies the guests fight on their own on the maps it is
+  // not on; null when the group roams together.
+  void setEngagements(game::coop::NpcEngagements* engagements) { engagements_ = engagements; }
   // The guest's battle document's commands; false for any other.
   bool handle(const ui::UiCommand& command);
   // The guest's buttons outside the document: `extra` calls the finisher for the starter and
@@ -198,6 +202,7 @@ private:
   std::uint64_t ticks_ = 0;
   // The players on this game's map this tick (tick's `here`).
   std::vector<game::coop::PlayerId> here_;
+  game::coop::NpcEngagements* engagements_ = nullptr;
   game::coop::BattleMirror mirror_;
   // The guest's ask waiting for its answer, and whether the battle shown is the one it asked for.
   std::optional<std::uint32_t> asked_;

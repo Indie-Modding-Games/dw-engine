@@ -1123,3 +1123,21 @@ TEST_CASE("the host's own duel has no ask to answer") {
   CHECK(begin.duelRival == PlayerId{1});
   CHECK(referee.roleOf(1) == BattleRole::Ally);
 }
+
+TEST_CASE("in free roam an ask from another map is the guest's own even while the host fights") {
+  BattleReferee referee;
+  referee.guestJoined(GuestPlayerId);
+  static_cast<void>(referee.begin(HostPlayerId, 0, "forest", {3}, {"gabumon", "kunemon"}, false));
+  const BattleAsk ask{.ask = 5, .mapId = "beach", .enemyNpcs = {2}, .fighter = fighter()};
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .battling = true}).refusal ==
+        BattleRefusal::Busy);
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .battling = true, .roamsFree = true})
+            .refusal == BattleRefusal::NotHere);
+  // Another guest there already fights that enemy: no second battle with it.
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .roamsFree = true, .enemiesTaken = true})
+            .refusal == BattleRefusal::Busy);
+  // On the host's own map the running battle still comes first.
+  const BattleAsk here{.ask = 6, .mapId = "forest", .enemyNpcs = {4}, .fighter = fighter()};
+  CHECK(referee.judge(here, HostMoment{.map = "forest", .guestHere = true, .roamsFree = true})
+            .refusal == BattleRefusal::Busy);
+}
