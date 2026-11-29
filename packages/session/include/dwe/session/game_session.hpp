@@ -348,10 +348,18 @@ public:
   // The host: its clock as the world's, to tell the guests.
   [[nodiscard]] WorldTime worldTime() const;
   // A training course holds its player and partner (tamerSetState(8)). In co-op the world's clock
-  // runs on meanwhile and the partner's care stands until the course ends: the session pays the
-  // hour (train), as the original's clock stands still for it.
+  // runs on meanwhile; the course takes its partner's next hour, which the partner does not live
+  // again on the world's clock (the lead, "Robust sessions" in coop-training.md). A course let go
+  // without its award gives that hour back.
   void holdForCourse(bool held);
   [[nodiscard]] bool heldForCourse() const { return courseHeld_; }
+  // Co-op: how many frames the partner has lived past the world's clock (0 alone).
+  [[nodiscard]] std::int64_t partnerLeadFrames() const;
+  // The lead in whole minutes, rounded up, as a player's game tells it.
+  [[nodiscard]] std::int32_t partnerLeadMinutes() const;
+  // The co-op host: the world's clock jumps `minutes` on the next tick (every player busy as a
+  // session ended).
+  void jumpWorld(std::int32_t minutes);
 
   // After a system's command changed the partner (an item, an evolution): routes the partner's
   // events and writes a requested autosave, as the session's own commands do.
@@ -457,6 +465,10 @@ private:
   // The part of `advance` the partner has not lived yet (a guest that went back to the world's time
   // already lived some of it).
   [[nodiscard]] ruleset::ClockAdvance unlived(const ruleset::ClockAdvance& advance) const;
+  // The world's midnights in the frames its partner did not live (`advance` less `care`) still
+  // start its days, once.
+  void startSkippedDays(const ruleset::ClockAdvance& advance, const ruleset::ClockAdvance& care);
+  [[nodiscard]] std::int64_t framesPerHour() const;
   void followMap();
   // How the partner feels about the attached field's map now.
   [[nodiscard]] game::partner::AreaResponse areaOfFieldMap() const;
@@ -523,6 +535,12 @@ private:
   // A guest's partner lived up to this frame of the clock: a guest that went back to the world's
   // time does not live those frames again.
   std::int64_t livedUntil_ = 0;
+  // The world's midnights up to this frame gave their day already (lived, slept or skipped).
+  std::int64_t daysUntil_ = 0;
+  // The lead before the running course took its hour, and whether its award was counted.
+  std::optional<std::int64_t> courseFrom_;
+  bool courseAwarded_ = false;
+  std::int64_t jumpFrames_ = 0;
   bool followedWorld_ = false;
   bool worldJumped_ = false;
   // The co-op host: the frames the world's clock ran while a script or a screen of its own held its

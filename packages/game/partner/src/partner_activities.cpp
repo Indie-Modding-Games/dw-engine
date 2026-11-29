@@ -113,6 +113,11 @@ void Partner::skipHours(std::int32_t hours, const ruleset::GameClock& clock) {
   state_.health.sickHours += state_.conditions.has(Condition::Sick) ? hours : 0;
 }
 
+void Partner::startWorldDay(const ruleset::GameClock& clock) {
+  useClock(clock);
+  startDay(frameAt(clock.elapsedFrames()));
+}
+
 std::int32_t Partner::unhappyChecksWhileSkipping(std::int32_t hour, std::int32_t hours) const {
   const std::int32_t every = life().unhappyLifetime.everyHours;
   if (care().quirks.skippedHoursUnhappinessOnlyAtMidnight) {

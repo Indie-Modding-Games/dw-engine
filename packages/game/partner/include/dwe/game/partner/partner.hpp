@@ -127,6 +127,9 @@ public:
   // A script's time skip (resting, waiting): the hours' effects on the care, before the session
   // moves the clock (partner_impl.c: skipHours).
   void skipHours(std::int32_t hours, const ruleset::GameClock& clock);
+  // Co-op: a world midnight at `clock`'s time that the partner was ahead of (a training course's
+  // hour already lived it) still starts its day, without the hour's accounting.
+  void startWorldDay(const ruleset::GameClock& clock);
 
   // The partner entered a map: the area effects count from 0 (setupPartnerOnWarp).
   void enterMap();

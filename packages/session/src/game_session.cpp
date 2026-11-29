@@ -581,6 +581,11 @@ void GameSession::advanceGameTime(double realSeconds) {
       }
     } else if (timeRuns) {
       advance = state_->clock.advance(realSeconds);
+      if (clockShare_ == ClockShare::Host && jumpFrames_ > 0) {
+        core::logInfo("[coop] every player is busy: the world's clock jumps {} frames",
+                      jumpFrames_);
+        advance = joined(advance, state_->clock.advanceFrames(std::exchange(jumpFrames_, 0)));
+      }
     }
     clockRan_ = timeRuns && state_->clock.running() && state_->clock.speed() > 0.0;
   }
@@ -591,10 +596,12 @@ void GameSession::advanceGameTime(double realSeconds) {
   if (timeRuns && music_) {
     music_->updateBgm();
   }
-  // The course's partner waits for its hour (train), and a guest's partner does not live again
-  // what it lived before going back to the world's time.
-  const ruleset::ClockAdvance care =
-      shared && courseHeld_ ? ruleset::ClockAdvance{} : unlived(advance);
+  // The partner does not live again what it lived ahead of the world: a course's hour, or a
+  // guest's own night before it went back to the world's time.
+  const ruleset::ClockAdvance care = unlived(advance);
+  if (shared) {
+    startSkippedDays(advance, care);
+  }
   state_->partner.tick(state_->clock, care, careContext());
   const ruleset::ClockAdvance crossed = joined(stood, care);
   for (const std::unique_ptr<SessionSystem>& system : desc_.systems) {
@@ -640,6 +647,7 @@ ruleset::ClockAdvance GameSession::liveStoodTime() {
   replay.restore(now - frames, 0.0);
   const ruleset::ClockAdvance lived = replay.advanceFrames(frames);
   state_->partner.tick(clock, lived, careContext());
+  daysUntil_ = std::max(daysUntil_, now);
   return lived;
 }
 
@@ -659,8 +667,16 @@ ruleset::ClockAdvance GameSession::followWorld(double realSeconds) {
     core::logInfo("[coop] the guest's clock goes back to the world's: frame {} to {}",
                   clock.elapsedFrames(), *step.backTo);
     livedUntil_ = std::max(livedUntil_, clock.elapsedFrames());
+    daysUntil_ = std::max(daysUntil_, clock.elapsedFrames());
     clock.restore(*step.backTo, 0.0);
     return {};
+  }
+  const auto framesPerHour =
+      static_cast<std::int64_t>(rules.framesPerMinute) * ruleset::MinutesPerHour;
+  if (step.skippedHours > 0 && livedUntil_ > clock.elapsedFrames()) {
+    // A partner ahead of the world plays the skip as frames: what it lived already is not paid
+    // twice (an all-busy jump of the world, or the host's sleep while the partner leads).
+    return clock.advanceFrames((step.skippedHours * framesPerHour) + step.frames);
   }
   if (step.skippedHours > 0) {
     // The host slept or a story skipped time: the guest's partner skips those hours as a script's
@@ -671,13 +687,58 @@ ruleset::ClockAdvance GameSession::followWorld(double realSeconds) {
     if (state_->playing && !first) {
       state_->partner.skipHours(step.skippedHours, clock);
     }
-    const auto framesPerHour =
-        static_cast<std::int64_t>(rules.framesPerMinute) * ruleset::MinutesPerHour;
     clock.restore(clock.elapsedFrames() + (step.skippedHours * framesPerHour),
                   clock.pendingFrames());
     livedUntil_ = std::max(livedUntil_, clock.elapsedFrames());
+    daysUntil_ = std::max(daysUntil_, clock.elapsedFrames());
   }
   return clock.advanceFrames(step.frames);
+}
+
+std::int64_t GameSession::framesPerHour() const {
+  return static_cast<std::int64_t>(state_->clock.rules().framesPerMinute) * ruleset::MinutesPerHour;
+}
+
+void GameSession::startSkippedDays(const ruleset::ClockAdvance& advance,
+                                   const ruleset::ClockAdvance& care) {
+  const std::int64_t now = state_->clock.elapsedFrames();
+  const std::int64_t perDay = framesPerHour() * ruleset::HoursPerDay;
+  const std::int64_t from = std::max(now - advance.frames, daysUntil_);
+  const std::int64_t to = now - care.frames;
+  daysUntil_ = std::max(daysUntil_, now);
+  if (perDay <= 0 || to <= from || !state_->playing) {
+    return;
+  }
+  for (std::int64_t midnight = ((from / perDay) + 1) * perDay; midnight <= to; midnight += perDay) {
+    ruleset::GameClock then = state_->clock;
+    then.restore(midnight, 0.0);
+    core::logInfo("[coop] the world's midnight at frame {} starts the partner's day while it leads "
+                  "the world",
+                  midnight);
+    state_->partner.startWorldDay(then);
+  }
+}
+
+std::int64_t GameSession::partnerLeadFrames() const {
+  if (clockShare_ == ClockShare::Own) {
+    return 0;
+  }
+  return std::max<std::int64_t>(livedUntil_ - state_->clock.elapsedFrames(), 0);
+}
+
+std::int32_t GameSession::partnerLeadMinutes() const {
+  const std::int64_t perMinute = state_->clock.rules().framesPerMinute;
+  if (perMinute <= 0) {
+    return 0;
+  }
+  return static_cast<std::int32_t>((partnerLeadFrames() + perMinute - 1) / perMinute);
+}
+
+void GameSession::jumpWorld(std::int32_t minutes) {
+  if (clockShare_ != ClockShare::Host || minutes <= 0) {
+    return;
+  }
+  jumpFrames_ += static_cast<std::int64_t>(minutes) * state_->clock.rules().framesPerMinute;
 }
 
 ruleset::ClockAdvance GameSession::unlived(const ruleset::ClockAdvance& advance) const {
@@ -697,6 +758,10 @@ void GameSession::shareClock(ClockShare share) {
   clockShare_ = share;
   follower_.reset();
   livedUntil_ = 0;
+  daysUntil_ = 0;
+  courseFrom_.reset();
+  courseAwarded_ = false;
+  jumpFrames_ = 0;
   stoodFrames_ = 0;
   followedWorld_ = false;
   worldJumped_ = false;
@@ -734,7 +799,25 @@ WorldTime GameSession::worldTime() const {
 }
 
 void GameSession::holdForCourse(bool held) {
+  if (held == courseHeld_) {
+    return;
+  }
   courseHeld_ = held;
+  if (clockShare_ == ClockShare::Own) {
+    return;
+  }
+  const std::int64_t now = state_->clock.elapsedFrames();
+  if (held) {
+    courseFrom_ = livedUntil_;
+    courseAwarded_ = false;
+    livedUntil_ = std::max(livedUntil_, now) + framesPerHour();
+    return;
+  }
+  if (courseFrom_ && !courseAwarded_) {
+    core::logInfo("[coop] a course let go without its award gives its partner's hour back");
+    livedUntil_ = std::max(*courseFrom_, now);
+  }
+  courseFrom_.reset();
 }
 
 bool GameSession::playerFree() const {
@@ -1249,7 +1332,25 @@ core::Result<game::partner::TrainingResult>
 GameSession::train(const game::partner::TrainingRequest& request) {
   game::partner::TrainingRequest session = request;
   session.sharedClock = session.sharedClock || clockShare_ != ClockShare::Own;
-  auto trained = state_->partner.train(session, state_->clock);
+  if (clockShare_ == ClockShare::Own) {
+    auto trained = state_->partner.train(session, state_->clock);
+    afterCommand();
+    return trained;
+  }
+  // The hour is the partner's own: its sleepiness and unhappy-lifetime checks read the partner's
+  // time, the world's plus its lead before this course.
+  ruleset::GameClock partnerTime = state_->clock;
+  const std::int64_t start = courseHeld_ ? livedUntil_ - framesPerHour()
+                                         : std::max(livedUntil_, partnerTime.elapsedFrames());
+  if (start > partnerTime.elapsedFrames()) {
+    partnerTime.restore(start, 0.0);
+  }
+  auto trained = state_->partner.train(session, partnerTime);
+  if (trained && courseHeld_) {
+    courseAwarded_ = true;
+  } else if (trained) {
+    livedUntil_ = start + framesPerHour();
+  }
   afterCommand();
   return trained;
 }
