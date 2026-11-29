@@ -205,7 +205,8 @@ BattleRequest duelWithFoe() {
           .predefined = false,
           .visitor = std::nullopt,
           .allies = {},
-          .coopScaling = {}};
+          .coopScaling = {},
+          .duel = std::nullopt};
 }
 
 } // namespace
@@ -1184,4 +1185,37 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
   CHECK(state.partner().combatant.hp == 900);
   // Throws from the ally's player land on it.
   CHECK(battle->bagAvailableFor(state.allies.front().id));
+}
+
+TEST_CASE("a friendly duel: the other player's partner is the commanded rival, nothing at stake") {
+  using dwe::game::battle::Command;
+  using dwe::game::battle::RivalId;
+  const TestPacks packs;
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  dwe::session::VisitingPartner rival = adapters.battle->visitorOf(*session);
+  rival.hp = 700;
+  rival.condition.discipline = 33;
+  BattleRequest request = duelWithFoe();
+  request.enemies.clear();
+  request.recruitOnVictory.reset();
+  request.kind = BattleKind::Versus;
+  request.timeLimit = 90;
+  request.duel =
+      dwe::session::BattleDuel{.rival = rival, .position = {.x = 0, .z = 500}, .owner = 2};
+  auto battle = adapters.battle->start(*session, std::move(request));
+  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
+  const dwe::game::battle::BattleState& state = battle->state();
+  REQUIRE(state.fighters.size() == 2);
+  CHECK(state.versus());
+  CHECK(state.fighters.at(RivalId).combatant.hp == 700);
+  CHECK(state.fighters.at(RivalId).position.z == 500);
+  CHECK(state.rival->discipline == 33);
+  CHECK(std::ranges::contains(battle->menuOf(RivalId), Command::Flee));
+
+  const PartnerState before = session->partner().state();
+  REQUIRE(battle->command(Command::Flee, RivalId));
+  REQUIRE(battle->finished());
+  CHECK(battle->result()->outcome == Outcome::Victory);
+  CHECK(session->partner().state() == before);
 }

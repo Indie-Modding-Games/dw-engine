@@ -93,6 +93,14 @@ struct BattleAlly {
   std::uint8_t owner = 0;
 };
 
+// A co-op friendly duel's other side (docs/architecture/coop-combat.md, "Friendly duels"): another
+// player's partner as the battle's commanded rival, where it stands, and its player.
+struct BattleDuel {
+  VisitingPartner rival;
+  game::battle::Point position;
+  std::uint8_t owner = 0;
+};
+
 // A battle the game or a script starts: everything but the partner, which the adapter builds from
 // the session.
 struct BattleRequest {
@@ -122,6 +130,8 @@ struct BattleRequest {
   std::vector<BattleAlly> allies;
   // A co-op battle's difficulty (game::battle::BattleSetup::coopScaling); off outside co-op.
   game::battle::CoopScaling coopScaling;
+  // A friendly duel: the rival is the one enemy, and nothing of the session hears of the battle.
+  std::optional<BattleDuel> duel;
 };
 
 // Where a versus battle's two fighters stand, on which map, and the spot off the field the
