@@ -1439,7 +1439,7 @@ int runGame(const Options& requested) {
       .saves = options.saves,
   };
 
-  core::FixedStep step{TickSeconds, MaxFrameSeconds};
+  core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
   FpsCounter fps;
   MouseSteering mouse;
   std::vector<platform::Event> events;

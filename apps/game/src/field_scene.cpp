@@ -718,6 +718,9 @@ FieldScene::loadActor(std::string_view characterId, scene::Entity entity,
                      character->model.str(), clip, fallbacks.at(clip));
     }
   }
+  for (const std::string& fix : animation::repairClipTiming(*model)) {
+    core::logWarning("field: {}: {}", character->model.str(), fix);
+  }
   if (missingClips == MissingClips::Drop) {
     for (const std::string& animation : assets::dropMissingClips(*character, *model)) {
       core::logDebug("[port:field] {} has no clip for '{}': drawn without it",

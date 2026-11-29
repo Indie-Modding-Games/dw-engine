@@ -58,3 +58,29 @@ TEST_CASE("the time taken in is the frame's, capped as the ticks are") {
   step.reset();
   CHECK(step.takenSeconds() == doctest::Approx(0.0));
 }
+
+TEST_CASE("a frame runs at most maxTicks ticks and drops the rest") {
+  FixedStep step{0.01, 0.25, 4};
+  CHECK(step.advance(0.105) == 4);
+  CHECK(step.droppedTicks() == 6);
+  CHECK(step.alpha() == doctest::Approx(0.5));
+  CHECK(step.takenSeconds() == doctest::Approx(0.045));
+  CHECK(step.advance(0.01) == 1);
+  CHECK(step.droppedTicks() == 0);
+  CHECK(step.takenSeconds() == doctest::Approx(0.01));
+}
+
+TEST_CASE("ticks that cost more than their time do not feed longer frames") {
+  // Each tick takes twice its own time: without a cap every frame would run more ticks than the
+  // last, up to the long frame's cap.
+  constexpr double Tick = 1.0 / 60.0;
+  constexpr int MaxTicks = 4;
+  FixedStep step{Tick, 0.25, MaxTicks};
+  double frame = Tick;
+  for (int n = 0; n < 600; ++n) {
+    const int ticks = step.advance(frame);
+    CHECK(ticks <= MaxTicks);
+    frame = Tick + (ticks * 2.0 * Tick);
+  }
+  CHECK(frame <= Tick * (1 + (2 * MaxTicks)) + 1e-9);
+}

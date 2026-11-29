@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace dwe::animation {
@@ -21,6 +22,16 @@ struct ClipPosition {
   // How many times the repeat has gone round.
   std::uint64_t repeats = 0;
 };
+
+// The longest a clip may last; a longer one is cut to it.
+inline constexpr float MaxClipSeconds = 600.0F;
+
+// Puts right the timing of the clips a model carries, whoever made them (the loader checks a
+// file's, but stand-ins and made clips skip it): a length that is no number, negative or longer
+// than MaxClipSeconds; a repeat that is no number, runs backwards, ends past the clip or goes round
+// in no time (it is dropped: the clip holds its last pose); a channel whose keyframes are no
+// numbers or do not move forward in time (it is dropped). Returns one line per fix, for the log.
+std::vector<std::string> repairClipTiming(assets::ModelData& model);
 
 // Places a time since the clip started (seconds, from 0) in the clip. A clip that does not repeat
 // holds its last pose.

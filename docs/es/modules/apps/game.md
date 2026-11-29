@@ -1058,9 +1058,14 @@ las opciones debajo: `PlaySession::pressDestinationChoice` lo toma como quedarse
 El original corre un tick de lógica por imagen y espera tres refrescos (`main.c: gameLoop`, `VSync(3)`): 20 ticks por
 segundo. El reloj suma un fotograma por tick y un minuto cada 20 (`clock.c: tickGameClock`), y las animaciones avanzan
 un fotograma por tick (`anim.c: tickAnimation`). El juego corre la lógica a 60 ticks fijos por segundo
-(`core::FixedStep`, tope de 0,25 s por imagen) y cada sistema cuenta sus fotogramas de 1/20 s; lo que se dibuja entre
+(`core::FixedStep`, tope de 0,25 s y 6 ticks por imagen, `MaxTicksPerFrame`) y cada sistema cuenta sus fotogramas de 1/20 s; lo que se dibuja entre
 ticks (los clips de los personajes, los fundidos, los efectos) avanza con el tiempo que tomó el paso
 (`FixedStep::takenSeconds`), con el mismo tope que los ticks, nunca con el tiempo real de la imagen.
+
+El tope de 6 ticks (una décima de segundo) evita que una imagen lenta alimente a la siguiente: si los ticks
+costaban más que su tiempo, el bucle corría hasta 15 en la imagen siguiente, que era aún más lenta, y el juego
+se aceleraba y frenaba a tirones (#467). Ahora los ticks que pasan del tope se descartan
+(`FixedStep::droppedTicks`) y el juego se frena de forma pareja.
 
 | Medida (30 s) | Original (DuckStation) | dwe a 45 fps (vsync) | dwe a 100 fps | dwe a 280-300 fps (sin vsync) | Estado |
 |---|---|---|---|---|---|
@@ -1069,7 +1074,7 @@ ticks (los clips de los personajes, los fundidos, los efectos) avanza con el tie
 | Animación | 1 fotograma cada 3 refrescos (20/s) | 1,00 s de clip por s (clips de 20 ticks/s) | 1,00 | 1,00 | Igual |
 | Carrera del jugador | 50 unidades por tick, 1000/s | ~995/s | igual (tick fijo) | igual | Igual |
 | Combate | 20 fotogramas/s | 200 fotogramas en 10 s | 200 en 10 s | 200 en 10 s | Igual |
-| Tras un parón de 2 s (carga, tirón) | lógica y animación juntas | antes: clips +2 s, lógica +0,25 s; ahora los dos +0,25 s | | | Igual |
+| Tras un parón de 2 s (carga, tirón) | lógica y animación juntas | antes: clips +2 s, lógica +0,25 s; ahora los dos +0,1 s | | | Igual |
 
 Las pruebas `apps/game/tests/frame_pace_tests.cpp` corren el bucle a 30, 60, 144 y 240 imágenes por segundo, con
 imágenes irregulares (0,5 a 40 ms) y con un parón de 2 s, y comprueban los mismos ticks, el mismo reloj y el mismo

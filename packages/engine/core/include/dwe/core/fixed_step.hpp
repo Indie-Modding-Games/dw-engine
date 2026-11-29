@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 
 namespace dwe::core {
 
@@ -10,23 +11,28 @@ namespace dwe::core {
 class FixedStep {
 public:
   // tickSeconds is the length of one logic tick; maxFrameSeconds caps a long frame (a breakpoint, a
-  // window drag) so the logic does not try to catch up all at once.
-  constexpr FixedStep(double tickSeconds, double maxFrameSeconds)
+  // window drag) so the logic does not try to catch up all at once. maxTicks caps the ticks of one
+  // frame: past it the time is dropped, so ticks that cost more than their time slow the game down
+  // instead of feeding longer and longer frames.
+  constexpr FixedStep(double tickSeconds, double maxFrameSeconds,
+                      int maxTicks = std::numeric_limits<int>::max())
       : tickNanoseconds_{toNanoseconds(tickSeconds)},
-        maxFrameNanoseconds_{toNanoseconds(maxFrameSeconds)} {}
+        maxFrameNanoseconds_{toNanoseconds(maxFrameSeconds)}, maxTicks_{std::max(maxTicks, 1)} {}
 
   // Adds the real time of a frame and returns how many ticks the logic must run now.
   constexpr int advance(double frameSeconds) {
-    takenNanoseconds_ =
-        std::clamp(toNanoseconds(frameSeconds), std::int64_t{0}, maxFrameNanoseconds_);
-    accumulated_ += takenNanoseconds_;
-    int ticks = 0;
-    while (accumulated_ >= tickNanoseconds_) {
-      accumulated_ -= tickNanoseconds_;
-      ++ticks;
-    }
+    const std::int64_t before = accumulated_;
+    accumulated_ += std::clamp(toNanoseconds(frameSeconds), std::int64_t{0}, maxFrameNanoseconds_);
+    const std::int64_t due = accumulated_ / tickNanoseconds_;
+    accumulated_ -= due * tickNanoseconds_;
+    const auto ticks = static_cast<int>(std::min<std::int64_t>(due, maxTicks_));
+    droppedTicks_ = due - ticks;
+    takenNanoseconds_ = (ticks * tickNanoseconds_) + accumulated_ - before;
     return ticks;
   }
+
+  // The ticks the last advance owed but dropped for maxTicks.
+  [[nodiscard]] constexpr std::int64_t droppedTicks() const { return droppedTicks_; }
 
   // The time the last advance took in, after the cap: how far the logic's timeline moved, the part
   // of a tick still to come included. What is drawn between ticks (animations, fades) moves on by
@@ -41,6 +47,7 @@ public:
   constexpr void reset() {
     accumulated_ = 0;
     takenNanoseconds_ = 0;
+    droppedTicks_ = 0;
   }
 
   // How far the current moment is between the last tick and the next one, from 0 to 1.
@@ -64,7 +71,9 @@ private:
 
   std::int64_t tickNanoseconds_;
   std::int64_t maxFrameNanoseconds_;
+  int maxTicks_;
   std::int64_t accumulated_ = 0;
+  std::int64_t droppedTicks_ = 0;
   std::int64_t takenNanoseconds_ = 0;
 };
 

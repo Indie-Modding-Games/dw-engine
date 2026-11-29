@@ -11,6 +11,17 @@ del bucle, y `AnimationPlayer::takeSounds()` los del último `advance` para que 
 Detalle en [modelos y animación en el motor](../../architecture/models.md) y en el
 [ADR 0021](../../adr/0021-cpu-animation-and-gpu-skinning.md).
 
+## Tiempos de clip rotos
+
+Un clip con tiempos sin sentido no debe cambiar la velocidad del juego (#467). `repairClipTiming` arregla un modelo
+antes de que el campo lo reproduzca, y el campo registra una línea por arreglo: quita un canal cuyos tiempos no son
+finitos o no crecen, o cuyos valores no son finitos; pone a 0 una duración no finita o negativa y recorta la que pasa
+de 10 minutos (`MaxClipSeconds`); quita un bucle con campos no finitos, una pausa negativa, un final antes de su
+inicio o más allá del clip, o un periodo de menos de un milisegundo. `AnimationPlayer` limita la velocidad a 0..8
+(`MaxClipSpeed`; una que no es un número va a 1) e ignora un paso no finito o negativo; cada uno registra solo su
+primer caso. Los clips del original no necesitan nada de esto (`animation_tests`), y la prueba con contenido de
+`clip_synthesis_tests` revisa todas las especies del disco, con sus clips hechos, y nombra las más lentas.
+
 ## Clips de compañero
 
 Los once modelos de personaje que entran como compañero en las [evoluciones extra](../game/extra-evolutions.md)

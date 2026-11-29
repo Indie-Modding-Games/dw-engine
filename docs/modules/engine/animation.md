@@ -11,6 +11,18 @@ of the loop, and `AnimationPlayer::takeSounds()` those of the last `advance` so 
 Details in [models and animation in the engine](../../architecture/models.md) and in
 [ADR 0021](../../adr/0021-cpu-animation-and-gpu-skinning.md).
 
+## Broken clip timing
+
+A clip whose timing makes no sense must not change how fast the game runs (#467). `repairClipTiming` puts a
+model right before the field plays it, and the field logs one line per fix: it drops a channel whose times are not
+finite or do not grow, or whose values are not finite; it sets a duration that is not finite or is negative to 0 and
+cuts one above 10 minutes (`MaxClipSeconds`); it drops a loop with fields that are not finite, a negative gap, an
+end before its start or past the clip, or a period under a millisecond. `AnimationPlayer` clamps the play speed to
+0..8 (`MaxClipSpeed`; one that is not a number plays at 1) and ignores a step that is not finite or is negative; each
+of the two logs its first case only. The original's clips need none of this (`animation_tests`), and the
+content test of `clip_synthesis_tests` checks every species of the disc, with its made clips, and names the
+slowest to play.
+
 ## Partner clips
 
 The eleven character models that enter as a partner in the [extra evolutions](../game/extra-evolutions.md)

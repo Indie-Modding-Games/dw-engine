@@ -2,6 +2,7 @@
 // the display's rate, the logic, the game clock and the characters' clips run at the original's
 // pace, and the clips never run ahead of the logic.
 #include <dwe/animation/animation_player.hpp>
+#include <dwe/animation/clip_sampling.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/core/fixed_step.hpp>
 #include <dwe/ruleset/game_clock.hpp>
@@ -21,6 +22,7 @@
 namespace {
 
 using dwe::app::MaxFrameSeconds;
+using dwe::app::MaxTicksPerFrame;
 using dwe::app::TickSeconds;
 
 // One joint and a 20-tick clip that does not repeat: the player's time is the sum of what it ran.
@@ -55,7 +57,7 @@ struct Paced {
 // As game.cpp: the frame's real time becomes fixed ticks, each tick advances the game clock by a
 // tick, and the drawing (the clips) moves on by the time the step took in.
 Paced runLoop(const std::vector<double>& frames) {
-  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds};
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
   dwe::ruleset::GameClock clock{dwe::ruleset::ClockRules{}};
   const std::int64_t clockStart = clock.elapsedFrames();
   const dwe::assets::ModelData model = oneJointModel();
@@ -127,6 +129,45 @@ TEST_CASE("after a stall the clips stand where the logic does, not ahead of it")
   const Paced paced = runLoop(frames);
   const double logicSeconds = static_cast<double>(paced.ticks) * TickSeconds;
   CHECK(paced.clipSeconds == doctest::Approx(logicSeconds + (paced.alpha * TickSeconds)));
-  CHECK(paced.clipSeconds == doctest::Approx(2.0 + MaxFrameSeconds).epsilon(0.001));
+  CHECK(paced.clipSeconds > 2.0 + (MaxTicksPerFrame * TickSeconds) - 0.002);
+  CHECK(paced.clipSeconds < 2.0 + ((MaxTicksPerFrame + 1) * TickSeconds) + 0.002);
   CHECK(paced.clockFrames == doctest::Approx(logicSeconds * 20.0).epsilon(0.001));
+}
+
+TEST_CASE("a clip with broken timing cannot change the tick rate") {
+  // Its repeat goes round in no time, and the field asks it to play a billion times as fast (a
+  // walk speed over a cycle that barely moves): the logic still runs 60 ticks a second and the
+  // clip's time stays a number, at most MaxClipSpeed times the logic's.
+  dwe::assets::ModelData model = oneJointModel();
+  model.clips.front().repeat = dwe::assets::ClipRepeat{.start = 0.5F, .end = 0.5F, .gap = 0.0F};
+  CHECK(dwe::animation::repairClipTiming(model).size() == 1);
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
+  dwe::animation::AnimationPlayer player{model};
+  REQUIRE(player.play(0U, 0.0F, 1e9F));
+  std::int64_t ticks = 0;
+  for (const double seconds : steadyFrames(60.0, Seconds)) {
+    ticks += step.advance(seconds);
+    static_cast<void>(player.advance(static_cast<float>(step.takenSeconds())));
+  }
+  CHECK(std::llabs(ticks - TicksIn30Seconds) <= 1);
+  CHECK(std::isfinite(player.time()));
+  CHECK(player.time() <= dwe::animation::MaxClipSpeed * Seconds * 1.0001);
+}
+
+TEST_CASE("ticks that cost more than their time slow the game down evenly, without bursts") {
+  // A scene whose every tick takes 1.5 ticks of real time: each frame runs at most
+  // MaxTicksPerFrame ticks, so the frames settle instead of growing to the long-frame cap.
+  dwe::core::FixedStep step{TickSeconds, MaxFrameSeconds, MaxTicksPerFrame};
+  constexpr double DisplaySeconds = 1.0 / 60.0;
+  constexpr double TickCost = 1.5 * TickSeconds;
+  double frame = DisplaySeconds;
+  double longest = 0.0;
+  for (int n = 0; n < 60 * 30; ++n) {
+    const int ticks = step.advance(frame);
+    CHECK(ticks <= MaxTicksPerFrame);
+    frame = DisplaySeconds + (ticks * TickCost);
+    longest = std::max(longest, frame);
+  }
+  CHECK(longest <= DisplaySeconds + (MaxTicksPerFrame * TickCost) + 1e-9);
+  CHECK(longest < MaxFrameSeconds);
 }

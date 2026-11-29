@@ -1050,9 +1050,14 @@ the options underneath: `PlaySession::pressDestinationChoice` takes it as stayin
 The original runs one logic tick per image and waits three refreshes (`main.c: gameLoop`, `VSync(3)`): 20 ticks per
 second. The clock adds one frame per tick and one minute every 20 (`clock.c: tickGameClock`), and animations advance
 one frame per tick (`anim.c: tickAnimation`). The game runs logic at a fixed 60 ticks per second
-(`core::FixedStep`, cap of 0.25 s per image) and each system counts its 1/20 s frames; what is drawn between
+(`core::FixedStep`, cap of 0.25 s and 6 ticks per image, `MaxTicksPerFrame`) and each system counts its 1/20 s frames; what is drawn between
 ticks (the characters' clips, the fades, the effects) advances with the time the step took
 (`FixedStep::takenSeconds`), with the same cap as the ticks, never with the image's real time.
+
+The cap of 6 ticks (a tenth of a second) keeps a slow image from feeding the next one: if ticks cost more
+than their time, the loop used to run up to 15 in the next image, which was slower still, and the game
+sped up and slowed down in bursts (#467). Now the ticks beyond the cap are dropped (`FixedStep::droppedTicks`)
+and the game slows down evenly instead.
 
 | Measurement (30 s) | Original (DuckStation) | dwe at 45 fps (vsync) | dwe at 100 fps | dwe at 280-300 fps (no vsync) | Status |
 |---|---|---|---|---|---|
@@ -1061,7 +1066,7 @@ ticks (the characters' clips, the fades, the effects) advances with the time the
 | Animation | 1 frame every 3 refreshes (20/s) | 1.00 s of clip per s (clips of 20 ticks/s) | 1.00 | 1.00 | Same |
 | Player's run | 50 units per tick, 1000/s | ~995/s | same (fixed tick) | same | Same |
 | Battle | 20 frames/s | 200 frames in 10 s | 200 in 10 s | 200 in 10 s | Same |
-| After a 2 s stall (load, hitch) | logic and animation together | before: clips +2 s, logic +0.25 s; now both +0.25 s | | | Same |
+| After a 2 s stall (load, hitch) | logic and animation together | before: clips +2 s, logic +0.25 s; now both +0.1 s | | | Same |
 
 The tests `apps/game/tests/frame_pace_tests.cpp` run the loop at 30, 60, 144 and 240 images per second, with
 irregular images (0.5 to 40 ms) and with a 2 s stall, and check the same ticks, the same clock and the same
