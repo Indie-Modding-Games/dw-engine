@@ -13,9 +13,10 @@ namespace dwe::game::battle {
 // BTL_calculateTargetScore).
 std::int32_t targetScore(const BattleView& view, FighterId self, FighterId other);
 
-// The weakest other fighter by targetScore, leaving out the current target (battle_main.c:
-// BTL_getWeakestEnemy). `score` is the one the original reports: the last one it computed, or the
-// best one without the quirk.
+// The weakest other fighter by targetScore, leaving out the current target, and its score
+// (battle_main.c: BTL_getWeakestEnemy). The original starts from a score of 1000, which no fighter
+// within its stat cap reaches; dwe has no such ceiling, so one with a defense far past the cap is
+// still a target.
 struct WeakestChoice {
   std::optional<FighterId> fighter;
   std::int32_t score = 0;

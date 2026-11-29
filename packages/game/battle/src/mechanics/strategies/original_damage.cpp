@@ -15,7 +15,8 @@ bool isAttacking(const BattleState& state, FighterId fighter) {
   return state.fighters.at(fighter).attack.has_value() || state.finisher.fighter == fighter;
 }
 
-// battle_main.c: BTL_calculateHitChance.
+// battle_main.c: BTL_calculateHitChance, with the speed gap kept to the stat scale (999 either
+// way) that the original's stats stay within: a speed past it cannot make a fighter all but immune.
 class OriginalDamage final : public DamageFormula {
 public:
   HitChance hitChance(const BattleView& view, FighterId attacker, FighterId defender,
@@ -51,9 +52,11 @@ public:
     if (them.blocking) {
       return {.percent = 0, .breaksBlock = false};
     }
-    std::int32_t evasion = move.accuracy / rules.hit.accuracyDivisor *
-                           (them.stats.speed - (me.stats.speed / rules.hit.attackerSpeedDivisor)) /
-                           rules.hit.speedScale;
+    const std::int32_t speedGap =
+        std::clamp(them.stats.speed - (me.stats.speed / rules.hit.attackerSpeedDivisor),
+                   -rules.hit.speedScale, rules.hit.speedScale);
+    std::int32_t evasion =
+        move.accuracy / rules.hit.accuracyDivisor * speedGap / rules.hit.speedScale;
     if (them.pose == Pose::Standing) {
       evasion = evasion * rules.hit.standingEvasionPercent / Hundred;
     }
