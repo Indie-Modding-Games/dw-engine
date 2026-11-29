@@ -91,20 +91,16 @@ TEST_CASE(
   CHECK(fixture.inventory.countOf(handleOf(Tonic)) == 1);
 }
 
-TEST_CASE("an item that does nothing is consumed anyway, unless the quirk is off") {
+TEST_CASE("an item that does nothing is kept, not consumed") {
+  // The original's partner takes a rod, a key or a chip with no case and uses it up.
   UseFixture fixture;
   fixture.inventory.add(handleOf(Rod), 1);
   fixture.inventory.add(handleOf(Charm), 1);
-  CHECK(fixture.use(Rod, UseContext::Field) == UseOutcome::Used);
-  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 0);
-  CHECK_FALSE(fixture.target.applied.back().doesSomething());
-
-  InventoryRules fixed = fixture.inventory.rules();
-  fixed.quirks.uselessItemsConsumed = false;
-  fixture.inventory.setRules(
-      fixed, stackingRules().create(*originalRuleset().section(SectionName), StackingPath).value());
+  CHECK(fixture.use(Rod, UseContext::Field) == UseOutcome::Useless);
+  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 1);
   CHECK(fixture.use(Charm, UseContext::Field) == UseOutcome::Useless);
   CHECK(fixture.inventory.countOf(handleOf(Charm)) == 1);
+  CHECK(fixture.target.applied.empty());
 }
 
 TEST_CASE("an item whose effect neither the table nor the ruleset gives is an error, and is kept") {
@@ -121,7 +117,8 @@ TEST_CASE(
   fixture.inventory.add(handleOf(Rod), 1);
   fixture.inventory.add(handleOf(Tonic), 1);
   const UseResult rod = fixture.useResult(Rod, UseContext::Field);
-  CHECK(rod.outcome == UseOutcome::Used);
+  CHECK(rod.outcome == UseOutcome::Useless);
+  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 1);
   CHECK(rod.keyItem);
   CHECK_FALSE(fixture.useResult(Tonic, UseContext::Field).keyItem);
   // A key item not used is still reported, so the caller knows what it was.

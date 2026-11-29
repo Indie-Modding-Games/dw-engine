@@ -123,13 +123,14 @@ de comida y de chip, que lee del código sin copiarlo ([tablas](../formats/table
 
 ## Rarezas
 
-- **Lo que no cabe en la pila se pierde** (`giveItem`), y la tienda ya lo cobró. Quirk `stack_overflow_is_lost`.
+- **Lo que no cabe en la pila se pierde** (`giveItem`), y la tienda ya lo cobró. dwe lo rechaza y se queda
+  donde estaba.
 - **Una pila llena bloquea el objeto aunque haya huecos libres** (`giveItem` solo mira la primera pila).
 - **El tope de compra de un bebé usa el precio entero** (`createItemMenuAmountBox`, `shopFillBuyItemList`): con el
-  descuento cabría alguno más. Quirk `baby_discount_limited_by_full_price`.
-- **El disco de los tres atributos no mira el tope** (`handleBuffDisks`). Quirk `omni_disk_ignores_limit`.
+  descuento cabría alguno más. dwe usa el precio con descuento.
+- **El disco de los tres atributos no mira el tope** (`handleBuffDisks`). dwe respeta el tope.
 - **Objetos sin efecto que se gastan:** las llaves, cañas y similares (función nula) y cinco chips cuyo caso no hace
-  nada se pueden dar al partner y se gastan sin efecto. Quirk `useless_items_consumed`.
+  nada se pueden dar al partner y se gastan sin efecto. dwe los guarda.
 - **La comida no mira la vida a 0** (suma `remainingLifetime` directamente) y los chips sí (`modifyLifetime`).
 
 ## Dónde está en el decomp

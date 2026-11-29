@@ -82,9 +82,7 @@ std::int32_t maxPurchase(const Inventory& inventory, const assets::ItemTable& it
   const InventoryRules& rules = inventory.rules();
   std::int32_t most =
       std::min(rules.shop.maxAmount, rules.bag.maxStack - inventory.countOf(handle));
-  // The original limits by the full price even when the baby discount applies.
-  const std::int32_t price =
-      rules.quirks.babyDiscountLimitedByFullPrice ? item.value : buyPrice(inventory, item, buyer);
+  const std::int32_t price = buyPrice(inventory, item, buyer);
   if (price > 0 && most * price > inventory.money()) {
     most = inventory.money() / price;
   }

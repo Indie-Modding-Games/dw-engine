@@ -43,11 +43,8 @@ void boost(BattleContext& context, FighterId id, Fighter& partner, const StatBoo
     if (amount == 0) {
       return;
     }
-    std::int32_t gain = amount;
-    if (!disk.ignoresLimit) {
-      const std::int32_t limit = std::min(start * disk.limitPercent / WholePercent, disk.limitCap);
-      gain = std::min(amount, limit - stat);
-    }
+    const std::int32_t limit = std::min(start * disk.limitPercent / WholePercent, disk.limitCap);
+    const std::int32_t gain = std::min(amount, limit - stat);
     stat = std::min(stat + gain, disk.limitCap);
     emitPartnerEvent(context, shown, gain, id);
   };

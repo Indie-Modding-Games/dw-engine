@@ -20,7 +20,7 @@ enum class UseOutcome : std::uint8_t {
   NotUsableHere,
   // The bag has none.
   NotInBag,
-  // It does nothing and the quirk useless_items_consumed is off, so it was kept.
+  // It does nothing, so it was kept (the original consumes it).
   Useless,
   // The partner takes it (offerItem): nothing was consumed yet; giveItem consumes and applies it.
   Accepted,

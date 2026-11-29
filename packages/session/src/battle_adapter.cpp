@@ -129,8 +129,7 @@ game::battle::ThrownItem thrownItemOf(const game::inventory::ItemEffect& effect)
                                          .defense = boost.defense,
                                          .speed = boost.speed,
                                          .limitPercent = boost.limitPercent,
-                                         .limitCap = boost.limitCap,
-                                         .ignoresLimit = boost.ignoresLimit};
+                                         .limitCap = boost.limitCap};
   }
   item.consciousOnly = effect.consciousOnly;
   // The medicines raise them only when they cure the sickness, which a throw never does.

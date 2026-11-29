@@ -18,14 +18,10 @@ ThrownItem healing(std::int32_t hp, std::int32_t mp = 0) {
   return item;
 }
 
-ThrownItem disk(std::int32_t offense, bool ignoresLimit = false) {
+ThrownItem disk(std::int32_t offense) {
   ThrownItem item;
-  item.boost = StatBoost{.offense = offense,
-                         .defense = 0,
-                         .speed = 0,
-                         .limitPercent = 130,
-                         .limitCap = 999,
-                         .ignoresLimit = ignoresLimit};
+  item.boost =
+      StatBoost{.offense = offense, .defense = 0, .speed = 0, .limitPercent = 130, .limitCap = 999};
   return item;
 }
 
@@ -138,11 +134,6 @@ TEST_CASE(
   REQUIRE(battle.throwItem(disk(20)));
   stepUntilLanded(battle);
   CHECK(battle.state().partner().stats.offense == 130);
-  // The omni disk ignores the limit (omni_disk_ignores_limit) and only stops at the cap.
-  REQUIRE(battle.throwItem(disk(20, true)));
-  CHECK(amountsOf(stepUntilLanded(battle), EventKind::OffenseRaised) ==
-        std::vector<std::int32_t>{20});
-  CHECK(battle.state().partner().stats.offense == 150);
 }
 
 TEST_CASE(

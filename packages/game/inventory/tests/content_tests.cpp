@@ -61,7 +61,7 @@ TEST_CASE(
   const auto named = checkItemIds(inventory->rules(), *items);
   CHECK_MESSAGE(named.has_value(), errorOf(named));
 
-  const ItemEffects effects{*table, inventory->rules().effects, inventory->rules().quirks};
+  const ItemEffects effects{*table, inventory->rules().effects};
   std::size_t resolved = 0;
   std::vector<std::string> unmapped;
   for (const dwe::assets::ItemEntry& item : items->entries()) {

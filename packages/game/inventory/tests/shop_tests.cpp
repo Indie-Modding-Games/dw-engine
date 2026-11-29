@@ -78,8 +78,7 @@ TEST_CASE(
   CHECK(buyPrice(inventory, steak, Adult) == 120);
   CHECK(buyPrice(inventory, steak, Baby) == 108);
   CHECK(maxPurchase(inventory, items, handleOf(Steak), Adult) == 8);
-  // The original limits the amount by the full price even with the discount.
-  CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 8);
+  CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 9);
   CHECK(canAfford(inventory, steak, 9, Baby));
   CHECK_FALSE(canAfford(inventory, steak, 9, Adult));
 
@@ -96,13 +95,10 @@ TEST_CASE(
   CHECK_FALSE(buy(inventory, items, handleOf(Tonic), 1, Adult, stock).has_value());
 }
 
-TEST_CASE("without the quirk a baby's discount counts for the most it can buy") {
+TEST_CASE("a baby's discount counts for the most it can buy") {
+  // The original's createItemMenuAmountBox limits by the full price: 8 here.
   const auto& items = fixtureItems();
   Inventory inventory = originalInventory();
-  InventoryRules rules = inventory.rules();
-  rules.quirks.babyDiscountLimitedByFullPrice = false;
-  inventory.setRules(
-      rules, stackingRules().create(*originalRuleset().section(SectionName), StackingPath).value());
   inventory.addMoney(1000);
   CHECK(maxPurchase(inventory, items, handleOf(Steak), Baby) == 9);
 }
