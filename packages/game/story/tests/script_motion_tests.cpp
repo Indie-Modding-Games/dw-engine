@@ -434,9 +434,11 @@ TEST_CASE("the player's walks to points by a cell's edge end from every side") {
   // dw1horizon's simulation of the original found walks that turn in place for ever at Freezeland,
   // Lava Cave, Leomon's cave, Native Forest, Toy Mansion and File City (and the scripts hold 53
   // such points); the engine ends a walk that would step past its point on the point. Those six,
-  // then a sweep of a whole cell, walking (20 units a frame) and running (50).
+  // the two of Tyrannomon's recruiting scene, then a sweep of a whole cell, walking (20 units a
+  // frame) and running (50).
   std::vector<std::pair<std::int64_t, std::int64_t>> points{
-      {93, -1700}, {-1210, -193}, {-1878, 2900}, {-1115, -1503}, {-996, 694}, {2594, 630}};
+      {93, -1700}, {-1210, -193}, {-1878, 2900}, {-1115, -1503},
+      {-996, 694}, {2594, 630},   {64, 1093},    {-243, -614}};
   for (std::int64_t x = 300; x < 400; x += 7) {
     for (std::int64_t z = 300; z < 400; z += 7) {
       points.emplace_back(x, z);
