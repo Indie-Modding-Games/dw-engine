@@ -36,7 +36,8 @@ inline constexpr std::size_t MaxPlayers = 4;
 // revisions, scripted clips, held partners, partner forms and map NPCs in the snapshots, NPC
 // events per player. 15: the host's poop piles and the guests' battle HUD. 16: a fighter that ran
 // off a battle in its frames. 17: the host's weather in its world clock (#455); robust training
-// sessions, the host's table of them (#460).
+// sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
+// guests' views run the techniques' effects and the hit sparks from.
 inline constexpr std::uint32_t ProtocolVersion = 17;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
@@ -415,6 +416,39 @@ struct BattleFolderPlate {
   friend bool operator==(const BattleFolderPlate&, const BattleFolderPlate&) = default;
 };
 
+// What a battle frame of the host started that the guests' views play themselves
+// (docs/architecture/coop-combat.md §7.2): an attack of `fighter` with move `move` (its number in
+// the move table) at `other`; an attack of `fighter` that touched `other` (its effect learns the
+// hit); `fighter` hit or blocking (it loses its own effect). `tick` is the battle frame it
+// happened on.
+enum class BattleCueKind : std::uint8_t { Attack, Landed, Struck };
+struct BattleCue {
+  std::uint32_t tick = 0;
+  BattleCueKind kind = BattleCueKind::Attack;
+  std::uint8_t fighter = 0;
+  std::optional<std::uint8_t> other{};
+  std::uint16_t move = 0;
+
+  friend bool operator==(const BattleCue&, const BattleCue&) = default;
+};
+
+// A hit spark the battle made (game::battle::HitParticles::spawn): its kind of spark and colour,
+// where it burst (the original's axes), on whom and its lifetime.
+struct BattleSpark {
+  std::uint32_t tick = 0;
+  std::uint8_t spark = 0;
+  std::uint8_t kind = 0;
+  std::uint8_t fighter = 0;
+  std::array<std::int32_t, 3> at{};
+  std::int16_t lifetime = 0;
+
+  friend bool operator==(const BattleSpark&, const BattleSpark&) = default;
+};
+// A frame lists those of the last CueFrames battle frames, so a lost frame loses none.
+inline constexpr std::uint32_t CueFrames = 8;
+inline constexpr std::size_t MaxBattleCues = 24;
+inline constexpr std::size_t MaxBattleSparks = 8;
+
 enum class BattleOutcome : std::uint8_t { Victory, Fled, Defeat };
 
 // One battle frame as the host shows it (20 a second, unreliable: a lost one is followed by the
@@ -422,7 +456,7 @@ enum class BattleOutcome : std::uint8_t { Victory, Fled, Defeat };
 // it has none in the battle) and `menu` the battle command numbers the strip offers it now, in the
 // strip's order; `bagAvailable`, the finisher gauge's progress and goal (0 without a finisher) and
 // the Folder plate (in a Folder battle) are that partner's too; `finisherCharging` is the battle's.
-// `outcome`: how the battle ended, once it has.
+// `outcome`: how the battle ended, once it has. `tick` counts the battle's frames.
 struct BattleFrame {
   std::uint32_t battle = 0;
   std::uint32_t frame = 0;
@@ -438,6 +472,9 @@ struct BattleFrame {
   std::uint16_t finisherGoal = 0;
   std::optional<BattleFolderPlate> folder{};
   std::optional<BattleOutcome> outcome{};
+  std::uint32_t tick = 0;
+  std::vector<BattleCue> cues{};
+  std::vector<BattleSpark> sparks{};
 
   friend bool operator==(const BattleFrame&, const BattleFrame&) = default;
 };

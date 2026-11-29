@@ -141,6 +141,8 @@ constexpr std::int8_t MaxEquippedSlot = 15;
 constexpr std::uint8_t LastBattleCommand = 11;
 constexpr std::uint8_t LastMenuEntry = 8;
 constexpr std::uint8_t LastDeparture = 2;
+constexpr std::uint8_t NoCueFighter = 0xFF;
+constexpr std::uint8_t MaxSparkType = 2;
 
 void putTexts(net::WireWriter& out, const std::vector<std::string>& texts) {
   out.put(static_cast<std::uint8_t>(texts.size()));
@@ -303,6 +305,45 @@ bool getFigure(net::WireReader& in, BattleFigure& figure) {
   return in.ok() && figure.slot >= LowestFigureSlot &&
          validCoordinate(figure.x, MaxWorldCoordinate) &&
          validCoordinate(figure.z, MaxWorldCoordinate);
+}
+
+void put(net::WireWriter& out, const BattleCue& cue) {
+  out.put(cue.tick).put(cue.kind).put(cue.fighter).put(cue.other.value_or(NoCueFighter));
+  out.put(cue.move);
+}
+
+bool getCue(net::WireReader& in, BattleCue& cue) {
+  cue.tick = in.get<std::uint32_t>();
+  const auto kind = in.get<std::uint8_t>();
+  cue.fighter = in.get<std::uint8_t>();
+  const auto other = in.get<std::uint8_t>();
+  cue.move = in.get<std::uint16_t>();
+  if (!in.ok() || kind > static_cast<std::uint8_t>(BattleCueKind::Struck) ||
+      cue.fighter >= MaxBattleFighters || (other != NoCueFighter && other >= MaxBattleFighters)) {
+    return false;
+  }
+  cue.kind = static_cast<BattleCueKind>(kind);
+  cue.other = other == NoCueFighter ? std::nullopt : std::optional<std::uint8_t>{other};
+  return true;
+}
+
+void put(net::WireWriter& out, const BattleSpark& spark) {
+  out.put(spark.tick).put(spark.spark).put(spark.kind).put(spark.fighter);
+  out.put(spark.at[0]).put(spark.at[1]).put(spark.at[2]).put(spark.lifetime);
+}
+
+bool getSpark(net::WireReader& in, BattleSpark& spark) {
+  spark.tick = in.get<std::uint32_t>();
+  spark.spark = in.get<std::uint8_t>();
+  spark.kind = in.get<std::uint8_t>();
+  spark.fighter = in.get<std::uint8_t>();
+  for (std::int32_t& axis : spark.at) {
+    axis = in.get<std::int32_t>();
+  }
+  spark.lifetime = in.get<std::int16_t>();
+  return in.ok() && spark.spark <= MaxSparkType && spark.fighter < MaxBattleFighters &&
+         std::ranges::all_of(
+             spark.at, [](std::int32_t axis) { return validCoordinate(axis, MaxWorldCoordinate); });
 }
 
 void put(net::WireWriter& out, const BattleThrow& thrown) {
@@ -718,6 +759,14 @@ net::Bytes encode(const Message& message) {
           if (body.outcome) {
             out.put(*body.outcome);
           }
+          out.put(body.tick).put(static_cast<std::uint8_t>(body.cues.size()));
+          for (const BattleCue& cue : body.cues) {
+            put(out, cue);
+          }
+          out.put(static_cast<std::uint8_t>(body.sparks.size()));
+          for (const BattleSpark& spark : body.sparks) {
+            put(out, spark);
+          }
         } else if constexpr (std::is_same_v<T, BattleAction>) {
           out.put(BattleActionMessageKind).put(body.battle).put(body.kind).put(body.value);
           out.put(std::string_view{body.item});
@@ -1092,6 +1141,25 @@ core::Result<std::optional<Message>> decode(std::span<const std::uint8_t> bytes)
         return core::fail("invalid cooperative battle frame outcome");
       }
       frame.outcome = static_cast<BattleOutcome>(outcome);
+    }
+    frame.tick = in.get<std::uint32_t>();
+    const std::uint8_t cues = in.get<std::uint8_t>();
+    if (!in.ok() || cues > MaxBattleCues) {
+      return core::fail("invalid cooperative battle frame cues");
+    }
+    for (std::uint8_t i = 0; i < cues && in.ok(); ++i) {
+      if (!getCue(in, frame.cues.emplace_back())) {
+        return core::fail("invalid cooperative battle cue");
+      }
+    }
+    const std::uint8_t sparks = in.get<std::uint8_t>();
+    if (!in.ok() || sparks > MaxBattleSparks) {
+      return core::fail("invalid cooperative battle frame sparks");
+    }
+    for (std::uint8_t i = 0; i < sparks && in.ok(); ++i) {
+      if (!getSpark(in, frame.sparks.emplace_back())) {
+        return core::fail("invalid cooperative battle spark");
+      }
     }
     if (bytes.size() + 1 > net::MaxDatagram) {
       return core::fail("cooperative battle frame exceeds the unreliable datagram limit");

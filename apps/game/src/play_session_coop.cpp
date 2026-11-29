@@ -108,6 +108,14 @@ const game::battle::MoveCatalog* PlaySession::coopMoves() const {
   return game_.systems.battle != nullptr ? &game_.systems.battle->catalog() : nullptr;
 }
 
+game::story::SoundPort* PlaySession::coopSound() {
+  return game_.session->sound();
+}
+
+const game::battle::EffectRules* PlaySession::coopEffectRules() const {
+  return game_.systems.battle != nullptr ? &game_.systems.battle->rules().effects : nullptr;
+}
+
 std::optional<std::int32_t> PlaySession::eventNpc() const {
   return game_.systems.story != nullptr ? game_.systems.story->eventNpc() : std::nullopt;
 }

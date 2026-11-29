@@ -258,8 +258,41 @@ TEST_CASE("an end frame says how the battle ended") {
     roundTrip(end);
   }
   auto bytes = encode(Message{end});
-  bytes.back() = static_cast<std::uint8_t>(BattleOutcome::Defeat) + 1;
+  // The outcome comes before the frame's tick and its (empty) cues and sparks.
+  bytes[bytes.size() - 7] = static_cast<std::uint8_t>(BattleOutcome::Defeat) + 1;
   CHECK_FALSE(decode(bytes));
+}
+
+TEST_CASE("a frame carries the battle's cues and sparks for the guests' effects") {
+  const auto rejects = [](const BattleFrame& bad) { CHECK_FALSE(decode(encode(Message{bad}))); };
+  BattleFrame cued = frame(1, 4);
+  cued.tick = 120;
+  cued.cues = {{.tick = 118, .kind = BattleCueKind::Attack, .fighter = 0, .other = 1, .move = 57},
+               {.tick = 119, .kind = BattleCueKind::Attack, .fighter = 1, .move = 3},
+               {.tick = 120, .kind = BattleCueKind::Landed, .fighter = 0, .other = 1, .move = 57},
+               {.tick = 120, .kind = BattleCueKind::Struck, .fighter = 1}};
+  cued.sparks = {{.tick = 120,
+                  .spark = 1,
+                  .kind = 3,
+                  .fighter = 1,
+                  .at = {-1200, -150, -3400},
+                  .lifetime = 26}};
+  roundTrip(cued);
+  BattleFrame strange = cued;
+  strange.cues[0].fighter = MaxBattleFighters;
+  rejects(strange);
+  strange = cued;
+  strange.cues[0].other = static_cast<std::uint8_t>(MaxBattleFighters);
+  rejects(strange);
+  strange = cued;
+  strange.cues.resize(MaxBattleCues + 1);
+  rejects(strange);
+  strange = cued;
+  strange.sparks[0].spark = 3;
+  rejects(strange);
+  strange = cued;
+  strange.sparks.resize(MaxBattleSparks + 1);
+  rejects(strange);
 }
 
 TEST_CASE("a full battle frame fits one unreliable datagram") {

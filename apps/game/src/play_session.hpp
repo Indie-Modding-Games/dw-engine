@@ -521,6 +521,10 @@ public:
   [[nodiscard]] session::VisitingPartner coopFighter() const;
   [[nodiscard]] std::optional<game::battle::Fighter> coopBattleFighter() const;
   [[nodiscard]] const game::battle::MoveCatalog* coopMoves() const;
+  // The guest: what its view of the host's battle plays the techniques' effects with.
+  [[nodiscard]] const assets::VirtualFileSystem* files() const { return context_.files; }
+  [[nodiscard]] game::story::SoundPort* coopSound();
+  [[nodiscard]] const game::battle::EffectRules* coopEffectRules() const;
   // The NPCs the other players' events hold here (coop_events.hpp): their contacts are dropped.
   void leaveNpcsBe(std::vector<std::int32_t> npcs) { npcsLeftBe_ = std::move(npcs); }
   [[nodiscard]] bool sleepWaitsForWorld() const { return sleepScreen_.waitsForWorld(); }

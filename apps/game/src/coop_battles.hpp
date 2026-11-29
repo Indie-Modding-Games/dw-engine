@@ -21,6 +21,8 @@
 #include <vector>
 
 #include "battle_screen.hpp"
+#include "coop_battle_cues.hpp"
+#include "coop_battle_effects.hpp"
 #include "coop_battle_view.hpp"
 #include "coop_hud.hpp"
 #include "field_scene.hpp"
@@ -146,6 +148,7 @@ private:
   void takeOffBeaten(PlaySession& play, const game::coop::BattleEnd& end);
   void lookAtBattle(PlaySession& play, const game::coop::BattleFrame& frame);
   void followThrows(PlaySession& play, const game::coop::BattleFrame& frame, std::uint32_t frames);
+  void showStatuses(const game::coop::BattleFrame& frame);
   void stepThrowClips(PlaySession& play);
   void stopThrows(PlaySession& play);
   void lookBack(PlaySession& play);
@@ -196,8 +199,12 @@ private:
   CoopThrowFollower throws_;
   CoopThrowPurse purse_;
   std::vector<game::coop::PlayerId> throwing_;
+  // The host's: what its battle's frames started; the guest's: the effects it plays of them.
+  CoopCueRecorder cues_;
+  CoopBattleEffects effects_;
   std::optional<game::battle::StatusVisuals> glows_;
   std::vector<FieldScene::StatusBody> glowBodies_;
+  CoopStatusFollower statuses_;
   std::vector<std::string> shownSpecies_;
   // The guest's actions from its document, sent on the next tick.
   std::vector<game::coop::BattleAction> actions_;

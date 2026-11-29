@@ -278,6 +278,19 @@ Folder, la placa de su compañero: orden activa y su fase, la cola con objetivos
 defensa, la cuenta atrás de la ruptura, el compromiso y el aviso de la última orden. Una placa ocupa como mucho 23
 bytes.
 
+El protocolo 17 añade las señales del combate para que las vistas de los invitados reproduzcan por sí mismas los efectos
+de las técnicas y las chispas de los golpes (#456). El anfitrión lee su combate en cada tick y lista, de los últimos 8
+fotogramas de combate, cada ataque que empezó (luchador, número de la técnica en la tabla de técnicas, objetivo,
+fotograma de inicio), cada ataque que alcanzó a un luchador, cada luchador golpeado o que bloqueó y cada chispa (tipo,
+color, lugar, duración), con la cuenta de fotogramas del combate. Un fotograma perdido no pierde nada: el siguiente
+los repite. El invitado ejecuta su propio motor de efectos sobre los cuerpos que su escena tiene para el combate, un
+paso por fotograma de combate del anfitrión, y dibuja los efectos y las chispas como el anfitrión; los guiones tiran
+sus propios números, así que una partícula dispersa puede caer en otro sitio que en el anfitrión. Si un fotograma no
+cabe en un datagrama, se quitan primero las chispas más antiguas y luego las señales más antiguas.
+Las burbujas del veneno, el remolino de la confusión y los anillos del aturdimiento siguen el estado que lleva el
+fotograma de cada luchador; al invitado no se le dice cuánto dura un aturdimiento, así que sus anillos giran hasta que
+el estado se quita.
+
 ```mermaid
 sequenceDiagram
     participant G as Invitado

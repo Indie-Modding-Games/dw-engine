@@ -43,6 +43,8 @@ namespace coop = game::coop;
 constexpr std::uint64_t FrameTicks = 3;
 constexpr std::uint32_t PlayerThrowClip = 6;
 constexpr std::uint32_t ThrowHandNode = 9;
+// The guest is not told how long a stun lasts: its rings turn until the frames say it is over.
+constexpr std::int32_t GuestStunFrames = 0x7FFF;
 // How often the guest checks its partner's offer for the host's battles (20 times a second at 60
 // ticks).
 constexpr std::uint64_t OfferTicks = 3;
@@ -295,6 +297,7 @@ void CoopBattles::tick(PlaySession& play, std::span<const Peer> peers, Role role
 
 void CoopBattles::reset() {
   referee_ = {};
+  cues_.reset();
   mirror_ = coop::BattleMirror{mirror_.self()};
   frames_ = 0;
   asked_.reset();
@@ -368,6 +371,13 @@ void CoopBattles::hostTick(PlaySession& play) {
       }
     }
   }
+  if (const game::battle::Battle* battle = screen.battle();
+      battle != nullptr && referee_.running() && screen.active()) {
+    cues_.observe(battle->state(), battle->hitParticles().sparkSlots(),
+                  [&moves = battle->moves()](game::battle::MoveRef move) {
+                    return static_cast<std::uint16_t>(moves.find(moves.at(move).id).value_or(move));
+                  });
+  }
   if (referee_.running() && screen.active() && ticks_ % FrameTicks == 0) {
     ++frames_;
     for (const Peer& peer : peers_) {
@@ -390,6 +400,7 @@ void CoopBattles::hostTick(PlaySession& play) {
 }
 
 void CoopBattles::endBattle(PlaySession& play) {
+  cues_.reset();
   BattleScreen& screen = play.battleScreen();
   const coop::PlayerId starter = referee_.running()->starter;
   const game::battle::Outcome outcome =
@@ -612,12 +623,14 @@ coop::BattleFrame CoopBattles::frameOf(const PlaySession& play, coop::PlayerId t
     frame.outcome = coopOutcomeOf(*outcome);
   }
   frame.throws = screen.coopThrows();
+  cues_.fill(frame);
   for (const FieldScene::HeldFigure& held : play.scene().heldFigures()) {
     if (frame.figures.size() >= coop::MaxBattleFigures) {
       break;
     }
     frame.figures.push_back(figureOf(held));
   }
+  fitCoopCues(frame);
   return frame;
 }
 
@@ -791,6 +804,13 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
   }
   throws_.reset();
   glows_.emplace();
+  effects_.start(begin,
+                 {.files = play.files(),
+                  .sound = play.coopSound(),
+                  .moves = play.coopMoves(),
+                  .rules = play.coopEffectRules(),
+                  .species = play.speciesTable()},
+                 play.scene());
   publish(play);
 }
 
@@ -822,8 +842,20 @@ void CoopBattles::showFrame(PlaySession& play) {
     }
   }
   followThrows(play, *frame, frames);
+  effects_.follow(*frame, play.scene());
   lookAtBattle(play, *frame);
   publish(play);
+}
+
+void CoopBattles::showStatuses(const coop::BattleFrame& frame) {
+  for (const CoopStatusFollower::Change& change : statuses_.follow(frame)) {
+    if (change.hide) {
+      glows_->hide(change.fighter, *change.hide);
+    }
+    if (change.show) {
+      glows_->show(glows_->ownRolls(), change.fighter, *change.show, GuestStunFrames);
+    }
+  }
 }
 
 void CoopBattles::followThrows(PlaySession& play, const coop::BattleFrame& frame,
@@ -841,6 +873,7 @@ void CoopBattles::followThrows(PlaySession& play, const coop::BattleFrame& frame
   if (!glows_) {
     glows_.emplace();
   }
+  showStatuses(frame);
   for (std::uint32_t passed = 0; passed < frames; ++passed) {
     glows_->tick(glows_->ownRolls());
   }
@@ -901,6 +934,7 @@ void CoopBattles::stepThrowClips(PlaySession& play) {
 
 void CoopBattles::stopThrows(PlaySession& play) {
   FieldScene& scene = play.scene();
+  effects_.stop(scene);
   for (const coop::PlayerId id : std::exchange(throwing_, {})) {
     if (id == mirror_.self()) {
       scene.playPlayerSceneClip(std::nullopt);
@@ -912,6 +946,7 @@ void CoopBattles::stopThrows(PlaySession& play) {
   scene.setStatusVisuals(std::nullopt, {});
   glows_.reset();
   glowBodies_.clear();
+  statuses_.reset();
   throws_.reset();
   play.useCoopBattleSounds({}, {});
 }

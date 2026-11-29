@@ -259,6 +259,17 @@ slot and stance) and the status its row names, and the frame for one guest carri
 its partner's plate: active order and phase, the queue with targets, the target, stance, defense bar, break countdown,
 commit lock and the last order's notice. A plate costs at most 23 bytes.
 
+Protocol 17 adds the battle's cues so the guests' views play the techniques' effects and the hit sparks themselves (#456).
+The host reads its battle every tick and lists, for the last 8 battle frames, each attack that started (fighter, move
+number in the move table, target, start frame), each attack that touched a fighter, each fighter that was hit or
+blocked, and each hit spark (kind, colour, place, lifetime), with the battle's frame count. A lost frame loses nothing:
+the next one repeats them. The guest runs its own effect runner on the bodies its scene holds for the battle, one step
+per battle frame of the host, and draws the effects and sparks as the host does; the scripts roll their own numbers,
+so a scattered particle may land elsewhere than on the host. When a frame would not fit one datagram, the oldest
+sparks and then the oldest cues are dropped.
+The poison bubbles, the confusion swirl and the stun rings follow the status each fighter's frame carries; the guest
+is not told how long a stun lasts, so its rings turn until the status clears.
+
 ```mermaid
 sequenceDiagram
     participant G as Guest
