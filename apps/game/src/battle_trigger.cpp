@@ -126,6 +126,24 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
   return battle;
 }
 
+std::vector<std::size_t> enemiesOnField(const game::field::Field& field,
+                                        const std::vector<std::int32_t>& npcs, bool storyBattle) {
+  std::vector<std::size_t> slots;
+  for (const std::int32_t npc : npcs) {
+    if (npc < 0) {
+      continue;
+    }
+    const auto slot = static_cast<std::size_t>(npc);
+    if (storyBattle || field.npcs().entityAt(slot)) {
+      slots.push_back(slot);
+    } else {
+      core::logInfo("coop: the guest's enemy in NPC slot {} is not on this map here: left out",
+                    slot);
+    }
+  }
+  return slots;
+}
+
 void applyFixedFight(session::BattleRequest& request, bool fixedFight) {
   request.scripted = request.scripted || fixedFight;
 }

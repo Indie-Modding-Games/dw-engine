@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "bag_slots.hpp"
+#include "battle_trigger.hpp"
 #include "coop_gameplay_bridge.hpp"
 #include "coop_world.hpp"
 #include "fighter_figure.hpp"
@@ -503,6 +504,12 @@ void CoopBattles::answer(PlaySession& play, coop::PlayerId from, const coop::Bat
   for (const std::int16_t npc : ask.enemyNpcs) {
     npcs.push_back(npc);
   }
+  if (!ask.fixedFight && !ask.predefined && enemiesOnField(field, npcs, false).empty()) {
+    core::logInfo("coop: player {}'s battle {} is refused: its enemies are gone from this map",
+                  from, ask.ask);
+    sendTo(from, coop::BattleRefused{.ask = ask.ask, .reason = coop::BattleRefusal::Busy});
+    return;
+  }
   // The host stands on the guest's map and is free: its own partner fights beside the guest's, and
   // so does every other free guest's on this map.
   std::vector<BattleScreen::CoopAlly> allies{
@@ -655,8 +662,10 @@ void CoopBattles::guestTick(PlaySession& play, CoopGameplayBridge& bridge) {
       notice_ = CoopBattleWaitsRebirthText;
       play.finishHandedBattle(game::story::BattleOutcome::Refused);
     } else if (refused->reason == coop::BattleRefusal::Busy) {
-      // Another battle runs in the world: this player watches and helps in that one.
-      core::logInfo("coop: the host refused battle {}: another one runs", refused->ask);
+      // Another battle runs in the world (this player watches and helps in that one), or its
+      // enemies are already gone from the host's map.
+      core::logInfo("coop: the host refused battle {}: another one runs or its enemies are gone",
+                    refused->ask);
       play.finishHandedBattle(game::story::BattleOutcome::Refused);
     } else {
       // The host left the map or could not start it: the battle is this game's own, solo.

@@ -313,6 +313,11 @@ sequenceDiagram
   huir, ninguna vista lo dibuja ya en el campo del combate y su fila sale del HUD. El invitado que cambió de mapa quita
   su HUD de combate al momento y recibe el resultado cuando el combate termina; si para entonces vuelve a estar en el
   mapa del combate, los enemigos vencidos salen de su mapa igual que del del anfitrión.
+- **Un invitado toca un enemigo que el anfitrión ya no tiene (#447):** su mapa aún muestra un NPC que el anfitrión
+  venció o quitó, así que el anfitrión lo combatiría sin verlo. El anfitrión deja fuera esos enemigos del combate salvaje
+  de un invitado (`enemiesOnField`); si no queda ninguno rechaza el combate (`Busy`, sin combate en solitario en el
+  invitado) y el NPC del invitado se va con la siguiente instantánea completa del anfitrión. Un combate de la historia
+  conserva sus enemigos.
 - **Se desconecta el anfitrión:** la sesión termina (ADR 0024); el combate de cada invitado termina sin resultado y el
   invitado vuelve a su propia partida.
 

@@ -296,7 +296,8 @@ struct BattleBegin {
 
 // Why the host did not run the battle the guest asked for.
 enum class BattleRefusal : std::uint8_t {
-  // Another battle runs in the world: the guest watches that one instead.
+  // Another battle runs in the world (the guest watches that one instead), or the guest's wild
+  // enemies are already gone from the host's map: no battle.
   Busy,
   // The guest is not on the host's map, or its enemies are not there: the guest's game runs it
   // solo.

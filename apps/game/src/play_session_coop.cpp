@@ -59,12 +59,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   if (!guest || !guestPartner) {
     return core::fail("the guest or its partner is not in this field");
   }
-  std::vector<std::size_t> slots;
-  for (const std::int32_t npc : npcs) {
-    if (npc >= 0) {
-      slots.push_back(static_cast<std::size_t>(npc));
-    }
-  }
+  const std::vector<std::size_t> slots = enemiesOnField(field, npcs, fixedFight || predefined);
   if (slots.empty()) {
     return core::fail("no enemy of the map's NPCs");
   }

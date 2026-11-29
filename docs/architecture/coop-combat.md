@@ -294,6 +294,10 @@ sequenceDiagram
   stops drawing it on the battle's field and drops its row from the HUD. The guest that changed map drops its battle
   HUD at once and gets the result when the battle ends; if it stands on the battle's map again by then, the beaten
   enemies leave its map as they leave the host's.
+- **A guest touches an enemy the host no longer has (#447):** its map still shows an NPC the host beat or took off,
+  so the host would fight it unseen. The host leaves such enemies out of a guest's wild battle (`enemiesOnField`); with
+  none left it refuses the battle (`Busy`, no solo battle on the guest) and the guest's NPC leaves with the host's next
+  whole snapshot. A story battle keeps its enemies.
 - **The host drops:** the session ends (ADR 0024); each guest's battle ends with no result and the guest returns to its
   own game.
 
