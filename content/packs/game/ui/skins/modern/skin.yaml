@@ -28,6 +28,9 @@ screens:
   # The slot list, the save dialog and the sleep menu, too.
   save_slots:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/save_slots/style]
+  # The story's textboxes: the pause menu's slate panel.
+  story_textbox:
+    styles: [ui/skins/modern/story_textbox/style]
   dialog:
     styles: [ui/skins/modern/pause_menu/style]
   # The new game's rules (hidden content, Ultra → Mega step), too.

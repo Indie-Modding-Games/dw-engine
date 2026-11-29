@@ -328,14 +328,33 @@ end
 local action_places = { [7] = 1, [3] = 2, [1] = 4 }
 -- The grouped strip's buttons in the order they show, which left and right walk; empty otherwise.
 local strip_order = {}
--- Ticks left to lay the strip out again: a label that changed (the target's) measures its new
--- width only on the next frame.
-local strip_settle = 0
+-- The sizes the strip was last laid out with: a label measures its new width only on a later
+-- frame (the target's, or every one while the strip is still hidden as the battle opens), so the
+-- strip is laid out again whenever they change.
+local strip_sizes = nil
+
+local function strip_ids()
+  local ids = { "commands", "open-bag" }
+  for index = 0, command_count() - 1 do
+    ids[#ids + 1] = "command-" .. index
+  end
+  return ids
+end
+
+local function measured_strip(document)
+  local sizes = {}
+  for _, id in ipairs(strip_ids()) do
+    local _, _, width, height = lookup(document, id):rect()
+    sizes[#sizes + 1] = string.format("%.1f %.1f", width, height)
+  end
+  return table.concat(sizes, " ")
+end
 
 local function lay_out_strip(document)
   local grouped = folder.active and ui.layout("strip") ~= "icons"
   set_class(document, "command-row", "grouped", grouped)
   strip_order = {}
+  strip_sizes = grouped and measured_strip(document) or nil
   if not grouped then
     return
   end
@@ -1951,7 +1970,6 @@ local function draw(document)
   draw_bag(document, state)
   draw_commands(document)
   lay_out_strip(document)
-  strip_settle = 2
   -- Under the open bag the row keeps its cursor and the hovered command's name: the bag's
   -- document holds the focus meanwhile.
   if not bag_open then
@@ -2063,8 +2081,7 @@ function on_tick(document, seconds)
   if phase == "end" and ending ~= nil then
     tick_end(document, seconds)
   elseif phase == "fight" then
-    if strip_settle > 0 then
-      strip_settle = strip_settle - 1
+    if strip_sizes ~= nil and measured_strip(document) ~= strip_sizes then
       lay_out_strip(document)
     end
     if not bag_open then

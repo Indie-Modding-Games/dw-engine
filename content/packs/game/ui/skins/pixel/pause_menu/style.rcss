@@ -105,8 +105,9 @@
 
 #panel.on-main .menu-label {
 	top: 84dp;
-	left: -12dp;
-	width: 111dp;
+	left: -2dp;
+	width: 88dp;
+	white-space: nowrap;
 	font-family: "Pixel Body";
 	font-size: 15dp;
 	line-height: 15dp;
@@ -119,6 +120,7 @@
 
 /* In English the original paints its word pictures over the labels (.use-menu-art); the new look writes the words. */
 #panel.on-main.use-menu-art .menu-label {
+	left: -12dp;
 	width: 111dp;
 	height: 15dp;
 	margin: 0;

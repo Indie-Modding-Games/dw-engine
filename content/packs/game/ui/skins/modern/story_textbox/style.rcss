@@ -1,0 +1,21 @@
+/* The story's textboxes in the modern look: the pause menu's slate panel (../pause_menu/style.rcss) with rounded
+   corners and a hairline border, and the chosen row marked by an amber bar. The text keeps the font the player picks
+   (text_font).
+
+   Every rule is scoped to #box:not(.skin-original): the skins that extend this one mark the box skin-original in
+   their skin.yaml (document_classes) and keep none of it. */
+
+#box:not(.skin-original) {
+	padding: 6dp 18dp;
+	border: 1dp #263243;
+	border-radius: 12dp;
+	background-color: #121922f2;
+}
+
+#box:not(.skin-original) .row.selected .cursor {
+	width: 6dp;
+	height: 27dp;
+	margin-right: 12dp;
+	border-radius: 3dp;
+	background-color: #f0a73a;
+}

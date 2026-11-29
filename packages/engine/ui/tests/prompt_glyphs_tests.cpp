@@ -77,6 +77,21 @@ TEST_CASE("the story box's button characters and its waiting button follow the d
   }
 }
 
+TEST_CASE("the story box takes each skin's own look, the modern one its slate panel") {
+  for (const std::string_view skin : {"modern", "original", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    Screen screen{"story_textbox"};
+    screen.skin(skin);
+    screen.ui->show("story_textbox");
+    publishWaitingRow(*screen.ui, "Hello ");
+    screen.frames();
+    const bool modern = skin == "modern";
+    CHECK(screen.ui->elementHasClass("story_textbox", "box", "skin-original") == !modern);
+    CHECK((screen.ui->styleProperty("story_textbox", "box", "border-top-left-radius") == "12dp") ==
+          modern);
+  }
+}
+
 TEST_CASE("the menus' prompts and hints name the device's control as glyphs") {
   Screen screen{"pause_box"};
   screen.ui->show("pause_box");
