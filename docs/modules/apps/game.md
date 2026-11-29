@@ -1464,8 +1464,9 @@ just the same, so off they look as in it.
 
 ## Developer tools
 
-The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens and closes it
-(`developerMenuAsked`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens it
+(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+Cancel (Ctrl) closes it, so typing the chord over the open menu shuts it and F9 does not open it again until Ctrl is let go.
 No player menu names it, links to it or hints at it, and it does not depend on the developer tools. Its first entry,
 "Developer settings", holds the developer switches, which left every player menu (pause, options, title options, new
 game and randomizer setup):

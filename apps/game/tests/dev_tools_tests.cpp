@@ -95,6 +95,34 @@ TEST_CASE("developer tools: only Ctrl+Shift+F9 opens the hidden developer menu")
   CHECK_FALSE(askedWith({keys::F10}));
 }
 
+TEST_CASE("developer tools: the chord over the open menu closes it on Ctrl and F9 leaves it shut") {
+  namespace keys = dwe::input::keys;
+  dwe::input::InputState input{dwe::input::defaultActionMap()};
+  dwe::app::DeveloperMenuChord chord;
+  const auto key = [&input](dwe::platform::KeyCode code, bool down) {
+    input.handle(dwe::platform::KeyChanged{.key = code, .down = down, .repeat = false});
+  };
+  CHECK_FALSE(chord.asked(input, true));
+  key(keys::LeftCtrl, true);
+  // Ctrl is cancel: the menu closed this tick.
+  CHECK_FALSE(chord.asked(input, false));
+  input.endTick();
+  key(keys::LeftShift, true);
+  key(keys::F9, true);
+  CHECK_FALSE(chord.asked(input, false));
+  input.endTick();
+  key(keys::F9, false);
+  key(keys::LeftCtrl, false);
+  key(keys::LeftShift, false);
+  CHECK_FALSE(chord.asked(input, false));
+  input.endTick();
+  // A fresh chord over the shut menu opens it.
+  key(keys::LeftCtrl, true);
+  key(keys::LeftShift, true);
+  key(keys::F9, true);
+  CHECK(chord.asked(input, false));
+}
+
 TEST_CASE("developer tools: over the title the menu is told no game is played") {
   const dwe::screens::ScreenSettings settings = dwe::app::devMenuSettings(
       dwe::app::DevMenuLists{.items = {}, .species = {}, .maps = {}, .game = false});

@@ -17,9 +17,20 @@ inline constexpr bool DevToolsDefault = false;
 inline constexpr bool DevToolsDefault = true;
 #endif
 
-// The hidden developer menu opens and closes only with Ctrl+Shift+F9 pressed together (F9 going
+// The hidden developer menu opens only with Ctrl+Shift+F9 pressed together (F9 going
 // down while both are held), whatever the developer tools option says.
 [[nodiscard]] bool developerMenuAsked(const input::InputState& input);
+
+// The chord read once per tick. Ctrl is also cancel, so typing the chord over the open menu
+// closes it on Ctrl: until Ctrl is let go, F9 does not open it again.
+class DeveloperMenuChord {
+public:
+  [[nodiscard]] bool asked(const input::InputState& input, bool menuOpen);
+
+private:
+  bool wasOpen_ = false;
+  bool spent_ = false;
+};
 
 // The UI command the developer menu sends with a console line to run (dev_menu document).
 inline constexpr std::string_view DevMenuRunCommand = "dev_menu_run";

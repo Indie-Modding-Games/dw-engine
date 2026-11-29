@@ -916,6 +916,7 @@ int runGame(const Options& requested) {
   settings.uiScale = (*ui)->scale();
   // The hidden developer menu over the title (Ctrl+Shift+F9): its settings page only.
   DevMenuScreen titleDevMenu{**ui};
+  DeveloperMenuChord devMenuChord;
   // The prologue's naming box hides its documents in its destructor: it must be destroyed
   // before the UI (locals go in reverse order).
   std::unique_ptr<NewGameInterview> interview;
@@ -1948,15 +1949,14 @@ int runGame(const Options& requested) {
       if (!devTools && (*debugUi)->visible()) {
         (*debugUi)->toggle();
       }
-      // The hidden developer menu: only Ctrl+Shift+F9 opens and closes it, over a game or the
+      // The hidden developer menu: only Ctrl+Shift+F9 opens it, over a game or the
       // title.
-      const bool devMenuAsked = developerMenuAsked(input);
-      if (PlaySession* play = flow.playing(); play != nullptr) {
-        if (titleDevMenu.isOpen()) {
-          titleDevMenu.close();
-        }
+      PlaySession* const devMenuPlay = flow.playing();
+      const bool devMenuAsked = devMenuChord.asked(
+          input, devMenuPlay != nullptr ? devMenuPlay->devMenuOpen() : titleDevMenu.isOpen());
+      if (devMenuPlay != nullptr) {
         if (devMenuAsked) {
-          play->toggleDevMenu();
+          devMenuPlay->toggleDevMenu();
         }
       } else if (devMenuAsked && titleDevMenu.isOpen()) {
         titleDevMenu.close();

@@ -1475,9 +1475,10 @@ igual, así que apagado se ven como en él.
 
 ## Herramientas de desarrollo
 
-El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren y lo
-cierran (`developerMenuAsked`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
-partida o sobre la portada. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
+El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren
+(`DeveloperMenuChord`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
+partida o sobre la portada. Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
+lo vuelve a abrir hasta soltar Ctrl. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
 desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
 los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
 
