@@ -625,32 +625,42 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
   CHECK(session.firstGame.claimed() == State::Granted);
   CHECK(session.secondGame.claimed() == State::Refused);
 
-  // The lead goes quiet: the other guest leads, and the old lead's ground is no longer claimed.
-  standOn(2, session.secondGame, "cave", Millis{1400});
-  static_cast<void>(session.host.mapPlayers(Millis{1500}));
+  // A hitch of the lead's game keeps its map; quiet for LeadQuiet and LeadQuietPaces it is not
+  // the lead any more: the other guest leads, and the old lead's ground is no longer claimed.
+  standOn(2, session.secondGame, "cave", Millis{2600});
+  static_cast<void>(session.host.mapPlayers(Millis{2600}));
+  CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
+  // A hitch of the host's own game: long on the clock, but it missed few of the lead's updates.
+  standOn(2, session.secondGame, "cave", Millis{4500});
+  static_cast<void>(session.host.mapPlayers(Millis{4500}));
+  CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
+  for (std::int64_t at = 4600; at < 4600 + CoopHostWorld::LeadQuietPaces; ++at) {
+    standOn(2, session.secondGame, "cave", Millis{at});
+    static_cast<void>(session.host.mapPlayers(Millis{at}));
+  }
   CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{2});
   CHECK(session.host.authority().find(2)->lead);
   CHECK_FALSE(session.host.authority().find(1)->lead);
   CHECK(session.host.roamMaps().groundOf("cave") == nullptr);
 
   // The second guest goes and comes back: the NPCs gone there are told again.
-  standOn(1, session.firstGame, "cave", Millis{1500});
-  standOn(2, session.secondGame, "plains", Millis{1500});
-  static_cast<void>(session.host.mapPlayers(Millis{1510}));
+  standOn(1, session.firstGame, "cave", Millis{5000});
+  standOn(2, session.secondGame, "plains", Millis{5000});
+  static_cast<void>(session.host.mapPlayers(Millis{5010}));
   session.exchange();
-  standOn(2, session.secondGame, "cave", Millis{1520});
-  static_cast<void>(session.host.mapPlayers(Millis{1530}));
+  standOn(2, session.secondGame, "cave", Millis{5020});
+  static_cast<void>(session.host.mapPlayers(Millis{5030}));
   CHECK(sent<coop::NpcsGone>(session.exchange().out, 2) ==
         std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
   CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
 
   // Once nobody stands there, the map starts fresh.
-  standOn(1, session.firstGame, "plains", Millis{1540});
-  standOn(2, session.secondGame, "plains", Millis{1540});
-  static_cast<void>(session.host.mapPlayers(Millis{1550}));
+  standOn(1, session.firstGame, "plains", Millis{5040});
+  standOn(2, session.secondGame, "plains", Millis{5040});
+  static_cast<void>(session.host.mapPlayers(Millis{5050}));
   session.exchange();
-  standOn(2, session.secondGame, "cave", Millis{1560});
-  static_cast<void>(session.host.mapPlayers(Millis{1570}));
+  standOn(2, session.secondGame, "cave", Millis{5060});
+  static_cast<void>(session.host.mapPlayers(Millis{5070}));
   CHECK(sent<coop::NpcsGone>(session.exchange().out, 2).empty());
 }
 

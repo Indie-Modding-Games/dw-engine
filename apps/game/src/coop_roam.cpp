@@ -25,6 +25,13 @@ bool coopMapOpenToGuest(bool groupMap, const coop::Roster* roster, std::string_v
          });
 }
 
+bool coopTravelOpen(const std::function<bool(std::string_view)>& groupMap,
+                    const coop::Roster& roster, coop::PlayerId to, std::string_view selfMap) {
+  const auto target = std::ranges::find(roster.players, to, &coop::RosterEntry::id);
+  return target != roster.players.end() && !target->mapId.empty() && target->mapId != selfMap &&
+         coopMapOpenToGuest(groupMap && groupMap(target->mapId), &roster, target->mapId);
+}
+
 std::vector<CoopZoneNotice> CoopWhereabouts::update(std::span<const CoopWhere> others,
                                                     std::string_view selfMap, double now) {
   std::vector<CoopZoneNotice> notices;

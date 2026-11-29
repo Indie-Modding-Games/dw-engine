@@ -224,6 +224,10 @@ TEST_CASE("cooperative control and state messages round trip") {
   net::Bytes cut = encode(Message{LeadBattle{.peer = 2, .message = BattleAction{.battle = 3}}});
   cut.pop_back();
   CHECK_FALSE(decode(cut));
+  // «Go to» names a player of the session, the host included.
+  roundTrip(TravelAsk{.to = HostPlayerId});
+  roundTrip(TravelAsk{.to = 3});
+  CHECK_FALSE(decode(encode(Message{TravelAsk{.to = 7}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -410,6 +414,9 @@ TEST_CASE(
   const Message leadBattle{LeadBattle{.peer = 2, .message = BattleAction{.battle = 1, .value = 1}}};
   CHECK(guest.send(leadBattle));
   CHECK(host.send(leadBattle));
+  // «Go to» is a guest's ask; the host answers with a correction.
+  CHECK(guest.send(Message{TravelAsk{.to = 2}}));
+  CHECK_FALSE(host.send(Message{TravelAsk{.to = 2}}));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {

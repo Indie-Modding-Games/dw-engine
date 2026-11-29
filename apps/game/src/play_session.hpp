@@ -437,6 +437,10 @@ public:
   void showCoopOnWorldMap(std::vector<WorldMapPlayer> players) {
     worldMapScreen_.setPlayers(*scene_, std::move(players));
   }
+  // The player picked on the island map to go to («Go to», #450), once.
+  [[nodiscard]] std::optional<game::coop::PlayerId> takeCoopGoTo() {
+    return std::exchange(coopGoTo_, std::nullopt);
+  }
   // The gym course this player's partner runs now (gym.yaml: courses), empty when none: the other
   // co-op players see who trains (#365).
   [[nodiscard]] std::string trainingCourse() const;
@@ -701,6 +705,7 @@ private:
   TradeScreen tradeScreen_;
   BirdTransportScreen birdScreen_;
   WorldMapScreen worldMapScreen_;
+  std::optional<game::coop::PlayerId> coopGoTo_;
   // The rain's and the wind's sound under the weather (an engine improvement).
   std::unique_ptr<WeatherAmbience> weatherAmbience_;
   // The season last published to the menus (SeasonNameSetting).

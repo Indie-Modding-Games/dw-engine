@@ -167,6 +167,24 @@ body {
 	background-color: #ff3030;
 }
 
+/* The player «Go to» picks (arrows, confirm or a click): a ring round its dot and the prompt under it. */
+.player.selected .player-dot {
+	border: 3dp #ffd58a;
+}
+
+.player-go {
+	position: absolute;
+	width: 240dp;
+	height: 18dp;
+	left: -120dp;
+	top: 12dp;
+	text-align: center;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #ffd58a;
+	font-effect: outline(2dp #0b0f15d0);
+}
+
 .player-name {
 	position: absolute;
 	width: 200dp;

@@ -57,9 +57,9 @@
 				<div class="region" id="region-38"></div>
 				<div class="region" id="region-39"></div>
 			</div>
-			<div class="player hidden" id="player-0"><div class="player-dot"></div><div class="player-name" id="player-name-0"></div></div>
-			<div class="player hidden" id="player-1"><div class="player-dot"></div><div class="player-name" id="player-name-1"></div></div>
-			<div class="player hidden" id="player-2"><div class="player-dot"></div><div class="player-name" id="player-name-2"></div></div>
+			<div class="player hidden" id="player-0" onclick="go_to(document, 0)"><div class="player-dot"></div><div class="player-name" id="player-name-0"></div><div class="player-go hidden" id="player-go-0"></div></div>
+			<div class="player hidden" id="player-1" onclick="go_to(document, 1)"><div class="player-dot"></div><div class="player-name" id="player-name-1"></div><div class="player-go hidden" id="player-go-1"></div></div>
+			<div class="player hidden" id="player-2" onclick="go_to(document, 2)"><div class="player-dot"></div><div class="player-name" id="player-name-2"></div><div class="player-go hidden" id="player-go-2"></div></div>
 			<div id="marker" class="hidden"><div id="marker-pulse"></div><div id="marker-dot"></div></div>
 		</div>
 		<div id="exits">

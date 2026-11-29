@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
+#include "coop_roam.hpp"
 #include "coop_snapshot.hpp"
 
 namespace dwe::app {
@@ -73,6 +75,12 @@ scene::Motion sceneMotionOf(coop::Motion motion) {
   return scene::Motion::Idle;
 }
 
+assets::SpawnPoint coopSpawnOf(const coop::PlayerPose& pose) {
+  return {.position = {static_cast<float>(pose.x), static_cast<float>(pose.y),
+                       static_cast<float>(pose.z)},
+          .yaw = static_cast<float>(pose.yaw) * (std::numbers::pi_v<float> * 2.0F) / 65536.0F};
+}
+
 game::field::CharacterState fieldStateOf(const coop::TrackedPose& pose) {
   return {
       .position = {pose.x, pose.y, pose.z}, .yaw = pose.yaw, .motion = sceneMotionOf(pose.motion)};
@@ -87,11 +95,29 @@ std::optional<coop::PlayerId> CoopHostWorld::join(std::string name, std::string 
   const auto id = authority_.join(std::move(name), std::move(partner), now, as);
   if (id) {
     core::logInfo("coop: player {} joined the session ({} players)", *id, authority_.size());
+    if (const auto seat = seats_.find(*id); seat != seats_.end()) {
+      returning_.insert_or_assign(*id, std::move(seat->second));
+      seats_.erase(seat);
+    }
   }
   return id;
 }
 
+void CoopHostWorld::keepSeats(std::span<const coop::PlayerId> held) {
+  std::erase_if(seats_, [&](const auto& seat) { return !std::ranges::contains(held, seat.first); });
+}
+
 void CoopHostWorld::leave(coop::PlayerId id) {
+  if (const coop::PlayerRecord* record = authority_.find(id);
+      record != nullptr && id != coop::HostPlayerId && authority_.roam() == coop::CoopRoam::Free &&
+      record->pose && record->pose->mapId != authority_.worldMap()) {
+    seats_.insert_or_assign(id, *record->pose);
+  } else {
+    seats_.erase(id);
+  }
+  returning_.erase(id);
+  movedEpoch_.erase(id);
+  std::erase_if(travels_, [id](const auto& travel) { return travel.first == id; });
   if (authority_.leave(id)) {
     core::logInfo("coop: player {} left the session ({} players)", id, authority_.size());
   }
@@ -99,6 +125,7 @@ void CoopHostWorld::leave(coop::PlayerId id) {
   placed_.erase(id);
   verdicts_.erase(id);
   whereabouts_.erase(id);
+  heardPace_.erase(id);
   states_.erase(id);
   sharing_.erase(id);
   editsSentFor_.erase(id);
@@ -138,6 +165,10 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
     pileAsks_.emplace_back(from, *pile);
     return;
   }
+  if (const auto* travel = std::get_if<coop::TravelAsk>(&message)) {
+    travels_.emplace_back(from, *travel);
+    return;
+  }
   if (std::holds_alternative<coop::LeadNpcs>(message) ||
       std::holds_alternative<coop::NpcsGone>(message) ||
       std::holds_alternative<coop::GroundItems>(message)) {
@@ -164,9 +195,16 @@ void CoopHostWorld::receive(coop::PlayerId from, const coop::Message& message, n
     return;
   }
   if (state->player == from && authority_.find(from) != nullptr) {
+    heardPace_[from] = paces_;
+    // Moved by the host to another map: what it reports from the old one says nothing of where.
+    const auto moved = movedEpoch_.find(from);
+    const bool stale = moved != movedEpoch_.end() && moved->second != state->epoch;
+    if (moved != movedEpoch_.end() && !stale) {
+      movedEpoch_.erase(moved);
+    }
     if (const auto known = whereabouts_.find(from);
-        known == whereabouts_.end() ||
-        static_cast<std::int32_t>(state->sequence - known->second.sequence) > 0) {
+        !stale && (known == whereabouts_.end() ||
+                   static_cast<std::int32_t>(state->sequence - known->second.sequence) > 0)) {
       whereabouts_[from] = {.sequence = state->sequence,
                             .mapId = state->mapId,
                             .away = state->away,
@@ -245,14 +283,17 @@ std::vector<CoopOutgoing> CoopHostWorld::mapPlayers(net::Millis now) {
     return {};
   }
   const std::string& hostMap = authority_.worldMap();
+  ++paces_;
   std::vector<CoopRoamMaps::Guest> guests;
   for (const auto& [id, where] : whereabouts_) {
     const coop::PlayerRecord* record = authority_.find(id);
     if (record != nullptr) {
+      const auto pace = heardPace_.find(id);
+      const bool missed = pace == heardPace_.end() || paces_ - pace->second > LeadQuietPaces;
       guests.push_back({.id = id,
                         .mapId = where.mapId,
                         .fighting = where.fighting,
-                        .heard = now - record->heardAt <= MapPlayersQuiet});
+                        .heard = now - record->heardAt <= LeadQuiet || !missed});
     }
   }
   if (roamMaps_.update(guests, hostMap, now)) {
@@ -334,6 +375,39 @@ void CoopHostWorld::forgetTracks(coop::PlayerId id) {
   held_.erase(id);
 }
 
+std::optional<coop::PlayerCorrection> CoopHostWorld::moveTo(coop::PlayerId id,
+                                                            const coop::PlayerPose& pose) {
+  auto correction = authority_.relocate(id, pose);
+  if (!correction) {
+    return std::nullopt;
+  }
+  Whereabouts& where = whereabouts_[id];
+  where.mapId = pose.mapId;
+  where.away = false;
+  where.fighting = false;
+  movedEpoch_[id] = correction->epoch;
+  states_.erase(id);
+  forgetTracks(id);
+  placed_.insert(id);
+  return correction;
+}
+
+std::optional<coop::PlayerCorrection> CoopHostWorld::travel(coop::PlayerId from,
+                                                            coop::PlayerId to) {
+  const auto where = whereabouts_.find(from);
+  const coop::PlayerRecord* target = authority_.find(to);
+  if (authority_.roam() != coop::CoopRoam::Free || from == to || !coop::validGuest(from) ||
+      authority_.find(from) == nullptr || where == whereabouts_.end() || where->second.away ||
+      where->second.fighting || movedEpoch_.contains(from) || target == nullptr || !target->pose) {
+    return std::nullopt;
+  }
+  if (!coopTravelOpen(groupMap_, authority_.roster(), to, where->second.mapId)) {
+    return std::nullopt;
+  }
+  core::logInfo("coop: player {} goes to player {} on {}", from, to, target->pose->mapId);
+  return moveTo(from, *target->pose);
+}
+
 std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::uint32_t mapSerial,
                                               std::optional<std::int32_t> arrivalExit,
                                               net::Millis now) {
@@ -369,11 +443,30 @@ std::vector<CoopOutgoing> CoopHostWorld::tick(game::field::Field& field, std::ui
   out.insert(out.end(), std::make_move_iterator(leadBattles_.begin()),
              std::make_move_iterator(leadBattles_.end()));
   leadBattles_.clear();
+  for (const auto& [from, ask] : std::exchange(travels_, {})) {
+    if (auto correction = travel(from, ask.to)) {
+      out.push_back({.to = from, .message = std::move(*correction)});
+    } else {
+      core::logInfo("coop: player {} may not go to player {} now", from, ask.to);
+    }
+  }
   const float radius = field.rules().player.radius;
   for (const coop::PlayerRecord& record : authority_.players()) {
     const coop::PlayerId id = record.id;
     if (id == coop::HostPlayerId) {
       continue;
+    }
+    if (const auto seat = returning_.find(id); seat != returning_.end()) {
+      // Back to its seat: on the map it left from, unless that is the host's or a group map.
+      const coop::PlayerPose place = std::move(seat->second);
+      returning_.erase(seat);
+      if (place.mapId != mapId && !(groupMap_ && groupMap_(place.mapId))) {
+        if (auto correction = moveTo(id, place)) {
+          core::logInfo("coop: player {} is back on {}, where it left", id, place.mapId);
+          out.push_back({.to = id, .message = std::move(*correction)});
+          continue;
+        }
+      }
     }
     const auto body = field.player(id);
     if (!body) {

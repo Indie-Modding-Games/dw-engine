@@ -28,7 +28,7 @@ public:
     game::coop::PlayerId id = game::coop::GuestPlayerId;
     std::string mapId;
     bool fighting = false;
-    // Heard within CoopHostWorld::MapPlayersQuiet.
+    // Not quiet long enough to lose a lead (CoopHostWorld::LeadQuiet).
     bool heard = true;
   };
 

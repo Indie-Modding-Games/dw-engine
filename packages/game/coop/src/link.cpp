@@ -98,6 +98,9 @@ bool directionAllowed(Side receiver, const Message& message) {
     if (std::holds_alternative<DuelAsk>(message) || std::holds_alternative<DuelAnswer>(message) ||
         std::holds_alternative<DuelCancel>(message))
       return true;
+    // Free roam (#450): «Go to», answered by the host's correction.
+    if (std::holds_alternative<TravelAsk>(message))
+      return true;
     // Free roam (#450): a map lead's NPCs and ground, and the NPCs a guest's battle took off; the
     // host takes them only from the lead or the player on that map (CoopHostWorld).
     if (std::holds_alternative<LeadNpcs>(message) || std::holds_alternative<GroundItems>(message) ||

@@ -180,8 +180,14 @@ TEST_CASE("a follower drops the battle of a lead that went, and a game that runs
   CHECK(follower.update(moment, {}, Millis{500}, send) == Part::Follower);
   CHECK(follower.runner() == 1);
   CHECK_FALSE(follower.takeRunnerLost());
+  // Word that waited behind a hitch of this game counts before the quiet does.
+  CHECK(follower.update(
+            moment,
+            {coop::LeadBattle{.peer = 1, .message = coop::BattleAction{.battle = 1, .value = 1}}},
+            Millis{1400}, send) == Part::Follower);
+  CHECK_FALSE(follower.takeRunnerLost());
   // Quiet past LeadQuiet while another leads: the lead's game went.
-  CHECK(follower.update(moment, {}, Millis{1500}, send) == Part::Follower);
+  CHECK(follower.update(moment, {}, Millis{2500}, send) == Part::Follower);
   CHECK(follower.takeRunnerLost());
   CHECK(follower.runner() == 3);
 

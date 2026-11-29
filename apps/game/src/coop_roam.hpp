@@ -46,6 +46,13 @@ struct CoopZoneNotice {
 [[nodiscard]] bool coopMapOpenToGuest(bool groupMap, const game::coop::Roster* roster,
                                       std::string_view to);
 
+// Whether a player in free roam on map `selfMap` may travel to player `to` («Go to», #450): the
+// roster has it on another map, and that map is open (a group map, by `groupMap`, only while the
+// host is there).
+[[nodiscard]] bool coopTravelOpen(const std::function<bool(std::string_view)>& groupMap,
+                                  const game::coop::Roster& roster, game::coop::PlayerId to,
+                                  std::string_view selfMap);
+
 class CoopWhereabouts {
 public:
   // A zone notice of one player at most this often; one that comes to this map always shows.

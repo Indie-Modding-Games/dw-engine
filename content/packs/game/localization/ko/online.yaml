@@ -205,6 +205,7 @@ coop.host_changed_zone: "{name}이(가) 다른 지역으로 이동했어요."
 coop.entered_zone: "{name} 님이 {zone}에 들어갔어요."
 coop.came_here: "{name} 님이 여기 있어요."
 coop.group_map: "이곳은 그룹 모두가 함께 가는 곳이에요. 호스트가 오면 들어갈 수 있어요."
+coop.go_to_closed: "지금은 {name} 님에게 갈 수 없어요."
 coop.battle_waits_rebirth: "파트너가 다시 태어나는 중이에요. 돌아올 때까지 배틀은 기다려요."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.

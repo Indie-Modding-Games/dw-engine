@@ -40,6 +40,8 @@ body #marker-pulse { border: 3dp #f8f800; }
 body .player-dot { border: 3dp #000000; background-color: #40c8f8; }
 body .player.fighting .player-dot { background-color: #f83828; }
 body .player-name { font-family: "Noto Sans"; color: #f0f0f0; font-effect: outline(2dp #000000); }
+body .player.selected .player-dot { border: 3dp #f8f800; }
+body .player-go { font-family: "Noto Sans"; color: #f8f800; font-effect: outline(2dp #000000); }
 
 body #exits-title { font-size: 22dp; color: #f8f800; }
 body #exits { font-size: 22dp; line-height: 26dp; color: #d0d0d0; }

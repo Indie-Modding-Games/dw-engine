@@ -1,5 +1,6 @@
 #pragma once
 
+#include <dwe/assets/map_document.hpp>
 #include <dwe/game/coop/authority.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field.hpp>
@@ -9,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -32,6 +34,8 @@ struct PresentedCoopWorld;
                                                 const game::field::CharacterState& state);
 [[nodiscard]] game::field::CharacterState fieldStateOf(const game::coop::TrackedPose& pose);
 [[nodiscard]] scene::Motion sceneMotionOf(game::coop::Motion motion);
+// Where a pose puts a player arriving on its map (FieldScene::moveCoopSelf).
+[[nodiscard]] assets::SpawnPoint coopSpawnOf(const game::coop::PlayerPose& pose);
 
 // A message for one other player of the session.
 struct CoopOutgoing {
@@ -66,6 +70,22 @@ public:
     ledger_.setRoam(roam);
   }
   [[nodiscard]] game::coop::CoopRoam roam() const { return authority_.roam(); }
+  // Free roam (#450): the maps the whole group plays together (story.yaml: coop_group_maps). A
+  // guest goes to one only while the host is there, by its seat or by «Go to» too.
+  void setGroupMaps(std::function<bool(std::string_view mapId)> groupMap) {
+    groupMap_ = std::move(groupMap);
+  }
+  // The seats the room still holds: the guests that dropped within its grace and those coming
+  // back. A guest that left in free roam keeps the place it stood on another map than the host's
+  // while its seat lasts, and comes back onto it.
+  void keepSeats(std::span<const game::coop::PlayerId> held);
+  // The seats' places, kept over a world dropped with its last guest and given to the next one.
+  [[nodiscard]] std::map<game::coop::PlayerId, game::coop::PlayerPose> seats() const {
+    return seats_;
+  }
+  void restoreSeats(std::map<game::coop::PlayerId, game::coop::PlayerPose> seats) {
+    seats_ = std::move(seats);
+  }
   // Whether guest `id` has a body in the host's field on map `mapId`: always together; in free
   // roam only while it reports that map (or has reported none yet, as it joins at the host).
   [[nodiscard]] bool bodyWanted(game::coop::PlayerId id, std::string_view mapId) const;
@@ -79,7 +99,9 @@ public:
   // The roster goes to every guest with the next tick.
   void setPartner(game::coop::PlayerId id, std::string species);
   // Only PlayerState, PartnerForm, WorldAsk and ItemClaim matter, and in free roam the map leads'
-  // messages: a lead's battle goes on to the guest it is for in the next tick's messages.
+  // messages and «Go to»: a lead's battle goes on to the guest it is for, and a TravelAsk the rules
+  // allow (coopTravelOpen, from a free field) puts its guest where the other player stands, both in
+  // the next tick's messages.
   void receive(game::coop::PlayerId from, const game::coop::Message& message, net::Millis now);
   // After the host's field tick: the host's pose and map into the authority, the guests' bodies
   // driven or put in place, and what to send (corrections, the roster when it changed).
@@ -103,6 +125,10 @@ public:
   // longer shares its map; with them the lead's NPCs for the others on its map. Sent at the
   // snapshots' pace. It also elects the maps' leads (the roster tells them).
   static constexpr net::Millis MapPlayersQuiet{1000};
+  // A lead keeps its map through a hitch: it hands it over once unheard for LeadQuiet and for
+  // LeadQuietPaces of these calls, so a slow frame on either side drops nobody.
+  static constexpr net::Millis LeadQuiet{3000};
+  static constexpr std::uint32_t LeadQuietPaces = 40;
   [[nodiscard]] std::vector<CoopOutgoing> mapPlayers(net::Millis now);
   // Guests not to draw on map `mapId`: in a scene of their own (PlayerState::away) or reporting
   // another map.
@@ -122,6 +148,12 @@ private:
   [[nodiscard]] std::optional<game::field::CharacterState>
   partnerAt(game::coop::PlayerId id, std::string_view mapId, net::Millis now) const;
   void forgetTracks(game::coop::PlayerId id);
+  // Puts guest `id` at `pose` on another map than the one it reports: its whereabouts follow at
+  // once, and its states keep to them until they carry the new epoch.
+  [[nodiscard]] std::optional<game::coop::PlayerCorrection>
+  moveTo(game::coop::PlayerId id, const game::coop::PlayerPose& pose);
+  [[nodiscard]] std::optional<game::coop::PlayerCorrection> travel(game::coop::PlayerId from,
+                                                                   game::coop::PlayerId to);
   // Whether a claim's item is still there; taking it off the world (and telling the guests) if so.
   bool grant(CoopWorldView& view, game::coop::PlayerId from, const game::coop::ItemClaim& claim,
              CoopWorldShare& share, bool& chestsMayChange);
@@ -165,6 +197,14 @@ private:
     bool fighting = false;
   };
   std::map<game::coop::PlayerId, Whereabouts> whereabouts_;
+  std::uint32_t paces_ = 0;
+  std::map<game::coop::PlayerId, std::uint32_t> heardPace_;
+  std::map<game::coop::PlayerId, std::uint16_t> movedEpoch_;
+  std::function<bool(std::string_view)> groupMap_;
+  // Free roam: the places the held seats keep, and those of the guests that came back to theirs.
+  std::map<game::coop::PlayerId, game::coop::PlayerPose> seats_;
+  std::map<game::coop::PlayerId, game::coop::PlayerPose> returning_;
+  std::vector<std::pair<game::coop::PlayerId, game::coop::TravelAsk>> travels_;
   // Free roam (#450): each guest's newest state for the others on its map, the guests told their
   // map's players last time, the live map edits of the maps someone stands on and the map each
   // guest was last sent them for.

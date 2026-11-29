@@ -44,7 +44,7 @@ inline constexpr std::size_t MaxPlayers = 4;
 // for a player that comes to it (#450). 18: the lead of a host-less map in the roster, its NPCs
 // relayed to the others there, the NPCs a battle there took off and its ground, claimed through
 // the host (#450).
-inline constexpr std::uint32_t ProtocolVersion = 19;
+inline constexpr std::uint32_t ProtocolVersion = 20;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -746,6 +746,14 @@ struct LeadBattle {
   friend bool operator==(const LeadBattle&, const LeadBattle&) = default;
 };
 
+// Co-op free roam (#450): a guest asks to go where player `to` stands («Go to»); the host answers
+// with a PlayerCorrection to that player's map and place, or not at all (reliable).
+struct TravelAsk {
+  PlayerId to = HostPlayerId;
+
+  friend bool operator==(const TravelAsk&, const TravelAsk&) = default;
+};
+
 // A guest's game changed the shared world (its script set a trigger, a door moved): the host takes
 // what is shared. `ask` is the guest's own count, `seen` the newest host revision its game had
 // taken when it made the edits, `mapId` the map the guest was on.
@@ -1294,7 +1302,7 @@ using Message = std::variant<
     TradeState, TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
     TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer, TrainingAsk,
     TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer, DuelCancel, DuelState,
-    DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken, LeadBattle>;
+    DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken, LeadBattle, TravelAsk>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1323,6 +1331,7 @@ inline constexpr std::uint8_t LeadNpcsKind = 0xD0;
 inline constexpr std::uint8_t NpcsGoneKind = 0xD1;
 inline constexpr std::uint8_t GroundTakenKind = 0xD2;
 inline constexpr std::uint8_t LeadBattleKind = 0xD3;
+inline constexpr std::uint8_t TravelAskKind = 0xD4;
 // Co-op combat owns 0x80-0x8F.
 inline constexpr std::uint8_t BattleOfferKind = 0x80;
 // Friendly duels (#458).

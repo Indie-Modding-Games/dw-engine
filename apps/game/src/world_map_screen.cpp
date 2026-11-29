@@ -163,6 +163,9 @@ screens::ScreenSettings WorldMapScreen::settings(const FieldScene& scene,
         {.name = screens::listEntryName(PlayerList, i, "y"), .value = percent(marks[i].at.v)});
     out.push_back(
         {.name = screens::listEntryName(PlayerList, i, "fighting"), .value = player.fighting});
+    out.push_back({.name = screens::listEntryName(PlayerList, i, "id"),
+                   .value = static_cast<double>(player.id)});
+    out.push_back({.name = screens::listEntryName(PlayerList, i, "go"), .value = player.canGo});
   }
   for (std::size_t i = 0; i < exits.size(); ++i) {
     const std::optional<std::size_t> region = exits[i].region;

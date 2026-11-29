@@ -124,6 +124,10 @@ CoopLeadBattles::Part CoopLeadBattles::update(const Moment& moment,
     wanted = Part::Follower;
     runner = *moment.lead;
   }
+  if (part_ == Part::Follower &&
+      std::ranges::contains(received, runner_, &coop::LeadBattle::peer)) {
+    heard_ = now;
+  }
   if (moment.busy) {
     const net::Millis quiet = heard_ ? now - *heard_ : net::Millis{0};
     const bool lost = part_ == Part::Follower && moment.waiting &&

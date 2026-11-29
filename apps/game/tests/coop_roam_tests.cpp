@@ -3,7 +3,9 @@
 
 #include <doctest/doctest.h>
 
+#include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "coop_roam.hpp"
@@ -86,4 +88,22 @@ TEST_CASE("a guest in free roam goes to a group map only while the host is on it
   CHECK(coopMapOpenToGuest(true, &roster, "mgen01"));
   CHECK_FALSE(coopMapOpenToGuest(true, &roster, "mgen02"));
   CHECK_FALSE(coopMapOpenToGuest(true, nullptr, "mgen01"));
+}
+
+TEST_CASE("«Go to» takes a player to another on another map, a group map only with the host") {
+  const coop::Roster roster{
+      .revision = 1,
+      .players = {{.id = 0, .name = "Ana", .partnerSpecies = {}, .mapId = "mgen01"},
+                  {.id = 1, .name = "Bo", .partnerSpecies = {}, .mapId = "mgen02"},
+                  {.id = 2, .name = "Cy", .partnerSpecies = {}, .mapId = {}}}};
+  const auto none = std::function<bool(std::string_view)>{};
+  const auto groups = std::function<bool(std::string_view)>{
+      [](std::string_view map) { return map.starts_with("mgen"); }};
+  CHECK(coopTravelOpen(none, roster, 1, "twn01"));
+  CHECK(coopTravelOpen(none, roster, 0, "twn01"));
+  CHECK_FALSE(coopTravelOpen(none, roster, 1, "mgen02"));
+  CHECK_FALSE(coopTravelOpen(none, roster, 2, "twn01"));
+  CHECK_FALSE(coopTravelOpen(none, roster, 3, "twn01"));
+  CHECK(coopTravelOpen(groups, roster, 0, "twn01"));
+  CHECK_FALSE(coopTravelOpen(groups, roster, 1, "twn01"));
 }

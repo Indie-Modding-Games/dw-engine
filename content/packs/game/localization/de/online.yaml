@@ -205,6 +205,7 @@ coop.host_changed_zone: "{name} ist in ein anderes Gebiet gegangen."
 coop.entered_zone: "{name} hat {zone} betreten."
 coop.came_here: "{name} ist hier."
 coop.group_map: "Dieser Ort ist für die ganze Gruppe: Du kannst hinein, sobald der Gastgeber dort ist."
+coop.go_to_closed: "Du kannst gerade nicht zu {name} gehen."
 coop.battle_waits_rebirth: "Ein Partner wird wiedergeboren: Der Kampf wartet, bis er zurück ist."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.

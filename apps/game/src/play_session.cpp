@@ -1551,6 +1551,14 @@ bool PlaySession::handle(const ui::UiCommand& command) {
     }
     return true;
   }
+  if (command.name == "world_map_go_to") {
+    if (const double* id = std::get_if<double>(&command.value);
+        id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
+      coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
+      worldMapScreen_.close();
+    }
+    return true;
+  }
   if (command.name == WorldMapSetting) {
     if (const bool* enabled = std::get_if<bool>(&command.value)) {
       context_.ui->setSetting(WorldMapSetting, *enabled);

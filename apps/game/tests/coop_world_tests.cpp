@@ -11,6 +11,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include "coop_world.hpp"
 #include "death_scene.hpp"
@@ -879,4 +883,107 @@ TEST_CASE("the host that comes to a map a guest led finds its NPCs where the lea
   REQUIRE(pose(0));
   CHECK(pose(0)->position.x == doctest::Approx(0.0F));
   CHECK_FALSE(pose(2));
+}
+
+TEST_CASE("in free roam a guest back in its seat is put back on its map, not a group map (#450)") {
+  const auto rejoin = [](std::string_view leftOn, bool held, bool groupCave) {
+    auto session = std::make_unique<HostSession>();
+    session->host.setRoam(coop::CoopRoam::Free);
+    if (groupCave) {
+      session->host.setGroupMaps([](std::string_view map) { return map == "cave"; });
+    }
+    session->host.receive(
+        coop::GuestPlayerId,
+        stateOf(coop::GuestPlayerId, 3, session->placed.epoch, 120, 40, std::string{leftOn}),
+        Millis{50});
+    session->host.leave(coop::GuestPlayerId);
+    const std::vector<coop::PlayerId> seats =
+        held ? std::vector{coop::GuestPlayerId} : std::vector<coop::PlayerId>{};
+    session->host.keepSeats(seats);
+    REQUIRE(session->host.join("Guest", "gabumon", Millis{100}, coop::GuestPlayerId) ==
+            coop::GuestPlayerId);
+    const auto out = session->host.tick(session->field, session->serial, std::nullopt, Millis{120});
+    const auto corrections = messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId);
+    REQUIRE(corrections.size() == 1);
+    return std::pair{std::move(session), corrections.front()};
+  };
+
+  auto [session, back] = rejoin("cave", true, false);
+  CHECK(back.mapId == "cave");
+  CHECK(back.x == 120);
+  CHECK(back.z == 40);
+  CHECK_FALSE(back.exit);
+  CHECK_FALSE(session->host.bodyWanted(coop::GuestPlayerId, "room"));
+  // What it reports from the host's map before it gets there says nothing of where it is.
+  session->host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 1, 0, 500, 0, "room"),
+                        Millis{140});
+  CHECK_FALSE(session->host.bodyWanted(coop::GuestPlayerId, "room"));
+  session->host.receive(coop::GuestPlayerId,
+                        stateOf(coop::GuestPlayerId, 4, back.epoch, 130, 40, "cave"), Millis{200});
+  CHECK(session->host.playersOn("cave") == std::vector<coop::PlayerId>{coop::GuestPlayerId});
+  session->host.receive(coop::GuestPlayerId,
+                        stateOf(coop::GuestPlayerId, 7, back.epoch, 0, 0, "room"), Millis{250});
+  CHECK(session->host.bodyWanted(coop::GuestPlayerId, "room"));
+
+  CHECK(rejoin("room", true, false).second.mapId == "room");
+  CHECK(rejoin("cave", false, false).second.mapId == "room");
+  CHECK(rejoin("cave", true, true).second.mapId == "room");
+}
+
+TEST_CASE("in free roam «Go to» puts a guest where the other player stands, by the rules (#450)") {
+  HostSession session;
+  session.host.setRoam(coop::CoopRoam::Free);
+  constexpr coop::PlayerId Second = 2;
+  REQUIRE(session.host.join("Other", "patamon", Millis{0}) == Second);
+  REQUIRE(session.field.addPlayer(Second, at(-500.0F, 0.0F)));
+  const auto placed = session.host.tick(session.field, session.serial, std::nullopt, Millis{10});
+  const std::uint16_t secondEpoch =
+      messagesOf<coop::PlayerCorrection>(placed, Second).front().epoch;
+  session.host.receive(coop::GuestPlayerId,
+                       stateOf(coop::GuestPlayerId, 3, session.placed.epoch, 100, 0, "cave"),
+                       Millis{50});
+  session.host.receive(Second, stateOf(Second, 3, secondEpoch, -100, 40, "lake"), Millis{50});
+  const auto ask = [&](coop::PlayerId from, coop::PlayerId to, Millis now) {
+    session.host.receive(from, coop::TravelAsk{.to = to}, now);
+    return messagesOf<coop::PlayerCorrection>(
+        session.host.tick(session.field, session.serial, std::nullopt, now), from);
+  };
+
+  // Not to itself, nor to the map it is on, nor in a group map without the host.
+  CHECK(ask(coop::GuestPlayerId, coop::GuestPlayerId, Millis{60}).empty());
+  session.host.setGroupMaps([](std::string_view map) { return map == "lake"; });
+  CHECK(ask(coop::GuestPlayerId, Second, Millis{70}).empty());
+  session.host.setGroupMaps({});
+  // Nor while it fights.
+  auto fighting = stateOf(coop::GuestPlayerId, 4, session.placed.epoch, 100, 0, "cave");
+  fighting.fighting = true;
+  session.host.receive(coop::GuestPlayerId, fighting, Millis{80});
+  CHECK(ask(coop::GuestPlayerId, Second, Millis{90}).empty());
+  session.host.receive(coop::GuestPlayerId,
+                       stateOf(coop::GuestPlayerId, 5, session.placed.epoch, 100, 0, "cave"),
+                       Millis{100});
+
+  const auto there = ask(coop::GuestPlayerId, Second, Millis{110});
+  REQUIRE(there.size() == 1);
+  CHECK(there.front().mapId == "lake");
+  CHECK(there.front().x == -100);
+  CHECK(there.front().z == 40);
+  CHECK(session.host.away("room") == std::vector<coop::PlayerId>{coop::GuestPlayerId, Second});
+  // One move at a time: until it reports from there, another ask waits for nothing.
+  CHECK(ask(coop::GuestPlayerId, coop::HostPlayerId, Millis{120}).empty());
+  session.host.receive(coop::GuestPlayerId,
+                       stateOf(coop::GuestPlayerId, 8, there.front().epoch, -100, 40, "lake"),
+                       Millis{150});
+  CHECK(session.host.playersOn("lake") == std::vector<coop::PlayerId>{coop::GuestPlayerId, Second});
+
+  // To the host: at the host's place, with a body in its field again.
+  const auto home = ask(coop::GuestPlayerId, coop::HostPlayerId, Millis{200});
+  REQUIRE(home.size() == 1);
+  CHECK(home.front().mapId == "room");
+  CHECK(home.front().x == 0);
+  CHECK(session.host.bodyWanted(coop::GuestPlayerId, "room"));
+
+  // Together nobody travels.
+  session.host.setRoam(coop::CoopRoam::Together);
+  CHECK(ask(Second, coop::HostPlayerId, Millis{300}).empty());
 }
