@@ -1,3 +1,4 @@
+#include <dwe/game/battle/enemy_difficulty.hpp>
 #include <dwe/game/battle/folder/formulas.hpp>
 #include <dwe/game/battle/messages.hpp>
 
@@ -112,6 +113,20 @@ core::Result<Fighter> makeFighter(const Combatant& combatant, const BattleRules&
       (stats.brain / rules.partnerAi.buffPriorityBrainDivisor) + rules.partnerAi.buffPriorityBase;
   fighter.finisherGoal = rules.finisher.goalBase - stats.speed;
   return fighter;
+}
+
+// The hard difficulty's enemy (enemy_difficulty.hpp), with the same share of its HP.
+Combatant withDifficulty(const Combatant& combatant, const BattleRules& rules, bool fixed) {
+  Combatant scaled = combatant;
+  scaled.stats = difficultyStats(rules.enemyDifficulty, combatant.stats, fixed);
+  if (scaled.stats.maxHp != combatant.stats.maxHp) {
+    scaled.hp = combatant.hp >= combatant.stats.maxHp
+                    ? scaled.stats.maxHp
+                    : std::max<std::int32_t>(
+                          1, static_cast<std::int32_t>(static_cast<std::int64_t>(combatant.hp) *
+                                                       scaled.stats.maxHp / combatant.stats.maxHp));
+  }
+  return scaled;
 }
 
 // battle_setup.c: BTL_initializeCombat: a sick or injured partner fights with less of each stat but
@@ -255,10 +270,12 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   state.fighters.push_back(std::move(*partner));
   for (const Combatant& combatant : setup.enemies) {
     // vs_combat.c: VS_loadFighterEntities: a versus rival equips as a partner does.
-    auto enemy = makeFighter(combatant, rules, moves, versus ? Side::Partner : Side::Enemy);
+    auto enemy = makeFighter(versus ? combatant : withDifficulty(combatant, rules, setup.scripted),
+                             rules, moves, versus ? Side::Partner : Side::Enemy);
     if (!enemy) {
       return std::unexpected{enemy.error()};
     }
+    enemy->startStats = combatant.stats;
     state.fighters.push_back(std::move(*enemy));
   }
   state.enemies = setup.enemies.size();
@@ -379,7 +396,8 @@ void Battle::scaleEnemies() {
   };
   for (FighterId id = 1; id <= state_.enemyCount(); ++id) {
     Fighter& enemy = state_.fighters[id];
-    const CombatStats& base = enemy.startStats;
+    const CombatStats base =
+        difficultyStats(rules_->enemyDifficulty, enemy.startStats, setup_.scripted);
     const std::int32_t maxHp = std::max(1, percentOf(base.maxHp, next.hp));
     const std::int32_t maxMp = percentOf(base.maxMp, next.mp);
     enemy.hp = std::min(keepShare(enemy.hp, enemy.stats.maxHp, maxHp), maxHp);

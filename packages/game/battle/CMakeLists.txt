@@ -13,6 +13,7 @@ dwe_add_module(battle
         src/core/text_keys.cpp
         src/rules/boosted_moves.cpp
         src/rules/coop_scaling.cpp
+        src/rules/enemy_difficulty.cpp
         src/rules/folder_rules_reader.cpp
         src/rules/moves.cpp
         src/rules/rules_reader.cpp

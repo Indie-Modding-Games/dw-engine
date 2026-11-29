@@ -354,6 +354,35 @@ CoopScalingRules readCoopScaling(ValueReader& in, const YamlNode& node) {
           .hardHpBonusPercent = in.count(node, "hard_hp_bonus_percent")};
 }
 
+EnemyDifficultyRules readEnemyDifficulty(ValueReader& in, const YamlNode& node) {
+  if (!in.group(node, "enemy_difficulty",
+                {"hp_percent", "offense_percent", "defense_percent", "speed_percent",
+                 "brain_percent", "finisher_power_percent", "damage_floor_percent", "hp_cap",
+                 "stat_cap", "fixed_fights", "late"})) {
+    return {};
+  }
+  const YamlNode& late = in.field(node, "late");
+  if (!in.group(late, "late", {"from_hp", "full_hp", "hp_percent", "damage_floor_percent"})) {
+    return {};
+  }
+  EnemyDifficultyRules rules{.hpPercent = in.positive(node, "hp_percent"),
+                             .offensePercent = in.positive(node, "offense_percent"),
+                             .defensePercent = in.positive(node, "defense_percent"),
+                             .speedPercent = in.positive(node, "speed_percent"),
+                             .brainPercent = in.positive(node, "brain_percent"),
+                             .finisherPowerPercent = in.positive(node, "finisher_power_percent"),
+                             .damageFloorPercent = in.percent(node, "damage_floor_percent"),
+                             .hpCap = in.positive(node, "hp_cap"),
+                             .statCap = in.positive(node, "stat_cap"),
+                             .fixedFights = in.yaml().boolean(in.field(node, "fixed_fights")),
+                             .lateFromHp = in.count(late, "from_hp"),
+                             .lateFullHp = in.count(late, "full_hp"),
+                             .lateHpPercent = in.positive(late, "hp_percent"),
+                             .lateFloorPercent = in.percent(late, "damage_floor_percent")};
+  in.ordered(late, "from_hp", rules.lateFromHp, "full_hp", rules.lateFullHp);
+  return rules;
+}
+
 PartnerAiRules readPartnerAi(ValueReader& in, const YamlNode& node) {
   if (!in.group(node, "partner_ai",
                 {"status_target_brain", "switch_margin", "scored_target_brain", "power_weights",
@@ -722,7 +751,7 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section) {
                  "partner_ai",    "enemy_ai",  "hit",         "damage",     "status",
                  "finisher",      "condition", "ending",      "item_throw", "hud",
                  "consequences",  "rewards",   "joining",     "timing",     "quirks"},
-                {"effects", "versus", "coop_scaling", "folder"})) {
+                {"effects", "versus", "coop_scaling", "folder", "enemy_difficulty"})) {
     return std::unexpected{reader.error(section.file)};
   }
   BattleRules rules{.strategies = readStrategies(in, in.field(root, "strategies")),
@@ -754,7 +783,8 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section) {
                     .coopScaling = {},
                     .folder = {},
                     .quirks = {},
-                    .effects = readEffects(in, root)};
+                    .effects = readEffects(in, root),
+                    .enemyDifficulty = {}};
   if (root.find("versus") != nullptr) {
     rules.versus = readVersus(in, in.field(root, "versus"));
   }
@@ -763,6 +793,9 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section) {
   }
   if (root.find("folder") != nullptr) {
     rules.folder = readFolder(in, in.field(root, "folder"));
+  }
+  if (root.find("enemy_difficulty") != nullptr) {
+    rules.enemyDifficulty = readEnemyDifficulty(in, in.field(root, "enemy_difficulty"));
   }
   Menus menus = readMenus(in, in.field(root, "commands"));
   rules.menus = std::move(menus.battle);

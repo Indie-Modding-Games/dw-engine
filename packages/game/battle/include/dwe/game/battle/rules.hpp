@@ -409,6 +409,28 @@ struct CoopScalingRules {
   std::int32_t hardHpBonusPercent = 0;
 };
 
+// An engine improvement (the original has none): the enemies of the hard difficulty
+// (difficulty.yaml). Percents of each enemy's own stats, the least of its hits on the partner in
+// percent of the same hit against defense 0, and the late step: an enemy with more maximum HP
+// than lateFromHp gets up to lateHpPercent of it, in a straight line to lateFullHp, and a floor
+// up to lateFloorPercent over the stepped HP. The defaults change nothing.
+struct EnemyDifficultyRules {
+  std::int32_t hpPercent = 100;
+  std::int32_t offensePercent = 100;
+  std::int32_t defensePercent = 100;
+  std::int32_t speedPercent = 100;
+  std::int32_t brainPercent = 100;
+  std::int32_t finisherPowerPercent = 100;
+  std::int32_t damageFloorPercent = 0;
+  std::int32_t hpCap = 0;
+  std::int32_t statCap = 0;
+  bool fixedFights = false;
+  std::int32_t lateFromHp = 0;
+  std::int32_t lateFullHp = 0;
+  std::int32_t lateHpPercent = 100;
+  std::int32_t lateFloorPercent = 0;
+};
+
 // Engine values for what the original's animations and map collision decide (Gap until measured).
 struct TimingRules {
   std::int32_t attackFrames = 0;
@@ -483,6 +505,7 @@ struct BattleRules {
   std::optional<FolderRules> folder;
   ruleset::Quirks quirks;
   EffectRules effects;
+  EnemyDifficultyRules enemyDifficulty;
 };
 
 // Reads the `battle` section. The errors name the file, line and column.

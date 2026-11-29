@@ -1,3 +1,5 @@
+#include <dwe/game/battle/enemy_difficulty.hpp>
+
 #include <algorithm>
 #include <cstddef>
 
@@ -76,9 +78,13 @@ public:
     if (move.counter) {
       defense = defense * rules.counterDefensePercent / Hundred;
     }
+    const EnemyDifficultyRules& difficulty = view.rules->enemyDifficulty;
+    const bool enemyHit = !view.state->versus() && !view.state->isPlayerSide(attacker);
     std::int32_t damage = 0;
     if (move.finisher) {
-      damage = (offense + move.power) * affinity / rules.affinityDivisor;
+      const std::int32_t power =
+          enemyHit ? enemyFinisherPower(difficulty, move.power, view.state->scripted) : move.power;
+      damage = (offense + power) * affinity / rules.affinityDivisor;
       // vs_main.c: VS_rollAttackOutcome: in a versus match neither side's finisher takes the
       // enemies' extra roll.
       if (view.state->commanded(attacker)) {
@@ -90,10 +96,19 @@ public:
       }
       damage = damage * roll(view, rules.varianceMin, rules.varianceMax) / Hundred;
     } else {
-      const std::int32_t difference =
-          std::clamp(offense - defense, -rules.differenceCap, rules.differenceCap);
-      damage = affinity * (move.power + (difference * move.power / rules.powerScale)) /
-               rules.affinityDivisor * roll(view, rules.varianceMin, rules.varianceMax) / Hundred;
+      const std::int32_t variance = roll(view, rules.varianceMin, rules.varianceMax);
+      const auto ordinary = [&](std::int32_t against) {
+        const std::int32_t difference =
+            std::clamp(offense - against, -rules.differenceCap, rules.differenceCap);
+        return affinity * (move.power + (difference * move.power / rules.powerScale)) /
+               rules.affinityDivisor * variance / Hundred;
+      };
+      damage = ordinary(defense);
+      const std::int32_t floor =
+          enemyHit && view.state->isPlayerSide(defender)
+              ? damageFloorPercent(difficulty, me.startStats, view.state->scripted)
+              : 0;
+      damage = withDamageFloor(damage, ordinary(0), floor);
     }
     return std::clamp(damage, rules.min, rules.max);
   }

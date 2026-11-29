@@ -1955,6 +1955,95 @@
         }
       },
       "description": "The original's quirks: true reproduces them."
+    },
+    "enemy_difficulty": {
+      "type": "object",
+      "required": [
+        "hp_percent",
+        "offense_percent",
+        "defense_percent",
+        "speed_percent",
+        "brain_percent",
+        "finisher_power_percent",
+        "damage_floor_percent",
+        "hp_cap",
+        "stat_cap",
+        "fixed_fights",
+        "late"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hp_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offense_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "defense_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "speed_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "brain_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "finisher_power_percent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "damage_floor_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hp_cap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stat_cap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fixed_fights": {
+          "type": "boolean"
+        },
+        "late": {
+          "type": "object",
+          "required": [
+            "from_hp",
+            "full_hp",
+            "hp_percent",
+            "damage_floor_percent"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from_hp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "full_hp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hp_percent": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "damage_floor_percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      },
+      "description": "An engine improvement: the hard difficulty's enemies (difficulty.yaml sets them): percents of their stats, their finishers' power, the floor of their hits on the partner against defense 0 and the late step by maximum HP. The values of the original ruleset change nothing."
     }
   }
 }
