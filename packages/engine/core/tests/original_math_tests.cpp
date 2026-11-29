@@ -51,3 +51,23 @@ TEST_CASE("math.c _cos is _sin a quarter turn on") {
   CHECK(cos512(256) == -4096);
   CHECK(cos512(-126) == 100);
 }
+
+TEST_CASE("libgte SquareRoot0 reads its table: quantized, so 150 squared is not where 150 starts") {
+  using dwe::core::original::squareRoot0;
+  CHECK(squareRoot0(0) == 0);
+  CHECK(squareRoot0(1) == 1);
+  CHECK(squareRoot0(3) == 1);
+  CHECK(squareRoot0(4) == 2);
+  CHECK(squareRoot0(65536) == 256);
+  // kar.c: KAR_distance against 150: the table steps over 22528, not 22500.
+  CHECK(squareRoot0(22500) == 149);
+  CHECK(squareRoot0(22527) == 149);
+  CHECK(squareRoot0(22528) == 150);
+  // Never more than the exact root, and within a step of the table below it.
+  for (std::uint32_t value = 1; value < (1U << 20); value += 7) {
+    CAPTURE(value);
+    const double exact = std::sqrt(static_cast<double>(value));
+    CHECK(squareRoot0(value) <= static_cast<std::int32_t>(exact));
+    CHECK(squareRoot0(value) >= static_cast<std::int32_t>(exact * 0.99) - 1);
+  }
+}

@@ -19,6 +19,11 @@ namespace dwe::core::original {
 // is the opposite of the table's, not rounded down again.
 [[nodiscard]] std::int32_t sin512(std::int32_t angle);
 [[nodiscard]] std::int32_t cos512(std::int32_t angle);
+// libgte SquareRoot0: the square root read from a table of 192 steps over the value's two leading
+// bits pairs, so it comes out quantized, not rounded down (a sum of squares below 22528 has a root
+// below 150, not one below 22500). The table's entries are 512 times the square root of 64 to 255,
+// rounded down.
+[[nodiscard]] std::int32_t squareRoot0(std::uint32_t value);
 // libgte rsin and rcos (4096 a turn, 4096 for 1).
 [[nodiscard]] std::int32_t rsin(std::int32_t angle);
 [[nodiscard]] std::int32_t rcos(std::int32_t angle);
