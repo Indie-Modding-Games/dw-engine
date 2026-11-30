@@ -8,6 +8,7 @@
 #include <RmlUi/Core/FontMetrics.h>
 #include <RmlUi/Core/StringUtilities.h>
 
+#include <bitset>
 #include <functional>
 #include <map>
 #include <memory>
@@ -16,6 +17,19 @@
 #include <vector>
 
 namespace dwe::ui {
+
+// The characters the faces of a family have. A chained family asks for every character it measures
+// or draws: the basic multilingual plane answers from a bit each, the rest from a sorted list.
+struct FontCoverage {
+  static constexpr char32_t BasicPlane = 0x10000;
+  std::bitset<BasicPlane> basic;
+  std::vector<char32_t> beyond;
+
+  void add(char32_t character);
+  // Sorts what add left beyond the basic plane.
+  void finish();
+  [[nodiscard]] bool has(char32_t character) const;
+};
 
 // RmlUi's font engine with the "original look" families over it (ui/fonts/original_look.yaml).
 // They draw with the bitmap font or with the modern family, as the player's choice says; with the
@@ -88,7 +102,7 @@ private:
     Rml::CallbackTextureSource texture;
   };
 
-  using Coverage = std::vector<char32_t>;
+  using Coverage = FontCoverage;
 
   struct ChainFace {
     Rml::String family;
