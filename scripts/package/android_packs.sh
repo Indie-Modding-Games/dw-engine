@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Builds the Android package of a release: the team's packs (the game pack and the translations, already cooked
-# into .pak archives) in the layout the launcher on the phone sends to the game (android_content::send_packs: every
-# top-level entry of the unpacked archive goes into the game's files/packs). It holds nothing else: the engine ships
-# inside the APK, and the packs are the same bytes on every system (scripts/package/cook_team_packs.sh), so they are
-# taken from a desktop package of the same build instead of being cooked again.
+# Builds the Android package of a release: the team's packs (the game pack and the translations,
+# already cooked into .pak archives) in the layout the launcher on the phone sends to the game
+# (android_content::send_packs: every top-level entry of the unpacked archive goes into the game's
+# files/packs). It holds nothing else: the engine ships inside the APK, and the packs are the same
+# bytes on every system (scripts/package/cook_team_packs.sh), so they are taken from a desktop
+# package of the same build instead of being cooked again.
 #
 # Usage: scripts/package/android_packs.sh <desktop dwe-beta-*.tar.xz> <output .tar.xz>
-# The output holds one top folder (dwe-android-packs/, the launcher skips it when it unpacks) and the *.pak files in it.
+# The output holds one top folder (dwe-android-packs/, the launcher skips it when it unpacks) and
+# the *.pak files in it.
 set -euo pipefail
 
 [[ $# -eq 2 ]] || {

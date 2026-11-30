@@ -342,6 +342,13 @@ void FieldCare::show(FieldScene& scene) {
     }
     scene.setProps(*id, std::move(places));
   }
+  promptAt_ = glm::vec2{-1.0F};
+  if (!prompt_.empty() && (pile_ || bin_ != nullptr)) {
+    glm::vec3 at = pile_ ? assets::collisionCellCenter({.column = pile_->x, .row = pile_->y})
+                         : binCentre(*bin_);
+    at.y = scene.field().player().position.y;
+    promptAt_ = scene.worldToWindowFraction(at).value_or(promptAt_);
+  }
   if (active != shown_) {
     shown_ = active;
     if (active) {
@@ -364,6 +371,8 @@ void FieldCare::publish() {
   const bool top = level + 1 >= rules->levels.size();
   ui_->setSetting("poop_care.kit", care_->hasKit());
   ui_->setSetting("poop_care.prompt", prompt_);
+  ui_->setSetting("poop_care.prompt_x", static_cast<double>(promptAt_.x));
+  ui_->setSetting("poop_care.prompt_y", static_cast<double>(promptAt_.y));
   ui_->setSetting("poop_care.bag", static_cast<double>(record.bag));
   ui_->setSetting("poop_care.capacity", static_cast<double>(care_->capacity()));
   ui_->setSetting("poop_care.score", static_cast<double>(record.score));

@@ -10,6 +10,8 @@
 #include <dwe/session/poop_care_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <glm/vec2.hpp>
+
 #include <cstdint>
 #include <deque>
 #include <optional>
@@ -107,6 +109,7 @@ private:
   std::string prompt_;
   std::optional<game::partner::Tile> pile_;
   const game::carer::TrashBin* bin_ = nullptr;
+  glm::vec2 promptAt_{-1.0F};
   double poseSeconds_ = 0.0;
   bool shown_ = false;
   std::vector<std::string> drawnModels_;

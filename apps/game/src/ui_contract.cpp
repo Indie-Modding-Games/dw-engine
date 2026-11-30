@@ -286,7 +286,7 @@ constexpr auto Contract =
         entry(PauseMenu, Setting, "evoreq.req.<id>",
               Text, "A species' evolution requirements, as ranges."),
         entry(PauseMenu, Command, "open_partner_menu",
-              Text, "Opens the partner's menu on a page: items or status; shortcut:items or shortcut:status leaves to the field on Cancel."),
+              Text, "Opens the partner's menu on a page: items or status."),
         entry(PauseMenu, Report, "pause_menu.portrait", Boolean,
               "Whether the game draws the player in 3D over its page (an improvement)."),
         entry(PauseMenu, Report, "pause_menu.medal", Number,
@@ -437,17 +437,18 @@ constexpr auto Contract =
               "The number that fills {number} in that text key."),
         entry(CoopHud, Setting, "coop_hud.notice.revision", Number,
               "Goes up with each notice and when it goes: the notice is drawn again."),
-        entry(CoopHud, Setting, "coop_hud.notice.zone_key", Text,
-              "The text key of the zone that {zone} in the notice stands for, or empty."),
+        entry(CoopHud, Setting, "coop_hud.notice.zone_key",
+              Text, "The text key of the zone that {zone} in the notice stands for, or empty."),
         entry(CoopHud, Setting, "coop_hud.away.<n>.visible", Boolean,
               "In free roam, whether row n (1 to 3) of the players on other maps shows."),
-        entry(CoopHud, Setting, "coop_hud.away.<n>.name", Text, "That player's own name, or empty."),
-        entry(CoopHud, Setting, "coop_hud.away.<n>.name_key", Text,
-              "The text key that names that player when it has no name of its own."),
+        entry(CoopHud, Setting, "coop_hud.away.<n>.name",
+              Text, "That player's own name, or empty."),
+        entry(CoopHud, Setting, "coop_hud.away.<n>.name_key",
+              Text, "The text key that names that player when it has no name of its own."),
         entry(CoopHud, Setting, "coop_hud.away.<n>.number", Number,
               "The number that fills {number} in that name's text key."),
-        entry(CoopHud, Setting, "coop_hud.away.<n>.zone_key", Text,
-              "The text key of the name of the map that player stands on."),
+        entry(CoopHud, Setting, "coop_hud.away.<n>.zone_key",
+              Text, "The text key of the name of the map that player stands on."),
         entry(CoopHud, Setting, "coop_hud.away.revision", Number,
               "Goes up each time the list of players on other maps changes."),
         entry(CoopBattle, Setting, "coop_battle.shown", Boolean,
@@ -695,8 +696,9 @@ constexpr auto Contract =
               Text, "How co-op battles scale their enemies: off, standard or hard."),
         entry(PauseMenu, Option, "coop_open_to_join", Boolean,
               "Whether a co-op game this player hosts takes new players once under way."),
-        entry(PauseMenu, Option, "coop_roam", Text,
-              "Where the players of a co-op room this player hosts may go: together or free."),
+        entry(
+            PauseMenu, Option, "coop_roam", Text,
+            "Where the players of a co-op room this player hosts may go: together or free."),
         entry(
             PauseMenu, Option, "roaming_rare_chance", Text,
             "How often the roaming rares appear: original, percent_5, percent_10, percent_25 or "
@@ -771,7 +773,7 @@ constexpr auto Contract =
         entry(PartnerMenu, Setting, "partner_menu.start_page",
               Text, "The page the menu opens on: items or status."),
         entry(PartnerMenu, Setting, "partner_menu.context",
-              Text, "battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field."),
+              Text, "battle for the player's bag in a battle; empty in the field."),
         entry(PartnerMenu, Setting, "partner_menu.extra_presses", Number,
               "The presses of the extra button while the menu is open."),
         entry(PartnerMenu, Setting, "partner.revision", Number,
@@ -1815,6 +1817,12 @@ constexpr auto Contract =
         entry(
             Carer, Setting, "poop_care.prompt", Text,
             "What the action key does here: scoop next to a pile, throw next to a bin, or empty."),
+        entry(
+            Carer, Setting, "poop_care.prompt_x", Number,
+            "Where the pile or bin of the prompt is, as a fraction of the window's width, or -1."),
+        entry(
+            Carer, Setting, "poop_care.prompt_y", Number,
+            "Where the pile or bin of the prompt is, as a fraction of the window's height, or -1."),
         entry(Carer, Setting, "poop_care.bag", Number, "How many piles the bag holds now."),
         entry(Carer, Setting, "poop_care.capacity", Number,
               "How many piles the bag holds at most."),
@@ -1857,7 +1865,8 @@ constexpr auto Contract =
         entry(Carer, Setting, "poop_care.toast.revision", Number,
               "Goes up each time a new notice is shown."),
         api(Carer, Query, "carer.state", Table, "(): table?",
-            "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, "
+            "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, "
+            "prompt_x, prompt_y, bag, "
             "capacity, score, level, level_key, level_from, next, progress, title, popup and "
             "popup_revision."),
         api(Carer, Query, "carer.notice", Table, "(): table?",

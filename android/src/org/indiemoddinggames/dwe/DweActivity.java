@@ -108,8 +108,6 @@ public class DweActivity extends SDLActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
     }
 
-    // Full screen: the status and navigation bars are hidden (a swipe from the edge shows them for a moment), and the
-    // game draws under a camera cutout (the theme's layoutInDisplayCutoutMode).
     // The fold's angle in degrees (180 flat, 0 shut), read from the hinge sensor of a foldable; -1 when there is none.
     // The game asks for it (through JNI) to tell the DS posture, half open with the game above and the panel below.
     private volatile float foldAngle = -1.0F;
@@ -371,6 +369,8 @@ public class DweActivity extends SDLActivity {
             android.view.HapticFeedbackConstants.VIRTUAL_KEY));
     }
 
+    // Full screen: the status and navigation bars are hidden (a swipe from the edge shows them for a moment), and the
+    // game draws under a camera cutout (the theme's layoutInDisplayCutoutMode).
     private void hideSystemBars() {
         getWindow().setDecorFitsSystemWindows(false);
         WindowInsetsController controller = getWindow().getInsetsController();

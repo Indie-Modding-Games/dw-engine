@@ -4,6 +4,7 @@
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/game/coop/protocol.hpp>
+#include <dwe/game/field/npcs.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
@@ -41,6 +42,14 @@ struct CoopBattleSounds {
 [[nodiscard]] std::vector<std::size_t> coopBeatenNpcsHere(const game::coop::BattleEnd& end,
                                                           std::string_view battleMap,
                                                           std::string_view here);
+
+// The enemies of the host's battle on this player's map touch no one here while it runs unwatched
+// (this player left it or never joined): their events are that battle's (#444).
+[[nodiscard]] bool coopFightersLeftBe(bool running, bool watching, bool duel, bool sameMap);
+// The contacts of the last field tick less those of the NPCs in `fighters` (slots).
+[[nodiscard]] std::vector<game::field::NpcContact>
+coopContactsBesides(std::span<const game::field::NpcContact> contacts,
+                    std::span<const std::size_t> fighters, const game::field::FieldNpcs& npcs);
 
 // A helper's HUD shows the starter's partner; frames list starter, enemies, then allies.
 [[nodiscard]] std::size_t coopOwnFighterOf(const game::coop::BattleBegin& begin,

@@ -656,7 +656,7 @@ TEST_CASE("a guest that drops out of the game comes back to its own seat and id 
   CHECK(room.host->guests().size() == 3);
 }
 
-TEST_CASE("a player coming back without its seat key (a restarted game) joins as a new player") {
+TEST_CASE("a player coming back without its seat key (another machine) joins as a new player") {
   PlayRoom room{2};
   room.start();
   room.guests[1]->close();
@@ -671,6 +671,45 @@ TEST_CASE("a player coming back without its seat key (a restarted game) joins as
   REQUIRE(again.connected());
   CHECK(again.link()->localPlayer() == 3);
   CHECK(room.host->held() == std::vector<dwe::game::coop::PlayerId>{2});
+}
+
+TEST_CASE("a restarted guest gets into a full room at once: the held seat is never full (#444)") {
+  PlayRoom room{3};
+  room.start();
+  room.guests[0]->close();
+  room.run(5);
+  REQUIRE(room.host->held() == std::vector<dwe::game::coop::PlayerId>{1});
+  CoopConnection& again = room.add("Guest1");
+  REQUIRE(again.join("TEST"));
+  room.run(20);
+  REQUIRE(again.connected());
+  CHECK(again.link()->localPlayer() == 1);
+  CHECK(room.host->held().empty());
+  CHECK(room.host->guests().size() == 3);
+}
+
+TEST_CASE("a guest's seat ticket survives a restart and takes it back to its seat (#444)") {
+  PlayRoom room{2};
+  room.start();
+  CoopConnection& ana = *room.guests[0];
+  REQUIRE(ana.seatTicket().has_value());
+  const std::string kept = seatTicketText(*ana.seatTicket());
+  ana.close();
+  room.run(5);
+  CoopConnection& again = room.add("Guest1");
+  const auto ticket = parseSeatTicket(kept);
+  REQUIRE(ticket.has_value());
+  CHECK(ticket == ana.seatTicket());
+  again.restoreSeatTicket(*ticket);
+  REQUIRE(again.join("TEST"));
+  CHECK(again.returning());
+  room.run(20);
+  REQUIRE(again.connected());
+  CHECK(again.link()->localPlayer() == 1);
+  CHECK(room.host->held().empty());
+  CHECK_FALSE(parseSeatTicket("TEST").has_value());
+  CHECK_FALSE(parseSeatTicket("TEST:zz").has_value());
+  CHECK_FALSE(parseSeatTicket(":12").has_value());
 }
 
 TEST_CASE("a guest back with its seat key before the host saw it drop takes its seat over") {

@@ -787,7 +787,7 @@ function online.set_sample(on) end
 
 carer = {}
 
---- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision.
+--- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision.
 ---@return table?
 function carer.state() end
 

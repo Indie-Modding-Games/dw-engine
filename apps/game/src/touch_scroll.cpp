@@ -65,23 +65,4 @@ void DragScroll::cancel() {
   velocity_ = 0.0F;
 }
 
-float sliderValueAt(float x, float trackLeft, float trackRight, float lo, float hi, float step) {
-  if (trackRight <= trackLeft || hi <= lo) {
-    return lo;
-  }
-  const float fraction = std::clamp((x - trackLeft) / (trackRight - trackLeft), 0.0F, 1.0F);
-  float value = lo + fraction * (hi - lo);
-  if (step > 0.0F) {
-    value = lo + std::round((value - lo) / step) * step;
-  }
-  return std::clamp(value, lo, hi);
-}
-
-float sliderFraction(float value, float lo, float hi) {
-  if (hi <= lo) {
-    return 0.0F;
-  }
-  return std::clamp((value - lo) / (hi - lo), 0.0F, 1.0F);
-}
-
 } // namespace dwe::app::touch

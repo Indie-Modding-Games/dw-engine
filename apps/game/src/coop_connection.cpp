@@ -4,6 +4,8 @@
 #include <dwe/net/signal.hpp>
 
 #include <algorithm>
+#include <charconv>
+#include <format>
 #include <random>
 #include <utility>
 
@@ -166,7 +168,14 @@ game::coop::Admission CoopConnection::admit(const game::coop::Hello& hello, cons
   if (playing_ && !openToNewPlayers_) {
     return {.refused = RejectReason::Closed, .id = game::coop::GuestPlayerId, .seatKey = 0};
   }
-  const auto id = freeGuestId(&seat, true);
+  auto id = freeGuestId(&seat, true);
+  if (!id && !departed_.empty()) {
+    // A held seat never turns a player away (a restarted game has no key): the oldest one goes.
+    const auto oldest = std::ranges::min_element(departed_, {}, &Departed::at);
+    core::logInfo("coop: player {}'s held seat goes to the player joining now", oldest->id);
+    id = oldest->id;
+    departed_.erase(oldest);
+  }
   if (!id) {
     return {.refused = RejectReason::RoomFull, .id = game::coop::GuestPlayerId, .seatKey = 0};
   }
@@ -662,7 +671,7 @@ void CoopConnection::tick(net::Millis now) {
   if (link_->phase() == game::coop::LinkPhase::Ready) {
     if (view_ != View::Connected && link_->seatKey() != 0 && !code().empty()) {
       // Its seat in this room, to come back to after a drop.
-      ticket_ = Ticket{.code = code(), .key = link_->seatKey()};
+      ticket_ = SeatTicket{.code = code(), .key = link_->seatKey()};
     }
     view_ = View::Connected;
   } else if (link_->phase() == game::coop::LinkPhase::Rejected ||
@@ -691,6 +700,24 @@ std::string CoopConnection::code() const {
   }
   // A guest's link has no code of its own: the room's is the one it joined.
   return room_ && peer_ != nullptr ? room_->code() : std::string{};
+}
+
+std::string seatTicketText(const CoopConnection::SeatTicket& ticket) {
+  return std::format("{}:{:x}", ticket.code, ticket.key);
+}
+
+std::optional<CoopConnection::SeatTicket> parseSeatTicket(std::string_view text) {
+  const auto colon = text.rfind(':');
+  if (colon == std::string_view::npos || colon == 0) {
+    return std::nullopt;
+  }
+  const std::string_view hex = text.substr(colon + 1);
+  std::uint64_t key = 0;
+  const auto [end, error] = std::from_chars(hex.data(), hex.data() + hex.size(), key, 16);
+  if (error != std::errc{} || end != hex.data() + hex.size() || key == 0) {
+    return std::nullopt;
+  }
+  return CoopConnection::SeatTicket{.code = std::string{text.substr(0, colon)}, .key = key};
 }
 
 std::string_view coopConnectionViewName(CoopConnection::View view) {

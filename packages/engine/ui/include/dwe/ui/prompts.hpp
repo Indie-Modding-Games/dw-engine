@@ -72,8 +72,8 @@ struct PromptGlyph {
   FaceStyle face = FaceStyle::Letters;
   std::string position;
   std::string shape;
-  // A face button of the touch controls: it shows the picture of the touch button (ui/touch/icon_*) in place of a
-  // letter or position, through the class family-touch.
+  // A face button of the touch controls: it shows the picture of the touch button (ui/touch/icon_*)
+  // in place of a letter or position, through the class family-touch.
   bool touch = false;
   // What the drawn glyph (glyph_art.hpp) shows on its button or cap: a named symbol ("@space",
   // "@enter", "@cross", "@south", "@dpad_up") or a short text in capitals ("A", "ESC", "F10",

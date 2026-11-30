@@ -55,8 +55,9 @@ public:
   // may show an on-screen keyboard while it is on.
   core::Result<void> setTextInput(bool on);
 
-  // Where, in the window's pixels, the text being typed is drawn: a system with an on-screen keyboard (Android's, which
-  // pans the window) keeps that place clear of it. Takes effect the next time the text input starts.
+  // Where, in the window's pixels, the text being typed is drawn: a system with an on-screen
+  // keyboard (Android's, which pans the window) keeps that place clear of it. Takes effect the next
+  // time the text input starts.
   void setTextInputArea(int x, int y, int width, int height);
 
   // The system clipboard's text, empty when it holds none.

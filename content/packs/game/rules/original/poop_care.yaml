@@ -85,6 +85,6 @@ rare_items:
 # all. maps: the prefixes of the ids of the maps they live on (twna and twnb outside, room the houses).
 praise: {reach: 300, variants: 3, gifts_per_day: 2, maps: [twna, twnb, room]}
 
-# Piles scooped for the achievements Manos a la obra, Barrendero and Héroe de la limpieza, and the clean days in a
-# row for Digimon pulcro.
-achievements: {hands_on: 10, sweeper: 50, hero: 100, tidy_days: 3}
+# Piles scooped for the achievements Manos a la obra, Barrendero and Héroe de la limpieza, the clean days in a row
+# for Digimon pulcro, and the bags emptied into File City bins for Ciudad limpia.
+achievements: {hands_on: 10, sweeper: 50, hero: 100, tidy_days: 3, clean_city: 10}

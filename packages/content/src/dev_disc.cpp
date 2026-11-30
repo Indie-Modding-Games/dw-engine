@@ -67,7 +67,8 @@ std::vector<std::filesystem::path> dwxCandidates(const std::filesystem::path& ex
   std::vector<std::filesystem::path> candidates{
       executableFolder / program, executableFolder.parent_path() / BuildTreeDwxFolder / program};
 #ifdef __ANDROID__
-  // The APK carries dwx as a library of its own name: an app may only run what is in its native library folder.
+  // The APK carries dwx as a library of its own name: an app may only run what is in its native
+  // library folder.
   candidates.insert(candidates.begin(), executableFolder / "libdwx.so");
 #endif
   return candidates;

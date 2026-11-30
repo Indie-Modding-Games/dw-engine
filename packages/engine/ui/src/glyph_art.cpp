@@ -373,7 +373,8 @@ core::Result<assets::Image> modernSymbol(std::string_view symbol) {
   }
   if (symbol == "@accept") {
     return modern([](Point p) {
-      const Point a{-Reach * 0.6, 0.0}, b{-Reach * 0.15, Reach * 0.5}, c{Reach * 0.7, -Reach * 0.55};
+      const Point a{-Reach * 0.6, 0.0}, b{-Reach * 0.15, Reach * 0.5},
+          c{Reach * 0.7, -Reach * 0.55};
       return segmentDistance(p, a, b) <= Stroke || segmentDistance(p, b, c) <= Stroke;
     });
   }

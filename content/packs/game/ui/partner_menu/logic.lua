@@ -209,8 +209,8 @@ local function draw_meter(document, index)
   document:get(prefix .. "-high"):set_property("width", high .. "%")
 end
 
--- The carer's level and bar under the status (the poop cleanup, carer namespace), with the key
--- that opens the achievements; hidden while the cleanup is off.
+-- The carer's level and bar under the panel while the status shows (the poop cleanup, carer
+-- namespace), with the key that opens the achievements; hidden while the cleanup is off.
 local function draw_carer(document)
   local state = carer.state()
   local shown = state ~= nil and state.kit and current == "status"
@@ -1038,7 +1038,11 @@ end
 function close_menu(document, after)
   local function leave()
     ui.hide(document_name)
-    if (original_menu() or compact_menu()) and not in_battle() and ui.setting("partner_menu.context") ~= "shortcut" then
+    if
+      (original_menu() or compact_menu())
+      and not in_battle()
+      and ui.setting("partner_menu.context") ~= "shortcut"
+    then
       ui.show("pause_menu", true, { entry = opened_on })
     end
     if after ~= nil then

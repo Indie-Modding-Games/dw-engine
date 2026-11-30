@@ -2099,9 +2099,10 @@ local function fit_option_hints(document)
   end)
 end
 
--- The options page for a finger (the touch menu's family, outside the DS format's lower screen, whose panel the
--- screen fit sizes): the skins' class "touch" on the panel gives it big rows, arrows, tabs and buttons, and no key
--- hints (structure.rcss). A pad or the keyboard keeps the page as it was.
+-- The options page for a finger (the touch menu's family, outside the DS format's lower screen,
+-- whose panel the screen fit sizes): the skins' class "touch" on the panel gives it big rows,
+-- arrows, tabs and buttons, and no key hints (structure.rcss). A pad or the keyboard keeps the page
+-- as it was.
 local function touch_options_layout(document)
   local touch = ui.device() == "gamepad"
     and ui.gamepad_family() == "touch"
@@ -2148,7 +2149,8 @@ local function draw_date_words(document)
   document:get("title-date"):set_class("date-units", units)
 end
 
--- The field menu's entries, whose words are squeezed into the room between their neighbours.
+-- The field menu's entries, whose words are squeezed into the room between their neighbours. A word
+-- wider than its box runs on from the box's left edge, so it is squeezed from there and fills it.
 local field_entries =
   { "open-items", "open-partner", "open-player", "praise", "scold", "sleep", "fish" }
 
@@ -2166,7 +2168,7 @@ local function refresh(document)
   local original = original_menu()
   document:get("panel"):set_class("use-menu-art", (ui.setting("language") or "en") == "en")
   for _, id in ipairs(field_entries) do
-    fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") }, nil, "50% 50%")
+    fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") })
   end
   document:get("sleep"):set_class("unavailable", not can_sleep())
   document:get("panel"):set_class("has-fishing", original and fishing() ~= 0)
@@ -2568,7 +2570,8 @@ function on_tick(document, seconds)
   original_box.tick(document, seconds)
   panel_enter.tick(document)
   if document:attribute("data-panel") == "1" then
-    -- In the DS format's lower screen the menu is drawn as large as the screen holds (ui/common/screen_fit.lua).
+    -- In the DS format's lower screen the menu is drawn as large as the screen holds
+    -- (ui/common/screen_fit.lua).
     screen_fit.apply(document, document:get("panel"), 1)
   end
   chart_slide_tick(document, seconds)

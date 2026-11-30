@@ -1,5 +1,5 @@
-// The finger scrolling and the finger slider of the launcher (touch_scroll.hpp): when a touch is a
-// drag, how the content follows it, the coasting after a flick and the value under a finger.
+// The finger scrolling of the first start's screen (touch_scroll.hpp): when a touch is a drag, how
+// the content follows it and the coasting after a flick.
 
 #include <doctest/doctest.h>
 
@@ -87,18 +87,6 @@ TEST_CASE("a new press stops the coasting") {
   drag.press(300.0F, 50.0F);
   CHECK_FALSE(drag.coasting());
   CHECK(drag.pressed());
-}
-
-TEST_CASE("the slider's value follows the finger, rounded and clamped") {
-  CHECK(sliderValueAt(150.0F, 100.0F, 300.0F, 0.0F, 100.0F, 0.0F) == doctest::Approx(25.0F));
-  CHECK(sliderValueAt(150.0F, 100.0F, 300.0F, 0.0F, 100.0F, 10.0F) == doctest::Approx(30.0F));
-  CHECK(sliderValueAt(0.0F, 100.0F, 300.0F, 0.0F, 100.0F, 10.0F) == doctest::Approx(0.0F));
-  CHECK(sliderValueAt(900.0F, 100.0F, 300.0F, 0.0F, 100.0F, 10.0F) == doctest::Approx(100.0F));
-  // A degenerate track gives the low end.
-  CHECK(sliderValueAt(5.0F, 10.0F, 10.0F, 2.0F, 8.0F, 1.0F) == doctest::Approx(2.0F));
-  CHECK(sliderFraction(25.0F, 0.0F, 100.0F) == doctest::Approx(0.25F));
-  CHECK(sliderFraction(500.0F, 0.0F, 100.0F) == doctest::Approx(1.0F));
-  CHECK(sliderFraction(5.0F, 3.0F, 3.0F) == doctest::Approx(0.0F));
 }
 
 } // namespace dwe::app::touch

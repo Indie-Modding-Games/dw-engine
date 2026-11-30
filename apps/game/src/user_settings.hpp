@@ -169,6 +169,9 @@ struct UserSettings {
   // chosen.
   std::optional<std::string> coopDifficulty = std::nullopt;
   std::optional<bool> coopOpenToJoin = std::nullopt;
+  // A guest's seat in the last co-op room it joined (coop_seat: "<code>:<key>"), so that a game
+  // restarted after a crash gets the same seat back (CoopConnection::SeatTicket).
+  std::optional<std::string> coopSeat = std::nullopt;
   // The co-op room's roam (coop_roam: together, free; coop_screen.hpp): together when not chosen.
   std::optional<std::string> coopRoam = std::nullopt;
   // The roaming rares' chance (roaming_rare_chance: original, percent_5, percent_10, percent_25,
@@ -243,36 +246,21 @@ struct UserSettings {
   std::optional<int> onlineWins = std::nullopt;
   std::optional<int> onlineLosses = std::nullopt;
   std::optional<bool> onlineRelayOnly = std::nullopt;
-  // Auto start (launcher_auto_start: true, false; launcher_screen.hpp): the Android launcher skips
-  // its start screen and opens the game after a short countdown the player can cancel; off when
-  // not chosen yet.
+  // The launcher's auto start (launcher_auto_start: true, false) and download when notified
+  // (launcher_download_on_notice: true, false), which the launcher mirrors here; the game only
+  // keeps them.
   std::optional<bool> launcherAutoStart = std::nullopt;
-  // Download when notified (launcher_download_on_notice: true, false): the launcher fetches a new
-  // version by itself when it tells the player of one. Only kept for now: nothing downloads yet.
-  // On when not chosen yet.
   std::optional<bool> launcherDownloadOnNotice = std::nullopt;
-  // The update channel (launcher_channel: stable, beta; launcher_screen.hpp). Only kept and shown
-  // for now: nothing looks for updates yet. Stable when not chosen yet.
-  std::optional<std::string> launcherChannel = std::nullopt;
-  // The Android launcher's options for using the game on a phone (launcher_screen.hpp):
-  // the frame limit (fps_limit: 0 none, 30 or 60; none when not chosen yet), low power (low_power:
-  // true, false; caps the frames at 30; off when not chosen), the screen's refresh rate to ask of
-  // Android (refresh_rate: 0 lets the system choose, 60 or 120; 0 when not chosen), the on-screen
-  // buttons' size (touch_scale: percent, 70 to 130; 100 when not chosen) and opacity
-  // (touch_opacity: percent, 30 to 100; 100 when not chosen), the launcher's text size
-  // (launcher_text_size: 0 small, 1 normal, 2 large; 1 when not chosen) and high contrast
-  // (launcher_high_contrast: true, false; off when not chosen).
+  // Using the game on a phone (launcher_screen.hpp): the frame limit (fps_limit: 0 none, 30 or 60;
+  // none when not chosen yet), low power (low_power: true, false; caps the frames at 30; off when
+  // not chosen), the screen's refresh rate to ask of Android (refresh_rate: 0 lets the system
+  // choose, 60 or 120; 0 when not chosen), the on-screen buttons' size (touch_scale: percent, 70 to
+  // 130; 100 when not chosen) and opacity (touch_opacity: percent, 30 to 100; 100 when not chosen).
   std::optional<int> fpsLimit = std::nullopt;
   std::optional<bool> lowPower = std::nullopt;
   std::optional<int> refreshRate = std::nullopt;
   std::optional<int> touchScale = std::nullopt;
   std::optional<int> touchOpacity = std::nullopt;
-  std::optional<int> launcherTextSize = std::nullopt;
-  std::optional<bool> launcherHighContrast = std::nullopt;
-  // The last game version whose release notes the player dismissed in the launcher
-  // (launcher_seen_version; launcher_screen.hpp showReleaseNotes): the notes card shows again when
-  // the running version is another one. Nothing when not seen any yet.
-  std::optional<std::string> launcherSeenVersion = std::nullopt;
 };
 
 // Reads the settings. Keys it does not know are left out, so an older game reads a newer file.

@@ -186,9 +186,6 @@ TEST_CASE("the launcher's phone options are written and read back") {
   settings.refreshRate = 120;
   settings.touchScale = 130;
   settings.touchOpacity = 50;
-  settings.launcherTextSize = 2;
-  settings.launcherHighContrast = true;
-  settings.launcherSeenVersion = "0.1.0";
   const auto text = formatUserSettings(settings);
   REQUIRE(text);
   const auto read = parseUserSettings(*text);
@@ -198,15 +195,11 @@ TEST_CASE("the launcher's phone options are written and read back") {
   CHECK(read->refreshRate == std::optional<int>{120});
   CHECK(read->touchScale == std::optional<int>{130});
   CHECK(read->touchOpacity == std::optional<int>{50});
-  CHECK(read->launcherTextSize == std::optional<int>{2});
-  CHECK(read->launcherHighContrast == std::optional<bool>{true});
-  CHECK(read->launcherSeenVersion == std::optional<std::string>{"0.1.0"});
   // Not chosen: nothing is written, so an older file has none of the keys.
   const auto empty = formatUserSettings(UserSettings{});
   REQUIRE(empty);
   CHECK_FALSE(empty->contains("fps_limit"));
   CHECK_FALSE(empty->contains("touch_scale"));
-  CHECK_FALSE(empty->contains("launcher_high_contrast"));
 }
 
 } // namespace dwe::app

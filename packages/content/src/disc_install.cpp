@@ -175,25 +175,6 @@ bool hasBasePack(const std::filesystem::path& content) {
          std::filesystem::is_regular_file(content / BasePackFolderName / "pack.yaml", error);
 }
 
-core::Result<void> removeInstalledContent(const std::filesystem::path& userData) {
-  std::error_code error;
-  const std::filesystem::path installed = userData / InstalledContentFolderName;
-  std::filesystem::path retired = installed;
-  retired += RetiredSuffix;
-  std::filesystem::remove_all(retired, error);
-  if (std::filesystem::exists(installed, error)) {
-    std::filesystem::rename(installed, retired, error);
-    if (error) {
-      return core::fail(std::format("{}: {}", assets::pathText(installed), error.message()));
-    }
-  }
-  // What is left beside it (a stopped install, the staged images) is only scratch.
-  std::filesystem::remove_all(retired, error);
-  std::filesystem::remove_all(userData / PartialContentFolderName, error);
-  std::filesystem::remove_all(userData / StagedImagesFolderName, error);
-  return {};
-}
-
 std::filesystem::path defaultContentFolder(const std::optional<std::filesystem::path>& userData) {
   const std::filesystem::path local{InstalledContentFolderName};
   if (hasBasePack(local) || !userData) {
@@ -296,9 +277,10 @@ namespace {
 std::string percentDecoded(std::string_view text) {
   std::string decoded;
   for (std::size_t i = 0; i < text.size(); ++i) {
+    const std::string_view hex = text[i] == '%' ? text.substr(i + 1, 2) : std::string_view{};
     unsigned value = 0;
-    if (text[i] == '%' && i + 2 < text.size() &&
-        std::from_chars(text.data() + i + 1, text.data() + i + 3, value, 16).ec == std::errc{}) {
+    if (hex.size() == 2 &&
+        std::from_chars(hex.data(), hex.data() + 2, value, 16).ptr == hex.data() + 2) {
       decoded.push_back(static_cast<char>(value));
       i += 2;
     } else {
@@ -310,7 +292,8 @@ std::string percentDecoded(std::string_view text) {
 
 std::string lowerExtension(std::string_view name) {
   const std::size_t dot = name.rfind('.');
-  std::string extension = dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
+  std::string extension =
+      dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
   std::ranges::transform(extension, extension.begin(),
                          [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   return extension;
@@ -340,7 +323,8 @@ core::Result<std::filesystem::path> stagePickedImage(const std::filesystem::path
     return std::unexpected{copied.error()};
   }
   const std::uintmax_t size = std::filesystem::file_size(copy, error);
-  const bool cooked = extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
+  const bool cooked =
+      extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
   if (cooked) {
     const std::filesystem::path iso = work / "disc.iso";
     std::filesystem::rename(copy, iso, error);
