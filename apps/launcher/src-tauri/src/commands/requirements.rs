@@ -4,11 +4,11 @@ use tauri_plugin_opener::OpenerExt;
 use super::types::Requirements;
 use crate::failure::{Failure, Result};
 use crate::platform::{self, GamePackage, Play};
-use crate::system_check::{self, Vendor, WINDOWS_GRAPHICS, WINDOWS_UPDATE};
+use crate::system_check::{self, Vendor, AMD_PAGE, INTEL_PAGE, NVIDIA_PAGE, WINDOWS_GRAPHICS, WINDOWS_GRAPHICS_PAGE, WINDOWS_UPDATE, WINDOWS_UPDATE_PAGE};
 use crate::AppState;
 
-const DRIVER_PAGES: [(&str, Vendor); 3] = [("nvidia", Vendor::Nvidia), ("amd", Vendor::Amd), ("intel", Vendor::Intel)];
-const WINDOWS_PAGES: [(&str, &str); 2] = [("windows-update", WINDOWS_UPDATE), ("windows-graphics", WINDOWS_GRAPHICS)];
+const DRIVER_PAGES: [(&str, Vendor); 3] = [(NVIDIA_PAGE, Vendor::Nvidia), (AMD_PAGE, Vendor::Amd), (INTEL_PAGE, Vendor::Intel)];
+const WINDOWS_PAGES: [(&str, &str); 2] = [(WINDOWS_UPDATE_PAGE, WINDOWS_UPDATE), (WINDOWS_GRAPHICS_PAGE, WINDOWS_GRAPHICS)];
 
 // `again` checks the GPU once more, after the player fixed it.
 #[tauri::command]

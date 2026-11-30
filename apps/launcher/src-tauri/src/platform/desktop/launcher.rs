@@ -5,13 +5,13 @@ use super::DesktopPlatform;
 use crate::events::{self, Task};
 use crate::failure::{code, Failure, Result};
 use crate::log_line;
+use crate::manifest::LAUNCHER_MANIFEST_ASSET;
 use crate::platform::LauncherUpdate;
 use crate::releases::Release;
 use crate::state::signing::public_key_text;
 use crate::verify;
 use crate::AppState;
 
-const LAUNCHER_MANIFEST: &str = "latest.json";
 const ACCEPT_HEADER: &str = "Accept";
 const OCTET_STREAM: &str = "application/octet-stream";
 
@@ -79,7 +79,7 @@ fn updater_failure(error: UpdaterError) -> Failure {
 // The updater sends the key with the download too: only to the release server, which the gateway points every file
 // of latest.json at.
 async fn find_launcher(app: &AppHandle, state: &AppState, release: &Release, key: &str) -> Result<Update> {
-    let asset = release.launcher_manifest().ok_or_else(|| Failure::new(code::NO_RELEASE, LAUNCHER_MANIFEST))?;
+    let asset = release.launcher_manifest().ok_or_else(|| Failure::new(code::NO_RELEASE, LAUNCHER_MANIFEST_ASSET))?;
     let url = asset.url.parse().map_err(|_| Failure::new(code::BAD_MANIFEST, asset.url.clone()))?;
     let mut builder = app.updater_builder().pubkey(key).endpoints(vec![url]).map_err(updater_failure)?;
     builder = builder.header(ACCEPT_HEADER, OCTET_STREAM).map_err(updater_failure)?;
@@ -87,7 +87,7 @@ async fn find_launcher(app: &AppHandle, state: &AppState, release: &Release, key
         builder = builder.header(name, value).map_err(updater_failure)?;
     }
     let update = builder.build().map_err(updater_failure)?.check().await.map_err(updater_failure)?;
-    let update = update.ok_or_else(|| Failure::new(code::NO_RELEASE, LAUNCHER_MANIFEST))?;
+    let update = update.ok_or_else(|| Failure::new(code::NO_RELEASE, LAUNCHER_MANIFEST_ASSET))?;
     if !state.client()?.serves(update.download_url.as_str()) {
         return Err(Failure::new(code::BAD_MANIFEST, format!("{} is not on the release server", update.download_url)));
     }
