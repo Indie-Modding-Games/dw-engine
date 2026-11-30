@@ -64,13 +64,12 @@ std::optional<std::filesystem::path> printedFolder(std::string_view output) {
 
 std::vector<std::filesystem::path> dwxCandidates(const std::filesystem::path& executableFolder) {
   const std::string program = platform::executableFileName(DwxProgram);
-  std::vector<std::filesystem::path> candidates{
-      executableFolder / program, executableFolder.parent_path() / BuildTreeDwxFolder / program};
-#ifdef __ANDROID__
-  // The APK carries dwx as a library of its own name: an app may only run what is in its native
-  // library folder.
-  candidates.insert(candidates.begin(), executableFolder / "libdwx.so");
-#endif
+  std::vector<std::filesystem::path> candidates;
+  if (const auto packaged = platform::packagedProgramFileName(DwxProgram)) {
+    candidates.push_back(executableFolder / *packaged);
+  }
+  candidates.push_back(executableFolder / program);
+  candidates.push_back(executableFolder.parent_path() / BuildTreeDwxFolder / program);
   return candidates;
 }
 

@@ -3,6 +3,7 @@
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/disc_install.hpp>
+#include <dwe/platform/app_folders.hpp>
 #include <dwe/platform/process.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 

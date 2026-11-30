@@ -16,7 +16,10 @@ dwe_add_module(core
     PRIVATE_LIBS yaml)
 
 if(ANDROID)
+    target_sources(dwe_core PRIVATE src/android/logcat_sink.cpp)
     target_link_libraries(dwe_core PRIVATE log)
+else()
+    target_sources(dwe_core PRIVATE src/desktop/system_log_sinks.cpp)
 endif()
 
 # One GLM configuration for every module (see dwe/core/math.hpp): angles in radians and Vulkan's 0..1 clip depth.

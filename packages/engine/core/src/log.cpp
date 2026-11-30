@@ -3,19 +3,16 @@
 #include <cstdio>
 #include <mutex>
 #include <print>
-#include <string>
 #include <vector>
 
-#ifdef __ANDROID__
-#include <android/log.h>
-#endif
+#include "system_log_sinks.hpp"
 
 namespace dwe::core {
 namespace {
 
 struct Log {
   std::mutex mutex;
-  std::vector<LogSink> sinks;
+  std::vector<LogSink> sinks = systemLogSinks();
 };
 
 Log& theLog() {
@@ -37,12 +34,6 @@ void writeLog(LogLevel level, std::string_view message) {
   std::println(stderr, "[{}] {}", logLevelName(level), message);
   // Windows buffers a redirected stderr fully: a hung game would lose its last lines.
   std::fflush(stderr);
-#ifdef __ANDROID__
-  // An Android app's stderr goes nowhere: logcat (`adb logcat -s dwe`) is where its log is read.
-  constexpr int Priorities[] = {ANDROID_LOG_DEBUG, ANDROID_LOG_INFO, ANDROID_LOG_WARN,
-                                ANDROID_LOG_ERROR};
-  __android_log_write(Priorities[static_cast<int>(level)], "dwe", std::string{message}.c_str());
-#endif
   for (const LogSink& sink : log.sinks) {
     sink(level, message);
   }

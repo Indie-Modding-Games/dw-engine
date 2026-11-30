@@ -6,12 +6,30 @@ set_property(TARGET SDL3::Headers PROPERTY SYSTEM 1)
 dwe_add_module(platform
     LAYER base
     SOURCES
+        src/executable.cpp
+        src/file_copy.cpp
         src/locale.cpp
         src/platform.cpp
-        src/process.cpp
+        src/process/argument_pointers.cpp
+        src/process/child_process.cpp
+        src/process/process_backend.cpp
+        src/utf8_path.cpp
         src/window.cpp
     DEPS core
     PUBLIC_LIBS SDL3::SDL3)
+
+# SDL has no process support on Android, so programs are started there with posix_spawn.
+if(ANDROID)
+    target_sources(dwe_platform PRIVATE
+        src/android/android_paths.cpp
+        src/process/posix/file_descriptor.cpp
+        src/process/posix/process_posix.cpp
+        src/process/posix/spawn_actions.cpp)
+else()
+    target_sources(dwe_platform PRIVATE
+        src/desktop/desktop_paths.cpp
+        src/process/process_sdl.cpp)
+endif()
 
 if(BUILD_TESTING)
     # A program for the process tests to run: it writes its arguments and ends with the code it is given.

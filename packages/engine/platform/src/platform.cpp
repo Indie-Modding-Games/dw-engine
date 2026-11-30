@@ -15,6 +15,7 @@
 #include <utility>
 
 #include "messages.hpp"
+#include "utf8_path.hpp"
 
 namespace dwe::platform {
 namespace {
@@ -434,11 +435,9 @@ core::Result<std::filesystem::path> userDataFolder(std::string_view organization
   if (folder == nullptr) {
     return core::fail(std::format(messages::NoUserDataFolder, SDL_GetError()));
   }
-  // SDL gives UTF-8, which a path only reads as such from char8_t (on Windows a char path is the
-  // ANSI code page).
-  const std::u8string text{reinterpret_cast<const char8_t*>(folder)};
+  std::filesystem::path path = pathFromUtf8(folder);
   SDL_free(folder);
-  return std::filesystem::path{text};
+  return path;
 }
 
 bool shiftHeld() {

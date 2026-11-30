@@ -5,6 +5,8 @@
 #include <dwe/content/disc_install.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/yaml.hpp>
+#include <dwe/platform/app_folders.hpp>
+#include <dwe/platform/file_copy.hpp>
 #include <dwe/platform/process.hpp>
 
 #include <algorithm>
