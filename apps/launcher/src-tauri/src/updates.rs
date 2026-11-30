@@ -1,6 +1,3 @@
-//! Installing the game from a release: the package for this computer is downloaded, checked
-//! (size, SHA-256, signature) and only then unpacked and made current (store.rs).
-
 use minisign_verify::PublicKey;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -48,7 +45,7 @@ pub async fn fetch_verified(
     let asset = release
         .asset(&package.asset)
         .ok_or_else(|| Failure::new(code::BAD_MANIFEST, format!("{} is not in the release", package.asset)))?;
-    let file = data.join("downloads").join(&package.asset);
+    let file = data.join(crate::layout::DOWNLOADS_FOLDER).join(&package.asset);
     log_line!("downloading {} ({} bytes)", package.asset, package.size);
     client.download(asset, &file, cancel, |done, total| progress(Stage::Download, done, total)).await?;
     let checked = (|| {

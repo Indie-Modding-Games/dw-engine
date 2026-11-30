@@ -1,10 +1,3 @@
-//! The player's content: dwx identify and dwx extract --progress into <data>/content.partial, then
-//! dwx cook-pak --progress cooks the base pack into base.pak there, and the packs move into
-//! <data>/content with an install.yaml record, exactly as the game's own first-run screen does
-//! (packages/content/src/disc_install.cpp), so the game mounts the result with no further question.
-//! An install from before base.pak keeps a loose base folder: convert() cooks it into base.pak
-//! without reading the disc again (docs/adr/0017-cooking-and-pak-files.md).
-
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -13,10 +6,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use crate::failure::{code, Failure, Result};
+use crate::failure::{code, stop_if_cancelled, Failure, Result};
 use crate::log_line;
 
-pub const CONTENT_FOLDER: &str = "content";
 pub const PARTIAL_FOLDER: &str = "content.partial";
 pub const BASE_PACK: &str = "base";
 /// The base pack as an install leaves it, cooked into one archive; a base folder hides it.
@@ -43,7 +35,7 @@ pub struct InstallRecord {
 }
 
 pub fn content_folder(data: &Path) -> PathBuf {
-    data.join(CONTENT_FOLDER)
+    data.join(crate::layout::CONTENT_FOLDER)
 }
 
 /// Whether the content has the base pack: the archive an install leaves, or a loose folder.
@@ -213,6 +205,16 @@ pub enum Identity {
     Unknown,
 }
 
+impl Identity {
+    pub fn into_result(self) -> Result<String> {
+        match self {
+            Identity::Supported(version) => Ok(version),
+            Identity::OtherVersion(version) => Err(Failure::new(code::OTHER_REGION, version)),
+            Identity::Unknown => Err(Failure::new(code::NOT_THE_GAME, "")),
+        }
+    }
+}
+
 /// dwx identify's answer from its exit code and output.
 pub fn read_identity(exit_code: Option<i32>, lines: &[String]) -> Result<Identity> {
     let said = lines
@@ -277,16 +279,14 @@ pub fn run_lines(
         if cancel.load(Ordering::SeqCst) {
             let _ = child.kill();
             let _ = child.wait();
-            return Err(Failure::new(code::CANCELLED, ""));
+            return Err(Failure::cancelled());
         }
     }
     let status = child.wait()?;
     for reader in readers {
         let _ = reader.join();
     }
-    if cancel.load(Ordering::SeqCst) {
-        return Err(Failure::new(code::CANCELLED, ""));
-    }
+    stop_if_cancelled(cancel)?;
     Ok((status.code(), lines))
 }
 
@@ -296,6 +296,12 @@ pub fn identify(dwx: &Path, image: &Path, cancel: &AtomicBool) -> Result<Identit
     command.arg("identify").arg(image);
     let (exit, lines) = run_lines(command, cancel, |_| {})?;
     read_identity(exit, &lines)
+}
+
+pub fn identify_supported(dwx: &Path, image: &Path, cancel: &AtomicBool) -> Result<()> {
+    let version = identify(dwx, image, cancel)?.into_result()?;
+    log_line!("the disc is the supported release ({version})");
+    Ok(())
 }
 
 /// Whether the game's dwx cooks a pack into an archive (dwx cook-pak). Its usage, which it prints
@@ -465,7 +471,7 @@ pub fn remove_installed(data: &Path) -> Result<()> {
     if !content.exists() {
         return Ok(());
     }
-    let retired = data.join(format!("{CONTENT_FOLDER}{RETIRED_SUFFIX}"));
+    let retired = data.join(format!("{}{RETIRED_SUFFIX}", crate::layout::CONTENT_FOLDER));
     let _ = fs::remove_dir_all(&retired);
     fs::rename(&content, &retired).map_err(|e| Failure::new(code::IO, format!("{}: {e}", content.display())))?;
     fs::remove_dir_all(&retired)?;
@@ -638,7 +644,6 @@ mod tests {
     /// writes the archive (a fake one) after leaving its cooked folder, or fails with `cook_exit`.
     #[cfg(unix)]
     fn fake_dwx(dir: &Path, cooks: bool, cook_exit: i32) -> PathBuf {
-        use std::os::unix::fs::PermissionsExt;
         let dwx = dir.join("dwx");
         let usage = if cooks { "  dwx cook-pak <pack folder> -o <file.pak> [--progress]" } else { "  dwx pack <pack folder> -o <file.pak>" };
         let script = format!(
@@ -654,8 +659,7 @@ mod tests {
              *) echo 'Usage:' >&2; echo '{usage}' >&2; exit 2;;\n\
              esac\n"
         );
-        fs::write(&dwx, script).unwrap();
-        fs::set_permissions(&dwx, fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_script(&dwx, &script);
         dwx
     }
 

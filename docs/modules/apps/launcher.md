@@ -50,8 +50,9 @@ element and the focus ring.
     never changed. The texts are one module per language in `ui/js/i18n/` (`en.js` is the reference: the
     others have the same keys and `{placeholders}`); a key a language lacks shows in English, and
     `node apps/launcher/tools/i18n_check.mjs [code]` (run by CI) fails on missing keys, extra keys or changed
-    placeholders. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
-    native names) and in `src-tauri/src/settings.rs`.
+    placeholders. Russian follows `docs/guides/ru-glossary.md` and puts counts after a colon («Карт: {count}»), since the
+    launcher has no plural forms. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
+    native names) and in `src-tauri/src/settings/`.
   - **Updates:** the channel, check on open, check now, automatic updates, the installed
     versions and going back to the previous one.
   - **Disc:** the remembered disc and reading it again.
@@ -69,12 +70,12 @@ and dialogs), has a visible focus ring, AA contrast and respects "reduce motion"
 2560×1440: the text grows with the window width.
 
 **Themes.** The CSS has a dark theme (the default) and a light one, chosen by the system (`prefers-color-scheme`; there is
-no setting of its own). All colours are tokens in `:root` (`ui/styles.css`, first block and the `@media
+no setting of its own). All colours are tokens in `:root` (`ui/css/base.css`, first block and the `@media
 (prefers-color-scheme: light)` block); the translucent layers use channel tokens (`rgb(var(--ink-rgb) / 0.08)`), so one
 rule serves both themes. Text meets WCAG AA (4.5:1) on both backgrounds; the light accent is `#0b6e55`. Add-ons' pages are
 their own documents and keep their own colours (the frames only declare `color-scheme`).
 
-**Input.** `ui/js/input.js` follows the last device used (`<html data-input="touch|pointer|pad">`): the focus ring and the
+**Input.** `ui/js/input/` follows the last device used (`<html data-input="touch|pointer|pad">`): the focus ring and the
 footer's hints (A, B, LB RB, Y, X) show for a controller or the keyboard, and the «Controller connected» pill appears while a
 gamepad is present. With the Gamepad API (standard mapping) the D-pad and left stick move the focus to the nearest control in
 that direction inside the open dialog or menu (and scroll a list when nothing is further), A presses, B goes back (closes the
@@ -311,7 +312,7 @@ puts it back on the card by itself. The manual launch modes ignore it.
 ## Computer requirements
 
 The player installs nothing: the game package carries what it needs and the launcher checks the computer before it
-is needed (`src-tauri/src/system_check.rs`). It looks when it opens, after each task (install, update, going back to
+is needed (`src-tauri/src/system_check/`). It looks when it opens, after each task (install, update, going back to
 the previous version), before reading the disc and before playing, and when the player presses "Check again" in
 Settings › General › Computer requirements.
 
@@ -669,8 +670,8 @@ with it without asking anything (it never uploads).
 The interface is organized into four named slots (`ui/js/slots.js`): `sidebar` (the sidebar), `tabs` (the
 pages that take the center: today, the add-ons'), `news` (the cards of the news panel) and `settings` (the settings sections). The launcher's pieces
 register there just as an add-on will. The privileged commands (disc, downloads, extraction,
-starting programs) are only in `ui/js/api.js` and in the Rust commands (`src-tauri/src/commands.rs`); what a
-piece receives to paint itself (`context()`) carries neither the beta key nor the disc path.
+starting programs) are only in `ui/js/api.js` and in the Rust commands (`src-tauri/src/commands/`); what a
+piece receives to paint itself (`slotContext()`) carries neither the beta key nor the disc path.
 
 ## Add-ons
 
@@ -729,10 +730,12 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 The launcher is one program for every platform. The official features (updates, update channel, check now, rolling back, logs,
 disc, add-ons, language, computer requirements, bug reports) exist everywhere and each platform does them in its own way; only
 what exists solely for a computer is absent on Android. Where the ways differ there is **one table**,
-`capabilities_for(platform)` in `src-tauri/src/capabilities.rs` (tested for Windows, Linux, macOS and Android), which `status`
-sends as `status.capabilities`. The page asks `can(name)` (`ui/js/capabilities.js`) instead of asking which platform it runs on;
+`capabilities_for(platform)` in `src-tauri/src/capabilities/` (tested for Windows, Linux, macOS and Android), which `status`
+sends as `status.capabilities`. The page asks `can(name)` (`ui/js/platform/capabilities.js`) instead of asking which platform it runs on;
 `isAndroid()` stays only for sections that exist only on a phone (Graphics quality, Automatic start, Bug reports, the first-run
 and About texts). Windows, Linux and macOS share one row: they differ in how a thing is done, not in whether it is offered.
+The table is picked by the first part of the platform key (`manifest::platform_key`: `windows-x86_64`, `linux-x86_64`,
+`darwin-aarch64`; a bare `macos` or `windows` works too): `android` gets the Android row, anything else is a computer.
 
 | Capability | Windows, Linux, macOS | Android | What the page does with it |
 |---|---|---|---|
@@ -747,7 +750,7 @@ and About texts). Windows, Linux and macOS share one row: they differ in how a t
 | `custom_images` | yes | no | The Images view; on Android a notice says it is not available yet. |
 
 `game_package_update` and `team_packs` are always opposite: a game is either a package in the data folder or part of the app.
-The commands behind a feature a platform does not have keep answering `unsupported` (`desktop_only()`), as a second guard.
+The commands behind a feature a platform does not have keep answering `unsupported` (the default bodies of the platform traits, see [Backend modules](#backend-modules)), as a second guard.
 
 ## Android (Tauri 2 mobile, experimental)
 
@@ -776,7 +779,7 @@ step; `doctor` checks the tools. Differences from the desktop:
   (1.3 needed) with the GPU's name from the driver (Graphics row); see "Android: graphics preset and automatic start" below.
 - No updater plugin; the beta key lives in a file in the private folder (no keyring), a documented sandbox compromise.
 - Touch: every interactive control is at least 48 css px (dp) at `pointer: coarse` whatever the root font size (the last
-  `@media (pointer: coarse)` block of `styles.css` uses pixels, because the rem sizes shrink on the short viewport). Layouts:
+  `@media (pointer: coarse)` block of `css/platform-touch.css` uses pixels, because the rem sizes shrink on the short viewport). Layouts:
   a `max-height: 460px` block fits the folded outer screen (about 800×345 css px: Settings fills the screen and scrolls, the
   games grid shrinks), the interior folded (about 840×700) uses the desktop layout, and under 640 px wide (portrait) the
   sidebar becomes a bottom bar with names and Settings is one column with its tabs in a row. The page follows the system's
@@ -790,13 +793,13 @@ step; `doctor` checks the tools. Differences from the desktop:
 The game writes its bug reports (F12, or Select + Start held for one second) into the game's user data folder, which on
 Android is the app's `files/`: `files/reports/<YYYYMMDD-HHMMSS>-<map>/` (the saves are in `files/saves`; same folder as the
 launcher's data, `DWE_ANDROID_FILES`). A player cannot reach that folder, so Settings › General has a **Bug reports** card
-(Android only, `fillBugReports` in `ui/js/app.js`): it says how many reports exist and the newest one's date and size, what a
+(Android only, `ui/js/settings/sections/bug-reports.js`): it says how many reports exist and the newest one's date and size, what a
 report holds (a save of the game at that moment, a screenshot, the end of the log and the route; nothing is sent by itself), and
 a **Share the latest report** button (48 px target; disabled while there is no report, while it prepares and while the game
 runs). With no report it says "No reports yet. In a game, hold Select + Start for one second."; a failure shows under the
 button with its `failure.*` text (`no-reports`, `io`).
 
-Two commands (`src-tauri/src/reports.rs`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
+Two commands (`src-tauri/src/commands/reports.rs` over `platform/android/sharing.rs` and `reports/`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
 date read from the name, bytes, files) and `share_report` (`name` optional, the newest by default; a name with a path
 separator, `..` or `:` is refused, and the folder must exist under `reports/`). `share_report` zips the folder with the
 `zip` crate (deflate; entries `<name>/<file>`) into `<cache>/reports/<name>.<unix ms>.zip` (`DWE_ANDROID_CACHE`, set by
@@ -804,14 +807,14 @@ separator, `..` or `:` is refused, and the folder must exist under `reports/`). 
 (`GamePlugin.kt`): a `FileProvider` URI (authority `${applicationId}.fileprovider`, the provider the manifest already had;
 `res/xml/file_paths.xml` now exposes only `cache/reports/`) in an `ACTION_SEND` chooser with `FLAG_GRANT_READ_URI_PERMISSION`.
 The plugin refuses any file that is not directly inside `cache/reports/`. The reports stay in `files/reports` after sharing.
-Tests: `reports.rs` (list order and sizes, name validation, the zip's entries, deleting earlier zips).
+Tests: `reports/tests/` (list order and sizes, name validation, the zip's entries, deleting earlier zips, a zip that fails half way).
 
 ### Android: rollback and logs
 
 Both are official launcher features (Configure menu and Settings) and work on Android, but neither can be the desktop's
 (there is no game folder to swap and no logs folder to open).
 
-**Rollback = the previous set of the team's packs** (`rollback_packs`, `android_content.rs`). The engine is inside the APK, so
+**Rollback = the previous set of the team's packs** (`rollback_packs`, `platform/android/packs.rs` over `android_content/`). The engine is inside the APK, so
 what changes between versions on a phone is the team's packs; the content read from the player's disc is not part of it. When
 `update_packs` writes new packs, `DirectStorage::write(Area::Packs)` first copies the set in place into `files/packs.previous.new`
 (hard links, a copy where the file system refuses them: a pack file is only ever replaced by a rename, never written in place)
@@ -828,13 +831,13 @@ one appears (`packs_update_needed`). `status.has_previous` is true when a usable
 entry and Settings › Updates block (button, text, confirmation dialog) work with Android texts (`android.rollback*`,
 `cfg.rollbackPacks`); with none kept the block says "No previous version is kept yet.".
 
-**Logs = share them** (`share_logs`, `reports.rs`). There is no folder to open, so the same entry reads «Share logs»
+**Logs = share them** (`share_logs`, `platform/android/sharing.rs`). There is no folder to open, so the same entry reads «Share logs»
 (`cfg.logsShare`) in the Configure menu and in Settings › Advanced: it zips the files directly inside the logs folder
 (`launcher.log`, `launcher.old.log`, the game's output; entries `logs/<file>`) into `<cache>/reports/dwe-logs.<unix ms>.zip`, using the
 same share folder as the bug reports (old zips go as above) and the same `shareFile` call; the FileProvider
 and the plugin are unchanged (`file_paths.xml` still exposes only `cache/reports/`). No file gives `no-logs`. The logs never hold
-the beta key or a token (`log::redact`). Tests: `reports.rs` (the zip's entries, unique names, the 10-minute retention, no logs) and
-`android_content.rs` (previous set kept and replaced, rollback swap and undo, interruption, records).
+the beta key or a token (`log::redact`). Tests: `reports/tests/` (the zip's entries, unique names, the 10-minute retention, no logs) and
+`android_content/tests/` (previous set kept and replaced, rollback swap and undo, interruption, records).
 
 ### Android: graphics preset and automatic start
 
@@ -854,9 +857,12 @@ label. Options weighed:
 | **An off-screen OpenGL ES context in the Kotlin plugin (`GamePlugin.kt`, `gpuInfo`) and `GL_RENDERER`** | **Chosen.** No new dependency, no permission, no game process, a few milliseconds; the driver reports the same name for GLES and Vulkan (on the Pixel Fold, `Mali-G710`). The 1×1 pbuffer context is made and dropped at once; the shared EGL display is not terminated (the WebView uses it). |
 
 `gpuInfo` also returns `GL_VENDOR`, the screen the window is on now (pixels, density, smallest width in dp, refresh rate) and
-whether the phone has a hinge sensor (`android.hardware.sensor.hinge_angle`, a foldable). `graphics_preset.rs` turns it into the
+whether the phone has a hinge sensor (`android.hardware.sensor.hinge_angle`, a foldable). `src-tauri/src/graphics_preset/` turns it into the
 **family** (`mali`, `adreno`, `other`, `unknown`), the model and the **screen kind**: `inner` (a foldable open, smallest width
-≥ 600 dp), `outer` (a foldable closed), `phone` and `tablet`. The Graphics row of Settings › General › Computer requirements
+≥ 600 dp, where Android starts calling a screen a tablet's), `outer` (a foldable closed), `phone` and `tablet`. The family comes
+from `GL_RENDERER` and `GL_VENDOR` together: `mali` or `immortalis` is `mali`, `adreno` or `qualcomm` is `adreno`, no name at all
+is `unknown`, anything else `other`. The model is `GL_RENDERER` without the `(TM)` some drivers add. For the Graphics row the
+family becomes the Vulkan vendor id (`0x13b5` ARM, `0x5143` Qualcomm, 0 otherwise), so the maker reads as on a computer. The Graphics row of Settings › General › Computer requirements
 shows `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` answers it in `graphics.gpu` and, more fully, in `phone`.
 
 **The preset.** The game has **no resolution or render-scale option**: what it reads in `settings.yaml` and the launcher can
@@ -873,8 +879,10 @@ set is its graphics options (`apps/game/src/graphics_options.hpp`), `hd_scenery`
 | `fps_limit` | 0 (none) | 60 | 30 |
 | `low_power` | off | off | on |
 
-*High* is the game's own defaults. The selection (`graphics_preset::choose`) is deliberately small, because the only evidence is
-one phone:
+*High* is the game's own defaults. The three option sets are constants (`graphics_preset/constants.rs`) and every key the
+launcher may write into the game's `settings.yaml` (these nine plus `launcher_auto_start` and `launcher_download_on_notice`)
+is named once in `game_settings::keys`. The selection (`graphics_preset::choose`, one match keyed by *verified GPU*, *GPU named*
+and *bigger screen than 2208×1840*) is deliberately small, because the only evidence is one phone:
 
 - **Evidence.** The game has been run and played on one GPU, the Mali-G710 of the Pixel Fold (Tensor G2), at its inner screen
   (2208×1840) with everything on, which is *High*. Nothing else was measured: no frame times, no other GPU.
@@ -883,18 +891,22 @@ one phone:
 - Any other GPU (another Mali, an Adreno, anything else, or none named) → *Balanced*, **provisional**; *Light* when the screen
   has more pixels than 2208×1840, since the sharpness options cost more the more pixels they cover. These are cautious guesses,
   not results, and the page says so ("Provisional: …") next to the choice. No performance is claimed for them.
+- The page words the reason it gets with the suggestion: `verified-gpu`, `verified-gpu-big-screen`, `untested-gpu`,
+  `untested-gpu-big-screen` or `unknown-gpu` (no GPU name, whatever the screen).
 
 **When it is written.** The launcher reads the phone when it opens (`check_system`) and again right before Play, and writes the
 preset into the game's `settings.yaml` (the data folder's, the game's own `files/`) only when `graphics_preset::needs_write`
 says so: the first run, another GPU or screen in "auto" (the fingerprint is family, model, Vulkan version, screen kind and size,
 whatever the orientation), or another choice of the player. Anything the player changes inside the game afterwards stays until
-one of those happens. The merge keeps every other line of the file (`merge_settings`); the first time, the file is copied to
-`settings.yaml.launcher-backup`. It is never written while the game runs (the game saves that file). The choice
-(`graphics_mode`: `auto`, `high`, `balanced`, `light`) and what was last written (`graphics_applied`) live in the launcher's
+one of those happens. The merge keeps every other line of the file (`game_settings::merge_settings`): the game's file is flat
+(`key: value`), so it is not parsed as YAML; a key counts only at the start of a line (an indented one belongs to another key), a
+key already there is replaced in place, the others are added at the end, and a file with CRLF line ends keeps them. Writing the
+same values twice changes nothing. The first time, the file is copied to `settings.yaml.launcher-backup`. It is never written while the game runs (the game saves that file). The choice
+(`graphics_mode`: `auto`, `high`, `balanced`, `light`, read with the same serde names the page sends) and what was last written (`graphics_applied`) live in the launcher's
 `settings.json`. Settings › General › Graphics quality changes the mode (`set_graphics_mode`); "Back to automatic" returns to
 the phone's choice and writes it at once.
 
-**Automatic start** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart.js`; Settings › Updates ›
+**Automatic start** (`src-tauri/src/autostart/`, `commands::auto_start`, `ui/js/autostart/`; Settings › Updates ›
 "Automatic start", off until the player turns it on, as `UserSettings::launcherAutoStart` of the game's earlier launcher, which
 the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `launcher_download_on_notice`). When the app opens:
 
@@ -902,7 +914,9 @@ the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `laun
    running, no task is running, it has not already run in this process (once per opening of the app), and the page was **not**
    opened by the game handing the player back (`RestartActivity` brings the launcher forward with
    `FLAG_ACTIVITY_REORDER_TO_FRONT`, which `GamePlugin.openedByGame` reads): the player is never sent straight back into the game
-   they just left.
+   they just left. The checks are one ordered table and the first that applies is the reason the page shows, in this order:
+   off, already ran, returned from the game, game running, busy, no content (so with the switch off the page names the switch).
+   A run and a return from the game both count as having run (`Plan::marks_ran`): the launcher stays until the app opens again.
 2. A full-screen page shows the three steps (search, download, enter the game) and a **Cancel and open the launcher** button of
    48 px, focused, which also answers Esc and the controller's B.
    The screen stays up at least 2.5 s (`MIN_SCREEN`) before *Enter*, so a fast or failed search still leaves time to read it and to
@@ -915,6 +929,11 @@ the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `laun
    case today), a timeout or a failed download all end in entering the game with the packs it already has. Only Cancel stops it,
    and it leaves the player in the launcher; a download that was cancelled is stopped by its own cancel flag, never dropped in
    the middle of writing the game's packs.
+5. The steps are a small state machine (`autostart/machine.rs`): `Step::next(event)` gives the next step, or none to stop at the
+   launcher, plus a note for the log. *Search* goes to *Download* only for newer packs and to *Enter* for up to date, no answer
+   or a timeout; *Download* goes to *Enter* when done or failed and stops when cancelled; a Cancel at any step stops. The times
+   (`SEARCH_TIMEOUT` 10 s, `MIN_SCREEN` 2.5 s, and the 100 ms `CANCEL_POLL` at which a step that only reads checks for Cancel) are
+   in `autostart/constants.rs`.
 
 **Download when notified** (default on): when the launcher is open and `check_packs` finds newer packs, it downloads them by
 itself unless the game is running or a task is (`autostart::download_on_notice`); off, the news panel offers a Download
@@ -933,3 +952,78 @@ screen, a tablet), so those presets stay provisional; the Cancel button on a rea
 tapped); a search that really takes time; a real pack download (`no-android-pack` today); the return from the game
 (`openedByGame`) beyond the log line `launcher intent flags 0x10000000` of a plain launch; light theme and controller focus on
 the device.
+
+## Backend modules
+
+The Rust side (`apps/launcher/src-tauri/src/`) keeps one folder per feature: `mod.rs` only declares and re-exports,
+`types.rs` and `constants.rs` hold the data, and the tests sit beside the code (`tests.rs` or `tests/` with a
+`test_support.rs`). Everything that touches the disc, the network or other programs is a command; the page only shows state
+and asks for them.
+
+**Commands and platforms.** `commands/` has one file per feature (`status`, `install`, `updates`, `launcher_update`, `play`,
+`requirements`, `settings`, `packs`, `phone_graphics`, `autostart`, `reports`, `tasks`) and `types.rs` with what they answer
+(`Status`, `UpdateInfo`, `Requirements`, `PacksInfo`, `PhoneGraphics`...). A command is a thin adapter: it calls
+`platform::current()` and builds the answer. `platform/` is a strategy chosen at build time: `DesktopPlatform` (Windows, Linux,
+macOS) or `AndroidPlatform`, each implementing small traits (`Install`, `Play`, `AutoStart`, `GamePackage`, `LauncherUpdate`,
+`TeamPacks`, `PhoneGraphicsPreset`, `Sharing`, `Startup`). A feature that exists on one platform only has a default body that
+answers `unsupported` with the feature's detail (`failure::Feature`: `android` for the game package, `launcher update`,
+`packs`, `graphics`, `reports`, `logs`), so the other platform simply does not override it. `Play` lists the checks made before
+a start (`PLAY_CHECKS`: running, busy, game, content, space); `commands/play.rs` walks that list for both. Android's automatic
+start is a loop over `autostart::Step` that asks the state machine for the next step after each event.
+
+| Module | What it holds |
+|---|---|
+| `state/` | `AppState` (settings, busy flag, cancel flag, kept release, beta key, add-on runtime, kept GPU check) and its helpers: `begin()` (one task at a time), `change_settings`, `require_space`, the release lookups and the build's signing key. |
+| `failure/` | `Failure` (`code: detail`), every code the page knows (`code.rs`), the named details (`detail.rs`) and `Feature`. |
+| `settings/` | `settings.json`: the model, its lenient reading (an unknown key is kept, a wrong value falls back), the Android group (`AndroidSettings`, flattened so the file keeps its old keys), languages, launch options and the data folder. |
+| `content.rs` | The player's content: `dwx identify`, `dwx extract --progress` into `<data>/content.partial`, `dwx cook-pak` into `base.pak`, then the packs move into `<data>/content` with an `install.yaml` record, as the game's own first-run screen does. `convert()` cooks the loose base folder of an older install without reading the disc again (ADR 0017). |
+| `disc.rs` | What the player picks: a disc image `dwx` reads (`.cue` with its `.bin`, `.bin`, `.iso`), an archive holding one (`.zip`, `.7z`, unpacked first), or a format `dwx` does not read, which is named. |
+| `store.rs` | The installed game: each version in `<data>/game/versions/<version>/` and `state.json` naming the current and the previous one; an update replaces the state file in one rename, so the game is always the old or the new one. |
+| `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | The releases through the beta gateway (the key only ever goes to the gateway: `reqwest` drops it on a redirect to another host), `game-manifest.json`, the download, checked by size, SHA-256 and minisign signature (the Tauri updater's key format, so one key signs the launcher and the game) before anything is unpacked. |
+| `auto_update.rs`, `beta_key.rs` | What the launcher does by itself when a check finds something (never while the game or another task runs) and the last check's result; the beta key (environment, built in, or an older launcher's keyring entry, removed once), never logged or sent to the page. |
+| `launch.rs`, `graphics_step.rs`, `diagnosis.rs`, `system_check/` | Starting `dwe-game` with its output in `<data>/logs/game.log`; the graphics step an early failure moves down; the game's graphics diagnosis as the page's steps; free space, the GPU probe and the makers' driver pages. |
+| `android/`, `android_content/` | The Kotlin plugin bridge (only built for Android: environment, picked documents, device, share sheet, starting the game's Activity) and the game's storage (`DirectStorage`, journaled moves, packs rollback). |
+| `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | The phone's preset, the keys of the game's `settings.yaml`, the automatic start's rules and state machine, and the capability table. |
+| `reports/` | The game's bug reports and the launcher's logs zipped for the share sheet (`cache/reports/`, kept 10 minutes). |
+| `addons/`, `addon_commands.rs` | Community add-ons (docs/guides/launcher-addons.md): `addon.json`, safe unpacking, storage, `net.fetch` only to declared hosts, the `dweaddon` scheme with a strict CSP and the versioned bridge. Add-ons never reach a command: their iframes are sandboxed on another origin. |
+| `custom_images/`, `image_commands.rs`, `pak.rs` | The player's own images (docs/guides/custom-images.md) and the one-file `.pak` reader the background uses. |
+| `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | The launcher's log (never a token), the built-in links (`DWE_LAUNCHER_LINKS`), the events sent to the page, the folder names and `blocking()`, which runs disk work off the async runtime. |
+
+## Page modules
+
+The page (`apps/launcher/ui/`) is plain ES modules with no bundler, one folder per feature. Each folder keeps its constants in
+`constants.js`, apart from state and logic. `ui/js/app.js` is only the entry: it registers the built-in slot items, mounts the
+slots, wires the controls, starts the input and the backend listeners, then runs `boot-sequence.js` (status, requirements,
+automatic start, add-ons, loose content, then the update and pack checks).
+
+| Folder or file | What it holds |
+|---|---|
+| `contract/` | The names shared with the Rust side: `FAILURE` (every code of `failure/code.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` and `CAPABILITY`. One entry per line, so a new backend code is a one-line diff. |
+| `platform/` | `can(name)` over `status.capabilities`, `isAndroid()`, and the facade helpers `byCapability(cap, {on, off})`, `byDevice({android, other})` and `ifCan(cap, build)`. Code that differs per platform picks a table entry instead of branching (for example `ROLLBACK` in `rollback/`, `LOGS` in `logs/`, `UPDATES` in Settings). |
+| `state/` | The page's single `state` object and the selectors that read it (`isBusy`, `isReady`, `discNeeded`, `slotContext`...). `slotContext()` is the public copy a slot item paints from: never the disc path or anything secret. |
+| `rules.js` | `firstMatch(rules, ...args)`: the chain of responsibility behind every rule table (`{when, build}` or `{when, run}`, first match wins, `always` closes the chain). |
+| `redraw.js` | `redraw()`, a mediator so features can ask for a full redraw without importing the views. |
+| `controls.js`, `dom.js` | Shared building blocks (`button`, `row`, `chip`, `switchRow`, `labeledRow`, `statusLine`, `pathLine`; `el`, `add`, `reconcile`, `toast`, `ask`, `topDialog`). `reconcile` keeps one child per key and never moves an existing one, so an add-on's iframe is not reloaded. |
+| `messages/` | The message dialog and the failure tables: `onCode(code, run)`, `otherwise(run)`, `handleFailure(rules, failure)` and `showFailureUnless(...codes)`. |
+| `status/` | `refresh()` and `settingCall()`, which saves a setting and redraws. |
+| `tasks/` | Disc install and re-read, loose content conversion, `play` and `runTask` with its failure table. |
+| `updates/`, `packs/`, `reports/`, `rollback/`, `logs/` | One feature each; the last-check line and the packs line are rule tables. |
+| `requirements/` | The system check, the GPU texts, the driver buttons, the advice block (overlays, fixes) and `REQUIREMENT_NOTICES`, the requirement part of the home notice chain. |
+| `game-exit/` | `exitText(exit)`: a rule table for the message after the game ends (advice, next step, graphics start, device lost, Windows hang, crash code). |
+| `autostart/` | Android's automatic start: the overlay, the run and the remembered flag. The flag's storage key is defined once, as `data-storage-key` on `#autostart` in `index.html`; `boot.js` reads it before the modules load so the overlay shows on the first frame. |
+| `input/` | `mode.js` (touch, pointer or pad, mirrored on `<html data-input>`), `keyboard.js`, `spatial-nav.js` (nearest control in a direction: forward distance plus 3x the sideways one, at least 2 px ahead; scrolls 140 px when nothing is further), `gamepad.js` (polling with a 0.55 dead zone, first repeat 380 ms, then 130 ms), `pad-actions.js` (the `PRESS` table: A, B, LB/RB, Y, X and the directions), `touch-hold.js` (a 500 ms hold shows an icon's label for 2.2 s) and `hints.js`. |
+| `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, the disc) and `render-all.js`. |
+| `settings/sections/` | One file per Settings card (`{id, tab, order, title, fill, available?}`); `index.js` registers them in order. `settings.js` owns the dialog, the tab list and its keys. |
+| `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on manager, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
+
+The styles are split the same way and linked from `index.html` in the cascade order the old single sheet had:
+`css/base.css` (the fonts, the theme tokens for dark and light, the root size that scales with the window), `css/layout.css`
+(backdrop, sidebar, tooltips, the stage and its pills), `css/components/*.css` (one file per part of the page),
+`css/layout-compact.css` (short and narrow windows) and `css/platform-touch.css` (touch targets, the folded and portrait
+phone layouts and the automatic start screen) last. The text font is the game's Noto Sans, copied from the game pack at build
+time (Latin and Cyrillic); Chinese, Korean and Japanese use the system's CJK fonts (`--cjk-fonts`, chosen per `lang`), so
+nothing is downloaded. Components use only the tokens.
+
+The notice above the main button, the main button, the pills, the task texts, the drop targets and the exit message are
+tables walked by `firstMatch`, so a new case is one entry. Release notes are rendered as DOM (`notes.js`), never parsed as
+HTML. The add-on frames are posted to with target `"*"` because their origin is opaque; nothing secret is ever sent.

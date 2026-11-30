@@ -1,7 +1,3 @@
-// The launcher's texts in Russian: the same keys as en.js (same nesting, same {placeholders}); any
-// key left out shows in English. The terms follow docs/guides/ru-glossary.md. Russian needs three
-// plural forms and the launcher has none, so counts go after a colon («Карт: {count}»).
-// Check with: node apps/launcher/tools/i18n_check.mjs ru
 export default {
   nav: { label: "Навигация", home: "Главная", games: "Игры", images: "Изображения", addons: "Дополнения", settings: "Настройки", about: "О лаунчере", addonsGroup: "Установленные дополнения" },
   heroEyebrow: "dwe · Лаунчер",

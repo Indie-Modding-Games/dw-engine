@@ -1,20 +1,3 @@
-//! The closed beta's key: the one key the beta gateway (apps/beta-gateway) asks for before it shows
-//! a release. It opens the releases only, never the repository.
-//!
-//! The release build carries it: release.yml sets DWE_LAUNCHER_BETA_KEY from the DWE_BETA_KEY
-//! secret, so a tester never types it. It is a light barrier, not a secret: the launcher is handed
-//! out, and anyone who has it can read the key out of the program.
-//!
-//! The key a run sends, first found wins:
-//!   1. DWE_LAUNCHER_BETA_KEY in the environment (development and tests);
-//!   2. the key built in;
-//!   3. only in a hand build without one: the key an older launcher saved in the system keyring
-//!      (service "dwe-launcher", account "beta-key").
-//!
-//! A launcher with a key built in removes that keyring entry once (remove_stored).
-//!
-//! The key is never logged, never shown and never sent to the page: no type here prints it.
-
 use crate::failure::{code, Failure, Result};
 
 /// The key for one run, and the one a build carries (read when it is compiled).
@@ -209,15 +192,23 @@ mod tests {
         remove_stored(store.as_ref());
     }
 
+    fn page_sources(folder: &std::path::Path) -> String {
+        let mut entries: Vec<_> = std::fs::read_dir(folder).unwrap().flatten().map(|e| e.path()).collect();
+        entries.sort();
+        entries
+            .iter()
+            .filter(|path| !path.ends_with("i18n"))
+            .map(|path| match path.extension().and_then(|e| e.to_str()) {
+                _ if path.is_dir() => page_sources(path),
+                Some("html" | "js") => std::fs::read_to_string(path).unwrap(),
+                _ => String::new(),
+            })
+            .collect()
+    }
+
     #[test]
     fn the_page_never_asks_for_the_key_and_tells_an_old_launcher_to_update() {
-        let page = [
-            include_str!("../../ui/index.html"),
-            include_str!("../../ui/js/app.js"),
-            include_str!("../../ui/js/api.js"),
-            include_str!("../../ui/js/settings.js"),
-        ]
-        .concat();
+        let page = page_sources(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui"));
         for prompt in ["save_token", "clear_token", "saveToken", "tokenInput", "\"password\"", "\"account\""] {
             assert!(!page.contains(prompt), "the page still has {prompt}");
         }
