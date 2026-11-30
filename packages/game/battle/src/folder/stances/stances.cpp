@@ -17,14 +17,30 @@ namespace {
 constexpr std::int32_t Hundred = 100;
 // Distance keeps the fighter between this share of its preferred distance (squared) and all of it.
 constexpr std::int64_t DistanceBandPercent = 80;
-// Guard keeps within twice the contact reach of the ally it protects (four times squared).
-constexpr std::int64_t GuardReachSquaredTimes = 4;
 
 // The squared distance at which `move` reaches `target` from `id`.
 std::int64_t reachOf(const BattleContext& context, FighterId id, FighterId target,
                      const BattleMove& move) {
   const std::int64_t contact = contactRangeSquared(context, id, target);
   return move.range == MoveRange::Melee ? contact : move.distanceSquared + contact;
+}
+
+// The foe a guard covers its ward from: the nearest one aiming at the ward, else its nearest foe.
+std::optional<FighterId> threatTo(const BattleContext& context, FighterId ward) {
+  const Point at = context.fighter(ward).position;
+  std::optional<FighterId> threat;
+  std::int64_t nearest = 0;
+  for (FighterId other = 0; other < context.state->fighters.size(); ++other) {
+    if (!validFoe(context, ward, other) || context.fighter(other).target != ward) {
+      continue;
+    }
+    const std::int64_t away = distanceSquared(at, context.fighter(other).position);
+    if (!threat || away < nearest) {
+      threat = other;
+      nearest = away;
+    }
+  }
+  return threat ? threat : nearestFoe(context, ward);
 }
 
 } // namespace
@@ -82,10 +98,20 @@ void moveByStance(BattleContext& context, FighterId id) {
         nearest = away;
       }
     }
-    if (ward && nearest > contactRangeSquared(context, id, *ward) * GuardReachSquaredTimes) {
-      walkToward(context, id, context.fighter(*ward).position);
-    } else {
+    const std::optional<FighterId> threat = ward ? threatTo(context, *ward) : std::nullopt;
+    if (!threat) {
       face(context, id, target);
+      return;
+    }
+    const auto cover =
+        static_cast<std::int32_t>(integerSqrt(contactRangeSquared(context, id, *ward)));
+    const Point post =
+        bodyPointToward(context.fighter(*ward).position, context.fighter(*threat).position, cover);
+    const std::int64_t radius = self.combatant.radius;
+    if (distanceSquared(self.position, post) > radius * radius) {
+      walkToward(context, id, post);
+    } else {
+      face(context, id, *threat);
     }
     return;
   }
