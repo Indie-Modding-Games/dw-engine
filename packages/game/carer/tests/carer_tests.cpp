@@ -98,7 +98,7 @@ TEST_CASE("poop_care rules refuse bad values") {
   CHECK_FALSE(parsed(replaced(text, "gifts: [rare_item]", "gifts: [money]")));
   CHECK_FALSE(parsed(replaced(text, "praise_percent: 25", "praise_percent: 150")));
   CHECK_FALSE(parsed(replaced(text, "{days: 7,", "{days: 2,")));
-  CHECK_FALSE(parsed(replaced(text, "tidy_days: 3}", "tidy_days: 3, extra: 1}")));
+  CHECK_FALSE(parsed(replaced(text, "clean_city: 10}", "clean_city: 10, extra: 1}")));
   CHECK_FALSE(parsed(replaced(text, ", maps: [twna, twnb, room]}", "}")));
 }
 
@@ -260,16 +260,25 @@ TEST_CASE("Buen vecino comes from another player's partner's pile") {
   CHECK(has(scoop(record, rules, "m", 1, 0, Now, false).achievements, achievement::GoodNeighbour));
 }
 
-TEST_CASE("Ciudad limpia needs every File City bin") {
+TEST_CASE("Ciudad limpia takes ten bags emptied into File City bins") {
   const CarerRules rules = packRules();
+  CHECK(rules.achievements.cleanCity == 10);
   CarerRecord record = newRecord(1);
-  for (std::size_t bin = 0; bin < CityBins.size(); ++bin) {
+  for (std::int32_t bag = 1; bag < rules.achievements.cleanCity; ++bag) {
     fillBag(record, rules, 1);
-    const Outcome outcome = throwAway(record, rules, CityBins[bin], CityBins);
-    CHECK(has(outcome.achievements, achievement::CleanCity) == (bin + 1 == CityBins.size()));
+    CHECK(throwAway(record, rules, CityBins[static_cast<std::size_t>(bag) % CityBins.size()],
+                    CityBins)
+              .achievements.empty());
+    fillBag(record, rules, 1);
+    CHECK(throwAway(record, rules, "trop02_toilet", CityBins).achievements.empty());
   }
+  CHECK(throwAway(record, rules, CityBins.front(), CityBins).achievements.empty());
+  CHECK(record.cityThrows == rules.achievements.cleanCity - 1);
   fillBag(record, rules, 1);
-  CHECK(throwAway(record, rules, "trop02_toilet", CityBins).achievements.empty());
+  CHECK(has(throwAway(record, rules, CityBins.front(), CityBins).achievements,
+            achievement::CleanCity));
+  fillBag(record, rules, 1);
+  CHECK(throwAway(record, rules, CityBins.front(), CityBins).achievements.empty());
 }
 
 TEST_CASE("Día impecable, the streak prizes and Digimon pulcro come from clean days") {

@@ -28,25 +28,27 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - **Scoop**: next to a pile the action key shows «Scoop up» (the player crouches on the pickup clip). With the bag full:
   «The bag is full: find a bin».
 - **Throw**: next to a bin with something in the bag, «Throw away» empties it.
+- The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
+  co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
-  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes; each
-  sits on a free cell with free cells around it, near the area's toilet.
+  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes. The rule
+  is one bin per public toilet, right beside it: the bag goes where the partner goes. Each one stands against the
+  toilet's wall, on a free cell that blocks no path or door, with its label toward the camera; never two on one screen
+  and never out of the camera's reach. Areas without a toilet have no bin, and File City has only the one by its
+  toilet, on every growth stage.
 
-| Bin | Maps | Position (x, z) | City |
-|---|---|---|---|
-| `city_plaza` | File City, every stage (`twna01`..`twna13`) | −350, −3050 | yes |
-| `city_jijimon` | File City, every stage | 250, −1750 (by Jijimon's door) | yes |
-| `city_toilet` | File City, every stage | −2450, −2550 (by the toilet) | yes |
-| `native_forest` | `mayo01` | 150, −2450 | |
-| `tropical_jungle` | `trop02` | −850, 650 | |
-| `mt_panorama` | `miha04a`, `miha04b` | −1950, −50 | |
-| `great_canyon` | `gcan09` | −750, −1350 | |
-| `grey_lord_mansion` | `yaka15` | −750, 250 | |
-| `gear_savanna` | `gias08` | −2450, −1450 | |
-| `ancient_dino` | `koda00` | −150, 150 | |
-| `freezeland` | `frzl03` | 2950, −2850 | |
-| `geko_swamp` | `stic02` | 250, 1750 | |
-| `green_gym` | `trai00` | −450, −3450 | |
+| Bin | Maps | Position (x, z) | Why there | City |
+|---|---|---|---|---|
+| `city_toilet` | File City, every stage (`twna01`..`twna13`) | −1750, −1850 | Against the right pillar of the town's public toilet, facing the plaza | yes |
+| `native_forest` | `mayo01` | 350, −1350 | Against the toilet hut's right pillar, at the edge of the bushes | |
+| `tropical_jungle` | `trop02` | −1050, 1050 | Against the right wall of the toilet booth, by its front corner | |
+| `mt_panorama` | `miha04a`, `miha04b` | −2650, −550 | Against the right edge of the toilet's deck, clear of the clock in the corner | |
+| `great_canyon` | `gcan09` | −1450, −650 | Against the cliff between the toilet door and the right crate | |
+| `grey_lord_mansion` | `yaka15` | 250, 850 | Against the back wall between the toilet's door and the barrel | |
+| `gear_savanna` | `gias08` | −750, −450 | Beside the «Public poo» building, against the striped fence | |
+| `ancient_dino` | `koda00` | 850, 150 | Against the outhouse trunk, on the side of the path out | |
+| `freezeland` | `frzl03` | 2850, −2250 | Against the front corner of the snowed toilet booth | |
+| `geko_swamp` | `stic02` | 250, 1750 | Against the right wall of the toilet shack | |
 
 A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
 
@@ -61,7 +63,8 @@ A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
 | Each of the partner's piles still on the ground when a game day ends | −5 (at most −20 a day) |
 
 The score never goes below 0. The levels: Novice 0, Apprentice 100, Carer 300, Expert 700, Master carer 1500. The bar
-is on the partner page (status) and shows for a few seconds in the HUD when points change.
+is on the partner page (status), in a box under the page's panel, and shows for a few seconds in the HUD when points
+change. Leaving the game for the title or the lobby takes the cleanup's HUD with it.
 
 Each level's prize comes once (the save keeps the last level claimed), and the partner gets +5 happiness (never
 discipline or stats, so no evolution is bought with it):
@@ -97,7 +100,7 @@ the 9 languages (`poop_care.praise.<level>.<n>`, with the resident's species as 
 | Sweeper | Scoop 50 piles |
 | Cleanup Hero | Scoop 100 piles |
 | Full Bag | Empty a full bag at once |
-| Clean City | Use every File City bin |
+| Clean City | Empty the bag into the File City bin 10 times |
 | Spotless Day | End a whole game day with none of the partner's piles on the ground |
 | Good Neighbour | Scoop another player's pile (co-op) |
 | Tidy Digimon (partner) | 3 spotless days in a row in this life |
@@ -109,7 +112,8 @@ each unlock; the list screen opens from the partner page's status with the next-
 ## Save and co-op
 
 - The save keeps a `poop_care` section (score, bag, piles scooped, the kit, the last level claimed, the streak, the
-  bins used, the achievements and the legacy). A save from before it starts at 0, with no format change.
+  bins used, the bags emptied in File City, the achievements and the legacy). A save from before it starts at 0, with no
+  format change.
 - Co-op: the host decides each scoop, as with a partner eating a pile (protocol 17, `PileAction::Scoop`), so two players
   never take one pile; each player keeps their own score, bag and achievements. The crouch shows through the existing
   animation replication.

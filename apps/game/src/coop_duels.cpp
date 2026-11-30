@@ -154,7 +154,8 @@ void CoopDuels::press(const input::InputState& input, const PlaySession& play) {
 
 void CoopDuels::openMenu(const PlaySession& play) {
   if (!party_ || party_->state() || party_->asking() || !play.fieldRunning() ||
-      ui_->capturesInput() || localBlock(play) != coop::DuelBlock::None) {
+      play.fieldTookConfirm() || ui_->capturesInput() ||
+      localBlock(play) != coop::DuelBlock::None) {
     return;
   }
   menuWith_ = nearest(play);

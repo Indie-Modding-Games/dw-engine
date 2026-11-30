@@ -226,7 +226,7 @@ una función pequeña, así que puede cambiar sin tocar el resto.
 | Descuento por cerebro | Folder quita el descuento de MP por cerebro del original: en el diseño la INT solo procesa (§6.5), y un descuento le daría un segundo papel. Un partner enfermo o herido sigue pagando el recargo del original: es su condición, no una estadística. |
 | Bonus de bloqueo por distancia | La probabilidad de cobertura gana `cover_near_bonus_percent` puntos a quemarropa, bajando en línea recta hasta `cover_far_bonus_percent` a `cover_far_pixels` (provisional 10 → 0 en 800 px), medido desde donde se lanzó el ataque. Sigue la propuesta del diseño (cuanto más cerca, más fácil bloquear); dirección y tamaño son datos, así que el balance puede invertirlo sin código. Guardia sigue cubriendo siempre. |
 | Rango de estadísticas | Las estadísticas llegan hasta 999; las fórmulas las normalizan a 1000 (§6.3). |
-| Confusión, aturdimiento, aplastamiento | Los estados alterados siguen anulando las órdenes mientras duran: son efectos, no elecciones de la IA. |
+| Confusión, aturdimiento, aplastamiento | Los estados alterados siguen anulando las órdenes mientras duran: son efectos, no elecciones de la IA. Un compañero aturdido rechaza una orden nueva como se avisa una inválida: «Inválida» con «Aturdido: no obedece», que la tira de técnicas también enseña mientras dura (#444). |
 
 ## Plan
 

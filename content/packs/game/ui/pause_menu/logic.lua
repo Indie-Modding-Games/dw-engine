@@ -2134,7 +2134,8 @@ local function draw_date_words(document)
   document:get("title-date"):set_class("date-units", units)
 end
 
--- The field menu's entries, whose words are squeezed into the room between their neighbours.
+-- The field menu's entries, whose words are squeezed into the room between their neighbours. A word
+-- wider than its box runs on from the box's left edge, so it is squeezed from there and fills it.
 local field_entries =
   { "open-items", "open-partner", "open-player", "praise", "scold", "sleep", "fish" }
 
@@ -2152,7 +2153,7 @@ local function refresh(document)
   local original = original_menu()
   document:get("panel"):set_class("use-menu-art", (ui.setting("language") or "en") == "en")
   for _, id in ipairs(field_entries) do
-    fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") }, nil, "50% 50%")
+    fit_text.fit(document:get(id .. "-label"), { document:get(id .. "-text") })
   end
   document:get("sleep"):set_class("unavailable", not can_sleep())
   document:get("panel"):set_class("has-fishing", original and fishing() ~= 0)

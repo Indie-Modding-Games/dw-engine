@@ -2407,3 +2407,10 @@ body.layout-pages-compact #scrim.battle-bag #bag-description { position: relativ
 #throw-hint .key {
 	margin-right: 6dp;
 }
+
+/* The carer's level in the thin strip under the panel. */
+#status-carer {
+	bottom: 2dp;
+	padding: 2dp 12dp;
+	font-size: 14dp;
+}

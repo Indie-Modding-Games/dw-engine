@@ -51,6 +51,7 @@ enum class OrderProblem : std::uint8_t {
   TargetGone,
   Unreachable,
   ByTrainer,
+  Stunned,
 };
 
 // How long the HUD tells an order's ending: 5 seconds of battle frames.

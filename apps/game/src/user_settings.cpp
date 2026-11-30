@@ -91,6 +91,7 @@ constexpr std::string_view CoopDifficultyKey = "coop_difficulty";
 constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
 constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
+constexpr std::string_view CoopSeatKey = "coop_seat";
 constexpr std::string_view CoopRoamKey = "coop_roam";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
 constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
@@ -277,6 +278,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* icon = tree->find(OnlineIconKey)) {
       settings.onlineIcon = reader.text(*icon);
+    }
+    if (const core::YamlNode* seat = tree->find(CoopSeatKey)) {
+      settings.coopSeat = reader.text(*seat);
     }
     if (const core::YamlNode* wins = tree->find(OnlineWinsKey)) {
       settings.onlineWins = reader.integer<int>(*wins);
@@ -536,6 +540,9 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   }
   if (settings.onlineIcon) {
     root.set(std::string{OnlineIconKey}, core::YamlNode::scalar(*settings.onlineIcon));
+  }
+  if (settings.coopSeat) {
+    root.set(std::string{CoopSeatKey}, core::YamlNode::scalar(*settings.coopSeat));
   }
   if (settings.onlineWins) {
     root.set(std::string{OnlineWinsKey},
