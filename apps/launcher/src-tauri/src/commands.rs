@@ -345,7 +345,7 @@ async fn look_for_updates(app: &AppHandle, state: &AppState) -> Result<UpdateInf
     let game = GameStore::new(&data).current();
     let current = launcher_version(app);
     let mut launcher_update = None;
-    if let Some(asset) = release.launcher_manifest() {
+    if let Some(asset) = release.launcher_manifest().filter(|_| cfg!(not(target_os = "android"))) {
         if let Ok(text) = client(state)?.fetch_text(asset).await {
             launcher_update = serde_json::from_str::<serde_json::Value>(&text)
                 .ok()
@@ -353,10 +353,8 @@ async fn look_for_updates(app: &AppHandle, state: &AppState) -> Result<UpdateInf
                 .filter(|v| manifest::is_newer(v, Some(&current)));
         }
     }
-    let game_update = updates::is_update(&release, game.as_ref());
     // The APK carries the launcher and its dwx: there is nothing to download on Android.
-    #[cfg(target_os = "android")]
-    let (game_update, launcher_update) = (false, None::<String>);
+    let game_update = cfg!(not(target_os = "android")) && updates::is_update(&release, game.as_ref());
     log_line!(
         "release {} ({} channel): game {} (update: {game_update}), launcher {launcher_update:?}",
         release.tag,
