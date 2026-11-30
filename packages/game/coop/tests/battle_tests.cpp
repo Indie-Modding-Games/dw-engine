@@ -1146,20 +1146,20 @@ TEST_CASE("a map lead's battle shows its partner as that lead's to the others") 
   constexpr PlayerId lead = 2;
   LeadBattleMessage begin = BattleBegin{.battle = 1,
                                         .starter = HostPlayerId,
-                                        .mapId = {},
-                                        .enemyNpcs = {},
-                                        .species = {},
+                                        .mapId = "cave",
+                                        .enemyNpcs = {4},
+                                        .species = {"Kunemon"},
                                         .allies = {3, HostPlayerId}};
   swapBattlePlayers(begin, HostPlayerId, lead);
   CHECK(std::get<BattleBegin>(begin).starter == lead);
   CHECK(std::get<BattleBegin>(begin).allies == std::vector<PlayerId>{3, lead});
   LeadBattleMessage frame = BattleFrame{
       .battle = 1,
-      .menu = {},
-      .fighters = {},
+      .menu = {1, 2, 8},
+      .fighters = {{.hp = 400, .maxHp = 400}},
       .figures = {{.slot = PartnerFigureSlot}, {.slot = allyFigureSlot(HostPlayerId)}, {.slot = 4}},
-      .throws = {{.serial = 1, .thrower = HostPlayerId, .item = {}},
-                 {.serial = 2, .thrower = 3, .item = {}}}};
+      .throws = {{.serial = 1, .thrower = HostPlayerId, .item = "Meat"},
+                 {.serial = 2, .thrower = 3, .item = "Meat"}}};
   swapBattlePlayers(frame, HostPlayerId, lead);
   const auto& swapped = std::get<BattleFrame>(frame);
   CHECK(swapped.figures[0].slot == PartnerFigureSlot);

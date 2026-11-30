@@ -66,11 +66,8 @@ bool NpcEngagements::taken(PlayerId by, std::string_view mapId,
 
 void NpcEngagements::engage(PlayerId by, std::string mapId, std::vector<std::int16_t> slots) {
   leave(by);
-  engagements_.push_back({.by = by,
-                          .mapId = std::move(mapId),
-                          .slots = std::move(slots),
-                          .since = std::nullopt,
-                          .seenFighting = false});
+  engagements_.push_back(
+      {.by = by, .mapId = std::move(mapId), .slots = std::move(slots), .since = std::nullopt});
 }
 
 void NpcEngagements::update(std::span<const MapPresence> guests, net::Millis now) {

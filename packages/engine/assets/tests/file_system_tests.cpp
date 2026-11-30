@@ -85,6 +85,25 @@ TEST_CASE("the memory file system behaves like a folder tree") {
   CHECK_FALSE(memory.listFiles("packs/missing").has_value());
 }
 
+TEST_CASE("a copy of the memory file system has its files, and each side changes on its own") {
+  MemoryFileSystem original;
+  original.addFile("packs/base/a.png", "a");
+  original.addFile("packs/base/b.png", "b");
+  MemoryFileSystem copy{original};
+  copy.addFile("packs/base/a.png", "changed");
+  copy.removeFile("packs/base/b.png");
+  copy.addFile("packs/base/c.png", "c");
+  original.addFile("packs/base/d.png", "d");
+
+  CHECK(textOf(*original.readFile("packs/base/a.png")) == "a");
+  CHECK(textOf(*original.readFile("packs/base/b.png")) == "b");
+  CHECK_FALSE(original.readFile("packs/base/c.png").has_value());
+  CHECK(textOf(*copy.readFile("packs/base/a.png")) == "changed");
+  CHECK_FALSE(copy.readFile("packs/base/b.png").has_value());
+  CHECK(textOf(*copy.readFile("packs/base/c.png")) == "c");
+  CHECK_FALSE(copy.readFile("packs/base/d.png").has_value());
+}
+
 TEST_CASE("a file that does not open says why") {
   const TempFolder folder;
   const DiskFileSystem disk;

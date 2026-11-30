@@ -147,11 +147,25 @@ endfunction()
 # one is a test of its own, labelled slow, so they run in parallel and the check of every commit can leave them out
 # (ctest -LE slow); without DWE_DISC they pass at once. The cases are found by reading the sources when configuring,
 # and <name>.disc runs any case added since, so none is ever skipped. An entry whose filter matches no case fails
-# (tests/main.cpp).
-function(_dwe_add_tests name target)
+# (tests/main.cpp). With shards above 1 the other cases run as <name>.1 to <name>.<shards>, side by side, and
+# <name>.shards checks that together they run every case once.
+function(_dwe_add_tests name target shards)
     set(disc "the user's disc")
-    add_test(NAME ${name} COMMAND ${target} "--test-case-exclude=${disc}*")
-    set(tests ${name})
+    set(others "--test-case-exclude=${disc}*")
+    if(shards GREATER 1)
+        set(tests "")
+        foreach(shard RANGE 1 ${shards})
+            add_test(NAME ${name}.${shard} COMMAND ${target} ${others} --dwe-shard=${shard}/${shards})
+            list(APPEND tests ${name}.${shard})
+        endforeach()
+        add_test(NAME ${name}.shards
+            COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:${target}> "-DARGUMENT=${others}" -DSHARDS=${shards}
+                -P ${PROJECT_SOURCE_DIR}/tooling/cmake/check_shards.cmake)
+        list(APPEND tests ${name}.shards)
+    else()
+        add_test(NAME ${name} COMMAND ${target} ${others})
+        set(tests ${name})
+    endif()
     set(found "")
     foreach(source IN LISTS ARGN)
         # The whole file, so a name that clang-format moves to the line after TEST_CASE( is found too.
@@ -207,12 +221,17 @@ function(dwe_add_to_package)
 endfunction()
 
 # dwe_add_module(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [PUBLIC_LIBS <libs...>]
-#                [PRIVATE_LIBS <libs...>] [TEST_LIBS <libs...>] [NESTED_TESTS])
+#                [PRIVATE_LIBS <libs...>] [TEST_LIBS <libs...>] [NESTED_TESTS] [TEST_SHARDS <count>])
 # Declares the static library dwe::<name> from the current directory: include/ is public, src/ is private, and every
 # tests/*.cpp file becomes part of the module's test executable. NESTED_TESTS takes the tests/ subfolders too, for a
-# module whose tests mirror its feature folders.
+# module whose tests mirror its feature folders. TEST_SHARDS splits its cases in that many ctest entries, for a module
+# whose tests take minutes.
 function(dwe_add_module name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "NESTED_TESTS" "LAYER" "SOURCES;DEPS;PUBLIC_LIBS;PRIVATE_LIBS;TEST_LIBS")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "NESTED_TESTS" "LAYER;TEST_SHARDS"
+        "SOURCES;DEPS;PUBLIC_LIBS;PRIVATE_LIBS;TEST_LIBS")
+    if(NOT arg_TEST_SHARDS)
+        set(arg_TEST_SHARDS 1)
+    endif()
     _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
     set_property(GLOBAL PROPERTY DWE_LAYER_${name} ${arg_LAYER})
     _dwe_folder_group(group)
@@ -244,7 +263,7 @@ function(dwe_add_module name)
         dwe_apply_options(dwe_${name}_tests)
         dwe_use_utf8(dwe_${name}_tests)
         dwe_add_to_package(dwe_${name}_tests)
-        _dwe_add_tests(${name} dwe_${name}_tests ${test_sources})
+        _dwe_add_tests(${name} dwe_${name}_tests ${arg_TEST_SHARDS} ${test_sources})
     endif()
 endfunction()
 

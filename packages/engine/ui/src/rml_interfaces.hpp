@@ -70,8 +70,14 @@ public:
   [[nodiscard]] std::optional<std::vector<std::byte>> read(std::string_view path);
 
   // Starts and ends recording the assets that are read, with what they held.
-  void startRecording() { recorded_.clear(); }
-  [[nodiscard]] std::map<std::string, std::size_t> stopRecording() { return std::move(recorded_); }
+  void startRecording() {
+    recorded_.clear();
+    recording_ = true;
+  }
+  [[nodiscard]] std::map<std::string, std::size_t> stopRecording() {
+    recording_ = false;
+    return std::move(recorded_);
+  }
 
   // A fingerprint of what an asset holds now, or nullopt if it cannot be read.
   [[nodiscard]] std::optional<std::size_t> fingerprint(std::string_view path) const;
@@ -86,6 +92,7 @@ private:
   CodeTrust* trust_;
   std::map<Rml::FileHandle, OpenFile> open_;
   Rml::FileHandle nextHandle_ = 1;
+  bool recording_ = false;
   std::map<std::string, std::size_t> recorded_;
 };
 
