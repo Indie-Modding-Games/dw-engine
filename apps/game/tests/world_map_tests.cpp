@@ -198,3 +198,30 @@ TEST_CASE("the game pack's island layout reads and places every map name of the 
     CHECK(layout->regionOfPlace(place).has_value());
   }
 }
+
+TEST_CASE("in free roam each other player's marker stands on its area, set around a taken centre") {
+  const dwe::app::WorldMapLayout layout = smallLayout();
+  const dwe::assets::MapTable table = smallTable();
+  const std::vector<dwe::app::WorldMapPlayer> players{
+      {.name = "Ana", .nameKey = {}, .mapId = "mayo01", .fighting = false},
+      {.name = "Bo", .nameKey = {}, .mapId = "nowhere", .fighting = false},
+      {.name = "Cy", .nameKey = {}, .mapId = "twna01", .fighting = true},
+      {.name = "Di", .nameKey = {}, .mapId = "mayo02", .fighting = false},
+  };
+  // The player stands in the city: Cy's marker goes beside its own.
+  const auto marks = dwe::app::worldMapPlayerMarks(layout, table, players, 0);
+  REQUIRE(marks.size() == 3);
+  CHECK(marks[0].player == 0);
+  CHECK(marks[0].region == 1);
+  CHECK(marks[0].at.u == doctest::Approx(0.3));
+  CHECK(marks[0].at.v == doctest::Approx(0.5));
+  CHECK(marks[1].player == 2);
+  CHECK(marks[1].region == 0);
+  CHECK(marks[1].at.u == doctest::Approx(0.5));
+  CHECK(marks[1].at.v < 0.5F);
+  // Two players in the forest: the second is set around the first.
+  CHECK(marks[2].player == 3);
+  CHECK(marks[2].region == 1);
+  CHECK((marks[2].at.u != marks[0].at.u || marks[2].at.v != marks[0].at.v));
+  CHECK(dwe::app::worldMapPlayerMarks(layout, table, {}, 0).empty());
+}

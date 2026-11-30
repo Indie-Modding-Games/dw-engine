@@ -42,6 +42,34 @@ body {
 	display: none;
 }
 
+/* Free roam (#450): the players on other maps, under the minimap, each with its zone. */
+#away {
+	position: absolute;
+	right: 16dp;
+	top: 300dp;
+	text-align: right;
+}
+
+.away-row {
+	display: block;
+	margin-top: 4dp;
+	padding: 2dp 8dp;
+	border-radius: 6dp;
+	background-color: #1a1f27c0;
+	color: #f2f4f7;
+	font-size: 14dp;
+	white-space: nowrap;
+}
+
+.away-row.hidden {
+	display: none;
+}
+
+.away-zone {
+	margin-left: 6dp;
+	color: #8fd8ff;
+}
+
 #notice {
 	position: absolute;
 	left: 15%;

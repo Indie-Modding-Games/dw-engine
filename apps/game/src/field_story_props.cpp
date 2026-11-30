@@ -53,6 +53,10 @@ constexpr std::string_view SmallBoxModel = "model/etcna/smabox";
 constexpr glm::ivec3 SmallBoxLocation{-400, -400, 600};
 // map_object.c: DIRT_PILE_LOCATION.
 constexpr glm::ivec3 PileLocation{2037, 0, 849};
+// script 29: set_rect_impassable(0, 69, 41, 3, 2).
+constexpr assets::CollisionCell PileCells{.column = 69, .row = 41};
+constexpr std::int32_t PileCellsWidth = 3;
+constexpr std::int32_t PileCellsHeight = 2;
 // map_object.c: initializeTrainingPoop (session::trainingPoopOn).
 constexpr std::string_view TrainingPoopModel = "model/etcna/try";
 // map_object.c: loadWarpCrystals (WARP_CRYSTAL_TMD).
@@ -120,6 +124,9 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
   }
   while (const auto request = scenes.takePropRequest()) {
     take(*request);
+  }
+  if (pileSize_ && *pileSize_ < session::DirtPileSmallestShown) {
+    scene_->field().openCells(PileCells, PileCellsWidth, PileCellsHeight);
   }
   // renderMapOverlays draws the mist on its screens, with the palettes the story leaves.
   std::optional<MistPalettesShown> mist;

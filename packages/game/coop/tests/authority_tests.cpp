@@ -181,8 +181,8 @@ TEST_CASE("a client cannot write authoritative state") {
     guest.poll(network.now());
   }
   REQUIRE(guest.phase() == LinkPhase::Ready);
-  CHECK_FALSE(guest.send(
-      Message{Roster{.revision = 1, .players = {{.id = 0, .name = "x", .partnerSpecies = {}}}}}));
+  CHECK_FALSE(guest.send(Message{Roster{
+      .revision = 1, .players = {{.id = 0, .name = "x", .partnerSpecies = {}, .mapId = {}}}}}));
   CHECK_FALSE(guest.send(Message{PlayerCorrection{
       .player = 1, .epoch = 1, .mapId = "m", .exit = {}, .x = 0, .y = 0, .z = 0, .yaw = 0}}));
   CHECK_FALSE(host.send(Message{stateAt(GuestPlayerId, 1, 0)}));
@@ -390,4 +390,57 @@ TEST_CASE("presence: the players on a map are the ones whose newest valid pose i
   CHECK(authority.playersOn("mayo02") == std::vector<PlayerId>{HostPlayerId, 2});
   CHECK(authority.leave(2));
   CHECK(authority.playersOn("mayo02") == std::vector<PlayerId>{HostPlayerId});
+}
+
+TEST_CASE("free roam takes a guest's state on another map as its own map change (#450)") {
+  WorldAuthority together = sessionWithGuest();
+  CHECK(together.accept(GuestPlayerId, stateAt(GuestPlayerId, 3, 0, 1, "drim01"), ms(50)) ==
+        StateVerdict::WrongMap);
+
+  WorldAuthority authority = sessionWithGuest();
+  authority.setRoam(CoopRoam::Free);
+  authority.setHostPose(poseAt(0), ms(0));
+  const std::uint32_t before = authority.revision();
+  // Across maps there is no reach to check: the guest walked through an exit of its own.
+  CHECK(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 3, 90000, 1, "drim01"), ms(50)) ==
+        StateVerdict::Accepted);
+  CHECK(authority.playersOn("drim01") == std::vector<PlayerId>{GuestPlayerId});
+  CHECK(authority.playersOn("mayo01") == std::vector<PlayerId>{HostPlayerId});
+  // The roster says where everyone stands, so it goes out again.
+  CHECK(authority.revision() != before);
+  const Roster roster = authority.roster();
+  REQUIRE(roster.players.size() == 2);
+  CHECK(roster.players[0].mapId == "mayo01");
+  CHECK(roster.players[1].mapId == "drim01");
+  // On its new map the guest is checked as before.
+  const std::uint32_t settled = authority.revision();
+  CHECK(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 6, 90000 + 50000, 1, "drim01"),
+                         ms(100)) == StateVerdict::TooFar);
+  CHECK(authority.accept(GuestPlayerId, stateAt(GuestPlayerId, 9, 90100, 1, "drim01"), ms(150)) ==
+        StateVerdict::Accepted);
+  CHECK(authority.revision() == settled);
+}
+
+TEST_CASE("the roster moves on when the host changes map") {
+  WorldAuthority authority = sessionWithGuest();
+  authority.setHostPose(poseAt(0), ms(0));
+  const std::uint32_t before = authority.revision();
+  authority.setHostPose(poseAt(10), ms(10));
+  CHECK(authority.revision() == before);
+  authority.setHostPose(poseAt(0, "mayo02"), ms(20));
+  CHECK(authority.revision() != before);
+  CHECK(authority.roster().players[0].mapId == "mayo02");
+}
+
+TEST_CASE("the roster says who fights, and moves on only when that changes (#450)") {
+  WorldAuthority authority = sessionWithGuest();
+  const std::uint32_t before = authority.revision();
+  authority.setFighting(GuestPlayerId, false);
+  CHECK(authority.revision() == before);
+  authority.setFighting(GuestPlayerId, true);
+  CHECK(authority.revision() != before);
+  CHECK(authority.roster().players[1].fighting);
+  CHECK_FALSE(authority.roster().players[0].fighting);
+  authority.setFighting(9, true);
+  CHECK(authority.roster().players.size() == 2);
 }

@@ -698,3 +698,21 @@ TEST_CASE("a partner saved dead with lives left lives on after its lost life and
   CHECK(partner.state().life.lives == Lives - 1);
   CHECK(play.run(SceneFrames) == std::vector{PartnerScene::BattleLostLife});
 }
+
+TEST_CASE("co-op free roam: the group maps are the rules' Mt Infinity and ending (#450)") {
+  const TestPacks packs{{"data/digimon.yaml", digimonTable},
+                        {"data/new_game_story.yaml", newGameStory}};
+  const auto session = storySession(packs);
+  for (const std::string_view map : {"mgen01", "mgen09", "mgen10", "mgen98", "mgen99", "tend01"}) {
+    CHECK_MESSAGE(session.story->coopGroupMap(map), map);
+  }
+  for (const std::string_view map : {"mgen11", "mgen16", "room08", "drim01", ""}) {
+    CHECK_FALSE_MESSAGE(session.story->coopGroupMap(map), map);
+  }
+  // A ruleset that leaves the key out has none.
+  const TestPacks modded{{"data/digimon.yaml", digimonTable},
+                         {"data/new_game_story.yaml", newGameStory},
+                         {"rules/modded/ruleset.yaml", ModdedRuleset},
+                         {"rules/modded/story.yaml", ModdedStory}};
+  CHECK_FALSE(moddedStorySession(modded).story->coopGroupMap("mgen01"));
+}

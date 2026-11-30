@@ -131,6 +131,11 @@
       "type": "array",
       "items": {"type": "integer", "minimum": 0, "maximum": 799}
     },
+    "coop_group_maps": {
+      "description": "Maps a co-op group enters together in free roam: a guest goes in only while the host stands there (docs/architecture/coop-free-roam.md). Map patterns as the story lock's: an id, or a prefix ending in '*'. Left out, none.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
     "roaming_rares": {
       "description": "The map entries' rolls that place a roaming rare, whose chance the option roaming_rare_chance tunes. Left out, none.",
       "type": "array",

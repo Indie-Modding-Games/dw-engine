@@ -7,7 +7,7 @@ What all the modules use: `Result` and errors without exceptions ([ADR 0007](../
 
 `<dwe/core/original_math.hpp>` (`dwe::core::original`) has the original's integer calculations for what must land
 on its numbers (orientations, steps, rings and particles): `atan4096` (`math.c: _atan`), `sin512` and `cos512`
-(`math.c: _sin`, `_cos`), `rsin`, `rcos` and `ratan2` (those of the console's library) and `lerp`
+(`math.c: _sin`, `_cos`), `rsin`, `rcos`, `ratan2` and `squareRoot0` (those of the console's library) and `lerp`
 (`effect_common.c`). Battle, field effects, death, evolution and the boss appearance use these and not a copy
 of their own.
 
@@ -17,3 +17,4 @@ of their own.
 | `_sin` quadrants | the negative half is the table with the sign changed | same | same | Same |
 | `_cos` | `_sin` a quarter turn later (128) | same | same | Same |
 | `_atan` | table of 512 steps per octant | calculated table, checked in full against the disc | unchanged | Same |
+| `SquareRoot0` (`SQRT`, 192 entries) | the value's top bits index a table of 512 × √(64…255) rounded down, so the root is quantized: √22500 gives 149 and 150 starts at 22528 | exact root, rounded down | calculated table, all 192 entries equal to the RAM's (`original_math_tests.cpp`) | Same |

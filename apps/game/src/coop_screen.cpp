@@ -177,6 +177,16 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     }
     return true;
   }
+  if (command.name == CoopRoamCommand) {
+    if (const auto* name = std::get_if<std::string>(&command.value);
+        name != nullptr && isHost_ && !connection_.playing() &&
+        (*name == CoopRoamTogether || *name == CoopRoamFree)) {
+      roam_ = coopRoamOf(*name);
+      roamChange_ = roam_;
+      publish();
+    }
+    return true;
+  }
   if (command.name == CoopStartCommand) {
     if (isHost_ && connection_.connected() && guestReady()) {
       startRequested_ = true;
@@ -291,6 +301,7 @@ game::coop::Lobby CoopScreen::lobbyMessage() const {
   lobby.playing = connection_.playing();
   lobby.open = connection_.openToNewPlayers();
   lobby.difficulty = difficulty_;
+  lobby.roam = roam_;
   return lobby;
 }
 
@@ -300,6 +311,28 @@ void CoopScreen::setOpenToJoin(bool open) {
     connection_.setOpenToNewPlayers(open);
     publish();
   }
+}
+
+game::coop::CoopRoam coopRoamOf(std::string_view saved) {
+  return saved == CoopRoamTogether ? game::coop::CoopRoam::Together : game::coop::CoopRoam::Free;
+}
+
+std::string_view coopRoamName(game::coop::CoopRoam roam) {
+  return roam == game::coop::CoopRoam::Free ? CoopRoamFree : CoopRoamTogether;
+}
+
+void CoopScreen::setCoopRoam(game::coop::CoopRoam roam) {
+  if (!connection_.playing()) {
+    roam_ = roam;
+    publish();
+  }
+}
+
+std::optional<game::coop::CoopRoam> CoopScreen::coopRoam() const {
+  if (isHost_) {
+    return roam_;
+  }
+  return lobby_.has_value() ? std::optional{lobby_->roam} : std::nullopt;
 }
 
 std::optional<game::coop::CoopDifficulty> CoopScreen::coopDifficulty() const {

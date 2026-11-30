@@ -79,6 +79,7 @@ WorldLedger::Taken WorldLedger::accept(PlayerId from, const WorldAsk& ask,
   }
   asks_[from] = ask.ask;
   const bool onMap = ask.mapId == worldMap;
+  const bool ownMap = onMap || (roam_ == CoopRoam::Free && !ask.mapId.empty());
   // Made on a load of this map the host has since replaced (a script's warp reset the room): what
   // the guest's scripts did there is gone with it.
   const bool oldLoad = onMap && ask.seen < mapLoad_;
@@ -88,7 +89,7 @@ WorldLedger::Taken WorldLedger::accept(PlayerId from, const WorldAsk& ask,
   for (const WorldEdit& edit : ask.edits) {
     if (!shared(edit)) {
       taken.refused.push_back(edit);
-    } else if (mapEdit(edit) && !onMap) {
+    } else if (mapEdit(edit) && !ownMap) {
       // A door or an item of a map the session left: nothing of it is in front of anyone now.
       wrongMap = true;
     } else if (mapEdit(edit) && oldLoad) {
@@ -131,6 +132,46 @@ bool WorldLedger::overtaken(const WorldEdit& edit, PlayerId from, std::uint32_t 
   }
   const auto found = changedAt_.find({edit.kind, edit.key});
   return found != changedAt_.end() && found->second.revision > seen && found->second.by != from;
+}
+
+void MapEditLog::record(std::string_view mapId, std::span<const WorldEdit> edits) {
+  if (mapId.empty()) {
+    return;
+  }
+  for (const WorldEdit& edit : edits) {
+    if (!mapEdit(edit)) {
+      continue;
+    }
+    auto map = maps_.find(mapId);
+    if (map == maps_.end()) {
+      map = maps_.emplace(std::string{mapId}, std::vector<WorldEdit>{}).first;
+    }
+    std::vector<WorldEdit>& kept = map->second;
+    if (edit.kind == WorldEditKind::MapObject) {
+      std::erase_if(kept, [&](const WorldEdit& old) {
+        return old.kind == WorldEditKind::MapObject && old.key == edit.key;
+      });
+    } else if (std::ranges::contains(kept, edit)) {
+      continue;
+    }
+    kept.push_back(edit);
+  }
+}
+
+std::vector<WorldEdit> MapEditLog::of(std::string_view mapId) const {
+  const auto map = maps_.find(mapId);
+  return map != maps_.end() ? map->second : std::vector<WorldEdit>{};
+}
+
+void MapEditLog::clear(std::string_view mapId) {
+  if (const auto map = maps_.find(mapId); map != maps_.end()) {
+    maps_.erase(map);
+  }
+}
+
+void MapEditLog::keepOnly(std::span<const std::string> occupied) {
+  std::erase_if(maps_,
+                [&](const auto& map) { return !std::ranges::contains(occupied, map.first); });
 }
 
 bool WorldReplica::take(const WorldChange& change) {

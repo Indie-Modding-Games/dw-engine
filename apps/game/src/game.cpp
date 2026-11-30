@@ -76,6 +76,8 @@
 #include "coop_gameplay_bridge.hpp"
 #include "coop_guest_return.hpp"
 #include "coop_hud.hpp"
+#include "coop_lead_battles.hpp"
+#include "coop_roam.hpp"
 #include "coop_screen.hpp"
 #include "coop_snapshot.hpp"
 #include "coop_sync.hpp"
@@ -1211,6 +1213,9 @@ int runGame(const Options& requested) {
   coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
   coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
+  const game::coop::CoopRoam savedRoam = coopRoamOf(userSettings.coopRoam.value_or(std::string{}));
+  coop.setCoopRoam(savedRoam);
+  (*ui)->setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (options.onlineSample) {
     online.setSample(true, platform->nowSeconds());
   }
@@ -1250,14 +1255,23 @@ int runGame(const Options& requested) {
   // The co-op game's shared world (coop_world.hpp): the host's authority over the session, or a
   // guest's side of it. Both go with the bridge.
   std::optional<CoopHostWorld> coopHostWorld;
+  // Free roam (#450): the held seats' places while no guest is in (the world goes with the last).
+  std::map<game::coop::PlayerId, game::coop::PlayerPose> coopSeatsKept;
   std::optional<CoopGuestWorld> coopGuestWorld;
   // Players that left while a battle ran: their bodies go once it ends.
   std::set<game::field::PlayerId> coopLeftBodies;
   // The co-op game's tag over the other player and its notices (coop_hud.hpp), and how the other
   // player is named while a gameplay bridge is up.
   CoopHud coopHud{**ui};
+  // Co-op free roam (#450): where the others stand, for the HUD's list and the zone notices.
+  CoopWhereabouts coopWhereabouts{[&](std::string_view mapId) {
+    const PlaySession* play = flow.playing();
+    return play != nullptr ? play->scene().nameKeyOf(mapId) : std::string{};
+  }};
   // The battles while playing together (coop_battles.hpp).
   CoopBattles coopBattles{**ui};
+  // Free roam (#450): the battles of a map the host is not on, run by its lead.
+  CoopLeadBattles coopLeadBattles;
   // The item trades between the players (coop_trades.hpp).
   CoopTrades coopTrades{**ui};
   // The friendly duels between the players (coop_duels.hpp).
@@ -2230,6 +2244,7 @@ int runGame(const Options& requested) {
           break;
         case CoopLinkLoss::HostLeft:
           coopBattles.hostLeft(play);
+          coopLeadBattles.reset();
           coopTrades.hostLeft();
           coopDuels.hostLeft();
           coopHostLeft = true;
@@ -2243,6 +2258,12 @@ int runGame(const Options& requested) {
       if (coopDropped && coopPeers.empty()) {
         if (play != nullptr) {
           play->scene().field().holdExits(false);
+          play->setCoopMapGate({});
+          play->gameSession().setRoamsFree(false);
+        }
+        coopWhereabouts.reset();
+        if (coopHostWorld) {
+          coopSeatsKept = coopHostWorld->seats();
         }
         coopHostWorld.reset();
         coopGuestWorld.reset();
@@ -2263,6 +2284,7 @@ int runGame(const Options& requested) {
       }
       if (play == nullptr) {
         coopBattles.reset();
+        coopLeadBattles.reset();
         coopTrades.reset();
         coopDuels.reset();
         coopLeftBodies.clear();
@@ -2278,7 +2300,11 @@ int runGame(const Options& requested) {
       if (play != nullptr && play->coopGame() && coop.connected() && coop.isHost()) {
         if (!coopHostWorld) {
           coopHostWorld.emplace(online.profile().name(), std::string{});
+          coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Free));
+          coopHostWorld->restoreSeats(std::exchange(coopSeatsKept, {}));
+          play->gameSession().setRoamsFree(coopHostWorld->roam() == game::coop::CoopRoam::Free);
         }
+        coopHostWorld->setGroupMaps([play](std::string_view to) { return play->coopGroupMap(to); });
         // A guest that picked its save while the game is under way gets the host's world as it is
         // now (#356): its game starts there, and it gets its bridge below as the others did.
         for (const game::coop::PlayerId id : coop.guestsWaitingForWorld()) {
@@ -2341,6 +2367,11 @@ int runGame(const Options& requested) {
           coopPeers.push_back(std::move(peer));
         }
         std::ranges::sort(coopPeers, {}, &CoopPeer::id);
+        std::vector<game::coop::PlayerId> coopSeats = coop.connection().held();
+        for (const CoopConnection::Guest& guest : coopGuestsIn) {
+          coopSeats.push_back(guest.id);
+        }
+        coopHostWorld->keepSeats(coopSeats);
       } else if (play != nullptr && play->coopGame() && coop.connected() && coopPeers.empty() &&
                  coop.link() != nullptr) {
         auto controller = std::make_unique<NetworkFieldController>();
@@ -2355,8 +2386,16 @@ int runGame(const Options& requested) {
                       .label = coopPeerLabel(false, coop.remoteName()),
                       .attachFailed = nullptr};
         coopGuestWorld.emplace(coop.link()->localPlayer());
-        // The group goes where the host goes: the guest takes no exit of its own.
-        play->scene().field().holdExits(true);
+        // Together the group goes where the host goes: the guest takes no exit of its own. In free
+        // roam it goes where it likes, but a group map only while the host is there (#450).
+        const bool freeRoam = coop.coopRoam() == game::coop::CoopRoam::Free;
+        play->scene().field().holdExits(!freeRoam);
+        if (freeRoam) {
+          play->setCoopMapGate([&coopGuestWorld, play](std::string_view to) {
+            const auto& roster = coopGuestWorld->roster();
+            return coopMapOpenToGuest(play->coopGroupMap(to), roster ? &*roster : nullptr, to);
+          });
+        }
         core::logInfo("coop: joined the host's session as player {}", coop.link()->localPlayer());
         coop.handLinkToPlay();
         coopPeers.push_back(std::move(peer));
@@ -2378,6 +2417,13 @@ int runGame(const Options& requested) {
             continue;
           }
           const game::field::Field& field = play->scene().field();
+          // In free roam the host's field holds only the guests on its map (#450).
+          if (coopHostWorld && !coopHostWorld->bodyWanted(peer.id, field.mapId())) {
+            if (field.player(peer.id) && !play->battleScreen().active()) {
+              play->scene().removeCoopPlayer(peer.id);
+            }
+            continue;
+          }
           const bool partnerMissing =
               !peer.partner.empty() && (!field.partner(peer.id) ||
                                         play->scene().coopPartnerSpecies(peer.id) != peer.partner);
@@ -2505,6 +2551,11 @@ int runGame(const Options& requested) {
           if (coopHostWorld) {
             coopHostWorld->setPartner(game::coop::HostPlayerId,
                                       std::string{play->partnerSpecies()});
+            std::vector<game::coop::PlayerId> fighters = coopBattles.fighting();
+            if (play->battleScreen().active()) {
+              fighters.push_back(game::coop::HostPlayerId);
+            }
+            coopHostWorld->setBattle(std::move(fighters));
             outgoing = coopHostWorld->tick(play->scene().field(), play->scene().mapSerial(),
                                            play->scene().mapArrival().exit, coopNow);
             const auto away = coopHostWorld->away(play->scene().field().mapId());
@@ -2512,6 +2563,7 @@ int runGame(const Options& requested) {
               play->scene().showCoopGuest(id, !std::ranges::contains(away, id));
             }
           } else if (coopGuestWorld) {
+            coopGuestWorld->setFighting(play->battleScreen().active());
             if (auto state = coopGuestWorld->report(
                     play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
                     play->ownDeathHoldsMap() || play->scene().stage().sceneryHidden,
@@ -2520,6 +2572,9 @@ int runGame(const Options& requested) {
             }
             if (auto form = coopGuestWorld->partnerForm(play->partnerSpecies(), ticksRun)) {
               outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*form)});
+            }
+            if (auto npcs = coopGuestWorld->leadNpcs(play->scene().field(), ticksRun)) {
+              outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*npcs)});
             }
           }
           // The world's interactions (#357): what this game changed of the shared world, and the
@@ -2617,10 +2672,39 @@ int runGame(const Options& requested) {
         }
         // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
         const std::string& coopMap = play->scene().field().mapId();
-        const std::vector<game::coop::PlayerId> coopHere =
+        std::vector<game::coop::PlayerId> coopHere =
             !coopLinked     ? std::vector<game::coop::PlayerId>{}
             : coopHostWorld ? coopHostWorld->playersOn(coopMap)
                             : coopBridge()->playersOn(coopMap);
+        // A map a guest leads, shared with another guest: its battles run on the lead's game.
+        CoopLeadBattles::Part leadPart = CoopLeadBattles::Part::None;
+        if (coopLinked && coopGuestWorld) {
+          const bool changing = play->scene().field().mapChangePending();
+          leadPart = coopLeadBattles.update(
+              {.self = coopGuestWorld->self(),
+               .roamsFree = coop.coopRoam() == game::coop::CoopRoam::Free,
+               .map = changing ? std::string_view{} : std::string_view{coopMap},
+               .lead = coopGuestWorld->leadOf(coopMap),
+               .hostHere = coopGuestWorld->hostOn(coopMap),
+               .shared = coopGuestWorld->sharesMap(coopMap),
+               .guests = coopGuestWorld->otherGuests(),
+               .busy = play->battleScreen().active() || coopBattles.runsBattle() ||
+                       coopBattles.followsBattle(),
+               .waiting = coopBattles.followsBattle()},
+              coopGuestWorld->takeLeadBattles(), coopNow,
+              [&](const game::coop::Message& message) { return coopBridge()->send(message); });
+          if (coopLeadBattles.takeRunnerLost()) {
+            coopBattles.hostLeft(play);
+          }
+          for (const game::coop::PlayerId gone : coopLeadBattles.takeGone()) {
+            coopBattles.guestLeft(gone);
+          }
+          if (leadPart != CoopLeadBattles::Part::None) {
+            coopHere = coopGuestWorld->playersOn(coopMap);
+            while (coopBridge()->receiveBattle()) {
+            }
+          }
+        }
         if (const auto fell = std::exchange(coopFell, std::nullopt)) {
           if (!coopLinked || !coop.isHost()) {
             core::logWarning("coop fell: only the host of a co-op game runs its battles");
@@ -2630,14 +2714,33 @@ int runGame(const Options& requested) {
             core::logInfo("coop fell: player {}'s partner falls", *fell);
           }
         }
-        coopBattles.tick(*play, coopLinked ? coopBattlePeers() : std::vector<CoopBattles::Peer>{},
-                         !coopLinked     ? CoopBattles::Role::None
-                         : coop.isHost() ? CoopBattles::Role::Host
-                                         : CoopBattles::Role::Guest,
+        coopBattles.setEngagements(coopHostWorld &&
+                                           coopHostWorld->roam() == game::coop::CoopRoam::Free
+                                       ? &coopHostWorld->engagements()
+                                       : nullptr);
+        const bool roamShared = coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free &&
+                                coopGuestWorld->sharesMap(play->scene().field().mapId());
+        coopBattles.setRoamShared(roamShared);
+        play->battleScreen().setNpcsMirrored(roamShared &&
+                                             !coopGuestWorld->leads(play->scene().field().mapId()));
+        coopBattles.setSessionLevel(coopGuestWorld && coop.coopDifficulty()
+                                        ? std::optional{coopLevelOf(*coop.coopDifficulty())}
+                                        : std::nullopt);
+        coopBattles.tick(*play,
+                         leadPart != CoopLeadBattles::Part::None ? coopLeadBattles.peers()
+                         : coopLinked                            ? coopBattlePeers()
+                                                                 : std::vector<CoopBattles::Peer>{},
+                         !coopLinked ? CoopBattles::Role::None
+                         : coop.isHost() || leadPart == CoopLeadBattles::Part::Lead
+                             ? CoopBattles::Role::Host
+                             : CoopBattles::Role::Guest,
                          coopGuestWorld ? coopGuestWorld->self() : game::coop::HostPlayerId,
                          coopHere, coopLabelOf);
         if (auto notice = coopBattles.takeNotice()) {
           coopHud.notice(*notice);
+        }
+        if (auto fought = coopBattles.takeEnemiesRunHere(); fought && coopGuestWorld) {
+          coopGuestWorld->noteFought(*fought);
         }
         // The trades: on the host, where every player of the session stands; a battle on the
         // host's map keeps everyone there busy (they fight or watch it).
@@ -2716,6 +2819,18 @@ int runGame(const Options& requested) {
             core::logWarning("coop: could not capture world snapshot: {}",
                              snapshot.error().message);
           }
+          if (coopHostWorld) {
+            for (const CoopOutgoing& relay : coopHostWorld->mapPlayers(coopNow)) {
+              const auto peer = std::ranges::find(coopPeers, relay.to, &CoopPeer::id);
+              if (peer == coopPeers.end()) {
+                continue;
+              }
+              if (auto sent = peer->bridge->send(relay.message); !sent) {
+                core::logWarning("coop: could not send map players to player {}: {}", relay.to,
+                                 sent.error().message);
+              }
+            }
+          }
         }
         if (trace) {
           trace->write(play->traceFrame(ticksRun, input));
@@ -2760,6 +2875,13 @@ int runGame(const Options& requested) {
             saveUserSettings(*settingsFile, userSettings);
           }
           (*ui)->setSetting(CoopOpenToJoinSetting, *open);
+        }
+        if (const std::optional<game::coop::CoopRoam> roam = coop.takeRoamChange()) {
+          userSettings.coopRoam = std::string{coopRoamName(*roam)};
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+          (*ui)->setSetting(CoopRoamSetting, *userSettings.coopRoam);
         }
         if (online.takeProfileChanged()) {
           online.profile().store(userSettings);
@@ -2917,6 +3039,20 @@ int runGame(const Options& requested) {
           }
         }
         (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
+        continue;
+      }
+      if (command.name == CoopRoamSetting) {
+        if (const std::string* name = std::get_if<std::string>(&command.value);
+            name != nullptr && (*name == CoopRoamTogether || *name == CoopRoamFree)) {
+          userSettings.coopRoam = *name;
+          coop.setCoopRoam(coopRoamOf(*name));
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+        }
+        (*ui)->setSetting(
+            CoopRoamSetting,
+            std::string{coopRoamName(coopRoamOf(userSettings.coopRoam.value_or(std::string{})))});
         continue;
       }
       if (command.name == CoopDifficultySetting) {
@@ -3153,9 +3289,25 @@ int runGame(const Options& requested) {
                    std::ranges::contains(hidden, entity.owner);
           });
         }
-        presentCoopPlayers(play->scene(), presented ? &*presented : nullptr, *coopGuestWorld,
-                           coop.remotePartnerSpecies(), coopBattles.fighting());
-        play->mirrorCoopNpcs(presented ? &*presented : nullptr, drawnAt);
+        // Free roam: on a map the host is not on, the others there as the host relays them.
+        std::optional<PresentedCoopWorld> mapPlayers;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && coopBridge()->mapPlayersMap() == here) {
+          mapPlayers = coopBridge()->presentedMapPlayers(drawnAt);
+        }
+        const PresentedCoopWorld* shown = mapPlayers  ? &*mapPlayers
+                                          : presented ? &*presented
+                                                      : nullptr;
+        presentCoopPlayers(play->scene(), shown, *coopGuestWorld, coop.remotePartnerSpecies(),
+                           coopBattles.fighting());
+        // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
+        // lead itself: they are its own).
+        std::optional<PresentedCoopWorld> leadNpcs;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && !coopGuestWorld->leads(here)) {
+          leadNpcs = coopBridge()->presentedLeadNpcs(drawnAt);
+        }
+        play->mirrorCoopNpcs(leadNpcs ? &*leadNpcs : presented ? &*presented : nullptr, drawnAt);
       } else {
         play->mirrorCoopNpcs(nullptr, {});
       }
@@ -3189,6 +3341,74 @@ int runGame(const Options& requested) {
                           coopTraining.training(id)));
       }
       coopHud.showTags(coopTags);
+      std::vector<CoopAwayView> coopAway;
+      std::vector<WorldMapPlayer> coopOnMap;
+      const bool coopFreeRoam =
+          coopHostWorld ? coopHostWorld->roam() == game::coop::CoopRoam::Free
+                        : coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free;
+      std::optional<game::coop::Roster> coopRoster;
+      // A guest goes into a group map only with the host there; the host goes anywhere.
+      std::function<bool(std::string_view)> coopGroupMapOf;
+      if (coopFreeRoam && !coopPeers.empty() && coop.connected()) {
+        std::vector<CoopWhere> others;
+        if (coopHostWorld) {
+          coopRoster = coopHostWorld->authority().roster();
+          others = coopWhereOf(*coopRoster, game::coop::HostPlayerId);
+        } else if (coopGuestWorld->roster()) {
+          coopRoster = *coopGuestWorld->roster();
+          others = coopWhereOf(*coopRoster, coopGuestWorld->self());
+          coopGroupMapOf = [play](std::string_view to) { return play->coopGroupMap(to); };
+        }
+        const std::string& selfMap = play->scene().field().mapId();
+        const bool selfFree = !play->battleScreen().active() &&
+                              !play->scene().field().mapChangePending() &&
+                              !play->scene().movingCoopSelf() && !play->ownDeathHoldsMap();
+        for (const CoopZoneNotice& notice :
+             coopWhereabouts.update(others, selfMap, platform->nowSeconds())) {
+          coopHud.noticeNext(notice.zoneKey.empty() ? CoopCameHereText : CoopEnteredZoneText,
+                             coopLabelOf(notice.id), CoopHud::NoticeSeconds, notice.zoneKey);
+        }
+        if (play->fieldRunning() && !play->localMenusOpen()) {
+          for (const CoopElsewhere& away : coopWhereabouts.elsewhere(others, selfMap)) {
+            coopAway.push_back({.peer = coopLabelOf(away.id), .zoneKey = away.zoneKey});
+          }
+        }
+        for (const CoopWhere& where : others) {
+          const CoopPeerLabel label = coopLabelOf(where.id);
+          coopOnMap.push_back({.name = label.name,
+                               .nameKey = label.key,
+                               .number = label.number,
+                               .mapId = where.mapId,
+                               .fighting = where.fighting,
+                               .id = where.id,
+                               .canGo = selfFree && coopTravelOpen(coopGroupMapOf, *coopRoster,
+                                                                   where.id, selfMap)});
+        }
+        // «Go to» (#450): the host goes there itself; a guest asks the host, which moves it.
+        if (const auto goTo = play->takeCoopGoTo(); goTo && coopRoster) {
+          const game::coop::PlayerRecord* target =
+              coopHostWorld ? coopHostWorld->authority().find(*goTo) : nullptr;
+          if (!selfFree || !coopTravelOpen(coopGroupMapOf, *coopRoster, *goTo, selfMap) ||
+              (coopHostWorld && (target == nullptr || !target->pose))) {
+            coopHud.notice(CoopGoToClosedText, coopLabelOf(*goTo));
+          } else if (coopHostWorld) {
+            core::logInfo("coop: the host goes to player {} on {}", *goTo, target->pose->mapId);
+            play->scene().moveCoopSelf(target->pose->mapId, std::nullopt,
+                                       coopSpawnOf(*target->pose), false, true);
+          } else if (auto sent = coopPeers.front().bridge->send(
+                         game::coop::Message{game::coop::TravelAsk{.to = *goTo}});
+                     !sent) {
+            core::logWarning("coop: could not ask the host to go to player {}: {}", *goTo,
+                             sent.error().message);
+          } else if (const auto there = std::ranges::find(coopRoster->players, *goTo,
+                                                          &game::coop::RosterEntry::id);
+                     there != coopRoster->players.end()) {
+            coopGuestWorld->askedToGo(there->mapId);
+          }
+        }
+      }
+      coopHud.showAway(coopAway);
+      play->showCoopOnWorldMap(std::move(coopOnMap));
       screenFade->setDarkness(play->fadeLevel());
       screenFade->setWhiteness(play->whiteLevel());
       mapChangeView.show(play->scene(), play->fadeLevel());
@@ -3206,6 +3426,7 @@ int runGame(const Options& requested) {
     } else {
       sessionCommands.drop(autotest.get());
       coopHud.showTag({});
+      coopHud.showAway({});
     }
     // Its notices last the game's time, the ticks that ran: a stall or the control channel's
     // pause does not eat them.

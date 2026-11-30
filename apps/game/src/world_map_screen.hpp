@@ -36,6 +36,9 @@ public:
   bool open(const FieldScene& scene, const std::set<std::string, std::less<>>& visited);
   void close();
   [[nodiscard]] bool isOpen() const { return open_; }
+  // The other players of a co-op game in free roam (#450), drawn as markers with their names; the
+  // open window follows them.
+  void setPlayers(const FieldScene& scene, std::vector<WorldMapPlayer> players);
 
 private:
   bool load();
@@ -51,6 +54,7 @@ private:
   // change.
   std::string image_;
   std::vector<bool> paintedKnown_;
+  std::vector<WorldMapPlayer> players_;
   int opened_ = 0;
 };
 

@@ -92,6 +92,7 @@ constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
 constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
 constexpr std::string_view CoopSeatKey = "coop_seat";
+constexpr std::string_view CoopRoamKey = "coop_roam";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
 constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
 constexpr std::string_view EvolutionTimerInfoKey = "evolution_timer_info";
@@ -311,6 +312,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* coopDifficulty = tree->find(CoopDifficultyKey)) {
       settings.coopDifficulty = reader.text(*coopDifficulty);
+    }
+    if (const core::YamlNode* coopRoam = tree->find(CoopRoamKey)) {
+      settings.coopRoam = reader.text(*coopRoam);
     }
     if (const core::YamlNode* shopJob = tree->find(ShopJobModeKey)) {
       settings.shopJobMode = reader.text(*shopJob);
@@ -572,6 +576,9 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   }
   if (settings.coopDifficulty) {
     root.set(std::string{CoopDifficultyKey}, core::YamlNode::scalar(*settings.coopDifficulty));
+  }
+  if (settings.coopRoam) {
+    root.set(std::string{CoopRoamKey}, core::YamlNode::scalar(*settings.coopRoam));
   }
   if (settings.shopJobMode) {
     root.set(std::string{ShopJobModeKey}, core::YamlNode::scalar(*settings.shopJobMode));

@@ -38,6 +38,9 @@ inline constexpr std::string_view WaitNoCharacter =
 inline constexpr std::string_view SyncUnconnected =
     "[port:story-motion] wait_for_entity: the partner's sync has no owner yet (partner routines), "
     "so a cleared sync counts as raised";
+inline constexpr std::string_view PartnerWalkTimedOut =
+    "[port:story-motion] the partner's walk took {} frames without getting there: it ends on its "
+    "point";
 inline constexpr std::string_view TargetGone =
     "[port:story-motion] slot {}: target {} is not on the map, the move ends";
 inline constexpr std::string_view MoveToCharacter =

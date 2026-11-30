@@ -13,9 +13,8 @@ namespace dwe::game::battle {
 // BTL_calculateTargetScore).
 std::int32_t targetScore(const BattleView& view, FighterId self, FighterId other);
 
-// The weakest other fighter by targetScore, leaving out the current target (battle_main.c:
-// BTL_getWeakestEnemy). `score` is the one the original reports: the last one it computed, or the
-// best one without the quirk.
+// The weakest other fighter by targetScore, leaving out the current target, and its score
+// (battle_main.c: BTL_getWeakestEnemy, without its ceiling of 1000).
 struct WeakestChoice {
   std::optional<FighterId> fighter;
   std::int32_t score = 0;

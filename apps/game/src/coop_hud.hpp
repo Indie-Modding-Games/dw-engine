@@ -44,6 +44,19 @@ inline constexpr std::string_view CoopNoticeNameSetting = "coop_hud.notice.name"
 inline constexpr std::string_view CoopNoticeNameKeySetting = "coop_hud.notice.name_key";
 inline constexpr std::string_view CoopNoticeNumberSetting = "coop_hud.notice.number";
 inline constexpr std::string_view CoopNoticeRevisionSetting = "coop_hud.notice.revision";
+// The text key of the zone "{zone}" in the notice stands for (#450); empty for none.
+inline constexpr std::string_view CoopNoticeZoneKeySetting = "coop_hud.notice.zone_key";
+// Free roam (#450): the players on other maps, listed under the minimap with their zone,
+// coop_hud.away.<n>.* for n 1 to 3 (visible, name, name_key, number, zone_key); the revision
+// redraws them.
+inline constexpr std::size_t MaxCoopAway = 3;
+inline constexpr std::string_view CoopAwayRevisionSetting = "coop_hud.away.revision";
+inline constexpr std::string_view CoopEnteredZoneText = "online.coop.entered_zone";
+inline constexpr std::string_view CoopCameHereText = "online.coop.came_here";
+// A guest's way into a group map refused while the host is not there.
+inline constexpr std::string_view CoopGroupMapText = "online.coop.group_map";
+// «Go to» refused: that player's map is not open to this one now, or this one is busy.
+inline constexpr std::string_view CoopGoToClosedText = "online.coop.go_to_closed";
 // The notices' texts (content/packs/game/localization/<language>/online.yaml).
 inline constexpr std::string_view CoopDisconnectedText = "online.coop.disconnected";
 inline constexpr std::string_view CoopHostLeftText = "online.coop.host_left";
@@ -106,6 +119,14 @@ struct CoopTagView {
   friend bool operator==(const CoopTagView&, const CoopTagView&) = default;
 };
 
+// A player on another map as the HUD lists it.
+struct CoopAwayView {
+  CoopPeerLabel peer;
+  std::string zoneKey;
+
+  friend bool operator==(const CoopAwayView&, const CoopAwayView&) = default;
+};
+
 // The tag of the other player (none while no one is linked) from where their head lands in the
 // window (none when it does not project): hidden off the window, or while the field does not run
 // (a menu, a talk or a battle stops it, and the field's HUD hides too). `trade` shows the trade
@@ -155,9 +176,11 @@ public:
   // A tag over each other player this frame (up to MaxCoopTags; the ones past them hide).
   void showTags(std::span<const CoopTagView> views);
   void notice(std::string_view textKey, const CoopPeerLabel& peer = {},
-              double seconds = NoticeSeconds);
+              double seconds = NoticeSeconds, std::string_view zoneKey = {});
   void noticeNext(std::string_view textKey, const CoopPeerLabel& peer = {},
-                  double seconds = NoticeSeconds);
+                  double seconds = NoticeSeconds, std::string_view zoneKey = {});
+  // The players on other maps this frame (up to MaxCoopAway; none hides the list).
+  void showAway(std::span<const CoopAwayView> views);
   // Counts the notice's time down (real seconds), and shows or hides the document.
   void advance(double seconds);
   [[nodiscard]] bool noticeShown() const { return noticeLeft_ > 0.0; }
@@ -167,12 +190,15 @@ private:
 
   ui::Ui* ui_;
   std::optional<std::array<CoopTagView, MaxCoopTags>> published_;
+  std::optional<std::array<CoopAwayView, MaxCoopAway>> awayPublished_;
+  bool awayShown_ = false;
   double noticeLeft_ = 0.0;
   bool noticePublished_ = false;
   struct Pending {
     std::string textKey;
     CoopPeerLabel peer;
     double seconds = NoticeSeconds;
+    std::string zoneKey;
   };
   std::optional<Pending> next_;
 };

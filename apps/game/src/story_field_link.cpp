@@ -15,6 +15,12 @@
 
 namespace dwe::app {
 
+namespace {
+
+constexpr std::string_view CoopGroupMapNotice = "online.coop.group_map";
+
+} // namespace
+
 StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldScene& scene)
     : story_(&story), scene_(&scene) {
   story_->setMapChangeTarget([this](std::int32_t map, std::int32_t exit, bool showName) {
@@ -33,7 +39,7 @@ StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldScene& scene)
     }
   });
   scene.field().setExitFilter([this](std::string_view from, std::string_view to) {
-    return story_->lock().exitOpen(from, to);
+    return story_->lock().exitOpen(from, to) && !coopClosed(to);
   });
 }
 
@@ -49,6 +55,8 @@ void StoryFieldLink::afterFieldTick() {
     core::logInfo("[port:story-lock] stage {} keeps the exit of {} (cell {}) to {} exit {} closed",
                   story_->lock().stage(), scene_->field().mapId(), closed->trigger, closed->map,
                   closed->exit);
+    coopNoticed_ =
+        story_->lock().exitOpen(scene_->field().mapId(), closed->map) && coopClosed(closed->map);
     noticeLock();
   }
   // A confirm cell the story lock keeps closed is not kept for the next frame either.
@@ -87,6 +95,10 @@ std::vector<std::int32_t> StoryFieldLink::openCellSections() {
   return open;
 }
 
+bool StoryFieldLink::coopClosed(std::string_view to) const {
+  return coopGate_ && !coopGate_(to);
+}
+
 void StoryFieldLink::noticeLock() {
   lockNoticed_ = true;
 }
@@ -94,6 +106,9 @@ void StoryFieldLink::noticeLock() {
 std::optional<std::string> StoryFieldLink::takeLockNotice() {
   if (!std::exchange(lockNoticed_, false)) {
     return std::nullopt;
+  }
+  if (std::exchange(coopNoticed_, false)) {
+    return std::string{CoopGroupMapNotice};
   }
   return std::string{story_->lock().closedMessage()};
 }
@@ -152,6 +167,15 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
     stalledCell_ = assets::collisionCellAt(scene_->field().player().position);
     noticeLock();
     // A fled battle's way back held the screen black for this change: it comes back.
+    scene_->field().releaseShade();
+    return false;
+  }
+  if (coopClosed(entry->id)) {
+    core::logInfo("coop: {} is a group map the host is not on; the guest stays on {}", entry->id,
+                  scene_->field().mapId());
+    stalledCell_ = assets::collisionCellAt(scene_->field().player().position);
+    coopNoticed_ = true;
+    noticeLock();
     scene_->field().releaseShade();
     return false;
   }

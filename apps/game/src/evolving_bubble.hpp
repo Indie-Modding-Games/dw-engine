@@ -31,4 +31,12 @@ inline constexpr std::int32_t EvolvingBubbleLastFrame = 51;
   return !menusCover && (!partnerHeld || evolving);
 }
 
+// bubble.c: addConditionBubble starts 20 below the species' top, tickConditionBubble rises 65.
+inline constexpr float PartnerBubbleDrop = 20.0F;
+inline constexpr float PartnerBubbleRise = 65.0F;
+
+[[nodiscard]] constexpr float partnerBubbleLift(float speciesHeight, float fieldScale) {
+  return (speciesHeight * fieldScale) - PartnerBubbleDrop + PartnerBubbleRise;
+}
+
 } // namespace dwe::app

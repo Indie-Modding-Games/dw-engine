@@ -79,30 +79,23 @@ namespace {
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
 
-// Where the original's need bubble hangs over the partner, in world units: it starts 20 below the
-// top of its species' height (bubble.c: addConditionBubble: baseHeight = -height + 20) and rises 65
-// over its first 10 frames, where it settles (bubble.c: tickConditionBubble: activeHeight =
-// baseHeight - 65). Its bob of 12 up and down around that point is the skin's animation and is not
-// published. Across the ground it hangs where the partner's condition effects do
-// (renderConditionBubble: translateConditionFXToEntity's x and z), over its feet without that
-// point.
-constexpr float BubbleDrop = 20.0F;
-constexpr float BubbleRise = 65.0F;
 // The danger alert's mark hangs this far over the top of the wild one's species height.
 constexpr float DangerMarkLift = 30.0F;
 
 // Where the partner's need bubble settles in the window; nothing off the map's camera.
 std::optional<screens::WindowFraction> partnerBubbleOf(const FieldScene& scene,
                                                        const assets::DigimonTable* species,
-                                                       std::string_view partnerSpecies) {
+                                                       std::string_view partnerSpecies,
+                                                       float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
-  const float height = row != nullptr ? static_cast<float>(row->height) - BubbleDrop : 0.0F;
   glm::vec3 bubble = scene.field().partner().position;
+  // renderConditionBubble: translateConditionFXToEntity's x and z.
   if (const std::optional<glm::vec3> condition = scene.partnerConditionPoint()) {
     bubble.x = condition->x;
     bubble.z = condition->z;
   }
-  bubble.y += height + BubbleRise;
+  bubble.y += row != nullptr ? partnerBubbleLift(static_cast<float>(row->height), fieldScale)
+                             : PartnerBubbleRise;
   const std::optional<glm::vec2> fraction = scene.worldToWindowFraction(bubble);
   if (!fraction) {
     return std::nullopt;
@@ -607,6 +600,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       [this] { return scene_ != nullptr && scene_->daytimeFadeRunning(); });
   game_.systems.story->attachNpcs(&scene_->npcs());
   storyLink_ = std::make_unique<StoryFieldLink>(*game_.systems.story, *scene_);
+  storyLink_->setCoopMapGate(coopMapGate_);
   if (game_.systems.scenes != nullptr) {
     storyLink_->followScreens(&game_.systems.scenes->screens());
   }
@@ -1245,6 +1239,17 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
   }
 }
 
+void PlaySession::setCoopMapGate(std::function<bool(std::string_view to)> gate) {
+  coopMapGate_ = std::move(gate);
+  if (storyLink_) {
+    storyLink_->setCoopMapGate(coopMapGate_);
+  }
+}
+
+bool PlaySession::coopGroupMap(std::string_view mapId) const {
+  return game_.systems.story != nullptr && game_.systems.story->coopGroupMap(mapId);
+}
+
 void PlaySession::showLockNotice(const std::string& textKey) {
   if (context_.ui->isVisible(DialogDocument)) {
     return;
@@ -1364,6 +1369,18 @@ std::string_view coopLevelName(game::battle::CoopLevel level) {
     break;
   }
   return CoopDifficultyStandard;
+}
+
+game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty) {
+  switch (difficulty) {
+  case game::coop::CoopDifficulty::Off:
+    return game::battle::CoopLevel::Off;
+  case game::coop::CoopDifficulty::Hard:
+    return game::battle::CoopLevel::Hard;
+  case game::coop::CoopDifficulty::Standard:
+    break;
+  }
+  return game::battle::CoopLevel::Standard;
 }
 
 game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
@@ -1538,6 +1555,14 @@ bool PlaySession::handle(const ui::UiCommand& command) {
   if (command.name == "world_map_action") {
     if (const auto* action = std::get_if<std::string>(&command.value);
         action != nullptr && *action == "cancel") {
+      worldMapScreen_.close();
+    }
+    return true;
+  }
+  if (command.name == "world_map_go_to") {
+    if (const double* id = std::get_if<double>(&command.value);
+        id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
+      coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
       worldMapScreen_.close();
     }
     return true;
@@ -2072,11 +2097,16 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
     const assets::DigimonRow* row =
         species_ ? species_->find(session.partnerView().species) : nullptr;
     const glm::vec3 feet = field.partner().position;
+    const float size = speciesScale(scene_->drawnSpeciesOf(session.partnerView().species));
+    const auto sized = [size](std::int32_t length) {
+      return static_cast<std::int32_t>(static_cast<float>(length) * size);
+    };
     // The original's axes: y and z point the other way.
-    scene_->fieldEffects().addHealing(
-        {static_cast<std::int32_t>(feet.x), static_cast<std::int32_t>(-feet.y),
-         static_cast<std::int32_t>(-feet.z)},
-        row != nullptr ? row->height : 0, row != nullptr ? row->radius : 0, healing->ring);
+    scene_->fieldEffects().addHealing({static_cast<std::int32_t>(feet.x),
+                                       static_cast<std::int32_t>(-feet.y),
+                                       static_cast<std::int32_t>(-feet.z)},
+                                      row != nullptr ? sized(row->height) : 0,
+                                      row != nullptr ? sized(row->radius) : 0, healing->ring);
   }
   const auto partnerEvents = session.takePartnerEvents();
   if (!battleScreen_.active()) {
@@ -2132,7 +2162,8 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   fieldHud_.update(
       fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
       partnerBubblePlaced(partnerHeld, evolutionScene_.active(), worldShared_ && localMenusOpen())
-          ? partnerBubbleOf(*scene_, species, bubbleSpecies)
+          ? partnerBubbleOf(*scene_, species, bubbleSpecies,
+                            speciesScale(scene_->drawnSpeciesOf(bubbleSpecies)))
           : std::nullopt,
       evolutionScene_.bubbleFrame());
   publishShopJob();
@@ -2446,6 +2477,7 @@ CoopWorldView PlaySession::takeCoopWorld() {
   CoopWorldView view{
       .story = game_.systems.story != nullptr ? &game_.systems.story->state() : nullptr,
       .items = game_.systems.fieldItems != nullptr ? &game_.systems.fieldItems->items() : nullptr,
+      .npcs = &scene_->npcs(),
       .itemTable = game_.systems.inventory != nullptr ? &game_.systems.inventory->items() : nullptr,
       .mapId = field.mapId(),
       .mapSerial = scene_->mapSerial(),

@@ -116,6 +116,9 @@ struct StorySectionRules {
   // Triggers each co-op player keeps for itself (`player_own_triggers`), as the shop job's
   // halfway line.
   std::vector<std::int32_t> playerOwnTriggers;
+  // Maps the co-op group enters together (`coop_group_maps`, story lock map patterns): in free
+  // roam a guest goes in only where the host stands (coop-free-roam.md).
+  std::vector<std::string> coopGroupMaps;
 };
 
 core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section);
@@ -253,6 +256,8 @@ public:
   // player_own_variables (a reward each player gets once). The rest is the world.
   [[nodiscard]] bool playerOwnTrigger(std::int32_t trigger) const;
   [[nodiscard]] bool playerOwnVariable(std::int32_t variable) const;
+  // Whether the ruleset's coop_group_maps lists map `mapId`.
+  [[nodiscard]] bool coopGroupMap(std::string_view mapId) const;
   // The ruleset's digimon table, when the rules named one the packs have.
   [[nodiscard]] const assets::DigimonTable* digimonTable() const {
     return digimon_ ? &*digimon_ : nullptr;
@@ -348,6 +353,7 @@ private:
   std::vector<RoamingRareRoll> roamingRares_;
   std::vector<std::int32_t> playerOwnVariables_;
   std::vector<std::int32_t> playerOwnTriggers_;
+  std::vector<std::string> coopGroupMaps_;
   std::optional<std::int32_t> roamingRareChance_;
   std::unique_ptr<SoundRelay> sound_;
   std::unique_ptr<MusicRelay> music_;

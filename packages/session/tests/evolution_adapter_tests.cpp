@@ -150,8 +150,7 @@ TEST_CASE("the natural check runs on every frame of the game clock, not only whe
   CHECK(session->partner().state().species == "koro");
 }
 
-TEST_CASE("no natural evolution in the hour after waking") {
-  // partner_impl.c: tickConditions returns early in the immortal hour.
+TEST_CASE("a due natural evolution is not held by the hour after loading or waking") {
   const TestPacks packs;
   const TableFixture fixture;
   EvolutionAdapter* adapter = nullptr;
@@ -164,8 +163,8 @@ TEST_CASE("no natural evolution in the hour after waking") {
   });
   session->clock().setSpeed(1.0);
   session->tick(0.1);
-  CHECK(session->partner().state().species == "bota");
-  CHECK(adapter->takeEvolutions().empty());
+  CHECK(session->partner().state().species == "koro");
+  CHECK(adapter->takeEvolutions().size() == 1);
 }
 
 TEST_CASE("no natural evolution while the field's palette fades between times of day") {

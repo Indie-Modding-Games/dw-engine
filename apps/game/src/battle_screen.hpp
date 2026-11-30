@@ -138,6 +138,9 @@ public:
   [[nodiscard]] bool reacting() const;
   // Other players watch or fight it: no quick battle speed-up.
   void setCoopShared(bool shared) { coopShared_ = shared; }
+  // Another player's game runs the map's NPCs (free roam, a map the host is not on, led by
+  // another guest): a battle here takes off its enemies only, the others stay theirs.
+  void setNpcsMirrored(bool mirrored) { npcsMirrored_ = mirrored; }
   // The outcome of the last battle, once, after its end box is closed: what a story battle reads.
   [[nodiscard]] std::optional<game::battle::Outcome> takeOutcome();
   // The battle_win debug command: the enemies fall at once; false when no fight is running.
@@ -466,6 +469,7 @@ private:
   // slots (FieldScene::allyFighterSlot). The beaten enemies' figures are let go as they get up.
   std::vector<std::int32_t> fighterNpcs_;
   bool coopShared_ = false;
+  bool npcsMirrored_ = false;
   bool enemiesLeft_ = false;
   // Where the fallen partner's countdown stands, taken when it shows (command_menu.c:
   // BTL_addDeathCountdown reads the partner's node once).

@@ -171,6 +171,7 @@ struct RoomView {
   bool inProgress = false;
   bool openToNewPlayers = true;
   std::string coopDifficulty;
+  std::string coopRoam{};
 };
 
 // A room that could not be opened or joined, and why.
@@ -196,6 +197,7 @@ public:
   virtual std::optional<std::string> start() = 0;
   // The host's choice: whether its game, once under way, takes new players (#356).
   virtual void setOpenToNewPlayers(bool /*open*/) {}
+  virtual void setCoopRoam(std::string_view /*roam*/) {}
   virtual void tick(double nowSeconds) = 0;
   [[nodiscard]] virtual std::optional<RoomView> room() const = 0;
   // Whether a mode can be played over this backend's rooms.

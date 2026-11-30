@@ -47,6 +47,7 @@ info.players: "인원:"
 info.visibility: "공개:"
 info.difficulty: "난이도:"
 info.difficulty_own: "{host} · 내 설정: {own} (적용 안 됨)"
+info.roam: "탐험:"
 visibility.public: "공개"
 visibility.private: "비공개"
 # Access, and whether a game under way takes new players (#356).
@@ -55,6 +56,8 @@ join_open: "참가 가능"
 join_closed: "잠김"
 open_to_join: "새 플레이어 받기"
 close_to_join: "새 플레이어 막기"
+roam_free: "자유 탐험으로 바꾸기"
+roam_together: "함께로 바꾸기"
 # A listed game already under way that takes players.
 mode_in_progress: "진행 중"
 untitled_room: "이름 없는 방"
@@ -199,6 +202,10 @@ coop.item_gone: "늦었어요! 다른 사람이 가져갔어요."
 # A guest whose host is busy with a long load.
 coop.waiting_host: "{name}을(를) 기다리는 중..."
 coop.host_changed_zone: "{name}이(가) 다른 지역으로 이동했어요."
+coop.entered_zone: "{name} 님이 {zone}에 들어갔어요."
+coop.came_here: "{name} 님이 여기 있어요."
+coop.group_map: "이곳은 그룹 모두가 함께 가는 곳이에요. 호스트가 오면 들어갈 수 있어요."
+coop.go_to_closed: "지금은 {name} 님에게 갈 수 없어요."
 coop.battle_waits_rebirth: "파트너가 다시 태어나는 중이에요. 돌아올 때까지 배틀은 기다려요."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.

@@ -232,3 +232,61 @@ TEST_CASE("each game sees the other player's partner following them, interpolate
   CHECK(guestMiddle->position.x > guestBefore->position.x);
   CHECK(guestMiddle->position.x < guestAfter->position.x);
 }
+
+TEST_CASE("a map lead's NPCs reach the host's world queue and a guest's own track (#450)") {
+  using namespace dwe::game::coop;
+  dwe::net::LoopbackNetwork network({});
+  CoopLink hostLink = CoopLink::host(network.link(0), testIdentity());
+  CoopLink guestLink = CoopLink::guest(network.link(1), testIdentity(), "Guest");
+  NetworkFieldController hostController;
+  CoopGameplayBridge host{hostLink, hostController};
+  NetworkFieldController guestController;
+  CoopGameplayBridge guest{guestLink, guestController};
+  for (int i = 0; i < 8; ++i) {
+    network.advance(dwe::net::Millis{1});
+    host.poll(network.now());
+    guest.poll(network.now());
+  }
+  REQUIRE(guestLink.phase() == LinkPhase::Ready);
+
+  const EntityState wild{.networkId = NpcNetworkBase + 2,
+                         .owner = HostPlayerId,
+                         .role = EntityRole::Npc,
+                         .x = 100,
+                         .y = 0,
+                         .z = 200,
+                         .yaw = 0,
+                         .motion = Motion::Walk};
+  const LeadNpcs npcs{.mapId = "cave", .lead = 1, .tick = 1, .npcs = {wild}, .npcsWhole = true};
+  REQUIRE(guest.send(Message{npcs}));
+  network.advance(dwe::net::Millis{1});
+  host.poll(network.now());
+  const auto onHost = host.takeWorldMessages();
+  REQUIRE(onHost.size() == 1);
+  CHECK(std::get<LeadNpcs>(onHost.front()) == npcs);
+  // «Go to» goes the same way.
+  REQUIRE(guest.send(Message{TravelAsk{.to = HostPlayerId}}));
+  for (int i = 0; i < 4; ++i) {
+    network.advance(dwe::net::Millis{1});
+    guest.poll(network.now());
+    host.poll(network.now());
+  }
+  const auto asked = host.takeWorldMessages();
+  REQUIRE(asked.size() == 1);
+  CHECK(std::holds_alternative<TravelAsk>(asked.front()));
+
+  CHECK_FALSE(guest.presentedLeadNpcs(network.now()));
+  REQUIRE(host.send(Message{npcs}));
+  network.advance(dwe::net::Millis{1});
+  guest.poll(network.now());
+  CHECK(guest.takeWorldMessages().empty());
+  const auto shown = guest.presentedLeadNpcs(network.now());
+  REQUIRE(shown);
+  CHECK(shown->mapId == "cave");
+  CHECK(shown->npcsWhole);
+  REQUIRE(shown->entities.size() == 1);
+  CHECK(shown->entities.front().networkId == NpcNetworkBase + 2);
+  // Without word from the lead its NPCs are no longer shown.
+  CHECK_FALSE(
+      guest.presentedLeadNpcs(network.now() + CoopGameplayBridge::LeadQuiet + dwe::net::Millis{1}));
+}

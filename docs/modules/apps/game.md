@@ -182,7 +182,7 @@ getting stuck (`dwe_assets_tests`: "a toilet's points turn the original's z the 
 
 ### Collision fixes
 
-The original's collision has wrong cells in 59 maps ([original bugs](../../architecture/game-variants.md#original-bugs)).
+The original's collision has wrong cells in 73 maps ([original bugs](../../architecture/game-variants.md#original-bugs)).
 `field/collision_fixes.yaml` of the game pack (schema `field_collision_fixes.schema.json`) lists each one:
 
 ```yaml

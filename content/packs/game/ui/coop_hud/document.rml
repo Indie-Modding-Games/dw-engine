@@ -9,6 +9,11 @@
 	<div id="tag" class="tag hidden"><span id="tag-name"></span><div id="tag-training" class="training hidden"></div><div id="tag-trade" class="trade hidden"></div></div>
 	<div id="tag-2" class="tag hidden"><span id="tag-2-name"></span><div id="tag-2-training" class="training hidden"></div><div id="tag-2-trade" class="trade hidden"></div></div>
 	<div id="tag-3" class="tag hidden"><span id="tag-3-name"></span><div id="tag-3-training" class="training hidden"></div><div id="tag-3-trade" class="trade hidden"></div></div>
+	<div id="away" class="hidden">
+		<div id="away-1" class="away-row hidden"><span id="away-1-name" class="away-name"></span><span id="away-1-zone" class="away-zone"></span></div>
+		<div id="away-2" class="away-row hidden"><span id="away-2-name" class="away-name"></span><span id="away-2-zone" class="away-zone"></span></div>
+		<div id="away-3" class="away-row hidden"><span id="away-3-name" class="away-name"></span><span id="away-3-zone" class="away-zone"></span></div>
+	</div>
 	<div id="notice" class="hidden"><p id="notice-text"></p></div>
 </body>
 </rml>

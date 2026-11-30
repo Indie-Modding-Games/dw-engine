@@ -7,8 +7,10 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cmath>
 #include <format>
 #include <map>
+#include <numbers>
 #include <ranges>
 #include <system_error>
 #include <utility>
@@ -232,6 +234,39 @@ std::optional<ui::WorldMapPoint> worldMapMarker(const WorldMapLayout& layout,
   return ui::locateOnWorldMap(
       ui::WorldMapPicture{.width = layout.width, .height = layout.height, .areas = {}, .roads = {}},
       region.x, region.y);
+}
+
+std::vector<WorldMapPlayerMark> worldMapPlayerMarks(const WorldMapLayout& layout,
+                                                    const assets::MapTable& maps,
+                                                    std::span<const WorldMapPlayer> players,
+                                                    std::optional<std::size_t> here) {
+  constexpr float Spread = 0.6F;
+  constexpr float Turn = 2.0F * std::numbers::pi_v<float>;
+  constexpr float Steps = 6.0F;
+  const ui::WorldMapPicture frame{
+      .width = layout.width, .height = layout.height, .areas = {}, .roads = {}};
+  std::vector<WorldMapPlayerMark> marks;
+  std::vector<std::size_t> shown(layout.regions.size(), 0);
+  if (here && *here < shown.size()) {
+    shown[*here] = 1;
+  }
+  for (std::size_t i = 0; i < players.size(); ++i) {
+    const std::optional<std::size_t> region = layout.regionOfMap(maps, players[i].mapId);
+    if (!region) {
+      continue;
+    }
+    const WorldMapRegion& area = layout.regions[*region];
+    const std::size_t place = shown[*region]++;
+    float x = area.x;
+    float y = area.y;
+    if (place > 0) {
+      const float angle = Turn * static_cast<float>(place - 1) / Steps;
+      x += std::sin(angle) * area.radius * Spread;
+      y -= std::cos(angle) * area.radius * Spread;
+    }
+    marks.push_back({.player = i, .region = *region, .at = ui::locateOnWorldMap(frame, x, y)});
+  }
+  return marks;
 }
 
 std::vector<std::string> exitMapsOf(const assets::MapDocument& map, std::string_view mapId,

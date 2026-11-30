@@ -519,7 +519,8 @@ máxima del jugador. Un cuerpo que quedaría dentro de una pared en el mapa del 
 rechazos seguidos el anfitrión devuelve al jugador a su última pose válida, y los dos lados vuelven a coincidir. Un
 salto del lado del invitado (un `place` de un script) es uno de esos rechazos: se corrige, no se adopta.
 
-**Mapas (decisión 2 de §6).** El grupo va adonde va el anfitrión. Las salidas propias del invitado quedan retenidas
+**Mapas (decisión 2 de §6).** En «Juntos» el grupo va adonde va el anfitrión;
+«Exploración libre», la opción por defecto de la sala, está en [exploración libre en cooperativo](coop-free-roam.md). Las salidas propias del invitado quedan retenidas
 (`Field::holdExits`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
 salida y el punto de aparición del anfitrión, y llega justo allí. Su compañero llega a su lado, como en cualquier
 entrada a un mapa, y una corrección en el mapa en el que ya está (al unirse, un reinicio) también lo trae
@@ -901,7 +902,7 @@ Propuestas el 2026-11-16 con una recomendación cada una; así quedaron hechas.
 | # | Pregunta | Tal como está hecha |
 |---|---|---|
 | 1 | ¿Qué trae el invitado? | Su personaje y **su compañero** de su propia partida, de visita en el mundo del anfitrión (§5.6). |
-| 2 | ¿Mapa compartido? | Sí: el grupo va donde va el anfitrión. Las salidas propias de un invitado se retienen y el cambio de mapa del anfitrión los lleva a todos (§5.7). Cada partida sigue conociendo su mapa, así que un jugador que aún carga simplemente no se dibuja. |
+| 2 | ¿Mapa compartido? | Sí: el grupo va donde va el anfitrión. Las salidas propias de un invitado se retienen y el cambio de mapa del anfitrión los lleva a todos (§5.7). Cada partida sigue conociendo su mapa, así que un jugador que aún carga simplemente no se dibuja. La opción de sala «Exploración libre» deja que cada jugador vaya por su lado ([exploración libre en cooperativo](coop-free-roam.md)). |
 | 3 | Combate | **Pelean todos los compañeros.** Lo empiece quien lo empiece, se suma cada compañero libre de ese mapa, hasta cuatro (§6.1, [combate cooperativo](coop-combat.md) §12), y los enemigos escalan según cuántos pelean ([dificultad cooperativa](coop-difficulty.md)). |
 | 4 | Progreso | La historia, los triggers, el dinero y el mundo son **del anfitrión**, guardados en su propia ranura como en un jugador (§5.6). Los cambios de cualquier jugador a ese mundo pasan por el anfitrión (§5.8). El invitado juega con su propio compañero, sus técnicas, las especies que crió y su bolsa con sus bits, y se los lleva a su propia ranura al salir y en puntos seguros mientras tanto (C4, §5.6); nada del mundo del anfitrión va con ellos. |
 | 5 | Pausa y menús | Un menú o la pausa de Start son solo de ese jugador, también del anfitrión (#415): mientras otros comparten el mundo solo retienen la entrada de ese jugador, y el mundo, su reloj y sus combates siguen para todos. Un combate que empieza cierra el menú de juego de quien lo tenga abierto. Los scripts del anfitrión y sus propias pantallas completas (una charla, el menú del gimnasio, una tienda, la pesca) tampoco paran ya el reloj del mundo: su compañero se queda quieto y vive ese tiempo al quedar libre ([entrenamiento](coop-training.md) §4.8). A solas, los menús, los scripts y la pausa paran la partida como en el original (`shared_pause.hpp`). |
@@ -1305,3 +1306,5 @@ de cada sección. Dos partidas en un PC son el arnés en bucle local de las prue
 - [Dificultad cooperativa](coop-difficulty.md) (#361): escalado de los enemigos y recompensas según el número de jugadores.
 - [Entrenar en un mundo compartido](coop-training.md) (#365): un único reloj del mundo, el del anfitrión, y entrenar sin
   moverlo.
+- [Exploración libre en cooperativo](coop-free-roam.md) y [ADR 0028](../adr/0028-co-op-free-roam.md): jugadores en
+  mapas distintos de un mismo mundo.

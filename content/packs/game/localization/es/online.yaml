@@ -47,6 +47,7 @@ info.players: "Jugadores:"
 info.visibility: "Acceso:"
 info.difficulty: "Dificultad:"
 info.difficulty_own: "{host} · la tuya: {own} (no cuenta)"
+info.roam: "Exploración:"
 visibility.public: "Pública"
 visibility.private: "Privada"
 # El acceso, y si una partida en curso admite jugadores nuevos (#356).
@@ -55,6 +56,8 @@ join_open: "abierta"
 join_closed: "cerrada"
 open_to_join: "Admitir jugadores"
 close_to_join: "No admitir jugadores"
+roam_free: "Cambiar a exploración libre"
+roam_together: "Cambiar a juntos"
 # Una partida pública ya en curso que admite jugadores.
 mode_in_progress: "En curso"
 untitled_room: "Sala sin nombre"
@@ -199,6 +202,10 @@ coop.item_gone: "¡Tarde! Otro jugador ya lo tomó."
 # Un invitado cuyo anfitrión está ocupado en una carga larga.
 coop.waiting_host: "Esperando a {name}..."
 coop.host_changed_zone: "{name} cambió de zona."
+coop.entered_zone: "{name} entró en {zone}."
+coop.came_here: "{name} está aquí."
+coop.group_map: "Este lugar es para todo el grupo: podrás entrar cuando el anfitrión esté allí."
+coop.go_to_closed: "Ahora no puedes ir con {name}."
 coop.battle_waits_rebirth: "Un compañero está renaciendo: la batalla espera a que vuelva."
 # La partida del invitado es el mundo del anfitrión en memoria: solo su compañero y su bolsa vuelven a su propio
 # guardado (multiplayer.md, «Guardado en cooperativo»); {name} es el anfitrión.

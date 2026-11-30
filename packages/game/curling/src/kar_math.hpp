@@ -2,7 +2,6 @@
 
 #include <dwe/core/original_math.hpp>
 
-#include <cmath>
 #include <cstdint>
 
 // The integer maths the KAR overlay leans on: libgte rcos/rsin (4096 a turn, 4096 for 1), ratan2
@@ -24,18 +23,11 @@ inline constexpr std::int32_t One = 4096;
   return core::original::ratan2(y, x);
 }
 
-// kar.c: KAR_distance: SquareRoot0 of the sum of the squares (rounded down), in 32 bits.
+// kar.c: KAR_distance: SquareRoot0 of the sum of the squares, in 32 bits.
 [[nodiscard]] inline std::int32_t distance(std::int32_t x, std::int32_t y) {
-  const auto sum = static_cast<std::uint32_t>(static_cast<std::uint32_t>(x * x) +
-                                              static_cast<std::uint32_t>(y * y));
-  auto root = static_cast<std::uint64_t>(std::sqrt(static_cast<double>(sum)));
-  while (root * root > sum) {
-    --root;
-  }
-  while ((root + 1) * (root + 1) <= sum) {
-    ++root;
-  }
-  return static_cast<std::int32_t>(root);
+  const auto xx = static_cast<std::uint32_t>(x) * static_cast<std::uint32_t>(x);
+  const auto yy = static_cast<std::uint32_t>(y) * static_cast<std::uint32_t>(y);
+  return core::original::squareRoot0(xx + yy);
 }
 
 // `length` along `angle`: the original's `length * rcos(angle) / 4096`.

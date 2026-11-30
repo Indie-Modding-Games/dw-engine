@@ -136,8 +136,102 @@ TEST_CASE("cooperative control and state messages round trip") {
   // Only guests send states and get corrections; a roster always has its host.
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = HostPlayerId, .mapId = "m"}})));
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = MaxPlayers, .mapId = "m"}})));
-  CHECK_FALSE(decode(encode(
-      Message{Roster{.revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}}}}})));
+  CHECK_FALSE(decode(encode(Message{Roster{
+      .revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}, .mapId = {}}}}})));
+  // Where each player stands (#450).
+  roundTrip(Roster{
+      .revision = 3,
+      .players = {
+          {.id = HostPlayerId, .name = "h", .partnerSpecies = "agu", .mapId = "mayo02"},
+          {.id = 2, .name = "g", .partnerSpecies = {}, .mapId = "drim01", .fighting = true}}});
+  CHECK_FALSE(decode(
+      encode(Message{Roster{.revision = 1,
+                            .players = {{.id = HostPlayerId,
+                                         .name = "h",
+                                         .partnerSpecies = {},
+                                         .mapId = std::string(MaxEventMapText + 1, 'm')}}}})));
+  // Free roam's relay of a host-less map's players and a map's live edits (#450).
+  roundTrip(PlayerState{
+      .player = 2, .sequence = 9, .epoch = 1, .mapId = "drim01", .away = false, .fighting = true});
+  const PlayerState walker{.player = 2,
+                           .sequence = 30,
+                           .epoch = 2,
+                           .mapId = "drim01",
+                           .x = 100,
+                           .y = 0,
+                           .z = -40,
+                           .yaw = 900,
+                           .motion = Motion::Run,
+                           .action = ActionClip{.clip = 0x21, .starts = 3},
+                           .partner = HeldPartner{.x = 150, .y = 0, .z = -40, .yaw = 900}};
+  PlayerState other = walker;
+  other.player = 3;
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {walker, other}});
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {}});
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = "drim01", .players = {walker, walker}}})));
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = {}, .players = {}}})));
+  roundTrip(MapEdits{
+      .mapId = "drim01",
+      .edits = {{.kind = WorldEditKind::MapObject, .key = 3, .value = 1},
+                {.kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1}}});
+  CHECK_FALSE(decode(encode(Message{MapEdits{.mapId = {}, .edits = {}}})));
+  // A host-less map's lead (#450, protocol 18).
+  roundTrip(Roster{.revision = 4,
+                   .players = {{.id = 0, .name = "h", .partnerSpecies = {}, .mapId = "room08"},
+                               {.id = 2,
+                                .name = "g",
+                                .partnerSpecies = {},
+                                .mapId = "gias01",
+                                .fighting = false,
+                                .lead = true}}});
+  const EntityState wild{.networkId = NpcNetworkBase + 3,
+                         .owner = 2,
+                         .role = EntityRole::Npc,
+                         .x = 300,
+                         .y = 0,
+                         .z = -900,
+                         .yaw = 1024,
+                         .motion = Motion::Walk};
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 77, .npcs = {wild}, .npcsWhole = true});
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 78, .npcs = {}, .npcsWhole = true});
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 0, .npcs = {}}})));
+  CHECK_FALSE(
+      decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {wild, wild}}})));
+  EntityState player = wild;
+  player.role = EntityRole::Player;
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {player}}})));
+  roundTrip(NpcsGone{.mapId = "gias01", .slots = {3, 5}});
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {3, 3}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {-1}}})));
+  roundTrip(GroundTaken{.mapId = "gias01", .slot = 4, .id = 12});
+  CHECK_FALSE(decode(encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 0}})));
+  roundTrip(LeadBattle{.peer = 2,
+                       .message = BattleBegin{.battle = 3,
+                                              .starter = HostPlayerId,
+                                              .mapId = "gias01",
+                                              .enemyNpcs = {4},
+                                              .species = {"Agumon", "Kunemon", "Gabumon"},
+                                              .allies = {2}}});
+  roundTrip(LeadBattle{.peer = 3, .message = BattleAction{.battle = 3, .value = 1, .item = {}}});
+  roundTrip(LeadBattle{
+      .peer = 1,
+      .message = BattleFrame{
+          .battle = 3, .frame = 9, .menu = {}, .fighters = {}, .figures = {}, .throws = {}}});
+  CHECK_FALSE(decode(encode(Message{LeadBattle{.peer = 0, .message = BattleAction{}}})));
+  // Only a battle message goes in the envelope, whole.
+  net::Bytes wrapped{LeadBattleKind, 2};
+  const net::Bytes taken = encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 12}});
+  wrapped.insert(wrapped.end(), taken.begin(), taken.end());
+  CHECK_FALSE(decode(wrapped));
+  net::Bytes cut =
+      encode(Message{LeadBattle{.peer = 2, .message = BattleAction{.battle = 3, .item = {}}}});
+  cut.pop_back();
+  CHECK_FALSE(decode(cut));
+  // «Go to» names a player of the session, the host included.
+  roundTrip(TravelAsk{.to = HostPlayerId});
+  roundTrip(TravelAsk{.to = 3});
+  CHECK_FALSE(decode(encode(Message{TravelAsk{.to = 7}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -184,11 +278,29 @@ TEST_CASE("the lobby of up to four seats and the sync diagnostics round-trip and
                                       .open = true,
                                       .difficulty = CoopDifficulty::Hard}});
     bytes.pop_back();
+    bytes.pop_back();
     const auto older = decode(bytes);
     REQUIRE(older);
     REQUIRE(older->has_value());
     CHECK(std::get<Lobby>(**older).difficulty == CoopDifficulty::Standard);
+    CHECK(std::get<Lobby>(**older).roam == CoopRoam::Together);
     bytes.push_back(3);
+    CHECK_FALSE(decode(bytes));
+  }
+  roundTrip(Lobby{.capacity = 4,
+                  .seats = {seat(HostPlayerId, "Mika")},
+                  .playing = true,
+                  .open = true,
+                  .difficulty = CoopDifficulty::Standard,
+                  .roam = CoopRoam::Free});
+  {
+    auto bytes = encode(Message{Lobby{.capacity = 2,
+                                      .seats = {seat(HostPlayerId, "Mika")},
+                                      .playing = false,
+                                      .open = true,
+                                      .difficulty = CoopDifficulty::Hard,
+                                      .roam = CoopRoam::Free}});
+    bytes.back() = 2;
     CHECK_FALSE(decode(bytes));
   }
   roundTrip(Welcome{.identity = identity(),
@@ -283,12 +395,39 @@ TEST_CASE(
   CHECK(host.send(Message{PileAnswer{.ask = 1, .granted = false, .size = 0}}));
   CHECK_FALSE(guest.send(piles));
   CHECK_FALSE(host.send(pileAsk));
+  // Free roam's relays come from the host only (#450).
+  const Message mapPlayers{MapPlayers{.mapId = "m", .players = {}}};
+  const Message mapEdits{MapEdits{.mapId = "m", .edits = {}}};
+  CHECK(host.send(mapPlayers));
+  CHECK(host.send(mapEdits));
+  CHECK_FALSE(guest.send(mapPlayers));
+  CHECK_FALSE(guest.send(mapEdits));
+  // A map lead's NPCs and ground go both ways through the host; a taken item only to the lead.
+  const Message leadNpcs{LeadNpcs{.mapId = "m", .lead = 1, .tick = 1, .npcs = {}}};
+  const Message gone{NpcsGone{.mapId = "m", .slots = {2}}};
+  const Message ground{GroundItems{.mapId = "m", .mapSerial = 1, .items = {}}};
+  const Message taken{GroundTaken{.mapId = "m", .slot = 1, .id = 3}};
+  CHECK(guest.send(leadNpcs));
+  CHECK(guest.send(gone));
+  CHECK(guest.send(ground));
+  CHECK(host.send(leadNpcs));
+  CHECK(host.send(gone));
+  CHECK(host.send(taken));
+  CHECK_FALSE(guest.send(taken));
+  // A map lead's battle goes both ways through the host.
+  const Message leadBattle{
+      LeadBattle{.peer = 2, .message = BattleAction{.battle = 1, .value = 1, .item = {}}}};
+  CHECK(guest.send(leadBattle));
+  CHECK(host.send(leadBattle));
+  // «Go to» is a guest's ask; the host answers with a correction.
+  CHECK(guest.send(Message{TravelAsk{.to = 2}}));
+  CHECK_FALSE(host.send(Message{TravelAsk{.to = 2}}));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {
   CHECK(decode(std::vector<std::uint8_t>{})->has_value() == false);
   CHECK(decode(std::vector<std::uint8_t>{0x10, 0x01})->has_value() == false);
-  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xD0, 0x01})->has_value());
+  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xE0, 0x01})->has_value());
   // A kind of the co-op ranges this game does not know is skipped too.
   CHECK_FALSE(decode(std::vector<std::uint8_t>{0x8F, 0x01})->has_value());
   // A known kind cut short is damaged, not foreign.

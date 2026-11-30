@@ -95,8 +95,10 @@ TEST_CASE("the co-op tag names the other player by its name, or by its role with
 TEST_CASE(
     "players sharing a name read apart by their place in the room, the duel menu too (#444)") {
   const std::vector<std::string> room{"Jugador", "Jugador", "Ana", "Jugador"};
-  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador"}, 0, room).name == "Jugador 1");
-  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador"}, 3, room).name == "Jugador 4");
+  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador", .key = {}}, 0, room).name ==
+        "Jugador 1");
+  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador", .key = {}}, 3, room).name ==
+        "Jugador 4");
   CHECK(distinctPeerLabel(Ana, 2, room) == Ana);
   const CoopPeerLabel unnamed{.name = {}, .key = std::string{GuestPlayerText}, .number = 1};
   CHECK(distinctPeerLabel(unnamed, 1, room) == unnamed);
