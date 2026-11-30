@@ -183,6 +183,39 @@ library, the cooked packs and the phone's `dwx`, staged by `scripts/stage_androi
    (`tauri android build --debug`) with `libdwx.so` in `jniLibs`, signed with the debug key and without the Rust debug info. One APK per ABI
    (`arm64-v8a`, `x86_64`) makes the `dwe-android-launcher` artifact.
 
+### The developer build (`scripts/android.sh`)
+
+`scripts/android.sh` is the entry point (commands `doctor`, `build`, `package`, `install`, `run`, `log`, `all`, the
+default; `--help` lists the options). Its parts live in `scripts/android/`, one file per job:
+
+| File | Job |
+|---|---|
+| `lib.sh` | Constants (package, activity, preset, ABI, paths) and tool discovery: SDK, NDK, `llvm-strip`, host `dwx`, Tauri CLI, the newest APK, the build lock |
+| `doctor.sh` | The tool check: a table of label, probe, need and hint rows read by one loop |
+| `build.sh` | `cmake --build` of `game` and `dwx_cli` |
+| `package.sh` | Stages fonts, the phone's `dwx` and the game, runs `tauri android build` and checks the APK |
+| `device.sh` | Picks the phone, installs, runs and reads its log |
+| `build_dwx.sh` | CI's `dwx` build in the development image |
+
+`scripts/stage_android_game.sh` sources `lib.sh` too. What the scripts guard against:
+
+- cmake wants the NDK in the system's form (`C:\...` on Windows), the packager in the shell's (`/c/...`); Git Bash's
+  path rewriting (`MSYS_NO_PATHCONV`) is turned off so real Windows paths reach the SDK tools.
+- A build that fails quietly would leave the old APK: every step fails loudly, and the APK must be newer than the
+  engine's library, its Java, the staged packs and the launcher's sources.
+- Two builds at once break each other: `build/android.lock` lets one run.
+- It installs only this app's package, over itself (`adb install -r`): never a clear or an uninstall. The older
+  packages of this work (`com.indiemoddinggames.dwe`, `org.indie_modding_games.dwe_launcher`) are not touched.
+- Without a listed device it looks up wireless debugging over mDNS, whose port changes.
+- The Tauri CLI is `cargo tauri`, `tauri` on the `PATH`, `DWE_TAURI_CLI=<path>` or `~/.dwe-tools/tauri-cli`
+  (`npm install @tauri-apps/cli@2`); Gradle's Rust task runs `tauri` by name, so a CLI found by path is put on the
+  `PATH`. Cargo needs the `aarch64-linux-android` target.
+- Environment: `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or Android Studio's folder), `DWE_ANDROID_NDK` /
+  `ANDROID_NDK_HOME` (else the SDK's newest NDK), `VCPKG_ROOT`, `ANDROID_SERIAL`, `DWE_DWX`.
+- The launcher runs its own `dwx`: the phone's build, stripped, goes into `jniLibs` as `libdwx.so` (an app may only
+  run programs from its library folder) and its extractor version into `assets/EXTRACTOR_VERSION`. The launcher's
+  fonts are copied from the game pack. None of it is versioned (`gen/android/app/.gitignore`).
+
 ## The NDK and C++26
 
 `dwx` is C++26 built with Clang and libc++ 22 on PC ([ADR 0002](../adr/0002-cpp26.md)). The NDK ships its own Clang

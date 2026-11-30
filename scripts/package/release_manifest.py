@@ -7,6 +7,7 @@
     release_manifest.py check --folder <dist> --pubkey <key.pub> --platform <key> ...
                               [--packs-only <key> ...] [--latest <latest.json>] [--repo <owner/name>] [--commit <sha>]
     release_manifest.py verify --pubkey <key.pub> <file> ...
+    release_manifest.py has-package --manifest <game-manifest.json> <key>
 
 game: game-manifest.json for a game package (its name, size, SHA-256 and signature); --merge adds
 the package to an existing manifest of the same version (one manifest, several computers).
@@ -29,6 +30,7 @@ updater takes that entry first, so a launcher installed from the .deb updates wi
 falls back to the plain key. It prints what it
 checked and fails on the first list of problems.
 verify: checks each file's .sig with the public key. Verifying needs the cryptography module.
+has-package: exits 0 when the game manifest names the package <key>, else 1.
 """
 import argparse
 import base64
@@ -220,6 +222,10 @@ def check(args) -> None:
           f"{', '.join(sorted(packages_wanted))}")
 
 
+def has_package(manifest: Path, key: str) -> bool:
+    return key in json.loads(manifest.read_text(encoding="utf-8")).get("packages", {})
+
+
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -246,7 +252,12 @@ def main():
     v = commands.add_parser("verify")
     v.add_argument("--pubkey", required=True)
     v.add_argument("files", nargs="+")
+    h = commands.add_parser("has-package")
+    h.add_argument("--manifest", required=True)
+    h.add_argument("key")
     args = parser.parse_args()
+    if args.command == "has-package":
+        sys.exit(0 if has_package(Path(args.manifest), args.key) else 1)
     if args.command == "check":
         check(args)
         return

@@ -94,5 +94,22 @@ class PacksOnlyPackage(unittest.TestCase):
             self.run_check([])
 
 
+class HasPackage(unittest.TestCase):
+    def run_main(self, key):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "game-manifest.json"
+            manifest.write_text(json.dumps({"packages": {"android-aarch64": {}}}), encoding="utf-8")
+            argv = ["release_manifest.py", "has-package", "--manifest", str(manifest), key]
+            with mock.patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as exit_:
+                release_manifest.main()
+            return exit_.exception.code
+
+    def test_named_package_exits_zero(self):
+        self.assertEqual(self.run_main("android-aarch64"), 0)
+
+    def test_missing_package_exits_one(self):
+        self.assertEqual(self.run_main("linux-x86_64"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

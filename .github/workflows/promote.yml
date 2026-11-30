@@ -68,8 +68,8 @@ jobs:
             platform_args+=(--platform "$platform")
           done
           # Releases from the phone's packs on also name android-aarch64 (the team's packs, no launcher).
-          if python3 -c 'import json, sys; sys.exit("android-aarch64" not in json.load(open(sys.argv[1]))["packages"])' \
-            "$RUNNER_TEMP/files/game-manifest.json"; then
+          if python3 scripts/package/release_manifest.py has-package \
+            --manifest "$RUNNER_TEMP/files/game-manifest.json" android-aarch64; then
             platform_args+=(--packs-only android-aarch64)
           fi
           python3 scripts/package/release_manifest.py check --folder "$RUNNER_TEMP/files" \
