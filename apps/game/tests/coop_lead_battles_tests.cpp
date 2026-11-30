@@ -149,7 +149,8 @@ TEST_CASE("a map lead's battle reaches the other guest there through the host, t
   CHECK(begin->starter == 1);
   CHECK(begin->allies == std::vector<coop::PlayerId>{2});
 
-  REQUIRE(followerPeers.front().bridge->sendBattle(coop::BattleAction{.battle = 1, .value = 2}));
+  REQUIRE(followerPeers.front().bridge->sendBattle(
+      coop::BattleAction{.battle = 1, .value = 2, .item = {}}));
   games.relay();
   REQUIRE(lead.update(onCave(1, {2}, true), games.firstWorld.takeLeadBattles(), games.now,
                       toHostFromFirst) == Part::Lead);
@@ -160,7 +161,8 @@ TEST_CASE("a map lead's battle reaches the other guest there through the host, t
 
   // The host relays a lead's battle only between two guests of a free-roam session.
   games.host.setRoam(coop::CoopRoam::Together);
-  REQUIRE(followerPeers.front().bridge->sendBattle(coop::BattleAction{.battle = 1, .value = 3}));
+  REQUIRE(followerPeers.front().bridge->sendBattle(
+      coop::BattleAction{.battle = 1, .value = 3, .item = {}}));
   games.relay();
   CHECK(games.firstWorld.takeLeadBattles().empty());
 }
@@ -183,7 +185,8 @@ TEST_CASE("a follower drops the battle of a lead that went, and a game that runs
   // Word that waited behind a hitch of this game counts before the quiet does.
   CHECK(follower.update(
             moment,
-            {coop::LeadBattle{.peer = 1, .message = coop::BattleAction{.battle = 1, .value = 1}}},
+            {coop::LeadBattle{.peer = 1,
+                              .message = coop::BattleAction{.battle = 1, .value = 1, .item = {}}}},
             Millis{1400}, send) == Part::Follower);
   CHECK_FALSE(follower.takeRunnerLost());
   // Quiet past LeadQuiet while another leads: the lead's game went.
@@ -206,8 +209,13 @@ TEST_CASE("a follower drops the battle of a lead that went, and a game that runs
   CoopLeadBattles none;
   auto alone = onCave(1, {2});
   alone.shared = false;
-  REQUIRE(none.update(alone, {coop::LeadBattle{.peer = 2, .message = coop::BattleAsk{.ask = 4}}},
-                      Millis{0}, send) == Part::None);
+  REQUIRE(none.update(
+              alone,
+              {coop::LeadBattle{
+                  .peer = 2,
+                  .message =
+                      coop::BattleAsk{.ask = 4, .mapId = "cave", .enemyNpcs = {4}, .fighter = {}}}},
+              Millis{0}, send) == Part::None);
   REQUIRE(sent.size() == 1);
   const auto* refused = std::get_if<coop::LeadBattle>(&sent.front());
   REQUIRE(refused != nullptr);

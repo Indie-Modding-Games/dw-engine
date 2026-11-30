@@ -66,7 +66,7 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
   if (!heardAt_ || mapId_.empty() || now - *heardAt_ > Quiet) {
     return std::nullopt;
   }
-  PresentedCoopWorld world{.mapId = mapId_};
+  PresentedCoopWorld world{.mapId = mapId_, .entities = {}};
   for (const auto& [id, shown] : players_) {
     if (shown.away) {
       continue;
