@@ -621,7 +621,6 @@ private:
   [[nodiscard]] FieldClock fieldClock() const;
   // A screen, a scene or a battle that stops the field, the menus aside.
   [[nodiscard]] bool screenStops() const;
-  bool panelPlay_ = false;
   // The screens besides a battle that stop the field.
   [[nodiscard]] bool otherScreenStops() const;
   // What keeps the game from being saved as it is now (a battle, a script, a scene), or empty when
@@ -774,6 +773,8 @@ private:
   // PlayStart::coop and PlayStart::coopGuest of the start that built this game.
   bool coopGame_ = false;
   bool coopGuest_ = false;
+  // The DS format's panel holds the menus while the field runs on (setPanelPlay).
+  bool panelPlay_ = false;
   // The map edits this tick's scripts made, for co-op to share (takeCoopWorld).
   std::vector<game::coop::WorldEdit> coopMapEdits_;
   std::vector<std::int32_t> npcsLeftBe_;

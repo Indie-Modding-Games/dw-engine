@@ -10,13 +10,11 @@
 
 namespace dwe::app::touch {
 
-inline constexpr std::string_view PartnerStatusPage = "status";
-
 inline constexpr std::array FanCommandRoutes{
     FanCommandRoute{.fanCommand = input::touch::BagCommand,
                     .partnerMenuPage = PartnerMenuItemsPage},
     FanCommandRoute{.fanCommand = input::touch::PartnerCommand,
-                    .partnerMenuPage = PartnerStatusPage},
+                    .partnerMenuPage = PartnerMenuStatusPage},
 };
 
 } // namespace dwe::app::touch

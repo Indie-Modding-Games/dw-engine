@@ -53,6 +53,10 @@ en su registro.
 Todo va a un único paquete de la capa `user` en `<datos>/custom-images/pack` (`pack.yaml` con `id: custom_images`).
 Mientras está encendido, el lanzador arranca el juego con `--mods <datos>/custom-images/pack`. Las originales
 exportadas viven en `<datos>/custom-images/originals` y se vuelven a preparar cuando cambia el juego o el disco leído.
+En Android el juego monta el paquete él mismo (`apps/game/src/custom_images/`): lo hace mientras
+`<datos>/custom-images/state.json` no diga `{"enabled": false}` (encendido si falta el archivo) y el paquete tenga al
+menos un PNG. El motor compara el tamaño de cada imagen con el de la original al dibujarla y usa la original (con un
+aviso en el registro) cuando no encaja.
 
 - **Fondos de mapa** (`packages/engine/assets`, `map_images.cpp`): el juego lee siempre los datos del mapa (índices y paletas)
   del paquete del juego más alto que no sea de la capa `user`, así que una imagen del jugador nunca rompe un mapa. La

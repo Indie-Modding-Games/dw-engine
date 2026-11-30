@@ -9,9 +9,9 @@
 #include <cstdlib>
 
 #include "android_bridge.hpp"
-#include "custom_images.hpp"
-#include "first_run_screen.hpp"
-#include "launcher_screen.hpp"
+#include "custom_images/custom_images.hpp"
+#include "first_run/first_run.hpp"
+#include "launcher_choices/launcher_choices.hpp"
 #include "messages.hpp"
 
 namespace dwe::app {

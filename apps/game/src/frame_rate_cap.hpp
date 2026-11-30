@@ -4,7 +4,7 @@
 
 namespace dwe::app {
 
-// The launcher's frame limit and low power (launcher_screen.hpp), on top of the graphics options'
+// The launcher's frame limit and low power (launcher_choices/), on top of the graphics options'
 // own: the frame limiter keeps the stricter of the two.
 class FrameRateCap {
 public:

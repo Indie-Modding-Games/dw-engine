@@ -94,7 +94,7 @@
 #include "ds_panel/ds_panel.hpp"
 #include "ds_panel/ds_panel_commands.hpp"
 #include "field_scene.hpp"
-#include "first_run_screen.hpp"
+#include "first_run/first_run.hpp"
 #include "frame_rate_cap.hpp"
 #include "frame_stats.hpp"
 #include "game_audio.hpp"
@@ -102,8 +102,8 @@
 #include "gym_batch.hpp"
 #include "hd_scenery_setting.hpp"
 #include "language.hpp"
+#include "launcher_choices/launcher_choices.hpp"
 #include "launcher_hand_off.hpp"
-#include "launcher_screen.hpp"
 #include "map_debug_overlay.hpp"
 #include "medal_figure.hpp"
 #include "medal_sheet.hpp"
@@ -680,7 +680,7 @@ int runGame(const Options& requested) {
   core::logInfo("game: validation layer {}, vsync {}",
                 validationState((*device)->validationEnabled()), display.vsync ? "on" : "off");
   // The first start asks for the player's disc and reads it before anything mounts the content
-  // (first_run_screen.hpp).
+  // (first_run/).
   const bool launcherRun = launcherApplies(options, LauncherPlatform);
   if (launcherRun) {
     if (const std::optional<int> exit = takeLauncherHandOff(options, userSettings)) {

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <string_view>
 
-#include "launcher_screen.hpp"
+#include "launcher_choices/launcher_choices.hpp"
 #include "messages.hpp"
 
 namespace dwe::app {

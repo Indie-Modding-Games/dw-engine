@@ -71,6 +71,8 @@ std::string_view problemName(InstallProblem problem) {
     return "the extraction failed";
   case InstallProblem::NoTool:
     return "dwx cannot run";
+  case InstallProblem::CueNeedsBin:
+    return "a CUE sheet was picked instead of its .bin";
   case InstallProblem::None:
     break;
   }

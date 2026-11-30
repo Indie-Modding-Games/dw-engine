@@ -15,7 +15,7 @@
 #include "../android/device_sensors.hpp"
 #include "../android/haptics.hpp"
 #include "../ds_panel/ds_panel.hpp"
-#include "../launcher_screen.hpp"
+#include "../launcher_choices/launcher_choices.hpp"
 #include "../messages.hpp"
 #include "../partner_menu.hpp"
 #include "../play_session.hpp"

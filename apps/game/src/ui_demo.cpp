@@ -9,7 +9,7 @@
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/content/disc_install.hpp>
+#include <dwe/content/team_packs.hpp>
 #include <dwe/core/fixed_step.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/game/battle/rules.hpp>

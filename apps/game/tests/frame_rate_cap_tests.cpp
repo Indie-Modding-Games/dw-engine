@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "frame_rate_cap.hpp"
-#include "launcher_screen.hpp"
+#include "launcher_choices/launcher_choices.hpp"
 #include "user_settings.hpp"
 
 namespace dwe::app {

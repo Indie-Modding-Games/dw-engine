@@ -2,8 +2,8 @@
 #include <dwe/assets/lua_api.hpp>
 #include <dwe/assets/pack_manifest.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/content/disc_install.hpp>
 #include <dwe/content/game_content.hpp>
+#include <dwe/content/team_packs.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 

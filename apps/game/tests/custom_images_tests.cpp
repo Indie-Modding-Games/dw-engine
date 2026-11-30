@@ -1,4 +1,4 @@
-// The player's own images (custom_images.hpp): the pack is mounted while it is on and holds images.
+#include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
 
@@ -6,22 +6,22 @@
 #include <fstream>
 #include <optional>
 
-#include "custom_images.hpp"
+#include "custom_images/custom_images.hpp"
 
 namespace dwe::app {
 namespace {
 
 void writeState(const std::filesystem::path& data, bool enabled) {
-  std::ofstream file{data / CustomImagesFolder / "state.json", std::ios::binary | std::ios::trunc};
+  std::ofstream file{data / CustomImagesFolder / CustomImagesStateFile,
+                     std::ios::binary | std::ios::trunc};
   file << (enabled ? R"({"enabled": true})" : R"({"enabled": false})");
 }
 
 } // namespace
 
 TEST_CASE("the pack is used until the player turns it off, and only with images in it") {
-  const std::filesystem::path data =
-      std::filesystem::temp_directory_path() / "dwe_custom_images_test";
-  std::filesystem::remove_all(data);
+  const test_support::TempFolder folder;
+  const std::filesystem::path& data = folder.path();
   CHECK(customImagesEnabled(data));
   CHECK(customImageCount(data) == 0);
   CHECK_FALSE(activeCustomImagesPack(data));
@@ -37,7 +37,6 @@ TEST_CASE("the pack is used until the player turns it off, and only with images 
   CHECK(activeCustomImagesPack(data) == std::optional{customImagesPack(data)});
   writeState(data, false);
   CHECK_FALSE(activeCustomImagesPack(data));
-  std::filesystem::remove_all(data);
 }
 
 } // namespace dwe::app
