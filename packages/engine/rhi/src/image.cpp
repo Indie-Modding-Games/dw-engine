@@ -1,5 +1,6 @@
 #include <dwe/core/assert.hpp>
 #include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
 #include <dwe/rhi/buffer.hpp>
 #include <dwe/rhi/gpu_report.hpp>
 #include <dwe/rhi/image.hpp>
@@ -7,12 +8,14 @@
 #include <vk_mem_alloc.h>
 
 #include <array>
+#include <cstdint>
 #include <cstring>
 #include <format>
 #include <optional>
 #include <span>
 #include <utility>
 
+#include "messages.hpp"
 #include "vulkan_util.hpp"
 
 namespace dwe::rhi {
@@ -35,6 +38,18 @@ VkImageUsageFlags toVulkan(ImageUsage usage, bool mipmapped) {
     flags |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
   }
   return flags;
+}
+
+core::Result<void> checkImageExtent(VkPhysicalDevice physicalDevice, Extent extent) {
+  VkPhysicalDeviceProperties properties{};
+  vkGetPhysicalDeviceProperties(physicalDevice, &properties);
+  const std::uint32_t maxSide = properties.limits.maxImageDimension2D;
+  if (extent.width == 0 || extent.height == 0 || extent.width > maxSide ||
+      extent.height > maxSide) {
+    return core::fail(std::format("an image has 1 to {} pixels on a side; this one is {}x{}",
+                                  maxSide, extent.width, extent.height));
+  }
+  return {};
 }
 
 } // namespace
@@ -75,13 +90,8 @@ core::Result<Image> Image::create(Device& device, const ImageDesc& desc) {
 core::Result<Image> Image::make(Device& device, const ImageDesc& desc,
                                 VkImageUsageFlags extraUsage) {
   const NativeHandles gpu = device.nativeHandles();
-  VkPhysicalDeviceProperties properties{};
-  vkGetPhysicalDeviceProperties(gpu.physicalDevice, &properties);
-  const std::uint32_t maxSide = properties.limits.maxImageDimension2D;
-  if (desc.extent.width == 0 || desc.extent.height == 0 || desc.extent.width > maxSide ||
-      desc.extent.height > maxSide) {
-    return core::fail(std::format("an image has 1 to {} pixels on a side; this one is {}x{}",
-                                  maxSide, desc.extent.width, desc.extent.height));
+  if (auto valid = checkImageExtent(gpu.physicalDevice, desc.extent); !valid) {
+    return std::unexpected{valid.error()};
   }
   if (desc.format == Format::Undefined ||
       isDepthFormat(desc.format) != hasAll(desc.usage, ImageUsage::DepthTarget)) {
@@ -162,37 +172,43 @@ core::Result<Image> Image::createTexture(Device& device, Extent extent,
       !valid) {
     return std::unexpected{valid.error()};
   }
-  if (const auto host = mipmapped ? std::nullopt
-                                  : device.hostImageCopy(toVulkan(Format::Rgba8Unorm),
-                                                         toVulkan(ImageUsage::Sampled, false))) {
+  if (auto valid = checkImageExtent(device.nativeHandles().physicalDevice, extent); !valid) {
+    return std::unexpected{valid.error()};
+  }
+  const VkFormat format = toVulkan(Format::Rgba8Unorm);
+  const VkImageUsageFlags usage = toVulkan(ImageUsage::Sampled, false);
+  if (const auto host = mipmapped ? std::nullopt : device.hostImageCopy(format, usage)) {
     auto image = make(device,
                       {.extent = extent,
                        .format = Format::Rgba8Unorm,
                        .usage = ImageUsage::Sampled,
                        .initialize = false},
                       VK_IMAGE_USAGE_HOST_TRANSFER_BIT);
-    if (!image) {
+    if (image) {
+      const VkMemoryToImageCopy region{
+          .sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY,
+          .pNext = nullptr,
+          .pHostPointer = pixels.data(),
+          .memoryRowLength = 0,
+          .memoryImageHeight = 0,
+          .imageSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                               .mipLevel = 0,
+                               .baseArrayLayer = 0,
+                               .layerCount = 1},
+          .imageOffset = {.x = 0, .y = 0, .z = 0},
+          .imageExtent = {.width = extent.width, .height = extent.height, .depth = 1},
+      };
+      if (auto written = hostWriteImage(device.nativeHandles().device, *host, image->image_, 1,
+                                        std::span{&region, 1});
+          !written) {
+        return std::unexpected{written.error()};
+      }
       return image;
     }
-    const VkMemoryToImageCopy region{
-        .sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY,
-        .pNext = nullptr,
-        .pHostPointer = pixels.data(),
-        .memoryRowLength = 0,
-        .memoryImageHeight = 0,
-        .imageSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                             .mipLevel = 0,
-                             .baseArrayLayer = 0,
-                             .layerCount = 1},
-        .imageOffset = {.x = 0, .y = 0, .z = 0},
-        .imageExtent = {.width = extent.width, .height = extent.height, .depth = 1},
-    };
-    if (auto written = hostWriteImage(device.nativeHandles().device, *host, image->image_, 1,
-                                      std::span{&region, 1});
-        !written) {
-      return std::unexpected{written.error()};
-    }
-    return image;
+    core::logWarning("{}",
+                     core::formatMessage(messages::HostCopyImageFailed, extent.width, extent.height,
+                                         image.error().message, static_cast<std::int32_t>(format)));
+    device.refuseHostImageCopy(format, usage);
   }
   auto image = create(device, {.extent = extent,
                                .format = Format::Rgba8Unorm,

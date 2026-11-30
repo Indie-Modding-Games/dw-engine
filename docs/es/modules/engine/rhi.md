@@ -39,8 +39,13 @@ versiones que vio, por ejemplo `vulkan: Vulkan 1.4 path (host image copy on; dev
   `SHADER_READ_ONLY_OPTIMAL`, sin buffer de staging, sin command buffer y sin esperar a la cola. Solo se usa cuando la
   característica está activa, el controlador lista ese layout entre los destinos de la copia desde el host, el formato
   tiene `HOST_IMAGE_TRANSFER` y el controlador dice que la copia desde el host no hace más lento el muestreo
-  (`VkHostImageCopyDevicePerformanceQuery::optimalDeviceAccess`); las funciones se cargan con `vkGetDeviceProcAddr`,
-  así que un loader viejo no impide que el juego arranque. Si no, esa imagen va por la subida de 1.3. Las escrituras
+  (`VkHostImageCopyDevicePerformanceQuery::optimalDeviceAccess`) y el uso `HOST_TRANSFER` deja la imagen en todos los
+  heaps locales del dispositivo que podría usar sin él (`vkGetDeviceImageMemoryRequirements` con y sin ese uso; los
+  controladores sin `identicalMemoryTypeRequirements`, como el de NVIDIA, mandan esas imágenes a la RAM del sistema o
+  a la ventana BAR pequeña, y entonces el formato sale en el log como `host image copy off`). Se decide una vez por
+  formato y uso. Las funciones se cargan con `vkGetDeviceProcAddr`, así que un loader viejo no impide que el juego
+  arranque. Si no, esa imagen va por la subida de 1.3, y también todas las siguientes de ese formato y uso cuando una
+  no se pudo crear para la copia desde el host (lo avisa un warning). Las escrituras
   en imágenes que los frames aún pueden usar (`Image::write`, `CommandList::writeImage`) siguen en la GPU con sus
   barreras. No se usan push descriptors ni maintenance5/6: el renderer tiene un único set bindless y ningún
   descriptor por draw, y solo añadirían una segunda rama sin quitar código.

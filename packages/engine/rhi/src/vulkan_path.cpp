@@ -1,5 +1,8 @@
 #include <dwe/rhi/vulkan_path.hpp>
 
+#include <cstddef>
+#include <limits>
+
 namespace dwe::rhi {
 
 bool versionAtLeast(std::uint32_t version, std::uint32_t major, std::uint32_t minor) {
@@ -45,9 +48,36 @@ std::uint32_t instanceVersionFor(bool compatibleMode, bool vulkan14) {
   return vulkan14 ? VK_API_VERSION_1_4 : VK_API_VERSION_1_3;
 }
 
-bool hostCopyFormatUsable(bool hostTransferFeature, bool imageFormatSupported,
-                          bool optimalDeviceAccess) {
-  return hostTransferFeature && imageFormatSupported && optimalDeviceAccess;
+bool hostCopyFormatUsable(const HostCopyFormatSupport& support) {
+  return support.hostTransferFeature && support.imageFormatSupported &&
+         support.optimalDeviceAccess && support.keepsDeviceMemory;
+}
+
+bool hostCopyKeepsDeviceMemory(std::span<const VkMemoryType> types, std::uint32_t plainTypes,
+                               std::uint32_t hostTypes) {
+  const auto allowed = [&](std::uint32_t typeBits, std::size_t type) {
+    return type < std::numeric_limits<std::uint32_t>::digits &&
+           (typeBits & (std::uint32_t{1} << type)) != 0;
+  };
+  const auto deviceLocalIn = [&](std::uint32_t typeBits, std::uint32_t heap) {
+    for (std::size_t type = 0; type < types.size(); ++type) {
+      if (allowed(typeBits, type) && types[type].heapIndex == heap &&
+          (types[type].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) != 0) {
+        return true;
+      }
+    }
+    return false;
+  };
+  bool anyHostType = false;
+  for (std::size_t type = 0; type < types.size(); ++type) {
+    anyHostType = anyHostType || allowed(hostTypes, type);
+    if (allowed(plainTypes, type) &&
+        (types[type].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) != 0 &&
+        !deviceLocalIn(hostTypes, types[type].heapIndex)) {
+      return false;
+    }
+  }
+  return anyHostType;
 }
 
 std::uint32_t apiVersionOf(VulkanPath path) {

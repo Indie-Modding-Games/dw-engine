@@ -38,9 +38,13 @@ for example `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader
   `vkTransitionImageLayout` + `vkCopyMemoryToImage`, straight into `SHADER_READ_ONLY_OPTIMAL`, with no staging buffer,
   no command buffer and no wait on the queue. It is used only when the feature is on, the driver lists that layout
   among its host copy destinations, the format has `HOST_IMAGE_TRANSFER` and the driver says host copy does not slow
-  down sampling (`VkHostImageCopyDevicePerformanceQuery::optimalDeviceAccess`); the entry points are loaded with
-  `vkGetDeviceProcAddr`, so an older loader cannot keep the game from starting. Otherwise that image goes through
-  the 1.3 upload. Writes into images that frames may still be using (`Image::write`, `CommandList::writeImage`)
+  down sampling (`VkHostImageCopyDevicePerformanceQuery::optimalDeviceAccess`) and the `HOST_TRANSFER` usage keeps the
+  image in every device-local heap it could use without it (`vkGetDeviceImageMemoryRequirements` with and without
+  that usage; drivers without `identicalMemoryTypeRequirements`, such as NVIDIA's, confine those images to system RAM
+  or the small BAR window, and then the format is logged as `host image copy off`). The decision is made once per
+  format and usage. The entry points are loaded with `vkGetDeviceProcAddr`, so an older loader cannot keep the game
+  from starting. Otherwise that image goes through the 1.3 upload, and so does every later image of that format and
+  usage when one could not be created for host copy (a warning says so). Writes into images that frames may still be using (`Image::write`, `CommandList::writeImage`)
   stay on the GPU with their barriers. Push descriptors and maintenance5/6 are not used: the renderer has a single
   bindless set and no per-draw descriptors, and they would add a second branch without removing code.
 - **Vulkan 1.3**: the loader or the GPU stop at 1.3, or `--vulkan13` (`DeviceDesc::forceVulkan13`) asks for it to
