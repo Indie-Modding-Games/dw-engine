@@ -1299,5 +1299,5 @@ de cada sección. Dos partidas en un PC son el arnés en bucle local de las prue
 - [Dificultad cooperativa](coop-difficulty.md) (#361): escalado de los enemigos y recompensas según el número de jugadores.
 - [Entrenar en un mundo compartido](coop-training.md) (#365): un único reloj del mundo, el del anfitrión, y entrenar sin
   moverlo.
-- [Exploración libre en cooperativo](coop-free-roam.md) y [ADR 0027](../adr/0027-co-op-free-roam.md): jugadores en
+- [Exploración libre en cooperativo](coop-free-roam.md) y [ADR 0028](../adr/0028-co-op-free-roam.md): jugadores en
   mapas distintos de un mismo mundo.

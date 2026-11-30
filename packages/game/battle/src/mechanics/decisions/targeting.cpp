@@ -11,8 +11,6 @@ namespace {
 
 constexpr std::int32_t Hundred = 100;
 constexpr std::int32_t ScoreDivisor = 10;
-// BTL_getWeakestEnemy starts from a score no fighter reaches.
-constexpr std::int32_t NoScore = 1000;
 
 } // namespace
 
@@ -35,14 +33,12 @@ std::int32_t targetScore(const BattleView& view, FighterId self, FighterId other
 WeakestChoice weakestOther(const BattleView& view, FighterId self) {
   const Fighter& me = view.state->fighters.at(self);
   WeakestChoice choice;
-  std::int32_t best = NoScore;
   for (FighterId id = 0; id < view.state->fighters.size(); ++id) {
     if (!view.state->foes(self, id) || view.state->fighters[id].defeated() || me.target == id) {
       continue;
     }
     const std::int32_t score = targetScore(view, self, id);
-    if (score < best) {
-      best = score;
+    if (!choice.fighter || score < choice.score) {
       choice.fighter = id;
       choice.score = score;
     }

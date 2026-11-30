@@ -2,7 +2,7 @@
 
 **Estado:** diseño aprobado por el coordinador (2026-11-28); todas las fases (F1 a F5) hechas en la rama
 `feat/coop-free-roam`; la exploración libre es la opción por defecto de las salas desde F5. ADR:
-[0027](../adr/0027-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
+[0028](../adr/0028-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
 [combate cooperativo](coop-combat.md) y [entrenar en un mundo compartido](coop-training.md).
 
 ## 0. Qué se pide

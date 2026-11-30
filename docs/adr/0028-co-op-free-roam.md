@@ -1,4 +1,4 @@
-# 0027. Co-op free roam: each map run by the games on it, one world on the host
+# 0028. Co-op free roam: each map run by the games on it, one world on the host
 
 - **Status:** Proposed
 - **Date:** 2026-11-28

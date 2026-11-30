@@ -1,0 +1,3 @@
+# Original bug fix: the arrival moves clear of record 4's body square (docs/architecture/game-variants.md).
+warps:
+  - {exit: 1, spawn: {x: -650, y: 0, z: 1965}}

@@ -177,6 +177,11 @@ player.advance(seconds);
   add = `Additive`; subtract = `Subtractive`; add a quarter = `Additive` with alpha 0.25). Texels with alpha 0 are also
   discarded here.
 - **Faces.** `doubleSided` draws without culling faces; otherwise back faces are culled (glTF is counterclockwise).
+  The original (libgs `GsSortObject4J` and its `GsTMDfast*` routines) ignores the primitive's double-sided flag and
+  keeps or drops a whole quad by the winding of its first three corners, while dwe culls each of the quad's two
+  triangles. Checked against the disc's extraction (2026-11-29): no model has a double-sided primitive, and of
+  49038 quads only 222 bend more than 10 degrees between their halves (12 more than 30, in six models), so the two
+  only differ at grazing angles on those few faces. A mod's model that asks for `doubleSided` keeps it.
 
 ## Model viewer
 

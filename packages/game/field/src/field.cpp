@@ -255,6 +255,7 @@ void Field::enterMapAt(const assets::MapDocument& map, assets::SpawnPoint spawn,
                      collision_.value(skipped->cell), skipped->original);
   }
   applyCollisionFixes(collision_, mapId_, collisionFixes_);
+  mapCollision_ = collision_;
   extraToiletCells_.clear();
   placeExtraToilets();
   regions_ = map.regions;

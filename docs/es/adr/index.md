@@ -60,4 +60,5 @@ sustituido.
 | [0024](0024-co-op-with-authoritative-host.md) | Cooperativo en línea con un host autoritativo y jugadores movidos por controladores | Propuesta |
 | [0025](0025-high-definition-in-the-engine.md) | Alta definición en el motor, con solo pasos deterministas fuera de línea | Aceptada |
 | [0026](0026-game-variants-as-modes.md) | Variantes de juego como modos de juego con opciones fijas | Aceptada |
-| [0027](0027-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Propuesta |
+| [0027](0027-android-as-a-target.md) | El launcher en Android, leyendo el disco en el dispositivo | Propuesta |
+| [0028](0028-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Propuesta |

@@ -1,5 +1,6 @@
 #include <dwe/core/log.hpp>
 #include <dwe/session/story_props.hpp>
+#include <dwe/session/story_scenes.hpp>
 
 #include <array>
 
@@ -49,12 +50,19 @@ core::Result<void> registerDirtCartRoutines(StoryScenesContext& scenes) {
     scenes.propRequests.emplace_back(DirtPileShown{.size = scenes.dirtPileSize});
     return game::story::RoutineGoesOn{};
   };
+  auto pileGone =
+      [&scenes](game::story::RoutineNumber /*routine*/) -> core::Result<game::story::RoutineStart> {
+    scenes.dirtPileSize = 0;
+    scenes.propRequests.emplace_back(DirtPileShown{.size = scenes.dirtPileSize});
+    return game::story::RoutineGoesOn{};
+  };
   for (auto [number, handler] :
-       std::array<std::pair<game::story::RoutineNumber, game::story::RoutineHandler>, 4>{
+       std::array<std::pair<game::story::RoutineNumber, game::story::RoutineHandler>, 5>{
            {{SetCart, setCart},
             {ShrinkPile, shrinkPile},
             {LoadCart, loadCart},
-            {LoadPile, loadPile}}}) {
+            {LoadPile, loadPile},
+            {DirtPileGoneRoutine, pileGone}}}) {
     if (auto added = scenes.routines.registerRoutine(number, std::move(handler)); !added) {
       return added;
     }

@@ -420,6 +420,8 @@ public:
   // script closes an area (map_collision.c: setImpassableRect); cells outside the grid are left
   // alone.
   void blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
+  // Gives cells back the values the map entered with, its fixes applied.
+  void openCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
   // Puts another collision grid in place of the current map's without entering it again (a map
   // editor's preview of its collision). The cells blockCells closed open again until the next map
   // entry; a trigger under the player fires only once stepped onto again.
@@ -889,6 +891,7 @@ private:
   // A battle started its partner's trail: the next release keeps it.
   bool battleTrail_ = false;
   assets::MapCollision collision_;
+  assets::MapCollision mapCollision_;
   assets::MapRegions regions_;
   std::vector<assets::MapWarp> warps_;
   glm::vec3 cameraForward_{0.0F, 0.0F, -1.0F};

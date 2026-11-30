@@ -126,6 +126,18 @@ TEST_CASE("the boulder starts above the tunnel and each move lowers, pushes and 
   CHECK(sprite.object == 44);
 }
 
+TEST_CASE("the dirt pile is gone for the next load once routine 263 takes it away") {
+  dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{}};
+  REQUIRE(dwe::session::registerDirtCartRoutines(scenes));
+  const auto gone = scenes.routines.call(dwe::session::DirtPileGoneRoutine);
+  REQUIRE(gone);
+  CHECK(std::holds_alternative<dwe::game::story::RoutineGoesOn>(*gone));
+  REQUIRE(scenes.routines.call(27));
+  const auto taken = takeAll(scenes);
+  REQUIRE(taken.size() == 2);
+  CHECK(std::get<DirtPileShown>(taken[1]).size == 0);
+}
+
 TEST_CASE("the dirt pile shrinks a step each routine 20 and keeps its size for the next load") {
   dwe::session::StoryScenesContext scenes{dwe::session::StoryScenesDesc{}};
   REQUIRE(dwe::session::registerDirtCartRoutines(scenes));

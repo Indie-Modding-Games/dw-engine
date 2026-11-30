@@ -1019,5 +1019,5 @@ each section. Two games on one PC are the loopback harness of the co-op tests in
 - [Co-op combat](coop-combat.md) (#362): every partner on one side, the next step after the first co-op battles.
 - [Co-op difficulty](coop-difficulty.md) (#361): enemy scaling and rewards by the number of players.
 - [Training in a shared world](coop-training.md) (#365): one world clock, the host's, and training without moving it.
-- [Co-op free roam](coop-free-roam.md) and [ADR 0027](../adr/0027-co-op-free-roam.md): players on different maps of
+- [Co-op free roam](coop-free-roam.md) and [ADR 0028](../adr/0028-co-op-free-roam.md): players on different maps of
   one world.
