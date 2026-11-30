@@ -161,6 +161,7 @@ export default {
   setupTitle: "Welcome",
   setupLead: "To play you need your own disc of the base game. The launcher reads it once and sets everything up.",
   dropTitle: "Drop your disc here or click to pick it",
+  dropTitleTouch: "Tap to pick your disc",
   dropHint: "Readable: {images}, or a {archives} archive holding one.",
   dropUnsupported: "Not readable yet: {unsupported}. Convert it to .cue and .bin first.",
   dropActive: "Drop the file to read it",

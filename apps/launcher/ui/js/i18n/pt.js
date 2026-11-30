@@ -161,6 +161,7 @@ export default {
   setupTitle: "Boas-vindas",
   setupLead: "Para jogar, você precisa do seu próprio disco do jogo base. O launcher o lê uma vez e prepara tudo.",
   dropTitle: "Solte seu disco aqui ou clique para escolhê-lo",
+  dropTitleTouch: "Toque para escolher o seu disco",
   dropHint: "Dá para ler: {images}, ou um arquivo {archives} que contenha um deles.",
   dropUnsupported: "Ainda não dá para ler: {unsupported}. Converta para .cue e .bin primeiro.",
   dropActive: "Solte o arquivo para lê-lo",

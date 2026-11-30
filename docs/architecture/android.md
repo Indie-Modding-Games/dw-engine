@@ -96,10 +96,10 @@ runs on pushes to `feat/android` and by hand (`workflow_dispatch`):
    build only `dwx` and the libraries it needs (`DWE_DWX_ONLY`, with the manifest `tooling/android/vcpkg.json`):
    `core`, `formats`, `assets`, libyaml, glm, lodepng, cgltf, zstd, Opus, libopusenc, KTX, AV1 and Lua.
 2. **apk**: JDK 17, the Android SDK, the Rust Android targets and the Tauri CLI build the launcher
-   (`tauri android build --debug`) with `libdwx.so` in `jniLibs`, signed with the debug key. The APK, for
-   `arm64-v8a` and `x86_64`, is the `dwe-android-launcher` artifact.
-3. **smoke**: an `x86_64` emulator installs the APK, opens the launcher and uploads a screenshot and the log as
-   `dwe-android-screens`.
+   (`tauri android build --debug`) with `libdwx.so` in `jniLibs`, signed with the debug key and without the Rust debug info. One APK per ABI
+   (`arm64-v8a`, `x86_64`) makes the `dwe-android-launcher` artifact.
+3. **smoke**: an `x86_64` emulator installs the APK, opens the launcher, taps the disc button to open the file
+   picker and uploads a screenshot of each and the logs as `dwe-android-screens`.
 
 ## The NDK and C++26
 

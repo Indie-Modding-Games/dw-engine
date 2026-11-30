@@ -161,6 +161,7 @@ export default {
   setupTitle: "欢迎",
   setupLead: "要玩游戏，你需要一张自己的基础游戏光盘。启动器会读取一次，然后把一切准备好。",
   dropTitle: "把光盘拖到这里，或点击选择",
+  dropTitleTouch: "轻触以选择你的光盘",
   dropHint: "可读取：{images}，或包含镜像的{archives}压缩包。",
   dropUnsupported: "暂时无法读取：{unsupported}。请先转换为.cue和.bin。",
   dropActive: "松开即可读取文件",

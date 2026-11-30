@@ -164,6 +164,7 @@ export default {
   setupTitle: "ようこそ",
   setupLead: "プレイするには、基本ゲームの自分のディスクが必要です。ランチャーが一度だけ読み込んで、すべて準備します。",
   dropTitle: "ディスクをここにドロップするか、クリックして選んでください",
+  dropTitleTouch: "タップしてディスクを選択",
   dropHint: "読み込めるもの：{images}、またはそれが入った {archives} アーカイブ。",
   dropUnsupported: "まだ読み込めないもの：{unsupported}。先に.cueと.binに変換してください。",
   dropActive: "ファイルをドロップすると読み込みます",

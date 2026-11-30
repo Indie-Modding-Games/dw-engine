@@ -114,7 +114,7 @@ function dropzoneButton() {
   const button = el(
     "button",
     { class: `dropzone ${state.dragging ? "is-dragging" : ""}`, type: "button", onclick: chooseDisc },
-    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t("dropTitle") }),
+    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t(onAndroid() ? "dropTitleTouch" : "dropTitle") }),
   );
   button.disabled = Boolean(state.task);
   return button;

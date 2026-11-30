@@ -161,6 +161,7 @@ export default {
   setupTitle: "Bienvenue",
   setupLead: "Pour jouer, il te faut ton propre disque du jeu de base. Le lanceur le lit une fois et prépare tout.",
   dropTitle: "Dépose ton disque ici ou clique pour le choisir",
+  dropTitleTouch: "Touche pour choisir ton disque",
   dropHint: "Lisibles : {images}, ou une archive {archives} qui en contient une.",
   dropUnsupported: "Pas encore lisibles : {unsupported}. Convertis-le d'abord en .cue et .bin.",
   dropActive: "Dépose le fichier pour le lire",

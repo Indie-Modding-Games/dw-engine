@@ -100,10 +100,10 @@ de Android. Se ejecuta con cada push a `feat/android` y a mano (`workflow_dispat
    `tooling/android/vcpkg.json`): `core`, `formats`, `assets`, libyaml, glm, lodepng, cgltf, zstd, Opus, libopusenc,
    KTX, AV1 y Lua.
 2. **apk**: JDK 17, el SDK de Android, los targets de Rust para Android y la CLI de Tauri compilan el launcher
-   (`tauri android build --debug`) con `libdwx.so` en `jniLibs`, firmado con la clave de depuración. El APK, para
-   `arm64-v8a` y `x86_64`, es el artefacto `dwe-android-launcher`.
-3. **smoke**: un emulador `x86_64` instala el APK, abre el launcher y sube una captura y el registro como
-   `dwe-android-screens`.
+   (`tauri android build --debug`) con `libdwx.so` en `jniLibs`, firmado con la clave de depuración y sin la información de depuración de Rust. Un APK por ABI
+   (`arm64-v8a`, `x86_64`) forma el artefacto `dwe-android-launcher`.
+3. **smoke**: un emulador `x86_64` instala el APK, abre el launcher, toca el botón del disco para abrir el
+   selector de archivos y sube una captura de cada uno y los registros como `dwe-android-screens`.
 
 ## El NDK y C++26
 

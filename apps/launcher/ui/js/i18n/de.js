@@ -161,6 +161,7 @@ export default {
   setupTitle: "Willkommen",
   setupLead: "Zum Spielen brauchst du deine eigene Disc des Hauptspiels. Der Launcher liest sie einmal und richtet alles ein.",
   dropTitle: "Zieh deine Disc hierher oder klick, um sie zu wählen",
+  dropTitleTouch: "Tippe, um deine Disc zu wählen",
   dropHint: "Lesbar: {images} oder ein {archives}-Archiv, das eines enthält.",
   dropUnsupported: "Noch nicht lesbar: {unsupported}. Wandle es zuerst in .cue und .bin um.",
   dropActive: "Lass die Datei los, um sie zu lesen",

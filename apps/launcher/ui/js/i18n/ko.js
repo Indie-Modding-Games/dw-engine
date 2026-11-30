@@ -162,6 +162,7 @@ export default {
   setupTitle: "환영해요",
   setupLead: "플레이하려면 본편 디스크가 직접 있어야 해요. 런처가 한 번 읽어서 모든 걸 준비해요.",
   dropTitle: "디스크를 여기에 끌어다 놓거나 클릭해서 고르세요",
+  dropTitleTouch: "탭해서 디스크를 선택하세요",
   dropHint: "읽을 수 있는 형식: {images}, 또는 이를 담은 {archives} 압축 파일.",
   dropUnsupported: "아직 읽을 수 없는 형식: {unsupported}. 먼저 .cue와 .bin으로 변환하세요.",
   dropActive: "파일을 놓으면 읽어요",
