@@ -74,3 +74,4 @@ saving: "Speichert"
 loading: "Lädt"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Nicht automatisch gespeichert: Auf jedem Platz liegt ein anderes Abenteuer. Speichere über das Menü."
+launcher_confirm: "Spiel speichern und zum Launcher zurückkehren?"

@@ -38,7 +38,6 @@ constexpr glm::vec4 Plain{1.0F, 1.0F, 1.0F, 1.0F};
 // the right one cancels.
 constexpr glm::vec4 Confirm{0.45F, 0.65F, 1.0F, 1.0F};
 constexpr glm::vec4 Cancel{1.0F, 0.45F, 0.45F, 1.0F};
-constexpr glm::vec4 Triangle{0.5F, 0.95F, 0.6F, 1.0F};
 // The stick reaches this many units from where the finger landed; a push shorter than WalkReach of
 // that walks.
 constexpr float StickUnits = 1.5F;
@@ -107,10 +106,6 @@ float stroke(glm::vec2 p, std::initializer_list<glm::vec2> points, float width) 
 float roundedBox(glm::vec2 p, float half, float radius) {
   const glm::vec2 q = glm::abs(p) - glm::vec2{half - radius};
   return glm::length(glm::max(q, glm::vec2{0.0F})) + std::min(std::max(q.x, q.y), 0.0F) - radius;
-}
-
-float chevron(glm::vec2 p) {
-  return stroke(p, {{-0.5F, 0.25F}, {0.0F, -0.3F}, {0.5F, 0.25F}}, 0.13F);
 }
 
 core::Result<render::TextureId> makeShape(render::Renderer& renderer, const Distance& distance) {
