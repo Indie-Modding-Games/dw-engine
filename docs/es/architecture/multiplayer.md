@@ -851,17 +851,22 @@ el mundo en vivo en lugar del guardado de inicio: el guardado actual del campo (
 fragmentos `HostSave` y `JoinState`, así el invitado empieza desde donde va la partida. En el anfitrión su puente de
 juego se conecta solo entonces, y `CoopHostWorld` lo recibe como a cualquier invitado: la sincronía del mundo de
 §5.7/§5.8, la corrección que lo pone junto al anfitrión y su compañero aparecido. El anfitrión ve el aviso «se unió» con
-su nombre.
+su nombre. Si un nombre se repite (todos dejan el del perfil por defecto), los avisos y el menú de duelo le añaden el
+puesto del jugador en la sala, «Jugador 2» (#444). Los demás jugadores y sus compañeros no salen en el juego de piedras
+(curling) de este jugador, como en sus otras escenas propias.
 
 **Un invitado que vuelve.** El anfitrión da a cada invitado una clave de plaza en su `Welcome` (`seatKey`, aleatoria por
 plaza). El invitado la guarda con el código de la sala; cuando su enlace cae (silencio o desconexión, no el anfitrión
 cerrando la sala), vuelve a la pantalla de salas, entra de nuevo al mismo código con la clave en su `Hello`
 (`rejoinKey`) y se marca listo otra vez con el guardado que trajo antes. Dentro de la ventana de gracia
-(`CoopRejoinGrace`, 5 minutos) el anfitrión le devuelve el mismo id de jugador y la misma clave. La clave es la única
-prueba: un invitado sin ella (un juego reiniciado, otra máquina) entra como jugador nuevo aunque tenga el mismo nombre,
+(`CoopRejoinGrace`, 5 minutos) el anfitrión le devuelve el mismo id de jugador y la misma clave. El invitado también
+guarda la clave en sus ajustes (`coop_seat`), así un juego reiniciado tras un cierre inesperado vuelve a su plaza. La
+clave es la única prueba: un invitado sin ella (otra máquina) entra como jugador nuevo aunque tenga el mismo nombre,
 así nadie que comparta nombre por casualidad (el «Jugador» por defecto) toma una plaza caída. Un invitado cuyo enlace
 viejo sigue abierto (el anfitrión aún no notó la caída) recupera su plaza con su clave, y el enlace viejo se cierra. Pasada la ventana es un jugador nuevo. El id de un
-invitado que se fue queda reservado durante la ventana, así un jugador tardío nunca lo toma.
+invitado que se fue queda reservado durante la ventana, así un jugador tardío toma otro libre; si no queda ninguna
+otra plaza libre, la reservada más antigua pasa al jugador que entra ahora, así una plaza reservada nunca deja la sala
+«llena» (#444).
 
 **Cuenta de plazas.** El servidor de señalización guarda la plaza de una pareja que dijo `done` solo hasta que el
 anfitrión vuelve a decir cuántos invitados tiene, o durante 30 s (su enlace de juego aún puede fallar). El anfitrión la
@@ -951,7 +956,9 @@ que correr en un solo sitio. Corre en la **simulación del anfitrión**:
   remate al que empezó y anima en el ayudante.
 - **Quién lo tocó.** En el anfitrión, un enemigo que choca con el cuerpo del invitado solo queda bloqueado: el propio
   juego del invitado procesa ese toque y pide el combate, así que el guion del anfitrión nunca lo empieza con el
-  compañero del anfitrión.
+  compañero del anfitrión. Al revés, mientras el anfitrión combate en el mapa de un invitado que dejó ese combate (o
+  nunca entró), los enemigos del combate no tocan a nadie en el juego de ese invitado, y cuando el combate los quita del
+  mapa un evento que empezaron allí acaba con ellos (#444).
 - **Recompensas y derrota (decisión 4).** Los bits y los objetos que caen van al mundo del anfitrión. Lo que el combate
   deja al compañero que peleó (PV, PM, subidas de stats, técnicas aprendidas, cuidados, vidas perdidas, lesión,
   contadores) vuelve al invitado en `BattleEnd` y su juego lo aplica como el resultado de su propio combate, derrota

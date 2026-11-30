@@ -10,11 +10,13 @@
 #   --platform           linux-x86_64 (default, scripts/package_linux.sh), windows-x86_64
 #                        (scripts/package_windows.sh), darwin-aarch64 or darwin-x86_64 (built on a
 #                        Mac by scripts/package_macos.sh, so --tarball is required)
-#                        android-aarch64 is the team's packs for the phone (the engine ships in the APK):
-#                        built from a desktop package with --packs-from (scripts/package/android_packs.sh)
+#                        android-aarch64 is the team's packs for the phone (the engine ships in the
+#                        APK): built from a desktop package with --packs-from
+#                        (scripts/package/android_packs.sh)
 #   --tarball            package this tarball instead of building one
-#   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose cooked packs
-#                        the package takes; its commit and extractor version are the package's too
+#   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose
+#                        cooked packs the package takes; its commit and extractor version are
+#                        the package's too
 #   --version            the release's version (default <CMake version>-beta.<commits on HEAD>)
 #   --commit             the commit game-manifest.json names (default the package's VERSION): CI
 #                        builds from a tree and names main's commit only when it publishes
@@ -67,7 +69,7 @@ while (($#)); do
       shift
       ;;
     -h | --help)
-      sed -n '2,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -92,7 +94,8 @@ out="$(cd "$out" && pwd)"
 }
 if [[ "$platform" == android-aarch64 ]]; then
   [[ -n "$packs_from" && -z "$tarball" ]] || {
-    echo "package_release: android-aarch64 is built with --packs-from <desktop package> (and no --tarball)" >&2
+    echo "package_release: android-aarch64 is built with --packs-from <desktop package>" \
+      "(and no --tarball)" >&2
     exit 2
   }
   tarball="$out/dwe-android-packs.tar.xz"

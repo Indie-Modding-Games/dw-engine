@@ -50,6 +50,7 @@ constexpr std::string_view HandsOnKey = "hands_on";
 constexpr std::string_view SweeperKey = "sweeper";
 constexpr std::string_view HeroKey = "hero";
 constexpr std::string_view TidyDaysKey = "tidy_days";
+constexpr std::string_view CleanCityKey = "clean_city";
 
 constexpr std::int32_t Hundred = 100;
 
@@ -206,13 +207,14 @@ void readPraise(YamlReader& reader, const YamlNode& root, CarerRules& rules) {
 void readAchievements(YamlReader& reader, const YamlNode& root, CarerRules& rules) {
   const YamlNode& node = reader.field(root, AchievementsKey);
   if (!reader.expectKeys(node, messages::AchievementsText,
-                         {HandsOnKey, SweeperKey, HeroKey, TidyDaysKey})) {
+                         {HandsOnKey, SweeperKey, HeroKey, TidyDaysKey, CleanCityKey})) {
     return;
   }
   rules.achievements = {.handsOn = positive(reader, node, HandsOnKey),
                         .sweeper = positive(reader, node, SweeperKey),
                         .hero = positive(reader, node, HeroKey),
-                        .tidyDays = positive(reader, node, TidyDaysKey)};
+                        .tidyDays = positive(reader, node, TidyDaysKey),
+                        .cleanCity = positive(reader, node, CleanCityKey)};
 }
 
 core::Result<void> validate(const CarerRules& rules, std::string_view file) {

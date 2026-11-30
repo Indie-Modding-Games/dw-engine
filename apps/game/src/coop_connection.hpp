@@ -132,6 +132,16 @@ public:
   // On a guest: this link came back to the seat it had in this room (its seat key went in the
   // hello). The host decides: the welcome's id says whether it got the same seat.
   [[nodiscard]] bool returning() const { return returning_; }
+  // On a guest: the seat key the host gave it in the last room it was in, by code. The game keeps
+  // it in its settings, so that it gets its seat back after a restart (a crash) as well.
+  struct SeatTicket {
+    std::string code;
+    std::uint64_t key = 0;
+
+    friend bool operator==(const SeatTicket&, const SeatTicket&) = default;
+  };
+  [[nodiscard]] const std::optional<SeatTicket>& seatTicket() const { return ticket_; }
+  void restoreSeatTicket(SeatTicket ticket) { ticket_ = std::move(ticket); }
   // Moves the room's notices on, also once the lobby closed (tick() does it as well).
   void pollRoom();
   // pollRoom(), plus flushing the goodbyes of links that left.
@@ -225,13 +235,8 @@ private:
   // the server cannot be reached).
   net::Millis seatRetryAt_{0};
   std::uint64_t seatKeys_ = 0;
-  // On a guest: the seat key the host gave it in the last room it was in, by code, and whether
-  // the link now joining went back to it.
-  struct Ticket {
-    std::string code;
-    std::uint64_t key = 0;
-  };
-  std::optional<Ticket> ticket_;
+  // On a guest: whether the link now joining went back to its seat.
+  std::optional<SeatTicket> ticket_;
   bool returning_ = false;
   std::string roomCode_;
   std::string roomToken_;
@@ -253,5 +258,8 @@ private:
 };
 
 [[nodiscard]] std::string_view coopConnectionViewName(CoopConnection::View view);
+// A seat ticket as the settings keep it ("<code>:<key in hex>"), and back (none when malformed).
+[[nodiscard]] std::string seatTicketText(const CoopConnection::SeatTicket& ticket);
+[[nodiscard]] std::optional<CoopConnection::SeatTicket> parseSeatTicket(std::string_view text);
 
 } // namespace dwe::app

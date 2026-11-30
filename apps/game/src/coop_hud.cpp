@@ -39,6 +39,14 @@ CoopPeerLabel coopPlayerLabel(std::uint8_t id, std::string_view name) {
   return {.name = {}, .key = std::string{GuestPlayerText}, .number = id};
 }
 
+CoopPeerLabel distinctPeerLabel(CoopPeerLabel label, std::uint8_t id,
+                                std::span<const std::string> names) {
+  if (!label.name.empty() && std::ranges::count(names, label.name) > 1) {
+    label.name = std::format("{} {}", label.name, id + 1);
+  }
+  return label;
+}
+
 CoopPeerLabel coopPeerLabel(bool localHosts, std::string_view remoteName) {
   if (!remoteName.empty()) {
     return {.name = std::string{remoteName}, .key = {}, .number = 0};

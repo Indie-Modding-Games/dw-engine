@@ -219,7 +219,7 @@ small function, so it can change without touching the rest.
 | Brain discount | Folder drops the original's brain MP discount: in the design INT only processes (§6.5), and a discount would give it a second job. A sick or injured partner still pays the original's surcharge: it is the partner's condition, not a stat. |
 | Block bonus by distance | The cover chance gains `cover_near_bonus_percent` points at point-blank, falling in a straight line to `cover_far_bonus_percent` at `cover_far_pixels` (provisional 10 → 0 over 800 px), measured from where the attack was released. This follows the design's proposal (the closer, the easier to block); direction and size are data, so the balance can flip it without code. Guard still always covers. |
 | Stat range | Stats go up to 999; the formulas normalize them to 1000 (§6.3). |
-| Confusion, stun, flatten | Status effects still override orders while they last: they are effects, not AI choices. |
+| Confusion, stun, flatten | Status effects still override orders while they last: they are effects, not AI choices. A stunned partner refuses a new order the way an invalid one is told: «Invalid» with «Stunned: not listening», which the technique's strip also shows while the stun lasts (#444). |
 
 ## Plan
 
