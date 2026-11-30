@@ -85,6 +85,10 @@ struct CoopPeerLabel {
 // "Host". A guest with no name is "Guest 1" (the host is the room's first member, as the rooms
 // screen counts them).
 [[nodiscard]] CoopPeerLabel coopPeerLabel(bool localHosts, std::string_view remoteName);
+// A name another player of the room shares (all keep the profile's default name) gets the player's
+// place in the room after it, so each one reads apart.
+[[nodiscard]] CoopPeerLabel distinctPeerLabel(CoopPeerLabel label, std::uint8_t id,
+                                              std::span<const std::string> names);
 // The label of player `id` in a room of up to four: its name, else "Host" or "Guest {id}".
 [[nodiscard]] CoopPeerLabel coopPlayerLabel(std::uint8_t id, std::string_view name);
 

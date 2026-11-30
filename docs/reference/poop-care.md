@@ -28,6 +28,8 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - **Scoop**: next to a pile the action key shows «Scoop up» (the player crouches on the pickup clip). With the bag full:
   «The bag is full: find a bin».
 - **Throw**: next to a bin with something in the bag, «Throw away» empties it.
+- The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
+  co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
   `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes; each
   sits on a free cell with free cells around it, near the area's toilet.
@@ -61,7 +63,8 @@ A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
 | Each of the partner's piles still on the ground when a game day ends | −5 (at most −20 a day) |
 
 The score never goes below 0. The levels: Novice 0, Apprentice 100, Carer 300, Expert 700, Master carer 1500. The bar
-is on the partner page (status) and shows for a few seconds in the HUD when points change.
+is on the partner page (status), in a box under the page's panel, and shows for a few seconds in the HUD when points
+change. Leaving the game for the title or the lobby takes the cleanup's HUD with it.
 
 Each level's prize comes once (the save keeps the last level claimed), and the partner gets +5 happiness (never
 discipline or stats, so no evolution is bought with it):

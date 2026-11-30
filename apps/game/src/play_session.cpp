@@ -450,6 +450,11 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   return play;
 }
 
+std::vector<game::field::NpcContact> PlaySession::freeNpcContacts() const {
+  return coopContactsBesides(scene_->field().npcContacts(), fightersLeftBe_,
+                             scene_->field().npcs());
+}
+
 void PlaySession::holdMusicForMovie(bool hold) {
   session::SessionMusic* music = game_.session->music();
   if (music == nullptr) {
@@ -850,7 +855,9 @@ PlaySession::~PlaySession() {
                                           LivesBoxDocument,
                                           BirdTransportDocument,
                                           MoneyBoxDocument,
-                                          WorldMapDocument}) {
+                                          WorldMapDocument,
+                                          CareHudDocument,
+                                          CareAchievementsDocument}) {
     context_.ui->hide(document);
   }
 }
@@ -1000,6 +1007,12 @@ void PlaySession::pressBattle(const input::InputState& input) {
 
 void PlaySession::tick(const PlayerCommands& commands, std::span<const GuestFieldIntent> guests) {
   fieldWalks_ = false;
+  fieldTookConfirm_ = false;
+  if (scene_->stage().othersHidden != curlingScreen_.active()) {
+    FieldStage stage = scene_->stage();
+    stage.othersHidden = curlingScreen_.active();
+    scene_->setStage(stage);
+  }
   // Only this tick's: co-op takes them right after it (takeCoopWorld).
   coopMapEdits_.clear();
   tickSystems(commands.field, commands.fishing, guests);
@@ -1170,12 +1183,14 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     const game::field::Field& field = scene_->field();
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F &&
         fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
+      fieldTookConfirm_ = fieldIntent.confirm;
       fieldIntent.confirm = false;
     }
     if (fieldCare_ != nullptr && !field.mapChangePending() && field.fadeLevel() == 0.0F &&
         fieldCare_->tick(*scene_, fieldIntent.confirm, TickSeconds,
                          !field.heldByScript() && !fieldItemsScreen_.active() &&
                              !fieldPoop_.active() && !game_.systems.story->scriptRunning())) {
+      fieldTookConfirm_ = fieldTookConfirm_ || fieldIntent.confirm;
       fieldIntent.confirm = false;
     }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
@@ -1197,7 +1212,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     // Without a course it only closes the last one's stats box.
     gymScreen_.tick(TickSeconds, intent);
     scene_->tick(fieldIntent, guests, static_cast<float>(TickSeconds));
-    game_.systems.story->runNpcContacts(scene_->field().npcContacts(), npcsLeftBe_);
+    game_.systems.story->runNpcContacts(freeNpcContacts(), npcsLeftBe_);
     storyLink_->afterFieldTick();
     session.tick(TickSeconds);
     std::vector<game::coop::WorldEdit> mapEdits =

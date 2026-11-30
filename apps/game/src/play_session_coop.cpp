@@ -116,6 +116,12 @@ const game::battle::EffectRules* PlaySession::coopEffectRules() const {
   return game_.systems.battle != nullptr ? &game_.systems.battle->rules().effects : nullptr;
 }
 
+void PlaySession::endEventOfGoneNpc() {
+  if (game_.systems.story != nullptr) {
+    static_cast<void>(game_.systems.story->endEventOfGoneNpc());
+  }
+}
+
 std::optional<std::int32_t> PlaySession::eventNpc() const {
   return game_.systems.story != nullptr ? game_.systems.story->eventNpc() : std::nullopt;
 }

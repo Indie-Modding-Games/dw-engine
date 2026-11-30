@@ -226,8 +226,9 @@ struct FieldStage {
   // The map's characters: all while the scenery shows, else only shownNpc.
   [[nodiscard]] bool showsNpcs() const { return !sceneryHidden; }
   // The other co-op players and their partners: this player's scene is its own, so they go with
-  // the scenery.
-  [[nodiscard]] bool showsOtherPlayers() const { return !sceneryHidden; }
+  // the scenery, and a minigame of its own (the stones game) leaves them out too.
+  bool othersHidden = false;
+  [[nodiscard]] bool showsOtherPlayers() const { return !sceneryHidden && !othersHidden; }
 };
 
 // The time of day the field turns to on reaching `hour`, if it turns. map.c: renderMap starts the

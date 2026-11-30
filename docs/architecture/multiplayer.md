@@ -729,7 +729,10 @@ game is under way, `playing`) and its ready mark with its own save. The host the
 of the start save: the field's current save (`PlaySession::reportSave`) as `HostSave` chunks and `JoinState`, so
 the guest starts from where the game is now. On the host its gameplay bridge is attached only then, and
 `CoopHostWorld` takes it in as a guest of any game: the world sync of §5.7/§5.8, the correction that puts it next to
-the host and its partner spawned. The host sees a "joined" notice with its name.
+the host and its partner spawned. The host sees a "joined" notice with its name. Where a name is shared (everyone
+keeps the profile's default one), the notices and the duel menu add the player's place in the room after it, «Player 2»
+(#444). The other players and their partners are left out of this player's own stones game (curling), as in its other
+scenes of its own.
 
 **A returning guest.** The host hands every guest a seat key in its `Welcome` (`seatKey`, random per seat). A guest
 keeps it with the room code; when its link drops (silence or disconnect, not the host closing the room), it goes back
@@ -823,6 +826,9 @@ the **host's simulation**:
   button calls the finisher for the starter and cheers for the helper.
 - **Who touched it.** On the host, an enemy that walks into the guest's body is only blocked by it: the guest's own game
   runs that touch and asks for the battle, so the host's script never starts it with the host's partner.
+  The other way round, while the host fights on the map a guest left (or never joined) that battle on, the battle's
+  enemies touch no one in that guest's game, and when the battle takes them off the map an event they started there
+  ends with them (#444).
 - **Rewards and defeat (decision 4).** Bits and drops go to the host's world. What the battle leaves the fighting
   partner (HP, MP, stat gains, learned moves, care, lives lost, injury, counters) goes back to the guest in `BattleEnd`
   and the guest's game applies it as its own battle's result, defeat included (its lives and its scenes). The NPCs the

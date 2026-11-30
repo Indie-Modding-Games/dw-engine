@@ -174,6 +174,9 @@ public:
   [[nodiscard]] std::optional<std::int32_t> eventNpc() const {
     return scriptRunning() ? eventNpc_ : std::nullopt;
   }
+  // The NPC whose event runs is no longer on the field (another player's battle took it off): the
+  // event ends there. False when no such event runs.
+  bool endEventOfGoneNpc();
   // The script id of the NPC whose section last ran from a contact (TALKED_TO_ENTITY): a battle
   // with no predefined enemies fights it.
   [[nodiscard]] std::optional<std::int32_t> talkedTo() const { return talkedTo_; }

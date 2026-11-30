@@ -386,7 +386,7 @@ inline constexpr std::size_t MaxBattleThrows = MaxPlayers;
 inline constexpr std::size_t MaxBattleQueue = 2;
 inline constexpr std::uint8_t LastOrderPhase = 5;
 inline constexpr std::uint8_t LastOrderEnd = 4;
-inline constexpr std::uint8_t LastOrderProblem = 7;
+inline constexpr std::uint8_t LastOrderProblem = 8;
 struct BattleOrderShown {
   std::uint8_t slot = 0;
   std::optional<std::uint8_t> target{};

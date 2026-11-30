@@ -524,6 +524,32 @@ TEST_CASE("co-op: an NPC in another player's event is left be, and this game's e
   CHECK_FALSE(story->eventNpc().has_value());
 }
 
+TEST_CASE("an NPC's running event can be ended at once, as its own end would (#444)") {
+  const TestPacks packs{{"data/digimon.yaml", digimonTable},
+                        {"data/new_game_story.yaml", newGameStory},
+                        {"story/000.lua", EventMapHead},
+                        {"story/001.lua", EventScript}};
+  const auto [session, story] = storySession(packs);
+  story->mapEntered(19);
+  for (int tick = 0; tick < 120 && story->scriptRunning(); ++tick) {
+    session->tick(dwe::session::testing::Tick);
+  }
+  REQUIRE_FALSE(story->scriptRunning());
+  const std::vector<dwe::game::field::NpcContact> touch{
+      {.scriptId = 7, .entity = {}, .cause = dwe::game::field::NpcContactCause::Touch}};
+  story->runNpcContacts(touch);
+  session->tick(dwe::session::testing::Tick);
+  session->tick(dwe::session::testing::Tick);
+  REQUIRE(story->scriptRunning());
+  // Without a field nothing tells the NPC went: the event goes on.
+  CHECK_FALSE(story->endEventOfGoneNpc());
+  CHECK(story->scriptRunning());
+  REQUIRE(story->runner() != nullptr);
+  story->runner()->endScript();
+  CHECK_FALSE(story->scriptRunning());
+  CHECK_FALSE(story->eventNpc().has_value());
+}
+
 TEST_CASE("a dead partner's death section a map entry dropped before it ran is asked for again") {
   // The host of a co-op test loaded a save with its partner dead: the first map entry ran over the
   // death section it had just asked for, and the partner stayed dead with no scene for hours.

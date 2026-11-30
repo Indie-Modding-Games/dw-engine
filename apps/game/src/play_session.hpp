@@ -539,6 +539,12 @@ public:
   [[nodiscard]] const game::battle::EffectRules* coopEffectRules() const;
   // The NPCs the other players' events hold here (coop_events.hpp): their contacts are dropped.
   void leaveNpcsBe(std::vector<std::int32_t> npcs) { npcsLeftBe_ = std::move(npcs); }
+  // The field took this tick's confirm (an item, a pile, a bin): nothing else acts on that press.
+  [[nodiscard]] bool fieldTookConfirm() const { return fieldTookConfirm_; }
+  // The NPCs (by slot) fighting another player's battle on this map: they touch no one here.
+  void leaveFightersBe(std::vector<std::size_t> slots) { fightersLeftBe_ = std::move(slots); }
+  // Another player's battle took NPCs off this map: an event whose NPC went with them ends.
+  void endEventOfGoneNpc();
   [[nodiscard]] bool sleepWaitsForWorld() const { return sleepScreen_.waitsForWorld(); }
   [[nodiscard]] bool asleep() const { return sleepScreen_.active(); }
   [[nodiscard]] std::optional<std::int32_t> eventNpc() const;
@@ -574,6 +580,8 @@ public:
   [[nodiscard]] const session::InventoryAdapter* coopInventory() const;
 
 private:
+  // The field's NPC contacts of the last tick, less those of fightersLeftBe_.
+  [[nodiscard]] std::vector<game::field::NpcContact> freeNpcContacts() const;
   // Takes the play options' commands (applyPlayOptions): keeps the value in the settings, saves
   // them and applies it. False for any other command.
   bool handlePlayOption(const ui::UiCommand& command);
@@ -741,6 +749,8 @@ private:
   // The map edits this tick's scripts made, for co-op to share (takeCoopWorld).
   std::vector<game::coop::WorldEdit> coopMapEdits_;
   std::vector<std::int32_t> npcsLeftBe_;
+  std::vector<std::size_t> fightersLeftBe_;
+  bool fieldTookConfirm_ = false;
   // What other players' story changes do to this map's NPCs, and the map heads' spawns it reads
   // (field/npc_spawns, read on the first change).
   CoopNpcPresence coopNpcs_;

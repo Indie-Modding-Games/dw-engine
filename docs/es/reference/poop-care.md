@@ -29,6 +29,8 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
 - **Recoger**: junto a una caca la tecla de acción dice «Recoger» (el jugador se agacha con el clip de recoger). Con la
   bolsita llena: «La bolsita está llena: busca una caneca».
 - **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía.
+- El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
+  abre el menú de duelo del cooperativo en el mismo fotograma.
 - **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestro modelo
   `props/trash_bin` (lo genera `scripts/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original;
   cada una está en una casilla libre rodeada de casillas libres, cerca del baño de la zona.
@@ -62,7 +64,8 @@ Una caneca más es otra línea en `bins`: `{id, maps, position: [x, z], facing, 
 | Cada caca del compañero que siga en el suelo al acabar el día de juego | −5 (como mucho −20 al día) |
 
 La puntuación nunca baja de 0. Los niveles: Novato 0, Aprendiz 100, Cuidador 300, Experto 700, Maestro cuidador 1500. La
-barra está en la página del compañero (estado) y sale unos segundos en el HUD cuando cambian los puntos.
+barra está en la página del compañero (estado), en una caja bajo el panel de la página, y sale unos segundos en el HUD
+cuando cambian los puntos. Al salir de la partida al título o a la sala, el HUD de la recogida se va con ella.
 
 El premio de cada nivel llega una sola vez (la partida guarda el último nivel cobrado) y el compañero gana +5 de
 felicidad (nunca disciplina ni estadísticas, así que no compra ninguna evolución):

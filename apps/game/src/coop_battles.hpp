@@ -210,8 +210,9 @@ private:
   bool watching_ = false;
   bool shownFixedFight_ = false;
   bool shownFolder_ = false;
-  // The map of the host's battle, watched or not.
+  // The map of the host's battle, watched or not, and its enemies' NPC slots there.
   std::string battleMap_;
+  std::vector<std::size_t> battleNpcs_;
   std::optional<std::uint32_t> shownFrame_;
   // The fighters as the last frame with them showed them (the end's frames have none).
   std::vector<game::coop::BattleFighterState> fighters_;

@@ -1794,6 +1794,12 @@ constexpr auto Contract =
         entry(
             Carer, Setting, "poop_care.prompt", Text,
             "What the action key does here: scoop next to a pile, throw next to a bin, or empty."),
+        entry(
+            Carer, Setting, "poop_care.prompt_x", Number,
+            "Where the pile or bin of the prompt is, as a fraction of the window's width, or -1."),
+        entry(
+            Carer, Setting, "poop_care.prompt_y", Number,
+            "Where the pile or bin of the prompt is, as a fraction of the window's height, or -1."),
         entry(Carer, Setting, "poop_care.bag", Number, "How many piles the bag holds now."),
         entry(Carer, Setting, "poop_care.capacity", Number,
               "How many piles the bag holds at most."),
@@ -1836,7 +1842,8 @@ constexpr auto Contract =
         entry(Carer, Setting, "poop_care.toast.revision", Number,
               "Goes up each time a new notice is shown."),
         api(Carer, Query, "carer.state", Table, "(): table?",
-            "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, "
+            "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, "
+            "prompt_x, prompt_y, bag, "
             "capacity, score, level, level_key, level_from, next, progress, title, popup and "
             "popup_revision."),
         api(Carer, Query, "carer.notice", Table, "(): table?",
