@@ -54,7 +54,7 @@ empaquetador manual y el manifiesto y los recursos propios del juego (los recurs
 - Coste: dos procesos cargan el `Application` de la app y los inicializadores de AndroidX; nada más se duplica (la biblioteca del
   launcher solo la carga `MainActivity`, la del motor solo `DweActivity`).
 - El código Rust del launcher corre solo en el proceso principal: `MainActivity` fija allí `DWE_ANDROID_FILES`,
-  `DWE_ANDROID_LIBS` y `DWE_ANDROID_GAME` (`android.rs`), y el proceso del juego no necesita ninguna.
+  `DWE_ANDROID_LIBS` y `DWE_ANDROID_GAME` (`android/app_env.rs`), y el proceso del juego no necesita ninguna.
 
 Probado en el móvil, véase «Probado en el móvil» (`dumpsys activity` muestra las dos Activities en una tarea, `pidof` dos procesos).
 

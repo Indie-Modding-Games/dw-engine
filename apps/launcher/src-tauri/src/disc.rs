@@ -1,7 +1,3 @@
-//! The file the player picks: a disc image dwx reads (.cue with its .bin, .bin, .iso), an archive
-//! holding one (.zip, .7z, unpacked to a temporary folder first), or a format dwx does not read,
-//! which is named instead of pretended.
-
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};

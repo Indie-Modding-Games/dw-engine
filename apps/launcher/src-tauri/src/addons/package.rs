@@ -1,7 +1,3 @@
-//! Turning what the player picked (a .zip or a folder) into a checked add-on folder in staging,
-//! before anything is installed: size limits, no path that leaves the folder, no links, and a
-//! valid addon.json (the folder itself or its only subfolder may hold it).
-
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};

@@ -71,7 +71,7 @@ pub const ADDON_DENIED: &str = "addon-denied";
 pub const ADDON_STORAGE_FULL: &str = "addon-storage-full";
 /// An add-on asked for an address whose host it did not declare.
 pub const ADDON_HOST: &str = "addon-host";
-/// Not enough free space in the data folder; the detail is the folder (system_check.rs).
+/// Not enough free space in the data folder; the detail is the folder (system_check/).
 pub const NO_SPACE: &str = "no-space";
 /// Android: there is no bug report to share (the game writes them with F12 or Select + Start).
 pub const NO_REPORTS: &str = "no-reports";

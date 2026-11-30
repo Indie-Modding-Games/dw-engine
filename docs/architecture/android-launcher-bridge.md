@@ -53,7 +53,7 @@ icon; the theme moved to `values/dwe_theme.xml`, the launcher's icon is the app'
 - Cost: two processes load the app's `Application` and AndroidX initialisers; nothing else is duplicated (the launcher's
   library is loaded only by `MainActivity`, the engine's only by `DweActivity`).
 - The launcher's Rust code runs only in the main process: `MainActivity` sets `DWE_ANDROID_FILES`, `DWE_ANDROID_LIBS` and
-  `DWE_ANDROID_GAME` there (`android.rs`), and the game process needs none of them.
+  `DWE_ANDROID_GAME` there (`android/app_env.rs`), and the game process needs none of them.
 
 Tested on the phone, see "Tested on the phone" (`dumpsys activity` shows both Activities in one task, `pidof` two
 processes).

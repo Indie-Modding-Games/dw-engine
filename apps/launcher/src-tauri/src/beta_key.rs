@@ -1,20 +1,3 @@
-//! The closed beta's key: the one key the beta gateway (apps/beta-gateway) asks for before it shows
-//! a release. It opens the releases only, never the repository.
-//!
-//! The release build carries it: release.yml sets DWE_LAUNCHER_BETA_KEY from the DWE_BETA_KEY
-//! secret, so a tester never types it. It is a light barrier, not a secret: the launcher is handed
-//! out, and anyone who has it can read the key out of the program.
-//!
-//! The key a run sends, first found wins:
-//!   1. DWE_LAUNCHER_BETA_KEY in the environment (development and tests);
-//!   2. the key built in;
-//!   3. only in a hand build without one: the key an older launcher saved in the system keyring
-//!      (service "dwe-launcher", account "beta-key").
-//!
-//! A launcher with a key built in removes that keyring entry once (remove_stored).
-//!
-//! The key is never logged, never shown and never sent to the page: no type here prints it.
-
 use crate::failure::{code, Failure, Result};
 
 /// The key for one run, and the one a build carries (read when it is compiled).

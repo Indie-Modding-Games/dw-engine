@@ -1,6 +1,3 @@
-//! The launcher's own log, <data>/logs/launcher.log: one line per step, never a token. The page's
-//! "Open logs" shows that folder, where the game's output (game.log) goes too.
-
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};

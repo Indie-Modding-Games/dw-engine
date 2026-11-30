@@ -1,8 +1,3 @@
-//! Checks a downloaded file before it is used: its SHA-256 against the manifest and its minisign
-//! signature against the team's public key. The key and the signatures use the format of the
-//! Tauri updater (base64 of the minisign .pub and .sig files), so one key signs both the launcher
-//! and the game packages.
-
 use base64::Engine;
 use minisign_verify::{PublicKey, Signature};
 use std::fs::File;

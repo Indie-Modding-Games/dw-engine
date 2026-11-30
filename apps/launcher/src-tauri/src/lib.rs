@@ -1,8 +1,3 @@
-//! dwe's desktop launcher (docs/modules/apps/launcher.md): reads the player's disc with dwx,
-//! keeps the game up to date from the repository's releases and starts it. Everything that
-//! touches the disc, the network or other programs is a command here; the page only
-//! shows state and asks for these commands.
-
 pub mod addons;
 pub mod android;
 pub mod android_content;
@@ -47,31 +42,29 @@ use platform::{LauncherUpdate, Startup};
 use settings::Settings;
 pub use state::AppState;
 
-/// Starts with every add-on off for this run (also a button after a crash).
 pub const SAFE_MODE_FLAG: &str = "--safe-mode";
 
-/// Serves an add-on's files (addons/protocol.rs) to its sandboxed iframe.
+const CONTENT_TYPE: &str = "Content-Type";
+const CONTENT_SECURITY_POLICY: &str = "Content-Security-Policy";
+const ADDON_HEADERS: [(&str, &str); 3] = [("X-Content-Type-Options", "nosniff"), ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer")];
+
 fn serve_addon(app: &tauri::AppHandle, path: &str) -> tauri::http::Response<Vec<u8>> {
     use tauri::Manager;
     let state = app.state::<AppState>();
     let store = addons::AddonStore::new(&state.data_folder());
     let safe_mode = state.addons.safe_mode();
     let served = addons::protocol::serve(path, |id| store.active(id, safe_mode).map(|_| store.folder(id)));
-    let mut response = tauri::http::Response::builder()
-        .status(served.status)
-        .header("Content-Type", served.content_type)
-        .header("X-Content-Type-Options", "nosniff")
-        .header("Cache-Control", "no-store")
-        .header("Referrer-Policy", "no-referrer");
+    let mut response = tauri::http::Response::builder().status(served.status).header(CONTENT_TYPE, served.content_type);
+    for (name, value) in ADDON_HEADERS {
+        response = response.header(name, value);
+    }
     if let Some(csp) = served.csp {
-        response = response.header("Content-Security-Policy", csp);
+        response = response.header(CONTENT_SECURITY_POLICY, csp);
     }
     response.body(served.body).expect("a response with plain headers")
 }
 
-/// A launcher with the beta key built in no longer needs the one an older launcher kept in the
-/// system keyring: removed once (Settings::old_beta_key_removed), on a thread of its own so the
-/// window never waits on the keyring.
+// Removed once, on a thread of its own so the window never waits on the keyring.
 fn forget_old_beta_key(settings: &mut Settings) {
     if beta_key::BUILT_IN.is_none() || settings.old_beta_key_removed {
         return;

@@ -52,7 +52,7 @@ element and the focus ring.
     `node apps/launcher/tools/i18n_check.mjs [code]` (run by CI) fails on missing keys, extra keys or changed
     placeholders. Russian follows `docs/guides/ru-glossary.md` and puts counts after a colon («Карт: {count}»), since the
     launcher has no plural forms. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
-    native names) and in `src-tauri/src/settings.rs`.
+    native names) and in `src-tauri/src/settings/`.
   - **Updates:** the channel, check on open, check now, automatic updates, the installed
     versions and going back to the previous one.
   - **Disc:** the remembered disc and reading it again.
@@ -312,7 +312,7 @@ puts it back on the card by itself. The manual launch modes ignore it.
 ## Computer requirements
 
 The player installs nothing: the game package carries what it needs and the launcher checks the computer before it
-is needed (`src-tauri/src/system_check.rs`). It looks when it opens, after each task (install, update, going back to
+is needed (`src-tauri/src/system_check/`). It looks when it opens, after each task (install, update, going back to
 the previous version), before reading the disc and before playing, and when the player presses "Check again" in
 Settings › General › Computer requirements.
 
@@ -670,7 +670,7 @@ with it without asking anything (it never uploads).
 The interface is organized into four named slots (`ui/js/slots.js`): `sidebar` (the sidebar), `tabs` (the
 pages that take the center: today, the add-ons'), `news` (the cards of the news panel) and `settings` (the settings sections). The launcher's pieces
 register there just as an add-on will. The privileged commands (disc, downloads, extraction,
-starting programs) are only in `ui/js/api.js` and in the Rust commands (`src-tauri/src/commands.rs`); what a
+starting programs) are only in `ui/js/api.js` and in the Rust commands (`src-tauri/src/commands/`); what a
 piece receives to paint itself (`slotContext()`) carries neither the beta key nor the disc path.
 
 ## Add-ons
@@ -750,7 +750,7 @@ The table is picked by the first part of the platform key (`manifest::platform_k
 | `custom_images` | yes | no | The Images view; on Android a notice says it is not available yet. |
 
 `game_package_update` and `team_packs` are always opposite: a game is either a package in the data folder or part of the app.
-The commands behind a feature a platform does not have keep answering `unsupported` (`desktop_only()`), as a second guard.
+The commands behind a feature a platform does not have keep answering `unsupported` (the default bodies of the platform traits, see [Backend modules](#backend-modules)), as a second guard.
 
 ## Android (Tauri 2 mobile, experimental)
 
@@ -799,7 +799,7 @@ a **Share the latest report** button (48 px target; disabled while there is no r
 runs). With no report it says "No reports yet. In a game, hold Select + Start for one second."; a failure shows under the
 button with its `failure.*` text (`no-reports`, `io`).
 
-Two commands (`src-tauri/src/reports.rs`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
+Two commands (`src-tauri/src/commands/reports.rs` over `platform/android/sharing.rs` and `reports/`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
 date read from the name, bytes, files) and `share_report` (`name` optional, the newest by default; a name with a path
 separator, `..` or `:` is refused, and the folder must exist under `reports/`). `share_report` zips the folder with the
 `zip` crate (deflate; entries `<name>/<file>`) into `<cache>/reports/<name>.<unix ms>.zip` (`DWE_ANDROID_CACHE`, set by
@@ -807,14 +807,14 @@ separator, `..` or `:` is refused, and the folder must exist under `reports/`). 
 (`GamePlugin.kt`): a `FileProvider` URI (authority `${applicationId}.fileprovider`, the provider the manifest already had;
 `res/xml/file_paths.xml` now exposes only `cache/reports/`) in an `ACTION_SEND` chooser with `FLAG_GRANT_READ_URI_PERMISSION`.
 The plugin refuses any file that is not directly inside `cache/reports/`. The reports stay in `files/reports` after sharing.
-Tests: `reports.rs` (list order and sizes, name validation, the zip's entries, deleting earlier zips).
+Tests: `reports/tests/` (list order and sizes, name validation, the zip's entries, deleting earlier zips, a zip that fails half way).
 
 ### Android: rollback and logs
 
 Both are official launcher features (Configure menu and Settings) and work on Android, but neither can be the desktop's
 (there is no game folder to swap and no logs folder to open).
 
-**Rollback = the previous set of the team's packs** (`rollback_packs`, `android_content.rs`). The engine is inside the APK, so
+**Rollback = the previous set of the team's packs** (`rollback_packs`, `platform/android/packs.rs` over `android_content/`). The engine is inside the APK, so
 what changes between versions on a phone is the team's packs; the content read from the player's disc is not part of it. When
 `update_packs` writes new packs, `DirectStorage::write(Area::Packs)` first copies the set in place into `files/packs.previous.new`
 (hard links, a copy where the file system refuses them: a pack file is only ever replaced by a rename, never written in place)
@@ -831,13 +831,13 @@ one appears (`packs_update_needed`). `status.has_previous` is true when a usable
 entry and Settings › Updates block (button, text, confirmation dialog) work with Android texts (`android.rollback*`,
 `cfg.rollbackPacks`); with none kept the block says "No previous version is kept yet.".
 
-**Logs = share them** (`share_logs`, `reports.rs`). There is no folder to open, so the same entry reads «Share logs»
+**Logs = share them** (`share_logs`, `platform/android/sharing.rs`). There is no folder to open, so the same entry reads «Share logs»
 (`cfg.logsShare`) in the Configure menu and in Settings › Advanced: it zips the files directly inside the logs folder
 (`launcher.log`, `launcher.old.log`, the game's output; entries `logs/<file>`) into `<cache>/reports/dwe-logs.<unix ms>.zip`, using the
 same share folder as the bug reports (old zips go as above) and the same `shareFile` call; the FileProvider
 and the plugin are unchanged (`file_paths.xml` still exposes only `cache/reports/`). No file gives `no-logs`. The logs never hold
-the beta key or a token (`log::redact`). Tests: `reports.rs` (the zip's entries, unique names, the 10-minute retention, no logs) and
-`android_content.rs` (previous set kept and replaced, rollback swap and undo, interruption, records).
+the beta key or a token (`log::redact`). Tests: `reports/tests/` (the zip's entries, unique names, the 10-minute retention, no logs) and
+`android_content/tests/` (previous set kept and replaced, rollback swap and undo, interruption, records).
 
 ### Android: graphics preset and automatic start
 
@@ -953,6 +953,42 @@ tapped); a search that really takes time; a real pack download (`no-android-pack
 (`openedByGame`) beyond the log line `launcher intent flags 0x10000000` of a plain launch; light theme and controller focus on
 the device.
 
+## Backend modules
+
+The Rust side (`apps/launcher/src-tauri/src/`) keeps one folder per feature: `mod.rs` only declares and re-exports,
+`types.rs` and `constants.rs` hold the data, and the tests sit beside the code (`tests.rs` or `tests/` with a
+`test_support.rs`). Everything that touches the disc, the network or other programs is a command; the page only shows state
+and asks for them.
+
+**Commands and platforms.** `commands/` has one file per feature (`status`, `install`, `updates`, `launcher_update`, `play`,
+`requirements`, `settings`, `packs`, `phone_graphics`, `autostart`, `reports`, `tasks`) and `types.rs` with what they answer
+(`Status`, `UpdateInfo`, `Requirements`, `PacksInfo`, `PhoneGraphics`...). A command is a thin adapter: it calls
+`platform::current()` and builds the answer. `platform/` is a strategy chosen at build time: `DesktopPlatform` (Windows, Linux,
+macOS) or `AndroidPlatform`, each implementing small traits (`Install`, `Play`, `AutoStart`, `GamePackage`, `LauncherUpdate`,
+`TeamPacks`, `PhoneGraphicsPreset`, `Sharing`, `Startup`). A feature that exists on one platform only has a default body that
+answers `unsupported` with the feature's detail (`failure::Feature`: `android` for the game package, `launcher update`,
+`packs`, `graphics`, `reports`, `logs`), so the other platform simply does not override it. `Play` lists the checks made before
+a start (`PLAY_CHECKS`: running, busy, game, content, space); `commands/play.rs` walks that list for both. Android's automatic
+start is a loop over `autostart::Step` that asks the state machine for the next step after each event.
+
+| Module | What it holds |
+|---|---|
+| `state/` | `AppState` (settings, busy flag, cancel flag, kept release, beta key, add-on runtime, kept GPU check) and its helpers: `begin()` (one task at a time), `change_settings`, `require_space`, the release lookups and the build's signing key. |
+| `failure/` | `Failure` (`code: detail`), every code the page knows (`code.rs`), the named details (`detail.rs`) and `Feature`. |
+| `settings/` | `settings.json`: the model, its lenient reading (an unknown key is kept, a wrong value falls back), the Android group (`AndroidSettings`, flattened so the file keeps its old keys), languages, launch options and the data folder. |
+| `content.rs` | The player's content: `dwx identify`, `dwx extract --progress` into `<data>/content.partial`, `dwx cook-pak` into `base.pak`, then the packs move into `<data>/content` with an `install.yaml` record, as the game's own first-run screen does. `convert()` cooks the loose base folder of an older install without reading the disc again (ADR 0017). |
+| `disc.rs` | What the player picks: a disc image `dwx` reads (`.cue` with its `.bin`, `.bin`, `.iso`), an archive holding one (`.zip`, `.7z`, unpacked first), or a format `dwx` does not read, which is named. |
+| `store.rs` | The installed game: each version in `<data>/game/versions/<version>/` and `state.json` naming the current and the previous one; an update replaces the state file in one rename, so the game is always the old or the new one. |
+| `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | The releases through the beta gateway (the key only ever goes to the gateway: `reqwest` drops it on a redirect to another host), `game-manifest.json`, the download, checked by size, SHA-256 and minisign signature (the Tauri updater's key format, so one key signs the launcher and the game) before anything is unpacked. |
+| `auto_update.rs`, `beta_key.rs` | What the launcher does by itself when a check finds something (never while the game or another task runs) and the last check's result; the beta key (environment, built in, or an older launcher's keyring entry, removed once), never logged or sent to the page. |
+| `launch.rs`, `graphics_step.rs`, `diagnosis.rs`, `system_check/` | Starting `dwe-game` with its output in `<data>/logs/game.log`; the graphics step an early failure moves down; the game's graphics diagnosis as the page's steps; free space, the GPU probe and the makers' driver pages. |
+| `android/`, `android_content/` | The Kotlin plugin bridge (only built for Android: environment, picked documents, device, share sheet, starting the game's Activity) and the game's storage (`DirectStorage`, journaled moves, packs rollback). |
+| `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | The phone's preset, the keys of the game's `settings.yaml`, the automatic start's rules and state machine, and the capability table. |
+| `reports/` | The game's bug reports and the launcher's logs zipped for the share sheet (`cache/reports/`, kept 10 minutes). |
+| `addons/`, `addon_commands.rs` | Community add-ons (docs/guides/launcher-addons.md): `addon.json`, safe unpacking, storage, `net.fetch` only to declared hosts, the `dweaddon` scheme with a strict CSP and the versioned bridge. Add-ons never reach a command: their iframes are sandboxed on another origin. |
+| `custom_images/`, `image_commands.rs`, `pak.rs` | The player's own images (docs/guides/custom-images.md) and the one-file `.pak` reader the background uses. |
+| `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | The launcher's log (never a token), the built-in links (`DWE_LAUNCHER_LINKS`), the events sent to the page, the folder names and `blocking()`, which runs disk work off the async runtime. |
+
 ## Page modules
 
 The page (`apps/launcher/ui/`) is plain ES modules with no bundler, one folder per feature. Each folder keeps its constants in
@@ -962,7 +998,7 @@ automatic start, add-ons, loose content, then the update and pack checks).
 
 | Folder or file | What it holds |
 |---|---|
-| `contract/` | The names shared with the Rust side: `FAILURE` (every code of `failure.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` and `CAPABILITY`. One entry per line, so a new backend code is a one-line diff. |
+| `contract/` | The names shared with the Rust side: `FAILURE` (every code of `failure/code.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` and `CAPABILITY`. One entry per line, so a new backend code is a one-line diff. |
 | `platform/` | `can(name)` over `status.capabilities`, `isAndroid()`, and the facade helpers `byCapability(cap, {on, off})`, `byDevice({android, other})` and `ifCan(cap, build)`. Code that differs per platform picks a table entry instead of branching (for example `ROLLBACK` in `rollback/`, `LOGS` in `logs/`, `UPDATES` in Settings). |
 | `state/` | The page's single `state` object and the selectors that read it (`isBusy`, `isReady`, `discNeeded`, `slotContext`...). `slotContext()` is the public copy a slot item paints from: never the disc path or anything secret. |
 | `rules.js` | `firstMatch(rules, ...args)`: the chain of responsibility behind every rule table (`{when, build}` or `{when, run}`, first match wins, `always` closes the chain). |

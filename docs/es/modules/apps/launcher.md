@@ -51,7 +51,7 @@ activo y el anillo de foco.
     `node apps/launcher/tools/i18n_check.mjs [código]` (lo corre CI) falla con claves que faltan, claves de más o
     marcadores cambiados. El ruso sigue `docs/guides/ru-glossary.md` y pone las cantidades tras dos puntos («Карт: {count}»),
     porque el lanzador no tiene formas de plural. Los códigos están en dos listas que deben coincidir: `LANGUAGES` en `ui/js/i18n.js`
-    (con los nombres nativos) y en `src-tauri/src/settings.rs`.
+    (con los nombres nativos) y en `src-tauri/src/settings/`.
   - **Actualizaciones:** el canal, buscar al abrir, buscar ahora, las actualizaciones automáticas, las versiones
     instaladas y volver a la anterior.
   - **Disco:** el disco recordado y volver a leerlo.
@@ -316,7 +316,7 @@ modos de arranque manuales lo ignoran.
 ## Requisitos del equipo
 
 El jugador no instala nada: el paquete del juego trae lo que necesita y el lanzador comprueba el equipo antes de que
-haga falta (`src-tauri/src/system_check.rs`). Lo mira al abrirse, después de cada tarea (instalar, actualizar, volver a
+haga falta (`src-tauri/src/system_check/`). Lo mira al abrirse, después de cada tarea (instalar, actualizar, volver a
 la versión anterior), antes de leer el disco y antes de jugar, y cuando el jugador pulsa «Comprobar de nuevo» en
 Ajustes › General › Requisitos del equipo.
 
@@ -677,7 +677,7 @@ con ella sin preguntar nada (nunca sube).
 La interfaz se organiza en cuatro ranuras con nombre (`ui/js/slots.js`): `sidebar` (la barra lateral), `tabs` (las
 páginas que ocupan el centro: hoy, las de los complementos), `news` (las tarjetas del panel de novedades) y `settings` (las secciones de ajustes). Las piezas del lanzador se
 registran ahí igual que lo hará un complemento. Las órdenes con privilegios (disco, descargas, extracción,
-arrancar programas) están solo en `ui/js/api.js` y en los comandos de Rust (`src-tauri/src/commands.rs`); lo que una
+arrancar programas) están solo en `ui/js/api.js` y en los comandos de Rust (`src-tauri/src/commands/`); lo que una
 pieza recibe para pintarse (`slotContext()`) no lleva ni la clave de la beta ni la ruta del disco.
 
 ## Complementos
@@ -757,7 +757,7 @@ La tabla se elige por la primera parte de la clave de plataforma (`manifest::pla
 | `custom_images` | sí | no | La vista Imágenes; en Android un aviso dice que aún no está disponible. |
 
 `game_package_update` y `team_packs` son siempre opuestas: un juego es o un paquete en la carpeta de datos o parte de la app.
-Los comandos de una función que una plataforma no tiene siguen respondiendo `unsupported` (`desktop_only()`), como segunda guarda.
+Los comandos de una función que una plataforma no tiene siguen respondiendo `unsupported` (los cuerpos por defecto de los traits de plataforma, ver [Módulos del backend](#modulos-del-backend)), como segunda guarda.
 
 ## Android (Tauri 2 móvil, experimental)
 
@@ -807,7 +807,7 @@ captura, el final del log y la ruta; no se envía nada por sí solo) y un botón
 En una partida, mantén Select + Start durante un segundo.»; un fallo se muestra bajo el botón con su texto `failure.*`
 (`no-reports`, `io`).
 
-Dos comandos (`src-tauri/src/reports.rs`, solo Android; en otros sistemas responden `unsupported`): `list_reports` (del más
+Dos comandos (`src-tauri/src/commands/reports.rs` sobre `platform/android/sharing.rs` y `reports/`, solo Android; en otros sistemas responden `unsupported`): `list_reports` (del más
 nuevo al más viejo: nombre, fecha leída del nombre, bytes, ficheros) y `share_report` (`name` opcional, por defecto el más
 nuevo; se rechaza un nombre con separador de ruta, `..` o `:`, y la carpeta debe existir dentro de `reports/`).
 `share_report` comprime la carpeta con el crate `zip` (deflate; entradas `<nombre>/<fichero>`) en
@@ -815,14 +815,14 @@ nuevo; se rechaza un nombre con separador de ruta, `..` o `:`, y la carpeta debe
 `${applicationId}.fileprovider`, el provider que el manifiesto ya tenía; `res/xml/file_paths.xml` ahora expone solo
 `cache/reports/`) en un selector `ACTION_SEND` con `FLAG_GRANT_READ_URI_PERMISSION`. El plugin rechaza cualquier fichero que
 no esté directamente en `cache/reports/`. Los reportes siguen en `files/reports` después de compartirlos. Pruebas:
-`reports.rs` (orden y tamaños de la lista, validación del nombre, entradas del zip, borrado de zips anteriores).
+`reports/tests/` (orden y tamaños de la lista, validación del nombre, entradas del zip, borrado de zips anteriores, un zip que falla a medias).
 
 ### Android: volver atrás y registros
 
 Las dos son funciones oficiales del launcher (menú Configurar y Ajustes) y funcionan en Android, pero ninguna puede ser la del
 escritorio (no hay carpeta del juego que intercambiar ni carpeta de registros que abrir).
 
-**Volver atrás = el conjunto anterior de packs del equipo** (`rollback_packs`, `android_content.rs`). El motor va dentro del APK,
+**Volver atrás = el conjunto anterior de packs del equipo** (`rollback_packs`, `platform/android/packs.rs` sobre `android_content/`). El motor va dentro del APK,
 así que lo que cambia entre versiones en un móvil son los packs del equipo; el contenido leído del disco del jugador no entra.
 Cuando `update_packs` escribe packs nuevos, `DirectStorage::write(Area::Packs)` copia antes el conjunto que hay en
 `files/packs.previous.new` (enlaces duros, o una copia donde el sistema de archivos los rechaza: un pack solo se reemplaza con un
@@ -840,13 +840,13 @@ una más nueva (`packs_update_needed`). `status.has_previous` es verdadero cuand
 misma entrada de Configurar y el bloque de Ajustes › Actualizaciones (botón, texto, diálogo de confirmación) funcionan con textos
 propios de Android (`android.rollback*`, `cfg.rollbackPacks`); sin ninguno dice «Todavía no hay una versión anterior guardada.».
 
-**Registros = compartirlos** (`share_logs`, `reports.rs`). No hay carpeta que abrir, así que la misma entrada dice «Compartir los
+**Registros = compartirlos** (`share_logs`, `platform/android/sharing.rs`). No hay carpeta que abrir, así que la misma entrada dice «Compartir los
 registros» (`cfg.logsShare`) en el menú Configurar y en Ajustes › Avanzado: comprime los archivos que están directamente en la
 carpeta de registros (`launcher.log`, `launcher.old.log`, la salida del juego; entradas `logs/<archivo>`) en
 `<cache>/reports/dwe-logs.<ms unix>.zip`, con la misma carpeta de compartir de los reportes de bug (los zips viejos se borran como arriba)
 y la misma llamada `shareFile`; el FileProvider y el plugin no cambian (`file_paths.xml` sigue exponiendo solo `cache/reports/`).
-Sin archivos da `no-logs`. Los registros nunca llevan la clave beta ni un token (`log::redact`). Pruebas: `reports.rs` (entradas
-del zip, nombres únicos, retención de 10 minutos, sin registros) y `android_content.rs` (conjunto anterior guardado y reemplazado, intercambio y
+Sin archivos da `no-logs`. Los registros nunca llevan la clave beta ni un token (`log::redact`). Pruebas: `reports/tests/` (entradas
+del zip, nombres únicos, retención de 10 minutos, sin registros) y `android_content/tests/` (conjunto anterior guardado y reemplazado, intercambio y
 deshacer, interrupción, registros).
 
 ### Android: ajuste gráfico e inicio automático
@@ -970,6 +970,43 @@ siguen siendo provisionales; el botón Cancelar en un móvil real (la búsqueda 
 que tarde de verdad; una descarga real de paquetes (hoy `no-android-pack`); el regreso desde el juego (`openedByGame`) más allá de la
 línea `launcher intent flags 0x10000000` de un arranque normal; tema claro y foco con mando en el móvil.
 
+## Módulos del backend
+
+La parte de Rust (`apps/launcher/src-tauri/src/`) tiene una carpeta por función: `mod.rs` solo declara y reexporta,
+`types.rs` y `constants.rs` guardan los datos, y las pruebas van junto al código (`tests.rs` o `tests/` con un
+`test_support.rs`). Todo lo que toca el disco, la red u otros programas es un comando; la página solo enseña el estado y los
+pide.
+
+**Comandos y plataformas.** `commands/` tiene un fichero por función (`status`, `install`, `updates`, `launcher_update`, `play`,
+`requirements`, `settings`, `packs`, `phone_graphics`, `autostart`, `reports`, `tasks`) y `types.rs` con lo que responden
+(`Status`, `UpdateInfo`, `Requirements`, `PacksInfo`, `PhoneGraphics`...). Un comando es un adaptador fino: llama a
+`platform::current()` y arma la respuesta. `platform/` es una estrategia elegida al compilar: `DesktopPlatform` (Windows, Linux,
+macOS) o `AndroidPlatform`, y cada una implementa traits pequeños (`Install`, `Play`, `AutoStart`, `GamePackage`,
+`LauncherUpdate`, `TeamPacks`, `PhoneGraphicsPreset`, `Sharing`, `Startup`). Una función que solo existe en una plataforma
+tiene un cuerpo por defecto que responde `unsupported` con el detalle de la función (`failure::Feature`: `android` para el
+paquete del juego, `launcher update`, `packs`, `graphics`, `reports`, `logs`), así que la otra plataforma simplemente no lo
+sobrescribe. `Play` lista las comprobaciones antes de arrancar (`PLAY_CHECKS`: en marcha, ocupado, juego, contenido, espacio);
+`commands/play.rs` recorre esa lista para las dos. El inicio automático de Android es un bucle sobre `autostart::Step` que pide
+a la máquina de estados el siguiente paso tras cada evento.
+
+| Módulo | Qué contiene |
+|---|---|
+| `state/` | `AppState` (ajustes, marca de ocupado, marca de cancelar, versión guardada, clave beta, estado de los complementos, comprobación de GPU guardada) y sus ayudas: `begin()` (una tarea a la vez), `change_settings`, `require_space`, la búsqueda de versiones y la clave de firma de la compilación. |
+| `failure/` | `Failure` (`código: detalle`), cada código que conoce la página (`code.rs`), los detalles con nombre (`detail.rs`) y `Feature`. |
+| `settings/` | `settings.json`: el modelo, su lectura tolerante (una clave desconocida se conserva, un valor erróneo vuelve al de por defecto), el grupo de Android (`AndroidSettings`, aplanado para que el fichero guarde sus claves de antes), idiomas, opciones de arranque y la carpeta de datos. |
+| `content.rs` | El contenido del jugador: `dwx identify`, `dwx extract --progress` en `<data>/content.partial`, `dwx cook-pak` en `base.pak`, y los packs pasan a `<data>/content` con un registro `install.yaml`, como hace la pantalla de primer arranque del juego. `convert()` cocina la carpeta base suelta de una instalación antigua sin volver a leer el disco (ADR 0017). |
+| `disc.rs` | Lo que elige el jugador: una imagen que lee `dwx` (`.cue` con su `.bin`, `.bin`, `.iso`), un archivo que la contiene (`.zip`, `.7z`, se descomprime antes) o un formato que `dwx` no lee, que se nombra. |
+| `store.rs` | El juego instalado: cada versión en `<data>/game/versions/<versión>/` y `state.json` con la actual y la anterior; una actualización reemplaza el fichero de estado con un solo renombrado, así que el juego siempre es el viejo o el nuevo. |
+| `releases.rs`, `manifest.rs`, `updates.rs`, `verify.rs` | Las versiones a través de la pasarela beta (la clave solo va a la pasarela: `reqwest` la quita al redirigir a otro host), `game-manifest.json` y la descarga, comprobada por tamaño, SHA-256 y firma minisign (el formato de clave del actualizador de Tauri, así una clave firma el launcher y el juego) antes de descomprimir nada. |
+| `auto_update.rs`, `beta_key.rs` | Lo que hace el launcher solo cuando una búsqueda encuentra algo (nunca con el juego u otra tarea en marcha) y el resultado de la última búsqueda; la clave beta (entorno, incluida en la compilación, o la del llavero de un launcher anterior, que se borra una vez), nunca en el registro ni enviada a la página. |
+| `launch.rs`, `graphics_step.rs`, `diagnosis.rs`, `system_check/` | Arrancar `dwe-game` con su salida en `<data>/logs/game.log`; el paso gráfico que baja tras un fallo temprano; el diagnóstico gráfico del juego como pasos de la página; espacio libre, la sonda de GPU y las páginas de controladores de los fabricantes. |
+| `android/`, `android_content/` | El puente con el plugin Kotlin (solo se compila para Android: entorno, documentos elegidos, dispositivo, menú de compartir, arrancar la Activity del juego) y el almacenamiento del juego (`DirectStorage`, movimientos con diario, volver atrás de los packs). |
+| `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | El preajuste del móvil, las claves del `settings.yaml` del juego, las reglas y la máquina de estados del inicio automático y la tabla de capacidades. |
+| `reports/` | Los reportes de bug del juego y los registros del launcher comprimidos para el menú de compartir (`cache/reports/`, 10 minutos). |
+| `addons/`, `addon_commands.rs` | Complementos de la comunidad (docs/guides/launcher-addons.md): `addon.json`, descompresión segura, almacenamiento, `net.fetch` solo a los hosts declarados, el esquema `dweaddon` con una CSP estricta y el puente versionado. Un complemento nunca llega a un comando: sus iframes están aislados en otro origen. |
+| `custom_images/`, `image_commands.rs`, `pak.rs` | Las imágenes propias del jugador (docs/guides/custom-images.md) y el lector de un fichero de `.pak` que usa el fondo. |
+| `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | El registro del launcher (nunca un token), los enlaces incluidos (`DWE_LAUNCHER_LINKS`), los eventos que se envían a la página, los nombres de carpetas y `blocking()`, que saca el trabajo de disco del runtime asíncrono. |
+
 ## Módulos de la página
 
 La página (`apps/launcher/ui/`) son módulos ES sin empaquetador, una carpeta por funcionalidad. Cada carpeta guarda sus
@@ -980,7 +1017,7 @@ actualizaciones y paquetes).
 
 | Carpeta o archivo | Qué contiene |
 |---|---|
-| `contract/` | Los nombres compartidos con Rust: `FAILURE` (cada código de `failure.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` y `CAPABILITY`. Una entrada por línea, así un código nuevo del backend es un diff de una línea. |
+| `contract/` | Los nombres compartidos con Rust: `FAILURE` (cada código de `failure/code.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` y `CAPABILITY`. Una entrada por línea, así un código nuevo del backend es un diff de una línea. |
 | `platform/` | `can(nombre)` sobre `status.capabilities`, `isAndroid()` y las fachadas `byCapability(cap, {on, off})`, `byDevice({android, other})` e `ifCan(cap, build)`. Lo que cambia por plataforma elige una entrada de tabla en vez de ramificar (por ejemplo `ROLLBACK` en `rollback/`, `LOGS` en `logs/`, `UPDATES` en Ajustes). |
 | `state/` | El único objeto `state` de la página y los selectores que lo leen (`isBusy`, `isReady`, `discNeeded`, `slotContext`...). `slotContext()` es la copia pública con la que se pinta un elemento de ranura: nunca la ruta del disco ni nada secreto. |
 | `rules.js` | `firstMatch(reglas, ...args)`: la cadena de responsabilidad detrás de cada tabla de reglas (`{when, build}` o `{when, run}`, gana la primera, `always` cierra la cadena). |

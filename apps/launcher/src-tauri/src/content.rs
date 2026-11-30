@@ -1,10 +1,3 @@
-//! The player's content: dwx identify and dwx extract --progress into <data>/content.partial, then
-//! dwx cook-pak --progress cooks the base pack into base.pak there, and the packs move into
-//! <data>/content with an install.yaml record, exactly as the game's own first-run screen does
-//! (packages/content/src/disc_install.cpp), so the game mounts the result with no further question.
-//! An install from before base.pak keeps a loose base folder: convert() cooks it into base.pak
-//! without reading the disc again (docs/adr/0017-cooking-and-pak-files.md).
-
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};

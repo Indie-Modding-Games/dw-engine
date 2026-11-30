@@ -1,6 +1,3 @@
-//! Installing the game from a release: the package for this computer is downloaded, checked
-//! (size, SHA-256, signature) and only then unpacked and made current (store.rs).
-
 use minisign_verify::PublicKey;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;

@@ -1,8 +1,3 @@
-//! The installed game: each version unpacked in <data>/game/versions/<version>/ and a state file
-//! (state.json) naming the current one and the one before it. An update unpacks next to the
-//! current version and then replaces the state file in one rename, so the game is always either
-//! the old or the new one; the previous version stays for a rollback and older ones are removed.
-
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
 use std::io::Write;
