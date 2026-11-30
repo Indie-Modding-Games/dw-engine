@@ -49,30 +49,34 @@ function lookup(table, path) {
   return typeof node === "string" ? node : null;
 }
 
-// t("s.discBody", { path: "x" }): the text at that path, with {path} filled in.
-export function t(path, values = {}) {
+export function textOr(path, fallback, values = {}) {
   const text = lookup(STRINGS[language], path) ?? lookup(STRINGS[FALLBACK], path);
-  if (text === null) return path;
+  if (text === null) return fallback;
   return text.replace(/\{(\w+)\}/g, (_, key) => (key in values ? String(values[key]) : ""));
 }
 
-// An invalid add-on's detail is "<field>:<reason>": the field as written in addon.json, the
-// reason in words.
+export function t(path, values = {}) {
+  return textOr(path, path, values);
+}
+
 function addonDetail(detail) {
   const at = detail.lastIndexOf(":");
   if (at < 0) return detail;
   const field = detail.slice(0, at);
-  const reason = t(`addonReason.${detail.slice(at + 1)}`);
-  return `«${field}» ${reason.startsWith("addonReason.") ? detail.slice(at + 1) : reason}`;
+  const reason = detail.slice(at + 1);
+  return `«${field}» ${textOr(`addonReason.${reason}`, reason)}`;
 }
 
 export function failureText(failure) {
   const code = failure?.code ?? FAILURE.IO;
   let detail = failure?.detail ?? String(failure ?? "");
   if (code === FAILURE.ADDON_INVALID) detail = addonDetail(detail);
-  const text = t(`failure.${code}`, { detail });
-  return text === `failure.${code}` ? `${code}: ${detail}` : text.trim();
+  return textOr(`failure.${code}`, null, { detail })?.trim() ?? `${code}: ${detail}`;
 }
+
+export const formatDate = (date) => date.toLocaleDateString(language);
+
+export const formatDateTime = (date) => date.toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
 
 export function formatBytes(bytes) {
   const mb = bytes / (1024 * 1024);

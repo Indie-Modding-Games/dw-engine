@@ -7,6 +7,7 @@
 import { api } from "./api.js";
 import { FAILURE } from "./contract/failure-codes.js";
 import { el, toast } from "./dom.js";
+import { formatDate } from "./i18n.js";
 import * as slots from "./slots.js";
 
 export const API_VERSION = 1;
@@ -165,12 +166,12 @@ const handlers = {
     const iconPath = safePage(params?.icon, /\.(svg|png|webp)$/i);
     if (!iconPath) throw refuse(FAILURE.ADDON_DENIED, "icon must be an .svg, .png or .webp of the add-on's folder");
     slots.register("sidebar", {
-      id: `addon:${addon.id}`,
+      id: slots.addonItemId(addon.id),
       addon: addon.id,
       order: 200,
       label: () => label,
       iconUrl: `${addon.listed.base_url}${iconPath}`,
-      onSelect: () => hooks.selectTab(`addon:${addon.id}`),
+      onSelect: () => hooks.selectTab(slots.addonItemId(addon.id)),
     });
     hooks.changed();
   },
@@ -181,7 +182,7 @@ const handlers = {
     const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
     if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
     slots.register("tabs", {
-      id: `addon:${addon.id}`,
+      id: slots.addonItemId(addon.id),
       addon: addon.id,
       order: 100,
       persistent: true,
@@ -197,7 +198,7 @@ const handlers = {
     const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
     if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
     slots.register("settings", {
-      id: `addon:${addon.id}`,
+      id: slots.addonItemId(addon.id),
       addon: addon.id,
       tab: "addons",
       order: 500,
@@ -219,13 +220,13 @@ const handlers = {
       if (!title && !body) return;
       const date = typeof raw?.date === "string" && !Number.isNaN(Date.parse(raw.date)) ? raw.date : null;
       slots.register("news", {
-        id: `addon:${addon.id}:${index}`,
+        id: `${slots.addonItemId(addon.id)}:${index}`,
         addon: addon.id,
         order: 50 + index,
         render: (card) => {
           card.classList.add("is-addon");
           const head = el("div", { class: "card-title" }, el("h2", { text: title }));
-          if (date) head.append(el("time", { datetime: date, text: new Date(date).toLocaleDateString(hooks.language()) }));
+          if (date) head.append(el("time", { datetime: date, text: formatDate(new Date(date)) }));
           card.append(head);
           if (body) card.append(el("p", { class: "addon-news-body", text: body }));
           card.append(el("p", { class: "addon-byline", text: hooks.t("addons.byline", { name: addon.manifest.name }) }));

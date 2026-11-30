@@ -6,7 +6,7 @@
 import { api, pickFile, pickFolder } from "./api.js";
 import { $, ask, el, toast } from "./dom.js";
 import { failureText, t } from "./i18n.js";
-import { can } from "./capabilities.js";
+import { can } from "./platform/platform.js";
 import { CAPABILITY } from "./contract/capabilities.js";
 import { FAILURE } from "./contract/failure-codes.js";
 

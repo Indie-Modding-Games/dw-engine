@@ -12,6 +12,12 @@
 
 export const SLOT_NAMES = ["sidebar", "tabs", "news", "settings"];
 
+const ADDON_ITEM_PREFIX = "addon:";
+
+export const addonItemId = (addon) => `${ADDON_ITEM_PREFIX}${addon}`;
+
+export const isAddonItem = (id) => id.startsWith(ADDON_ITEM_PREFIX);
+
 const items = new Map(SLOT_NAMES.map((name) => [name, []]));
 const mounts = new Map();
 
