@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string_view>
 
 namespace dwe::rhi {
@@ -50,8 +51,27 @@ struct VulkanAttempt {
 // layer treat every GPU as a 1.2 one and only the extensions' entry points are used.
 [[nodiscard]] std::uint32_t instanceVersionFor(bool compatibleMode, bool vulkan14);
 
-[[nodiscard]] bool hostCopyFormatUsable(bool hostTransferFeature, bool imageFormatSupported,
-                                        bool optimalDeviceAccess);
+// What the driver reports for host copies into images of one format and usage.
+struct HostCopyFormatSupport {
+  // VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT among the format's optimal tiling features.
+  bool hostTransferFeature = false;
+  // vkGetPhysicalDeviceImageFormatProperties2 accepts the usage with
+  // VK_IMAGE_USAGE_HOST_TRANSFER_BIT.
+  bool imageFormatSupported = false;
+  // VkHostImageCopyDevicePerformanceQuery::optimalDeviceAccess.
+  bool optimalDeviceAccess = false;
+  // hostCopyKeepsDeviceMemory for the image's memory types.
+  bool keepsDeviceMemory = false;
+};
+
+[[nodiscard]] bool hostCopyFormatUsable(const HostCopyFormatSupport& support);
+
+// Whether an image created with VK_IMAGE_USAGE_HOST_TRANSFER_BIT (memory types `hostTypes`) can
+// still live in every device-local heap the same image can use without it (`plainTypes`). Without
+// VkPhysicalDeviceHostImageCopyProperties::identicalMemoryTypeRequirements a driver may confine
+// such images to host-visible memory: system RAM, or a small window of video memory.
+[[nodiscard]] bool hostCopyKeepsDeviceMemory(std::span<const VkMemoryType> types,
+                                             std::uint32_t plainTypes, std::uint32_t hostTypes);
 
 [[nodiscard]] std::uint32_t apiVersionOf(VulkanPath path);
 

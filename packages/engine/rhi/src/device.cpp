@@ -1,5 +1,6 @@
 #include <dwe/core/assert.hpp>
 #include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
 #include <dwe/rhi/device.hpp>
 #include <dwe/rhi/gpu_diagnosis.hpp>
 #include <dwe/rhi/gpu_report.hpp>
@@ -19,7 +20,9 @@
 #include <fstream>
 #include <functional>
 #include <iterator>
+#include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -100,6 +103,82 @@ VulkanSupport querySupport(VkPhysicalDevice physicalDevice, std::uint32_t instan
   return support;
 }
 
+bool hostCopyUsable(VkPhysicalDevice physicalDevice, VkDevice device,
+                    PFN_vkGetDeviceImageMemoryRequirements imageMemoryRequirements, VkFormat format,
+                    VkImageUsageFlags usage) {
+  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
+  VkFormatProperties3 features3{};
+  features3.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3;
+  VkFormatProperties2 features{};
+  features.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2;
+  features.pNext = &features3;
+  vkGetPhysicalDeviceFormatProperties2(physicalDevice, format, &features);
+  HostCopyFormatSupport support{
+      .hostTransferFeature =
+          (features3.optimalTilingFeatures & VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT) != 0,
+      .imageFormatSupported = false,
+      .optimalDeviceAccess = false,
+      .keepsDeviceMemory = false};
+  if (!support.hostTransferFeature) {
+    return false;
+  }
+
+  VkHostImageCopyDevicePerformanceQuery performance{};
+  performance.sType = VK_STRUCTURE_TYPE_HOST_IMAGE_COPY_DEVICE_PERFORMANCE_QUERY;
+  VkImageFormatProperties2 properties{};
+  properties.sType = VK_STRUCTURE_TYPE_IMAGE_FORMAT_PROPERTIES_2;
+  properties.pNext = &performance;
+  VkPhysicalDeviceImageFormatInfo2 info{};
+  info.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_FORMAT_INFO_2;
+  info.format = format;
+  info.type = VK_IMAGE_TYPE_2D;
+  info.tiling = VK_IMAGE_TILING_OPTIMAL;
+  info.usage = usage | VK_IMAGE_USAGE_HOST_TRANSFER_BIT;
+  support.imageFormatSupported =
+      vkGetPhysicalDeviceImageFormatProperties2(physicalDevice, &info, &properties) == VK_SUCCESS;
+  support.optimalDeviceAccess = performance.optimalDeviceAccess == VK_TRUE;
+  if (!support.imageFormatSupported || !support.optimalDeviceAccess) {
+    return false;
+  }
+
+  // The memory types of a color image depend only on its tiling, a few create flags and whether
+  // it has HOST_TRANSFER usage, so a 1x1 image stands for every size.
+  const auto memoryTypes = [&](VkImageUsageFlags imageUsage) {
+    const VkImageCreateInfo image{.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+                                  .pNext = nullptr,
+                                  .flags = 0,
+                                  .imageType = VK_IMAGE_TYPE_2D,
+                                  .format = format,
+                                  .extent = {.width = 1, .height = 1, .depth = 1},
+                                  .mipLevels = 1,
+                                  .arrayLayers = 1,
+                                  .samples = VK_SAMPLE_COUNT_1_BIT,
+                                  .tiling = VK_IMAGE_TILING_OPTIMAL,
+                                  .usage = imageUsage,
+                                  .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+                                  .queueFamilyIndexCount = 0,
+                                  .pQueueFamilyIndices = nullptr,
+                                  .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
+    VkDeviceImageMemoryRequirements query{};
+    query.sType = VK_STRUCTURE_TYPE_DEVICE_IMAGE_MEMORY_REQUIREMENTS;
+    query.pCreateInfo = &image;
+    VkMemoryRequirements2 requirements{};
+    requirements.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2;
+    imageMemoryRequirements(device, &query, &requirements);
+    return requirements.memoryRequirements.memoryTypeBits;
+  };
+  VkPhysicalDeviceMemoryProperties memory{};
+  vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memory);
+  support.keepsDeviceMemory = hostCopyKeepsDeviceMemory(
+      std::span{memory.memoryTypes}.first(memory.memoryTypeCount), memoryTypes(usage),
+      memoryTypes(usage | VK_IMAGE_USAGE_HOST_TRANSFER_BIT));
+  if (!support.keepsDeviceMemory) {
+    core::logInfo("{}", core::formatMessage(messages::HostCopyOutOfDeviceMemory,
+                                            static_cast<std::int32_t>(format), usage));
+  }
+  return hostCopyFormatUsable(support);
+}
+
 void logVulkanPath(const VulkanChoice& choice, const VulkanSupport& support,
                    const DeviceDesc& desc) {
   std::string why;
@@ -115,6 +194,12 @@ void logVulkanPath(const VulkanChoice& choice, const VulkanSupport& support,
   core::logInfo("vulkan: {} path ({}; device {}, loader {})", vulkanPathName(choice.path), why,
                 versionText(support.deviceVersion), versionText(support.instanceVersion));
 }
+
+struct HostCopyDecision {
+  VkFormat format;
+  VkImageUsageFlags usage;
+  bool usable;
+};
 
 struct FrameSlot {
   VkCommandPool pool = VK_NULL_HANDLE;
@@ -172,6 +257,10 @@ struct Device::Impl {
   vkb::Device device;
   VulkanChoice vulkan;
   HostImageCopy hostCopy{.transitionLayout = nullptr, .copyToImage = nullptr};
+  PFN_vkGetDeviceImageMemoryRequirements imageMemoryRequirements = nullptr;
+  // Whether each format and usage asked so far takes host image copy, under hostCopyMutex.
+  std::mutex hostCopyMutex;
+  std::vector<HostCopyDecision> hostCopyDecisions;
   VkQueue queue = VK_NULL_HANDLE;
   std::uint32_t queueFamily = 0;
   VmaAllocator allocator = VK_NULL_HANDLE;
@@ -196,6 +285,8 @@ struct Device::Impl {
 
   void createPipelineCache();
   void savePipelineCache();
+  // Decides the first time it is asked; the caller holds hostCopyMutex.
+  HostCopyDecision& hostCopyDecision(VkFormat format, VkImageUsageFlags usage);
 
   core::Result<void> createSwapchain();
   // False while the window has no surface to give (the app is in the background).
@@ -212,6 +303,19 @@ struct Device::Impl {
   Impl& operator=(Impl&&) = delete;
   ~Impl();
 };
+
+HostCopyDecision& Device::Impl::hostCopyDecision(VkFormat format, VkImageUsageFlags usage) {
+  const auto made = std::ranges::find_if(hostCopyDecisions, [&](const HostCopyDecision& decision) {
+    return decision.format == format && decision.usage == usage;
+  });
+  if (made != hostCopyDecisions.end()) {
+    return *made;
+  }
+  return hostCopyDecisions.emplace_back(HostCopyDecision{
+      .format = format,
+      .usage = usage,
+      .usable = hostCopyUsable(physicalDevice, device, imageMemoryRequirements, format, usage)});
+}
 
 core::Result<void> Device::Impl::createSwapchain() {
   auto created = swapchain.create(
@@ -526,8 +630,11 @@ core::Result<std::unique_ptr<Device>> Device::createOnce(const platform::Window&
                           vkGetDeviceProcAddr(impl->device, "vkTransitionImageLayout")),
                       .copyToImage = reinterpret_cast<PFN_vkCopyMemoryToImage>(
                           vkGetDeviceProcAddr(impl->device, "vkCopyMemoryToImage"))};
-    impl->vulkan.hostImageCopy =
-        impl->hostCopy.transitionLayout != nullptr && impl->hostCopy.copyToImage != nullptr;
+    impl->imageMemoryRequirements = reinterpret_cast<PFN_vkGetDeviceImageMemoryRequirements>(
+        vkGetDeviceProcAddr(impl->device, "vkGetDeviceImageMemoryRequirements"));
+    impl->vulkan.hostImageCopy = impl->hostCopy.transitionLayout != nullptr &&
+                                 impl->hostCopy.copyToImage != nullptr &&
+                                 impl->imageMemoryRequirements != nullptr;
   }
   logVulkanPath(impl->vulkan, support, desc);
 
@@ -815,34 +922,17 @@ std::optional<HostImageCopy> Device::hostImageCopy(VkFormat format, VkImageUsage
   if (!impl_->vulkan.hostImageCopy) {
     return std::nullopt;
   }
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkFormatProperties3 features3{};
-  features3.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3;
-  VkFormatProperties2 features{};
-  features.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2;
-  features.pNext = &features3;
-  vkGetPhysicalDeviceFormatProperties2(impl_->physicalDevice, format, &features);
-  const bool hostTransfer =
-      (features3.optimalTilingFeatures & VK_FORMAT_FEATURE_2_HOST_IMAGE_TRANSFER_BIT) != 0;
-
-  VkHostImageCopyDevicePerformanceQuery performance{};
-  performance.sType = VK_STRUCTURE_TYPE_HOST_IMAGE_COPY_DEVICE_PERFORMANCE_QUERY;
-  VkImageFormatProperties2 properties{};
-  properties.sType = VK_STRUCTURE_TYPE_IMAGE_FORMAT_PROPERTIES_2;
-  properties.pNext = &performance;
-  VkPhysicalDeviceImageFormatInfo2 info{};
-  info.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_FORMAT_INFO_2;
-  info.format = format;
-  info.type = VK_IMAGE_TYPE_2D;
-  info.tiling = VK_IMAGE_TILING_OPTIMAL;
-  info.usage = usage | VK_IMAGE_USAGE_HOST_TRANSFER_BIT;
-  const bool supported =
-      hostTransfer && vkGetPhysicalDeviceImageFormatProperties2(impl_->physicalDevice, &info,
-                                                                &properties) == VK_SUCCESS;
-  if (!hostCopyFormatUsable(hostTransfer, supported, performance.optimalDeviceAccess == VK_TRUE)) {
+  const std::lock_guard lock(impl_->hostCopyMutex);
+  const HostCopyDecision& decision = impl_->hostCopyDecision(format, usage);
+  if (!decision.usable) {
     return std::nullopt;
   }
   return impl_->hostCopy;
+}
+
+void Device::refuseHostImageCopy(VkFormat format, VkImageUsageFlags usage) const {
+  const std::lock_guard lock(impl_->hostCopyMutex);
+  impl_->hostCopyDecision(format, usage).usable = false;
 }
 
 } // namespace dwe::rhi

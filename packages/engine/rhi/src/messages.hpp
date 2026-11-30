@@ -23,4 +23,12 @@ inline constexpr std::string_view AcquireResult =
 inline constexpr std::string_view PresentResult = "swapchain: present gave VkResult {}";
 inline constexpr std::string_view SurfaceRemade = "the window's surface was made again";
 
+// Host image copy (device.cpp, image.cpp, texture.cpp).
+inline constexpr std::string_view HostCopyOutOfDeviceMemory =
+    "vulkan: host image copy off for format {} (usage {:#x}): the driver keeps such images out of "
+    "video memory, so they are uploaded through a staging buffer";
+inline constexpr std::string_view HostCopyImageFailed =
+    "vulkan: a {}x{} image for host image copy could not be made ({}); images of format {} are "
+    "uploaded through a staging buffer from now on";
+
 } // namespace dwe::rhi::messages
