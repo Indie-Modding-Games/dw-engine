@@ -10,6 +10,8 @@ editor's crates in packages/rust) belong to it. repo stands for the repository's
 
     packages.py list                       name, folder and dependencies of every package
     packages.py select <spec>...           the packages the specs name, one per line
+    packages.py inputs <spec>...           what those packages are built from, one folder or file per line: their
+                                           folders and the inputs of every package (a release's reuse checks)
     packages.py affected [--base <ref>]    the packages changed since the merge base with <ref> (origin/main), in the
                                            working tree too, and every package that depends on them
     --kinds (select, affected)             each name followed by a tab and its kind: cmake, other or repo
@@ -165,6 +167,12 @@ def select(packages: dict[str, Package], specs: list[str]) -> set[str]:
     return chosen
 
 
+def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
+    """The folders of the packages and the inputs every package is built from, as git pathspecs."""
+    folders = {folder for name in names for folder in (packages[name].folder, *packages[name].extra_folders)}
+    return sorted(folders | {path.rstrip("/") for path in GLOBAL_INPUTS})
+
+
 def affected_by(packages: dict[str, Package], changed: list[str]) -> set[str]:
     by_folder = folders_of(packages)
     touched: set[str] = set()
@@ -199,6 +207,8 @@ def main(argv: list[str]) -> int:
     commands.add_parser("list")
     select_parser = commands.add_parser("select")
     select_parser.add_argument("specs", nargs="+")
+    inputs_parser = commands.add_parser("inputs")
+    inputs_parser.add_argument("specs", nargs="+")
     affected_parser = commands.add_parser("affected")
     affected_parser.add_argument("--base", default="origin/main")
     for subparser in (select_parser, affected_parser):
@@ -210,6 +220,9 @@ def main(argv: list[str]) -> int:
         for name in sorted(packages):
             package = packages[name]
             print(f"{name}\t{package.folder}\t{kind_of(package)}\t{' '.join(sorted(package.deps))}")
+        return 0
+    if args.command == "inputs":
+        print("\n".join(inputs_of(packages, select(packages, args.specs))))
         return 0
     if args.command == "select":
         names = select(packages, args.specs)
