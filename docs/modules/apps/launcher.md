@@ -724,6 +724,31 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 - Test the add-ons on Windows (there the scheme is `http://dweaddon.localhost/`) and macOS.
 
 
+## Platform capabilities
+
+The launcher is one program for every platform. The official features (updates, update channel, check now, rolling back, logs,
+disc, add-ons, language, computer requirements, bug reports) exist everywhere and each platform does them in its own way; only
+what exists solely for a computer is absent on Android. Where the ways differ there is **one table**,
+`capabilities_for(platform)` in `src-tauri/src/capabilities.rs` (tested for Windows, Linux, macOS and Android), which `status`
+sends as `status.capabilities`. The page asks `can(name)` (`ui/js/capabilities.js`) instead of asking which platform it runs on;
+`isAndroid()` stays only for sections that exist only on a phone (Graphics quality, Automatic start, Bug reports, the first-run
+and About texts). Windows, Linux and macOS share one row: they differ in how a thing is done, not in whether it is offered.
+
+| Capability | Windows, Linux, macOS | Android | What the page does with it |
+|---|---|---|---|
+| `drag_drop_disc` | yes | no | Drop hints, drop overlay and the "drop your disc here" text; otherwise "Tap to pick your disc". |
+| `disc_from_documents` | no | yes | The disc comes from the system's document picker (content URIs) instead of a file dialog. |
+| `launcher_self_replace` | yes | no | The "Update the launcher automatically" switch and its note. An APK cannot replace itself: the update check and the channel stay visible. |
+| `game_package_update` | yes | no | The game package check, "Update the game automatically" and going back to the previous game. |
+| `team_packs` | no | yes | The updates are the team's packs (check now, download when notified, news card) and "go back" returns to the previous set. |
+| `desktop_requirements` | yes | no | The graphics diagnosis steps, the maker's driver pages, Windows Update, the 1.2 rescue and the graphics-step reset. The Graphics row (the phone's GPU and Vulkan) stays. |
+| `data_folder_change` | yes | no | The change and reset buttons of the data folder; on Android the path is shown only. |
+| `open_logs_folder` | yes | no | "Logs" opens the folder; on Android it shares a zip of the logs. |
+| `custom_images` | yes | no | The Images view; on Android a notice says it is not available yet. |
+
+`game_package_update` and `team_packs` are always opposite: a game is either a package in the data folder or part of the app.
+The commands behind a feature a platform does not have keep answering `unsupported` (`desktop_only()`), as a second guard.
+
 ## Android (Tauri 2 mobile, experimental)
 
 On Android the launcher and the engine are **one app** (package `org.indiemoddinggames.dwe`, decision of 2026-11-30, ADR 0027): the
@@ -755,11 +780,10 @@ step; `doctor` checks the tools. Differences from the desktop:
   a `max-height: 460px` block fits the folded outer screen (about 800×345 css px: Settings fills the screen and scrolls, the
   games grid shrinks), the interior folded (about 840×700) uses the desktop layout, and under 640 px wide (portrait) the
   sidebar becomes a bottom bar with names and Settings is one column with its tabs in a row. The page follows the system's
-  light or dark theme. What still waits for the content bridge is shown in place with its reason instead of failing: the
-  data folder, the update check, the custom images (a notice replaces the view),
-  and every other `unsupported` answer opens a dialog «Not available on Android yet» (`android.*` keys of `ui/js/i18n`).
-  The failure code `no-android-pack` has its own text. Rollback and Logs work (decision of 2026-11-30), in their own way:
-  see "Android: rollback and logs".
+  light or dark theme. What is not available on Android yet (custom images, preparing older content and downloading a whole game
+  package) is shown in place with its reason instead of failing, and every other `unsupported` answer opens a dialog «Not available on Android yet»
+  (`android.*` keys of `ui/js/i18n`). The failure code `no-android-pack` has its own text. Updates, the channel, check now, Rollback and Logs work
+  (decision of 2026-11-30), in their own way: see "Platform capabilities" and "Android: rollback and logs".
 
 ### Android: bug reports
 
@@ -775,8 +799,8 @@ button with its `failure.*` text (`no-reports`, `io`).
 Two commands (`src-tauri/src/reports.rs`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
 date read from the name, bytes, files) and `share_report` (`name` optional, the newest by default; a name with a path
 separator, `..` or `:` is refused, and the folder must exist under `reports/`). `share_report` zips the folder with the
-`zip` crate (deflate; entries `<name>/<file>`) into `<cache>/reports/<name>.zip` (`DWE_ANDROID_CACHE`, set by
-`MainActivity`; the earlier zips are deleted first, so one is kept) and calls the Kotlin plugin's `shareFile`
+`zip` crate (deflate; entries `<name>/<file>`) into `<cache>/reports/<name>.<unix ms>.zip` (`DWE_ANDROID_CACHE`, set by
+`MainActivity`; a zip older than 10 minutes is deleted before a new one is written and at every start of the launcher, so one that was just shared is not cut) and calls the Kotlin plugin's `shareFile`
 (`GamePlugin.kt`): a `FileProvider` URI (authority `${applicationId}.fileprovider`, the provider the manifest already had;
 `res/xml/file_paths.xml` now exposes only `cache/reports/`) in an `ACTION_SEND` chooser with `FLAG_GRANT_READ_URI_PERMISSION`.
 The plugin refuses any file that is not directly inside `cache/reports/`. The reports stay in `files/reports` after sharing.
@@ -806,10 +830,10 @@ entry and Settings › Updates block (button, text, confirmation dialog) work wi
 
 **Logs = share them** (`share_logs`, `reports.rs`). There is no folder to open, so the same entry reads «Share logs»
 (`cfg.logsShare`) in the Configure menu and in Settings › Advanced: it zips the files directly inside the logs folder
-(`launcher.log`, `launcher.old.log`, the game's output; entries `logs/<file>`) into `<cache>/reports/dwe-logs.zip`, using the
-same share folder as the bug reports (it empties it first, so one zip is kept) and the same `shareFile` call; the FileProvider
+(`launcher.log`, `launcher.old.log`, the game's output; entries `logs/<file>`) into `<cache>/reports/dwe-logs.<unix ms>.zip`, using the
+same share folder as the bug reports (old zips go as above) and the same `shareFile` call; the FileProvider
 and the plugin are unchanged (`file_paths.xml` still exposes only `cache/reports/`). No file gives `no-logs`. The logs never hold
-the beta key or a token (`log::redact`). Tests: `reports.rs` (the zip's entries, one zip at a time, no logs) and
+the beta key or a token (`log::redact`). Tests: `reports.rs` (the zip's entries, unique names, the 10-minute retention, no logs) and
 `android_content.rs` (previous set kept and replaced, rollback swap and undo, interruption, records).
 
 ### Android: graphics preset and automatic start

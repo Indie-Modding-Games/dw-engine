@@ -44,6 +44,8 @@ pub struct Status {
     language: String,
     launcher_version: String,
     platform: String,
+    /// What this platform's launcher can do (capabilities.rs): the page asks it instead of the platform.
+    capabilities: crate::capabilities::Capabilities,
     data_folder: String,
     own_data_folder: bool,
     check_updates: bool,
@@ -250,6 +252,7 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         language: settings.language.clone(),
         launcher_version: launcher_version(app),
         platform: manifest::platform_key(),
+        capabilities: crate::capabilities::capabilities_for(&manifest::platform_key()),
         data_folder: data.display().to_string(),
         own_data_folder: settings.uses_default_data_folder(),
         check_updates: settings.check_updates,

@@ -822,7 +822,8 @@ struct Ui::Impl {
                             .ownSheet = ownSheetOf(*document),
                             .path = path,
                             .documentFiles = std::move(read),
-                            .files = {}};
+                            .files = {},
+                            .placement = {}};
     applySkin(loadedDocument);
     return loadedDocument;
   }

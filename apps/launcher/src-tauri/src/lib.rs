@@ -9,6 +9,7 @@ pub mod android_content;
 pub mod auto_update;
 pub mod autostart;
 pub mod beta_key;
+pub mod capabilities;
 pub mod content;
 pub mod custom_images;
 pub mod diagnosis;
@@ -255,6 +256,19 @@ pub fn run() {
             {
                 android_content::DirectStorage::new(android_content::files_folder(), None).tidy();
                 android_content::watch_game(app.handle().clone());
+                // Old share zips go, and a previous set of packs that belongs to another build of the game.
+                reports::clear_shared_cache();
+                {
+                    use tauri::Manager;
+                    let state = app.state::<AppState>();
+                    // The storage asks the game's build to the plugin: do it before the settings lock is taken.
+                    let storage = android_content::storage(app.handle());
+                    let mut settings = state.settings.lock().unwrap();
+                    if storage.drop_unusable_previous_packs(settings.packs_previous.as_ref()) {
+                        settings.packs_previous = None;
+                        let _ = settings.save();
+                    }
+                }
             }
             // Debug builds on Android: install-selftest.request holds one address (file:// or content://) of a disc image;
             // the launcher installs it as if picked and writes install-selftest.txt with the outcome (scripts and tests only).

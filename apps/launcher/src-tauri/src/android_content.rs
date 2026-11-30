@@ -221,6 +221,8 @@ const RETIRED_FOLDER: &str = "retired";
 const PREVIOUS_PACKS: &str = "packs.previous";
 const PREVIOUS_PACKS_NEW: &str = "packs.previous.new";
 const PACKS_SWAP: &str = "packs.swap";
+/// Where the old previous set waits while a rollback puts the set it rolled back from in its place.
+const PREVIOUS_PACKS_OLD: &str = "packs.previous.old";
 /// The journal inside the retired folder: one line per move, written and synced before the move is made, so a
 /// process that dies half way leaves what is needed to put the old entries back (`recover`).
 const JOURNAL_FILE: &str = ".journal";
@@ -358,16 +360,7 @@ impl DirectStorage {
             Ok(())
         })();
         match outcome {
-            Ok(()) => {
-                journal.commit()?;
-                // The set that was in place is the previous one now.
-                remove_tree(&previous);
-                if exists(&away) {
-                    let _ = rename(&away, &previous);
-                }
-                remove_tree(&retired);
-                Ok(())
-            }
+            Ok(()) => self.settle_rollback(journal.commit(), &moved, &away),
             Err(failure) => {
                 remove_tree(&swap);
                 if roll_back(&moved) {
@@ -381,6 +374,66 @@ impl DirectStorage {
         }
     }
 
+    /// The rollback's packs are in place and verified; `committed` is the journal's commit. When the commit failed the
+    /// next start would put the newer packs back (the journal is not committed), so the move is undone now and the
+    /// error returned: the disk and the answer agree. Otherwise the set rolled back from becomes the previous one,
+    /// never leaving a moment without it: the old previous set is renamed aside first, the new one renamed in, and only
+    /// then the old one deleted. A failure there is logged; the packs in place are right either way.
+    fn settle_rollback(&self, committed: Result<()>, moved: &[Moved], away: &Path) -> Result<()> {
+        let retired = self.retired_folder();
+        if let Err(failure) = committed {
+            if roll_back(moved) {
+                remove_tree(&retired);
+            } else {
+                crate::log_line!("the rollback was not committed and could not be undone, the retired folder is kept: {failure}");
+            }
+            return Err(failure);
+        }
+        let previous = self.previous_packs_folder();
+        if !exists(away) {
+            // There was no set in place before the rollback: the old previous set stays rather than leaving none.
+            remove_tree(&retired);
+            return Ok(());
+        }
+        let aside = self.files.join(PREVIOUS_PACKS_OLD);
+        remove_tree(&aside);
+        let old_aside = if exists(&previous) {
+            match rename(&previous, &aside) {
+                Ok(()) => true,
+                Err(failure) => {
+                    crate::log_line!("the previous packs could not be moved aside, the set rolled back from is not kept: {failure}");
+                    remove_tree(&retired);
+                    return Ok(());
+                }
+            }
+        } else {
+            false
+        };
+        if let Err(failure) = rename(away, &previous) {
+            crate::log_line!("the set rolled back from could not be kept as the previous one: {failure}");
+            if old_aside {
+                let _ = rename(&aside, &previous);
+            }
+        }
+        remove_tree(&aside);
+        remove_tree(&retired);
+        Ok(())
+    }
+
+    /// Drops the previous set when it cannot be used with the installed game build (a new build overwrote the packs with
+    /// its own, so an older set no longer fits it: `previous_packs_usable`). `record` is the settings' record of the
+    /// previous set. Never touches a usable one. Call it after `tidy`, once the settings are loaded. True when it
+    /// removed the set.
+    pub fn drop_unusable_previous_packs(&self, record: Option<&PacksApplied>) -> bool {
+        // An unknown build (the plugin did not answer) proves nothing: keep the set, a later start will know.
+        if self.game_version.is_none() || !self.has_previous_packs() || previous_packs_usable(true, record, self.game_version.as_deref()) {
+            return false;
+        }
+        crate::log_line!("the previous packs belong to another game build and are removed");
+        remove_tree(&self.previous_packs_folder());
+        true
+    }
+
     /// Run at every start of the launcher. First puts back what an interrupted write or delete moved away (the
     /// retired folder is the only copy of the old content then: it is deleted only once the journal says the
     /// content is consistent, and kept if it cannot be restored). Then removes what the old two-app design left in
@@ -392,6 +445,7 @@ impl DirectStorage {
         }
         remove_tree(&self.files.join(OLD_BRIDGE_FOLDER));
         remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
+        remove_tree(&self.files.join(PREVIOUS_PACKS_OLD));
         remove_tree(&self.files.join(PACKS_SWAP));
         remove_tree(&self.files.join(STAGE_FOLDER));
         remove_tree(&self.files.join(DISC_FOLDER).join("disc"));
@@ -1195,6 +1249,86 @@ mod tests {
         assert_eq!(read(&files, "packs/game.pak"), "v1");
         assert_eq!(read(&files, "packs/extra.pak"), "e1");
         assert_eq!(read(&files, "packs.previous/game.pak"), "apk game");
+    }
+
+    /// The disk as a rollback leaves it right before its commit: the newer packs went to retired/0, the kept set is in place.
+    fn rollback_before_commit(files: &Path) -> Vec<Moved> {
+        write_file(&files.join("packs/game.pak"), b"v0");
+        write_file(&files.join("packs.previous/game.pak"), b"v0");
+        write_file(&files.join("retired/0/game.pak"), b"v1");
+        write_file(&files.join("retired/.journal"), b"0\tpacks\n");
+        vec![(Some(files.join("retired/0")), files.join("packs"))]
+    }
+
+    #[test]
+    fn a_rollback_whose_commit_failed_is_undone_in_process_and_reports_the_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        let moved = rollback_before_commit(&files);
+        let storage = DirectStorage::new(files.clone(), None);
+        let failure = storage.settle_rollback(Err(Failure::new(code::IO, "disk full")), &moved, &files.join("retired/0")).unwrap_err();
+        assert_eq!(failure.code, code::IO);
+        // The newer packs are back, the previous set was not touched, nothing is left for the next start to decide.
+        assert_eq!(read(&files, "packs/game.pak"), "v1");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v0");
+        assert!(!files.join("retired").exists());
+    }
+
+    #[test]
+    fn a_committed_rollback_keeps_the_set_it_left_as_the_previous_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        let moved = rollback_before_commit(&files);
+        // A leftover of an earlier interrupted swap does not get in the way.
+        write_file(&files.join("packs.previous.old/stale.pak"), b"stale");
+        let storage = DirectStorage::new(files.clone(), None);
+        storage.settle_rollback(Ok(()), &moved, &files.join("retired/0")).unwrap();
+        assert_eq!(read(&files, "packs/game.pak"), "v0");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v1");
+        assert!(!files.join("retired").exists() && !files.join("packs.previous.old").exists());
+    }
+
+    #[test]
+    fn a_previous_set_that_cannot_be_replaced_stays_instead_of_being_lost() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        let moved = rollback_before_commit(&files);
+        // The set rolled back from is not where it should be: the old previous set is still there afterwards.
+        fs::remove_dir_all(files.join("retired/0")).unwrap();
+        let storage = DirectStorage::new(files.clone(), None);
+        storage.settle_rollback(Ok(()), &moved, &files.join("retired/0")).unwrap();
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v0");
+        assert!(!files.join("packs.previous.old").exists());
+    }
+
+    #[test]
+    fn the_previous_set_of_another_game_build_is_dropped_and_a_usable_one_is_not() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs.previous/game.pak"), b"v0");
+        let record = PacksApplied { game_version: "0.1.8".into(), packs_version: "0.1.8".into() };
+        let new_build = DirectStorage::new(files.clone(), Some("0.1.9".into()));
+        let same_build = DirectStorage::new(files.clone(), Some("0.1.8".into()));
+        assert!(!same_build.drop_unusable_previous_packs(Some(&record)));
+        assert!(files.join("packs.previous/game.pak").is_file());
+        assert!(new_build.drop_unusable_previous_packs(Some(&record)));
+        assert!(!files.join("packs.previous").exists());
+        // Without a set nothing happens; a set without a record is not usable.
+        assert!(!new_build.drop_unusable_previous_packs(Some(&record)));
+        write_file(&files.join("packs.previous/game.pak"), b"v0");
+        assert!(same_build.drop_unusable_previous_packs(None));
+    }
+
+    #[test]
+    fn an_unknown_game_build_keeps_the_previous_set() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs.previous/game.pak"), b"v0");
+        let record = PacksApplied { game_version: "0.1.8".into(), packs_version: "0.1.8".into() };
+        let unknown = DirectStorage::new(files.clone(), None);
+        assert!(!unknown.drop_unusable_previous_packs(Some(&record)));
+        assert!(!unknown.drop_unusable_previous_packs(None));
+        assert!(files.join("packs.previous/game.pak").is_file());
     }
 
     #[test]

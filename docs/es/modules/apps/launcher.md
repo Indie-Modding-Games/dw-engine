@@ -730,6 +730,32 @@ Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they
 - Probar el lanzador en un Windows de verdad y todo en un Mac (el llavero, rutas y el instalador de cada sistema).
 - Probar los complementos en Windows (allí el esquema es `http://dweaddon.localhost/`) y macOS.
 
+## Capacidades por plataforma
+
+El launcher es un solo programa para todas las plataformas. Las funciones oficiales (actualizaciones, canal de actualizaciones,
+comprobar ahora, volver atrás, registros, disco, complementos, idioma, requisitos del equipo, reportes de bug) existen en todas y
+cada plataforma las hace a su manera; en Android solo falta lo que existe únicamente para un ordenador. Donde las maneras difieren
+hay **una sola tabla**, `capabilities_for(platform)` en `src-tauri/src/capabilities.rs` (probada para Windows, Linux, macOS y
+Android), que `status` envía como `status.capabilities`. La página pregunta `can(nombre)` (`ui/js/capabilities.js`) en lugar de
+preguntar en qué plataforma corre; `isAndroid()` queda solo para las secciones que existen únicamente en un móvil (Calidad
+gráfica, Inicio automático, Reportes de bug, los textos de primer uso y de «Acerca de»). Windows, Linux y macOS comparten una
+fila: se diferencian en cómo se hace algo, no en si se ofrece.
+
+| Capacidad | Windows, Linux, macOS | Android | Qué hace la página con ella |
+|---|---|---|---|
+| `drag_drop_disc` | sí | no | Las pistas de soltar, la capa de soltar y el texto «suelta tu disco aquí»; si no, «Toca para elegir tu disco». |
+| `disc_from_documents` | no | sí | El disco viene del selector de documentos del sistema (URIs de contenido) en lugar de un diálogo de archivos. |
+| `launcher_self_replace` | sí | no | El interruptor «Actualizar el launcher automáticamente» y su nota. Un APK no puede reemplazarse a sí mismo: la comprobación y el canal siguen visibles. |
+| `game_package_update` | sí | no | La comprobación del paquete del juego, «Actualizar el juego automáticamente» y volver al juego anterior. |
+| `team_packs` | no | sí | Las actualizaciones son los packs del equipo (comprobar ahora, descargar al avisar, tarjeta de novedades) y «volver atrás» devuelve el conjunto anterior. |
+| `desktop_requirements` | sí | no | Los pasos del diagnóstico gráfico, las páginas de controladores del fabricante, Windows Update, el rescate 1.2 y el reinicio del escalón gráfico. La fila Gráficos (GPU del móvil y Vulkan) se mantiene. |
+| `data_folder_change` | sí | no | Los botones de cambiar y restablecer la carpeta de datos; en Android solo se muestra la ruta. |
+| `open_logs_folder` | sí | no | «Registros» abre la carpeta; en Android comparte un zip con los registros. |
+| `custom_images` | sí | no | La vista Imágenes; en Android un aviso dice que aún no está disponible. |
+
+`game_package_update` y `team_packs` son siempre opuestas: un juego es o un paquete en la carpeta de datos o parte de la app.
+Los comandos de una función que una plataforma no tiene siguen respondiendo `unsupported` (`desktop_only()`), como segunda guarda.
+
 ## Android (Tauri 2 móvil, experimental)
 
 En Android el launcher y el motor son **una sola app** (paquete `org.indiemoddinggames.dwe`, decisión del 2026-11-30, ADR 0027): el
@@ -762,10 +788,9 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
   corto). Diseños: un bloque `max-height: 460px` ajusta la pantalla exterior plegada (unos 800×345 px css: Ajustes llena la
   pantalla y se desplaza, la cuadrícula de juegos se reduce), el interior plegado (unos 840×700) usa el diseño de escritorio,
   y por debajo de 640 px de ancho (vertical) la barra lateral pasa a barra inferior con nombres y Ajustes es una columna con
-  sus pestañas en fila. La página sigue el tema claro u oscuro del sistema. Lo que aún espera al puente de contenido se muestra
-  en su sitio con su motivo en lugar de fallar: la carpeta de datos,
-  la búsqueda de actualizaciones, las imágenes personalizadas (un aviso sustituye la vista) y toda otra respuesta
-  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). El código de fallo `no-android-pack` tiene texto propio. Volver atrás y Registros funcionan (decisión del 2026-11-30), a su manera: véase «Android: volver atrás y registros».
+  sus pestañas en fila. La página sigue el tema claro u oscuro del sistema. Lo que aún no está disponible en Android (las imágenes personalizadas,
+  preparar contenido antiguo y descargar un paquete de juego entero) se muestra en su sitio con su motivo en lugar de fallar, y toda otra respuesta
+  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). El código de fallo `no-android-pack` tiene texto propio. Las actualizaciones, el canal, comprobar ahora, Volver atrás y Registros funcionan (decisión del 2026-11-30), a su manera: véase «Capacidades por plataforma» y «Android: volver atrás y registros».
 
 ### Android: reportes de bug
 
@@ -783,8 +808,7 @@ Dos comandos (`src-tauri/src/reports.rs`, solo Android; en otros sistemas respon
 nuevo al más viejo: nombre, fecha leída del nombre, bytes, ficheros) y `share_report` (`name` opcional, por defecto el más
 nuevo; se rechaza un nombre con separador de ruta, `..` o `:`, y la carpeta debe existir dentro de `reports/`).
 `share_report` comprime la carpeta con el crate `zip` (deflate; entradas `<nombre>/<fichero>`) en
-`<cache>/reports/<nombre>.zip` (`DWE_ANDROID_CACHE`, que pone `MainActivity`; antes se borran los zips anteriores, así que
-solo queda uno) y llama al `shareFile` del plugin Kotlin (`GamePlugin.kt`): un URI de `FileProvider` (autoridad
+`<cache>/reports/<nombre>.<ms unix>.zip` (`DWE_ANDROID_CACHE`, que pone `MainActivity`; un zip de más de 10 minutos se borra antes de escribir otro y en cada arranque del launcher, así que no se corta uno recién compartido) y llama al `shareFile` del plugin Kotlin (`GamePlugin.kt`): un URI de `FileProvider` (autoridad
 `${applicationId}.fileprovider`, el provider que el manifiesto ya tenía; `res/xml/file_paths.xml` ahora expone solo
 `cache/reports/`) en un selector `ACTION_SEND` con `FLAG_GRANT_READ_URI_PERMISSION`. El plugin rechaza cualquier fichero que
 no esté directamente en `cache/reports/`. Los reportes siguen en `files/reports` después de compartirlos. Pruebas:
@@ -816,10 +840,10 @@ propios de Android (`android.rollback*`, `cfg.rollbackPacks`); sin ninguno dice 
 **Registros = compartirlos** (`share_logs`, `reports.rs`). No hay carpeta que abrir, así que la misma entrada dice «Compartir los
 registros» (`cfg.logsShare`) en el menú Configurar y en Ajustes › Avanzado: comprime los archivos que están directamente en la
 carpeta de registros (`launcher.log`, `launcher.old.log`, la salida del juego; entradas `logs/<archivo>`) en
-`<cache>/reports/dwe-logs.zip`, con la misma carpeta de compartir de los reportes de bug (la vacía antes: se conserva un solo zip)
+`<cache>/reports/dwe-logs.<ms unix>.zip`, con la misma carpeta de compartir de los reportes de bug (los zips viejos se borran como arriba)
 y la misma llamada `shareFile`; el FileProvider y el plugin no cambian (`file_paths.xml` sigue exponiendo solo `cache/reports/`).
 Sin archivos da `no-logs`. Los registros nunca llevan la clave beta ni un token (`log::redact`). Pruebas: `reports.rs` (entradas
-del zip, un zip a la vez, sin registros) y `android_content.rs` (conjunto anterior guardado y reemplazado, intercambio y
+del zip, nombres únicos, retención de 10 minutos, sin registros) y `android_content.rs` (conjunto anterior guardado y reemplazado, intercambio y
 deshacer, interrupción, registros).
 
 ### Android: ajuste gráfico e inicio automático

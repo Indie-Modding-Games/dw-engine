@@ -9,6 +9,7 @@ use serde::Serialize;
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::failure::{code, Failure, Result};
 
@@ -82,19 +83,24 @@ fn pick(reports: &Path, name: Option<&str>) -> Result<(String, PathBuf)> {
         None => list(reports).into_iter().next().ok_or_else(|| Failure::new(code::NO_REPORTS, ""))?.name,
     };
     let folder = reports.join(&name);
-    if folder.is_dir() {
+    // A link is never a report (it could lead out of the reports folder): the check does not follow it.
+    if fs::symlink_metadata(&folder).is_ok_and(|meta| meta.is_dir()) {
         Ok((name, folder))
     } else {
         Err(Failure::new(code::NO_REPORTS, name))
     }
 }
 
-/// Zips the report into `<cache>/reports/<name>.zip` (the earlier zips are deleted first: one is kept at a time) and
-/// returns the zip's path.
+/// How long a zip stays in the share folder: long enough for the app that received it to read it, short enough that
+/// the cache does not keep a player's report for days.
+const SHARE_KEEP: Duration = Duration::from_secs(10 * 60);
+
+/// Zips the report into `<cache>/reports/<name>.<unix millis>.zip` (a name of its own each time, so a share still
+/// being read is never overwritten; the zips older than `SHARE_KEEP` are deleted first) and returns the zip's path.
 pub fn zip_report(reports: &Path, cache: &Path, name: Option<&str>) -> Result<PathBuf> {
     let (name, folder) = pick(reports, name)?;
     let share = fresh_share_folder(cache)?;
-    let target = share.join(format!("{name}.zip"));
+    let target = share.join(format!("{name}.{}.zip", unix_millis()));
     if let Err(failure) = write_zip(&folder, &name, &target) {
         let _ = fs::remove_file(&target);
         return Err(failure);
@@ -102,21 +108,58 @@ pub fn zip_report(reports: &Path, cache: &Path, name: Option<&str>) -> Result<Pa
     Ok(target)
 }
 
-/// `<cache>/reports/`, emptied: one zip is kept at a time, and it is the only kind of thing the FileProvider exposes.
+/// The report a zip made by `zip_report` holds (`<name>.<millis>.zip`), if its name says so.
+pub fn report_of_zip(zip: &Path) -> Option<String> {
+    let stem = zip.file_stem()?.to_str()?;
+    let (name, millis) = stem.rsplit_once('.')?;
+    (!name.is_empty() && millis.bytes().all(|b| b.is_ascii_digit())).then(|| name.to_string())
+}
+
+fn unix_millis() -> u128 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis())
+}
+
+/// `<cache>/reports/` (the only folder the FileProvider exposes), created, with what is old in it deleted.
 fn fresh_share_folder(cache: &Path) -> Result<PathBuf> {
     let share = cache.join(SHARE_FOLDER);
-    if share.exists() {
-        fs::remove_dir_all(&share)?;
-    }
     fs::create_dir_all(&share)?;
+    prune_share_folder(&share, SystemTime::now(), SHARE_KEEP);
     Ok(share)
 }
 
-/// The zip of the logs the launcher shares.
-pub const LOGS_ZIP: &str = "dwe-logs.zip";
+/// Deletes what is directly inside the share folder and is older than `keep`, and anything that is not a plain file
+/// (the folder only ever holds the zips written here; a folder or a link in it is not ours and is removed, never
+/// followed). Best effort.
+fn prune_share_folder(share: &Path, now: SystemTime, keep: Duration) {
+    let Ok(entries) = fs::read_dir(share) else { return };
+    for entry in entries.flatten() {
+        let Ok(kind) = entry.file_type() else { continue };
+        let path = entry.path();
+        if kind.is_file() {
+            let age = entry.metadata().and_then(|m| m.modified()).ok().and_then(|at| now.duration_since(at).ok());
+            // A time that cannot be read, or that is in the future, counts as new: it is kept until it can be judged.
+            if age.is_some_and(|age| age >= keep) {
+                let _ = fs::remove_file(&path);
+            }
+        } else if kind.is_dir() {
+            let _ = fs::remove_dir_all(&path);
+        } else {
+            let _ = fs::remove_file(&path);
+        }
+    }
+}
+
+/// Run at every start of the launcher (Android): deletes the old zips of the share folder in the cache, so a report or
+/// the logs do not stay there until the next share.
+pub fn clear_shared(cache: &Path) {
+    prune_share_folder(&cache.join(SHARE_FOLDER), SystemTime::now(), SHARE_KEEP);
+}
+
+/// The start of the name of the logs' zip (`dwe-logs.<unix millis>.zip`).
+pub const LOGS_ZIP: &str = "dwe-logs";
 
 /// Zips the files directly inside the logs folder (the launcher's log and the game's output; not folders) into
-/// `<cache>/reports/dwe-logs.zip`, as `logs/<file>`, and returns its path. `NO_LOGS` when there is no file to share.
+/// `<cache>/reports/dwe-logs.<unix millis>.zip`, as `logs/<file>`, and returns its path. `NO_LOGS` when there is no file to share.
 pub fn zip_logs(logs: &Path, cache: &Path) -> Result<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(logs)
         .map(|entries| entries.flatten().filter(|e| e.file_type().is_ok_and(|k| k.is_file())).map(|e| e.path()).collect())
@@ -125,7 +168,7 @@ pub fn zip_logs(logs: &Path, cache: &Path) -> Result<PathBuf> {
     if files.is_empty() {
         return Err(Failure::new(code::NO_LOGS, ""));
     }
-    let target = fresh_share_folder(cache)?.join(LOGS_ZIP);
+    let target = fresh_share_folder(cache)?.join(format!("{LOGS_ZIP}.{}.zip", unix_millis()));
     let written = (|| -> Result<()> {
         let mut writer = zip::ZipWriter::new(File::create(&target)?);
         let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -183,6 +226,14 @@ fn cache_folder() -> Result<PathBuf> {
     std::env::var_os(crate::android::CACHE_ENV).map(PathBuf::from).ok_or_else(|| Failure::new(code::IO, "no cache folder"))
 }
 
+/// Start of the launcher (Android): clears the share zips that are old enough ([`clear_shared`]); no cache folder, nothing to do.
+#[cfg(target_os = "android")]
+pub fn clear_shared_cache() {
+    if let Ok(cache) = cache_folder() {
+        clear_shared(&cache);
+    }
+}
+
 /// What the Settings page shows: the reports of the game, newest first. Android only.
 #[tauri::command]
 pub async fn list_reports() -> Result<Vec<Report>> {
@@ -203,7 +254,7 @@ pub async fn share_report(app: tauri::AppHandle, name: Option<String>, title: Op
         let (zip, report) = tauri::async_runtime::spawn_blocking(move || {
             let reports = reports_folder();
             let zip = zip_report(&reports, &cache_folder()?, name.as_deref())?;
-            let stem = zip.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            let stem = report_of_zip(&zip).unwrap_or_default();
             let report = list(&reports).into_iter().find(|r| r.name == stem);
             Ok::<_, Failure>((zip, report))
         })
@@ -281,16 +332,32 @@ mod tests {
         assert_eq!(zip_report(dir.path(), cache.path(), Some("20261130-000000-none")).unwrap_err().code, code::NO_REPORTS);
     }
 
+    /// A file in the share folder whose modification time is `age` ago.
+    fn share_file(cache: &Path, name: &str, age: Duration) -> PathBuf {
+        let path = cache.join("reports").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let file = File::create(&path).unwrap();
+        file.set_modified(SystemTime::now() - age).unwrap();
+        path
+    }
+
     #[test]
-    fn zips_the_chosen_report_and_drops_the_earlier_zips() {
+    fn zips_the_chosen_report_under_a_name_of_its_own_and_drops_only_the_old_zips() {
         let dir = tempfile::tempdir().unwrap();
         report(dir.path(), "20261130-141502-a", &[("state.yaml", "map: a"), ("sub/log.txt", "line")]);
         let cache = tempfile::tempdir().unwrap();
-        fs::create_dir_all(cache.path().join("reports")).unwrap();
-        fs::write(cache.path().join("reports/old.zip"), "old").unwrap();
+        let old = share_file(cache.path(), "old.zip", SHARE_KEEP + Duration::from_secs(5));
+        let recent = share_file(cache.path(), "recent.zip", Duration::from_secs(30));
         let zip = zip_report(dir.path(), cache.path(), None).unwrap();
-        assert_eq!(zip, cache.path().join("reports/20261130-141502-a.zip"));
-        assert!(!cache.path().join("reports/old.zip").exists());
+        assert_eq!(zip.parent().unwrap(), cache.path().join("reports"), "directly inside the share folder");
+        assert_eq!(report_of_zip(&zip).as_deref(), Some("20261130-141502-a"));
+        assert!(!old.exists(), "an old zip goes");
+        assert!(recent.exists(), "a share that may still be read stays");
+        // A second share of the same report does not overwrite the first.
+        std::thread::sleep(Duration::from_millis(5));
+        let again = zip_report(dir.path(), cache.path(), None).unwrap();
+        assert_ne!(again, zip);
+        assert!(zip.is_file() && again.is_file());
         let mut archive = zip::ZipArchive::new(File::open(&zip).unwrap()).unwrap();
         let mut names: Vec<String> = archive.file_names().map(str::to_string).collect();
         names.sort();
@@ -301,18 +368,21 @@ mod tests {
     }
 
     #[test]
-    fn zips_the_files_of_the_logs_folder_and_shares_one_zip_at_a_time() {
+    fn zips_the_files_of_the_logs_folder_into_the_share_folder() {
         let logs = tempfile::tempdir().unwrap();
         fs::write(logs.path().join("launcher.log"), "one").unwrap();
         fs::write(logs.path().join("game.log"), "two").unwrap();
         fs::create_dir_all(logs.path().join("sub")).unwrap();
         fs::write(logs.path().join("sub/deep.log"), "no").unwrap();
         let cache = tempfile::tempdir().unwrap();
-        // A report's zip from before goes: the share folder holds one file.
-        fs::create_dir_all(cache.path().join("reports")).unwrap();
-        fs::write(cache.path().join("reports/20261130-141502-a.zip"), "old").unwrap();
+        // An old report's zip goes; a stray folder or one that is not ours is not kept either.
+        let old = share_file(cache.path(), "20261130-141502-a.123.zip", SHARE_KEEP + Duration::from_secs(5));
+        fs::create_dir_all(cache.path().join("reports/stray")).unwrap();
         let zip = zip_logs(logs.path(), cache.path()).unwrap();
-        assert_eq!(zip, cache.path().join("reports").join(LOGS_ZIP));
+        assert_eq!(zip.parent().unwrap(), cache.path().join("reports"));
+        assert!(zip.file_name().unwrap().to_string_lossy().starts_with(LOGS_ZIP));
+        assert_eq!(report_of_zip(&zip).as_deref(), Some(LOGS_ZIP));
+        assert!(!old.exists() && !cache.path().join("reports/stray").exists());
         assert_eq!(fs::read_dir(cache.path().join("reports")).unwrap().count(), 1);
         let mut archive = zip::ZipArchive::new(File::open(&zip).unwrap()).unwrap();
         let mut names: Vec<String> = archive.file_names().map(str::to_string).collect();
@@ -330,6 +400,47 @@ mod tests {
         assert_eq!(zip_logs(empty.path(), cache.path()).unwrap_err().code, code::NO_LOGS);
         assert_eq!(zip_logs(&empty.path().join("missing"), cache.path()).unwrap_err().code, code::NO_LOGS);
         assert!(!cache.path().join("reports").exists(), "nothing is created for nothing");
+    }
+
+    #[test]
+    fn clear_shared_deletes_the_old_zips_and_keeps_the_recent_ones() {
+        let cache = tempfile::tempdir().unwrap();
+        let old = share_file(cache.path(), "a.1.zip", SHARE_KEEP + Duration::from_secs(60));
+        let recent = share_file(cache.path(), "b.2.zip", Duration::from_secs(60));
+        clear_shared(cache.path());
+        assert!(!old.exists() && recent.exists());
+        // No share folder is no error and creates nothing.
+        let empty = tempfile::tempdir().unwrap();
+        clear_shared(empty.path());
+        assert!(!empty.path().join("reports").exists());
+    }
+
+    #[test]
+    fn the_report_of_a_zip_is_read_from_its_name() {
+        assert_eq!(report_of_zip(Path::new("/c/reports/20261130-141502-pewter_city.1764511000123.zip")).as_deref(), Some("20261130-141502-pewter_city"));
+        assert_eq!(report_of_zip(Path::new("/c/reports/old.zip")), None);
+        assert_eq!(report_of_zip(Path::new("/c/reports/x.12a.zip")), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_not_a_report_and_is_not_followed_into_the_zip() {
+        use std::os::unix::fs::symlink;
+        let outside = tempfile::tempdir().unwrap();
+        fs::write(outside.path().join("secret.txt"), "secret").unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        report(dir.path(), "20261130-141502-a", &[("state.yaml", "x")]);
+        symlink(outside.path(), dir.path().join("20261130-150000-link")).unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        // The link is neither listed, nor picked by name, nor the newest.
+        assert_eq!(list(dir.path()).len(), 1);
+        assert_eq!(zip_report(dir.path(), cache.path(), Some("20261130-150000-link")).unwrap_err().code, code::NO_REPORTS);
+        // A link inside a report is left out of its zip.
+        symlink(outside.path().join("secret.txt"), dir.path().join("20261130-141502-a/secret.txt")).unwrap();
+        symlink(outside.path(), dir.path().join("20261130-141502-a/dir")).unwrap();
+        let zip = zip_report(dir.path(), cache.path(), None).unwrap();
+        let archive = zip::ZipArchive::new(File::open(&zip).unwrap()).unwrap();
+        assert_eq!(archive.file_names().collect::<Vec<_>>(), ["20261130-141502-a/state.yaml"]);
     }
 
     #[test]
