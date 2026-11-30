@@ -77,7 +77,15 @@ dwe_add_app(game
         src/field_scene_status.cpp
         src/field_scene_battle_visuals.cpp
         src/field_scene_effect_prims.cpp
-        src/first_run_screen.cpp
+        src/first_run/file_dialog.cpp
+        src/first_run/first_run.cpp
+        src/first_run/first_run_screen.cpp
+        src/first_run/imgui_session.cpp
+        src/first_run/install_driver.cpp
+        src/first_run/problem_text.cpp
+        src/first_run/text_tables.cpp
+        src/first_run/texts.cpp
+        src/first_run/typed_path.cpp
         src/android_bridge.cpp
         src/custom_images.cpp
         src/launcher_screen.cpp
@@ -240,7 +248,7 @@ dwe_add_shaders(game FILES shaders/test_scene.slang shaders/scene_prims.slang sh
                  shaders/movie_upscale.slang shaders/movie_sharpen.slang)
 
 # The first start's screen asks for the player's disc before the game's UI has any content to draw with, so it uses
-# Dear ImGui on the game's window and device (first_run_screen.hpp).
+# Dear ImGui on the game's window and device (first_run/imgui_session.hpp).
 find_package(imgui CONFIG REQUIRED)
 target_link_libraries(game PRIVATE imgui::imgui)
 # The control channel's TCP socket (control_socket.hpp) needs Winsock on Windows.

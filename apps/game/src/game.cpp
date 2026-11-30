@@ -103,7 +103,7 @@
 #include "dev_tools.hpp"
 #include "display_settings.hpp"
 #include "field_scene.hpp"
-#include "first_run_screen.hpp"
+#include "first_run/first_run.hpp"
 #include "frame_stats.hpp"
 #include "game_audio.hpp"
 #include "graphics_options.hpp"
