@@ -17,6 +17,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [render](engine/render.md) | El render del juego encima de `rhi` |
 | [audio](engine/audio.md) | La salida de sonido, el mezclador, las voces y los volúmenes |
 | [input](engine/input.md) | Entrada por acciones, nunca por teclas o botones |
+| [input_touch](engine/input_touch.md) | La pantalla táctil: controles táctiles, desplazamiento con inercia, el gesto del reporte, el formato DS |
 | [assets](engine/assets.md) | Contenido por paquetes, ids estables y tablas compuestas |
 | [animation](engine/animation.md) | Muestreo y mezcla de las animaciones de los modelos |
 | [scene](engine/scene.md) | Entidades y componentes con EnTT |

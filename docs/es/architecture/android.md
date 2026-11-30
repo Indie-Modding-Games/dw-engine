@@ -110,8 +110,8 @@ busca `SDL_main` por defecto). Es una fachada delgada: cada tarea vive en su pro
 | `DweConstants` | Valores compartidos con el launcher y el juego: la etiqueta del log, `game.running`, `packs` |
 | `RestartActivity` | Vuelve al launcher cuando el juego termina |
 
-El juego los llama por nombre y firma JNI (`apps/game/src/android_bridge.cpp`, `ds_layout.cpp`,
-`touch_controls.cpp`), así que renombrar uno rompe el juego sin aviso:
+El juego los llama por nombre y firma JNI (`apps/game/src/android_bridge.cpp`,
+`android/device_sensors.cpp`, `android/haptics.cpp`), así que renombrar uno rompe el juego sin aviso:
 
 | Método | Firma | Respuesta |
 |---|---|---|

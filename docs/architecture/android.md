@@ -106,8 +106,8 @@ thin façade: each job lives in a class of its own in the same package.
 | `DweConstants` | Values shared with the launcher and the game: the log tag, `game.running`, `packs` |
 | `RestartActivity` | Goes back to the launcher after the game ends |
 
-The game calls these by name and JNI signature (`apps/game/src/android_bridge.cpp`, `ds_layout.cpp`,
-`touch_controls.cpp`), so renaming one breaks the game silently:
+The game calls these by name and JNI signature (`apps/game/src/android_bridge.cpp`,
+`android/device_sensors.cpp`, `android/haptics.cpp`), so renaming one breaks the game silently:
 
 | Method | Signature | Answer |
 |---|---|---|
