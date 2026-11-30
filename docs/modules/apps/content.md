@@ -10,8 +10,15 @@ playthrough.
 `content/` when done, with an `install.yaml` (`InstallRecord`: extractor version and image) so it can read it again
 without asking when the extractor changes (`installIsOutdated`). Without `--content`, `defaultContentFolder` uses a
 `./content` with a base pack or, if there is none, the installed one; `teamPacksFolder` looks for the team packs next
-to the executable (`packs/`, or `Resources/packs/` on macOS) or, in a development build, in the source tree
-([Linux beta](../../guides/beta-linux.md)).
+to the executable (`packs/`, or `Resources/packs/` on macOS), in `files/packs/` of an Android app (its activity copies
+them there from the APK) or, in a development build, in the source tree ([Linux beta](../../guides/beta-linux.md)).
+
+On Android the file picker gives a `content://` address, which dwx cannot open: `stagePickedImage` (`picked_image.hpp`)
+copies it into `disc-import/` in the user data folder (emptied first) and hands dwx an `.iso`, or a CUE sheet written
+next to the copied `.bin` (a raw 2352-byte sector image). An image whose size is whole 2048-byte sectors but not whole
+2352-byte ones is an `.iso` whatever its name. A CUE sheet cannot be followed from an address, so it is refused with
+`PickedImageProblem::CueNeedsBin`, which asks the player for the `.bin`. The code is in `src/disc_image/`, the team packs'
+in `src/team_packs/`.
 
 The game packs (the content folder, `packs/` and the team packs) must all mount and require a Lua API that the engine
 has (`assets::checkPackApi`); otherwise mounting fails. A mod that cannot mount (a broken `pack.yaml`, a missing

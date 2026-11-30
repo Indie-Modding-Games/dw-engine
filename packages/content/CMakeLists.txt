@@ -7,8 +7,13 @@ dwe_add_module(content
     SOURCES
         src/dev_assets.cpp
         src/dev_disc.cpp
+        src/disc_image/cue_sheet.cpp
+        src/disc_image/picked_image.cpp
         src/disc_install.cpp
+        src/folder.cpp
         src/game_content.cpp
+        src/team_packs/team_packs.cpp
+        src/text.cpp
         src/user_ui_addons.cpp
         src/zip_archive.cpp
     DEPS core assets platform

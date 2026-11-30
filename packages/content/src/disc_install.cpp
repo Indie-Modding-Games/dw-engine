@@ -2,11 +2,10 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
+#include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/yaml.hpp>
-#include <dwe/platform/app_folders.hpp>
-#include <dwe/platform/file_copy.hpp>
 #include <dwe/platform/process.hpp>
 
 #include <algorithm>
@@ -22,6 +21,9 @@
 #include <system_error>
 #include <utility>
 #include <vector>
+
+#include "folder.hpp"
+#include "text.hpp"
 
 namespace dwe::content {
 namespace {
@@ -48,27 +50,12 @@ constexpr int WholePercent = 100;
 constexpr std::string_view RetiredSuffix = ".retired";
 // The folder dwx cook-pak cooks in, beside the archive it writes.
 constexpr std::string_view CookedFolderSuffix = ".cook";
-// The packs a content folder may hold after an extraction: the base pack and the remastered UI the
-// bundled recipe grows next to it.
-constexpr std::string_view TeamPacksFolderName = "packs";
-constexpr std::string_view GamePackFolderName = "game";
-constexpr std::string_view MacBundleResourcesFolderName = "Resources";
 // The keys of the install record.
 constexpr std::string_view RecordVersionKey = "extractor_version";
 constexpr std::string_view RecordImageKey = "disc_image";
 constexpr std::string_view RecordComment =
     "# Written by the game when it read the player's disc; another extractor version reads it "
     "again.\n";
-
-std::string trimmed(std::string_view text) {
-  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front())) != 0) {
-    text.remove_prefix(1);
-  }
-  while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back())) != 0) {
-    text.remove_suffix(1);
-  }
-  return std::string{text};
-}
 
 std::string_view problemName(InstallProblem problem) {
   switch (problem) {
@@ -88,11 +75,6 @@ std::string_view problemName(InstallProblem problem) {
     break;
   }
   return "stopped";
-}
-
-bool isFolder(const std::filesystem::path& path) {
-  std::error_code error;
-  return std::filesystem::is_directory(path, error);
 }
 
 // The other form of a pack in a content folder: the archive of a folder pack, the folder of an
@@ -241,188 +223,6 @@ bool installIsOutdated(const std::filesystem::path& content) {
   }
   const auto record = readInstallRecord(content);
   return !record || record->extractorVersion != assets::ExtractorVersion;
-}
-
-std::vector<std::filesystem::path>
-teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder) {
-  std::vector<std::filesystem::path> candidates;
-  if (executableFolder) {
-    candidates.push_back(executableFolder->parent_path() / TeamPacksFolderName);
-    // A macOS application bundle: the programs in Contents/MacOS, the packs in Contents/Resources.
-    candidates.push_back(executableFolder->parent_path() / MacBundleResourcesFolderName /
-                         TeamPacksFolderName);
-  }
-  // An Android app: the activity copies the packs the APK carries into the app's files.
-  if (const auto files = platform::androidFilesFolder()) {
-    candidates.push_back(*files / TeamPacksFolderName);
-  }
-#ifdef DWE_TEAM_PACKS
-  candidates.emplace_back(DWE_TEAM_PACKS);
-#endif
-  return candidates;
-}
-
-bool hasTeamGamePack(const std::filesystem::path& folder) {
-  std::error_code error;
-  const bool archive = std::filesystem::is_regular_file(
-      folder / std::format("{}{}", GamePackFolderName, assets::PakExtension), error);
-#ifdef DWE_PACKAGE
-  return archive;
-#else
-  return archive || isFolder(folder / GamePackFolderName);
-#endif
-}
-
-namespace {
-
-// "%20" and the like in an address, as the characters they stand for.
-std::string percentDecoded(std::string_view text) {
-  std::string decoded;
-  for (std::size_t i = 0; i < text.size(); ++i) {
-    const std::string_view hex = text[i] == '%' ? text.substr(i + 1, 2) : std::string_view{};
-    unsigned value = 0;
-    if (hex.size() == 2 &&
-        std::from_chars(hex.data(), hex.data() + 2, value, 16).ptr == hex.data() + 2) {
-      decoded.push_back(static_cast<char>(value));
-      i += 2;
-    } else {
-      decoded.push_back(text[i]);
-    }
-  }
-  return decoded;
-}
-
-std::string lowerExtension(std::string_view name) {
-  const std::size_t dot = name.rfind('.');
-  std::string extension =
-      dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
-  std::ranges::transform(extension, extension.begin(),
-                         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  return extension;
-}
-
-constexpr std::size_t RawSectorSize = 2352;
-constexpr std::size_t CookedSectorSize = 2048;
-
-} // namespace
-
-core::Result<std::filesystem::path> stagePickedImage(const std::filesystem::path& image,
-                                                     const std::filesystem::path& work) {
-  const std::string address = assets::pathText(image);
-  if (!address.starts_with("content://")) {
-    return image;
-  }
-  const std::string decoded = percentDecoded(address);
-  const std::string name = decoded.substr(decoded.rfind('/') + 1);
-  const std::string extension = lowerExtension(name);
-  if (extension == ".cue") {
-    return core::fail("a CUE sheet cannot be read from here: choose its .bin file");
-  }
-  std::error_code error;
-  std::filesystem::remove_all(work, error);
-  const std::filesystem::path copy = work / "disc.bin";
-  if (auto copied = platform::copyToFile(address, copy); !copied) {
-    return std::unexpected{copied.error()};
-  }
-  const std::uintmax_t size = std::filesystem::file_size(copy, error);
-  const bool cooked =
-      extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
-  if (cooked) {
-    const std::filesystem::path iso = work / "disc.iso";
-    std::filesystem::rename(copy, iso, error);
-    if (error) {
-      return core::fail(std::format("cannot rename the copy of the image: {}", error.message()));
-    }
-    return iso;
-  }
-  const std::filesystem::path sheet = work / "disc.cue";
-  std::ofstream cue{sheet, std::ios::binary | std::ios::trunc};
-  cue << "FILE \"disc.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n";
-  if (!cue.flush()) {
-    return core::fail(std::format("cannot write {}", assets::pathText(sheet)));
-  }
-  return sheet;
-}
-
-std::filesystem::path teamPacksFolder() {
-  const auto folder = platform::executableFolder();
-  const auto candidates = teamPacksCandidates(folder ? std::optional{*folder} : std::nullopt);
-  for (const std::filesystem::path& candidate : candidates) {
-    if (hasTeamGamePack(candidate)) {
-      return candidate;
-    }
-  }
-  return candidates.empty() ? std::filesystem::path{TeamPacksFolderName} : candidates.back();
-}
-
-core::Result<std::vector<std::byte>>
-readTeamPackFile(const std::filesystem::path& packs, std::string_view pack, std::string_view path) {
-#ifndef DWE_PACKAGE
-  if (isFolder(packs / pack)) {
-    return assets::DiskFileSystem{}.readFile(packs / pack / path);
-  }
-#endif
-  const std::filesystem::path archive = packs / std::format("{}{}", pack, assets::PakExtension);
-  auto opened = assets::PakFileSystem::open(archive);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  return (*opened)->readFile(archive / path);
-}
-
-core::Result<std::vector<std::string>> listTeamPackFiles(const std::filesystem::path& packs,
-                                                         std::string_view pack,
-                                                         std::string_view folder) {
-#ifndef DWE_PACKAGE
-  if (isFolder(packs / pack)) {
-    return assets::DiskFileSystem{}.listFiles(packs / pack / folder);
-  }
-#endif
-  const std::filesystem::path archive = packs / std::format("{}{}", pack, assets::PakExtension);
-  auto opened = assets::PakFileSystem::open(archive);
-  if (!opened) {
-    return std::unexpected{opened.error()};
-  }
-  const std::string prefix = std::format("{}/", folder);
-  std::vector<std::string> files;
-  for (const assets::PakEntry& entry : (*opened)->entries()) {
-    if (entry.path.starts_with(prefix)) {
-      files.push_back(entry.path.substr(prefix.size()));
-    }
-  }
-  return files;
-}
-
-std::vector<std::string> missingCueFiles(const std::filesystem::path& image) {
-  std::string extension = image.extension().string();
-  std::ranges::transform(extension, extension.begin(),
-                         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  if (extension != ".cue") {
-    return {};
-  }
-  std::ifstream sheet{image};
-  std::vector<std::string> missing;
-  for (std::string line; std::getline(sheet, line);) {
-    const std::string text = trimmed(line);
-    if (!text.starts_with("FILE ")) {
-      continue;
-    }
-    // FILE "<name>" BINARY, or FILE <name> BINARY without quotes.
-    std::string name;
-    if (const auto open = text.find('"'); open != std::string::npos) {
-      const auto close = text.find('"', open + 1);
-      name =
-          text.substr(open + 1, close == std::string::npos ? std::string::npos : close - open - 1);
-    } else {
-      const std::string rest = text.substr(5);
-      name = rest.substr(0, rest.find(' '));
-    }
-    std::error_code error;
-    if (!name.empty() && !std::filesystem::exists(image.parent_path() / name, error)) {
-      missing.push_back(name);
-    }
-  }
-  return missing;
 }
 
 std::optional<ExtractProgressLine> parseProgressLine(std::string_view line) {

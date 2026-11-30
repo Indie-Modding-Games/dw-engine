@@ -2,6 +2,7 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
+#include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
 #include <dwe/platform/app_folders.hpp>
 #include <dwe/platform/process.hpp>
@@ -158,6 +159,15 @@ TEST_CASE("a CUE sheet's files that are not next to it are missing") {
         std::vector<std::string>{"Gone (Track 2).bin", "plain.bin"});
   // Only CUE sheets name other files.
   CHECK(missingCueFiles(temp.path() / "Here.bin").empty());
+}
+
+TEST_CASE("a picked image that is a path is handed to dwx as it is") {
+  const TempFolder temp;
+  const std::filesystem::path image = temp.path() / "disc.cue";
+  const auto staged = stagePickedImage(image, temp.path() / "work");
+  REQUIRE(staged);
+  CHECK(*staged == image);
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "work"));
 }
 
 TEST_CASE("dwx extract's progress lines give a percent and a step") {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <dwe/content/picked_image.hpp>
+#include <dwe/content/team_packs.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/platform/process.hpp>
 
@@ -21,7 +23,7 @@ inline constexpr std::string_view InstalledContentFolderName = "content";
 // Where an extraction writes before its packs move into the installed content folder, so a stopped
 // one never leaves half a pack where the game mounts it.
 inline constexpr std::string_view PartialContentFolderName = "content.partial";
-// Where a picked disc image is copied to be read (stagePickedImage's folder in the user's data).
+// The folder of the user's data where stagePickedImage copies a picked image.
 inline constexpr std::string_view StagedImagesFolderName = "disc-import";
 // The base pack's folder in a content folder, as dwx extract writes it (a developer's content).
 inline constexpr std::string_view BasePackFolderName = "base";
@@ -58,48 +60,6 @@ core::Result<void> writeInstallRecord(const std::filesystem::path& content,
 // folder; ./content when there is neither.
 [[nodiscard]] std::filesystem::path
 defaultContentFolder(const std::optional<std::filesystem::path>& userData);
-
-// Where the team's packs (content/packs: the game pack and the translations) are looked for, in
-// order: packs/ next to the executable's folder (a package: bin/dwe-game and packs/),
-// Resources/packs/ next to it (a macOS application bundle: Contents/MacOS/dwe-game and
-// Contents/Resources/packs/), files/packs/ of an Android app (its activity copies them there from
-// the APK), then the source tree's in a development build (a package build names no folder of the
-// build machine).
-[[nodiscard]] std::vector<std::filesystem::path>
-teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
-
-// The first candidate that has a game pack; else the last candidate (./packs when there is none).
-// A package ships the team's packs cooked into .pak archives (scripts/package/cook_team_packs.sh)
-// and a package build looks only for those; a development build takes a folder or an archive.
-[[nodiscard]] std::filesystem::path teamPacksFolder();
-
-// Whether a folder holds the team's game pack, as teamPacksFolder looks for it.
-[[nodiscard]] bool hasTeamGamePack(const std::filesystem::path& folder);
-
-// Reads a file of one of the team's packs in a folder of them (teamPacksFolder()): pack is its
-// folder or archive name and path is relative to the pack's root. From the pack's folder if there
-// is one and a development build takes it, else from the pack's .pak archive.
-[[nodiscard]] core::Result<std::vector<std::byte>>
-readTeamPackFile(const std::filesystem::path& packs, std::string_view pack, std::string_view path);
-
-// Lists the files of one of the team's packs under a folder of it (relative to the pack's root),
-// as readTeamPackFile finds the pack: paths relative to that folder, with '/' between folders, in
-// no particular order.
-[[nodiscard]] core::Result<std::vector<std::string>>
-listTeamPackFiles(const std::filesystem::path& packs, std::string_view pack,
-                  std::string_view folder);
-
-// A disc image picked on Android is a content:// address, which dwx cannot open: this copies it
-// into `work` (emptied first, so it never holds more than one image) and returns what dwx is given:
-// the .iso, or a CUE sheet written next to the copied .bin (a raw 2352-byte sector image, as the
-// player's own dump is). A CUE sheet cannot be followed from an address (its .bin is another one),
-// so it is refused with a message that asks for the .bin. Any other path is returned as it is.
-[[nodiscard]] core::Result<std::filesystem::path>
-stagePickedImage(const std::filesystem::path& image, const std::filesystem::path& work);
-
-// The files a CUE sheet names (FILE "<name>" ...) that are not next to it. Nothing for an image
-// that is not a CUE sheet or cannot be read: dwx says what is wrong with those.
-[[nodiscard]] std::vector<std::string> missingCueFiles(const std::filesystem::path& image);
 
 // A line of dwx extract --progress: "progress <percent> <step>".
 struct ExtractProgressLine {
