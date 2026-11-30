@@ -233,6 +233,23 @@ código, en este orden: un shim pequeño en `core`, como el que el motor tiene p
 con la libc++ antigua de Apple (`core/number_text.hpp`); un NDK más nuevo; o nuestro propio Clang y libc++ compilados
 para Android contra el sysroot del NDK, como hace `scripts/package/macos_cross_libs.sh` para los Mac Intel.
 
+La parte de CMake vive en `tooling/cmake/toolchains/android-ndk-libcxx.cmake`, compartida por los presets del motor
+y el triplete `arm64-android-libcxx`:
+
+- `tooling/cmake/find_android_ndk.cmake` busca el NDK: `DWE_ANDROID_NDK`, luego `ANDROID_NDK_HOME`, luego el NDK más
+  nuevo del SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` o la carpeta de Android Studio en Windows). Se detiene con un
+  mensaje claro antes de que la detección de compiladores de CMake o de vcpkg falle con otro que no tiene que ver, y
+  exporta `ANDROID_NDK_HOME`, que lee el toolchain de Android del propio vcpkg.
+- Para un port de vcpkg el toolchain hace lo que hace `scripts/toolchains/android.cmake` de vcpkg, porque vcpkg no
+  pasa `VCPKG_ROOT` al proceso que compila un port. El ABI sale del triplete y el nivel de API de su
+  `VCPKG_CMAKE_SYSTEM_VERSION`. El ensamblador de los ports (el código NEON de aom) se compila con el Clang del NDK,
+  que no trae un `as` suelto; `find_library` ignora la carpeta `lib` del propio NDK; y las opciones del triplete
+  llegan a los proyectos de prueba de compilación.
+- La compilación propia del motor no tiene triplete: el toolchain fija `arm64-v8a` y la API 33 (el motor llama
+  directamente a funciones de Vulkan 1.3, que el `libvulkan.so` del NDK exporta desde ese nivel).
+- El triplete arm64 añade `-ffile-prefix-map` para dejar fuera de los programas la carpeta de la máquina que compila,
+  salvo si esa carpeta tiene un espacio: la opción llega al compilador sin comillas y se partiría.
+
 ## Versiones y dispositivos
 
 | Elemento | Elección | Por qué |

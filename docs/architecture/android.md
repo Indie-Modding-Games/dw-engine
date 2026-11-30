@@ -226,6 +226,23 @@ order: a small shim in `core`, as the engine has for floating-point `std::from_c
 (`core/number_text.hpp`); a newer NDK; or our own Clang and libc++ built for Android against the NDK's sysroot, as
 `scripts/package/macos_cross_libs.sh` does for Intel Macs.
 
+The CMake side lives in `tooling/cmake/toolchains/android-ndk-libcxx.cmake`, shared by the engine's presets and the
+`arm64-android-libcxx` triplet:
+
+- `tooling/cmake/find_android_ndk.cmake` finds the NDK: `DWE_ANDROID_NDK`, then `ANDROID_NDK_HOME`, then the newest
+  NDK of the SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or Android Studio's folder on Windows). It stops with a clear
+  message before CMake's or vcpkg's compiler detection fails with an unrelated one, and exports `ANDROID_NDK_HOME`,
+  which vcpkg's own Android toolchain reads.
+- For a vcpkg port the toolchain does what vcpkg's `scripts/toolchains/android.cmake` does, because vcpkg does not pass
+  `VCPKG_ROOT` to the process that builds a port. The ABI comes from the triplet and the API level from its
+  `VCPKG_CMAKE_SYSTEM_VERSION`. The ports' assembly (aom's NEON code) is built with the NDK's Clang, since the NDK has
+  no plain `as`; the NDK's own `lib` folder is ignored by `find_library`; and the triplet's flags reach the
+  try-compile projects.
+- The engine's own build has no triplet: the toolchain sets `arm64-v8a` and API 33 (the engine calls Vulkan 1.3
+  functions directly, which the NDK's `libvulkan.so` exports from that level on).
+- The arm64 triplet adds `-ffile-prefix-map` to keep the build machine's folder out of the programs, except when that
+  folder has a space: the flag reaches the compiler unquoted and would split.
+
 ## Versions and devices
 
 | Item | Choice | Why |
