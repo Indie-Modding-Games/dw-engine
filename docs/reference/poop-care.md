@@ -100,7 +100,7 @@ the 9 languages (`poop_care.praise.<level>.<n>`, with the resident's species as 
 | Sweeper | Scoop 50 piles |
 | Cleanup Hero | Scoop 100 piles |
 | Full Bag | Empty a full bag at once |
-| Clean City | Use every File City bin |
+| Clean City | Empty the bag into the File City bin 10 times |
 | Spotless Day | End a whole game day with none of the partner's piles on the ground |
 | Good Neighbour | Scoop another player's pile (co-op) |
 | Tidy Digimon (partner) | 3 spotless days in a row in this life |
@@ -112,7 +112,8 @@ each unlock; the list screen opens from the partner page's status with the next-
 ## Save and co-op
 
 - The save keeps a `poop_care` section (score, bag, piles scooped, the kit, the last level claimed, the streak, the
-  bins used, the achievements and the legacy). A save from before it starts at 0, with no format change.
+  bins used, the bags emptied in File City, the achievements and the legacy). A save from before it starts at 0, with no
+  format change.
 - Co-op: the host decides each scoop, as with a partner eating a pile (protocol 17, `PileAction::Scoop`), so two players
   never take one pile; each player keeps their own score, bag and achievements. The crouch shows through the existing
   animation replication.

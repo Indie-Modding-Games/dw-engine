@@ -101,7 +101,7 @@ son plantillas genéricas en los 9 idiomas (`poop_care.praise.<nivel>.<n>`, con 
 | Barrendero | Recoger 50 cacas |
 | Héroe de la limpieza | Recoger 100 cacas |
 | Bolsita llena | Vaciar una bolsita llena de una vez |
-| Ciudad limpia | Usar todas las canecas de File City |
+| Ciudad limpia | Vaciar la bolsita en la caneca de File City 10 veces |
 | Día impecable | Acabar un día de juego entero sin cacas del compañero en el suelo |
 | Buen vecino | Recoger una caca de otro jugador (cooperativo) |
 | Digimon pulcro (compañero) | 3 días impecables seguidos en esta vida |
@@ -113,7 +113,8 @@ logro; la pantalla de la lista se abre desde el estado de la página del compañ
 ## Partida y cooperativo
 
 - La partida guarda una sección `poop_care` (puntuación, bolsita, cacas recogidas, el kit, el último nivel cobrado, la
-  racha, las canecas usadas, los logros y el legado). Una partida anterior empieza en 0, sin cambio de formato.
+  racha, las canecas usadas, las bolsitas vaciadas en File City, los logros y el legado). Una partida anterior empieza en
+  0, sin cambio de formato.
 - Cooperativo: el anfitrión decide cada recogida, como cuando un compañero se come una caca (protocolo 17,
   `PileAction::Scoop`), así que dos jugadores nunca se llevan la misma; cada jugador tiene su propia puntuación, bolsita
   y logros. El agacharse se ve con la réplica de animaciones que ya existe.

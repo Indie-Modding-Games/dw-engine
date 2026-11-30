@@ -22,10 +22,10 @@ orientación (0 a 4095) y si es de File City (para Ciudad limpia).
 ## El registro
 
 `CarerRecord` es todo lo que guarda la partida: puntuación, bolsita, cacas recogidas, el kit entregado, el último nivel
-cobrado, los logros, las canecas usadas, las cacas del propio compañero en el suelo (mapa, casilla y minuto de juego), la
-racha, los logros de la vida del compañero, el legado, los elogios y regalos del día y el estado de su propia secuencia
-aleatoria. Empieza con la semilla de la partida (`newRecord`), así que sus sorteos nunca mueven los otros números
-aleatorios del juego.
+cobrado, los logros, las canecas usadas, las bolsitas vaciadas en File City, las cacas del propio compañero en el suelo
+(mapa, casilla y minuto de juego), la racha, los logros de la vida del compañero, el legado, los elogios y regalos del
+día y el estado de su propia secuencia aleatoria. Empieza con la semilla de la partida (`newRecord`), así que sus
+sorteos nunca mueven los otros números aleatorios del juego.
 
 ## Operaciones
 
