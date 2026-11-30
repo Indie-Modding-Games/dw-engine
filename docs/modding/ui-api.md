@@ -1263,6 +1263,8 @@ UI API version: **0.38.0**.
 | `poop_care.on` | setting | yes/no | Whether the poop cleanup is on (the poop_cleanup option). |
 | `poop_care.kit` | setting | yes/no | Whether the player has the bag and scoop. |
 | `poop_care.prompt` | setting | text | What the action key does here: scoop next to a pile, throw next to a bin, or empty. |
+| `poop_care.prompt_x` | setting | number | Where the pile or bin of the prompt is, as a fraction of the window's width, or -1. |
+| `poop_care.prompt_y` | setting | number | Where the pile or bin of the prompt is, as a fraction of the window's height, or -1. |
 | `poop_care.bag` | setting | number | How many piles the bag holds now. |
 | `poop_care.capacity` | setting | number | How many piles the bag holds at most. |
 | `poop_care.score` | setting | number | The carer score, never below 0. |
@@ -1288,7 +1290,7 @@ UI API version: **0.38.0**.
 | `poop_care.toast.thing` | setting | text | The text key the notice's {thing} stands for, or empty. |
 | `poop_care.toast.number` | setting | number | The notice's {number}. |
 | `poop_care.toast.revision` | setting | number | Goes up each time a new notice is shown. |
-| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
+| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
 | `carer.notice(): table?` | query | table | The notice shown now, or nil: key, name_key, thing_key and number. |
 | `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held and partner. |
 | `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
