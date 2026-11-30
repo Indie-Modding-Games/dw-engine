@@ -98,7 +98,7 @@ not apply. Every new string is in the nine languages.
 ## Building
 
 `.github/workflows/android.yml` builds the APK on GitHub's runners; the project's containers have no Android SDK. It
-runs on pushes to `feat/android` and by hand (`workflow_dispatch`):
+runs on pushes to `main` that touch the launcher, `dwx` or their libraries, and by hand (`workflow_dispatch`):
 
 1. **dwx** (one job per ABI): the NDK and two vcpkg overlay triplets (`arm64-android-libcxx`, `x64-android-libcxx`)
    build only `dwx` and the libraries it needs (`DWE_DWX_ONLY`, with the manifest `tooling/android/vcpkg.json`):
@@ -106,8 +106,6 @@ runs on pushes to `feat/android` and by hand (`workflow_dispatch`):
 2. **apk**: JDK 17, the Android SDK, the Rust Android targets and the Tauri CLI build the launcher
    (`tauri android build --debug`) with `libdwx.so` in `jniLibs`, signed with the debug key and without the Rust debug info. One APK per ABI
    (`arm64-v8a`, `x86_64`) makes the `dwe-android-launcher` artifact.
-3. **smoke**: an `x86_64` emulator installs the APK, opens the launcher, taps the disc button to open the file
-   picker and uploads a screenshot of each and the logs as `dwe-android-screens`.
 
 ## The NDK and C++26
 
