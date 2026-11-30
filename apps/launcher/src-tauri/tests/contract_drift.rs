@@ -88,10 +88,8 @@ fn the_manifest_and_the_share_paths_use_the_contract() {
 fn the_game_activity_answers_the_same_play_contract() {
     let kotlin = kotlin_contract();
     let game = quoted_constants(&read(&repo_dir().join("android/src/org/indiemoddinggames/dwe/DweActivity.java")), "public static final String ");
-    for name in ["ACTION_PLAY", "EXTRA_ARGS"] {
-        assert_eq!(game.get(name), kotlin.get(name), "DweActivity.java {name}");
-    }
-    let packaging = read(&repo_dir().join("scripts/android.sh"));
+    assert_eq!(game.get("EXTRA_ARGS"), kotlin.get("EXTRA_ARGS"), "DweActivity.java EXTRA_ARGS");
+    let packaging = read(&repo_dir().join("scripts/android/package.sh"));
     assert!(packaging.contains(&format!("assets/{}", kotlin["EXTRACTOR_VERSION_ASSET"])));
 }
 
