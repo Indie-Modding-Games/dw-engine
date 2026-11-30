@@ -1,7 +1,9 @@
 #include "device_names.hpp"
 
+#include <dwe/input/gamepad/family_table.hpp>
 #include <dwe/input/keys.hpp>
 
+#include <algorithm>
 #include <array>
 #include <utility>
 
@@ -53,20 +55,12 @@ std::optional<platform::GamepadAxis> gamepadAxisNamed(std::string_view name) {
 }
 
 std::optional<platform::GamepadFamily> gamepadFamilyNamed(std::string_view name) {
-  using enum platform::GamepadFamily;
-  constexpr std::array<std::pair<std::string_view, platform::GamepadFamily>, 5> Names{{
-      {"xbox", Xbox},
-      {"playstation", PlayStation},
-      {"nintendo", Nintendo},
-      {"steam", Steam},
-      {"generic", Generic},
-  }};
-  for (const auto& [known, family] : Names) {
-    if (known == name) {
-      return family;
-    }
+  const auto* found =
+      std::ranges::find(input::gamepad::FamilyTable, name, &input::gamepad::FamilyInfo::id);
+  if (found == input::gamepad::FamilyTable.end()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  return found->family;
 }
 
 std::optional<platform::KeyCode> keyNamed(std::string_view name) {

@@ -237,6 +237,25 @@ da al inicio el estilo de su menú de pausa, así que las entradas que también 
 de esa skin. `common/touch_input.lua` dice si los controles táctiles son el dispositivo en uso (`touch_input.active()`)
 y nombra la clase de diseño (`touch`) que ponen los menús.
 
+### El formato DS
+
+Un plegable medio abierto se juega como una DS ([input_touch](../modules/engine/input_touch.md#el-formato-ds)). En
+cada fotograma el `DsPanel` del juego (`apps/game/src/ds_panel/`) mide el reparto con el ángulo de la bisagra y pasa
+las mitades a `Ui::setSplit` (`ScreenSplit`: la altura del juego, el borde superior y la altura del panel).
+`SplitLayout` (`packages/engine/ui/src/split_layout/`) coloca entonces cada documento en el siguiente `update()`: los
+menús (los documentos modales) y el inicio del panel (`Ui::setPanelHome`, la rejilla de DigiBuddy) llenan la mitad
+inferior y cualquier otra pantalla la superior, ambas con el ancho de la ventana. Se guarda un `Placement` por
+documento, así que solo un cambio toca sus propiedades; un documento se mueve con `top`, `left`, `width` y `height`
+(RmlUi recoloca un documento cuando cambian esas, no sus márgenes). Fuera del formato DS se quitan las propiedades y
+cada pantalla vuelve a llenar la ventana.
+
+Cada documento lleva tres marcas para las skins y los scripts: `data-ds` mientras el formato DS está activo (el HUD
+oculta su botón de menú, que el panel ya tiene), `data-fan` mientras el abanico táctil está abierto (el HUD muestra la
+fecha) y `data-panel` mientras está colocado en el panel (`screen_fit.lua` lo dibuja tan grande como cabe en el
+panel). Mientras el panel se ve con los botones táctiles las direcciones no son de los menús
+(`Ui::setDirectionsFree`): el stick sigue moviendo al compañero bajo un menú, y `DsPanel` muestra el inicio de
+DigiBuddy cuando no hay menú abierto.
+
 ## Minimapa
 
 `MinimapGrid` es la rejilla del mapa con tres clases de celda: bloqueada (transparente), transitable y salida.
