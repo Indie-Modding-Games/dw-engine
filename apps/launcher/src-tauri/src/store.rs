@@ -5,9 +5,10 @@
 
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 
+use crate::chunked_io;
 use crate::failure::{code, Failure, Result};
 
 const GAME_FOLDER: &str = "game";
@@ -242,18 +243,8 @@ pub fn unpack_tar_xz(archive: &Path, target: &Path) -> Result<()> {
         if kind.is_dir() {
             fs::create_dir_all(&destination)?;
         } else if kind.is_file() {
-            if let Some(parent) = destination.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            let mut out = File::create(&destination)?;
-            let mut buffer = vec![0u8; 1 << 16];
-            loop {
-                let read = entry.read(&mut buffer)?;
-                if read == 0 {
-                    break;
-                }
-                out.write_all(&buffer[..read])?;
-            }
+            let mut out = chunked_io::create_file(&destination)?;
+            chunked_io::copy_chunks(&mut entry, &mut out, chunked_io::unlimited)?;
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;

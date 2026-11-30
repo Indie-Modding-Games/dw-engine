@@ -48,7 +48,7 @@ pub async fn fetch_verified(
     let asset = release
         .asset(&package.asset)
         .ok_or_else(|| Failure::new(code::BAD_MANIFEST, format!("{} is not in the release", package.asset)))?;
-    let file = data.join("downloads").join(&package.asset);
+    let file = data.join(crate::layout::DOWNLOADS_FOLDER).join(&package.asset);
     log_line!("downloading {} ({} bytes)", package.asset, package.size);
     client.download(asset, &file, cancel, |done, total| progress(Stage::Download, done, total)).await?;
     let checked = (|| {

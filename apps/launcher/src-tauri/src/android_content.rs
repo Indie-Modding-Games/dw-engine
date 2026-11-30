@@ -13,22 +13,20 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 use crate::content::{self, InstallRecord};
 use crate::disc;
-use crate::failure::{code, Failure, Result};
+use crate::chunked_io;
+use crate::failure::{code, stop_if_cancelled, Failure, Result};
+use crate::android::contract::{GAME_PACKAGE, GAME_PROCESS_SUFFIX};
+use crate::layout::{self, *};
 use crate::manifest;
 
 /// The key of the team's packs for Android in `game-manifest.json` (`packages`).
 pub const PACKS_PLATFORM: &str = "android-aarch64";
-/// The launcher's work folder for what it sends to the game (a `content/` folder in it is what is moved into the game's `files/content`).
-pub const STAGE_FOLDER: &str = "stage";
-/// The same temporary folder the desktop uses for a disc picked inside an archive.
-pub const DISC_FOLDER: &str = "tmp";
 /// The share of the install's bar that reading and cooking take; the transfer into the game takes the rest.
 const WORK_SHARE: u64 = 85;
 
@@ -107,25 +105,15 @@ pub fn copy_picked(
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<()> {
-    if let Some(parent) = destination.parent() {
-        fs::create_dir_all(parent)?;
-    }
     let copied = (|| -> Result<()> {
-        let mut out = fs::File::create(destination)?;
-        let mut buffer = vec![0u8; 1 << 20];
+        let mut out = chunked_io::create_file(destination)?;
         let mut done = 0u64;
-        loop {
-            if cancel.load(Ordering::SeqCst) {
-                return Err(Failure::new(code::CANCELLED, ""));
-            }
-            let read = source.read(&mut buffer)?;
-            if read == 0 {
-                break;
-            }
-            out.write_all(&buffer[..read])?;
-            done += read as u64;
+        chunked_io::copy_chunks(&mut source, &mut out, |chunk| {
+            stop_if_cancelled(cancel)?;
+            done += chunk.len() as u64;
             progress(done, total);
-        }
+            Ok(())
+        })?;
         out.sync_all()?;
         Ok(())
     })();
@@ -154,8 +142,8 @@ pub enum Area {
 impl Area {
     pub fn name(self) -> &'static str {
         match self {
-            Area::Content => "content",
-            Area::Packs => "packs",
+            Area::Content => CONTENT_FOLDER,
+            Area::Packs => PACKS_FOLDER,
         }
     }
 }
@@ -207,41 +195,22 @@ pub trait ContentStorage {
     fn game_version(&self) -> Option<String>;
 }
 
-/// The lock file the game's activity keeps (`DweActivity.java`): its content is the pid of the game's process. It is
-/// the real state of "the game is running": the file exists only between the activity's start and its end, and a pid
-/// that is not the game's process any more (a game the system killed) does not count.
-pub const GAME_LOCK: &str = "game.running";
-/// The game's process is the app's package with this suffix (`android:process=":game"`).
-const GAME_PROCESS_SUFFIX: &str = ":game";
-/// The old provider's work folder, and the folder this storage retires replaced entries into.
-const OLD_BRIDGE_FOLDER: &str = "bridge";
-const RETIRED_FOLDER: &str = "retired";
-/// The previous set of the team's packs (a whole copy of `packs`, kept when new packs are written), the folder it is
-/// built in until the write is verified, and the one a rollback builds the packs to come in.
-const PREVIOUS_PACKS: &str = "packs.previous";
-const PREVIOUS_PACKS_NEW: &str = "packs.previous.new";
-const PACKS_SWAP: &str = "packs.swap";
-/// Where the old previous set waits while a rollback puts the set it rolled back from in its place.
-const PREVIOUS_PACKS_OLD: &str = "packs.previous.old";
-/// The journal inside the retired folder: one line per move, written and synced before the move is made, so a
-/// process that dies half way leaves what is needed to put the old entries back (`recover`).
-const JOURNAL_FILE: &str = ".journal";
 /// The journal's last line once the new content is verified: from then on the retired entries are garbage.
 const JOURNAL_COMMITTED: &str = "committed";
 /// The journal's marker for "there was no entry before".
 const JOURNAL_NONE: &str = "-";
 
-/// Is the game running now (see `GAME_LOCK`).
+/// Is the game running now (see `GAME_LOCK_FILE`).
 pub fn game_running(files: &Path) -> bool {
     game_running_in(files, Path::new("/proc"))
 }
 
 fn game_running_in(files: &Path, proc_root: &Path) -> bool {
-    let Ok(text) = fs::read_to_string(files.join(GAME_LOCK)) else { return false };
+    let Ok(text) = fs::read_to_string(files.join(GAME_LOCK_FILE)) else { return false };
     let Ok(pid) = text.trim().parse::<u32>() else { return false };
     let Ok(cmdline) = fs::read(proc_root.join(pid.to_string()).join("cmdline")) else { return false };
     let name = cmdline.split(|b| *b == 0).next().unwrap_or_default();
-    name == format!("{}{GAME_PROCESS_SUFFIX}", crate::android::GAME_PACKAGE).as_bytes()
+    name == format!("{GAME_PACKAGE}{GAME_PROCESS_SUFFIX}").as_bytes()
 }
 
 /// The storage of the single app: the game's folders are the launcher's own `files/` folders, so it writes them
@@ -276,7 +245,7 @@ impl DirectStorage {
     }
 
     fn previous_packs_folder(&self) -> PathBuf {
-        self.files.join(PREVIOUS_PACKS)
+        self.files.join(PREVIOUS_PACKS_FOLDER)
     }
 
     /// Is a previous set of the team's packs kept.
@@ -288,7 +257,7 @@ impl DirectStorage {
     /// never written in place; a copy where links are refused). None when there are no packs to keep.
     fn snapshot_packs(&self) -> Result<Option<PathBuf>> {
         let packs = self.area_folder(Area::Packs);
-        let new = self.files.join(PREVIOUS_PACKS_NEW);
+        let new = self.files.join(PREVIOUS_PACKS_NEW_FOLDER);
         remove_tree(&new);
         if !packs.is_dir() || files_of(&packs)?.is_empty() {
             return Ok(None);
@@ -327,7 +296,7 @@ impl DirectStorage {
         if !previous.is_dir() || files_of(&previous)?.is_empty() {
             return Err(Failure::new(code::NO_PREVIOUS, ""));
         }
-        let swap = self.files.join(PACKS_SWAP);
+        let swap = self.files.join(PACKS_SWAP_FOLDER);
         remove_tree(&swap);
         if let Err(failure) = link_tree(&previous, &swap) {
             remove_tree(&swap);
@@ -395,7 +364,7 @@ impl DirectStorage {
             remove_tree(&retired);
             return Ok(());
         }
-        let aside = self.files.join(PREVIOUS_PACKS_OLD);
+        let aside = self.files.join(PREVIOUS_PACKS_OLD_FOLDER);
         remove_tree(&aside);
         let old_aside = if exists(&previous) {
             match rename(&previous, &aside) {
@@ -444,11 +413,11 @@ impl DirectStorage {
             crate::log_line!("the interrupted write could not be undone, the retired folder is kept: {failure}");
         }
         remove_tree(&self.files.join(OLD_BRIDGE_FOLDER));
-        remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
-        remove_tree(&self.files.join(PREVIOUS_PACKS_OLD));
-        remove_tree(&self.files.join(PACKS_SWAP));
+        remove_tree(&self.files.join(PREVIOUS_PACKS_NEW_FOLDER));
+        remove_tree(&self.files.join(PREVIOUS_PACKS_OLD_FOLDER));
+        remove_tree(&self.files.join(PACKS_SWAP_FOLDER));
         remove_tree(&self.files.join(STAGE_FOLDER));
-        remove_tree(&self.files.join(DISC_FOLDER).join("disc"));
+        remove_tree(&layout::unpacked_disc(&self.files));
     }
 }
 
@@ -486,7 +455,7 @@ impl ContentStorage for DirectStorage {
         let mut journal = match self.begin_moves() {
             Ok(journal) => journal,
             Err(failure) => {
-                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
+                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW_FOLDER));
                 return Err(failure);
             }
         };
@@ -518,7 +487,7 @@ impl ContentStorage for DirectStorage {
                 Ok(())
             }
             Err(failure) => {
-                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
+                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW_FOLDER));
                 // The old entries are the only copy: the retired folder goes only when all of them are back.
                 if roll_back(&moved) {
                     remove_tree(&retired);
@@ -722,21 +691,11 @@ fn recover(files: &Path) -> Result<()> {
 
 /// The SHA-256 of a file in lowercase hex, honouring Stop; `bytes` hears every chunk read.
 fn sha256_file(path: &Path, cancel: &AtomicBool, bytes: &mut dyn FnMut(u64)) -> Result<String> {
-    let mut input = fs::File::open(path)?;
-    let mut hash = Sha256::new();
-    let mut buffer = vec![0u8; 1 << 20];
-    loop {
-        if cancel.load(Ordering::SeqCst) {
-            return Err(Failure::new(code::CANCELLED, ""));
-        }
-        let read = input.read(&mut buffer)?;
-        if read == 0 {
-            break;
-        }
-        hash.update(&buffer[..read]);
-        bytes(read as u64);
-    }
-    Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
+    chunked_io::sha256_hex(&mut fs::File::open(path)?, |chunk| {
+        stop_if_cancelled(cancel)?;
+        bytes(chunk.len() as u64);
+        Ok(())
+    })
 }
 
 /// The app's `files/` folder: the game's and the launcher's data live in it.
@@ -774,11 +733,11 @@ pub fn watch_game(app: tauri::AppHandle) {
         loop {
             std::thread::sleep(std::time::Duration::from_millis(700));
             let running = game_running(&files);
-            let was = app.state::<crate::AppState>().game_running.swap(running, Ordering::SeqCst);
+            let was = app.state::<crate::AppState>().game_running.swap(running, std::sync::atomic::Ordering::SeqCst);
             if was != running {
                 crate::log_line!("the game {}", if running { "is running" } else { "ended" });
                 if !running {
-                    crate::commands::emit_game_exited(&app);
+                    crate::events::emit_game_exited(&app, crate::events::GameExit::clean());
                 }
             }
         }
@@ -791,14 +750,15 @@ pub fn watch_game(app: tauri::AppHandle) {
 #[cfg(target_os = "android")]
 pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, uris: &[String]) -> Result<()> {
     use crate::content::Identity;
+    use crate::events::{self, Task, READ_STEP, TRANSFER_STEP};
     use crate::failure::code::{NOT_THE_GAME, OTHER_REGION};
 
-    let emit = |task: &'static str, percent: Option<f64>, step: Option<&str>, done: u64, total: u64| {
-        crate::commands::emit(app, task, percent, step.map(str::to_string), done, total);
+    let emit = |task: Task, percent: Option<f64>, step: Option<&str>, done: u64, total: u64| {
+        events::emit_task(app, task, percent, step.map(str::to_string), done, total);
     };
     let environment = crate::android::environment(app)?;
     let dwx = crate::android::dwx_path()?;
-    let tmp = data.join(DISC_FOLDER).join("disc");
+    let tmp = layout::unpacked_disc(data);
     let stage = data.join(STAGE_FOLDER);
     let clean = || {
         let _ = fs::remove_dir_all(&tmp);
@@ -806,7 +766,7 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
     };
     clean();
     let work = || -> Result<()> {
-        emit("unpack", Some(0.0), None, 0, 0);
+        emit(Task::Unpack, Some(0.0), None, 0, 0);
         // Several files may be picked at once: a CUE sheet names its BIN files by name, so each is copied under its own.
         let mut pickeds = Vec::new();
         for uri in uris {
@@ -822,7 +782,7 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
             crate::log_line!("copying the picked file ({name}, {:?} bytes) into the launcher's folder", picked.size);
             let size = picked.size.unwrap_or(0);
             copy_picked(picked.file, size, &copy, cancel, &mut |done, _| {
-                emit("unpack", (all > 0).then(|| share(before + done, all, 0, 100)), None, before + done, all);
+                emit(Task::Unpack, (all > 0).then(|| share(before + done, all, 0, 100)), None, before + done, all);
             })?;
             before += size;
             let cue = copy.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue"));
@@ -830,26 +790,26 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
                 chosen = Some(copy);
             }
         }
-        let chosen = chosen.ok_or_else(|| Failure::new(code::CANCELLED, ""))?;
+        let chosen = chosen.ok_or_else(Failure::cancelled)?;
         let image = disc::unpack(&disc::classify(&chosen)?, &tmp.join("unpacked"))?;
         if let Some(missing) = disc::missing_cue_files(&image).into_iter().next() {
             return Err(Failure::new(code::MISSING_FILE, missing));
         }
-        emit("identify", None, None, 0, 0);
+        emit(Task::Identify, None, None, 0, 0);
         match content::identify(&dwx, &image, cancel)? {
             Identity::Supported(version) => crate::log_line!("the disc is the supported release ({version})"),
             Identity::OtherVersion(version) => return Err(Failure::new(OTHER_REGION, version)),
             Identity::Unknown => return Err(Failure::new(NOT_THE_GAME, "")),
         }
-        emit("extract", Some(0.0), Some("read"), 0, 0);
+        emit(Task::Extract, Some(0.0), Some(READ_STEP), 0, 0);
         content::extract(&dwx, &image, Path::new(uris.first().map_or("", String::as_str)), environment.extractor_version, &stage, cancel, |p| {
-            emit("extract", Some(share(u64::from(p.percent), 100, 0, WORK_SHARE)), Some(&p.step), 0, 0);
+            emit(Task::Extract, Some(share(u64::from(p.percent), 100, 0, WORK_SHARE)), Some(&p.step), 0, 0);
         })?;
         // The disc copy is not needed any more: free it before the result is copied into the game.
         let _ = fs::remove_dir_all(&tmp);
         let result = content::content_folder(&stage);
         storage(app).write(Area::Content, &result, cancel, &mut |done, total| {
-            emit("extract", Some(share(done, total, WORK_SHARE, 100)), Some("transfer"), done, total);
+            emit(Task::Extract, Some(share(done, total, WORK_SHARE, 100)), Some(TRANSFER_STEP), done, total);
         })
     };
     let outcome = work();
@@ -865,7 +825,7 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
 #[cfg(target_os = "android")]
 pub fn send_packs(app: &tauri::AppHandle, folder: &Path, cancel: &AtomicBool) -> Result<()> {
     storage(app).write(Area::Packs, folder, cancel, &mut |done, total| {
-        crate::commands::emit(app, "install", Some(share(done, total, 0, 100)), None, done, total);
+        crate::events::emit_task(app, crate::events::Task::Install, Some(share(done, total, 0, 100)), None, done, total);
     })
 }
 
@@ -1026,7 +986,7 @@ mod tests {
         let files = dir.path().join("files");
         let proc = dir.path().join("proc");
         write_file(&files.join("content/base.pak"), b"old");
-        write_file(&files.join(GAME_LOCK), b"4242\n");
+        write_file(&files.join(GAME_LOCK_FILE), b"4242\n");
         // No such process: a lock left by a game that died does not count.
         assert!(!game_running_in(&files, &proc));
         // The pid belongs to another program: neither.
@@ -1035,7 +995,7 @@ mod tests {
         write_file(&proc.join("4242/cmdline"), b"org.indiemoddinggames.dwe:game\0");
         assert!(game_running_in(&files, &proc));
         // A pid that is not a number is no lock.
-        write_file(&files.join(GAME_LOCK), b"nope");
+        write_file(&files.join(GAME_LOCK_FILE), b"nope");
         assert!(!game_running_in(&files, &proc));
     }
 
@@ -1046,7 +1006,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let files = dir.path().join("files");
         write_file(&files.join("content/base.pak"), b"old");
-        write_file(&files.join(GAME_LOCK), b"1");
+        write_file(&files.join(GAME_LOCK_FILE), b"1");
         let storage = DirectStorage::new(files.clone(), None);
         assert!(!game_running(&files));
         storage.delete_content().unwrap();
@@ -1364,7 +1324,7 @@ mod tests {
         let files = dir.path().join("files");
         write_file(&files.join("packs/game.pak"), b"v1");
         write_file(&files.join("packs.previous/game.pak"), b"v0");
-        write_file(&files.join(GAME_LOCK), b"1");
+        write_file(&files.join(GAME_LOCK_FILE), b"1");
         DirectStorage::new(files.clone(), None).rollback_packs().unwrap();
         assert_eq!(read(&files, "packs/game.pak"), "v0");
     }

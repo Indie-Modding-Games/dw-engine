@@ -13,10 +13,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use crate::failure::{code, Failure, Result};
+use crate::failure::{code, stop_if_cancelled, Failure, Result};
 use crate::log_line;
 
-pub const CONTENT_FOLDER: &str = "content";
 pub const PARTIAL_FOLDER: &str = "content.partial";
 pub const BASE_PACK: &str = "base";
 /// The base pack as an install leaves it, cooked into one archive; a base folder hides it.
@@ -43,7 +42,7 @@ pub struct InstallRecord {
 }
 
 pub fn content_folder(data: &Path) -> PathBuf {
-    data.join(CONTENT_FOLDER)
+    data.join(crate::layout::CONTENT_FOLDER)
 }
 
 /// Whether the content has the base pack: the archive an install leaves, or a loose folder.
@@ -277,16 +276,14 @@ pub fn run_lines(
         if cancel.load(Ordering::SeqCst) {
             let _ = child.kill();
             let _ = child.wait();
-            return Err(Failure::new(code::CANCELLED, ""));
+            return Err(Failure::cancelled());
         }
     }
     let status = child.wait()?;
     for reader in readers {
         let _ = reader.join();
     }
-    if cancel.load(Ordering::SeqCst) {
-        return Err(Failure::new(code::CANCELLED, ""));
-    }
+    stop_if_cancelled(cancel)?;
     Ok((status.code(), lines))
 }
 
@@ -465,7 +462,7 @@ pub fn remove_installed(data: &Path) -> Result<()> {
     if !content.exists() {
         return Ok(());
     }
-    let retired = data.join(format!("{CONTENT_FOLDER}{RETIRED_SUFFIX}"));
+    let retired = data.join(format!("{}{RETIRED_SUFFIX}", crate::layout::CONTENT_FOLDER));
     let _ = fs::remove_dir_all(&retired);
     fs::rename(&content, &retired).map_err(|e| Failure::new(code::IO, format!("{}: {e}", content.display())))?;
     fs::remove_dir_all(&retired)?;

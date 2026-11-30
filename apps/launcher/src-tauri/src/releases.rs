@@ -290,7 +290,7 @@ impl Client {
             if cancel.load(Ordering::SeqCst) {
                 drop(file);
                 let _ = tokio::fs::remove_file(&partial).await;
-                return Err(Failure::new(code::CANCELLED, ""));
+                return Err(Failure::cancelled());
             }
             let chunk = chunk.map_err(network)?;
             file.write_all(&chunk).await?;

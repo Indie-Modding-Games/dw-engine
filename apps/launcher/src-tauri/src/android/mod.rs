@@ -14,16 +14,11 @@ use crate::failure::{code, Failure, Result};
 use crate::launch::{self, GraphicsFlags};
 use crate::store::Game;
 
-pub const GAME_PACKAGE: &str = "org.indiemoddinggames.dwe";
+pub mod contract;
 
-/// The app's private storage (Context.getFilesDir()).
-pub const FILES_ENV: &str = "DWE_ANDROID_FILES";
-/// The APK's extracted libraries (ApplicationInfo.nativeLibraryDir), the only place programs run from.
-pub const LIBS_ENV: &str = "DWE_ANDROID_LIBS";
-/// The app's cache folder (Context.getCacheDir()): where the bug report's zip waits for the share sheet.
-pub const CACHE_ENV: &str = "DWE_ANDROID_CACHE";
-/// "1" when an activity of the app answers the PLAY action and the game's library is in the APK.
-pub const GAME_ENV: &str = "DWE_ANDROID_GAME";
+pub use contract::{CACHE_ENV, FILES_ENV, GAME_ENV, GAME_PACKAGE, LIBS_ENV};
+#[cfg(target_os = "android")]
+use contract::command;
 
 pub fn files_dir() -> Option<PathBuf> {
     std::env::var_os(FILES_ENV).map(PathBuf::from)
@@ -34,7 +29,7 @@ pub fn libs_dir() -> Option<PathBuf> {
 }
 
 pub fn game_available() -> bool {
-    std::env::var_os(GAME_ENV).is_some_and(|value| value == "1")
+    std::env::var_os(GAME_ENV).is_some_and(|value| value == contract::GAME_AVAILABLE)
 }
 
 /// A program of the APK: lib<name>.so in the library folder.
@@ -66,12 +61,12 @@ pub(crate) struct Handle(pub(crate) tauri::plugin::PluginHandle<tauri::Wry>);
 
 /// The Kotlin plugin of the launcher's Android project (gen/android/.../GamePlugin.kt).
 pub fn plugin() -> TauriPlugin<tauri::Wry> {
-    Builder::new("game")
+    Builder::new(contract::PLUGIN_NAME)
         .setup(|app, api| {
             #[cfg(target_os = "android")]
             {
                 use tauri::Manager;
-                let handle = api.register_android_plugin("org.indiemoddinggames.dwe", "GamePlugin")?;
+                let handle = api.register_android_plugin(GAME_PACKAGE, contract::PLUGIN_CLASS)?;
                 app.manage(Handle(handle));
             }
             #[cfg(not(target_os = "android"))]
@@ -87,7 +82,7 @@ pub fn game_app(app: &AppHandle) -> GameApp {
     {
         use tauri::Manager;
         if let Some(handle) = app.try_state::<Handle>() {
-            match handle.0.run_mobile_plugin::<GameApp>("gameInfo", ()) {
+            match handle.0.run_mobile_plugin::<GameApp>(command::GAME_INFO, ()) {
                 Ok(info) => return info,
                 Err(error) => crate::log_line!("the game's app could not be looked up: {error}"),
             }
@@ -116,7 +111,7 @@ fn plugin_call<T: serde::de::DeserializeOwned>(app: &AppHandle, command: &str, a
 pub fn environment(app: &AppHandle) -> Result<Environment> {
     #[cfg(target_os = "android")]
     {
-        plugin_call(app, "environment", serde_json::Value::Null)
+        plugin_call(app, command::ENVIRONMENT, serde_json::Value::Null)
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -154,7 +149,7 @@ pub fn open_picked(app: &AppHandle, uri: &str) -> Result<PickedFile> {
             name: Option<String>,
             size: Option<u64>,
         }
-        let opened: Opened = plugin_call(app, "pickedOpen", serde_json::json!({ "uri": uri }))?;
+        let opened: Opened = plugin_call(app, command::PICKED_OPEN, serde_json::json!({ "uri": uri }))?;
         // The plugin detached it: this file owns it now and closes it.
         let file = unsafe { std::fs::File::from_raw_fd(opened.fd) };
         // A source with no display name (a `file://` address, only in the debug self-test) is named by its last segment.
@@ -176,7 +171,7 @@ pub fn declared_vulkan(app: &AppHandle) -> Option<u32> {
         struct Declared {
             version: u32,
         }
-        plugin_call::<Declared>(app, "vulkan", serde_json::Value::Null).ok().map(|d| d.version)
+        plugin_call::<Declared>(app, command::VULKAN, serde_json::Value::Null).ok().map(|d| d.version)
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -189,7 +184,7 @@ pub fn declared_vulkan(app: &AppHandle) -> Option<u32> {
 pub fn device_graphics(app: &AppHandle) -> Option<crate::graphics_preset::RawDevice> {
     #[cfg(target_os = "android")]
     {
-        match plugin_call::<crate::graphics_preset::RawDevice>(app, "gpuInfo", serde_json::Value::Null) {
+        match plugin_call::<crate::graphics_preset::RawDevice>(app, command::GPU_INFO, serde_json::Value::Null) {
             Ok(device) => Some(device),
             Err(failure) => {
                 crate::log_line!("the phone's GPU could not be read: {failure}");
@@ -214,7 +209,7 @@ pub fn opened_by_game(app: &AppHandle) -> bool {
             from_game: bool,
         }
         // Unknown: assume it was the game, so the automatic start never traps the player.
-        plugin_call::<Opened>(app, "openedByGame", serde_json::Value::Null).map(|o| o.from_game).unwrap_or(true)
+        plugin_call::<Opened>(app, command::OPENED_BY_GAME, serde_json::Value::Null).map(|o| o.from_game).unwrap_or(true)
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -244,7 +239,7 @@ fn start_game(app: &AppHandle, args: &[String]) -> std::result::Result<(), Strin
         let handle = app.try_state::<Handle>().ok_or("no plugin")?;
         return handle
             .0
-            .run_mobile_plugin::<serde_json::Value>("launchGame", serde_json::json!({ "args": args }))
+            .run_mobile_plugin::<serde_json::Value>(command::LAUNCH_GAME, serde_json::json!({ "args": args }))
             .map(|_| ())
             .map_err(|e| e.to_string());
     }
@@ -259,7 +254,7 @@ pub fn share_file(app: &AppHandle, file: &std::path::Path, mime: &str, title: Op
     #[cfg(target_os = "android")]
     {
         let args = serde_json::json!({ "path": file.to_string_lossy(), "mime": mime, "title": title });
-        plugin_call::<serde_json::Value>(app, "shareFile", args).map(|_| ())
+        plugin_call::<serde_json::Value>(app, command::SHARE_FILE, args).map(|_| ())
     }
     #[cfg(not(target_os = "android"))]
     Err(Failure::new(code::UNSUPPORTED, "share"))

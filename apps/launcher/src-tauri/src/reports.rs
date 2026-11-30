@@ -13,8 +13,6 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::failure::{code, Failure, Result};
 
-/// The folder of the zips the share sheet reads, inside the app's cache folder.
-const SHARE_FOLDER: &str = "reports";
 
 /// One report of the game, as the page shows it.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -121,7 +119,7 @@ fn unix_millis() -> u128 {
 
 /// `<cache>/reports/` (the only folder the FileProvider exposes), created, with what is old in it deleted.
 fn fresh_share_folder(cache: &Path) -> Result<PathBuf> {
-    let share = cache.join(SHARE_FOLDER);
+    let share = cache.join(crate::android::contract::SHARE_FOLDER);
     fs::create_dir_all(&share)?;
     prune_share_folder(&share, SystemTime::now(), SHARE_KEEP);
     Ok(share)
@@ -152,7 +150,7 @@ fn prune_share_folder(share: &Path, now: SystemTime, keep: Duration) {
 /// Run at every start of the launcher (Android): deletes the old zips of the share folder in the cache, so a report or
 /// the logs do not stay there until the next share.
 pub fn clear_shared(cache: &Path) {
-    prune_share_folder(&cache.join(SHARE_FOLDER), SystemTime::now(), SHARE_KEEP);
+    prune_share_folder(&cache.join(crate::android::contract::SHARE_FOLDER), SystemTime::now(), SHARE_KEEP);
 }
 
 /// The start of the name of the logs' zip (`dwe-logs.<unix millis>.zip`).
@@ -217,7 +215,7 @@ fn add_folder(writer: &mut zip::ZipWriter<File>, folder: &Path, prefix: &str, op
 /// Where the game keeps its reports on Android: the app's `files/reports` (the game's user data folder).
 #[cfg(target_os = "android")]
 fn reports_folder() -> PathBuf {
-    crate::android_content::files_folder().join("reports")
+    crate::android_content::files_folder().join(crate::layout::REPORTS_FOLDER)
 }
 
 /// The app's cache folder (Context.getCacheDir(), put in the environment by MainActivity.kt).

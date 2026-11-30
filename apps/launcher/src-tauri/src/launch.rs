@@ -12,6 +12,7 @@ use semver::Version;
 use serde::Serialize;
 
 use crate::content::content_folder;
+use crate::layout;
 use crate::custom_images::CustomImages;
 use crate::failure::{code, Failure, Result};
 use crate::graphics_step::GraphicsStep;
@@ -115,7 +116,7 @@ pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: Graphi
     command.args(graphics.args(game));
     command.args(extra);
     if !own_data_folder {
-        command.arg("--saves").arg(data.join("saves")).arg("--reports").arg(data.join("reports"));
+        command.arg("--saves").arg(data.join(layout::SAVES_FOLDER)).arg("--reports").arg(data.join(layout::REPORTS_FOLDER));
     }
     if let Some(pack) = CustomImages::new(data).active_pack() {
         command.arg("--mods").arg(pack);

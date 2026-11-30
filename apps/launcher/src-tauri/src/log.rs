@@ -12,7 +12,7 @@ static LOG: Mutex<Option<File>> = Mutex::new(None);
 const MAX_LOG_BYTES: u64 = 1024 * 1024;
 
 pub fn logs_folder(data: &Path) -> PathBuf {
-    data.join("logs")
+    data.join(crate::layout::LOGS_FOLDER)
 }
 
 /// Opens (or reopens, after the data folder changed) the log in the data folder.

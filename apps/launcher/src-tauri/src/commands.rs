@@ -7,7 +7,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 #[cfg(desktop)]
 use tauri_plugin_updater::UpdaterExt;
@@ -16,18 +16,20 @@ use crate::auto_update::{self, Action, LastCheck};
 use crate::autostart::{self, Downloaded, Found, Opening, Plan, Skip, Step};
 use crate::content::{self, Identity};
 use crate::graphics_preset::{self as preset, Applied, GpuFamily, GraphicsMode, Preset, RawDevice, ScreenKind, Suggestion};
-use crate::diagnosis::{self, Advice, Meanwhile};
+use crate::diagnosis;
 use crate::disc::{self, Pick};
+use crate::events::{self, GameExit, Task, COOK_STEP, READ_STEP};
 use crate::failure::{code, Failure, Result};
 use crate::graphics_step::{self, GraphicsStep, StepOptions};
 use crate::launch;
+use crate::layout;
 use crate::log_line;
 use crate::manifest;
 use crate::releases::{self, Client, Release, UpdateChannel};
 use crate::settings::{self, GraphicsSwitch, LaunchMode};
 use crate::store::{Game, GameStore};
 use crate::system_check::{self, Graphics, GraphicsCheck, Space};
-use crate::updates::{self, Stage};
+use crate::updates;
 use crate::verify;
 use crate::AppState;
 
@@ -88,36 +90,6 @@ pub struct Status {
     links: Vec<crate::links::Link>,
 }
 
-#[derive(Serialize, Clone)]
-struct TaskEvent {
-    /// unpack, download, verify, install, identify, extract, convert.
-    task: &'static str,
-    percent: Option<f64>,
-    step: Option<String>,
-    done: u64,
-    total: u64,
-}
-
-pub(crate) fn emit(app: &AppHandle, task: &'static str, percent: Option<f64>, step: Option<String>, done: u64, total: u64) {
-    let _ = app.emit("task", TaskEvent { task, percent, step, done, total });
-}
-
-#[derive(Serialize, Clone)]
-struct GameExit {
-    code: Option<i32>,
-    failed: bool,
-    reason: Option<launch::ExitReason>,
-    offer_software: bool,
-    offer_compatible: bool,
-    /// The step the next start takes after this one failed early (graphics_step.rs).
-    next_step: Option<GraphicsStep>,
-    log: Vec<String>,
-    /// Why it failed, most actionable first (diagnosis.rs), and what the next start does.
-    advice: Vec<Advice>,
-    meanwhile: Option<Meanwhile>,
-    report: String,
-}
-
 #[derive(Serialize)]
 pub struct UpdateInfo {
     release_name: String,
@@ -134,23 +106,6 @@ pub struct UpdateInfo {
     /// What to do with each (auto_update.rs): the page follows it.
     launcher_plan: Action,
     game_plan: Action,
-}
-
-/// Android: the game's process ended (the page shows the launcher as it was left).
-#[cfg(target_os = "android")]
-pub(crate) fn emit_game_exited(app: &AppHandle) {
-    let _ = app.emit("game-exited", GameExit {
-            code: Some(0),
-            failed: false,
-            reason: None,
-            offer_software: false,
-            offer_compatible: false,
-            next_step: None,
-            log: Vec::new(),
-            advice: Vec::new(),
-            meanwhile: None,
-            report: String::new(),
-        });
 }
 
 /// What needs the desktop game package (its `dwx` and `dwe-game` programs), the system's file manager or the
@@ -348,13 +303,13 @@ pub async fn convert_content(app: AppHandle, state: State<'_, AppState>) -> Resu
         return Ok(status_of(&app, &state));
     }
     if loose {
-        emit(&app, "convert", Some(0.0), Some("cook".into()), 0, 0);
+        events::emit_task(&app, Task::Convert, Some(0.0), Some(COOK_STEP.into()), 0, 0);
     }
     let (dwx, cancel, handle) = (game.dwx(), state.cancel.clone(), app.clone());
     joined(
         tauri::async_runtime::spawn_blocking(move || {
             content::convert(&dwx, &data, &cancel, |p| {
-                emit(&handle, "convert", Some(f64::from(p.percent)), Some(p.step), 0, 0);
+                events::emit_task(&handle, Task::Convert, Some(f64::from(p.percent)), Some(p.step), 0, 0);
             })
         })
         .await,
@@ -484,15 +439,7 @@ async fn download_game(app: &AppHandle, state: &AppState, release: &Release) -> 
     let key = public_key(app);
     let client = client(state)?;
     let app = app.clone();
-    updates::install_game(&client, release, &data, key.as_ref(), &state.cancel, move |stage, done, total| {
-        let task = match stage {
-            Stage::Download => "download",
-            Stage::Verify => "verify",
-            Stage::Install => "install",
-        };
-        let percent = (total > 0 && stage == Stage::Download).then(|| done as f64 * 100.0 / total as f64);
-        emit(&app, task, percent, None, done, total);
-    })
+    updates::install_game(&client, release, &data, key.as_ref(), &state.cancel, move |stage, done, total| events::emit_stage(&app, stage, done, total))
     .await
 }
 
@@ -527,13 +474,13 @@ async fn install_from(app: &AppHandle, state: &AppState, source: &Path) -> Resul
     let data = data_folder(state);
     let source = std::path::absolute(source).unwrap_or_else(|_| source.to_path_buf());
     let pick = disc::classify(&source)?;
-    let unpacked = data.join("tmp").join("disc");
+    let unpacked = layout::unpacked_disc(&data);
     let _ = std::fs::remove_dir_all(&unpacked);
     let result = async {
         let image = match &pick {
             Pick::Image(path) => path.clone(),
             archive => {
-                emit(app, "unpack", None, None, 0, 0);
+                events::emit_task(app, Task::Unpack, None, None, 0, 0);
                 let (archive, target) = (archive.clone(), unpacked.clone());
                 joined(tauri::async_runtime::spawn_blocking(move || disc::unpack(&archive, &target)).await)?
             }
@@ -542,7 +489,7 @@ async fn install_from(app: &AppHandle, state: &AppState, source: &Path) -> Resul
             return Err(Failure::new(code::MISSING_FILE, missing));
         }
         let game = ensure_game(app, state).await?;
-        emit(app, "identify", None, None, 0, 0);
+        events::emit_task(app, Task::Identify, None, None, 0, 0);
         let (dwx, probe, cancel) = (game.dwx(), image.clone(), state.cancel.clone());
         let identity = joined(tauri::async_runtime::spawn_blocking(move || content::identify(&dwx, &probe, &cancel)).await)?;
         match identity {
@@ -550,13 +497,13 @@ async fn install_from(app: &AppHandle, state: &AppState, source: &Path) -> Resul
             Identity::OtherVersion(version) => return Err(Failure::new(code::OTHER_REGION, version)),
             Identity::Unknown => return Err(Failure::new(code::NOT_THE_GAME, "")),
         }
-        emit(app, "extract", Some(0.0), Some("read".into()), 0, 0);
+        events::emit_task(app, Task::Extract, Some(0.0), Some(READ_STEP.into()), 0, 0);
         let (dwx, cancel, handle) = (game.dwx(), state.cancel.clone(), app.clone());
         let (image, recorded, version, folder) = (image.clone(), source.clone(), game.extractor_version, data.clone());
         joined(
             tauri::async_runtime::spawn_blocking(move || {
                 content::extract(&dwx, &image, &recorded, version, &folder, &cancel, |p| {
-                    emit(&handle, "extract", Some(f64::from(p.percent)), Some(p.step), 0, 0);
+                    events::emit_task(&handle, Task::Extract, Some(f64::from(p.percent)), Some(p.step), 0, 0);
                 })
             })
             .await,
@@ -955,7 +902,7 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
         let advice = diagnosis::exit_advice(written.as_ref(), &graphics.advice, graphics_failure, std::env::consts::OS);
         let meanwhile = if advice.is_empty() { None } else { diagnosis::exit_meanwhile(next_step, graphics_failure) };
         let report = diagnosis::report(written.as_ref().or(graphics.diagnosis.as_ref()), &advice, &tail);
-        let _ = app.emit("game-exited", GameExit { code, failed, reason, offer_software, offer_compatible, next_step, log: tail, advice, meanwhile, report });
+        events::emit_game_exited(&app, GameExit { code, failed, reason, offer_software, offer_compatible, next_step, log: tail, advice, meanwhile, report });
     });
     Ok(())
 }
@@ -1136,7 +1083,7 @@ async fn download_launcher(app: &AppHandle, state: &AppState) -> Result<String> 
         .download(
             move |chunk, total| {
                 done += chunk as u64;
-                emit(&handle, "launcher", None, None, done, total.unwrap_or(0));
+                events::emit_task(&handle, Task::Launcher, None, None, done, total.unwrap_or(0));
             },
             || {},
         )
@@ -1216,7 +1163,7 @@ pub fn delete_content(app: AppHandle, state: State<'_, AppState>) -> Result<Stat
     {
         use crate::android_content::ContentStorage;
         crate::android_content::storage(&app).delete_content()?;
-        let _ = std::fs::remove_dir_all(data.join(crate::android_content::STAGE_FOLDER));
+        let _ = std::fs::remove_dir_all(data.join(layout::STAGE_FOLDER));
     }
     #[cfg(not(target_os = "android"))]
     content::remove_installed(&data)?;
@@ -1298,17 +1245,9 @@ pub async fn update_packs(app: AppHandle, state: State<'_, AppState>) -> Result<
     let data = data_folder(&state);
     let (key, client) = (public_key(&app), client(&state)?);
     let handle = app.clone();
-    let archive = updates::fetch_verified(&client, &release, crate::android_content::PACKS_PLATFORM, &data, key.as_ref(), &state.cancel, move |stage, done, total| {
-        let task = match stage {
-            Stage::Download => "download",
-            Stage::Verify => "verify",
-            Stage::Install => "install",
-        };
-        let percent = (total > 0 && stage == Stage::Download).then(|| done as f64 * 100.0 / total as f64);
-        emit(&handle, task, percent, None, done, total);
-    })
+    let archive = updates::fetch_verified(&client, &release, crate::android_content::PACKS_PLATFORM, &data, key.as_ref(), &state.cancel, move |stage, done, total| events::emit_stage(&handle, stage, done, total))
     .await?;
-    let folder = data.join(crate::android_content::STAGE_FOLDER).join("packs");
+    let folder = layout::staged_packs(&data);
     let sent = send_packs(&app, &archive, &folder, &state.cancel).await;
     let _ = std::fs::remove_file(&archive);
     let _ = std::fs::remove_dir_all(&folder);
@@ -1420,7 +1359,7 @@ pub struct PhoneGraphics {
 
 /// The game's settings.yaml: the data folder's (the game's own `files/` on Android).
 fn game_settings_file(state: &AppState) -> PathBuf {
-    data_folder(state).join("settings.yaml")
+    layout::game_settings(&data_folder(state))
 }
 
 /// Sets keys of the game's settings.yaml, keeping every other line; the first time, the file is copied beside it
@@ -1432,7 +1371,7 @@ fn write_game_settings(state: &AppState, values: &[(&str, String)]) -> Result<()
     let file = game_settings_file(state);
     let existing = std::fs::read_to_string(&file).ok();
     if let Some(text) = &existing {
-        let backup = file.with_extension("yaml.launcher-backup");
+        let backup = file.with_extension(layout::GAME_SETTINGS_BACKUP_EXTENSION);
         if !backup.exists() {
             let _ = std::fs::write(&backup, text);
         }
@@ -1546,11 +1485,6 @@ fn mirror_launcher_options(state: &AppState) {
     }
 }
 
-#[derive(Serialize, Clone)]
-struct AutoStartEvent {
-    step: Step,
-}
-
 /// What the automatic start did, for the page.
 #[derive(Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -1610,7 +1544,7 @@ pub async fn auto_start(app: AppHandle, state: State<'_, AppState>) -> Result<Au
         return Ok(stopped());
     }
     log_line!("automatic start: looking for packs");
-    let _ = app.emit("autostart", AutoStartEvent { step: Step::Search });
+    events::emit_autostart(&app, Step::Search);
     let began = std::time::Instant::now();
 
     let found = match until_cancelled(&state, tokio::time::timeout(SEARCH_TIMEOUT, check_packs(app.clone(), state.clone()))).await {
@@ -1627,7 +1561,7 @@ pub async fn auto_start(app: AppHandle, state: State<'_, AppState>) -> Result<Au
         }
     };
     if autostart::after_search(found) == Step::Download {
-        let _ = app.emit("autostart", AutoStartEvent { step: Step::Download });
+        events::emit_autostart(&app, Step::Download);
         // Not dropped when cancelled: it is mid-way through writing the game's packs and stops by itself (state.cancel).
         let result = match update_packs(app.clone(), state.clone()).await {
             Ok(_) => Downloaded::Done,
@@ -1647,7 +1581,7 @@ pub async fn auto_start(app: AppHandle, state: State<'_, AppState>) -> Result<Au
     if cancelled(&state) {
         return Ok(stopped());
     }
-    let _ = app.emit("autostart", AutoStartEvent { step: Step::Enter });
+    events::emit_autostart(&app, Step::Enter);
     let rest = MIN_SCREEN.saturating_sub(began.elapsed());
     if !rest.is_zero() && until_cancelled(&state, tokio::time::sleep(rest)).await.is_none() {
         return Ok(stopped());
