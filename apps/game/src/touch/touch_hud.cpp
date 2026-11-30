@@ -51,7 +51,7 @@ TouchActionScene sceneOf(const ui::Ui& ui, const PlaySession* play) {
 }
 
 ui::UiCommand uiCommandOf(std::string name) {
-  const auto* route =
+  const auto route =
       std::ranges::find(FanCommandRoutes, std::string_view{name}, &FanCommandRoute::fanCommand);
   if (route == FanCommandRoutes.end()) {
     return ui::UiCommand{.name = std::move(name), .value = {}};

@@ -37,7 +37,7 @@ constexpr std::array Commands{
 } // namespace
 
 bool handleDsPanelCommand(std::string_view name, const DsPanelCommandContext& context) {
-  const auto* command = std::ranges::find(Commands, name, &DsPanelCommand::name);
+  const auto command = std::ranges::find(Commands, name, &DsPanelCommand::name);
   if (command == Commands.end()) {
     return false;
   }
