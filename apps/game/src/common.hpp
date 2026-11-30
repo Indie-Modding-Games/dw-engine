@@ -19,6 +19,9 @@ inline constexpr double MaxFrameSeconds = 0.25;
 // The pause menu, and the title screen's menu (R3.9).
 inline constexpr std::string_view MenuDocument = "pause_menu";
 inline constexpr std::string_view MainMenuDocument = "main_menu";
+// The DS format's panel home (ui/digibuddy): the island map and the entries, shown when no menu is
+// open.
+inline constexpr std::string_view DigiBuddyDocument = "digibuddy";
 // The page the pause menu opens on when the game shows it ("options" for the pad's Select,
 // «Opciones en partida»); empty for its main page. Read by the menu's on_show.
 inline constexpr std::string_view MenuStartPageSetting = "pause_menu.start_page";

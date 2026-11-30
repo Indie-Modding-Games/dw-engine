@@ -129,6 +129,22 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   este entra en otra entrada; un puntero quieto (o que tiembla sobre la misma entrada) no le quita el foco al
   teclado ni al mando, y tampoco la posición que da la ventana tras un cambio de tamaño o al recuperar el foco, que
   el jugador no ha movido. El clic derecho vuelve atrás, como `cancel`.
+- **Desplazamiento por arrastre táctil:** un toque llega a la UI como el botón izquierdo del puntero, y RmlUi solo
+  desplaza con la rueda y la barra, así que `Ui` desplaza por su cuenta. Al pulsar busca el ascendiente más cercano del
+  elemento bajo el dedo con `overflow-y: auto|scroll` y algo que desplazar (nunca bajo una barra, un deslizador, un
+  `input`, `select` o `textarea`, que se arrastran solos). Un movimiento vertical de más de 10dp (y más vertical que
+  horizontal) inicia el arrastre: la lista sigue al dedo, el puntero sale de la entrada pulsada (soltar no es clic) y
+  RmlUi deja de ver los movimientos. Un toque que no pasa de 10dp es un clic como antes. Soltar a menos de 80 ms del
+  último movimiento conserva la velocidad (mínimo 300 px/s, máximo 8000) y la lista sigue en `Ui::tick`, frenando
+  como `e^(-4,5 t)` hasta parar o llegar a un extremo; una vuelta de rueda o una nueva pulsación la detiene. Un
+  arrastre con el botón izquierdo del ratón sobre una lista la desplaza igual. La física es `FlingScroller` de
+  [input_touch](../modules/engine/input_touch.md#desplazamiento-con-inercia), compartida con la pantalla del primer
+  arranque; `RmlTouchScroll` (`ui/src/touch_scroll/`) le adapta la lista, con los números de arriba en
+  `RmlFlingTuning`.
+- **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
+  `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
+  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
+  «Botones táctiles sobre un menú»).
 - **Pérdida del foco de la ventana** (`FocusLost`): los botones del ratón pulsados sobre la UI se sueltan sin hacer
   clic, porque la ventana no verá cuándo se sueltan de verdad.
 - **Teclado y mando:** no se leen teclas, sino las acciones de `InputState`: `move_up/down/left/right` (teclas, cruceta
@@ -141,7 +157,9 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   mando (`Intro`/`Ctrl`, `A`/`B`, `Cruz`/`Círculo`, `B`/`A` en Nintendo). El motor solo nombra el control
   (`key:enter`, `mouse:left`, `gamepad:south`, `gamepad:left_stick`); el texto sale de la tabla `prompt` del idioma
   del juego (`localization/<idioma>/prompt.yaml`): `prompt.key.enter`, `prompt.gamepad.south`, y
-  `prompt.family.<familia>.<botón>` para los botones que cada familia nombra a su manera. Las letras, cifras y
+  `prompt.family.<familia>.<botón>` para los botones que cada familia nombra a su manera (`touch` es la familia del menú táctil:
+  `prompt.family.touch.<botón>`). Un botón sin texto en su familia recurre a `prompt.family.generic.<botón>` y, si no hay ninguno,
+  al nombre del botón en palabras (`left paddle`): nunca se muestra un id crudo como `gamepad:back`. Las letras, cifras y
   F1–F12 sin entrada se muestran tal cual. Cuando cambia el dispositivo, los documentos visibles reciben `on_device`;
   cuando cambia el idioma, `on_language`. La tecla que se muestra es la primera de la acción: confirmar es Espacio
   (también Intro).
@@ -178,7 +196,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
 ## Escala
 
 El contexto mide la ventana en píxeles. Las medidas de RCSS van en `dp`; un dp es un píxel a 720 líneas, y la
-proporción es `min(alto/720, ancho/960)` (entre 0,5 y 8) por la escala que elige el jugador (`setScale`), que se
+proporción es `min(alto/720, ancho/960)` (entre 0,5 y 8; una ventana más estrecha que 4:3, un móvil en vertical, la reduce de forma gradual hasta tres cuartos a 1:1 o más estrecha, así los menús conservan sus filas) por la escala que elige el jugador (`setScale`), que se
 limita a `[Ui::MinScale, Ui::MaxScale]` = [0,5, 3]; un valor que no es un número se ignora. En una pantalla de alta
 densidad la ventana tiene más píxeles y la proporción crece con ellos: el HUD y los menús ocupan lo mismo.
 
@@ -201,6 +219,42 @@ de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de esta
 (opciones sobre el título y en partida a 1680 × 1050 al 115 % y a 1920 × 1080 y 1280 × 720 al 130 %). La
 comprobación de textos (`overflowingTexts`) no cuenta las cajas de las filas que la lista ha desplazado fuera de su
 caja: no se dibujan.
+
+Un documento enlaza `common/screen_fit.lua` y llama a `screen_fit.apply(document, box, scale)` cada vez que escribe la
+transformación de la caja y desde su `on_tick` (la ventana y la escala pueden cambiar con la caja a la vista; `scale`
+es la propia de la caja, el crecimiento de una caja que se abre). Una página cuyas cajas van junto a su caja principal
+llama a `screen_fit.apply_around(document, element, left, top, width, height)`: ese rectángulo en dp decide el ajuste
+y la transformación va en el elemento que las contiene a todas, alrededor del centro del rectángulo.
+`screen_fit.clear(element)` quita el ajuste. La transformación escala alrededor del centro de la caja y mueve el centro
+lo justo para respetar los márgenes; solo se escribe cuando cambia.
+
+En la pantalla inferior del formato DS (`data-panel`, `screen_fit.in_panel`) un documento se dibuja tan grande como
+quepa (hasta 8×), no solo reducido para caber, y crece hasta cubrir al menos la cuadrícula del inicio del panel
+(`ui/digibuddy`): la mitad del ancho de la ventana y nueve décimas de su alto, así que sigue a cualquier pantalla. El
+inicio del panel y su página de ajustes (`ui/ds_settings`) son una cuadrícula de celdas táctiles cuyas imágenes son una
+clase por archivo de `ui/touch` (`touch-icon-<nombre>`, en `digibuddy/structure.rcss`); el `skin.yaml` de cada skin le
+da al inicio el estilo de su menú de pausa, así que las entradas que también llevan una clase `menu-*` usan los iconos
+de esa skin. `common/touch_input.lua` dice si los controles táctiles son el dispositivo en uso (`touch_input.active()`)
+y nombra la clase de diseño (`touch`) que ponen los menús.
+
+### El formato DS
+
+Un plegable medio abierto se juega como una DS ([input_touch](../modules/engine/input_touch.md#el-formato-ds)). En
+cada fotograma el `DsPanel` del juego (`apps/game/src/ds_panel/`) mide el reparto con el ángulo de la bisagra y pasa
+las mitades a `Ui::setSplit` (`ScreenSplit`: la altura del juego, el borde superior y la altura del panel).
+`SplitLayout` (`packages/engine/ui/src/split_layout/`) coloca entonces cada documento en el siguiente `update()`: los
+menús (los documentos modales) y el inicio del panel (`Ui::setPanelHome`, la rejilla de DigiBuddy) llenan la mitad
+inferior y cualquier otra pantalla la superior, ambas con el ancho de la ventana. Se guarda un `Placement` por
+documento, así que solo un cambio toca sus propiedades; un documento se mueve con `top`, `left`, `width` y `height`
+(RmlUi recoloca un documento cuando cambian esas, no sus márgenes). Fuera del formato DS se quitan las propiedades y
+cada pantalla vuelve a llenar la ventana.
+
+Cada documento lleva tres marcas para las skins y los scripts: `data-ds` mientras el formato DS está activo (el HUD
+oculta su botón de menú, que el panel ya tiene), `data-fan` mientras el abanico táctil está abierto (el HUD muestra la
+fecha) y `data-panel` mientras está colocado en el panel (`screen_fit.lua` lo dibuja tan grande como cabe en el
+panel). Mientras el panel se ve con los botones táctiles las direcciones no son de los menús
+(`Ui::setDirectionsFree`): el stick sigue moviendo al compañero bajo un menú, y `DsPanel` muestra el inicio de
+DigiBuddy cuando no hay menú abierto.
 
 ## Minimapa
 
@@ -826,6 +880,24 @@ El aspecto original hereda las hojas del moderno (`extends: modern`), así que p
 `#panel` de cada documento que comparte este panel (`ui/skins/original/skin.yaml`), y las reglas propias del moderno se
 escriben como `#panel:not(.skin-original) …`. Así el aspecto original sigue dibujando sus cajas al píxel sin tener que
 deshacer cada regla moderna; una pantalla nueva que use `#panel` necesita esa clase en el aspecto original.
+
+### La página de opciones para el dedo (disposición táctil)
+
+Con la familia del menú táctil (`ui.device() == "gamepad"` y `ui.gamepad_family() == "touch"`) y fuera de la pantalla
+inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/logic.lua` (`touch_options_layout`,
+llamada por `refresh_option_hints` al abrir y en cada cambio de dispositivo) pone la clase `touch` en el `#panel` de la
+página de opciones. Las reglas viven una sola vez, en `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`,
+dos ids para vencer a los tamaños de los cuatro aspectos; los aspectos conservan colores, marcos y fuentes). Con mando o
+teclado la página no cambia.
+
+- Panel centrado en el 60 % del ancho (96 % por debajo de 1000dp de ancho: un móvil en vertical o plegado), a 12dp del borde superior.
+- Pestañas dentro del flujo del panel, de 56dp de alto, repartiéndose el ancho. Las teclas de pestaña (`.tab-key`) y los
+  avisos de teclas del pie (`#options-hints`, con los nombres crudos de los gatillos) se ocultan: un menú táctil no tiene teclas que nombrar.
+- Filas de 52dp; las flechas de listas y números son objetivos de 56x52dp a ambos lados del valor; un interruptor
+  cambia al tocar su fila. Las acciones rápidas (Guardar, Título, Salir), Restablecer y Volver, y los botones de la
+  pregunta de restablecer miden al menos 48dp (52dp en el pie).
+- La lista se desplaza (`overflow-y: auto`) con una barra de 24dp y un tirador de 48dp: con la rueda, el arrastre de la barra y el arrastre del dedo sobre las filas (ver «Desplazamiento por arrastre táctil» en «Entrada»); mover el foco también desplaza la lista hasta él.
+- Por debajo de 1000dp de ancho un número pierde su barra y conserva sus cifras y flechas.
 
 ### El aspecto Pixel art (id `pixel`)
 

@@ -79,6 +79,11 @@ core::Result<void> Window::setTextInput(bool on) {
   return {};
 }
 
+void Window::setTextInputArea(int x, int y, int width, int height) {
+  const SDL_Rect area{.x = x, .y = y, .w = width, .h = height};
+  SDL_SetTextInputArea(window_, &area, 0);
+}
+
 std::string Window::clipboardText() {
   char* text = SDL_GetClipboardText();
   if (text == nullptr) {

@@ -20,6 +20,7 @@ quit: "Spiel beenden"
 # button prompts name it ({key}), or a click with the mouse. In capitals on screen.
 press_key: "Drück {key}"
 press_click: "Klicken"
+press_touch: "Tippen zum Starten"
 original.new_game: "NEUES SPIEL"
 original.continue: "SPIEL FORTSETZEN"
 original.erase: "SPIEL LÖSCHEN"

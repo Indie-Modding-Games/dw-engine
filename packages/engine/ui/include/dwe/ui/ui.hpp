@@ -10,6 +10,8 @@
 #include <dwe/ui/minimap.hpp>
 #include <dwe/ui/skin_catalog.hpp>
 #include <dwe/ui/text_font.hpp>
+#include <dwe/ui/ui_constants.hpp>
+#include <dwe/ui/ui_types.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -248,6 +250,15 @@ public:
   // command: the game's own shortcuts (the options' Select on a pad) still answer then.
   [[nodiscard]] bool hasModal() const;
 
+  // The actions the button prompts (element:set_prompt) of the top modal document show now, in the
+  // document's order, each once: "confirm", "cancel", "tab_next"... The touch controls turn the
+  // ones only a pad could do into buttons. Empty without a modal document.
+  [[nodiscard]] std::vector<std::string> promptActions() const;
+
+  using Area = ScreenArea;
+  // The first visible element with the class "editing": the field the player writes in.
+  [[nodiscard]] std::optional<Area> editingField() const;
+
   // The commands the menus sent since the last call, oldest first.
   [[nodiscard]] std::vector<UiCommand> takeCommands();
 
@@ -334,6 +345,17 @@ public:
   // drawing. Until the skin's sprite sheet images are all loaded it also loads one ahead of its
   // first use.
   void update();
+
+  // The DS format: the game's screens go to the upper half and the menus to the lower one. Applies
+  // on the next update().
+  void setSplit(const ScreenSplit& split);
+
+  // The screen that lives in the DS panel like a menu without being modal; empty for none.
+  void setPanelHome(std::string_view name);
+  // The touch controls' fan is open: the documents show the date (data-fan).
+  void setTouchFan(bool open);
+  // The directions walk the partner instead of moving in the menus.
+  void setDirectionsFree(bool free);
 
   // Re-reads the documents whose files changed, when hot reload is on. Cheap enough to call every
   // frame; it checks twice a second.

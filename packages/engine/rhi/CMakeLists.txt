@@ -15,6 +15,8 @@ dwe_add_module(rhi
         src/gpu_report.cpp
         src/image.cpp
         src/pipeline.cpp
+        src/swapchain/swapchain.cpp
+        src/swapchain/swapchain_results.cpp
         src/system_check.cpp
         src/system_facts.cpp
         src/texture.cpp

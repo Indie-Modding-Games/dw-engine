@@ -16,6 +16,7 @@
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
+#include <dwe/input/touch/report_chord/report_chord.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/net/signal.hpp>
 #include <dwe/platform/locale.hpp>
@@ -49,6 +50,7 @@
 #include <filesystem>
 #include <format>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -87,15 +89,21 @@
 #include "dev_assets_banner.hpp"
 #include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"
+#include "device_motion.hpp"
 #include "display_settings.hpp"
+#include "ds_panel/ds_panel.hpp"
+#include "ds_panel/ds_panel_commands.hpp"
 #include "field_scene.hpp"
-#include "first_run_screen.hpp"
+#include "first_run/first_run.hpp"
+#include "frame_rate_cap.hpp"
 #include "frame_stats.hpp"
 #include "game_audio.hpp"
 #include "graphics_options.hpp"
 #include "gym_batch.hpp"
 #include "hd_scenery_setting.hpp"
 #include "language.hpp"
+#include "launcher_choices/launcher_choices.hpp"
+#include "launcher_hand_off.hpp"
 #include "map_debug_overlay.hpp"
 #include "medal_figure.hpp"
 #include "medal_sheet.hpp"
@@ -123,8 +131,11 @@
 #include "software_mode.hpp"
 #include "state_trace.hpp"
 #include "text_font_setting.hpp"
+#include "text_input_focus.hpp"
 #include "title_options.hpp"
 #include "title_screen.hpp"
+#include "touch/minimap_tap.hpp"
+#include "touch/touch_hud.hpp"
 #include "ui_addon_setting.hpp"
 #include "ui_skin_setting.hpp"
 #include "user_settings.hpp"
@@ -133,6 +144,9 @@
 #include "walk_control.hpp"
 
 namespace dwe::app {
+
+using input::touch::ReportChord;
+
 namespace {
 
 // What the scenes play on the player and the partner, for the others' views; a battle draws its
@@ -666,8 +680,14 @@ int runGame(const Options& requested) {
   core::logInfo("game: validation layer {}, vsync {}",
                 validationState((*device)->validationEnabled()), display.vsync ? "on" : "off");
   // The first start asks for the player's disc and reads it before anything mounts the content
-  // (first_run_screen.hpp).
-  if (needsFirstRun(options)) {
+  // (first_run/).
+  const bool launcherRun = launcherApplies(options, LauncherPlatform);
+  if (launcherRun) {
+    if (const std::optional<int> exit = takeLauncherHandOff(options, userSettings)) {
+      exitCode = *exit;
+      return exitCode;
+    }
+  } else if (needsFirstRun(options)) {
     auto installed = runFirstRun(*platform, *window, **device, options.language);
     if (!installed) {
       core::logError("game: {}", installed.error().message);
@@ -875,6 +895,10 @@ int runGame(const Options& requested) {
     core::logError("{}", fade.error().message);
     return EXIT_FAILURE;
   }
+  touch::TouchHud touchHud{**renderer, files, userSettings};
+  DsPanel dsPanel;
+  DeviceMotion deviceMotion;
+  touch::MinimapTap minimapTap;
   // The original's movies (docs/architecture/movies.md). None in an autotest, whose routes start
   // where they say, unless its route asks for them (movies: true).
   std::optional<MovieRules> movieRules;
@@ -1048,6 +1072,8 @@ int runGame(const Options& requested) {
   loadUserGamepadMappings();
 
   input::InputState input{input::defaultActionMap()};
+  // With the touch controls the prompts are theirs (or a gamepad's), never the keyboard's.
+  input.setTouchScreen(touchHud.available());
   PlayerRegistry players;
   auto scripts = script::ScriptVm::create();
   if (!scripts) {
@@ -1171,7 +1197,8 @@ int runGame(const Options& requested) {
                                 .userSettings = &userSettings,
                                 .settingsFile = settingsFile,
                                 .modes = &modeCatalog,
-                                .upscaleCache = upscaleCache},
+                                .upscaleCache = upscaleCache,
+                                .returnsToLauncher = launcherRun},
                                start);
   }};
   TitleScreen title{files, options, !autotest, **ui, modeCatalog};
@@ -1453,6 +1480,9 @@ int runGame(const Options& requested) {
   BugReporter bugReporter{bugReportsFolder(options), logTail};
   // Whether the player asked for a bug report this frame (report_bug).
   bool reportAsked = false;
+  // Select and Start held together ask for it on a gamepad or the touch controls
+  // (docs/modules/engine/input_touch.md, «The bug report gesture»).
+  ReportChord reportChord;
 
   FrameStats frameStats;
   SlowFrameLog slowFrames;
@@ -1472,10 +1502,12 @@ int runGame(const Options& requested) {
       .saves = options.saves,
   };
 
+  const FrameRateCap frameRateCap{userSettings};
   core::FixedStep step{TickSeconds, MaxFrameSeconds};
   FpsCounter fps;
   MouseSteering mouse;
   std::vector<platform::Event> events;
+  TextInputFocus textInputFocus;
   std::uint64_t ticksRun = 0;
   double previous = platform->nowSeconds();
   // Where the last frame's time went, for the slow frame's line: the ticks, the session's update,
@@ -1840,11 +1872,23 @@ int runGame(const Options& requested) {
     // (someone using the computer, the pointer resting over the window) would move the pointer
     // under a click or a hold.
     const std::size_t injected = events.size();
+    const platform::PixelSize windowPixels = window->pixelSize();
+    deviceMotion.update(flow.playing());
+    dsPanel.measure(windowPixels);
+    touchHud.prepare({.ds = dsPanel,
+                      .window = windowPixels,
+                      .nowSeconds = platform->nowSeconds(),
+                      .events = events});
     platform->pollEvents(events, [&](const SDL_Event& raw) {
       if (!autotest || !isPointerOrKeyEvent(raw)) {
         (*debugUi)->handleRawEvent(raw);
       }
+      touchHud.handleRaw(raw, events);
+      if (touchHud.visible()) {
+        textInputFocus.noteTouch(raw);
+      }
     });
+    touchHud.update({.events = events, .input = input, .ui = **ui, .play = flow.playing()});
     if (autotest) {
       const auto real = std::ranges::remove_if(
           events.begin() + static_cast<std::ptrdiff_t>(injected), events.end(), isPointerOrKey);
@@ -1865,6 +1909,7 @@ int runGame(const Options& requested) {
       if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
         mouse.pointerMoved(*moved);
       }
+      minimapTap.handle(event, **ui, flow.playing() != nullptr, input);
       if (std::holds_alternative<platform::QuitRequested>(event)) {
         running = false;
         if (autotest) {
@@ -1904,7 +1949,10 @@ int runGame(const Options& requested) {
                            (flow.playing() != nullptr && flow.playing()->takesText()) ||
                            (flow.playing() == nullptr && versus.takesText()) || coop.takesText() ||
                            online.takesText() || (flow.playing() == nullptr && title.takesText());
-    if (auto switched = window->setTextInput(takesText); !switched) {
+    // With a real gamepad the naming box keeps its own letters' grid
+    // (docs/architecture/controls.md).
+    const bool gamepadPlay = touchHud.available() && !touchHud.visible();
+    if (auto switched = textInputFocus.update(*window, **ui, takesText, gamepadPlay); !switched) {
       core::logDebug("game: {}", switched.error().message);
     }
     if (interview && interview->takesText()) {
@@ -2035,8 +2083,17 @@ int runGame(const Options& requested) {
       // (docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
       // first; with the menu open it switches it to the options page (or closes it when Select
       // opened it there); over another menu or where the menu is held it does nothing.
+      // Select and Start held together ask for a bug report (ReportChord).
+      const input::touch::ReportChordStep chord =
+          reportChord.tick(!menuHeld && input.lastDevice() == input::DeviceKind::Gamepad,
+                           input.wasPressed("settings"), input.wasPressed("pause"),
+                           input.isDown("settings"), input.isDown("pause"), TickSeconds);
+      if (chord.report) {
+        reportAsked = true;
+        menuSounds.play(ui::UiCue::Confirm);
+      }
       const bool settingsAsked =
-          !menuHeld && input.wasPressed("settings") &&
+          !menuHeld && chord.select &&
           ((*ui)->isVisible(MenuDocument) || (!(*ui)->hasModal() && !menuShut));
       // The menu was closed by another path: the next settings press opens it again, not closes it.
       if (!(*ui)->isVisible(MenuDocument)) {
@@ -2049,9 +2106,8 @@ int runGame(const Options& requested) {
         shared->shareWorld(coopShared);
       }
       // Start's pause freezes everything but the box, menus and battle included (handlePause).
-      if (const PauseStep pause =
-              pauseBox.tick(input.wasPressed("pause") || (settingsAsked && pauseBox.paused()),
-                            !menuHeld && !fadeProtected);
+      if (const PauseStep pause = pauseBox.tick(chord.start || (settingsAsked && pauseBox.paused()),
+                                                !menuHeld && !fadeProtected);
           pause.opened || pause.closed || pause.paused) {
         if (pause.opened) {
           (*ui)->show(PauseBoxDocument);
@@ -2480,7 +2536,8 @@ int runGame(const Options& requested) {
       if (!pointerWalks) {
         mouse.release();
       }
-      if (play != nullptr && !(*ui)->capturesInput() && !pauseBox.paused()) {
+      if (play != nullptr && (!(*ui)->capturesInput() || dsPanel.panelWalks()) &&
+          !pauseBox.paused()) {
         move = input.vector("move_left", "move_right", "move_up", "move_down");
         // Up gives a negative y; the field's y points away from the camera.
         walk = walkOrderOf(
@@ -2849,6 +2906,10 @@ int runGame(const Options& requested) {
     }
 
     for (const ui::UiCommand& command : (*ui)->takeCommands()) {
+      if (handleDsPanelCommand(command.name,
+                               {.ui = **ui, .input = input, .play = flow.playing()})) {
+        continue;
+      }
       // The rooms screens' steps (the UI API's online namespace), first: the room steps the co-op
       // lobby also takes (coop_host, coop_join with a code, coop_ready, coop_start) reach it
       // through the rooms' backend, or the sample rooms. Readying as a guest or starting as the
@@ -3257,6 +3318,9 @@ int runGame(const Options& requested) {
       // The pause menu's quit, confirmed: the game is saved (quickSave, in its handler) and this
       // closes the window, as the title screen's quit does.
       core::logInfo("game: the player saved and quit from the pause menu");
+      if (launcherRun) {
+        returnToLauncher();
+      }
       running = false;
     }
     if (interview) {
@@ -3482,6 +3546,7 @@ int runGame(const Options& requested) {
     if (options.tuning) {
       (*ui)->reloadChanged();
     }
+    dsPanel.apply(**ui, touchHud.controls(), touchHud.visible(), flow.playing());
     (*ui)->update();
     // Keep the skin's mouse cursor on top: re-assert it after the UI updates (RmlUi processes hover
     // and cursor state during update), so a window event between the title and the field, or any
@@ -3498,7 +3563,7 @@ int runGame(const Options& requested) {
     // The fade goes over the scene and under the UI: the HUD fades its panels itself and keeps the
     // map's name on top, as the original draws it in front of the fade (map.c: renderMapName, layer
     // 0).
-    const std::array<render::Drawer*, 2> uiDrawers{&*screenFade, uiRenderer->get()};
+    const std::array<render::Drawer*, 1> uiDrawers{&*screenFade};
     // A movie covers the game and the UI.
     const bool showingMovie = movies && movies->playing();
     // Antialiasing (graphics_options.hpp) for every scene: the field, the interview, the figures.
@@ -3613,6 +3678,8 @@ int runGame(const Options& requested) {
         .overlay = std::ref(drawOverlay),
         .textureScenes = portraitScenes,
         .post = postDrawer,
+        .region = dsPanel.gameRegion(),
+        .screen = touchHud.screenLayers(**uiRenderer, showingMovie),
         .sceneScale =
             showingMovie ? 1.0F : static_cast<float>(graphics.options().renderScale) / 100.0F,
     });
@@ -3674,7 +3741,8 @@ int runGame(const Options& requested) {
     if (!drawn || (control && control->idle())) {
       platform->waitForEvents(IdleWait);
     }
-    limiterWaited = frameLimiter.wait(platform->nowSeconds(), graphics.options().frameLimit);
+    limiterWaited = frameLimiter.wait(platform->nowSeconds(),
+                                      frameRateCap.limit(graphics.options().frameLimit));
     if (limiterWaited > 0.0) {
       std::this_thread::sleep_for(std::chrono::duration<double>(limiterWaited));
     }

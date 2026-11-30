@@ -7,10 +7,13 @@
 #include <dwe/platform/platform.hpp>
 #include <dwe/ui/skin.hpp>
 
+#include <array>
 #include <format>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 
@@ -79,11 +82,18 @@ constexpr std::string_view WidescreenPicturesKey = "widescreen_pictures";
 constexpr std::string_view DevToolsKey = "dev_tools";
 constexpr std::string_view DevOptionsMovedKey = "dev_options_moved";
 constexpr std::string_view GymSessionsKey = "gym_sessions";
+constexpr std::string_view FpsLimitKey = "fps_limit";
+constexpr std::string_view LowPowerKey = "low_power";
+constexpr std::string_view RefreshRateKey = "refresh_rate";
+constexpr std::string_view TouchScaleKey = "touch_scale";
+constexpr std::string_view TouchOpacityKey = "touch_opacity";
 constexpr std::string_view OnlineNameKey = "online_name";
 constexpr std::string_view OnlineIconKey = "online_icon";
 constexpr std::string_view OnlineWinsKey = "online_wins";
 constexpr std::string_view OnlineLossesKey = "online_losses";
 constexpr std::string_view OnlineRelayOnlyKey = "online_relay_only";
+constexpr std::string_view LauncherAutoStartKey = "launcher_auto_start";
+constexpr std::string_view LauncherDownloadOnNoticeKey = "launcher_download_on_notice";
 constexpr std::string_view QuickBattleStartKey = "quick_battle_start";
 constexpr std::string_view DifficultyKey = "difficulty";
 constexpr std::string_view ShopJobModeKey = "shop_job_mode";
@@ -104,6 +114,35 @@ constexpr std::string_view PoopCleanupKey = "poop_cleanup";
 constexpr std::string_view AngemonEventZoneKey = "angemon_event_zone";
 constexpr std::string_view WhamonInWaterKey = "whamon_in_water";
 constexpr std::string_view BoostedTechniquesKey = "boosted_techniques";
+
+// The yes/no settings and the whole-number ones read and written by key alone.
+using FlagSetting = std::pair<std::string_view, std::optional<bool> UserSettings::*>;
+constexpr std::array FlagSettings{
+    FlagSetting{QuickBattleStartKey, &UserSettings::quickBattleStart},
+    FlagSetting{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
+    FlagSetting{LauncherAutoStartKey, &UserSettings::launcherAutoStart},
+    FlagSetting{LowPowerKey, &UserSettings::lowPower},
+    FlagSetting{LauncherDownloadOnNoticeKey, &UserSettings::launcherDownloadOnNotice},
+    FlagSetting{SkipEvolutionKey, &UserSettings::skipEvolution},
+    FlagSetting{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
+    FlagSetting{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
+    FlagSetting{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
+    FlagSetting{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
+    FlagSetting{GenerousTalkKey, &UserSettings::generousTalk},
+    FlagSetting{ExtraToiletsKey, &UserSettings::extraToilets},
+    FlagSetting{PoopCleanupKey, &UserSettings::poopCleanup},
+    FlagSetting{AngemonEventZoneKey, &UserSettings::angemonEventZone},
+    FlagSetting{WhamonInWaterKey, &UserSettings::whamonInWater},
+    FlagSetting{BoostedTechniquesKey, &UserSettings::boostedTechniques},
+    FlagSetting{CoopOpenToJoinKey, &UserSettings::coopOpenToJoin},
+};
+using NumberSetting = std::pair<std::string_view, std::optional<int> UserSettings::*>;
+constexpr std::array NumberSettings{
+    NumberSetting{FpsLimitKey, &UserSettings::fpsLimit},
+    NumberSetting{RefreshRateKey, &UserSettings::refreshRate},
+    NumberSetting{TouchScaleKey, &UserSettings::touchScale},
+    NumberSetting{TouchOpacityKey, &UserSettings::touchOpacity},
+};
 
 } // namespace
 
@@ -273,6 +312,11 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     if (const core::YamlNode* sessions = tree->find(GymSessionsKey)) {
       settings.gymSessions = reader.integer<int>(*sessions);
     }
+    for (const auto& [key, number] : NumberSettings) {
+      if (const core::YamlNode* value = tree->find(key)) {
+        settings.*number = reader.integer<int>(*value);
+      }
+    }
     if (const core::YamlNode* name = tree->find(OnlineNameKey)) {
       settings.onlineName = reader.text(*name);
     }
@@ -288,21 +332,7 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     if (const core::YamlNode* losses = tree->find(OnlineLossesKey)) {
       settings.onlineLosses = reader.integer<int>(*losses);
     }
-    for (const auto& [key, flag] :
-         {std::pair{QuickBattleStartKey, &UserSettings::quickBattleStart},
-          std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
-          std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
-          std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
-          std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
-          std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
-          std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
-          std::pair{GenerousTalkKey, &UserSettings::generousTalk},
-          std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
-          std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
-          std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
-          std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
-          std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},
-          std::pair{CoopOpenToJoinKey, &UserSettings::coopOpenToJoin}}) {
+    for (const auto& [key, flag] : FlagSettings) {
       if (const core::YamlNode* value = tree->find(key)) {
         settings.*flag = reader.boolean(*value);
       }
@@ -535,6 +565,11 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     root.set(std::string{GymSessionsKey},
              core::YamlNode::scalar(std::to_string(*settings.gymSessions)));
   }
+  for (const auto& [key, number] : NumberSettings) {
+    if (const std::optional<int>& value = settings.*number; value) {
+      root.set(std::string{key}, core::YamlNode::scalar(std::to_string(*value)));
+    }
+  }
   if (settings.onlineName) {
     root.set(std::string{OnlineNameKey}, core::YamlNode::scalar(*settings.onlineName));
   }
@@ -552,21 +587,7 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     root.set(std::string{OnlineLossesKey},
              core::YamlNode::scalar(std::to_string(*settings.onlineLosses)));
   }
-  for (const auto& [key, flag] :
-       {std::pair{QuickBattleStartKey, &UserSettings::quickBattleStart},
-        std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
-        std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
-        std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
-        std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
-        std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
-        std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
-        std::pair{GenerousTalkKey, &UserSettings::generousTalk},
-        std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
-        std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
-        std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
-        std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
-        std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},
-        std::pair{CoopOpenToJoinKey, &UserSettings::coopOpenToJoin}}) {
+  for (const auto& [key, flag] : FlagSettings) {
     if (const std::optional<bool>& value = settings.*flag; value) {
       root.set(std::string{key}, core::YamlNode::scalar(*value ? "true" : "false"));
     }

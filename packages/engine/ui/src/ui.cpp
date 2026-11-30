@@ -42,17 +42,25 @@
 #include "rml_interfaces.hpp"
 #include "scripting.hpp"
 #include "skin_styler.hpp"
+#include "split_layout/split_layout.hpp"
 #include "text_fit.hpp"
+#include "touch_scroll/rml_touch_scroll.hpp"
+#include "ui_selectors.hpp"
 
 namespace dwe::ui {
 namespace {
 
 constexpr std::string_view ContextName = "dwe";
 
-// The window height the UI is designed at: one dp is one pixel there. The width bound keeps narrow
-// windows (4:3 and narrower) from cutting the menus.
+// The window the UI is designed at: 960 x 720, where one dp is one pixel (the original's 4:3
+// picture fills that width). A window narrower than 4:3 (a phone held upright) would cut the menus
+// at that width: below 4:3 the design widens, smoothly, up to 1280 dp at 1:1 and narrower, so the
+// menus scale to the width and have more rows, which the backgrounds fill. 4:3 and wider keep
+// the 960 x 720 design.
 constexpr float DesignHeight = 720.0F;
 constexpr float DesignWidth = 960.0F;
+constexpr float NarrowestDesignWidth = 1280.0F;
+constexpr float FullDesignAspect = DesignWidth / DesignHeight;
 constexpr float MinDpRatio = 0.5F;
 constexpr float MaxDpRatio = 8.0F;
 
@@ -81,9 +89,14 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 }
 
 float dpRatioFor(int width, int height, float scale) {
+  const float aspect = static_cast<float>(width) / static_cast<float>(std::max(height, 1));
+  // 1 from 4:3 up; down to DesignWidth / NarrowestDesignWidth at 1:1 and narrower.
+  const float narrow = DesignWidth / NarrowestDesignWidth;
+  const float fullness = std::clamp(
+      narrow + ((aspect - 1.0F) * (1.0F - narrow) / (FullDesignAspect - 1.0F)), narrow, 1.0F);
   const float fit =
       std::min(static_cast<float>(height) / DesignHeight, static_cast<float>(width) / DesignWidth);
-  return std::clamp(fit, MinDpRatio, MaxDpRatio) * scale;
+  return std::clamp(fit * fullness, MinDpRatio, MaxDpRatio) * scale;
 }
 
 // The player's scale option within the range Ui::setScale documents, or nothing for a value that is
@@ -205,6 +218,7 @@ struct Ui::Impl {
     // What the document and its skin's look were read from, and what they held, for hot reload.
     std::map<std::string, std::size_t> documentFiles;
     std::map<std::string, std::size_t> files;
+    std::optional<Placement> placement;
   };
 
   // A marker's elements and the values they show, so markers that did not move cost nothing.
@@ -290,10 +304,15 @@ struct Ui::Impl {
   bool menuShut = false;
   Navigation navigation;
   std::vector<NavCommand> pendingSteps;
+  bool directionsFree = false;
   bool capturedThisTick = false;
   // Whether the pointer position is the player's: false after a resize or a focus loss, until it
   // moves again.
   bool pointerKnown = true;
+
+  RmlTouchScroll touchScroll;
+  float pointerX = 0.0F;
+  float pointerY = 0.0F;
   // The entry under the pointer at its last move: the focus follows the pointer only onto another
   // entry.
   Rml::ObserverPtr<Rml::Element> pointerEntry;
@@ -569,6 +588,19 @@ struct Ui::Impl {
     return find(documentOf(name));
   }
 
+  SplitLayout splitLayout;
+
+  void applySplit() {
+    const int windowWidth = context->GetDimensions().x;
+    for (auto& [name, document] : documents) {
+      if (document.element == nullptr) {
+        continue;
+      }
+      const bool modal = std::ranges::find(modalStack, name) != modalStack.end();
+      splitLayout.apply(*document.element, name, modal, windowWidth, document.placement);
+    }
+  }
+
   Document* find(std::string_view name) {
     auto found = documents.find(name);
     return found == documents.end() ? nullptr : &found->second;
@@ -619,7 +651,8 @@ struct Ui::Impl {
                             .ownSheet = ownSheetOf(*document),
                             .path = path,
                             .documentFiles = std::move(read),
-                            .files = {}};
+                            .files = {},
+                            .placement = {}};
     applySkin(loadedDocument);
     return loadedDocument;
   }
@@ -870,6 +903,17 @@ struct Ui::Impl {
   // takes the focus back from the keyboard or the gamepad, and neither does the position a window
   // reports after a resize, which the player did not move.
   bool pointerMoved(const platform::MouseMoved& moved) {
+    pointerX = moved.x;
+    pointerY = moved.y;
+    const input::touch::DragStep step = touchScroll.move(moved.x, moved.y);
+    if (step == input::touch::DragStep::Started) {
+      // The finger left the entry it pressed: no click when it lets go.
+      context->ProcessMouseLeave();
+      pointerEntry = {};
+    }
+    if (step != input::touch::DragStep::None) {
+      return true;
+    }
     context->ProcessMouseMove(static_cast<int>(moved.x), static_cast<int>(moved.y), 0);
     Rml::Element* entry = entryUnderPointer();
     const bool entered = entry != pointerEntry.get();
@@ -895,6 +939,7 @@ struct Ui::Impl {
       }
     }
     capturedButtons.fill(false);
+    touchScroll.cancel();
     pointerKnown = false;
   }
 
@@ -908,6 +953,13 @@ struct Ui::Impl {
     }
     if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event)) {
       const auto slot = static_cast<std::size_t>(button->button);
+      if (button->button == platform::MouseButton::Left) {
+        if (button->down) {
+          touchScroll.press(*context, pointerX, pointerY);
+        } else {
+          touchScroll.release();
+        }
+      }
       if (!button->down) {
         if (auto index = mouseButtonIndex(button->button)) {
           rmlButtonsDown.at(static_cast<std::size_t>(*index)) = false;
@@ -934,6 +986,7 @@ struct Ui::Impl {
       return capturedButtons.at(slot);
     }
     if (const auto* wheel = std::get_if<platform::MouseWheelMoved>(&event)) {
+      touchScroll.stopFling();
       // RmlUi scrolls down for positive values; the platform reports turning the wheel away as
       // positive.
       context->ProcessMouseWheel(Rml::Vector2f{wheel->x, -wheel->y}, 0);
@@ -1010,6 +1063,7 @@ struct Ui::Impl {
   void tick(const input::InputState& state, double seconds) {
     input = &state;
     capturedThisTick = false;
+    touchScroll.tick(seconds);
     if (state.lastDevice() != device || state.lastGamepadFamily() != family) {
       device = state.lastDevice();
       family = state.lastGamepadFamily();
@@ -1017,6 +1071,13 @@ struct Ui::Impl {
     }
     std::vector<NavCommand> steps = std::exchange(pendingSteps, {});
     navigation.tick(state, seconds, steps);
+    if (directionsFree) {
+      // The stick walks the partner (the menu is touched): the directions are not the menu's.
+      std::erase_if(steps, [](NavCommand c) {
+        return c == NavCommand::Up || c == NavCommand::Down || c == NavCommand::Left ||
+               c == NavCommand::Right;
+      });
+    }
     // Without a game menu to open (the title, a movie, a naming box), Start does what the
     // original's Start does there, the same as `menu`; in a game the app takes it to pause.
     if (menuDocument.empty() && state.wasPressed("pause") && !state.wasPressed("menu")) {
@@ -1799,6 +1860,44 @@ bool Ui::capturesInput() const {
   return !impl_->modalStack.empty() || impl_->capturedThisTick;
 }
 
+std::vector<std::string> Ui::promptActions() const {
+  const Impl::Document* modal =
+      impl_->modalStack.empty() ? nullptr : impl_->find(impl_->modalStack.back());
+  std::vector<std::string> actions;
+  if (modal == nullptr || !modal->element->IsVisible()) {
+    return actions;
+  }
+  Rml::ElementList found;
+  modal->element->QuerySelectorAll(found, "[" + Rml::String{PromptActionAttribute} + "]");
+  for (Rml::Element* element : found) {
+    if (!element->IsVisible(true)) {
+      continue;
+    }
+    auto action = element->GetAttribute<Rml::String>(Rml::String{PromptActionAttribute}, "");
+    if (!action.empty() && std::ranges::find(actions, action) == actions.end()) {
+      actions.push_back(std::move(action));
+    }
+  }
+  return actions;
+}
+
+std::optional<Ui::Area> Ui::editingField() const {
+  Rml::ElementList found;
+  impl_->context->GetRootElement()->QuerySelectorAll(found, Rml::String{EditingFieldSelector});
+  for (Rml::Element* element : found) {
+    if (!element->IsVisible(true)) {
+      continue;
+    }
+    const Rml::Vector2f origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+    const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+    return Area{.x = static_cast<int>(origin.x),
+                .y = static_cast<int>(origin.y),
+                .width = static_cast<int>(size.x),
+                .height = static_cast<int>(size.y)};
+  }
+  return std::nullopt;
+}
+
 bool Ui::hasModal() const {
   return !impl_->modalStack.empty();
 }
@@ -1869,8 +1968,25 @@ void Ui::setMinimapMarkers(const MinimapMarker& player, const std::optional<Mini
   impl_->placeMarkers(player, partner, enemies, items);
 }
 
+void Ui::setSplit(const ScreenSplit& split) {
+  impl_->splitLayout.setSplit(split);
+}
+
+void Ui::setPanelHome(std::string_view name) {
+  impl_->splitLayout.setPanelHome(name);
+}
+
+void Ui::setTouchFan(bool open) {
+  impl_->splitLayout.setTouchFan(open);
+}
+
+void Ui::setDirectionsFree(bool free) {
+  impl_->directionsFree = free;
+}
+
 void Ui::update() {
   impl_->warmOne();
+  impl_->applySplit();
   impl_->context->Update();
   impl_->render.beginFrame();
   impl_->context->Render();

@@ -21,6 +21,8 @@ inline constexpr std::string_view InstalledContentFolderName = "content";
 // Where an extraction writes before its packs move into the installed content folder, so a stopped
 // one never leaves half a pack where the game mounts it.
 inline constexpr std::string_view PartialContentFolderName = "content.partial";
+// The folder of the user's data where stagePickedImage copies a picked image.
+inline constexpr std::string_view StagedImagesFolderName = "disc-import";
 // The base pack's folder in a content folder, as dwx extract writes it (a developer's content).
 inline constexpr std::string_view BasePackFolderName = "base";
 // The base pack's archive in a content folder, as an install leaves it: dwx cook-pak cooks the
@@ -57,39 +59,6 @@ core::Result<void> writeInstallRecord(const std::filesystem::path& content,
 [[nodiscard]] std::filesystem::path
 defaultContentFolder(const std::optional<std::filesystem::path>& userData);
 
-// Where the team's packs (content/packs: the game pack and the translations) are looked for, in
-// order: packs/ next to the executable's folder (a package: bin/dwe-game and packs/),
-// Resources/packs/ next to it (a macOS application bundle: Contents/MacOS/dwe-game and
-// Contents/Resources/packs/), then the source tree's in a development build (a package build names
-// no folder of the build machine).
-[[nodiscard]] std::vector<std::filesystem::path>
-teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
-
-// The first candidate that has a game pack; else the last candidate (./packs when there is none).
-// A package ships the team's packs cooked into .pak archives (scripts/package/cook_team_packs.sh)
-// and a package build looks only for those; a development build takes a folder or an archive.
-[[nodiscard]] std::filesystem::path teamPacksFolder();
-
-// Whether a folder holds the team's game pack, as teamPacksFolder looks for it.
-[[nodiscard]] bool hasTeamGamePack(const std::filesystem::path& folder);
-
-// Reads a file of one of the team's packs in a folder of them (teamPacksFolder()): pack is its
-// folder or archive name and path is relative to the pack's root. From the pack's folder if there
-// is one and a development build takes it, else from the pack's .pak archive.
-[[nodiscard]] core::Result<std::vector<std::byte>>
-readTeamPackFile(const std::filesystem::path& packs, std::string_view pack, std::string_view path);
-
-// Lists the files of one of the team's packs under a folder of it (relative to the pack's root),
-// as readTeamPackFile finds the pack: paths relative to that folder, with '/' between folders, in
-// no particular order.
-[[nodiscard]] core::Result<std::vector<std::string>>
-listTeamPackFiles(const std::filesystem::path& packs, std::string_view pack,
-                  std::string_view folder);
-
-// The files a CUE sheet names (FILE "<name>" ...) that are not next to it. Nothing for an image
-// that is not a CUE sheet or cannot be read: dwx says what is wrong with those.
-[[nodiscard]] std::vector<std::string> missingCueFiles(const std::filesystem::path& image);
-
 // A line of dwx extract --progress: "progress <percent> <step>".
 struct ExtractProgressLine {
   int percent = 0;
@@ -112,6 +81,8 @@ enum class InstallProblem : std::uint8_t {
   ExtractFailed,
   // dwx is not next to the game, or there is no user data folder.
   NoTool,
+  // A CUE sheet was picked where only one file can be read: the player must pick its .bin.
+  CueNeedsBin,
 };
 
 // Installs the player's disc into the installed content folder: dwx identify, then dwx extract

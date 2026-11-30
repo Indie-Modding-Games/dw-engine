@@ -1,0 +1,17 @@
+#pragma once
+
+#include "activity_method.hpp"
+
+// The methods of DweActivity.java the game calls (docs/architecture/android.md).
+namespace dwe::app::android::activity_methods {
+
+inline constexpr ActivityMethod Tick{.name = "tick", .signature = "()V"};
+inline constexpr ActivityMethod FoldAngle{.name = "foldAngle", .signature = "()F"};
+inline constexpr ActivityMethod ShakeCount{.name = "shakeCount", .signature = "()I"};
+inline constexpr ActivityMethod BatteryState{.name = "batteryState", .signature = "()I"};
+inline constexpr ActivityMethod SetPreferredRefreshRate{
+    .name = "setPreferredRefreshRate", .signature = "(Ljava/lang/String;)Ljava/lang/String;"};
+inline constexpr ActivityMethod RestartToLauncher{.name = "restartToLauncher",
+                                                  .signature = "()Ljava/lang/String;"};
+
+} // namespace dwe::app::android::activity_methods

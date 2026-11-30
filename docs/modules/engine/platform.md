@@ -10,6 +10,18 @@ of the calling program) and says where the running executable is (`executableFol
 on the system (`executableFileName`). They do not need a `Platform`. The game uses it to ask `dwx` for the disc
 image of the development assets.
 
+`ChildProcess` reads a program's standard output and error together, a line at a time, without waiting, and ends
+and waits for the program when it goes. The system part is a `ProcessBackend` (`src/process/`): SDL's processes on
+the desktop systems (`process_sdl.cpp`) and `posix_spawn` with a pipe on Android (`posix/process_posix.cpp`), where SDL
+has no process support; the module's CMake list builds one of them. A program ended by a signal leaves 128 plus the
+signal's number, and one whose status cannot be read leaves -1, never a success.
+
+Android has no executable of its own: `executableFolder` is the native library folder (found with `dladdr`), the only
+place an app may run a program from, so the programs it ships are named as libraries (`packagedProgramFileName`:
+`lib<name>.so`). `androidFilesFolder` (`app_folders.hpp`) is the app's internal storage, where the APK's activity
+copies the team's packs. `copyToFile` (`file_copy.hpp`) copies a path, or on Android the `content://` address the
+file picker gives, through SDL's streams. That glue lives in `src/android/`, and the desktop's in `src/desktop/`.
+
 On Windows, each program of the project (and each test executable) has embedded the manifest
 `tooling/cmake/windows/utf8.manifest` (`dwe_use_utf8` in `tooling/cmake/DweModule.cmake`), which asks for UTF-8 as the code page.
 This way `argv`, paths made of `std::string` and the CRT's file functions work in UTF-8 as on Linux, and a

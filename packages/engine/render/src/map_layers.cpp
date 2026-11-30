@@ -49,7 +49,8 @@ void MapDepthLayers::sortDrawOrder() {
   // Far to near. In one ordering-table entry the original draws the instance added last first
   // (AddPrim prepends).
   drawOrder_.resize(instances_.size());
-  std::ranges::iota(drawOrder_, std::size_t{0});
+  // NOLINTNEXTLINE(modernize-use-ranges): NDK r29's libc++ has no std::ranges::iota.
+  std::iota(drawOrder_.begin(), drawOrder_.end(), std::size_t{0});
   std::ranges::sort(drawOrder_, [this](std::size_t lhs, std::size_t rhs) {
     if (instances_[lhs].orderValue != instances_[rhs].orderValue) {
       return instances_[lhs].orderValue > instances_[rhs].orderValue;

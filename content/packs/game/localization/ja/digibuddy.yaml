@@ -1,0 +1,8 @@
+# The DS panel's home (ui/digibuddy): its entries. Care and the menu reuse pause_menu.* and hud.menu.
+partner: "パートナー"
+bag: "バッグ"
+city: "繁栄"
+evolution: "進化"
+guides: "攻略"
+soon: "近日"
+settings: "Settings"

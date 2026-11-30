@@ -195,19 +195,27 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   fitScreenTargets(extent);
 
   rhi::CommandList commands{begun->commands, *bindless_};
-  const rhi::Extent sceneExtent = sceneTargetExtent(extent, frame.sceneScale);
+  const rhi::Extent gameExtent =
+      frame.region ? rhi::Extent{.width = std::min(frame.region->width, extent.width),
+                                 .height = std::min(frame.region->height, extent.height)}
+                   : extent;
+  const rhi::Extent sceneExtent = sceneTargetExtent(gameExtent, frame.sceneScale);
   Drawer* post = frame.post;
-  if (post == nullptr && sceneExtent != extent) {
+  if (post == nullptr && sceneExtent != gameExtent) {
     post = stretchDrawer();
   }
   const rhi::Extent drawnExtent = post != nullptr ? sceneExtent : extent;
-  PrepareContext scenePrepare{upload_, drawnExtent};
+  PrepareContext scenePrepare{upload_, post != nullptr ? sceneExtent : gameExtent};
   for (Drawer* drawer : frame.scene) {
     drawer->prepare(scenePrepare);
   }
-  PrepareContext prepare{upload_, extent};
+  PrepareContext prepare{upload_, gameExtent};
   for (Drawer* drawer : frame.ui) {
     drawer->prepare(prepare);
+  }
+  PrepareContext screenPrepare{upload_, extent};
+  for (Drawer* drawer : frame.screen) {
+    drawer->prepare(screenPrepare);
   }
   if (post != nullptr) {
     post->prepare(prepare);
@@ -223,6 +231,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
       drawer->prepare(targetPrepare);
   }
   applyPendingWrites(commands);
+  recording_ = true;
 
   for (const TextureScene& scene : frame.textureScenes) {
     drawTextureScene(commands, scene);
@@ -232,11 +241,12 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   // pass's texture) at the end of its pass.
   const bool multisampled = multisampling_ && multisampledTargets(drawnExtent);
   const rhi::Image* depth = multisampled ? &*msaaDepth_ : depthTarget(drawnExtent);
-  const rhi::Viewport viewport = fullViewport(extent);
-  const rhi::Rect scissor{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
+  const rhi::Viewport viewport = fullViewport(gameExtent);
+  const rhi::Rect scissor = fullRect(gameExtent);
   const rhi::Viewport sceneViewport = fullViewport(drawnExtent);
-  const rhi::Rect sceneScissor{
-      .x = 0, .y = 0, .width = drawnExtent.width, .height = drawnExtent.height};
+  const rhi::Rect sceneScissor = fullRect(drawnExtent);
+  const rhi::Viewport screenViewport = fullViewport(extent);
+  const rhi::Rect screenScissor = fullRect(extent);
 
   // With a post drawer the scene goes into a texture, which the post pass draws into the window.
   const rhi::Image* sceneColor =
@@ -262,7 +272,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   // UI.
   if (depth != nullptr) {
     const bool scaled = sceneColor != nullptr;
-    DrawContext context{commands, upload_, Pass::Scene, scaled ? drawnExtent : extent};
+    DrawContext context{commands, upload_, Pass::Scene, scaled ? drawnExtent : gameExtent};
     for (Drawer* drawer : frame.scene) {
       commands.setViewport(scaled ? sceneViewport : viewport);
       commands.setScissor(scaled ? sceneScissor : scissor);
@@ -275,7 +285,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
     commands.finishSampledTarget(*sceneColor);
     commands.beginRendering(
         {.extent = extent, .color = {.view = begun->view, .clear = frame.clearColor}, .depth = {}});
-    DrawContext context{commands, upload_, Pass::Post, extent, *sceneColor_, drawnExtent};
+    DrawContext context{commands, upload_, Pass::Post, gameExtent, *sceneColor_, drawnExtent};
     commands.setViewport(viewport);
     commands.setScissor(scissor);
     post->draw(context);
@@ -285,11 +295,17 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   commands.colorPassBarrier();
   commands.beginRendering(
       {.extent = extent, .color = {.view = begun->view, .clear = std::nullopt}, .depth = {}});
-  DrawContext context{commands, upload_, Pass::Ui, extent};
+  DrawContext context{commands, upload_, Pass::Ui, gameExtent};
   for (Drawer* drawer : frame.ui) {
     commands.setViewport(viewport);
     commands.setScissor(scissor);
     drawer->draw(context);
+  }
+  DrawContext screenContext{commands, upload_, Pass::Ui, extent};
+  for (Drawer* drawer : frame.screen) {
+    commands.setViewport(screenViewport);
+    commands.setScissor(screenScissor);
+    drawer->draw(screenContext);
   }
   if (frame.overlay) {
     frame.overlay(*begun);
@@ -302,6 +318,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   }
   upload_.endFrame();
   device_->endFrame(*begun);
+  recording_ = false;
   if (capture) {
     auto done = std::exchange(captureDone_, nullptr);
     if (*capture) {
@@ -336,7 +353,12 @@ core::Result<TextureId> Renderer::createTexture(rhi::Extent extent,
 
 core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
                                                std::span<const std::byte> pixels, bool mipmapped) {
-  const rhi::Rect whole{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
+  // Queued while recording, it would be sampled before its initialization
+  // (docs/modules/engine/render.md).
+  if (recording_) {
+    return createTexture(extent, pixels, mipmapped);
+  }
+  const rhi::Rect whole = fullRect(extent);
   if (!pixels.empty()) {
     if (auto valid = rhi::checkImageWrite(extent, rhi::Format::Rgba8Unorm, whole, pixels.size());
         !valid) {
@@ -481,7 +503,7 @@ void Renderer::drawTextureScene(rhi::CommandList& commands, const TextureScene& 
   DrawContext context{commands, upload_, Pass::Scene, size};
   for (Drawer* drawer : scene.drawers) {
     commands.setViewport(fullViewport(size));
-    commands.setScissor({.x = 0, .y = 0, .width = size.width, .height = size.height});
+    commands.setScissor(fullRect(size));
     drawer->draw(context);
   }
   commands.endRendering();

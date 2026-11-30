@@ -129,6 +129,20 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   it enters another entry; a still pointer (or one trembling over the same entry) does not take focus away from
   the keyboard or gamepad, nor does the position the window reports after a resize or when regaining focus, which
   the player did not move. Right click goes back, like `cancel`.
+- **Touch drag scrolling:** a touch reaches the UI as the pointer's left button, and RmlUi scrolls only with the wheel and
+  the bar, so `Ui` scrolls by itself. On the press it looks for the nearest ancestor of the element under the finger with
+  `overflow-y: auto|scroll` and something to scroll (never under a scrollbar, slider, `input`, `select` or `textarea`,
+  which drag for themselves). A vertical move past 10dp (and more vertical than horizontal) starts the drag: the list
+  follows the finger, the pointer leaves the pressed entry (so letting go is no click) and RmlUi no longer sees the moves.
+  A touch that does not pass 10dp is a click as before. A release within 80 ms of the last move keeps the speed
+  (at least 300 px/s, at most 8000) and the list goes on in `Ui::tick`, slowing by `e^(-4.5 t)` until it stops or reaches
+  an end; a wheel turn or a new press stops it. A mouse's left-button drag over a list scrolls it the same way. The
+  physics is `FlingScroller` from [input_touch](../modules/engine/input_touch.md#scrolling-with-a-fling), shared with
+  the first start's screen; `RmlTouchScroll` (`ui/src/touch_scroll/`) adapts the list to it, with the numbers above in
+  `RmlFlingTuning`.
+- **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
+  `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
+  asks of a pad. The game feeds it to the touch controls (docs/architecture/controls.md, «Touch buttons over a menu»).
 - **Window focus loss** (`FocusLost`): mouse buttons pressed over the UI are released without
   clicking, because the window will not see when they are really released.
 - **Keyboard and gamepad:** keys are not read, but `InputState`'s actions: `move_up/down/left/right` (keys, D-pad
@@ -141,7 +155,9 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   family (`Enter`/`Ctrl`, `A`/`B`, `Cross`/`Circle`, `B`/`A` on Nintendo). The engine only names the control
   (`key:enter`, `mouse:left`, `gamepad:south`, `gamepad:left_stick`); the text comes from the game's language `prompt` table
   (`localization/<language>/prompt.yaml`): `prompt.key.enter`, `prompt.gamepad.south`, and
-  `prompt.family.<family>.<button>` for the buttons each family names its own way. Letters, digits and
+  `prompt.family.<family>.<button>` for the buttons each family names its own way (`touch` is the touch menu's family:
+  `prompt.family.touch.<button>`). A button without text in its family falls back to `prompt.family.generic.<button>`, and
+  with none at all to the button's name in words (`left paddle`): a raw id such as `gamepad:back` is never shown. Letters, digits and
   F1–F12 without an entry are shown as they are. When the device changes, visible documents receive `on_device`;
   when the language changes, `on_language`. The key that is shown is the action's first one: confirm is Space
   (also Enter).
@@ -177,7 +193,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
 ## Scale
 
 The context measures the window in pixels. RCSS measures are in `dp`; a dp is one pixel at 720 lines, and the
-ratio is `min(height/720, width/960)` (between 0.5 and 8) times the scale the player chooses (`setScale`), which is
+ratio is `min(height/720, width/960)` (between 0.5 and 8; a window narrower than 4:3, a phone held upright, shrinks it smoothly down to three quarters at 1:1 and narrower, so the menus keep their rows) times the scale the player chooses (`setScale`), which is
 limited to `[Ui::MinScale, Ui::MaxScale]` = [0.5, 3]; a value that is not a number is ignored. On a high-density
 screen the window has more pixels and the ratio grows with them: the HUD and menus take up the same space.
 
@@ -200,6 +216,39 @@ below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `in_ga
 (options over the title and in game at 1680 × 1050 at 115% and at 1920 × 1080 and 1280 × 720 at 130%). The
 text check (`overflowingTexts`) does not count the boxes of rows that the list has scrolled out of its
 box: they are not drawn.
+
+A document links `common/screen_fit.lua` and calls `screen_fit.apply(document, box, scale)` each time it writes the
+box's transform and from its `on_tick` (the window and the scale can change while the box is up; `scale` is the box's
+own, an opening box's growth). A page whose boxes sit beside its main box calls
+`screen_fit.apply_around(document, element, left, top, width, height)`: that rectangle in dp decides the fit and the
+transform goes on the element that holds them all, round the rectangle's centre. `screen_fit.clear(element)` takes a
+fit off. The transform scales round the box's centre and moves the centre just enough to clear the margins; it is
+written only when it changes.
+
+In the DS format's lower screen (`data-panel`, `screen_fit.in_panel`) a document is drawn as large as the screen holds
+(up to 8×), not only shrunk to fit, and grows to cover at least the panel home's grid (`ui/digibuddy`): half the
+window's width and nine tenths of its height, so it follows any screen. The panel home and its settings page
+(`ui/ds_settings`) are a grid of touch cells whose pictures are one class per file of `ui/touch`
+(`touch-icon-<name>`, in `digibuddy/structure.rcss`); a skin's `skin.yaml` gives the home its pause-menu style, so
+the entries that also carry a `menu-*` class wear that skin's icons. `common/touch_input.lua` says whether the touch
+controls are the device in use (`touch_input.active()`) and names the layout class (`touch`) the menus put on.
+
+### The DS format
+
+A foldable half open plays like a DS ([input_touch](../modules/engine/input_touch.md#the-ds-format)). Each frame the
+game's `DsPanel` (`apps/game/src/ds_panel/`) measures the layout at the hinge's angle and passes the halves to
+`Ui::setSplit` (`ScreenSplit`: the game's height, the panel's top and height). `SplitLayout`
+(`packages/engine/ui/src/split_layout/`) then places each document on the next `update()`: the menus (the modal
+documents) and the panel's home (`Ui::setPanelHome`, the DigiBuddy grid) fill the lower half, every other screen the
+upper one, both the window's width. A `Placement` is kept per document, so only a change touches its properties; a
+document is moved by its `top`, `left`, `width` and `height` (RmlUi repositions a document when those change, not its
+margins). Outside the DS format the properties are removed and every screen fills the window again.
+
+Every document carries three flags for the skins and scripts: `data-ds` while the DS format is on (the HUD hides its
+menu button, which the panel already has), `data-fan` while the touch fan is open (the HUD shows the date) and
+`data-panel` while it is placed in the panel (`screen_fit.lua` draws it as large as the panel holds). While the panel
+is shown with the touch buttons the directions are not the menus' (`Ui::setDirectionsFree`): the stick keeps walking
+the partner under a menu, and `DsPanel` shows the DigiBuddy home when no menu is open.
 
 ## Minimap
 
@@ -822,6 +871,23 @@ The original-look skin inherits the modern one's sheets (`extends: modern`), so 
 `#panel` of each document that shares this panel (`ui/skins/original/skin.yaml`), and the modern skin's own rules are
 written as `#panel:not(.skin-original) …`. That way the original-look skin keeps drawing its boxes pixel-exact without having to
 undo each modern rule; a new screen that uses `#panel` needs that class in the original-look skin.
+
+### The options page for a finger (touch layout)
+
+With the touch menu's family (`ui.device() == "gamepad"` and `ui.gamepad_family() == "touch"`) and outside the DS format's
+lower screen (`data-panel`, which `screen_fit.lua` sizes), `pause_menu/logic.lua` (`touch_options_layout`, called by
+`refresh_option_hints` on opening and on each device change) puts the class `touch` on the options page's `#panel`. The
+rules for it live once, in `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`, two ids so they beat the
+four skins' sizes; the skins keep colours, frames and fonts). With a pad or the keyboard the page does not change.
+
+- Panel centred in 60 % of the width (96 % under 1000dp wide, a phone upright or a folded one), 12dp from the top.
+- Tabs inside the panel's flow, 56dp high, sharing the width. The tab keys (`.tab-key`) and the foot's key hints
+  (`#options-hints`, with the raw shoulder names) are hidden: a touch menu has no keys to name.
+- Rows 52dp high; the list and tab arrows are 56x52dp targets on both sides of the value; a switch flips by
+  touching its row. Quick actions (Save, Title, Quit), Reset and Back, and the reset question's buttons are at least 48dp
+  (52dp in the foot).
+- The list scrolls (`overflow-y: auto`) with a 24dp scrollbar and a 48dp thumb: with the wheel, the bar's drag and a finger's drag over the rows (see «Touch drag scrolling» in «Input»); moving the focus also scrolls the list to it.
+- Under 1000dp wide a number loses its bar and keeps its digits and arrows.
 
 ### The Pixel art skin (id `pixel`)
 

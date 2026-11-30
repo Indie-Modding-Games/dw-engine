@@ -34,6 +34,8 @@ void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector, bool compati
   features12.separateDepthStencilLayouts = VK_TRUE;
   VkPhysicalDeviceFeatures features{};
   features.samplerAnisotropy = VK_TRUE;
+  // The shaders hold buffer device addresses as uint64_t (skinned_model.slang, scene_grade.slang).
+  features.shaderInt64 = VK_TRUE;
 
   if (compatibleMode) {
     // Dynamic rendering and synchronization2 asked as their extensions' features, on a Vulkan 1.2

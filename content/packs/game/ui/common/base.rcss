@@ -96,6 +96,30 @@ button {
 .family-positions.face-east .glyph-art { decorator: image(/glyph/modern/@east); }
 .family-positions.face-west .glyph-art { decorator: image(/glyph/modern/@west); }
 .family-positions.face-north .glyph-art { decorator: image(/glyph/modern/@north); }
+/* The touch controls' own button pictures. */
+.family-touch.face-south .glyph-art { decorator: image(/ui/touch/icon_accept.png); }
+.family-touch.face-east .glyph-art { decorator: image(/ui/touch/icon_back.png); }
+.family-touch.face-north .glyph-art { decorator: image(/ui/touch/icon_player.png); }
+
+/* The DS panel's tabs are touched: no L1/R1 hints. */
+[data-panel] .tab-key { display: none; }
+
+/* The DS format's lower screen holds the menu: no HUD menu button. */
+[data-ds] #menu-button { display: none; }
+
+/* The touch digivice fan shows the date at the top. */
+#fan-date { display: none; }
+[data-fan] #fan-date {
+	display: block;
+	position: absolute;
+	top: 14%;
+	left: 0;
+	right: 0;
+	text-align: center;
+	font-size: 44dp;
+	color: #ffe45c;
+	font-effect: shadow(2dp 2dp #000);
+}
 
 /* The partner page's lifetime when little is left (the evolution_timer_info option). */
 #scrim #status-timers #status-lifetime-value.life-short {

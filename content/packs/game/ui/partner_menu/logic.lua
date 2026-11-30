@@ -17,6 +17,9 @@ local max_conditions = 7
 local option_names = { "use", "move", "sort", "drop" }
 local sort_orders = 3
 local bits_label_key = "common.bits"
+local context_setting = "partner_menu.context"
+local battle_context = "battle"
+local shortcut_context = "shortcut"
 
 local function original_label(block, slot)
   return t(string.format("main.%s.%04d", block, slot))
@@ -93,7 +96,7 @@ end
 -- item to the partner once the boxes have closed (inventory.c: tickInventoryUI,
 -- startThrowingItem). What a battle can use is the game's (the slots' usable and discardable).
 local function in_battle()
-  return ui.setting("partner_menu.context") == "battle"
+  return ui.setting(context_setting) == battle_context
 end
 
 -- The skin's layout of this menu (skin.yaml layout: partner_menu: menu): "original" lays it out as
@@ -1038,7 +1041,11 @@ end
 function close_menu(document, after)
   local function leave()
     ui.hide(document_name)
-    if (original_menu() or compact_menu()) and not in_battle() then
+    if
+      (original_menu() or compact_menu())
+      and not in_battle()
+      and ui.setting(context_setting) ~= shortcut_context
+    then
       ui.show("pause_menu", true, { entry = opened_on })
     end
     if after ~= nil then

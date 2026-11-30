@@ -94,6 +94,11 @@ HUD normal no enseña nada de esto. En la carpeta:
 | `log.txt` | Las últimas 2000 líneas del log. Un fotograma lento escribe su línea, pero en una racha de ellos solo una por segundo, con cuántos se callaron y el peor (`slow_frame_log.hpp`), para que el resto del log quepa |
 | `route.yaml` | Una ruta de autotest que carga `save.yaml` (`load_save`) y espera en ese mapa |
 
+**En Android** la carpeta es `files/reports/` dentro de la app, fuera del alcance del jugador. En el launcher, Ajustes › General ›
+**Reportes de bug** dice cuántos reportes hay y la fecha del más reciente, y **Compartir el último reporte** lo comprime (una
+partida, una captura, el final del log, `state.yaml` y `route.yaml`) y abre el menú de compartir de Android, donde el jugador elige
+con qué aplicación enviarlo. No se envía nada por sí solo.
+
 Para reproducirlo, desde la raíz del repositorio:
 
 ```bash

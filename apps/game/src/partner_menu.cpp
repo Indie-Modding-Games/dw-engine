@@ -185,9 +185,18 @@ bool PartnerMenu::handle(const ui::UiCommand& command) {
   const auto* number = std::get_if<double>(&command.value);
   if (command.name == OpenPartnerMenuCommand) {
     const auto* page = std::get_if<std::string>(&command.value);
-    const bool items = page != nullptr && *page == "items";
-    desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{items ? "items" : "status"});
+    std::string_view name = page != nullptr ? std::string_view{*page} : std::string_view{};
+    const bool shortcut = name.starts_with(PartnerMenuShortcutPrefix);
+    if (shortcut) {
+      name.remove_prefix(PartnerMenuShortcutPrefix.size());
+    }
+    const std::string_view startPage =
+        name == PartnerMenuItemsPage ? PartnerMenuItemsPage : PartnerMenuStatusPage;
+    desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{startPage});
     open();
+    if (shortcut) {
+      desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});
+    }
   } else if (command.name == "partner_toggle_technique" && number != nullptr) {
     if (desc_.battle != nullptr && desc_.session->playing() && *number >= 0 && *number < 16 &&
         *number == static_cast<double>(static_cast<int>(*number))) {

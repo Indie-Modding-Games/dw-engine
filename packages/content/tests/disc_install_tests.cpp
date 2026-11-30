@@ -2,7 +2,12 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
+#include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
+#include <dwe/content/picked_image.hpp>
+#include <dwe/content/team_packs.hpp>
+#include <dwe/platform/app_folders.hpp>
+#include <dwe/platform/process.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
@@ -82,13 +87,15 @@ TEST_CASE("the team's packs are looked for next to a package's executable folder
       teamPacksCandidates(std::filesystem::path{"/Applications/dwe-game.app/Contents/MacOS"});
   REQUIRE(bundle.size() >= 2);
   CHECK(bundle[1] == "/Applications/dwe-game.app/Contents/Resources/packs");
+  // An Android app has one more: the app's files (platform::androidFilesFolder).
+  const std::size_t android = dwe::platform::androidFilesFolder() ? 1 : 0;
 #ifdef DWE_PACKAGE
   // A package build names no folder of the build machine.
-  CHECK(candidates.size() == 2);
-  CHECK(teamPacksCandidates(std::nullopt).empty());
+  CHECK(candidates.size() == 2 + android);
+  CHECK(teamPacksCandidates(std::nullopt).size() == android);
 #else
-  CHECK(candidates.size() == 3);
-  CHECK(teamPacksCandidates(std::nullopt).size() == 1);
+  CHECK(candidates.size() == 3 + android);
+  CHECK(teamPacksCandidates(std::nullopt).size() == 1 + android);
   // In the build tree no packs/ is next to the program's folder: the source tree's are used.
   CHECK(std::filesystem::is_directory(teamPacksFolder() / "game"));
 #endif
@@ -154,6 +161,15 @@ TEST_CASE("a CUE sheet's files that are not next to it are missing") {
         std::vector<std::string>{"Gone (Track 2).bin", "plain.bin"});
   // Only CUE sheets name other files.
   CHECK(missingCueFiles(temp.path() / "Here.bin").empty());
+}
+
+TEST_CASE("a picked image that is a path is handed to dwx as it is") {
+  const TempFolder temp;
+  const std::filesystem::path image = temp.path() / "disc.cue";
+  const auto staged = stagePickedImage(image, temp.path() / "work");
+  REQUIRE(staged);
+  CHECK(*staged == image);
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "work"));
 }
 
 TEST_CASE("dwx extract's progress lines give a percent and a step") {

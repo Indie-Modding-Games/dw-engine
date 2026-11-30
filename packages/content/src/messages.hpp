@@ -87,4 +87,11 @@ inline constexpr std::string_view ZipSameAsFolder =
 inline constexpr std::string_view ZipSameAsZip = "{} has its id {}, and it is used instead";
 inline constexpr std::string_view ZipShadowed = "content: left out the UI addon in {}";
 
+// A disc image picked on Android (disc_image/).
+inline constexpr std::string_view CueNeedsBin =
+    "a CUE sheet cannot be read from here: choose its .bin file";
+inline constexpr std::string_view CannotRenameStagedImage =
+    "cannot rename the copy of the image: {}";
+inline constexpr std::string_view CannotWriteFile = "cannot write {}";
+
 } // namespace dwe::content::messages

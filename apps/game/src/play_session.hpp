@@ -222,6 +222,9 @@ struct PlayContext {
   const game::modes::ModeCatalog* modes = nullptr;
   // Where HD scenery's upscaler keeps what it made; nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
+  // The run began at the Android launcher: the pause menu's quit asks to save and go back to it
+  // (game.cpp starts the app again there) instead of closing the app.
+  bool returnsToLauncher = false;
 };
 
 // The console's and the scripts' commands on the game being played (give_item, use_item, drop_item,
@@ -298,6 +301,8 @@ public:
   // Whether a click on the ground is a walk order now: the last tick gave the field the player's
   // walk and nothing held him (no script or textbox, care scene, map change or screen).
   [[nodiscard]] bool walksByPointer() const;
+  // The fishing holds the player (its rod is out or a notice is up).
+  [[nodiscard]] bool fishing() const { return fishingScreen_.active(); }
 
   // Takes the UI's commands for the game (the battle, free exploration, the partner's menu); false
   // for any other.
@@ -340,6 +345,9 @@ public:
   void pressItemKeeper(const input::InputState& input);
   // The partner menu's buttons the menus do not navigate with: `extra` opens the tech help.
   void pressPartnerMenu(const input::InputState& input);
+  // The DS format's panel holds the game's menus while the field runs on (the stick walks the
+  // partner).
+  void setPanelPlay(bool on) { panelPlay_ = on; }
   // Free exploration's chooser: `settings` (Escape, F10, the pad's Back) stays, as cancel does.
   void pressDestinationChoice(const input::InputState& input) const {
     freeExploration_.pressSettings(input.wasPressed("settings"));
@@ -404,6 +412,8 @@ public:
   // Whether the field ran on the last update: false while a menu, a talk, a fade or a battle stops
   // its game time, as the field HUD's panels hide (the co-op tag hides with them).
   [[nodiscard]] bool fieldRunning() const { return fieldRunning_; }
+  // Whether a training course runs: Cancel (the touch controls' Back) ends its session.
+  [[nodiscard]] bool training() const { return gymScreen_.active(); }
 
   // Whether the save indicator is on screen, so the app draws its figure this frame.
   [[nodiscard]] bool saveIndicatorShown() const {
@@ -763,6 +773,8 @@ private:
   // PlayStart::coop and PlayStart::coopGuest of the start that built this game.
   bool coopGame_ = false;
   bool coopGuest_ = false;
+  // The DS format's panel holds the menus while the field runs on (setPanelPlay).
+  bool panelPlay_ = false;
   // The map edits this tick's scripts made, for co-op to share (takeCoopWorld).
   std::vector<game::coop::WorldEdit> coopMapEdits_;
   std::vector<std::int32_t> npcsLeftBe_;

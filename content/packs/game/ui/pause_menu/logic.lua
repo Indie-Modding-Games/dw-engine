@@ -2099,7 +2099,16 @@ local function fit_option_hints(document)
   end)
 end
 
+local function touch_options_layout(document)
+  local touch = touch_input.active() and not screen_fit.in_panel(document)
+  document:get("panel"):set_class(touch_input.layout_class, touch)
+  return touch
+end
+
 local function refresh_option_hints(document)
+  if touch_options_layout(document) then
+    return
+  end
   document:get("tabs-previous-key"):set_prompt("tab_previous")
   document:get("tabs-next-key"):set_prompt("tab_next")
   document:get("hint-tab-previous"):set_prompt("tab_previous")
@@ -2554,6 +2563,9 @@ function on_tick(document, seconds)
   fit_text.tick()
   original_box.tick(document, seconds)
   panel_enter.tick(document)
+  if screen_fit.in_panel(document) then
+    screen_fit.apply(document, document:get("panel"), 1)
+  end
   chart_slide_tick(document, seconds)
   if chart_transition then
     chart_transition.elapsed = chart_transition.elapsed + seconds

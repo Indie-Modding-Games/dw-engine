@@ -10,8 +10,15 @@ paquetes que una partida.
 paquetes a `content/` al terminar, con un `install.yaml` (`InstallRecord`: versión del extractor e imagen) para leerla
 otra vez sin preguntar cuando cambia el extractor (`installIsOutdated`). Sin `--content`, `defaultContentFolder` usa
 un `./content` con paquete base o, si no hay, el instalado; `teamPacksFolder` busca los paquetes del equipo junto al
-ejecutable (`packs/`, o `Resources/packs/` en macOS) o, en un build de desarrollo, en el árbol de fuentes
-([beta en Linux](../../guides/beta-linux.md)).
+ejecutable (`packs/`, o `Resources/packs/` en macOS), en `files/packs/` de una app de Android (su actividad los copia
+ahí desde el APK) o, en un build de desarrollo, en el árbol de fuentes ([beta en Linux](../../guides/beta-linux.md)).
+
+En Android el selector de archivos da una dirección `content://`, que dwx no puede abrir: `stagePickedImage`
+(`picked_image.hpp`) la copia a `disc-import/` en la carpeta de datos del usuario (vaciada antes) y le da a dwx un
+`.iso`, o una hoja CUE escrita junto al `.bin` copiado (una imagen de sectores crudos de 2352 bytes). Una imagen cuyo
+tamaño son sectores enteros de 2048 bytes pero no de 2352 es un `.iso` se llame como se llame. Una hoja CUE no se puede
+seguir desde una dirección, así que se rechaza con `PickedImageProblem::CueNeedsBin`, que le pide al jugador el `.bin`.
+El código está en `src/disc_image/`, y el de los paquetes del equipo en `src/team_packs/`.
 
 Los paquetes del juego (la carpeta de contenido, `packs/` y los del equipo) tienen que montar todos y pedir una API de
 Lua que el motor tiene (`assets::checkPackApi`); si no, montar falla. Un mod que no puede montar (un `pack.yaml` roto,

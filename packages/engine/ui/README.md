@@ -3,7 +3,7 @@
 The game's UI: documents and styles read by asset id, their scripts and their skins.
 
 - Folder: `packages/engine/ui`; CMake targets: `dwe::ui` (`services` layer).
-- Depends on: `assets`, `core`, `input`, `platform`, `render`, `script`.
+- Depends on: `assets`, `core`, `input`, `input_touch`, `platform`, `render`, `script`.
 - Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
   `<dwe/...>`), `src/` and `tests/`.
 - Documentation: [modules/engine/ui](https://indie-modding-games.github.io/dw-engine/modules/engine/ui).

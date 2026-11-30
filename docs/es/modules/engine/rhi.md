@@ -85,3 +85,19 @@ on, GPU markers off`):
 
 Tras un `VK_ERROR_DEVICE_LOST` ya nada espera a la GPU (`Device::lost`): `beginFrame` no da fotograma, y `waitIdle` y
 las subidas vuelven al momento. El juego se cierra entonces sin guardar, con el código de salida 113.
+
+## Swapchain
+
+`Swapchain` (`src/swapchain/`) tiene la swapchain, sus vistas y un semáforo de render terminado por imagen. Cuando el
+driver no puede hacer una nueva a partir de la vieja (`VK_ERROR_NATIVE_WINDOW_IN_USE_KHR` de Android, que se repetiría
+en cada frame), suelta la vieja y hace una desde cero. Lo que un `VkResult` de acquire o present le pide al dispositivo
+(saltar el frame, rehacer la swapchain, rehacer la superficie, informar del fallo) es una tabla en
+`swapchain_results.cpp`, y en qué se diferencian los sistemas son datos en `swapchain_platform.hpp`:
+
+- Android responde `SUBOPTIMAL` a cada frame de una swapchain cuya pre-transformación no es la de la superficie (un
+  teléfono en horizontal), y rehacerla no cambia nada, así que solo el escritorio la rehace por eso.
+- Android le quita la superficie a la ventana mientras la app está en segundo plano: una swapchain que no se puede
+  hacer, o `VK_ERROR_SURFACE_LOST_KHR`, rehace la superficie en el frame siguiente; hasta entonces se saltan frames.
+- El renderer dibuja derecho y el compositor de Android gira la imagen, así que la swapchain tiene la
+  pre-transformación identidad (vk-bootstrap tomaría el giro de 90° de la superficie), y como la superficie da su
+  tamaño en la orientación del panel, las imágenes se rehacen al tamaño de la ventana cuando cabe.
