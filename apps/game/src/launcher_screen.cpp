@@ -166,6 +166,8 @@ NotificationStep notificationStep(bool allowed, bool refusedThisRun) {
                  : (refusedThisRun ? NotificationStep::OpenSettings : NotificationStep::Ask);
 }
 
-bool explainsNotifications(bool turningOn, bool allowed) { return turningOn && !allowed; }
+bool explainsNotifications(bool turningOn, bool allowed) {
+  return turningOn && !allowed;
+}
 
 } // namespace dwe::app

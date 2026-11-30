@@ -11,12 +11,14 @@ namespace dwe::app {
 
 namespace {
 constexpr float MinAngle = 30.0F;
-// The DS format is on while the hinge is at or under this angle, and off (the game fills the window) above it: no animation.
-// (Measured on the user's Pixel Fold: the sensor steps by 5°, the DS pose reads 145° and held as wide as it goes it reads 155°.)
+// The DS format is on while the hinge is at or under this angle, and off (the game fills the
+// window) above it: no animation. (Measured on the user's Pixel Fold: the sensor steps by 5°, the
+// DS pose reads 145° and held as wide as it goes it reads 155°.)
 constexpr float DsMaxAngle = 147.5F;
 // Heights come in steps, so the game's targets are not made again at every pixel of the animation.
 constexpr int Step = 16;
-// A cover screen is not split: the window must be this wide (in pixels) to be a foldable's big screen.
+// A cover screen is not split: the window must be this wide (in pixels) to be a foldable's big
+// screen.
 constexpr int MinWidth = 1400;
 // The hinge strip, as a share of the window's height.
 constexpr float HingeShare = 0.045F;
@@ -110,7 +112,9 @@ DsLayout dsLayout(int width, int height, float progress) {
   layout.progress = progress;
   const int hinge = std::max(8, static_cast<int>(static_cast<float>(height) * HingeShare));
   const int dsGame = (height - hinge) / 2;
-  const int game = std::min(height, static_cast<int>(static_cast<float>(height) + static_cast<float>(dsGame - height) * progress));
+  const int game =
+      std::min(height, static_cast<int>(static_cast<float>(height) +
+                                        static_cast<float>(dsGame - height) * progress));
   layout.gameHeight = std::min(height, ((game + Step / 2) / Step) * Step);
   layout.hingeHeight = static_cast<int>(static_cast<float>(hinge) * progress);
   layout.hingeTop = layout.gameHeight;

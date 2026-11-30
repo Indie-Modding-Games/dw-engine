@@ -16,12 +16,30 @@ namespace dwe::app {
 namespace {
 
 std::array<std::byte, 24> pngHeader(std::uint32_t width, std::uint32_t height) {
-  const std::array<unsigned char, 24> bytes{
-      0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 'I', 'H', 'D', 'R',
-      static_cast<unsigned char>(width >> 24U),  static_cast<unsigned char>(width >> 16U),
-      static_cast<unsigned char>(width >> 8U),   static_cast<unsigned char>(width),
-      static_cast<unsigned char>(height >> 24U), static_cast<unsigned char>(height >> 16U),
-      static_cast<unsigned char>(height >> 8U),  static_cast<unsigned char>(height)};
+  const std::array<unsigned char, 24> bytes{0x89,
+                                            'P',
+                                            'N',
+                                            'G',
+                                            0x0D,
+                                            0x0A,
+                                            0x1A,
+                                            0x0A,
+                                            0,
+                                            0,
+                                            0,
+                                            13,
+                                            'I',
+                                            'H',
+                                            'D',
+                                            'R',
+                                            static_cast<unsigned char>(width >> 24U),
+                                            static_cast<unsigned char>(width >> 16U),
+                                            static_cast<unsigned char>(width >> 8U),
+                                            static_cast<unsigned char>(width),
+                                            static_cast<unsigned char>(height >> 24U),
+                                            static_cast<unsigned char>(height >> 16U),
+                                            static_cast<unsigned char>(height >> 8U),
+                                            static_cast<unsigned char>(height)};
   std::array<std::byte, 24> out{};
   for (std::size_t i = 0; i < out.size(); ++i) {
     out.at(i) = static_cast<std::byte>(bytes.at(i));

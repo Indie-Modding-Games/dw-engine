@@ -117,7 +117,8 @@ inline constexpr std::string_view MenuArtLanguage = "en";
 // original's egg box does): the keys pressed in it cue no menu sound.
 inline constexpr std::string_view OwnSoundsAttribute = "own-sounds";
 
-// The attribute element:set_prompt leaves on an element: the action it shows (Ui::promptActions reads it).
+// The attribute element:set_prompt leaves on an element: the action it shows (Ui::promptActions
+// reads it).
 inline constexpr std::string_view PromptActionAttribute = "data-prompt-action";
 
 // Draws the UI's geometry. The headless UI (tests, tools) draws nothing; the game passes one built
@@ -251,9 +252,9 @@ public:
   // command: the game's own shortcuts (the options' Select on a pad) still answer then.
   [[nodiscard]] bool hasModal() const;
 
-  // The actions the button prompts (element:set_prompt) of the top modal document show now, in the document's order,
-  // each once: "confirm", "cancel", "tab_next"... The touch controls turn the ones only a pad could do into buttons.
-  // Empty without a modal document.
+  // The actions the button prompts (element:set_prompt) of the top modal document show now, in the
+  // document's order, each once: "confirm", "cancel", "tab_next"... The touch controls turn the
+  // ones only a pad could do into buttons. Empty without a modal document.
   [[nodiscard]] std::vector<std::string> promptActions() const;
 
   // A place in the window's pixels.
@@ -264,8 +265,9 @@ public:
     int height = 0;
     [[nodiscard]] bool operator==(const Area&) const = default;
   };
-  // The box of the text being typed in a menu: the first visible element with the class "editing" (the field a menu
-  // marks while the player writes in it). The game tells the system's keyboard, which keeps it clear of it.
+  // The box of the text being typed in a menu: the first visible element with the class "editing"
+  // (the field a menu marks while the player writes in it). The game tells the system's keyboard,
+  // which keeps it clear of it.
   [[nodiscard]] std::optional<Area> editingField() const;
 
   // The commands the menus sent since the last call, oldest first.
@@ -355,17 +357,19 @@ public:
   // first use.
   void update();
 
-  // The DS format: the window is split in two halves, the game's screens (the HUD, the field's notices) laid out in the
-  // upper one and the menus (the modal screens) in the lower one, in pixels from the window's top. All zero: every
-  // screen fills the window. Applies on the next update().
-  void setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve = 0, int panelBand = 0);
+  // The DS format: the window is split in two halves, the game's screens (the HUD, the field's
+  // notices) laid out in the upper one and the menus (the modal screens) in the lower one, in
+  // pixels from the window's top. All zero: every screen fills the window. Applies on the next
+  // update().
+  void setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve = 0,
+                int panelBand = 0);
 
-  // The screen that lives in the panel like a menu without being modal (it shares the menus' place and leaves the same
-  // room for the touch buttons); empty for none. Applies on the next update().
+  // The screen that lives in the panel like a menu without being modal (it shares the menus' place
+  // and leaves the same room for the touch buttons); empty for none. Applies on the next update().
   void setPanelHome(std::string_view name);
 
-  // True while the directions (the stick, the D-pad, the keys) are not the menus': they walk the partner instead.
-  // The touch controls' fan is open (the HUD shows the date meanwhile).
+  // True while the directions (the stick, the D-pad, the keys) are not the menus': they walk the
+  // partner instead. The touch controls' fan is open (the HUD shows the date meanwhile).
   void setTouchFan(bool open);
   void setDirectionsFree(bool free);
 

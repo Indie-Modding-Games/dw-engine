@@ -141,8 +141,8 @@ inline constexpr int TextSizeNormal = 1;
 // ---- Notifications ----
 
 // What the Updates section's notifications row offers: nothing when the permission is there, the
-// system's dialog the first time, and the system settings once the player said no (Android shows its
-// dialog only twice, then the permission can only be given there).
+// system's dialog the first time, and the system settings once the player said no (Android shows
+// its dialog only twice, then the permission can only be given there).
 enum class NotificationStep { Allowed, Ask, OpenSettings };
 [[nodiscard]] NotificationStep notificationStep(bool allowed, bool refusedThisRun);
 

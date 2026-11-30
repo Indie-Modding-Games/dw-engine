@@ -29,11 +29,12 @@ core::Result<std::optional<std::filesystem::path>>
 runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device& device,
             const std::optional<std::string>& language);
 
-// The Android start screen (launcher_screen.hpp): the main button (Install, Play or Update content),
-// a settings page with the language and the auto start, and, with auto start on and the game
-// installed, a short countdown with a button that opens the screen instead. Install and Update run
-// runFirstRun and come back here when the player leaves it without a disc. Gives back the content
-// folder to play, or nothing when the player quits. It keeps `settings` (and the file) up to date.
+// The Android start screen (launcher_screen.hpp): the main button (Install, Play or Update
+// content), a settings page with the language and the auto start, and, with auto start on and the
+// game installed, a short countdown with a button that opens the screen instead. Install and Update
+// run runFirstRun and come back here when the player leaves it without a disc. Gives back the
+// content folder to play, or nothing when the player quits. It keeps `settings` (and the file) up
+// to date.
 core::Result<std::optional<std::filesystem::path>>
 runLauncher(platform::Platform& platform, platform::Window& window, rhi::Device& device,
             const Options& options, UserSettings& settings,

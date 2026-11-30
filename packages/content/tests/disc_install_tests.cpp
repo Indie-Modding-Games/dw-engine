@@ -110,7 +110,7 @@ TEST_CASE("the team's packs are looked for next to a package's executable folder
   REQUIRE(bundle.size() >= 2);
   CHECK(bundle[1] == "/Applications/dwe-game.app/Contents/Resources/packs");
   // An Android app has one more: the app's files (platform::androidFilesFolder).
-  const std::size_t android = platform::androidFilesFolder() ? 1 : 0;
+  const std::size_t android = dwe::platform::androidFilesFolder() ? 1 : 0;
 #ifdef DWE_PACKAGE
   // A package build names no folder of the build machine.
   CHECK(candidates.size() == 2 + android);

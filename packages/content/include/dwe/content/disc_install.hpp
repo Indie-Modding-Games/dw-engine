@@ -51,9 +51,9 @@ core::Result<void> writeInstallRecord(const std::filesystem::path& content,
 
 // Deletes the content installed from the player's disc (the installed content folder, a stopped
 // install's partial folder and the images staged for it) from the user's data folder, so the game
-// reads the disc again. Saves, settings and the team's packs live elsewhere and are not touched. The
-// installed folder goes in one rename to a retired name and is removed after, so a failure leaves
-// either all of it or none of it mounted; nothing to delete is not an error.
+// reads the disc again. Saves, settings and the team's packs live elsewhere and are not touched.
+// The installed folder goes in one rename to a retired name and is removed after, so a failure
+// leaves either all of it or none of it mounted; nothing to delete is not an error.
 core::Result<void> removeInstalledContent(const std::filesystem::path& userData);
 
 // Whether a content folder has the base pack: the archive an install leaves (base.pak) or the
@@ -96,11 +96,11 @@ readTeamPackFile(const std::filesystem::path& packs, std::string_view pack, std:
 listTeamPackFiles(const std::filesystem::path& packs, std::string_view pack,
                   std::string_view folder);
 
-// A disc image picked on Android is a content:// address, which dwx cannot open: this copies it into `work` (emptied
-// first, so it never holds more than one image) and returns what dwx is given: the .iso, or a CUE sheet written next to
-// the copied .bin (a raw 2352-byte sector image, as the player's own dump is). A CUE sheet cannot be followed from an
-// address (its .bin is another one), so it is refused with a message that asks for the .bin. Any other path is
-// returned as it is.
+// A disc image picked on Android is a content:// address, which dwx cannot open: this copies it
+// into `work` (emptied first, so it never holds more than one image) and returns what dwx is given:
+// the .iso, or a CUE sheet written next to the copied .bin (a raw 2352-byte sector image, as the
+// player's own dump is). A CUE sheet cannot be followed from an address (its .bin is another one),
+// so it is refused with a message that asks for the .bin. Any other path is returned as it is.
 [[nodiscard]] core::Result<std::filesystem::path>
 stagePickedImage(const std::filesystem::path& image, const std::filesystem::path& work);
 

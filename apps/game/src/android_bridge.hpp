@@ -6,10 +6,10 @@
 #include <string>
 #include <string_view>
 
-// What the launcher asks of Android itself, through the game's activity (DweActivity.java, over JNI,
-// the way ds_layout.cpp reads the hinge): copying between a file and an address the system's file
-// dialog gave (content://), the app's own log from logcat and the system's share sheet. Off Android
-// there is no activity: every call says so and does nothing.
+// What the launcher asks of Android itself, through the game's activity (DweActivity.java, over
+// JNI, the way ds_layout.cpp reads the hinge): copying between a file and an address the system's
+// file dialog gave (content://), the app's own log from logcat and the system's share sheet. Off
+// Android there is no activity: every call says so and does nothing.
 namespace dwe::app::android {
 
 // Copies the file at `uri` (an address the system's file dialog picked) over `file`.
@@ -17,7 +17,8 @@ core::Result<void> copyUriToFile(std::string_view uri, const std::filesystem::pa
 // Copies `file` over the file at `uri` (an address the save dialog made).
 core::Result<void> copyFileToUri(const std::filesystem::path& file, std::string_view uri);
 
-// The app's own lines of logcat (`logcat -d` filtered to this process); empty when it cannot be read.
+// The app's own lines of logcat (`logcat -d` filtered to this process); empty when it cannot be
+// read.
 std::string collectLogcat();
 
 // The device's model and Android version, for the head of a shared log. No account or serial.

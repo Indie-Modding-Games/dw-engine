@@ -48,7 +48,8 @@ constexpr std::string_view ExecutableExtension;
 // How a started program's standard error goes: to this program's, or into its own output.
 enum class ErrorOutput : std::uint8_t { Inherited, Merged };
 
-// What a read of a program's output gave: bytes, and whether the output has ended (nothing more will come).
+// What a read of a program's output gave: bytes, and whether the output has ended (nothing more
+// will come).
 struct OutputChunk {
   std::size_t size = 0;
   bool ended = false;
@@ -56,8 +57,9 @@ struct OutputChunk {
 
 } // namespace
 
-// A started program. SDL runs the programs of the desktop systems; Android has no SDL process support ("That
-// operation is not supported"), so there the program is started with posix_spawn and read through a pipe.
+// A started program. SDL runs the programs of the desktop systems; Android has no SDL process
+// support ("That operation is not supported"), so there the program is started with posix_spawn and
+// read through a pipe.
 #ifdef __ANDROID__
 
 struct ChildProcessHandle {
@@ -401,7 +403,8 @@ std::string executableFileName(std::string_view program) {
 }
 
 core::Result<void> copyToFile(std::string_view source, const std::filesystem::path& target) {
-  // SDL opens a file, and on Android also a content:// address (what the system's file picker gives).
+  // SDL opens a file, and on Android also a content:// address (what the system's file picker
+  // gives).
   SDL_IOStream* in = SDL_IOFromFile(std::string{source}.c_str(), "rb");
   if (in == nullptr) {
     return core::fail(std::format("cannot open {}: {}", source, SDL_GetError()));
@@ -457,10 +460,11 @@ core::Result<std::filesystem::path> executableFolder() {
   }
 #endif
 #ifdef __ANDROID__
-  // An app has no executable of its own: the folder of its native libraries is where the program's files are (dwx
-  // goes there as libdwx.so, the one place Android lets an app run a program from).
+  // An app has no executable of its own: the folder of its native libraries is where the program's
+  // files are (dwx goes there as libdwx.so, the one place Android lets an app run a program from).
   Dl_info library{};
-  if (dladdr(reinterpret_cast<void*>(&executableFolder), &library) != 0 && library.dli_fname != nullptr) {
+  if (dladdr(reinterpret_cast<void*>(&executableFolder), &library) != 0 &&
+      library.dli_fname != nullptr) {
     return std::filesystem::path{library.dli_fname}.parent_path();
   }
 #endif

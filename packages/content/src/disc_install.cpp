@@ -310,7 +310,8 @@ std::string percentDecoded(std::string_view text) {
 
 std::string lowerExtension(std::string_view name) {
   const std::size_t dot = name.rfind('.');
-  std::string extension = dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
+  std::string extension =
+      dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
   std::ranges::transform(extension, extension.begin(),
                          [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   return extension;
@@ -340,7 +341,8 @@ core::Result<std::filesystem::path> stagePickedImage(const std::filesystem::path
     return std::unexpected{copied.error()};
   }
   const std::uintmax_t size = std::filesystem::file_size(copy, error);
-  const bool cooked = extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
+  const bool cooked =
+      extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
   if (cooked) {
     const std::filesystem::path iso = work / "disc.iso";
     std::filesystem::rename(copy, iso, error);

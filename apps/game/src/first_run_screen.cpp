@@ -18,9 +18,9 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cfloat>
 #include <chrono>
 #include <cmath>
-#include <cfloat>
 #include <cstring>
 #include <ctime>
 #include <filesystem>
@@ -38,8 +38,6 @@
 #include <vector>
 
 #include "android_bridge.hpp"
-#include "touch_scroll.hpp"
-#include "touch_scroll_imgui.hpp"
 #include "content_check.hpp"
 #include "custom_images.hpp"
 #include "file_log.hpp"
@@ -48,6 +46,8 @@
 #include "pad_test.hpp"
 #include "saves.hpp"
 #include "saves_backup.hpp"
+#include "touch_scroll.hpp"
+#include "touch_scroll_imgui.hpp"
 #include "user_settings.hpp"
 
 namespace dwe::app {
@@ -491,8 +491,8 @@ runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device&
     } else if (const auto staged =
                    content::stagePickedImage(image, *userData / content::StagedImagesFolderName);
                !staged) {
-      install = content::DiscInstall::failed(content::InstallProblem::CannotRead,
-                                             staged.error().message);
+      install =
+          content::DiscInstall::failed(content::InstallProblem::CannotRead, staged.error().message);
     } else {
       install = content::DiscInstall::start(*staged, *userData, *dwx);
     }
@@ -713,10 +713,10 @@ runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device&
     if (start && !working) {
       begin();
     }
-    if (leave || (!working && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
-                               (androidLook && (ImGui::IsKeyPressed(ImGuiKey_AppBack, false) ||
-                                                ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight,
-                                                                    false)))))) {
+    if (leave ||
+        (!working && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
+                      (androidLook && (ImGui::IsKeyPressed(ImGuiKey_AppBack, false) ||
+                                       ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))))) {
       return std::optional<std::filesystem::path>{};
     }
 
@@ -726,7 +726,8 @@ runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device&
       continue;
     }
     if (androidLook) {
-      device.beginRendering(*frame, {.red = 0.043F, .green = 0.055F, .blue = 0.063F, .alpha = 1.0F});
+      device.beginRendering(*frame,
+                            {.red = 0.043F, .green = 0.055F, .blue = 0.063F, .alpha = 1.0F});
     } else {
       device.beginRendering(*frame, {.red = 0.05F, .green = 0.06F, .blue = 0.09F, .alpha = 1.0F});
     }
@@ -824,11 +825,13 @@ struct Frame {
   }
 };
 
-ImDrawList& drawList() { return *ImGui::GetWindowDrawList(); }
+ImDrawList& drawList() {
+  return *ImGui::GetWindowDrawList();
+}
 
 ImVec2 measure(const Frame& f, float dp, const std::string& text, float wrapDp = 0.0F) {
-  return ImGui::GetFont()->CalcTextSizeA(dp * f.unit * f.text, FLT_MAX, wrapDp > 0.0F ? f.d(wrapDp) : 0.0F,
-                                         text.c_str());
+  return ImGui::GetFont()->CalcTextSizeA(dp * f.unit * f.text, FLT_MAX,
+                                         wrapDp > 0.0F ? f.d(wrapDp) : 0.0F, text.c_str());
 }
 
 void drawText(const Frame& f, ImVec2 pos, float dp, ImU32 color, const std::string& text,
@@ -1189,7 +1192,8 @@ std::optional<float> launcherSlider(const Frame& f, const char* id, ImVec2 right
   const float left = min.x + knobRadius;
   const float right = max.x - knobRadius;
   bool held = false;
-  std::optional<float> result = touch::sliderBehavior(id, min, max, left, right, lo, hi, step, &held);
+  std::optional<float> result =
+      touch::sliderBehavior(id, min, max, left, right, lo, hi, step, &held);
   const bool focused = f.navVisible && ImGui::IsItemFocused();
   if (focused) {
     // The pad moves a focused slider by a step (a hundredth of the range when it is continuous).
@@ -1271,10 +1275,9 @@ std::optional<int> chipCombo(const Frame& f, const char* id, ImVec2 rightCentre,
   ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, f.d(1.0F));
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {f.d(16.0F), f.d(14.0F)});
   ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, f.d(16.0F));
-  const bool open = ImGui::BeginCombo(
-      id, current >= 0 && current < static_cast<int>(labels.size())
-              ? labels[static_cast<std::size_t>(current)].c_str()
-              : "");
+  const bool open = ImGui::BeginCombo(id, current >= 0 && current < static_cast<int>(labels.size())
+                                              ? labels[static_cast<std::size_t>(current)].c_str()
+                                              : "");
   ImGui::PopStyleVar(4);
   if (open) {
     ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, {0.0F, 0.5F});
@@ -1306,8 +1309,8 @@ float drawBadge(const Frame& f, ImVec2 left, const PadHint& hint) {
   const float height = f.d(26.0F);
   const ImVec2 text = measure(f, 12.0F, hint.button);
   const float width = std::max(height, text.x + f.d(16.0F));
-  drawList().AddRectFilled({left.x, left.y - height * 0.5F}, {left.x + width, left.y + height * 0.5F},
-                           hint.fill, height * 0.5F);
+  drawList().AddRectFilled({left.x, left.y - height * 0.5F},
+                           {left.x + width, left.y + height * 0.5F}, hint.fill, height * 0.5F);
   drawTextCentered(f, {left.x + width * 0.5F, left.y}, 12.0F, hint.ink, hint.button);
   const ImVec2 label = measure(f, 13.0F, hint.label);
   drawText(f, {left.x + width + f.d(8.0F), left.y - label.y * 0.5F}, 13.0F, colTextSoft,
@@ -1347,9 +1350,9 @@ struct DeviceInfo {
 std::string graphicsDescription(rhi::Device& device) {
   VkPhysicalDeviceProperties properties{};
   vkGetPhysicalDeviceProperties(device.nativeHandles().physicalDevice, &properties);
-  return std::format("{} \xC2\xB7 Vulkan {}.{}", std::string{static_cast<const char*>(properties.deviceName)},
-                     VK_API_VERSION_MAJOR(properties.apiVersion),
-                     VK_API_VERSION_MINOR(properties.apiVersion));
+  return std::format(
+      "{} \xC2\xB7 Vulkan {}.{}", std::string{static_cast<const char*>(properties.deviceName)},
+      VK_API_VERSION_MAJOR(properties.apiVersion), VK_API_VERSION_MINOR(properties.apiVersion));
 }
 
 std::uintmax_t freeSpace(std::filesystem::path folder) {
@@ -1522,7 +1525,8 @@ struct LauncherView {
   bool eraseFocus = false;
   std::string eraseError;
   DiscTools disc;
-  // The controller test of the Controls section (pad_test.hpp), fed by the platform's gamepad events.
+  // The controller test of the Controls section (pad_test.hpp), fed by the platform's gamepad
+  // events.
   PadTest padTest;
   // The notification permission (Updates section): whether Android lets the app show notifications
   // (read again every second), the explanation dialog's flags, whether the system's dialog is up
@@ -1544,8 +1548,8 @@ const char* mainLabelKey(LauncherState state) {
 }
 
 const char* sectionKey(int section) {
-  constexpr std::array keys{"launcher.section.general", "launcher.section.updates",
-                            "launcher.section.disc", "launcher.section.images",
+  constexpr std::array keys{"launcher.section.general",     "launcher.section.updates",
+                            "launcher.section.disc",        "launcher.section.images",
                             "launcher.section.performance", "launcher.section.controls"};
   return keys[static_cast<std::size_t>(section)];
 }
@@ -1563,8 +1567,8 @@ void drawStatusPills(const Frame& f, LauncherView& view, ImVec2 pos, bool withDe
                 Icon::None, 12.5F, colPill, colBorder) +
        f.d(10.0F);
   if (view.state == LauncherState::Update) {
-    drawPill(f, {x, pos.y}, {{tr("launcher.pill_update"), colTeal}}, Icon::None, 12.5F,
-             colTealSoft, colTeal);
+    drawPill(f, {x, pos.y}, {{tr("launcher.pill_update"), colTeal}}, Icon::None, 12.5F, colTealSoft,
+             colTeal);
   }
   const std::string right = view.pad ? tr("launcher.pad_connected") : view.device.graphics;
   if (withDevice && !right.empty()) {
@@ -1581,8 +1585,8 @@ std::vector<PadHint> padHints(const LauncherView& view) {
   const platform::GamepadFamily family = *view.pad;
   std::vector<PadHint> hints;
   if (view.page == LauncherPage::Home) {
-    hints.push_back({std::string{acceptButtonName(family)}, colTeal, colOnTeal,
-                     tr(mainLabelKey(view.state))});
+    hints.push_back(
+        {std::string{acceptButtonName(family)}, colTeal, colOnTeal, tr(mainLabelKey(view.state))});
     hints.push_back({std::string{menuButtonName(family)}, IM_COL32(232, 195, 74, 255),
                      IM_COL32(36, 28, 0, 255), tr("launcher.configure")});
   }
@@ -1600,8 +1604,7 @@ const std::string& newsVersion() {
 
 // The card's text height and its whole height for a width, in pixels.
 float newsCardHeight(const Frame& f, const LauncherView& view, float widthDp) {
-  const std::array arguments{
-      localization::TextArgument{.name = "version", .value = newsVersion()}};
+  const std::array arguments{localization::TextArgument{.name = "version", .value = newsVersion()}};
   const float textWidth = widthDp - 28.0F;
   return measure(f, 13.0F, view.tr("launcher.news_title", arguments)).y + f.d(8.0F) +
          measure(f, 12.5F, view.tr("launcher.news_body"), textWidth).y + f.d(4.0F + 44.0F + 20.0F);
@@ -1612,8 +1615,7 @@ float newsCardHeight(const Frame& f, const LauncherView& view, float widthDp) {
 void drawNewsCard(const Frame& f, LauncherView& view, float rightPx, float bottomPx,
                   float widthDp) {
   const Texts& tr = view.tr;
-  const std::array arguments{
-      localization::TextArgument{.name = "version", .value = newsVersion()}};
+  const std::array arguments{localization::TextArgument{.name = "version", .value = newsVersion()}};
   const std::string title = tr("launcher.news_title", arguments);
   const std::string body = tr("launcher.news_body");
   const std::string dismiss = tr("launcher.news_dismiss");
@@ -1651,10 +1653,10 @@ void drawHomeColumn(const Frame& f, LauncherView& view, float leftDp, float topD
   const ImVec2 titleSize = measure(f, titleDp, title);
   const ImVec2 taglineSize = measure(f, 14.5F, tagline, wrapDp);
   const bool needsHint = view.state != LauncherState::Play;
-  const std::string hint = needsHint ? tr(view.state == LauncherState::Install
-                                              ? "launcher.hint_install"
-                                              : "launcher.hint_update")
-                                     : std::string{};
+  const std::string hint = needsHint
+                               ? tr(view.state == LauncherState::Install ? "launcher.hint_install"
+                                                                         : "launcher.hint_update")
+                               : std::string{};
   const ImVec2 hintSize = needsHint ? measure(f, 12.5F, hint, wrapDp) : ImVec2{0, 0};
   const float buttonsHeight = f.d(60.0F);
   const float total = titleSize.y * 1.05F + f.d(12.0F) + taglineSize.y + f.d(12.0F + 6.0F) +
@@ -1775,8 +1777,7 @@ void drawHomeWide(const Frame& f, LauncherView& view) {
   drawHomeColumn(f, view, SidebarDp + 32.0F, 16.0F + 32.0F, bodyBottom - 8.0F, 440.0F, 40.0F);
   if (showReleaseNotes(view.settings.launcherSeenVersion, newsVersion())) {
     // Right of the main column, at the bottom; left out when the window leaves it no room.
-    const float widthDp =
-        std::min(260.0F, f.widthDp() - (SidebarDp + 32.0F + 440.0F) - 28.0F);
+    const float widthDp = std::min(260.0F, f.widthDp() - (SidebarDp + 32.0F + 440.0F) - 28.0F);
     if (widthDp >= 190.0F) {
       drawNewsCard(f, view, f.origin.x + f.size.x - f.d(20.0F),
                    f.origin.y + f.d(bodyBottom - 16.0F), widthDp);
@@ -1789,8 +1790,7 @@ void drawHomeWide(const Frame& f, LauncherView& view) {
 void drawHomeTall(const Frame& f, LauncherView& view) {
   const float footer = view.pad ? FooterDp : 0.0F;
   const float bodyBottom = f.heightDp() - footer;
-  const float topHeight =
-      std::clamp(f.heightDp() * (400.0F / 840.0F), 220.0F, bodyBottom * 0.6F);
+  const float topHeight = std::clamp(f.heightDp() * (400.0F / 840.0F), 220.0F, bodyBottom * 0.6F);
   ImDrawList& list = drawList();
   drawBackdrop(f, 0.8F, 0.1F, true, false);
   // The lower zone covers the glow's lower part: the panel is its own surface.
@@ -1987,8 +1987,8 @@ void cancelImport(LauncherView& view) {
 std::string collectLogText(const LauncherView& view) {
   constexpr std::size_t FileBytes = 90'000;
   constexpr std::size_t LogcatBytes = 60'000;
-  std::string text = std::format("Digimon World engine {}\n{}\n", DWE_GAME_VERSION,
-                                 android::deviceSummary());
+  std::string text =
+      std::format("Digimon World engine {}\n{}\n", DWE_GAME_VERSION, android::deviceSummary());
   const std::string current = readLogTail(view.disc.logs / LogFileName, FileBytes);
   const std::string previous = readLogTail(view.disc.logs / PreviousLogFileName, FileBytes / 2);
   text += "\n--- this run ---\n" + (current.empty() ? std::string{"(no log file)\n"} : current);
@@ -2159,17 +2159,16 @@ void drawPerformanceSection(const Frame& f, LauncherView& view) {
   if (std::exchange(view.focusFirst, false)) {
     ImGui::SetKeyboardFocusHere();
   }
-  if (const auto picked = chipCombo(f, "##fps_limit", fpsRow.controlRightCentre, 190.0F,
-                                    {tr("launcher.fps.none"), tr("launcher.fps.60"),
-                                     tr("launcher.fps.30")},
-                                    fpsIndex)) {
+  if (const auto picked = chipCombo(
+          f, "##fps_limit", fpsRow.controlRightCentre, 190.0F,
+          {tr("launcher.fps.none"), tr("launcher.fps.60"), tr("launcher.fps.30")}, fpsIndex)) {
     settings.fpsLimit = fpsValues[static_cast<std::size_t>(*picked)];
     view.save();
   }
   endRow(f, fpsRow);
 
-  const SettingsRow powerRow = settingsRow(f, tr("launcher.low_power"), tr("launcher.low_power_hint"),
-                                           60.0F, 64.0F, colBorder);
+  const SettingsRow powerRow = settingsRow(f, tr("launcher.low_power"),
+                                           tr("launcher.low_power_hint"), 60.0F, 64.0F, colBorder);
   const bool lowPower = settings.lowPower.value_or(false);
   if (switchControl(f, "##low_power", powerRow.controlRightCentre, lowPower)) {
     settings.lowPower = !lowPower;
@@ -2179,13 +2178,14 @@ void drawPerformanceSection(const Frame& f, LauncherView& view) {
 
   constexpr std::array<int, 3> rateValues{RefreshAuto, Refresh60, Refresh120};
   const int rateNow = refreshRateChoice(settings.refreshRate);
-  const int rateIndex = static_cast<int>(std::ranges::find(rateValues, rateNow) - rateValues.begin());
-  const SettingsRow rateRow = settingsRow(f, tr("launcher.refresh_rate"),
-                                          tr("launcher.refresh_rate_hint"), 190.0F, 64.0F, colBorder);
-  if (const auto picked = chipCombo(f, "##refresh_rate", rateRow.controlRightCentre, 190.0F,
-                                    {tr("launcher.refresh.auto"), tr("launcher.refresh.60"),
-                                     tr("launcher.refresh.120")},
-                                    rateIndex)) {
+  const int rateIndex =
+      static_cast<int>(std::ranges::find(rateValues, rateNow) - rateValues.begin());
+  const SettingsRow rateRow = settingsRow(
+      f, tr("launcher.refresh_rate"), tr("launcher.refresh_rate_hint"), 190.0F, 64.0F, colBorder);
+  if (const auto picked = chipCombo(
+          f, "##refresh_rate", rateRow.controlRightCentre, 190.0F,
+          {tr("launcher.refresh.auto"), tr("launcher.refresh.60"), tr("launcher.refresh.120")},
+          rateIndex)) {
     const int rate = rateValues[static_cast<std::size_t>(*picked)];
     settings.refreshRate = rate;
     view.save();
@@ -2195,7 +2195,8 @@ void drawPerformanceSection(const Frame& f, LauncherView& view) {
   }
   endRow(f, rateRow);
   // What the screen does now, read from the system (it may differ from the asked rate).
-  if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(view.window.sdlWindow()));
+  if (const SDL_DisplayMode* mode =
+          SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(view.window.sdlWindow()));
       mode != nullptr && mode->refresh_rate > 0.0F) {
     const std::array arguments{localization::TextArgument{
         .name = "hz", .value = std::format("{:.0f}", mode->refresh_rate)}};
@@ -2207,7 +2208,8 @@ void drawPerformanceSection(const Frame& f, LauncherView& view) {
 // the left and the round buttons on the right, as the game lays them out (touch_controls.hpp).
 void drawTouchPreview(const Frame& f, const LauncherView& view) {
   const float scale = static_cast<float>(touchScalePercent(view.settings.touchScale)) / 100.0F;
-  const float opacity = static_cast<float>(touchOpacityPercent(view.settings.touchOpacity)) / 100.0F;
+  const float opacity =
+      static_cast<float>(touchOpacityPercent(view.settings.touchOpacity)) / 100.0F;
   const float width = ImGui::GetContentRegionAvail().x;
   const float height = f.d(150.0F);
   const ImVec2 min = ImGui::GetCursorScreenPos();
@@ -2217,9 +2219,7 @@ void drawTouchPreview(const Frame& f, const LauncherView& view) {
   list.AddRect(min, max, colBorder, f.d(14.0F), 0, f.d(1.0F));
   const std::string label = view.tr("launcher.touch_preview");
   drawText(f, {min.x + f.d(16.0F), min.y + f.d(10.0F)}, 12.0F, colMuted, label);
-  const auto alpha = [opacity](int a) {
-    return static_cast<int>(static_cast<float>(a) * opacity);
-  };
+  const auto alpha = [opacity](int a) { return static_cast<int>(static_cast<float>(a) * opacity); };
   const float midY = min.y + height * 0.55F;
   // The stick: a ring with a soft disc and a knob.
   const float stickRadius = f.d(38.0F) * scale;
@@ -2241,7 +2241,8 @@ void drawTouchPreview(const Frame& f, const LauncherView& view) {
   const float pillX = min.x + width * 0.5F - pillW - f.d(4.0F);
   for (int i = 0; i < 2; ++i) {
     const float x = pillX + static_cast<float>(i) * (pillW + f.d(8.0F));
-    list.AddRectFilled({x, midY - f.d(34.0F) * scale}, {x + pillW, midY - f.d(34.0F) * scale + pillH},
+    list.AddRectFilled({x, midY - f.d(34.0F) * scale},
+                       {x + pillW, midY - f.d(34.0F) * scale + pillH},
                        IM_COL32(255, 255, 255, alpha(150)), pillH * 0.5F);
   }
   ImGui::SetCursorScreenPos({min.x, max.y + f.d(10.0F)});
@@ -2335,9 +2336,10 @@ void drawPadTest(const Frame& f, LauncherView& view) {
     drawText(f, {left, centreY - measure(f, 12.0F, label).y * 0.5F}, 12.0F, colMuted, label);
     list.AddRectFilled({barLeft, centreY - f.d(4.0F)}, {barRight, centreY + f.d(4.0F)}, colTrackOff,
                        f.d(4.0F));
-    // Sticks run from -1 to 1 (the bar fills from the middle); triggers from 0 to 1 (from the left).
-    const bool trigger = axis == platform::GamepadAxis::LeftTrigger ||
-                         axis == platform::GamepadAxis::RightTrigger;
+    // Sticks run from -1 to 1 (the bar fills from the middle); triggers from 0 to 1 (from the
+    // left).
+    const bool trigger =
+        axis == platform::GamepadAxis::LeftTrigger || axis == platform::GamepadAxis::RightTrigger;
     const float span = barRight - barLeft;
     const float origin = trigger ? barLeft : barLeft + span * 0.5F;
     const float end = trigger ? barLeft + span * std::clamp(value, 0.0F, 1.0F)
@@ -2345,7 +2347,9 @@ void drawPadTest(const Frame& f, LauncherView& view) {
     list.AddRectFilled({std::min(origin, end), centreY - f.d(4.0F)},
                        {std::max(origin, end), centreY + f.d(4.0F)}, colTeal, f.d(4.0F));
     const std::string number = std::format("{:+.2f}", value);
-    drawText(f, {max.x - f.d(16.0F) - measure(f, 12.0F, number).x, centreY - measure(f, 12.0F, number).y * 0.5F},
+    drawText(f,
+             {max.x - f.d(16.0F) - measure(f, 12.0F, number).x,
+              centreY - measure(f, 12.0F, number).y * 0.5F},
              12.0F, colTextSoft, number);
   }
   top += f.d(axesDp + 10.0F);
@@ -2359,15 +2363,15 @@ void drawControlsSection(const Frame& f, LauncherView& view) {
   Texts& tr = view.tr;
   UserSettings& settings = view.settings;
   const int size = touchScalePercent(settings.touchScale);
-  const SettingsRow sizeRow = settingsRow(f, tr("launcher.touch_size"), tr("launcher.touch_size_hint"),
-                                          220.0F, 64.0F, colBorder);
+  const SettingsRow sizeRow = settingsRow(f, tr("launcher.touch_size"),
+                                          tr("launcher.touch_size_hint"), 220.0F, 64.0F, colBorder);
   if (std::exchange(view.focusFirst, false)) {
     ImGui::SetKeyboardFocusHere();
   }
-  if (const auto value = launcherSlider(f, "##touch_size", sizeRow.controlRightCentre, 220.0F,
-                                        static_cast<float>(size), static_cast<float>(TouchScaleMin),
-                                        static_cast<float>(TouchScaleMax),
-                                        static_cast<float>(TouchScaleStep), std::format("{} %", size))) {
+  if (const auto value = launcherSlider(
+          f, "##touch_size", sizeRow.controlRightCentre, 220.0F, static_cast<float>(size),
+          static_cast<float>(TouchScaleMin), static_cast<float>(TouchScaleMax),
+          static_cast<float>(TouchScaleStep), std::format("{} %", size))) {
     const int picked = static_cast<int>(std::lround(*value));
     if (picked != size) {
       settings.touchScale = picked;
@@ -2376,12 +2380,12 @@ void drawControlsSection(const Frame& f, LauncherView& view) {
   }
   endRow(f, sizeRow);
   const int opacity = touchOpacityPercent(settings.touchOpacity);
-  const SettingsRow opacityRow = settingsRow(f, tr("launcher.touch_opacity"),
-                                             tr("launcher.touch_opacity_hint"), 220.0F, 64.0F, colBorder);
-  if (const auto value = launcherSlider(f, "##touch_opacity", opacityRow.controlRightCentre, 220.0F,
-                                        static_cast<float>(opacity), static_cast<float>(TouchOpacityMin),
-                                        static_cast<float>(TouchOpacityMax),
-                                        static_cast<float>(TouchOpacityStep), std::format("{} %", opacity))) {
+  const SettingsRow opacityRow = settingsRow(
+      f, tr("launcher.touch_opacity"), tr("launcher.touch_opacity_hint"), 220.0F, 64.0F, colBorder);
+  if (const auto value = launcherSlider(
+          f, "##touch_opacity", opacityRow.controlRightCentre, 220.0F, static_cast<float>(opacity),
+          static_cast<float>(TouchOpacityMin), static_cast<float>(TouchOpacityMax),
+          static_cast<float>(TouchOpacityStep), std::format("{} %", opacity))) {
     const int picked = static_cast<int>(std::lround(*value));
     if (picked != opacity) {
       settings.touchOpacity = picked;
@@ -2577,11 +2581,10 @@ void drawImagesSection(const Frame& f, LauncherView& view) {
   }
   const std::array arguments{
       localization::TextArgument{.name = "count", .value = std::to_string(images.count)}};
-  const SettingsRow summary =
-      settingsRow(f, tr("launcher.images_title"),
-                  tr(images.count == 0 ? "launcher.images_none_loaded" : "launcher.images_loaded",
-                     arguments),
-                  0.0F, 56.0F, colBorder);
+  const SettingsRow summary = settingsRow(
+      f, tr("launcher.images_title"),
+      tr(images.count == 0 ? "launcher.images_none_loaded" : "launcher.images_loaded", arguments),
+      0.0F, 56.0F, colBorder);
   endRow(f, summary);
   const bool busy = images.job != nullptr;
   if (std::exchange(view.focusFirst, false)) {
@@ -2594,9 +2597,9 @@ void drawImagesSection(const Frame& f, LauncherView& view) {
     startImagesDialog(view);
   }
   if (busy) {
-    drawStatusLine(
-        f, tr(images.job->applying ? "launcher.images_copying" : "launcher.images_reading"),
-        colTextSoft);
+    drawStatusLine(f,
+                   tr(images.job->applying ? "launcher.images_copying" : "launcher.images_reading"),
+                   colTextSoft);
   }
   drawStatusLine(f, images.message, images.bad ? colDanger : colTeal);
   const SettingsRow useRow = settingsRow(f, tr("launcher.images_use"),
@@ -2633,11 +2636,10 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
     if (std::exchange(view.focusFirst, false)) {
       ImGui::SetKeyboardFocusHere();
     }
-    if (const auto picked =
-            chipCombo(f, "##language", row.controlRightCentre, 190.0F, names,
-                      current != view.choices.end()
-                          ? static_cast<int>(current - view.choices.begin())
-                          : -1)) {
+    if (const auto picked = chipCombo(f, "##language", row.controlRightCentre, 190.0F, names,
+                                      current != view.choices.end()
+                                          ? static_cast<int>(current - view.choices.begin())
+                                          : -1)) {
       const std::string& code = view.choices[static_cast<std::size_t>(*picked)].code;
       tr.load(code);
       settings.language = code;
@@ -2654,14 +2656,15 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
     list.AddRect(min, {min.x + width, min.y + height}, colBorder, f.d(14.0F), 0, f.d(1.0F));
     const std::string again = tr("launcher.check_again");
     const std::string requirements = tr("launcher.requirements");
-    drawText(f, {min.x + f.d(16.0F), min.y + f.d(12.0F + 22.0F) - measure(f, 14.5F, requirements).y * 0.5F},
-             14.5F, colText, requirements);
+    drawText(
+        f,
+        {min.x + f.d(16.0F), min.y + f.d(12.0F + 22.0F) - measure(f, 14.5F, requirements).y * 0.5F},
+        14.5F, colText, requirements);
     const float againWidth = measure(f, 13.0F, again).x + f.d(16.0F);
-    const ButtonSpec againSpec{
-        .min = {min.x + width - f.d(10.0F) - againWidth, min.y + f.d(12.0F)},
-        .max = {min.x + width - f.d(10.0F), min.y + f.d(12.0F + 44.0F)},
-        .look = Look::Ghost,
-        .textDp = 13.0F};
+    const ButtonSpec againSpec{.min = {min.x + width - f.d(10.0F) - againWidth, min.y + f.d(12.0F)},
+                               .max = {min.x + width - f.d(10.0F), min.y + f.d(12.0F + 44.0F)},
+                               .look = Look::Ghost,
+                               .textDp = 13.0F};
     if (launcherButton(f, "##check_again", againSpec, again)) {
       view.device.graphics = graphicsDescription(view.rhiDevice);
       view.device.freeBytes = freeSpace(view.contentFolder);
@@ -2679,18 +2682,19 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
     ImGui::Dummy({1.0F, 1.0F});
 
     // Accessibility: the launcher's text size (three steps) and its high contrast colours.
-    const SettingsRow sizeRow = settingsRow(f, tr("launcher.text_size"), tr("launcher.text_size_hint"),
-                                            190.0F, 56.0F, colBorder);
-    if (const auto picked = chipCombo(f, "##text_size", sizeRow.controlRightCentre, 190.0F,
-                                      {tr("launcher.text.small"), tr("launcher.text.normal"),
-                                       tr("launcher.text.large")},
-                                      textSizeStep(settings.launcherTextSize))) {
+    const SettingsRow sizeRow = settingsRow(
+        f, tr("launcher.text_size"), tr("launcher.text_size_hint"), 190.0F, 56.0F, colBorder);
+    if (const auto picked = chipCombo(
+            f, "##text_size", sizeRow.controlRightCentre, 190.0F,
+            {tr("launcher.text.small"), tr("launcher.text.normal"), tr("launcher.text.large")},
+            textSizeStep(settings.launcherTextSize))) {
       settings.launcherTextSize = *picked;
       view.save();
     }
     endRow(f, sizeRow);
-    const SettingsRow contrastRow = settingsRow(f, tr("launcher.high_contrast"),
-                                                tr("launcher.high_contrast_hint"), 60.0F, 64.0F, colBorder);
+    const SettingsRow contrastRow =
+        settingsRow(f, tr("launcher.high_contrast"), tr("launcher.high_contrast_hint"), 60.0F,
+                    64.0F, colBorder);
     const bool contrast = settings.launcherHighContrast.value_or(false);
     if (switchControl(f, "##high_contrast", contrastRow.controlRightCentre, contrast)) {
       settings.launcherHighContrast = !contrast;
@@ -2727,9 +2731,8 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
     }
     endRow(f, noticeRow);
     drawNotificationRow(f, view);
-    const SettingsRow channelRow =
-        settingsRow(f, tr("launcher.channel"), tr("launcher.channel_hint"), 150.0F, 56.0F,
-                    colBorder);
+    const SettingsRow channelRow = settingsRow(
+        f, tr("launcher.channel"), tr("launcher.channel_hint"), 150.0F, 56.0F, colBorder);
     const bool beta = launcherChannel(settings.launcherChannel) == ChannelBeta;
     if (const auto picked =
             chipCombo(f, "##channel", channelRow.controlRightCentre, 150.0F,
@@ -2740,9 +2743,9 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
     endRow(f, channelRow);
     const std::array arguments{
         localization::TextArgument{.name = "version", .value = DWE_GAME_VERSION}};
-    const SettingsRow versionRow = settingsRow(f, tr("launcher.version_row", arguments),
-                                               tr("launcher.no_updates_yet"), 0.0F, 56.0F,
-                                               colBorder);
+    const SettingsRow versionRow =
+        settingsRow(f, tr("launcher.version_row", arguments), tr("launcher.no_updates_yet"), 0.0F,
+                    56.0F, colBorder);
     endRow(f, versionRow);
     const std::string notesTitle = tr("launcher.news_row", arguments);
     const SettingsRow notesRow =
@@ -2757,9 +2760,8 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
                                                                 : "launcher.disc_installed";
     const std::string action = tr("launcher.disc_read");
     const float buttonDp = measure(f, 14.0F, action).x / f.unit + 36.0F;
-    const SettingsRow row =
-        settingsRow(f, tr("launcher.disc_title"), tr(hintKey), buttonDp, 64.0F,
-                    view.state == LauncherState::Play ? colBorder : colTeal);
+    const SettingsRow row = settingsRow(f, tr("launcher.disc_title"), tr(hintKey), buttonDp, 64.0F,
+                                        view.state == LauncherState::Play ? colBorder : colTeal);
     if (std::exchange(view.focusFirst, false)) {
       ImGui::SetKeyboardFocusHere();
     }
@@ -2777,14 +2779,14 @@ void drawSettingsContent(const Frame& f, LauncherView& view) {
       // Delete the installed content, in case it is corrupted: confirmed in a dialog first.
       const std::string eraseAction = tr("launcher.erase_button");
       const float eraseDp = measure(f, 14.0F, eraseAction).x / f.unit + 36.0F;
-      const SettingsRow eraseRow = settingsRow(f, tr("launcher.erase_title"),
-                                               tr("launcher.erase_hint"), eraseDp, 64.0F, colBorder);
-      const ButtonSpec eraseSpec{.min = {eraseRow.controlRightCentre.x - f.d(eraseDp),
-                                         eraseRow.controlRightCentre.y - f.d(22.0F)},
-                                 .max = {eraseRow.controlRightCentre.x,
-                                         eraseRow.controlRightCentre.y + f.d(22.0F)},
-                                 .look = Look::Danger,
-                                 .textDp = 14.0F};
+      const SettingsRow eraseRow = settingsRow(
+          f, tr("launcher.erase_title"), tr("launcher.erase_hint"), eraseDp, 64.0F, colBorder);
+      const ButtonSpec eraseSpec{
+          .min = {eraseRow.controlRightCentre.x - f.d(eraseDp),
+                  eraseRow.controlRightCentre.y - f.d(22.0F)},
+          .max = {eraseRow.controlRightCentre.x, eraseRow.controlRightCentre.y + f.d(22.0F)},
+          .look = Look::Danger,
+          .textDp = 14.0F};
       if (launcherButton(f, "##erase", eraseSpec, eraseAction)) {
         view.eraseRequested = true;
         view.eraseFocus = true;
@@ -3039,7 +3041,8 @@ void drawSettings(const Frame& f, LauncherView& view, bool tall,
     list.AddLine(f.at(SettingsNavDp, HeaderDp), f.at(SettingsNavDp, bodyBottom), colBorder,
                  f.d(1.0F));
     // 52 dp a section; fewer when the list would not fit the window (a pad's footer takes room).
-    const float navStep = std::min(52.0F, (bodyBottom - HeaderDp - 14.0F) / static_cast<float>(SectionCount));
+    const float navStep =
+        std::min(52.0F, (bodyBottom - HeaderDp - 14.0F) / static_cast<float>(SectionCount));
     for (int i = 0; i < SectionCount; ++i) {
       const float y = HeaderDp + 10.0F + static_cast<float>(i) * navStep;
       const ButtonSpec spec{.min = f.at(10.0F, y),
@@ -3047,8 +3050,7 @@ void drawSettings(const Frame& f, LauncherView& view, bool tall,
                             .look = i == view.section ? Look::NavSelected : Look::Nav,
                             .textDp = 14.5F,
                             .leftAligned = true};
-      if (launcherButton(f, std::format("##section{}", i).c_str(), spec,
-                         view.tr(sectionKey(i)))) {
+      if (launcherButton(f, std::format("##section{}", i).c_str(), spec, view.tr(sectionKey(i)))) {
         view.section = i;
       }
     }
@@ -3065,8 +3067,7 @@ void drawSettings(const Frame& f, LauncherView& view, bool tall,
                             .max = f.at(x + tabWidth, HeaderDp + 52.0F),
                             .look = i == view.section ? Look::NavSelected : Look::Nav,
                             .textDp = 13.5F};
-      if (launcherButton(f, std::format("##section{}", i).c_str(), spec,
-                         view.tr(sectionKey(i)))) {
+      if (launcherButton(f, std::format("##section{}", i).c_str(), spec, view.tr(sectionKey(i)))) {
         view.section = i;
       }
     }
@@ -3078,7 +3079,8 @@ void drawSettings(const Frame& f, LauncherView& view, bool tall,
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {f.d(24.0F), f.d(16.0F)});
   ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 0.0F);
   ImGui::BeginChild("##content", {f.d(f.widthDp() - contentLeft), f.d(bodyBottom - contentTop)},
-                    ImGuiChildFlags_NavFlattened | ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoBackground);
+                    ImGuiChildFlags_NavFlattened | ImGuiChildFlags_AlwaysUseWindowPadding,
+                    ImGuiWindowFlags_NoBackground);
   ImGui::PopStyleVar(2);
   drawSettingsContent(f, view);
   touch::scrollByDragging(f.d(DragThresholdDp));
@@ -3103,8 +3105,8 @@ void drawAutoStart(const Frame& f, LauncherView& view, float progress, bool& can
   const std::string cancel = tr("launcher.autostart_cancel");
   const std::string note = tr("launcher.autostart_note");
   const float barWidthDp = std::min(420.0F, f.widthDp() - 48.0F);
-  const float total = 30.0F * 1.2F + 14.0F + 10.0F + 8.0F + 16.0F + 14.0F + 16.0F + 8.0F + 52.0F +
-                      14.0F + 16.0F;
+  const float total =
+      30.0F * 1.2F + 14.0F + 10.0F + 8.0F + 16.0F + 14.0F + 16.0F + 8.0F + 52.0F + 14.0F + 16.0F;
   float y = std::max(16.0F, (f.heightDp() - total) * 0.5F);
   const float midX = f.origin.x + f.size.x * 0.5F;
   drawTextCentered(f, f.at(f.widthDp() * 0.5F, y + 18.0F), 30.0F, colText, title);
@@ -3267,8 +3269,9 @@ void drawAndroidInstall(platform::Window& window, AndroidInstall& v) {
              colBorder);
   }
   y += 32.0F + 14.0F;
-  const std::string title =
-      tr(v.working ? "install.title_working" : v.update ? "update_title" : "title");
+  const std::string title = tr(v.working  ? "install.title_working"
+                               : v.update ? "update_title"
+                                          : "title");
   drawText(f, at(0.0F, y), 30.0F, colText, title);
   y += 30.0F * 1.2F + 14.0F;
 
@@ -3312,8 +3315,7 @@ void drawAndroidInstall(platform::Window& window, AndroidInstall& v) {
       const float phase = std::fmod(static_cast<float>(ImGui::GetTime()) * 0.8F, 1.0F);
       const float from = barMin.x + barWidth * phase * 0.75F;
       list.PushClipRect(barMin, barMax, true);
-      list.AddRectFilled({from, barMin.y}, {from + barWidth * 0.25F, barMax.y}, colTeal,
-                         f.d(6.0F));
+      list.AddRectFilled({from, barMin.y}, {from + barWidth * 0.25F, barMax.y}, colTeal, f.d(6.0F));
       list.PopClipRect();
     } else {
       list.AddRectFilled(barMin,
@@ -3385,11 +3387,11 @@ void drawAndroidInstall(platform::Window& window, AndroidInstall& v) {
     }
     const std::string back = tr("launcher.back");
     const float backX = mainSpec.max.x + f.d(12.0F);
-    const ButtonSpec backSpec{.min = {backX, mainSpec.min.y},
-                              .max = {backX + measure(f, 16.0F, back).x + f.d(48.0F),
-                                      mainSpec.max.y},
-                              .look = Look::Secondary,
-                              .textDp = 16.0F};
+    const ButtonSpec backSpec{
+        .min = {backX, mainSpec.min.y},
+        .max = {backX + measure(f, 16.0F, back).x + f.d(48.0F), mainSpec.max.y},
+        .look = Look::Secondary,
+        .textDp = 16.0F};
     if (launcherButton(f, "##back_to_launcher", backSpec, back)) {
       v.leave = true;
     }
@@ -3417,12 +3419,12 @@ void drawAndroidInstall(platform::Window& window, AndroidInstall& v) {
       return text.empty() ? 0.0F : measure(f, dp, text, panelInnerWidth).y / unit;
     };
     const bool showOther = hasImage && !v.working;
-    const float panelHeight =
-        14.0F * 2.0F + height(13.0F, spaceTitle) + 10.0F + height(12.5F, space) +
-        (free.empty() ? 0.0F : 4.0F + height(12.5F, free)) +
-        (low.empty() ? 0.0F : 4.0F + height(12.5F, low)) + 10.0F + 1.0F + 10.0F +
-        height(13.0F, formatsTitle) + 10.0F + height(12.5F, formats) + 10.0F +
-        height(12.0F, formatsNo) + (showOther ? 10.0F + 48.0F : 0.0F);
+    const float panelHeight = 14.0F * 2.0F + height(13.0F, spaceTitle) + 10.0F +
+                              height(12.5F, space) +
+                              (free.empty() ? 0.0F : 4.0F + height(12.5F, free)) +
+                              (low.empty() ? 0.0F : 4.0F + height(12.5F, low)) + 10.0F + 1.0F +
+                              10.0F + height(13.0F, formatsTitle) + 10.0F + height(12.5F, formats) +
+                              10.0F + height(12.0F, formatsNo) + (showOther ? 10.0F + 48.0F : 0.0F);
     const float panelX = tall ? 0.0F : columnWidthDp + 24.0F;
     const float panelY = tall ? columnEnd + 18.0F : 48.0F;
     const ImVec2 min = at(panelX, panelY);
@@ -3509,11 +3511,12 @@ runLauncherScreen(platform::Platform& platform, platform::Window& window, rhi::D
                     .contentFolder = contentFolder,
                     .rhiDevice = device,
                     .window = window,
-                    .save = [&] {
-                      if (settingsFile) {
-                        saveUserSettings(*settingsFile, settings);
-                      }
-                    },
+                    .save =
+                        [&] {
+                          if (settingsFile) {
+                            saveUserSettings(*settingsFile, settings);
+                          }
+                        },
                     .page = LauncherPage::Home,
                     .section = 0,
                     .focusFirst = true,
@@ -3595,9 +3598,10 @@ runLauncherScreen(platform::Platform& platform, platform::Window& window, rhi::D
     pollNotifications(view);
     pollImages(view);
     view.back = !view.eraseOpen && !view.disc.importOpen && !view.notifyOpen &&
-                             !view.images.confirmOpen && !view.images.removeOpen && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
-                                    ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) ||
-                                    ImGui::IsKeyPressed(ImGuiKey_AppBack, false));
+                !view.images.confirmOpen && !view.images.removeOpen &&
+                (ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
+                 ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) ||
+                 ImGui::IsKeyPressed(ImGuiKey_AppBack, false));
     // LB / RB: between the sections of the page (the start screen has Home and Settings).
     const int step = (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) ? 1 : 0) -
                      (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false) ? 1 : 0);
@@ -3699,8 +3703,8 @@ runLauncher(platform::Platform& platform, platform::Window& window, rhi::Device&
     // terminal; logcat is the other source).
     startLogFile(tools.logs);
     std::error_code error;
-    if (std::filesystem::equivalent(options.content, *userData / content::InstalledContentFolderName,
-                                    error)) {
+    if (std::filesystem::equivalent(options.content,
+                                    *userData / content::InstalledContentFolderName, error)) {
       eraseFrom = *userData;
     }
   }
@@ -3711,9 +3715,9 @@ runLauncher(platform::Platform& platform, platform::Window& window, rhi::Device&
     const bool installed = content::hasBasePack(options.content);
     const bool outdated = installed && needsFirstRun(options);
     const LauncherState state = launcherState(installed, outdated, contentUpdateAvailable());
-    const auto choice = runLauncherScreen(platform, window, device, options.language, settings,
-                                          settingsFile, options.content, eraseFrom, tools, state,
-                                          autoStartCancelled);
+    const auto choice =
+        runLauncherScreen(platform, window, device, options.language, settings, settingsFile,
+                          options.content, eraseFrom, tools, state, autoStartCancelled);
     if (!choice) {
       return std::unexpected{choice.error()};
     }

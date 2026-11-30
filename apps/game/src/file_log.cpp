@@ -40,9 +40,10 @@ void startLogFile(const std::filesystem::path& folder) {
   }
   core::addLogSink([file](core::LogLevel level, std::string_view message) {
     const std::scoped_lock lock{file->mutex};
-    const auto seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - file->start);
-    file->stream << '[' << static_cast<long long>(seconds.count()) << "s] [" << core::logLevelName(level)
-                 << "] " << message << '\n';
+    const auto seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - file->start);
+    file->stream << '[' << static_cast<long long>(seconds.count()) << "s] ["
+                 << core::logLevelName(level) << "] " << message << '\n';
     file->stream.flush();
   });
 }

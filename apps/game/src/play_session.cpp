@@ -1775,7 +1775,7 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       context_.ui->hide(MenuDocument);
       screens::publish(
           *context_.ui,
-          dialogSettings({.text = coopGuest_              ? "save.coop_guest_quit_confirm"
+          dialogSettings({.text = coopGuest_                   ? "save.coop_guest_quit_confirm"
                                   : context_.returnsToLauncher ? "save.launcher_confirm"
                                                                : "save.quit_confirm",
                           .file = {},
@@ -2496,7 +2496,8 @@ const game::story::StoryState* PlaySession::storyState() const {
 
 LocalScreens PlaySession::localScreens() const {
   const ui::Ui& ui = *context_.ui;
-  // The DS format's panel holds the game's menus beside a field that runs on, the stick walking: they do not stop it.
+  // The DS format's panel holds the game's menus beside a field that runs on, the stick walking:
+  // they do not stop it.
   return {.gameMenu = ui.isVisible(MenuDocument) && !panelPlay_,
           .mainMenu = ui.isVisible(MainMenuDocument),
           .partnerMenu = ui.isVisible(PartnerMenuDocument) && !panelPlay_,

@@ -50,9 +50,10 @@ namespace {
 
 constexpr std::string_view ContextName = "dwe";
 
-// The window the UI is designed at: 1280 x 720, where one dp is one pixel (the skins place the original's 4:3 picture
-// in the middle of that width). The width bound keeps narrower windows (a phone held upright, 4:3) from cutting the
-// menus: they scale to the width and have more rows, which the backgrounds fill.
+// The window the UI is designed at: 1280 x 720, where one dp is one pixel (the skins place the
+// original's 4:3 picture in the middle of that width). The width bound keeps narrower windows (a
+// phone held upright, 4:3) from cutting the menus: they scale to the width and have more rows,
+// which the backgrounds fill.
 constexpr float DesignHeight = 720.0F;
 constexpr float DesignWidth = 1280.0F;
 constexpr float MinDpRatio = 0.5F;
@@ -300,20 +301,22 @@ struct Ui::Impl {
   // moves again.
   bool pointerKnown = true;
 
-  // Dragging a list with a finger (a touch is the pointer's left button to RmlUi, which scrolls only with the wheel and
-  // the bar): the press on a scrollable element, then a vertical move past DragThresholdDp scrolls it with the finger
-  // and cancels the click; a quick release goes on scrolling with a fading speed (tick). A short touch stays a click.
+  // Dragging a list with a finger (a touch is the pointer's left button to RmlUi, which scrolls
+  // only with the wheel and the bar): the press on a scrollable element, then a vertical move past
+  // DragThresholdDp scrolls it with the finger and cancels the click; a quick release goes on
+  // scrolling with a fading speed (tick). A short touch stays a click.
   static constexpr float DragThresholdDp = 10.0F;
-  static constexpr float FlingMinSpeed = 300.0F;  // px/s of the release below which the list stops with the finger
+  static constexpr float FlingMinSpeed =
+      300.0F; // px/s of the release below which the list stops with the finger
   static constexpr float FlingMaxSpeed = 8000.0F;
-  static constexpr float FlingDecay = 4.5F;       // the speed's e-folding rate per second
+  static constexpr float FlingDecay = 4.5F; // the speed's e-folding rate per second
   struct PointerDrag {
     bool down = false;
     bool scrolling = false;
     float startX = 0.0F;
     float startY = 0.0F;
     float lastY = 0.0F;
-    float speed = 0.0F;  // px/s, positive = the finger goes down
+    float speed = 0.0F; // px/s, positive = the finger goes down
     std::chrono::steady_clock::time_point lastMove;
     Rml::ObserverPtr<Rml::Element> target;
   };
@@ -323,14 +326,15 @@ struct Ui::Impl {
   float flingSpeed = 0.0F;
   Rml::ObserverPtr<Rml::Element> flingTarget;
 
-  // The element under a point that a finger's drag scrolls: the nearest ancestor with a vertical overflow it can scroll.
-  // Controls that drag for themselves (sliders, scroll bars, inputs, selects) are never scrolled by it.
+  // The element under a point that a finger's drag scrolls: the nearest ancestor with a vertical
+  // overflow it can scroll. Controls that drag for themselves (sliders, scroll bars, inputs,
+  // selects) are never scrolled by it.
   Rml::Element* scrollableAt(float x, float y) {
     Rml::Element* element = context->GetElementAtPoint(Rml::Vector2f{x, y});
     for (; element != nullptr; element = element->GetParentNode()) {
       const Rml::String& tag = element->GetTagName();
-      if (tag.starts_with("scrollbar") || tag.starts_with("slider") || tag == "input" || tag == "select" ||
-          tag == "textarea" || tag.starts_with("selectbox")) {
+      if (tag.starts_with("scrollbar") || tag.starts_with("slider") || tag == "input" ||
+          tag == "select" || tag == "textarea" || tag.starts_with("selectbox")) {
         return nullptr;
       }
       const auto overflow = element->GetComputedValues().overflow_y();
@@ -342,7 +346,8 @@ struct Ui::Impl {
     return nullptr;
   }
 
-  // Moves the content by `amount` pixels (positive = further down the list); false when it was already at its end.
+  // Moves the content by `amount` pixels (positive = further down the list); false when it was
+  // already at its end.
   static bool scrollBy(Rml::Element& element, float amount) {
     const float most = std::max(0.0F, element.GetScrollHeight() - element.GetClientHeight());
     const float before = element.GetScrollTop();
@@ -379,7 +384,8 @@ struct Ui::Impl {
     }
     if (!drag.scrolling) {
       const float up = std::abs(y - drag.startY);
-      if (up < DragThresholdDp * context->GetDensityIndependentPixelRatio() || up < std::abs(x - drag.startX)) {
+      if (up < DragThresholdDp * context->GetDensityIndependentPixelRatio() ||
+          up < std::abs(x - drag.startX)) {
         return false;
       }
       drag.scrolling = true;
@@ -402,7 +408,8 @@ struct Ui::Impl {
   void endDrag() {
     if (drag.scrolling && drag.target) {
       // A finger that rested before it lifted leaves the list where it is.
-      const float resting = std::chrono::duration<float>(std::chrono::steady_clock::now() - drag.lastMove).count();
+      const float resting =
+          std::chrono::duration<float>(std::chrono::steady_clock::now() - drag.lastMove).count();
       if (resting < 0.08F && std::abs(drag.speed) >= FlingMinSpeed) {
         flingSpeed = std::clamp(drag.speed, -FlingMaxSpeed, FlingMaxSpeed);
         flingTarget = drag.target;
@@ -699,7 +706,8 @@ struct Ui::Impl {
     return find(documentOf(name));
   }
 
-  // The DS format's halves (Ui::setSplit): the menus (the modal screens) go to the lower one, the rest to the upper.
+  // The DS format's halves (Ui::setSplit): the menus (the modal screens) go to the lower one, the
+  // rest to the upper.
   struct Split {
     int gameHeight = 0;
     int panelTop = 0;
@@ -708,9 +716,11 @@ struct Ui::Impl {
     int panelBand = 0;
   };
   Split split;
-  // A screen that is not a menu but lives in the panel as one does (the DS format's DigiBuddy home).
+  // A screen that is not a menu but lives in the panel as one does (the DS format's DigiBuddy
+  // home).
   std::string panelHome;
-  // The touch controls' digivice fan is open: the documents show the year and day (data-fan, base.rcss).
+  // The touch controls' digivice fan is open: the documents show the year and day (data-fan,
+  // base.rcss).
   bool touchFan = false;
 
   void applySplit() {
@@ -718,7 +728,8 @@ struct Ui::Impl {
       if (document.element == nullptr) {
         continue;
       }
-      // The documents know when the DS format is on (data-ds), to leave out what the lower screen already has (the HUD's menu button).
+      // The documents know when the DS format is on (data-ds), to leave out what the lower screen
+      // already has (the HUD's menu button).
       if (const bool ds = split.panelHeight > 0; ds != document.element->HasAttribute("data-ds")) {
         if (ds) {
           document.element->SetAttribute("data-ds", "1");
@@ -735,20 +746,24 @@ struct Ui::Impl {
       }
       std::string placement;
       if (split.panelHeight > 0) {
-        const bool menu = std::ranges::find(modalStack, name) != modalStack.end() || name == panelHome;
+        const bool menu =
+            std::ranges::find(modalStack, name) != modalStack.end() || name == panelHome;
         // A menu leaves the panel's right column (split.panelReserve) to the touch buttons.
-        // The home takes the whole panel (the stick and the contextual button are drawn over its empty corners); a menu
-        // leaves the band under it to them.
-        const int menuHeight = name == panelHome ? split.panelHeight : split.panelHeight - split.panelBand;
-        placement = std::format("{}:{}:{}", menu ? split.panelTop : 0, menu ? menuHeight : split.gameHeight,
-                                context->GetDimensions().x - (menu ? split.panelReserve : 0));
+        // The home takes the whole panel (the stick and the contextual button are drawn over its
+        // empty corners); a menu leaves the band under it to them.
+        const int menuHeight =
+            name == panelHome ? split.panelHeight : split.panelHeight - split.panelBand;
+        placement =
+            std::format("{}:{}:{}", menu ? split.panelTop : 0, menu ? menuHeight : split.gameHeight,
+                        context->GetDimensions().x - (menu ? split.panelReserve : 0));
       }
       if (placement == document.placement) {
         continue;
       }
       document.placement = placement;
       Rml::Element* element = document.element;
-      // The scripts that fit a box to the window (ui/common/screen_fit.lua) draw it as large as the panel holds.
+      // The scripts that fit a box to the window (ui/common/screen_fit.lua) draw it as large as the
+      // panel holds.
       const bool inPanel = !placement.empty() && placement.rfind("0:", 0) != 0;
       if (inPanel) {
         element->SetAttribute("data-panel", "1");
@@ -763,8 +778,8 @@ struct Ui::Impl {
       }
       const auto first = placement.find(':');
       const auto second = placement.find(':', first + 1);
-      // A document is repositioned only when its top/left/right/bottom change (ElementDocument::OnPropertyChange),
-      // not its margins.
+      // A document is repositioned only when its top/left/right/bottom change
+      // (ElementDocument::OnPropertyChange), not its margins.
       element->SetProperty("left", "0px");
       element->SetProperty("top", placement.substr(0, first) + "px");
       element->SetProperty("height", placement.substr(first + 1, second - first - 1) + "px");
@@ -1240,7 +1255,8 @@ struct Ui::Impl {
     if (directionsFree) {
       // The stick walks the partner (the menu is touched): the directions are not the menu's.
       std::erase_if(steps, [](NavCommand c) {
-        return c == NavCommand::Up || c == NavCommand::Down || c == NavCommand::Left || c == NavCommand::Right;
+        return c == NavCommand::Up || c == NavCommand::Down || c == NavCommand::Left ||
+               c == NavCommand::Right;
       });
     }
     // Without a game menu to open (the title, a movie, a naming box), Start does what the

@@ -69,8 +69,8 @@ std::string_view padButtonLabel(platform::GamepadButton button, platform::Gamepa
     return backButtonName(family);
   case GamepadButton::West:
     return family == platform::GamepadFamily::PlayStation ? "Square"
-           : family == platform::GamepadFamily::Nintendo   ? "Y"
-                                                           : "X";
+           : family == platform::GamepadFamily::Nintendo  ? "Y"
+                                                          : "X";
   case GamepadButton::North:
     return menuButtonName(family);
   case GamepadButton::Back:

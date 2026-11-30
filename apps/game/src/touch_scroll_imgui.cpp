@@ -1,10 +1,10 @@
 #include "touch_scroll_imgui.hpp"
 
-#include "touch_scroll.hpp"
-
 #include <imgui_internal.h>
 
 #include <unordered_map>
+
+#include "touch_scroll.hpp"
 
 namespace dwe::app::touch {
 namespace {
@@ -22,7 +22,8 @@ std::unordered_map<ImGuiID, DragScroll>& states() {
 void scrollByDragging(float thresholdPx) {
   const ImGuiIO& io = ImGui::GetIO();
   const ImGuiID id = ImGui::GetID("##touch_scroll");
-  DragScroll& drag = states().try_emplace(id, ScrollTuning{.thresholdPx = thresholdPx}).first->second;
+  DragScroll& drag =
+      states().try_emplace(id, ScrollTuning{.thresholdPx = thresholdPx}).first->second;
 
   const bool touch = io.MouseSource == ImGuiMouseSource_TouchScreen;
   if (touch && io.MouseClicked[0] && gSliderActive == 0 &&

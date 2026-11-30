@@ -77,7 +77,9 @@ bool allDigits(std::string_view text) {
          std::ranges::all_of(text, [](unsigned char c) { return std::isdigit(c) != 0; });
 }
 
-fs::path root(const fs::path& data) { return data / CustomImagesFolder; }
+fs::path root(const fs::path& data) {
+  return data / CustomImagesFolder;
+}
 
 core::Result<void> writeFile(const fs::path& file, std::span<const std::byte> bytes) {
   std::ofstream stream{file, std::ios::binary | std::ios::trunc};
@@ -109,7 +111,8 @@ std::optional<std::string> imageTarget(std::string_view name) {
   const auto depth = static_cast<std::size_t>(parts.end() - start);
   if (*start == "map") {
     // map/<map>/background_<variant>.png
-    if (depth != 3 || !stem.starts_with(BackgroundPrefix) || stem.size() == BackgroundPrefix.size()) {
+    if (depth != 3 || !stem.starts_with(BackgroundPrefix) ||
+        stem.size() == BackgroundPrefix.size()) {
       return std::nullopt;
     }
   } else {
@@ -235,15 +238,16 @@ core::Result<std::size_t> applyImagesZip(const fs::path& archive, const ImageImp
     if (error) {
       const std::string problem = error.message();
       fs::remove(temporary, error);
-      return core::fail(
-          std::format("cannot write {}: {}", assets::pathText(destination), problem));
+      return core::fail(std::format("cannot write {}: {}", assets::pathText(destination), problem));
     }
     ++copied;
   }
   return copied;
 }
 
-fs::path customImagesPack(const fs::path& data) { return root(data) / PackFolder; }
+fs::path customImagesPack(const fs::path& data) {
+  return root(data) / PackFolder;
+}
 
 std::size_t customImageCount(const fs::path& data) {
   std::error_code error;

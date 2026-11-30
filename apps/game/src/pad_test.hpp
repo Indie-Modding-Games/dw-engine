@@ -9,13 +9,14 @@
 
 namespace dwe::app {
 
-// What the launcher's "Test the controller" page shows: which buttons of the pad are down, where its
-// sticks and triggers are, and the last button pressed. It follows the platform's gamepad events
-// (the same ones the game reads), so a button that lights here is a button the game receives.
+// What the launcher's "Test the controller" page shows: which buttons of the pad are down, where
+// its sticks and triggers are, and the last button pressed. It follows the platform's gamepad
+// events (the same ones the game reads), so a button that lights here is a button the game
+// receives.
 class PadTest {
 public:
-  // Takes an event; the ones that are not about the pad are ignored. Returns whether it changed what
-  // the page shows.
+  // Takes an event; the ones that are not about the pad are ignored. Returns whether it changed
+  // what the page shows.
   bool apply(const platform::Event& event);
 
   [[nodiscard]] bool connected() const { return connected_; }

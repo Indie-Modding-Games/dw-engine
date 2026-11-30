@@ -6,8 +6,8 @@
 
 #include <algorithm>
 #include <array>
-#include <memory>
 #include <format>
+#include <memory>
 #include <string_view>
 #include <system_error>
 #include <vector>
@@ -62,8 +62,8 @@ std::uintmax_t installedContentBytes(const fs::path& userData) {
        {content::InstalledContentFolderName, content::PartialContentFolderName,
         content::StagedImagesFolderName}) {
     std::error_code error;
-    for (fs::recursive_directory_iterator it{userData / folder, error}, end;
-         !error && it != end; it.increment(error)) {
+    for (fs::recursive_directory_iterator it{userData / folder, error}, end; !error && it != end;
+         it.increment(error)) {
       std::error_code sizeError;
       if (it->is_regular_file(sizeError)) {
         const auto size = it->file_size(sizeError);
@@ -116,8 +116,8 @@ ContentCheck checkInstalledContent(const fs::path& content, ContentCheckProgress
         return result;
       }
       if (const std::string problem = readEntry(*pak, entry, chunk, progress); !problem.empty()) {
-        ContentCheck found = damaged(std::format("{}: {}: {}", pak->archive().filename().string(),
-                                                 entry.path, problem));
+        ContentCheck found = damaged(
+            std::format("{}: {}: {}", pak->archive().filename().string(), entry.path, problem));
         found.packs = result.packs;
         found.entries = result.entries;
         return found;

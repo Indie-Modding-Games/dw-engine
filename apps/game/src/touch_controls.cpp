@@ -1,5 +1,7 @@
 #include "touch_controls.hpp"
 
+#include <SDL3/SDL_timer.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -7,8 +9,6 @@
 #include <tuple>
 #include <utility>
 #include <variant>
-
-#include <SDL3/SDL_timer.h>
 
 #ifdef __ANDROID__
 #include <SDL3/SDL_system.h>
@@ -28,23 +28,27 @@ struct Shape {
   glm::vec2 size;
   glm::vec4 tint;
   std::string command{};
-  // Where it sits while a menu (or anything that is not the field) is up; unset (negative) = where it sits in the field.
+  // Where it sits while a menu (or anything that is not the field) is up; unset (negative) = where
+  // it sits in the field.
   glm::vec2 menu{-1.0F};
 };
 
 constexpr glm::vec4 Plain{1.0F, 1.0F, 1.0F, 1.0F};
-// The face buttons wear the colors and the symbols of a PlayStation pad: the bottom one confirms, the right one cancels.
+// The face buttons wear the colors and the symbols of a PlayStation pad: the bottom one confirms,
+// the right one cancels.
 constexpr glm::vec4 Confirm{0.45F, 0.65F, 1.0F, 1.0F};
 constexpr glm::vec4 Cancel{1.0F, 0.45F, 0.45F, 1.0F};
 constexpr glm::vec4 Triangle{0.5F, 0.95F, 0.6F, 1.0F};
-// The stick reaches this many units from where the finger landed; a push shorter than WalkReach of that walks.
+// The stick reaches this many units from where the finger landed; a push shorter than WalkReach of
+// that walks.
 constexpr float StickUnits = 1.5F;
 constexpr float StickDeadzone = 0.12F;
 constexpr float WalkReach = 0.75F;
 
 // A finger's reach past a button's edge, in units: the buttons are used by feel.
 constexpr float ReachUnits = 0.15F;
-// The room between two buttons, in units: at least both reaches (2 * ReachUnits), so no finger can mean two buttons.
+// The room between two buttons, in units: at least both reaches (2 * ReachUnits), so no finger can
+// mean two buttons.
 constexpr float GapUnits = 0.35F;
 // The least unit, as a part of the width, in a window taller than wide.
 constexpr float PortraitUnit = 0.1F;
@@ -75,7 +79,8 @@ void tick() {
 #endif
 }
 
-// ---- The shapes, as signed distances over [-1, 1] x [-1, 1] (negative inside), drawn into textures. ----
+// ---- The shapes, as signed distances over [-1, 1] x [-1, 1] (negative inside), drawn into
+// textures. ----
 
 using Distance = std::function<float(glm::vec2)>;
 
@@ -118,7 +123,8 @@ core::Result<render::TextureId> makeShape(render::Renderer& renderer, const Dist
       // One pixel is 2 / Size of a unit: a pixel-wide ramp makes the edge smooth.
       const float coverage = std::clamp(0.5F - distance(p) * (Size / 2.0F), 0.0F, 1.0F);
       const auto alpha = static_cast<std::byte>(std::lround(coverage * 255.0F));
-      std::byte* pixel = &pixels[(static_cast<std::size_t>(y) * Size + static_cast<std::size_t>(x)) * 4];
+      std::byte* pixel =
+          &pixels[(static_cast<std::size_t>(y) * Size + static_cast<std::size_t>(x)) * 4];
       pixel[0] = pixel[1] = pixel[2] = std::byte{255};
       pixel[3] = alpha;
     }
@@ -140,16 +146,19 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
   const float height = partial ? area_.w : windowHeight;
   windowWidth_ = windowWidth;
   windowHeight_ = windowHeight;
-  if (width == width_ && height == height_ && area_ == laidArea_ && scale_ == laidScale_ && !controls_.empty()) {
+  if (width == width_ && height == height_ && area_ == laidArea_ && scale_ == laidScale_ &&
+      !controls_.empty()) {
     return;
   }
   width_ = width;
   height_ = height;
   laidArea_ = area_;
   laidScale_ = scale_;
-  // One unit is a button's side: the screen's height decides on a phone held wide, its width on a narrow window.
+  // One unit is a button's side: the screen's height decides on a phone held wide, its width on a
+  // narrow window.
   float unit = std::min(height * 0.12F, width * 0.075F);
-  // Held upright the width is the short side: the buttons keep a size a thumb can hit (a round one a 48 dp target).
+  // Held upright the width is the short side: the buttons keep a size a thumb can hit (a round one
+  // a 48 dp target).
   if (height > width) {
     unit = std::max(unit, width * PortraitUnit);
   }
@@ -159,15 +168,20 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
   const glm::vec2 big{unit * 1.9F, unit * 1.9F};
   const glm::vec2 round{unit * 1.2F, unit * 1.2F};
   const float gapBetween = unit * GapUnits;
-  // The hub (the partner's device) sits low on the right; the fan opens from it, up and to the left.
-  const glm::vec2 hub{std::min(width * 0.91F, width - margin - big.x * 0.5F),
-                      std::min(height * 0.7F, height - margin - big.y * 0.5F)};  // clear of the HUD's bars at the corner
-  // The second big place: right above the hub, clear of Back (at its left) and of the fan (which opens up and left). The
-  // contextual bubble and the hub swap with each other here, and the tamer's bag in a fight sits in it.
+  // The hub (the partner's device) sits low on the right; the fan opens from it, up and to the
+  // left.
+  const glm::vec2 hub{
+      std::min(width * 0.91F, width - margin - big.x * 0.5F),
+      std::min(height * 0.7F,
+               height - margin - big.y * 0.5F)}; // clear of the HUD's bars at the corner
+  // The second big place: right above the hub, clear of Back (at its left) and of the fan (which
+  // opens up and left). The contextual bubble and the hub swap with each other here, and the
+  // tamer's bag in a fight sits in it.
   const glm::vec2 bubbleSize = round * 1.2F;
   const glm::vec2 slot{hub.x, hub.y - big.y * 0.5F - gapBetween - bubbleSize.y * 0.5F};
-  // Over a menu the buttons go to the bottom row of the window, where the menus keep their help bar and the lists end
-  // above: the hub in the corner, Back at its left, then the menu's own actions further left.
+  // Over a menu the buttons go to the bottom row of the window, where the menus keep their help bar
+  // and the lists end above: the hub in the corner, Back at its left, then the menu's own actions
+  // further left.
   const float rowY = height - unit * 0.3F - big.y * 0.5F;
   const glm::vec2 hubMenu{hub.x, rowY};
   const float backLeftOfHub = big.x * 0.5F + gapBetween + round.x * 0.5F;
@@ -178,45 +192,60 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
   // The bag is bigger than the actions: its centre is further so the gap to Back is the same.
   const glm::vec2 bagMenu{backMenu.x - (round.x + bubbleSize.x) * 0.5F - gapBetween, rowY};
   const glm::vec2 shoulder{unit * 1.7F, unit * 0.8F};
-  // Select and Start are small, but a finger reaches past them by ReachUnits: 0.9 + 2 * 0.15 units is a 48 dp target.
+  // Select and Start are small, but a finger reaches past them by ReachUnits: 0.9 + 2 * 0.15 units
+  // is a 48 dp target.
   const glm::vec2 small{unit * 1.4F, unit * 0.9F};
-  // Select and Start sit together at the top's middle, the map pill just left of them: the corners belong to the HUD
-  // (the clock, the minimap and the area's name), which the pills would cover.
+  // Select and Start sit together at the top's middle, the map pill just left of them: the corners
+  // belong to the HUD (the clock, the minimap and the area's name), which the pills would cover.
   const float gap = gapBetween;
   const float pairLeft = (width - (small.x * 2.0F + gap)) * 0.5F;
   const float mapLeft = pairLeft - gap - shoulder.x;
   // The stick's resting place, where its hint is drawn and where a thumb usually lands.
   stick_.radius = unit * StickUnits;
   if (!stick_.active) {
-    stick_.center = stick_.knob = origin + glm::vec2{margin + unit * 2.0F, height - margin - unit * 2.0F};
+    stick_.center = stick_.knob =
+        origin + glm::vec2{margin + unit * 2.0F, height - margin - unit * 2.0F};
   }
 
   std::vector<Shape> shapes{
-      // The hub: opens the fan in the field; over a menu (or while fishing) it is the confirm button.
+      // The hub: opens the fan in the field; over a menu (or while fishing) it is the confirm
+      // button.
       {GamepadButton::South, hub, big, Confirm, "hub", hubMenu},
       // Back: only when the fan is open or a menu is, at the hub's left.
       {GamepadButton::East, glm::vec2{hub.x - backLeftOfHub, hub.y}, round, Cancel, {}, backMenu},
-      // The contextual action (talk, read, take), a bubble that appears when there is something near.
+      // The contextual action (talk, read, take), a bubble that appears when there is something
+      // near.
       {GamepadButton::South, slot, bubbleSize, Confirm},
-      // In a fight: the tamer's bag (the menu button, which opens it there), above the hub (the first place at its left
+      // In a fight: the tamer's bag (the menu button, which opens it there), above the hub (the
+      // first place at its left
       // over a menu's bottom row).
       {GamepadButton::North, slot, bubbleSize, Plain, "bagfight", bagMenu},
-      {GamepadButton::LeftShoulder, {mapLeft + shoulder.x * 0.5F, margin + shoulder.y * 0.5F}, shoulder, Plain},
+      {GamepadButton::LeftShoulder,
+       {mapLeft + shoulder.x * 0.5F, margin + shoulder.y * 0.5F},
+       shoulder,
+       Plain},
       {GamepadButton::Back, {pairLeft + small.x * 0.5F, margin + small.y * 0.5F}, small, Plain},
-      {GamepadButton::Start, {pairLeft + small.x + gap + small.x * 0.5F, margin + small.y * 0.5F}, small, Plain},
+      {GamepadButton::Start,
+       {pairLeft + small.x + gap + small.x * 0.5F, margin + small.y * 0.5F},
+       small,
+       Plain},
   };
-  // The menu's own actions (the help bar's, which only a pad had): over a menu, in the bottom row; which button each
-  // sends is setMenuActions'.
+  // The menu's own actions (the help bar's, which only a pad had): over a menu, in the bottom row;
+  // which button each sends is setMenuActions'.
   for (int i = 0; i < MaxMenuActions; ++i) {
-    shapes.push_back({GamepadButton::North, menuSlot(i), round, Plain, menuCommand(i), menuSlot(i)});
+    shapes.push_back(
+        {GamepadButton::North, menuSlot(i), round, Plain, menuCommand(i), menuSlot(i)});
   }
   // The fan: praise, scold, sleep, bag, partner on an arc around the hub. A command control
   // sends no gamepad event (the Guide button is only a placeholder).
-  const std::pair<GamepadButton, const char*> fan[] = {
-      {GamepadButton::Guide, "praise"}, {GamepadButton::Guide, "scold"},   {GamepadButton::Guide, "sleep"},
-      {GamepadButton::Guide, "bag"},    {GamepadButton::Guide, "partner"}};
-  // Five items 25 degrees apart, far enough from the hub for Back (open with the fan) to stay clear of the middle one
-  // and for neighbours to keep a reach's gap; the last one stays inside the window's bottom (checked by the layout tests).
+  const std::pair<GamepadButton, const char*> fan[] = {{GamepadButton::Guide, "praise"},
+                                                       {GamepadButton::Guide, "scold"},
+                                                       {GamepadButton::Guide, "sleep"},
+                                                       {GamepadButton::Guide, "bag"},
+                                                       {GamepadButton::Guide, "partner"}};
+  // Five items 25 degrees apart, far enough from the hub for Back (open with the fan) to stay clear
+  // of the middle one and for neighbours to keep a reach's gap; the last one stays inside the
+  // window's bottom (checked by the layout tests).
   constexpr float FirstAngle = 112.0F;
   constexpr float LastAngle = 207.0F;
   const float radius = unit * 4.1F;
@@ -224,8 +253,8 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
   for (std::size_t i = 0; i < std::size(fan); ++i) {
     const float angle = glm::radians(FirstAngle + (LastAngle - FirstAngle) * static_cast<float>(i) /
                                                       static_cast<float>(std::size(fan) - 1));
-    shapes.push_back({fan[i].first, hub + glm::vec2{std::cos(angle), -std::sin(angle)} * radius, fanSize, Plain,
-                      fan[i].second});
+    shapes.push_back({fan[i].first, hub + glm::vec2{std::cos(angle), -std::sin(angle)} * radius,
+                      fanSize, Plain, fan[i].second});
   }
   std::vector<Control> placed;
   placed.reserve(shapes.size());
@@ -233,11 +262,11 @@ void TouchControls::layout(float windowWidth, float windowHeight) {
   menuRest_.clear();
   for (const Shape& shape : shapes) {
     fieldRest_.push_back({.center = origin + shape.center, .size = shape.size});
-    menuRest_.push_back({.center = origin + (shape.menu.x < 0.0F ? shape.center : shape.menu), .size = shape.size});
-    const auto old = std::ranges::find_if(
-        controls_, [&](const Control& control) {
-          return control.button == shape.button && control.command == shape.command;
-        });
+    menuRest_.push_back(
+        {.center = origin + (shape.menu.x < 0.0F ? shape.center : shape.menu), .size = shape.size});
+    const auto old = std::ranges::find_if(controls_, [&](const Control& control) {
+      return control.button == shape.button && control.command == shape.command;
+    });
     placed.push_back({.button = shape.button,
                       .position = origin + shape.center - shape.size * 0.5F,
                       .size = shape.size,
@@ -255,8 +284,9 @@ void TouchControls::refreshPlacement() {
   if (controls_.empty()) {
     return;
   }
-  // Where the buttons sit: the field's places, the same with the bubble and the hub swapped, or the menu's bottom row.
-  const Placement mode = !careShown_ ? Placement::Menu
+  // Where the buttons sit: the field's places, the same with the bubble and the hub swapped, or the
+  // menu's bottom row.
+  const Placement mode = !careShown_                                  ? Placement::Menu
                          : (action_ != TouchAction::Praise && !open_) ? Placement::Swapped
                                                                       : Placement::Field;
   if (placement_ == mode) {
@@ -291,11 +321,12 @@ std::string TouchControls::menuCommand(int index) {
   return "menu" + std::to_string(index);
 }
 
-std::vector<GamepadButton> TouchControls::buttonsOfActions(const input::ActionMap& map,
-                                                           const std::vector<std::string>& actions) {
+std::vector<GamepadButton>
+TouchControls::buttonsOfActions(const input::ActionMap& map,
+                                const std::vector<std::string>& actions) {
   // The buttons a menu can ask for, in the order they get a place in the bottom row.
-  constexpr GamepadButton Order[] = {GamepadButton::RightShoulder, GamepadButton::LeftShoulder, GamepadButton::West,
-                                     GamepadButton::North};
+  constexpr GamepadButton Order[] = {GamepadButton::RightShoulder, GamepadButton::LeftShoulder,
+                                     GamepadButton::West, GamepadButton::North};
   std::vector<GamepadButton> wanted;
   for (const std::string& action : actions) {
     for (const input::Binding& binding : map.bindings(action)) {
@@ -337,13 +368,15 @@ bool TouchControls::active(const Control& control) const {
     return false;
   }
   if (const int menu = menuIndex(control); menu >= 0) {
-    // Only over a menu that has such an action (not in the DS panel, which has its own entries, nor in a fight).
+    // Only over a menu that has such an action (not in the DS panel, which has its own entries, nor
+    // in a fight).
     return static_cast<std::size_t>(menu) < menuActions_.size() && !careShown_ && !battle_ &&
            !(area_.z > 0.0F && area_.w > 0.0F);
   }
   if (control.command == "hub") {
-    // In the DS format the field has no hub: care and the entries are the panel's, and the contextual button (talk,
-    // fish, take) is the one that shows when there is something to do. Over a menu the hub is the confirm button.
+    // In the DS format the field has no hub: care and the entries are the panel's, and the
+    // contextual button (talk, fish, take) is the one that shows when there is something to do.
+    // Over a menu the hub is the confirm button.
     return !(area_.z > 0.0F && area_.w > 0.0F && careShown_);
   }
   if (control.command == "bagfight") {
@@ -359,8 +392,8 @@ bool TouchControls::active(const Control& control) const {
     // In the DS format the panel holds the care, bag, partner and menu entries: there is no fan.
     return open_ && careShown_ && !(area_.z > 0.0F && area_.w > 0.0F);
   }
-  // The island map is for walking or running in the world: not in a training course, a fight, fishing or a menu (the
-  // title included), which is where the care buttons are not shown either.
+  // The island map is for walking or running in the world: not in a training course, a fight,
+  // fishing or a menu (the title included), which is where the care buttons are not shown either.
   if (control.button == GamepadButton::LeftShoulder) {
     // There is no map button in any format: a touch on the minimap opens the map (game.cpp).
     return false;
@@ -404,13 +437,14 @@ void TouchControls::setPressed(int index, bool down, std::vector<platform::Event
   if (const int menu = menuIndex(control); menu >= 0) {
     // The menu's own action: the button of the pad it stands for.
     if (static_cast<std::size_t>(menu) < menuActions_.size()) {
-      out.emplace_back(
-          platform::GamepadButtonChanged{.id = PadId, .button = menuActions_[static_cast<std::size_t>(menu)], .down = down});
+      out.emplace_back(platform::GamepadButtonChanged{
+          .id = PadId, .button = menuActions_[static_cast<std::size_t>(menu)], .down = down});
     }
     return;
   }
   if (control.command == "hub") {
-    // Over a menu (or while fishing) the hub is the confirm button; in the field it opens and closes the fan.
+    // Over a menu (or while fishing) the hub is the confirm button; in the field it opens and
+    // closes the fan.
     if (down) {
       // (In the DS format the hub is always the action button: the fan's entries are the panel's.)
       hubAsConfirm_ = !careShown_ || (area_.z > 0.0F && area_.w > 0.0F);
@@ -421,8 +455,8 @@ void TouchControls::setPressed(int index, bool down, std::vector<platform::Event
     } else if (!hubAsConfirm_) {
       return;
     }
-    out.emplace_back(
-        platform::GamepadButtonChanged{.id = PadId, .button = platform::GamepadButton::South, .down = down});
+    out.emplace_back(platform::GamepadButtonChanged{
+        .id = PadId, .button = platform::GamepadButton::South, .down = down});
     return;
   }
   if (control.button == platform::GamepadButton::East && !down && backAsClose_) {
@@ -464,15 +498,17 @@ void TouchControls::moveStick(glm::vec2 point, std::vector<platform::Event>& out
   // A short push walks (the walk action is the stick's click); a push to the stop runs.
   const bool walk = push > StickDeadzone && push < WalkReach;
   if (axes.x != sentAxes_.x) {
-    out.emplace_back(platform::GamepadAxisMoved{.id = PadId, .axis = platform::GamepadAxis::LeftX, .value = axes.x});
+    out.emplace_back(platform::GamepadAxisMoved{
+        .id = PadId, .axis = platform::GamepadAxis::LeftX, .value = axes.x});
   }
   if (axes.y != sentAxes_.y) {
-    out.emplace_back(platform::GamepadAxisMoved{.id = PadId, .axis = platform::GamepadAxis::LeftY, .value = axes.y});
+    out.emplace_back(platform::GamepadAxisMoved{
+        .id = PadId, .axis = platform::GamepadAxis::LeftY, .value = axes.y});
   }
   sentAxes_ = axes;
   if (walk != sentWalk_) {
-    out.emplace_back(
-        platform::GamepadButtonChanged{.id = PadId, .button = platform::GamepadButton::LeftStick, .down = walk});
+    out.emplace_back(platform::GamepadButtonChanged{
+        .id = PadId, .button = platform::GamepadButton::LeftStick, .down = walk});
     sentWalk_ = walk;
   }
 }
@@ -485,14 +521,16 @@ void TouchControls::releaseStick(std::vector<platform::Event>& out) {
     width_ = 0.0F;
   }
   if (sentAxes_.x != 0.0F) {
-    out.emplace_back(platform::GamepadAxisMoved{.id = PadId, .axis = platform::GamepadAxis::LeftX, .value = 0.0F});
+    out.emplace_back(platform::GamepadAxisMoved{
+        .id = PadId, .axis = platform::GamepadAxis::LeftX, .value = 0.0F});
   }
   if (sentAxes_.y != 0.0F) {
-    out.emplace_back(platform::GamepadAxisMoved{.id = PadId, .axis = platform::GamepadAxis::LeftY, .value = 0.0F});
+    out.emplace_back(platform::GamepadAxisMoved{
+        .id = PadId, .axis = platform::GamepadAxis::LeftY, .value = 0.0F});
   }
   if (sentWalk_) {
-    out.emplace_back(
-        platform::GamepadButtonChanged{.id = PadId, .button = platform::GamepadButton::LeftStick, .down = false});
+    out.emplace_back(platform::GamepadButtonChanged{
+        .id = PadId, .button = platform::GamepadButton::LeftStick, .down = false});
   }
   sentAxes_ = {};
   sentWalk_ = false;
@@ -524,14 +562,19 @@ void TouchControls::handle(const SDL_Event& event, std::vector<platform::Event>&
       fingers_[event.tfinger.fingerID] = index;
     } else {
       fingers_.erase(event.tfinger.fingerID);
-      // A new touch on the left half of the buttons' area (the DS format's lower half), off the buttons, puts the
-      // stick under the thumb; a touch on the game's half is none of the buttons'.
+      // A new touch on the left half of the buttons' area (the DS format's lower half), off the
+      // buttons, puts the stick under the thumb; a touch on the game's half is none of the
+      // buttons'.
       const bool partial = area_.z > 0.0F && area_.w > 0.0F;
       const bool inArea = !partial || (point.y >= area_.y && point.y < area_.y + area_.w);
-      // With a menu open in the panel, the stick starts only in the band under it (the rest is the menu's, touched).
-      // In the DS format the stick starts only in the lower left corner of the panel, so a thumb never lands on the buttons by accident.
-      const bool inStickZone = !menuOpen_ && (partial ?(point.x < width_ * 0.3F && point.y >= area_.y + area_.w * 0.5F) : point.x < width_ * 0.5F);
-      const bool inBand = !(panelMenu_ || panelHome_) || point.y >= area_.y + area_.w * (1.0F - MenuBandFraction);
+      // With a menu open in the panel, the stick starts only in the band under it (the rest is the
+      // menu's, touched). In the DS format the stick starts only in the lower left corner of the
+      // panel, so a thumb never lands on the buttons by accident.
+      const bool inStickZone =
+          !menuOpen_ && (partial ? (point.x < width_ * 0.3F && point.y >= area_.y + area_.w * 0.5F)
+                                 : point.x < width_ * 0.5F);
+      const bool inBand =
+          !(panelMenu_ || panelHome_) || point.y >= area_.y + area_.w * (1.0F - MenuBandFraction);
       if (event.type == SDL_EVENT_FINGER_DOWN && !stickFinger_ && inArea && inBand && inStickZone) {
         stickFinger_ = event.tfinger.fingerID;
         stick_.active = true;
@@ -566,7 +609,8 @@ void TouchControls::releaseAll(std::vector<platform::Event>& out) {
 
 float TouchControls::opacity(std::uint64_t nowMs) {
   refreshPlacement();
-  const float seconds = lastFrameMs_ == 0 ? 0.0F : static_cast<float>(nowMs - lastFrameMs_) / 1000.0F;
+  const float seconds =
+      lastFrameMs_ == 0 ? 0.0F : static_cast<float>(nowMs - lastFrameMs_) / 1000.0F;
   lastFrameMs_ = nowMs;
   if (!careShown_) {
     open_ = false;
@@ -596,7 +640,8 @@ core::Result<TouchControlsDrawer> TouchControlsDrawer::create(render::Renderer& 
       {&glyphs.ring, [](glm::vec2 p) { return std::abs(glm::length(p) - 0.9F) - 0.06F; }},
       {&glyphs.cross,
        [](glm::vec2 p) {
-         return std::min(toSegment(p, {-0.5F, -0.5F}, {0.5F, 0.5F}), toSegment(p, {-0.5F, 0.5F}, {0.5F, -0.5F})) -
+         return std::min(toSegment(p, {-0.5F, -0.5F}, {0.5F, 0.5F}),
+                         toSegment(p, {-0.5F, 0.5F}, {0.5F, -0.5F})) -
                 0.1F;
        }},
       {&glyphs.circle, [](glm::vec2 p) { return std::abs(glm::length(p) - 0.52F) - 0.1F; }},
@@ -605,10 +650,13 @@ core::Result<TouchControlsDrawer> TouchControlsDrawer::create(render::Renderer& 
          return stroke(p, {{0.0F, -0.58F}, {0.55F, 0.4F}, {-0.55F, 0.4F}, {0.0F, -0.58F}}, 0.1F);
        }},
       {&glyphs.letterL,
-       [](glm::vec2 p) { return stroke(p, {{-0.35F, -0.55F}, {-0.35F, 0.55F}, {0.45F, 0.55F}}, 0.11F); }},
+       [](glm::vec2 p) {
+         return stroke(p, {{-0.35F, -0.55F}, {-0.35F, 0.55F}, {0.45F, 0.55F}}, 0.11F);
+       }},
       {&glyphs.menu,
        [](glm::vec2 p) {
-         return std::min({toSegment(p, {-0.55F, -0.42F}, {0.55F, -0.42F}), toSegment(p, {-0.55F, 0.0F}, {0.55F, 0.0F}),
+         return std::min({toSegment(p, {-0.55F, -0.42F}, {0.55F, -0.42F}),
+                          toSegment(p, {-0.55F, 0.0F}, {0.55F, 0.0F}),
                           toSegment(p, {-0.55F, 0.42F}, {0.55F, 0.42F})}) -
                 0.09F;
        }},
@@ -645,8 +693,8 @@ TouchControlsDrawer::TouchControlsDrawer(render::QuadBatch quads, render::Textur
                                          TouchControls& controls, Glyphs glyphs)
     : quads_(std::move(quads)), white_(white), controls_(&controls), glyphs_(glyphs) {}
 
-// The DS format's lower half: the panel's ground and, over the crease, the hinge strip: a dark band with a lighter edge
-// on each side and a row of small notches, like the hinge of the console.
+// The DS format's lower half: the panel's ground and, over the crease, the hinge strip: a dark band
+// with a lighter edge on each side and a row of small notches, like the hinge of the console.
 void TouchControlsDrawer::drawDsFrame(render::DrawContext& context) {
   const auto width = static_cast<float>(context.extent().width);
   const float shown = ds_.progress;
@@ -656,7 +704,8 @@ void TouchControlsDrawer::drawDsFrame(render::DrawContext& context) {
   };
   const auto top = static_cast<float>(ds_.hingeTop);
   const auto hinge = static_cast<float>(ds_.hingeHeight);
-  rect(0.0F, static_cast<float>(ds_.panelTop), width, static_cast<float>(ds_.panelHeight), {0.05F, 0.07F, 0.13F, 1.0F});
+  rect(0.0F, static_cast<float>(ds_.panelTop), width, static_cast<float>(ds_.panelHeight),
+       {0.05F, 0.07F, 0.13F, 1.0F});
   rect(0.0F, top, width, hinge, {0.02F, 0.03F, 0.06F, 1.0F});
   const float edge = std::max(2.0F, hinge * 0.14F);
   rect(0.0F, top, width, edge, {0.35F, 0.55F, 0.85F, 1.0F});
@@ -668,8 +717,8 @@ void TouchControlsDrawer::drawDsFrame(render::DrawContext& context) {
   }
 }
 
-// A small battery in the top left corner: an outline, a nub and a fill by the charge (green, amber under 30 %, red
-// under 15 %, blue while charging).
+// A small battery in the top left corner: an outline, a nub and a fill by the charge (green, amber
+// under 30 %, red under 15 %, blue while charging).
 void TouchControlsDrawer::drawBattery(render::DrawContext& context) {
   if (battery_ < 0) {
     return;
@@ -684,7 +733,8 @@ void TouchControlsDrawer::drawBattery(render::DrawContext& context) {
   const glm::vec2 at{h * 0.9F, h * 0.7F};
   const glm::vec4 white{1.0F, 1.0F, 1.0F, 0.85F};
   const auto rect = [&](float x, float y, float rw, float rh, glm::vec4 color) {
-    quads_.add({.position = {at.x + x, at.y + y}, .size = {rw, rh}, .color = color, .texture = white_});
+    quads_.add(
+        {.position = {at.x + x, at.y + y}, .size = {rw, rh}, .color = color, .texture = white_});
   };
   rect(-line * 1.5F, -line * 1.5F, w + line * 3.0F, h + line * 3.0F, {0.0F, 0.0F, 0.0F, 0.35F});
   rect(0.0F, 0.0F, w, line, white);
@@ -725,21 +775,33 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
   quads_.clear();
   drawBattery(context);
 
-  const auto put = [&](glm::vec2 center, glm::vec2 size, render::TextureId texture, glm::vec4 color) {
+  const auto put = [&](glm::vec2 center, glm::vec2 size, render::TextureId texture,
+                       glm::vec4 color) {
     color.a *= opacity;
-    quads_.add({.position = center - size * 0.5F, .size = size, .color = color, .texture = texture});
+    quads_.add(
+        {.position = center - size * 0.5F, .size = size, .color = color, .texture = texture});
   };
   // A pill: two round ends and the stretch between them (a column of the disc, stretched).
   const auto pill = [&](glm::vec2 center, glm::vec2 size, glm::vec4 color) {
     color.a *= opacity;
     const float cap = size.y * 0.5F;
     const glm::vec2 low = center - size * 0.5F;
-    quads_.add({.position = low, .size = {cap, size.y}, .uvMax = {0.5F, 1.0F}, .color = color,
+    quads_.add({.position = low,
+                .size = {cap, size.y},
+                .uvMax = {0.5F, 1.0F},
+                .color = color,
                 .texture = glyphs_.disc});
-    quads_.add({.position = {low.x + size.x - cap, low.y}, .size = {cap, size.y}, .uvMin = {0.5F, 0.0F},
-                .color = color, .texture = glyphs_.disc});
-    quads_.add({.position = {low.x + cap, low.y}, .size = {size.x - cap * 2.0F, size.y},
-                .uvMin = {0.5F, 0.0F}, .uvMax = {0.5F, 1.0F}, .color = color, .texture = glyphs_.disc});
+    quads_.add({.position = {low.x + size.x - cap, low.y},
+                .size = {cap, size.y},
+                .uvMin = {0.5F, 0.0F},
+                .color = color,
+                .texture = glyphs_.disc});
+    quads_.add({.position = {low.x + cap, low.y},
+                .size = {size.x - cap * 2.0F, size.y},
+                .uvMin = {0.5F, 0.0F},
+                .uvMax = {0.5F, 1.0F},
+                .color = color,
+                .texture = glyphs_.disc});
   };
 
   const auto find = [&](GamepadButton button) -> const TouchControls::Control* {
@@ -752,42 +814,59 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
   };
   const auto centerOf = [](const TouchControls::Control& c) { return c.position + c.size * 0.5F; };
 
-  // The stick: a ring where it rests (a faint hint) or where the thumb landed, and a knob that follows the finger.
+  // The stick: a ring where it rests (a faint hint) or where the thumb landed, and a knob that
+  // follows the finger.
   if (controls_->stickShown()) {
     const TouchControls::Stick& stick = controls_->stick();
     const float diameter = stick.radius * 2.0F;
-    put(stick.center, glm::vec2{diameter}, glyphs_.disc, {1.0F, 1.0F, 1.0F, stick.active ? 0.12F : 0.06F});
-    put(stick.center, glm::vec2{diameter}, glyphs_.ring, {1.0F, 1.0F, 1.0F, stick.active ? 0.35F : 0.18F});
-    put(stick.knob, glm::vec2{stick.radius * 0.8F}, glyphs_.disc, {1.0F, 1.0F, 1.0F, stick.active ? 0.55F : 0.22F});
+    put(stick.center, glm::vec2{diameter}, glyphs_.disc,
+        {1.0F, 1.0F, 1.0F, stick.active ? 0.12F : 0.06F});
+    put(stick.center, glm::vec2{diameter}, glyphs_.ring,
+        {1.0F, 1.0F, 1.0F, stick.active ? 0.35F : 0.18F});
+    put(stick.knob, glm::vec2{stick.radius * 0.8F}, glyphs_.disc,
+        {1.0F, 1.0F, 1.0F, stick.active ? 0.55F : 0.22F});
   }
 
-  // The face buttons: a disc in the button's color with its symbol, shrinking a little under the finger.
-  // The fan, the contextual bubble, back and the hub (drawn last, over the rest): a plate with the game's own icon.
+  // The face buttons: a disc in the button's color with its symbol, shrinking a little under the
+  // finger. The fan, the contextual bubble, back and the hub (drawn last, over the rest): a plate
+  // with the game's own icon.
   const auto iconOf = [&](const TouchControls::Control& control) -> std::size_t {
     if (control.command == "hub") {
       if (controls_->careShown()) {
-        return 9;  // the character's head (the original's menu icon)
+        return 9; // the character's head (the original's menu icon)
       }
       // Idle, the hub opens the digivice fan: it wears the character's head (the menu's icon).
-      return controls_->action() == TouchAction::Praise ? 9 : static_cast<std::size_t>(controls_->action());
+      return controls_->action() == TouchAction::Praise
+                 ? 9
+                 : static_cast<std::size_t>(controls_->action());
     }
-    if (control.command == "bagfight") return 6;
-    if (control.command == "praise") return 0;
-    if (control.command == "scold") return 4;
-    if (control.command == "sleep") return 5;
-    if (control.command == "bag") return 6;
-    if (control.command == "partner") return 10;
+    if (control.command == "bagfight")
+      return 6;
+    if (control.command == "praise")
+      return 0;
+    if (control.command == "scold")
+      return 4;
+    if (control.command == "sleep")
+      return 5;
+    if (control.command == "bag")
+      return 6;
+    if (control.command == "partner")
+      return 10;
     switch (control.button) {
-    case GamepadButton::East: return 8;
-    case GamepadButton::North: return 9;
-    default: return static_cast<std::size_t>(controls_->action());
+    case GamepadButton::East:
+      return 8;
+    case GamepadButton::North:
+      return 9;
+    default:
+      return static_cast<std::size_t>(controls_->action());
     }
   };
   const auto drawRound = [&](const TouchControls::Control& control) {
     const float scale = 0.94F - 0.1F * control.glow;
     const bool hub = control.command == "hub";
     if (const int menu = TouchControls::menuIndex(control); menu >= 0) {
-      put(centerOf(control), control.size * scale, glyphs_.disc, {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control.glow});
+      put(centerOf(control), control.size * scale, glyphs_.disc,
+          {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control.glow});
       put(centerOf(control), control.size * scale, glyphs_.ring, {1.0F, 1.0F, 1.0F, 0.45F});
       const GamepadButton button = controls_->menuActions()[static_cast<std::size_t>(menu)];
       const glm::vec2 inner = control.size * scale * 0.62F;
@@ -804,7 +883,8 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
       return;
     }
     const glm::vec3 tint = hub ? glm::vec3{control.tint} : glm::vec3{1.0F};
-    put(centerOf(control), control.size * scale, glyphs_.disc, {tint, (hub ? 0.2F : 0.16F) + 0.3F * control.glow});
+    put(centerOf(control), control.size * scale, glyphs_.disc,
+        {tint, (hub ? 0.2F : 0.16F) + 0.3F * control.glow});
     put(centerOf(control), control.size * scale, glyphs_.ring, {tint, hub ? 0.7F : 0.45F});
     if (hasIcons_) {
       put(centerOf(control), control.size * scale * (hub ? 0.78F : 0.7F), icons_[iconOf(control)],
@@ -813,7 +893,8 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
   };
   for (const bool hubPass : {false, true}) {
     for (const TouchControls::Control& control : controls_->controls()) {
-      const bool isPill = control.button == GamepadButton::LeftShoulder || control.button == GamepadButton::Back ||
+      const bool isPill = control.button == GamepadButton::LeftShoulder ||
+                          control.button == GamepadButton::Back ||
                           control.button == GamepadButton::Start;
       if (isPill || (control.command == "hub") != hubPass || !controls_->active(control)) {
         continue;
@@ -831,7 +912,8 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
   for (const auto& [button, symbol, fill] : pills) {
     if (const auto* control = find(button); control != nullptr && controls_->active(*control)) {
       const float scale = 1.0F - 0.06F * control->glow;
-      pill(centerOf(*control), control->size * scale, {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control->glow});
+      pill(centerOf(*control), control->size * scale,
+           {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control->glow});
       if (button == GamepadButton::LeftShoulder && hasIcons_) {
         // The shoulder opens the island map: it wears the map.
         put(centerOf(*control), glm::vec2{control->size.y * 0.95F}, icons_[7],

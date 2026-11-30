@@ -35,8 +35,8 @@ public:
 
   // Calls a method of the activity that takes strings and gives a string (null gives empty).
   // `ok` is false when the method does not exist or threw.
-  std::string call(const char* name, const char* signature, const std::vector<std::string>& arguments,
-                   bool& ok) {
+  std::string call(const char* name, const char* signature,
+                   const std::vector<std::string>& arguments, bool& ok) {
     ok = false;
     if (!ready()) {
       return {};
@@ -142,7 +142,8 @@ std::atomic<bool>& notificationRequest() {
   return pending;
 }
 
-void SDLCALL onNotificationAnswer(void* /*userdata*/, const char* /*permission*/, bool /*granted*/) {
+void SDLCALL onNotificationAnswer(void* /*userdata*/, const char* /*permission*/,
+                                  bool /*granted*/) {
   notificationRequest() = false;
 }
 } // namespace
@@ -166,7 +167,9 @@ bool requestNotificationPermission() {
   return true;
 }
 
-bool notificationRequestPending() { return notificationRequest(); }
+bool notificationRequestPending() {
+  return notificationRequest();
+}
 
 core::Result<void> restartToLauncher() {
   return answer("restartToLauncher", "()Ljava/lang/String;", {});
@@ -195,17 +198,33 @@ core::Result<void> copyUriToFile(std::string_view /*uri*/, const std::filesystem
 core::Result<void> copyFileToUri(const std::filesystem::path& /*file*/, std::string_view /*uri*/) {
   return noActivity();
 }
-std::string collectLogcat() { return {}; }
-std::string deviceSummary() { return {}; }
+std::string collectLogcat() {
+  return {};
+}
+std::string deviceSummary() {
+  return {};
+}
 core::Result<void> shareText(std::string_view /*subject*/, std::string_view /*text*/) {
   return noActivity();
 }
-core::Result<void> setPreferredRefreshRate(int /*hertz*/) { return noActivity(); }
-bool notificationsAllowed() { return false; }
-bool requestNotificationPermission() { return false; }
-bool notificationRequestPending() { return false; }
-core::Result<void> openNotificationSettings() { return noActivity(); }
-core::Result<void> restartToLauncher() { return noActivity(); }
+core::Result<void> setPreferredRefreshRate(int /*hertz*/) {
+  return noActivity();
+}
+bool notificationsAllowed() {
+  return false;
+}
+bool requestNotificationPermission() {
+  return false;
+}
+bool notificationRequestPending() {
+  return false;
+}
+core::Result<void> openNotificationSettings() {
+  return noActivity();
+}
+core::Result<void> restartToLauncher() {
+  return noActivity();
+}
 
 #endif
 
