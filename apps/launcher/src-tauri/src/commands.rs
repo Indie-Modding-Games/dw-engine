@@ -1257,6 +1257,12 @@ fn installed_game_version(_app: &AppHandle) -> Option<String> {
     None
 }
 
+/// The two packs records and "Descargar al avisar", read together so a rollback in between cannot mix them.
+fn packs_records(state: &AppState) -> (Option<crate::android_content::PacksApplied>, Option<crate::android_content::PacksApplied>, bool) {
+    let settings = state.settings.lock().unwrap();
+    (settings.packs_applied.clone(), settings.packs_previous.clone(), settings.download_on_notice)
+}
+
 /// Android: is there a newer set of the team's packs than the game build carries (docs/architecture/android-launcher-bridge.md,
 /// "The team's packs and their updates")? Desktop packs come with the game package.
 #[tauri::command]
@@ -1265,14 +1271,10 @@ pub async fn check_packs(app: AppHandle, state: State<'_, AppState>) -> Result<P
         return Err(Failure::new(code::UNSUPPORTED, "packs"));
     }
     let release = packs_release(&state).await?;
-    let applied = state.settings.lock().unwrap().packs_applied.clone();
-    let previous = state.settings.lock().unwrap().packs_previous.clone();
+    let (applied, previous, on_notice) = packs_records(&state);
     let available = crate::android_content::packs_update_needed(&release.manifest.version, installed_game_version(&app).as_deref(), applied.as_ref(), previous.as_ref());
     let bytes = release.manifest.package(crate::android_content::PACKS_PLATFORM).map_or(0, |p| p.size);
-    let download_now = {
-        let enabled = state.settings.lock().unwrap().download_on_notice;
-        crate::autostart::download_on_notice(enabled, available, state.game_running.load(Ordering::SeqCst), state.busy.load(Ordering::SeqCst))
-    };
+    let download_now = crate::autostart::download_on_notice(on_notice, available, state.game_running.load(Ordering::SeqCst), state.busy.load(Ordering::SeqCst));
     Ok(PacksInfo { version: release.manifest.version, bytes, available, download_now })
 }
 
@@ -1289,8 +1291,7 @@ pub async fn update_packs(app: AppHandle, state: State<'_, AppState>) -> Result<
     let _busy = state.begin()?;
     let release = packs_release(&state).await?;
     let game_version = installed_game_version(&app);
-    let applied = state.settings.lock().unwrap().packs_applied.clone();
-    let previous = state.settings.lock().unwrap().packs_previous.clone();
+    let (applied, previous, _) = packs_records(&state);
     if !crate::android_content::packs_update_needed(&release.manifest.version, game_version.as_deref(), applied.as_ref(), previous.as_ref()) {
         return Err(Failure::new(code::UP_TO_DATE, release.manifest.version));
     }
@@ -1604,7 +1605,10 @@ pub async fn auto_start(app: AppHandle, state: State<'_, AppState>) -> Result<Au
         return Ok(AutoStartOutcome::Skipped(reason));
     }
     state.auto_start_ran.store(true, Ordering::SeqCst);
-    state.auto_start_cancelled.store(false, Ordering::SeqCst);
+    // The loading screen is up from the first paint, so its Cancel may come before this command does.
+    if cancelled(&state) {
+        return Ok(stopped());
+    }
     log_line!("automatic start: looking for packs");
     let _ = app.emit("autostart", AutoStartEvent { step: Step::Search });
     let began = std::time::Instant::now();

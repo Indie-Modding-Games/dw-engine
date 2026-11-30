@@ -502,13 +502,12 @@ impl ContentStorage for DirectStorage {
                     return Err(Failure::new(code::IO, format!("hash-mismatch: {relative}")));
                 }
             }
-            Ok(())
+            // Verified: from here on the retired entries are garbage. If the process dies before they are gone the
+            // journal says so and the next start only deletes them; a failed commit is undone like any other failure.
+            journal.commit()
         });
         match outcome {
             Ok(()) => {
-                // Verified: from here on the retired entries are garbage. If the process dies before they are gone the
-                // journal says so and the next start only deletes them.
-                journal.commit()?;
                 // After the commit, never before: a death in between would have the next start put the old packs back
                 // while the previous set already was a copy of them.
                 if area == Area::Packs {

@@ -24,7 +24,6 @@ let frame = 0;
 // Per button: whether it was down in the last frame, and when it may repeat.
 const held = new Map();
 
-export const inputMode = () => mode;
 export const padConnected = () => padActive;
 
 // onChange(): the pill «Controller connected» and the hints follow it.
@@ -33,7 +32,7 @@ export function initInput(onChange) {
   document.documentElement.dataset.input = mode;
   document.addEventListener("pointerdown", (e) => setMode(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : "pointer"), true);
   document.addEventListener("keydown", onKey, true);
-  window.addEventListener("gamepadconnected", () => { padActive = true; setMode("pad"); poll(); listener?.(); });
+  window.addEventListener("gamepadconnected", () => { padActive = true; setMode("pad"); if (!frame) poll(); listener?.(); });
   window.addEventListener("gamepaddisconnected", () => { padActive = [...(navigator.getGamepads?.() ?? [])].some(Boolean); if (!padActive) setMode("pointer"); listener?.(); });
   renderHints();
   holdForLabel();
@@ -242,5 +241,3 @@ export function renderHints() {
   );
   bar.hidden = mode !== "pad";
 }
-
-export const stopInput = () => cancelAnimationFrame(frame);

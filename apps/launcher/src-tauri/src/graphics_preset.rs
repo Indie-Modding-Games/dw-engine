@@ -298,8 +298,7 @@ pub fn merge_settings(existing: &str, values: &[(&str, String)]) -> String {
     lines.concat()
 }
 
-/// The preset's keys with their YAML text, and the launcher's own two that the game's earlier launcher screen also reads
-/// (launcher_auto_start, launcher_download_on_notice; user_settings.hpp), so both agree.
+/// The preset's keys with their YAML text.
 pub fn settings_values(preset: Preset) -> Vec<(&'static str, String)> {
     preset.values().into_iter().map(|(key, value)| (key, value.yaml())).collect()
 }

@@ -1387,14 +1387,14 @@ function packsLine() {
 }
 
 // Android: looks for newer team packs; "Descargar al avisar" downloads them by itself (the backend says download_now).
-async function checkPacks({ manual = false } = {}) {
+async function checkPacks({ manual = false, download = true } = {}) {
   if (!can("team_packs") || state.packsChecking) return;
   state.packsChecking = true;
   renderAll();
   try {
     state.packs = await api.checkPacks();
     state.packsFailure = null;
-    if (state.packs.download_now && !state.task) {
+    if (download && state.packs.download_now && !state.task) {
       state.packsChecking = false;
       await downloadPacks({ quiet: true });
     }
@@ -1411,8 +1411,8 @@ async function checkPacks({ manual = false } = {}) {
 async function downloadPacks({ quiet = false } = {}) {
   if (state.task) return;
   await runTask(() => api.updatePacks(), { recheck: false, quiet });
-  // Look again: what the game has now decides whether there is anything left.
-  await checkPacks();
+  // Look again: what the game has now decides whether there is anything left; a failed download is not retried by itself.
+  await checkPacks({ download: false });
   if (state.packs && !state.packs.available && !state.packsFailure) toast({ text: t("phone.packsDone"), kind: "success" });
 }
 
