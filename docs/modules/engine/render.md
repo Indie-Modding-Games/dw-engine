@@ -45,6 +45,12 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
 
 Its shaders are in `shaders/` and are compiled with `dwe_add_shaders` ([ADR 0018](../../adr/0018-slang-shaders-with-vcpkg.md)).
 
+`FrameDesc::region` keeps the scene, the post pass and the UI in the window's top-left part (the DS layout's upper
+half), laid out as in a window of that size, while `FrameDesc::screen` draws 2D over the whole window after the UI
+(the touch buttons, the DS panel). A texture queued while a frame is recording is made at once: queued, the frame would
+sample it before the next frame's `applyPendingWrites` initializes it, which is undefined and loses the device on
+drivers with compressed images (Mali's AFBC, AMD's DCC).
+
 ## Field maps
 
 How the original draws a map is in [Maps: how they are drawn](../../formats/maps.md#how-it-is-drawn); the
