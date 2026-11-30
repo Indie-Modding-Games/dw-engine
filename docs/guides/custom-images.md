@@ -54,6 +54,10 @@ Everything goes into a single pack in the `user` layer at `<data>/custom-images/
 `id: custom_images`). While it is on, the launcher starts the game with `--mods <data>/custom-images/pack`. The
 exported originals live in `<data>/custom-images/originals` and are prepared again when the game or the disc read
 changes.
+On Android the game mounts the pack itself (`apps/game/src/custom_images/`): it does so while
+`<data>/custom-images/state.json` does not say `{"enabled": false}` (on when the file is missing) and the pack holds at
+least one PNG. The engine checks each image's size against the original when it draws it and uses the original (logged)
+when it does not fit.
 
 - **Map backgrounds** (`packages/engine/assets`, `map_images.cpp`): the game always reads the map's data (indices and
   palettes) from the highest game pack that is not in the `user` layer, so a player's image never breaks a map. The

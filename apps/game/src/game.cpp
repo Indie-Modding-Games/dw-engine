@@ -97,7 +97,7 @@
 #include "coop_trades.hpp"
 #include "coop_training.hpp"
 #include "coop_world.hpp"
-#include "custom_images.hpp"
+#include "custom_images/custom_images.hpp"
 #include "dev_assets_banner.hpp"
 #include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"

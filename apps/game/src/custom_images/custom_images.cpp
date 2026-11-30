@@ -1,37 +1,31 @@
 #include "custom_images.hpp"
 
-#include <algorithm>
-#include <cctype>
+#include <dwe/core/yaml.hpp>
+#include <dwe/localization/text_case.hpp>
+
 #include <fstream>
 #include <iterator>
 #include <string>
 #include <system_error>
 
 namespace dwe::app {
-
 namespace {
 
 namespace fs = std::filesystem;
-
-constexpr std::string_view PackFolder = "pack";
-constexpr std::string_view StateFile = "state.json";
-constexpr std::string_view PngExtension = ".png";
-
-std::string lower(std::string_view text) {
-  std::string out{text};
-  std::ranges::transform(out, out.begin(),
-                         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  return out;
-}
 
 fs::path root(const fs::path& data) {
   return data / CustomImagesFolder;
 }
 
+bool isImage(const fs::directory_entry& entry, std::error_code& error) {
+  return entry.is_regular_file(error) &&
+         localization::lowerCase(entry.path().extension().string()) == CustomImageExtension;
+}
+
 } // namespace
 
 fs::path customImagesPack(const fs::path& data) {
-  return root(data) / PackFolder;
+  return root(data) / CustomImagesPackFolder;
 }
 
 std::size_t customImageCount(const fs::path& data) {
@@ -43,20 +37,24 @@ std::size_t customImageCount(const fs::path& data) {
   std::size_t count = 0;
   for (fs::recursive_directory_iterator it{pack, error}, end; !error && it != end;
        it.increment(error)) {
-    if (it->is_regular_file(error) && lower(it->path().extension().string()) == PngExtension) {
+    if (isImage(*it, error)) {
       ++count;
     }
   }
   return count;
 }
 
+// The launcher writes the state as JSON, which reads as YAML; anything but enabled: false (a
+// missing or broken file too) leaves the pack on.
 bool customImagesEnabled(const fs::path& data) {
-  std::ifstream stream{root(data) / StateFile, std::ios::binary};
+  std::ifstream stream{root(data) / CustomImagesStateFile, std::ios::binary};
   const std::string text{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
-  // {"enabled":false} turns it off; anything else (also a file that is missing) leaves it on.
-  std::string compact;
-  std::ranges::copy_if(text, std::back_inserter(compact), [](char c) { return c != ' '; });
-  return compact.find("\"enabled\":false") == std::string::npos;
+  const auto state = core::parseYaml(text);
+  if (!state || !state->isMapping()) {
+    return true;
+  }
+  const core::YamlNode* enabled = state->find(CustomImagesEnabledKey);
+  return enabled == nullptr || !enabled->isScalar() || enabled->text() != CustomImagesOff;
 }
 
 std::optional<fs::path> activeCustomImagesPack(const fs::path& data) {
