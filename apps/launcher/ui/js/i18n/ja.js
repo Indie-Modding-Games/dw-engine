@@ -1,6 +1,3 @@
-// The launcher's texts in Japanese: the same keys, nesting and {placeholders} as en.js, the
-// reference; any key left out shows in English. Every failure code of the backend
-// (src-tauri/src/failure.rs) has a sentence under "failure".
 export default {
   nav: { label: "ナビゲーション", home: "ホーム", games: "ゲーム", images: "画像", addons: "アドオン", settings: "設定", about: "情報", addonsGroup: "インストール済みのアドオン" },
   heroEyebrow: "dwe · ランチャー",
