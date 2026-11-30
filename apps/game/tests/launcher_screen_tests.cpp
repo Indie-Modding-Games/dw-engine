@@ -161,8 +161,6 @@ TEST_CASE("the refresh rate, button size, opacity and text size stay in their ra
   CHECK(textSizeFactor(2) > 1.0F);
 }
 
-} // namespace dwe::app
-
 TEST_CASE("the release notes show until the player dismisses this version's") {
   CHECK(showReleaseNotes(std::nullopt, "0.1.0"));
   CHECK(showReleaseNotes(std::string{"0.0.9"}, "0.1.0"));
@@ -179,3 +177,5 @@ TEST_CASE("the notification row asks, then points to the system settings after a
   CHECK_FALSE(explainsNotifications(true, true));
   CHECK_FALSE(explainsNotifications(false, false));
 }
+
+} // namespace dwe::app
