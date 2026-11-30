@@ -10,15 +10,3 @@ pub trait ContentStorage {
     fn delete_content(&self) -> Result<()>;
     fn game_version(&self) -> Option<String>;
 }
-
-pub fn installed_content(app: &tauri::AppHandle) -> Option<InstalledContent> {
-    #[cfg(target_os = "android")]
-    {
-        super::install::storage(app).installed()
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = app;
-        None
-    }
-}

@@ -35,85 +35,17 @@ pub mod updates;
 pub mod verify;
 
 mod addon_commands;
+mod blocking;
 mod commands;
 mod image_commands;
+mod platform;
+mod state;
 
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
 
-use releases::Release;
+use platform::{LauncherUpdate, Startup};
 use settings::Settings;
-
-pub struct AppState {
-    pub settings: Mutex<Settings>,
-    /// One task (install, update, extraction) at a time.
-    pub busy: AtomicBool,
-    /// Set by the page's Stop: the running task kills dwx or drops its download.
-    pub cancel: Arc<AtomicBool>,
-    /// The newest release, as the last check saw it.
-    pub release: Mutex<Option<Release>>,
-    /// The key the release server asks for (beta_key.rs).
-    pub beta_key: beta_key::BetaKey,
-    pub game_running: AtomicBool,
-    /// Community add-ons: safe mode, the last run's crash, installs waiting for the player.
-    pub addons: addons::Runtime,
-    /// Removed when the launcher ends cleanly; found at start, the last run crashed.
-    pub run_marker: Option<addons::RunMarker>,
-    /// The launcher version installed in this session (it runs from the next start).
-    pub launcher_ready: Mutex<Option<String>>,
-    /// Windows only: the downloaded, verified installer, run when the launcher restarts or closes
-    /// (running it closes the launcher).
-    pub launcher_pending: Mutex<Option<PendingLauncher>>,
-    /// The last GPU check (system_check.rs) and the game folder it was made for; held while a
-    /// check runs, so Play waits for the one the page started.
-    pub graphics: tokio::sync::Mutex<Option<(std::path::PathBuf, bool, system_check::GraphicsCheck)>>,
-    /// Android: the automatic start ran (or was cancelled) in this process; it runs once per opening of the app.
-    pub auto_start_ran: AtomicBool,
-    /// Android: the player pressed Cancel on the automatic start's screen.
-    pub auto_start_cancelled: AtomicBool,
-}
-
-/// A launcher update downloaded and verified, waiting to be installed. Mobile launchers never
-/// update themselves (the system's installer replaces the package), so there is nothing to keep.
-#[cfg(desktop)]
-pub type PendingLauncher = (tauri_plugin_updater::Update, Vec<u8>);
-#[cfg(mobile)]
-pub type PendingLauncher = ();
-
-/// Runs the launcher installer kept for the restart or the exit (Windows; elsewhere the new
-/// launcher was already put in place).
-#[cfg(desktop)]
-pub fn install_pending_launcher(state: &AppState) {
-    let pending = state.launcher_pending.lock().unwrap().take();
-    if let Some((update, bytes)) = pending {
-        if let Err(error) = update.install(&bytes) {
-            log_line!("the launcher {} was not installed: {error}", update.version);
-        }
-    }
-}
-
-#[cfg(mobile)]
-pub fn install_pending_launcher(_state: &AppState) {}
-
-/// Held while a task runs; the next one is refused until it drops.
-pub struct BusyGuard<'a>(&'a AtomicBool);
-
-impl AppState {
-    pub fn begin(&self) -> failure::Result<BusyGuard<'_>> {
-        if self.busy.swap(true, Ordering::SeqCst) {
-            return Err(failure::Failure::new(failure::code::BUSY, ""));
-        }
-        self.cancel.store(false, Ordering::SeqCst);
-        Ok(BusyGuard(&self.busy))
-    }
-}
-
-impl Drop for BusyGuard<'_> {
-    fn drop(&mut self) {
-        self.0.store(false, Ordering::SeqCst);
-    }
-}
+pub use state::AppState;
 
 /// Starts with every add-on off for this run (also a button after a crash).
 pub const SAFE_MODE_FLAG: &str = "--safe-mode";
@@ -122,7 +54,7 @@ pub const SAFE_MODE_FLAG: &str = "--safe-mode";
 fn serve_addon(app: &tauri::AppHandle, path: &str) -> tauri::http::Response<Vec<u8>> {
     use tauri::Manager;
     let state = app.state::<AppState>();
-    let store = addons::AddonStore::new(&state.settings.lock().unwrap().data_folder());
+    let store = addons::AddonStore::new(&state.data_folder());
     let safe_mode = state.addons.safe_mode();
     let served = addons::protocol::serve(path, |id| store.active(id, safe_mode).map(|_| store.folder(id)));
     let mut response = tauri::http::Response::builder()
@@ -171,68 +103,52 @@ pub fn run() {
     } else if crashed {
         log_line!("the last run did not end cleanly while add-ons were on");
     }
-    let state = AppState {
-        settings: Mutex::new(settings),
-        busy: AtomicBool::new(false),
-        cancel: Arc::new(AtomicBool::new(false)),
-        release: Mutex::new(None),
-        beta_key: beta_key::BetaKey::from_build(),
-        game_running: AtomicBool::new(false),
-        addons: addons::Runtime::new(safe_mode, crashed),
-        run_marker,
-        launcher_ready: Mutex::new(None),
-        launcher_pending: Mutex::new(None),
-        graphics: tokio::sync::Mutex::new(None),
-        auto_start_ran: AtomicBool::new(false),
-        auto_start_cancelled: AtomicBool::new(false),
-    };
+    let state = AppState::new(settings, addons::Runtime::new(safe_mode, crashed), run_marker);
+    let platform = platform::current();
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init());
-    #[cfg(desktop)]
-    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
-    #[cfg(target_os = "android")]
-    let builder = builder.plugin(android::plugin());
-    builder
+    platform
+        .plugins(builder)
         .register_uri_scheme_protocol(addons::protocol::SCHEME, |ctx, request| serve_addon(ctx.app_handle(), request.uri().path()))
         .manage(state)
         .invoke_handler(tauri::generate_handler![
-            commands::status,
-            commands::background,
-            commands::check_updates,
-            commands::install_disc,
-            commands::reextract,
-            commands::install_documents,
-            commands::convert_content,
-            commands::update_game,
-            commands::rollback_game,
-            commands::cancel,
-            commands::play,
-            commands::set_language,
-            commands::set_check_updates,
-            commands::set_data_folder,
-            commands::open_logs,
-            commands::install_launcher_update,
-            commands::restart_launcher,
-            commands::set_auto_update,
-            commands::set_update_channel,
-            commands::set_graphics_switch,
-            commands::set_launch_options,
-            commands::reset_graphics_step,
-            commands::check_system,
-            commands::open_driver_page,
-            commands::delete_content,
-            commands::check_packs,
-            commands::update_packs,
-            commands::rollback_packs,
-            commands::set_graphics_mode,
-            commands::set_auto_start,
-            commands::set_download_on_notice,
-            reports::list_reports,
-            reports::share_report,
-            reports::share_logs,
-            commands::auto_start,
-            commands::auto_start_cancel,
+            commands::status::status,
+            commands::status::background,
+            commands::updates::check_updates,
+            commands::install::install_disc,
+            commands::install::reextract,
+            commands::install::install_documents,
+            commands::install::convert_content,
+            commands::updates::update_game,
+            commands::updates::rollback_game,
+            commands::tasks::cancel,
+            commands::play::play,
+            commands::settings::set_language,
+            commands::settings::set_check_updates,
+            commands::settings::set_data_folder,
+            commands::reports::open_logs,
+            commands::launcher_update::install_launcher_update,
+            commands::launcher_update::restart_launcher,
+            commands::settings::set_auto_update,
+            commands::settings::set_update_channel,
+            commands::settings::set_graphics_switch,
+            commands::settings::set_launch_options,
+            commands::settings::reset_graphics_step,
+            commands::requirements::check_system,
+            commands::requirements::open_driver_page,
+            commands::install::delete_content,
+            commands::packs::check_packs,
+            commands::packs::update_packs,
+            commands::packs::rollback_packs,
+            commands::phone_graphics::set_graphics_mode,
+            commands::autostart::set_auto_start,
+            commands::autostart::set_download_on_notice,
+            commands::reports::list_reports,
+            commands::reports::share_report,
+            commands::reports::share_logs,
+            commands::autostart::auto_start,
+            commands::autostart::auto_start_cancel,
             addon_commands::addons_list,
             addon_commands::addon_inspect,
             addon_commands::addon_install,
@@ -252,51 +168,9 @@ pub fn run() {
             image_commands::images_remove_all,
             image_commands::images_export,
         ])
-        .setup(|app| {
+        .setup(move |app| {
             log_line!("dwe-launcher {} starting", app.package_info().version);
-            // Android: the game is part of this app. What the old two-app design left in files/ goes, and the game's
-            // process is watched (its lock file) so the page knows when it ends.
-            #[cfg(target_os = "android")]
-            {
-                android_content::DirectStorage::new(android_content::files_folder(), None).tidy();
-                android_content::watch_game(app.handle().clone());
-                // Old share zips go, and a previous set of packs that belongs to another build of the game.
-                reports::clear_shared_cache();
-                {
-                    use tauri::Manager;
-                    let state = app.state::<AppState>();
-                    // The storage asks the game's build to the plugin: do it before the settings lock is taken.
-                    let storage = android_content::storage(app.handle());
-                    let mut settings = state.settings.lock().unwrap();
-                    if storage.drop_unusable_previous_packs(settings.packs_previous.as_ref()) {
-                        settings.packs_previous = None;
-                        let _ = settings.save();
-                    }
-                }
-            }
-            // Debug builds on Android: install-selftest.request holds one address (file:// or content://) of a disc image;
-            // the launcher installs it as if picked and writes install-selftest.txt with the outcome (scripts and tests only).
-            #[cfg(all(target_os = "android", debug_assertions))]
-            {
-                use tauri::Manager;
-                let (data, cancel) = {
-                    let state = app.state::<AppState>();
-                    let folder = state.settings.lock().unwrap().data_folder();
-                    (folder, state.cancel.clone())
-                };
-                let request = data.join("install-selftest.request");
-                if let Ok(uri) = std::fs::read_to_string(&request) {
-                    let _ = std::fs::remove_file(&request);
-                    let handle = app.handle().clone();
-                    std::thread::spawn(move || {
-                        let started = std::time::Instant::now();
-                        let outcome = android_content::install_picked(&handle, &data, &cancel, &[uri.trim().to_string()]);
-                        let text = format!("{outcome:?} after {:?}
-", started.elapsed());
-                        let _ = std::fs::write(data.join("install-selftest.txt"), text);
-                    });
-                }
-            }
+            platform.setup(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -308,7 +182,7 @@ pub fn run() {
                 if let Some(marker) = &state.run_marker {
                     marker.clear();
                 }
-                install_pending_launcher(&state);
+                platform::current().install_pending_launcher(&state);
             }
         });
 }

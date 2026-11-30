@@ -25,7 +25,7 @@ pub struct AddonsView {
 }
 
 fn store(state: &AppState) -> AddonStore {
-    AddonStore::new(&state.settings.lock().unwrap().data_folder())
+    AddonStore::new(&state.data_folder())
 }
 
 fn view(state: &AppState) -> AddonsView {
@@ -103,7 +103,7 @@ pub fn addons_dismiss_crash(state: State<'_, AppState>) -> AddonsView {
 }
 
 pub fn facts(state: &AppState) -> bridge::Facts {
-    let settings = state.settings.lock().unwrap().clone();
+    let settings = state.settings();
     let data = settings.data_folder();
     bridge::Facts {
         language: settings.language_or_fallback().to_owned(),
@@ -117,7 +117,7 @@ pub fn facts(state: &AppState) -> bridge::Facts {
 #[tauri::command]
 pub async fn addon_call(state: State<'_, AppState>, addon: String, method: String, params: Value) -> Result<Value> {
     let call = bridge::parse(&method, &params)?;
-    let data = state.settings.lock().unwrap().data_folder();
+    let data = state.data_folder();
     let active = AddonStore::new(&data).active(&addon, state.addons.safe_mode());
     bridge::run(&data, &addon, active, call, facts(&state)).await
 }

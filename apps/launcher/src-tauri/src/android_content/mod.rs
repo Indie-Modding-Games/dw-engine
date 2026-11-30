@@ -18,7 +18,7 @@ mod test_support;
 mod types;
 
 pub use constants::PACKS_PLATFORM;
-pub use content_storage::{installed_content, ContentStorage};
+pub use content_storage::ContentStorage;
 pub use direct_storage::DirectStorage;
 pub use game_lock::game_running;
 #[cfg(target_os = "android")]

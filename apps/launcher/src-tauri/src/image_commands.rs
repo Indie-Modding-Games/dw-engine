@@ -12,8 +12,10 @@ use crate::custom_images::picked::Picked;
 use crate::custom_images::{BulkSummary, Catalogue, CustomImages, Overview, Problem};
 use crate::failure::{code, Failure, Result};
 use crate::log_line;
+use crate::platform::{self, GamePackage};
 use crate::store::{Game, GameStore, MAC_APP};
 use crate::system_check;
+use crate::blocking::blocking;
 use crate::AppState;
 
 /// What the export of the originals needs on disk, with room to spare.
@@ -21,17 +23,13 @@ const EXPORT_BYTES: u64 = 400 * 1024 * 1024;
 /// Where a package keeps the team's packs: next to bin/, or in a macOS bundle's resources.
 const TEAM_PACKS: &str = "packs";
 
-fn data_folder(state: &AppState) -> PathBuf {
-    state.settings.lock().unwrap().data_folder()
-}
-
 fn images(state: &AppState) -> CustomImages {
-    CustomImages::new(&data_folder(state))
+    CustomImages::new(&state.data_folder())
 }
 
 /// The game and its content, which the export reads.
 fn installed(state: &AppState) -> Result<(Game, PathBuf)> {
-    let data = data_folder(state);
+    let data = state.data_folder();
     let game = GameStore::new(&data).current().ok_or_else(|| Failure::new(code::IMAGES_NO_CONTENT, ""))?;
     let content = content::content_folder(&data);
     if !content::has_base_pack(&content) {
@@ -62,10 +60,6 @@ fn catalogue(state: &AppState) -> Result<(CustomImages, Catalogue)> {
     Ok((images, catalogue))
 }
 
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send + 'static) -> Result<T> {
-    tauri::async_runtime::spawn_blocking(work).await.map_err(|e| Failure::new(code::IO, e.to_string()))?
-}
-
 /// The section: whether the originals are exported, on or off, and every image by group.
 #[tauri::command]
 pub async fn images_overview(state: State<'_, AppState>) -> Result<Overview> {
@@ -83,10 +77,10 @@ pub async fn images_overview(state: State<'_, AppState>) -> Result<Overview> {
 /// language, so the list can show them and the player can export them.
 #[tauri::command]
 pub async fn images_prepare(state: State<'_, AppState>) -> Result<Overview> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let _busy = state.begin()?;
     let (game, content) = installed(&state)?;
-    let data = data_folder(&state);
+    let data = state.data_folder();
     if !system_check::enough(system_check::free_bytes(&data), EXPORT_BYTES) {
         return Err(Failure::new(code::NO_SPACE, data.display().to_string()));
     }
@@ -116,7 +110,7 @@ pub async fn images_prepare(state: State<'_, AppState>) -> Result<Overview> {
 /// What a folder or .zip would load, without changing anything.
 #[tauri::command]
 pub async fn images_inspect(state: State<'_, AppState>, path: String) -> Result<BulkSummary> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let (images, catalogue) = catalogue(&state)?;
     blocking(move || images.inspect(&catalogue, &mut Picked::open(Path::new(&path))?)).await
 }
@@ -124,7 +118,7 @@ pub async fn images_inspect(state: State<'_, AppState>, path: String) -> Result<
 /// Loads the images of a folder or .zip that match and pass the checks.
 #[tauri::command]
 pub async fn images_apply(state: State<'_, AppState>, path: String) -> Result<BulkSummary> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let (images, catalogue) = catalogue(&state)?;
     log_line!("loading the player's images from {path}");
     blocking(move || images.apply(&catalogue, &mut Picked::open(Path::new(&path))?)).await
@@ -139,7 +133,7 @@ pub struct Assigned {
 /// Sets one image from one PNG.
 #[tauri::command]
 pub async fn images_assign(state: State<'_, AppState>, target: String, path: String) -> Result<Assigned> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let (images, catalogue) = catalogue(&state)?;
     let checked = blocking(move || images.assign(&catalogue, &target, Path::new(&path))).await?;
     Ok(match checked {
@@ -158,7 +152,7 @@ pub fn images_reset(state: State<'_, AppState>, target: String) -> Result<()> {
 /// An image as a data: URL, the original or the player's.
 #[tauri::command]
 pub async fn images_thumbnail(state: State<'_, AppState>, target: String, custom: bool) -> Result<String> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let (images, catalogue) = catalogue(&state)?;
     blocking(move || images.thumbnail(&catalogue, &target, custom)).await
 }
@@ -178,7 +172,7 @@ pub fn images_remove_all(state: State<'_, AppState>) -> Result<()> {
 /// Copies the originals, with a guide in the launcher's language, into a new folder inside the one the player picked.
 #[tauri::command]
 pub async fn images_export(state: State<'_, AppState>, folder: String) -> Result<String> {
-    crate::commands::desktop_only()?;
+    platform::current().require_game_package()?;
     let (images, catalogue) = catalogue(&state)?;
     let language = state.settings.lock().unwrap().language_or_fallback().to_owned();
     let written = blocking(move || images.export(&catalogue, Path::new(&folder), &language)).await?;
