@@ -11,6 +11,7 @@
 #include <bit>
 #include <cmath>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -53,11 +54,30 @@ bool staysInRun(char32_t character) {
          character == U'\u3000';
 }
 
-bool hasCharacter(const std::vector<char32_t>* coverage, char32_t character) {
-  return coverage != nullptr && std::ranges::binary_search(*coverage, character);
+bool hasCharacter(const FontCoverage* coverage, char32_t character) {
+  return coverage != nullptr && coverage->has(character);
 }
 
 } // namespace
+
+void FontCoverage::add(char32_t character) {
+  if (character < BasicPlane) {
+    basic.set(character);
+  } else {
+    beyond.push_back(character);
+  }
+}
+
+void FontCoverage::finish() {
+  std::ranges::sort(beyond);
+  const auto repeated = std::ranges::unique(beyond);
+  beyond.erase(repeated.begin(), repeated.end());
+}
+
+bool FontCoverage::has(char32_t character) const {
+  return character < BasicPlane ? basic.test(character)
+                                : std::ranges::binary_search(beyond, character);
+}
 
 FontEngine::FontEngine(Rml::FontEngineInterface& freeType, OriginalLook look,
                        std::optional<BitmapFont> bitmap)
@@ -157,11 +177,14 @@ void FontEngine::recordFileCoverage(const Rml::String& fileName, int faceIndex,
   if (file == 0) {
     return;
   }
-  std::vector<Rml::byte> bytes(files->Length(file));
-  const std::size_t read = files->Read(bytes.data(), bytes.size(), file);
+  // Not zeroed first: Read writes it, and a font is megabytes.
+  std::string bytes;
+  bytes.resize_and_overwrite(files->Length(file), [&](char* into, std::size_t length) {
+    return files->Read(into, length, file);
+  });
   files->Close(file);
-  bytes.resize(read);
-  recordCoverage({bytes.data(), bytes.size()}, faceIndex, family);
+  recordCoverage({reinterpret_cast<const Rml::byte*>(bytes.data()), bytes.size()}, faceIndex,
+                 family);
 }
 
 void FontEngine::recordCoverage(Rml::Span<const Rml::byte> data, int faceIndex,
@@ -180,11 +203,9 @@ void FontEngine::recordCoverage(Rml::Span<const Rml::byte> data, int faceIndex,
     FT_UInt glyph = 0;
     for (FT_ULong code = FT_Get_First_Char(face, &glyph); glyph != 0;
          code = FT_Get_Next_Char(face, code, &glyph)) {
-      coverage.push_back(static_cast<char32_t>(code));
+      coverage.add(static_cast<char32_t>(code));
     }
-    std::ranges::sort(coverage);
-    const auto repeated = std::ranges::unique(coverage);
-    coverage.erase(repeated.begin(), repeated.end());
+    coverage.finish();
     FT_Done_Face(face);
   }
   FT_Done_FreeType(library);

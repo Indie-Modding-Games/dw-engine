@@ -81,8 +81,18 @@ public:
 // Files kept in memory, for tests and for content built at run time.
 class MemoryFileSystem final : public FileSystem {
 public:
+  MemoryFileSystem() = default;
+  // A copy shares the files' bytes: adding or removing a file on one side leaves the other as it
+  // was.
+  MemoryFileSystem(const MemoryFileSystem& other);
+  MemoryFileSystem& operator=(const MemoryFileSystem&) = delete;
+  MemoryFileSystem(MemoryFileSystem&&) = delete;
+  MemoryFileSystem& operator=(MemoryFileSystem&&) = delete;
+  ~MemoryFileSystem() override = default;
+
   // Adds a file, or replaces it if it exists. Folders exist as long as they hold a file.
   void addFile(const std::filesystem::path& file, std::span<const std::byte> bytes);
+  void addFile(const std::filesystem::path& file, std::vector<std::byte> bytes);
   void addFile(const std::filesystem::path& file, std::string_view text);
   // Removes a file, if it exists.
   void removeFile(const std::filesystem::path& file);
@@ -96,7 +106,7 @@ public:
 
 private:
   // Keyed by the normalized path with '/' separators.
-  std::map<std::string, std::vector<std::byte>, std::less<>> files_;
+  std::map<std::string, std::shared_ptr<const std::vector<std::byte>>, std::less<>> files_;
 };
 
 // Returns a path as UTF-8 with '/' separators, for messages and asset ids.

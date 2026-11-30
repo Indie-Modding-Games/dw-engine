@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "bitmap_font_fixture.hpp"
+#include "source_files.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -61,18 +62,8 @@ struct Content {
   std::unique_ptr<VirtualFileSystem> files;
   bool hasDevPack = false;
 
-  explicit Content(std::string_view modLayer = "mods") {
-    const std::filesystem::path game = DWE_GAME_PACK;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{game}) {
-      if (!entry.is_regular_file()) {
-        continue;
-      }
-      std::ifstream stream{entry.path(), std::ios::binary};
-      const std::string bytes{std::istreambuf_iterator<char>{stream},
-                              std::istreambuf_iterator<char>{}};
-      memory.addFile(std::filesystem::path{"packs/game"} / entry.path().lexically_relative(game),
-                     bytes);
-    }
+  explicit Content(std::string_view modLayer = "mods")
+      : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Above the team pack, so the tests' files override its own.
     memory.addFile("packs/tests/pack.yaml",

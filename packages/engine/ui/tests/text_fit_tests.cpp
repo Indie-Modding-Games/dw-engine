@@ -7,12 +7,12 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "source_files.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -23,18 +23,7 @@ struct Content {
   assets::MemoryFileSystem memory;
   std::unique_ptr<assets::VirtualFileSystem> files;
 
-  Content() {
-    const std::filesystem::path game = DWE_GAME_PACK;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{game}) {
-      if (!entry.is_regular_file()) {
-        continue;
-      }
-      std::ifstream stream{entry.path(), std::ios::binary};
-      const std::string bytes{std::istreambuf_iterator<char>{stream},
-                              std::istreambuf_iterator<char>{}};
-      memory.addFile(std::filesystem::path{"packs/game"} / entry.path().lexically_relative(game),
-                     bytes);
-    }
+  Content() : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     memory.addFile("packs/tests/pack.yaml",
                    "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
