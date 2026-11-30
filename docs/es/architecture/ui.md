@@ -141,7 +141,9 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   mando (`Intro`/`Ctrl`, `A`/`B`, `Cruz`/`Círculo`, `B`/`A` en Nintendo). El motor solo nombra el control
   (`key:enter`, `mouse:left`, `gamepad:south`, `gamepad:left_stick`); el texto sale de la tabla `prompt` del idioma
   del juego (`localization/<idioma>/prompt.yaml`): `prompt.key.enter`, `prompt.gamepad.south`, y
-  `prompt.family.<familia>.<botón>` para los botones que cada familia nombra a su manera. Las letras, cifras y
+  `prompt.family.<familia>.<botón>` para los botones que cada familia nombra a su manera (`touch` es la familia del menú táctil:
+  `prompt.family.touch.<botón>`). Un botón sin texto en su familia recurre a `prompt.family.generic.<botón>` y, si no hay ninguno,
+  al nombre del botón en palabras (`left paddle`): nunca se muestra un id crudo como `gamepad:back`. Las letras, cifras y
   F1–F12 sin entrada se muestran tal cual. Cuando cambia el dispositivo, los documentos visibles reciben `on_device`;
   cuando cambia el idioma, `on_language`. La tecla que se muestra es la primera de la acción: confirmar es Espacio
   (también Intro).

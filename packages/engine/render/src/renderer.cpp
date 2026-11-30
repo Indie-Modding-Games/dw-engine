@@ -181,11 +181,19 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   fitScreenTargets(extent);
 
   rhi::CommandList commands{begun->commands, *bindless_};
-  PrepareContext prepare{upload_, extent};
+  // The game's own part of the window (the whole of it unless the frame says otherwise).
+  const rhi::Extent gameExtent = frame.region ? rhi::Extent{.width = std::min(frame.region->width, extent.width),
+                                                           .height = std::min(frame.region->height, extent.height)}
+                                              : extent;
+  PrepareContext prepare{upload_, gameExtent};
   for (const std::span<Drawer* const> drawers : {frame.scene, frame.ui}) {
     for (Drawer* drawer : drawers) {
       drawer->prepare(prepare);
     }
+  }
+  PrepareContext screenPrepare{upload_, extent};
+  for (Drawer* drawer : frame.screen) {
+    drawer->prepare(screenPrepare);
   }
   if (frame.post != nullptr) {
     frame.post->prepare(prepare);
@@ -201,6 +209,9 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
       drawer->prepare(targetPrepare);
   }
   applyPendingWrites(commands);
+  // From here on the frame's writes are recorded: a texture queued now (a drawer making one while it draws) would be
+  // sampled by this very frame before anything initialized it (see queueTexture).
+  recording_ = true;
 
   for (const TextureScene& scene : frame.textureScenes) {
     drawTextureScene(commands, scene);
@@ -210,8 +221,10 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   // pass's texture) at the end of its pass.
   const bool multisampled = multisampling_ && multisampledTargets(extent);
   const rhi::Image* depth = multisampled ? &*msaaDepth_ : depthTarget(extent);
-  const rhi::Viewport viewport = fullViewport(extent);
-  const rhi::Rect scissor{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
+  const rhi::Viewport viewport = fullViewport(gameExtent);
+  const rhi::Rect scissor{.x = 0, .y = 0, .width = gameExtent.width, .height = gameExtent.height};
+  const rhi::Viewport screenViewport = fullViewport(extent);
+  const rhi::Rect screenScissor{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
 
   // With a post drawer the scene goes into a texture, which the post pass draws into the window.
   const rhi::Image* sceneColor =
@@ -236,7 +249,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   // Without a depth target the scene's pipelines cannot draw; the frame still clears and shows the
   // UI.
   if (depth != nullptr) {
-    DrawContext context{commands, upload_, Pass::Scene, extent};
+    DrawContext context{commands, upload_, Pass::Scene, gameExtent};
     for (Drawer* drawer : frame.scene) {
       commands.setViewport(viewport);
       commands.setScissor(scissor);
@@ -249,7 +262,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
     commands.finishSampledTarget(*sceneColor);
     commands.beginRendering(
         {.extent = extent, .color = {.view = begun->view, .clear = frame.clearColor}, .depth = {}});
-    DrawContext context{commands, upload_, Pass::Post, extent, *sceneColor_};
+    DrawContext context{commands, upload_, Pass::Post, gameExtent, *sceneColor_};
     commands.setViewport(viewport);
     commands.setScissor(scissor);
     frame.post->draw(context);
@@ -259,11 +272,17 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   commands.colorPassBarrier();
   commands.beginRendering(
       {.extent = extent, .color = {.view = begun->view, .clear = std::nullopt}, .depth = {}});
-  DrawContext context{commands, upload_, Pass::Ui, extent};
+  DrawContext context{commands, upload_, Pass::Ui, gameExtent};
   for (Drawer* drawer : frame.ui) {
     commands.setViewport(viewport);
     commands.setScissor(scissor);
     drawer->draw(context);
+  }
+  DrawContext screenContext{commands, upload_, Pass::Ui, extent};
+  for (Drawer* drawer : frame.screen) {
+    commands.setViewport(screenViewport);
+    commands.setScissor(screenScissor);
+    drawer->draw(screenContext);
   }
   if (frame.overlay) {
     frame.overlay(*begun);
@@ -276,6 +295,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   }
   upload_.endFrame();
   device_->endFrame(*begun);
+  recording_ = false;
   if (capture) {
     auto done = std::exchange(captureDone_, nullptr);
     if (*capture) {
@@ -310,6 +330,12 @@ core::Result<TextureId> Renderer::createTexture(rhi::Extent extent,
 
 core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
                                                std::span<const std::byte> pixels, bool mipmapped) {
+  // A texture made while a frame is being recorded would be drawn by it before its initialization (which the next
+  // frame's applyPendingWrites records): an image that was never initialized, sampled, is undefined behavior and a
+  // lost device on drivers with compressed images (Mali's AFBC, AMD's DCC). It is made at once instead.
+  if (recording_ || true /* TEMP experiment: every texture synchronous */) {
+    return createTexture(extent, pixels, mipmapped);
+  }
   const rhi::Rect whole{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
   if (!pixels.empty()) {
     if (auto valid = rhi::checkImageWrite(extent, rhi::Format::Rgba8Unorm, whole, pixels.size());

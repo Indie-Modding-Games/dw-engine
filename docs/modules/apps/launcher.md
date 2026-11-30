@@ -15,7 +15,8 @@ element and the focus ring.
 
 - **Sidebar** (narrow, on the left): the logo; "Home", "Games", "Images", "Add-ons" (opens Settings →
   Add-ons) and "Settings"; below a line, the icons that add-ons add; at the very bottom, "About"
-  (versions and keyboard). Each icon shows its name on mouse hover or when reached with the keyboard.
+  (versions and keyboard). Each icon shows its name on mouse hover, when reached with the keyboard or controller, or when held
+  on a touch screen (in a portrait phone the sidebar is a bar at the bottom with the names visible).
 - **At the top, the status pills:** the installed version with "Closed beta" (while the versions are 0.x or
   prereleases), "Playing" while the game runs, the download or disc read in progress with its bar, or
   "New version: X" (opens the news).
@@ -65,6 +66,21 @@ the map backgrounds stay as PNG inside the `.pak`. The whole interface can be us
 Shift+Tab; ↑/↓ in the sidebar and in the "Configure" menu, which also opens with ↓; Esc closes menus, panels
 and dialogs), has a visible focus ring, AA contrast and respects "reduce motion". It adapts from 960×600 to
 2560×1440: the text grows with the window width.
+
+**Themes.** The CSS has a dark theme (the default) and a light one, chosen by the system (`prefers-color-scheme`; there is
+no setting of its own). All colours are tokens in `:root` (`ui/styles.css`, first block and the `@media
+(prefers-color-scheme: light)` block); the translucent layers use channel tokens (`rgb(var(--ink-rgb) / 0.08)`), so one
+rule serves both themes. Text meets WCAG AA (4.5:1) on both backgrounds; the light accent is `#0b6e55`. Add-ons' pages are
+their own documents and keep their own colours (the frames only declare `color-scheme`).
+
+**Input.** `ui/js/input.js` follows the last device used (`<html data-input="touch|pointer|pad">`): the focus ring and the
+footer's hints (A, B, LB RB, Y, X) show for a controller or the keyboard, and the «Controller connected» pill appears while a
+gamepad is present. With the Gamepad API (standard mapping) the D-pad and left stick move the focus to the nearest control in
+that direction inside the open dialog or menu (and scroll a list when nothing is further), A presses, B goes back (closes the
+dialog, menu or goes to Home), LB/RB change the Settings tab or the sidebar section (Home, Games, Images), Y opens
+«Configure» and X the news. The arrow keys (also a D-pad that reaches the page as keys) do the same outside menus, tab lists
+and the sidebar, which keep their own arrows. Touch and controller can alternate at any time. Holding an icon of the
+sidebar or the links for half a second shows its name (there is no hover on a touch screen).
 
 ## The disc
 
@@ -639,3 +655,139 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 
 - Test the launcher on a real Windows and everything on a Mac (the keyring, paths and each system's installer).
 - Test the add-ons on Windows (there the scheme is `http://dweaddon.localhost/`) and macOS.
+
+
+## Android (Tauri 2 mobile, experimental)
+
+On Android the launcher and the engine are **one app** (package `com.indiemoddinggames.dwe`, decision of 2026-11-30): the
+launcher is the Activity the home screen opens and the game (`DweActivity`, process `:game`) is a second Activity of the same
+APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` compiles the engine, stages it with the team's packs
+(`scripts/stage_android_game.sh`), builds the arm64 debug APK with this project's Gradle build, installs it over the app on the
+phone (same package and key: `files/content`, saves and packs stay) and starts it; `package`, `install`, `run`, `log` do each
+step; `doctor` checks the tools. Differences from the desktop:
+
+- Play starts the game's Activity inside the app (`GamePlugin.kt`); it answers `missing-file` when there is no content, and the
+  game itself goes back to the launcher when its content is missing. Leaving the game (or Restart) brings the launcher back.
+  `game_running` is the game's real state: a lock file of the game's process, watched by the launcher.
+- Install from disc, reading the disc again, deleting the content, the team's packs and the requirements work on the launcher's
+  own `dwx` (`libdwx.so` in its package) (docs/architecture/android-launcher-bridge.md, "Flows implemented on the launcher
+  side"): the disc comes from the system's file picker (`.bin`, `.iso`, `.zip`, `.7z`; a `.cue` answers `needs-single-file`), is
+  copied to the app's folder, extracted and cooked there and then moved into `files/content` and `files/packs` by the storage
+  layer (`android_content::ContentStorage`, `DirectStorage`: SHA-256 before and after, atomic renames with a retired folder and a
+  write-ahead journal: if the process dies in the middle, the next start of the launcher puts the old content back and removes
+  the orphan `stage/` and `tmp/disc/`; the retired folder is deleted only when the content is consistent, and kept if it cannot
+  be restored). A long install has no foreground service: it must be started again if Android kills the app meanwhile (see
+  the bridge's "Known limit").
+  The data folder on Android is the app's `files/`, the game's own. New commands: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` until a
+  release carries the `android-aarch64` package). Add-ons, `update_game`, `convert_content` and the custom images still answer
+  `unsupported`. There is no second APK to install: a new game is a new version of this app.
+- Requirements: free space of the launcher's data folder and, instead of the game's probe, the Vulkan version the phone declares
+  (1.3 needed) with the GPU's name from the driver (Graphics row); see "Android: graphics preset and automatic start" below.
+- No updater plugin; the beta key lives in a file in the private folder (no keyring), a documented sandbox compromise.
+- Touch: every interactive control is at least 48 css px (dp) at `pointer: coarse` whatever the root font size (the last
+  `@media (pointer: coarse)` block of `styles.css` uses pixels, because the rem sizes shrink on the short viewport). Layouts:
+  a `max-height: 460px` block fits the folded outer screen (about 800×345 css px: Settings fills the screen and scrolls, the
+  games grid shrinks), the interior folded (about 840×700) uses the desktop layout, and under 640 px wide (portrait) the
+  sidebar becomes a bottom bar with names and Settings is one column with its tabs in a row. The page follows the system's
+  light or dark theme. What still waits for the content bridge is shown in place with its reason instead of failing: the
+  Configure entries «Rollback» and «Logs», the data folder, the update check, the custom images (a notice replaces the view),
+  and every other `unsupported` answer opens a dialog «Not available on Android yet» (`android.*` keys of `ui/js/i18n`).
+  The failure codes `needs-single-file` and `no-android-pack` have their own texts.
+
+### Android: graphics preset and automatic start
+
+Two things the launcher does on a phone that the game's earlier ImGui launcher did (or could not): it reads the phone's GPU and
+screen and sets the game's graphics options for them, and it can start the game by itself.
+
+**The GPU and the screen: how they are read (decision of 2026-11-30).** The launcher needs the GPU's name before the game has
+ever run, so the game's own probe (`dwe-game --check-system`, `system_check.cpp`) cannot be the source: there is no game
+process in the launcher's life cycle on a phone, and starting one just to ask would cost a Vulkan instance and a process for a
+label. Options weighed:
+
+| Option | Verdict |
+|---|---|
+| A Vulkan instance from Rust (`ash`, `ndk`) | Gives the device name and driver, but adds a dependency and a loader loaded into the launcher's process; the name Vulkan gives is the same the driver gives GLES. Not needed. |
+| `PackageManager` feature `android.hardware.vulkan.version` | No GPU name, only the declared Vulkan version. Kept for the version and the 1.3 requirement (it was already there). |
+| The game writes its detected GPU to a file the launcher reads | Only works after the first run, and the first run is when the preset is needed. |
+| **An off-screen OpenGL ES context in the Kotlin plugin (`GamePlugin.kt`, `gpuInfo`) and `GL_RENDERER`** | **Chosen.** No new dependency, no permission, no game process, a few milliseconds; the driver reports the same name for GLES and Vulkan (on the Pixel Fold, `Mali-G710`). The 1×1 pbuffer context is made and dropped at once; the shared EGL display is not terminated (the WebView uses it). |
+
+`gpuInfo` also returns `GL_VENDOR`, the screen the window is on now (pixels, density, smallest width in dp, refresh rate) and
+whether the phone has a hinge sensor (`android.hardware.sensor.hinge_angle`, a foldable). `graphics_preset.rs` turns it into the
+**family** (`mali`, `adreno`, `other`, `unknown`), the model and the **screen kind**: `inner` (a foldable open, smallest width
+≥ 600 dp), `outer` (a foldable closed), `phone` and `tablet`. The Graphics row of Settings › General › Computer requirements
+shows `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` answers it in `graphics.gpu` and, more fully, in `phone`.
+
+**The preset.** The game has **no resolution or render-scale option**: what it reads in `settings.yaml` and the launcher can
+set is its graphics options (`apps/game/src/graphics_options.hpp`), `hd_scenery`, `fps_limit` and `low_power`
+(`apps/game/src/user_settings.hpp`). A preset is a fixed set of those nine keys:
+
+| Key | High | Balanced | Light |
+|---|---|---|---|
+| `shadows` | `sun` | `round` | `round` |
+| `enhanced_lighting`, `vivid_colors` | on | on | off |
+| `scenery_quality`, `texture_filter` | `upscaled` | `smooth` | `smooth`, `nearest` |
+| `antialiasing` | on | off | off |
+| `hd_scenery` | on | on | off |
+| `fps_limit` | 0 (none) | 60 | 30 |
+| `low_power` | off | off | on |
+
+*High* is the game's own defaults. The selection (`graphics_preset::choose`) is deliberately small, because the only evidence is
+one phone:
+
+- **Evidence.** The game has been run and played on one GPU, the Mali-G710 of the Pixel Fold (Tensor G2), at its inner screen
+  (2208×1840) with everything on, which is *High*. Nothing else was measured: no frame times, no other GPU.
+- `Mali-G710` at a screen of no more pixels than 2208×1840 (the inner and the outer screen of the Fold) → *High*, **not**
+  provisional. At a bigger screen → *Balanced*, provisional.
+- Any other GPU (another Mali, an Adreno, anything else, or none named) → *Balanced*, **provisional**; *Light* when the screen
+  has more pixels than 2208×1840, since the sharpness options cost more the more pixels they cover. These are cautious guesses,
+  not results, and the page says so ("Provisional: …") next to the choice. No performance is claimed for them.
+
+**When it is written.** The launcher reads the phone when it opens (`check_system`) and again right before Play, and writes the
+preset into the game's `settings.yaml` (the data folder's, the game's own `files/`) only when `graphics_preset::needs_write`
+says so: the first run, another GPU or screen in "auto" (the fingerprint is family, model, Vulkan version, screen kind and size,
+whatever the orientation), or another choice of the player. Anything the player changes inside the game afterwards stays until
+one of those happens. The merge keeps every other line of the file (`merge_settings`); the first time, the file is copied to
+`settings.yaml.launcher-backup`. It is never written while the game runs (the game saves that file). The choice
+(`graphics_mode`: `auto`, `high`, `balanced`, `light`) and what was last written (`graphics_applied`) live in the launcher's
+`settings.json`. Settings › General › Graphics quality changes the mode (`set_graphics_mode`); "Back to automatic" returns to
+the phone's choice and writes it at once.
+
+**Automatic start** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart.js`; Settings › Updates ›
+"Automatic start", off until the player turns it on, as `UserSettings::launcherAutoStart` of the game's earlier launcher, which
+the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `launcher_download_on_notice`). When the app opens:
+
+1. The rules (`autostart::plan`) say whether it runs: the switch is on, the game's content is installed, the game is not
+   running, no task is running, it has not already run in this process (once per opening of the app), and the page was **not**
+   opened by the game handing the player back (`RestartActivity` brings the launcher forward with
+   `FLAG_ACTIVITY_REORDER_TO_FRONT`, which `GamePlugin.openedByGame` reads): the player is never sent straight back into the game
+   they just left.
+2. A full-screen page shows the three steps (search, download, enter the game) and a **Cancel and open the launcher** button of
+   48 px, focused, which also answers Esc and the controller's B.
+   The screen stays up at least 2.5 s (`MIN_SCREEN`) before *Enter*, so a fast or failed search still leaves time to read it and to
+   press Cancel. The page is a loading screen: it stays up through *Enter* until the game takes the screen (and goes away when the game ends,
+   or when the launcher is shown again), so the launcher's home never flashes between the two. Cancel works up to the moment the game is asked for (the 2.5 s
+   above); after it the game is already starting and the page just goes away when the game ends.
+3. *Search*: `check_packs`, at most 10 s. *Download*: only when there are newer team packs, `update_packs` (size, SHA-256 and
+   signature checked as for a game package). *Enter*: `play`.
+4. **The network never blocks the game.** No answer, a server error, a release without packs for the phone (`no-android-pack`, the
+   case today), a timeout or a failed download all end in entering the game with the packs it already has. Only Cancel stops it,
+   and it leaves the player in the launcher; a download that was cancelled is stopped by its own cancel flag, never dropped in
+   the middle of writing the game's packs.
+
+**Download when notified** (default on): when the launcher is open and `check_packs` finds newer packs, it downloads them by
+itself unless the game is running or a task is (`autostart::download_on_notice`); off, the news panel offers a Download
+button. The **channel** (Stable or Testing) is the one of the other platforms (`set_update_channel`); on Android it picks the
+release the packs come from. The sketch's "Check now" button looks for packs.
+
+`play` answers `busy` while a task is running (an install or a download of packs is writing the game's files).
+
+**Tested (2026-11-30, Pixel Fold, Mali-G710, Android, debug build).** The Graphics row shows `Mali-G710 · ARM Mali · Vulkan 1.4`;
+on the first run the launcher wrote *High* into the game's `settings.yaml` (the nine keys, every other line kept, the original
+copied to `settings.yaml.launcher-backup`) and `graphics_applied` (`Mali|Mali-G710|vk1.4|Inner|2208x1840`) into the launcher's
+`settings.json`; the page says "Inner screen, 2208×1840 · 60 Hz", "In use: High" and "Tested". With Automatic start on and the
+version server unreachable ("error sending request"), the launcher logged `automatic start: no answer (network: ...), entering the
+game` and the game started within a second. **Not tested:** any GPU other than the Mali-G710 (Adreno, other Mali, the outer
+screen, a tablet), so those presets stay provisional; the Cancel button on a real device (the failed search ends before it can be
+tapped); a search that really takes time; a real pack download (`no-android-pack` today); the return from the game
+(`openedByGame`) beyond the log line `launcher intent flags 0x10000000` of a plain launch; light theme and controller focus on
+the device.

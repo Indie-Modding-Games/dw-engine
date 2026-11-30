@@ -59,6 +59,12 @@ struct FrameDesc {
   // a texture the window's size instead of the window, and this drawer draws that texture
   // (DrawContext::sceneColor) into the window before the UI. The field's light and colour pass.
   Drawer* post = nullptr;
+  // The part of the window the scene, the post pass and `ui` draw in, at its top left (the DS format's upper half):
+  // their DrawContext extent is this size, so they lay out as in a window of it. Empty: the whole window.
+  std::optional<rhi::Extent> region = std::nullopt;
+  // 2D over the rest of the frame, for the whole window whatever `region` is (the touch buttons, the DS panel), drawn
+  // after `ui` and before the overlay.
+  std::span<Drawer* const> screen = {};
 };
 
 // The render foundation (docs/architecture/render.md): owns the bindless table, the upload ring,
@@ -222,6 +228,8 @@ private:
   std::vector<SceneTarget> sceneTargets_;
   TextureId white_;
   std::vector<PendingWrite> pending_;
+  // A frame has recorded its pending writes and is drawing (queueTexture then makes textures at once).
+  bool recording_ = false;
   std::function<void(core::Result<rhi::CapturedImage>)> captureDone_;
 };
 

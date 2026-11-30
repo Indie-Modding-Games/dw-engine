@@ -83,6 +83,7 @@ pub async fn images_overview(state: State<'_, AppState>) -> Result<Overview> {
 /// language, so the list can show them and the player can export them.
 #[tauri::command]
 pub async fn images_prepare(state: State<'_, AppState>) -> Result<Overview> {
+    crate::commands::desktop_only()?;
     let _busy = state.begin()?;
     let (game, content) = installed(&state)?;
     let data = data_folder(&state);
@@ -115,6 +116,7 @@ pub async fn images_prepare(state: State<'_, AppState>) -> Result<Overview> {
 /// What a folder or .zip would load, without changing anything.
 #[tauri::command]
 pub async fn images_inspect(state: State<'_, AppState>, path: String) -> Result<BulkSummary> {
+    crate::commands::desktop_only()?;
     let (images, catalogue) = catalogue(&state)?;
     blocking(move || images.inspect(&catalogue, &mut Picked::open(Path::new(&path))?)).await
 }
@@ -122,6 +124,7 @@ pub async fn images_inspect(state: State<'_, AppState>, path: String) -> Result<
 /// Loads the images of a folder or .zip that match and pass the checks.
 #[tauri::command]
 pub async fn images_apply(state: State<'_, AppState>, path: String) -> Result<BulkSummary> {
+    crate::commands::desktop_only()?;
     let (images, catalogue) = catalogue(&state)?;
     log_line!("loading the player's images from {path}");
     blocking(move || images.apply(&catalogue, &mut Picked::open(Path::new(&path))?)).await
@@ -136,6 +139,7 @@ pub struct Assigned {
 /// Sets one image from one PNG.
 #[tauri::command]
 pub async fn images_assign(state: State<'_, AppState>, target: String, path: String) -> Result<Assigned> {
+    crate::commands::desktop_only()?;
     let (images, catalogue) = catalogue(&state)?;
     let checked = blocking(move || images.assign(&catalogue, &target, Path::new(&path))).await?;
     Ok(match checked {
@@ -154,6 +158,7 @@ pub fn images_reset(state: State<'_, AppState>, target: String) -> Result<()> {
 /// An image as a data: URL, the original or the player's.
 #[tauri::command]
 pub async fn images_thumbnail(state: State<'_, AppState>, target: String, custom: bool) -> Result<String> {
+    crate::commands::desktop_only()?;
     let (images, catalogue) = catalogue(&state)?;
     blocking(move || images.thumbnail(&catalogue, &target, custom)).await
 }
@@ -173,6 +178,7 @@ pub fn images_remove_all(state: State<'_, AppState>) -> Result<()> {
 /// Copies the originals, with a guide in the launcher's language, into a new folder inside the one the player picked.
 #[tauri::command]
 pub async fn images_export(state: State<'_, AppState>, folder: String) -> Result<String> {
+    crate::commands::desktop_only()?;
     let (images, catalogue) = catalogue(&state)?;
     let language = state.settings.lock().unwrap().language_or_fallback().to_owned();
     let written = blocking(move || images.export(&catalogue, Path::new(&folder), &language)).await?;

@@ -99,6 +99,9 @@ ActionMap defaultActionMap() {
   map.bind("walk", KeyBinding{keys::LeftShift});
   map.bind("walk", KeyBinding{keys::RightShift});
   map.bind("walk", GamepadButtonBinding{GamepadButton::RightShoulder});
+  // The touch stick presses its own click for a gentle push (apps/game/src/touch_controls.cpp): the shoulder is the next
+  // tab in the menus, so it cannot be held while the finger moves through them.
+  map.bind("walk", GamepadButtonBinding{GamepadButton::LeftStick});
 
   // The original pad's other two face buttons (dw/input.h: ALT_BUTTON, the circle on the American
   // version, and the square, 0x80). On the pad `alt` takes the north button because the east one is

@@ -798,6 +798,17 @@ bool Field::touchNpcs() {
   return npcs_.contacts().size() > before;
 }
 
+Field::Interaction Field::interaction() const {
+  const entt::registry& registry = world_->registry();
+  const auto& transform = registry.get<Transform>(player_);
+  const glm::vec2 facing = ground(assets::forwardOfYaw(transform.yaw));
+  const GroundSquare player{.centre = ground(transform.position), .half = rules_.player.radius};
+  if (npcs_.canTalkTo(player, facing) || (generousTalk_ && npcs_.canTalkTo(player, facing, true))) {
+    return Interaction::Talk;
+  }
+  return confirmCell() != 0 ? Interaction::Cell : Interaction::None;
+}
+
 void Field::tickNpcs(float seconds, bool playerFree) {
   entt::registry& registry = world_->registry();
   NpcSurroundings surroundings{

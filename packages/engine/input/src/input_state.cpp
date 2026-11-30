@@ -49,7 +49,7 @@ void InputState::handle(const Event& event) {
     if (key->repeat) {
       return;
     }
-    lastDevice_ = DeviceKind::KeyboardMouse;
+    useKeyboardMouse();
     if (key->down) {
       keysDown_.insert(key->key);
       notePressed(KeyBinding{key->key}, false);
@@ -57,7 +57,7 @@ void InputState::handle(const Event& event) {
       keysDown_.erase(key->key);
     }
   } else if (const auto* mouse = std::get_if<MouseButtonChanged>(&event)) {
-    lastDevice_ = DeviceKind::KeyboardMouse;
+    useKeyboardMouse();
     mouseButtons_[index(mouse->button)] = mouse->down;
     if (mouse->down) {
       notePressed(MouseBinding{mouse->button}, true);
@@ -76,17 +76,21 @@ void InputState::handle(const Event& event) {
     constexpr float MinTravel = 2.0F;
     if (lastPointer_ &&
         std::hypot(moved->x - lastPointer_->x, moved->y - lastPointer_->y) >= MinTravel) {
-      lastDevice_ = DeviceKind::KeyboardMouse;
+      useKeyboardMouse();
       pointerMoved_ = true;
     }
     lastPointer_ = *moved;
   } else if (std::holds_alternative<MouseWheelMoved>(event)) {
-    lastDevice_ = DeviceKind::KeyboardMouse;
+    useKeyboardMouse();
   } else if (const auto* connected = std::get_if<GamepadConnected>(&event)) {
     if (findGamepad(connected->id) == nullptr) {
       gamepadStates_.push_back(GamepadState{.id = connected->id});
       gamepads_.push_back(ConnectedGamepad{
           .id = connected->id, .family = connected->family, .name = connected->name});
+    }
+    // The touch controls are the device of a touch screen from the start, before the first finger lands on them.
+    if (connected->family == GamepadFamily::Touch) {
+      useGamepad(connected->id);
     }
   } else if (const auto* disconnected = std::get_if<GamepadDisconnected>(&event)) {
     std::erase_if(gamepadStates_,
@@ -214,6 +218,14 @@ void InputState::notePressed(const Binding& changed, bool byMouse) {
 InputState::GamepadState* InputState::findGamepad(GamepadId id) {
   auto found = std::ranges::find(gamepadStates_, id, &GamepadState::id);
   return found == gamepadStates_.end() ? nullptr : &*found;
+}
+
+void InputState::useKeyboardMouse() {
+  // On a touch screen the system turns fingers (and its back key) into pointer and key events: they do not say the
+  // player has a keyboard, so the prompts stay the touch controls' (or the gamepad's, once one is used).
+  if (!touchScreen_) {
+    lastDevice_ = DeviceKind::KeyboardMouse;
+  }
 }
 
 void InputState::useGamepad(GamepadId id) {

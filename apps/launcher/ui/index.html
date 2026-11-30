@@ -24,7 +24,7 @@
       </nav>
 
       <div class="stage">
-        <header class="topbar">
+        <header class="topbar" id="topbar">
           <ul class="status-pills" id="statusPills" role="list"></ul>
         </header>
 
@@ -53,7 +53,7 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
                   <path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" />
                 </svg>
-                <span><strong data-text="privacyTitle"></strong> <span data-text="privacyBody"></span></span>
+                <span><strong data-text="privacyTitle"></strong> <span id="privacyBody" data-text="privacyBody"></span></span>
               </p>
             </div>
             <div class="notice" id="notice" role="status" hidden></div>
@@ -92,6 +92,7 @@
             </button>
             <div class="popover addons-popover" id="addonsPopover" role="dialog" aria-labelledby="addonsPopoverTitle" hidden></div>
           </div>
+          <div class="pad-hints" id="padHints" aria-hidden="true" hidden></div>
           <div class="bottom-right">
             <div class="menu-wrap news-wrap">
               <button class="chip-button" id="newsPill" type="button" aria-expanded="false" aria-controls="newsPanel">
@@ -150,6 +151,18 @@
         <button class="button primary" id="messageDismiss" type="button" data-text="dismiss"></button>
       </div>
     </dialog>
+
+    <!-- Android: the automatic start's screen (autostart.js): search, download, enter, and Cancel. -->
+    <div class="autostart" id="autostart" role="dialog" aria-modal="true" aria-labelledby="autostartTitle" hidden>
+      <div class="autostart-art" id="autostartArt" aria-hidden="true"></div>
+      <h1 class="autostart-title" id="autostartTitle"></h1>
+      <div class="autostart-bar" id="autostartBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="autostart-fill" id="autostartFill"></span></div>
+      <p class="autostart-status" id="autostartStatus" role="status"></p>
+      <ol class="autostart-steps" id="autostartSteps"></ol>
+      <button class="button autostart-cancel" id="autostartCancel" type="button"></button>
+      <p class="autostart-foot" id="autostartFoot"></p>
+    </div>
+    <script src="js/boot.js"></script>
 
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <!-- The add-ons' background pages (sandboxed iframes, never shown). -->

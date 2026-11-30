@@ -3,6 +3,7 @@
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/disc_install.hpp>
+#include <dwe/platform/process.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
@@ -67,6 +68,32 @@ TEST_CASE("installed content of another extractor version is read again") {
   CHECK_FALSE(installIsOutdated(temp.path()));
 }
 
+TEST_CASE("removing the installed content leaves saves, settings and packs alone") {
+  const TempFolder temp;
+  const auto write = [&](const std::filesystem::path& file) {
+    std::filesystem::create_directories((temp.path() / file).parent_path());
+    std::ofstream{temp.path() / file} << "x";
+  };
+  CHECK(removeInstalledContent(temp.path()).has_value()); // nothing installed: not an error
+  write("content/base.pak");
+  write("content/install.yaml");
+  write("content.partial/base/pack.yaml");
+  write("content.retired/old.pak");
+  write("disc-import/game.bin");
+  write("saves/slot0.sav");
+  write("packs/game.pak");
+  write("settings.yaml");
+  REQUIRE(removeInstalledContent(temp.path()).has_value());
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "content"));
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "content.partial"));
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "content.retired"));
+  CHECK_FALSE(std::filesystem::exists(temp.path() / "disc-import"));
+  CHECK_FALSE(hasBasePack(temp.path() / "content"));
+  CHECK(std::filesystem::exists(temp.path() / "saves/slot0.sav"));
+  CHECK(std::filesystem::exists(temp.path() / "packs/game.pak"));
+  CHECK(std::filesystem::exists(temp.path() / "settings.yaml"));
+}
+
 TEST_CASE("without a local content folder the game mounts the installed one") {
   // The tests run in the build folder, which has no ./content with a base pack.
   REQUIRE_FALSE(hasBasePack("content"));
@@ -82,13 +109,15 @@ TEST_CASE("the team's packs are looked for next to a package's executable folder
       teamPacksCandidates(std::filesystem::path{"/Applications/dwe-game.app/Contents/MacOS"});
   REQUIRE(bundle.size() >= 2);
   CHECK(bundle[1] == "/Applications/dwe-game.app/Contents/Resources/packs");
+  // An Android app has one more: the app's files (platform::androidFilesFolder).
+  const std::size_t android = platform::androidFilesFolder() ? 1 : 0;
 #ifdef DWE_PACKAGE
   // A package build names no folder of the build machine.
-  CHECK(candidates.size() == 2);
-  CHECK(teamPacksCandidates(std::nullopt).empty());
+  CHECK(candidates.size() == 2 + android);
+  CHECK(teamPacksCandidates(std::nullopt).size() == android);
 #else
-  CHECK(candidates.size() == 3);
-  CHECK(teamPacksCandidates(std::nullopt).size() == 1);
+  CHECK(candidates.size() == 3 + android);
+  CHECK(teamPacksCandidates(std::nullopt).size() == 1 + android);
   // In the build tree no packs/ is next to the program's folder: the source tree's are used.
   CHECK(std::filesystem::is_directory(teamPacksFolder() / "game"));
 #endif

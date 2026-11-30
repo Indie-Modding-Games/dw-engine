@@ -6,12 +6,16 @@ use base64::Engine;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
+#[cfg(desktop)]
 use tauri_plugin_updater::UpdaterExt;
 
 use crate::auto_update::{self, Action, LastCheck};
+use crate::autostart::{self, Downloaded, Found, Opening, Plan, Skip, Step};
 use crate::content::{self, Identity};
+use crate::graphics_preset::{self as preset, Applied, GpuFamily, GraphicsMode, Preset, RawDevice, ScreenKind, Suggestion};
 use crate::disc::{self, Pick};
 use crate::failure::{code, Failure, Result};
 use crate::launch;
@@ -62,6 +66,10 @@ pub struct Status {
     signing_ready: bool,
     busy: bool,
     game_running: bool,
+    /// Android: look for packs when the app opens, download and enter the game (autostart.rs).
+    auto_start: bool,
+    /// Android: download newer packs by itself when found while the launcher is open.
+    download_on_notice: bool,
     formats: Formats,
     /// The main screen's links, built in (links.rs); none by default.
     links: Vec<crate::links::Link>,
@@ -77,7 +85,7 @@ struct TaskEvent {
     total: u64,
 }
 
-fn emit(app: &AppHandle, task: &'static str, percent: Option<f64>, step: Option<String>, done: u64, total: u64) {
+pub(crate) fn emit(app: &AppHandle, task: &'static str, percent: Option<f64>, step: Option<String>, done: u64, total: u64) {
     let _ = app.emit("task", TaskEvent { task, percent, step, done, total });
 }
 
@@ -104,6 +112,23 @@ pub struct UpdateInfo {
     /// What to do with each (auto_update.rs): the page follows it.
     launcher_plan: Action,
     game_plan: Action,
+}
+
+/// Android: the game's process ended (the page shows the launcher as it was left).
+#[cfg(target_os = "android")]
+pub(crate) fn emit_game_exited(app: &AppHandle) {
+    let _ = app.emit("game-exited", GameExit { code: Some(0), failed: false, log: Vec::new() });
+}
+
+/// What needs the desktop game package (its `dwx` and `dwe-game` programs), the system's file manager or the
+/// launcher's own installer: on Android the game is a second Activity of the same app
+/// (docs/architecture/android-launcher-bridge.md), so these commands answer "unsupported".
+pub(crate) fn desktop_only() -> Result<()> {
+    if cfg!(target_os = "android") {
+        Err(Failure::new(code::UNSUPPORTED, "android"))
+    } else {
+        Ok(())
+    }
 }
 
 /// The running launcher's version (the configuration's, which a test build may change).
@@ -139,10 +164,30 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
     let settings = state.settings.lock().unwrap().clone();
     let data = settings.data_folder();
     let store = GameStore::new(&data);
-    let game = store.current();
+    let mut game = store.current();
     let content = content::content_folder(&data);
-    let installed = content::has_base_pack(&content);
-    let record = content::read_record(&content);
+    let mut installed = content::has_base_pack(&content);
+    let mut record = content::read_record(&content);
+    if cfg!(target_os = "android") {
+        // The game is a second Activity of this app: always there. Its content is asked through the storage
+        // (android_content::ContentStorage), which reads the app's own files/content.
+        let app_info = crate::android::game_app(app);
+        let extractor_version = crate::android::environment(app).ok().and_then(|e| e.extractor_version);
+        installed = app_info.installed;
+        record = None;
+        if app_info.installed {
+            if let Some(there) = crate::android_content::installed_content(app) {
+                installed = there.has_base;
+                record = there.record;
+            }
+        }
+        game = app_info.installed.then(|| Game {
+            dir: PathBuf::new(),
+            version: app_info.version_name.unwrap_or_default(),
+            commit: String::new(),
+            extractor_version,
+        });
+    }
     Status {
         language: settings.language.clone(),
         launcher_version: launcher_version(app),
@@ -158,15 +203,17 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         launcher_replaceable: auto_update::launcher_replaceable(),
         has_previous: store.has_previous(),
         content_installed: installed,
-        content_outdated: game.as_ref().is_some_and(|g| content::is_outdated(&content, g.extractor_version)),
+        content_outdated: game.as_ref().is_some_and(|g| content::record_is_outdated(installed, record.clone(), g.extractor_version)),
         content_loose: content::has_loose_base(&content),
-        content_extractor_version: record.map(|r| r.extractor_version),
+        content_extractor_version: record.as_ref().map(|r| r.extractor_version),
         disc_source_exists: settings.disc_source.as_ref().is_some_and(|d| d.is_file()),
         disc_source: settings.disc_source.as_ref().map(|d| d.display().to_string()),
         game,
         signing_ready: public_key(app).is_some(),
         busy: state.busy.load(Ordering::SeqCst),
         game_running: state.game_running.load(Ordering::SeqCst),
+        auto_start: settings.auto_start,
+        download_on_notice: settings.download_on_notice,
         formats: Formats {
             images: &disc::IMAGE_EXTENSIONS,
             archives: &disc::ARCHIVE_EXTENSIONS,
@@ -215,6 +262,7 @@ const CONVERT_BYTES: u64 = 1536 * 1024 * 1024;
 /// pack plays as it is.
 #[tauri::command]
 pub async fn convert_content(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    desktop_only()?;
     let _busy = state.begin()?;
     let data = data_folder(&state);
     let content = content::content_folder(&data);
@@ -287,6 +335,7 @@ async fn read_releases_again(state: &AppState, failure: &Failure) -> Result<Rele
 /// the result (record: false for the quiet look after an update, which keeps "updated").
 #[tauri::command]
 pub async fn check_updates(app: AppHandle, state: State<'_, AppState>, record_result: Option<bool>) -> Result<UpdateInfo> {
+    desktop_only()?;
     let keep = record_result.unwrap_or(true);
     let checked = look_for_updates(&app, &state).await;
     if keep {
@@ -462,6 +511,10 @@ fn require_space(state: &AppState, needed: u64) -> Result<()> {
 
 #[tauri::command]
 pub async fn install_disc(app: AppHandle, state: State<'_, AppState>, path: String) -> Result<Status> {
+    if cfg!(target_os = "android") {
+        return install_on_android(&app, &state, path).await;
+    }
+    desktop_only()?;
     let _busy = state.begin()?;
     log_line!("the player picked {path}");
     require_space(&state, system_check::INSTALL_BYTES)?;
@@ -469,9 +522,41 @@ pub async fn install_disc(app: AppHandle, state: State<'_, AppState>, path: Stri
     Ok(status_of(&app, &state))
 }
 
-/// Reads the disc again: from the given file, or from the one the content was read from.
+/// Android: reads the disc the player picked (a `content://` address from the system's file picker) with the
+/// launcher's own `dwx` and puts the result into the game's folders (android_content.rs, DirectStorage).
+async fn install_on_android(app: &AppHandle, state: &AppState, uri: String) -> Result<Status> {
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    let _busy = state.begin()?;
+    log_line!("the player picked {uri}");
+    require_space(state, system_check::INSTALL_BYTES)?;
+    let (handle, data, cancel) = (app.clone(), data_folder(state), state.cancel.clone());
+    joined(tauri::async_runtime::spawn_blocking(move || install_picked(&handle, &data, &cancel, &uri)).await)?;
+    Ok(status_of(app, state))
+}
+
+#[cfg(target_os = "android")]
+fn install_picked(app: &AppHandle, data: &Path, cancel: &std::sync::atomic::AtomicBool, uri: &str) -> Result<()> {
+    crate::android_content::install_picked(app, data, cancel, uri)
+}
+
+#[cfg(not(target_os = "android"))]
+fn install_picked(_app: &AppHandle, _data: &Path, _cancel: &std::sync::atomic::AtomicBool, _uri: &str) -> Result<()> {
+    Err(Failure::new(code::UNSUPPORTED, "android"))
+}
+
+/// Reads the disc again: from the given file, or from the one the content was read from. On Android a disc has no
+/// remembered path (the picker's access ends with the pick), so without a file the page is told to ask for it.
 #[tauri::command]
 pub async fn reextract(app: AppHandle, state: State<'_, AppState>, path: Option<String>) -> Result<Status> {
+    if cfg!(target_os = "android") {
+        return match path {
+            Some(uri) => install_on_android(&app, &state, uri).await,
+            None => Err(Failure::new(code::DISC_MOVED, "")),
+        };
+    }
+    desktop_only()?;
     let _busy = state.begin()?;
     require_space(&state, system_check::INSTALL_BYTES)?;
     let source = match path {
@@ -495,6 +580,7 @@ fn remembered_disc(state: &AppState) -> Result<PathBuf> {
 /// (or says the disc moved, and the page asks for it).
 #[tauri::command]
 pub async fn update_game(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    desktop_only()?;
     if state.game_running.load(Ordering::SeqCst) {
         return Err(Failure::new(code::GAME_RUNNING, ""));
     }
@@ -535,6 +621,7 @@ pub async fn update_game(app: AppHandle, state: State<'_, AppState>) -> Result<S
 /// discs differently.
 #[tauri::command]
 pub async fn rollback_game(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    desktop_only()?;
     let _busy = state.begin()?;
     let data = data_folder(&state);
     let game = GameStore::new(&data).rollback()?;
@@ -576,25 +663,38 @@ pub struct Requirements {
     space: Space,
     /// None until a game is installed (the check runs the game's own probe).
     graphics: Option<GraphicsCheck>,
+    /// Android: the phone's GPU, screen and graphics preset (graphics_preset.rs).
+    phone: Option<PhoneGraphics>,
 }
 
 /// What this computer has for installing and playing: free space in the data folder and the GPU
 /// check of the installed game (kept; `again` checks once more, after the player fixed it).
 #[tauri::command]
-pub async fn check_system(state: State<'_, AppState>, again: Option<bool>) -> Result<Requirements> {
+pub async fn check_system(app: AppHandle, state: State<'_, AppState>, again: Option<bool>) -> Result<Requirements> {
     let data = data_folder(&state);
     let space = system_check::space(&data, system_check::free_bytes(&data));
-    let graphics = match GameStore::new(&data).current() {
-        Some(game) => Some(graphics_of(&state, &game, again.unwrap_or(false)).await),
-        None => None,
+    // Android: no game package to run a probe from; the phone's declared Vulkan version answers (the game checks the
+    // real device when it starts).
+    let mut phone = None;
+    let graphics = if cfg!(target_os = "android") {
+        let device = crate::android::device_graphics(&app);
+        // The first run, or another GPU or screen: the preset is chosen and written to the game's settings.
+        phone = phone_graphics(&app, &state, device.as_ref(), true);
+        crate::android::declared_vulkan(&app).map(|declared| system_check::check_android(declared, device.as_ref()))
+    } else {
+        match GameStore::new(&data).current() {
+            Some(game) => Some(graphics_of(&state, &game, again.unwrap_or(false)).await),
+            None => None,
+        }
     };
-    Ok(Requirements { os: std::env::consts::OS, space, graphics })
+    Ok(Requirements { os: std::env::consts::OS, space, graphics, phone })
 }
 
 /// Opens the driver page of a GPU maker (nvidia, amd, intel) or, on Windows, Windows Update
 /// (windows-update): only the addresses system_check.rs knows.
 #[tauri::command]
 pub fn open_driver_page(app: AppHandle, page: String) -> Result<()> {
+    desktop_only()?;
     let url = match page.as_str() {
         "nvidia" => system_check::driver_page(system_check::Vendor::Nvidia),
         "amd" => system_check::driver_page(system_check::Vendor::Amd),
@@ -611,6 +711,25 @@ pub fn open_driver_page(app: AppHandle, page: String) -> Result<()> {
 /// the package's software driver; one where nothing can is refused (the page says what to do).
 #[tauri::command]
 pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
+    if cfg!(target_os = "android") {
+        if state.game_running.load(Ordering::SeqCst) {
+            return Ok(());
+        }
+        // A task (an install, a download of packs) is writing the game's files: the game must not start over it.
+        if state.busy.load(Ordering::SeqCst) {
+            return Err(Failure::new(code::BUSY, ""));
+        }
+        // The game would send the player back to the launcher by itself, but saying why here is kinder.
+        if !crate::android_content::installed_content(&app).is_some_and(|c| c.has_base) {
+            return Err(Failure::new(code::MISSING_FILE, "content"));
+        }
+        // The game reads its settings when it starts: the preset for this GPU and screen is in place first.
+        if let Some(device) = crate::android::device_graphics(&app) {
+            phone_graphics(&app, &state, Some(&device), true);
+        }
+        log_line!("starting the game's activity");
+        return crate::android::launch_game(&app);
+    }
     if state.game_running.load(Ordering::SeqCst) {
         return Ok(());
     }
@@ -653,6 +772,7 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
         app.state::<AppState>().game_running.store(false, Ordering::SeqCst);
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.show();
+            #[cfg(desktop)]
             let _ = window.unminimize();
             let _ = window.set_focus();
         }
@@ -720,6 +840,7 @@ pub fn set_update_channel(app: AppHandle, state: State<'_, AppState>, channel: S
 /// game's own folder.
 #[tauri::command]
 pub fn set_data_folder(app: AppHandle, state: State<'_, AppState>, path: Option<String>) -> Result<Status> {
+    desktop_only()?;
     let _busy = state.begin()?;
     {
         let mut settings = state.settings.lock().unwrap();
@@ -734,6 +855,7 @@ pub fn set_data_folder(app: AppHandle, state: State<'_, AppState>, path: Option<
 
 #[tauri::command]
 pub fn open_logs(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
+    desktop_only()?;
     let folder = crate::log::logs_folder(&data_folder(&state));
     std::fs::create_dir_all(&folder)?;
     app.opener()
@@ -768,6 +890,13 @@ pub async fn install_launcher_update(app: AppHandle, state: State<'_, AppState>)
     installed.map(|version| LauncherInstalled { version })
 }
 
+/// The launcher updates itself only on desktop: a phone's package is replaced by the system's installer.
+#[cfg(mobile)]
+async fn download_launcher(_app: &AppHandle, _state: &AppState) -> Result<String> {
+    Err(Failure::new(code::UNSUPPORTED, "launcher update"))
+}
+
+#[cfg(desktop)]
 async fn download_launcher(app: &AppHandle, state: &AppState) -> Result<String> {
     let key = public_key_text(app)
         .filter(|k| verify::public_key(k).is_some())
@@ -811,11 +940,13 @@ async fn download_launcher(app: &AppHandle, state: &AppState) -> Result<String> 
     Ok(version)
 }
 
+#[cfg(desktop)]
 fn updater_failure(e: tauri_plugin_updater::Error) -> Failure {
     Failure::new(code::NETWORK, crate::log::redact(&e.to_string()))
 }
 
 /// The release's latest.json through the Tauri updater: the launcher it names, when newer.
+#[cfg(desktop)]
 async fn find_launcher(app: &AppHandle, state: &AppState, release: &Release, key: &str) -> Result<tauri_plugin_updater::Update> {
     let asset = release.launcher_manifest().ok_or_else(|| Failure::new(code::NO_RELEASE, "latest.json"))?;
     let url = asset.url.parse().map_err(|_| Failure::new(code::BAD_MANIFEST, asset.url.clone()))?;
@@ -839,6 +970,7 @@ async fn find_launcher(app: &AppHandle, state: &AppState, release: &Release, key
 /// Starts the new launcher installed by install_launcher_update. Refused while the game runs.
 #[tauri::command]
 pub fn restart_launcher(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
+    desktop_only()?;
     if state.game_running.load(Ordering::SeqCst) {
         return Err(Failure::new(code::GAME_RUNNING, ""));
     }
@@ -850,4 +982,424 @@ pub fn restart_launcher(app: AppHandle, state: State<'_, AppState>) -> Result<()
     }
     crate::install_pending_launcher(&state);
     app.restart();
+}
+
+/// Removes the installed content (the base pack, `ui_original/` and the record): on Android through the game's
+/// storage (the player's disc data in the game's folder), elsewhere from the data folder. Never while the game runs.
+#[tauri::command]
+pub fn delete_content(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    let _busy = state.begin()?;
+    let data = data_folder(&state);
+    #[cfg(target_os = "android")]
+    {
+        use crate::android_content::ContentStorage;
+        crate::android_content::storage(&app).delete_content()?;
+        let _ = std::fs::remove_dir_all(data.join(crate::android_content::STAGE_FOLDER));
+    }
+    #[cfg(not(target_os = "android"))]
+    content::remove_installed(&data)?;
+    Ok(status_of(&app, &state))
+}
+
+#[derive(Serialize)]
+pub struct PacksInfo {
+    /// The version of the packs the release carries.
+    version: String,
+    bytes: u64,
+    /// They are newer than what the installed game build carries and than what was already sent.
+    available: bool,
+    /// The launcher should download them now by itself ("Descargar al avisar", autostart::download_on_notice).
+    download_now: bool,
+}
+
+/// The release of the player's channel that carries the team's packs for the phone; `no-android-pack` while no
+/// release has the `android-aarch64` package in its game-manifest.json (releases carry none today).
+async fn packs_release(state: &AppState) -> Result<Release> {
+    client(state)?.latest_for(crate::android_content::PACKS_PLATFORM, channel(state)).await.map_err(|failure| {
+        if failure.code == code::NO_RELEASE {
+            Failure::new(code::NO_ANDROID_PACK, failure.detail)
+        } else {
+            failure
+        }
+    })
+}
+
+#[cfg(target_os = "android")]
+fn installed_game_version(app: &AppHandle) -> Option<String> {
+    use crate::android_content::ContentStorage;
+    crate::android_content::storage(app).game_version()
+}
+
+#[cfg(not(target_os = "android"))]
+fn installed_game_version(_app: &AppHandle) -> Option<String> {
+    None
+}
+
+/// Android: is there a newer set of the team's packs than the game build carries (docs/architecture/android-launcher-bridge.md,
+/// "The team's packs and their updates")? Desktop packs come with the game package.
+#[tauri::command]
+pub async fn check_packs(app: AppHandle, state: State<'_, AppState>) -> Result<PacksInfo> {
+    if !cfg!(target_os = "android") {
+        return Err(Failure::new(code::UNSUPPORTED, "packs"));
+    }
+    let release = packs_release(&state).await?;
+    let applied = state.settings.lock().unwrap().packs_applied.clone();
+    let available = crate::android_content::packs_update_needed(&release.manifest.version, installed_game_version(&app).as_deref(), applied.as_ref());
+    let bytes = release.manifest.package(crate::android_content::PACKS_PLATFORM).map_or(0, |p| p.size);
+    let download_now = {
+        let enabled = state.settings.lock().unwrap().download_on_notice;
+        crate::autostart::download_on_notice(enabled, available, state.game_running.load(Ordering::SeqCst), state.busy.load(Ordering::SeqCst))
+    };
+    Ok(PacksInfo { version: release.manifest.version, bytes, available, download_now })
+}
+
+/// Android: downloads the team's packs (size, SHA-256 and minisign signature checked, as for a game package),
+/// unpacks them in the launcher's folder and sends them into the game's packs.
+#[tauri::command]
+pub async fn update_packs(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    if !cfg!(target_os = "android") {
+        return Err(Failure::new(code::UNSUPPORTED, "packs"));
+    }
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    let _busy = state.begin()?;
+    let release = packs_release(&state).await?;
+    let game_version = installed_game_version(&app);
+    let applied = state.settings.lock().unwrap().packs_applied.clone();
+    if !crate::android_content::packs_update_needed(&release.manifest.version, game_version.as_deref(), applied.as_ref()) {
+        return Err(Failure::new(code::UP_TO_DATE, release.manifest.version));
+    }
+    let data = data_folder(&state);
+    let (key, client) = (public_key(&app), client(&state)?);
+    let handle = app.clone();
+    let archive = updates::fetch_verified(&client, &release, crate::android_content::PACKS_PLATFORM, &data, key.as_ref(), &state.cancel, move |stage, done, total| {
+        let task = match stage {
+            Stage::Download => "download",
+            Stage::Verify => "verify",
+            Stage::Install => "install",
+        };
+        let percent = (total > 0 && stage == Stage::Download).then(|| done as f64 * 100.0 / total as f64);
+        emit(&handle, task, percent, None, done, total);
+    })
+    .await?;
+    let folder = data.join(crate::android_content::STAGE_FOLDER).join("packs");
+    let sent = send_packs(&app, &archive, &folder, &state.cancel).await;
+    let _ = std::fs::remove_file(&archive);
+    let _ = std::fs::remove_dir_all(&folder);
+    sent?;
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.packs_applied = Some(crate::android_content::PacksApplied {
+            game_version: game_version.unwrap_or_default(),
+            packs_version: release.manifest.version.clone(),
+        });
+        settings.save()?;
+    }
+    log_line!("the team's packs {} were sent to the game", release.manifest.version);
+    Ok(status_of(&app, &state))
+}
+
+#[cfg(target_os = "android")]
+async fn send_packs(app: &AppHandle, archive: &Path, folder: &Path, cancel: &Arc<std::sync::atomic::AtomicBool>) -> Result<()> {
+    let (handle, archive, folder, cancel) = (app.clone(), archive.to_path_buf(), folder.to_path_buf(), cancel.clone());
+    joined(
+        tauri::async_runtime::spawn_blocking(move || {
+            let _ = std::fs::remove_dir_all(&folder);
+            crate::store::unpack_tar_xz(&archive, &folder)?;
+            crate::android_content::send_packs(&handle, &folder, &cancel)
+        })
+        .await,
+    )
+}
+
+#[cfg(not(target_os = "android"))]
+async fn send_packs(_app: &AppHandle, _archive: &Path, _folder: &Path, _cancel: &Arc<std::sync::atomic::AtomicBool>) -> Result<()> {
+    Err(Failure::new(code::UNSUPPORTED, "packs"))
+}
+
+// ---- Android: graphics preset (graphics_preset.rs) ---------------------------------------------------------------
+
+#[derive(Serialize)]
+pub struct PhoneScreen {
+    kind: ScreenKind,
+    width: u32,
+    height: u32,
+    refresh_hz: f32,
+}
+
+/// The phone's GPU and screen with the preset chosen for them, for the page's Graphics row and its quality card.
+#[derive(Serialize)]
+pub struct PhoneGraphics {
+    family: GpuFamily,
+    /// The driver's name for the GPU ("Mali-G710"); empty when it gave none.
+    gpu: String,
+    /// "1.4": what the phone declares (system_check::vulkan_parts).
+    vulkan: Option<String>,
+    screen: PhoneScreen,
+    suggestion: Suggestion,
+    mode: GraphicsMode,
+    /// The preset in use: the suggestion in "auto", the player's choice otherwise.
+    preset: Preset,
+    applied: Option<Applied>,
+}
+
+/// The game's settings.yaml: the data folder's (the game's own `files/` on Android).
+fn game_settings_file(state: &AppState) -> PathBuf {
+    data_folder(state).join("settings.yaml")
+}
+
+/// Sets keys of the game's settings.yaml, keeping every other line; the first time, the file is copied beside it
+/// (settings.yaml.launcher-backup) so what the player had can be put back. Never while the game runs (it saves this file).
+fn write_game_settings(state: &AppState, values: &[(&str, String)]) -> Result<()> {
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    let file = game_settings_file(state);
+    let existing = std::fs::read_to_string(&file).ok();
+    if let Some(text) = &existing {
+        let backup = file.with_extension("yaml.launcher-backup");
+        if !backup.exists() {
+            let _ = std::fs::write(&backup, text);
+        }
+    }
+    let merged = preset::merge_settings(existing.as_deref().unwrap_or(""), values);
+    crate::store::write_atomically(&file, merged.as_bytes())
+}
+
+/// The phone's graphics from a reading of the device. With `apply`, the preset is also written to the game's settings when it
+/// has to be (a first run, or another GPU or screen in "auto", or another choice): see graphics_preset::needs_write.
+/// None off Android or when the GPU could not be read.
+fn phone_graphics(app: &AppHandle, state: &AppState, device: Option<&RawDevice>, apply: bool) -> Option<PhoneGraphics> {
+    let device = device?;
+    let declared = crate::android::declared_vulkan(app);
+    let vulkan = declared.map(system_check::vulkan_parts);
+    let family = preset::gpu_family(&device.renderer, &device.vendor);
+    let model = preset::gpu_model(&device.renderer);
+    let suggestion = preset::choose(family, &model, &device.screen);
+    let fingerprint = preset::fingerprint(family, &model, vulkan.unwrap_or((0, 0)), &device.screen);
+    let (mode, applied) = {
+        let settings = state.settings.lock().unwrap();
+        (settings.graphics_mode, settings.graphics_applied.clone())
+    };
+    let in_use = mode.preset(suggestion);
+    let mut applied_now = applied;
+    if apply && preset::needs_write(applied_now.as_ref(), mode, in_use, &fingerprint) {
+        match write_game_settings(state, &preset::settings_values(in_use)) {
+            Ok(()) => {
+                let done = Applied { fingerprint, mode, preset: in_use };
+                log_line!("graphics: {in_use:?} written for {model} ({mode:?}{})", if suggestion.provisional { ", provisional" } else { "" });
+                let mut settings = state.settings.lock().unwrap();
+                settings.graphics_applied = Some(done.clone());
+                if let Err(failure) = settings.save() {
+                    log_line!("the graphics choice was not saved: {failure}");
+                }
+                applied_now = Some(done);
+            }
+            Err(failure) => log_line!("the graphics preset was not written: {failure}"),
+        }
+    }
+    let screen = &device.screen;
+    Some(PhoneGraphics {
+        family,
+        gpu: model,
+        vulkan: vulkan.filter(|v| *v != (0, 0)).map(|(major, minor)| format!("{major}.{minor}")),
+        screen: PhoneScreen { kind: preset::screen_kind(screen), width: screen.width_px, height: screen.height_px, refresh_hz: screen.refresh_hz },
+        suggestion,
+        mode,
+        preset: in_use,
+        applied: applied_now,
+    })
+}
+
+/// Android: "auto" (the phone decides, again whenever its GPU or screen changes) or one preset by hand ("high", "balanced",
+/// "light"); written to the game's settings at once.
+#[tauri::command]
+pub fn set_graphics_mode(app: AppHandle, state: State<'_, AppState>, mode: String) -> Result<Option<PhoneGraphics>> {
+    if !cfg!(target_os = "android") {
+        return Err(Failure::new(code::UNSUPPORTED, "graphics"));
+    }
+    let chosen = GraphicsMode::parse(&mode).ok_or_else(|| Failure::new(code::IO, mode))?;
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.graphics_mode = chosen;
+        settings.save()?;
+    }
+    let device = crate::android::device_graphics(&app);
+    Ok(phone_graphics(&app, &state, device.as_ref(), true))
+}
+
+// ---- Android: the automatic start (autostart.rs) ---------------------------------------------------------------
+
+/// "Inicio automático": the setting, mirrored into the game's settings.yaml as launcher_auto_start (and
+/// launcher_download_on_notice) so the game's own earlier launcher screen agrees.
+#[tauri::command]
+pub fn set_auto_start(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<Status> {
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.auto_start = enabled;
+        settings.save()?;
+    }
+    mirror_launcher_options(&state);
+    Ok(status_of(&app, &state))
+}
+
+#[tauri::command]
+pub fn set_download_on_notice(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<Status> {
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.download_on_notice = enabled;
+        settings.save()?;
+    }
+    mirror_launcher_options(&state);
+    Ok(status_of(&app, &state))
+}
+
+fn mirror_launcher_options(state: &AppState) {
+    if !cfg!(target_os = "android") {
+        return;
+    }
+    let (auto, notice) = {
+        let settings = state.settings.lock().unwrap();
+        (settings.auto_start, settings.download_on_notice)
+    };
+    let values = [("launcher_auto_start", auto.to_string()), ("launcher_download_on_notice", notice.to_string())];
+    if let Err(failure) = write_game_settings(state, &values) {
+        log_line!("the game's launcher options were not written: {failure}");
+    }
+}
+
+#[derive(Serialize, Clone)]
+struct AutoStartEvent {
+    step: Step,
+}
+
+/// What the automatic start did, for the page.
+#[derive(Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AutoStartOutcome {
+    Skipped(Skip),
+    Entered,
+    Cancelled,
+}
+
+fn cancelled(state: &AppState) -> bool {
+    state.auto_start_cancelled.load(Ordering::SeqCst)
+}
+
+/// Waits for `work`, or for the player's Cancel (None): for steps that only read.
+async fn until_cancelled<F: std::future::Future>(state: &AppState, work: F) -> Option<F::Output> {
+    let mut watch = tokio::time::interval(std::time::Duration::from_millis(100));
+    tokio::pin!(work);
+    loop {
+        tokio::select! {
+            done = &mut work => return Some(done),
+            _ = watch.tick() => if cancelled(state) { return None },
+        }
+    }
+}
+
+/// How long the look for new packs may take before the game is entered without them.
+const SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The least time the automatic start's screen stays up before the game is entered, so a fast (or failed) look still leaves the
+/// player a moment to read it and to press Cancel.
+const MIN_SCREEN: std::time::Duration = std::time::Duration::from_millis(2500);
+
+/// Android: the automatic start. Runs once per opening of the app, when the player turned it on and the game's content is
+/// installed: looks for new team packs (ten seconds at most), downloads them, and enters the game. No connection or any failure
+/// on the way still enters; `auto_start_cancel` stops it wherever it is and leaves the player in the launcher.
+#[tauri::command]
+pub async fn auto_start(app: AppHandle, state: State<'_, AppState>) -> Result<AutoStartOutcome> {
+    let enabled = state.settings.lock().unwrap().auto_start;
+    let opening = Opening {
+        enabled,
+        content_ready: cfg!(target_os = "android") && android_content_ready(&app),
+        game_running: state.game_running.load(Ordering::SeqCst),
+        busy: state.busy.load(Ordering::SeqCst),
+        already_ran: state.auto_start_ran.load(Ordering::SeqCst),
+        opened_by_game: enabled && crate::android::opened_by_game(&app),
+    };
+    if let Plan::Skip(reason) = autostart::plan(opening) {
+        // Returning from the game counts as having run: the launcher stays until the app is opened again.
+        if reason == Skip::ReturnedFromGame {
+            state.auto_start_ran.store(true, Ordering::SeqCst);
+        }
+        return Ok(AutoStartOutcome::Skipped(reason));
+    }
+    state.auto_start_ran.store(true, Ordering::SeqCst);
+    state.auto_start_cancelled.store(false, Ordering::SeqCst);
+    log_line!("automatic start: looking for packs");
+    let _ = app.emit("autostart", AutoStartEvent { step: Step::Search });
+    let began = std::time::Instant::now();
+
+    let found = match until_cancelled(&state, tokio::time::timeout(SEARCH_TIMEOUT, check_packs(app.clone(), state.clone()))).await {
+        None => return Ok(stopped()),
+        Some(Ok(Ok(info))) if info.available => Found::Newer,
+        Some(Ok(Ok(_))) => Found::UpToDate,
+        Some(Ok(Err(failure))) => {
+            log_line!("automatic start: no answer ({failure}), entering the game");
+            Found::NoAnswer
+        }
+        Some(Err(_)) => {
+            log_line!("automatic start: no answer in {}s, entering the game", SEARCH_TIMEOUT.as_secs());
+            Found::NoAnswer
+        }
+    };
+    if autostart::after_search(found) == Step::Download {
+        let _ = app.emit("autostart", AutoStartEvent { step: Step::Download });
+        // Not dropped when cancelled: it is mid-way through writing the game's packs and stops by itself (state.cancel).
+        let result = match update_packs(app.clone(), state.clone()).await {
+            Ok(_) => Downloaded::Done,
+            Err(failure) if failure.code == code::CANCELLED || cancelled(&state) => {
+                log_line!("automatic start: the download was cancelled");
+                Downloaded::Cancelled
+            }
+            Err(failure) => {
+                log_line!("automatic start: the packs were not downloaded ({failure}), entering the game");
+                Downloaded::Failed
+            }
+        };
+        if autostart::after_download(result).is_none() {
+            return Ok(stopped());
+        }
+    }
+    if cancelled(&state) {
+        return Ok(stopped());
+    }
+    let _ = app.emit("autostart", AutoStartEvent { step: Step::Enter });
+    let rest = MIN_SCREEN.saturating_sub(began.elapsed());
+    if !rest.is_zero() && until_cancelled(&state, tokio::time::sleep(rest)).await.is_none() {
+        return Ok(stopped());
+    }
+    play(app, state).await?;
+    Ok(AutoStartOutcome::Entered)
+}
+
+#[cfg(target_os = "android")]
+fn android_content_ready(app: &AppHandle) -> bool {
+    crate::android::game_app(app).installed && crate::android_content::installed_content(app).is_some_and(|c| c.has_base)
+}
+
+#[cfg(not(target_os = "android"))]
+fn android_content_ready(_app: &AppHandle) -> bool {
+    false
+}
+
+fn stopped() -> AutoStartOutcome {
+    log_line!("automatic start: cancelled, staying in the launcher");
+    AutoStartOutcome::Cancelled
+}
+
+/// The player's Cancel on the automatic start's screen: stops the look for packs or the download and keeps the launcher.
+#[tauri::command]
+pub fn auto_start_cancel(state: State<'_, AppState>) {
+    state.auto_start_cancelled.store(true, Ordering::SeqCst);
+    state.cancel.store(true, Ordering::SeqCst);
 }

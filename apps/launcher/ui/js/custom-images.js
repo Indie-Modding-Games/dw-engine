@@ -6,6 +6,7 @@
 import { api, pickFile, pickFolder } from "./api.js";
 import { $, ask, el, toast } from "./dom.js";
 import { failureText, t } from "./i18n.js";
+import { isAndroid } from "./platform.js";
 
 // How many refused files the summary names before "and N more".
 const LISTED_PROBLEMS = 12;
@@ -30,6 +31,13 @@ const view = {
 // Called whenever the launcher draws its views while the section is shown: the first time it
 // wires the section and loads (and prepares) the list; later draws keep what is open.
 export async function showImages() {
+  if (isAndroid()) {
+    // The images live in the content the game keeps in its own app: waits for the content bridge.
+    $("imagesStatus").replaceChildren(
+      el("div", { class: "empty-state" }, el("h2", { text: t("android.imagesTitle") }), el("p", { class: "muted", text: t("android.imagesBody") })),
+    );
+    return;
+  }
   if (!view.built) {
     build();
     renderAll();
@@ -39,7 +47,7 @@ export async function showImages() {
 
 // A folder or .zip dropped on the section.
 export function dropOnImages(path) {
-  if (path) inspect(path);
+  if (path && !isAndroid()) inspect(path);
 }
 
 function build() {

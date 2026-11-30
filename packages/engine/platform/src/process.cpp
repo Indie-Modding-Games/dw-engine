@@ -6,6 +6,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <format>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -14,6 +16,19 @@
 
 #include "messages.hpp"
 
+#ifdef __ANDROID__
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <cstring>
+
+extern char** environ;
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 
@@ -30,15 +45,167 @@ constexpr std::string_view ExecutableExtension = ".exe";
 constexpr std::string_view ExecutableExtension;
 #endif
 
-struct ProcessDeleter {
-  void operator()(SDL_Process* process) const { SDL_DestroyProcess(process); }
-};
-using ProcessHandle = std::unique_ptr<SDL_Process, ProcessDeleter>;
+// How a started program's standard error goes: to this program's, or into its own output.
+enum class ErrorOutput : std::uint8_t { Inherited, Merged };
 
-struct OutputDeleter {
-  void operator()(void* output) const { SDL_free(output); }
+// What a read of a program's output gave: bytes, and whether the output has ended (nothing more will come).
+struct OutputChunk {
+  std::size_t size = 0;
+  bool ended = false;
 };
-using OutputBuffer = std::unique_ptr<void, OutputDeleter>;
+
+} // namespace
+
+// A started program. SDL runs the programs of the desktop systems; Android has no SDL process support ("That
+// operation is not supported"), so there the program is started with posix_spawn and read through a pipe.
+#ifdef __ANDROID__
+
+struct ChildProcessHandle {
+  pid_t pid = -1;
+  int output = -1;
+  bool reaped = false;
+  int status = 0;
+};
+
+namespace {
+
+using Handle = std::unique_ptr<ChildProcessHandle, ChildProcessDeleter>;
+
+// The code a finished program leaves: its own, or 128 plus the signal that ended it.
+int exitCodeOf(int status) {
+  return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}
+
+bool waitProcess(ChildProcessHandle& process, bool block, int* code) {
+  if (!process.reaped) {
+    int status = 0;
+    pid_t done = 0;
+    do {
+      done = waitpid(process.pid, &status, block ? 0 : WNOHANG);
+    } while (done < 0 && errno == EINTR);
+    if (done == process.pid) {
+      process.reaped = true;
+      process.status = status;
+    } else if (done < 0) {
+      process.reaped = true;
+      process.status = 0;
+    }
+  }
+  if (process.reaped && code != nullptr) {
+    *code = exitCodeOf(process.status);
+  }
+  return process.reaped;
+}
+
+void killProcess(ChildProcessHandle& process) {
+  if (!process.reaped) {
+    ::kill(process.pid, SIGKILL);
+  }
+}
+
+void makeNonBlocking(ChildProcessHandle& process) {
+  fcntl(process.output, F_SETFL, fcntl(process.output, F_GETFL) | O_NONBLOCK);
+}
+
+OutputChunk readOutput(ChildProcessHandle& process, char* buffer, std::size_t capacity) {
+  if (process.output < 0) {
+    return {.size = 0, .ended = true};
+  }
+  for (;;) {
+    const ssize_t read = ::read(process.output, buffer, capacity);
+    if (read > 0) {
+      return {.size = static_cast<std::size_t>(read), .ended = false};
+    }
+    if (read < 0 && errno == EINTR) {
+      continue;
+    }
+    // Nothing for now (a non-blocking pipe with nothing in it), or ever (the end, or an error).
+    return {.size = 0, .ended = !(read < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))};
+  }
+}
+
+core::Result<Handle> startProcess(std::span<const std::string> arguments, ErrorOutput errors) {
+  const auto failure = [&](const char* reason) {
+    return core::fail(core::formatMessage(messages::CannotStartProcess, arguments.front(), reason));
+  };
+  std::array<int, 2> pipes{-1, -1};
+  if (pipe2(pipes.data(), O_CLOEXEC) != 0) {
+    return failure(std::strerror(errno));
+  }
+  std::vector<char*> argv;
+  argv.reserve(arguments.size() + 1);
+  for (const std::string& argument : arguments) {
+    argv.push_back(const_cast<char*>(argument.c_str()));
+  }
+  argv.push_back(nullptr);
+
+  posix_spawn_file_actions_t actions;
+  posix_spawn_file_actions_init(&actions);
+  posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+  posix_spawn_file_actions_adddup2(&actions, pipes[1], STDOUT_FILENO);
+  if (errors == ErrorOutput::Merged) {
+    posix_spawn_file_actions_adddup2(&actions, pipes[1], STDERR_FILENO);
+  }
+  pid_t pid = -1;
+  const int result =
+      posix_spawn(&pid, arguments.front().c_str(), &actions, nullptr, argv.data(), environ);
+  posix_spawn_file_actions_destroy(&actions);
+  close(pipes[1]);
+  if (result != 0) {
+    close(pipes[0]);
+    return failure(std::strerror(result));
+  }
+  return Handle{new ChildProcessHandle{.pid = pid, .output = pipes[0]}};
+}
+
+core::Result<ProcessResult> readAll(ChildProcessHandle& process) {
+  ProcessResult result;
+  std::array<char, 4096> chunk{};
+  for (;;) {
+    const OutputChunk read = readOutput(process, chunk.data(), chunk.size());
+    result.output.append(chunk.data(), read.size);
+    if (read.ended) {
+      break;
+    }
+  }
+  waitProcess(process, true, &result.exitCode);
+  return result;
+}
+
+} // namespace
+
+void ChildProcessDeleter::operator()(ChildProcessHandle* process) const {
+  // A program still running is ended first: it never outlives its ChildProcess.
+  if (!waitProcess(*process, false, nullptr)) {
+    killProcess(*process);
+    waitProcess(*process, true, nullptr);
+  }
+  if (process->output >= 0) {
+    close(process->output);
+  }
+  delete process;
+}
+
+#else // SDL's processes
+
+struct ChildProcessHandle {
+  SDL_Process* process = nullptr;
+};
+
+namespace {
+
+using Handle = std::unique_ptr<ChildProcessHandle, ChildProcessDeleter>;
+
+// SDL takes the arguments as a null-terminated array of C strings.
+std::vector<const char*> argumentPointers(std::span<const std::string> arguments) {
+  std::vector<const char*> pointers;
+  pointers.reserve(arguments.size() + 1);
+  for (const std::string& argument : arguments) {
+    pointers.push_back(argument.c_str());
+  }
+  pointers.push_back(nullptr);
+  return pointers;
+}
 
 // The program's own properties, destroyed when they are no longer needed.
 class ProcessProperties {
@@ -60,22 +227,31 @@ private:
   SDL_PropertiesID id_;
 };
 
-// SDL takes the arguments as a null-terminated array of C strings.
-std::vector<const char*> argumentPointers(std::span<const std::string> arguments) {
-  std::vector<const char*> pointers;
-  pointers.reserve(arguments.size() + 1);
-  for (const std::string& argument : arguments) {
-    pointers.push_back(argument.c_str());
-  }
-  pointers.push_back(nullptr);
-  return pointers;
+bool waitProcess(ChildProcessHandle& process, bool block, int* code) {
+  int ignored = 0;
+  return SDL_WaitProcess(process.process, block, code != nullptr ? code : &ignored);
 }
 
-// How a started program's standard error goes: to this program's, or into its own output.
-enum class ErrorOutput : std::uint8_t { Inherited, Merged };
+void killProcess(ChildProcessHandle& process) {
+  SDL_KillProcess(process.process, true);
+}
 
-core::Result<ProcessHandle> startProcess(std::span<const std::string> arguments,
-                                         ErrorOutput errors = ErrorOutput::Inherited) {
+void makeNonBlocking(ChildProcessHandle& /*process*/) {}
+
+OutputChunk readOutput(ChildProcessHandle& process, char* buffer, std::size_t capacity) {
+  SDL_IOStream* output = SDL_GetProcessOutput(process.process);
+  if (output == nullptr) {
+    return {.size = 0, .ended = true};
+  }
+  const std::size_t read = SDL_ReadIO(output, buffer, capacity);
+  if (read > 0) {
+    return {.size = read, .ended = false};
+  }
+  // Nothing more for now (not ready), or ever (the end, or an error that ends it as well).
+  return {.size = 0, .ended = SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY};
+}
+
+core::Result<Handle> startProcess(std::span<const std::string> arguments, ErrorOutput errors) {
   const ProcessProperties properties;
   if (properties.id() == 0) {
     return core::fail(
@@ -94,48 +270,55 @@ core::Result<ProcessHandle> startProcess(std::span<const std::string> arguments,
     SDL_SetNumberProperty(properties.id(), SDL_PROP_PROCESS_CREATE_STDERR_NUMBER,
                           SDL_PROCESS_STDIO_INHERITED);
   }
-  ProcessHandle process{SDL_CreateProcessWithProperties(properties.id())};
-  if (!process) {
+  SDL_Process* process = SDL_CreateProcessWithProperties(properties.id());
+  if (process == nullptr) {
     return core::fail(
         core::formatMessage(messages::CannotStartProcess, arguments.front(), SDL_GetError()));
   }
-  return process;
+  return Handle{new ChildProcessHandle{.process = process}};
 }
 
-} // namespace
-
-core::Result<ProcessResult> runProcess(std::span<const std::string> arguments) {
-  if (arguments.empty()) {
-    return core::fail(std::string{messages::NoProgram});
-  }
-  auto process = startProcess(arguments);
-  if (!process) {
-    return std::unexpected{process.error()};
-  }
+core::Result<ProcessResult> readAll(ChildProcessHandle& process) {
   std::size_t size = 0;
   int exitCode = 0;
   // Reads everything the program writes and waits for it to end.
-  const OutputBuffer output{SDL_ReadProcess(process->get(), &size, &exitCode)};
+  const std::unique_ptr<void, decltype(&SDL_free)> output{
+      SDL_ReadProcess(process.process, &size, &exitCode), &SDL_free};
   if (!output) {
     std::string error =
-        core::formatMessage(messages::CannotReadProcess, arguments.front(), SDL_GetError());
+        core::formatMessage(messages::CannotReadProcess, "the program", SDL_GetError());
     // The program may still be running: end it and wait for it, so it never outlives the call.
-    SDL_KillProcess(process->get(), true);
-    SDL_WaitProcess(process->get(), true, nullptr);
+    killProcess(process);
+    waitProcess(process, true, nullptr);
     return core::fail(std::move(error));
   }
   return ProcessResult{.exitCode = exitCode,
                        .output = std::string{static_cast<const char*>(output.get()), size}};
 }
 
-void ChildProcess::Deleter::operator()(SDL_Process* process) const {
+} // namespace
+
+void ChildProcessDeleter::operator()(ChildProcessHandle* process) const {
   // A program still running is ended first: it never outlives its ChildProcess.
-  int ignored = 0;
-  if (!SDL_WaitProcess(process, false, &ignored)) {
-    SDL_KillProcess(process, true);
-    SDL_WaitProcess(process, true, &ignored);
+  if (!waitProcess(*process, false, nullptr)) {
+    killProcess(*process);
+    waitProcess(*process, true, nullptr);
   }
-  SDL_DestroyProcess(process);
+  SDL_DestroyProcess(process->process);
+  delete process;
+}
+
+#endif
+
+core::Result<ProcessResult> runProcess(std::span<const std::string> arguments) {
+  if (arguments.empty()) {
+    return core::fail(std::string{messages::NoProgram});
+  }
+  auto process = startProcess(arguments, ErrorOutput::Inherited);
+  if (!process) {
+    return std::unexpected{process.error()};
+  }
+  return readAll(**process);
 }
 
 core::Result<ChildProcess> ChildProcess::start(std::span<const std::string> arguments) {
@@ -146,10 +329,11 @@ core::Result<ChildProcess> ChildProcess::start(std::span<const std::string> argu
   if (!process) {
     return std::unexpected{process.error()};
   }
+  makeNonBlocking(**process);
   return ChildProcess{process->release()};
 }
 
-ChildProcess::ChildProcess(SDL_Process* process) : process_{process} {}
+ChildProcess::ChildProcess(ChildProcessHandle* process) : process_{process} {}
 
 ChildProcess::ChildProcess(ChildProcess&& other) noexcept = default;
 ChildProcess& ChildProcess::operator=(ChildProcess&& other) noexcept = default;
@@ -159,22 +343,14 @@ bool ChildProcess::drain() {
   if (outputEnded_ || !process_) {
     return true;
   }
-  SDL_IOStream* output = SDL_GetProcessOutput(process_.get());
-  if (output == nullptr) {
-    outputEnded_ = true;
-    return true;
-  }
   std::array<char, 4096> chunk{};
   for (;;) {
-    const std::size_t read = SDL_ReadIO(output, chunk.data(), chunk.size());
-    if (read > 0) {
-      pending_.append(chunk.data(), read);
+    const OutputChunk read = readOutput(*process_, chunk.data(), chunk.size());
+    if (read.size > 0) {
+      pending_.append(chunk.data(), read.size);
       continue;
     }
-    // Nothing more for now (not ready), or ever (the end, or an error that ends it as well).
-    if (SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY) {
-      outputEnded_ = true;
-    }
+    outputEnded_ = read.ended;
     return outputEnded_;
   }
 }
@@ -202,7 +378,7 @@ std::vector<std::string> ChildProcess::readLines() {
 std::optional<int> ChildProcess::exitCode() {
   if (!exitCode_ && process_ && outputEnded_ && pending_.empty()) {
     int code = 0;
-    if (SDL_WaitProcess(process_.get(), false, &code)) {
+    if (waitProcess(*process_, false, &code)) {
       exitCode_ = code;
     }
   }
@@ -212,8 +388,8 @@ std::optional<int> ChildProcess::exitCode() {
 void ChildProcess::kill() {
   if (process_ && !exitCode_) {
     int code = 0;
-    SDL_KillProcess(process_.get(), true);
-    SDL_WaitProcess(process_.get(), true, &code);
+    killProcess(*process_);
+    waitProcess(*process_, true, &code);
     exitCode_ = code;
     outputEnded_ = true;
     pending_.clear();
@@ -222,6 +398,46 @@ void ChildProcess::kill() {
 
 std::string executableFileName(std::string_view program) {
   return std::string{program} + std::string{ExecutableExtension};
+}
+
+core::Result<void> copyToFile(std::string_view source, const std::filesystem::path& target) {
+  // SDL opens a file, and on Android also a content:// address (what the system's file picker gives).
+  SDL_IOStream* in = SDL_IOFromFile(std::string{source}.c_str(), "rb");
+  if (in == nullptr) {
+    return core::fail(std::format("cannot open {}: {}", source, SDL_GetError()));
+  }
+  std::error_code error;
+  std::filesystem::create_directories(target.parent_path(), error);
+  std::ofstream out{target, std::ios::binary | std::ios::trunc};
+  if (!out) {
+    SDL_CloseIO(in);
+    return core::fail(std::format("cannot write {}", target.string()));
+  }
+  std::vector<char> buffer(std::size_t{1} << 20);
+  for (;;) {
+    const std::size_t read = SDL_ReadIO(in, buffer.data(), buffer.size());
+    if (read == 0) {
+      break;
+    }
+    out.write(buffer.data(), static_cast<std::streamsize>(read));
+  }
+  const bool complete = SDL_GetIOStatus(in) == SDL_IO_STATUS_EOF;
+  SDL_CloseIO(in);
+  out.flush();
+  if (!complete || !out) {
+    return core::fail(std::format("cannot copy {} to {}", source, target.string()));
+  }
+  return {};
+}
+
+std::optional<std::filesystem::path> androidFilesFolder() {
+#ifdef __ANDROID__
+  const char* folder = SDL_GetAndroidInternalStoragePath();
+  if (folder != nullptr) {
+    return std::filesystem::path{std::u8string{reinterpret_cast<const char8_t*>(folder)}};
+  }
+#endif
+  return std::nullopt;
 }
 
 core::Result<std::filesystem::path> executableFolder() {
@@ -238,6 +454,14 @@ core::Result<std::filesystem::path> executableFolder() {
     if (!error) {
       return resolved.parent_path();
     }
+  }
+#endif
+#ifdef __ANDROID__
+  // An app has no executable of its own: the folder of its native libraries is where the program's files are (dwx
+  // goes there as libdwx.so, the one place Android lets an app run a program from).
+  Dl_info library{};
+  if (dladdr(reinterpret_cast<void*>(&executableFolder), &library) != 0 && library.dli_fname != nullptr) {
+    return std::filesystem::path{library.dli_fname}.parent_path();
   }
 #endif
   const char* folder = SDL_GetBasePath();

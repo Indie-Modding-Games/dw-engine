@@ -21,6 +21,8 @@ inline constexpr std::string_view InstalledContentFolderName = "content";
 // Where an extraction writes before its packs move into the installed content folder, so a stopped
 // one never leaves half a pack where the game mounts it.
 inline constexpr std::string_view PartialContentFolderName = "content.partial";
+// Where a picked disc image is copied to be read (stagePickedImage's folder in the user's data).
+inline constexpr std::string_view StagedImagesFolderName = "disc-import";
 // The base pack's folder in a content folder, as dwx extract writes it (a developer's content).
 inline constexpr std::string_view BasePackFolderName = "base";
 // The base pack's archive in a content folder, as an install leaves it: dwx cook-pak cooks the
@@ -47,6 +49,13 @@ core::Result<void> writeInstallRecord(const std::filesystem::path& content,
 // and settings are not in it, so reading again never touches them.
 [[nodiscard]] bool installIsOutdated(const std::filesystem::path& content);
 
+// Deletes the content installed from the player's disc (the installed content folder, a stopped
+// install's partial folder and the images staged for it) from the user's data folder, so the game
+// reads the disc again. Saves, settings and the team's packs live elsewhere and are not touched. The
+// installed folder goes in one rename to a retired name and is removed after, so a failure leaves
+// either all of it or none of it mounted; nothing to delete is not an error.
+core::Result<void> removeInstalledContent(const std::filesystem::path& userData);
+
 // Whether a content folder has the base pack: the archive an install leaves (base.pak) or the
 // folder that dwx extract writes (base/pack.yaml).
 [[nodiscard]] bool hasBasePack(const std::filesystem::path& content);
@@ -60,8 +69,9 @@ defaultContentFolder(const std::optional<std::filesystem::path>& userData);
 // Where the team's packs (content/packs: the game pack and the translations) are looked for, in
 // order: packs/ next to the executable's folder (a package: bin/dwe-game and packs/),
 // Resources/packs/ next to it (a macOS application bundle: Contents/MacOS/dwe-game and
-// Contents/Resources/packs/), then the source tree's in a development build (a package build names
-// no folder of the build machine).
+// Contents/Resources/packs/), files/packs/ of an Android app (its activity copies them there from
+// the APK), then the source tree's in a development build (a package build names no folder of the
+// build machine).
 [[nodiscard]] std::vector<std::filesystem::path>
 teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
 
@@ -85,6 +95,14 @@ readTeamPackFile(const std::filesystem::path& packs, std::string_view pack, std:
 [[nodiscard]] core::Result<std::vector<std::string>>
 listTeamPackFiles(const std::filesystem::path& packs, std::string_view pack,
                   std::string_view folder);
+
+// A disc image picked on Android is a content:// address, which dwx cannot open: this copies it into `work` (emptied
+// first, so it never holds more than one image) and returns what dwx is given: the .iso, or a CUE sheet written next to
+// the copied .bin (a raw 2352-byte sector image, as the player's own dump is). A CUE sheet cannot be followed from an
+// address (its .bin is another one), so it is refused with a message that asks for the .bin. Any other path is
+// returned as it is.
+[[nodiscard]] core::Result<std::filesystem::path>
+stagePickedImage(const std::filesystem::path& image, const std::filesystem::path& work);
 
 // The files a CUE sheet names (FILE "<name>" ...) that are not next to it. Nothing for an image
 // that is not a CUE sheet or cannot be read: dwx says what is wrong with those.

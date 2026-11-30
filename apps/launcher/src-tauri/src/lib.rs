@@ -4,12 +4,16 @@
 //! shows state and asks for these commands.
 
 pub mod addons;
+pub mod android;
+pub mod android_content;
 pub mod auto_update;
+pub mod autostart;
 pub mod beta_key;
 pub mod content;
 pub mod custom_images;
 pub mod disc;
 pub mod failure;
+pub mod graphics_preset;
 pub mod launch;
 pub mod links;
 pub mod log;
@@ -52,14 +56,26 @@ pub struct AppState {
     pub launcher_ready: Mutex<Option<String>>,
     /// Windows only: the downloaded, verified installer, run when the launcher restarts or closes
     /// (running it closes the launcher).
-    pub launcher_pending: Mutex<Option<(tauri_plugin_updater::Update, Vec<u8>)>>,
+    pub launcher_pending: Mutex<Option<PendingLauncher>>,
     /// The last GPU check (system_check.rs) and the game folder it was made for; held while a
     /// check runs, so Play waits for the one the page started.
     pub graphics: tokio::sync::Mutex<Option<(std::path::PathBuf, system_check::GraphicsCheck)>>,
+    /// Android: the automatic start ran (or was cancelled) in this process; it runs once per opening of the app.
+    pub auto_start_ran: AtomicBool,
+    /// Android: the player pressed Cancel on the automatic start's screen.
+    pub auto_start_cancelled: AtomicBool,
 }
+
+/// A launcher update downloaded and verified, waiting to be installed. Mobile launchers never
+/// update themselves (the system's installer replaces the package), so there is nothing to keep.
+#[cfg(desktop)]
+pub type PendingLauncher = (tauri_plugin_updater::Update, Vec<u8>);
+#[cfg(mobile)]
+pub type PendingLauncher = ();
 
 /// Runs the launcher installer kept for the restart or the exit (Windows; elsewhere the new
 /// launcher was already put in place).
+#[cfg(desktop)]
 pub fn install_pending_launcher(state: &AppState) {
     let pending = state.launcher_pending.lock().unwrap().take();
     if let Some((update, bytes)) = pending {
@@ -68,6 +84,9 @@ pub fn install_pending_launcher(state: &AppState) {
         }
     }
 }
+
+#[cfg(mobile)]
+pub fn install_pending_launcher(_state: &AppState) {}
 
 /// Held while a task runs; the next one is refused until it drops.
 pub struct BusyGuard<'a>(&'a AtomicBool);
@@ -124,6 +143,7 @@ fn forget_old_beta_key(settings: &mut Settings) {
     std::thread::spawn(|| beta_key::remove_stored(&beta_key::Keyring));
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut settings = Settings::load();
     log::open(&settings.data_folder());
@@ -155,11 +175,17 @@ pub fn run() {
         launcher_ready: Mutex::new(None),
         launcher_pending: Mutex::new(None),
         graphics: tokio::sync::Mutex::new(None),
+        auto_start_ran: AtomicBool::new(false),
+        auto_start_cancelled: AtomicBool::new(false),
     };
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(android::plugin());
+    builder
         .register_uri_scheme_protocol(addons::protocol::SCHEME, |ctx, request| serve_addon(ctx.app_handle(), request.uri().path()))
         .manage(state)
         .invoke_handler(tauri::generate_handler![
@@ -183,6 +209,14 @@ pub fn run() {
             commands::set_update_channel,
             commands::check_system,
             commands::open_driver_page,
+            commands::delete_content,
+            commands::check_packs,
+            commands::update_packs,
+            commands::set_graphics_mode,
+            commands::set_auto_start,
+            commands::set_download_on_notice,
+            commands::auto_start,
+            commands::auto_start_cancel,
             addon_commands::addons_list,
             addon_commands::addon_inspect,
             addon_commands::addon_install,
@@ -204,6 +238,36 @@ pub fn run() {
         ])
         .setup(|app| {
             log_line!("dwe-launcher {} starting", app.package_info().version);
+            // Android: the game is part of this app. What the old two-app design left in files/ goes, and the game's
+            // process is watched (its lock file) so the page knows when it ends.
+            #[cfg(target_os = "android")]
+            {
+                android_content::DirectStorage::new(android_content::files_folder(), None).tidy();
+                android_content::watch_game(app.handle().clone());
+            }
+            // Debug builds on Android: install-selftest.request holds one address (file:// or content://) of a disc image;
+            // the launcher installs it as if picked and writes install-selftest.txt with the outcome (scripts and tests only).
+            #[cfg(all(target_os = "android", debug_assertions))]
+            {
+                use tauri::Manager;
+                let (data, cancel) = {
+                    let state = app.state::<AppState>();
+                    let folder = state.settings.lock().unwrap().data_folder();
+                    (folder, state.cancel.clone())
+                };
+                let request = data.join("install-selftest.request");
+                if let Ok(uri) = std::fs::read_to_string(&request) {
+                    let _ = std::fs::remove_file(&request);
+                    let handle = app.handle().clone();
+                    std::thread::spawn(move || {
+                        let started = std::time::Instant::now();
+                        let outcome = android_content::install_picked(&handle, &data, &cancel, uri.trim());
+                        let text = format!("{outcome:?} after {:?}
+", started.elapsed());
+                        let _ = std::fs::write(data.join("install-selftest.txt"), text);
+                    });
+                }
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

@@ -161,7 +161,7 @@
       {"name": "evoreq.partner", "kind": "setting", "value": "text", "summary": "How the partner stands regarding its evolutions."},
       {"name": "evoreq.partner.<id>", "kind": "setting", "value": "text", "summary": "How the partner meets the requirements of an evolution."},
       {"name": "evoreq.req.<id>", "kind": "setting", "value": "text", "summary": "A species' evolution requirements, as ranges."},
-      {"name": "open_partner_menu", "kind": "command", "value": "text", "summary": "Opens the partner's menu on a page: items or status."},
+      {"name": "open_partner_menu", "kind": "command", "value": "text", "summary": "Opens the partner's menu on a page: items or status; shortcut:items or shortcut:status leaves to the field on Cancel."},
       {"name": "pause_menu.portrait", "kind": "report", "value": "boolean", "summary": "Whether the game draws the player in 3D over its page (an improvement)."},
       {"name": "pause_menu.medal", "kind": "report", "value": "number", "summary": "The medal the game draws in 3D over the medals page, from 0 to 14; -1 none."},
       {"name": "praise", "kind": "command", "value": "none", "summary": "Praises the partner."},
@@ -395,7 +395,7 @@
     ],
     "partner_menu": [
       {"name": "partner_menu.start_page", "kind": "setting", "value": "text", "summary": "The page the menu opens on: items or status."},
-      {"name": "partner_menu.context", "kind": "setting", "value": "text", "summary": "battle for the player's bag in a battle; empty in the field."},
+      {"name": "partner_menu.context", "kind": "setting", "value": "text", "summary": "battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field."},
       {"name": "partner_menu.extra_presses", "kind": "setting", "value": "number", "summary": "The presses of the extra button while the menu is open."},
       {"name": "partner.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the partner settings below change."},
       {"name": "partner.name", "kind": "setting", "value": "text", "summary": "The text key of the species' name."},

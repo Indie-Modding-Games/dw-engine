@@ -74,6 +74,10 @@ public:
 
   [[nodiscard]] DeviceKind lastDevice() const { return lastDevice_; }
 
+  // The device is a touch screen (a phone, a tablet): the keys and the pointer the system reports from it never make
+  // the prompts the keyboard's; only a gamepad (the touch controls' virtual one, or a real one) sets them.
+  void setTouchScreen(bool on) { touchScreen_ = on; }
+
   // The family of the gamepad used last; meaningful when lastDevice() is Gamepad.
   [[nodiscard]] platform::GamepadFamily lastGamepadFamily() const { return lastGamepadFamily_; }
 
@@ -96,6 +100,7 @@ private:
   void notePressed(const Binding& changed, bool byMouse);
   GamepadState* findGamepad(platform::GamepadId id);
   void useGamepad(platform::GamepadId id);
+  void useKeyboardMouse();
 
   ActionMap map_;
   float deadzone_;
@@ -115,6 +120,7 @@ private:
   std::optional<platform::MouseMoved> lastPointer_;
   platform::GamepadFamily lastGamepadFamily_ = platform::GamepadFamily::Generic;
   bool gamepadLost_ = false;
+  bool touchScreen_ = false;
 };
 
 } // namespace dwe::input

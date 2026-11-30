@@ -2443,6 +2443,10 @@ function on_tick(document, seconds)
   fit_text.tick()
   original_box.tick(document, seconds)
   panel_enter.tick(document)
+  if document:attribute("data-panel") == "1" then
+    -- In the DS format's lower screen the menu is drawn as large as the screen holds (ui/common/screen_fit.lua).
+    screen_fit.apply(document, document:get("panel"), 1)
+  end
   chart_slide_tick(document, seconds)
   if chart_transition then
     chart_transition.elapsed = chart_transition.elapsed + seconds

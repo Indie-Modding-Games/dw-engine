@@ -113,3 +113,16 @@ already open on it. So that one press does not trigger two actions at once, `can
 right, like the two `Shift` keys of `walk`); `Backspace`, the right click and the gamepad's East also work. The
 `{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("Esc Options") is shown on
 the keyboard too.
+
+
+## Touch controls (Android)
+
+`apps/game/src/touch_controls.{hpp,cpp}` draws a virtual gamepad over the game when there is no real pad: a floating stick on the left half and round buttons on the right. Buttons only change what is shown and what they send; they never touch game time. Rules the layout keeps in every window shape (cover 2092x1080, inner 2208x1840 either way, DS lower half):
+
+- No two shown buttons overlap, and the empty space between them is at least twice a finger's reach (`reach()`, 0.15 units each side). Every button, reach included, is a 48 dp target at least. Everything stays inside the window (the DS panel in the DS format).
+- Select and Start sit together at the top's middle. There is no map button in any format: touching the minimap opens the map (the shoulder control exists but is never active). In the DS format Select, Start and the map are gone.
+- In the field the hub (partner's device / confirm) sits low on the right; the contextual bubble (talk, read, take) and the hub trade places, the second place being right above the hub; Back shows at the hub's left only with the fan open. The fan (praise, scold, sleep, bag, partner) opens up and to the left.
+- Over a menu, a fight, fishing or a title (`careShown` false) every button moves to the window's bottom row: the hub in the corner, Back at its left, then the tamer's bag (fight) or the menu's own actions further left. The stick's resting hint is not drawn there (it would cover the menu's help bar); the stick still starts under the thumb.
+- Menu actions: `setMenuActions({RightShoulder, West, ...})` (up to 3) shows one button per action the open menu's help bar has that only a pad could do (for example Refresh in Multiplayer > Search rooms is the right shoulder). Each sends that button of the virtual pad and shows only while the menu declares it, never in the field, a fight or the DS panel.
+
+Tests: `apps/game/tests/touch_controls_layout_tests.cpp` checks a table of window shapes against every state (field idle/talk/take/fish/fan open, menu, fight, menu with 1 and 3 actions).

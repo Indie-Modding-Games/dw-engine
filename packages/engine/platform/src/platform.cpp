@@ -156,6 +156,7 @@ UsbIds virtualGamepadIds(GamepadFamily family) {
   case GamepadFamily::Steam:
     return {.vendor = ValveVendorId, .product = 0x1205}; // Steam Deck
   case GamepadFamily::Generic:
+  case GamepadFamily::Touch:
     break;
   }
   return {.vendor = 0, .product = 0};

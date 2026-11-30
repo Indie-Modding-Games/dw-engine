@@ -986,7 +986,7 @@ end
 function close_menu(document, after)
   local function leave()
     ui.hide(document_name)
-    if (original_menu() or compact_menu()) and not in_battle() then
+    if (original_menu() or compact_menu()) and not in_battle() and ui.setting("partner_menu.context") ~= "shortcut" then
       ui.show("pause_menu", true, { entry = opened_on })
     end
     if after ~= nil then

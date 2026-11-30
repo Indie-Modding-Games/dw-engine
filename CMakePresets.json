@@ -174,6 +174,37 @@
       "displayName": "CI: Windows, clang-cl, debug, warnings as errors",
       "inherits": "windows-clang-debug",
       "cacheVariables": { "DWE_WARNINGS_AS_ERRORS": "ON" }
+    },
+    {
+      "name": "android-ndk",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "condition": { "type": "inList", "string": "${hostSystemName}", "list": ["Windows", "Linux"] },
+      "cacheVariables": {
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/android-ndk-libcxx.cmake",
+        "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
+        "VCPKG_INSTALL_OPTIONS": "--x-buildtrees-root=${sourceDir}/build/${presetName}/vcpkg_buildtrees"
+      }
+    },
+    {
+      "name": "android-arm64-release",
+      "displayName": "Android arm64-v8a, NDK Clang, release, built from Windows (the tests are Android programs: not run here)",
+      "inherits": "android-ndk",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "arm64-android-libcxx",
+        "VCPKG_HOST_TRIPLET": "x64-windows",
+        "BUILD_TESTING": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -186,6 +217,7 @@
     { "name": "windows-clang-debug", "configurePreset": "windows-clang-debug" },
     { "name": "windows-clang-release", "configurePreset": "windows-clang-release" },
     { "name": "windows-ci", "configurePreset": "windows-ci" },
+    { "name": "android-arm64-release", "configurePreset": "android-arm64-release" },
     { "name": "macos-arm64-release", "configurePreset": "macos-arm64-release" },
     { "name": "macos-arm64-package", "configurePreset": "macos-arm64-package" },
     { "name": "macos-x64-release", "configurePreset": "macos-x64-release" },

@@ -113,3 +113,16 @@ estaba abierto en ella. Para que un pulso no dispare dos acciones a la vez, `can
 derecho, como los dos `Shift` del `walk`); también valen `Retroceso`, el clic derecho y el Este del mando. Los avisos
 `{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («Esc Opciones») se muestra también en
 teclado.
+
+
+## Controles táctiles (Android)
+
+`apps/game/src/touch_controls.{hpp,cpp}` dibuja un mando virtual sobre el juego cuando no hay mando real: un stick flotante en la mitad izquierda y botones redondos a la derecha. Los botones solo cambian qué se ve y qué envían; nunca tocan el tiempo de juego. Reglas que el layout cumple en toda forma de pantalla (exterior 2092x1080, interior 2208x1840 en ambos sentidos, mitad inferior del DS):
+
+- Dos botones visibles nunca se solapan y el hueco entre ellos es al menos el doble del alcance del dedo (`reach()`, 0,15 unidades por lado). Cada botón, con el alcance, es un objetivo de 48 dp como mínimo. Todo queda dentro de la ventana (del panel en el formato DS).
+- Select y Start van juntos arriba en el centro. No hay botón de mapa en ningún formato: tocar el minimapa abre el mapa (el control del hombro existe pero nunca está activo). En el DS desaparecen Select, Start y el mapa.
+- En el campo el hub (dispositivo del compañero / aceptar) va abajo a la derecha; la burbuja contextual (hablar, leer, coger) y el hub intercambian sitio, siendo el segundo justo encima del hub; Atrás sale a la izquierda del hub solo con el abanico abierto. El abanico (elogiar, regañar, dormir, mochila, compañero) se abre arriba y a la izquierda.
+- En un menú, un combate, la pesca o el título (`careShown` falso) todos los botones pasan a la fila inferior: el hub en la esquina, Atrás a su izquierda, y luego la mochila del domador (combate) o las acciones propias del menú. La pista del stick en reposo no se dibuja (taparía la barra de ayudas); el stick sigue naciendo bajo el pulgar.
+- Acciones de menú: `setMenuActions({RightShoulder, West, ...})` (hasta 3) muestra un botón por cada acción de la barra de ayudas del menú abierto que solo tenía el mando (p. ej. Actualizar en Multijugador > Buscar salas es el hombro derecho). Cada uno envía ese botón del mando virtual y solo aparece mientras el menú lo declara, nunca en el campo, un combate ni el panel DS.
+
+Pruebas: `apps/game/tests/touch_controls_layout_tests.cpp` comprueba una tabla de formas de ventana contra cada estado (campo reposo/hablar/coger/pescar/abanico abierto, menú, combate, menú con 1 y 3 acciones).

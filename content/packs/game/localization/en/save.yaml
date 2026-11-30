@@ -74,3 +74,4 @@ saving: "Saving"
 loading: "Loading"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "Not autosaved: every slot holds another adventure. Save from the menu."
+launcher_confirm: "Save the game and go back to the launcher?"

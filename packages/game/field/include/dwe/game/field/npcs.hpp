@@ -199,6 +199,9 @@ public:
   // GenerousTalkAhead the way it faces, standing or not.
   void touchFromPlayer(GroundSquare player, glm::vec2 facing, bool standing, bool confirm,
                        bool generous = false);
+  // Whether a confirm pressed now, the player standing, would talk to an NPC (touchFromPlayer without the contact):
+  // what a touch screen shows on its action button.
+  [[nodiscard]] bool canTalkTo(GroundSquare player, glm::vec2 facing, bool generous = false) const;
 
   // One tick of every NPC: its waypoint path, its move with the collision of the map and the other
   // characters, and its touch of the player.
@@ -241,6 +244,8 @@ private:
     std::uint8_t trackState = 0;
   };
 
+  // The first NPC a player's square meets, stretched the way a confirm stretches it when `stretched`.
+  [[nodiscard]] const Npc* inReach(GroundSquare player, glm::vec2 facing, bool stretched, bool generous) const;
   [[nodiscard]] Npc* find(std::int32_t scriptId);
   [[nodiscard]] const Npc* find(std::int32_t scriptId) const;
   [[nodiscard]] const Npc* findSlot(std::size_t slot) const;

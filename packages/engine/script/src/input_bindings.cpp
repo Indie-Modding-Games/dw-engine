@@ -21,6 +21,8 @@ std::string familyName(platform::GamepadFamily family) {
     return "nintendo";
   case platform::GamepadFamily::Steam:
     return "steam";
+  case platform::GamepadFamily::Touch:
+    return "touch";
   case platform::GamepadFamily::Generic:
     break;
   }

@@ -393,7 +393,7 @@ public:
                            .laterContacts = {}};
     }
     std::vector<std::int32_t> facing(static_cast<std::size_t>(facing_));
-    std::ranges::iota(facing, 0);
+    std::iota(facing.begin(), facing.end(), 0);
     return EffectLanding{.frame = frames_,
                          .at = std::nullopt,
                          .touch = std::nullopt,

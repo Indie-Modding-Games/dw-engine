@@ -10,9 +10,13 @@
 #include <string_view>
 #include <vector>
 
-struct SDL_Process;
-
 namespace dwe::platform {
+
+// A started program, as the system gives it (defined in process.cpp).
+struct ChildProcessHandle;
+struct ChildProcessDeleter {
+  void operator()(ChildProcessHandle* process) const;
+};
 
 // How a program that ran to its end finished, and what it wrote to its standard output.
 struct ProcessResult {
@@ -52,15 +56,11 @@ public:
   void kill();
 
 private:
-  struct Deleter {
-    void operator()(SDL_Process* process) const;
-  };
-
-  explicit ChildProcess(SDL_Process* process);
+  explicit ChildProcess(ChildProcessHandle* process);
   // Reads what is there; true when the output has reached its end.
   bool drain();
 
-  std::unique_ptr<SDL_Process, Deleter> process_;
+  std::unique_ptr<ChildProcessHandle, ChildProcessDeleter> process_;
   std::string pending_;
   bool outputEnded_ = false;
   std::optional<int> exitCode_;
@@ -73,5 +73,14 @@ private:
 // The folder that holds the running executable, with no separator at its end. It does not need a
 // Platform.
 core::Result<std::filesystem::path> executableFolder();
+
+// Copies what `source` names to a file: a path, or on Android also a content:// address (the file picker's). Creates
+// the target's folder.
+core::Result<void> copyToFile(std::string_view source, const std::filesystem::path& target);
+
+// The folder where an Android app keeps its own files (the app's internal storage), where the APK's
+// activity puts what the package ships beside the program (the team's packs). Nothing on the other
+// systems and when Android gives none. It does not need a Platform.
+std::optional<std::filesystem::path> androidFilesFolder();
 
 } // namespace dwe::platform

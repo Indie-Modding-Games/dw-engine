@@ -175,6 +175,25 @@ bool hasBasePack(const std::filesystem::path& content) {
          std::filesystem::is_regular_file(content / BasePackFolderName / "pack.yaml", error);
 }
 
+core::Result<void> removeInstalledContent(const std::filesystem::path& userData) {
+  std::error_code error;
+  const std::filesystem::path installed = userData / InstalledContentFolderName;
+  std::filesystem::path retired = installed;
+  retired += RetiredSuffix;
+  std::filesystem::remove_all(retired, error);
+  if (std::filesystem::exists(installed, error)) {
+    std::filesystem::rename(installed, retired, error);
+    if (error) {
+      return core::fail(std::format("{}: {}", assets::pathText(installed), error.message()));
+    }
+  }
+  // What is left beside it (a stopped install, the staged images) is only scratch.
+  std::filesystem::remove_all(retired, error);
+  std::filesystem::remove_all(userData / PartialContentFolderName, error);
+  std::filesystem::remove_all(userData / StagedImagesFolderName, error);
+  return {};
+}
+
 std::filesystem::path defaultContentFolder(const std::optional<std::filesystem::path>& userData) {
   const std::filesystem::path local{InstalledContentFolderName};
   if (hasBasePack(local) || !userData) {
@@ -250,6 +269,10 @@ teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder
     candidates.push_back(executableFolder->parent_path() / MacBundleResourcesFolderName /
                          TeamPacksFolderName);
   }
+  // An Android app: the activity copies the packs the APK carries into the app's files.
+  if (const auto files = platform::androidFilesFolder()) {
+    candidates.push_back(*files / TeamPacksFolderName);
+  }
 #ifdef DWE_TEAM_PACKS
   candidates.emplace_back(DWE_TEAM_PACKS);
 #endif
@@ -265,6 +288,74 @@ bool hasTeamGamePack(const std::filesystem::path& folder) {
 #else
   return archive || isFolder(folder / GamePackFolderName);
 #endif
+}
+
+namespace {
+
+// "%20" and the like in an address, as the characters they stand for.
+std::string percentDecoded(std::string_view text) {
+  std::string decoded;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    unsigned value = 0;
+    if (text[i] == '%' && i + 2 < text.size() &&
+        std::from_chars(text.data() + i + 1, text.data() + i + 3, value, 16).ec == std::errc{}) {
+      decoded.push_back(static_cast<char>(value));
+      i += 2;
+    } else {
+      decoded.push_back(text[i]);
+    }
+  }
+  return decoded;
+}
+
+std::string lowerExtension(std::string_view name) {
+  const std::size_t dot = name.rfind('.');
+  std::string extension = dot == std::string_view::npos ? std::string{} : std::string{name.substr(dot)};
+  std::ranges::transform(extension, extension.begin(),
+                         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return extension;
+}
+
+constexpr std::size_t RawSectorSize = 2352;
+constexpr std::size_t CookedSectorSize = 2048;
+
+} // namespace
+
+core::Result<std::filesystem::path> stagePickedImage(const std::filesystem::path& image,
+                                                     const std::filesystem::path& work) {
+  const std::string address = assets::pathText(image);
+  if (!address.starts_with("content://")) {
+    return image;
+  }
+  const std::string decoded = percentDecoded(address);
+  const std::string name = decoded.substr(decoded.rfind('/') + 1);
+  const std::string extension = lowerExtension(name);
+  if (extension == ".cue") {
+    return core::fail("a CUE sheet cannot be read from here: choose its .bin file");
+  }
+  std::error_code error;
+  std::filesystem::remove_all(work, error);
+  const std::filesystem::path copy = work / "disc.bin";
+  if (auto copied = platform::copyToFile(address, copy); !copied) {
+    return std::unexpected{copied.error()};
+  }
+  const std::uintmax_t size = std::filesystem::file_size(copy, error);
+  const bool cooked = extension == ".iso" || (size % RawSectorSize != 0 && size % CookedSectorSize == 0);
+  if (cooked) {
+    const std::filesystem::path iso = work / "disc.iso";
+    std::filesystem::rename(copy, iso, error);
+    if (error) {
+      return core::fail(std::format("cannot rename the copy of the image: {}", error.message()));
+    }
+    return iso;
+  }
+  const std::filesystem::path sheet = work / "disc.cue";
+  std::ofstream cue{sheet, std::ios::binary | std::ios::trunc};
+  cue << "FILE \"disc.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n";
+  if (!cue.flush()) {
+    return core::fail(std::format("cannot write {}", assets::pathText(sheet)));
+  }
+  return sheet;
 }
 
 std::filesystem::path teamPacksFolder() {

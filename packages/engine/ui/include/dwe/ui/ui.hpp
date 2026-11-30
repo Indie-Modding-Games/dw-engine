@@ -335,6 +335,20 @@ public:
   // first use.
   void update();
 
+  // The DS format: the window is split in two halves, the game's screens (the HUD, the field's notices) laid out in the
+  // upper one and the menus (the modal screens) in the lower one, in pixels from the window's top. All zero: every
+  // screen fills the window. Applies on the next update().
+  void setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve = 0, int panelBand = 0);
+
+  // The screen that lives in the panel like a menu without being modal (it shares the menus' place and leaves the same
+  // room for the touch buttons); empty for none. Applies on the next update().
+  void setPanelHome(std::string_view name);
+
+  // True while the directions (the stick, the D-pad, the keys) are not the menus': they walk the partner instead.
+  // The touch controls' fan is open (the HUD shows the date meanwhile).
+  void setTouchFan(bool open);
+  void setDirectionsFree(bool free);
+
   // Re-reads the documents whose files changed, when hot reload is on. Cheap enough to call every
   // frame; it checks twice a second.
   void reloadChanged();

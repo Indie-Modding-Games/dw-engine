@@ -1070,8 +1070,9 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     if (!ui.isVisible(MenuDocument)) {
       battleScreen_.tick(TickSeconds);
     }
-  } else if (!ui.isVisible(MenuDocument) && !ui.isVisible(MainMenuDocument) &&
-             !ui.isVisible(PartnerMenuDocument)) {
+  } else if ((panelPlay_ || (!ui.isVisible(MenuDocument) && !ui.isVisible(PartnerMenuDocument))) &&
+             !ui.isVisible(MainMenuDocument)) {
+    // (panelPlay_: the DS format's panel holds the game's menus beside a field that runs on, the stick walking.)
     // The fishing runs instead of the field and the game time (clock.c: tickGameClock).
     if (fishingScreen_.active()) {
       fishingScreen_.tick(*scene_, fishing, TickSeconds);
@@ -1610,7 +1611,9 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       context_.ui->hide(MenuDocument);
       screens::publish(
           *context_.ui,
-          dialogSettings({.text = coopGuest_ ? "save.coop_guest_quit_confirm" : "save.quit_confirm",
+          dialogSettings({.text = coopGuest_              ? "save.coop_guest_quit_confirm"
+                                  : context_.returnsToLauncher ? "save.launcher_confirm"
+                                                               : "save.quit_confirm",
                           .file = {},
                           .question = true,
                           .startOnYes = true}),
@@ -2222,13 +2225,13 @@ const game::story::StoryState* PlaySession::storyState() const {
 
 bool PlaySession::paused() const {
   const ui::Ui& ui = *context_.ui;
-  return ui.isVisible(MenuDocument) || ui.isVisible(MainMenuDocument) ||
-         ui.isVisible(PartnerMenuDocument) || screenStops();
+  const bool gameMenu = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument);
+  return (gameMenu && !panelPlay_) || ui.isVisible(MainMenuDocument) || screenStops();
 }
 
 FieldClock PlaySession::fieldClock() const {
   const ui::Ui& ui = *context_.ui;
-  return fieldClockOf({.gameMenu = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument),
+  return fieldClockOf({.gameMenu = !panelPlay_ && (ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument)),
                        .battle = battleScreen_.active() || coopBattleHold_,
                        .otherScreen = ui.isVisible(MainMenuDocument) ||
                                       ui.isVisible(PauseBoxDocument) || otherScreenStops()});

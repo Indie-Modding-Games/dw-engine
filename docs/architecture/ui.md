@@ -141,7 +141,9 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   family (`Enter`/`Ctrl`, `A`/`B`, `Cross`/`Circle`, `B`/`A` on Nintendo). The engine only names the control
   (`key:enter`, `mouse:left`, `gamepad:south`, `gamepad:left_stick`); the text comes from the game's language `prompt` table
   (`localization/<language>/prompt.yaml`): `prompt.key.enter`, `prompt.gamepad.south`, and
-  `prompt.family.<family>.<button>` for the buttons each family names its own way. Letters, digits and
+  `prompt.family.<family>.<button>` for the buttons each family names its own way (`touch` is the touch menu's family:
+  `prompt.family.touch.<button>`). A button without text in its family falls back to `prompt.family.generic.<button>`, and
+  with none at all to the button's name in words (`left paddle`): a raw id such as `gamepad:back` is never shown. Letters, digits and
   F1–F12 without an entry are shown as they are. When the device changes, visible documents receive `on_device`;
   when the language changes, `on_language`. The key that is shown is the action's first one: confirm is Space
   (also Enter).

@@ -290,7 +290,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | `evoreq.partner` | ajuste | texto | Cómo va el compañero respecto a sus evoluciones. |
 | `evoreq.partner.<id>` | ajuste | texto | Cómo cumple el compañero los requisitos de una evolución. |
 | `evoreq.req.<id>` | ajuste | texto | Los requisitos de evolución de una especie, como rangos. |
-| `open_partner_menu` | comando | texto | Abre el menú del compañero en una página: items o status. |
+| `open_partner_menu` | comando | texto | Abre el menú del compañero en una página: items o status; shortcut:items o shortcut:status vuelve al campo al cancelar. |
 | `pause_menu.portrait` | estado | sí/no | Si el juego dibuja en 3D al jugador sobre su página (una mejora). |
 | `pause_menu.medal` | estado | número | La medalla que el juego dibuja en 3D sobre la página de medallas, de 0 a 14; -1 ninguna. |
 | `praise` | comando | — | Felicita al compañero. |
@@ -477,7 +477,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `partner_menu.start_page` | ajuste | texto | La página con la que se abre el menú: items o status. |
-| `partner_menu.context` | ajuste | texto | battle para la bolsa del jugador en combate; vacío en el campo. |
+| `partner_menu.context` | ajuste | texto | battle para la bolsa del jugador en combate; shortcut si se abrió desde un atajo (Cancelar vuelve al campo); vacío en el campo. |
 | `partner_menu.extra_presses` | ajuste | número | Las pulsaciones del botón extra mientras el menú está abierto. |
 | `partner.revision` | ajuste | número | Sube cada vez que cambian los ajustes del compañero de abajo. |
 | `partner.name` | ajuste | texto | La clave del nombre de la especie. |

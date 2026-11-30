@@ -64,6 +64,8 @@ const char* familyLabel(platform::GamepadFamily family) {
     return "Nintendo";
   case platform::GamepadFamily::Steam:
     return "Steam";
+  case platform::GamepadFamily::Touch:
+    return "Touch";
   case platform::GamepadFamily::Generic:
     break;
   }

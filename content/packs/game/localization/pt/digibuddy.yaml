@@ -1,0 +1,8 @@
+# The DS panel's home (ui/digibuddy): its entries. Care and the menu reuse pause_menu.* and hud.menu.
+partner: "Parceiro"
+bag: "Bolsa"
+city: "Prosperidade"
+evolution: "Evolução"
+guides: "Dicas"
+soon: "Em breve"
+settings: "Settings"

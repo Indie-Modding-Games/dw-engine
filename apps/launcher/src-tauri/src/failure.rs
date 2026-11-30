@@ -63,6 +63,12 @@ pub mod code {
     pub const CANCELLED: &str = "cancelled";
     /// The disc the content was read from is no longer where it was.
     pub const DISC_MOVED: &str = "disc-moved";
+    /// This computer's launcher cannot do it (Android: the game is another app, no disc tools here).
+    pub const UNSUPPORTED: &str = "unsupported";
+    /// Android: the picked file is a `.cue`, whose `.bin` files the file picker cannot reach; pick the `.bin`.
+    pub const NEEDS_SINGLE_FILE: &str = "needs-single-file";
+    /// Android: no release carries the team's packs for this phone (`android-aarch64` in game-manifest.json).
+    pub const NO_ANDROID_PACK: &str = "no-android-pack";
     /// The game did not start, or stopped with an error.
     pub const GAME_FAILED: &str = "game-failed";
     /// The release of the player's channel is not newer than the installed game (never a downgrade).

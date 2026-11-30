@@ -79,6 +79,8 @@ constexpr std::array Symbols{
     Bitmap{"@circle", {".#####.", "#.....#", "#.....#", "#.....#", ".#####."}},
     Bitmap{"@square", {"#####", "#...#", "#...#", "#...#", "#####"}},
     Bitmap{"@triangle", {"...#...", "..#.#..", ".#...#.", "#.....#", "#######"}},
+    Bitmap{"@accept", {"....#", "...##", "#.##.", ".##..", "..#.."}},
+    Bitmap{"@back", {"..#..", ".#...", "#####", ".#...", "..#.."}},
     Bitmap{"@south", {"...o...", ".......", "o.....o", "..+++..", "..+++.."}},
     Bitmap{"@east", {"...o...", "....+++", "o...+++", ".......", "...o..."}},
     Bitmap{"@west", {"...o...", "+++....", "+++...o", ".......", "...o..."}},
@@ -367,6 +369,19 @@ core::Result<assets::Image> modernSymbol(std::string_view symbol) {
       const Point right{Reach, Reach * 0.75};
       return segmentDistance(p, top, left) <= Stroke || segmentDistance(p, left, right) <= Stroke ||
              segmentDistance(p, right, top) <= Stroke;
+    });
+  }
+  if (symbol == "@accept") {
+    return modern([](Point p) {
+      const Point a{-Reach * 0.6, 0.0}, b{-Reach * 0.15, Reach * 0.5}, c{Reach * 0.7, -Reach * 0.55};
+      return segmentDistance(p, a, b) <= Stroke || segmentDistance(p, b, c) <= Stroke;
+    });
+  }
+  if (symbol == "@back") {
+    return modern([](Point p) {
+      const double r = Reach - 2.0;
+      return segmentDistance(p, {r * 0.4, -r * 0.7}, {-r * 0.5, 0.0}) <= Stroke ||
+             segmentDistance(p, {-r * 0.5, 0.0}, {r * 0.4, r * 0.7}) <= Stroke;
     });
   }
   // An arrow, as on the arrow keys: a shaft and a head (a value's arrows, the change hint).

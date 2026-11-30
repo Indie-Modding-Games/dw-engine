@@ -49,10 +49,11 @@ namespace {
 
 constexpr std::string_view ContextName = "dwe";
 
-// The window height the UI is designed at: one dp is one pixel there. The width bound keeps narrow
-// windows (4:3 and narrower) from cutting the menus.
+// The window the UI is designed at: 1280 x 720, where one dp is one pixel (the skins place the original's 4:3 picture
+// in the middle of that width). The width bound keeps narrower windows (a phone held upright, 4:3) from cutting the
+// menus: they scale to the width and have more rows, which the backgrounds fill.
 constexpr float DesignHeight = 720.0F;
-constexpr float DesignWidth = 960.0F;
+constexpr float DesignWidth = 1280.0F;
 constexpr float MinDpRatio = 0.5F;
 constexpr float MaxDpRatio = 8.0F;
 
@@ -205,6 +206,8 @@ struct Ui::Impl {
     // What the document and its skin's look were read from, and what they held, for hot reload.
     std::map<std::string, std::size_t> documentFiles;
     std::map<std::string, std::size_t> files;
+    // Where the DS split last put it (see applySplit), so only a change costs anything.
+    std::string placement;
   };
 
   // A marker's elements and the values they show, so markers that did not move cost nothing.
@@ -290,6 +293,7 @@ struct Ui::Impl {
   bool menuShut = false;
   Navigation navigation;
   std::vector<NavCommand> pendingSteps;
+  bool directionsFree = false;
   bool capturedThisTick = false;
   // Whether the pointer position is the player's: false after a resize or a focus loss, until it
   // moves again.
@@ -566,6 +570,79 @@ struct Ui::Impl {
   Document* findScreen(std::string_view name) { return find(documentOf(name)); }
   [[nodiscard]] const Document* findScreen(std::string_view name) const {
     return find(documentOf(name));
+  }
+
+  // The DS format's halves (Ui::setSplit): the menus (the modal screens) go to the lower one, the rest to the upper.
+  struct Split {
+    int gameHeight = 0;
+    int panelTop = 0;
+    int panelHeight = 0;
+    int panelReserve = 0;
+    int panelBand = 0;
+  };
+  Split split;
+  // A screen that is not a menu but lives in the panel as one does (the DS format's DigiBuddy home).
+  std::string panelHome;
+  // The touch controls' digivice fan is open: the documents show the year and day (data-fan, base.rcss).
+  bool touchFan = false;
+
+  void applySplit() {
+    for (auto& [name, document] : documents) {
+      if (document.element == nullptr) {
+        continue;
+      }
+      // The documents know when the DS format is on (data-ds), to leave out what the lower screen already has (the HUD's menu button).
+      if (const bool ds = split.panelHeight > 0; ds != document.element->HasAttribute("data-ds")) {
+        if (ds) {
+          document.element->SetAttribute("data-ds", "1");
+        } else {
+          document.element->RemoveAttribute("data-ds");
+        }
+      }
+      if (touchFan != document.element->HasAttribute("data-fan")) {
+        if (touchFan) {
+          document.element->SetAttribute("data-fan", "1");
+        } else {
+          document.element->RemoveAttribute("data-fan");
+        }
+      }
+      std::string placement;
+      if (split.panelHeight > 0) {
+        const bool menu = std::ranges::find(modalStack, name) != modalStack.end() || name == panelHome;
+        // A menu leaves the panel's right column (split.panelReserve) to the touch buttons.
+        // The home takes the whole panel (the stick and the contextual button are drawn over its empty corners); a menu
+        // leaves the band under it to them.
+        const int menuHeight = name == panelHome ? split.panelHeight : split.panelHeight - split.panelBand;
+        placement = std::format("{}:{}:{}", menu ? split.panelTop : 0, menu ? menuHeight : split.gameHeight,
+                                context->GetDimensions().x - (menu ? split.panelReserve : 0));
+      }
+      if (placement == document.placement) {
+        continue;
+      }
+      document.placement = placement;
+      Rml::Element* element = document.element;
+      // The scripts that fit a box to the window (ui/common/screen_fit.lua) draw it as large as the panel holds.
+      const bool inPanel = !placement.empty() && placement.rfind("0:", 0) != 0;
+      if (inPanel) {
+        element->SetAttribute("data-panel", "1");
+      } else {
+        element->RemoveAttribute("data-panel");
+      }
+      if (placement.empty()) {
+        for (const char* property : {"top", "left", "width", "height"}) {
+          element->RemoveProperty(property);
+        }
+        continue;
+      }
+      const auto first = placement.find(':');
+      const auto second = placement.find(':', first + 1);
+      // A document is repositioned only when its top/left/right/bottom change (ElementDocument::OnPropertyChange),
+      // not its margins.
+      element->SetProperty("left", "0px");
+      element->SetProperty("top", placement.substr(0, first) + "px");
+      element->SetProperty("height", placement.substr(first + 1, second - first - 1) + "px");
+      element->SetProperty("width", placement.substr(second + 1) + "px");
+    }
   }
 
   Document* find(std::string_view name) {
@@ -1016,6 +1093,12 @@ struct Ui::Impl {
     }
     std::vector<NavCommand> steps = std::exchange(pendingSteps, {});
     navigation.tick(state, seconds, steps);
+    if (directionsFree) {
+      // The stick walks the partner (the menu is touched): the directions are not the menu's.
+      std::erase_if(steps, [](NavCommand c) {
+        return c == NavCommand::Up || c == NavCommand::Down || c == NavCommand::Left || c == NavCommand::Right;
+      });
+    }
     // Without a game menu to open (the title, a movie, a naming box), Start does what the
     // original's Start does there, the same as `menu`; in a game the app takes it to pause.
     if (menuDocument.empty() && state.wasPressed("pause") && !state.wasPressed("menu")) {
@@ -1868,8 +1951,29 @@ void Ui::setMinimapMarkers(const MinimapMarker& player, const std::optional<Mini
   impl_->placeMarkers(player, partner, enemies, items);
 }
 
+void Ui::setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve, int panelBand) {
+  impl_->split = {.gameHeight = gameHeight,
+                  .panelTop = panelTop,
+                  .panelHeight = panelHeight,
+                  .panelReserve = panelReserve,
+                  .panelBand = panelBand};
+}
+
+void Ui::setPanelHome(std::string_view name) {
+  impl_->panelHome = name;
+}
+
+void Ui::setTouchFan(bool open) {
+  impl_->touchFan = open;
+}
+
+void Ui::setDirectionsFree(bool free) {
+  impl_->directionsFree = free;
+}
+
 void Ui::update() {
   impl_->warmOne();
+  impl_->applySplit();
   impl_->context->Update();
   impl_->render.beginFrame();
   impl_->context->Render();

@@ -65,6 +65,10 @@ public:
   [[nodiscard]] std::size_t size() const { return size_; }
   // The address shaders read the buffer at, through a pointer passed in push constants.
   [[nodiscard]] std::uint64_t address() const { return address_; }
+  // TEMP diagnostic: logs every live and recently freed buffer with its device address.
+  static void logDebugRegistry();
+  // TEMP diagnostic: whether [address, address + bytes) lies inside one live buffer.
+  [[nodiscard]] static bool debugAddressLive(std::uint64_t address, std::uint64_t bytes);
   // The buffer's memory, for MemoryLocation::Host buffers; empty for the others.
   [[nodiscard]] std::span<std::byte> mapped() const { return mapped_; }
 

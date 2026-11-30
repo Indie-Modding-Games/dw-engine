@@ -177,9 +177,12 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
                          const localization::Catalog& texts) {
   if (control.starts_with(GamepadPrefix)) {
     const std::string_view button = control.substr(GamepadPrefix.size());
-    if (auto found = texts.find(std::format("{}{}{}{}", FamilyKeyPrefix, gamepadFamilyName(family),
-                                            KeySeparator, button))) {
-      return localization::formatText(*found, {});
+    // The family's own wording first, then the generic one: a family without a label for a button
+    // (the touch menu's "back") never shows the raw control id.
+    for (const std::string_view name : {gamepadFamilyName(family), std::string_view{"generic"}}) {
+      if (auto found = texts.find(std::format("{}{}{}{}", FamilyKeyPrefix, name, KeySeparator, button))) {
+        return localization::formatText(*found, {});
+      }
     }
   }
   if (auto found = texts.find(labelKey(control))) {
@@ -187,6 +190,12 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
   }
   if (control.starts_with(KeyPrefix) && printsItself(control.substr(KeyPrefix.size()))) {
     return capitals(control.substr(KeyPrefix.size()));
+  }
+  if (control.starts_with(GamepadPrefix)) {
+    // No text in any catalog: the button's name, readable, rather than "gamepad:back".
+    std::string name{control.substr(GamepadPrefix.size())};
+    std::ranges::replace(name, '_', ' ');
+    return name;
   }
   return std::string{control};
 }
@@ -223,6 +232,8 @@ std::string_view gamepadFamilyName(GamepadFamily family) {
     return "nintendo";
   case GamepadFamily::Steam:
     return "steam";
+  case GamepadFamily::Touch:
+    return "touch";
   case GamepadFamily::Generic:
     break;
   }
@@ -531,6 +542,7 @@ FaceStyle faceStyleOf(GamepadFamily family) {
   case GamepadFamily::Steam:
     return FaceStyle::Letters;
   case GamepadFamily::Generic:
+  case GamepadFamily::Touch:
     break;
   }
   return FaceStyle::Positions;
@@ -574,6 +586,7 @@ PromptGlyph promptGlyph(const input::ActionMap& map, input::DeviceKind device, G
   if (face != FaceShapes.end()) {
     glyph.kind = GlyphKind::Face;
     glyph.face = faceStyleOf(family);
+    glyph.touch = family == GamepadFamily::Touch;
     glyph.position = std::string{face->position};
     switch (glyph.face) {
     case FaceStyle::Shapes:
@@ -582,6 +595,14 @@ PromptGlyph promptGlyph(const input::ActionMap& map, input::DeviceKind device, G
       break;
     case FaceStyle::Positions:
       glyph.symbol = std::format("@{}", face->position);
+      if (family == GamepadFamily::Touch) {
+        // The touch buttons' own icons: the big check confirms, the arrow goes back.
+        if (face->position == "south") {
+          glyph.symbol = "@accept";
+        } else if (face->position == "east") {
+          glyph.symbol = "@back";
+        }
+      }
       break;
     case FaceStyle::Letters:
       glyph.symbol = symbolText(glyph.label);
@@ -610,6 +631,9 @@ std::vector<std::string> promptClasses(const PromptGlyph& glyph) {
   if (glyph.kind == GlyphKind::Face) {
     classes.push_back(std::format("family-{}", faceStyleName(glyph.face)));
     classes.push_back(std::format("face-{}", glyph.position));
+    if (glyph.touch) {
+      classes.push_back("family-touch");
+    }
     if (!glyph.shape.empty()) {
       classes.push_back(std::format("shape-{}", glyph.shape));
     }

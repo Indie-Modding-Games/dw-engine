@@ -17,6 +17,9 @@ screens:
     styles: [ui/skins/original/hud/style]
   pause_menu:
     styles: [ui/skins/original/pause_menu/style]
+  # The DS panel's home (Android): the pause menu's styles give its entries this skin's icons (.menu-item, .menu-digimon...).
+  digibuddy:
+    styles: [ui/skins/original/pause_menu/style]
   # The Start pause box (utils2.c: createPauseBox).
   pause_box:
     styles: [ui/skins/original/pause_box/style]

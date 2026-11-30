@@ -36,5 +36,7 @@ __pycache__/
 # The launcher's fonts and notices are written at build time (scripts/launcher.sh)
 /apps/launcher/ui/fonts/
 /apps/launcher/src-tauri/notices/
-# Tauri's generated schemas
-/apps/launcher/src-tauri/gen/
+# Tauri's generated schemas (gen/android, the Android project, is versioned; its own .gitignore leaves out the build output)
+/apps/launcher/src-tauri/gen/schemas/
+# Cargo's output when it is not sent to build/ (cargo tauri android build, cargo check in the folder)
+/apps/launcher/src-tauri/target/

@@ -15,7 +15,8 @@ activo y el anillo de foco.
 
 - **Barra lateral** (estrecha, a la izquierda): el logo; «Inicio», «Juegos», «Imágenes», «Complementos» (abre Ajustes →
   Complementos) y «Ajustes»; debajo de una línea, los iconos que añaden los complementos; abajo del todo, «Acerca de»
-  (versiones y teclado). Cada icono enseña su nombre al pasar el ratón o al llegar con el teclado.
+  (versiones y teclado). Cada icono enseña su nombre al pasar el ratón, al llegar con teclado o mando, o al mantenerlo pulsado en
+  una pantalla táctil (en un móvil vertical la barra lateral es una barra inferior con los nombres visibles).
 - **Arriba, las píldoras de estado:** la versión instalada con «Beta cerrada» (mientras las versiones sean 0.x o
   prereleases), «En juego» mientras el juego corre, la descarga o la lectura del disco en curso con su barra, o
   «Versión nueva: X» (abre las novedades).
@@ -65,6 +66,22 @@ los fondos de mapa siguen en PNG dentro del `.pak`. La interfaz se maneja entera
 Mayús+Tab; ↑/↓ en la barra lateral y en el menú de «Configurar», que también se abre con ↓; Esc cierra menús, paneles
 y diálogos), tiene anillo de foco visible, contraste AA y respeta «reducir movimiento». Se adapta de 960×600 a
 2560×1440: el texto crece con el ancho de la ventana.
+
+**Temas.** El CSS tiene un tema oscuro (el predeterminado) y uno claro, elegidos por el sistema (`prefers-color-scheme`; no hay
+ajuste propio). Todos los colores son tokens en `:root` (`ui/styles.css`, primer bloque y el bloque `@media
+(prefers-color-scheme: light)`); las capas translúcidas usan tokens de canales (`rgb(var(--ink-rgb) / 0.08)`), así que una
+sola regla sirve a ambos temas. El texto cumple WCAG AA (4,5:1) en los dos fondos; el acento claro es `#0b6e55`. Las páginas
+de los complementos son documentos propios y conservan sus colores (los marcos solo declaran `color-scheme`).
+
+**Entrada.** `ui/js/input.js` sigue el último dispositivo usado (`<html data-input="touch|pointer|pad">`): el anillo de foco y
+las ayudas del pie (A, B, LB RB, Y, X) se ven con mando o teclado, y la píldora «Mando conectado» aparece mientras hay un
+mando. Con la API Gamepad (mapa estándar) la cruceta y el stick izquierdo mueven el foco al control más cercano en esa dirección
+dentro del diálogo o menú abierto (y desplazan una lista si no hay nada más allá), A pulsa, B vuelve (cierra el diálogo o el
+menú, o va a Inicio), LB/RB cambian la pestaña de Ajustes o la sección de la barra lateral (Inicio, Juegos, Imágenes), Y abre
+«Configurar» y X las novedades. Las flechas del teclado (y una cruceta que llegue a la página como teclas) hacen lo mismo fuera
+de menús, listas de pestañas y la barra lateral, que conservan sus flechas. Táctil y mando se pueden alternar en cualquier
+momento. Mantener pulsado medio segundo un icono de la barra lateral o de los enlaces muestra su nombre (en una pantalla táctil
+no hay hover).
 
 ## El disco
 
@@ -640,3 +657,143 @@ Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they
 
 - Probar el lanzador en un Windows de verdad y todo en un Mac (el llavero, rutas y el instalador de cada sistema).
 - Probar los complementos en Windows (allí el esquema es `http://dweaddon.localhost/`) y macOS.
+
+## Android (Tauri 2 móvil, experimental)
+
+En Android el launcher y el motor son **una sola app** (paquete `com.indiemoddinggames.dwe`, decisión del 2026-11-30): el
+launcher es la Activity que abre la pantalla de inicio y el juego (`DweActivity`, proceso `:game`) es una segunda Activity del
+mismo APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` compila el motor, lo prepara con los packs del
+equipo (`scripts/stage_android_game.sh`), construye el APK debug arm64 con el Gradle de este proyecto, lo instala sobre la app del
+móvil (mismo paquete y clave: `files/content`, partidas y packs se conservan) y lo arranca; `package`, `install`, `run` y `log`
+hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio:
+
+- Jugar abre la Activity del juego dentro de la app (`GamePlugin.kt`); responde `missing-file` si no hay contenido, y el propio
+  juego vuelve al launcher si le falta. Salir del juego (o Reiniciar) trae el launcher de vuelta. `game_running` es el estado
+  real del juego: un archivo de bloqueo de su proceso, vigilado por el launcher.
+- Instalar desde el disco, leer el disco otra vez, borrar el contenido, los packs del equipo y los requisitos funcionan con el
+  `dwx` propio del launcher (`libdwx.so` en su paquete) (docs/architecture/android-launcher-bridge.md, "Flows implemented on
+  the launcher side"): el disco viene del selector de archivos del sistema (`.bin`, `.iso`, `.zip`, `.7z`; un `.cue` responde
+  `needs-single-file`), se copia a la carpeta de la app, se extrae y cuece allí y la capa de almacenamiento lo mueve a
+  `files/content` y `files/packs` (`android_content::ContentStorage`, `DirectStorage`: SHA-256 antes y después, renombrados
+  atómicos con carpeta de retirados y un diario de escritura previa: si el proceso muere a medias, el siguiente arranque del
+  launcher devuelve el contenido viejo y borra los `stage/` y `tmp/disc/` huérfanos; la carpeta de retirados solo se borra cuando
+  el contenido es coherente, y se conserva si no se puede restaurar). Una instalación larga no tiene servicio en primer plano:
+  hay que repetirla si Android mata la app mientras tanto (véase «Límite conocido» del puente). La carpeta de datos en Android es `files/` de la app, la del juego. Comandos nuevos: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` hasta que una release lleve el paquete
+  `android-aarch64`). Complementos, `update_game`, `convert_content` y las imágenes personalizadas siguen respondiendo
+  `unsupported`. No hay un segundo APK que instalar: un juego nuevo es una versión nueva de esta app.
+- Requisitos: espacio libre de la carpeta de datos del launcher y, en lugar de la sonda del juego, la versión de Vulkan que
+  declara el móvil (hace falta 1.3) con el nombre de la GPU que da el controlador (fila Gráficos); véase «Android: ajuste gráfico e
+  inicio automático» más abajo.
+- Sin plugin de actualización; la clave beta vive en un archivo de la carpeta privada (sin llavero), un compromiso del sandbox
+  documentado; la copia de seguridad de Android está desactivada para que ni la clave ni los ajustes salgan del móvil.
+- Táctil: todo control interactivo mide al menos 48 px css (dp) con `pointer: coarse` sea cual sea el tamaño de letra raíz (el
+  último bloque `@media (pointer: coarse)` de `styles.css` usa píxeles, porque los tamaños en rem se encogen en el viewport
+  corto). Diseños: un bloque `max-height: 460px` ajusta la pantalla exterior plegada (unos 800×345 px css: Ajustes llena la
+  pantalla y se desplaza, la cuadrícula de juegos se reduce), el interior plegado (unos 840×700) usa el diseño de escritorio,
+  y por debajo de 640 px de ancho (vertical) la barra lateral pasa a barra inferior con nombres y Ajustes es una columna con
+  sus pestañas en fila. La página sigue el tema claro u oscuro del sistema. Lo que aún espera al puente de contenido se muestra
+  en su sitio con su motivo en lugar de fallar: las entradas «Volver atrás» y «Registros» de Configurar, la carpeta de datos,
+  la búsqueda de actualizaciones, las imágenes personalizadas (un aviso sustituye la vista) y toda otra respuesta
+  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). Los códigos de fallo
+  `needs-single-file` y `no-android-pack` tienen texto propio.
+
+### Android: ajuste gráfico e inicio automático
+
+Dos cosas que el lanzador hace en un móvil y que el lanzador ImGui anterior del juego hacía (o no podía): lee la GPU y la pantalla del
+móvil y ajusta las opciones gráficas del juego para ellas, y puede iniciar el juego solo.
+
+**La GPU y la pantalla: cómo se leen (decisión de 2026-11-30).** El lanzador necesita el nombre de la GPU antes de que el juego haya
+corrido nunca, así que la sonda del propio juego (`dwe-game --check-system`, `system_check.cpp`) no puede ser la fuente: en un
+móvil no hay proceso del juego en la vida del lanzador, y arrancar uno solo para preguntar costaría una instancia de Vulkan y un
+proceso por una etiqueta. Opciones sopesadas:
+
+| Opción | Veredicto |
+|---|---|
+| Una instancia de Vulkan desde Rust (`ash`, `ndk`) | Da el nombre y el controlador, pero añade una dependencia y un cargador cargado en el proceso del lanzador; el nombre que da Vulkan es el mismo que el controlador da a GLES. No hace falta. |
+| La característica de `PackageManager` `android.hardware.vulkan.version` | Sin nombre de GPU, solo la versión de Vulkan declarada. Se conserva para la versión y el requisito de 1.3 (ya estaba). |
+| Que el juego escriba su GPU detectada en un archivo que lee el lanzador | Solo sirve después de la primera ejecución, y la primera ejecución es cuando hace falta el ajuste. |
+| **Un contexto OpenGL ES fuera de pantalla en el plugin de Kotlin (`GamePlugin.kt`, `gpuInfo`) y `GL_RENDERER`** | **Elegida.** Sin dependencias nuevas, sin permisos, sin proceso del juego, unos milisegundos; el controlador da el mismo nombre a GLES y a Vulkan (en el Pixel Fold, `Mali-G710`). El contexto con un pbuffer de 1×1 se crea y se libera al instante; la pantalla EGL compartida no se termina (la usa el WebView). |
+
+`gpuInfo` devuelve además `GL_VENDOR`, la pantalla en la que está la ventana ahora (píxeles, densidad, ancho mínimo en dp,
+frecuencia) y si el móvil tiene sensor de bisagra (`android.hardware.sensor.hinge_angle`, un plegable). `graphics_preset.rs` lo
+convierte en la **familia** (`mali`, `adreno`, `other`, `unknown`), el modelo y el **tipo de pantalla**: `inner` (un plegable
+abierto, ancho mínimo ≥ 600 dp), `outer` (un plegable cerrado), `phone` y `tablet`. La fila Gráficos de Ajustes › General ›
+Requisitos del equipo muestra `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` la responde en `graphics.gpu` y, más completa,
+en `phone`.
+
+**El ajuste.** El juego **no tiene opción de resolución ni de escala de render**: lo que lee en `settings.yaml` y el lanzador puede
+fijar son sus opciones gráficas (`apps/game/src/graphics_options.hpp`), `hd_scenery`, `fps_limit` y `low_power`
+(`apps/game/src/user_settings.hpp`). Un ajuste es un conjunto fijo de esas nueve claves:
+
+| Clave | Alto | Equilibrado | Ligero |
+|---|---|---|---|
+| `shadows` | `sun` | `round` | `round` |
+| `enhanced_lighting`, `vivid_colors` | sí | sí | no |
+| `scenery_quality`, `texture_filter` | `upscaled` | `smooth` | `smooth`, `nearest` |
+| `antialiasing` | sí | no | no |
+| `hd_scenery` | sí | sí | no |
+| `fps_limit` | 0 (sin límite) | 60 | 30 |
+| `low_power` | no | no | sí |
+
+*Alto* son los valores por defecto del juego. La selección (`graphics_preset::choose`) es deliberadamente pequeña, porque la única
+evidencia es un móvil:
+
+- **Evidencia.** El juego se ha ejecutado y jugado en una sola GPU, la Mali-G710 del Pixel Fold (Tensor G2), en su pantalla interior
+  (2208×1840) con todo activado, que es *Alto*. No se midió nada más: ni tiempos de fotograma ni otra GPU.
+- `Mali-G710` con una pantalla de no más píxeles que 2208×1840 (la interior y la exterior del Fold) → *Alto*, **no**
+  provisional. Con una pantalla mayor → *Equilibrado*, provisional.
+- Cualquier otra GPU (otra Mali, una Adreno, cualquier otra, o ninguna nombrada) → *Equilibrado*, **provisional**; *Ligero* si la
+  pantalla tiene más píxeles que 2208×1840, porque las opciones de nitidez cuestan más cuantos más píxeles cubren. Son estimaciones
+  prudentes, no resultados, y la página lo dice («Provisional: …») junto a la elección. No se afirma ningún rendimiento para ellas.
+
+**Cuándo se escribe.** El lanzador lee el móvil al abrirse (`check_system`) y otra vez justo antes de Jugar, y escribe el ajuste en el
+`settings.yaml` del juego (el de la carpeta de datos, el `files/` del propio juego) solo cuando `graphics_preset::needs_write` lo
+dice: la primera ejecución, otra GPU u otra pantalla en «automático» (la huella es familia, modelo, versión de Vulkan, tipo y
+tamaño de pantalla, sea cual sea la orientación) o otra elección del jugador. Lo que el jugador cambie dentro del juego después
+se queda hasta que ocurra una de esas cosas. La mezcla conserva todas las demás líneas del archivo (`merge_settings`); la primera
+vez se copia el archivo a `settings.yaml.launcher-backup`. Nunca se escribe mientras el juego corre (el juego guarda ese archivo).
+La elección (`graphics_mode`: `auto`, `high`, `balanced`, `light`) y lo último escrito (`graphics_applied`) viven en el
+`settings.json` del lanzador. Ajustes › General › Calidad gráfica cambia el modo (`set_graphics_mode`); «Volver a automático»
+vuelve a la elección del móvil y la escribe al momento.
+
+**Inicio automático** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart.js`; Ajustes › Actualizaciones ›
+«Inicio automático», apagado hasta que el jugador lo enciende, como `UserSettings::launcherAutoStart` del lanzador anterior del
+juego, que el lanzador también escribe en `settings.yaml` como `launcher_auto_start`, con `launcher_download_on_notice`). Al
+abrir la app:
+
+1. Las reglas (`autostart::plan`) dicen si corre: el interruptor está activado, el contenido del juego está instalado, el juego no
+   está en marcha, ninguna tarea está en marcha, no ha corrido ya en este proceso (una vez por apertura de la app) y la página
+   **no** la abrió el juego devolviendo al jugador (`RestartActivity` trae el lanzador al frente con
+   `FLAG_ACTIVITY_REORDER_TO_FRONT`, que lee `GamePlugin.openedByGame`): nunca se manda al jugador de vuelta al juego que acaba de
+   dejar.
+2. Una página a pantalla completa muestra los tres pasos (buscar, descargar, entrar al juego) y un botón **Cancelar y abrir el
+   lanzador** de 48 px, con el foco, que también responde a Esc y a la B del mando.
+   La pantalla se mantiene al menos 2,5 s (`MIN_SCREEN`) antes de *Entrar*, así que una búsqueda rápida o fallida deja tiempo para
+   leerla y pulsar Cancelar. La página es una pantalla de carga: se mantiene durante *Entrar* hasta que el juego toma la pantalla (y desaparece cuando el
+   juego termina o el lanzador vuelve a mostrarse), así que el inicio del lanzador no parpadea entre ambos. Cancelar funciona hasta el momento en que se pide el juego (los 2,5 s
+   de arriba); después el juego ya está arrancando y la página solo desaparece cuando el juego termina.
+3. *Buscar*: `check_packs`, 10 s como máximo. *Descargar*: solo si hay paquetes del equipo más nuevos, `update_packs` (tamaño,
+   SHA-256 y firma comprobados como en un paquete del juego). *Entrar*: `play`.
+4. **La red nunca bloquea el juego.** Sin respuesta, un error del servidor, una versión sin paquetes para el móvil
+   (`no-android-pack`, el caso de hoy), un tiempo agotado o una descarga fallida acaban entrando al juego con los paquetes que ya
+   tiene. Solo Cancelar lo detiene y deja al jugador en el lanzador; una descarga cancelada la detiene su propia bandera de
+   cancelación, nunca se abandona a mitad de escribir los paquetes del juego.
+
+**Descargar al avisar** (activado por defecto): con el lanzador abierto, si `check_packs` encuentra paquetes más nuevos, los
+descarga solo salvo que el juego o una tarea estén en marcha (`autostart::download_on_notice`); desactivado, el panel de novedades
+ofrece un botón Descargar. El **canal** (Estable o Pruebas) es el de las demás plataformas (`set_update_channel`); en Android elige
+la versión de la que salen los paquetes. El botón «Comprobar ahora» del boceto busca paquetes.
+
+`play` responde `busy` mientras hay una tarea en marcha (una instalación o una descarga de paquetes está escribiendo los archivos
+del juego).
+
+**Probado (2026-11-30, Pixel Fold, Mali-G710, Android, compilación de depuración).** La fila Gráficos muestra
+`Mali-G710 · ARM Mali · Vulkan 1.4`; en la primera ejecución el lanzador escribió *Alto* en el `settings.yaml` del juego (las nueve
+claves, el resto de líneas intactas, el original copiado a `settings.yaml.launcher-backup`) y `graphics_applied`
+(`Mali|Mali-G710|vk1.4|Inner|2208x1840`) en el `settings.json` del lanzador; la página dice «Pantalla interior, 2208×1840 · 60 Hz»,
+«En uso: Alto» y «Probado». Con el Inicio automático activado y el servidor de versiones sin respuesta («error sending request»), el
+lanzador registró `automatic start: no answer (network: ...), entering the game` y el juego arrancó en menos de un segundo.
+**Sin probar:** cualquier GPU que no sea la Mali-G710 (Adreno, otra Mali, la pantalla exterior, una tableta), así que esos ajustes
+siguen siendo provisionales; el botón Cancelar en un móvil real (la búsqueda fallida termina antes de poder pulsarlo); una búsqueda
+que tarde de verdad; una descarga real de paquetes (hoy `no-android-pack`); el regreso desde el juego (`openedByGame`) más allá de la
+línea `launcher intent flags 0x10000000` de un arranque normal; tema claro y foco con mando en el móvil.

@@ -156,7 +156,8 @@ local function place_group(document, group, logo, scale, left, top, window_width
         dx = math.min(dx, area.left - box.right)
       end
     end
-    dx = math.max(dx, math.min(0, edge_gap - box.left))
+    -- A picture cut at the sides (a window narrower than 4:3) can leave the boxes' places outside it: they move in.
+    dx = math.max(dx, edge_gap - box.left)
     if movable then
       for _, area in ipairs(logo) do
         if overlaps(moved(), area) then

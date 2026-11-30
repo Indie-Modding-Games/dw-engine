@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher shares no file through the FileProvider today (nothing calls getUriForFile); the only place it
+     could hand out is a subfolder of its own cache, never the whole external storage or the whole cache. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="shared" path="shared/" />
+</paths>

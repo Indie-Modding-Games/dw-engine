@@ -289,6 +289,58 @@ pub fn check_graphics(game: &Game) -> GraphicsCheck {
     check
 }
 
+/// The Vulkan version the renderer asks for (Device::create): 1.3.
+pub const REQUIRED_VULKAN: (u32, u32) = (1, 3);
+
+/// `(major, minor)` of a Vulkan version as Android's `android.hardware.vulkan.version` feature encodes it
+/// (`major << 22 | minor << 12 | patch`); 0 means the phone declares none.
+pub fn vulkan_parts(encoded: u32) -> (u32, u32) {
+    (encoded >> 22, (encoded >> 12) & 0x3ff)
+}
+
+/// Android: the GPU check from what the phone declares (PackageManager's Vulkan feature), without starting the
+/// game: a phone that declares less than Vulkan 1.3 cannot run it (and there is no software driver to fall back to).
+/// The game's own start still probes the real device; this is the launcher's early, data-only answer.
+pub fn check_declared_vulkan(encoded: u32) -> GraphicsCheck {
+    let (major, minor) = vulkan_parts(encoded);
+    let (result, graphics) = if encoded == 0 {
+        (ProbeResult::NoVulkan, Graphics::Blocked)
+    } else if (major, minor) < REQUIRED_VULKAN {
+        (ProbeResult::Unsuitable, Graphics::Blocked)
+    } else {
+        (ProbeResult::Ok, Graphics::Hardware)
+    };
+    let detail = if encoded == 0 { String::from("no Vulkan") } else { format!("Vulkan {major}.{minor}") };
+    GraphicsCheck {
+        graphics,
+        gpu: None,
+        vendor: Vendor::Other,
+        reason: (result != ProbeResult::Ok).then_some(result),
+        detail,
+        env: Vec::new(),
+    }
+}
+
+/// Android: the GPU check with the GPU the phone's driver names (GamePlugin.kt, `gpuInfo`) added to what it declares
+/// (`check_declared_vulkan`). The name and maker are for the page's Graphics row; the decision stays the declared Vulkan's.
+pub fn check_android(encoded: u32, device: Option<&crate::graphics_preset::RawDevice>) -> GraphicsCheck {
+    use crate::graphics_preset::{gpu_family, gpu_model, vendor_id};
+    let mut check = check_declared_vulkan(encoded);
+    let Some(device) = device.filter(|d| !d.renderer.trim().is_empty()) else {
+        return check;
+    };
+    let (major, minor) = vulkan_parts(encoded);
+    let family = gpu_family(&device.renderer, &device.vendor);
+    check.gpu = Some(Gpu {
+        name: gpu_model(&device.renderer),
+        vendor_id: vendor_id(family),
+        kind: "integrated".into(),
+        api: if encoded == 0 { String::new() } else { format!("{major}.{minor}") },
+        driver: String::new(),
+    });
+    check
+}
+
 /// A test override of the free space (bytes), like store::GAME_DIR_ENV: shows the space screens
 /// without filling a disk.
 pub const FREE_BYTES_ENV: &str = "DWE_LAUNCHER_FREE_BYTES";
@@ -432,6 +484,35 @@ mod tests {
         assert_eq!(data_dirs_without("/tmp/.mount_x/usr/share:/usr/share:/usr/local/share", "/tmp/.mount_x").as_deref(), Some("/usr/share:/usr/local/share"));
         assert_eq!(data_dirs_without("/tmp/.mount_x/usr/share:", "/tmp/.mount_x"), None);
         assert_eq!(data_dirs_without("/usr/share", "/tmp/.mount_x").as_deref(), Some("/usr/share"));
+    }
+
+    #[test]
+    fn a_phone_s_declared_vulkan_decides_the_check() {
+        let encoded = |major: u32, minor: u32| (major << 22) | (minor << 12);
+        assert_eq!(vulkan_parts(encoded(1, 3)), (1, 3));
+        assert_eq!(check_declared_vulkan(encoded(1, 3)).graphics, Graphics::Hardware);
+        assert_eq!(check_declared_vulkan(encoded(1, 4)).graphics, Graphics::Hardware);
+        let old = check_declared_vulkan(encoded(1, 1));
+        assert_eq!((old.graphics, old.reason), (Graphics::Blocked, Some(ProbeResult::Unsuitable)));
+        assert_eq!(old.detail, "Vulkan 1.1");
+        let none = check_declared_vulkan(0);
+        assert_eq!((none.graphics, none.reason), (Graphics::Blocked, Some(ProbeResult::NoVulkan)));
+    }
+
+    #[test]
+    fn the_phone_s_gpu_name_goes_with_what_it_declares() {
+        use crate::graphics_preset::{RawDevice, RawScreen};
+        let encoded = (1 << 22) | (4 << 12);
+        let fold = RawDevice { renderer: "Mali-G710".into(), vendor: "ARM".into(), screen: RawScreen::default(), ..RawDevice::default() };
+        let check = check_android(encoded, Some(&fold));
+        assert_eq!(check.graphics, Graphics::Hardware);
+        let gpu = check.gpu.unwrap();
+        assert_eq!((gpu.name.as_str(), gpu.vendor_id, gpu.api.as_str()), ("Mali-G710", 0x13b5, "1.4"));
+        // No name from the driver: the declared Vulkan alone, as before.
+        assert!(check_android(encoded, Some(&RawDevice::default())).gpu.is_none());
+        assert!(check_android(encoded, None).gpu.is_none());
+        // The name never makes an old Vulkan acceptable.
+        assert_eq!(check_android((1 << 22) | (1 << 12), Some(&fold)).graphics, Graphics::Blocked);
     }
 
     #[test]

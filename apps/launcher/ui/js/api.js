@@ -30,6 +30,15 @@ export const api = {
   checkSystem: (again = false) => call("check_system", { again }),
   // nvidia, amd, intel or windows-update: the backend knows the addresses.
   openDriverPage: (page) => call("open_driver_page", { page }),
+  // Android: the team's packs, the graphics preset and the automatic start (src-tauri/src/graphics_preset.rs, autostart.rs).
+  checkPacks: () => call("check_packs"),
+  updatePacks: () => call("update_packs"),
+  // "auto", "high", "balanced" or "light"; answers the phone's graphics as check_system's `phone`.
+  setGraphicsMode: (mode) => call("set_graphics_mode", { mode }),
+  setAutoStart: (enabled) => call("set_auto_start", { enabled }),
+  setDownloadOnNotice: (enabled) => call("set_download_on_notice", { enabled }),
+  autoStart: () => call("auto_start"),
+  autoStartCancel: () => call("auto_start_cancel"),
   // The add-on manager (addon-manager.js) and the add-ons' backend calls (addons.js).
   addonsList: () => call("addons_list"),
   addonInspect: (path) => call("addon_inspect", { path }),

@@ -35,6 +35,8 @@ void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector) {
   features12.separateDepthStencilLayouts = VK_TRUE;
   VkPhysicalDeviceFeatures features{};
   features.samplerAnisotropy = VK_TRUE;
+  // The shaders hold buffer device addresses as uint64_t (skinned_model.slang, scene_grade.slang).
+  features.shaderInt64 = VK_TRUE;
 
   // The selector keeps copies of the feature structures.
   selector.set_minimum_version(1, 3)

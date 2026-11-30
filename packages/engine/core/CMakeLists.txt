@@ -15,6 +15,10 @@ dwe_add_module(core
     PUBLIC_LIBS glm::glm
     PRIVATE_LIBS yaml)
 
+if(ANDROID)
+    target_link_libraries(dwe_core PRIVATE log)
+endif()
+
 # One GLM configuration for every module (see dwe/core/math.hpp): angles in radians and Vulkan's 0..1 clip depth.
 target_compile_definitions(dwe_core PUBLIC GLM_FORCE_RADIANS GLM_FORCE_DEPTH_ZERO_TO_ONE)
 

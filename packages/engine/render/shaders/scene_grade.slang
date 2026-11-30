@@ -14,7 +14,7 @@ struct Light {
 };
 
 struct Push {
-    Light* lights;
+    uint64_t lights;
     uint2 padding;
     // Multiplies the scene (the time of day); w unused.
     float4 tint;
@@ -65,7 +65,7 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     // Point lights: each brightens what it falls on (so a dark wall stays a wall) and adds a faint glow of its own.
     float3 light = float3(0.0);
     for (uint index = 0; index < push.lightCount; ++index) {
-        const Light source = push.lights[index];
+        const Light source = ((Light*)push.lights)[index];
         const float reach = length(pixel - source.centre) / max(source.radius, 1.0);
         const float falloff = saturate(1.0 - reach * reach);
         light += source.color.rgb * (source.strength * falloff * falloff);

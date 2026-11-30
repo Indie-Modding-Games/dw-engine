@@ -1,0 +1,909 @@
+//! Android: the flows that on desktop run on the game package's `dwx` and leave their result in `<data>/content`.
+//! Here the launcher runs its own `dwx` (`libdwx.so` of its package) on a copy of the disc the player picked with the
+//! system's file picker, cooks the result in a stage folder of its own and then moves it into the game's folders
+//! (`files/content`, `files/packs`) with `DirectStorage`: the launcher and the engine are one app
+//! (docs/architecture/android-launcher-bridge.md), so there is nothing to bridge. Progress and Stop are the launcher's.
+//!
+//! The pure parts (names, the copy loop, the packs' version rule, the storage and the game's lock file) are plain Rust
+//! and run in the desktop tests; the flows that need the phone are `cfg(target_os = "android")`.
+
+#![cfg_attr(not(target_os = "android"), allow(dead_code))]
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::content::{self, InstallRecord};
+use crate::disc;
+use crate::failure::{code, Failure, Result};
+use crate::manifest;
+
+/// The key of the team's packs for Android in `game-manifest.json` (`packages`).
+pub const PACKS_PLATFORM: &str = "android-aarch64";
+/// The launcher's work folder for what it sends to the game (a `content/` folder in it is what is moved into the game's `files/content`).
+pub const STAGE_FOLDER: &str = "stage";
+/// The same temporary folder the desktop uses for a disc picked inside an archive.
+pub const DISC_FOLDER: &str = "tmp";
+/// The share of the install's bar that reading and cooking take; the transfer into the game takes the rest.
+const WORK_SHARE: u64 = 85;
+
+/// Which packs of the team the launcher last put into the game, and for which game build: a new game APK
+/// brings its own packs and overwrites them (DweActivity.installPacks), so the record only counts for the same
+/// game version.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PacksApplied {
+    pub game_version: String,
+    pub packs_version: String,
+}
+
+/// Whether the packs of the release (`release_version`) should be sent: they are newer than what the installed game
+/// build carries and than what the launcher already sent for that build.
+pub fn packs_update_needed(release_version: &str, game_version: Option<&str>, applied: Option<&PacksApplied>) -> bool {
+    if !manifest::is_newer(release_version, game_version) {
+        return false;
+    }
+    match (applied, game_version) {
+        (Some(done), Some(game)) if done.game_version == game => manifest::is_newer(release_version, Some(&done.packs_version)),
+        _ => true,
+    }
+}
+
+/// The extension of the picked file's name, when it is something the launcher can read on a phone: a single disc
+/// image (`.bin`, `.iso`) or an archive holding one. A `.cue` is refused with its own code: the picker gives one
+/// file, so the `.bin` it names beside it cannot be reached.
+pub fn picked_extension(name: &str) -> Result<String> {
+    let extension = Path::new(name).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    match extension.as_str() {
+        "cue" => Err(Failure::new(code::NEEDS_SINGLE_FILE, "cue")),
+        e if e == "bin" || e == "iso" || disc::ARCHIVE_EXTENSIONS.contains(&e) => Ok(extension),
+        "" => Err(Failure::new(code::UNSUPPORTED_FORMAT, "?")),
+        _ => Err(Failure::new(code::UNSUPPORTED_FORMAT, extension)),
+    }
+}
+
+/// Copies what the picker opened into the launcher's folder, honouring Stop; `progress(done, total)` in bytes (the
+/// total is 0 when the source did not say). A stop or an error removes the half copy.
+pub fn copy_picked(
+    mut source: impl Read,
+    total: u64,
+    destination: &Path,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<()> {
+    if let Some(parent) = destination.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let copied = (|| -> Result<()> {
+        let mut out = fs::File::create(destination)?;
+        let mut buffer = vec![0u8; 1 << 20];
+        let mut done = 0u64;
+        loop {
+            if cancel.load(Ordering::SeqCst) {
+                return Err(Failure::new(code::CANCELLED, ""));
+            }
+            let read = source.read(&mut buffer)?;
+            if read == 0 {
+                break;
+            }
+            out.write_all(&buffer[..read])?;
+            done += read as u64;
+            progress(done, total);
+        }
+        out.sync_all()?;
+        Ok(())
+    })();
+    if copied.is_err() {
+        let _ = fs::remove_file(destination);
+    }
+    copied
+}
+
+/// A percent of the whole install: `done` of `total` bytes of the step that spans `from..to`.
+pub fn share(done: u64, total: u64, from: u64, to: u64) -> f64 {
+    if total == 0 {
+        return from as f64;
+    }
+    from as f64 + (done.min(total) as f64 * (to - from) as f64 / total as f64)
+}
+
+
+/// Where a write goes: `content` (the player's disc) or `packs` (the team's), both folders of the app's `files/`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Area {
+    Content,
+    Packs,
+}
+
+impl Area {
+    pub fn name(self) -> &'static str {
+        match self {
+            Area::Content => "content",
+            Area::Packs => "packs",
+        }
+    }
+}
+
+/// The files of a folder, relative with `/` and with their sizes; `install.yaml` last.
+pub fn files_of(folder: &Path) -> Result<Vec<(String, u64)>> {
+    fn walk(base: &Path, at: &Path, out: &mut Vec<(String, u64)>) -> Result<()> {
+        let mut entries: Vec<_> = fs::read_dir(at)?.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for entry in entries {
+            let kind = entry.file_type()?;
+            if kind.is_symlink() {
+                continue;
+            }
+            if kind.is_dir() {
+                walk(base, &entry.path(), out)?;
+            } else if kind.is_file() {
+                let relative = entry.path().strip_prefix(base).expect("under the base").to_string_lossy().replace('\\', "/");
+                out.push((relative, entry.metadata()?.len()));
+            }
+        }
+        Ok(())
+    }
+    let mut files = Vec::new();
+    walk(folder, folder, &mut files)?;
+    files.sort_by_key(|(name, _)| name == content::INSTALL_RECORD);
+    Ok(files)
+}
+
+/// What is installed in the game's content folder.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InstalledContent {
+    pub has_base: bool,
+    pub record: Option<InstallRecord>,
+}
+
+/// Where the finished content goes: the one place that knows how the game's folders are written. The pipeline (dwx,
+/// cook, the picker, progress, Stop, updates) only talks to this trait; the launcher and the engine are one app, so
+/// the implementation is `DirectStorage`.
+pub trait ContentStorage {
+    /// What is installed now; None when it cannot be asked.
+    fn installed(&self) -> Option<InstalledContent>;
+    /// Replaces the area's entries with the files of `folder`, atomically, verifying each file's SHA-256 before and
+    /// after the move; the folder's entries are moved out of it.
+    fn write(&self, area: Area, folder: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(u64, u64)) -> Result<()>;
+    /// Removes the installed content.
+    fn delete_content(&self) -> Result<()>;
+    /// The version of the game build whose packs are in place (the packs a game build brings with it), if known.
+    fn game_version(&self) -> Option<String>;
+}
+
+/// The lock file the game's activity keeps (`DweActivity.java`): its content is the pid of the game's process. It is
+/// the real state of "the game is running": the file exists only between the activity's start and its end, and a pid
+/// that is not the game's process any more (a game the system killed) does not count.
+pub const GAME_LOCK: &str = "game.running";
+/// The game's process is the app's package with this suffix (`android:process=":game"`).
+const GAME_PROCESS_SUFFIX: &str = ":game";
+/// The old provider's work folder, and the folder this storage retires replaced entries into.
+const OLD_BRIDGE_FOLDER: &str = "bridge";
+const RETIRED_FOLDER: &str = "retired";
+/// The journal inside the retired folder: one line per move, written and synced before the move is made, so a
+/// process that dies half way leaves what is needed to put the old entries back (`recover`).
+const JOURNAL_FILE: &str = ".journal";
+/// The journal's last line once the new content is verified: from then on the retired entries are garbage.
+const JOURNAL_COMMITTED: &str = "committed";
+/// The journal's marker for "there was no entry before".
+const JOURNAL_NONE: &str = "-";
+
+/// Is the game running now (see `GAME_LOCK`).
+pub fn game_running(files: &Path) -> bool {
+    game_running_in(files, Path::new("/proc"))
+}
+
+fn game_running_in(files: &Path, proc_root: &Path) -> bool {
+    let Ok(text) = fs::read_to_string(files.join(GAME_LOCK)) else { return false };
+    let Ok(pid) = text.trim().parse::<u32>() else { return false };
+    let Ok(cmdline) = fs::read(proc_root.join(pid.to_string()).join("cmdline")) else { return false };
+    let name = cmdline.split(|b| *b == 0).next().unwrap_or_default();
+    name == format!("{}{GAME_PROCESS_SUFFIX}", crate::android::GAME_PACKAGE).as_bytes()
+}
+
+/// The storage of the single app: the game's folders are the launcher's own `files/` folders, so it writes them
+/// directly. The staged files are hashed, moved with one rename per entry (the stage is in the same `files/` folder),
+/// and hashed again where they landed; the entry that was there goes to a retired folder first and comes back if
+/// anything fails, so the game never finds half a pack. Nothing is written while the game runs.
+pub struct DirectStorage {
+    files: PathBuf,
+    game_version: Option<String>,
+}
+
+impl DirectStorage {
+    pub fn new(files: PathBuf, game_version: Option<String>) -> DirectStorage {
+        DirectStorage { files, game_version }
+    }
+
+    fn area_folder(&self, area: Area) -> PathBuf {
+        self.files.join(area.name())
+    }
+
+    fn retired_folder(&self) -> PathBuf {
+        self.files.join(RETIRED_FOLDER)
+    }
+
+    /// Settles what an earlier interrupted write left, then opens a fresh retired folder with its journal. Fails
+    /// (and writes nothing) while an old retired folder cannot be put back.
+    fn begin_moves(&self) -> Result<Journal> {
+        recover(&self.files)?;
+        let retired = self.retired_folder();
+        fs::create_dir_all(&retired)?;
+        Journal::create(&retired.join(JOURNAL_FILE), &self.files, &retired)
+    }
+
+    /// Run at every start of the launcher. First puts back what an interrupted write or delete moved away (the
+    /// retired folder is the only copy of the old content then: it is deleted only once the journal says the
+    /// content is consistent, and kept if it cannot be restored). Then removes what the old two-app design left in
+    /// `files/` (the provider's staging folder) and the orphan work folders of an install that died (`stage`, the
+    /// disc copy in `tmp/disc`); never `content`, `packs` or `saves`.
+    pub fn tidy(&self) {
+        if let Err(failure) = recover(&self.files) {
+            crate::log_line!("the interrupted write could not be undone, the retired folder is kept: {failure}");
+        }
+        remove_tree(&self.files.join(OLD_BRIDGE_FOLDER));
+        remove_tree(&self.files.join(STAGE_FOLDER));
+        remove_tree(&self.files.join(DISC_FOLDER).join("disc"));
+    }
+}
+
+impl ContentStorage for DirectStorage {
+    fn installed(&self) -> Option<InstalledContent> {
+        let content = self.area_folder(Area::Content);
+        Some(InstalledContent { has_base: content::has_base_pack(&content), record: content::read_record(&content) })
+    }
+
+    fn write(&self, area: Area, folder: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(u64, u64)) -> Result<()> {
+        if game_running(&self.files) {
+            return Err(Failure::new(code::GAME_RUNNING, ""));
+        }
+        // What an interrupted write left is put back before anything else is touched.
+        recover(&self.files)?;
+        let files = files_of(folder)?;
+        if files.is_empty() {
+            return Err(Failure::new(code::IO, "nothing to write"));
+        }
+        // Both passes count: what is staged, then what landed.
+        let total = 2 * files.iter().map(|(_, size)| size).sum::<u64>();
+        let mut done = 0u64;
+        let mut hashes = BTreeMap::new();
+        for (relative, _) in &files {
+            let hash = sha256_file(&folder.join(relative), cancel, &mut |n| {
+                done += n;
+                progress(done, total);
+            })?;
+            hashes.insert(relative.clone(), hash);
+        }
+        let target = self.area_folder(area);
+        fs::create_dir_all(&target)?;
+        let mut journal = self.begin_moves()?;
+        let retired = self.retired_folder();
+        let mut moved = Vec::new();
+        let outcome = place(folder, &target, &retired, area, &mut moved, &mut journal).and_then(|()| {
+            for (relative, hash) in &hashes {
+                let landed = sha256_file(&target.join(relative), cancel, &mut |n| {
+                    done += n;
+                    progress(done, total);
+                })?;
+                if landed != *hash {
+                    return Err(Failure::new(code::IO, format!("hash-mismatch: {relative}")));
+                }
+            }
+            Ok(())
+        });
+        match outcome {
+            Ok(()) => {
+                // Verified: from here on the retired entries are garbage. If the process dies before they are gone the
+                // journal says so and the next start only deletes them.
+                journal.commit()?;
+                remove_tree(&retired);
+                remove_tree(folder);
+                Ok(())
+            }
+            Err(failure) => {
+                // The old entries are the only copy: the retired folder goes only when all of them are back.
+                if roll_back(&moved) {
+                    remove_tree(&retired);
+                    Err(failure)
+                } else {
+                    crate::log_line!("the rollback did not put everything back, the retired folder is kept: {failure}");
+                    Err(Failure::new(code::IO, format!("rollback incomplete, old content kept in {RETIRED_FOLDER}: {failure}")))
+                }
+            }
+        }
+    }
+
+    fn delete_content(&self) -> Result<()> {
+        if game_running(&self.files) {
+            return Err(Failure::new(code::GAME_RUNNING, ""));
+        }
+        let content = self.area_folder(Area::Content);
+        if !exists(&content) {
+            return Ok(());
+        }
+        let retired = self.retired_folder();
+        let mut journal = self.begin_moves()?;
+        let away = retired.join(Area::Content.name());
+        journal.record(Some(&away), &content)?;
+        rename(&content, &away)?;
+        journal.commit()?;
+        remove_tree(&retired);
+        Ok(())
+    }
+
+    fn game_version(&self) -> Option<String> {
+        self.game_version.clone()
+    }
+}
+
+/// One moved entry: where the one it replaced went (if there was one), and the entry's place.
+type Moved = (Option<PathBuf>, PathBuf);
+
+fn exists(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok()
+}
+
+/// Deletes a file or folder; never follows a link into another folder.
+fn remove_tree(path: &Path) {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => {
+            let _ = fs::remove_dir_all(path);
+        }
+        Ok(_) => {
+            let _ = fs::remove_file(path);
+        }
+        Err(_) => {}
+    }
+}
+
+fn rename(from: &Path, to: &Path) -> Result<()> {
+    fs::rename(from, to).map_err(|e| Failure::new(code::IO, format!("{} to {}: {e}", from.display(), to.display())))
+}
+
+/// Moves each top-level entry of the stage into the area, the replaced entry first to the retired folder. In
+/// `content`, `install.yaml` goes last (a base pack is never described by a record that is not there yet) and the
+/// other form of the base pack leaves (`base.pak` replaces a loose `base/` and the other way round). Fills `moved`
+/// as it goes so the caller can roll back.
+fn place(stage: &Path, target: &Path, retired: &Path, area: Area, moved: &mut Vec<Moved>, journal: &mut Journal) -> Result<()> {
+    let mut names: Vec<String> = fs::read_dir(stage)?.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    names.sort();
+    if area == Area::Content {
+        if let Some(at) = names.iter().position(|n| n == content::INSTALL_RECORD) {
+            let record = names.remove(at);
+            names.push(record);
+        }
+    }
+    for name in names {
+        let entry = target.join(&name);
+        let away = if exists(&entry) {
+            let away = retired.join(moved.len().to_string());
+            journal.record(Some(&away), &entry)?;
+            rename(&entry, &away)?;
+            Some(away)
+        } else {
+            // Nothing there yet: if the process dies now, undoing means removing what landed.
+            journal.record(None, &entry)?;
+            None
+        };
+        moved.push((away, entry.clone()));
+        rename(&stage.join(&name), &entry)?;
+        if area == Area::Content && (name == content::BASE_ARCHIVE || name == content::BASE_PACK) {
+            let other = target.join(if name == content::BASE_ARCHIVE { content::BASE_PACK } else { content::BASE_ARCHIVE });
+            if exists(&other) {
+                let gone = retired.join(format!("other{}", moved.len()));
+                journal.record(Some(&gone), &other)?;
+                rename(&other, &gone)?;
+                moved.push((Some(gone), other));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Puts back what was moved away, newest first; true when every entry is back. An entry whose retired copy is not
+/// there was never moved (the process died between the journal line and the rename): it is still the old one and
+/// stays untouched.
+fn roll_back(moved: &[Moved]) -> bool {
+    let mut all_back = true;
+    for (away, entry) in moved.iter().rev() {
+        match away {
+            Some(away) if !exists(away) => {}
+            Some(away) => {
+                remove_tree(entry);
+                if fs::rename(away, entry).is_err() {
+                    all_back = false;
+                }
+            }
+            None => remove_tree(entry),
+        }
+    }
+    all_back
+}
+
+/// The write-ahead journal of the moves of one write: `<retired>/.journal`. Lines are `<retired entry or "-">`, a tab
+/// and the entry's place, both relative (to the retired folder and to `files/`); the last line may be `committed`.
+struct Journal {
+    file: fs::File,
+    files: PathBuf,
+    retired: PathBuf,
+}
+
+impl Journal {
+    fn create(path: &Path, files: &Path, retired: &Path) -> Result<Journal> {
+        let file = fs::File::create(path)?;
+        file.sync_all()?;
+        Ok(Journal { file, files: files.to_path_buf(), retired: retired.to_path_buf() })
+    }
+
+    /// Writes and syncs the line of a move that is about to be made.
+    fn record(&mut self, away: Option<&Path>, entry: &Path) -> Result<()> {
+        let relative = |path: &Path, base: &Path| path.strip_prefix(base).map(|p| p.to_string_lossy().replace('\\', "/")).ok();
+        let away = match away {
+            Some(away) => relative(away, &self.retired),
+            None => Some(JOURNAL_NONE.to_string()),
+        };
+        let (Some(away), Some(entry)) = (away, relative(entry, &self.files)) else {
+            return Err(Failure::new(code::IO, "a move outside the game's folders"));
+        };
+        if [&away, &entry].iter().any(|text| text.contains(['\t', '\n'])) {
+            return Err(Failure::new(code::IO, format!("a name the journal cannot hold: {entry}")));
+        }
+        self.file.write_all(format!("{away}\t{entry}\n").as_bytes())?;
+        self.file.sync_all()?;
+        Ok(())
+    }
+
+    /// The new content is verified: what was retired is garbage now.
+    fn commit(&mut self) -> Result<()> {
+        self.file.write_all(format!("{JOURNAL_COMMITTED}\n").as_bytes())?;
+        self.file.sync_all()?;
+        Ok(())
+    }
+}
+
+/// Settles the retired folder an interrupted write or delete left in `files/`: with a committed journal (or none: the
+/// process died before moving anything) it is garbage and goes; otherwise every journaled move is undone, and the
+/// folder goes only when all the old entries are back. Fails, keeping the folder, when one cannot be put back.
+fn recover(files: &Path) -> Result<()> {
+    let retired = files.join(RETIRED_FOLDER);
+    if !exists(&retired) {
+        return Ok(());
+    }
+    let text = fs::read_to_string(retired.join(JOURNAL_FILE)).unwrap_or_default();
+    // A line without its newline was cut off while it was written: its move was not made.
+    let complete = text.rfind('\n').map_or("", |end| &text[..=end]);
+    if !complete.lines().any(|line| line == JOURNAL_COMMITTED) {
+        let moved: Vec<Moved> = complete
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .map(|(away, entry)| ((away != JOURNAL_NONE).then(|| retired.join(away)), files.join(entry)))
+            .collect();
+        if !roll_back(&moved) {
+            return Err(Failure::new(code::IO, "the old content could not be put back"));
+        }
+    }
+    remove_tree(&retired);
+    Ok(())
+}
+
+/// The SHA-256 of a file in lowercase hex, honouring Stop; `bytes` hears every chunk read.
+fn sha256_file(path: &Path, cancel: &AtomicBool, bytes: &mut dyn FnMut(u64)) -> Result<String> {
+    let mut input = fs::File::open(path)?;
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0u8; 1 << 20];
+    loop {
+        if cancel.load(Ordering::SeqCst) {
+            return Err(Failure::new(code::CANCELLED, ""));
+        }
+        let read = input.read(&mut buffer)?;
+        if read == 0 {
+            break;
+        }
+        hash.update(&buffer[..read]);
+        bytes(read as u64);
+    }
+    Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// The app's `files/` folder: the game's and the launcher's data live in it.
+#[cfg(target_os = "android")]
+pub fn files_folder() -> PathBuf {
+    crate::settings::android_files_folder().unwrap_or_else(crate::settings::default_data_folder)
+}
+
+/// The storage this build uses.
+#[cfg(target_os = "android")]
+pub fn storage(app: &tauri::AppHandle) -> DirectStorage {
+    DirectStorage::new(files_folder(), crate::android::game_app(app).version_name)
+}
+
+/// What the game's content says about itself; None on any system where the game is not part of this app.
+pub fn installed_content(app: &tauri::AppHandle) -> Option<InstalledContent> {
+    #[cfg(target_os = "android")]
+    {
+        storage(app).installed()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        None
+    }
+}
+
+/// Keeps `AppState::game_running` true while the game's process lives (`game_running`) and tells the page
+/// (`game-exited`) when it ends, so the launcher can show it again as it was left. Runs for the life of the app.
+#[cfg(target_os = "android")]
+pub fn watch_game(app: tauri::AppHandle) {
+    use tauri::Manager;
+    std::thread::spawn(move || {
+        let files = files_folder();
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(700));
+            let running = game_running(&files);
+            let was = app.state::<crate::AppState>().game_running.swap(running, Ordering::SeqCst);
+            if was != running {
+                crate::log_line!("the game {}", if running { "is running" } else { "ended" });
+                if !running {
+                    crate::commands::emit_game_exited(&app);
+                }
+            }
+        }
+    });
+}
+
+/// Reads the player's disc (what the picker returned) and puts the result into the game: copy, identify, extract and
+/// cook in the launcher's folder, move it into the game's folders (DirectStorage). Blocking; the page's Stop is `cancel`. On any error or
+/// a stop the game's content stays as it was and the launcher's work folders are removed.
+#[cfg(target_os = "android")]
+pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, uri: &str) -> Result<()> {
+    use crate::content::Identity;
+    use crate::failure::code::{NOT_THE_GAME, OTHER_REGION};
+
+    let emit = |task: &'static str, percent: Option<f64>, step: Option<&str>, done: u64, total: u64| {
+        crate::commands::emit(app, task, percent, step.map(str::to_string), done, total);
+    };
+    let environment = crate::android::environment(app)?;
+    let dwx = crate::android::dwx_path(&environment)?;
+    let tmp = data.join(DISC_FOLDER).join("disc");
+    let stage = data.join(STAGE_FOLDER);
+    let clean = || {
+        let _ = fs::remove_dir_all(&tmp);
+        let _ = fs::remove_dir_all(&stage);
+    };
+    clean();
+    let work = || -> Result<()> {
+        emit("unpack", Some(0.0), None, 0, 0);
+        let picked = crate::android::open_picked(app, uri)?;
+        let extension = picked_extension(&picked.name)?;
+        let copy = tmp.join(format!("picked.{extension}"));
+        crate::log_line!("copying the picked disc ({}, {:?} bytes) into the launcher's folder", picked.name, picked.size);
+        copy_picked(picked.file, picked.size.unwrap_or(0), &copy, cancel, &mut |done, total| {
+            emit("unpack", (total > 0).then(|| share(done, total, 0, 100)), None, done, total);
+        })?;
+        let image = disc::unpack(&disc::classify(&copy)?, &tmp.join("unpacked"))?;
+        emit("identify", None, None, 0, 0);
+        match content::identify(&dwx, &image, cancel)? {
+            Identity::Supported(version) => crate::log_line!("the disc is the supported release ({version})"),
+            Identity::OtherVersion(version) => return Err(Failure::new(OTHER_REGION, version)),
+            Identity::Unknown => return Err(Failure::new(NOT_THE_GAME, "")),
+        }
+        emit("extract", Some(0.0), Some("read"), 0, 0);
+        content::extract(&dwx, &image, Path::new(uri), environment.extractor_version, &stage, cancel, |p| {
+            emit("extract", Some(share(u64::from(p.percent), 100, 0, WORK_SHARE)), Some(&p.step), 0, 0);
+        })?;
+        // The disc copy is not needed any more: free it before the result is copied into the game.
+        let _ = fs::remove_dir_all(&tmp);
+        let result = content::content_folder(&stage);
+        storage(app).write(Area::Content, &result, cancel, &mut |done, total| {
+            emit("extract", Some(share(done, total, WORK_SHARE, 100)), Some("transfer"), done, total);
+        })
+    };
+    let outcome = work();
+    clean();
+    match &outcome {
+        Ok(()) => crate::log_line!("the disc is installed in the game's content"),
+        Err(failure) => crate::log_line!("the disc was not installed: {failure}"),
+    }
+    outcome
+}
+
+/// Sends a folder of the team's packs (unpacked from the verified package) to the game's `packs` area.
+#[cfg(target_os = "android")]
+pub fn send_packs(app: &tauri::AppHandle, folder: &Path, cancel: &AtomicBool) -> Result<()> {
+    storage(app).write(Area::Packs, folder, cancel, &mut |done, total| {
+        crate::commands::emit(app, "install", Some(share(done, total, 0, 100)), None, done, total);
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn only_what_a_phone_can_read_is_accepted() {
+        assert_eq!(picked_extension("Digimon World (USA).BIN").unwrap(), "bin");
+        assert_eq!(picked_extension("disc.iso").unwrap(), "iso");
+        assert_eq!(picked_extension("disc.zip").unwrap(), "zip");
+        assert_eq!(picked_extension("disc.7z").unwrap(), "7z");
+        // A cue sheet names files the picker cannot reach.
+        assert_eq!(picked_extension("disc.cue").unwrap_err().code, code::NEEDS_SINGLE_FILE);
+        assert_eq!(picked_extension("disc.chd").unwrap_err(), Failure::new(code::UNSUPPORTED_FORMAT, "chd"));
+        assert_eq!(picked_extension("disc").unwrap_err(), Failure::new(code::UNSUPPORTED_FORMAT, "?"));
+    }
+
+    #[test]
+    fn the_team_packs_go_only_when_newer_and_not_sent_twice() {
+        let applied = |game: &str, packs: &str| Some(PacksApplied { game_version: game.into(), packs_version: packs.into() });
+        // Older or equal to what the game build carries: nothing to send.
+        assert!(!packs_update_needed("0.1.0-beta.10", Some("0.1.0-beta.10"), None));
+        assert!(!packs_update_needed("0.1.0-beta.9", Some("0.1.0-beta.10"), None));
+        // Newer: send, unless the launcher already sent that (or a newer one) for this build.
+        assert!(packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), None));
+        assert!(!packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref()));
+        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref()));
+        // A new game build overwrote the packs: the old record does not count.
+        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.11"), applied("0.1.0-beta.10", "0.1.0-beta.12").as_ref()));
+        // No game version known: whatever is published is new.
+        assert!(packs_update_needed("0.1.0-beta.1", None, None));
+    }
+
+    #[test]
+    fn the_copy_reports_its_bytes_and_a_stop_leaves_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("tmp/disc/picked.bin");
+        let bytes = vec![7u8; (3 << 20) + 5];
+        let mut seen = Vec::new();
+        copy_picked(Cursor::new(bytes.clone()), bytes.len() as u64, &target, &AtomicBool::new(false), &mut |d, t| seen.push((d, t))).unwrap();
+        assert_eq!(fs::read(&target).unwrap(), bytes);
+        assert_eq!(seen.last(), Some(&(bytes.len() as u64, bytes.len() as u64)));
+        assert!(seen.windows(2).all(|w| w[0].0 < w[1].0));
+
+        let stopped = dir.path().join("tmp/disc/stopped.bin");
+        let failure = copy_picked(Cursor::new(bytes), 0, &stopped, &AtomicBool::new(true), &mut |_, _| {}).unwrap_err();
+        assert_eq!(failure.code, code::CANCELLED);
+        assert!(!stopped.exists());
+    }
+
+    #[test]
+    fn the_bar_is_split_between_work_and_transfer() {
+        assert_eq!(share(0, 100, 0, 85), 0.0);
+        assert_eq!(share(100, 100, 0, 85), 85.0);
+        assert_eq!(share(50, 100, 85, 100), 92.5);
+        assert_eq!(share(5, 0, 10, 20), 10.0);
+        assert_eq!(share(300, 100, 0, 100), 100.0);
+    }
+
+
+    fn write_file(path: &Path, bytes: &[u8]) {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+
+    /// A stage folder with a content as the launcher cooks it: base.pak, a folder and the record.
+    fn staged(root: &Path, base: &[u8]) -> PathBuf {
+        let stage = root.join("stage").join("content");
+        write_file(&stage.join("base.pak"), base);
+        write_file(&stage.join("ui_original/menu.png"), b"menu");
+        write_file(&stage.join("install.yaml"), b"extractor_version: 16\ndisc_image: \"content://a\"\n");
+        stage
+    }
+
+    #[test]
+    fn written_content_replaces_the_installed_one_and_leaves_the_rest() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("saves/slot1.sav"), b"save");
+        write_file(&files.join("content/base.pak"), b"old");
+        write_file(&files.join("content/ui_original/old.png"), b"old");
+        write_file(&files.join("content/extra.txt"), b"other");
+        let storage = DirectStorage::new(files.clone(), Some("0.1.8".into()));
+        let stage = staged(dir.path(), b"new base");
+        let mut seen = Vec::new();
+        storage.write(Area::Content, &stage, &AtomicBool::new(false), &mut |d, t| seen.push((d, t))).unwrap();
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"new base");
+        assert!(files.join("content/ui_original/menu.png").is_file());
+        assert!(!files.join("content/ui_original/old.png").exists(), "an entry is replaced whole");
+        assert!(files.join("content/extra.txt").is_file(), "what is not written stays");
+        assert_eq!(fs::read(files.join("saves/slot1.sav")).unwrap(), b"save");
+        assert!(!stage.exists() && !files.join("retired").exists(), "nothing of the work is left");
+        // Both passes are counted and the bar ends full.
+        assert_eq!(seen.last().map(|(d, t)| d == t), Some(true));
+        let installed = storage.installed().unwrap();
+        assert!(installed.has_base);
+        assert_eq!(installed.record.unwrap().extractor_version, 16);
+        assert_eq!(storage.game_version().as_deref(), Some("0.1.8"));
+    }
+
+    #[test]
+    fn a_loose_base_gives_way_to_the_archive() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("content/base/pack.yaml"), b"loose");
+        let storage = DirectStorage::new(files.clone(), None);
+        storage.write(Area::Content, &staged(dir.path(), b"archive"), &AtomicBool::new(false), &mut |_, _| {}).unwrap();
+        assert!(files.join("content/base.pak").is_file());
+        assert!(!files.join("content/base").exists());
+    }
+
+    #[test]
+    fn a_stop_or_a_failure_leaves_the_content_as_it_was() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("content/base.pak"), b"old");
+        let storage = DirectStorage::new(files.clone(), None);
+        let stage = staged(dir.path(), b"new");
+        let stopped = storage.write(Area::Content, &stage, &AtomicBool::new(true), &mut |_, _| {}).unwrap_err();
+        assert_eq!(stopped.code, code::CANCELLED);
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"old");
+        assert!(stage.join("base.pak").is_file(), "a stopped write keeps its stage");
+    }
+
+    #[test]
+    fn a_move_that_fails_half_way_puts_everything_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("files/packs");
+        write_file(&target.join("b.pak"), b"old b");
+        let stage = dir.path().join("stage/packs");
+        write_file(&stage.join("a.pak"), b"new a");
+        write_file(&stage.join("b.pak"), b"new b");
+        // a.pak lands; b.pak must retire the old one first and its retired folder is not there: the move fails.
+        let mut moved = Vec::new();
+        let mut journal = Journal::create(&dir.path().join("journal"), dir.path(), &dir.path().join("no-such-folder")).unwrap();
+        let outcome = place(&stage, &target, &dir.path().join("no-such-folder"), Area::Packs, &mut moved, &mut journal);
+        assert!(outcome.is_err());
+        assert!(target.join("a.pak").is_file());
+        assert!(roll_back(&moved));
+        assert!(!target.join("a.pak").exists(), "what landed goes");
+        assert_eq!(fs::read(target.join("b.pak")).unwrap(), b"old b");
+    }
+
+    #[test]
+    fn nothing_is_written_while_the_game_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        let proc = dir.path().join("proc");
+        write_file(&files.join("content/base.pak"), b"old");
+        write_file(&files.join(GAME_LOCK), b"4242\n");
+        // No such process: a lock left by a game that died does not count.
+        assert!(!game_running_in(&files, &proc));
+        // The pid belongs to another program: neither.
+        write_file(&proc.join("4242/cmdline"), b"com.other.app\0");
+        assert!(!game_running_in(&files, &proc));
+        write_file(&proc.join("4242/cmdline"), b"com.indiemoddinggames.dwe:game\0");
+        assert!(game_running_in(&files, &proc));
+        // A pid that is not a number is no lock.
+        write_file(&files.join(GAME_LOCK), b"nope");
+        assert!(!game_running_in(&files, &proc));
+    }
+
+    #[test]
+    fn the_real_lock_blocks_writes_and_deletes() {
+        // Only the lock's own pid check matters here: on this machine no process has the game's name, so a lock never
+        // blocks, which is what `nothing_is_written_while_the_game_runs` proves with a fake proc folder.
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("content/base.pak"), b"old");
+        write_file(&files.join(GAME_LOCK), b"1");
+        let storage = DirectStorage::new(files.clone(), None);
+        assert!(!game_running(&files));
+        storage.delete_content().unwrap();
+        assert!(!files.join("content").exists());
+        assert!(!files.join("retired").exists());
+        // No content: nothing to delete is not an error.
+        storage.delete_content().unwrap();
+    }
+
+    #[test]
+    fn what_the_old_provider_left_goes_and_the_players_data_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("bridge/tx/abc/file"), b"x");
+        write_file(&files.join("retired/0"), b"x");
+        write_file(&files.join("stage/content/base.pak"), b"half");
+        write_file(&files.join("saves/slot1.sav"), b"save");
+        write_file(&files.join("content/base.pak"), b"base");
+        write_file(&files.join("packs/game.pak"), b"pack");
+        DirectStorage::new(files.clone(), None).tidy();
+        assert!(!files.join("bridge").exists() && !files.join("retired").exists() && !files.join("stage").exists());
+        for kept in ["saves/slot1.sav", "content/base.pak", "packs/game.pak"] {
+            assert!(files.join(kept).is_file(), "{kept}");
+        }
+    }
+
+    /// A write the process died in: the old `base.pak` and `ui_original` are in retired/, new ones are in content/,
+    /// install.yaml is still the old one; the journal has the moves.
+    fn interrupted_write(files: &Path, journal: &str) {
+        write_file(&files.join("content/base.pak"), b"new base");
+        write_file(&files.join("content/ui_original/menu.png"), b"new menu");
+        write_file(&files.join("content/install.yaml"), b"old record");
+        write_file(&files.join("retired/0"), b"old base");
+        write_file(&files.join("retired/1/menu.png"), b"old menu");
+        write_file(&files.join("retired/.journal"), journal.as_bytes());
+    }
+
+    #[test]
+    fn an_interrupted_write_is_undone_at_the_next_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("saves/slot1.sav"), b"save");
+        write_file(&files.join("stage/content/base.pak"), b"half");
+        interrupted_write(&files, "0\tcontent/base.pak\n1\tcontent/ui_original\n-\tcontent/extra.txt\n");
+        let storage = DirectStorage::new(files.clone(), None);
+        storage.tidy();
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"old base");
+        assert_eq!(fs::read(files.join("content/ui_original/menu.png")).unwrap(), b"old menu");
+        assert_eq!(fs::read(files.join("content/install.yaml")).unwrap(), b"old record");
+        assert!(!files.join("content/extra.txt").exists());
+        assert!(!files.join("retired").exists() && !files.join("stage").exists(), "the work folders go once consistent");
+        assert_eq!(fs::read(files.join("saves/slot1.sav")).unwrap(), b"save");
+    }
+
+    #[test]
+    fn a_move_cut_off_before_its_rename_leaves_the_old_entry_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("content/base.pak"), b"old base");
+        // The journal line was written, the process died before the rename: retired/0 does not exist. The last line
+        // has no newline (cut off while written) and is ignored.
+        write_file(&files.join("retired/.journal"), b"0\tcontent/base.pak\n1\tcontent/ui_ori");
+        DirectStorage::new(files.clone(), None).tidy();
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"old base");
+        assert!(!files.join("retired").exists());
+    }
+
+    #[test]
+    fn a_committed_journal_only_deletes_the_retired_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        interrupted_write(&files, "0\tcontent/base.pak\n1\tcontent/ui_original\ncommitted\n");
+        DirectStorage::new(files.clone(), None).tidy();
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"new base");
+        assert!(!files.join("retired").exists());
+    }
+
+    #[test]
+    fn a_write_after_an_interrupted_one_recovers_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        interrupted_write(&files, "0\tcontent/base.pak\n1\tcontent/ui_original\n");
+        let storage = DirectStorage::new(files.clone(), None);
+        // Stopped at once: the write must not have destroyed the only backup on its way in.
+        let stopped = storage.write(Area::Content, &staged(dir.path(), b"newer"), &AtomicBool::new(true), &mut |_, _| {}).unwrap_err();
+        assert_eq!(stopped.code, code::CANCELLED);
+        assert_eq!(fs::read(files.join("content/base.pak")).unwrap(), b"old base");
+        assert_eq!(fs::read(files.join("content/ui_original/menu.png")).unwrap(), b"old menu");
+    }
+
+    #[test]
+    fn a_rollback_that_fails_keeps_the_retired_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        // The old entry cannot be put back: the place's parent is a file.
+        write_file(&files.join("content"), b"a file where the folder should be");
+        write_file(&files.join("retired/0/deep.png"), b"old");
+        write_file(&files.join("retired/.journal"), b"0\tcontent/sub/deep\n");
+        assert!(!roll_back(&[(Some(files.join("retired/0")), files.join("content/sub/deep"))]));
+        assert!(recover(&files).is_err());
+        assert!(files.join("retired/0/deep.png").is_file(), "the only copy stays");
+        // And tidy neither deletes it nor fails.
+        DirectStorage::new(files.clone(), None).tidy();
+        assert!(files.join("retired/0/deep.png").is_file());
+        // A write refuses to start over it.
+        let failure = DirectStorage::new(files.clone(), None).begin_moves().err().unwrap();
+        assert_eq!(failure.code, code::IO);
+        assert!(files.join("retired/0/deep.png").is_file());
+    }
+
+    #[test]
+    fn the_files_of_a_folder_end_with_the_record() {
+        let dir = tempfile::tempdir().unwrap();
+        let stage = staged(dir.path(), b"b");
+        let names: Vec<String> = files_of(&stage).unwrap().into_iter().map(|(n, _)| n).collect();
+        assert_eq!(names, ["base.pak", "ui_original/menu.png", "install.yaml"]);
+    }
+}

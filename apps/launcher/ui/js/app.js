@@ -5,8 +5,11 @@ import { initAddonManager, installAddonFrom, setAddonDragging, setSafeMode } fro
 import { addonsView, initAddons, publishStatus, reloadAddons, setView } from "./addons.js";
 import { api, listen, onDragDrop, openUrl, pickDisc, pickFolder } from "./api.js";
 import { emblem, GAMES } from "./art.js";
+import { hideAutoStart, initAutoStart, rememberAutoStart, showAutoStep, showAutoTask, wasCancelled } from "./autostart.js";
 import { $, add, ask, el, icon, reconcile, toast } from "./dom.js";
 import { dropOnImages, showImages } from "./custom-images.js";
+import { initInput, padConnected, renderHints } from "./input.js";
+import { isAndroid, UNSUPPORTED } from "./platform.js";
 import { LANGUAGES, failureText, formatBytes, getLanguage, pickLanguage, setLanguage, t } from "./i18n.js";
 import { renderNotes } from "./notes.js";
 import { activeSettingsTab, mountSettings, openSettings, settingsOpen } from "./settings.js";
@@ -33,6 +36,10 @@ const state = {
   requirements: null,
   checkingSystem: false,
   compatSeen: false,
+  // Android: the team's packs (check_packs), the look for them in progress, and why it failed.
+  packs: null,
+  packsChecking: false,
+  packsFailure: null,
 };
 
 function announce(text) {
@@ -55,8 +62,15 @@ function renderStaticTexts() {
   $("newsPanel").setAttribute("aria-label", t("newsTitle"));
   $("dropOverlayText").textContent = t("dropActive");
   $("dropTitle").textContent = t("firstRunHint");
+  renderHints();
   const f = state.status?.formats;
-  if (f) {
+  if (isAndroid()) {
+    // The game is its own app here: nothing to drop, no disc to pick.
+    $("dropTitle").textContent = t(state.status?.game ? "android.discHint" : "android.firstRunHint");
+    $("dropHint").textContent = "";
+    $("dropUnsupported").textContent = "";
+    $("privacyBody").textContent = t("android.firstRunBody");
+  } else if (f) {
     const list = (exts) => exts.map((e) => `.${e}`).join(", ");
     $("dropHint").textContent = t("dropHint", { images: ".cue + .bin, .iso", archives: list(f.archives) });
     $("dropUnsupported").textContent = t("dropUnsupported", { unsupported: list(f.unsupported.slice(0, 6)) });
@@ -99,6 +113,7 @@ function renderViews() {
   $("homeTitle").textContent = setup ? t("setupTitle") : t("games.base.name");
   $("homeLead").textContent = setup ? t("setupLead") : t("games.base.blurb");
   $("firstRun").hidden = !setup;
+  $("dropHint").hidden = $("dropUnsupported").hidden = isAndroid();
   $("configureWrap").hidden = setup;
   renderNotice();
   renderPills();
@@ -203,6 +218,11 @@ function againButton(primary = false) {
   });
 }
 
+// Android: the phone's GPU for the Graphics row: model, maker family and the Vulkan version it declares.
+const MAKER_KEYS = { mali: "makerMali", adreno: "makerAdreno", other: "makerOther", unknown: "makerUnknown" };
+const phoneGpuLine = (phone) =>
+  t("phone.gpuRow", { gpu: phone.gpu || "?", maker: t(`phone.${MAKER_KEYS[phone.family] ?? "makerUnknown"}`), vulkan: phone.vulkan ?? "?" });
+
 const gpuName = (graphics) => (graphics?.gpu?.name ? t("req.gpuName", { name: graphics.gpu.name }) : "");
 
 // The home notice for a missing requirement, most blocking first: no room to read the disc or to
@@ -267,6 +287,7 @@ function renderPills() {
       : statusPill("is-version", el("span", { class: "dot is-off" }), el("span", { text: t("pill.notInstalled") }), el("span", { class: "pill-tag", text: t("pill.beta") })),
   );
   if (s.game_running) pills.push(statusPill("is-running", el("span", { class: "dot is-live" }), el("span", { text: t("pill.running") })));
+  if (padConnected()) pills.push(statusPill("is-pad", el("span", { class: "dot is-live" }), el("span", { text: t("pad.connected") })));
   const graphics = state.requirements?.graphics?.graphics;
   if (graphics === "fallback" || graphics === "software") {
     pills.push(
@@ -327,6 +348,7 @@ function mainAction() {
     return { label: label.startsWith("busy.") ? t("busy.other") : label, disabled: true };
   }
   if (s.game_running) return { label: t("btnPlaying"), disabled: true };
+  if (isAndroid() && !s.game) return { label: t("android.getGame"), run: () => api.installDisc("").catch(showFailure) };
   if (!s.content_installed || state.discMoved !== null) return { label: t("btnInstall"), run: chooseDisc };
   if (s.content_outdated) return { label: t("btnReadAgain"), run: () => runTask(() => api.reextract()) };
   if (state.update?.game_update && s.signing_ready) {
@@ -410,21 +432,23 @@ const MENU_ICONS = {
 function configureItems() {
   const s = state.status;
   const busy = Boolean(state.task);
+  // On Android these three need the content bridge: shown, off, and each says why.
+  const soon = isAndroid() ? t("android.soon") : null;
   return [
     { id: "settings", label: t("cfg.settings"), run: () => openSettings("general") },
     {
       id: "reread", label: t("cfg.reread"), disabled: busy || !s.game || s.game_running,
       run: () => (s.disc_source_exists ? runTask(() => api.reextract()) : chooseDisc()),
     },
-    { id: "rollback", label: t("cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
-    { id: "logs", label: t("cfg.logs"), run: () => settingCall(() => api.openLogs().then(api.status)) },
+    { id: "rollback", label: t("cfg.rollback"), disabled: Boolean(soon) || busy || !s.has_previous || s.game_running, hint: soon, run: rollback },
+    { id: "logs", label: t("cfg.logs"), disabled: Boolean(soon), hint: soon, run: () => settingCall(() => api.openLogs().then(api.status)) },
   ];
 }
 
 function renderConfigureMenu(focus) {
   const menu = $("configureMenu");
   const buttons = configureItems().map((item) => {
-    const button = el("button", { class: "menu-item", type: "button", role: "menuitem", tabindex: "-1", disabled: item.disabled ? true : false }, icon(MENU_ICONS[item.id], 18), el("span", { text: item.label }));
+    const button = el("button", { class: "menu-item", type: "button", role: "menuitem", tabindex: "-1", disabled: item.disabled ? true : false }, icon(MENU_ICONS[item.id], 18), el("span", { class: "menu-text" }, el("span", { text: item.label }), item.hint ? el("span", { class: "menu-hint", text: item.hint }) : null));
     button.addEventListener("click", () => {
       setPopup(null);
       $("configureButton").focus();
@@ -435,7 +459,14 @@ function renderConfigureMenu(focus) {
   menu.replaceChildren(...buttons);
   // Opens upward when the main area has no room below the button (short windows).
   menu.classList.remove("is-up");
-  if (menu.getBoundingClientRect().bottom > $("main").getBoundingClientRect().bottom) menu.classList.add("is-up");
+  menu.style.removeProperty("max-height");
+  const room = $("main").getBoundingClientRect().bottom - $("configureButton").getBoundingClientRect().bottom - 16;
+  if (menu.getBoundingClientRect().bottom > $("main").getBoundingClientRect().bottom) {
+    // No room below: opens upward, and what does not fit scrolls (the folded outer screen is 345 css px high).
+    const above = $("configureButton").getBoundingClientRect().top - $("topbar").getBoundingClientRect().bottom - 16;
+    if (above > room) menu.classList.add("is-up");
+    menu.style.setProperty("max-height", `${Math.max(160, Math.max(above, room))}px`);
+  }
   if (focus) buttons.find((b) => !b.disabled)?.focus();
 }
 
@@ -528,13 +559,19 @@ function showAbout() {
   const s = state.status;
   showMessage(
     t("about.title"),
-    `${t("about.body", { launcher: s?.launcher_version ?? "?", game: s?.game?.version ?? t("s.none"), platform: s?.platform ?? "?" })}\n\n${t("about.keys")}`,
+    `${t(isAndroid() ? "android.aboutBody" : "about.body", { launcher: s?.launcher_version ?? "?", game: s?.game?.version ?? t("s.none"), platform: s?.platform ?? "?" })}\n\n${t(isAndroid() ? "android.aboutKeys" : "about.keys")}`,
   );
 }
 
 // A failure whose detail runs over several lines (dwx names each asset it could not open) shows its
 // first line as the message and the rest as a log that scrolls.
 function showFailure(failure) {
+  if (failure?.code === UNSUPPORTED) {
+    // A feature the Android launcher does not have yet: say what and why, never a bare error.
+    const opened = failure.detail === "download-page";
+    showMessage(t("android.unsupportedTitle"), t(opened ? "android.gameDownloadOpened" : "android.bridgeWhy"));
+    return;
+  }
   const [first, ...rest] = failureText(failure).split("\n");
   showMessage(t("errorTitle"), first, rest.length > 0 ? rest.join("\n") : null);
 }
@@ -648,7 +685,8 @@ async function play() {
 // Looks for updates and, unless apply is false, does what the backend's plan says
 // (src-tauri/src/auto_update.rs): installs what the player let it install, offers the rest.
 async function checkUpdates({ apply = true, record = true } = {}) {
-  if (state.checking) return;
+  // Android: the game's APK is how it updates, and content updates wait for the bridge.
+  if (state.checking || isAndroid()) return;
   state.checking = true;
   slots.render("settings", context());
   try {
@@ -741,6 +779,22 @@ function registerBuiltIns() {
     },
   });
   slots.register("news", {
+    id: "packs",
+    order: 5,
+    render: (card) => {
+      // Android: newer team packs the player has not downloaded (and "Descargar al avisar" is off, or the game ran).
+      if (!isAndroid() || !state.packs?.available) return false;
+      card.append(
+        el("div", { class: "card-title" }, el("h2", { text: t("phone.newsPacks", { version: state.packs.version }) })),
+        el("button", {
+          class: "button", type: "button", text: `${t("phone.packsDownload")} (${formatBytes(state.packs.bytes)})`,
+          disabled: Boolean(state.task) || Boolean(state.status?.game_running), onclick: () => downloadPacks(),
+        }),
+      );
+      return true;
+    },
+  });
+  slots.register("news", {
     id: "release-notes",
     order: 10,
     render: (card) => {
@@ -754,6 +808,8 @@ function registerBuiltIns() {
         renderNotes(notes, state.update.notes, state.newsFull ? Infinity : 6);
       } else if (state.updateFailure) {
         notes.append(el("p", { text: `${t("newsOffline")} ${failureText(state.updateFailure)}` }));
+      } else if (isAndroid()) {
+        notes.append(el("p", { text: t("android.newsBody") }));
       } else {
         notes.append(el("p", { text: t("newsEmpty") }));
       }
@@ -791,18 +847,19 @@ function registerBuiltIns() {
     const s = state.status;
     add(box,
       el("p", { text: t("s.dataBody") }),
+      soonNote(),
       el("p", { class: "path" }, el("span", { text: s.data_folder }), s.own_data_folder ? el("span", { class: "chip is-quiet", text: t("s.dataOwn") }) : null),
       el(
         "div",
         { class: "row" },
         el("button", {
-          class: "button", type: "button", text: t("s.dataChange"), disabled: Boolean(state.task),
+          class: "button", type: "button", text: t("s.dataChange"), disabled: Boolean(state.task) || isAndroid(),
           onclick: async () => {
             const folder = await pickFolder(t("s.dataTitle"));
             if (folder) settingCall(() => api.setDataFolder(folder), true);
           },
         }),
-        s.own_data_folder ? null : el("button", { class: "button subtle", type: "button", text: t("s.dataReset"), onclick: () => settingCall(() => api.setDataFolder(null), true) }),
+        s.own_data_folder || isAndroid() ? null : el("button", { class: "button subtle", type: "button", text: t("s.dataReset"), onclick: () => settingCall(() => api.setDataFolder(null), true) }),
       ),
     );
   });
@@ -824,7 +881,7 @@ function registerBuiltIns() {
       const kind = graphics?.graphics ?? "unknown";
       const gpu = graphics?.gpu;
       const text = {
-        hardware: t("req.gpuHardware", { name: gpu?.name ?? "", driver: gpu?.driver ?? "" }),
+        hardware: req.phone ? phoneGpuLine(req.phone) : t("req.gpuHardware", { name: gpu?.name ?? "", driver: gpu?.driver ?? "" }),
         software: t("req.gpuSoftware", { gpu: gpuName(graphics) }),
         fallback: t("req.gpuFallback", { gpu: gpuName(graphics) }),
         blocked: t("req.gpuBlocked", { gpu: gpuName(graphics) }),
@@ -836,6 +893,41 @@ function registerBuiltIns() {
     lines.push(el("div", { class: "row" }, againButton()));
     add(box, ...lines);
   });
+
+  // Android: the phone's graphics preset (src-tauri/src/graphics_preset.rs): picked from the GPU and the screen, or by hand.
+  if (isAndroid()) {
+    section("phoneGraphics", "general", 21, "phone.gfxTitle", (box) => {
+      const phone = state.requirements?.phone;
+      if (!phone) {
+        add(box, el("p", { class: "muted", text: state.checkingSystem || !state.requirements ? t("req.checking") : t("phone.gpuRow", { gpu: "?", maker: t("phone.makerUnknown"), vulkan: "?" }) }));
+        return;
+      }
+      const presetName = (id) => t(`phone.gfx${id[0].toUpperCase()}${id.slice(1)}`);
+      const select = el(
+        "select",
+        { id: "gfxMode", class: "compact", onchange: (e) => changeGraphics(e.target.value) },
+        ...["auto", "high", "balanced", "light"].map((id) => el("option", { value: id, text: id === "auto" ? t("phone.gfxAuto") : presetName(id) })),
+      );
+      select.value = phone.mode;
+      select.disabled = Boolean(state.task) || Boolean(state.status?.game_running);
+      const kind = { inner: "screenInner", outer: "screenOuter", phone: "screenPhone", tablet: "screenTablet" }[phone.screen.kind] ?? "screenPhone";
+      const reason = phone.suggestion.reason;
+      const notes = [];
+      if (phone.suggestion.provisional) notes.push(el("p", { class: "status-line warning", role: "note", text: t("phone.gfxProvisional") }));
+      else notes.push(el("p", { class: "status-line accent", text: t("phone.gfxTested") }));
+      if (reason.endsWith("big-screen")) notes.push(el("p", { class: "muted small", text: t("phone.gfxBigScreen") }));
+      if (reason === "unknown-gpu") notes.push(el("p", { class: "muted small", text: t("phone.gfxUnknownGpu") }));
+      add(box,
+        el("p", { text: t("phone.gfxLead") }),
+        el("p", { class: "status-line muted", text: `${t(`phone.${kind}`, { width: phone.screen.width, height: phone.screen.height })} · ${Math.round(phone.screen.refresh_hz)} Hz` }),
+        el("div", { class: "row between" }, el("label", { for: "gfxMode", class: "row-label" }, el("span", { text: t("phone.gfxMode") }), el("span", { class: "muted small", text: t("phone.gfxInUse", { preset: presetName(phone.preset) }) })), select),
+        el("p", { class: "muted small", text: t(`phone.gfxDesc${phone.preset[0].toUpperCase()}${phone.preset.slice(1)}`) }),
+        ...notes,
+        phone.mode === "auto" ? null : el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("phone.gfxBackToAuto"), disabled: select.disabled, onclick: () => changeGraphics("auto") })),
+        el("p", { class: "muted small", text: t("phone.gfxNext") }),
+      );
+    });
+  }
 
   section("updates", "updates", 0, "s.updatesTitle", (box) => {
     const s = state.status;
@@ -853,8 +945,25 @@ function registerBuiltIns() {
     );
     channel.value = s.update_channel;
     channel.disabled = state.checking || Boolean(state.task) || state.launcherInstalling;
+    if (isAndroid()) {
+      // Android (Actualizaciones sketch): the automatic start, download when notified, the channel and the team's packs.
+      const line = packsLine();
+      add(box,
+        toggle("autoStart", t("phone.autoTitle"), t("phone.autoHint"), s.auto_start, (on) => api.setAutoStart(on).then((status) => { rememberAutoStart(on); return status; })),
+        toggle("downloadOnNotice", t("phone.noticeTitle"), t("phone.noticeHint"), s.download_on_notice, (on) => api.setDownloadOnNotice(on)),
+        el("div", { class: "row between" }, el("label", { for: "updateChannel", class: "row-label" }, el("span", { text: t("s.channel") }), el("span", { class: "muted small", text: t("s.channelHint") })), channel),
+        el(
+          "div",
+          { class: "row" },
+          el("button", { class: "button", type: "button", text: t("s.updatesNow"), disabled: state.packsChecking || Boolean(state.task), onclick: () => checkPacks({ manual: true }) }),
+          el("p", { class: `status-line ${line.tone}`, role: "status", text: line.text }),
+        ),
+      );
+      return;
+    }
     const last = lastCheckLine(s);
     add(box,
+      soonNote(),
       toggle("autoUpdates", t("s.updatesAuto"), t("s.updatesAutoHint"), s.check_updates, (on) => api.setCheckUpdates(on)),
       toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)),
       toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)),
@@ -866,7 +975,7 @@ function registerBuiltIns() {
           class: "button",
           type: "button",
           text: last.failed ? t("s.updatesRetry") : t("s.updatesNow"),
-          disabled: state.checking || Boolean(state.task) || state.launcherInstalling,
+          disabled: state.checking || Boolean(state.task) || state.launcherInstalling || isAndroid(),
           onclick: () => checkUpdates(),
         }),
         el("p", { class: `status-line ${last.tone}`, role: "status", text: last.text }),
@@ -914,9 +1023,88 @@ function registerBuiltIns() {
   section("logs", "advanced", 0, "s.logsTitle", (box) => {
     add(box,
       el("p", { text: t("s.logsBody") }),
-      el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("s.logsOpen"), onclick: () => settingCall(() => api.openLogs().then(api.status)) })),
+      soonNote(),
+      el("div", { class: "row" }, el("button", { class: "button", type: "button", disabled: isAndroid(), text: t("s.logsOpen"), onclick: () => settingCall(() => api.openLogs().then(api.status)) })),
     );
   });
+}
+
+// A card's explanation on Android for what waits for the content bridge: it says so instead of
+// leaving a button that fails.
+function soonNote() {
+  return isAndroid() ? el("p", { class: "soon-note", role: "note" }, icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>', 18), el("span", { text: t("android.bridgeWhy") })) : null;
+}
+
+// Android: what the last look for the team's packs found.
+function packsLine() {
+  if (state.packsChecking) return { text: t("s.updatesChecking"), tone: "muted" };
+  if (state.packsFailure) return { text: failureText(state.packsFailure), tone: state.packsFailure.code === "no-android-pack" ? "muted" : "warning" };
+  if (state.packs?.available) return { text: t("phone.packsNew", { version: state.packs.version, size: formatBytes(state.packs.bytes) }), tone: "accent" };
+  if (state.packs) return { text: t("phone.packsLatest"), tone: "muted" };
+  return { text: t("s.updatesNever"), tone: "muted" };
+}
+
+// Android: looks for newer team packs; "Descargar al avisar" downloads them by itself (the backend says download_now).
+async function checkPacks({ manual = false } = {}) {
+  if (!isAndroid() || state.packsChecking) return;
+  state.packsChecking = true;
+  renderAll();
+  try {
+    state.packs = await api.checkPacks();
+    state.packsFailure = null;
+    if (state.packs.download_now && !state.task) {
+      state.packsChecking = false;
+      await downloadPacks({ quiet: true });
+    }
+  } catch (failure) {
+    state.packs = null;
+    state.packsFailure = failure;
+    if (manual && failure?.code !== "no-android-pack") showFailure(failure);
+  } finally {
+    state.packsChecking = false;
+    renderAll();
+  }
+}
+
+async function downloadPacks({ quiet = false } = {}) {
+  if (state.task) return;
+  await runTask(() => api.updatePacks(), { recheck: false, quiet });
+  // Look again: what the game has now decides whether there is anything left.
+  await checkPacks();
+  if (state.packs && !state.packs.available && !state.packsFailure) toast({ text: t("phone.packsDone"), kind: "success" });
+}
+
+// Android: changes the graphics preset (the backend writes it to the game's settings.yaml).
+async function changeGraphics(mode) {
+  try {
+    const phone = await api.setGraphicsMode(mode);
+    if (state.requirements && phone) state.requirements.phone = phone;
+  } catch (failure) {
+    showFailure(failure);
+  }
+  renderAll();
+}
+
+// Android: the automatic start. The backend decides whether it runs (autostart.rs) and emits its steps; the screen is autostart.js.
+async function runAutoStart() {
+  const on = isAndroid() && state.status?.auto_start === true;
+  rememberAutoStart(on);
+  if (!on) {
+    hideAutoStart();
+    return;
+  }
+  let entered = false;
+  try {
+    // "entered": the game's activity has been asked for. The loading page stays up until the game takes the screen (and
+    // comes back down when the game ends), so the launcher's home never flashes between the two.
+    entered = (await api.autoStart()) === "entered" && !wasCancelled();
+  } catch (failure) {
+    showFailure(failure);
+  } finally {
+    if (!entered) hideAutoStart();
+    if (state.task?.task === "download" || state.task?.task === "verify" || state.task?.task === "install") state.task = null;
+    await refresh();
+  }
 }
 
 // The last check (kept in settings.json by the backend): when, and what it did.
@@ -948,7 +1136,10 @@ async function changeChannel(channel) {
   await settingCall(() => api.setUpdateChannel(channel));
   state.update = null;
   state.updateFailure = null;
+  state.packs = null;
+  state.packsFailure = null;
   checkUpdates();
+  checkPacks();
 }
 
 async function settingCall(work, reloadBackground = false) {
@@ -975,6 +1166,7 @@ function selectView(id) {
   if (settingsOpen()) $("settingsDialog").close();
   setPopup(null, false);
   state.view = id;
+  $("main").scrollTop = 0;
   renderViews();
   slots.render("tabs", context());
   slots.render("sidebar", context());
@@ -994,7 +1186,7 @@ function mountSlots() {
       }
       const current = item.view ? state.view === item.view : item.addon && state.view === item.id;
       const label = item.label();
-      const button = el("button", { class: `side-item${item.addon ? " is-addon" : ""}`, type: "button", "data-tip": label, "aria-disabled": item.disabled ? "true" : false, "aria-current": current ? "page" : false });
+      const button = el("button", { class: `side-item${item.addon ? " is-addon" : ""}`, type: "button", "data-tip": label, "data-view": item.view ?? false, "aria-disabled": item.disabled ? "true" : false, "aria-current": current ? "page" : false });
       // An add-on's icon is an image of its own folder (never markup in this page).
       if (item.iconUrl) button.append(el("img", { src: item.iconUrl, alt: "", width: "24", height: "24", draggable: "false" }));
       else button.insertAdjacentHTML("afterbegin", item.icon());
@@ -1111,10 +1303,13 @@ async function start() {
   initAddons({ language: getLanguage, selectTab: selectView, changed: () => renderAll(), t });
   initAddonManager({ message: showMessage, redraw: () => renderAll() });
   wireControls();
+  initAutoStart();
+  initInput(() => renderPills());
 
   await listen("task", async (payload) => {
     const changed = state.task?.task !== payload.task;
     state.task = payload;
+    showAutoTask(payload);
     renderActionBar();
     // A new step can change what is installed (the game before the extraction): draw it.
     if (changed) {
@@ -1122,7 +1317,9 @@ async function start() {
       renderViews();
     }
   });
+  await listen("autostart", (event) => showAutoStep(event.step));
   await listen("game-exited", async (exit) => {
+    hideAutoStart();
     await refresh();
     // An update found while the game ran waited for it to end.
     if (state.update?.launcher_plan === "wait" || state.update?.game_plan === "wait") checkUpdates();
@@ -1167,13 +1364,19 @@ async function start() {
 
   await refresh();
   checkRequirements();
+  // Android: the automatic start runs while the rest of the page loads.
+  const autoStarting = runAutoStart();
   try {
     await reloadAddons();
   } catch (failure) {
     showFailure(failure);
   }
   await convertLooseContent();
-  if (state.status.check_updates) checkUpdates();
+  await autoStarting;
+  if (state.status.check_updates) {
+    checkUpdates();
+    checkPacks();
+  }
 }
 
 start().catch((error) => showMessage(t("errorTitle"), String(error)));

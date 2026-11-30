@@ -12,6 +12,9 @@ screens:
     styles: [ui/skins/modern/hud/style]
   pause_menu:
     styles: [ui/skins/modern/pause_menu/style]
+  # The DS panel's home (Android): the pause menu's styles give its entries this skin's icons (.menu-item, .menu-digimon...).
+  digibuddy:
+    styles: [ui/skins/modern/pause_menu/style]
   # The main menu uses the pause menu's panels and options.
   main_menu:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/main_menu/style]

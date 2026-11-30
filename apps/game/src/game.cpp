@@ -28,6 +28,9 @@
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/script/script_vm.hpp>
 #include <dwe/session/session_sound.hpp>
+#include <dwe/assets/image.hpp>
+#include <dwe/ui/image_reference.hpp>
+#include <dwe/assets/texture.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_addon.hpp>
 #include <dwe/ui/ui_renderer.hpp>
@@ -38,6 +41,7 @@
 #include <array>
 #include <charconv>
 #include <chrono>
+#include <thread>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -46,6 +50,7 @@
 #include <filesystem>
 #include <format>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -81,6 +86,11 @@
 #include "display_settings.hpp"
 #include "field_scene.hpp"
 #include "first_run_screen.hpp"
+#include "android_bridge.hpp"
+#include "custom_images.hpp"
+#include "launcher_screen.hpp"
+#include "ds_layout.hpp"
+#include "touch_controls.hpp"
 #include "frame_stats.hpp"
 #include "game_audio.hpp"
 #include "graphics_options.hpp"
@@ -101,6 +111,7 @@
 #include "online_signal_directory.hpp"
 #include "partner_portrait.hpp"
 #include "pause_box.hpp"
+#include "partner_menu.hpp"
 #include "play_session.hpp"
 #include "player_chart.hpp"
 #include "player_commands.hpp"
@@ -589,7 +600,36 @@ int runGame(const Options& requested) {
                 validationState((*device)->validationEnabled()), display.vsync ? "on" : "off");
   // The first start asks for the player's disc and reads it before anything mounts the content
   // (first_run_screen.hpp).
-  if (needsFirstRun(options)) {
+  const bool launcherRun = launcherApplies(options, LauncherPlatform);
+  if (launcherRun) {
+    // Android: one app. The launcher (Tauri, the app's home Activity) decides between installing, updating and playing
+    // and starts this Activity only to play; what the ImGui launcher did here (first_run_screen.hpp) is the launcher's
+    // job now. Content that is missing, or of another extractor version, sends the player back to it.
+    if (needsFirstRun(options)) {
+      core::logInfo("game: no usable content, back to the launcher");
+      if (auto restarted = android::restartToLauncher(); !restarted) {
+        core::logError("game: back to the launcher: {}", restarted.error().message);
+        return EXIT_FAILURE;
+      }
+      exitCode = EXIT_SUCCESS;
+      return exitCode;
+    }
+    // The player's own images (Settings > Images) are a mod of the user layer while they are on.
+    if (const auto data =
+            platform::userDataFolder(content::UserDataOrganization, content::UserDataApplication)) {
+      if (const auto images = activeCustomImagesPack(*data)) {
+        options.mods.push_back(*images);
+        core::logInfo("game: custom images from {}", assets::pathText(*images));
+      }
+    }
+    // The screen's refresh rate the player asked for in the launcher (the launcher asks again when it
+    // changes it; this also covers an auto start).
+    if (const int rate = refreshRateChoice(userSettings.refreshRate); rate != RefreshAuto) {
+      if (auto asked = android::setPreferredRefreshRate(rate); !asked) {
+        core::logWarning("game: refresh rate {}: {}", rate, asked.error().message);
+      }
+    }
+  } else if (needsFirstRun(options)) {
     auto installed = runFirstRun(*platform, *window, **device, options.language);
     if (!installed) {
       core::logError("game: {}", installed.error().message);
@@ -741,6 +781,144 @@ int runGame(const Options& requested) {
     core::logError("{}", fade.error().message);
     return EXIT_FAILURE;
   }
+  // A phone's or tablet's own buttons, drawn over the UI and read as a gamepad (touch_controls.hpp); only on Android,
+  // and hidden while a real gamepad is connected.
+  TouchControls touchControls;
+  std::optional<TouchControlsDrawer> touchDrawer;
+  // The DS format's panel ground and hinge, drawn under the UI (the menus open on the panel).
+  std::optional<TouchControlsDrawer> dsFrameDrawer;
+  bool dsWasActive = false;
+  double batteryCheckedAt = 0.0;
+  // A menu is open in the DS panel but the stick still walks the partner (the last frame's value).
+  bool panelWalks = false;
+  // Where the pointer (a finger too) last was, in window pixels.
+  int lastShakes = deviceShakeCount();
+  bool devMenuFromPanel = false;
+  glm::vec2 lastPointer{0.0F};
+  // The DigiBuddy home is up in the panel.
+  bool homeShown = false;
+  float dsProgress = 0.0F;
+  double dsLastSeconds = 0.0;
+  // The touch buttons' pictures, by the UI skin shown: the skin's own field menu icons (the disc's for the original look),
+  // or the concept's (ui/touch) for a skin without them, in the order of the pictures' names below.
+  std::array<render::TextureId, 11> touchIconsConcept{};
+  std::map<std::string, std::array<render::TextureId, 11>, std::less<>> touchIconSets;
+  std::string touchIconsSkin;
+#ifdef __ANDROID__
+  // The player's size and opacity for the buttons (launcher_screen.hpp), read once: only the launcher sets them.
+  touchControls.setScale(static_cast<float>(touchScalePercent(userSettings.touchScale)) / 100.0F);
+  touchControls.setOpacityScale(static_cast<float>(touchOpacityPercent(userSettings.touchOpacity)) / 100.0F);
+  if (auto made = TouchControlsDrawer::create(**renderer, touchControls)) {
+    touchDrawer.emplace(std::move(*made));
+    if (auto frame = TouchControlsDrawer::create(**renderer, touchControls)) {
+      dsFrameDrawer.emplace(std::move(*frame));
+      dsFrameDrawer->setFrameOnly(true);
+    }
+    // The big button's pictures, from the game pack (ui/touch), in the order of TouchAction.
+    std::array<render::TextureId, 11> icons{};
+    bool loaded = true;
+    const std::array<std::string_view, 11> names{"ui/touch/icon_praise", "ui/touch/icon_talk", "ui/touch/icon_accept",
+                                                "ui/touch/icon_fish", "ui/touch/icon_scold", "ui/touch/icon_sleep",
+                                                "ui/touch/icon_items", "ui/touch/icon_map", "ui/touch/icon_back",
+                                                "ui/touch/icon_player", "ui/touch/icon_partner"};
+    const auto load = [&](std::string_view name) -> core::Result<render::TextureId> {
+      const auto id = assets::AssetId::parse(name);
+      if (!id) {
+        return std::unexpected{id.error()};
+      }
+      auto bytes = files.read(*id);
+      if (!bytes) {
+        return std::unexpected{bytes.error()};
+      }
+      // A loose pack has the PNG; a cooked one has it as a KTX2 texture (dwx cook).
+      if (auto image = assets::decodePng(*bytes)) {
+        return (*renderer)->createTexture({image->width, image->height}, image->pixels);
+      }
+      auto texture = assets::decodeKtx2(*bytes, assets::TexelEncoding::Rgba8);
+      if (!texture) {
+        return std::unexpected{texture.error()};
+      }
+      return (*renderer)->createTexture({texture->width, texture->height}, texture->levels.front());
+    };
+    for (std::size_t i = 0; i < names.size(); ++i) {
+      const auto texture = load(names[i]);
+      if (!texture) {
+        core::logWarning("Touch controls: icon {}: {}", names[i], texture.error().message);
+        loaded = false;
+        break;
+      }
+      icons[i] = *texture;
+    }
+    if (loaded) {
+      touchIconsConcept = icons;
+      // The pictures of each skin's field menu, cut from the sheet the skin draws them from: the original's from the
+      // disc's FI_INFO (palette 12: item, player; 13: the partner, praise, scold, sleep and fish), the pixel and devvago
+      // looks' from their own icon sheets. What a skin has no picture for (talk, accept, back, map) stays the concept's.
+      struct Cut {
+        std::size_t icon;
+        std::size_t palette; // 0: the sheet is not paletted
+        std::array<std::uint32_t, 4> rect; // x, y, width, height in the sheet's own pixels
+      };
+      const auto cutSet = [&](std::string_view sheetName, std::uint32_t sheetWidth, std::span<const Cut> cuts,
+                              std::array<render::TextureId, 11>& into) {
+        const auto asset = assets::AssetId::parse(sheetName);
+        if (!asset) {
+          return false;
+        }
+        into = icons;
+        for (const Cut& cut : cuts) {
+          ui::ImageReference reference{.asset = *asset};
+          if (cut.palette != 0) {
+            reference.palette = cut.palette;
+          }
+          auto sheet = ui::loadDrawnImage(files, reference);
+          if (!sheet || sheet->pixels.width < sheetWidth || sheet->pixels.width % sheetWidth != 0) {
+            return false;
+          }
+          const std::uint32_t scale = sheet->pixels.width / sheetWidth;
+          const std::uint32_t width = cut.rect[2] * scale;
+          const std::uint32_t height = cut.rect[3] * scale;
+          std::vector<std::byte> pixels(static_cast<std::size_t>(width) * height * 4);
+          for (std::uint32_t y = 0; y < height; ++y) {
+            const std::size_t from =
+                ((static_cast<std::size_t>(cut.rect[1] * scale + y) * sheet->pixels.width) + cut.rect[0] * scale) * 4;
+            std::copy_n(sheet->pixels.pixels.begin() + static_cast<std::ptrdiff_t>(from), width * 4,
+                        pixels.begin() + static_cast<std::ptrdiff_t>(static_cast<std::size_t>(y) * width * 4));
+          }
+          const auto texture = (*renderer)->createTexture({width, height}, pixels);
+          if (!texture) {
+            return false;
+          }
+          into[cut.icon] = *texture;
+        }
+        return true;
+      };
+      constexpr std::array<Cut, 7> fromDisc{Cut{0, 13, {40, 20, 20, 20}}, Cut{3, 13, {80, 0, 20, 19}},
+                                            Cut{4, 13, {0, 40, 20, 20}},  Cut{5, 13, {40, 40, 20, 20}},
+                                            Cut{6, 12, {0, 0, 20, 20}},   Cut{9, 12, {0, 20, 20, 20}},
+                                            Cut{10, 13, {40, 0, 20, 20}}};
+      // The concept's sheet: partner, item, player, praise, scold, settings, sleep, 128 pixels each.
+      constexpr std::array<Cut, 6> fromConcept{Cut{10, 0, {0, 0, 128, 128}},   Cut{6, 0, {128, 0, 128, 128}},
+                                               Cut{9, 0, {256, 0, 128, 128}},  Cut{0, 0, {384, 0, 128, 128}},
+                                               Cut{4, 0, {512, 0, 128, 128}},  Cut{5, 0, {768, 0, 128, 128}}};
+      std::array<render::TextureId, 11> set{};
+      if (cutSet("texture/etcdat/fi_info", 256, fromDisc, set)) {
+        touchIconSets["original"] = set;
+      } else {
+        core::logWarning("Touch controls: the original's icons are not on the disc's images");
+      }
+      if (cutSet("ui/skins/pixel/assets/menu_icons", 896, fromConcept, set)) {
+        touchIconSets["pixel"] = set;
+      }
+      if (cutSet("ui/skins/devvago/assets/menu_icons", 896, fromConcept, set)) {
+        touchIconSets["devvago"] = set;
+      }
+      touchDrawer->setIcons(icons);
+    }
+  } else {
+    core::logWarning("Touch controls: {}", made.error().message);
+  }
+#endif
   // The original's movies (docs/architecture/movies.md). None in an autotest, whose routes start
   // where they say, unless its route asks for them (movies: true).
   std::optional<MovieRules> movieRules;
@@ -884,6 +1062,8 @@ int runGame(const Options& requested) {
   loadUserGamepadMappings();
 
   input::InputState input{input::defaultActionMap()};
+  // With the touch controls the prompts are theirs (or a gamepad's), never the keyboard's.
+  input.setTouchScreen(touchDrawer.has_value());
   PlayerRegistry players;
   auto scripts = script::ScriptVm::create();
   if (!scripts) {
@@ -1000,7 +1180,8 @@ int runGame(const Options& requested) {
                                 .userSettings = &userSettings,
                                 .settingsFile = settingsFile,
                                 .modes = &modeCatalog,
-                                .upscaleCache = upscaleCache},
+                                .upscaleCache = upscaleCache,
+                                .returnsToLauncher = launcherRun},
                                start);
   }};
   TitleScreen title{files, options, !autotest, **ui, modeCatalog};
@@ -1265,10 +1446,17 @@ int runGame(const Options& requested) {
       .saves = options.saves,
   };
 
+  // The frame limit and low power of the launcher (launcher_screen.hpp): the loop waits out the rest of
+  // a frame's time; none by default, so the display's own pace rules.
+  const int fpsLimit = effectiveFpsLimit(userSettings.fpsLimit, userSettings.lowPower.value_or(false));
+  if (fpsLimit > 0) {
+    core::logInfo("game: frame limit {} fps{}", fpsLimit, userSettings.lowPower.value_or(false) ? " (low power)" : "");
+  }
   core::FixedStep step{TickSeconds, MaxFrameSeconds};
   FpsCounter fps;
   MouseSteering mouse;
   std::vector<platform::Event> events;
+  bool touchAnnounced = false;
   std::uint64_t ticksRun = 0;
   double previous = platform->nowSeconds();
   // Where the last frame's time went, for the slow frame's line: the ticks, the session's update,
@@ -1626,11 +1814,139 @@ int runGame(const Options& requested) {
     // (someone using the computer, the pointer resting over the window) would move the pointer
     // under a click or a hold.
     const std::size_t injected = events.size();
+    // The DS format: a foldable half open shows the game in the upper half and the panel and buttons in the lower.
+    const platform::PixelSize windowPixels = window->pixelSize();
+    const float fold = foldAngle();
+    // Shaking the phone charges the finisher as mashing L1/R1 does (BattleChargeCommand).
+    if (const int shakes = deviceShakeCount(); shakes != lastShakes) {
+      const int fresh = std::clamp(shakes - lastShakes, 0, 4);
+      lastShakes = shakes;
+      if (PlaySession* play = flow.playing(); play != nullptr && play->battleScreen().active()) {
+        for (int i = 0; i < fresh; ++i) {
+          play->battleScreen().handle(ui::UiCommand{.name = std::string{BattleChargeCommand}, .value = {}});
+        }
+      }
+    }
+    {
+      // No animation: the DS format is on or off with the hinge.
+      dsLastSeconds = platform->nowSeconds();
+      dsProgress = dsTarget(windowPixels.width, windowPixels.height, fold);
+    }
+    const DsLayout ds = dsLayout(windowPixels.width, windowPixels.height, dsProgress);
+    if (ds.active != dsWasActive) {
+      core::logInfo("DS format {} (fold {:.0f} degrees, window {}x{})", ds.active ? "on" : "off", fold,
+                    windowPixels.width, windowPixels.height);
+      dsWasActive = ds.active;
+    }
+    if (touchDrawer) {
+      touchControls.setArea(ds.active && ds.progress >= 0.5F ? glm::vec4{0.0F, static_cast<float>(ds.panelTop),
+                                                  static_cast<float>(windowPixels.width),
+                                                  static_cast<float>(ds.panelHeight)}
+                                      : glm::vec4{0.0F});
+      touchDrawer->setDsLayout(ds);
+      if (dsLastSeconds - batteryCheckedAt > 5.0 || batteryCheckedAt == 0.0) {
+        batteryCheckedAt = std::max(dsLastSeconds, 1.0e-3);
+        touchDrawer->setBattery(batteryState());
+      }
+      if (dsFrameDrawer) {
+        dsFrameDrawer->setDsLayout(ds);
+      }
+    }
+    if (touchDrawer) {
+      if (!touchAnnounced) {
+        events.push_back(TouchControls::connected());
+        touchAnnounced = true;
+      }
+      const platform::PixelSize pixels = window->pixelSize();
+      touchControls.layout(static_cast<float>(pixels.width), static_cast<float>(pixels.height));
+    }
     platform->pollEvents(events, [&](const SDL_Event& raw) {
       if (!autotest || !isPointerOrKeyEvent(raw)) {
         (*debugUi)->handleRawEvent(raw);
       }
+      if (touchDrawer && touchDrawer->visible()) {
+        touchControls.handle(raw, events);
+      }
     });
+    if (touchDrawer) {
+      // The touch that holds a button is not a click on what lies under it.
+      if (touchControls.holdsFinger()) {
+        std::erase_if(events, [](const platform::Event& event) {
+          return std::holds_alternative<platform::MouseMoved>(event) ||
+                 std::holds_alternative<platform::MouseButtonChanged>(event);
+        });
+      }
+      for (const platform::Event& event : events) {
+        if (std::holds_alternative<platform::FocusLost>(event)) {
+          std::vector<platform::Event> ignored;
+          touchControls.releaseAll(ignored);
+        }
+      }
+      // A real gamepad takes over: the buttons on the screen go away while one is connected.
+      const bool realGamepad = std::ranges::any_of(
+          input.gamepads(),
+          [](const auto& pad) { return pad.id != TouchControls::PadId; });
+      if (realGamepad && touchDrawer->visible()) {
+        std::vector<platform::Event> released;
+        touchControls.releaseAll(released);
+        events.insert(events.end(), released.begin(), released.end());
+      }
+      touchDrawer->setVisible(!realGamepad);
+      // The big button's picture follows what a confirm would do now: a menu or a dialog takes it (accept), else
+      // the fishing, else what the field has in reach.
+      // Without a game in progress (the movies, the intros, the title and the main menu) there is nobody to praise:
+      // the button is the confirm one.
+      TouchAction action = flow.playing() != nullptr ? TouchAction::Praise : TouchAction::Accept;
+      if ((*ui)->capturesInput()) {
+        action = TouchAction::Accept;
+      } else if (const PlaySession* play = flow.playing(); play != nullptr) {
+        if (play->fishing()) {
+          action = TouchAction::Fish;
+        } else {
+          switch (play->scene().field().interaction()) {
+          case game::field::Field::Interaction::Talk:
+            action = TouchAction::Talk;
+            break;
+          case game::field::Field::Interaction::Cell:
+            action = TouchAction::Accept;
+            break;
+          case game::field::Field::Interaction::None:
+            break;
+          }
+        }
+      }
+      if (const PlaySession* play = flow.playing(); play != nullptr && (play->training() || play->battleScreen().active())) {
+        action = TouchAction::Accept;
+      }
+      // The pictures follow the skin: the original's own with the original look, the concept's otherwise.
+      if (touchDrawer && touchIconsSkin != (*ui)->skin()) {
+        touchIconsSkin = std::string{(*ui)->skin()};
+        core::logInfo("Touch controls: icons of the skin '{}' ({})", touchIconsSkin,
+                      touchIconSets.contains(touchIconsSkin) ? "its own" : "the concept's");
+        const auto set = touchIconSets.find(touchIconsSkin);
+        touchDrawer->setIcons(set != touchIconSets.end() ? set->second : touchIconsConcept);
+      }
+      touchControls.setAction(action);
+      // The care buttons show in the field only, not over a menu or a screen that holds the player.
+      // Nor during a training course: there the buttons are the pad's own, and Back ends the session.
+      touchControls.setBattle(flow.playing() != nullptr && flow.playing()->battleScreen().active());
+      touchControls.setCareShown(flow.playing() != nullptr && !flow.playing()->training() &&
+                                 !flow.playing()->battleScreen().active() &&
+                                 !(*ui)->capturesInput() && action != TouchAction::Fish);
+      // What they ask for goes the way the menu's entries do: as the commands of the UI.
+      for (std::string& name : touchControls.takeCommands()) {
+        if (PlaySession* play = flow.playing(); play != nullptr) {
+          // The bag is the partner menu opened on its items page.
+          ui::UiCommand command =
+              name == "bag"       ? ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
+                                                  .value = std::string{PartnerMenuShortcutPrefix} + std::string{PartnerMenuItemsPage}}
+              : name == "partner" ? ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
+                                                  .value = std::string{PartnerMenuShortcutPrefix} + "status"}
+                                  : ui::UiCommand{.name = std::move(name), .value = {}};
+          static_cast<void>(play->handle(command));
+        }
+      }
+    }
     if (autotest) {
       const auto real = std::ranges::remove_if(
           events.begin() + static_cast<std::ptrdiff_t>(injected), events.end(), isPointerOrKey);
@@ -1650,6 +1966,20 @@ int runGame(const Options& requested) {
       }
       if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
         mouse.pointerMoved(*moved);
+        lastPointer = glm::vec2{moved->x, moved->y};
+      }
+      // A touch on the minimap opens the island map, as the map key does (no format has a map button).
+      if (const auto* tap = std::get_if<platform::MouseButtonChanged>(&event);
+          tap != nullptr && tap->down && tap->button == platform::MouseButton::Left &&
+          flow.playing() != nullptr && !(*ui)->capturesInput()) {
+        if (const auto minimap = (*ui)->elementRect(HudDocument, MinimapPanel);
+            minimap && lastPointer.x >= minimap->left && lastPointer.x <= minimap->right &&
+            lastPointer.y >= minimap->top && lastPointer.y <= minimap->bottom) {
+          input.handle(platform::GamepadButtonChanged{
+              .id = TouchControls::PadId, .button = platform::GamepadButton::LeftShoulder, .down = true});
+          input.handle(platform::GamepadButtonChanged{
+              .id = TouchControls::PadId, .button = platform::GamepadButton::LeftShoulder, .down = false});
+        }
       }
       if (std::holds_alternative<platform::QuitRequested>(event)) {
         running = false;
@@ -1690,7 +2020,8 @@ int runGame(const Options& requested) {
                            (flow.playing() != nullptr && flow.playing()->takesText()) ||
                            (flow.playing() == nullptr && versus.takesText()) || coop.takesText() ||
                            online.takesText();
-    if (auto switched = window->setTextInput(takesText); !switched) {
+    // With the buttons on the screen the naming box is played with them: the soft keyboard stays away.
+    if (auto switched = window->setTextInput(takesText && !touchDrawer); !switched) {
       core::logDebug("game: {}", switched.error().message);
     }
     if (interview && interview->takesText()) {
@@ -1781,7 +2112,8 @@ int runGame(const Options& requested) {
         (*debugUi)->toggle();
       }
       if (PlaySession* play = flow.playing();
-          play != nullptr && play->devMenuOpen() && (!devTools || input.wasPressed("dev_menu"))) {
+          play != nullptr && play->devMenuOpen() && ((!devTools && !devMenuFromPanel) || input.wasPressed("dev_menu"))) {
+        devMenuFromPanel = false;
         play->toggleDevMenu();
       } else if (play != nullptr && devTools && input.wasPressed("dev_menu")) {
         play->toggleDevMenu();
@@ -2189,7 +2521,7 @@ int runGame(const Options& requested) {
       if (!pointerWalks) {
         mouse.release();
       }
-      if (play != nullptr && !(*ui)->capturesInput()) {
+      if (play != nullptr && (!(*ui)->capturesInput() || panelWalks)) {
         move = input.vector("move_left", "move_right", "move_up", "move_down");
         // Up gives a negative y; the field's y points away from the camera.
         walk = walkOrderOf(
@@ -2405,6 +2737,25 @@ int runGame(const Options& requested) {
     }
 
     for (const ui::UiCommand& command : (*ui)->takeCommands()) {
+      // The DS panel's debug entry opens the developer menu, as its key does (only with the developer tools on).
+      // The settings' Select entry (Android's DS panel): the same press as Select on a gamepad (the options page).
+      if (command.name == "ds_select") {
+        (*ui)->hide("ds_settings");
+        input.handle(platform::GamepadButtonChanged{
+            .id = TouchControls::PadId, .button = platform::GamepadButton::Back, .down = true});
+        input.handle(platform::GamepadButtonChanged{
+            .id = TouchControls::PadId, .button = platform::GamepadButton::Back, .down = false});
+        continue;
+      }
+      if (command.name == "open_dev_menu") {
+        // Pressed on purpose from the settings, so it does not wait for the developer tools option.
+        if (PlaySession* play = flow.playing(); play != nullptr && !play->devMenuOpen()) {
+          (*ui)->hide("ds_settings");
+          devMenuFromPanel = true;
+          play->toggleDevMenu();
+        }
+        continue;
+      }
       // The rooms screens' steps (the UI API's online namespace), first: the room steps the co-op
       // lobby also takes (coop_host, coop_join with a code, coop_ready, coop_start) reach it
       // through the rooms' backend, or the sample rooms. Readying as a guest or starting as the
@@ -2743,6 +3094,12 @@ int runGame(const Options& requested) {
       // The pause menu's quit, confirmed: the game is saved (quickSave, in its handler) and this
       // closes the window, as the title screen's quit does.
       core::logInfo("game: the player saved and quit from the pause menu");
+      if (launcherRun) {
+        // Android: the app starts again at the launcher instead of closing (android_bridge.hpp).
+        if (auto restarted = android::restartToLauncher(); !restarted) {
+          core::logWarning("game: back to the launcher: {}", restarted.error().message);
+        }
+      }
       running = false;
     }
     if (interview) {
@@ -2868,6 +3225,38 @@ int runGame(const Options& requested) {
     if (options.tuning) {
       (*ui)->reloadChanged();
     }
+    // The UI covers the whole window; in the DS format its menus go to the lower half and the rest to the upper.
+        // (the pills and the stick hide while a menu is open there: it takes the whole half).
+    // The panel's right fifth stays free of menus for the touch buttons (A over B).
+    // With the touch buttons the stick keeps walking the partner while a menu is open there: the menu is touched, and
+    // leaves a band under it for the stick and the buttons.
+    const bool panelPlay = ds.active && ds.progress >= 0.5F && touchDrawer && touchDrawer->visible();
+    (*ui)->setSplit(ds.active ? ds.gameHeight : 0, ds.active ? ds.panelTop : 0, ds.active ? ds.panelHeight : 0,
+                    0,
+                    // The menus take the whole panel: they keep to its middle (screen_fit's share), where the stick and the buttons are not.
+                    0);
+    (*ui)->setDirectionsFree(panelPlay);
+    (*ui)->setTouchFan(!ds.active && touchControls.fanOpen());
+    touchControls.setPanelMenu(panelPlay && (*ui)->capturesInput());
+    // With no menu open the panel shows the DigiBuddy home (the entries); the stick lives under it.
+    PlaySession* const homePlay = flow.playing();
+    const bool home = panelPlay && homePlay != nullptr && touchControls.careShown();
+    touchControls.setPanelHome(home);
+    (*ui)->setPanelHome(DigiBuddyDocument);
+    if (home) {
+      if (!(*ui)->isVisible(DigiBuddyDocument)) {
+        (*ui)->show(DigiBuddyDocument);
+      }
+    } else {
+      if (homeShown && (*ui)->isVisible(DigiBuddyDocument)) {
+        (*ui)->hide(DigiBuddyDocument);
+      }
+    }
+    homeShown = home;
+    panelWalks = panelPlay && (*ui)->capturesInput();
+    if (PlaySession* playing = flow.playing()) {
+      playing->setPanelPlay(panelWalks);
+    }
     (*ui)->update();
     // Keep the skin's mouse cursor on top: re-assert it after the UI updates (RmlUi processes hover
     // and cursor state during update), so a window event between the title and the field, or any
@@ -2884,7 +3273,21 @@ int runGame(const Options& requested) {
     // The fade goes over the scene and under the UI: the HUD fades its panels itself and keeps the
     // map's name on top, as the original draws it in front of the fade (map.c: renderMapName, layer
     // 0).
-    const std::array<render::Drawer*, 2> uiDrawers{&*screenFade, uiRenderer->get()};
+    const std::array<render::Drawer*, 1> uiDrawers{&*screenFade};
+    // The UI (laid out for the whole window), the buttons and the DS panel cover the whole window: over the game's
+    // fade, and over a movie.
+    render::Drawer* const frameDrawer = dsFrameDrawer ? &*dsFrameDrawer : nullptr;
+    const std::array<render::Drawer*, 3> screenDrawers{frameDrawer, uiRenderer->get(), touchDrawer ? &*touchDrawer : nullptr};
+    const std::span<render::Drawer* const> uiSpan{uiDrawers};
+    const std::span<render::Drawer* const> movieSpan{};
+    // A movie covers the UI but not the panel and the buttons that skip it.
+    const std::array<render::Drawer*, 2> movieScreenDrawers{frameDrawer, touchDrawer ? &*touchDrawer : nullptr};
+    const std::span<render::Drawer* const> movieScreenSpan =
+        touchDrawer ? std::span<render::Drawer* const>{movieScreenDrawers}.subspan(frameDrawer ? 0 : 1)
+                    : std::span<render::Drawer* const>{};
+    const std::span<render::Drawer* const> screenSpan =
+        touchDrawer ? std::span<render::Drawer* const>{screenDrawers}.subspan(frameDrawer ? 0 : 1)
+                    : std::span<render::Drawer* const>{screenDrawers}.subspan(1, 1);
     // A movie covers the game and the UI.
     const bool showingMovie = movies && movies->playing();
     // Antialiasing (graphics_options.hpp) for every scene: the field, the interview, the figures.
@@ -2995,10 +3398,14 @@ int runGame(const Options& requested) {
     const bool drawn = (*renderer)->renderFrame({
         .clearColor = {0.0F, 0.0F, 0.0F, 1.0F},
         .scene = sceneDrawers,
-        .ui = showingMovie ? std::span<render::Drawer* const>{} : uiDrawers,
+        .ui = showingMovie ? movieSpan : uiSpan,
         .overlay = std::ref(drawOverlay),
         .textureScenes = portraitScenes,
         .post = postDrawer,
+        .region = ds.active ? std::optional<rhi::Extent>{rhi::Extent{static_cast<std::uint32_t>(windowPixels.width),
+                                                                    static_cast<std::uint32_t>(ds.gameHeight)}}
+                            : std::nullopt,
+        .screen = showingMovie ? movieScreenSpan : screenSpan,
     });
     phases.mark(FramePhases::Render, platform->nowSeconds());
     if (loadAfterIndicator) {
@@ -3010,6 +3417,11 @@ int runGame(const Options& requested) {
         (*ui)->setSetting(SaveIndicatorShownSetting, false);
         (*ui)->hide(SaveIndicatorDocument);
         startPlaying(start);
+      }
+    }
+    if (fpsLimit > 0) {
+      if (const double wait = frameWaitSeconds(fpsLimit, platform->nowSeconds() - now); wait > 0.0) {
+        std::this_thread::sleep_for(std::chrono::duration<double>(wait));
       }
     }
     if (!drawn || (control && control->idle())) {

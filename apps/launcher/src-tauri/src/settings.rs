@@ -65,6 +65,18 @@ pub struct Settings {
     /// The beta key an older launcher kept in the system keyring was removed (lib.rs,
     /// forget_old_beta_key): done once, by the first launcher with the key built in.
     pub old_beta_key_removed: bool,
+    /// Android: the team's packs the launcher last sent to the game, and for which game build
+    /// (android_content::packs_update_needed).
+    pub packs_applied: Option<crate::android_content::PacksApplied>,
+    /// Android: look for new packs when the app opens, download them and enter the game; with no connection, enter anyway
+    /// (autostart.rs). Off until the player turns it on.
+    pub auto_start: bool,
+    /// Android: download newer packs by itself when the launcher finds them while it is open (autostart::download_on_notice).
+    pub download_on_notice: bool,
+    /// Android: the graphics preset follows the phone ("auto") or the player's choice (graphics_preset.rs).
+    pub graphics_mode: crate::graphics_preset::GraphicsMode,
+    /// Android: what was last written to the game's settings.yaml, and for which GPU and screen.
+    pub graphics_applied: Option<crate::graphics_preset::Applied>,
 }
 
 fn default_api_base() -> String {
@@ -89,13 +101,18 @@ impl Default for Settings {
             repository: DEFAULT_REPOSITORY.into(),
             disc_source: None,
             old_beta_key_removed: false,
+            packs_applied: None,
+            auto_start: false,
+            download_on_notice: true,
+            graphics_mode: crate::graphics_preset::GraphicsMode::Auto,
+            graphics_applied: None,
         }
     }
 }
 
 impl Settings {
     pub fn file() -> Option<PathBuf> {
-        dirs::config_dir().map(|d| d.join("indie-modding-games").join("dwe-launcher").join("settings.json"))
+        config_dir().map(|d| d.join("indie-modding-games").join("dwe-launcher").join("settings.json"))
     }
 
     pub fn load_from(path: &Path) -> Settings {
@@ -146,6 +163,52 @@ impl Settings {
     }
 }
 
+/// The standard folders (the `dirs` crate's). Android has no home folder, so there they are the app's
+/// own private ones (android_files_folder).
+#[cfg(not(target_os = "android"))]
+fn config_dir() -> Option<PathBuf> {
+    dirs::config_dir()
+}
+#[cfg(not(target_os = "android"))]
+fn data_dir() -> Option<PathBuf> {
+    dirs::data_dir()
+}
+#[cfg(not(target_os = "android"))]
+fn data_local_dir() -> Option<PathBuf> {
+    dirs::data_local_dir()
+}
+#[cfg(target_os = "android")]
+fn config_dir() -> Option<PathBuf> {
+    android_files_folder().map(|f| f.join("config"))
+}
+#[cfg(target_os = "android")]
+fn data_dir() -> Option<PathBuf> {
+    android_files_folder().map(|f| f.join("data"))
+}
+#[cfg(target_os = "android")]
+fn data_local_dir() -> Option<PathBuf> {
+    data_dir()
+}
+
+/// The app's private `files` folder on Android (`/data/user/0/<package>/files`, where only this app
+/// reads and writes). The package name is the process's own name (`/proc/self/cmdline`); the
+/// launcher's settings, add-ons and logs live there, protected by Android's per-app sandbox.
+#[cfg(target_os = "android")]
+pub fn android_files_folder() -> Option<PathBuf> {
+    let cmdline = fs::read("/proc/self/cmdline").ok()?;
+    let name = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next()?).into_owned();
+    // A secondary process is "<package>:<name>"; the launcher has only one.
+    let package = name.split(':').next()?.to_string();
+    if package.is_empty() || package.contains('/') {
+        return None;
+    }
+    ["/data/user/0", "/data/data"]
+        .iter()
+        .map(|base| Path::new(base).join(&package))
+        .find(|app| app.is_dir())
+        .map(|app| app.join("files"))
+}
+
 /// The launcher's default data folder. On Linux and macOS it is the game's own
 /// (game_data_folder), so a game started without the launcher finds the same content. On Windows
 /// it is the local application data folder (%LOCALAPPDATA%\indie-modding-games\dwe): the
@@ -153,7 +216,13 @@ impl Settings {
 /// profile. The game still keeps its saves and settings in its own folder there, since the launcher
 /// only moves them when the player picks a folder (launch::command).
 pub fn default_data_folder() -> PathBuf {
-    default_data_folder_for(cfg!(windows), dirs::data_dir(), dirs::data_local_dir())
+    // Android: the launcher and the game are one app, so its data folder is the game's own `files/` (content, packs,
+    // saves and settings.yaml are there already; the launcher's work folders and logs join them).
+    #[cfg(target_os = "android")]
+    if let Some(files) = android_files_folder() {
+        return files;
+    }
+    default_data_folder_for(cfg!(windows), data_dir(), data_local_dir())
 }
 
 pub fn default_data_folder_for(windows: bool, data: Option<PathBuf>, local: Option<PathBuf>) -> PathBuf {
@@ -166,7 +235,7 @@ pub fn default_data_folder_for(windows: bool, data: Option<PathBuf>, local: Opti
 /// (~/.local/share/...), %APPDATA%\indie-modding-games\dwe on Windows and
 /// ~/Library/Application Support/indie-modding-games/dwe on macOS.
 pub fn game_data_folder() -> PathBuf {
-    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("indie-modding-games").join("dwe")
+    data_dir().unwrap_or_else(|| PathBuf::from(".")).join("indie-modding-games").join("dwe")
 }
 
 #[cfg(test)]
@@ -240,6 +309,28 @@ mod tests {
         }
         fs::write(&file, r#"{"update_channel":"testing"}"#).unwrap();
         assert_eq!(Settings::load_from(&file).update_channel, UpdateChannel::Testing);
+    }
+
+    #[test]
+    fn the_android_options_start_cautious_and_survive_a_save() {
+        use crate::graphics_preset::{Applied, GraphicsMode, Preset};
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("settings.json");
+        // A settings file from before them: no automatic start, packs downloaded on notice, graphics follow the phone.
+        fs::write(&file, r#"{"language":"en"}"#).unwrap();
+        let old = Settings::load_from(&file);
+        assert!(!old.auto_start && old.download_on_notice);
+        assert_eq!((old.graphics_mode, old.graphics_applied.clone()), (GraphicsMode::Auto, None));
+        let chosen = Settings {
+            auto_start: true,
+            download_on_notice: false,
+            graphics_mode: GraphicsMode::Light,
+            graphics_applied: Some(Applied { fingerprint: "x".into(), mode: GraphicsMode::Light, preset: Preset::Light }),
+            ..Settings::default()
+        };
+        chosen.save_to(&file).unwrap();
+        assert!(fs::read_to_string(&file).unwrap().contains("\"graphics_mode\": \"light\""));
+        assert_eq!(Settings::load_from(&file), chosen);
     }
 
     #[test]
