@@ -3527,7 +3527,9 @@ runLauncherScreen(platform::Platform& platform, platform::Window& window, rhi::D
                     .eraseOpen = false,
                     .eraseFocus = false,
                     .eraseError = {},
-                    .disc = {}};
+                    .disc = {},
+                    .padTest = {},
+                    .images = {}};
   view.disc.userData = tools.userData;
   view.disc.saves = tools.saves;
   view.disc.logs = tools.logs;
