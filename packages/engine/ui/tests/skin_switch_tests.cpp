@@ -29,6 +29,8 @@
 #include <variant>
 #include <vector>
 
+#include "source_files.hpp"
+
 namespace dwe::ui {
 namespace {
 
@@ -65,27 +67,14 @@ struct Content {
   assets::MemoryFileSystem memory;
   std::unique_ptr<assets::VirtualFileSystem> files;
 
-  Content() {
-    copyPack(DWE_GAME_PACK, "packs/game");
-    copyPack(DWE_SKIN_TEST_PACK, "packs/test_contrast");
+  Content() : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
+    fixture::copyFolder(memory, DWE_SKIN_TEST_PACK, "packs/test_contrast");
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Above the game pack, so the tests' files override its own.
     memory.addFile("packs/tests/pack.yaml",
                    "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
     memory.addFile("packs/mod/pack.yaml",
                    "id: mod\nversion: 0.1.0\nlayer: mods\npriority: 1\napi: \"1.x\"\n");
-  }
-
-  void copyPack(const std::filesystem::path& folder, const std::filesystem::path& into) {
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
-      if (!entry.is_regular_file()) {
-        continue;
-      }
-      std::ifstream stream{entry.path(), std::ios::binary};
-      const std::string bytes{std::istreambuf_iterator<char>{stream},
-                              std::istreambuf_iterator<char>{}};
-      memory.addFile(into / entry.path().lexically_relative(folder), bytes);
-    }
   }
 
   void add(std::string_view path, std::string_view text) {

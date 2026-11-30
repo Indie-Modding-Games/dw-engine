@@ -213,15 +213,28 @@ TEST_CASE("cooperative control and state messages round trip") {
                                               .enemyNpcs = {4},
                                               .species = {"Agumon", "Kunemon", "Gabumon"},
                                               .allies = {2}}});
-  roundTrip(LeadBattle{.peer = 3, .message = BattleAction{.battle = 3, .value = 1}});
-  roundTrip(LeadBattle{.peer = 1, .message = BattleFrame{.battle = 3, .frame = 9}});
+  roundTrip(LeadBattle{
+      .peer = 3,
+      .message = BattleAction{
+          .battle = 3, .kind = BattleActionKind::ThrowItem, .value = 1, .item = "Meat"}});
+  roundTrip(
+      LeadBattle{.peer = 1,
+                 .message = BattleFrame{.battle = 3,
+                                        .frame = 9,
+                                        .menu = {1, 2, 8},
+                                        .fighters = {{.hp = 400, .maxHp = 400}},
+                                        .figures = {{.slot = PartnerFigureSlot}},
+                                        .throws = {{.serial = 1, .thrower = 2, .item = "Meat"}}}});
   CHECK_FALSE(decode(encode(Message{LeadBattle{.peer = 0, .message = BattleAction{}}})));
   // Only a battle message goes in the envelope, whole.
   net::Bytes wrapped{LeadBattleKind, 2};
   const net::Bytes taken = encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 12}});
   wrapped.insert(wrapped.end(), taken.begin(), taken.end());
   CHECK_FALSE(decode(wrapped));
-  net::Bytes cut = encode(Message{LeadBattle{.peer = 2, .message = BattleAction{.battle = 3}}});
+  net::Bytes cut = encode(Message{LeadBattle{
+      .peer = 2,
+      .message = BattleAction{
+          .battle = 3, .kind = BattleActionKind::ThrowItem, .value = 1, .item = "Meat"}}});
   cut.pop_back();
   CHECK_FALSE(decode(cut));
   // «Go to» names a player of the session, the host included.
@@ -411,7 +424,10 @@ TEST_CASE(
   CHECK(host.send(taken));
   CHECK_FALSE(guest.send(taken));
   // A map lead's battle goes both ways through the host.
-  const Message leadBattle{LeadBattle{.peer = 2, .message = BattleAction{.battle = 1, .value = 1}}};
+  const Message leadBattle{LeadBattle{
+      .peer = 2,
+      .message = BattleAction{
+          .battle = 1, .kind = BattleActionKind::ThrowItem, .value = 1, .item = "Meat"}}};
   CHECK(guest.send(leadBattle));
   CHECK(host.send(leadBattle));
   // «Go to» is a guest's ask; the host answers with a correction.

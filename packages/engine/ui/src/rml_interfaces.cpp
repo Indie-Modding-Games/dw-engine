@@ -134,7 +134,9 @@ std::optional<std::vector<std::byte>> FileInterface::read(std::string_view path)
     return std::nullopt;
   }
   trust_->noteRead(path);
-  recorded_[std::string{path}] = fingerprintOf(*bytes);
+  if (recording_) {
+    recorded_[std::string{path}] = fingerprintOf(*bytes);
+  }
   return std::move(*bytes);
 }
 

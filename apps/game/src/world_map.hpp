@@ -16,6 +16,8 @@
 #include <string_view>
 #include <vector>
 
+#include "coop_hud.hpp"
+
 namespace dwe::app {
 
 // The island map (a dwe improvement, docs/modules/apps/game.md «Island map»): the original has
@@ -71,13 +73,11 @@ struct WorldMapLayout {
 [[nodiscard]] std::optional<ui::WorldMapPoint> worldMapMarker(const WorldMapLayout& layout,
                                                               std::optional<std::size_t> here);
 
-// Another player of a co-op game in free roam (#450): its name (else a text key whose "{number}"
-// takes `number`), the map it stands on, whether it fights, its id in the session and whether
-// this player may go to it now («Go to», coopTravelOpen).
+// Another player of a co-op game in free roam (#450): how it is named, the map it stands on,
+// whether it fights, its id in the session and whether this player may go to it now («Go to»,
+// coopTravelOpen).
 struct WorldMapPlayer {
-  std::string name;
-  std::string nameKey;
-  std::int32_t number = 0;
+  CoopPeerLabel label;
   std::string mapId;
   bool fighting = false;
   std::int32_t id = 0;

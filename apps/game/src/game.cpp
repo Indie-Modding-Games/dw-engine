@@ -3348,10 +3348,7 @@ int runGame(const Options& requested) {
           }
         }
         for (const CoopWhere& where : others) {
-          const CoopPeerLabel label = coopLabelOf(where.id);
-          coopOnMap.push_back({.name = label.name,
-                               .nameKey = label.key,
-                               .number = label.number,
+          coopOnMap.push_back({.label = coopLabelOf(where.id),
                                .mapId = where.mapId,
                                .fighting = where.fighting,
                                .id = where.id,

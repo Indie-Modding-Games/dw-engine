@@ -66,7 +66,7 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
   if (!heardAt_ || mapId_.empty() || now - *heardAt_ > Quiet) {
     return std::nullopt;
   }
-  PresentedCoopWorld world{.mapId = mapId_};
+  std::vector<PresentedCoopEntity> entities;
   for (const auto& [id, shown] : players_) {
     if (shown.away) {
       continue;
@@ -75,24 +75,24 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
     if (!player) {
       continue;
     }
-    world.entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Player),
-                              .owner = id,
-                              .role = coop::EntityRole::Player,
-                              .position = {player->x, player->y, player->z},
-                              .yaw = player->yaw,
-                              .motion = player->motion,
-                              .action = shown.action});
+    entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Player),
+                        .owner = id,
+                        .role = coop::EntityRole::Player,
+                        .position = {player->x, player->y, player->z},
+                        .yaw = player->yaw,
+                        .motion = player->motion,
+                        .action = shown.action});
     if (const auto partner = shown.hasPartner ? shown.partner.sample(now) : std::nullopt) {
-      world.entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Partner),
-                                .owner = id,
-                                .role = coop::EntityRole::Partner,
-                                .position = {partner->x, partner->y, partner->z},
-                                .yaw = partner->yaw,
-                                .motion = partner->motion,
-                                .action = shown.partnerAction});
+      entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Partner),
+                          .owner = id,
+                          .role = coop::EntityRole::Partner,
+                          .position = {partner->x, partner->y, partner->z},
+                          .yaw = partner->yaw,
+                          .motion = partner->motion,
+                          .action = shown.partnerAction});
     }
   }
-  return world;
+  return PresentedCoopWorld{.mapId = mapId_, .entities = std::move(entities)};
 }
 
 void CoopMapPlayers::reset() {
