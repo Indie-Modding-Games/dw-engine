@@ -1,11 +1,8 @@
-// The bug report's gesture: Select and Start held together for a second
-// (apps/game/src/report_chord.hpp).
+#include <dwe/input/touch/report_chord/report_chord.hpp>
 
 #include <doctest/doctest.h>
 
-#include "report_chord.hpp"
-
-namespace dwe::app {
+namespace dwe::input::touch {
 namespace {
 
 constexpr double Tick = 1.0 / 60.0;
@@ -20,7 +17,7 @@ struct Run {
   bool startDown = false;
 
   void step(bool selectPressed, bool startPressed, bool enabled = true) {
-    const ReportChord::Step out =
+    const ReportChordStep out =
         chord.tick(enabled, selectPressed, startPressed, selectDown, startDown, Tick);
     select = select || out.select;
     start = start || out.start;
@@ -163,4 +160,4 @@ TEST_CASE("disabled (a keyboard, the title) presses pass straight through") {
   CHECK(run.reports == 0);
 }
 
-} // namespace dwe::app
+} // namespace dwe::input::touch

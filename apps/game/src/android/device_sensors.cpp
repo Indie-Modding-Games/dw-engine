@@ -1,28 +1,11 @@
-#include "ds_layout.hpp"
-
-#include <algorithm>
+#include "device_sensors.hpp"
 
 #ifdef __ANDROID__
 #include <SDL3/SDL_system.h>
 #include <jni.h>
 #endif
 
-namespace dwe::app {
-
-namespace {
-constexpr float MinAngle = 30.0F;
-// The DS format is on while the hinge is at or under this angle, and off (the game fills the
-// window) above it: no animation. (Measured on the user's Pixel Fold: the sensor steps by 5°, the
-// DS pose reads 145° and held as wide as it goes it reads 155°.)
-constexpr float DsMaxAngle = 147.5F;
-// Heights come in steps, so the game's targets are not made again at every pixel of the animation.
-constexpr int Step = 16;
-// A cover screen is not split: the window must be this wide (in pixels) to be a foldable's big
-// screen.
-constexpr int MinWidth = 1400;
-// The hinge strip, as a share of the window's height.
-constexpr float HingeShare = 0.045F;
-} // namespace
+namespace dwe::app::android {
 
 float foldAngle() {
 #ifdef __ANDROID__
@@ -96,31 +79,4 @@ int batteryState() {
 #endif
 }
 
-float dsTarget(int width, int height, float angle) {
-  if (angle < MinAngle || width < MinWidth || height <= width) {
-    return 0.0F;
-  }
-  return angle <= DsMaxAngle ? 1.0F : 0.0F;
-}
-
-DsLayout dsLayout(int width, int height, float progress) {
-  DsLayout layout;
-  if (progress <= 0.0F || width <= 0 || height <= 0) {
-    return layout;
-  }
-  layout.active = true;
-  layout.progress = progress;
-  const int hinge = std::max(8, static_cast<int>(static_cast<float>(height) * HingeShare));
-  const int dsGame = (height - hinge) / 2;
-  const int game =
-      std::min(height, static_cast<int>(static_cast<float>(height) +
-                                        static_cast<float>(dsGame - height) * progress));
-  layout.gameHeight = std::min(height, ((game + Step / 2) / Step) * Step);
-  layout.hingeHeight = static_cast<int>(static_cast<float>(hinge) * progress);
-  layout.hingeTop = layout.gameHeight;
-  layout.panelTop = layout.hingeTop + layout.hingeHeight;
-  layout.panelHeight = std::max(0, height - layout.panelTop);
-  return layout;
-}
-
-} // namespace dwe::app
+} // namespace dwe::app::android
