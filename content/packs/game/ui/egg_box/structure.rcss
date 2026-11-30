@@ -12,9 +12,11 @@
 	display: none;
 }
 
+/* The icon sits on its name's line, inside the row (base.rcss makes an img a block of its own). */
 .egg-icon {
-	width: 48dp;
-	height: 48dp;
+	display: inline-block;
+	width: 36dp;
+	height: 36dp;
 	vertical-align: middle;
 	margin-right: 12dp;
 }

@@ -792,3 +792,55 @@ button:focus .original-look, button.original-look:focus {
 #throw-hint .key {
 	margin-right: 6dp;
 }
+
+/* The carer's level (the poop cleanup) on one line under the panel, so that it covers nothing of the pages (#444). */
+#status-carer {
+	position: absolute;
+	left: 50%;
+	bottom: 8dp;
+	width: 480dp;
+	margin-left: -240dp;
+	padding: 5dp 12dp;
+	border-radius: 8dp;
+	background-color: #1a1f27e0;
+	color: #f2f4f7;
+	font-size: 15dp;
+	z-index: 5;
+}
+
+#status-carer-row {
+	display: flex;
+	align-items: center;
+}
+
+#status-carer-level, #status-carer-score, #status-carer-hint {
+	white-space: nowrap;
+}
+
+#status-carer-score {
+	margin-left: 10dp;
+	color: #c9d3de;
+}
+
+#status-carer-bar {
+	flex: 1;
+	height: 6dp;
+	margin: 0 12dp;
+	border-radius: 3dp;
+	background-color: #3a4352;
+}
+
+#status-carer-fill {
+	height: 6dp;
+	border-radius: 3dp;
+	background-color: #7fd18b;
+}
+
+#status-carer-hint {
+	font-size: 13dp;
+	color: #c9d3de;
+}
+
+#status-carer-key {
+	margin-right: 6dp;
+}
