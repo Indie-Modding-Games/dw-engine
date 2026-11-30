@@ -1,7 +1,5 @@
 #pragma once
 
-#include <dwe/content/picked_image.hpp>
-#include <dwe/content/team_packs.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/platform/process.hpp>
 
