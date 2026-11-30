@@ -1,9 +1,3 @@
-// The add-ons' host (docs/guides/launcher-addons.md): loads each active add-on in sandboxed
-// iframes (sandbox="allow-scripts" only: another origin, no access to this page, its IPC or its
-// storage) and answers the bridge, API v1. Which add-on a message comes from is taken from the
-// iframe it came from, never from the message. Interface calls (ui.*, notify) are answered here,
-// against the add-on's declared slots and permissions; context, storage and net.fetch go to the
-// backend (addon_call), which checks them again. Nothing else is forwarded.
 import { api } from "./api.js";
 import { FAILURE } from "./contract/failure-codes.js";
 import { el, toast } from "./dom.js";
@@ -13,7 +7,6 @@ import * as slots from "./slots.js";
 export const API_VERSION = 1;
 const PROTOCOL = "dweAddons";
 const BRIDGE_FAILED = "addon-failed";
-// Calls answered by the backend (src-tauri/src/addons/bridge.rs).
 const BACKEND_CALLS = new Set(["context", "storage.get", "storage.set", "storage.remove", "storage.keys", "net.fetch"]);
 const MAX_MESSAGES_PER_SECOND = 40;
 const NOTIFY_EVERY_MS = 3000;
@@ -26,15 +19,12 @@ let hooks = null;
 let view = { safe_mode: false, crashed_last_time: false, addons: [] };
 let lastStatus = null;
 
-// hooks: { language(), selectTab(id), changed(), failureText(f), t(key, values) }
 export function initAddons(given) {
   hooks = given;
   window.addEventListener("message", onMessage);
 }
 
 export const addonsView = () => view;
-
-// ---- Loading ---------------------------------------------------------------------------------
 
 function cleanText(value, max) {
   let text = value;
@@ -44,7 +34,6 @@ function cleanText(value, max) {
   return text.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 }
 
-// A file of the add-on's own folder: plain relative names only.
 function safePage(path, extensions) {
   if (typeof path !== "string" || path.length > 200) return null;
   if (!/^[A-Za-z0-9_\-./]+$/.test(path) || path.startsWith("/") || path.split("/").some((p) => p === ".." || p === "." || p === "")) return null;
@@ -103,9 +92,6 @@ function unload(id) {
   addons.delete(id);
 }
 
-// Reads the list from the backend and loads or unloads add-ons to match it. replaced is the id of
-// an add-on that was just installed again: its frames load the new files even when the version
-// did not change.
 export async function reloadAddons(replaced = null) {
   view = await api.addonsList();
   const active = new Map(view.addons.filter((a) => a.active && a.manifest).map((a) => [a.id, a]));
@@ -121,8 +107,6 @@ export async function reloadAddons(replaced = null) {
 export function setView(next) {
   view = next;
 }
-
-// ---- The bridge ------------------------------------------------------------------------------
 
 function reply(target, id, result, error) {
   const message = error ? { [PROTOCOL]: API_VERSION, id, error } : { [PROTOCOL]: API_VERSION, id, result: result ?? null };
@@ -262,8 +246,6 @@ const handlers = {
   },
 };
 
-// The frame a message came from: one of the add-ons' own iframes, or nothing. An iframe that was
-// attached again has a new window: found by looking at every add-on iframe.
 function frameOf(source) {
   if (!source) return null;
   const known = frames.get(source);
@@ -313,7 +295,6 @@ function broadcast(name, data) {
   for (const frame of frames.values()) if (frame.events?.has(name)) send(frame, name, data);
 }
 
-// The launcher's state for add-ons: { running, busy, ready, gameVersion }; sent when it changes.
 export function publishStatus(status) {
   const text = JSON.stringify(status);
   if (text === JSON.stringify(lastStatus)) return;

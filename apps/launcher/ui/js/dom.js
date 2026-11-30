@@ -1,7 +1,3 @@
-// Small DOM helpers shared by the launcher's modules: building elements, keyed lists that keep
-// their nodes (an add-on's iframe must never be moved: moving reloads it), toasts and the
-// question dialog.
-
 export const $ = (id) => document.getElementById(id);
 
 export const cssId = (id) => id.replace(/[^A-Za-z0-9_-]/g, "-");
@@ -44,8 +40,6 @@ export function announce(text) {
   $("live").textContent = text;
 }
 
-// Keeps exactly one child of container per key, in the given order. Existing children stay where
-// they are (and keep their state); new ones come from make(key). Returns key -> node.
 export function reconcile(container, keys, make) {
   const existing = new Map([...container.children].map((child) => [child.dataset.key, child]));
   for (const [key, node] of existing) if (!keys.includes(key)) node.remove();
@@ -78,7 +72,6 @@ function raise(region) {
   }
 }
 
-// A short notice in the corner: { title, text, kind: "info" | "success" | "warning" }.
 export function toast({ title = "", text, kind = "info" }) {
   const region = $("toasts");
   if (!region) return;
@@ -97,9 +90,6 @@ export function toast({ title = "", text, kind = "info" }) {
   }, 5000);
 }
 
-// The question dialog: resolves true when the player confirms. body is a node (built by the
-// caller from text only). The cancel button has the focus first: nothing is accepted by Enter
-// alone.
 export function ask({ title, body, ok, cancel, danger = false }) {
   const dialog = $("askDialog");
   $("askTitle").textContent = title;

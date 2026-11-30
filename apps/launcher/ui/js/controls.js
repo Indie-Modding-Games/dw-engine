@@ -25,7 +25,7 @@ export function switchRow(id, label, hint, checked, onchange, disabled = false) 
   return labeledRow(id, label, hint, input);
 }
 
-export const chip = (kind, text) => el("span", { class: `chip ${kind}`, text });
+export const chip = (kind, text) => el("span", { class: kind ? `chip ${kind}` : "chip", text });
 
 export const pathLine = (path, badge = null) => el("p", { class: "path" }, el("span", { text: path }), badge);
 

@@ -50,7 +50,8 @@ element and the focus ring.
     never changed. The texts are one module per language in `ui/js/i18n/` (`en.js` is the reference: the
     others have the same keys and `{placeholders}`); a key a language lacks shows in English, and
     `node apps/launcher/tools/i18n_check.mjs [code]` (run by CI) fails on missing keys, extra keys or changed
-    placeholders. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
+    placeholders. Russian follows `docs/guides/ru-glossary.md` and puts counts after a colon («Карт: {count}»), since the
+    launcher has no plural forms. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
     native names) and in `src-tauri/src/settings.rs`.
   - **Updates:** the channel, check on open, check now, automatic updates, the installed
     versions and going back to the previous one.
@@ -74,7 +75,7 @@ no setting of its own). All colours are tokens in `:root` (`ui/styles.css`, firs
 rule serves both themes. Text meets WCAG AA (4.5:1) on both backgrounds; the light accent is `#0b6e55`. Add-ons' pages are
 their own documents and keep their own colours (the frames only declare `color-scheme`).
 
-**Input.** `ui/js/input.js` follows the last device used (`<html data-input="touch|pointer|pad">`): the focus ring and the
+**Input.** `ui/js/input/` follows the last device used (`<html data-input="touch|pointer|pad">`): the focus ring and the
 footer's hints (A, B, LB RB, Y, X) show for a controller or the keyboard, and the «Controller connected» pill appears while a
 gamepad is present. With the Gamepad API (standard mapping) the D-pad and left stick move the focus to the nearest control in
 that direction inside the open dialog or menu (and scroll a list when nothing is further), A presses, B goes back (closes the
@@ -670,7 +671,7 @@ The interface is organized into four named slots (`ui/js/slots.js`): `sidebar` (
 pages that take the center: today, the add-ons'), `news` (the cards of the news panel) and `settings` (the settings sections). The launcher's pieces
 register there just as an add-on will. The privileged commands (disc, downloads, extraction,
 starting programs) are only in `ui/js/api.js` and in the Rust commands (`src-tauri/src/commands.rs`); what a
-piece receives to paint itself (`context()`) carries neither the beta key nor the disc path.
+piece receives to paint itself (`slotContext()`) carries neither the beta key nor the disc path.
 
 ## Add-ons
 
@@ -730,7 +731,7 @@ The launcher is one program for every platform. The official features (updates, 
 disc, add-ons, language, computer requirements, bug reports) exist everywhere and each platform does them in its own way; only
 what exists solely for a computer is absent on Android. Where the ways differ there is **one table**,
 `capabilities_for(platform)` in `src-tauri/src/capabilities.rs` (tested for Windows, Linux, macOS and Android), which `status`
-sends as `status.capabilities`. The page asks `can(name)` (`ui/js/capabilities.js`) instead of asking which platform it runs on;
+sends as `status.capabilities`. The page asks `can(name)` (`ui/js/platform/capabilities.js`) instead of asking which platform it runs on;
 `isAndroid()` stays only for sections that exist only on a phone (Graphics quality, Automatic start, Bug reports, the first-run
 and About texts). Windows, Linux and macOS share one row: they differ in how a thing is done, not in whether it is offered.
 
@@ -790,7 +791,7 @@ step; `doctor` checks the tools. Differences from the desktop:
 The game writes its bug reports (F12, or Select + Start held for one second) into the game's user data folder, which on
 Android is the app's `files/`: `files/reports/<YYYYMMDD-HHMMSS>-<map>/` (the saves are in `files/saves`; same folder as the
 launcher's data, `DWE_ANDROID_FILES`). A player cannot reach that folder, so Settings › General has a **Bug reports** card
-(Android only, `fillBugReports` in `ui/js/app.js`): it says how many reports exist and the newest one's date and size, what a
+(Android only, `ui/js/settings/sections/bug-reports.js`): it says how many reports exist and the newest one's date and size, what a
 report holds (a save of the game at that moment, a screenshot, the end of the log and the route; nothing is sent by itself), and
 a **Share the latest report** button (48 px target; disabled while there is no report, while it prepares and while the game
 runs). With no report it says "No reports yet. In a game, hold Select + Start for one second."; a failure shows under the
@@ -894,7 +895,7 @@ one of those happens. The merge keeps every other line of the file (`merge_setti
 `settings.json`. Settings › General › Graphics quality changes the mode (`set_graphics_mode`); "Back to automatic" returns to
 the phone's choice and writes it at once.
 
-**Automatic start** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart.js`; Settings › Updates ›
+**Automatic start** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart/`; Settings › Updates ›
 "Automatic start", off until the player turns it on, as `UserSettings::launcherAutoStart` of the game's earlier launcher, which
 the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `launcher_download_on_notice`). When the app opens:
 
@@ -933,3 +934,34 @@ screen, a tablet), so those presets stay provisional; the Cancel button on a rea
 tapped); a search that really takes time; a real pack download (`no-android-pack` today); the return from the game
 (`openedByGame`) beyond the log line `launcher intent flags 0x10000000` of a plain launch; light theme and controller focus on
 the device.
+
+## Page modules
+
+The page (`apps/launcher/ui/`) is plain ES modules with no bundler, one folder per feature. Each folder keeps its constants in
+`constants.js`, apart from state and logic. `ui/js/app.js` is only the entry: it registers the built-in slot items, mounts the
+slots, wires the controls, starts the input and the backend listeners, then runs `boot-sequence.js` (status, requirements,
+automatic start, add-ons, loose content, then the update and pack checks).
+
+| Folder or file | What it holds |
+|---|---|
+| `contract/` | The names shared with the Rust side: `FAILURE` (every code of `failure.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` and `CAPABILITY`. One entry per line, so a new backend code is a one-line diff. |
+| `platform/` | `can(name)` over `status.capabilities`, `isAndroid()`, and the facade helpers `byCapability(cap, {on, off})`, `byDevice({android, other})` and `ifCan(cap, build)`. Code that differs per platform picks a table entry instead of branching (for example `ROLLBACK` in `rollback/`, `LOGS` in `logs/`, `UPDATES` in Settings). |
+| `state/` | The page's single `state` object and the selectors that read it (`isBusy`, `isReady`, `discNeeded`, `slotContext`...). `slotContext()` is the public copy a slot item paints from: never the disc path or anything secret. |
+| `rules.js` | `firstMatch(rules, ...args)`: the chain of responsibility behind every rule table (`{when, build}` or `{when, run}`, first match wins, `always` closes the chain). |
+| `redraw.js` | `redraw()`, a mediator so features can ask for a full redraw without importing the views. |
+| `controls.js`, `dom.js` | Shared building blocks (`button`, `row`, `chip`, `switchRow`, `labeledRow`, `statusLine`, `pathLine`; `el`, `add`, `reconcile`, `toast`, `ask`, `topDialog`). `reconcile` keeps one child per key and never moves an existing one, so an add-on's iframe is not reloaded. |
+| `messages/` | The message dialog and the failure tables: `onCode(code, run)`, `otherwise(run)`, `handleFailure(rules, failure)` and `showFailureUnless(...codes)`. |
+| `status/` | `refresh()` and `settingCall()`, which saves a setting and redraws. |
+| `tasks/` | Disc install and re-read, loose content conversion, `play` and `runTask` with its failure table. |
+| `updates/`, `packs/`, `reports/`, `rollback/`, `logs/` | One feature each; the last-check line and the packs line are rule tables. |
+| `requirements/` | The system check, the GPU texts, the driver buttons, the advice block (overlays, fixes) and `REQUIREMENT_NOTICES`, the requirement part of the home notice chain. |
+| `game-exit/` | `exitText(exit)`: a rule table for the message after the game ends (advice, next step, graphics start, device lost, Windows hang, crash code). |
+| `autostart/` | Android's automatic start: the overlay, the run and the remembered flag. The flag's storage key is defined once, as `data-storage-key` on `#autostart` in `index.html`; `boot.js` reads it before the modules load so the overlay shows on the first frame. |
+| `input/` | `mode.js` (touch, pointer or pad, mirrored on `<html data-input>`), `keyboard.js`, `spatial-nav.js` (nearest control in a direction: forward distance plus 3x the sideways one, at least 2 px ahead; scrolls 140 px when nothing is further), `gamepad.js` (polling with a 0.55 dead zone, first repeat 380 ms, then 130 ms), `pad-actions.js` (the `PRESS` table: A, B, LB/RB, Y, X and the directions), `touch-hold.js` (a 500 ms hold shows an icon's label for 2.2 s) and `hints.js`. |
+| `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, the disc) and `render-all.js`. |
+| `settings/sections/` | One file per Settings card (`{id, tab, order, title, fill, available?}`); `index.js` registers them in order. `settings.js` owns the dialog, the tab list and its keys. |
+| `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on manager, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
+
+The notice above the main button, the main button, the pills, the task texts, the drop targets and the exit message are
+tables walked by `firstMatch`, so a new case is one entry. Release notes are rendered as DOM (`notes.js`), never parsed as
+HTML. The add-on frames are posted to with target `"*"` because their origin is opaque; nothing secret is ever sent.

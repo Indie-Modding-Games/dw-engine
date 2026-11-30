@@ -49,7 +49,8 @@ activo y el anillo de foco.
     cambia nunca. Los textos son un módulo por idioma en `ui/js/i18n/` (`en.js` es la referencia: los demás
     tienen las mismas claves y `{marcadores}`); una clave que le falte a un idioma sale en inglés, y
     `node apps/launcher/tools/i18n_check.mjs [código]` (lo corre CI) falla con claves que faltan, claves de más o
-    marcadores cambiados. Los códigos están en dos listas que deben coincidir: `LANGUAGES` en `ui/js/i18n.js`
+    marcadores cambiados. El ruso sigue `docs/guides/ru-glossary.md` y pone las cantidades tras dos puntos («Карт: {count}»),
+    porque el lanzador no tiene formas de plural. Los códigos están en dos listas que deben coincidir: `LANGUAGES` en `ui/js/i18n.js`
     (con los nombres nativos) y en `src-tauri/src/settings.rs`.
   - **Actualizaciones:** el canal, buscar al abrir, buscar ahora, las actualizaciones automáticas, las versiones
     instaladas y volver a la anterior.
@@ -73,7 +74,7 @@ ajuste propio). Todos los colores son tokens en `:root` (`ui/styles.css`, primer
 sola regla sirve a ambos temas. El texto cumple WCAG AA (4,5:1) en los dos fondos; el acento claro es `#0b6e55`. Las páginas
 de los complementos son documentos propios y conservan sus colores (los marcos solo declaran `color-scheme`).
 
-**Entrada.** `ui/js/input.js` sigue el último dispositivo usado (`<html data-input="touch|pointer|pad">`): el anillo de foco y
+**Entrada.** `ui/js/input/` sigue el último dispositivo usado (`<html data-input="touch|pointer|pad">`): el anillo de foco y
 las ayudas del pie (A, B, LB RB, Y, X) se ven con mando o teclado, y la píldora «Mando conectado» aparece mientras hay un
 mando. Con la API Gamepad (mapa estándar) la cruceta y el stick izquierdo mueven el foco al control más cercano en esa dirección
 dentro del diálogo o menú abierto (y desplazan una lista si no hay nada más allá), A pulsa, B vuelve (cierra el diálogo o el
@@ -677,7 +678,7 @@ La interfaz se organiza en cuatro ranuras con nombre (`ui/js/slots.js`): `sideba
 páginas que ocupan el centro: hoy, las de los complementos), `news` (las tarjetas del panel de novedades) y `settings` (las secciones de ajustes). Las piezas del lanzador se
 registran ahí igual que lo hará un complemento. Las órdenes con privilegios (disco, descargas, extracción,
 arrancar programas) están solo en `ui/js/api.js` y en los comandos de Rust (`src-tauri/src/commands.rs`); lo que una
-pieza recibe para pintarse (`context()`) no lleva ni la clave de la beta ni la ruta del disco.
+pieza recibe para pintarse (`slotContext()`) no lleva ni la clave de la beta ni la ruta del disco.
 
 ## Complementos
 
@@ -736,7 +737,7 @@ El launcher es un solo programa para todas las plataformas. Las funciones oficia
 comprobar ahora, volver atrás, registros, disco, complementos, idioma, requisitos del equipo, reportes de bug) existen en todas y
 cada plataforma las hace a su manera; en Android solo falta lo que existe únicamente para un ordenador. Donde las maneras difieren
 hay **una sola tabla**, `capabilities_for(platform)` en `src-tauri/src/capabilities.rs` (probada para Windows, Linux, macOS y
-Android), que `status` envía como `status.capabilities`. La página pregunta `can(nombre)` (`ui/js/capabilities.js`) en lugar de
+Android), que `status` envía como `status.capabilities`. La página pregunta `can(nombre)` (`ui/js/platform/capabilities.js`) en lugar de
 preguntar en qué plataforma corre; `isAndroid()` queda solo para las secciones que existen únicamente en un móvil (Calidad
 gráfica, Inicio automático, Reportes de bug, los textos de primer uso y de «Acerca de»). Windows, Linux y macOS comparten una
 fila: se diferencian en cómo se hace algo, no en si se ofrece.
@@ -797,7 +798,7 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
 El juego escribe sus reportes de bug (F12, o Select + Start mantenidos un segundo) en la carpeta de datos del usuario del
 juego, que en Android es `files/` de la app: `files/reports/<AAAAMMDD-HHMMSS>-<mapa>/` (las partidas están en `files/saves`;
 es la misma carpeta que la de datos del launcher, `DWE_ANDROID_FILES`). El jugador no puede llegar a esa carpeta, así que
-Ajustes › General tiene una tarjeta **Reportes de bug** (solo Android, `fillBugReports` en `ui/js/app.js`): dice cuántos
+Ajustes › General tiene una tarjeta **Reportes de bug** (solo Android, `ui/js/settings/sections/bug-reports.js`): dice cuántos
 reportes hay y la fecha y el tamaño del más reciente, qué contiene un reporte (una partida guardada de ese momento, una
 captura, el final del log y la ruta; no se envía nada por sí solo) y un botón **Compartir el último reporte** (objetivo de
 48 px; desactivado si no hay reportes, mientras se prepara y mientras corre el juego). Sin reportes dice «Aún no hay informes.
@@ -905,7 +906,7 @@ La elección (`graphics_mode`: `auto`, `high`, `balanced`, `light`) y lo último
 `settings.json` del lanzador. Ajustes › General › Calidad gráfica cambia el modo (`set_graphics_mode`); «Volver a automático»
 vuelve a la elección del móvil y la escribe al momento.
 
-**Inicio automático** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart.js`; Ajustes › Actualizaciones ›
+**Inicio automático** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart/`; Ajustes › Actualizaciones ›
 «Inicio automático», apagado hasta que el jugador lo enciende, como `UserSettings::launcherAutoStart` del lanzador anterior del
 juego, que el lanzador también escribe en `settings.yaml` como `launcher_auto_start`, con `launcher_download_on_notice`). Al
 abrir la app:
@@ -946,3 +947,36 @@ lanzador registró `automatic start: no answer (network: ...), entering the game
 siguen siendo provisionales; el botón Cancelar en un móvil real (la búsqueda fallida termina antes de poder pulsarlo); una búsqueda
 que tarde de verdad; una descarga real de paquetes (hoy `no-android-pack`); el regreso desde el juego (`openedByGame`) más allá de la
 línea `launcher intent flags 0x10000000` de un arranque normal; tema claro y foco con mando en el móvil.
+
+## Módulos de la página
+
+La página (`apps/launcher/ui/`) son módulos ES sin empaquetador, una carpeta por funcionalidad. Cada carpeta guarda sus
+constantes en `constants.js`, aparte del estado y la lógica. `ui/js/app.js` es solo la entrada: registra los elementos de ranura
+propios, monta las ranuras, conecta los controles, arranca la entrada y los oyentes del backend, y luego ejecuta
+`boot-sequence.js` (estado, requisitos, inicio automático, complementos, contenido suelto y, al final, las comprobaciones de
+actualizaciones y paquetes).
+
+| Carpeta o archivo | Qué contiene |
+|---|---|
+| `contract/` | Los nombres compartidos con Rust: `FAILURE` (cada código de `failure.rs`), `EVENT`, `TASK`, `TASK_STEP`, `AUTOSTART_STEP`, `GRAPHICS_MODE` y `CAPABILITY`. Una entrada por línea, así un código nuevo del backend es un diff de una línea. |
+| `platform/` | `can(nombre)` sobre `status.capabilities`, `isAndroid()` y las fachadas `byCapability(cap, {on, off})`, `byDevice({android, other})` e `ifCan(cap, build)`. Lo que cambia por plataforma elige una entrada de tabla en vez de ramificar (por ejemplo `ROLLBACK` en `rollback/`, `LOGS` en `logs/`, `UPDATES` en Ajustes). |
+| `state/` | El único objeto `state` de la página y los selectores que lo leen (`isBusy`, `isReady`, `discNeeded`, `slotContext`...). `slotContext()` es la copia pública con la que se pinta un elemento de ranura: nunca la ruta del disco ni nada secreto. |
+| `rules.js` | `firstMatch(reglas, ...args)`: la cadena de responsabilidad detrás de cada tabla de reglas (`{when, build}` o `{when, run}`, gana la primera, `always` cierra la cadena). |
+| `redraw.js` | `redraw()`, un mediador para que una funcionalidad pida redibujar todo sin importar las vistas. |
+| `controls.js`, `dom.js` | Piezas compartidas (`button`, `row`, `chip`, `switchRow`, `labeledRow`, `statusLine`, `pathLine`; `el`, `add`, `reconcile`, `toast`, `ask`, `topDialog`). `reconcile` mantiene un hijo por clave y nunca mueve uno existente, así el iframe de un complemento no se recarga. |
+| `messages/` | El diálogo de mensajes y las tablas de fallos: `onCode(código, run)`, `otherwise(run)`, `handleFailure(reglas, fallo)` y `showFailureUnless(...códigos)`. |
+| `status/` | `refresh()` y `settingCall()`, que guarda un ajuste y redibuja. |
+| `tasks/` | Instalar y releer el disco, convertir contenido suelto, `play` y `runTask` con su tabla de fallos. |
+| `updates/`, `packs/`, `reports/`, `rollback/`, `logs/` | Una funcionalidad cada uno; la línea de la última comprobación y la de paquetes son tablas de reglas. |
+| `requirements/` | La comprobación del sistema, los textos de la GPU, los botones de controladores, el bloque de consejos (superposiciones, arreglos) y `REQUIREMENT_NOTICES`, la parte de requisitos de la cadena de avisos de Inicio. |
+| `game-exit/` | `exitText(salida)`: tabla de reglas del mensaje al terminar el juego (consejos, siguiente paso, arranque gráfico, dispositivo perdido, cuelgue de Windows, código de fallo). |
+| `autostart/` | El inicio automático de Android: la pantalla, la ejecución y la marca recordada. La clave de almacenamiento se define una vez, como `data-storage-key` en `#autostart` de `index.html`; `boot.js` la lee antes de cargar los módulos para que la pantalla salga en el primer fotograma. |
+| `input/` | `mode.js` (táctil, puntero o mando, reflejado en `<html data-input>`), `keyboard.js`, `spatial-nav.js` (el control más cercano en una dirección: distancia hacia delante más 3 veces la lateral, al menos 2 px por delante; desplaza 140 px si no hay nada más allá), `gamepad.js` (sondeo con zona muerta 0,55, primera repetición a 380 ms y luego cada 130 ms), `pad-actions.js` (la tabla `PRESS`: A, B, LB/RB, Y, X y las direcciones), `touch-hold.js` (mantener 500 ms muestra el nombre de un icono durante 2,2 s) y `hints.js`. |
+| `views/` | `home/` (cadena de avisos, tabla del botón principal, barra de acciones, píldoras, zona de soltar), `popups/` (un registro: menú Configurar, ventana de complementos, panel de novedades; un clic fuera o Esc los cierra), `news/`, la barra lateral, las páginas de juegos y de complementos, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (tabla de destinos al soltar: Ajustes › Complementos, Imágenes, el disco) y `render-all.js`. |
+| `settings/sections/` | Un archivo por tarjeta de Ajustes (`{id, tab, order, title, fill, available?}`); `index.js` las registra en orden. `settings.js` lleva el diálogo, la lista de pestañas y sus teclas. |
+| `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | Las llamadas privilegiadas, el anfitrión y el puente de complementos, el gestor de complementos, la vista Imágenes, las ranuras y los textos. Un elemento de ranura es `{id, order, label?(), render(contenedor, contexto), disabled?}`: la barra lateral usa `label()` e `icon()`, una pestaña o una sección de Ajustes rellena su panel y una novedad rellena una tarjeta (devolver `false` la oculta). |
+
+El aviso sobre el botón principal, el botón principal, las píldoras, los textos de tareas, los destinos al soltar y el mensaje
+de salida son tablas que recorre `firstMatch`, así un caso nuevo es una entrada. Las notas de versión se pintan como DOM
+(`notes.js`), nunca se interpretan como HTML. A los marcos de complementos se les envía con destino `"*"` porque su origen es
+opaco; nunca se envía nada secreto.

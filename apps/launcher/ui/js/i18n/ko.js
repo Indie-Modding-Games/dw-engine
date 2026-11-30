@@ -1,4 +1,3 @@
-// The launcher's texts in Korean. The keys are the same as en.js, the reference.
 export default {
   nav: { label: "탐색", home: "홈", games: "게임", images: "이미지", addons: "애드온", settings: "설정", about: "정보", addonsGroup: "설치된 애드온" },
   heroEyebrow: "dwe · 런처",

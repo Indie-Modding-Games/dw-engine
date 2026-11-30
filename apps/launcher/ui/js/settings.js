@@ -1,8 +1,3 @@
-// The settings view: a dialog with a vertical list of tabs (General, Updates, Disc,
-// Add-ons, Advanced) and one panel per tab. Each panel shows the "settings" slot items whose tab
-// is its own, in order, as cards. Panels and cards are kept (only their contents are drawn again),
-// so an add-on's settings iframe is never reloaded by a redraw. Keyboard: arrows, Home and End in
-// the list; Ctrl+Tab and Ctrl+Shift+Tab (or Ctrl+PageDown/PageUp) anywhere in the dialog.
 import { $, add, cssId, el, icon, reconcile } from "./dom.js";
 import { t } from "./i18n.js";
 import * as slots from "./slots.js";
