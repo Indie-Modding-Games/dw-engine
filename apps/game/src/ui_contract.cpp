@@ -285,8 +285,10 @@ constexpr auto Contract =
               Text, "How the partner meets the requirements of an evolution."),
         entry(PauseMenu, Setting, "evoreq.req.<id>",
               Text, "A species' evolution requirements, as ranges."),
-        entry(PauseMenu, Command, "open_partner_menu",
-              Text, "Opens the partner's menu on a page: items or status."),
+        entry(
+            PauseMenu, Command, "open_partner_menu", Text,
+            "Opens the partner's menu on a page: items or status; shortcut:items or "
+            "shortcut:status leaves to the field on Cancel."),
         entry(PauseMenu, Report, "pause_menu.portrait", Boolean,
               "Whether the game draws the player in 3D over its page (an improvement)."),
         entry(PauseMenu, Report, "pause_menu.medal", Number,
@@ -772,8 +774,10 @@ constexpr auto Contract =
         // packages/screens: partner_status_view.hpp, bag_view.hpp).
         entry(PartnerMenu, Setting, "partner_menu.start_page",
               Text, "The page the menu opens on: items or status."),
-        entry(PartnerMenu, Setting, "partner_menu.context",
-              Text, "battle for the player's bag in a battle; empty in the field."),
+        entry(
+            PartnerMenu, Setting, "partner_menu.context", Text,
+            "battle for the player's bag in a battle; shortcut when opened from a shortcut "
+            "(Cancel goes back to the field); empty in the field."),
         entry(PartnerMenu, Setting, "partner_menu.extra_presses", Number,
               "The presses of the extra button while the menu is open."),
         entry(PartnerMenu, Setting, "partner.revision", Number,

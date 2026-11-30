@@ -118,7 +118,7 @@ button {
 	text-align: center;
 	font-size: 44dp;
 	color: #ffe45c;
-	text-shadow: 2dp 2dp #000;
+	font-effect: shadow(2dp 2dp #000);
 }
 
 /* The partner page's lifetime when little is left (the evolution_timer_info option). */
