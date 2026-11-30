@@ -189,6 +189,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            apps/launcher/src-tauri/gen/android/**/*.gradle*
+            apps/launcher/src-tauri/gen/android/**/gradle-wrapper.properties
 
       - name: Android SDK and NDK
         run: |
