@@ -53,4 +53,4 @@ slots.original.in_use: "このスロットにはすでに冒険があります�
 saving: "セーブ中"
 loading: "ロード中"
 autosave_no_slot: "オートセーブできませんでした: どのスロットにも別の冒険があります。メニューからセーブしてください。"
-launcher_confirm: "ゲームをセーブしてランチャーに戻りますか？"
+launcher_confirm: "ゲームをセーブして、ランチャーにもどりますか？"

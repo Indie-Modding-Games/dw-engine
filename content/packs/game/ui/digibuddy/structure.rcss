@@ -76,6 +76,8 @@ body {
 	flex: none;
 	margin-top: 2%;
 	text-align: center;
+	/* Long names (Portuguese, Russian) keep inside their cell. */
+	font-size: 19dp;
 }
 
 .touch-icon-accept { decorator: image(/ui/touch/icon_accept.png contain center center); }

@@ -50,12 +50,15 @@ namespace {
 
 constexpr std::string_view ContextName = "dwe";
 
-// The window the UI is designed at: 1280 x 720, where one dp is one pixel (the skins place the
-// original's 4:3 picture in the middle of that width). The width bound keeps narrower windows (a
-// phone held upright, 4:3) from cutting the menus: they scale to the width and have more rows,
-// which the backgrounds fill.
+// The window the UI is designed at: 960 x 720, where one dp is one pixel (the original's 4:3
+// picture fills that width). A window narrower than 4:3 (a phone held upright) would cut the menus
+// at that width: below 4:3 the design widens, smoothly, up to 1280 dp at 1:1 and narrower, so the
+// menus scale to the width and have more rows, which the backgrounds fill. 4:3 and wider keep
+// the 960 x 720 design.
 constexpr float DesignHeight = 720.0F;
-constexpr float DesignWidth = 1280.0F;
+constexpr float DesignWidth = 960.0F;
+constexpr float NarrowestDesignWidth = 1280.0F;
+constexpr float FullDesignAspect = DesignWidth / DesignHeight;
 constexpr float MinDpRatio = 0.5F;
 constexpr float MaxDpRatio = 8.0F;
 
@@ -84,9 +87,14 @@ std::string_view textOf(std::span<const std::byte> bytes) {
 }
 
 float dpRatioFor(int width, int height, float scale) {
+  const float aspect = static_cast<float>(width) / static_cast<float>(std::max(height, 1));
+  // 1 from 4:3 up; down to DesignWidth / NarrowestDesignWidth at 1:1 and narrower.
+  const float narrow = DesignWidth / NarrowestDesignWidth;
+  const float fullness = std::clamp(
+      narrow + (aspect - 1.0F) * (1.0F - narrow) / (FullDesignAspect - 1.0F), narrow, 1.0F);
   const float fit =
       std::min(static_cast<float>(height) / DesignHeight, static_cast<float>(width) / DesignWidth);
-  return std::clamp(fit, MinDpRatio, MaxDpRatio) * scale;
+  return std::clamp(fit * fullness, MinDpRatio, MaxDpRatio) * scale;
 }
 
 // The player's scale option within the range Ui::setScale documents, or nothing for a value that is

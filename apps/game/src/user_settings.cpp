@@ -317,6 +317,12 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
         settings.*number = reader.integer<int>(*value);
       }
     }
+    if (const core::YamlNode* channel = tree->find(LauncherChannelKey)) {
+      settings.launcherChannel = reader.text(*channel);
+    }
+    if (const core::YamlNode* seen = tree->find(LauncherSeenVersionKey)) {
+      settings.launcherSeenVersion = reader.text(*seen);
+    }
     if (const core::YamlNode* name = tree->find(OnlineNameKey)) {
       settings.onlineName = reader.text(*name);
     }

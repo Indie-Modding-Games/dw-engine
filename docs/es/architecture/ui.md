@@ -196,7 +196,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
 ## Escala
 
 El contexto mide la ventana en píxeles. Las medidas de RCSS van en `dp`; un dp es un píxel a 720 líneas, y la
-proporción es `min(alto/720, ancho/960)` (entre 0,5 y 8) por la escala que elige el jugador (`setScale`), que se
+proporción es `min(alto/720, ancho/960)` (entre 0,5 y 8; una ventana más estrecha que 4:3, un móvil en vertical, la reduce de forma gradual hasta tres cuartos a 1:1 o más estrecha, así los menús conservan sus filas) por la escala que elige el jugador (`setScale`), que se
 limita a `[Ui::MinScale, Ui::MaxScale]` = [0,5, 3]; un valor que no es un número se ignora. En una pantalla de alta
 densidad la ventana tiene más píxeles y la proporción crece con ellos: el HUD y los menús ocupan lo mismo.
 
