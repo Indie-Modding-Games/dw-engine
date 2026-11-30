@@ -190,7 +190,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
 ## Scale
 
 The context measures the window in pixels. RCSS measures are in `dp`; a dp is one pixel at 720 lines, and the
-ratio is `min(height/720, width/960)` (between 0.5 and 8) times the scale the player chooses (`setScale`), which is
+ratio is `min(height/720, width/960)` (between 0.5 and 8; a window narrower than 4:3, a phone held upright, shrinks it smoothly down to three quarters at 1:1 and narrower, so the menus keep their rows) times the scale the player chooses (`setScale`), which is
 limited to `[Ui::MinScale, Ui::MaxScale]` = [0.5, 3]; a value that is not a number is ignored. On a high-density
 screen the window has more pixels and the ratio grows with them: the HUD and menus take up the same space.
 

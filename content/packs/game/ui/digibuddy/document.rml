@@ -3,19 +3,20 @@
 	<title>DigiBuddy</title>
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<link type="text/rcss" href="structure.rcss"/>
+	<script src="../common/fit_text.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
 	<div id="console">
 		<div id="date"></div>
-		<button id="entry-partner" class="cell" onclick="ui.send('open_partner_menu', 'shortcut:status')"><div class="icon icon-partner menu-digimon"></div><div class="label" text-key="digibuddy.partner"></div></button>
-		<button id="entry-bag" class="cell" onclick="ui.send('open_partner_menu', 'shortcut:items')"><div class="icon icon-bag menu-item"></div><div class="label" text-key="digibuddy.bag"></div></button>
-		<button id="entry-city" class="cell soon"><div class="icon icon-city"></div><div class="label"><span text-key="digibuddy.city"></span></div></button>
-		<button id="entry-praise" class="cell" onclick="ui.send('praise')"><div class="icon icon-praise menu-praise"></div><div class="label" text-key="pause_menu.praise"></div></button>
-		<button id="entry-scold" class="cell" onclick="ui.send('scold')"><div class="icon icon-scold menu-scold"></div><div class="label" text-key="pause_menu.scold"></div></button>
-		<button id="entry-sleep" class="cell" onclick="ui.send('sleep')"><div class="icon icon-sleep menu-sleep"></div><div class="label" text-key="pause_menu.sleep"></div></button>
-		<button id="entry-evolution" class="cell soon"><div class="icon icon-evolution"></div><div class="label"><span text-key="digibuddy.evolution"></span></div></button>
-		<button id="entry-guides" class="cell" onclick="ui.show('ds_settings', true)"><div class="icon icon-settings"></div><div class="label" text-key="digibuddy.settings"></div></button>
+		<button id="entry-partner" class="cell" onclick="ui.send('open_partner_menu', 'shortcut:status')"><div class="icon icon-partner menu-digimon"></div><div id="entry-partner-label" class="label" text-key="digibuddy.partner"></div></button>
+		<button id="entry-bag" class="cell" onclick="ui.send('open_partner_menu', 'shortcut:items')"><div class="icon icon-bag menu-item"></div><div id="entry-bag-label" class="label" text-key="digibuddy.bag"></div></button>
+		<button id="entry-city" class="cell soon"><div class="icon icon-city"></div><div id="entry-city-label" class="label"><span text-key="digibuddy.city"></span></div></button>
+		<button id="entry-praise" class="cell" onclick="ui.send('praise')"><div class="icon icon-praise menu-praise"></div><div id="entry-praise-label" class="label" text-key="pause_menu.praise"></div></button>
+		<button id="entry-scold" class="cell" onclick="ui.send('scold')"><div class="icon icon-scold menu-scold"></div><div id="entry-scold-label" class="label" text-key="pause_menu.scold"></div></button>
+		<button id="entry-sleep" class="cell" onclick="ui.send('sleep')"><div class="icon icon-sleep menu-sleep"></div><div id="entry-sleep-label" class="label" text-key="pause_menu.sleep"></div></button>
+		<button id="entry-evolution" class="cell soon"><div class="icon icon-evolution"></div><div id="entry-evolution-label" class="label"><span text-key="digibuddy.evolution"></span></div></button>
+		<button id="entry-guides" class="cell" onclick="ui.show('ds_settings', true)"><div class="icon icon-settings"></div><div id="entry-guides-label" class="label" text-key="digibuddy.settings"></div></button>
 	</div>
 </body>
 </rml>
