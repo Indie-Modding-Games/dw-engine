@@ -90,7 +90,8 @@ if (auto change = field.takeMapChange()) {
   [multiplayer](../../architecture/multiplayer.md)).
 - **NPCs that see the player** (`FieldNpcs`, with `npc.tracking` in `field/rules`): depending on the `followMode` of their
   record, an NPC looks at the player, runs to where it saw them and returns, or follows them while they are in its radius
-  (`overworld.c: NPCEntityTickOverworld`). While it reacts it does not follow its route. If an NPC with `autotalk` bumps into
+  (`overworld.c: NPCEntityTickOverworld`). In co-op it goes after the nearest player it sees on its map, and once it reacts
+  after the nearest player of that map (#434). While it reacts it does not follow its route. If an NPC with `autotalk` bumps into
   the player, the contact (`contacts()`) launches its script section, which is the one that starts combat. The original
   has no random encounters: all enemies in the field are map NPCs. While a script holds the field,
   the NPCs do not tick, but their `Transform` starts every tick the same (`FieldNpcs::beginTick`): so an NPC that the
