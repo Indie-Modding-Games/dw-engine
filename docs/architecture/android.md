@@ -80,6 +80,9 @@ The game is an activity of this same app, so it reads `files/content` directly. 
   `DweActivity.getArguments()` hands that array to the game's `main`. The game writes its own saves and settings, as on PC.
 - **Without the game.** *Play* is replaced by a disabled *Not available on this device yet* and a notice says the
   disc is read and kept ready. Installing from the disc still works, so the content waits for the game.
+- **At the game's start** (`apps/game/src/launcher_hand_off.cpp`): content that is missing, or of another extractor
+  version, sends the player back to the launcher; otherwise the player's own images (Settings > Images) join the mods
+  and the screen is asked for the refresh rate chosen in the launcher.
 - **Exit.** The game reports problems in its own log; quitting goes back to the launcher (`RestartActivity`).
 
 A game shipped as another package could use the same action without `setPackage`, but it could not read the
@@ -123,8 +126,12 @@ thin façade: each job lives in a class of its own in the same package.
 | `DweConstants` | Values shared with the launcher and the game: the log tag, `game.running`, `packs` |
 | `RestartActivity` | Goes back to the launcher after the game ends |
 
-The game calls these by name and JNI signature (`apps/game/src/android_bridge.cpp`,
-`android/device_sensors.cpp`, `android/haptics.cpp`), so renaming one breaks the game silently:
+The game calls these by name and JNI signature (`apps/game/src/android/activity_methods.hpp`), so renaming one breaks
+the game silently. Every call goes through `callActivity` (`android/android_activity.cpp`), which keeps the activity's
+class as a global reference and each method's id after the first lookup (both stay valid on any thread; the `JNIEnv`
+is asked of SDL for each call, being per thread), clears any Java exception and releases its local references. A
+failed call answers what the sensors read without a hinge or a battery (`android/sensor_fallbacks.hpp`); off Android
+every call says there is no activity:
 
 | Method | Signature | Answer |
 |---|---|---|

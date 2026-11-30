@@ -28,6 +28,37 @@ inline constexpr std::string_view MenuSoundMissing = "ui/ui_sounds gives no soun
 inline constexpr std::string_view UiCommandUnhandled =
     "game: no one handled the UI command {} = {}";
 
+// The app's Android activity over JNI (android/android_activity.cpp).
+inline constexpr std::string_view ActivityDoesNotAnswer = "the app's activity does not answer";
+inline constexpr std::string_view NoAndroidActivity =
+    "there is no Android activity on this platform";
+
+// The Android launcher's hand-off (launcher_hand_off.cpp).
+inline constexpr std::string_view LauncherNoContent =
+    "game: no usable content, back to the launcher";
+inline constexpr std::string_view LauncherRestartFailed = "game: back to the launcher: {}";
+inline constexpr std::string_view CustomImagesMounted = "game: custom images from {}";
+inline constexpr std::string_view RefreshRateRefused = "game: refresh rate {}: {}";
+
+// The touch controls (touch/touch_hud.cpp, touch/touch_icons.cpp).
+inline constexpr std::string_view TouchControlsUnavailable = "Touch controls: {}";
+inline constexpr std::string_view TouchIconUnread = "Touch controls: icon {}: {}";
+inline constexpr std::string_view TouchOriginalIconsMissing =
+    "Touch controls: the original's icons are not on the disc's images";
+inline constexpr std::string_view TouchSkinIcons = "Touch controls: icons of the skin '{}' ({})";
+inline constexpr std::string_view TouchSkinOwnIcons = "its own";
+inline constexpr std::string_view TouchConceptIcons = "the concept's";
+
+// The DS format of a foldable (ds_panel/ds_panel.cpp).
+inline constexpr std::string_view DsFormatChanged =
+    "DS format {} (fold {:.0f} degrees, window {}x{})";
+inline constexpr std::string_view DsFormatOn = "on";
+inline constexpr std::string_view DsFormatOff = "off";
+
+// The frame limit the launcher sets (frame_rate_cap.cpp).
+inline constexpr std::string_view FrameLimit = "game: frame limit {} fps{}";
+inline constexpr std::string_view FrameLimitLowPower = " (low power)";
+
 // The dev assets banner (dev_assets_banner.cpp), logged in the player's language.
 inline constexpr std::string_view DevAssetsBanner = "game: {}";
 

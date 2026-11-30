@@ -233,6 +233,23 @@ window's width and nine tenths of its height, so it follows any screen. The pane
 the entries that also carry a `menu-*` class wear that skin's icons. `common/touch_input.lua` says whether the touch
 controls are the device in use (`touch_input.active()`) and names the layout class (`touch`) the menus put on.
 
+### The DS format
+
+A foldable half open plays like a DS ([input_touch](../modules/engine/input_touch.md#the-ds-format)). Each frame the
+game's `DsPanel` (`apps/game/src/ds_panel/`) measures the layout at the hinge's angle and passes the halves to
+`Ui::setSplit` (`ScreenSplit`: the game's height, the panel's top and height). `SplitLayout`
+(`packages/engine/ui/src/split_layout/`) then places each document on the next `update()`: the menus (the modal
+documents) and the panel's home (`Ui::setPanelHome`, the DigiBuddy grid) fill the lower half, every other screen the
+upper one, both the window's width. A `Placement` is kept per document, so only a change touches its properties; a
+document is moved by its `top`, `left`, `width` and `height` (RmlUi repositions a document when those change, not its
+margins). Outside the DS format the properties are removed and every screen fills the window again.
+
+Every document carries three flags for the skins and scripts: `data-ds` while the DS format is on (the HUD hides its
+menu button, which the panel already has), `data-fan` while the touch fan is open (the HUD shows the date) and
+`data-panel` while it is placed in the panel (`screen_fit.lua` draws it as large as the panel holds). While the panel
+is shown with the touch buttons the directions are not the menus' (`Ui::setDirectionsFree`): the stick keeps walking
+the partner under a menu, and `DsPanel` shows the DigiBuddy home when no menu is open.
+
 ## Minimap
 
 `MinimapGrid` is the map's grid with three cell classes: blocked (transparent), walkable and exit.

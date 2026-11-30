@@ -29,6 +29,7 @@ dwe_add_module(ui
         src/text_fit.cpp
         src/text_font.cpp
         src/ui_addon.cpp
+        src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
         src/ui.cpp
         src/ui_contract.cpp

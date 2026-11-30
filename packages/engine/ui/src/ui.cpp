@@ -42,8 +42,10 @@
 #include "rml_interfaces.hpp"
 #include "scripting.hpp"
 #include "skin_styler.hpp"
+#include "split_layout/split_layout.hpp"
 #include "text_fit.hpp"
 #include "touch_scroll/rml_touch_scroll.hpp"
+#include "ui_selectors.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -216,8 +218,7 @@ struct Ui::Impl {
     // What the document and its skin's look were read from, and what they held, for hot reload.
     std::map<std::string, std::size_t> documentFiles;
     std::map<std::string, std::size_t> files;
-    // Where the DS split last put it (see applySplit), so only a change costs anything.
-    std::string placement;
+    std::optional<Placement> placement;
   };
 
   // A marker's elements and the values they show, so markers that did not move cost nothing.
@@ -587,84 +588,16 @@ struct Ui::Impl {
     return find(documentOf(name));
   }
 
-  // The DS format's halves (Ui::setSplit): the menus (the modal screens) go to the lower one, the
-  // rest to the upper.
-  struct Split {
-    int gameHeight = 0;
-    int panelTop = 0;
-    int panelHeight = 0;
-    int panelReserve = 0;
-    int panelBand = 0;
-  };
-  Split split;
-  // A screen that is not a menu but lives in the panel as one does (the DS format's DigiBuddy
-  // home).
-  std::string panelHome;
-  // The touch controls' digivice fan is open: the documents show the year and day (data-fan,
-  // base.rcss).
-  bool touchFan = false;
+  SplitLayout splitLayout;
 
   void applySplit() {
+    const int windowWidth = context->GetDimensions().x;
     for (auto& [name, document] : documents) {
       if (document.element == nullptr) {
         continue;
       }
-      // The documents know when the DS format is on (data-ds), to leave out what the lower screen
-      // already has (the HUD's menu button).
-      if (const bool ds = split.panelHeight > 0; ds != document.element->HasAttribute("data-ds")) {
-        if (ds) {
-          document.element->SetAttribute("data-ds", "1");
-        } else {
-          document.element->RemoveAttribute("data-ds");
-        }
-      }
-      if (touchFan != document.element->HasAttribute("data-fan")) {
-        if (touchFan) {
-          document.element->SetAttribute("data-fan", "1");
-        } else {
-          document.element->RemoveAttribute("data-fan");
-        }
-      }
-      std::string placement;
-      if (split.panelHeight > 0) {
-        const bool menu =
-            std::ranges::find(modalStack, name) != modalStack.end() || name == panelHome;
-        // A menu leaves the panel's right column (split.panelReserve) to the touch buttons.
-        // The home takes the whole panel (the stick and the contextual button are drawn over its
-        // empty corners); a menu leaves the band under it to them.
-        const int menuHeight =
-            name == panelHome ? split.panelHeight : split.panelHeight - split.panelBand;
-        placement =
-            std::format("{}:{}:{}", menu ? split.panelTop : 0, menu ? menuHeight : split.gameHeight,
-                        context->GetDimensions().x - (menu ? split.panelReserve : 0));
-      }
-      if (placement == document.placement) {
-        continue;
-      }
-      document.placement = placement;
-      Rml::Element* element = document.element;
-      // The scripts that fit a box to the window (ui/common/screen_fit.lua) draw it as large as the
-      // panel holds.
-      const bool inPanel = !placement.empty() && placement.rfind("0:", 0) != 0;
-      if (inPanel) {
-        element->SetAttribute("data-panel", "1");
-      } else {
-        element->RemoveAttribute("data-panel");
-      }
-      if (placement.empty()) {
-        for (const char* property : {"top", "left", "width", "height"}) {
-          element->RemoveProperty(property);
-        }
-        continue;
-      }
-      const auto first = placement.find(':');
-      const auto second = placement.find(':', first + 1);
-      // A document is repositioned only when its top/left/right/bottom change
-      // (ElementDocument::OnPropertyChange), not its margins.
-      element->SetProperty("left", "0px");
-      element->SetProperty("top", placement.substr(0, first) + "px");
-      element->SetProperty("height", placement.substr(first + 1, second - first - 1) + "px");
-      element->SetProperty("width", placement.substr(second + 1) + "px");
+      const bool modal = std::ranges::find(modalStack, name) != modalStack.end();
+      splitLayout.apply(*document.element, name, modal, windowWidth, document.placement);
     }
   }
 
@@ -1950,7 +1883,7 @@ std::vector<std::string> Ui::promptActions() const {
 
 std::optional<Ui::Area> Ui::editingField() const {
   Rml::ElementList found;
-  impl_->context->GetRootElement()->QuerySelectorAll(found, ".editing");
+  impl_->context->GetRootElement()->QuerySelectorAll(found, Rml::String{EditingFieldSelector});
   for (Rml::Element* element : found) {
     if (!element->IsVisible(true)) {
       continue;
@@ -2035,20 +1968,16 @@ void Ui::setMinimapMarkers(const MinimapMarker& player, const std::optional<Mini
   impl_->placeMarkers(player, partner, enemies, items);
 }
 
-void Ui::setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve, int panelBand) {
-  impl_->split = {.gameHeight = gameHeight,
-                  .panelTop = panelTop,
-                  .panelHeight = panelHeight,
-                  .panelReserve = panelReserve,
-                  .panelBand = panelBand};
+void Ui::setSplit(const ScreenSplit& split) {
+  impl_->splitLayout.setSplit(split);
 }
 
 void Ui::setPanelHome(std::string_view name) {
-  impl_->panelHome = name;
+  impl_->splitLayout.setPanelHome(name);
 }
 
 void Ui::setTouchFan(bool open) {
-  impl_->touchFan = open;
+  impl_->splitLayout.setTouchFan(open);
 }
 
 void Ui::setDirectionsFree(bool free) {

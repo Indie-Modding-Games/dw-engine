@@ -30,13 +30,6 @@ int effectiveFpsLimit(const std::optional<int>& stored, bool lowPower) {
   return limit == FpsNone ? FpsThirty : std::min(limit, FpsThirty);
 }
 
-double frameWaitSeconds(int limit, double frameSeconds) {
-  if (limit <= FpsNone) {
-    return 0.0;
-  }
-  return std::max(0.0, 1.0 / static_cast<double>(limit) - frameSeconds);
-}
-
 int refreshRateChoice(const std::optional<int>& stored) {
   return offeredChoice(stored, RefreshChoices, RefreshAuto);
 }

@@ -14,9 +14,6 @@ namespace dwe::app {
 [[nodiscard]] int fpsLimitChoice(const std::optional<int>& stored);
 // The frame limit a run applies: low power caps it at 30.
 [[nodiscard]] int effectiveFpsLimit(const std::optional<int>& stored, bool lowPower);
-// How long the frame loop waits after a frame that took `frameSeconds`, to keep to `limit` frames
-// a second (0 for no limit, and when the frame already took longer).
-[[nodiscard]] double frameWaitSeconds(int limit, double frameSeconds);
 
 // The stored refresh rate: 60 or 120 as stored, anything else lets the system choose.
 [[nodiscard]] int refreshRateChoice(const std::optional<int>& stored);

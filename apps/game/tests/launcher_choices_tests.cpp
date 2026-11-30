@@ -37,12 +37,6 @@ TEST_CASE("the frame limit is 30, 60 or none, and low power caps it at 30") {
   CHECK(effectiveFpsLimit(30, true) == FpsThirty);
 }
 
-TEST_CASE("the frame loop waits out what is left of a frame's time") {
-  CHECK(frameWaitSeconds(0, 0.001) == doctest::Approx(0.0));
-  CHECK(frameWaitSeconds(30, 0.010) == doctest::Approx(1.0 / 30.0 - 0.010));
-  CHECK(frameWaitSeconds(60, 0.050) == doctest::Approx(0.0));
-}
-
 TEST_CASE("the refresh rate, button size and opacity stay in their ranges") {
   CHECK(refreshRateChoice(std::nullopt) == RefreshAuto);
   CHECK(refreshRateChoice(120) == Refresh120);
