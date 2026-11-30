@@ -11,8 +11,8 @@
 		<div id="panel">
 			<h1 id="title" text-key="new_game_randomizer.title"></h1>
 			<div id="presets">
-				<button id="preset-off" class="preset" onclick="act('preset:off')" onfocus="row_focus(document, 'preset-off')" text-key="new_game_randomizer.preset_off"></button>
-				<button id="preset-chaos" class="preset" onclick="act('preset:chaos')" onfocus="row_focus(document, 'preset-chaos')" text-key="new_game_randomizer.preset_chaos"></button>
+				<button id="preset-off" class="preset" onclick="choose_preset(document, 'off')" onfocus="row_focus(document, 'preset-off')" text-key="new_game_randomizer.preset_off"></button>
+				<button id="preset-chaos" class="preset" onclick="choose_preset(document, 'chaos')" onfocus="row_focus(document, 'preset-chaos')" text-key="new_game_randomizer.preset_chaos"></button>
 			</div>
 			<button id="evolutions" class="option" onclick="act('toggle:evolutions')" onfocus="row_focus(document, 'evolutions')"><span id="evolutions-label"></span><span id="evolutions-value" class="rule-value"></span><span id="evolutions-after"></span></button>
 			<button id="learn" class="option" onclick="act('learn')" onfocus="row_focus(document, 'learn')"><span id="learn-label"></span><span id="learn-value" class="rule-value"></span><span id="learn-after"></span></button>
