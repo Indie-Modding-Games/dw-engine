@@ -1123,3 +1123,43 @@ TEST_CASE("the host's own duel has no ask to answer") {
   CHECK(begin.duelRival == PlayerId{1});
   CHECK(referee.roleOf(1) == BattleRole::Ally);
 }
+
+TEST_CASE("in free roam an ask from another map is the guest's own even while the host fights") {
+  BattleReferee referee;
+  referee.guestJoined(GuestPlayerId);
+  static_cast<void>(referee.begin(HostPlayerId, 0, "forest", {3}, {"gabumon", "kunemon"}, false));
+  const BattleAsk ask{.ask = 5, .mapId = "beach", .enemyNpcs = {2}, .fighter = fighter()};
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .battling = true}).refusal ==
+        BattleRefusal::Busy);
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .battling = true, .roamsFree = true})
+            .refusal == BattleRefusal::NotHere);
+  // Another guest there already fights that enemy: no second battle with it.
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .roamsFree = true, .enemiesTaken = true})
+            .refusal == BattleRefusal::Busy);
+  // On the host's own map the running battle still comes first.
+  const BattleAsk here{.ask = 6, .mapId = "forest", .enemyNpcs = {4}, .fighter = fighter()};
+  CHECK(referee.judge(here, HostMoment{.map = "forest", .guestHere = true, .roamsFree = true})
+            .refusal == BattleRefusal::Busy);
+}
+
+TEST_CASE("a map lead's battle shows its partner as that lead's to the others") {
+  constexpr PlayerId lead = 2;
+  LeadBattleMessage begin =
+      BattleBegin{.battle = 1, .starter = HostPlayerId, .allies = {3, HostPlayerId}};
+  swapBattlePlayers(begin, HostPlayerId, lead);
+  CHECK(std::get<BattleBegin>(begin).starter == lead);
+  CHECK(std::get<BattleBegin>(begin).allies == std::vector<PlayerId>{3, lead});
+  LeadBattleMessage frame = BattleFrame{
+      .battle = 1,
+      .figures = {{.slot = PartnerFigureSlot}, {.slot = allyFigureSlot(HostPlayerId)}, {.slot = 4}},
+      .throws = {{.serial = 1, .thrower = HostPlayerId}, {.serial = 2, .thrower = 3}}};
+  swapBattlePlayers(frame, HostPlayerId, lead);
+  const auto& swapped = std::get<BattleFrame>(frame);
+  CHECK(swapped.figures[0].slot == PartnerFigureSlot);
+  CHECK(swapped.figures[1].slot == allyFigureSlot(lead));
+  CHECK(swapped.figures[2].slot == 4);
+  CHECK(swapped.throws[0].thrower == lead);
+  CHECK(swapped.throws[1].thrower == 3);
+  swapBattlePlayers(frame, HostPlayerId, lead);
+  CHECK(std::get<BattleFrame>(frame).figures[1].slot == allyFigureSlot(HostPlayerId));
+}

@@ -595,6 +595,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       [this] { return scene_ != nullptr && scene_->daytimeFadeRunning(); });
   game_.systems.story->attachNpcs(&scene_->npcs());
   storyLink_ = std::make_unique<StoryFieldLink>(*game_.systems.story, *scene_);
+  storyLink_->setCoopMapGate(coopMapGate_);
   if (game_.systems.scenes != nullptr) {
     storyLink_->followScreens(&game_.systems.scenes->screens());
   }
@@ -1223,6 +1224,17 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
   }
 }
 
+void PlaySession::setCoopMapGate(std::function<bool(std::string_view to)> gate) {
+  coopMapGate_ = std::move(gate);
+  if (storyLink_) {
+    storyLink_->setCoopMapGate(coopMapGate_);
+  }
+}
+
+bool PlaySession::coopGroupMap(std::string_view mapId) const {
+  return game_.systems.story != nullptr && game_.systems.story->coopGroupMap(mapId);
+}
+
 void PlaySession::showLockNotice(const std::string& textKey) {
   if (context_.ui->isVisible(DialogDocument)) {
     return;
@@ -1342,6 +1354,18 @@ std::string_view coopLevelName(game::battle::CoopLevel level) {
     break;
   }
   return CoopDifficultyStandard;
+}
+
+game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty) {
+  switch (difficulty) {
+  case game::coop::CoopDifficulty::Off:
+    return game::battle::CoopLevel::Off;
+  case game::coop::CoopDifficulty::Hard:
+    return game::battle::CoopLevel::Hard;
+  case game::coop::CoopDifficulty::Standard:
+    break;
+  }
+  return game::battle::CoopLevel::Standard;
 }
 
 game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
@@ -1516,6 +1540,14 @@ bool PlaySession::handle(const ui::UiCommand& command) {
   if (command.name == "world_map_action") {
     if (const auto* action = std::get_if<std::string>(&command.value);
         action != nullptr && *action == "cancel") {
+      worldMapScreen_.close();
+    }
+    return true;
+  }
+  if (command.name == "world_map_go_to") {
+    if (const double* id = std::get_if<double>(&command.value);
+        id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
+      coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
       worldMapScreen_.close();
     }
     return true;
@@ -2430,6 +2462,7 @@ CoopWorldView PlaySession::takeCoopWorld() {
   CoopWorldView view{
       .story = game_.systems.story != nullptr ? &game_.systems.story->state() : nullptr,
       .items = game_.systems.fieldItems != nullptr ? &game_.systems.fieldItems->items() : nullptr,
+      .npcs = &scene_->npcs(),
       .itemTable = game_.systems.inventory != nullptr ? &game_.systems.inventory->items() : nullptr,
       .mapId = field.mapId(),
       .mapSerial = scene_->mapSerial(),

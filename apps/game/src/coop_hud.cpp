@@ -98,9 +98,11 @@ void CoopHud::showTags(std::span<const CoopTagView> views) {
   showDocument();
 }
 
-void CoopHud::notice(std::string_view textKey, const CoopPeerLabel& peer, double seconds) {
+void CoopHud::notice(std::string_view textKey, const CoopPeerLabel& peer, double seconds,
+                     std::string_view zoneKey) {
   publishLabel(*ui_, peer, CoopNoticeNameSetting, CoopNoticeNameKeySetting,
                CoopNoticeNumberSetting);
+  ui_->setSetting(CoopNoticeZoneKeySetting, std::string{zoneKey});
   ui_->setSetting(CoopNoticeTextSetting, std::string{textKey});
   ui_->setSetting(CoopNoticeShownSetting, true);
   countUp(*ui_, CoopNoticeRevisionSetting);
@@ -109,8 +111,34 @@ void CoopHud::notice(std::string_view textKey, const CoopPeerLabel& peer, double
   showDocument();
 }
 
-void CoopHud::noticeNext(std::string_view textKey, const CoopPeerLabel& peer, double seconds) {
-  next_ = Pending{.textKey = std::string{textKey}, .peer = peer, .seconds = seconds};
+void CoopHud::noticeNext(std::string_view textKey, const CoopPeerLabel& peer, double seconds,
+                         std::string_view zoneKey) {
+  next_ = Pending{.textKey = std::string{textKey},
+                  .peer = peer,
+                  .seconds = seconds,
+                  .zoneKey = std::string{zoneKey}};
+}
+
+void CoopHud::showAway(std::span<const CoopAwayView> views) {
+  std::array<CoopAwayView, MaxCoopAway> shown{};
+  std::copy_n(views.begin(), std::min(views.size(), shown.size()), shown.begin());
+  if (awayPublished_ == shown) {
+    return;
+  }
+  screens::ScreenSettings settings;
+  for (std::size_t index = 0; index < shown.size(); ++index) {
+    const CoopAwayView& view = shown[index];
+    const std::string prefix = std::format("coop_hud.away.{}.", index + 1);
+    settings.push_back({.name = prefix + "visible", .value = index < views.size()});
+    settings.push_back({.name = prefix + "name", .value = view.peer.name});
+    settings.push_back({.name = prefix + "name_key", .value = view.peer.key});
+    settings.push_back({.name = prefix + "number", .value = static_cast<double>(view.peer.number)});
+    settings.push_back({.name = prefix + "zone_key", .value = view.zoneKey});
+  }
+  screens::publish(*ui_, settings, CoopAwayRevisionSetting);
+  awayPublished_ = shown;
+  awayShown_ = !views.empty();
+  showDocument();
 }
 
 void CoopHud::advance(double seconds) {
@@ -119,7 +147,7 @@ void CoopHud::advance(double seconds) {
   }
   if (noticeLeft_ <= 0.0 && next_) {
     const Pending next = *std::exchange(next_, std::nullopt);
-    notice(next.textKey, next.peer, next.seconds);
+    notice(next.textKey, next.peer, next.seconds, next.zoneKey);
     return;
   }
   if (noticeLeft_ <= 0.0 && noticePublished_) {
@@ -133,8 +161,8 @@ void CoopHud::advance(double seconds) {
 
 void CoopHud::showDocument() {
   // A UI change (another addon, a reload) may hide it; it comes back while it has something.
-  const bool wanted =
-      noticePublished_ || (published_ && std::ranges::any_of(*published_, &CoopTagView::visible));
+  const bool wanted = noticePublished_ || awayShown_ ||
+                      (published_ && std::ranges::any_of(*published_, &CoopTagView::visible));
   if (wanted != ui_->isVisible(CoopHudDocument)) {
     if (wanted) {
       ui_->show(CoopHudDocument);

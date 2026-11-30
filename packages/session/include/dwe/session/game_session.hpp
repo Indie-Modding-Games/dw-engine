@@ -336,6 +336,9 @@ public:
   // Own outside co-op, where nothing below changes anything.
   void shareClock(ClockShare share);
   [[nodiscard]] ClockShare clockShare() const { return clockShare_; }
+  // Co-op free roam (#450): the host's own map change takes only its player, so the world's clock
+  // runs on through it as through a script of its own.
+  void setRoamsFree(bool free) { roamsFree_ = free; }
   // A guest: the host's clock as it heard it. Its own clock follows it from then on.
   void hearWorldClock(const WorldTime& time);
   // A guest's own clock is far past the world's (its partner slept): its sleep waits for the world.
@@ -454,6 +457,7 @@ private:
   // Held by a script of its own (a talk, the gym's menu), not by a map change (which holds all).
   [[nodiscard]] bool heldByOwnScript() const;
   [[nodiscard]] bool hostHeldByOwnScript() const;
+  [[nodiscard]] bool heldByOwnMapChange() const;
   // The co-op host's world clock runs while its own player is held; its partner stands.
   void runWorldPastHeldPlayer(double realSeconds);
   // The partner of a player its own script held lives the time it stood: whole hours as a time
@@ -528,6 +532,7 @@ private:
   std::uint64_t autosavesSkipped_ = 0;
   PlayerNames names_;
   ClockShare clockShare_ = ClockShare::Own;
+  bool roamsFree_ = false;
   WorldClockFollower follower_;
   bool courseHeld_ = false;
   // Whether the clock ran on the last tick (the world's, told to the guests on the host).

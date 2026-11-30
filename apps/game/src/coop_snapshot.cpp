@@ -151,4 +151,28 @@ core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& fi
   return snapshot;
 }
 
+game::coop::LeadNpcs makeCoopLeadNpcs(const game::field::Field& field, std::string mapId,
+                                      game::coop::PlayerId lead, std::uint32_t tick) {
+  game::coop::LeadNpcs npcs{
+      .mapId = std::move(mapId), .lead = lead, .tick = tick, .npcs = {}, .npcsWhole = true};
+  for (const game::field::NpcPose& pose : field.npcs().poses()) {
+    if (npcs.npcs.size() >= game::coop::MaxSnapshotEntities ||
+        pose.slot > std::numeric_limits<std::uint16_t>::max() - game::coop::NpcNetworkBase) {
+      npcs.npcsWhole = false;
+      break;
+    }
+    if (auto state = toCoopEntityState(
+            static_cast<std::uint16_t>(game::coop::NpcNetworkBase + pose.slot),
+            game::coop::HostPlayerId, game::coop::EntityRole::Npc,
+            {.position = pose.position, .yaw = pose.yaw, .motion = pose.motion})) {
+      npcs.npcs.push_back(*state);
+    }
+  }
+  if (game::coop::encode(npcs).size() + 1 > net::MaxDatagram) {
+    npcs.npcs.clear();
+    npcs.npcsWhole = false;
+  }
+  return npcs;
+}
+
 } // namespace dwe::app

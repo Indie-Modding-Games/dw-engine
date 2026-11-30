@@ -5,7 +5,9 @@
 #include <cstddef>
 #include <deque>
 
+#include "coop_battle_link.hpp"
 #include "coop_commands.hpp"
+#include "coop_map_players.hpp"
 #include "coop_snapshot_interpolation.hpp"
 
 namespace dwe::app {
@@ -13,7 +15,7 @@ namespace dwe::app {
 // App-layer seam between a link in play and the game: it routes each message to the queue of the
 // part that reads it and drops the rest (ignored()).
 
-class CoopGameplayBridge {
+class CoopGameplayBridge final : public CoopBattleLink {
 public:
   CoopGameplayBridge(game::coop::CoopLink& link, NetworkFieldController& remoteController)
       : link_{&link}, remoteController_{&remoteController} {}
@@ -25,14 +27,29 @@ public:
   // dropped, so a peer that keeps sending them cannot grow a queue nobody drains.
   [[nodiscard]] std::size_t ignored() const { return ignored_; }
   // The co-op battles' messages (coop_battles.hpp), in their own queue, and sending one.
-  [[nodiscard]] std::optional<game::coop::Message> receiveBattle();
-  [[nodiscard]] core::Result<void> sendBattle(game::coop::Message message);
+  [[nodiscard]] std::optional<game::coop::Message> receiveBattle() override;
+  [[nodiscard]] core::Result<void> sendBattle(game::coop::Message message) override;
   // The item trades' messages (coop_trades.hpp), in their own queue; they are sent with send.
   [[nodiscard]] std::optional<game::coop::Message> receiveTrade();
   // The friendly duels' messages (coop_duels.hpp), in their own queue; sent with send.
   [[nodiscard]] std::optional<game::coop::Message> receiveDuel();
   // The host's snapshots smoothed for a frame drawn at `now` (the poll clock).
   [[nodiscard]] std::optional<PresentedCoopWorld> presentedWorld(net::Millis now) const;
+  // Free roam on a guest (#450): the others on this guest's map while the host is elsewhere, as
+  // the host relays them (MapPlayers), smoothed for `now`.
+  [[nodiscard]] std::optional<PresentedCoopWorld> presentedMapPlayers(net::Millis now) const {
+    return mapPlayers_.present(now);
+  }
+  [[nodiscard]] const std::string& mapPlayersMap() const { return mapPlayers_.mapId(); }
+  // Free roam on a guest (#450): the NPCs of this guest's map as its lead's game simulates them
+  // (LeadNpcs, relayed by the host), smoothed for `now`; none past LeadQuiet without word.
+  static constexpr net::Millis LeadQuiet{1000};
+  [[nodiscard]] std::optional<PresentedCoopWorld> presentedLeadNpcs(net::Millis now) const {
+    if (!leadHeard_ || now - *leadHeard_ > LeadQuiet) {
+      return std::nullopt;
+    }
+    return leadNpcs_.sample(now);
+  }
   // Presence on a guest (for what is shared per map, such as battles): the players the host's
   // newest snapshot shows on `mapId`. The host asks its CoopHostWorld's authority instead.
   [[nodiscard]] std::vector<game::coop::PlayerId> playersOn(std::string_view mapId) const {
@@ -69,6 +86,10 @@ private:
   std::deque<game::coop::Message> duels_;
   std::size_t ignored_ = 0;
   CoopSnapshotInterpolation snapshots_;
+  CoopMapPlayers mapPlayers_;
+  CoopSnapshotInterpolation leadNpcs_;
+  std::optional<game::coop::PlayerId> leadOf_;
+  std::optional<net::Millis> leadHeard_;
   std::vector<game::coop::Message> world_;
   std::vector<game::coop::Message> sync_;
   std::vector<game::coop::Message> training_;

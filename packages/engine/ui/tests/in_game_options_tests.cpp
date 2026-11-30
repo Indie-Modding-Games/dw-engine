@@ -39,7 +39,7 @@ struct Tab {
   std::string_view id;
   std::span<const std::string_view> rows;
 };
-constexpr std::array<std::string_view, 33> GameRows{"walk-control",
+constexpr std::array<std::string_view, 34> GameRows{"walk-control",
                                                     "autosave",
                                                     "world-map",
                                                     "minimap-items",
@@ -71,6 +71,7 @@ constexpr std::array<std::string_view, 33> GameRows{"walk-control",
                                                     "boosted-techniques",
                                                     "coop-difficulty",
                                                     "coop-open-to-join",
+                                                    "coop-roam",
                                                     "name-spacing"};
 constexpr std::array<std::string_view, 19> GraphicsRows{"display-mode",
                                                         "vsync",

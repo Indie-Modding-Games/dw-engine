@@ -26,7 +26,7 @@ enum class AskVerdict : std::uint8_t {
   UnknownPlayer,
   // Not newer than the newest ask taken from that guest (resent or reordered).
   Stale,
-  // Map edits for a map the session is not on.
+  // Map edits for a map the session is not on (together; in free roam every map is someone's).
   WrongMap,
   // Nothing in it is the shared world's, or nothing it changes is new.
   Nothing,
@@ -48,6 +48,9 @@ public:
   [[nodiscard]] std::uint32_t revision() const { return revision_; }
   [[nodiscard]] bool shared(const WorldEdit& edit) const { return !shared_ || shared_(edit); }
   void setScope(WorldScope shared) { shared_ = std::move(shared); }
+  // In free roam (#450) a guest's map edits count on its own map, whichever it is: the change
+  // names that map, and only the players on it apply them.
+  void setRoam(CoopRoam roam) { roam_ = roam; }
 
   // The host's own game changed the shared world (`edits`, on map `mapId`): the changes for every
   // guest (one per MaxWorldEdits edits), none when nothing in it is shared.
@@ -86,12 +89,31 @@ private:
   [[nodiscard]] bool overtaken(const WorldEdit& edit, PlayerId from, std::uint32_t seen) const;
 
   WorldScope shared_;
+  CoopRoam roam_ = CoopRoam::Together;
   std::uint32_t revision_ = 0;
   std::uint32_t mapLoad_ = 0;
   std::map<PlayerId, std::uint32_t> asks_;
   // The revision that last changed each fact (trigger or variable) and whose it was, by kind and
   // number: a player's own changes never overtake its later asks.
   std::map<std::pair<WorldEditKind, std::int32_t>, Changed> changedAt_;
+};
+
+// The live map edits (doors, closed cells) of each map since it was loaded, as the host keeps them
+// in free roam (#450): a player that comes to a map someone stands on gets them (MapEdits). A
+// map's edits go with its last player, as a new load in the original starts from its scripts.
+class MapEditLog {
+public:
+  // Keeps the map edits among `edits`; a door takes its newest flag, a closed rectangle is kept
+  // once.
+  void record(std::string_view mapId, std::span<const WorldEdit> edits);
+  [[nodiscard]] std::vector<WorldEdit> of(std::string_view mapId) const;
+  void clear(std::string_view mapId);
+  // Drops every map no one stands on.
+  void keepOnly(std::span<const std::string> occupied);
+  [[nodiscard]] bool empty() const { return maps_.empty(); }
+
+private:
+  std::map<std::string, std::vector<WorldEdit>, std::less<>> maps_;
 };
 
 // A guest's side of the shared world: which of the host's changes are new, and its own asks'

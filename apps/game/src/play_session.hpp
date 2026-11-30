@@ -20,6 +20,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -184,6 +185,7 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(const std::optional<std::string>& saved);
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
+[[nodiscard]] game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty);
 // The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
 // aggressive, the default, hold, distance or guard; the saved one as the battles take it
 // (aggressive when not chosen or unknown).
@@ -426,6 +428,19 @@ public:
   // Whether this is a co-op guest's game: the host's world in memory, never saved; its save
   // entries say so and its quit closes without saving (multiplayer.md, "Saves in co-op").
   [[nodiscard]] bool coopGuest() const { return coopGuest_; }
+  // Co-op free roam (#450): the maps this player may go to now (StoryFieldLink::setCoopMapGate).
+  void setCoopMapGate(std::function<bool(std::string_view to)> gate);
+  // Whether the rules make `mapId` a map the whole group plays together (story.yaml:
+  // coop_group_maps).
+  [[nodiscard]] bool coopGroupMap(std::string_view mapId) const;
+  // The other players on the island map (WorldMapScreen::setPlayers); none outside free roam.
+  void showCoopOnWorldMap(std::vector<WorldMapPlayer> players) {
+    worldMapScreen_.setPlayers(*scene_, std::move(players));
+  }
+  // The player picked on the island map to go to («Go to», #450), once.
+  [[nodiscard]] std::optional<game::coop::PlayerId> takeCoopGoTo() {
+    return std::exchange(coopGoTo_, std::nullopt);
+  }
   // The gym course this player's partner runs now (gym.yaml: courses), empty when none: the other
   // co-op players see who trains (#365).
   [[nodiscard]] std::string trainingCourse() const;
@@ -665,6 +680,7 @@ private:
   // The story's textboxes, when the game runs the story.
   std::optional<StoryTextbox> storyTextbox_;
   std::unique_ptr<StoryFieldLink> storyLink_;
+  std::function<bool(std::string_view to)> coopMapGate_;
   EvolutionScene evolutionScene_;
   DeathScene deathScene_;
   bool deathScript_ = false;
@@ -689,6 +705,7 @@ private:
   TradeScreen tradeScreen_;
   BirdTransportScreen birdScreen_;
   WorldMapScreen worldMapScreen_;
+  std::optional<game::coop::PlayerId> coopGoTo_;
   // The rain's and the wind's sound under the weather (an engine improvement).
   std::unique_ptr<WeatherAmbience> weatherAmbience_;
   // The season last published to the menus (SeasonNameSetting).

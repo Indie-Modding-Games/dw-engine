@@ -651,7 +651,7 @@ function online.list() end
 ---@return table
 function online.modes() end
 
---- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key and members (name, icon, host, ready, local).
+--- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local).
 ---@return table?
 function online.room() end
 
@@ -738,6 +738,12 @@ function online.start() end
 ---@return boolean
 ---@return string?
 function online.set_open_to_join(open) end
+
+--- The host sets the room's roam before its game starts: together or free.
+---@param roam string
+---@return boolean
+---@return string?
+function online.set_coop_roam(roam) end
 
 --- Leaves the room.
 ---@return boolean

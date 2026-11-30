@@ -427,7 +427,8 @@ is reachable from the last valid pose at the player's top speed. A body that wou
 is not driven there. After 3 refusals in a row the host sends the player back to its last valid pose, so both sides
 agree again. A guest-side jump (a script's `place`) is one of those refusals: it is corrected, not adopted.
 
-**Maps (decision 2 of §6).** The group goes where the host goes. The guest's own exits are held
+**Maps (decision 2 of §6).** In «Together» the group goes where the host goes; «Free roam», the room's default, is in
+[co-op free roam](coop-free-roam.md). The guest's own exits are held
 (`Field::holdExits`); when the host changes map, every guest gets a correction with the new map, the exit and the
 host's spawn spot, and arrives there exactly. Its partner arrives next to it, as on any map entry, and a correction on
 the map it already stands on (a join, a reset) brings the partner along too (`Field::placePlayerWithPartner`). States
@@ -772,7 +773,7 @@ Proposed on 2026-11-16 with a recommendation each; this is how they were built.
 | # | Question | As built |
 |---|---|---|
 | 1 | What does the guest bring? | Their character and **their partner** from their own save, as a visitor in the host's world (§5.6). |
-| 2 | Shared map? | Yes: the group goes where the host goes. A guest's own exits are held and the host's map change takes everyone (§5.7). Each game still knows its own map, so a player who is still loading is simply not drawn. |
+| 2 | Shared map? | Yes: the group goes where the host goes. A guest's own exits are held and the host's map change takes everyone (§5.7). Each game still knows its own map, so a player who is still loading is simply not drawn. The room option «Free roam» lets each player go its own way ([co-op free roam](coop-free-roam.md)). |
 | 3 | Battle | **Every partner fights.** Whoever starts it, every free partner on that map joins, up to four (§6.1, [co-op combat](coop-combat.md) §12), and the enemies scale with how many fight ([co-op difficulty](coop-difficulty.md)). |
 | 4 | Progress | The story, the triggers, the money and the world are **the host's**, saved in the host's own slot as single-player (§5.6). Every player's changes to that world go through the host (§5.8). The guest plays with its own partner, moves, raised species and bag with its bits, and takes them home to its own slot when it leaves and at safe points meanwhile (C4, §5.6); nothing of the host's world goes with them. |
 | 5 | Pause and menus | A menu or Start's pause is that player's only, the host's too (#415): while others share the world it holds only that player's input, and the world, its clock and its battles go on for everyone. A battle that starts closes the game menu of whoever has it open. The host's scripts and full screens of its own (a talk, the gym's menu, a shop, the fishing) no longer stand the world's clock either: its partner stands and lives that time once let go ([training](coop-training.md) §4.8). Alone, menus, scripts and the pause stop the game as in the original (`shared_pause.hpp`). |
@@ -1018,3 +1019,5 @@ each section. Two games on one PC are the loopback harness of the co-op tests in
 - [Co-op combat](coop-combat.md) (#362): every partner on one side, the next step after the first co-op battles.
 - [Co-op difficulty](coop-difficulty.md) (#361): enemy scaling and rewards by the number of players.
 - [Training in a shared world](coop-training.md) (#365): one world clock, the host's, and training without moving it.
+- [Co-op free roam](coop-free-roam.md) and [ADR 0028](../adr/0028-co-op-free-roam.md): players on different maps of
+  one world.

@@ -47,6 +47,7 @@ info.players: "Players:"
 info.visibility: "Access:"
 info.difficulty: "Difficulty:"
 info.difficulty_own: "{host} · yours: {own} (not used)"
+info.roam: "Exploration:"
 visibility.public: "Public"
 visibility.private: "Private"
 # Access, and whether a game under way takes new players (#356).
@@ -55,6 +56,8 @@ join_open: "open"
 join_closed: "locked"
 open_to_join: "Let new players join"
 close_to_join: "Close to new players"
+roam_free: "Switch to free roam"
+roam_together: "Switch to together"
 # A listed game already under way that takes players.
 mode_in_progress: "In progress"
 untitled_room: "Untitled room"
@@ -200,6 +203,10 @@ coop.item_gone: "Too late! Someone else took it."
 # A guest whose host is busy with a long load.
 coop.waiting_host: "Waiting for {name}..."
 coop.host_changed_zone: "{name} went to another area."
+coop.entered_zone: "{name} entered {zone}."
+coop.came_here: "{name} is here."
+coop.group_map: "This place is for the whole group: you can go in once the host is there."
+coop.go_to_closed: "You can't go to {name} right now."
 coop.battle_waits_rebirth: "A partner is being reborn: the battle waits until it is back."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.

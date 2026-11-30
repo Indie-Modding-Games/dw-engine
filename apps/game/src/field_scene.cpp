@@ -350,13 +350,13 @@ void FieldScene::placeCoopProxy(scene::Entity entity, const game::field::Charact
 }
 
 void FieldScene::moveCoopSelf(const std::string& mapId, std::optional<std::int32_t> exit,
-                              assets::SpawnPoint at, bool reload) {
+                              assets::SpawnPoint at, bool reload, bool beside) {
   if (field_->mapId() == mapId && !field_->mapChangePending() && !reload) {
     coopArrival_.reset();
-    field_->placePlayerWithPartner(at);
+    field_->placePlayerWithPartner(beside ? field_->spotBeside(at) : at);
     return;
   }
-  coopArrival_ = CoopArrival{.map = mapId, .at = at};
+  coopArrival_ = CoopArrival{.map = mapId, .at = at, .beside = beside};
   field_->startScriptedMapChange(
       {.map = mapId, .exit = exit.value_or(0), .trigger = 0, .arrivalSection = std::nullopt}, true);
 }
@@ -385,6 +385,20 @@ std::optional<glm::vec3> FieldScene::coopDrawnPartnerAt(game::field::PlayerId id
     return std::nullopt;
   }
   return world_.registry().get<scene::Transform>(partner->actor->entity).position;
+}
+
+std::optional<FieldScene::CoopStanding> FieldScene::coopStandingOf(game::field::PlayerId id) const {
+  const auto player = field_->player(id);
+  const auto partner = field_->partner(id);
+  if (player && partner) {
+    return CoopStanding{.player = player->position, .partner = partner->position};
+  }
+  const auto drawn = coopDrawnPose(id);
+  const auto drawnPartner = coopDrawnPartnerAt(id);
+  if (drawn && drawnPartner) {
+    return CoopStanding{.player = drawn->position, .partner = *drawnPartner};
+  }
+  return std::nullopt;
 }
 
 FieldScene::CoopPartner* FieldScene::coopPartnerOf(game::field::PlayerId id) {
@@ -1059,14 +1073,19 @@ void FieldScene::finishTick() {
   followClock();
   if (auto change = field_->takeMapChange()) {
     std::optional<assets::SpawnPoint> at;
+    bool beside = false;
     if (coopArrival_ && coopArrival_->map == change->map) {
       at = coopArrival_->at;
+      beside = coopArrival_->beside;
     }
     coopArrival_.reset();
     if (auto entered = enterMap(change->map, change->exit, at); !entered) {
       // The field waits for a map that never comes: say why, once.
       core::logError("field: {}", entered.error().message);
     } else {
+      if (beside) {
+        field_->placePlayerWithPartner(field_->spotBeside(*at));
+      }
       arrival_.trigger = change->trigger;
       arrival_.section = change->arrivalSection;
     }

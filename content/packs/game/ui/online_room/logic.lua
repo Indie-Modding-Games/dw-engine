@@ -47,6 +47,7 @@ local function refresh_prompts(document)
   document:get("prompt-confirm"):set_prompt("confirm")
   document:get("prompt-cancel"):set_prompt("cancel")
   document:get("prompt-join"):set_prompt("menu")
+  document:get("prompt-roam"):set_prompt("tab_next")
 end
 
 local function host_name(room)
@@ -149,6 +150,16 @@ local function fill_toast(document, room)
   document:get("toast-text"):set_text(t(key))
 end
 
+-- The host picks where the players may go (#450) while its campaign has not started.
+local function can_switch_roam(room)
+  return room.host
+    and room.mode == "campaign"
+    and room.coop_roam ~= ""
+    and not room.in_progress
+    and room.phase ~= "closed"
+    and room.phase ~= "playing"
+end
+
 local function refresh(document)
   local room = online.room()
   if room == nil then
@@ -218,6 +229,16 @@ local function refresh(document)
       column_width(document:get("info-difficulty"))
     )
   end
+  local roam_key = room.mode == "campaign" and room.coop_roam_key or nil
+  show(document, "info-roam-row", roam_key ~= nil)
+  if roam_key ~= nil then
+    document:get("info-roam-text"):set_text(t(roam_key))
+    fit_text.fit(document:get("info-roam-text"), nil, column_width(document:get("info-roam")))
+  end
+  show(document, "prompt-roam-box", can_switch_roam(room))
+  document
+    :get("prompt-roam-text")
+    :set_text(t(room.coop_roam == "free" and "online.roam_together" or "online.roam_free"))
   show(document, "prompt-join-box", room.host and room.phase ~= "closed")
   document
     :get("prompt-join-text")
@@ -342,6 +363,11 @@ function on_action(document, action)
   local buttons = { "start", "leave" }
   if action == "menu" and room.host then
     online.set_open_to_join(not room.open_to_join)
+    return true
+  end
+  if action == "tab_next" and can_switch_roam(room) then
+    local roam = room.coop_roam == "free" and "together" or "free"
+    online.set_coop_roam(roam)
     return true
   end
   if action == "cancel" then

@@ -39,8 +39,12 @@ inline constexpr std::size_t MaxPlayers = 4;
 // sessions, the host's table of them (#460); the battle's cues and sparks in its frames, which the
 // guests' views run the techniques' effects and the hit sparks from; friendly duels between players
 // (#458); a pile scooped up with the poop cleanup, asked of the host like an eat (#461); each
-// player's Folder starting stance in its battle profile (#406).
-inline constexpr std::uint32_t ProtocolVersion = 17;
+// player's Folder starting stance in its battle profile (#406); the room's free roam in the lobby,
+// each player's map and fight in the roster, the players of a host-less map and a map's live edits
+// for a player that comes to it (#450). 18: the lead of a host-less map in the roster, its NPCs
+// relayed to the others there, the NPCs a battle there took off and its ground, claimed through
+// the host (#450).
+inline constexpr std::uint32_t ProtocolVersion = 20;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -585,6 +589,8 @@ struct PlayerState {
   // The player is in a scene of its own (its partner's death or rebirth, an evolution): the others
   // do not draw it, and the host takes no pose from it.
   bool away = false;
+  // The player's partner fights a battle of its own game (free roam's markers, #450).
+  bool fighting = false;
 
   friend bool operator==(const PlayerState&, const PlayerState&) = default;
 };
@@ -613,6 +619,12 @@ struct RosterEntry {
   std::string name;
   // The species of the player's partner (empty when it has none).
   std::string partnerSpecies;
+  // The map the player stands on, as the host last took it (empty before its first place).
+  std::string mapId;
+  // The player's partner fights (a battle of the host's or of its own game, #450).
+  bool fighting = false;
+  // The player's game runs its host-less map for the others there (#450, the map's lead).
+  bool lead = false;
 
   friend bool operator==(const RosterEntry&, const RosterEntry&) = default;
 };
@@ -622,6 +634,16 @@ struct Roster {
   std::vector<RosterEntry> players;
 
   friend bool operator==(const Roster&, const Roster&) = default;
+};
+
+// Co-op free roam (#450): the other players on a map the host is not on, as their own games last
+// reported them, for a guest on that map (unreliable, about 20 a second while it shares the map
+// with another player; once empty when it no longer does).
+struct MapPlayers {
+  std::string mapId;
+  std::vector<PlayerState> players;
+
+  friend bool operator==(const MapPlayers&, const MapPlayers&) = default;
 };
 
 // A guest's partner as its own game has it now (it evolved, or a load gave it another form).
@@ -667,6 +689,70 @@ struct WorldEdit {
 
 // A reliable message holds at most this many edits (each a few bytes, under the 1200-byte limit).
 inline constexpr std::size_t MaxWorldEdits = 64;
+
+// Co-op free roam (#450): the live map edits of a map since it was loaded, for a player that comes
+// to it while others stand there (reliable; one message per MaxWorldEdits edits).
+struct MapEdits {
+  std::string mapId;
+  std::vector<WorldEdit> edits;
+
+  friend bool operator==(const MapEdits&, const MapEdits&) = default;
+};
+
+// Co-op free roam (#450): the NPCs of a host-less map as its lead's game runs them (the snapshot's
+// NPC entities), from the lead to the host and from the host to the others there (unreliable,
+// about 20 a second). `tick` counts the lead's sends.
+struct LeadNpcs {
+  std::string mapId;
+  PlayerId lead = GuestPlayerId;
+  std::uint32_t tick = 0;
+  std::vector<EntityState> npcs;
+  bool npcsWhole = false;
+
+  friend bool operator==(const LeadNpcs&, const LeadNpcs&) = default;
+};
+
+inline constexpr std::size_t MaxGoneNpcs = 16;
+
+// Co-op free roam (#450): the NPC slots a battle took off a host-less map until it loads again,
+// from the game that fought to the host and from the host to the others there (reliable).
+struct NpcsGone {
+  std::string mapId;
+  std::vector<std::int16_t> slots;
+
+  friend bool operator==(const NpcsGone&, const NpcsGone&) = default;
+};
+
+// Co-op free roam (#450): another player took the item in `slot` (id `id` of the lead's
+// GroundItems) off a host-less map's ground; for that map's lead (reliable).
+struct GroundTaken {
+  std::string mapId;
+  std::int16_t slot = 0;
+  std::uint32_t id = 0;
+
+  friend bool operator==(const GroundTaken&, const GroundTaken&) = default;
+};
+
+// Co-op free roam (#450): a battle of a host-less map runs on its lead's game, and its messages go
+// between the lead and the other guests through the host, each in this envelope. `peer` is the
+// player it is for on its way to the host, and the one it came from on its way on (reliable, or
+// unreliable for a frame).
+using LeadBattleMessage = std::variant<BattleAsk, BattleBegin, BattleRefused, BattleFrame,
+                                       BattleAction, BattleEnd, BattleOffer>;
+struct LeadBattle {
+  PlayerId peer = GuestPlayerId;
+  LeadBattleMessage message;
+
+  friend bool operator==(const LeadBattle&, const LeadBattle&) = default;
+};
+
+// Co-op free roam (#450): a guest asks to go where player `to` stands («Go to»); the host answers
+// with a PlayerCorrection to that player's map and place, or not at all (reliable).
+struct TravelAsk {
+  PlayerId to = HostPlayerId;
+
+  friend bool operator==(const TravelAsk&, const TravelAsk&) = default;
+};
 
 // A guest's game changed the shared world (its script set a trigger, a door moved): the host takes
 // what is shared. `ask` is the guest's own count, `seen` the newest host revision its game had
@@ -1038,6 +1124,10 @@ enum class SeatState : std::uint8_t {
 
 enum class CoopDifficulty : std::uint8_t { Off, Standard, Hard };
 
+// Whether the group goes where the host goes (Together) or each player goes its own way on the
+// same world (Free, docs/architecture/coop-free-roam.md).
+enum class CoopRoam : std::uint8_t { Together, Free };
+
 struct LobbySeat {
   PlayerId id = HostPlayerId;
   std::string name;
@@ -1056,6 +1146,7 @@ struct Lobby {
   bool playing = false;
   bool open = true;
   CoopDifficulty difficulty = CoopDifficulty::Standard;
+  CoopRoam roam = CoopRoam::Together;
 
   friend bool operator==(const Lobby&, const Lobby&) = default;
 };
@@ -1203,16 +1294,15 @@ struct TrainingTable {
   friend bool operator==(const TrainingTable&, const TrainingTable&) = default;
 };
 
-using Message =
-    std::variant<Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave,
-                 ProfileChunk, BattleAsk, BattleBegin, BattleRefused, BattleFrame, BattleAction,
-                 BattleEnd, PlayerState, PlayerCorrection, Roster, WorldAsk, WorldChange, WorldSync,
-                 GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch, SyncReport,
-                 TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState,
-                 TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
-                 TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer,
-                 TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer,
-                 DuelCancel, DuelState, DuelClosed>;
+using Message = std::variant<
+    Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave, ProfileChunk, BattleAsk,
+    BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleEnd, PlayerState, PlayerCorrection,
+    Roster, WorldAsk, WorldChange, WorldSync, GroundItems, ItemClaim, ClaimAnswer, BattleOffer,
+    Lobby, SyncWatch, SyncReport, TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel,
+    TradeState, TradePrepare, TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock,
+    TrainingStatus, PartnerForm, EventStatus, PoopPiles, PileAsk, PileAnswer, TrainingAsk,
+    TrainingAnswer, TrainingReport, TrainingTable, DuelAsk, DuelAnswer, DuelCancel, DuelState,
+    DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken, LeadBattle, TravelAsk>;
 
 inline constexpr std::uint8_t HelloKind = 0x60;
 inline constexpr std::uint8_t WelcomeKind = 0x61;
@@ -1234,6 +1324,14 @@ inline constexpr std::uint8_t PlayerStateKind = 0x70;
 inline constexpr std::uint8_t PlayerCorrectionKind = 0x71;
 inline constexpr std::uint8_t RosterKind = 0x72;
 inline constexpr std::uint8_t PartnerFormKind = 0x73;
+inline constexpr std::uint8_t MapPlayersKind = 0x74;
+inline constexpr std::uint8_t MapEditsKind = 0x76;
+// Free roam's map leads (#450).
+inline constexpr std::uint8_t LeadNpcsKind = 0xD0;
+inline constexpr std::uint8_t NpcsGoneKind = 0xD1;
+inline constexpr std::uint8_t GroundTakenKind = 0xD2;
+inline constexpr std::uint8_t LeadBattleKind = 0xD3;
+inline constexpr std::uint8_t TravelAskKind = 0xD4;
 // Co-op combat owns 0x80-0x8F.
 inline constexpr std::uint8_t BattleOfferKind = 0x80;
 // Friendly duels (#458).

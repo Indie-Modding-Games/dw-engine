@@ -4,6 +4,7 @@
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/coop/world_state.hpp>
 #include <dwe/game/field/field_items.hpp>
+#include <dwe/game/field/npcs.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/ruleset/random.hpp>
@@ -29,6 +30,8 @@ namespace dwe::app {
 struct CoopWorldView {
   game::story::StoryState* story = nullptr;
   game::field::FieldItems* items = nullptr;
+  // Its map's NPCs (a guest takes off the ones the others' battles took off there, #450).
+  game::field::FieldNpcs* npcs = nullptr;
   // Names the ground items on the wire.
   const assets::ItemTable* itemTable = nullptr;
   std::string mapId;
@@ -115,20 +118,23 @@ private:
   std::uint32_t nextId_ = 1;
 };
 
-// A guest's ground on the host's map: the host's list. A pick-up there is claimed by the item's id
-// (ItemClaim) and leaves the ground once the host's list no longer holds it.
+// A guest's ground on the host's map: the host's list; in free roam, on a map with a lead, that
+// lead's list as the host relays it (#450). A pick-up there is claimed by the item's id (ItemClaim)
+// and leaves the ground once the list no longer holds it.
 class CoopGroundMirror {
 public:
-  void receive(game::coop::GroundItems ground) { host_ = std::move(ground); }
+  void receive(game::coop::GroundItems ground);
   // The host's id of the item show() laid in `slot` on this map load; none for an item of this
   // game's own ground (off the host's map), which no one else can take.
   [[nodiscard]] std::optional<std::uint32_t> idAt(const CoopWorldView& view,
                                                   std::size_t slot) const;
-  // Lays the host's list on this game's ground while it stands on the host's map.
-  void show(CoopWorldView& view);
+  // Lays the list of the map this game stands on, unless the ground there is its own (`own`: it
+  // leads that map).
+  void show(CoopWorldView& view, bool own = false);
 
 private:
-  std::optional<game::coop::GroundItems> host_;
+  std::map<std::string, game::coop::GroundItems, std::less<>> lists_;
+  std::string standsOn_;
   // What show() laid, by slot (0 for none), and on which map load.
   std::vector<std::uint32_t> shown_;
   std::optional<std::uint32_t> shownSerial_;

@@ -3346,3 +3346,29 @@ TEST_CASE("a co-op placement on the same map brings the partner next to the play
   run(field, 3.0F);
   CHECK(partnerDistance(field) == doctest::Approx(field.rules().partner.spawnDistance));
 }
+
+TEST_CASE("«Go to» stands the player beside the one it goes to, on that one's side of a wall") {
+  MapDocument map = roomMap("room");
+  // A wall right of the spot: what stands beside it stays on this side.
+  dwe::game::field::testing::fill(map, {.column = 52, .row = 30}, {.column = 52, .row = 69},
+                                  MapCollision::BlockedBit);
+  const glm::vec3 wall = dwe::assets::collisionCellCenter({.column = 52, .row = 50});
+  const glm::vec3 target = dwe::assets::collisionCellCenter({.column = 50, .row = 50});
+  for (const float yaw : {0.0F, Pi / 2.0F, Pi, -Pi / 2.0F}) {
+    dwe::scene::World world;
+    Field field{world, originalRules()};
+    field.enterMapAt(map, at(-1500.0F, 0.0F));
+    REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(target.x, target.z, yaw)));
+    const dwe::assets::SpawnPoint spot = field.spotBeside(at(target.x, target.z, yaw));
+    const glm::vec2 apart{spot.position.x - target.x, spot.position.z - target.z};
+    CHECK(std::max(std::abs(apart.x), std::abs(apart.y)) >= field.rules().player.radius * 2.0F);
+    CHECK(glm::length(apart) < field.rules().player.radius * 4.0F);
+    CHECK((spot.position.x - wall.x) * (target.x - wall.x) > 0.0F);
+    CHECK(dwe::game::field::fitsOnGrid(map.collision, spot.position, field.rules().player.radius));
+    field.placePlayerWithPartner(spot);
+    CHECK(field.player().position == spot.position);
+    const glm::vec3 facing = dwe::assets::forwardOfYaw(field.player().yaw);
+    CHECK(glm::dot(glm::vec2{facing.x, facing.z}, -apart) > 0.0F);
+    CHECK(partnerDistance(field) == doctest::Approx(field.rules().partner.spawnDistance));
+  }
+}

@@ -25,6 +25,11 @@ enum class BattleRole : std::uint8_t { Starter, Helper, Ally };
 
 [[nodiscard]] bool spoilsInRange(const BattleSpoils& spoils);
 
+// A map lead runs its battles as the host runs its own, its partner under HostPlayerId (#450): the
+// players `a` and `b` swap places in a battle message (starter, allies, rival, throwers and ally
+// figures), so another guest sees the lead's partner as the lead's.
+void swapBattlePlayers(LeadBattleMessage& message, PlayerId a, PlayerId b);
+
 // In game ticks (60 a second).
 inline constexpr std::uint64_t BattleAskWaitTicks = 600;
 
@@ -36,6 +41,10 @@ struct HostMoment {
   bool held = false;
   // A partner on its map dies or waits to be reborn (it holds the host too).
   bool partnerDying = false;
+  // Free roam (#450): an ask from another map is that guest's own battle, whatever the host does,
+  // unless another player there already fights one of its enemies (`enemiesTaken`).
+  bool roamsFree = false;
+  bool enemiesTaken = false;
 };
 
 struct BattleAskVerdict {

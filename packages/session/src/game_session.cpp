@@ -610,7 +610,13 @@ void GameSession::advanceGameTime(double realSeconds) {
 }
 
 bool GameSession::hostHeldByOwnScript() const {
-  return clockShare_ == ClockShare::Host && heldByOwnScript();
+  return clockShare_ == ClockShare::Host && (heldByOwnScript() || heldByOwnMapChange());
+}
+
+bool GameSession::heldByOwnMapChange() const {
+  const game::field::Field* field = state_->field;
+  return roamsFree_ && !courseHeld_ && field != nullptr && field->fadeProtected() &&
+         !field->gameTimeRan();
 }
 
 bool GameSession::heldByOwnScript() const {

@@ -27,6 +27,7 @@
 				<div class="info-row"><span class="info-label" text-key="online.info.players"></span><span id="info-players" class="info-value"><span id="info-players-text"></span></span></div>
 				<div class="info-row"><span class="info-label" text-key="online.info.visibility"></span><span id="info-visibility" class="info-value"><span id="info-visibility-text"></span></span></div>
 				<div id="info-difficulty-row" class="info-row hidden"><span class="info-label" text-key="online.info.difficulty"></span><span id="info-difficulty" class="info-value"><span id="info-difficulty-text"></span></span></div>
+				<div id="info-roam-row" class="info-row hidden"><span class="info-label" text-key="online.info.roam"></span><span id="info-roam" class="info-value"><span id="info-roam-text"></span></span></div>
 			</div>
 
 			<!-- The host's mode list. -->
@@ -64,6 +65,7 @@
 				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="online.accept"></span></span>
 				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="online.leave"></span></span>
 				<span id="prompt-join-box" class="prompt hidden"><span class="key" id="prompt-join"></span><span id="prompt-join-text"></span></span>
+				<span id="prompt-roam-box" class="prompt hidden"><span class="key" id="prompt-roam"></span><span id="prompt-roam-text"></span></span>
 			</div>
 		</div>
 	</div>

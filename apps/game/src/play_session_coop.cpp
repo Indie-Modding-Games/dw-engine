@@ -54,9 +54,8 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
     return core::fail("no species table for the battle");
   }
   const game::field::Field& field = scene_->field();
-  const auto guest = field.player(owner);
-  const auto guestPartner = field.partner(owner);
-  if (!guest || !guestPartner) {
+  const auto standing = scene_->coopStandingOf(owner);
+  if (!standing) {
     return core::fail("the guest or its partner is not in this field");
   }
   const std::vector<std::size_t> slots = enemiesOnField(field, npcs, fixedFight || predefined);
@@ -67,8 +66,8 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   if (!battle) {
     return std::unexpected{battle.error()};
   }
-  battle->request.tamer = battlePointOf(guest->position);
-  battle->request.partner = battlePointOf(guestPartner->position);
+  battle->request.tamer = battlePointOf(standing->player);
+  battle->request.partner = battlePointOf(standing->partner);
   battle->request.predefined = predefined;
   battle->request.visitor = std::move(visitor);
   scene_->setBattlePartner(owner);

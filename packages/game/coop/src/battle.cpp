@@ -29,6 +29,34 @@ bool roleAllows(BattleRole role, BattleActionKind kind) {
   return false;
 }
 
+void swapBattlePlayers(LeadBattleMessage& message, PlayerId a, PlayerId b) {
+  const auto swap = [a, b](PlayerId& id) {
+    if (id == a) {
+      id = b;
+    } else if (id == b) {
+      id = a;
+    }
+  };
+  if (auto* begin = std::get_if<BattleBegin>(&message)) {
+    swap(begin->starter);
+    std::ranges::for_each(begin->allies, swap);
+    if (begin->duelRival) {
+      swap(*begin->duelRival);
+    }
+  } else if (auto* frame = std::get_if<BattleFrame>(&message)) {
+    for (BattleThrow& thrown : frame->throws) {
+      swap(thrown.thrower);
+    }
+    for (BattleFigure& figure : frame->figures) {
+      if (figure.slot < PartnerFigureSlot && figure.slot >= LowestFigureSlot) {
+        auto owner = static_cast<PlayerId>(-2 - figure.slot);
+        swap(owner);
+        figure.slot = allyFigureSlot(owner);
+      }
+    }
+  }
+}
+
 bool spoilsInRange(const BattleSpoils& spoils) {
   constexpr std::int32_t MaxPool = 9999;
   constexpr std::int32_t MaxCare = 100;
@@ -52,6 +80,10 @@ bool spoilsInRange(const BattleSpoils& spoils) {
 }
 
 BattleAskVerdict BattleReferee::judge(const BattleAsk& ask, const HostMoment& host) const {
+  if (host.roamsFree && !host.map.empty() && ask.mapId != host.map) {
+    return {.waits = false,
+            .refusal = host.enemiesTaken ? BattleRefusal::Busy : BattleRefusal::NotHere};
+  }
   if (running_) {
     return {.waits = false, .refusal = BattleRefusal::Busy};
   }

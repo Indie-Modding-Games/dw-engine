@@ -52,16 +52,14 @@ void BattleScreen::addCoopAllies(session::BattleRequest& request) const {
   // The enemies scale by the partners that fight and the players who help (an engine addition,
   // docs/architecture/coop-difficulty.md); one partner without helpers keeps the original's.
   request.coopScaling = coopScaling_;
-  const game::field::Field& field = desc_.scene->field();
   for (const CoopAlly& ally : coopAllies_) {
-    const auto player = field.player(ally.owner);
-    const auto partner = field.partner(ally.owner);
-    if (!player || !partner) {
+    const auto standing = desc_.scene->coopStandingOf(ally.owner);
+    if (!standing) {
       continue;
     }
     request.allies.push_back({.visitor = ally.visitor,
-                              .partner = battlePointOf(partner->position),
-                              .tamer = battlePointOf(player->position),
+                              .partner = battlePointOf(standing->partner),
+                              .tamer = battlePointOf(standing->player),
                               .owner = ally.owner});
     core::logInfo("coop: player {}'s partner joins the battle", ally.owner);
   }

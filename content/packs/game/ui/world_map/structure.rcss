@@ -144,6 +144,62 @@ body {
 	animation: 1.2s cubic-out infinite world-map-pulse;
 }
 
+/* The other players of a co-op game in free roam, each a dot with its name above. */
+.player {
+	position: absolute;
+	width: 0;
+	height: 0;
+	margin-top: -20dp;
+}
+
+.player-dot {
+	position: absolute;
+	left: -7dp;
+	top: -7dp;
+	width: 14dp;
+	height: 14dp;
+	border-radius: 7dp;
+	border: 3dp #1a1f27;
+	background-color: #3ca0ff;
+}
+
+.player.fighting .player-dot {
+	background-color: #ff3030;
+}
+
+/* The player «Go to» picks (arrows, confirm or a click): a ring round its dot, and its prompt on the band's last line. */
+.player.selected .player-dot {
+	border: 3dp #ffd58a;
+}
+
+#go-to {
+	position: absolute;
+	left: 24dp;
+	top: 646dp;
+	width: 912dp;
+	height: 26dp;
+	font-size: 16dp;
+	line-height: 26dp;
+	color: #ffd58a;
+}
+
+#go-to-key {
+	margin-right: 8dp;
+}
+
+.player-name {
+	position: absolute;
+	width: 200dp;
+	height: 18dp;
+	left: -100dp;
+	top: -28dp;
+	text-align: center;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #0b2a4a;
+	font-effect: outline(2dp #f2e8cfd0);
+}
+
 @keyframes world-map-pulse {
 	from { transform: scale(0.4); opacity: 1; }
 	to { transform: scale(1.2); opacity: 0; }

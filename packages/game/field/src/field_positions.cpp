@@ -11,6 +11,7 @@
 #include <numbers>
 #include <optional>
 #include <utility>
+#include <vector>
 
 // Where the characters stand against each other (docs/modules/game/field.md, "Posiciones"): the
 // overlap watch and the release rule, both the engine's.
@@ -240,6 +241,42 @@ std::optional<glm::vec3> Field::freeSpotNear(const Body& self, glm::vec3 from, g
     }
   }
   return std::nullopt;
+}
+
+assets::SpawnPoint Field::spotBeside(assets::SpawnPoint at) const {
+  // Its own partner comes along after it (placePartnerNearPlayer), so it takes no spot.
+  std::vector<Body> others = bodies();
+  std::erase_if(others, [](const Body& body) { return body.who == PartnerWho; });
+  for (const PlayerRuntime& player : otherPlayers_) {
+    others.push_back(
+        {.entity = player.fieldPlayer.entity, .half = rules_.player.radius, .who = -1});
+    if (player.partner) {
+      others.push_back(
+          {.entity = player.partner->entity, .half = player.partner->radius, .who = -1});
+    }
+  }
+  const Body self = others.front();
+  const glm::vec3 forward = assets::forwardOfYaw(at.yaw);
+  const glm::vec3 side{-forward.z, 0.0F, forward.x};
+  const std::array<glm::vec3, 8> directions{side,
+                                            -side,
+                                            -forward,
+                                            forward,
+                                            glm::normalize(side - forward),
+                                            glm::normalize(-side - forward),
+                                            glm::normalize(side + forward),
+                                            glm::normalize(-side + forward)};
+  const float spacing = (rules_.player.radius * 2.0F) + SpotStep;
+  for (int ring = 1; ring <= SpotRings; ++ring) {
+    const float distance = spacing + (SpotStep * static_cast<float>(ring - 1));
+    for (const glm::vec3 direction : directions) {
+      const glm::vec3 spot = at.position + (direction * distance);
+      if (freeFor(self, spot, others) && isLineClear(collision_, at.position, spot, 0.0F)) {
+        return {.position = spot, .yaw = assets::yawOfDirection(at.position - spot)};
+      }
+    }
+  }
+  return at;
 }
 
 std::int32_t Field::separateActors(std::string_view why) {

@@ -61,3 +61,4 @@ superseded.
 | [0025](0025-high-definition-in-the-engine.md) | High definition in the engine, with only deterministic steps offline | Accepted |
 | [0026](0026-game-variants-as-modes.md) | Game variants as game modes with fixed options | Accepted |
 | [0027](0027-android-as-a-target.md) | The launcher on Android, reading the disc on the device | Proposed |
+| [0028](0028-co-op-free-roam.md) | Co-op free roam: each map run by the games on it, one world on the host | Proposed |
