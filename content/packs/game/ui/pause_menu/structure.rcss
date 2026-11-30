@@ -78,11 +78,7 @@
 #chart-partner-note { position: absolute; top: 510dp; left: 270dp; right: 12dp; height: 36dp; font-size: 22dp; line-height: 36dp; white-space: nowrap; overflow: hidden; }
 #chart-partner-note.hidden, #player-chart.partner-outside #chart-prompts { display: none; }
 
-/* The options page for a finger (logic.lua: touch_options_layout sets the class "touch" on the panel for the touch menu's
-   family, not in the DS format's lower screen). Whatever the skin: a panel centred in 60 % of the width (almost all of it
-   when the window is narrow), tabs in the box's flow, rows, arrows, tabs and buttons of at least 48dp, the scrollbar wide
-   enough to grab, and no key hints (a touch menu has no keys to name). The skin keeps colours, frames and fonts; these
-   rules beat its sizes and places by the two ids of their selectors. */
+/* Touch layout of the options page (docs/architecture/ui.md, "The options page for a finger"). */
 #scrim #panel.touch.on-options {
 	left: 20%;
 	top: 13%;
@@ -177,8 +173,7 @@
 	background-color: #ffffff14;
 }
 
-/* Less than a 16:9 window's width (a phone upright, a folded one): the box takes nearly all of it and a number loses
-   its bar (its digits and arrows stay), so the labels keep room. */
+/* Narrower than 16:9: a number drops its bar so the labels keep room. */
 @media (max-width: 1000dp) {
 	#scrim #panel.touch.on-options { left: 2%; width: 96%; padding: 10dp 10dp 10dp 10dp; }
 	#scrim #panel.touch.on-options #page-options .option.kind-range .bar { display: none; }

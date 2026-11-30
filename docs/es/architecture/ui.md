@@ -217,6 +217,23 @@ de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de esta
 comprobación de textos (`overflowingTexts`) no cuenta las cajas de las filas que la lista ha desplazado fuera de su
 caja: no se dibujan.
 
+Un documento enlaza `common/screen_fit.lua` y llama a `screen_fit.apply(document, box, scale)` cada vez que escribe la
+transformación de la caja y desde su `on_tick` (la ventana y la escala pueden cambiar con la caja a la vista; `scale`
+es la propia de la caja, el crecimiento de una caja que se abre). Una página cuyas cajas van junto a su caja principal
+llama a `screen_fit.apply_around(document, element, left, top, width, height)`: ese rectángulo en dp decide el ajuste
+y la transformación va en el elemento que las contiene a todas, alrededor del centro del rectángulo.
+`screen_fit.clear(element)` quita el ajuste. La transformación escala alrededor del centro de la caja y mueve el centro
+lo justo para respetar los márgenes; solo se escribe cuando cambia.
+
+En la pantalla inferior del formato DS (`data-panel`, `screen_fit.in_panel`) un documento se dibuja tan grande como
+quepa (hasta 8×), no solo reducido para caber, y crece hasta cubrir al menos la cuadrícula del inicio del panel
+(`ui/digibuddy`): la mitad del ancho de la ventana y nueve décimas de su alto, así que sigue a cualquier pantalla. El
+inicio del panel y su página de ajustes (`ui/ds_settings`) son una cuadrícula de celdas táctiles cuyas imágenes son una
+clase por archivo de `ui/touch` (`touch-icon-<nombre>`, en `digibuddy/structure.rcss`); el `skin.yaml` de cada skin le
+da al inicio el estilo de su menú de pausa, así que las entradas que también llevan una clase `menu-*` usan los iconos
+de esa skin. `common/touch_input.lua` dice si los controles táctiles son el dispositivo en uso (`touch_input.active()`)
+y nombra la clase de diseño (`touch`) que ponen los menús.
+
 ## Minimapa
 
 `MinimapGrid` es la rejilla del mapa con tres clases de celda: bloqueada (transparente), transitable y salida.

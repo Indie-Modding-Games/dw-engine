@@ -7,9 +7,9 @@
 </head>
 <body>
 	<div id="console">
-		<button id="entry-select" class="cell" onclick="ui.send('ds_select')"><div class="icon icon-select"></div><div class="label" text-key="ds_settings.select"></div></button>
-		<button id="entry-debug" class="cell" onclick="ui.send('open_dev_menu')"><div class="icon icon-debug"></div><div class="label" text-key="ds_settings.debug"></div></button>
-		<button id="entry-close" class="cell" onclick="close()"><div class="icon icon-back"></div><div class="label" text-key="ds_settings.close"></div></button>
+		<button id="entry-select" class="cell" onclick="ui.send('ds_select')"><div class="icon touch-icon-back"></div><div class="label" text-key="ds_settings.select"></div></button>
+		<button id="entry-debug" class="cell" onclick="ui.send('open_dev_menu')"><div class="icon touch-icon-accept"></div><div class="label" text-key="ds_settings.debug"></div></button>
+		<button id="entry-close" class="cell" onclick="close()"><div class="icon touch-icon-back"></div><div class="label" text-key="ds_settings.close"></div></button>
 	</div>
 </body>
 </rml>
