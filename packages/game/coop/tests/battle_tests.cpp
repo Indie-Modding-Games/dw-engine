@@ -1155,7 +1155,7 @@ TEST_CASE("a map lead's battle shows its partner as that lead's to the others") 
   CHECK(std::get<BattleBegin>(begin).allies == std::vector<PlayerId>{3, lead});
   LeadBattleMessage frame = BattleFrame{
       .battle = 1,
-      .menu = {0, 1, 2},
+      .menu = {1, 2, 8},
       .fighters = {{.hp = 400, .maxHp = 400}},
       .figures = {{.slot = PartnerFigureSlot}, {.slot = allyFigureSlot(HostPlayerId)}, {.slot = 4}},
       .throws = {{.serial = 1, .thrower = HostPlayerId, .item = "Meat"},

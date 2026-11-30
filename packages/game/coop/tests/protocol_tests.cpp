@@ -221,7 +221,7 @@ TEST_CASE("cooperative control and state messages round trip") {
       LeadBattle{.peer = 1,
                  .message = BattleFrame{.battle = 3,
                                         .frame = 9,
-                                        .menu = {0, 1, 2},
+                                        .menu = {1, 2, 8},
                                         .fighters = {{.hp = 400, .maxHp = 400}},
                                         .figures = {{.slot = PartnerFigureSlot}},
                                         .throws = {{.serial = 1, .thrower = 2, .item = "Meat"}}}});
