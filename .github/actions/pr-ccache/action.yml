@@ -1,0 +1,52 @@
+name: Pull request compiler cache
+description: >-
+  The compiler cache entries a pull request compiled itself, kept from one of its runs to the next
+  on top of main's cache (scripts/ci/ccache_delta.sh). restore runs after main's cache is restored
+  into runner.temp/ccache, save after the build. Only for pull_request runs; the job needs
+  actions: write to delete the pull request's older copy (a fork's run cannot, and keeps going).
+inputs:
+  mode:
+    description: restore or save
+    required: true
+  name:
+    description: The cache's name, such as ci-linux
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore the pull request's compiler cache entries
+      if: inputs.mode == 'restore'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/ccache-pr
+        key: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-${{ github.run_id }}
+        restore-keys: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-
+
+    - name: Add them to main's
+      if: inputs.mode == 'restore'
+      shell: bash
+      run: scripts/ci/ccache_delta.sh merge "$RUNNER_TEMP/ccache" "$RUNNER_TEMP/ccache-pr"
+
+    - name: Keep the entries main's cache lacks
+      id: split
+      if: inputs.mode == 'save'
+      shell: bash
+      run: |
+        scripts/ci/ccache_delta.sh split "$RUNNER_TEMP/ccache" "$RUNNER_TEMP/ccache-pr"
+        echo "entries=$(find "$RUNNER_TEMP/ccache-pr" -type f | wc -l | tr -d ' ')" >> "$GITHUB_OUTPUT"
+
+    - name: Delete the pull request's older copies
+      if: inputs.mode == 'save'
+      continue-on-error: true
+      uses: ./.github/actions/trim-caches
+      with:
+        prefix: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-
+        keep: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Save the pull request's compiler cache entries
+      if: inputs.mode == 'save' && steps.split.outputs.entries != '0'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/ccache-pr
+        key: ccache-pr-${{ inputs.name }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}

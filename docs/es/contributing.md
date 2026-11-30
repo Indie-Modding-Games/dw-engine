@@ -18,12 +18,17 @@
 
   | Comprobación | Qué mira | Tiempo con cachés |
   |---|---|---|
-  | `linux` | formato y lint de los archivos que cambia el pull request, compilación (debug, avisos como errores) y todas las pruebas | ~8–10 min |
+  | `linux` | formato y lint de los archivos que cambia el pull request, compilación (debug, avisos como errores) y pruebas de los paquetes a los que llega | ~8–10 min |
   | `windows` | la misma compilación para Windows (compilación cruzada con clang-cl), pruebas incluidas pero sin pasarlas | ~5–7 min |
   | `launcher-version` | si el lanzador cambió desde la versión publicada más nueva, su versión sube ([La versión del lanzador](modules/apps/launcher.md#publicar-una-versión)) | segundos |
 
   Un pull request que solo toca documentación no compila nada: `linux` y `windows` salen como omitidas, que cuenta como
-  pasadas. Cuando cambia el lanzador, la pasarela o los scripts de publicación corre además `launcher`, sus pruebas.
+  pasadas. `linux` y `windows` compilan y prueban solo los paquetes que cambia el pull request y los que dependen de
+  ellos (`scripts/dev.sh affected`); todo cuando toca una entrada global (la compilación, la cadena de herramientas,
+  `content/`, `tests/`), `ci.yml` o sus scripts, o lleva la etiqueta `full-ci`. `main` pasa todas las pruebas tras cada
+  fusión (`release.yml`, `pr-caches (ci)`). Cada ejecución guarda las entradas de la caché del compilador que compiló,
+  así que el siguiente push del mismo pull request compila solo lo que cambió desde entonces; se borran al cerrarse el
+  pull request. Cuando cambia el lanzador, la pasarela o los scripts de publicación corre además `launcher`, sus pruebas.
   Si la fusión va a publicar una versión, los trabajos `package (<ordenador>)` compilan además los paquetes del juego
   de los cuatro ordenadores (no son obligatorios); la fusión publica esos mismos archivos en 2–4 min en vez de
   compilarlos otra vez. Para eso el pull request tiene que estar **al día con `main`** (lo exige `main`) y conviene
