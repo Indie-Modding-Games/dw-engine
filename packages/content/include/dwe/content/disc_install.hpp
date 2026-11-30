@@ -83,6 +83,8 @@ enum class InstallProblem : std::uint8_t {
   ExtractFailed,
   // dwx is not next to the game, or there is no user data folder.
   NoTool,
+  // A CUE sheet was picked where only one file can be read: the player must pick its .bin.
+  CueNeedsBin,
 };
 
 // Installs the player's disc into the installed content folder: dwx identify, then dwx extract

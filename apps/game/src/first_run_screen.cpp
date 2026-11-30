@@ -305,11 +305,9 @@ std::string problemText(const Texts& tr, const content::DiscInstall& install) {
     return tr("error.missing_file", arguments);
   }
   case content::InstallProblem::CannotRead:
-    // A CUE sheet picked on Android: the picker gives one file, so the .bin is what to choose.
-    if (detail.find("choose its .bin") != std::string::npos) {
-      return tr("error.cue_needs_bin");
-    }
     return std::format("{} {}", tr("error.cannot_read"), tr("error.details_logged"));
+  case content::InstallProblem::CueNeedsBin:
+    return tr("error.cue_needs_bin");
   case content::InstallProblem::NotTheGame:
     return tr("error.not_the_game");
   case content::InstallProblem::OtherRegion: {
@@ -448,8 +446,11 @@ runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device&
     } else if (const auto staged =
                    content::stagePickedImage(image, *userData / content::StagedImagesFolderName);
                !staged) {
-      install =
-          content::DiscInstall::failed(content::InstallProblem::CannotRead, staged.error().message);
+      install = content::DiscInstall::failed(
+          staged.error().problem == content::PickedImageProblem::CueNeedsBin
+              ? content::InstallProblem::CueNeedsBin
+              : content::InstallProblem::CannotRead,
+          staged.error().message);
     } else {
       install = content::DiscInstall::start(*staged, *userData, *dwx);
     }
