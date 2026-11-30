@@ -1927,6 +1927,10 @@ int runGame(const Options& requested) {
         touchDrawer->setIcons(set != touchIconSets.end() ? set->second : touchIconsConcept);
       }
       touchControls.setAction(action);
+      // Over a menu the stick leaves the screen to it, and the actions the menu's help bar shows that only a pad could
+      // do (Refresh, the tabs) become buttons in the bottom row (docs/architecture/controls.md, «Touch buttons over a menu»).
+      touchControls.setMenuOpen((*ui)->capturesInput());
+      touchControls.setMenuActions(TouchControls::buttonsOfActions(input.actionMap(), (*ui)->promptActions()));
       // The care buttons show in the field only, not over a menu or a screen that holds the player.
       // Nor during a training course: there the buttons are the pad's own, and Back ends the session.
       touchControls.setBattle(flow.playing() != nullptr && flow.playing()->battleScreen().active());

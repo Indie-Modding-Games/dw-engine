@@ -6,6 +6,7 @@
 #include <functional>
 #include <tuple>
 #include <utility>
+#include <variant>
 
 #include <SDL3/SDL_timer.h>
 
@@ -290,6 +291,32 @@ std::string TouchControls::menuCommand(int index) {
   return "menu" + std::to_string(index);
 }
 
+std::vector<GamepadButton> TouchControls::buttonsOfActions(const input::ActionMap& map,
+                                                           const std::vector<std::string>& actions) {
+  // The buttons a menu can ask for, in the order they get a place in the bottom row.
+  constexpr GamepadButton Order[] = {GamepadButton::RightShoulder, GamepadButton::LeftShoulder, GamepadButton::West,
+                                     GamepadButton::North};
+  std::vector<GamepadButton> wanted;
+  for (const std::string& action : actions) {
+    for (const input::Binding& binding : map.bindings(action)) {
+      if (const auto* button = std::get_if<input::GamepadButtonBinding>(&binding)) {
+        if (std::ranges::find(Order, button->button) != std::end(Order) &&
+            std::ranges::find(wanted, button->button) == wanted.end()) {
+          wanted.push_back(button->button);
+        }
+        break;
+      }
+    }
+  }
+  std::vector<GamepadButton> sorted;
+  for (const GamepadButton button : Order) {
+    if (std::ranges::find(wanted, button) != wanted.end()) {
+      sorted.push_back(button);
+    }
+  }
+  return sorted;
+}
+
 int TouchControls::menuIndex(const Control& control) {
   if (control.button != GamepadButton::North || !control.command.starts_with("menu")) {
     return -1;
@@ -503,7 +530,7 @@ void TouchControls::handle(const SDL_Event& event, std::vector<platform::Event>&
       const bool inArea = !partial || (point.y >= area_.y && point.y < area_.y + area_.w);
       // With a menu open in the panel, the stick starts only in the band under it (the rest is the menu's, touched).
       // In the DS format the stick starts only in the lower left corner of the panel, so a thumb never lands on the buttons by accident.
-      const bool inStickZone = partial ? (point.x < width_ * 0.3F && point.y >= area_.y + area_.w * 0.5F) : point.x < width_ * 0.5F;
+      const bool inStickZone = !menuOpen_ && (partial ?(point.x < width_ * 0.3F && point.y >= area_.y + area_.w * 0.5F) : point.x < width_ * 0.5F);
       const bool inBand = !(panelMenu_ || panelHome_) || point.y >= area_.y + area_.w * (1.0F - MenuBandFraction);
       if (event.type == SDL_EVENT_FINGER_DOWN && !stickFinger_ && inArea && inBand && inStickZone) {
         stickFinger_ = event.tfinger.fingerID;
@@ -768,8 +795,10 @@ void TouchControlsDrawer::draw(render::DrawContext& context) {
         put(centerOf(control), inner * 1.2F, icons_[9], {1.0F, 1.0F, 1.0F, 0.92F});
       } else if (button == GamepadButton::LeftShoulder) {
         put(centerOf(control), inner, glyphs_.letterL, {1.0F, 1.0F, 1.0F, 0.9F});
+      } else if (button == GamepadButton::North) {
+        put(centerOf(control), inner, glyphs_.menu, {1.0F, 1.0F, 1.0F, 0.9F});
       } else {
-        // The right shoulder (refresh the list) and any other: the circling arrow.
+        // The right shoulder (refresh the list, the next tab): the circling arrow.
         put(centerOf(control), inner, glyphs_.refresh, {1.0F, 1.0F, 1.0F, 0.9F});
       }
       return;

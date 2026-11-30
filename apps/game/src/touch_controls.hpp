@@ -4,6 +4,7 @@
 
 #include <dwe/core/error.hpp>
 #include <dwe/core/math.hpp>
+#include <dwe/input/action_map.hpp>
 #include <dwe/platform/events.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/quad_batch.hpp>
@@ -105,6 +106,16 @@ public:
     menuActions_ = std::move(actions);
   }
   [[nodiscard]] const std::vector<platform::GamepadButton>& menuActions() const { return menuActions_; }
+  // The pad buttons a menu's declared actions (Ui::promptActions: "tab_next", "extra"...) ask the touch controls for:
+  // the ones a thumb on the screen cannot already do (Accept and Back are the hub and Back, the d-pad is the menu's
+  // touch, Select and Start are pills), in the order shoulders first (Refresh, then the previous tab), then the face
+  // buttons; each once. setMenuActions keeps the first MaxMenuActions of them.
+  [[nodiscard]] static std::vector<platform::GamepadButton> buttonsOfActions(const input::ActionMap& map,
+                                                                             const std::vector<std::string>& actions);
+  // A menu (a modal screen of the UI) is open: the stick does not start from a touch, so the whole screen is the menu's
+  // to touch (its tabs, lists and the action buttons above), not just the right half.
+  void setMenuOpen(bool open) { menuOpen_ = open; }
+  [[nodiscard]] bool menuOpen() const { return menuOpen_; }
   // The index of the menu action a control stands for, or -1 if it is none.
   [[nodiscard]] static int menuIndex(const Control& control);
   // How far a finger reaches past a button's edge, in pixels (the buttons are used by feel): two buttons whose edges are
@@ -136,6 +147,7 @@ private:
   bool battle_ = false;
   bool panelMenu_ = false;
   bool panelHome_ = false;
+  bool menuOpen_ = false;
   // The hub was pressed as the confirm button (a menu is up): its release is a gamepad one.
   bool hubAsConfirm_ = false;
   // Back was pressed to close the fan: its release is not a gamepad one.

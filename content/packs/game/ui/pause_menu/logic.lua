@@ -2038,7 +2038,21 @@ local function fit_option_hints(document)
   end)
 end
 
+-- The options page for a finger (the touch menu's family, outside the DS format's lower screen, whose panel the
+-- screen fit sizes): the skins' class "touch" on the panel gives it big rows, arrows, tabs and buttons, and no key
+-- hints (structure.rcss). A pad or the keyboard keeps the page as it was.
+local function touch_options_layout(document)
+  local touch = ui.device() == "gamepad"
+    and ui.gamepad_family() == "touch"
+    and document:attribute("data-panel") ~= "1"
+  document:get("panel"):set_class("touch", touch)
+  return touch
+end
+
 local function refresh_option_hints(document)
+  if touch_options_layout(document) then
+    return
+  end
   document:get("tabs-previous-key"):set_prompt("tab_previous")
   document:get("tabs-next-key"):set_prompt("tab_next")
   document:get("hint-tab-previous"):set_prompt("tab_previous")

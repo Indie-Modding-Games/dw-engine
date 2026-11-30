@@ -117,6 +117,9 @@ inline constexpr std::string_view MenuArtLanguage = "en";
 // original's egg box does): the keys pressed in it cue no menu sound.
 inline constexpr std::string_view OwnSoundsAttribute = "own-sounds";
 
+// The attribute element:set_prompt leaves on an element: the action it shows (Ui::promptActions reads it).
+inline constexpr std::string_view PromptActionAttribute = "data-prompt-action";
+
 // Draws the UI's geometry. The headless UI (tests, tools) draws nothing; the game passes one built
 // on render.
 class UiRenderer;
@@ -247,6 +250,11 @@ public:
   // True while a modal document is shown, without the tick in which the UI took a navigation
   // command: the game's own shortcuts (the options' Select on a pad) still answer then.
   [[nodiscard]] bool hasModal() const;
+
+  // The actions the button prompts (element:set_prompt) of the top modal document show now, in the document's order,
+  // each once: "confirm", "cancel", "tab_next"... The touch controls turn the ones only a pad could do into buttons.
+  // Empty without a modal document.
+  [[nodiscard]] std::vector<std::string> promptActions() const;
 
   // The commands the menus sent since the last call, oldest first.
   [[nodiscard]] std::vector<UiCommand> takeCommands();

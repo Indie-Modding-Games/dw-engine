@@ -129,6 +129,19 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   este entra en otra entrada; un puntero quieto (o que tiembla sobre la misma entrada) no le quita el foco al
   teclado ni al mando, y tampoco la posición que da la ventana tras un cambio de tamaño o al recuperar el foco, que
   el jugador no ha movido. El clic derecho vuelve atrás, como `cancel`.
+- **Desplazamiento por arrastre táctil:** un toque llega a la UI como el botón izquierdo del puntero, y RmlUi solo
+  desplaza con la rueda y la barra, así que `Ui` desplaza por su cuenta. Al pulsar busca el ascendiente más cercano del
+  elemento bajo el dedo con `overflow-y: auto|scroll` y algo que desplazar (nunca bajo una barra, un deslizador, un
+  `input`, `select` o `textarea`, que se arrastran solos). Un movimiento vertical de más de 10dp (y más vertical que
+  horizontal) inicia el arrastre: la lista sigue al dedo, el puntero sale de la entrada pulsada (soltar no es clic) y
+  RmlUi deja de ver los movimientos. Un toque que no pasa de 10dp es un clic como antes. Soltar a menos de 80 ms del
+  último movimiento conserva la velocidad (mínimo 300 px/s, máximo 8000) y la lista sigue en `Ui::tick`, frenando
+  como `e^(-4,5 t)` hasta parar o llegar a un extremo; una vuelta de rueda o una nueva pulsación la detiene. Un
+  arrastre con el botón izquierdo del ratón sobre una lista la desplaza igual.
+- **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
+  `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
+  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
+  «Botones táctiles sobre un menú»).
 - **Pérdida del foco de la ventana** (`FocusLost`): los botones del ratón pulsados sobre la UI se sueltan sin hacer
   clic, porque la ventana no verá cuándo se sueltan de verdad.
 - **Teclado y mando:** no se leen teclas, sino las acciones de `InputState`: `move_up/down/left/right` (teclas, cruceta
@@ -821,6 +834,24 @@ El aspecto original hereda las hojas del moderno (`extends: modern`), así que p
 `#panel` de cada documento que comparte este panel (`ui/skins/original/skin.yaml`), y las reglas propias del moderno se
 escriben como `#panel:not(.skin-original) …`. Así el aspecto original sigue dibujando sus cajas al píxel sin tener que
 deshacer cada regla moderna; una pantalla nueva que use `#panel` necesita esa clase en el aspecto original.
+
+### La página de opciones para el dedo (disposición táctil)
+
+Con la familia del menú táctil (`ui.device() == "gamepad"` y `ui.gamepad_family() == "touch"`) y fuera de la pantalla
+inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/logic.lua` (`touch_options_layout`,
+llamada por `refresh_option_hints` al abrir y en cada cambio de dispositivo) pone la clase `touch` en el `#panel` de la
+página de opciones. Las reglas viven una sola vez, en `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`,
+dos ids para vencer a los tamaños de los cuatro aspectos; los aspectos conservan colores, marcos y fuentes). Con mando o
+teclado la página no cambia.
+
+- Panel centrado en el 60 % del ancho (96 % por debajo de 1000dp de ancho: un móvil en vertical o plegado), a 12dp del borde superior.
+- Pestañas dentro del flujo del panel, de 56dp de alto, repartiéndose el ancho. Las teclas de pestaña (`.tab-key`) y los
+  avisos de teclas del pie (`#options-hints`, con los nombres crudos de los gatillos) se ocultan: un menú táctil no tiene teclas que nombrar.
+- Filas de 52dp; las flechas de listas y números son objetivos de 56x52dp a ambos lados del valor; un interruptor
+  cambia al tocar su fila. Las acciones rápidas (Guardar, Título, Salir), Restablecer y Volver, y los botones de la
+  pregunta de restablecer miden al menos 48dp (52dp en el pie).
+- La lista se desplaza (`overflow-y: auto`) con una barra de 24dp y un tirador de 48dp: con la rueda, el arrastre de la barra y el arrastre del dedo sobre las filas (ver «Desplazamiento por arrastre táctil» en «Entrada»); mover el foco también desplaza la lista hasta él.
+- Por debajo de 1000dp de ancho un número pierde su barra y conserva sus cifras y flechas.
 
 ### El aspecto Pixel art (id `pixel`)
 

@@ -67,3 +67,124 @@
 
 /* The options' key hints keep to one line, squeezed into their room when long (common/fit_text.lua). */
 #options-hints-row { display: inline-block; white-space: nowrap; }
+
+/* The options page for a finger (logic.lua: touch_options_layout sets the class "touch" on the panel for the touch menu's
+   family, not in the DS format's lower screen). Whatever the skin: a panel centred in 60 % of the width (almost all of it
+   when the window is narrow), tabs in the box's flow, rows, arrows, tabs and buttons of at least 48dp, the scrollbar wide
+   enough to grab, and no key hints (a touch menu has no keys to name). The skin keeps colours, frames and fonts; these
+   rules beat its sizes and places by the two ids of their selectors. */
+#scrim #panel.touch.on-options {
+	left: 20%;
+	top: 13%;
+	width: 60%;
+	margin-left: 0;
+	box-sizing: border-box;
+	padding: 12dp 16dp 12dp 16dp;
+}
+#scrim #panel.touch.on-options #title { display: none; }
+#scrim #panel.touch.on-options #prompts { display: none; }
+#scrim #panel.touch.on-options .tab-key,
+#scrim #panel.touch.on-options #options-hints { display: none; }
+
+#scrim #panel.touch.on-options #options-quick { margin: 0 0 8dp 0; }
+#scrim #panel.touch.on-options #options-quick button {
+	height: 48dp;
+	min-width: 48dp;
+	margin: 0 0 0 12dp;
+	padding: 0 18dp;
+	line-height: 48dp;
+	font-size: 22dp;
+}
+
+#scrim #panel.touch.on-options #menu-tabs {
+	position: relative;
+	left: 0;
+	top: 0;
+	right: auto;
+	width: auto;
+	height: 56dp;
+	margin: 0 0 8dp 0;
+}
+#scrim #panel.touch.on-options #menu-tabs .option-tab,
+#scrim #panel.touch.on-options #menu-tabs .option-tab.selected {
+	flex: 1 1 0;
+	width: auto;
+	height: 56dp;
+	margin: 0 4dp 0 0;
+	line-height: 56dp;
+	font-size: 26dp;
+}
+#scrim #panel.touch.on-options #menu-tabs .option-tab-label { top: 0; line-height: 56dp; }
+
+#scrim #panel.touch.on-options #option-list { max-height: 416dp; }
+#scrim #panel.touch.on-options #option-list scrollbarvertical { width: 24dp; margin-left: 8dp; }
+#scrim #panel.touch.on-options #option-list scrollbarvertical sliderbar { min-height: 48dp; }
+#scrim #panel.touch.on-options #page-options button.option {
+	height: 52dp;
+	margin-top: 0;
+	margin-bottom: 2dp;
+	line-height: 52dp;
+}
+#scrim #panel.touch.on-options #page-options .option .arrow,
+#scrim #panel.touch.on-options #page-options .option .arrow.less,
+#scrim #panel.touch.on-options #page-options .option .arrow.more {
+	width: 56dp;
+	height: 52dp;
+}
+#scrim #panel.touch.on-options #page-options .option.kind-toggle .value {
+	height: 40dp;
+	line-height: 34dp;
+	min-width: 84dp;
+}
+#scrim #panel.touch.on-options #option-info { min-height: 56dp; }
+
+#scrim #panel.touch.on-options #option-foot { padding-top: 8dp; }
+#scrim #panel.touch.on-options #option-actions { display: flex; flex: 1 1 auto; }
+#scrim #panel.touch.on-options #option-actions button {
+	flex: 1 1 0;
+	height: 52dp;
+	margin: 0 12dp 0 0;
+	padding: 0 12dp;
+	line-height: 52dp;
+	text-align: center;
+	white-space: nowrap;
+	font-size: 78%;
+	overflow: hidden;
+	border-radius: 6dp;
+	background-color: #ffffff14;
+}
+#scrim #panel.touch.on-options #option-actions button#options-back { margin-right: 0; }
+
+#scrim #panel.touch.on-options #reset-confirm { left: 16dp; right: 16dp; top: 96dp; }
+#scrim #panel.touch.on-options #reset-buttons { display: flex; }
+#scrim #panel.touch.on-options #reset-buttons button {
+	flex: 1 1 0;
+	height: 52dp;
+	margin: 0 6dp;
+	line-height: 52dp;
+	text-align: center;
+	border-radius: 6dp;
+	background-color: #ffffff14;
+}
+
+/* Less than a 16:9 window's width (a phone upright, a folded one): the box takes nearly all of it and a number loses
+   its bar (its digits and arrows stay), so the labels keep room. */
+@media (max-width: 1000dp) {
+	#scrim #panel.touch.on-options { left: 2%; width: 96%; padding: 10dp 10dp 10dp 10dp; }
+	#scrim #panel.touch.on-options #page-options .option.kind-range .bar { display: none; }
+	#scrim #panel.touch.on-options #page-options .option .value { min-width: 0; }
+	#scrim #panel.touch.on-options #page-options .option.kind-range .value { width: 66dp; min-width: 66dp; }
+	#scrim #panel.touch.on-options #menu-tabs .option-tab,
+	#scrim #panel.touch.on-options #menu-tabs .option-tab.selected { font-size: 22dp; margin-right: 2dp; }
+}
+/* A window with less height leaves the list fewer rows, as the skins' own queries do. */
+@media (max-height: 700dp) {
+	#scrim #panel.touch.on-options #option-list { max-height: 312dp; }
+}
+@media (max-height: 600dp) {
+	#scrim #panel.touch.on-options { top: 13%; }
+	#scrim #panel.touch.on-options #option-list { max-height: 208dp; }
+}
+@media (max-height: 520dp) {
+	#scrim #panel.touch.on-options #option-list { max-height: 104dp; }
+}

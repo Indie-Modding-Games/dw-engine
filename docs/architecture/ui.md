@@ -129,6 +129,17 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   it enters another entry; a still pointer (or one trembling over the same entry) does not take focus away from
   the keyboard or gamepad, nor does the position the window reports after a resize or when regaining focus, which
   the player did not move. Right click goes back, like `cancel`.
+- **Touch drag scrolling:** a touch reaches the UI as the pointer's left button, and RmlUi scrolls only with the wheel and
+  the bar, so `Ui` scrolls by itself. On the press it looks for the nearest ancestor of the element under the finger with
+  `overflow-y: auto|scroll` and something to scroll (never under a scrollbar, slider, `input`, `select` or `textarea`,
+  which drag for themselves). A vertical move past 10dp (and more vertical than horizontal) starts the drag: the list
+  follows the finger, the pointer leaves the pressed entry (so letting go is no click) and RmlUi no longer sees the moves.
+  A touch that does not pass 10dp is a click as before. A release within 80 ms of the last move keeps the speed
+  (at least 300 px/s, at most 8000) and the list goes on in `Ui::tick`, slowing by `e^(-4.5 t)` until it stops or reaches
+  an end; a wheel turn or a new press stops it. A mouse's left-button drag over a list scrolls it the same way.
+- **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
+  `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
+  asks of a pad. The game feeds it to the touch controls (docs/architecture/controls.md, «Touch buttons over a menu»).
 - **Window focus loss** (`FocusLost`): mouse buttons pressed over the UI are released without
   clicking, because the window will not see when they are really released.
 - **Keyboard and gamepad:** keys are not read, but `InputState`'s actions: `move_up/down/left/right` (keys, D-pad
@@ -817,6 +828,23 @@ The original-look skin inherits the modern one's sheets (`extends: modern`), so 
 `#panel` of each document that shares this panel (`ui/skins/original/skin.yaml`), and the modern skin's own rules are
 written as `#panel:not(.skin-original) …`. That way the original-look skin keeps drawing its boxes pixel-exact without having to
 undo each modern rule; a new screen that uses `#panel` needs that class in the original-look skin.
+
+### The options page for a finger (touch layout)
+
+With the touch menu's family (`ui.device() == "gamepad"` and `ui.gamepad_family() == "touch"`) and outside the DS format's
+lower screen (`data-panel`, which `screen_fit.lua` sizes), `pause_menu/logic.lua` (`touch_options_layout`, called by
+`refresh_option_hints` on opening and on each device change) puts the class `touch` on the options page's `#panel`. The
+rules for it live once, in `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`, two ids so they beat the
+four skins' sizes; the skins keep colours, frames and fonts). With a pad or the keyboard the page does not change.
+
+- Panel centred in 60 % of the width (96 % under 1000dp wide, a phone upright or a folded one), 12dp from the top.
+- Tabs inside the panel's flow, 56dp high, sharing the width. The tab keys (`.tab-key`) and the foot's key hints
+  (`#options-hints`, with the raw shoulder names) are hidden: a touch menu has no keys to name.
+- Rows 52dp high; the list and tab arrows are 56x52dp targets on both sides of the value; a switch flips by
+  touching its row. Quick actions (Save, Title, Quit), Reset and Back, and the reset question's buttons are at least 48dp
+  (52dp in the foot).
+- The list scrolls (`overflow-y: auto`) with a 24dp scrollbar and a 48dp thumb: with the wheel, the bar's drag and a finger's drag over the rows (see «Touch drag scrolling» in «Input»); moving the focus also scrolls the list to it.
+- Under 1000dp wide a number loses its bar and keeps its digits and arrows.
 
 ### The Pixel art skin (id `pixel`)
 

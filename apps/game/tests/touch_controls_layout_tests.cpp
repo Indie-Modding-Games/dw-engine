@@ -366,4 +366,107 @@ TEST_CASE("Back, Accept and the bag send the buttons of the pad that stand for t
   }
 }
 
+TEST_CASE("the actions a menu declares become pad buttons: shoulders first, never Accept, Back or the d-pad") {
+  const input::ActionMap map = input::defaultActionMap();
+  using Buttons = std::vector<GamepadButton>;
+  // The help bar of Multiplayer > Search rooms: Accept, Back, Refresh (the next tab), Quick (the previous tab), the menu.
+  CHECK(TouchControls::buttonsOfActions(map, {"confirm", "cancel", "tab_next", "tab_previous", "menu"}) ==
+        Buttons{GamepadButton::RightShoulder, GamepadButton::LeftShoulder, GamepadButton::North});
+  // The order does not depend on the order the document declares them in.
+  CHECK(TouchControls::buttonsOfActions(map, {"extra", "tab_next"}) ==
+        Buttons{GamepadButton::RightShoulder, GamepadButton::West});
+  // Each button once, even when two actions share it (`menu` and `alt` are both north).
+  CHECK(TouchControls::buttonsOfActions(map, {"menu", "alt", "alt"}) == Buttons{GamepadButton::North});
+  // Nothing a touch already does, and nothing the map does not know.
+  CHECK(TouchControls::buttonsOfActions(map, {"confirm", "cancel", "move_left", "no_such_action", ""}).empty());
+  CHECK(TouchControls::buttonsOfActions(map, {}).empty());
+  // Whatever it declares, setMenuActions keeps the room of the bottom row.
+  TouchControls controls;
+  controls.setMenuActions(TouchControls::buttonsOfActions(map, {"tab_next", "tab_previous", "extra", "menu"}));
+  CHECK(controls.menuActions().size() == static_cast<std::size_t>(TouchControls::MaxMenuActions));
+}
+
+TEST_CASE("over a menu the stick does not start from a touch, so the tabs on the left half answer") {
+  for (const Window& window : Windows) {
+    if (window.ds) {
+      continue;
+    }
+    CAPTURE(std::string{window.name});
+    const glm::vec2 leftHalf{window.width * 0.25F, window.height * 0.5F};
+    // In the field (and a fight) a touch off the buttons on the left half is the stick's.
+    {
+      TouchControls controls = laid(window, States[0]);
+      std::vector<platform::Event> out;
+      controls.handle(finger(SDL_EVENT_FINGER_DOWN, leftHalf, window), out);
+      CHECK(controls.stick().active);
+      controls.handle(finger(SDL_EVENT_FINGER_UP, leftHalf, window), out);
+    }
+    // Over a menu it is the menu's: the stick stays down, the finger is free for the pointer.
+    TouchControls controls = laid(window, States[7]);
+    controls.setMenuOpen(true);
+    std::vector<platform::Event> out;
+    controls.handle(finger(SDL_EVENT_FINGER_DOWN, leftHalf, window), out);
+    CHECK_FALSE(controls.stick().active);
+    CHECK_FALSE(controls.holdsFinger());
+    CHECK(out.empty());
+    controls.handle(finger(SDL_EVENT_FINGER_UP, leftHalf, window), out);
+    CHECK(out.empty());
+  }
+}
+
+TEST_CASE("a menu action button answers on the left half too, with the stick on or off") {
+  for (const Window& window : Windows) {
+    if (window.ds) {
+      continue;
+    }
+    CAPTURE(std::string{window.name});
+    for (const bool menuOpen : {true, false}) {
+      TouchControls controls = laid(window, States[8]);
+      controls.setMenuOpen(menuOpen);
+      for (int index = 0; index < 3; ++index) {
+        const TouchControls::Control* action = nullptr;
+        for (const TouchControls::Control& control : controls.controls()) {
+          action = TouchControls::menuIndex(control) == index ? &control : action;
+        }
+        REQUIRE(action != nullptr);
+        REQUIRE(controls.active(*action));
+        const glm::vec2 center = action->position + action->size * 0.5F;
+        std::vector<platform::Event> out;
+        controls.handle(finger(SDL_EVENT_FINGER_DOWN, center, window), out);
+        CHECK_FALSE(controls.stick().active);
+        REQUIRE(out.size() == 1);
+        const auto* pressed = std::get_if<platform::GamepadButtonChanged>(&out[0]);
+        REQUIRE(pressed != nullptr);
+        CHECK(pressed->button == controls.menuActions()[static_cast<std::size_t>(index)]);
+        controls.handle(finger(SDL_EVENT_FINGER_UP, center, window), out);
+      }
+    }
+  }
+}
+
+TEST_CASE("Back shows over a menu and with the fan open, and neither the bag nor the fan covers it") {
+  for (const Window& window : Windows) {
+    if (window.ds) {
+      continue;
+    }
+    for (const State* state : {&States[4], &States[5], &States[6], &States[7], &States[8]}) {
+      CAPTURE(std::string{window.name});
+      CAPTURE(std::string{state->name});
+      const TouchControls controls = laid(window, *state);
+      const TouchControls::Control* back = nullptr;
+      for (const TouchControls::Control* control : shown(controls)) {
+        back = control->button == GamepadButton::East ? control : back;
+      }
+      REQUIRE(back != nullptr);
+      for (const TouchControls::Control* other : shown(controls)) {
+        if (other != back) {
+          CAPTURE(describe(*other));
+          // Not even a finger's reach of Back belongs to another button.
+          CHECK(gapBetween(*back, *other) >= controls.reach() * 2.0F - 0.01F);
+        }
+      }
+    }
+  }
+}
+
 } // namespace dwe::app
