@@ -75,10 +75,10 @@ struct WorldMapLayout {
 // takes `number`), the map it stands on, whether it fights, its id in the session and whether
 // this player may go to it now («Go to», coopTravelOpen).
 struct WorldMapPlayer {
-  std::string name;
-  std::string nameKey;
+  std::string name{};
+  std::string nameKey{};
   std::int32_t number = 0;
-  std::string mapId;
+  std::string mapId{};
   bool fighting = false;
   std::int32_t id = 0;
   bool canGo = false;

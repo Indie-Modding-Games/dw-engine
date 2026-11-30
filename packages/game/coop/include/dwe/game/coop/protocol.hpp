@@ -262,12 +262,12 @@ struct BattleFighterProfile {
 // its partner. `ask` is the guest's own count, which the answer names.
 struct BattleAsk {
   std::uint32_t ask = 0;
-  std::string mapId;
+  std::string mapId{};
   // The map NPC slots the enemies are, in their order, joiners included.
-  std::vector<std::int16_t> enemyNpcs;
+  std::vector<std::int16_t> enemyNpcs{};
   bool fixedFight = false;
   bool predefined = false;
-  BattleFighterProfile fighter;
+  BattleFighterProfile fighter{};
 
   friend bool operator==(const BattleAsk&, const BattleAsk&) = default;
 };
