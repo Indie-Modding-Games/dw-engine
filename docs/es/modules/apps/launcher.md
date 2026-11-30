@@ -23,7 +23,7 @@ activo y el anillo de foco.
 - **En el centro a la izquierda:** el título grande, una descripción corta y dos botones. **El botón con acento**
   cambia según el estado: «Instalar» → «Descargando…»/«Extrayendo…» (con «Detener» al lado) → «Actualizar (n MB)»
   cuando hay una versión nueva (con «Jugar sin actualizar» debajo) → «Jugar». **Configurar** (fantasma) abre un menú:
-  Ajustes, volver a leer el disco, volver a la versión anterior (pregunta antes) y abrir los registros.
+  Ajustes, volver a leer el disco, volver a la versión anterior (pregunta antes) y abrir los registros. En Android las dos últimas dicen «Volver a los packs anteriores» y «Compartir los registros» (véase la sección de Android).
 - **Primer arranque:** el mismo hueco dice «Bienvenido», «Instalar» elige el disco y debajo se explica qué formatos se
   leen y que todo es local (el disco se procesa en el ordenador del jugador y no se sube nada). Se puede soltar el
   disco en cualquier parte de la ventana.
@@ -144,7 +144,8 @@ de GitHub para ese único repositorio.
 | Archivo | Qué es |
 |---|---|
 | `dwe-game-<versión>-<ordenador>.tar.xz` | El paquete del juego de cada ordenador (`linux-x86_64` de `scripts/package_linux.sh`, `windows-x86_64` de `scripts/package_windows.sh`, `darwin-aarch64` y `darwin-x86_64` de `scripts/package_macos.sh`): juego, `dwx`, paquetes del equipo; ningún dato del disco. |
-| `game-manifest.json` | Versión semántica, commit, `extractor_version` y, por ordenador, el nombre, tamaño, SHA-256 y firma del paquete. |
+| `dwe-game-<versión>-android-aarch64.tar.xz` | Los paquetes del equipo para el móvil, y nada más (el motor va dentro del APK): una carpeta con `game.pak` y los `.pak` de las traducciones, tomados del paquete de Linux de la misma compilación (los paquetes cocinados son los mismos bytes en cualquier sistema) por `scripts/package/android_packs.sh`. El launcher en Android lo descomprime (sin la carpeta superior) y envía cada entrada a `files/packs` del juego. No tiene instalador del launcher: `latest.json` no lo nombra. |
+| `game-manifest.json` | Versión semántica, commit, `extractor_version` y, por ordenador (y `android-aarch64`), el nombre, tamaño, SHA-256 y firma del paquete. |
 | `latest.json`, `*.AppImage`, `*.deb`, `*-setup.exe`, `*.app.tar.gz` y sus `.sig` | El lanzador mismo, para el actualizador de Tauri; además el `.dmg` para instalarlo a mano. `latest.json` nombra el AppImage con `linux-x86_64` y `linux-x86_64-appimage`, y el `.deb` con `linux-x86_64-deb`: el actualizador busca primero la clave de su forma de instalación, así que un lanzador instalado desde el `.deb` se actualiza con otro `.deb` (con el AppImage fallaría con «invalid updater binary format»). |
 
 El lanzador pide `GET <servidor>/repos/<repo>/releases` y toma, según el **canal de actualizaciones** (abajo), la
@@ -483,6 +484,8 @@ funciones y arreglos, así que cada versión de prueba es un lote
 **estable** a mano, sin compilar nada otra vez. Las piezas:
 `scripts/package_release.sh --platform <ordenador> --out <carpeta del repositorio>` compila el paquete (o toma uno con
 `--tarball`), lo firma y lo añade a `game-manifest.json` (uno por versión, con todos los ordenadores);
+`--platform android-aarch64 --packs-from <el paquete de Linux>` construye, firma y añade los paquetes del móvil del mismo modo
+(`release_manifest.py check` lo recibe como `--packs-only android-aarch64`: está en el manifiesto del juego pero no en `latest.json`);
 `scripts/package/release_manifest.py launcher` escribe `latest.json`. El repositorio es público, así que los minutos de
 Actions (también los de macOS) no cuestan nada. Si Actions no está disponible, `scripts/release_local.sh` es el
 respaldo para Linux y Windows ([Publicar desde este PC](#publicar-desde-este-pc)).
@@ -746,8 +749,9 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
   atómicos con carpeta de retirados y un diario de escritura previa: si el proceso muere a medias, el siguiente arranque del
   launcher devuelve el contenido viejo y borra los `stage/` y `tmp/disc/` huérfanos; la carpeta de retirados solo se borra cuando
   el contenido es coherente, y se conserva si no se puede restaurar). Una instalación larga no tiene servicio en primer plano:
-  hay que repetirla si Android mata la app mientras tanto (véase «Límite conocido» del puente). La carpeta de datos en Android es `files/` de la app, la del juego. Comandos nuevos: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` hasta que una release lleve el paquete
-  `android-aarch64`). `update_game`, `convert_content` y las imágenes personalizadas siguen respondiendo `unsupported`; los complementos no los limita la plataforma (sin probar en el móvil). No hay un segundo APK que instalar: un juego nuevo es una versión nueva de esta app.
+  hay que repetirla si Android mata la app mientras tanto (véase «Límite conocido» del puente). La carpeta de datos en Android es `files/` de la app, la del juego. Comandos nuevos: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` con una release sin el paquete
+  `android-aarch64`; las releases publicadas desde este cambio llevan
+  `dwe-game-<versión>-android-aarch64.tar.xz`, construido y firmado por `release.yml` como los demás paquetes). `update_game`, `convert_content` y las imágenes personalizadas siguen respondiendo `unsupported`; los complementos no los limita la plataforma (sin probar en el móvil). No hay un segundo APK que instalar: un juego nuevo es una versión nueva de esta app.
 - Requisitos: espacio libre de la carpeta de datos del launcher y, en lugar de la sonda del juego, la versión de Vulkan que
   declara el móvil (hace falta 1.3) con el nombre de la GPU que da el controlador (fila Gráficos); véase «Android: ajuste gráfico e
   inicio automático» más abajo.
@@ -759,9 +763,64 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
   pantalla y se desplaza, la cuadrícula de juegos se reduce), el interior plegado (unos 840×700) usa el diseño de escritorio,
   y por debajo de 640 px de ancho (vertical) la barra lateral pasa a barra inferior con nombres y Ajustes es una columna con
   sus pestañas en fila. La página sigue el tema claro u oscuro del sistema. Lo que aún espera al puente de contenido se muestra
-  en su sitio con su motivo en lugar de fallar: las entradas «Volver atrás» y «Registros» de Configurar, la carpeta de datos,
+  en su sitio con su motivo en lugar de fallar: la carpeta de datos,
   la búsqueda de actualizaciones, las imágenes personalizadas (un aviso sustituye la vista) y toda otra respuesta
-  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). El código de fallo `no-android-pack` tiene texto propio.
+  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). El código de fallo `no-android-pack` tiene texto propio. Volver atrás y Registros funcionan (decisión del 2026-11-30), a su manera: véase «Android: volver atrás y registros».
+
+### Android: reportes de bug
+
+El juego escribe sus reportes de bug (F12, o Select + Start mantenidos un segundo) en la carpeta de datos del usuario del
+juego, que en Android es `files/` de la app: `files/reports/<AAAAMMDD-HHMMSS>-<mapa>/` (las partidas están en `files/saves`;
+es la misma carpeta que la de datos del launcher, `DWE_ANDROID_FILES`). El jugador no puede llegar a esa carpeta, así que
+Ajustes › General tiene una tarjeta **Reportes de bug** (solo Android, `fillBugReports` en `ui/js/app.js`): dice cuántos
+reportes hay y la fecha y el tamaño del más reciente, qué contiene un reporte (una partida guardada de ese momento, una
+captura, el final del log y la ruta; no se envía nada por sí solo) y un botón **Compartir el último reporte** (objetivo de
+48 px; desactivado si no hay reportes, mientras se prepara y mientras corre el juego). Sin reportes dice «Aún no hay informes.
+En una partida, mantén Select + Start durante un segundo.»; un fallo se muestra bajo el botón con su texto `failure.*`
+(`no-reports`, `io`).
+
+Dos comandos (`src-tauri/src/reports.rs`, solo Android; en otros sistemas responden `unsupported`): `list_reports` (del más
+nuevo al más viejo: nombre, fecha leída del nombre, bytes, ficheros) y `share_report` (`name` opcional, por defecto el más
+nuevo; se rechaza un nombre con separador de ruta, `..` o `:`, y la carpeta debe existir dentro de `reports/`).
+`share_report` comprime la carpeta con el crate `zip` (deflate; entradas `<nombre>/<fichero>`) en
+`<cache>/reports/<nombre>.zip` (`DWE_ANDROID_CACHE`, que pone `MainActivity`; antes se borran los zips anteriores, así que
+solo queda uno) y llama al `shareFile` del plugin Kotlin (`GamePlugin.kt`): un URI de `FileProvider` (autoridad
+`${applicationId}.fileprovider`, el provider que el manifiesto ya tenía; `res/xml/file_paths.xml` ahora expone solo
+`cache/reports/`) en un selector `ACTION_SEND` con `FLAG_GRANT_READ_URI_PERMISSION`. El plugin rechaza cualquier fichero que
+no esté directamente en `cache/reports/`. Los reportes siguen en `files/reports` después de compartirlos. Pruebas:
+`reports.rs` (orden y tamaños de la lista, validación del nombre, entradas del zip, borrado de zips anteriores).
+
+### Android: volver atrás y registros
+
+Las dos son funciones oficiales del launcher (menú Configurar y Ajustes) y funcionan en Android, pero ninguna puede ser la del
+escritorio (no hay carpeta del juego que intercambiar ni carpeta de registros que abrir).
+
+**Volver atrás = el conjunto anterior de packs del equipo** (`rollback_packs`, `android_content.rs`). El motor va dentro del APK,
+así que lo que cambia entre versiones en un móvil son los packs del equipo; el contenido leído del disco del jugador no entra.
+Cuando `update_packs` escribe packs nuevos, `DirectStorage::write(Area::Packs)` copia antes el conjunto que hay en
+`files/packs.previous.new` (enlaces duros, o una copia donde el sistema de archivos los rechaza: un pack solo se reemplaza con un
+renombrado, nunca se escribe en sitio) y, cuando los packs nuevos están verificados, lo deja como `files/packs.previous` (el
+anterior se borra: solo se guardan el actual y el anterior, como en escritorio). Una escritura fallida o detenida conserva el
+conjunto anterior que había; sin packs en su sitio no queda ningún conjunto viejo. `rollback_packs` (responde `game-running` con
+el juego en marcha, `busy` durante otra tarea y `no-previous` si no hay ninguno) intercambia los dos conjuntos: copia el anterior
+a `files/packs.swap`, mueve `packs` a la carpeta de retirados (primero en el diario, como todo movimiento de este
+almacenamiento), renombra la copia a `packs`, comprueba la lista de archivos y tamaños, confirma el diario y deja el conjunto
+reemplazado como nuevo anterior, de modo que volver atrás se puede deshacer. Una interrupción en cualquier punto se deshace al
+siguiente arranque (`tidy` también borra `packs.previous.new` y `packs.swap`). Los ajustes guardan los dos registros
+(`packs_applied`, `packs_previous`: versión del juego y de los packs); un conjunto guardado para otra versión del juego (un APK
+nuevo trae sus packs) no se ofrece, y `check_packs` no vuelve a ofrecer la versión de la que el jugador volvió hasta que aparezca
+una más nueva (`packs_update_needed`). `status.has_previous` es verdadero cuando hay un conjunto anterior utilizable, así que la
+misma entrada de Configurar y el bloque de Ajustes › Actualizaciones (botón, texto, diálogo de confirmación) funcionan con textos
+propios de Android (`android.rollback*`, `cfg.rollbackPacks`); sin ninguno dice «Todavía no hay una versión anterior guardada.».
+
+**Registros = compartirlos** (`share_logs`, `reports.rs`). No hay carpeta que abrir, así que la misma entrada dice «Compartir los
+registros» (`cfg.logsShare`) en el menú Configurar y en Ajustes › Avanzado: comprime los archivos que están directamente en la
+carpeta de registros (`launcher.log`, `launcher.old.log`, la salida del juego; entradas `logs/<archivo>`) en
+`<cache>/reports/dwe-logs.zip`, con la misma carpeta de compartir de los reportes de bug (la vacía antes: se conserva un solo zip)
+y la misma llamada `shareFile`; el FileProvider y el plugin no cambian (`file_paths.xml` sigue exponiendo solo `cache/reports/`).
+Sin archivos da `no-logs`. Los registros nunca llevan la clave beta ni un token (`log::redact`). Pruebas: `reports.rs` (entradas
+del zip, un zip a la vez, sin registros) y `android_content.rs` (conjunto anterior guardado y reemplazado, intercambio y
+deshacer, interrupción, registros).
 
 ### Android: ajuste gráfico e inicio automático
 

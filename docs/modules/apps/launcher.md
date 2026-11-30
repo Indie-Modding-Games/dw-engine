@@ -23,7 +23,8 @@ element and the focus ring.
 - **In the center left:** the big title, a short description and two buttons. **The accent button**
   changes with the state: "Install" → "Downloading…"/"Extracting…" (with "Stop" next to it) → "Update (n MB)"
   when there is a new version (with "Play without updating" below) → "Play". **Configure** (ghost) opens a menu:
-  Settings, read the disc again, go back to the previous version (asks first) and open the logs.
+  Settings, read the disc again, go back to the previous version (asks first) and open the logs. On Android the last two
+  read «Go back to the previous packs» and «Share logs» (see the Android section).
 - **First run:** the same spot says "Welcome", "Install" picks the disc and below it explains which formats are
   read and that everything is local (the disc is processed on the player's computer and nothing is uploaded). The
   disc can be dropped anywhere on the window.
@@ -143,7 +144,8 @@ API for that single repository.
 | File | What it is |
 |---|---|
 | `dwe-game-<version>-<computer>.tar.xz` | The game package for each computer (`linux-x86_64` from `scripts/package_linux.sh`, `windows-x86_64` from `scripts/package_windows.sh`, `darwin-aarch64` and `darwin-x86_64` from `scripts/package_macos.sh`): game, `dwx`, the team's packs; no disc data. |
-| `game-manifest.json` | Semantic version, commit, `extractor_version` and, per computer, the package's name, size, SHA-256 and signature. |
+| `dwe-game-<version>-android-aarch64.tar.xz` | The team's packs for the phone, and nothing else (the engine ships inside the APK): one folder with `game.pak` and the translation `.pak` files, taken from the Linux package of the same build (cooked packs are the same bytes on every system) by `scripts/package/android_packs.sh`. The launcher on Android unpacks it (skipping the top folder) and sends each entry into the game's `files/packs`. It has no launcher bundle: `latest.json` does not name it. |
+| `game-manifest.json` | Semantic version, commit, `extractor_version` and, per computer (and `android-aarch64`), the package's name, size, SHA-256 and signature. |
 | `latest.json`, `*.AppImage`, `*.deb`, `*-setup.exe`, `*.app.tar.gz` and their `.sig` | The launcher itself, for the Tauri updater; plus the `.dmg` to install it by hand. `latest.json` names the AppImage with `linux-x86_64` and `linux-x86_64-appimage`, and the `.deb` with `linux-x86_64-deb`: the updater looks first for the key of its install form, so a launcher installed from the `.deb` updates with another `.deb` (with the AppImage it would fail with "invalid updater binary format"). |
 
 The launcher asks `GET <server>/repos/<repo>/releases` and takes, according to the **update channel** (below), the
@@ -475,6 +477,8 @@ features and fixes, so each test release is a batch
 **stable** one by hand, without building anything again. The pieces:
 `scripts/package_release.sh --platform <computer> --out <repository folder>` builds the package (or takes one with
 `--tarball`), signs it and adds it to `game-manifest.json` (one per version, with all the computers);
+`--platform android-aarch64 --packs-from <the Linux package>` builds, signs and adds the phone's packs the same way
+(`release_manifest.py check` takes it as `--packs-only android-aarch64`, so it is in the game manifest but not in `latest.json`);
 `scripts/package/release_manifest.py launcher` writes `latest.json`. The repository is public, so the Actions
 minutes (macOS ones too) cost nothing. If Actions is not available, `scripts/release_local.sh` is the
 fallback for Linux and Windows ([Publishing from this PC](#publishing-from-this-pc)).
@@ -740,8 +744,9 @@ step; `doctor` checks the tools. Differences from the desktop:
   the orphan `stage/` and `tmp/disc/`; the retired folder is deleted only when the content is consistent, and kept if it cannot
   be restored). A long install has no foreground service: it must be started again if Android kills the app meanwhile (see
   the bridge's "Known limit").
-  The data folder on Android is the app's `files/`, the game's own. New commands: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` until a
-  release carries the `android-aarch64` package). `update_game`, `convert_content` and the custom images still answer `unsupported`; the add-ons are not gated by the platform (not tried on the phone). There is no second APK to install: a new game is a new version of this app.
+  The data folder on Android is the app's `files/`, the game's own. New commands: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` for a
+  release without the `android-aarch64` package; releases published from this change on carry
+  `dwe-game-<version>-android-aarch64.tar.xz`, built and signed by `release.yml` like the other packages). `update_game`, `convert_content` and the custom images still answer `unsupported`; the add-ons are not gated by the platform (not tried on the phone). There is no second APK to install: a new game is a new version of this app.
 - Requirements: free space of the launcher's data folder and, instead of the game's probe, the Vulkan version the phone declares
   (1.3 needed) with the GPU's name from the driver (Graphics row); see "Android: graphics preset and automatic start" below.
 - No updater plugin; the beta key lives in a file in the private folder (no keyring), a documented sandbox compromise.
@@ -751,9 +756,61 @@ step; `doctor` checks the tools. Differences from the desktop:
   games grid shrinks), the interior folded (about 840×700) uses the desktop layout, and under 640 px wide (portrait) the
   sidebar becomes a bottom bar with names and Settings is one column with its tabs in a row. The page follows the system's
   light or dark theme. What still waits for the content bridge is shown in place with its reason instead of failing: the
-  Configure entries «Rollback» and «Logs», the data folder, the update check, the custom images (a notice replaces the view),
+  data folder, the update check, the custom images (a notice replaces the view),
   and every other `unsupported` answer opens a dialog «Not available on Android yet» (`android.*` keys of `ui/js/i18n`).
-  The failure code `no-android-pack` has its own text.
+  The failure code `no-android-pack` has its own text. Rollback and Logs work (decision of 2026-11-30), in their own way:
+  see "Android: rollback and logs".
+
+### Android: bug reports
+
+The game writes its bug reports (F12, or Select + Start held for one second) into the game's user data folder, which on
+Android is the app's `files/`: `files/reports/<YYYYMMDD-HHMMSS>-<map>/` (the saves are in `files/saves`; same folder as the
+launcher's data, `DWE_ANDROID_FILES`). A player cannot reach that folder, so Settings › General has a **Bug reports** card
+(Android only, `fillBugReports` in `ui/js/app.js`): it says how many reports exist and the newest one's date and size, what a
+report holds (a save of the game at that moment, a screenshot, the end of the log and the route; nothing is sent by itself), and
+a **Share the latest report** button (48 px target; disabled while there is no report, while it prepares and while the game
+runs). With no report it says "No reports yet. In a game, hold Select + Start for one second."; a failure shows under the
+button with its `failure.*` text (`no-reports`, `io`).
+
+Two commands (`src-tauri/src/reports.rs`, Android only; they answer `unsupported` elsewhere): `list_reports` (newest first: name,
+date read from the name, bytes, files) and `share_report` (`name` optional, the newest by default; a name with a path
+separator, `..` or `:` is refused, and the folder must exist under `reports/`). `share_report` zips the folder with the
+`zip` crate (deflate; entries `<name>/<file>`) into `<cache>/reports/<name>.zip` (`DWE_ANDROID_CACHE`, set by
+`MainActivity`; the earlier zips are deleted first, so one is kept) and calls the Kotlin plugin's `shareFile`
+(`GamePlugin.kt`): a `FileProvider` URI (authority `${applicationId}.fileprovider`, the provider the manifest already had;
+`res/xml/file_paths.xml` now exposes only `cache/reports/`) in an `ACTION_SEND` chooser with `FLAG_GRANT_READ_URI_PERMISSION`.
+The plugin refuses any file that is not directly inside `cache/reports/`. The reports stay in `files/reports` after sharing.
+Tests: `reports.rs` (list order and sizes, name validation, the zip's entries, deleting earlier zips).
+
+### Android: rollback and logs
+
+Both are official launcher features (Configure menu and Settings) and work on Android, but neither can be the desktop's
+(there is no game folder to swap and no logs folder to open).
+
+**Rollback = the previous set of the team's packs** (`rollback_packs`, `android_content.rs`). The engine is inside the APK, so
+what changes between versions on a phone is the team's packs; the content read from the player's disc is not part of it. When
+`update_packs` writes new packs, `DirectStorage::write(Area::Packs)` first copies the set in place into `files/packs.previous.new`
+(hard links, a copy where the file system refuses them: a pack file is only ever replaced by a rename, never written in place)
+and, once the new packs are verified, makes it `files/packs.previous` (the one before it goes: only current and previous are
+kept, as on desktop). A failed or stopped write keeps the old previous set; with no packs in place no stale set is left.
+`rollback_packs` (refuses with `game-running` while the game runs, and with `busy` during another task; `no-previous` when
+none is kept) swaps the two sets: it copies the previous set into `files/packs.swap`, moves `packs` to the retired folder
+(journaled first, as every move of this storage), renames the copy to `packs`, checks the file list and sizes, commits the
+journal and makes the replaced set the new previous one, so going back can be undone. An interruption at any point is undone
+at the next start (`tidy` also removes `packs.previous.new` and `packs.swap`). Settings keep the two records
+(`packs_applied`, `packs_previous`: game build and packs version each); a set kept for another game build (a new APK brings
+its own packs) is not offered, and the release the player went back from is not offered again by `check_packs` until a newer
+one appears (`packs_update_needed`). `status.has_previous` is true when a usable previous set exists, so the same Configure
+entry and Settings › Updates block (button, text, confirmation dialog) work with Android texts (`android.rollback*`,
+`cfg.rollbackPacks`); with none kept the block says "No previous version is kept yet.".
+
+**Logs = share them** (`share_logs`, `reports.rs`). There is no folder to open, so the same entry reads «Share logs»
+(`cfg.logsShare`) in the Configure menu and in Settings › Advanced: it zips the files directly inside the logs folder
+(`launcher.log`, `launcher.old.log`, the game's output; entries `logs/<file>`) into `<cache>/reports/dwe-logs.zip`, using the
+same share folder as the bug reports (it empties it first, so one zip is kept) and the same `shareFile` call; the FileProvider
+and the plugin are unchanged (`file_paths.xml` still exposes only `cache/reports/`). No file gives `no-logs`. The logs never hold
+the beta key or a token (`log::redact`). Tests: `reports.rs` (the zip's entries, one zip at a time, no logs) and
+`android_content.rs` (previous set kept and replaced, rollback swap and undo, interruption, records).
 
 ### Android: graphics preset and automatic start
 

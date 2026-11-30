@@ -13,6 +13,7 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     // What the launcher's Rust side reads (src/android.rs): the app's folders and whether the game can start.
     Os.setenv("DWE_ANDROID_FILES", filesDir.absolutePath, true)
+    Os.setenv("DWE_ANDROID_CACHE", cacheDir.absolutePath, true)
     Os.setenv("DWE_ANDROID_LIBS", applicationInfo.nativeLibraryDir, true)
     Os.setenv("DWE_ANDROID_GAME", if (gameIntent() != null && gameLibraryPresent()) "1" else "0", true)
     enableEdgeToEdge()

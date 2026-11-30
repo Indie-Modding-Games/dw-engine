@@ -42,15 +42,49 @@ pub struct PacksApplied {
 }
 
 /// Whether the packs of the release (`release_version`) should be sent: they are newer than what the installed game
-/// build carries and than what the launcher already sent for that build.
-pub fn packs_update_needed(release_version: &str, game_version: Option<&str>, applied: Option<&PacksApplied>) -> bool {
+/// build carries and than what the launcher already sent for that build, and the player did not just go back from
+/// them (`previous` is the set kept by the last change; a rollback leaves the newer set there, so it is not offered
+/// again until a still newer release comes).
+pub fn packs_update_needed(release_version: &str, game_version: Option<&str>, applied: Option<&PacksApplied>, previous: Option<&PacksApplied>) -> bool {
     if !manifest::is_newer(release_version, game_version) {
+        return false;
+    }
+    let game = game_version.unwrap_or_default();
+    if previous.is_some_and(|kept| kept.game_version == game && kept.packs_version == release_version) {
         return false;
     }
     match (applied, game_version) {
         (Some(done), Some(game)) if done.game_version == game => manifest::is_newer(release_version, Some(&done.packs_version)),
         _ => true,
     }
+}
+
+/// The record of the packs that came with the game build itself (nothing was ever sent over them): the build's
+/// version stands for the set.
+pub fn packs_of_build(game_version: Option<&str>) -> PacksApplied {
+    let game = game_version.unwrap_or_default().to_string();
+    PacksApplied { game_version: game.clone(), packs_version: game }
+}
+
+/// The two records after new packs were sent: the applied one is the release; the kept one is what was applied before
+/// (the packs of the game build itself when the launcher never sent any, or only for another build), or none when no
+/// previous set is on disk (`kept`).
+pub fn records_after_send(applied: Option<&PacksApplied>, game_version: Option<&str>, release: &str, kept: bool) -> (PacksApplied, Option<PacksApplied>) {
+    let game = game_version.unwrap_or_default();
+    let now = PacksApplied { game_version: game.to_string(), packs_version: release.to_string() };
+    let before = applied.filter(|done| done.game_version == game).cloned().unwrap_or_else(|| packs_of_build(game_version));
+    (now, kept.then_some(before))
+}
+
+/// A rollback swaps the set in place and the kept one, and their records with them.
+pub fn swap_records(applied: &mut Option<PacksApplied>, previous: &mut Option<PacksApplied>) {
+    std::mem::swap(applied, previous);
+}
+
+/// Whether going back to the previous packs is possible: a set is kept and it belongs to the installed game build
+/// (a new game build overwrote the packs with its own, so an older set no longer fits it).
+pub fn previous_packs_usable(kept: bool, record: Option<&PacksApplied>, game_version: Option<&str>) -> bool {
+    kept && record.is_some_and(|r| r.game_version == game_version.unwrap_or_default())
 }
 
 /// The extension of a picked file's name, when it is something the launcher can read on a phone: a disc image (`.bin`,
@@ -182,6 +216,11 @@ const GAME_PROCESS_SUFFIX: &str = ":game";
 /// The old provider's work folder, and the folder this storage retires replaced entries into.
 const OLD_BRIDGE_FOLDER: &str = "bridge";
 const RETIRED_FOLDER: &str = "retired";
+/// The previous set of the team's packs (a whole copy of `packs`, kept when new packs are written), the folder it is
+/// built in until the write is verified, and the one a rollback builds the packs to come in.
+const PREVIOUS_PACKS: &str = "packs.previous";
+const PREVIOUS_PACKS_NEW: &str = "packs.previous.new";
+const PACKS_SWAP: &str = "packs.swap";
 /// The journal inside the retired folder: one line per move, written and synced before the move is made, so a
 /// process that dies half way leaves what is needed to put the old entries back (`recover`).
 const JOURNAL_FILE: &str = ".journal";
@@ -234,16 +273,126 @@ impl DirectStorage {
         Journal::create(&retired.join(JOURNAL_FILE), &self.files, &retired)
     }
 
+    fn previous_packs_folder(&self) -> PathBuf {
+        self.files.join(PREVIOUS_PACKS)
+    }
+
+    /// Is a previous set of the team's packs kept.
+    pub fn has_previous_packs(&self) -> bool {
+        self.previous_packs_folder().is_dir()
+    }
+
+    /// Copies the packs in place into `packs.previous.new` (hard links, each file is only ever replaced by a rename,
+    /// never written in place; a copy where links are refused). None when there are no packs to keep.
+    fn snapshot_packs(&self) -> Result<Option<PathBuf>> {
+        let packs = self.area_folder(Area::Packs);
+        let new = self.files.join(PREVIOUS_PACKS_NEW);
+        remove_tree(&new);
+        if !packs.is_dir() || files_of(&packs)?.is_empty() {
+            return Ok(None);
+        }
+        if let Err(failure) = link_tree(&packs, &new) {
+            remove_tree(&new);
+            return Err(failure);
+        }
+        Ok(Some(new))
+    }
+
+    /// The write was verified: the snapshot of the packs it replaced becomes the previous set, and the one before
+    /// it goes. Without a snapshot (there were no packs) no stale set stays either. Best effort: the new packs are
+    /// already in place, so a failure here only means there is nothing to go back to.
+    fn keep_previous_packs(&self, snapshot: Option<PathBuf>) {
+        let previous = self.previous_packs_folder();
+        remove_tree(&previous);
+        if let Some(snapshot) = snapshot {
+            if let Err(failure) = rename(&snapshot, &previous) {
+                crate::log_line!("the previous packs could not be kept: {failure}");
+                remove_tree(&snapshot);
+            }
+        }
+    }
+
+    /// Goes back to the previous set of the team's packs; the set in place becomes the previous one, so going back
+    /// can be undone (as the desktop rollback does). Same write-ahead journal as a write: the packs folder is moved
+    /// to the retired folder first and the previous set comes in through a copy, so an interruption at any point is
+    /// undone at the next start and the game never finds half a pack. `NO_PREVIOUS` when no set is kept.
+    pub fn rollback_packs(&self) -> Result<()> {
+        if game_running(&self.files) {
+            return Err(Failure::new(code::GAME_RUNNING, ""));
+        }
+        recover(&self.files)?;
+        let previous = self.previous_packs_folder();
+        if !previous.is_dir() || files_of(&previous)?.is_empty() {
+            return Err(Failure::new(code::NO_PREVIOUS, ""));
+        }
+        let swap = self.files.join(PACKS_SWAP);
+        remove_tree(&swap);
+        if let Err(failure) = link_tree(&previous, &swap) {
+            remove_tree(&swap);
+            return Err(failure);
+        }
+        let packs = self.area_folder(Area::Packs);
+        let mut journal = match self.begin_moves() {
+            Ok(journal) => journal,
+            Err(failure) => {
+                remove_tree(&swap);
+                return Err(failure);
+            }
+        };
+        let retired = self.retired_folder();
+        let away = retired.join("0");
+        let mut moved = Vec::new();
+        let outcome = (|| -> Result<()> {
+            if exists(&packs) {
+                journal.record(Some(&away), &packs)?;
+                rename(&packs, &away)?;
+                moved.push((Some(away.clone()), packs.clone()));
+            } else {
+                journal.record(None, &packs)?;
+                moved.push((None, packs.clone()));
+            }
+            rename(&swap, &packs)?;
+            if files_of(&packs)? != files_of(&previous)? {
+                return Err(Failure::new(code::IO, "the packs that came back differ from the kept set"));
+            }
+            Ok(())
+        })();
+        match outcome {
+            Ok(()) => {
+                journal.commit()?;
+                // The set that was in place is the previous one now.
+                remove_tree(&previous);
+                if exists(&away) {
+                    let _ = rename(&away, &previous);
+                }
+                remove_tree(&retired);
+                Ok(())
+            }
+            Err(failure) => {
+                remove_tree(&swap);
+                if roll_back(&moved) {
+                    remove_tree(&retired);
+                    Err(failure)
+                } else {
+                    crate::log_line!("the rollback did not put everything back, the retired folder is kept: {failure}");
+                    Err(Failure::new(code::IO, format!("rollback incomplete, old packs kept in {RETIRED_FOLDER}: {failure}")))
+                }
+            }
+        }
+    }
+
     /// Run at every start of the launcher. First puts back what an interrupted write or delete moved away (the
     /// retired folder is the only copy of the old content then: it is deleted only once the journal says the
     /// content is consistent, and kept if it cannot be restored). Then removes what the old two-app design left in
     /// `files/` (the provider's staging folder) and the orphan work folders of an install that died (`stage`, the
-    /// disc copy in `tmp/disc`); never `content`, `packs` or `saves`.
+    /// disc copy in `tmp/disc`, half-built copies of the packs); never `content`, `packs`, `packs.previous` or `saves`.
     pub fn tidy(&self) {
         if let Err(failure) = recover(&self.files) {
             crate::log_line!("the interrupted write could not be undone, the retired folder is kept: {failure}");
         }
         remove_tree(&self.files.join(OLD_BRIDGE_FOLDER));
+        remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
+        remove_tree(&self.files.join(PACKS_SWAP));
         remove_tree(&self.files.join(STAGE_FOLDER));
         remove_tree(&self.files.join(DISC_FOLDER).join("disc"));
     }
@@ -278,7 +427,15 @@ impl ContentStorage for DirectStorage {
         }
         let target = self.area_folder(area);
         fs::create_dir_all(&target)?;
-        let mut journal = self.begin_moves()?;
+        // New packs: the set in place becomes the previous one (kept only if the write succeeds).
+        let snapshot = if area == Area::Packs { self.snapshot_packs()? } else { None };
+        let mut journal = match self.begin_moves() {
+            Ok(journal) => journal,
+            Err(failure) => {
+                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
+                return Err(failure);
+            }
+        };
         let retired = self.retired_folder();
         let mut moved = Vec::new();
         let outcome = place(folder, &target, &retired, area, &mut moved, &mut journal).and_then(|()| {
@@ -298,11 +455,17 @@ impl ContentStorage for DirectStorage {
                 // Verified: from here on the retired entries are garbage. If the process dies before they are gone the
                 // journal says so and the next start only deletes them.
                 journal.commit()?;
+                // After the commit, never before: a death in between would have the next start put the old packs back
+                // while the previous set already was a copy of them.
+                if area == Area::Packs {
+                    self.keep_previous_packs(snapshot);
+                }
                 remove_tree(&retired);
                 remove_tree(folder);
                 Ok(())
             }
             Err(failure) => {
+                remove_tree(&self.files.join(PREVIOUS_PACKS_NEW));
                 // The old entries are the only copy: the retired folder goes only when all of them are back.
                 if roll_back(&moved) {
                     remove_tree(&retired);
@@ -343,6 +506,22 @@ type Moved = (Option<PathBuf>, PathBuf);
 
 fn exists(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok()
+}
+
+/// Copies a folder tree: each file is hard-linked (nothing is ever written into a file in place, only replaced by a
+/// rename) and copied where the file system refuses links. Links and special files are skipped.
+fn link_tree(from: &Path, to: &Path) -> Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)?.flatten() {
+        let kind = entry.file_type()?;
+        let target = to.join(entry.file_name());
+        if kind.is_dir() {
+            link_tree(&entry.path(), &target)?;
+        } else if kind.is_file() && fs::hard_link(entry.path(), &target).is_err() {
+            fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
 }
 
 /// Deletes a file or folder; never follows a link into another folder.
@@ -658,16 +837,24 @@ mod tests {
     fn the_team_packs_go_only_when_newer_and_not_sent_twice() {
         let applied = |game: &str, packs: &str| Some(PacksApplied { game_version: game.into(), packs_version: packs.into() });
         // Older or equal to what the game build carries: nothing to send.
-        assert!(!packs_update_needed("0.1.0-beta.10", Some("0.1.0-beta.10"), None));
-        assert!(!packs_update_needed("0.1.0-beta.9", Some("0.1.0-beta.10"), None));
+        assert!(!packs_update_needed("0.1.0-beta.10", Some("0.1.0-beta.10"), None, None));
+        assert!(!packs_update_needed("0.1.0-beta.9", Some("0.1.0-beta.10"), None, None));
         // Newer: send, unless the launcher already sent that (or a newer one) for this build.
-        assert!(packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), None));
-        assert!(!packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref()));
-        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref()));
+        assert!(packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), None, None));
+        assert!(!packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref(), None));
+        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.10"), applied("0.1.0-beta.10", "0.1.0-beta.11").as_ref(), None));
         // A new game build overwrote the packs: the old record does not count.
-        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.11"), applied("0.1.0-beta.10", "0.1.0-beta.12").as_ref()));
+        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.11"), applied("0.1.0-beta.10", "0.1.0-beta.12").as_ref(), None));
         // No game version known: whatever is published is new.
-        assert!(packs_update_needed("0.1.0-beta.1", None, None));
+        assert!(packs_update_needed("0.1.0-beta.1", None, None, None));
+        // The player went back from beta.11 (it is the kept set now): it is not offered again, a newer one is.
+        let back = applied("0.1.0-beta.10", "0.1.0-beta.10");
+        let kept = applied("0.1.0-beta.10", "0.1.0-beta.11");
+        assert!(!packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), back.as_ref(), kept.as_ref()));
+        assert!(packs_update_needed("0.1.0-beta.12", Some("0.1.0-beta.10"), back.as_ref(), kept.as_ref()));
+        // A kept set of another game build says nothing about this one.
+        let other = applied("0.1.0-beta.9", "0.1.0-beta.11");
+        assert!(packs_update_needed("0.1.0-beta.11", Some("0.1.0-beta.10"), back.as_ref(), other.as_ref()));
     }
 
     #[test]
@@ -915,6 +1102,159 @@ mod tests {
         let failure = DirectStorage::new(files.clone(), None).begin_moves().err().unwrap();
         assert_eq!(failure.code, code::IO);
         assert!(files.join("retired/0/deep.png").is_file());
+    }
+
+    /// A stage folder of the team's packs as the launcher unpacks them.
+    fn staged_packs(root: &Path, files: &[(&str, &str)]) -> PathBuf {
+        let stage = root.join("stage").join("packs");
+        for (name, text) in files {
+            write_file(&stage.join(name), text.as_bytes());
+        }
+        stage
+    }
+
+    fn send(storage: &DirectStorage, root: &Path, files: &[(&str, &str)]) {
+        storage.write(Area::Packs, &staged_packs(root, files), &AtomicBool::new(false), &mut |_, _| {}).unwrap();
+    }
+
+    fn read(files: &Path, relative: &str) -> String {
+        fs::read_to_string(files.join(relative)).unwrap()
+    }
+
+    #[test]
+    fn new_packs_keep_the_set_they_replace_and_only_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs/game.pak"), b"apk game");
+        write_file(&files.join("packs/.installed"), b"stamp");
+        write_file(&files.join("content/base.pak"), b"disc");
+        let storage = DirectStorage::new(files.clone(), Some("0.1.8".into()));
+        assert!(!storage.has_previous_packs());
+        send(&storage, dir.path(), &[("game.pak", "v1"), ("extra.pak", "e1")]);
+        assert!(storage.has_previous_packs());
+        assert_eq!(read(&files, "packs/game.pak"), "v1");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "apk game");
+        assert_eq!(read(&files, "packs.previous/.installed"), "stamp", "the whole set, marker included");
+        assert!(!files.join("packs.previous/extra.pak").exists());
+        // A second update: the one before the previous goes, only current and previous stay.
+        send(&storage, dir.path(), &[("game.pak", "v2")]);
+        assert_eq!(read(&files, "packs/game.pak"), "v2");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v1");
+        assert_eq!(read(&files, "packs.previous/extra.pak"), "e1");
+        // The player's content is not part of it, and no work folder is left.
+        assert_eq!(read(&files, "content/base.pak"), "disc");
+        assert!(!files.join("retired").exists() && !files.join("packs.previous.new").exists() && !files.join("packs.swap").exists());
+        assert!(!files.join("content.previous").exists());
+    }
+
+    #[test]
+    fn a_failed_or_stopped_write_of_packs_keeps_the_old_previous_set() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs/game.pak"), b"v2");
+        write_file(&files.join("packs.previous/game.pak"), b"v1");
+        let storage = DirectStorage::new(files.clone(), None);
+        let stopped = storage.write(Area::Packs, &staged_packs(dir.path(), &[("game.pak", "v3")]), &AtomicBool::new(true), &mut |_, _| {}).unwrap_err();
+        assert_eq!(stopped.code, code::CANCELLED);
+        assert_eq!(read(&files, "packs/game.pak"), "v2");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v1");
+        assert!(!files.join("packs.previous.new").exists());
+    }
+
+    #[test]
+    fn the_first_packs_without_any_before_leave_no_previous_set() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs.previous/old.pak"), b"stale");
+        let storage = DirectStorage::new(files.clone(), None);
+        send(&storage, dir.path(), &[("game.pak", "v1")]);
+        assert!(!storage.has_previous_packs(), "a stale set is not left behind");
+        assert_eq!(storage.rollback_packs().unwrap_err().code, code::NO_PREVIOUS);
+    }
+
+    #[test]
+    fn a_rollback_swaps_the_two_sets_and_can_be_undone() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs/game.pak"), b"apk game");
+        write_file(&files.join("saves/slot1.sav"), b"save");
+        write_file(&files.join("content/base.pak"), b"disc");
+        let storage = DirectStorage::new(files.clone(), None);
+        send(&storage, dir.path(), &[("game.pak", "v1"), ("extra.pak", "e1")]);
+        storage.rollback_packs().unwrap();
+        // The set before is exactly back (the pack the newer one added is gone) and the newer one is the previous.
+        assert_eq!(read(&files, "packs/game.pak"), "apk game");
+        assert!(!files.join("packs/extra.pak").exists());
+        assert_eq!(read(&files, "packs.previous/game.pak"), "v1");
+        assert_eq!(read(&files, "packs.previous/extra.pak"), "e1");
+        assert!(!files.join("retired").exists() && !files.join("packs.swap").exists());
+        assert_eq!(read(&files, "saves/slot1.sav"), "save");
+        assert_eq!(read(&files, "content/base.pak"), "disc");
+        // Going back again goes forward.
+        storage.rollback_packs().unwrap();
+        assert_eq!(read(&files, "packs/game.pak"), "v1");
+        assert_eq!(read(&files, "packs/extra.pak"), "e1");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "apk game");
+    }
+
+    #[test]
+    fn a_rollback_without_a_previous_set_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs/game.pak"), b"v1");
+        let storage = DirectStorage::new(files.clone(), None);
+        assert_eq!(storage.rollback_packs().unwrap_err().code, code::NO_PREVIOUS);
+        assert_eq!(read(&files, "packs/game.pak"), "v1");
+        assert!(!files.join("retired").exists() && !files.join("packs.swap").exists());
+    }
+
+    #[test]
+    fn a_rollback_interrupted_after_moving_the_packs_is_undone_at_the_next_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        // The process died after `packs` went to retired/0 and before the previous set came in.
+        write_file(&files.join("retired/0/game.pak"), b"v1");
+        write_file(&files.join("retired/.journal"), b"0\tpacks\n");
+        write_file(&files.join("packs.previous/game.pak"), b"apk game");
+        write_file(&files.join("packs.swap/game.pak"), b"apk game");
+        DirectStorage::new(files.clone(), None).tidy();
+        assert_eq!(read(&files, "packs/game.pak"), "v1");
+        assert_eq!(read(&files, "packs.previous/game.pak"), "apk game");
+        assert!(!files.join("retired").exists() && !files.join("packs.swap").exists());
+    }
+
+    #[test]
+    fn the_lock_of_a_dead_game_does_not_block_the_rollback_of_the_packs() {
+        // The real check reads /proc for the game's process; the fake proc folder case that does block is
+        // `nothing_is_written_while_the_game_runs`, which shares `game_running_in` with `rollback_packs`.
+        let dir = tempfile::tempdir().unwrap();
+        let files = dir.path().join("files");
+        write_file(&files.join("packs/game.pak"), b"v1");
+        write_file(&files.join("packs.previous/game.pak"), b"v0");
+        write_file(&files.join(GAME_LOCK), b"1");
+        DirectStorage::new(files.clone(), None).rollback_packs().unwrap();
+        assert_eq!(read(&files, "packs/game.pak"), "v0");
+    }
+
+    #[test]
+    fn the_records_follow_the_sets() {
+        let packs = |game: &str, packs: &str| PacksApplied { game_version: game.into(), packs_version: packs.into() };
+        // Never sent before: the previous set is the build's own packs.
+        let (now, kept) = records_after_send(None, Some("0.1.8"), "0.1.9", true);
+        assert_eq!(now, packs("0.1.8", "0.1.9"));
+        assert_eq!(kept, Some(packs("0.1.8", "0.1.8")));
+        // Sent before for this build: that is the previous one; for another build it does not count.
+        assert_eq!(records_after_send(Some(&now), Some("0.1.8"), "0.1.10", true).1, Some(packs("0.1.8", "0.1.9")));
+        assert_eq!(records_after_send(Some(&now), Some("0.1.9"), "0.1.10", true).1, Some(packs("0.1.9", "0.1.9")));
+        assert_eq!(records_after_send(Some(&now), Some("0.1.8"), "0.1.10", false).1, None);
+        // A rollback swaps; a set of another build is not one to go back to.
+        let (mut applied, mut previous) = (Some(packs("0.1.8", "0.1.10")), Some(packs("0.1.8", "0.1.9")));
+        swap_records(&mut applied, &mut previous);
+        assert_eq!((applied.clone(), previous.clone()), (Some(packs("0.1.8", "0.1.9")), Some(packs("0.1.8", "0.1.10"))));
+        assert!(previous_packs_usable(true, previous.as_ref(), Some("0.1.8")));
+        assert!(!previous_packs_usable(true, previous.as_ref(), Some("0.1.9")));
+        assert!(!previous_packs_usable(false, previous.as_ref(), Some("0.1.8")));
+        assert!(!previous_packs_usable(true, None, Some("0.1.8")));
     }
 
     #[test]

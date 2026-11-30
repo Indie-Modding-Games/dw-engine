@@ -22,6 +22,7 @@ pub mod log;
 pub mod manifest;
 pub mod pak;
 pub mod releases;
+pub mod reports;
 pub mod settings;
 pub mod store;
 pub mod system_check;
@@ -218,9 +219,13 @@ pub fn run() {
             commands::delete_content,
             commands::check_packs,
             commands::update_packs,
+            commands::rollback_packs,
             commands::set_graphics_mode,
             commands::set_auto_start,
             commands::set_download_on_notice,
+            reports::list_reports,
+            reports::share_report,
+            reports::share_logs,
             commands::auto_start,
             commands::auto_start_cancel,
             addon_commands::addons_list,

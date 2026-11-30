@@ -153,6 +153,9 @@ pub struct Settings {
     /// Android: the team's packs the launcher last sent to the game, and for which game build
     /// (android_content::packs_update_needed).
     pub packs_applied: Option<crate::android_content::PacksApplied>,
+    /// Android: the set of the team's packs kept before `packs_applied` (files/packs.previous), what a rollback goes
+    /// back to; a rollback swaps the two.
+    pub packs_previous: Option<crate::android_content::PacksApplied>,
     /// Android: look for new packs when the app opens, download them and enter the game; with no connection, enter anyway
     /// (autostart.rs). Off until the player turns it on.
     pub auto_start: bool,
@@ -197,6 +200,7 @@ impl Default for Settings {
             extra_env: String::new(),
             old_beta_key_removed: false,
             packs_applied: None,
+            packs_previous: None,
             auto_start: false,
             download_on_notice: true,
             graphics_mode: crate::graphics_preset::GraphicsMode::Auto,

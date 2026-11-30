@@ -93,6 +93,10 @@ pub mod code {
     pub const ADDON_HOST: &str = "addon-host";
     /// Not enough free space in the data folder; the detail is the folder (system_check.rs).
     pub const NO_SPACE: &str = "no-space";
+    /// Android: there is no bug report to share (the game writes them with F12 or Select + Start).
+    pub const NO_REPORTS: &str = "no-reports";
+    /// Android: the logs folder has no file to share.
+    pub const NO_LOGS: &str = "no-logs";
     /// The player's images need the game and its content installed first.
     pub const IMAGES_NO_CONTENT: &str = "images-no-content";
     /// dwx export-images failed; the detail is what it said.

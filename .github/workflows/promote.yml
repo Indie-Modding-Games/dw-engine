@@ -67,6 +67,11 @@ jobs:
           for platform in linux-x86_64 windows-x86_64 darwin-aarch64 darwin-x86_64; do
             platform_args+=(--platform "$platform")
           done
+          # Releases from the phone's packs on also name android-aarch64 (the team's packs, no launcher).
+          if python3 -c 'import json, sys; sys.exit("android-aarch64" not in json.load(open(sys.argv[1]))["packages"])' \
+            "$RUNNER_TEMP/files/game-manifest.json"; then
+            platform_args+=(--packs-only android-aarch64)
+          fi
           python3 scripts/package/release_manifest.py check --folder "$RUNNER_TEMP/files" \
             --pubkey "$RUNNER_TEMP/key.pub" "${platform_args[@]}" --latest "$RUNNER_TEMP/files/latest.json" \
             --repo "$GITHUB_REPOSITORY" --commit "$commit"

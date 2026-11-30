@@ -20,6 +20,8 @@ pub const GAME_PACKAGE: &str = "org.indiemoddinggames.dwe";
 pub const FILES_ENV: &str = "DWE_ANDROID_FILES";
 /// The APK's extracted libraries (ApplicationInfo.nativeLibraryDir), the only place programs run from.
 pub const LIBS_ENV: &str = "DWE_ANDROID_LIBS";
+/// The app's cache folder (Context.getCacheDir()): where the bug report's zip waits for the share sheet.
+pub const CACHE_ENV: &str = "DWE_ANDROID_CACHE";
 /// "1" when an activity of the app answers the PLAY action and the game's library is in the APK.
 pub const GAME_ENV: &str = "DWE_ANDROID_GAME";
 
@@ -248,4 +250,17 @@ fn start_game(app: &AppHandle, args: &[String]) -> std::result::Result<(), Strin
     }
     #[cfg(not(target_os = "android"))]
     Err("not on Android".into())
+}
+
+/// Opens the system's share sheet on a file of the app's cache (`cache/reports/`, the only folder the FileProvider
+/// exposes); `title` is the sheet's title. The Kotlin plugin refuses a file outside that folder.
+#[cfg_attr(not(target_os = "android"), allow(unused_variables))]
+pub fn share_file(app: &AppHandle, file: &std::path::Path, mime: &str, title: Option<&str>) -> Result<()> {
+    #[cfg(target_os = "android")]
+    {
+        let args = serde_json::json!({ "path": file.to_string_lossy(), "mime": mime, "title": title });
+        plugin_call::<serde_json::Value>(app, "shareFile", args).map(|_| ())
+    }
+    #[cfg(not(target_os = "android"))]
+    Err(Failure::new(code::UNSUPPORTED, "share"))
 }

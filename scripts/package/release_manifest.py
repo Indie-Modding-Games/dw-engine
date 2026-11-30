@@ -5,7 +5,7 @@
                              --extractor-version <n> [--platform linux-x86_64] [--merge <manifest>]
     release_manifest.py launcher --version <v> --notes <text> --platform <key> <file.sig> <url> ...
     release_manifest.py check --folder <dist> --pubkey <key.pub> --platform <key> ...
-                              [--latest <latest.json>] [--repo <owner/name>] [--commit <sha>]
+                              [--packs-only <key> ...] [--latest <latest.json>] [--repo <owner/name>] [--commit <sha>]
     release_manifest.py verify --pubkey <key.pub> <file> ...
 
 game: game-manifest.json for a game package (its name, size, SHA-256 and signature); --merge adds
@@ -20,7 +20,10 @@ check: the checks before a release is uploaded (scripts/release_local.sh): every
 but the manifests has its .sig, which the public key verifies (minisign, as the launcher checks
 it), and a sane size; game-manifest.json and latest.json parse, name exactly the --platform keys and
 match the files (size, SHA-256, signature); latest.json's URLs name a file of the folder by its
-download URL, or have the API form. latest.json may
+download URL, or have the API form. --packs-only
+names a package of the game manifest that has no launcher (android-aarch64: the team's packs for the
+phone, whose engine ships in the APK): game-manifest.json names the --platform keys and these,
+latest.json only the --platform ones. latest.json may
 also name a computer's installer kinds (<key>-<installer>, such as linux-x86_64-deb): Tauri's
 updater takes that entry first, so a launcher installed from the .deb updates with a .deb, and
 falls back to the plain key. It prints what it
@@ -143,6 +146,7 @@ def check(args) -> None:
     folder = Path(args.folder)
     public_key = Path(args.pubkey).read_text(encoding="utf-8")
     platforms = set(args.platform)
+    packages_wanted = platforms | set(args.packs_only)
     problems = []
     signatures = {}
     files = sorted(p for p in folder.iterdir() if p.is_file())
@@ -178,8 +182,8 @@ def check(args) -> None:
         if args.commit and (len(commit) < 7 or not args.commit.startswith(commit)):
             problems.append(f"game-manifest.json: commit {commit!r} is not {args.commit}")
         packages = manifest.get("packages", {})
-        if set(packages) != platforms:
-            problems.append(f"game-manifest.json: names {sorted(packages)}, not {sorted(platforms)}")
+        if set(packages) != packages_wanted:
+            problems.append(f"game-manifest.json: names {sorted(packages)}, not {sorted(packages_wanted)}")
         for key, package in packages.items():
             path = folder / package["asset"]
             if not path.is_file():
@@ -213,7 +217,7 @@ def check(args) -> None:
     if problems:
         sys.exit("release_manifest: the release is not ready:\n  " + "\n  ".join(problems))
     print(f"release_manifest: {len(signatures)} files signed and verified, manifests name "
-          f"{', '.join(sorted(platforms))}")
+          f"{', '.join(sorted(packages_wanted))}")
 
 
 def main():
@@ -235,6 +239,7 @@ def main():
     c.add_argument("--folder", required=True)
     c.add_argument("--pubkey", required=True)
     c.add_argument("--platform", action="append", required=True)
+    c.add_argument("--packs-only", action="append", default=[])
     c.add_argument("--latest")
     c.add_argument("--repo", default="Indie-Modding-Games/dw-engine")
     c.add_argument("--commit", default="")

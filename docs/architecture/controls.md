@@ -58,7 +58,7 @@ one the prompts show.
 | `trade` | T | — | RightStick (R3) | Co-op only: asks the nearest player in reach for an item trade ([multiplayer, §6.2](multiplayer.md)). The hint under that player's tag names the key. |
 | `debug_console` | ` or F1 | — | — | Development console. |
 | `dev_menu` | Ctrl+Shift+F9 | — | — | The hidden developer menu, only with the three keys together (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); no player menu names it. On Android the DS settings panel has a debug entry that makes the same toggle (`open_dev_menu`): a phone has no keyboard. It holds the developer switches (developer tools, exploration shortcuts) and, in a game, the console's actions. Ctrl+Shift+F10 was asked for, but F10 is `settings` and would open the options too. |
-| `report_bug` | F12 | — | — | In-game bug report. |
+| `report_bug` | F12 | Select + Start held for one second | Select + Start (the two pills at the top) held for one second | In-game bug report. On a gamepad and the touch controls the gesture is `ReportChord` (`apps/game/src/report_chord.hpp`): each of Select (options) and Start (pause) opens a menu by itself, so a press of either waits 0.15 s before it is passed on; if the other joins in that time neither is passed on, and when both have been held for 1 s the game asks for the report (the same `report_bug` path as F12, with its toast). Letting go earlier, or of one of them, asks for nothing and opens no menu. Only in a game, and only while the last device used is a gamepad (the touch controls count); with a keyboard F12 is the way. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Development views (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Development views. |
 

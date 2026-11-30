@@ -77,6 +77,7 @@ y el juego ven la misma estructura:
 |---|---|---|
 | `content/` | el disco del jugador, cocinado (`base.pak`, `ui_original/`, `install.yaml`) | lo escribe el launcher, lo lee el juego |
 | `packs/` | los packs del equipo | los copia `DweActivity` desde los assets del APK; los más nuevos los escribe el launcher |
+| `packs.previous/` | el conjunto de packs del equipo anterior a la última escritura | lo guarda el launcher (enlaces duros) para volver atrás; el juego nunca lo lee |
 | `saves/`, `settings.yaml`, `custom-images/`, `disc-import/`, `cache/` | el juego | el launcher nunca los toca |
 | `logs/` | ambos (`launcher.log` es del launcher) | |
 | `config/indie-modding-games/dwe-launcher/` | el `settings.json` del launcher, el estado de complementos y de la clave beta | |
@@ -161,6 +162,18 @@ Para los packs más nuevos que el APK instalado, el launcher (`check_packs`, `up
 (`android-aarch64`), comprueba tamaño, SHA-256 y firma minisign (`updates::fetch_verified`), lo descomprime en
 `files/stage/packs` y lo escribe con `DirectStorage` (área `packs`). Ninguna release lleva todavía ese paquete, así que ambos
 responden `no-android-pack`.
+
+**El conjunto anterior (volver atrás).** El motor va en el APK, así que volver atrás en un móvil significa los packs anteriores del
+equipo (`rollback_packs`; el contenido del jugador no entra). Escribir el área `packs` copia antes el conjunto que hay en
+`files/packs.previous.new` (enlaces duros; copia normal donde se rechazan: un pack solo se reemplaza con un renombrado) y,
+cuando los packs nuevos están verificados, lo deja como `files/packs.previous` y descarta el anterior: solo se guardan el actual y
+el anterior. `DirectStorage::rollback_packs` intercambia los dos con el mismo diario que una escritura (copia del conjunto
+anterior en `packs.swap`, `packs` a la carpeta de retirados, renombrado, verificación de la lista de archivos, confirmación; el
+conjunto reemplazado pasa a ser el anterior); `tidy` borra `packs.previous.new` y `packs.swap` y deshace un intercambio
+interrumpido. Se niega mientras el juego corre. Los ajustes del launcher guardan de qué versión es cada conjunto
+(`packs_applied`, `packs_previous`); un conjunto guardado para otra versión del juego nunca se ofrece, porque un APK nuevo
+sobrescribe `files/packs` con los suyos. Los registros, por el mismo puente: el launcher comparte un zip de `files/logs` con
+`shareFile` (la misma carpeta `cache/reports/` que los reportes de bug). Detalles: docs/es/modules/apps/launcher.md, «Android: volver atrás y registros».
 
 ## Flujos implementados en el lado del launcher
 

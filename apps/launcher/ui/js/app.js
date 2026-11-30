@@ -40,6 +40,11 @@ const state = {
   packs: null,
   packsChecking: false,
   packsFailure: null,
+  // Android: the game's bug reports (list_reports): null = not read yet, then the list; and the share in progress or failed.
+  reports: null,
+  reportsLoading: false,
+  reportSharing: false,
+  reportFailure: null,
 };
 
 function announce(text) {
@@ -601,10 +606,10 @@ function configureItems() {
       id: "reread", label: t("cfg.reread"), disabled: busy || !s.game || s.game_running,
       run: () => (s.disc_source_exists ? runTask(() => api.reextract()) : chooseDisc()),
     },
-    { id: "rollback", label: t("cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
-    { id: "logs", label: t("cfg.logs"), run: () => settingCall(() => api.openLogs().then(api.status)) },
+    { id: "rollback", label: t(onAndroid() ? "cfg.rollbackPacks" : "cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
+    { id: "logs", label: t(onAndroid() ? "cfg.logsShare" : "cfg.logs"), run: openLogs },
   ];
-  return onAndroid() ? items.filter((item) => item.id !== "rollback" && item.id !== "logs") : items;
+  return items;
 }
 
 function renderConfigureMenu(focus) {
@@ -648,9 +653,32 @@ function menuKeys(event) {
   items[(to + items.length) % items.length].focus();
 }
 
+// Desktop: goes back to the previous game. Android: the engine is in the app, so it goes back to the previous set of
+// the team's packs (asks first in both).
 async function rollback() {
-  const ok = await ask({ title: t("cfg.rollbackTitle"), body: el("p", { text: t("cfg.rollbackBody") }), ok: t("cfg.rollbackOk"), cancel: t("cfg.cancel") });
-  if (ok) runTask(() => api.rollbackGame());
+  const phone = onAndroid();
+  const ok = await ask({
+    title: t(phone ? "android.rollbackTitle" : "cfg.rollbackTitle"),
+    body: el("p", { text: t(phone ? "android.rollbackBody" : "cfg.rollbackBody") }),
+    ok: t("cfg.rollbackOk"),
+    cancel: t("cfg.cancel"),
+  });
+  if (!ok) return;
+  if (!phone) return runTask(() => api.rollbackGame());
+  await runTask(() => api.rollbackPacks());
+  // What the phone has now decides whether newer packs are on offer.
+  await checkPacks();
+}
+
+// Desktop: opens the logs folder. Android has no folder to open: the logs are zipped and the system's share sheet opens.
+async function openLogs() {
+  if (!onAndroid()) return settingCall(() => api.openLogs().then(api.status));
+  try {
+    await api.shareLogs(t("cfg.logsShare"));
+    announce(t("android.logsReady"));
+  } catch (failure) {
+    showFailure(failure);
+  }
 }
 
 function addonState(listed, view) {
@@ -1165,6 +1193,9 @@ function registerBuiltIns() {
     });
   }
 
+  // Android: the bug reports the game wrote (src-tauri/src/reports.rs) and the button that sends the latest one out of the phone.
+  if (isAndroid()) section("bugReports", "general", 22, "reports.title", fillBugReports);
+
   section("updates", "updates", 0, "s.updatesTitle", (box) => {
     const s = state.status;
     const toggle = (id, label, hint, checked, onchange, disabled = false) =>
@@ -1229,9 +1260,12 @@ function registerBuiltIns() {
         ...fact(t("s.factExtractor"), String(s.game?.extractor_version ?? t("s.none"))),
         ...fact(t("s.factPlatform"), s.platform),
       ),
-      onAndroid() ? null : el("p", { text: s.has_previous ? t("s.rollbackBody") : t("s.rollbackNone") }),
-      s.has_previous && !onAndroid()
-        ? el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("s.rollback"), disabled: Boolean(state.task), onclick: () => { $("settingsDialog").close(); runTask(() => api.rollbackGame()); } }))
+      el("p", { text: s.has_previous ? t(onAndroid() ? "android.rollbackSettings" : "s.rollbackBody") : t("s.rollbackNone") }),
+      s.has_previous
+        ? el("div", { class: "row" }, el("button", {
+          class: "button", type: "button", text: t(onAndroid() ? "android.rollbackButton" : "s.rollback"), disabled: Boolean(state.task) || Boolean(s.game_running),
+          onclick: () => { $("settingsDialog").close(); onAndroid() ? rollback() : runTask(() => api.rollbackGame()); },
+        }))
         : null,
     );
   });
@@ -1274,11 +1308,77 @@ function registerBuiltIns() {
 
   section("logs", "advanced", 1, "s.logsTitle", (box) => {
     add(box,
-      el("p", { text: t("s.logsBody") }),
-      soonNote(),
-      el("div", { class: "row" }, el("button", { class: "button", type: "button", disabled: isAndroid(), text: t("s.logsOpen"), onclick: () => settingCall(() => api.openLogs().then(api.status)) })),
+      el("p", { text: t(onAndroid() ? "android.logsBody" : "s.logsBody") }),
+      el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t(onAndroid() ? "cfg.logsShare" : "s.logsOpen"), onclick: openLogs })),
     );
   });
+}
+
+// Android: reads the game's bug reports; the Settings card draws them (and asks again when they are not read).
+async function loadReports() {
+  if (state.reportsLoading) return;
+  state.reportsLoading = true;
+  try {
+    state.reports = await api.listReports();
+  } catch (failure) {
+    state.reports = [];
+    state.reportFailure = failure;
+  } finally {
+    state.reportsLoading = false;
+    renderAll();
+  }
+}
+
+// Android: zips the latest report and opens the system's share sheet on it; the player picks where it goes.
+async function shareLatestReport() {
+  if (state.reportSharing) return;
+  state.reportSharing = true;
+  state.reportFailure = null;
+  renderAll();
+  try {
+    await api.shareReport(null, t("reports.share"));
+    announce(t("reports.ready"));
+  } catch (failure) {
+    state.reportFailure = failure;
+  } finally {
+    state.reportSharing = false;
+    await loadReports();
+  }
+}
+
+// "2026-11-30 14:15:02" (the report folder's date, in the phone's time) in the player's language.
+function reportDate(report) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(report.created);
+  if (!m) return report.name;
+  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  return date.toLocaleString(getLanguage(), { dateStyle: "medium", timeStyle: "short" });
+}
+
+function fillBugReports(box) {
+  if (state.reports === null) {
+    loadReports();
+    add(box, el("p", { class: "muted", role: "status", text: t("reports.loading") }));
+    return;
+  }
+  const reports = state.reports;
+  const latest = reports[0];
+  const failure = state.reportFailure;
+  add(box,
+    el("p", { text: t("reports.lead") }),
+    latest
+      ? el("p", { class: "status-line accent", role: "status" },
+        el("span", { text: t("reports.count", { count: reports.length }) }), el("br"),
+        el("span", { text: t("reports.newest", { date: reportDate(latest), size: formatBytes(latest.bytes) }) }))
+      : el("p", { class: "status-line muted", role: "status", text: t("reports.empty") }),
+    failure ? el("p", { class: "status-line warning", role: "alert", text: `${t("reports.failed")} ${failureText(failure)}` }) : null,
+    el("p", { class: "muted small", text: t("reports.contains") }),
+    el("div", { class: "row" }, el("button", {
+      id: "shareReport", class: "button primary", type: "button",
+      disabled: !latest || state.reportSharing || Boolean(state.status?.game_running),
+      text: t(state.reportSharing ? "reports.sharing" : "reports.share"),
+      onclick: shareLatestReport,
+    })),
+  );
 }
 
 // A card's explanation on Android for what waits for the content bridge: it says so instead of
@@ -1577,6 +1677,9 @@ async function start() {
   await listen("autostart", (event) => showAutoStep(event.step));
   await listen("game-exited", async (exit) => {
     hideAutoStart();
+    // The game may have written a report while it ran: Settings reads them again when it next draws.
+    state.reports = null;
+    state.reportFailure = null;
     await refresh();
     // An update found while the game ran waited for it to end.
     if (state.update?.launcher_plan === "wait" || state.update?.game_plan === "wait") checkUpdates();

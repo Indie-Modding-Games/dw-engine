@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -54,6 +59,39 @@ class BundleUrls(unittest.TestCase):
     def test_other_repository(self):
         self.assertIsNotNone(self.check("https://github.com/someone/else/releases/download/v1/dwe-launcher.deb"))
         self.assertIsNotNone(self.check("https://api.github.com/repos/someone/else/releases/assets/1"))
+
+
+class PacksOnlyPackage(unittest.TestCase):
+    """The phone's packs are in game-manifest.json but not in latest.json (no launcher for them)."""
+
+    def run_check(self, packs_only):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "dist"
+            folder.mkdir()
+            packages = {}
+            for key in ("linux-x86_64", "android-aarch64"):
+                asset = folder / f"dwe-game-0.1.0-beta.1-{key}.tar.xz"
+                asset.write_bytes(b"x" * (2 << 20))
+                (folder / (asset.name + ".sig")).write_text("sig-" + key, encoding="utf-8")
+                packages[key] = {"asset": asset.name, "size": asset.stat().st_size,
+                                 "sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
+                                 "signature": "sig-" + key}
+            (folder / "game-manifest.json").write_text(json.dumps(
+                {"schema": 1, "version": "0.1.0-beta.1", "commit": "abcdef0", "extractor_version": 1,
+                 "packages": packages}), encoding="utf-8")
+            (Path(tmp) / "key.pub").write_text("key", encoding="utf-8")
+            args = argparse.Namespace(folder=str(folder), pubkey=str(Path(tmp) / "key.pub"),
+                                      platform=["linux-x86_64"], packs_only=packs_only, latest=None,
+                                      repo=REPO, commit="abcdef0")
+            with mock.patch.object(release_manifest, "verify_signature", return_value=""):
+                release_manifest.check(args)
+
+    def test_named_packs_only_package_passes(self):
+        self.run_check(["android-aarch64"])
+
+    def test_unnamed_extra_package_fails(self):
+        with self.assertRaises(SystemExit):
+            self.run_check([])
 
 
 if __name__ == "__main__":

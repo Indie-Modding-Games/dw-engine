@@ -120,6 +120,7 @@
 #include "online_signal_directory.hpp"
 #include "partner_portrait.hpp"
 #include "pause_box.hpp"
+#include "report_chord.hpp"
 #include "partner_menu.hpp"
 #include "play_session.hpp"
 #include "player_chart.hpp"
@@ -1615,6 +1616,8 @@ int runGame(const Options& requested) {
   BugReporter bugReporter{bugReportsFolder(options), logTail};
   // Whether the player asked for a bug report this frame (report_bug).
   bool reportAsked = false;
+  // Select and Start held together ask for it on a gamepad or the touch controls (report_chord.hpp).
+  ReportChord reportChord;
 
   FrameStats frameStats;
   SlowFrameLog slowFrames;
@@ -2381,8 +2384,17 @@ int runGame(const Options& requested) {
       // (docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
       // first; with the menu open it switches it to the options page (or closes it when Select
       // opened it there); over another menu or where the menu is held it does nothing.
+      // Select and Start together for a second are the bug report's gesture, not the options and the pause: each press
+      // waits a moment for the other (report_chord.hpp). Only on a gamepad or the touch controls, in a game.
+      const ReportChord::Step chord = reportChord.tick(
+          !menuHeld && input.lastDevice() == input::DeviceKind::Gamepad, input.wasPressed("settings"),
+          input.wasPressed("pause"), input.isDown("settings"), input.isDown("pause"), TickSeconds);
+      if (chord.report) {
+        reportAsked = true;
+        menuSounds.play(ui::UiCue::Confirm);
+      }
       const bool settingsAsked =
-          !menuHeld && input.wasPressed("settings") &&
+          !menuHeld && chord.select &&
           ((*ui)->isVisible(MenuDocument) || (!(*ui)->hasModal() && !menuShut));
       // The menu was closed by another path: the next settings press opens it again, not closes it.
       if (!(*ui)->isVisible(MenuDocument)) {
@@ -2396,7 +2408,7 @@ int runGame(const Options& requested) {
       }
       // Start's pause freezes everything but the box, menus and battle included (handlePause).
       if (const PauseStep pause =
-              pauseBox.tick(input.wasPressed("pause") || (settingsAsked && pauseBox.paused()),
+              pauseBox.tick(chord.start || (settingsAsked && pauseBox.paused()),
                             !menuHeld && !fadeProtected);
           pause.opened || pause.closed || pause.paused) {
         if (pause.opened) {

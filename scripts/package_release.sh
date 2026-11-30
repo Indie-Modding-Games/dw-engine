@@ -10,7 +10,11 @@
 #   --platform           linux-x86_64 (default, scripts/package_linux.sh), windows-x86_64
 #                        (scripts/package_windows.sh), darwin-aarch64 or darwin-x86_64 (built on a
 #                        Mac by scripts/package_macos.sh, so --tarball is required)
+#                        android-aarch64 is the team's packs for the phone (the engine ships in the APK):
+#                        built from a desktop package with --packs-from (scripts/package/android_packs.sh)
 #   --tarball            package this tarball instead of building one
+#   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose cooked packs
+#                        the package takes; its commit and extractor version are the package's too
 #   --version            the release's version (default <CMake version>-beta.<commits on HEAD>)
 #   --commit             the commit game-manifest.json names (default the package's VERSION): CI
 #                        builds from a tree and names main's commit only when it publishes
@@ -30,6 +34,7 @@ version=""
 commit=""
 extractor=""
 platform="linux-x86_64"
+packs_from=""
 
 while (($#)); do
   case "$1" in
@@ -39,6 +44,10 @@ while (($#)); do
       ;;
     --tarball)
       tarball="$2"
+      shift
+      ;;
+    --packs-from)
+      packs_from="$2"
       shift
       ;;
     --version)
@@ -58,7 +67,7 @@ while (($#)); do
       shift
       ;;
     -h | --help)
-      sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '2,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -81,7 +90,18 @@ out="$(cd "$out" && pwd)"
   echo "package_release: --out must be inside the repository (the signer sees only it)" >&2
   exit 1
 }
-if [[ -z "$tarball" ]]; then
+if [[ "$platform" == android-aarch64 ]]; then
+  [[ -n "$packs_from" && -z "$tarball" ]] || {
+    echo "package_release: android-aarch64 is built with --packs-from <desktop package> (and no --tarball)" >&2
+    exit 2
+  }
+  tarball="$out/dwe-android-packs.tar.xz"
+  "$root/scripts/package/android_packs.sh" "$packs_from" "$tarball"
+  from_top="$(tar -tJf "$packs_from" | sed -n '1s|/.*||p')"
+  from_member() { tar -xJOf "$packs_from" "$from_top/$1" 2>/dev/null | tr -d '[:space:]' || true; }
+  [[ -n "$commit" ]] || commit="$(from_member VERSION)"
+  [[ -n "$extractor" ]] || extractor="$(from_member EXTRACTOR_VERSION)"
+elif [[ -z "$tarball" ]]; then
   case "$platform" in
     linux-x86_64) packager="package_linux.sh" ;;
     windows-x86_64) packager="package_windows.sh" ;;
@@ -107,8 +127,10 @@ member() { tar -xJOf "$tarball" "$top/$1" 2>/dev/null | tr -d '[:space:]' || tru
   exit 1
 }
 # The project's licence and the third-party notices travel with every package.
+# (The phone's package holds the packs only: its files all go into the game's packs folder.)
 members="$(tar -tJf "$tarball")"
 for file in LICENSE THIRD_PARTY_NOTICES.txt; do
+  [[ "$platform" == android-aarch64 ]] && break
   grep -qxF "$top/$file" <<<"$members" || {
     echo "package_release: the package has no $file (scripts/package/third_party_notices.py)" >&2
     exit 1
@@ -122,6 +144,7 @@ fi
 
 package="$out/dwe-game-$version-$platform.tar.xz"
 cp "$tarball" "$package"
+[[ "$platform" != android-aarch64 ]] || rm -f "$tarball"
 rm -f "$package.sig"
 # The key goes to the container through the environment only, never on its command line.
 "$root/scripts/launcher.sh" sign "$package"

@@ -77,6 +77,7 @@ game see the same layout:
 |---|---|---|
 | `content/` | the player's disc, cooked (`base.pak`, `ui_original/`, `install.yaml`) | written by the launcher, read by the game |
 | `packs/` | the team's packs | copied by `DweActivity` from the APK's assets; newer ones written by the launcher |
+| `packs.previous/` | the set of the team's packs before the last write | kept by the launcher (hard links) for the rollback; never read by the game |
 | `saves/`, `settings.yaml`, `custom-images/`, `disc-import/`, `cache/` | the game | never touched by the launcher |
 | `logs/` | both (`launcher.log` is the launcher's) | |
 | `config/indie-modding-games/dwe-launcher/` | the launcher's `settings.json`, add-on and beta-key state | |
@@ -158,6 +159,17 @@ packs. For packs newer than the installed APK the launcher (`check_packs`, `upda
 gateway (`android-aarch64`), checks size, SHA-256 and minisign signature (`updates::fetch_verified`), unpacks it into
 `files/stage/packs` and writes it with `DirectStorage` (area `packs`). No release carries that package yet, so both answer
 `no-android-pack`.
+
+**The previous set (rollback).** The engine is in the APK, so going back on a phone means the team's previous packs
+(`rollback_packs`; the player's content is not part of it). Writing the `packs` area first copies the set in place into
+`files/packs.previous.new` (hard links; a plain copy where they are refused: a pack is only ever replaced by a rename) and,
+once the new packs are verified, makes it `files/packs.previous`, dropping the older one: only current and previous are kept.
+`DirectStorage::rollback_packs` swaps the two with the same journal as a write (copy of the previous set into `packs.swap`,
+`packs` to the retired folder, rename, verify the file list, commit, the replaced set becomes the previous one); `tidy` removes
+`packs.previous.new` and `packs.swap` and undoes an interrupted swap. It refuses while the game runs. The launcher's settings
+keep which version each set is (`packs_applied`, `packs_previous`); a set kept for another game build is never offered, since
+a new APK overwrites `files/packs` with its own. Logs, on the same bridge: the launcher shares a zip of `files/logs` through
+`shareFile` (the same `cache/reports/` folder as the bug reports). Details: docs/modules/apps/launcher.md, "Android: rollback and logs".
 
 ## Flows implemented on the launcher side
 

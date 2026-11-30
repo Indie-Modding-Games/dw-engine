@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher shares no file through the FileProvider today (nothing calls getUriForFile); the only place it
-     could hand out is a subfolder of its own cache, never the whole external storage or the whole cache. -->
+<!-- What the launcher shares through the FileProvider: the bug report's zip (GamePlugin.shareFile), in the app's cache
+     folder cache/reports/. Never the whole cache, the app's files or the external storage. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-  <cache-path name="shared" path="shared/" />
+  <cache-path name="reports" path="reports/" />
 </paths>

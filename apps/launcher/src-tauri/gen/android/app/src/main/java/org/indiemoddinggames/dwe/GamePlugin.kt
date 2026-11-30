@@ -1,6 +1,7 @@
 package org.indiemoddinggames.dwe
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,16 +10,25 @@ import android.opengl.GLES20
 import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Log
+import androidx.core.content.FileProvider
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import java.io.File
 
 @InvokeArg
 class PickedArgs {
     lateinit var uri: String
+}
+
+@InvokeArg
+class ShareArgs {
+    lateinit var path: String
+    var mime: String = "application/octet-stream"
+    var title: String? = null
 }
 
 @InvokeArg
@@ -94,6 +104,33 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
                 ?: return invoke.reject("cannot open the picked file")
             json.put("fd", descriptor.detachFd())
             invoke.resolve(json)
+        } catch (error: Exception) {
+            invoke.reject("${error.javaClass.simpleName}: ${error.message}")
+        }
+    }
+
+    /**
+     * Opens the system's share sheet on a file of the app's cache folder cache/reports/ (the bug report's zip, written by
+     * src/reports.rs): a FileProvider URI (authority applicationId.fileprovider, res/xml/file_paths.xml) with a read grant for
+     * whatever app the player picks. A file anywhere else is refused, so the page cannot hand out the app's other files.
+     */
+    @Command
+    fun shareFile(invoke: Invoke) {
+        try {
+            val args = invoke.parseArgs(ShareArgs::class.java)
+            val allowed = File(activity.cacheDir, "reports").canonicalFile
+            val file = File(args.path).canonicalFile
+            if (file.parentFile != allowed || !file.isFile) return invoke.reject("not a file of the share folder")
+            val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = args.mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, file.nameWithoutExtension)
+                clipData = ClipData.newRawUri(file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            activity.startActivity(Intent.createChooser(send, args.title))
+            invoke.resolve()
         } catch (error: Exception) {
             invoke.reject("${error.javaClass.simpleName}: ${error.message}")
         }

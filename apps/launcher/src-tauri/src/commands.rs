@@ -201,6 +201,23 @@ fn game_available() -> bool {
     true
 }
 
+/// Desktop: a previous game is kept. Android: a previous set of the team's packs is kept for this game build
+/// (the engine is in the APK, so going back means the packs).
+fn has_previous(app: &AppHandle, settings: &settings::Settings, store: &GameStore) -> bool {
+    #[cfg(target_os = "android")]
+    {
+        let _ = store;
+        let storage = crate::android_content::storage(app);
+        let version = crate::android_content::ContentStorage::game_version(&storage);
+        crate::android_content::previous_packs_usable(storage.has_previous_packs(), settings.packs_previous.as_ref(), version.as_deref())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (app, settings);
+        store.has_previous()
+    }
+}
+
 fn status_of(app: &AppHandle, state: &AppState) -> Status {
     let settings = state.settings.lock().unwrap().clone();
     let data = settings.data_folder();
@@ -248,7 +265,7 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         extra_env: settings.extra_env.clone(),
         launcher_ready: state.launcher_ready.lock().unwrap().clone(),
         launcher_replaceable: auto_update::launcher_replaceable(),
-        has_previous: store.has_previous(),
+        has_previous: has_previous(app, &settings, &store),
         content_installed: installed,
         content_outdated: game.as_ref().is_some_and(|g| content::record_is_outdated(installed, record.clone(), g.extractor_version)),
         content_loose: content::has_loose_base(&content),
@@ -1215,7 +1232,7 @@ pub struct PacksInfo {
 }
 
 /// The release of the player's channel that carries the team's packs for the phone; `no-android-pack` while no
-/// release has the `android-aarch64` package in its game-manifest.json (releases carry none today).
+/// release has the `android-aarch64` package in its game-manifest.json.
 async fn packs_release(state: &AppState) -> Result<Release> {
     client(state)?.latest_for(crate::android_content::PACKS_PLATFORM, channel(state)).await.map_err(|failure| {
         if failure.code == code::NO_RELEASE {
@@ -1246,7 +1263,8 @@ pub async fn check_packs(app: AppHandle, state: State<'_, AppState>) -> Result<P
     }
     let release = packs_release(&state).await?;
     let applied = state.settings.lock().unwrap().packs_applied.clone();
-    let available = crate::android_content::packs_update_needed(&release.manifest.version, installed_game_version(&app).as_deref(), applied.as_ref());
+    let previous = state.settings.lock().unwrap().packs_previous.clone();
+    let available = crate::android_content::packs_update_needed(&release.manifest.version, installed_game_version(&app).as_deref(), applied.as_ref(), previous.as_ref());
     let bytes = release.manifest.package(crate::android_content::PACKS_PLATFORM).map_or(0, |p| p.size);
     let download_now = {
         let enabled = state.settings.lock().unwrap().download_on_notice;
@@ -1269,7 +1287,8 @@ pub async fn update_packs(app: AppHandle, state: State<'_, AppState>) -> Result<
     let release = packs_release(&state).await?;
     let game_version = installed_game_version(&app);
     let applied = state.settings.lock().unwrap().packs_applied.clone();
-    if !crate::android_content::packs_update_needed(&release.manifest.version, game_version.as_deref(), applied.as_ref()) {
+    let previous = state.settings.lock().unwrap().packs_previous.clone();
+    if !crate::android_content::packs_update_needed(&release.manifest.version, game_version.as_deref(), applied.as_ref(), previous.as_ref()) {
         return Err(Failure::new(code::UP_TO_DATE, release.manifest.version));
     }
     let data = data_folder(&state);
@@ -1292,14 +1311,63 @@ pub async fn update_packs(app: AppHandle, state: State<'_, AppState>) -> Result<
     sent?;
     {
         let mut settings = state.settings.lock().unwrap();
-        settings.packs_applied = Some(crate::android_content::PacksApplied {
-            game_version: game_version.unwrap_or_default(),
-            packs_version: release.manifest.version.clone(),
-        });
+        let (now, kept) = crate::android_content::records_after_send(applied.as_ref(), game_version.as_deref(), &release.manifest.version, packs_kept(&app));
+        settings.packs_applied = Some(now);
+        settings.packs_previous = kept;
         settings.save()?;
     }
     log_line!("the team's packs {} were sent to the game", release.manifest.version);
     Ok(status_of(&app, &state))
+}
+
+/// Android: is a previous set of packs on disk (the write that just ended keeps the set it replaced).
+#[cfg(target_os = "android")]
+fn packs_kept(app: &AppHandle) -> bool {
+    crate::android_content::storage(app).has_previous_packs()
+}
+
+#[cfg(not(target_os = "android"))]
+fn packs_kept(_app: &AppHandle) -> bool {
+    false
+}
+
+/// Android: goes back to the previous set of the team's packs (the engine is in the APK, so the packs are what
+/// changes between versions; the player's content is not touched). The set in place becomes the previous one, as
+/// the desktop rollback does. Never while the game runs or another task is running.
+#[tauri::command]
+pub async fn rollback_packs(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    if !cfg!(target_os = "android") {
+        return Err(Failure::new(code::UNSUPPORTED, "packs"));
+    }
+    if state.game_running.load(Ordering::SeqCst) {
+        return Err(Failure::new(code::GAME_RUNNING, ""));
+    }
+    let _busy = state.begin()?;
+    // A set kept for another game build, or without its record, is not one to go back to.
+    let record = state.settings.lock().unwrap().packs_previous.clone();
+    if !crate::android_content::previous_packs_usable(true, record.as_ref(), installed_game_version(&app).as_deref()) {
+        return Err(Failure::new(code::NO_PREVIOUS, ""));
+    }
+    swap_packs(&app).await?;
+    {
+        let mut guard = state.settings.lock().unwrap();
+        let settings = &mut *guard;
+        crate::android_content::swap_records(&mut settings.packs_applied, &mut settings.packs_previous);
+        settings.save()?;
+    }
+    log_line!("back to the previous set of the team's packs");
+    Ok(status_of(&app, &state))
+}
+
+#[cfg(target_os = "android")]
+async fn swap_packs(app: &AppHandle) -> Result<()> {
+    let handle = app.clone();
+    joined(tauri::async_runtime::spawn_blocking(move || crate::android_content::storage(&handle).rollback_packs()).await)
+}
+
+#[cfg(not(target_os = "android"))]
+async fn swap_packs(_app: &AppHandle) -> Result<()> {
+    Err(Failure::new(code::UNSUPPORTED, "packs"))
 }
 
 #[cfg(target_os = "android")]
