@@ -1228,6 +1228,11 @@ sheets along `extends`, hot reload of a skin sheet, the menus' entry, palettes
 and the KTX2 that answers to a `.png`. `dwe_game_tests` (`apps/game/tests`, which compiles the game's
 settings sources) checks the startup order of `ui_skin` and that the setting is saved and read back.
 
+Going through every screen in every skin and language takes minutes in a debug build, so ctest runs the cases in
+eight shards side by side (`ui.1` to `ui.8`, `--dwe-shard=<index>/<count>` in `tests/main.cpp`), and `ui.shards`
+checks that together they run every case once. The tests read the source tree's packs once per run and each screen
+works on a copy that shares their bytes.
+
 The demo logs every few seconds what the UI costs on the CPU per frame (markers, layout and recording of the
 calls) and how many draw calls it makes.
 

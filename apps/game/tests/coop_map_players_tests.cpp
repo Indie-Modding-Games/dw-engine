@@ -45,7 +45,8 @@ TEST_CASE("a guest draws the players the host relays on its map, with their part
   CHECK_FALSE(players.present(Millis{0}));
   Millis now{1000};
   for (std::uint32_t sequence = 3; sequence <= 60; sequence += 3) {
-    const std::vector<coop::PlayerState> states{stateOf(2, sequence, 10 * sequence)};
+    const std::vector<coop::PlayerState> states{
+        stateOf(2, sequence, static_cast<std::int32_t>(10 * sequence))};
     players.receive("CAVE", states, now);
     now += Millis{50};
   }

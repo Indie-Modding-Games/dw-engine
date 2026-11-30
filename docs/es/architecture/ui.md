@@ -1239,6 +1239,11 @@ de sprites a lo largo de `extends`, la recarga en caliente de una hoja del aspec
 paletas y la KTX2 que responde a un `.png`. `dwe_game_tests` (`apps/game/tests`, que compila los fuentes de los
 ajustes del juego) comprueba el orden de arranque de `ui_skin` y que el ajuste se guarda y se vuelve a leer.
 
+Recorrer cada pantalla en cada aspecto e idioma tarda minutos en una compilación de depuración, así que ctest reparte
+los casos en ocho fragmentos que corren a la vez (`ui.1` a `ui.8`, `--dwe-shard=<índice>/<total>` en
+`tests/main.cpp`), y `ui.shards` comprueba que entre todos corren cada caso una vez. Las pruebas leen los paquetes del
+árbol de fuentes una vez por ejecución y cada pantalla trabaja sobre una copia que comparte sus bytes.
+
 La demo registra cada pocos segundos lo que cuesta la UI en la CPU por frame (marcadores, layout y grabación de las
 llamadas) y cuántas llamadas de dibujo hace.
 

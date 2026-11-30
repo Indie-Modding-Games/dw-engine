@@ -152,11 +152,12 @@ screens::ScreenSettings WorldMapScreen::settings(const FieldScene& scene,
   out.push_back({.name = "world_map.players", .value = static_cast<double>(marks.size())});
   for (std::size_t i = 0; i < marks.size(); ++i) {
     const WorldMapPlayer& player = players_[marks[i].player];
-    out.push_back({.name = screens::listEntryName(PlayerList, i, "name"), .value = player.name});
     out.push_back(
-        {.name = screens::listEntryName(PlayerList, i, "name_key"), .value = player.nameKey});
+        {.name = screens::listEntryName(PlayerList, i, "name"), .value = player.label.name});
+    out.push_back(
+        {.name = screens::listEntryName(PlayerList, i, "name_key"), .value = player.label.key});
     out.push_back({.name = screens::listEntryName(PlayerList, i, "number"),
-                   .value = static_cast<double>(player.number)});
+                   .value = static_cast<double>(player.label.number)});
     out.push_back(
         {.name = screens::listEntryName(PlayerList, i, "x"), .value = percent(marks[i].at.u)});
     out.push_back(

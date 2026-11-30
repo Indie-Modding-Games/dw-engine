@@ -19,15 +19,16 @@
 #include <cstddef>
 #include <filesystem>
 #include <format>
-#include <fstream>
 #include <functional>
-#include <iterator>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
+
+#include "source_files.hpp"
 
 namespace dwe::ui::fixture {
 
@@ -72,25 +73,12 @@ inline std::string indexedMeta(unsigned width, unsigned height) {
   return meta;
 }
 
-// The team pack from the source tree and a stand-in base pack, in memory.
-struct Content {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-
-  // `edit` may change the pack's files before it is mounted.
-  explicit Content(const std::function<void(assets::MemoryFileSystem&)>& edit = {}) {
-    const std::filesystem::path game = DWE_GAME_PACK;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{game}) {
-      if (!entry.is_regular_file()) {
-        continue;
-      }
-      std::ifstream stream{entry.path(), std::ios::binary};
-      const std::string bytes{std::istreambuf_iterator<char>{stream},
-                              std::istreambuf_iterator<char>{}};
-      memory.addFile(std::filesystem::path{"packs/game"} / entry.path().lexically_relative(game),
-                     bytes);
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
+// The team pack from the source tree and a stand-in base pack, in memory, built once.
+inline const assets::MemoryFileSystem& packsInMemory() {
+  static const std::unique_ptr<assets::MemoryFileSystem> packs = [] {
+    auto memory =
+        std::make_unique<assets::MemoryFileSystem>(sourceFolder(DWE_GAME_PACK, "packs/game"));
+    memory->addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Stand-ins for the drawings dwx extracts, which the original skin needs to be offered.
     for (const auto& [path, width, height] :
          {std::tuple{"texture/etcdat/system_w.png", 256U, 128U},
@@ -107,10 +95,23 @@ struct Content {
           std::tuple{"texture/stddat/taisen1.png", 256U, 256U},
           std::tuple{"texture/stddat/taisen2.png", 128U, 144U},
           std::tuple{"texture/stddat/16taisen.png", 256U, 256U}}) {
-      memory.addFile(std::filesystem::path{"packs/base"} / path, whitePng(width, height));
+      memory->addFile(std::filesystem::path{"packs/base"} / path, whitePng(width, height));
     }
-    memory.addFile("packs/base/map/trai00/texture4/001.png", indexedPng(256, 256));
-    memory.addFile("packs/base/map/trai00/texture4/001_meta.yaml", indexedMeta(256, 256));
+    memory->addFile("packs/base/map/trai00/texture4/001.png", indexedPng(256, 256));
+    memory->addFile("packs/base/map/trai00/texture4/001_meta.yaml", indexedMeta(256, 256));
+    return memory;
+  }();
+  return *packs;
+}
+
+// A copy of packsInMemory, mounted.
+struct Content {
+  assets::MemoryFileSystem memory;
+  std::unique_ptr<assets::VirtualFileSystem> files;
+
+  // `edit` may change the pack's files before it is mounted.
+  explicit Content(const std::function<void(assets::MemoryFileSystem&)>& edit = {})
+      : memory{packsInMemory()} {
     const auto location = [this](std::string_view root) {
       return assets::PackLocation{
           .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
@@ -133,7 +134,7 @@ struct Screen {
 
   explicit Screen(std::string_view document, std::string_view language = "en",
                   const std::function<void(assets::MemoryFileSystem&)>& edit = {})
-      : content(edit), texts(catalog(*content.files, language)) {
+      : content(edit), texts(edit ? catalog(*content.files, language) : packsCatalog(language)) {
     auto made = Ui::create({.files = content.files.get(),
                             .texts = &texts,
                             .width = 1280,
@@ -153,6 +154,20 @@ struct Screen {
     auto loaded = localization::Catalog::load(files, language);
     REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
     return std::move(*loaded);
+  }
+
+  // The texts of the packs as packsInMemory has them, read once per language: each screen without
+  // edits takes a copy.
+  static localization::Catalog packsCatalog(std::string_view language) {
+    static const Content packs;
+    static std::map<std::string, std::unique_ptr<const localization::Catalog>, std::less<>> read;
+    auto found = read.find(language);
+    if (found == read.end()) {
+      found = read.emplace(std::string{language}, std::make_unique<const localization::Catalog>(
+                                                      catalog(*packs.files, language)))
+                  .first;
+    }
+    return *found->second;
   }
 
   // Switches the UI to a skin, as the game does, and tells the documents' logic.

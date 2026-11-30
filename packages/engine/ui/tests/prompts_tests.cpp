@@ -8,11 +8,11 @@
 #include <doctest/doctest.h>
 
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include "source_files.hpp"
 
 namespace dwe::ui {
 
@@ -29,15 +29,8 @@ struct GameTexts {
   std::unique_ptr<localization::Catalog> catalog;
 
   explicit GameTexts(std::string_view language) {
-    const std::filesystem::path game = DWE_GAME_PACK;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{game / "localization"}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        const std::string text{std::istreambuf_iterator<char>{stream},
-                               std::istreambuf_iterator<char>{}};
-        memory.addFile(std::filesystem::path{"game"} / entry.path().lexically_relative(game), text);
-      }
-    }
+    fixture::copyFolder(memory, std::filesystem::path{DWE_GAME_PACK} / "localization",
+                        "game/localization");
     memory.addFile("game/pack.yaml", "id: game\nversion: 1.0.0\nlayer: base\n");
     auto mounted =
         assets::VirtualFileSystem::mount(memory, std::vector<std::filesystem::path>{"game"});

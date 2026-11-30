@@ -39,10 +39,12 @@ core::Result<Image> decodePng(std::span<const std::byte> png) {
       error != 0) {
     return core::fail(std::format("cannot decode the PNG: {}", lodepng_error_text(error)));
   }
-  Image image{.width = width, .height = height, .pixels = std::vector<std::byte>(rgba.size())};
-  // A copy of bytes to bytes is one memmove, even in debug builds, where a loop per byte is slow.
-  std::ranges::copy(std::as_bytes(std::span{rgba}), image.pixels.begin());
-  return image;
+  // Built from mutable bytes, the copy is one memmove even in debug builds, where zeroing the
+  // pixels first or copying from const bytes is a loop per byte.
+  const std::span<std::byte> decoded = std::as_writable_bytes(std::span{rgba});
+  return Image{.width = width,
+               .height = height,
+               .pixels = std::vector<std::byte>(decoded.begin(), decoded.end())};
 }
 
 core::Result<std::vector<std::byte>> encodePng(const Image& image) {
