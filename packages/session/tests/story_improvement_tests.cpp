@@ -24,12 +24,13 @@
 #include "packages/session/src/story_scenes_context.hpp"
 #include "session_fixture.hpp"
 #include "story_lua_fixture.hpp"
+#include "story_patch_fixture.hpp"
 
 namespace {
 
 using dwe::session::StoryImprovement;
 using dwe::session::StoryImprovementRoutine;
-using dwe::session::testing::errorOf;
+using story_patch::PatchPacks;
 using story_play::Played;
 using story_play::SectionRef;
 using story_play::StoryPlay;
@@ -83,46 +84,6 @@ return { script = 136, sections = {
   end,
 } }
 )lua";
-
-std::string gamePackFile(std::string_view path) {
-  const dwe::assets::DiskFileSystem disk;
-  const auto bytes = disk.readFile(std::filesystem::path{DWE_GAME_PACK} / path);
-  REQUIRE_MESSAGE(bytes.has_value(), errorOf(bytes));
-  return {reinterpret_cast<const char*>(bytes->data()), bytes->size()};
-}
-
-// A stand-in script (base/story/<script>) under the game pack's own patch of it. Not movable: the
-// VFS points into it.
-class PatchPacks {
-public:
-  PatchPacks(std::string_view script, std::string_view standIn, std::string_view patch) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    memory_.addFile(std::format("base/story/{}", script), std::string{standIn});
-    memory_.addFile("game/pack.yaml", "id: game\nversion: 0.1.0\nlayer: base\npriority: 1\n");
-    memory_.addFile(std::format("game/{}", patch), gamePackFile(patch));
-    std::vector<dwe::assets::PackLocation> locations;
-    for (const std::string_view root : {"base", "game"}) {
-      locations.push_back(dwe::assets::PackLocation{.fileSystem = &memory_,
-                                                    .root = std::string{root},
-                                                    .fillsGaps = false,
-                                                    .origin = dwe::assets::PackOrigin::Engine});
-    }
-    auto vfs = dwe::assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(vfs.has_value(), story_play::errorText(vfs));
-    files_ = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*vfs));
-  }
-  PatchPacks(const PatchPacks&) = delete;
-  PatchPacks& operator=(const PatchPacks&) = delete;
-  PatchPacks(PatchPacks&&) = delete;
-  PatchPacks& operator=(PatchPacks&&) = delete;
-  ~PatchPacks() = default;
-
-  [[nodiscard]] const dwe::assets::VirtualFileSystem& files() const { return *files_; }
-
-private:
-  dwe::assets::MemoryFileSystem memory_;
-  std::unique_ptr<dwe::assets::VirtualFileSystem> files_;
-};
 
 // Steps on the corridor band with the light and Angemon's triggers so, the engine answering
 // routine 261 with `on` for the zone (any other routine or improvement: 0).
