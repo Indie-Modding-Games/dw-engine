@@ -7,13 +7,14 @@
 #include <string>
 #include <system_error>
 
+#include "../player_run.hpp"
 #include "first_run_messages.hpp"
 #include "first_run_screen.hpp"
 
 namespace dwe::app {
 
 bool needsFirstRun(const Options& options) {
-  if (options.contentGiven || options.devAssets || options.autotest || options.control) {
+  if (!isPlayerRun(options)) {
     return false;
   }
   if (!content::hasBasePack(options.content)) {

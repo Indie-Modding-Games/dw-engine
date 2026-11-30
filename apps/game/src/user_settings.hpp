@@ -246,16 +246,11 @@ struct UserSettings {
   std::optional<int> onlineWins = std::nullopt;
   std::optional<int> onlineLosses = std::nullopt;
   std::optional<bool> onlineRelayOnly = std::nullopt;
-  // The launcher's auto start (launcher_auto_start: true, false) and download when notified
-  // (launcher_download_on_notice: true, false), which the launcher mirrors here; the game only
-  // keeps them.
+  // The launcher's own choices, kept so a save of the file does not lose them.
   std::optional<bool> launcherAutoStart = std::nullopt;
   std::optional<bool> launcherDownloadOnNotice = std::nullopt;
-  // Using the game on a phone (launcher_screen.hpp): the frame limit (fps_limit: 0 none, 30 or 60;
-  // none when not chosen yet), low power (low_power: true, false; caps the frames at 30; off when
-  // not chosen), the screen's refresh rate to ask of Android (refresh_rate: 0 lets the system
-  // choose, 60 or 120; 0 when not chosen), the on-screen buttons' size (touch_scale: percent, 70 to
-  // 130; 100 when not chosen) and opacity (touch_opacity: percent, 30 to 100; 100 when not chosen).
+  // The launcher's phone options
+  // (docs/architecture/android.md#the-launchers-choices-in-settingsyaml).
   std::optional<int> fpsLimit = std::nullopt;
   std::optional<bool> lowPower = std::nullopt;
   std::optional<int> refreshRate = std::nullopt;

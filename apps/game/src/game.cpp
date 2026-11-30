@@ -110,7 +110,7 @@
 #include "gym_batch.hpp"
 #include "hd_scenery_setting.hpp"
 #include "language.hpp"
-#include "launcher_screen.hpp"
+#include "launcher_choices/launcher_choices.hpp"
 #include "map_debug_overlay.hpp"
 #include "medal_figure.hpp"
 #include "medal_sheet.hpp"

@@ -1,16 +1,25 @@
-#include "launcher_screen.hpp"
+#include "launcher_choices.hpp"
 
 #include <algorithm>
+#include <span>
+
+#include "../player_run.hpp"
 
 namespace dwe::app {
+namespace {
+
+int offeredChoice(const std::optional<int>& stored, std::span<const int> offered, int none) {
+  return stored && std::ranges::contains(offered, *stored) ? *stored : none;
+}
+
+} // namespace
 
 bool launcherApplies(const Options& options, bool platformHasLauncher) {
-  return platformHasLauncher && !options.contentGiven && !options.devAssets && !options.autotest &&
-         !options.control;
+  return platformHasLauncher && isPlayerRun(options);
 }
 
 int fpsLimitChoice(const std::optional<int>& stored) {
-  return stored && (*stored == FpsThirty || *stored == FpsSixty) ? *stored : FpsNone;
+  return offeredChoice(stored, FpsChoices, FpsNone);
 }
 
 int effectiveFpsLimit(const std::optional<int>& stored, bool lowPower) {
@@ -22,22 +31,22 @@ int effectiveFpsLimit(const std::optional<int>& stored, bool lowPower) {
 }
 
 double frameWaitSeconds(int limit, double frameSeconds) {
-  if (limit <= 0) {
+  if (limit <= FpsNone) {
     return 0.0;
   }
   return std::max(0.0, 1.0 / static_cast<double>(limit) - frameSeconds);
 }
 
 int refreshRateChoice(const std::optional<int>& stored) {
-  return stored && (*stored == Refresh60 || *stored == Refresh120) ? *stored : RefreshAuto;
+  return offeredChoice(stored, RefreshChoices, RefreshAuto);
 }
 
 int touchScalePercent(const std::optional<int>& stored) {
-  return std::clamp(stored.value_or(100), TouchScaleMin, TouchScaleMax);
+  return std::clamp(stored.value_or(TouchPercentDefault), TouchScaleMin, TouchScaleMax);
 }
 
 int touchOpacityPercent(const std::optional<int>& stored) {
-  return std::clamp(stored.value_or(TouchOpacityMax), TouchOpacityMin, TouchOpacityMax);
+  return std::clamp(stored.value_or(TouchPercentDefault), TouchOpacityMin, TouchOpacityMax);
 }
 
 } // namespace dwe::app

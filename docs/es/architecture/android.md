@@ -89,6 +89,23 @@ El juego es una actividad de esta misma app, así que lee `files/content` direct
 Un juego publicado como otro paquete podría usar la misma acción sin `setPackage`, pero no podría leer el
 almacenamiento privado del launcher: necesitaría un permiso de `FileProvider` sobre `content`. Un solo APK lo evita.
 
+### Las elecciones del launcher en `settings.yaml`
+
+El launcher escribe algunas elecciones del jugador en el `settings.yaml` del juego, y el juego las lee al empezar
+(`apps/game/src/launcher_choices/`). Una clave que falta deja el valor por defecto.
+
+| Clave | Valores | Por defecto | Qué hace el juego |
+|---|---|---|---|
+| `fps_limit` | `0` (ninguno), `30`, `60`; cualquier otro es ninguno | ninguno | Espera el resto de cada fotograma |
+| `low_power` | `true`, `false` | apagado | Limita los fotogramas a 30 |
+| `refresh_rate` | `0` (elige el sistema), `60`, `120`; cualquier otro es `0` | `0` | Pide esa frecuencia a Android |
+| `touch_scale` | porcentaje, entre 70 y 130 | 100 | Tamaño de los botones en pantalla |
+| `touch_opacity` | porcentaje, entre 30 y 100 | 100 | Opacidad de los botones en pantalla |
+| `launcher_auto_start`, `launcher_download_on_notice` | `true`, `false` | sin escribir | Solo se conservan, para que el juego no las pierda al guardar el archivo |
+
+Hoy ninguna página del launcher escribe `refresh_rate`, `touch_scale` ni `touch_opacity`: el juego las aplica solo
+cuando el archivo las tiene.
+
 ## La activity del juego (`android/src`)
 
 `DweActivity` es la activity de SDL, a la que se le dice qué biblioteca tiene el juego (`dwe-game`; SDL va enlazado
