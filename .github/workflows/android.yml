@@ -1,9 +1,10 @@
 name: Android
 
-# The Android launcher (docs/architecture/android.md): dwx cross-compiled with the NDK, the launcher
-# built with Tauri around it, one APK per ABI signed with the debug key. release.yml calls this
-# workflow for its releases, and its publish job signs the APKs again with the release key; by hand
-# (Actions > Android > Run workflow) it only builds them.
+# The Android app (docs/architecture/android.md): the game and dwx cross-compiled with the NDK, the
+# team's packs cooked by a dwx built for the runner, the launcher built with Tauri around them, one
+# APK per ABI signed with the debug key. release.yml calls this workflow for its releases, and its
+# publish job signs the APKs again with the release key; by hand (Actions > Android > Run workflow)
+# it only builds them.
 on:
   workflow_call:
     secrets:
@@ -23,21 +24,28 @@ env:
   TAURI_CLI_VERSION: 2.12.6
 
 jobs:
-  dwx:
-    name: dwx (${{ matrix.abi }})
+  # One job per ABI for the game and the phone's dwx, and one (host) for the dwx that cooks the
+  # team's packs.
+  build:
+    name: build (${{ matrix.abi }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
           - abi: arm64-v8a
-            preset: android-arm64-dwx
+            preset: android-arm64-game
+            ccache-size: 3G
           - abi: x86_64
-            preset: android-x64-dwx
+            preset: android-x64-game
+            ccache-size: 3G
+          - abi: host
+            preset: linux-dwx
+            ccache-size: 500M
     env:
       GH_TOKEN: ${{ github.token }}
-      DWE_CCACHE_SIZE: 1G
+      DWE_CCACHE_SIZE: ${{ matrix.ccache-size }}
     steps:
       - name: Free disk space
         run: |
@@ -50,9 +58,13 @@ jobs:
           echo "DWE_CACHE_DIR=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
           echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
 
+      - name: Note the start
+        run: echo "DWE_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - name: NDK
+        if: matrix.abi != 'host'
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
@@ -66,9 +78,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
+          key: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('vcpkg.json', 'tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
           restore-keys: |
-            vcpkg-android-${{ matrix.abi }}-${{ hashFiles('tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', '.devcontainer/Dockerfile') }}-
+            vcpkg-android-${{ matrix.abi }}-${{ hashFiles('vcpkg.json', 'tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-
             vcpkg-android-${{ matrix.abi }}-
 
       - name: Restore the compiler cache
@@ -83,7 +95,17 @@ jobs:
 
       - name: Build
         id: build
-        run: scripts/android/build_dwx.sh "${{ matrix.preset }}" "$RUNNER_TEMP/libs/${{ matrix.abi }}"
+        run: scripts/android/build_ci.sh "${{ matrix.preset }}" "$RUNNER_TEMP/out/${{ matrix.abi }}"
+
+      # Only what this build compiled or hit is kept, as in release.yml's game job, so the saved copy
+      # does not grow with every commit.
+      - name: Trim the compiler cache to what this job used
+        if: steps.build.outcome == 'success'
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e CCACHE_DIR=/cache/ccache \
+            -v "$DWE_CCACHE_DIR:/cache/ccache" dwe-dev \
+            bash -c "ccache --evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s; ccache --show-stats" \
+            || true
 
       # Only when a port was built: an unchanged copy is not saved again. The older copies go first,
       # so the repository's cache space keeps one per ABI.
@@ -101,7 +123,7 @@ jobs:
         uses: ./.github/actions/trim-caches
         with:
           prefix: vcpkg-android-${{ matrix.abi }}-
-          keep: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
+          keep: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('vcpkg.json', 'tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
 
       # Saved even when the build fails, so the next run starts from the ports that were built.
       - name: Save the vcpkg binary cache
@@ -110,7 +132,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
+          key: vcpkg-android-${{ matrix.abi }}-${{ hashFiles('vcpkg.json', 'tooling/android/vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}-${{ github.run_id }}
 
       - name: Delete the older compiler caches
         if: ${{ !cancelled() }}
@@ -141,13 +163,16 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dwx-${{ matrix.abi }}
-          path: ${{ runner.temp }}/libs/${{ matrix.abi }}
+          name: android-${{ matrix.abi }}
+          path: ${{ runner.temp }}/out/${{ matrix.abi }}
+          if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
   apk:
-    needs: dwx
-    # Built even when a dwx job failed, so the launcher's own problems show in the same run.
+    needs: build
+    # Built even when a build job failed, so the launcher's own problems show in the same run; an APK
+    # without the game is only a warning here, and release.yml's publish job refuses it.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -170,6 +195,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Rust Android targets
         run: rustup target add aarch64-linux-android x86_64-linux-android
@@ -215,19 +241,25 @@ jobs:
             --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" \
             --out notices/THIRD_PARTY_NOTICES.txt)
 
-      - name: Download dwx
+      - name: Download the builds
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          pattern: dwx-*
-          path: ${{ runner.temp }}/libs
+          pattern: android-*
+          path: ${{ runner.temp }}/builds
 
-      - name: dwx in the APK
+      # The game, the phone's dwx, the extractor version and the cooked team packs, per ABI, as
+      # scripts/android.sh stages them on a computer. Gradle packs each ABI's jniLibs into its APK.
+      - name: The game in the APK
         run: |
+          packs="$RUNNER_TEMP/builds/android-host/packs"
           for abi in arm64-v8a x86_64; do
-            [[ -f "$RUNNER_TEMP/libs/dwx-$abi/libdwx.so" ]] || { echo "::warning::no dwx for $abi"; continue; }
-            mkdir -p "apps/launcher/src-tauri/gen/android/app/src/main/jniLibs/$abi"
-            cp "$RUNNER_TEMP/libs/dwx-$abi/libdwx.so" "apps/launcher/src-tauri/gen/android/app/src/main/jniLibs/$abi/"
+            build="$RUNNER_TEMP/builds/android-$abi"
+            if [[ ! -f "$build/apps/game/libdwe-game.so" || ! -f "$packs/game.pak" ]]; then
+              echo "::warning::no game for $abi"
+              continue
+            fi
+            DWE_TEAM_PACKS="$packs" scripts/stage_android_game.sh "$build" "$abi"
           done
 
       # A debug APK, signed with the debug key, without the Rust debug info that made it 140 MB; one
@@ -275,6 +307,6 @@ jobs:
           name: launcher-android
           path: ${{ runner.temp }}/apk
           if-no-files-found: error
-          # "Re-run failed jobs" after a failed dwx builds the APK again in the same run.
+          # "Re-run failed jobs" after a failed build job builds the APK again in the same run.
           overwrite: true
           retention-days: 14

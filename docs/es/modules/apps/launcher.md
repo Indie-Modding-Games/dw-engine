@@ -551,7 +551,8 @@ Lo que hace `release.yml`, por orden:
    (`DWE_LAUNCHER_UNSIGNED=1`; en macOS el `.app.tar.gz` se empaqueta aparte, como lo hace Tauri). Cada lanzador
    comprueba que su programa lleva dentro la pasarela, la clave pública y la clave de la beta. Si los APK cambiaron,
    el trabajo `android` (`android.yml`, llamado como flujo reutilizable) los compila en ubuntu junto a los demás,
-   firmados con la clave de depuración.
+   firmados con la clave de depuración. Llevan el juego, así que un cambio en el juego los recompila (unos 20 minutos
+   con las cachés calientes).
 3. **Publicar**, el único trabajo con la clave de firma y el keystore de Android: reúne los paquetes (los del pull
    request o los recién compilados), el lanzador y los APK (los nuevos o los de la versión anterior). Si falta algún ordenador, el resumen lo marca
    como `MISSING` y **no se publica nada**; *Re-run failed jobs* repite solo lo que falló. Si están todos: comprueba
@@ -780,7 +781,7 @@ equipo (`scripts/stage_android_game.sh`), construye el APK debug arm64 con el Gr
 móvil (mismo paquete y clave: `files/content`, partidas y packs se conservan; el paquete cambió con la fusión de la ADR 0027, así que la primera instalación es una app nueva) y lo arranca; `package`, `install`, `run` y `log`
 hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio:
 
-- Jugar abre la Activity del juego dentro de la app (`GamePlugin.kt`, la acción `PLAY` y el array `ARGS` de la ADR 0027, con el preajuste gráfico escrito antes); se niega con `game-unavailable` si el APK no lleva motor (una compilación de la CI); responde `missing-file` si no hay contenido, y el propio
+- Jugar abre la Activity del juego dentro de la app (`GamePlugin.kt`, la acción `PLAY` y el array `ARGS` de la ADR 0027, con el preajuste gráfico escrito antes); se niega con `game-unavailable` si el APK no lleva motor (una ejecución a mano de la CI cuya compilación del juego falló); responde `missing-file` si no hay contenido, y el propio
   juego vuelve al launcher si le falta. Salir del juego (o Reiniciar) trae el launcher de vuelta. `game_running` es el estado
   real del juego: un archivo de bloqueo de su proceso, vigilado por el launcher.
 - Instalar desde el disco, leer el disco otra vez, borrar el contenido, los packs del equipo y los requisitos funcionan con el

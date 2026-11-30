@@ -9,9 +9,10 @@
 #   - its programs (the .deb's and the macOS bundle's) carry this run's gateway, public key, beta
 #     key and links: they are repository variables and a secret, which git does not see. The
 #     Windows program was built in the same run from the same values.
-# With --android it decides the same for the Android APKs (android.yml), which also carry dwx and
-# the game's Java: their inputs are the launcher's and dwx's, their files the two APKs of this
-# launcher version and their programs the launcher libraries inside them.
+# With --android it decides the same for the Android APKs (android.yml), which also carry the game,
+# dwx and the team's packs: their inputs are the launcher's and the game's and dwx's packages with
+# what those depend on (scripts/packages.py), their files the two APKs of this launcher version and
+# their programs the launcher libraries inside them.
 #
 # Usage: scripts/ci/launcher_reuse.sh [--android] <previous release's tag>
 # Needs gh (GH_TOKEN), GITHUB_REPOSITORY, a checkout with the history, DWE_LAUNCHER_GATEWAY,
@@ -44,11 +45,12 @@ version="$(json_version "$root/apps/launcher/src-tauri/tauri.conf.json")"
 inputs=(apps/launcher ':(exclude)apps/launcher/src-tauri/tests' content/packs/game/ui/fonts LICENSE
   scripts/package/third_party_notices.py .github/workflows/release.yml)
 if $android; then
-  # What CMakeLists.txt builds with DWE_DWX_ONLY, and the Java the Gradle project takes.
-  inputs+=(apps/dwx apps/game/android packages/vendor packages/engine/core packages/engine/assets
-    packages/engine/scene packages/game/field packages/formats tooling/android tooling/cmake
-    tooling/triplets tooling/vcpkg-ports CMakeLists.txt CMakePresets.json .devcontainer/Dockerfile
-    scripts/android/build_dwx.sh .github/workflows/android.yml)
+  # The game, dwx and what they are built from (scripts/packages.py), without their tests, and what
+  # builds the APK around them.
+  mapfile -t game < <(python3 "$root/scripts/packages.py" inputs 'game...' 'dwx...')
+  ((${#game[@]} > 0)) || build "scripts/packages.py did not list the game's inputs"
+  inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' scripts/android scripts/stage_android_game.sh
+    scripts/package/cook_team_packs.sh .github/workflows/android.yml)
 else
   inputs+=(scripts/launcher.sh .devcontainer/launcher.Dockerfile)
 fi

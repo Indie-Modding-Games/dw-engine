@@ -544,7 +544,7 @@ What `release.yml` does, in order:
    (`DWE_LAUNCHER_UNSIGNED=1`; on macOS the `.app.tar.gz` is packaged separately, as Tauri does). Each launcher
    checks that its program carries the gateway, the public key and the beta key inside. If the APKs changed, the
    `android` job (`android.yml`, called as a reusable workflow) builds them on ubuntu beside the others, signed with
-   the debug key.
+   the debug key. They carry the game, so a change to the game rebuilds them (about 20 minutes with warm caches).
 3. **Publish**, the only job with the signing key and the Android keystore: it gathers the packages (those from the pull
    request or the freshly built ones), the launcher and the APKs (the new ones or the previous version's). If any computer is missing, the summary marks it
    as `MISSING` and **nothing is published**; *Re-run failed jobs* repeats only what failed. If all are there: it checks
@@ -772,7 +772,7 @@ APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` com
 phone (same package and key: `files/content`, saves and packs stay; the package changed with the merge of ADR 0027, so the first install is a new app) and starts it; `package`, `install`, `run`, `log` do each
 step; `doctor` checks the tools. Differences from the desktop:
 
-- Play starts the game's Activity inside the app (`GamePlugin.kt`, the `PLAY` action and the `ARGS` array of ADR 0027, with the graphics preset written first); it refuses with `game-unavailable` when the APK has no engine (a CI build); it answers `missing-file` when there is no content, and the
+- Play starts the game's Activity inside the app (`GamePlugin.kt`, the `PLAY` action and the `ARGS` array of ADR 0027, with the graphics preset written first); it refuses with `game-unavailable` when the APK has no engine (a by-hand CI run whose game build failed); it answers `missing-file` when there is no content, and the
   game itself goes back to the launcher when its content is missing. Leaving the game (or Restart) brings the launcher back.
   `game_running` is the game's real state: a lock file of the game's process, watched by the launcher.
 - Install from disc, reading the disc again, deleting the content, the team's packs and the requirements work on the launcher's

@@ -18,7 +18,8 @@ name: Release
 #     "full build"), the game job builds them here as the package jobs do.
 # The launcher, and apart from it the APKs, are built only when what they are built from changed
 # since the previous release (scripts/ci/launcher_reuse.sh); otherwise that release's files, the
-# same version and already signed, are published again.
+# same version and already signed, are published again. The APKs carry the game, so a change to the
+# game rebuilds them too, in parallel with the rest (~20 min with warm caches).
 #
 # The version needs no one (scripts/ci/release.py version): <CMakeLists.txt's version>-beta.<N>, N
 # the commits on main, and the tag is v<version>. A newer merge cancels the run of an older one:
@@ -910,7 +911,7 @@ jobs:
 
       # Android updates an installed app only from an APK signed with the same key, and every CI run's
       # debug key is a new one: the APKs built in this run are signed again with the release key, and
-      # every APK of the release, reused ones too, must carry its certificate and dwx.
+      # every APK of the release, reused ones too, must carry its certificate and the game.
       - name: Sign the APKs
         env:
           DWE_ANDROID_KEYSTORE: ${{ secrets.DWE_ANDROID_KEYSTORE }}
@@ -939,7 +940,11 @@ jobs:
             apks=(artifacts/launcher-android/dwe-launcher_*_android-"${abi%%:*}".apk)
             apk="${apks[0]}"
             [ "${#apks[@]}" -eq 1 ] && [ -f "$apk" ] || { echo "Expected one ${abi%%:*} APK: ${apks[*]}" >&2; exit 1; }
-            unzip -Z1 "$apk" | grep -qx "lib/${abi#*:}/libdwx.so" || { echo "$apk has no dwx" >&2; exit 1; }
+            unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
+            for file in "lib/${abi#*:}/libdwe-game.so" "lib/${abi#*:}/libdwx.so" assets/packs/game.pak \
+              assets/EXTRACTOR_VERSION; do
+              grep -qx "$file" "$RUNNER_TEMP/apk-files.txt" || { echo "$apk has no $file" >&2; exit 1; }
+            done
             if [ ! -f "$apk.sig" ]; then
               "$apksigner" sign --ks "$keystore" --ks-key-alias dwe --ks-pass env:DWE_ANDROID_KEYSTORE_PASSWORD \
                 --key-pass env:DWE_ANDROID_KEYSTORE_PASSWORD "$apk"

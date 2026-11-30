@@ -63,6 +63,14 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             packages.select(self.packages, ["physics"])
 
+    def test_the_inputs_are_the_folders_of_the_packages_and_the_global_inputs(self):
+        inputs = packages.inputs_of(self.packages, packages.select(self.packages, ["field...", "mapper"]))
+        self.assertIn("packages/game/field", inputs)
+        self.assertIn("packages/engine/core", inputs)
+        self.assertIn("packages/rust/maps", inputs)
+        self.assertIn("tooling", inputs)
+        self.assertNotIn("packages/session", inputs)
+
     def test_a_change_affects_its_package_and_every_dependent(self):
         self.assertEqual(packages.affected_by(self.packages, ["packages/engine/assets/src/a.cpp"]),
                          {"assets", "field", "session", "game"})
