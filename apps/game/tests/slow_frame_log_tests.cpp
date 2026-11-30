@@ -15,7 +15,7 @@ TEST_CASE("slow frames log the first of a run, then one line a second with what 
     CHECK_FALSE(log.slow(tick == 130 ? 80.0 : 40.0, tick).has_value());
   }
   CHECK(log.slow(35.0, 160) ==
-        std::optional<std::string>{" (59 more since the last line, worst 80.0 ms)"});
+        std::optional<std::string>{" (59 more slow frames since the last line, worst 80.0 ms)"});
   // A lone hitch later on logs as it is.
   CHECK(log.slow(50.0, 1000) == std::optional<std::string>{""});
 }

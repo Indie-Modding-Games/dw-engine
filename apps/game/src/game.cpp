@@ -1987,9 +1987,9 @@ int runGame(const Options& requested) {
     if (constexpr double SlowFrameSeconds = 1.5 * TickSeconds;
         frameSeconds > SlowFrameSeconds && ticksRun > 0) {
       if (auto left = slowFrames.slow(frameSeconds * 1000.0, ticksRun)) {
-        core::logInfo("game: slow frame, {:.1f} ms, at tick {}{} ({}){}", frameSeconds * 1000.0,
-                      ticksRun, steady ? "" : " (expected: load, resize or capture)", phases.text(),
-                      *left);
+        core::logInfo("game: slow frame, {:.1f} ms, at tick {}{}{} ({})", frameSeconds * 1000.0,
+                      ticksRun, *left, steady ? "" : " (expected: load, resize or capture)",
+                      phases.text());
       }
     }
     phases.start(now);
