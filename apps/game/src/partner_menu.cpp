@@ -185,15 +185,14 @@ bool PartnerMenu::handle(const ui::UiCommand& command) {
   const auto* number = std::get_if<double>(&command.value);
   if (command.name == OpenPartnerMenuCommand) {
     const auto* page = std::get_if<std::string>(&command.value);
-    // "shortcut:items" / "shortcut:status": a shortcut of the touch controls, which leaves for the
-    // field and not for the pause menu.
     std::string_view name = page != nullptr ? std::string_view{*page} : std::string_view{};
     const bool shortcut = name.starts_with(PartnerMenuShortcutPrefix);
     if (shortcut) {
       name.remove_prefix(PartnerMenuShortcutPrefix.size());
     }
-    desc_.ui->setSetting(PartnerMenuStartPageSetting,
-                         std::string{name == "items" ? "items" : "status"});
+    const std::string_view startPage =
+        name == PartnerMenuItemsPage ? PartnerMenuItemsPage : PartnerMenuStatusPage;
+    desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{startPage});
     open();
     if (shortcut) {
       desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});
