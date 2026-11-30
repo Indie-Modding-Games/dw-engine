@@ -84,6 +84,9 @@ El juego es una actividad de esta misma app, así que lee `files/content` direct
 - **Sin el juego.** *Jugar* se sustituye por un botón desactivado *Aún no disponible en este dispositivo* y un aviso
   dice que el disco está leído y guardado. Instalar desde el disco sigue funcionando, así que el contenido espera al
   juego.
+- **Al arrancar el juego** (`apps/game/src/launcher_hand_off.cpp`): un contenido que falta, o de otra versión del
+  extractor, devuelve al jugador al launcher; si no, las imágenes propias del jugador (Ajustes > Imágenes) se suman a
+  los mods y se pide a la pantalla la frecuencia de refresco elegida en el launcher.
 - **Salida.** El juego cuenta sus problemas en su propio registro; al salir vuelve al launcher (`RestartActivity`).
 
 Un juego publicado como otro paquete podría usar la misma acción sin `setPackage`, pero no podría leer el
@@ -110,8 +113,12 @@ busca `SDL_main` por defecto). Es una fachada delgada: cada tarea vive en su pro
 | `DweConstants` | Valores compartidos con el launcher y el juego: la etiqueta del log, `game.running`, `packs` |
 | `RestartActivity` | Vuelve al launcher cuando el juego termina |
 
-El juego los llama por nombre y firma JNI (`apps/game/src/android_bridge.cpp`,
-`android/device_sensors.cpp`, `android/haptics.cpp`), así que renombrar uno rompe el juego sin aviso:
+El juego los llama por nombre y firma JNI (`apps/game/src/android/activity_methods.hpp`), así que renombrar uno rompe
+el juego sin aviso. Cada llamada pasa por `callActivity` (`android/android_activity.cpp`), que guarda la clase de la
+actividad como referencia global y el id de cada método tras la primera búsqueda (ambos valen en cualquier hilo; el
+`JNIEnv` se pide a SDL en cada llamada, porque es por hilo), limpia cualquier excepción de Java y libera sus
+referencias locales. Una llamada fallida da lo que leen los sensores sin bisagra ni batería
+(`android/sensor_fallbacks.hpp`); fuera de Android cada llamada dice que no hay actividad:
 
 | Método | Firma | Respuesta |
 |---|---|---|

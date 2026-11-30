@@ -85,6 +85,7 @@ dwe_add_app(game
         src/touch/finger_events.cpp
         src/touch/touch_controls_drawer.cpp
         src/touch/touch_shapes.cpp
+        src/android/android_activity.cpp
         src/android/device_sensors.cpp
         src/android/haptics.cpp
         src/battle_effect_bodies.cpp
