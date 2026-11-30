@@ -77,6 +77,34 @@ TEST_CASE("a pose track slides a long run across lost states and catches up with
   CHECK(caught->x == doctest::Approx(1150.0F));
 }
 
+TEST_CASE("a pose track draws a teleport after a long loss as a jump by its count (#439)") {
+  PoseTrack track;
+  runTo(track, 10);
+  // Three seconds of states are lost; in them the player is put 2000 units away, in reach of a run
+  // over that time, so only the sender's teleport count tells it from a slide.
+  PlayerPose moved = runAt(2500);
+  moved.motion = Motion::Idle;
+  moved.teleports = 1;
+  REQUIRE(track.push(70, ms(3500), moved, ms(3530)));
+  const auto ahead = track.sample(ms(3530 + 100 - 20));
+  REQUIRE(ahead);
+  CHECK(ahead->x == doctest::Approx(500.0F));
+  const auto after = track.sample(ms(3530 + 100 + 1));
+  REQUIRE(after);
+  CHECK(after->x == doctest::Approx(2500.0F));
+  CHECK(after->teleports == 1);
+
+  // The same gap with the same count is a run: it slides there.
+  PoseTrack slide;
+  runTo(slide, 10);
+  moved.teleports = 0;
+  REQUIRE(slide.push(70, ms(3500), moved, ms(3530)));
+  const auto between = slide.sample(ms(3530 + 100 - 20));
+  REQUIRE(between);
+  CHECK(between->x > 600.0F);
+  CHECK(between->x < 2500.0F);
+}
+
 TEST_CASE("a pose track takes a late state still ahead of its playback, and drops one played") {
   PoseTrack track;
   // A state every 3 ticks (50 ms); the one of tick 12 is held up on the way.

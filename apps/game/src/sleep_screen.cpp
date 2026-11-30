@@ -241,7 +241,7 @@ void SleepScreen::apply(FieldScene& scene, const SleepSteps::Order& order) {
 }
 
 bool SleepScreen::canSleep(bool fieldIdle) const {
-  return fieldIdle && phase_ == Phase::Awake && session_->partner().canSleep();
+  return fieldIdle && phase_ == Phase::Awake && session_->canSleep();
 }
 
 void SleepScreen::update(bool fieldIdle) {

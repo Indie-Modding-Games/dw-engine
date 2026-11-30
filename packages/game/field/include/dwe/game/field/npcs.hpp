@@ -277,6 +277,11 @@ private:
                                                          const assets::MapNpc& record);
   [[nodiscard]] bool sees(const Npc& npc, const assets::MapNpc& record,
                           const NpcTrackingRules& tracking, NpcSpot spot, glm::vec2 player) const;
+  // The player the NPC goes after: of those on the map, the nearest it sees, or once it reacts the
+  // nearest of all.
+  [[nodiscard]] glm::vec2 quarry(const Npc& npc, const assets::MapNpc& record,
+                                 const NpcTrackingRules& tracking, NpcSpot spot,
+                                 const NpcSurroundings& surroundings) const;
   void track(Npc& npc, const assets::MapNpc& record, const NpcTrackingRules& tracking,
              const NpcTrackingMode& mode, glm::vec2 player, float seconds);
   void look(Npc& npc, const assets::MapNpc& record, const NpcTrackingRules& tracking,

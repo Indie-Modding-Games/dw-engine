@@ -13,7 +13,8 @@ bool CoopSnapshotInterpolation::push(game::coop::Snapshot snapshot, net::Millis 
                                   .y = state.y,
                                   .z = state.z,
                                   .yaw = state.yaw,
-                                  .motion = state.motion};
+                                  .motion = state.motion,
+                                  .teleports = state.teleports};
   };
   // The host's world tick counts on across maps: an older snapshot is late, whatever its map.
   if (latest_ && !game::coop::sequenceNewer(snapshot.worldTick, latest_->worldTick)) {
@@ -61,7 +62,8 @@ std::optional<PresentedCoopWorld> CoopSnapshotInterpolation::sample(net::Millis 
                               .position = {pose->x, pose->y, pose->z},
                               .yaw = pose->yaw,
                               .motion = pose->motion,
-                              .action = state.action});
+                              .action = state.action,
+                              .teleports = pose->teleports});
   }
   return world;
 }

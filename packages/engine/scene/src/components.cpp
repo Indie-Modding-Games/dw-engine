@@ -27,6 +27,7 @@ void place(Transform& transform, glm::vec3 position, float yaw) {
   transform.previousPosition = position;
   transform.yaw = yaw;
   transform.previousYaw = yaw;
+  ++transform.placements;
 }
 
 std::string_view motionName(Motion motion) {

@@ -166,6 +166,14 @@ void Partner::loseRest(std::int32_t hp, std::int32_t mp, std::int32_t tiredness)
   clampBoundaries();
 }
 
+void Partner::regainRest(std::int32_t hp, std::int32_t mp, std::int32_t tiredness) {
+  PartnerStats& stats = state_.stats;
+  stats.currentHp = std::min(stats.currentHp + std::max(hp, 0), stats.base[Stat::Hp]);
+  stats.currentMp = std::min(stats.currentMp + std::max(mp, 0), stats.base[Stat::Mp]);
+  state_.mood.tiredness -= std::max(tiredness, 0);
+  clampBoundaries();
+}
+
 std::int32_t Partner::hoursUntilWake(std::int32_t hour) const {
   const std::int32_t wake = state_.sleep.wakeHour;
   return hour < wake ? wake - hour : wake + (constants::HoursPerDay - hour);
