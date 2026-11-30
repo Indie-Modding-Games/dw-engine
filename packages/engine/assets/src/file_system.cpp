@@ -180,9 +180,16 @@ DiskFileSystem::readFile(const std::filesystem::path& file) const {
   return bytes;
 }
 
+MemoryFileSystem::MemoryFileSystem(const MemoryFileSystem& other) : files_{other.files_} {}
+
 void MemoryFileSystem::addFile(const std::filesystem::path& file,
                                std::span<const std::byte> bytes) {
-  files_.insert_or_assign(keyOf(file), std::vector<std::byte>{bytes.begin(), bytes.end()});
+  addFile(file, std::vector<std::byte>{bytes.begin(), bytes.end()});
+}
+
+void MemoryFileSystem::addFile(const std::filesystem::path& file, std::vector<std::byte> bytes) {
+  files_.insert_or_assign(keyOf(file),
+                          std::make_shared<const std::vector<std::byte>>(std::move(bytes)));
 }
 
 void MemoryFileSystem::addFile(const std::filesystem::path& file, std::string_view text) {
@@ -219,7 +226,7 @@ MemoryFileSystem::readFile(const std::filesystem::path& file) const {
   if (found == files_.end()) {
     return core::fail(std::format("cannot read '{}': it does not exist", pathText(file)));
   }
-  return found->second;
+  return *found->second;
 }
 
 core::Result<std::uint64_t> MemoryFileSystem::fileSize(const std::filesystem::path& file) const {
@@ -227,7 +234,7 @@ core::Result<std::uint64_t> MemoryFileSystem::fileSize(const std::filesystem::pa
   if (found == files_.end()) {
     return core::fail(core::formatMessage(messages::FileMissing, pathText(file)));
   }
-  return found->second.size();
+  return found->second->size();
 }
 
 } // namespace dwe::assets
