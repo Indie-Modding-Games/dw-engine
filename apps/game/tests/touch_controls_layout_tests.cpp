@@ -1,14 +1,15 @@
-// The touch buttons' layout (touch_controls.hpp): in every window shape and every state the buttons that show do not
-// overlap, keep a finger's reach between them, stay inside the window, are big enough for a thumb, and over a menu stay
-// clear of the menu's own content. Plus what each one sends.
+// The touch buttons' layout (touch_controls.hpp): in every window shape and every state the buttons
+// that show do not overlap, keep a finger's reach between them, stay inside the window, are big
+// enough for a thumb, and over a menu stay clear of the menu's own content. Plus what each one
+// sends.
 
 #include <doctest/doctest.h>
-
-#include "touch_controls.hpp"
 
 #include <algorithm>
 #include <string>
 #include <vector>
+
+#include "touch_controls.hpp"
 
 namespace dwe::app {
 namespace {
@@ -25,8 +26,8 @@ struct Window {
   bool ds = false;
 };
 
-// The Pixel Fold: the cover screen, the inner screen (both ways) and a DS split of each; plus a phone, a small window
-// and a wide one.
+// The Pixel Fold: the cover screen, the inner screen (both ways) and a DS split of each; plus a
+// phone, a small window and a wide one.
 const Window Windows[] = {
     {"cover 2092x1080", 2092.0F, 1080.0F, 2.625F},
     {"cover upright 1080x2092", 1080.0F, 2092.0F, 2.625F},
@@ -40,7 +41,8 @@ const Window Windows[] = {
 
 glm::vec4 areaOf(const Window& window) {
   // The lower half, below the hinge strip (ds_layout.hpp): the same split the game makes.
-  return window.ds ? glm::vec4{0.0F, window.height * 0.5F, window.width, window.height * 0.5F} : glm::vec4{0.0F};
+  return window.ds ? glm::vec4{0.0F, window.height * 0.5F, window.width, window.height * 0.5F}
+                   : glm::vec4{0.0F};
 }
 
 struct State {
@@ -61,7 +63,11 @@ const State States[] = {
     {"menu", false, TouchAction::Accept, false, false, {}},
     {"fight", false, TouchAction::Accept, true, false, {}},
     {"menu with Refresh", false, TouchAction::Accept, false, false, {GamepadButton::RightShoulder}},
-    {"menu with three actions", false, TouchAction::Accept, false, false,
+    {"menu with three actions",
+     false,
+     TouchAction::Accept,
+     false,
+     false,
      {GamepadButton::RightShoulder, GamepadButton::West, GamepadButton::LeftShoulder}},
 };
 
@@ -113,18 +119,22 @@ std::vector<const TouchControls::Control*> shown(const TouchControls& controls) 
 
 // The empty space between two boxes: negative when they overlap.
 float gapBetween(const TouchControls::Control& a, const TouchControls::Control& b) {
-  const float x = std::max(a.position.x - (b.position.x + b.size.x), b.position.x - (a.position.x + a.size.x));
-  const float y = std::max(a.position.y - (b.position.y + b.size.y), b.position.y - (a.position.y + a.size.y));
+  const float x =
+      std::max(a.position.x - (b.position.x + b.size.x), b.position.x - (a.position.x + a.size.x));
+  const float y =
+      std::max(a.position.y - (b.position.y + b.size.y), b.position.y - (a.position.y + a.size.y));
   return std::max(x, y);
 }
 
 std::string describe(const TouchControls::Control& control) {
-  return control.command.empty() ? "button " + std::to_string(static_cast<int>(control.button)) : control.command;
+  return control.command.empty() ? "button " + std::to_string(static_cast<int>(control.button))
+                                 : control.command;
 }
 
 } // namespace
 
-TEST_CASE("touch buttons never overlap and keep a finger's reach apart, in every state and window") {
+TEST_CASE(
+    "touch buttons never overlap and keep a finger's reach apart, in every state and window") {
   for (const Window& window : Windows) {
     for (const State& state : States) {
       CAPTURE(std::string{window.name});
@@ -152,7 +162,8 @@ TEST_CASE("touch buttons stay inside the window's area (the DS panel's, in the D
       CAPTURE(std::string{window.name});
       CAPTURE(std::string{state.name});
       const TouchControls controls = laid(window, state);
-      const glm::vec4 area = window.ds ? areaOf(window) : glm::vec4{0.0F, 0.0F, window.width, window.height};
+      const glm::vec4 area =
+          window.ds ? areaOf(window) : glm::vec4{0.0F, 0.0F, window.width, window.height};
       for (const TouchControls::Control* control : shown(controls)) {
         CAPTURE(describe(*control));
         CHECK(control->position.x >= area.x);
@@ -186,7 +197,8 @@ TEST_CASE("every touch button, with a finger's reach, is at least a 48 dp target
 TEST_CASE("the contextual bubble, the hub and the bag trade places without meeting Back") {
   for (const Window& window : Windows) {
     CAPTURE(std::string{window.name});
-    // Both the hub and the bubble show in the field with something to take; Back does not (the fan is closed).
+    // Both the hub and the bubble show in the field with something to take; Back does not (the fan
+    // is closed).
     const TouchControls take = laid(window, States[2]);
     int big = 0;
     for (const TouchControls::Control* control : shown(take)) {
@@ -244,20 +256,23 @@ TEST_CASE("the map button never shows, and Select and Start sit together at the 
 namespace {
 
 struct Box {
-  float left, top, right, bottom;  // parts of the window
+  float left, top, right, bottom; // parts of the window
 };
 
 bool touches(const TouchControls::Control& control, const Box& box, const Window& window) {
-  return control.position.x < box.right * window.width && control.position.x + control.size.x > box.left * window.width &&
-         control.position.y < box.bottom * window.height && control.position.y + control.size.y > box.top * window.height;
+  return control.position.x < box.right * window.width &&
+         control.position.x + control.size.x > box.left * window.width &&
+         control.position.y < box.bottom * window.height &&
+         control.position.y + control.size.y > box.top * window.height;
 }
 
 } // namespace
 
 TEST_CASE("over Multiplayer > Search rooms the buttons stay clear of the menu and Refresh shows") {
-  // The menu's content as the screen shows it, in parts of the window: the room list, the search and code boxes with the
-  // Create and Search buttons under them, and the help bar under the list.
-  const Box content[] = {{0.02F, 0.18F, 0.655F, 0.70F}, {0.67F, 0.25F, 0.98F, 0.70F}, {0.02F, 0.71F, 0.655F, 0.80F}};
+  // The menu's content as the screen shows it, in parts of the window: the room list, the search
+  // and code boxes with the Create and Search buttons under them, and the help bar under the list.
+  const Box content[] = {
+      {0.02F, 0.18F, 0.655F, 0.70F}, {0.67F, 0.25F, 0.98F, 0.70F}, {0.02F, 0.71F, 0.655F, 0.80F}};
   for (const Window& window : Windows) {
     if (window.ds) {
       continue;
@@ -273,8 +288,9 @@ TEST_CASE("over Multiplayer > Search rooms the buttons stay clear of the menu an
       back = back || control->button == GamepadButton::East;
       accept = accept || control->command == "hub";
       for (const Box& box : content) {
-        // The help bar's place is known only from the inner screen's capture (aspect about 1.2): wide windows are
-        // checked against the room list and the right column only, and need the device's eyes for the bar.
+        // The help bar's place is known only from the inner screen's capture (aspect about 1.2):
+        // wide windows are checked against the room list and the right column only, and need the
+        // device's eyes for the bar.
         if (&box == &content[2] && window.width / window.height > 1.5F) {
           continue;
         }
@@ -292,7 +308,8 @@ TEST_CASE("over Multiplayer > Search rooms the buttons stay clear of the menu an
   }
 }
 
-TEST_CASE("a menu action button shows only while the menu declares it and sends that button of the pad") {
+TEST_CASE(
+    "a menu action button shows only while the menu declares it and sends that button of the pad") {
   const Window& window = Windows[2];
   TouchControls controls;
   controls.layout(window.width, window.height);
@@ -366,27 +383,35 @@ TEST_CASE("Back, Accept and the bag send the buttons of the pad that stand for t
   }
 }
 
-TEST_CASE("the actions a menu declares become pad buttons: shoulders first, never Accept, Back or the d-pad") {
+TEST_CASE(
+    "the actions a menu declares become pad buttons: shoulders first, never Accept, Back or the d-pad") {
   const input::ActionMap map = input::defaultActionMap();
   using Buttons = std::vector<GamepadButton>;
-  // The help bar of Multiplayer > Search rooms: Accept, Back, Refresh (the next tab), Quick (the previous tab), the menu.
-  CHECK(TouchControls::buttonsOfActions(map, {"confirm", "cancel", "tab_next", "tab_previous", "menu"}) ==
+  // The help bar of Multiplayer > Search rooms: Accept, Back, Refresh (the next tab), Quick (the
+  // previous tab), the menu.
+  CHECK(TouchControls::buttonsOfActions(
+            map, {"confirm", "cancel", "tab_next", "tab_previous", "menu"}) ==
         Buttons{GamepadButton::RightShoulder, GamepadButton::LeftShoulder, GamepadButton::North});
   // The order does not depend on the order the document declares them in.
   CHECK(TouchControls::buttonsOfActions(map, {"extra", "tab_next"}) ==
         Buttons{GamepadButton::RightShoulder, GamepadButton::West});
   // Each button once, even when two actions share it (`menu` and `alt` are both north).
-  CHECK(TouchControls::buttonsOfActions(map, {"menu", "alt", "alt"}) == Buttons{GamepadButton::North});
+  CHECK(TouchControls::buttonsOfActions(map, {"menu", "alt", "alt"}) ==
+        Buttons{GamepadButton::North});
   // Nothing a touch already does, and nothing the map does not know.
-  CHECK(TouchControls::buttonsOfActions(map, {"confirm", "cancel", "move_left", "no_such_action", ""}).empty());
+  CHECK(
+      TouchControls::buttonsOfActions(map, {"confirm", "cancel", "move_left", "no_such_action", ""})
+          .empty());
   CHECK(TouchControls::buttonsOfActions(map, {}).empty());
   // Whatever it declares, setMenuActions keeps the room of the bottom row.
   TouchControls controls;
-  controls.setMenuActions(TouchControls::buttonsOfActions(map, {"tab_next", "tab_previous", "extra", "menu"}));
+  controls.setMenuActions(
+      TouchControls::buttonsOfActions(map, {"tab_next", "tab_previous", "extra", "menu"}));
   CHECK(controls.menuActions().size() == static_cast<std::size_t>(TouchControls::MaxMenuActions));
 }
 
-TEST_CASE("over a menu the stick does not start from a touch, so the tabs on the left half answer") {
+TEST_CASE(
+    "over a menu the stick does not start from a touch, so the tabs on the left half answer") {
   for (const Window& window : Windows) {
     if (window.ds) {
       continue;
@@ -444,7 +469,8 @@ TEST_CASE("a menu action button answers on the left half too, with the stick on 
   }
 }
 
-TEST_CASE("Back shows over a menu and with the fan open, and neither the bag nor the fan covers it") {
+TEST_CASE(
+    "Back shows over a menu and with the fan open, and neither the bag nor the fan covers it") {
   for (const Window& window : Windows) {
     if (window.ds) {
       continue;

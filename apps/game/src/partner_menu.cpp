@@ -192,7 +192,8 @@ bool PartnerMenu::handle(const ui::UiCommand& command) {
     if (shortcut) {
       name.remove_prefix(PartnerMenuShortcutPrefix.size());
     }
-    desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{name == "items" ? "items" : "status"});
+    desc_.ui->setSetting(PartnerMenuStartPageSetting,
+                         std::string{name == "items" ? "items" : "status"});
     open();
     if (shortcut) {
       desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});

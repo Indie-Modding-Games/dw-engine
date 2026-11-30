@@ -505,7 +505,7 @@ bool FieldNpcs::overlaps(glm::vec3 at, float half) const {
 }
 
 const FieldNpcs::Npc* FieldNpcs::inReach(GroundSquare player, glm::vec2 facing, bool stretched,
-                                          bool generous) const {
+                                         bool generous) const {
   glm::vec2 low = player.centre - glm::vec2{player.half};
   glm::vec2 high = player.centre + glm::vec2{player.half};
   if (stretched) {
@@ -547,7 +547,8 @@ void FieldNpcs::touchFromPlayer(GroundSquare player, glm::vec2 facing, bool stan
   if (npc->autotalk || confirm) {
     const NpcContactCause cause = npc->autotalk ? NpcContactCause::Touch : NpcContactCause::Confirm;
     core::logDebug("[port:npc] checkMapInteraction (tamer.c:667): player {} script id {} (slot {})",
-                   cause == NpcContactCause::Touch ? "touches" : "talks to", npc->scriptId, npc->slot);
+                   cause == NpcContactCause::Touch ? "touches" : "talks to", npc->scriptId,
+                   npc->slot);
     contacts_.push_back({.scriptId = npc->scriptId, .entity = npc->entity, .cause = cause});
   }
 }

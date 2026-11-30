@@ -345,7 +345,8 @@ public:
   void pressItemKeeper(const input::InputState& input);
   // The partner menu's buttons the menus do not navigate with: `extra` opens the tech help.
   void pressPartnerMenu(const input::InputState& input);
-  // The DS format's panel holds the game's menus while the field runs on (the stick walks the partner).
+  // The DS format's panel holds the game's menus while the field runs on (the stick walks the
+  // partner).
   void setPanelPlay(bool on) { panelPlay_ = on; }
   // Free exploration's chooser: `settings` (Escape, F10, the pad's Back) stays, as cancel does.
   void pressDestinationChoice(const input::InputState& input) const {
