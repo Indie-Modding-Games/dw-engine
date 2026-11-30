@@ -85,6 +85,71 @@ The game is an activity of this same app, so it reads `files/content` directly. 
 A game shipped as another package could use the same action without `setPackage`, but it could not read the
 launcher's private storage: it would need a `FileProvider` grant for `content`. One APK avoids that.
 
+## The game's activity (`android/src`)
+
+`DweActivity` is SDL's activity told which library holds the game (`dwe-game`; SDL is linked into it statically, as on
+the other platforms) and that its entry point is the game's own `main` (SDL looks for `SDL_main` by default). It is a
+thin façade: each job lives in a class of its own in the same package.
+
+| Class | Job |
+|---|---|
+| `DweActivity` | Lifecycle, SDL hooks and the methods the game calls over JNI |
+| `PackInstaller` | Copies the APK's `assets/packs` into `files/packs/` |
+| `GameLock` | Writes and removes `files/game.running` |
+| `OrientationPolicy` | Picks the orientation SDL is allowed to ask for |
+| `SensorSubscription` | Base of the two sensor listeners: registers on resume, unregisters on pause |
+| `HingeSensor` | The fold angle of a foldable |
+| `ShakeDetector` | Counts shakes of the phone |
+| `BatteryStatus` | The battery level for the game's corner icon |
+| `WindowSettings` | Full screen and the preferred refresh rate |
+| `Streams` | The one copy loop (synced to disk) and small text files |
+| `DweConstants` | Values shared with the launcher and the game: the log tag, `game.running`, `packs` |
+| `RestartActivity` | Goes back to the launcher after the game ends |
+
+The game calls these by name and JNI signature (`apps/game/src/android_bridge.cpp`, `ds_layout.cpp`,
+`touch_controls.cpp`), so renaming one breaks the game silently:
+
+| Method | Signature | Answer |
+|---|---|---|
+| `tick` | `()V` | A short haptic tick when a touch button is pressed |
+| `foldAngle` | `()F` | Degrees, 180 flat and 0 shut; -1 without a hinge sensor |
+| `shakeCount` | `()I` | Shakes since the app started |
+| `batteryState` | `()I` | Charge in percent, plus 1000 while charging; -1 when unknown |
+| `setPreferredRefreshRate` | `(Ljava/lang/String;)Ljava/lang/String;` | `""` when asked, else the problem |
+| `restartToLauncher` | `()Ljava/lang/String;` | `""` when started, else the problem |
+
+- **Packs.** The game reads files, so before SDL starts the packs are copied to `files/packs/`, where
+  `content::teamPacksCandidates` looks. The copy is skipped while `files/packs/.installed` holds the APK's
+  `lastUpdateTime`, which every install or update changes. Packs an older APK carried and this one does not are
+  removed. Each pack is written to `<name>.partial`, synced and renamed, so a stopped copy or a power cut never leaves
+  half a pack under a valid stamp. If the copy fails the game starts anyway and its first-run screen says what is
+  missing; the cause is in logcat.
+- **Lock.** `files/game.running` holds the game process's pid while it runs. It is taken before the packs are
+  rewritten, so the launcher (another process of the app) never replaces content or packs under a running game;
+  `android_content.rs` checks that the pid is still the app's `:game` process, so a lock left by a killed process does
+  not count.
+- **Process end.** When the activity finishes, its process is killed: a cached process would start the next game with
+  the engine's statics of this one.
+- **Volume.** The volume keys move the media volume, not the ringer's.
+- **Orientation.** A phone, or a foldable's cover screen, plays sideways only (either way, never upright); a tablet or
+  an unfolded foldable turns freely. The rule reads the whole display (shortest side under 600 dp is small), not the
+  window: a letterboxed window on a foldable's inner screen would otherwise lock itself to landscape. SDL asks for its
+  own orientations on every surface change, so the rule replaces whatever it asks for, and a configuration change
+  (folding or unfolding) applies it again.
+- **Hinge.** The fold angle lets the game tell the DS posture (half open, game above, panel below). It is an
+  on-change sensor: after a pause the previous angle stays until the hinge moves.
+- **Shake.** Shaking charges the battle finisher (the L1/R1 mashing). A low-pass filter removes gravity from the
+  accelerometer; a jolt past 7 m/s² counts, at most once every 120 ms.
+- **Battery.** Read from the sticky `ACTION_BATTERY_CHANGED` broadcast, so no receiver is registered.
+- **Full screen.** The system bars are hidden whenever the window gains focus (a swipe from the edge shows them for a
+  moment); the game draws under a camera cutout (the theme's `layoutInDisplayCutoutMode`).
+- **Refresh rate.** 60 or 120 Hz, or 0 to let the system choose again. It is a preference: a screen without that rate
+  keeps its own.
+- **Back to the launcher.** `RestartActivity` runs in its own process (`:restart`) with a transparent theme. The game
+  saves, starts it with its pid and ends; it polls `/proc/<pid>` every 100 ms and stops the game after 4 s if its audio
+  or network threads hold it, then brings the app's launch activity to the front with `REORDER_TO_FRONT` (not
+  `CLEAR_TASK`: the launcher's process and page stay as the player left them) and kills its own process.
+
 ## What is desktop-only
 
 | PC feature | On Android |

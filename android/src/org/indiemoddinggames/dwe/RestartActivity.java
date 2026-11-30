@@ -10,15 +10,10 @@ import android.util.Log;
 
 import java.io.File;
 
-/**
- * Brings the player back to the launcher from a game that is running: DweActivity starts this one in its own process
- * (":restart" in the manifest), the game ends, and this waits for the game's process (":game") to be gone and then brings
- * the app's launch Activity (the launcher, which stayed below the game in the same task) to the front. The game saves
- * before it asks for this. Nothing is drawn: the theme is transparent and the activity lives for a moment.
- */
 public class RestartActivity extends Activity {
-    private static final String TAG = "dwe";
-    public static final String EXTRA_PID = "pid";
+    private static final String EXTRA_PID = "pid";
+    private static final int NO_PID = -1;
+    private static final String PROC_ROOT = "/proc/";
     private static final long POLL_MS = 100L;
     private static final long GRACE_MS = 4000L;
 
@@ -26,34 +21,42 @@ public class RestartActivity extends Activity {
     private int gamePid;
     private long waited = 0L;
 
+    static void startFrom(Activity game) {
+        final Intent restart = new Intent(game, RestartActivity.class);
+        restart.putExtra(EXTRA_PID, Process.myPid());
+        restart.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        game.startActivity(restart);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        gamePid = getIntent().getIntExtra(EXTRA_PID, -1);
+        gamePid = getIntent().getIntExtra(EXTRA_PID, NO_PID);
         handler.post(this::waitForGame);
     }
 
     private void waitForGame() {
-        final boolean alive = gamePid > 0 && new File("/proc/" + gamePid).exists();
+        final boolean alive = gamePid > 0 && new File(PROC_ROOT + gamePid).exists();
         if (alive && waited < GRACE_MS) {
             waited += POLL_MS;
             handler.postDelayed(this::waitForGame, POLL_MS);
             return;
         }
         if (alive) {
-            // The game did not end by itself in time (its audio or network threads can hold it): it has saved, so it is stopped.
-            Log.w(TAG, "the game's process " + gamePid + " did not end, stopping it");
+            Log.w(DweConstants.LOG_TAG,
+                    "the game's process " + gamePid + " did not end, stopping it");
             Process.killProcess(gamePid);
         }
+        bringLauncherToFront();
+        finish();
+        Process.killProcess(Process.myPid());
+    }
+
+    private void bringLauncherToFront() {
         final Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (launch != null) {
-            // Not CLEAR_TASK: the launcher's process and page are alive and stay as the player left them (singleTask
-            // brings the one that exists to the front and drops what is above it).
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             startActivity(launch);
         }
-        finish();
-        // This process has nothing else to do.
-        Process.killProcess(Process.myPid());
     }
 }

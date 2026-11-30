@@ -89,6 +89,71 @@ El juego es una actividad de esta misma app, así que lee `files/content` direct
 Un juego publicado como otro paquete podría usar la misma acción sin `setPackage`, pero no podría leer el
 almacenamiento privado del launcher: necesitaría un permiso de `FileProvider` sobre `content`. Un solo APK lo evita.
 
+## La activity del juego (`android/src`)
+
+`DweActivity` es la activity de SDL, a la que se le dice qué biblioteca tiene el juego (`dwe-game`; SDL va enlazado
+dentro de forma estática, como en las otras plataformas) y que su punto de entrada es el `main` del propio juego (SDL
+busca `SDL_main` por defecto). Es una fachada delgada: cada tarea vive en su propia clase del mismo paquete.
+
+| Clase | Tarea |
+|---|---|
+| `DweActivity` | Ciclo de vida, enganches de SDL y los métodos que el juego llama por JNI |
+| `PackInstaller` | Copia `assets/packs` del APK a `files/packs/` |
+| `GameLock` | Escribe y borra `files/game.running` |
+| `OrientationPolicy` | Elige la orientación que SDL puede pedir |
+| `SensorSubscription` | Base de los dos oyentes de sensores: se registran al reanudar y se dan de baja al pausar |
+| `HingeSensor` | El ángulo de la bisagra de un plegable |
+| `ShakeDetector` | Cuenta las sacudidas del teléfono |
+| `BatteryStatus` | El nivel de batería para el icono de la esquina del juego |
+| `WindowSettings` | Pantalla completa y la frecuencia de refresco preferida |
+| `Streams` | El único bucle de copia (sincronizado a disco) y archivos de texto pequeños |
+| `DweConstants` | Valores compartidos con el launcher y el juego: la etiqueta del log, `game.running`, `packs` |
+| `RestartActivity` | Vuelve al launcher cuando el juego termina |
+
+El juego los llama por nombre y firma JNI (`apps/game/src/android_bridge.cpp`, `ds_layout.cpp`,
+`touch_controls.cpp`), así que renombrar uno rompe el juego sin aviso:
+
+| Método | Firma | Respuesta |
+|---|---|---|
+| `tick` | `()V` | Una vibración corta al pulsar un botón táctil |
+| `foldAngle` | `()F` | Grados, 180 abierto del todo y 0 cerrado; -1 sin sensor de bisagra |
+| `shakeCount` | `()I` | Sacudidas desde que arrancó la app |
+| `batteryState` | `()I` | Carga en porcentaje, más 1000 mientras carga; -1 si no se sabe |
+| `setPreferredRefreshRate` | `(Ljava/lang/String;)Ljava/lang/String;` | `""` si se pidió, si no el problema |
+| `restartToLauncher` | `()Ljava/lang/String;` | `""` si se lanzó, si no el problema |
+
+- **Packs.** El juego lee archivos, así que antes de que arranque SDL los packs se copian a `files/packs/`, donde los
+  busca `content::teamPacksCandidates`. La copia se salta mientras `files/packs/.installed` guarde el
+  `lastUpdateTime` del APK, que cambia con cada instalación o actualización. Se borran los packs que traía un APK
+  anterior y este ya no. Cada pack se escribe en `<nombre>.partial`, se sincroniza y se renombra, así que una copia
+  cortada o un apagón nunca deja medio pack bajo un sello válido. Si la copia falla el juego arranca igual y su
+  pantalla de primer arranque dice qué falta; la causa queda en logcat.
+- **Cerrojo.** `files/game.running` guarda el pid del proceso del juego mientras corre. Se toma antes de reescribir
+  los packs, así que el launcher (otro proceso de la app) nunca sustituye contenido ni packs bajo un juego en marcha;
+  `android_content.rs` comprueba que el pid siga siendo el proceso `:game` de la app, así que el cerrojo que deja un
+  proceso matado no cuenta.
+- **Fin del proceso.** Cuando la activity termina se mata su proceso: un proceso en caché arrancaría la siguiente
+  partida con los estáticos del motor de esta.
+- **Volumen.** Las teclas de volumen mueven el volumen multimedia, no el del timbre.
+- **Orientación.** Un teléfono, o la pantalla exterior de un plegable, se juega solo en horizontal (en cualquiera de
+  los dos sentidos, nunca en vertical); una tableta o un plegable abierto gira libremente. La regla mira la pantalla
+  entera (lado corto por debajo de 600 dp es pequeña), no la ventana: una ventana con bandas en la pantalla interior
+  de un plegable se bloquearía en horizontal para siempre. SDL pide sus orientaciones en cada cambio de superficie,
+  así que la regla sustituye lo que pida, y un cambio de configuración (plegar o desplegar) la vuelve a aplicar.
+- **Bisagra.** El ángulo deja al juego reconocer la postura de DS (medio abierto, juego arriba, panel abajo). Es un
+  sensor de cambios: tras una pausa se queda el ángulo anterior hasta que la bisagra se mueve.
+- **Sacudida.** Sacudir carga el remate de combate (el machaqueo de L1/R1). Un filtro de paso bajo quita la gravedad
+  del acelerómetro; cuenta un tirón por encima de 7 m/s², como mucho uno cada 120 ms.
+- **Batería.** Se lee de la difusión fija `ACTION_BATTERY_CHANGED`, así que no se registra ningún receptor.
+- **Pantalla completa.** Las barras del sistema se ocultan cada vez que la ventana gana el foco (deslizar desde el
+  borde las muestra un momento); el juego dibuja bajo el recorte de la cámara (`layoutInDisplayCutoutMode` del tema).
+- **Frecuencia de refresco.** 60 o 120 Hz, o 0 para que el sistema vuelva a elegir. Es una preferencia: una pantalla
+  sin esa frecuencia mantiene la suya.
+- **Vuelta al launcher.** `RestartActivity` corre en su propio proceso (`:restart`) con un tema transparente. El juego
+  guarda, la lanza con su pid y termina; ella consulta `/proc/<pid>` cada 100 ms y detiene el juego a los 4 s si sus
+  hilos de audio o red lo retienen, después trae al frente la activity de inicio de la app con `REORDER_TO_FRONT` (no
+  `CLEAR_TASK`: el proceso y la página del launcher siguen como los dejó el jugador) y mata su propio proceso.
+
 ## Qué es solo de escritorio
 
 | Función de PC | En Android |
