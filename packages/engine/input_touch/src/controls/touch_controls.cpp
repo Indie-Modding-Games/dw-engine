@@ -155,10 +155,10 @@ bool TouchControls::startsStick(glm::vec2 point) const {
   const float areaBottom = area_.y + area_.w;
   const bool inArea = !partial || (point.y >= area_.y && point.y < areaBottom);
   const bool inZone = partial ? point.x < width_ * PanelStickZoneWidth &&
-                                    point.y >= area_.y + area_.w * PanelStickZoneTop
+                                    point.y >= area_.y + (area_.w * PanelStickZoneTop)
                               : point.x < width_ * FieldStickZoneWidth;
   const bool inBand =
-      !(panelMenu_ || panelHome_) || point.y >= area_.y + area_.w * (1.0F - MenuBandFraction);
+      !(panelMenu_ || panelHome_) || point.y >= area_.y + (area_.w * (1.0F - MenuBandFraction));
   return !menuOpen_ && inArea && inZone && inBand;
 }
 
@@ -231,7 +231,9 @@ void TouchControls::setPressed(std::size_t index, bool down, std::vector<platfor
   case ControlKind::FightBag:
   case ControlKind::SelectPill:
   case ControlKind::StartPill:
-    sendButton(*control.button, down, out);
+    if (control.button) {
+      sendButton(*control.button, down, out);
+    }
     return;
   }
 }

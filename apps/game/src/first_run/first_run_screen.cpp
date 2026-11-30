@@ -54,10 +54,11 @@ FirstRunScreen::FirstRunScreen(platform::Platform& platform, platform::Window& w
                                rhi::Device& device, const std::optional<std::string>& language)
     : platform_{&platform}, window_{&window}, device_{&device}, settingsFile_{userSettingsFile()},
       settings_{settingsFile_ ? loadUserSettings(*settingsFile_) : UserSettings{}},
-      choices_{languageChoices()} {
+      choices_{languageChoices()},
+      choosingLanguage_(!language && !settings_.language && choices_.size() > 1) {
   texts_.load(firstLanguage(choices_, language, settings_));
   // The very first start, before any language was chosen (none saved, no --lang), asks for it.
-  choosingLanguage_ = !language && !settings_.language && choices_.size() > 1;
+
   if (const auto& image = driver_.previousImage()) {
     setPath(assets::pathText(*image));
   }
@@ -122,11 +123,11 @@ FirstRunScreen::PanelInput FirstRunScreen::drawFrame(bool working) {
   return input;
 }
 
-void FirstRunScreen::beginPanel() const {
+void FirstRunScreen::beginPanel() {
   const ImGuiViewport* viewport = ImGui::GetMainViewport();
   ImGui::GetStyle().FontScaleMain = std::max(MinimumScale, viewport->Size.y / ReferenceHeight);
-  ImGui::SetNextWindowPos({viewport->Pos.x + viewport->Size.x * PanelCentre,
-                           viewport->Pos.y + viewport->Size.y * PanelCentre},
+  ImGui::SetNextWindowPos({viewport->Pos.x + (viewport->Size.x * PanelCentre),
+                           viewport->Pos.y + (viewport->Size.y * PanelCentre)},
                           ImGuiCond_Always, {PanelCentre, PanelCentre});
   ImGui::SetNextWindowSize({viewport->Size.x * PanelWidth, viewport->Size.y * PanelHeight},
                            ImGuiCond_Always);
@@ -197,7 +198,7 @@ FirstRunScreen::PanelInput FirstRunScreen::drawImageForm(bool working) {
   const std::string browse = texts_(keys::Browse);
   const ImGuiStyle& style = ImGui::GetStyle();
   const float browseWidth =
-      ImGui::CalcTextSize(browse.c_str()).x + style.FramePadding.x * BrowseButtonPaddings;
+      ImGui::CalcTextSize(browse.c_str()).x + (style.FramePadding.x * BrowseButtonPaddings);
   ImGui::SetNextItemWidth(-browseWidth - style.ItemSpacing.x);
   if (std::exchange(focusPath_, false)) {
     ImGui::SetKeyboardFocusHere();
@@ -254,7 +255,8 @@ void FirstRunScreen::drawProgress() const {
 }
 
 void FirstRunScreen::drawFooter(std::string_view hint) const {
-  ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetFrameHeightWithSpacing() * FooterRows);
+  ImGui::SetCursorPosY(ImGui::GetWindowHeight() -
+                       (ImGui::GetFrameHeightWithSpacing() * FooterRows));
   ImGui::Separator();
   textDisabled(texts_(hint));
 }

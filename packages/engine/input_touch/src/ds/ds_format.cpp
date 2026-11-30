@@ -34,8 +34,8 @@ DsLayout dsLayout(int width, int height, float progress) {
   const int dsGame = (height - hinge) / 2;
   const int game =
       std::min(height, static_cast<int>(static_cast<float>(height) +
-                                        static_cast<float>(dsGame - height) * progress));
-  layout.gameHeight = std::min(height, ((game + HeightStep / 2) / HeightStep) * HeightStep);
+                                        (static_cast<float>(dsGame - height) * progress)));
+  layout.gameHeight = std::min(height, ((game + (HeightStep / 2)) / HeightStep) * HeightStep);
   layout.hingeHeight = static_cast<int>(static_cast<float>(hinge) * progress);
   layout.hingeTop = layout.gameHeight;
   layout.panelTop = layout.hingeTop + layout.hingeHeight;

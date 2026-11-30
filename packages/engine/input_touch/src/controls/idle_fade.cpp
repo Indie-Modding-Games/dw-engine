@@ -19,7 +19,7 @@ float IdleFade::frame(std::uint64_t nowMs, bool touched) {
 float IdleFade::opacity(std::uint64_t nowMs) const {
   const auto quiet = static_cast<float>(nowMs - lastTouchMs_);
   const float fade = std::clamp((quiet - static_cast<float>(IdleMs)) / FadeMs, 0.0F, 1.0F);
-  return 1.0F - fade * (1.0F - RestingOpacity);
+  return 1.0F - (fade * (1.0F - RestingOpacity));
 }
 
 } // namespace dwe::input::touch

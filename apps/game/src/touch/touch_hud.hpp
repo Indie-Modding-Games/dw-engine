@@ -52,11 +52,12 @@ private:
   static constexpr double BatteryCheckSeconds = 5.0;
   static constexpr float PercentScale = 100.0F;
 
-  void checkBattery(double nowSeconds);
+  void checkBattery(TouchControlsDrawer& drawer, double nowSeconds);
   void releaseHeldPointer(std::vector<platform::Event>& events);
-  void hideForRealGamepad(const input::InputState& input, std::vector<platform::Event>& events);
-  void followSkin(std::string_view skin);
-  void feedScene(const TouchFrame& frame);
+  void hideForRealGamepad(TouchControlsDrawer& drawer, const input::InputState& input,
+                          std::vector<platform::Event>& events);
+  void followSkin(TouchControlsDrawer& drawer, std::string_view skin);
+  void feedScene(TouchControlsDrawer& drawer, const TouchFrame& frame);
   void sendCommands(PlaySession* play);
 
   input::touch::TouchControls controls_;

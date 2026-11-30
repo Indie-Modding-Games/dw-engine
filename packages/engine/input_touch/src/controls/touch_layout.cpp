@@ -89,7 +89,7 @@ Anchors anchorsOf(const LayoutFrame& frame) {
   const glm::vec2 hub{std::min(frame.width * HubOfWidth, frame.width - margin - bigHalf),
                       std::min(frame.height * HubOfHeight, frame.height - margin - bigHalf)};
   return {.hub = hub,
-          .menuRow = {hub.x, frame.height - MenuRowLiftUnits * frame.unit - bigHalf},
+          .menuRow = {hub.x, frame.height - (MenuRowLiftUnits * frame.unit) - bigHalf},
           .topMiddle = {frame.width * 0.5F, 0.0F}};
 }
 
@@ -124,7 +124,8 @@ ControlShape shapeOf(const LayoutFrame& frame, const Anchors& anchors, const Sha
 ShapeRow menuActionRow(std::size_t slot) {
   const Spot spot{
       .anchor = Anchor::MenuRow,
-      .units = {-(BackLeftOfHubUnits + static_cast<float>(slot + 1) * MenuActionStepUnits), 0.0F}};
+      .units = {-(BackLeftOfHubUnits + (static_cast<float>(slot + 1) * MenuActionStepUnits)),
+                0.0F}};
   return {.kind = ControlKind::MenuAction,
           .button = std::nullopt,
           .sizeUnits = Round,
@@ -135,7 +136,7 @@ ShapeRow menuActionRow(std::size_t slot) {
 
 ControlShape fanShape(const LayoutFrame& frame, const Anchors& anchors, std::size_t slot) {
   const float share = static_cast<float>(slot) / static_cast<float>(FanCommands.size() - 1);
-  const float angle = glm::radians(FanFirstAngle + (FanLastAngle - FanFirstAngle) * share);
+  const float angle = glm::radians(FanFirstAngle + ((FanLastAngle - FanFirstAngle) * share));
   const glm::vec2 center =
       frame.origin + anchors.hub +
       glm::vec2{std::cos(angle), -std::sin(angle)} * (FanRadiusUnits * frame.unit);
@@ -175,7 +176,7 @@ std::vector<ControlShape> layoutShapes(const LayoutFrame& frame) {
 
 glm::vec2 stickRest(const LayoutFrame& frame) {
   return frame.origin +
-         glm::vec2{StickRestUnits * frame.unit, frame.height - StickRestUnits * frame.unit};
+         glm::vec2{StickRestUnits * frame.unit, frame.height - (StickRestUnits * frame.unit)};
 }
 
 } // namespace dwe::input::touch

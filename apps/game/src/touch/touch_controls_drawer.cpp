@@ -79,8 +79,9 @@ void TouchControlsDrawer::drawDsFrame(render::DrawContext& context) {
   rect(0.0F, top + hinge - edge, width, edge, {0.35F, 0.55F, 0.85F, 1.0F});
   const float notch = hinge * 0.34F;
   const float step = notch * 2.6F;
-  for (float x = step; x < width - step; x += step) {
-    rect(x, top + (hinge - notch) * 0.5F, notch * 1.6F, notch, {0.12F, 0.2F, 0.35F, 1.0F});
+  for (int index = 1; step * static_cast<float>(index) < width - step; ++index) {
+    const float x = step * static_cast<float>(index);
+    rect(x, top + ((hinge - notch) * 0.5F), notch * 1.6F, notch, {0.12F, 0.2F, 0.35F, 1.0F});
   }
 }
 
@@ -101,7 +102,7 @@ void TouchControlsDrawer::drawBattery(render::DrawContext& context) {
     quads_.add(
         {.position = {at.x + x, at.y + y}, .size = {rw, rh}, .color = color, .texture = white_});
   };
-  rect(-line * 1.5F, -line * 1.5F, w + line * 3.0F, h + line * 3.0F, {0.0F, 0.0F, 0.0F, 0.35F});
+  rect(-line * 1.5F, -line * 1.5F, w + (line * 3.0F), h + (line * 3.0F), {0.0F, 0.0F, 0.0F, 0.35F});
   rect(0.0F, 0.0F, w, line, outline);
   rect(0.0F, h - line, w, line, outline);
   rect(0.0F, 0.0F, line, h, outline);
@@ -115,8 +116,8 @@ void TouchControlsDrawer::drawBattery(render::DrawContext& context) {
   } else if (level < 0.30F) {
     fill = {0.98F, 0.75F, 0.2F, 0.95F};
   }
-  const float inner = (w - line * 4.0F) * std::clamp(level, 0.0F, 1.0F);
-  rect(line * 2.0F, line * 2.0F, inner, h - line * 4.0F, fill);
+  const float inner = (w - (line * 4.0F)) * std::clamp(level, 0.0F, 1.0F);
+  rect(line * 2.0F, line * 2.0F, inner, h - (line * 4.0F), fill);
 }
 
 void TouchControlsDrawer::put(glm::vec2 center, glm::vec2 size, render::TextureId texture,
@@ -141,7 +142,7 @@ void TouchControlsDrawer::pill(glm::vec2 center, glm::vec2 size, glm::vec4 color
               .color = color,
               .texture = glyphs_.disc});
   quads_.add({.position = {low.x + cap, low.y},
-              .size = {size.x - cap * 2.0F, size.y},
+              .size = {size.x - (cap * 2.0F), size.y},
               .uvMin = {0.5F, 0.0F},
               .uvMax = {0.5F, 1.0F},
               .color = color,
@@ -184,9 +185,9 @@ void TouchControlsDrawer::drawStick(float opacity) {
 }
 
 void TouchControlsDrawer::drawMenuAction(const Control& control, float opacity) {
-  const float scale = 0.94F - 0.1F * control.glow;
+  const float scale = 0.94F - (0.1F * control.glow);
   const glm::vec2 center = centerOf(control);
-  put(center, control.size * scale, glyphs_.disc, {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control.glow},
+  put(center, control.size * scale, glyphs_.disc, {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control.glow)},
       opacity);
   put(center, control.size * scale, glyphs_.ring, {1.0F, 1.0F, 1.0F, 0.45F}, opacity);
   const GamepadButton button = controls_->menuActions()[control.slot];
@@ -207,11 +208,11 @@ void TouchControlsDrawer::drawRound(const Control& control, float opacity) {
     drawMenuAction(control, opacity);
     return;
   }
-  const float scale = 0.94F - 0.1F * control.glow;
+  const float scale = 0.94F - (0.1F * control.glow);
   const bool hub = control.kind == ControlKind::Hub;
   const glm::vec3 tint = hub ? glm::vec3{control.tint} : glm::vec3{1.0F};
   put(centerOf(control), control.size * scale, glyphs_.disc,
-      {tint, (hub ? 0.2F : 0.16F) + 0.3F * control.glow}, opacity);
+      {tint, (hub ? 0.2F : 0.16F) + (0.3F * control.glow)}, opacity);
   put(centerOf(control), control.size * scale, glyphs_.ring, {tint, hub ? 0.7F : 0.45F}, opacity);
   if (hasIcons_) {
     put(centerOf(control), control.size * scale * (hub ? 0.78F : 0.7F), icon(iconOf(control)),
@@ -225,11 +226,11 @@ void TouchControlsDrawer::drawPills(float opacity) {
     if (control == controls_->controls().end() || !controls_->active(*control)) {
       continue;
     }
-    const float scale = 1.0F - 0.06F * control->glow;
+    const float scale = 1.0F - (0.06F * control->glow);
     pill(centerOf(*control), control->size * scale,
-         {1.0F, 1.0F, 1.0F, 0.16F + 0.3F * control->glow}, opacity);
+         {1.0F, 1.0F, 1.0F, 0.16F + (0.3F * control->glow)}, opacity);
     put(centerOf(*control), glm::vec2{control->size.y * look.fill * 1.5F}, glyphs_.*look.symbol,
-        {1.0F, 1.0F, 1.0F, 0.7F + 0.3F * control->glow}, opacity);
+        {1.0F, 1.0F, 1.0F, 0.7F + (0.3F * control->glow)}, opacity);
   }
 }
 

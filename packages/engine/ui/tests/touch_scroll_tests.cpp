@@ -41,7 +41,7 @@ struct Finger {
   void flick() {
     press(100.0F, 800.0F);
     for (int i = 1; i <= 5; ++i) {
-      move(100.0F, 800.0F - 30.0F * static_cast<float>(i));
+      move(100.0F, 800.0F - (30.0F * static_cast<float>(i)));
     }
   }
 };
@@ -92,7 +92,7 @@ TEST_CASE("a list flings only after a quick release of a fast enough drag") {
   Finger slow;
   slow.press(100.0F, 800.0F);
   for (int i = 1; i <= 5; ++i) {
-    slow.move(100.0F, 800.0F - 2.5F * static_cast<float>(i) - 10.0F);
+    slow.move(100.0F, 800.0F - (2.5F * static_cast<float>(i)) - 10.0F);
   }
   REQUIRE(std::abs(slow.scroller.velocity()) < 300.0F);
   slow.release();

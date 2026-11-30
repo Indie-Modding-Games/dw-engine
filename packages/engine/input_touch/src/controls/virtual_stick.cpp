@@ -26,7 +26,7 @@ void VirtualStick::move(glm::vec2 point, std::vector<platform::Event>& out) {
   const float push = std::min(reach / stick_.radius, 1.0F);
   stick_.knob = reach > stick_.radius ? stick_.center + offset / reach * stick_.radius : point;
   if (reach > stick_.radius * StickFollowReach) {
-    stick_.center += offset / reach * (reach - stick_.radius * StickFollowReach);
+    stick_.center += offset / reach * (reach - (stick_.radius * StickFollowReach));
   }
   const glm::vec2 axes = push > StickDeadzone ? offset / reach : glm::vec2{0.0F};
   send(axes, push > StickDeadzone && push < WalkReach, out);

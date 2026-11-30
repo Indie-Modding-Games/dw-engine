@@ -38,7 +38,7 @@ private:
 
   [[nodiscard]] bool takeEvents();
   [[nodiscard]] PanelInput drawFrame(bool working);
-  void beginPanel() const;
+  static void beginPanel();
   void drawLanguageStep();
   [[nodiscard]] PanelInput drawDiscStep(bool working);
   void drawHeader(std::string_view title, std::string_view intro) const;

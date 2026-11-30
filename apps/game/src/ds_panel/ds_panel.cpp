@@ -35,8 +35,8 @@ std::optional<rhi::Extent> DsPanel::gameRegion() const {
   if (!layout_.active) {
     return std::nullopt;
   }
-  return rhi::Extent{static_cast<std::uint32_t>(window_.width),
-                     static_cast<std::uint32_t>(layout_.gameHeight)};
+  return rhi::Extent{.width = static_cast<std::uint32_t>(window_.width),
+                     .height = static_cast<std::uint32_t>(layout_.gameHeight)};
 }
 
 void DsPanel::apply(ui::Ui& ui, input::touch::TouchControls& controls, bool touchShown,

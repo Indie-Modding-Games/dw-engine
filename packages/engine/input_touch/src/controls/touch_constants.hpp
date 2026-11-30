@@ -27,13 +27,13 @@ inline constexpr float PillHeightUnits = 0.9F;
 inline constexpr float HubOfWidth = 0.91F;
 inline constexpr float HubOfHeight = 0.7F;
 inline constexpr float MenuRowLiftUnits = 0.3F;
-inline constexpr float BackLeftOfHubUnits = BigUnits * 0.5F + GapUnits + RoundUnits * 0.5F;
-inline constexpr float SlotAboveHubUnits = BigUnits * 0.5F + GapUnits + BubbleUnits * 0.5F;
+inline constexpr float BackLeftOfHubUnits = (BigUnits * 0.5F) + GapUnits + (RoundUnits * 0.5F);
+inline constexpr float SlotAboveHubUnits = (BigUnits * 0.5F) + GapUnits + (BubbleUnits * 0.5F);
 inline constexpr float MenuActionStepUnits = RoundUnits + GapUnits;
 inline constexpr float BagLeftOfHubUnits =
-    BackLeftOfHubUnits + (RoundUnits + BubbleUnits) * 0.5F + GapUnits;
+    BackLeftOfHubUnits + ((RoundUnits + BubbleUnits) * 0.5F) + GapUnits;
 inline constexpr float PillFromMiddleUnits = (PillWidthUnits + GapUnits) * 0.5F;
-inline constexpr float PillDownUnits = MarginUnits + PillHeightUnits * 0.5F;
+inline constexpr float PillDownUnits = MarginUnits + (PillHeightUnits * 0.5F);
 
 inline constexpr float FanFirstAngle = 112.0F;
 inline constexpr float FanLastAngle = 207.0F;

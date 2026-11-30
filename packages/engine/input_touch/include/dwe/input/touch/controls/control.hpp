@@ -21,7 +21,7 @@ struct Control {
   bool pressed = false;
   // 0..1, follows `pressed` smoothly.
   float glow = 0.0F;
-  std::optional<platform::GamepadButton> menuButtonHeld{};
+  std::optional<platform::GamepadButton> menuButtonHeld;
 };
 
 } // namespace dwe::input::touch

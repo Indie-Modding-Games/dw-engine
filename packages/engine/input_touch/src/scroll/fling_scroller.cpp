@@ -57,7 +57,7 @@ void FlingScroller::coast(ScrollTarget& target, float seconds) {
   }
   const float before = target.offset();
   const float limit = std::max(target.maxOffset(), 0.0F);
-  const float next = std::clamp(before + velocity_ * seconds, 0.0F, limit);
+  const float next = std::clamp(before + (velocity_ * seconds), 0.0F, limit);
   target.scrollTo(next);
   velocity_ *= std::exp(-tuning_.decayPerSecond * seconds);
   const bool atEdge = next <= 0.0F || next >= limit;
@@ -91,7 +91,7 @@ void FlingScroller::sampleSpeed(float fingerDelta, double now) {
     return;
   }
   const float instant = -fingerDelta / seconds;
-  velocity_ = tuning_.keptSpeed * velocity_ + (1.0F - tuning_.keptSpeed) * instant;
+  velocity_ = (tuning_.keptSpeed * velocity_) + ((1.0F - tuning_.keptSpeed) * instant);
   velocity_ = std::clamp(velocity_, -tuning_.maxDragSpeed, tuning_.maxDragSpeed);
 }
 

@@ -27,14 +27,22 @@ struct Window {
 // The Pixel Fold: the cover screen, the inner screen (both ways) and a DS split of each; plus a
 // phone, a small window and a wide one.
 const Window Windows[] = {
-    {"cover 2092x1080", 2092.0F, 1080.0F, 2.625F},
-    {"cover upright 1080x2092", 1080.0F, 2092.0F, 2.625F},
-    {"inner 2208x1840", 2208.0F, 1840.0F, 2.375F},
-    {"inner upright 1840x2208", 1840.0F, 2208.0F, 2.375F},
-    {"phone 2400x1080", 2400.0F, 1080.0F, 2.75F},
-    {"small 1280x720", 1280.0F, 720.0F, 2.0F},
-    {"ds cover 2092x1080", 2092.0F, 1080.0F, 2.625F, true},
-    {"ds inner 2208x1840", 2208.0F, 1840.0F, 2.375F, true},
+    {.name = "cover 2092x1080", .width = 2092.0F, .height = 1080.0F, .density = 2.625F},
+    {.name = "cover upright 1080x2092", .width = 1080.0F, .height = 2092.0F, .density = 2.625F},
+    {.name = "inner 2208x1840", .width = 2208.0F, .height = 1840.0F, .density = 2.375F},
+    {.name = "inner upright 1840x2208", .width = 1840.0F, .height = 2208.0F, .density = 2.375F},
+    {.name = "phone 2400x1080", .width = 2400.0F, .height = 1080.0F, .density = 2.75F},
+    {.name = "small 1280x720", .width = 1280.0F, .height = 720.0F, .density = 2.0F},
+    {.name = "ds cover 2092x1080",
+     .width = 2092.0F,
+     .height = 1080.0F,
+     .density = 2.625F,
+     .ds = true},
+    {.name = "ds inner 2208x1840",
+     .width = 2208.0F,
+     .height = 1840.0F,
+     .density = 2.375F,
+     .ds = true},
 };
 
 glm::vec4 areaOf(const Window& window) {
@@ -53,20 +61,61 @@ struct State {
 };
 
 const State States[] = {
-    {"field, idle", true, TouchAction::Praise, false, false, {}},
-    {"field, talk", true, TouchAction::Talk, false, false, {}},
-    {"field, take", true, TouchAction::Accept, false, false, {}},
-    {"field, fish", true, TouchAction::Fish, false, false, {}},
-    {"field, fan open", true, TouchAction::Praise, false, true, {}},
-    {"menu", false, TouchAction::Accept, false, false, {}},
-    {"fight", false, TouchAction::Accept, true, false, {}},
-    {"menu with Refresh", false, TouchAction::Accept, false, false, {GamepadButton::RightShoulder}},
-    {"menu with three actions",
-     false,
-     TouchAction::Accept,
-     false,
-     false,
-     {GamepadButton::RightShoulder, GamepadButton::West, GamepadButton::LeftShoulder}},
+    {.name = "field, idle",
+     .care = true,
+     .action = TouchAction::Praise,
+     .battle = false,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "field, talk",
+     .care = true,
+     .action = TouchAction::Talk,
+     .battle = false,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "field, take",
+     .care = true,
+     .action = TouchAction::Accept,
+     .battle = false,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "field, fish",
+     .care = true,
+     .action = TouchAction::Fish,
+     .battle = false,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "field, fan open",
+     .care = true,
+     .action = TouchAction::Praise,
+     .battle = false,
+     .fan = true,
+     .menuActions = {}},
+    {.name = "menu",
+     .care = false,
+     .action = TouchAction::Accept,
+     .battle = false,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "fight",
+     .care = false,
+     .action = TouchAction::Accept,
+     .battle = true,
+     .fan = false,
+     .menuActions = {}},
+    {.name = "menu with Refresh",
+     .care = false,
+     .action = TouchAction::Accept,
+     .battle = false,
+     .fan = false,
+     .menuActions = {GamepadButton::RightShoulder}},
+    {.name = "menu with three actions",
+     .care = false,
+     .action = TouchAction::Accept,
+     .battle = false,
+     .fan = false,
+     .menuActions = {GamepadButton::RightShoulder, GamepadButton::West,
+                     GamepadButton::LeftShoulder}},
 };
 
 FingerEvent finger(FingerPhase phase, glm::vec2 point, const Window& window) {
@@ -184,7 +233,7 @@ TEST_CASE("every touch button, with a finger's reach, is at least a 48 dp target
       const TouchControls controls = laid(window, state);
       for (const Control* control : shown(controls)) {
         CAPTURE(describe(*control));
-        const float side = std::min(control->size.x, control->size.y) + controls.reach() * 2.0F;
+        const float side = std::min(control->size.x, control->size.y) + (controls.reach() * 2.0F);
         CHECK(side >= 48.0F * window.density);
       }
     }
@@ -266,8 +315,9 @@ bool touches(const Control& control, const Box& box, const Window& window) {
 TEST_CASE("over Multiplayer > Search rooms the buttons stay clear of the menu and Refresh shows") {
   // The menu's content as the screen shows it, in parts of the window: the room list, the search
   // and code boxes with the Create and Search buttons under them, and the help bar under the list.
-  const Box content[] = {
-      {0.02F, 0.18F, 0.655F, 0.70F}, {0.67F, 0.25F, 0.98F, 0.70F}, {0.02F, 0.71F, 0.655F, 0.80F}};
+  const Box content[] = {{.left = 0.02F, .top = 0.18F, .right = 0.655F, .bottom = 0.70F},
+                         {.left = 0.67F, .top = 0.25F, .right = 0.98F, .bottom = 0.70F},
+                         {.left = 0.02F, .top = 0.71F, .right = 0.655F, .bottom = 0.80F}};
   for (const Window& window : Windows) {
     if (window.ds) {
       continue;
@@ -341,7 +391,7 @@ TEST_CASE(
   controls.handle(finger(FingerPhase::Down, center, window), out);
   controls.handle(finger(FingerPhase::Up, center, window), out);
   REQUIRE(out.size() == 2);
-  const auto* down = std::get_if<platform::GamepadButtonChanged>(&out[0]);
+  const auto* down = std::get_if<platform::GamepadButtonChanged>(out.data());
   const auto* up = std::get_if<platform::GamepadButtonChanged>(&out[1]);
   REQUIRE(down != nullptr);
   REQUIRE(up != nullptr);
@@ -450,7 +500,7 @@ TEST_CASE("a menu action button answers on the left half too, with the stick on 
         controls.handle(finger(FingerPhase::Down, center, window), out);
         CHECK_FALSE(controls.stick().active);
         REQUIRE(out.size() == 1);
-        const auto* pressed = std::get_if<platform::GamepadButtonChanged>(&out[0]);
+        const auto* pressed = std::get_if<platform::GamepadButtonChanged>(out.data());
         REQUIRE(pressed != nullptr);
         CHECK(pressed->button == controls.menuActions()[index]);
         controls.handle(finger(FingerPhase::Up, center, window), out);

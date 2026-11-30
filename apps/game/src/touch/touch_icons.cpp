@@ -25,7 +25,7 @@ constexpr std::size_t BytesPerPixel = 4;
 static_assert(icon_sheets::ConceptIcons.size() == std::tuple_size_v<TouchIconSet>);
 
 core::Result<render::TextureId> textureOf(render::Renderer& renderer, const assets::Image& image) {
-  return renderer.createTexture({image.width, image.height}, image.pixels);
+  return renderer.createTexture({.width = image.width, .height = image.height}, image.pixels);
 }
 
 core::Result<render::TextureId> loadTexture(render::Renderer& renderer,
@@ -73,9 +73,9 @@ std::optional<assets::Image> cutOut(const assets::Image& sheet, std::uint32_t sh
   const std::size_t rowBytes = static_cast<std::size_t>(cut.width) * BytesPerPixel;
   cut.pixels.resize(rowBytes * cut.height);
   for (std::uint32_t y = 0; y < cut.height; ++y) {
-    const std::size_t from =
-        ((static_cast<std::size_t>(rect.y * scale + y) * sheet.width) + rect.x * scale) *
-        BytesPerPixel;
+    const std::size_t from = ((static_cast<std::size_t>((rect.y * scale) + y) * sheet.width) +
+                              (static_cast<std::size_t>(rect.x) * scale)) *
+                             BytesPerPixel;
     std::copy_n(sheet.pixels.begin() + static_cast<std::ptrdiff_t>(from), rowBytes,
                 cut.pixels.begin() + static_cast<std::ptrdiff_t>(y * rowBytes));
   }

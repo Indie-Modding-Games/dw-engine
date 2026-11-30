@@ -105,7 +105,7 @@ TEST_CASE("a flick flings, slows down and stops at the end") {
   Finger edge{.scroller = FlingScroller{withThreshold(10.0F)}, .area = Area{0.0F, 100.0F}};
   edge.press(800.0F);
   for (int i = 1; i <= 6; ++i) {
-    edge.move(800.0F - 40.0F * static_cast<float>(i));
+    edge.move(800.0F - (40.0F * static_cast<float>(i)));
   }
   edge.release();
   edge.area.scrollTo(95.0F);
@@ -130,7 +130,7 @@ TEST_CASE("a new press stops the fling") {
   Finger finger{.scroller = FlingScroller{withThreshold(10.0F)}, .area = Area{0.0F, 5000.0F}};
   finger.press(800.0F);
   for (int i = 1; i <= 6; ++i) {
-    finger.move(800.0F - 40.0F * static_cast<float>(i));
+    finger.move(800.0F - (40.0F * static_cast<float>(i)));
   }
   finger.release();
   REQUIRE(finger.scroller.flinging());

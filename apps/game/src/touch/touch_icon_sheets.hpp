@@ -41,35 +41,55 @@ inline constexpr std::uint32_t MenuIconsWidth = 896;
 inline constexpr std::uint32_t MenuIconSide = 128;
 
 inline constexpr std::array DiscCuts{
-    TouchIconCut{.icon = TouchIcon::Praise, .palette = DiscCarePalette, .rect = {40, 20, 20, 20}},
-    TouchIconCut{.icon = TouchIcon::Fish, .palette = DiscCarePalette, .rect = {80, 0, 20, 19}},
-    TouchIconCut{.icon = TouchIcon::Scold, .palette = DiscCarePalette, .rect = {0, 40, 20, 20}},
-    TouchIconCut{.icon = TouchIcon::Sleep, .palette = DiscCarePalette, .rect = {40, 40, 20, 20}},
-    TouchIconCut{.icon = TouchIcon::Items, .palette = DiscItemsPalette, .rect = {0, 0, 20, 20}},
-    TouchIconCut{.icon = TouchIcon::Player, .palette = DiscItemsPalette, .rect = {0, 20, 20, 20}},
-    TouchIconCut{.icon = TouchIcon::Partner, .palette = DiscCarePalette, .rect = {40, 0, 20, 20}},
+    TouchIconCut{.icon = TouchIcon::Praise,
+                 .palette = DiscCarePalette,
+                 .rect = {.x = 40, .y = 20, .width = 20, .height = 20}},
+    TouchIconCut{.icon = TouchIcon::Fish,
+                 .palette = DiscCarePalette,
+                 .rect = {.x = 80, .y = 0, .width = 20, .height = 19}},
+    TouchIconCut{.icon = TouchIcon::Scold,
+                 .palette = DiscCarePalette,
+                 .rect = {.x = 0, .y = 40, .width = 20, .height = 20}},
+    TouchIconCut{.icon = TouchIcon::Sleep,
+                 .palette = DiscCarePalette,
+                 .rect = {.x = 40, .y = 40, .width = 20, .height = 20}},
+    TouchIconCut{.icon = TouchIcon::Items,
+                 .palette = DiscItemsPalette,
+                 .rect = {.x = 0, .y = 0, .width = 20, .height = 20}},
+    TouchIconCut{.icon = TouchIcon::Player,
+                 .palette = DiscItemsPalette,
+                 .rect = {.x = 0, .y = 20, .width = 20, .height = 20}},
+    TouchIconCut{.icon = TouchIcon::Partner,
+                 .palette = DiscCarePalette,
+                 .rect = {.x = 40, .y = 0, .width = 20, .height = 20}},
 };
 
 // The sheet's slots, left to right: partner, item, player, praise, scold, settings, sleep.
 inline constexpr std::array MenuIconCuts{
-    TouchIconCut{.icon = TouchIcon::Partner,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 0, 0, MenuIconSide, MenuIconSide}},
-    TouchIconCut{.icon = TouchIcon::Items,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 1, 0, MenuIconSide, MenuIconSide}},
-    TouchIconCut{.icon = TouchIcon::Player,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 2, 0, MenuIconSide, MenuIconSide}},
-    TouchIconCut{.icon = TouchIcon::Praise,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 3, 0, MenuIconSide, MenuIconSide}},
-    TouchIconCut{.icon = TouchIcon::Scold,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 4, 0, MenuIconSide, MenuIconSide}},
-    TouchIconCut{.icon = TouchIcon::Sleep,
-                 .palette = std::nullopt,
-                 .rect = {MenuIconSide * 6, 0, MenuIconSide, MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Partner,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 0, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Items,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 1, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Player,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 2, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Praise,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 3, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Scold,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 4, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
+    TouchIconCut{
+        .icon = TouchIcon::Sleep,
+        .palette = std::nullopt,
+        .rect = {.x = MenuIconSide * 6, .y = 0, .width = MenuIconSide, .height = MenuIconSide}},
 };
 
 inline constexpr std::array Sheets{

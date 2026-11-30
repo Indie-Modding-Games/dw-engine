@@ -47,7 +47,7 @@ float refreshArrow(glm::vec2 p) {
   float best = Far;
   glm::vec2 last{};
   for (int step = 0; step <= 9; ++step) {
-    const float angle = glm::radians(40.0F + 30.0F * static_cast<float>(step));
+    const float angle = glm::radians(40.0F + (30.0F * static_cast<float>(step)));
     const glm::vec2 point{std::cos(angle) * 0.5F, -std::sin(angle) * 0.5F};
     if (step > 0) {
       best = std::min(best, toSegment(p, last, point));
@@ -63,17 +63,17 @@ core::Result<render::TextureId> makeShape(render::Renderer& renderer, const Dist
   std::vector<std::byte> pixels(static_cast<std::size_t>(TextureSide) * TextureSide * 4);
   for (int y = 0; y < TextureSide; ++y) {
     for (int x = 0; x < TextureSide; ++x) {
-      const glm::vec2 p{(static_cast<float>(x) + 0.5F) / TextureSide * 2.0F - 1.0F,
-                        (static_cast<float>(y) + 0.5F) / TextureSide * 2.0F - 1.0F};
-      const float coverage = std::clamp(0.5F - distance(p) * (TextureSide / 2.0F), 0.0F, 1.0F);
+      const glm::vec2 p{((static_cast<float>(x) + 0.5F) / TextureSide * 2.0F) - 1.0F,
+                        ((static_cast<float>(y) + 0.5F) / TextureSide * 2.0F) - 1.0F};
+      const float coverage = std::clamp(0.5F - (distance(p) * (TextureSide / 2.0F)), 0.0F, 1.0F);
       const auto alpha = static_cast<std::byte>(std::lround(coverage * 255.0F));
       std::byte* pixel =
-          &pixels[(static_cast<std::size_t>(y) * TextureSide + static_cast<std::size_t>(x)) * 4];
+          &pixels[((static_cast<std::size_t>(y) * TextureSide) + static_cast<std::size_t>(x)) * 4];
       pixel[0] = pixel[1] = pixel[2] = std::byte{255};
       pixel[3] = alpha;
     }
   }
-  return renderer.createTexture({TextureSide, TextureSide}, pixels);
+  return renderer.createTexture({.width = TextureSide, .height = TextureSide}, pixels);
 }
 
 } // namespace
