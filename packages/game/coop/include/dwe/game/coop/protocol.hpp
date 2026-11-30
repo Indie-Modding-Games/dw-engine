@@ -293,11 +293,11 @@ struct BattleBegin {
   std::uint32_t battle = 0;
   PlayerId starter = HostPlayerId;
   std::uint32_t ask = 0;
-  std::string mapId{};
-  std::vector<std::int16_t> enemyNpcs{};
-  std::vector<std::string> species{};
+  std::string mapId;
+  std::vector<std::int16_t> enemyNpcs;
+  std::vector<std::string> species;
   bool fixedFight = false;
-  std::vector<PlayerId> allies{};
+  std::vector<PlayerId> allies;
   bool folder = false;
   std::vector<BattleMoveIds> moves{};
   // A friendly duel (protocol version 17): the one enemy is this player's partner, which it
@@ -374,7 +374,7 @@ enum class BattleThrowStage : std::uint8_t { Hand, Flight, Landed };
 struct BattleThrow {
   std::uint16_t serial = 0;
   PlayerId thrower = HostPlayerId;
-  std::string item{};
+  std::string item;
   BattleThrowStage stage = BattleThrowStage::Hand;
   std::int32_t x = 0;
   std::int32_t z = 0;
@@ -473,12 +473,12 @@ struct BattleFrame {
   std::uint32_t frame = 0;
   BattlePhase phase = BattlePhase::Intro;
   std::uint8_t command = 0;
-  std::vector<std::uint8_t> menu{};
+  std::vector<std::uint8_t> menu;
   bool bagAvailable = false;
   bool finisherCharging = false;
-  std::vector<BattleFighterState> fighters{};
-  std::vector<BattleFigure> figures{};
-  std::vector<BattleThrow> throws{};
+  std::vector<BattleFighterState> fighters;
+  std::vector<BattleFigure> figures;
+  std::vector<BattleThrow> throws;
   std::uint16_t finisherProgress = 0;
   std::uint16_t finisherGoal = 0;
   std::optional<BattleFolderPlate> folder{};
@@ -511,7 +511,7 @@ struct BattleAction {
   std::uint32_t battle = 0;
   BattleActionKind kind = BattleActionKind::Command;
   std::int32_t value = 0;
-  std::string item{};
+  std::string item;
 
   friend bool operator==(const BattleAction&, const BattleAction&) = default;
 };
