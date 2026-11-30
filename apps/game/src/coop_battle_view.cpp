@@ -33,7 +33,7 @@ static_assert(coop::LastOrderPhase ==
               static_cast<std::uint8_t>(game::battle::OrderPhase::Recovering));
 static_assert(coop::LastOrderEnd == static_cast<std::uint8_t>(game::battle::OrderEnd::Replaced));
 static_assert(coop::LastOrderProblem ==
-              static_cast<std::uint8_t>(game::battle::OrderProblem::ByTrainer));
+              static_cast<std::uint8_t>(game::battle::OrderProblem::Stunned));
 static_assert(coop::LastStance == static_cast<std::int32_t>(game::battle::Stance::Guard));
 static_assert(coop::MaxBattleQueue == game::battle::OrderQueueSize);
 static_assert(coop::LastBattleStatus ==
@@ -329,6 +329,21 @@ std::vector<std::size_t> coopBeatenNpcsHere(const coop::BattleEnd& end, std::str
     }
   }
   return npcs;
+}
+
+bool coopFightersLeftBe(bool running, bool watching, bool duel, bool sameMap) {
+  return running && !watching && !duel && sameMap;
+}
+
+std::vector<game::field::NpcContact>
+coopContactsBesides(std::span<const game::field::NpcContact> contacts,
+                    std::span<const std::size_t> fighters, const game::field::FieldNpcs& npcs) {
+  std::vector<game::field::NpcContact> free{contacts.begin(), contacts.end()};
+  std::erase_if(free, [&](const game::field::NpcContact& contact) {
+    const auto slot = npcs.slotOf(contact.entity);
+    return slot && std::ranges::contains(fighters, *slot);
+  });
+  return free;
 }
 
 std::vector<coop::BattleMoveIds> coopBattleMovesOf(const game::battle::Battle& battle) {

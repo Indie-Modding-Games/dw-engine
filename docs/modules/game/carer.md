@@ -22,9 +22,10 @@ maps, and the achievements' counts.
 ## The record
 
 `CarerRecord` is everything the save keeps: score, bag, piles scooped, the kit given, the last level claimed, the
-achievements, the bins used, the partner's own piles on the ground (map, tile and game minute), the clean streak, the
-partner's life awards, the legacy list, the day's praise and gifts, and the state of its own random sequence. It starts
-from the playthrough's seed (`newRecord`), so its draws never move the game's other random numbers.
+achievements, the bins used, the bags emptied in File City, the partner's own piles on the ground (map, tile and game
+minute), the clean streak, the partner's life awards, the legacy list, the day's praise and gifts, and the state of its
+own random sequence. It starts from the playthrough's seed (`newRecord`), so its draws never move the game's other
+random numbers.
 
 ## Operations
 

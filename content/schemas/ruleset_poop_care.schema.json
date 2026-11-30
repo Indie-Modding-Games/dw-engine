@@ -237,7 +237,8 @@
         "hands_on",
         "sweeper",
         "hero",
-        "tidy_days"
+        "tidy_days",
+        "clean_city"
       ],
       "additionalProperties": false,
       "properties": {
@@ -254,6 +255,11 @@
           "minimum": 1
         },
         "tidy_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "clean_city": {
+          "description": "Bags emptied into File City bins for Ciudad limpia.",
           "type": "integer",
           "minimum": 1
         }

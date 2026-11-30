@@ -122,6 +122,12 @@ core::Result<void> folderOrder(BattleContext& context, std::size_t slot,
     }
   }
   const Order order{.slot = slot, .target = target, .id = folder.nextOrder++};
+  if (context.fighter(side).status.stunned) {
+    remember(own, order, OrderEnd::Invalid, OrderProblem::Stunned);
+    emitOrder(context, EventKind::OrderInvalid, side, order,
+              static_cast<std::int32_t>(OrderProblem::Stunned));
+    return core::fail(std::string{messages::StunnedRefuses});
+  }
   if (own.queue.size() >= OrderQueueSize) {
     const Order replaced = own.queue.back();
     remember(own, replaced, OrderEnd::Replaced, OrderProblem::ByTrainer);

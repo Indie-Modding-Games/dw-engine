@@ -247,6 +247,8 @@ std::string orderProblemKey(battle::OrderProblem problem) {
     return "battle.folder.problem.target_gone";
   case battle::OrderProblem::Unreachable:
     return "battle.folder.problem.unreachable";
+  case battle::OrderProblem::Stunned:
+    return "battle.folder.problem.stunned";
   }
   return {};
 }

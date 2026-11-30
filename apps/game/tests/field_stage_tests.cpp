@@ -54,6 +54,15 @@ TEST_CASE("a scene of this player's own hides the other co-op players and their 
   CHECK(hiddenPartner.showsOtherPlayers());
 }
 
+TEST_CASE("the stones game keeps the scenery but leaves the other co-op players off (#444)") {
+  FieldStage curling;
+  curling.othersHidden = true;
+  CHECK_FALSE(curling.showsOtherPlayers());
+  CHECK(curling.showsPlayer());
+  CHECK(curling.showsPartner());
+  CHECK(curling.showsNpcs());
+}
+
 TEST_CASE("a co-op game turns to the world's time of day even past the hour it starts") {
   // Co-op QA: guests whose clock jumped to the host's in a dialog drew night while the host, held
   // across the dusk's first hour, drew day, in the same battle.

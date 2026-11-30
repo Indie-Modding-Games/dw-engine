@@ -29,6 +29,31 @@ TEST_CASE("the order queue holds two and the newest replaces the last waiting on
   CHECK(battle.folderOf(PartnerId)->queue.empty());
 }
 
+TEST_CASE("a stunned partner refuses an order with the notice of why, and takes it after (#444)") {
+  Battle battle = startBattle(
+      folderDuel(evenStats(9999, 100), evenStats(9999, 100), {"punch", "shot"}, {"stun_slap"}), 1);
+  const Fighter& partner = battle.state().partner();
+  for (std::int64_t frame = 0; frame < 6000 && !partner.status.stunned; ++frame) {
+    battle.step();
+  }
+  REQUIRE(partner.status.stunned);
+  CHECK(battle.orderProblem(0) == OrderProblem::Stunned);
+  CHECK_FALSE(battle.order(0, 1));
+  const FolderFighter& own = *battle.folderOf(PartnerId);
+  CHECK(own.queue.empty());
+  REQUIRE(own.notice.has_value());
+  CHECK(own.notice->end == OrderEnd::Invalid);
+  CHECK(own.notice->problem == OrderProblem::Stunned);
+  CHECK(own.lastProblem == OrderProblem::Stunned);
+  for (std::int64_t frame = 0; frame < 6000 && partner.status.stunned; ++frame) {
+    battle.step();
+  }
+  REQUIRE_FALSE(partner.status.stunned);
+  CHECK(battle.orderProblem(0) != OrderProblem::Stunned);
+  REQUIRE(battle.order(0, 1));
+  CHECK((own.queue.size() == 1 || own.active.has_value()));
+}
+
 TEST_CASE("without orders the partner only moves by its stance and never attacks") {
   Battle battle = startBattle(folderDuel(evenStats(300, 100), evenStats(300, 100)), 3);
   const BattleEvents events = runFrames(battle, 300);
@@ -205,6 +230,10 @@ TEST_CASE("a finisher from a full gauge lands its hit through hits, stuns and re
       battle.step();
     }
     REQUIRE(partner.finisherProgress == partner.finisherGoal);
+    // A stunned partner refuses a new order (#444): the finisher is ordered once it stands again.
+    for (std::int64_t frame = 0; frame < 3000 && partner.status.stunned; ++frame) {
+      battle.step();
+    }
     REQUIRE(battle.order(FinisherSlot, 1));
     bool landed = false;
     BattleEvents events;

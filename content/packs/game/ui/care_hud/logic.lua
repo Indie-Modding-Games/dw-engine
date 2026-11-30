@@ -23,6 +23,16 @@ local function draw_prompt(document)
   local key = state and prompt_key(state.prompt)
   local prompt = document:get("prompt")
   prompt:set_class("hidden", key == nil)
+  local x, y = state and state.prompt_x or -1, state and state.prompt_y or -1
+  local at_pile = x >= 0 and x <= 1 and y >= 0 and y <= 1
+  prompt:set_class("at-pile", at_pile)
+  if at_pile then
+    prompt:set_property("left", string.format("%.3f%%", x * 100))
+    prompt:set_property("top", string.format("%.3f%%", y * 100))
+  else
+    prompt:remove_property("left")
+    prompt:remove_property("top")
+  end
   if key ~= nil then
     document:get("prompt-key"):set_prompt("confirm", true)
     document:get("prompt-text"):set_text(t(key))
@@ -94,7 +104,7 @@ function on_setting(document, name)
     end
   elseif name == "poop_care.toast.revision" or name == "poop_care.toast.shown" then
     draw_toast(document)
-  elseif name == "poop_care.prompt" then
+  elseif string.find(name, "^poop_care%.prompt") then
     draw_prompt(document)
   end
   draw_carer(document)

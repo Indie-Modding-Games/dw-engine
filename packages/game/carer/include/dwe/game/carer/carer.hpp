@@ -87,6 +87,7 @@ struct AchievementRules {
   std::int32_t sweeper = 50;
   std::int32_t hero = 100;
   std::int32_t tidyDays = 3;
+  std::int32_t cleanCity = 10;
 };
 
 struct CarerRules {
@@ -173,6 +174,7 @@ struct CarerRecord {
   std::int32_t levelClaimed = 0;
   std::set<std::string> achievements;
   std::set<std::string> binsUsed;
+  std::int32_t cityThrows = 0;
   std::vector<OwnPile> piles;
   std::int32_t cleanStreak = 0;
   // Whether the day under way was played from its start, so it can be spotless.
