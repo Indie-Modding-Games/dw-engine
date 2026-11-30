@@ -2,6 +2,7 @@ yes: "はい"
 no: "いいえ"
 accept: "OK"
 back: "もどる"
+erase: "けす"
 cancel: "キャンセル"
 # The currency, in the menus that label it.
 bits: "ビット"

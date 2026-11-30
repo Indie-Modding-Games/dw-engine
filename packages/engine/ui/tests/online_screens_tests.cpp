@@ -5,6 +5,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <format>
@@ -12,6 +13,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "game_pack_fixture.hpp"
 
@@ -387,6 +389,44 @@ TEST_CASE(
       CHECK(rect("relay-value").right <= rect("panel").right + Tolerance);
     }
   }
+}
+
+TEST_CASE("the profile's name keeps the keyboard and what is typed when the pointer goes to Back") {
+  Screen screen{"online_profile"};
+  publishProfile(*screen.ui, "Player");
+  screen.ui->show("online_profile", true);
+  screen.frames(30);
+  REQUIRE(screen.ui->focusedElementId("online_profile") == "name-field");
+  CHECK(screen.ui->elementText("online_profile", "prompt-confirm").contains(">Space<"));
+
+  screen.press(input::keys::Space);
+  const auto sent = [&screen](std::string_view name) {
+    const std::vector<UiCommand> commands = screen.ui->takeCommands();
+    return std::ranges::any_of(commands,
+                               [name](const UiCommand& command) { return command.name == name; });
+  };
+  CHECK(sent("online_field"));
+  screen.ui->setSetting("online.field", std::string{"name"});
+  screen.ui->setSetting("online.profile.draft", std::string{"Antho"});
+  bumpRevision(*screen.ui);
+  screen.frames(4);
+  // While the name takes letters the prompts name the keys that keep and erase them.
+  CHECK(screen.ui->elementText("online_profile", "prompt-confirm").contains(">Enter<"));
+  CHECK(screen.ui->elementText("online_profile", "prompt-cancel").contains(">Backspace<"));
+
+  const auto back = screen.ui->elementCenter("online_profile", "profile-back");
+  REQUIRE(back.has_value());
+  screen.ui->handleEvent(platform::MouseMoved{.x = back->x, .y = back->y});
+  screen.frames(2);
+  CHECK(screen.ui->focusedElementId("online_profile") == "name-field");
+
+  screen.ui->handleEvent(
+      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true});
+  screen.ui->handleEvent(
+      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = false});
+  screen.frames(2);
+  CHECK(sent("online_profile_save"));
+  CHECK_FALSE(screen.ui->isVisible("online_profile"));
 }
 
 TEST_CASE("the connecting screen offers only to cancel, a failed room offers to retry") {

@@ -1,6 +1,6 @@
 /* The pause box in the new look (concept area A, pause_box: 067-068): the half-filled window with its brackets, the
-   hint under it in a thin window of its own (area A .ohint), centred on the box, wide enough for a pad's longest key
-   name. */
+   hint under it in a thin window of its own (area A .ohint), centred on the box, at least as wide as the box and as
+   wide as its row needs in every language and with every pad's key name. */
 
 body #box {
 	border: 3dp transparent;
@@ -10,16 +10,17 @@ body #box {
 }
 
 #hint {
-	left: 50%;
-	right: auto;
-	width: 240dp;
-	margin-left: -122dp;
-	white-space: nowrap;
-	padding: 4dp 12dp 4dp 4dp;
-	box-sizing: border-box;
-	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
 	font-family: "Pixel Small";
 	font-size: 26dp;
 	line-height: 30dp;
 	color: #f2f0e1;
+}
+
+#hint-row {
+	display: inline-block;
+	min-width: 174dp;
+	white-space: nowrap;
+	padding: 4dp 12dp 4dp 4dp;
+	box-sizing: border-box;
+	decorator: ninepatch(nb-thin-outer, nb-thin-inner, 1) border-box;
 }

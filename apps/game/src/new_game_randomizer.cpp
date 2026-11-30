@@ -71,6 +71,11 @@ NewGameRandomizer::Outcome NewGameRandomizer::act(std::string_view action) {
     return Outcome::Back;
   }
   invalid_ = false;
+  // Another row picked while the seed takes letters (a click) keeps what is typed, as Enter does.
+  if (editing_ && action != "edit" && action != "erase" && action != "commit" &&
+      action != "paste") {
+    commit();
+  }
   if (action.starts_with(TogglePrefix)) {
     if (bool* option = optionNamed(run_, action.substr(TogglePrefix.size()))) {
       *option = !*option;

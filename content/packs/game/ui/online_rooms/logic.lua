@@ -94,9 +94,12 @@ local function close_dialog(document)
   place_focus(document)
 end
 
+-- While a field takes letters on the keyboard, Enter ends it and Backspace erases.
 local function refresh_prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
+  local typing = editing ~= nil and ui.device() ~= "gamepad"
+  document:get("prompt-confirm"):set_prompt(typing and "key:enter" or "confirm")
+  document:get("prompt-cancel"):set_prompt(typing and "key:backspace" or "cancel")
+  document:get("prompt-cancel-text"):set_text(t(editing ~= nil and "common.erase" or "online.back"))
   document:get("prompt-refresh"):set_prompt("tab_next")
   document:get("prompt-quick"):set_prompt("tab_previous")
   document:get("prompt-sample"):set_prompt("menu")
@@ -241,6 +244,7 @@ local function refresh(document)
   if zone == "list" and #rooms == 0 then
     zone = "side"
   end
+  refresh_prompts(document)
   if editing == nil then
     place_focus(document)
   end
@@ -252,6 +256,7 @@ local function start_edit(document, field)
   pad_letter = 1
   online.edit(field)
   document:get(field):focus()
+  refresh_prompts(document)
 end
 
 local function end_edit()

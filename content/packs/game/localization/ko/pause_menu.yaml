@@ -305,7 +305,7 @@ reset_confirm: "되돌리기"
 # The rows' descriptions: one or two lines under the list.
 help.walk_control: "키보드와 패드로, 또는 마우스로 걸어요(둘을 함께 쓸 수는 없어요)."
 help.autosave: "규칙에 따라 게임이 모험의 슬롯에 알아서 저장해요."
-help.world_map: "M(패드는 L1)을 누르면 섬 전체 지도에 지금 있는 곳이 나와요."
+help.world_map: "{key}을(를) 누르면 섬 전체 지도에 지금 있는 곳이 나와요."
 help.bulk_trades: "아이템 교환상과 카드 팩이 몇 개를 한꺼번에 살지 물어봐요."
 help.long_names: "이름을 원작의 6글자 대신 12글자까지 쓸 수 있어요."
 help.evolution_requirements: "진화 도감에 각 진화의 조건과 파트너의 현재 상태가 나와요."

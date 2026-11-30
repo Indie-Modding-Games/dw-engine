@@ -1232,6 +1232,17 @@ int runGame(const Options& requested) {
     versus.setRelayOnly(online.profile().relayOnly());
   };
   applyOnlineProfile();
+  // A changed profile is written to settings.yaml at once, whatever changed it.
+  const auto keepOnlineProfile = [&] {
+    if (!online.takeProfileChanged()) {
+      return;
+    }
+    online.profile().store(userSettings);
+    if (settingsFile) {
+      saveUserSettings(*settingsFile, userSettings);
+    }
+    applyOnlineProfile();
+  };
   if (userSettings.coopSeat) {
     if (auto ticket = parseSeatTicket(*userSettings.coopSeat)) {
       coop.restoreSeatTicket(std::move(*ticket));
@@ -1965,6 +1976,7 @@ int runGame(const Options& requested) {
       coop.type(typed, typedEnter);
     } else if (online.takesText()) {
       online.type(typed, typedEnter, platform->nowSeconds());
+      keepOnlineProfile();
     } else if (flow.playing() == nullptr && title.takesText()) {
       title.type(typed, typedEnter);
     }
@@ -2944,13 +2956,7 @@ int runGame(const Options& requested) {
           }
           (*ui)->setSetting(CoopRoamSetting, *userSettings.coopRoam);
         }
-        if (online.takeProfileChanged()) {
-          online.profile().store(userSettings);
-          if (settingsFile) {
-            saveUserSettings(*settingsFile, userSettings);
-          }
-          applyOnlineProfile();
-        }
+        keepOnlineProfile();
         screens::publish(**ui, online.settings(), "online.revision");
         continue;
       }

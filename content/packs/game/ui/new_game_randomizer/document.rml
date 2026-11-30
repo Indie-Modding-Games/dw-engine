@@ -29,8 +29,8 @@
 			<button id="back" class="back" onclick="act('back')" onfocus="row_focus(document, 'back')" text-key="common.back"></button>
 
 			<div id="prompts">
-				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="common.accept"></span></span>
-				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="common.back"></span></span>
+				<span class="prompt"><span class="key" id="prompt-confirm"></span><span id="prompt-confirm-text"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span id="prompt-cancel-text"></span></span>
 			</div>
 		</div>
 	</div>

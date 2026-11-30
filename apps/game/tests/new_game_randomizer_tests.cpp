@@ -107,3 +107,14 @@ TEST_CASE("paste reads the clipboard as a typed code") {
   CHECK_FALSE(setup.takesText());
   CHECK(setup.run() == shared);
 }
+
+TEST_CASE("picking another row while the seed takes letters keeps what is typed") {
+  NewGameRandomizer setup;
+  setup.open(Seed);
+  static_cast<void>(setup.act("edit"));
+  setup.type("k7qh2m9x", false);
+  CHECK(setup.act("toggle:items") == Outcome::Changed);
+  CHECK_FALSE(setup.takesText());
+  CHECK(settingOf<std::string>(setup, "seed") == "K7QH2M9X");
+  CHECK(setup.run().items);
+}

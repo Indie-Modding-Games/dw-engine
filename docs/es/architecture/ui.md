@@ -128,7 +128,10 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   `pointer-events: none`, así que nunca roba clics al juego. Con un menú abierto el foco sigue al puntero cuando
   este entra en otra entrada; un puntero quieto (o que tiembla sobre la misma entrada) no le quita el foco al
   teclado ni al mando, y tampoco la posición que da la ventana tras un cambio de tamaño o al recuperar el foco, que
-  el jugador no ha movido. El clic derecho vuelve atrás, como `cancel`.
+  el jugador no ha movido. Mientras un campo del menú de arriba recibe letras (un elemento `.editing`: el nombre del
+  perfil en línea, el filtro y el código de las salas, la semilla del aleatorizador) el puntero no mueve el foco: las
+  teclas siguen yendo al campo, y un clic en otro sitio guarda lo escrito antes de actuar. El clic derecho vuelve
+  atrás, como `cancel`.
 - **Desplazamiento por arrastre táctil:** un toque llega a la UI como el botón izquierdo del puntero, y RmlUi solo
   desplaza con la rueda y la barra, así que `Ui` desplaza por su cuenta. Al pulsar busca el ascendiente más cercano del
   elemento bajo el dedo con `overflow-y: auto|scroll` y algo que desplazar (nunca bajo una barra, un deslizador, un
@@ -183,12 +186,18 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   `@view`, `@home`, `OPTIONS`, `L3`…), iguales en todos los idiomas; un botón del ratón se dibuja (`@mouse_left`). El
   test `every language draws every cap whole` comprueba que ningún idioma deja una tecla con una letra que la fuente
   de 3 x 5 no tiene.
+- **Una tecla por su nombre:** `set_prompt("key:<nombre>")` (`key:enter`, `key:backspace`) dibuja esa misma tecla en
+  el teclado y nada en un mando. La usan los campos de texto mientras reciben letras: ahí las letras del teclado
+  escriben, así que los avisos nombran Intro (guardar) y Retroceso (borrar) en vez de la primera tecla de cada acción,
+  y la etiqueta de cancelar dice Borrar (`common.erase`).
 - **Marcadores en los textos:** `element:set_prompt_text(texto)` cambia cada `{prompt:<acción>}` del texto por el glifo
   de esa acción (`promptText`); con `set_prompt_text(texto, true)`, para un texto del original, también sus caracteres
   de botón y su «X button»: la cruz (que la extracción escribe «△», celda 77 de la fuente) es `confirm`, el triángulo
   («×», celda 78) `menu` (el menú de juego y el cancelar del original), el círculo `alt` y el cuadrado `extra`, los
   botones a los que el juego los asigna. Lo usan las filas de la caja de la historia, la ayuda del curling y los
-  textos con `{key}` de nuestros menús (`pause_menu.settings_hint`, «Pulsa …» de la portada). Una traducción escribe
+  textos con `{key}` de nuestros menús (`pause_menu.settings_hint`, «Pulsa …» de la portada, la ayuda de una opción
+  con `help_prompt` como `pause_menu.help.world_map`). La pista de la caja de pausa va en su propia fila
+  (`#hint-row`), centrada en la caja y tan ancha como lo pidan el idioma y el nombre del botón del mando. Una traducción escribe
   el marcador donde el inglés nombra un botón con palabras (`scripts/translation.sh` no lo cuenta como etiqueta).
 - **Mando virtual:** `Platform::attachVirtualGamepad` conecta un mando de software que pasa por el mismo camino que uno
   real. Lo usan los tests de `platform` y la demo (`--virtual-gamepad`).
@@ -298,7 +307,7 @@ un mod puede colocarlos y darles estilo como quiera, pero con estos ids y estos 
 | Id | Constante | Qué hace la UI |
 |---|---|---|
 | `minimap-frame` | `hud::MinimapFrame` | El disco: un aspecto le pone `decorator: minimap-disc(...)` y la UI le da la ventana del mapa; los marcadores van dentro, en porcentaje de su caja |
-| `minimap-name` | `hud::MinimapName` | Su texto es el nombre del mapa, el texto de la clave que da `setMinimap`, en el idioma del juego |
+| `minimap-name` | `hud::MinimapName` | Su texto es el nombre del mapa, el texto de la clave que da `setMinimap`, en el idioma del juego. Solo se parte entre palabras: si una palabra es más ancha que la caja, la UI junta sus letras hasta 2dp o, si no basta, dibuja el nombre más pequeño hasta que cabe (`fitWholeWords`; una fuente de mapa de bits encoge en pasos enteros), nunca lo corta dentro de una palabra |
 | `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | Los marcadores: `left`, `top` (en porcentaje del disco; el jugador siempre al 50 %), `transform: rotate(...)`, la clase `pinned` en el compañero fuera de la vista, y `display: none` sin marcador |
 | `minimap-enemies` | `hud::MinimapEnemies` | La capa de los enemigos, dentro del disco y antes de los marcadores del compañero y del jugador (que quedan encima): la UI le crea un hijo `<img class="marker enemy" id="minimap-enemy-N">` por enemigo (`hud::MinimapEnemyPrefix`, imagen `generated:minimap_enemy`: disco blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` como el compañero, y `display: none` en los que sobran o quedan fuera de la vista |
 | `minimap-items` | `hud::MinimapItems` | La capa de los objetos del suelo, dentro del disco y antes de la de los enemigos (que queda encima): como la de los enemigos, un hijo `<img class="marker item" id="minimap-item-N">` por objeto (`hud::MinimapItemPrefix`, imagen `generated:minimap_item`: un rombo blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` y `display: none` en los que sobran o quedan fuera de la vista |
