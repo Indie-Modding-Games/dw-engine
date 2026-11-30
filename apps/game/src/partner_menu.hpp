@@ -33,8 +33,8 @@ inline constexpr std::string_view BagSortCommand = "bag_sort";
 // bag in battle (battle_tick.c: tamerTickBattle), empty in the field.
 inline constexpr std::string_view PartnerMenuStartPageSetting = "partner_menu.start_page";
 inline constexpr std::string_view PartnerMenuItemsPage = "items";
-// A page asked for as "shortcut:<page>" opens with the context "shortcut": Cancel then goes back to the field,
-// not to the pause menu.
+// A page asked for as "shortcut:<page>" opens with the context "shortcut": Cancel then goes back to
+// the field, not to the pause menu.
 inline constexpr std::string_view PartnerMenuShortcutPrefix = "shortcut:";
 inline constexpr std::string_view PartnerMenuShortcutContext = "shortcut";
 inline constexpr std::string_view PartnerMenuContextSetting = "partner_menu.context";

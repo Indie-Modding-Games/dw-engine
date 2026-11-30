@@ -74,8 +74,9 @@ public:
 
   [[nodiscard]] DeviceKind lastDevice() const { return lastDevice_; }
 
-  // The device is a touch screen (a phone, a tablet): the keys and the pointer the system reports from it never make
-  // the prompts the keyboard's; only a gamepad (the touch controls' virtual one, or a real one) sets them.
+  // The device is a touch screen (a phone, a tablet): the keys and the pointer the system reports
+  // from it never make the prompts the keyboard's; only a gamepad (the touch controls' virtual one,
+  // or a real one) sets them.
   void setTouchScreen(bool on) { touchScreen_ = on; }
 
   // The family of the gamepad used last; meaningful when lastDevice() is Gamepad.

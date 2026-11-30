@@ -74,8 +74,8 @@ private:
 // Platform.
 core::Result<std::filesystem::path> executableFolder();
 
-// Copies what `source` names to a file: a path, or on Android also a content:// address (the file picker's). Creates
-// the target's folder.
+// Copies what `source` names to a file: a path, or on Android also a content:// address (the file
+// picker's). Creates the target's folder.
 core::Result<void> copyToFile(std::string_view source, const std::filesystem::path& target);
 
 // The folder where an Android app keeps its own files (the app's internal storage), where the APK's

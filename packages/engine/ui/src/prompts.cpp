@@ -180,7 +180,8 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
     // The family's own wording first, then the generic one: a family without a label for a button
     // (the touch menu's "back") never shows the raw control id.
     for (const std::string_view name : {gamepadFamilyName(family), std::string_view{"generic"}}) {
-      if (auto found = texts.find(std::format("{}{}{}{}", FamilyKeyPrefix, name, KeySeparator, button))) {
+      if (auto found =
+              texts.find(std::format("{}{}{}{}", FamilyKeyPrefix, name, KeySeparator, button))) {
         return localization::formatText(*found, {});
       }
     }

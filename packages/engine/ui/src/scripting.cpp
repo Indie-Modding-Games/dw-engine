@@ -6,9 +6,9 @@
 
 #include <RmlUi/Core/Box.h>
 #include <RmlUi/Core/Context.h>
-#include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Factory.h>
@@ -685,8 +685,8 @@ void Scripting::registerApi() {
         }
         const PromptGlyph glyph = host_.glyph ? host_.glyph(action) : PromptGlyph{};
         setPromptClasses(*self.element.get(), glyph);
-        // The action stays on the element: the touch controls read which actions the open menu shows
-        // (Ui::promptActions).
+        // The action stays on the element: the touch controls read which actions the open menu
+        // shows (Ui::promptActions).
         self.element->SetAttribute(Rml::String{PromptActionAttribute}, Rml::String{action});
         self.element->SetInnerRML(promptMarkup(glyph, icon.value_or(false), self.element->GetId()));
       },

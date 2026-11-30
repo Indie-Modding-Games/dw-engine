@@ -1,4 +1,5 @@
-// The bug report's gesture: Select and Start held together for a second (apps/game/src/report_chord.hpp).
+// The bug report's gesture: Select and Start held together for a second
+// (apps/game/src/report_chord.hpp).
 
 #include <doctest/doctest.h>
 
