@@ -5,11 +5,13 @@
 // against the add-on's declared slots and permissions; context, storage and net.fetch go to the
 // backend (addon_call), which checks them again. Nothing else is forwarded.
 import { api } from "./api.js";
+import { FAILURE } from "./contract/failure-codes.js";
 import { el, toast } from "./dom.js";
 import * as slots from "./slots.js";
 
 export const API_VERSION = 1;
 const PROTOCOL = "dweAddons";
+const BRIDGE_FAILED = "addon-failed";
 // Calls answered by the backend (src-tauri/src/addons/bridge.rs).
 const BACKEND_CALLS = new Set(["context", "storage.get", "storage.set", "storage.remove", "storage.keys", "net.fetch"]);
 const MAX_MESSAGES_PER_SECOND = 40;
@@ -140,7 +142,7 @@ function withinRate(addon) {
 }
 
 function needsSlot(addon, slot) {
-  if (!addon.manifest.slots.includes(slot)) throw refuse("addon-denied", `slot ${slot} not declared`);
+  if (!addon.manifest.slots.includes(slot)) throw refuse(FAILURE.ADDON_DENIED, `slot ${slot} not declared`);
 }
 
 function frameFor(addon, key, frameView, page, parentClass) {
@@ -161,7 +163,7 @@ const handlers = {
     needsSlot(addon, "sidebar");
     const label = cleanText(params?.label, 32) || addon.manifest.name;
     const iconPath = safePage(params?.icon, /\.(svg|png|webp)$/i);
-    if (!iconPath) throw refuse("addon-denied", "icon must be an .svg, .png or .webp of the add-on's folder");
+    if (!iconPath) throw refuse(FAILURE.ADDON_DENIED, "icon must be an .svg, .png or .webp of the add-on's folder");
     slots.register("sidebar", {
       id: `addon:${addon.id}`,
       addon: addon.id,
@@ -177,7 +179,7 @@ const handlers = {
     needsSlot(addon, "tabs");
     const label = cleanText(params?.label, 32) || addon.manifest.name;
     const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
-    if (!page) throw refuse("addon-denied", "page must be an .html of the add-on's folder");
+    if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
     slots.register("tabs", {
       id: `addon:${addon.id}`,
       addon: addon.id,
@@ -193,7 +195,7 @@ const handlers = {
     needsSlot(addon, "settings");
     const label = cleanText(params?.label, 40) || addon.manifest.name;
     const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
-    if (!page) throw refuse("addon-denied", "page must be an .html of the add-on's folder");
+    if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
     slots.register("settings", {
       id: `addon:${addon.id}`,
       addon: addon.id,
@@ -235,19 +237,19 @@ const handlers = {
   },
 
   "ui.resize": (addon, frame, params) => {
-    if (frame.view === "background") throw refuse("addon-denied", "only a tab or a settings page can resize");
+    if (frame.view === "background") throw refuse(FAILURE.ADDON_DENIED, "only a tab or a settings page can resize");
     const height = Math.round(Number(params?.height));
-    if (!Number.isFinite(height)) throw refuse("addon-denied", "height");
+    if (!Number.isFinite(height)) throw refuse(FAILURE.ADDON_DENIED, "height");
     frame.iframe.style.height = `${Math.min(1600, Math.max(80, height))}px`;
   },
 
   notify: (addon, frame, params) => {
-    if (!addon.manifest.permissions.notify) throw refuse("addon-denied", "permission notify");
+    if (!addon.manifest.permissions.notify) throw refuse(FAILURE.ADDON_DENIED, "permission notify");
     const now = Date.now();
-    if (now - addon.lastNotify < NOTIFY_EVERY_MS) throw refuse("addon-denied", "too many notices");
+    if (now - addon.lastNotify < NOTIFY_EVERY_MS) throw refuse(FAILURE.ADDON_DENIED, "too many notices");
     addon.lastNotify = now;
     const text = cleanText(params?.text, 200);
-    if (!text) throw refuse("addon-denied", "text");
+    if (!text) throw refuse(FAILURE.ADDON_DENIED, "text");
     toast({ title: addon.manifest.name, text, kind: params?.kind === "success" ? "success" : "info" });
   },
 
@@ -287,17 +289,17 @@ async function onMessage(event) {
   const { addon } = frame;
   if (!addons.has(addon.id)) return;
   if (!withinRate(addon)) {
-    reply(event.source, id, null, refuse("addon-denied", "too many calls"));
+    reply(event.source, id, null, refuse(FAILURE.ADDON_DENIED, "too many calls"));
     return;
   }
   try {
     let result;
     if (Object.hasOwn(handlers, method)) result = handlers[method](addon, frame, params);
     else if (BACKEND_CALLS.has(method)) result = await api.addonCall(addon.id, method, params ?? null);
-    else throw refuse("addon-denied", `unknown call ${method.slice(0, 60)}`);
+    else throw refuse(FAILURE.ADDON_DENIED, `unknown call ${method.slice(0, 60)}`);
     reply(event.source, id, result);
   } catch (failure) {
-    const error = failure?.code ? { code: failure.code, message: failure.message ?? failure.detail ?? "" } : refuse("addon-failed", String(failure));
+    const error = failure?.code ? { code: failure.code, message: failure.message ?? failure.detail ?? "" } : refuse(BRIDGE_FAILED, String(failure));
     reply(event.source, id, null, error);
   }
 }

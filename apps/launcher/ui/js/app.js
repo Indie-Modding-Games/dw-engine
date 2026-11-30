@@ -9,7 +9,11 @@ import { hideAutoStart, initAutoStart, rememberAutoStart, showAutoStep, showAuto
 import { $, add, ask, el, icon, reconcile, toast } from "./dom.js";
 import { dropOnImages, showImages } from "./custom-images.js";
 import { initInput, padConnected, renderHints } from "./input.js";
-import { isAndroid, UNSUPPORTED } from "./platform.js";
+import { isAndroid } from "./platform.js";
+import { CAPABILITY } from "./contract/capabilities.js";
+import { EVENT, TASK, TASK_STEP } from "./contract/events.js";
+import { FAILURE } from "./contract/failure-codes.js";
+import { GRAPHICS_MODE } from "./contract/graphics-modes.js";
 import { bindCapabilities, can } from "./capabilities.js";
 import { LANGUAGES, failureText, formatBytes, getLanguage, pickLanguage, setLanguage, t } from "./i18n.js";
 import { renderNotes } from "./notes.js";
@@ -71,7 +75,7 @@ function renderStaticTexts() {
   $("dropTitle").textContent = t("firstRunHint");
   renderHints();
   const f = state.status?.formats;
-  if (state.status && !can("drag_drop_disc")) {
+  if (state.status && !can(CAPABILITY.DRAG_DROP_DISC)) {
     // The game is its own app here: nothing to drop, no disc to pick.
     $("dropTitle").textContent = t(state.status.game ? "android.discHint" : "android.firstRunHint");
     $("dropHint").textContent = "";
@@ -120,7 +124,7 @@ function renderViews() {
   $("homeTitle").textContent = setup ? t("setupTitle") : t("games.base.name");
   $("homeLead").textContent = setup ? t("setupLead") : t("games.base.blurb");
   $("firstRun").hidden = !setup;
-  $("dropHint").hidden = $("dropUnsupported").hidden = !can("drag_drop_disc");
+  $("dropHint").hidden = $("dropUnsupported").hidden = !can(CAPABILITY.DRAG_DROP_DISC);
   $("configureWrap").hidden = setup;
   renderNotice();
   renderPills();
@@ -132,7 +136,7 @@ function dropzoneButton() {
   const button = el(
     "button",
     { class: `dropzone ${state.dragging ? "is-dragging" : ""}`, type: "button", onclick: chooseDisc },
-    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t(can("drag_drop_disc") ? "dropTitle" : "dropTitleTouch") }),
+    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t(can(CAPABILITY.DRAG_DROP_DISC) ? "dropTitle" : "dropTitleTouch") }),
   );
   button.disabled = Boolean(state.task);
   return button;
@@ -177,7 +181,7 @@ function renderNotice() {
     );
   } else if (state.status.content_installed && state.status.game_available === false) {
     title = t("unavailableTitle");
-    body = t("failure.game-unavailable");
+    body = t(`failure.${FAILURE.GAME_UNAVAILABLE}`);
   }
   notice.hidden = !title;
   if (!title) return;
@@ -464,7 +468,7 @@ function renderPills() {
   }
   const task = state.task;
   if (task) {
-    const known = typeof task.percent === "number" || (task.task === "download" && task.total > 0);
+    const known = typeof task.percent === "number" || (task.task === TASK.DOWNLOAD && task.total > 0);
     const percent = typeof task.percent === "number" ? task.percent : known ? (100 * (task.done ?? 0)) / task.total : null;
     const bar = el("span", { class: `pill-progress${known ? "" : " is-indeterminate"}`, role: "progressbar", "aria-label": taskText(task), "aria-valuemin": "0", "aria-valuemax": "100" }, el("span", { class: "pill-progress-fill" }));
     if (known) {
@@ -491,10 +495,10 @@ function renderPills() {
 function taskText(task) {
   if (!task) return "";
   switch (task.task) {
-    case "download":
+    case TASK.DOWNLOAD:
       return t("task.download", { done: formatBytes(task.done ?? 0), total: formatBytes(task.total ?? 0) });
-    case "extract":
-    case "convert": {
+    case TASK.EXTRACT:
+    case TASK.CONVERT: {
       const step = task.step ? t(`steps.${task.step}`) : "";
       const percent = Math.round(task.percent ?? 0);
       const text = t(`task.${task.task}`, { percent });
@@ -547,7 +551,7 @@ function renderActionBar() {
   }
 
   const task = state.task;
-  $("stopButton").hidden = !task || !["download", "copy", "extract", "convert", "identify", "unpack"].includes(task.task);
+  $("stopButton").hidden = !task || ![TASK.DOWNLOAD, TASK.EXTRACT, TASK.CONVERT, TASK.IDENTIFY, TASK.UNPACK].includes(task.task);
   renderPills();
 }
 
@@ -604,8 +608,8 @@ function configureItems() {
       id: "reread", label: t("cfg.reread"), disabled: busy || !s.game || s.game_running,
       run: () => (s.disc_source_exists ? runTask(() => api.reextract()) : chooseDisc()),
     },
-    { id: "rollback", label: t(can("team_packs") ? "cfg.rollbackPacks" : "cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
-    { id: "logs", label: t(can("open_logs_folder") ? "cfg.logs" : "cfg.logsShare"), run: openLogs },
+    { id: "rollback", label: t(can(CAPABILITY.TEAM_PACKS) ? "cfg.rollbackPacks" : "cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
+    { id: "logs", label: t(can(CAPABILITY.OPEN_LOGS_FOLDER) ? "cfg.logs" : "cfg.logsShare"), run: openLogs },
   ];
   return items;
 }
@@ -654,7 +658,7 @@ function menuKeys(event) {
 // Desktop: goes back to the previous game. Android: the engine is in the app, so it goes back to the previous set of
 // the team's packs (asks first in both).
 async function rollback() {
-  const phone = can("team_packs");
+  const phone = can(CAPABILITY.TEAM_PACKS);
   const ok = await ask({
     title: t(phone ? "android.rollbackTitle" : "cfg.rollbackTitle"),
     body: el("p", { text: t(phone ? "android.rollbackBody" : "cfg.rollbackBody") }),
@@ -670,7 +674,7 @@ async function rollback() {
 
 // Desktop: opens the logs folder. Android has no folder to open: the logs are zipped and the system's share sheet opens.
 async function openLogs() {
-  if (can("open_logs_folder")) return settingCall(() => api.openLogs().then(api.status));
+  if (can(CAPABILITY.OPEN_LOGS_FOLDER)) return settingCall(() => api.openLogs().then(api.status));
   try {
     await api.shareLogs(t("cfg.logsShare"));
     announce(t("android.logsReady"));
@@ -754,7 +758,7 @@ function showAbout() {
 // A failure whose detail runs over several lines (dwx names each asset it could not open) shows its
 // first line as the message and the rest as a log that scrolls.
 function showFailure(failure) {
-  if (failure?.code === UNSUPPORTED) {
+  if (failure?.code === FAILURE.UNSUPPORTED) {
     // A feature the Android launcher does not have yet: say what and why, never a bare error.
     showMessage(t("android.unsupportedTitle"), t("android.bridgeWhy"));
     return;
@@ -851,7 +855,7 @@ async function refresh() {
 // quiet: an automatic update; a failure is a toast (and Settings → Updates), not a dialog.
 async function runTask(work, { recheck = true, quiet = false } = {}) {
   if (state.task) return;
-  state.task = { task: "identify" };
+  state.task = { task: TASK.IDENTIFY };
   state.discMoved = null;
   renderAll();
   try {
@@ -861,13 +865,13 @@ async function runTask(work, { recheck = true, quiet = false } = {}) {
     if (recheck && state.status.check_updates) checkUpdates();
     else if (!recheck) checkUpdates({ apply: false, record: false });
   } catch (failure) {
-    if (failure?.code === "disc-moved") {
+    if (failure?.code === FAILURE.DISC_MOVED) {
       state.discMoved = failure.detail ?? "";
-    } else if (failure?.code === "no-space") {
+    } else if (failure?.code === FAILURE.NO_SPACE) {
       checkRequirements(true);
-    } else if (quiet && failure?.code !== "cancelled") {
+    } else if (quiet && failure?.code !== FAILURE.CANCELLED) {
       toast({ title: t("autoGameFailedTitle"), text: t("autoGameFailedBody", { reason: failureText(failure) }), kind: "warning" });
-    } else if (failure?.code !== "cancelled") {
+    } else if (failure?.code !== FAILURE.CANCELLED) {
       showFailure(failure);
     }
   } finally {
@@ -883,12 +887,12 @@ async function runTask(work, { recheck = true, quiet = false } = {}) {
 async function convertLooseContent() {
   const s = state.status;
   if (!s?.content_loose || !s.game || s.content_outdated || state.task) return;
-  state.task = { task: "convert", percent: 0, step: "cook" };
+  state.task = { task: TASK.CONVERT, percent: 0, step: TASK_STEP.COOK };
   renderAll();
   try {
     state.status = await api.convertContent();
   } catch (failure) {
-    if (failure?.code !== "cancelled" && failure?.code !== "busy") showFailure(failure);
+    if (failure?.code !== FAILURE.CANCELLED && failure?.code !== FAILURE.BUSY) showFailure(failure);
   } finally {
     state.task = null;
     await refresh();
@@ -896,7 +900,7 @@ async function convertLooseContent() {
 }
 
 async function chooseDisc() {
-  if (can("disc_from_documents")) {
+  if (can(CAPABILITY.DISC_FROM_DOCUMENTS)) {
     const uris = await pickDocuments(t("pickTitle"));
     if (uris.length) runTask(() => api.installDocuments(uris));
     return;
@@ -918,7 +922,7 @@ async function play() {
     await refresh();
   } catch (failure) {
     // The notice on the home view says what is missing and what to do.
-    if (failure?.code === "no-space") checkRequirements(true);
+    if (failure?.code === FAILURE.NO_SPACE) checkRequirements(true);
     else showFailure(failure);
   }
 }
@@ -927,7 +931,7 @@ async function play() {
 // (src-tauri/src/auto_update.rs): installs what the player let it install, offers the rest.
 async function checkUpdates({ apply = true, record = true } = {}) {
   // With the game inside the app (team_packs) the app's own update is how the engine changes, and checkPacks looks for the packs.
-  if (state.checking || !can("game_package_update")) return;
+  if (state.checking || !can(CAPABILITY.GAME_PACKAGE_UPDATE)) return;
   state.checking = true;
   slots.render("settings", context());
   try {
@@ -963,7 +967,7 @@ async function installLauncher(restart) {
   } finally {
     state.launcherInstalling = false;
     // Its progress came through the task events: the bar is done.
-    if (state.task?.task === "launcher") state.task = null;
+    if (state.task?.task === TASK.LAUNCHER) state.task = null;
     await refresh();
   }
 }
@@ -1024,7 +1028,7 @@ function registerBuiltIns() {
     order: 5,
     render: (card) => {
       // Android: newer team packs the player has not downloaded (and "Descargar al avisar" is off, or the game ran).
-      if (!can("team_packs") || !state.packs?.available) return false;
+      if (!can(CAPABILITY.TEAM_PACKS) || !state.packs?.available) return false;
       card.append(
         el("div", { class: "card-title" }, el("h2", { text: t("phone.newsPacks", { version: state.packs.version }) })),
         el("button", {
@@ -1089,7 +1093,7 @@ function registerBuiltIns() {
     add(box,
       el("p", { text: t("s.dataBody") }),
       el("p", { class: "path" }, el("span", { text: s.data_folder }), s.own_data_folder ? el("span", { class: "chip is-quiet", text: t("s.dataOwn") }) : null),
-      can("data_folder_change") ? el(
+      can(CAPABILITY.DATA_FOLDER_CHANGE) ? el(
         "div",
         { class: "row" },
         el("button", {
@@ -1131,14 +1135,14 @@ function registerBuiltIns() {
       }[kind];
       lines.push(el("p", { class: `status-line ${kind === "hardware" ? "accent" : kind === "unknown" ? "muted" : "warning"}`, role: "status", text }));
       // A PC's help: the diagnosis, the maker's driver pages and Windows Update. The phone's graphics are the Graphics card below.
-      const advice = can("desktop_requirements") ? adviceBlock(graphics ?? {}) : null;
+      const advice = can(CAPABILITY.DESKTOP_REQUIREMENTS) ? adviceBlock(graphics ?? {}) : null;
       if (advice) lines.push(advice);
-      else if (can("desktop_requirements") && (kind === "fallback" || kind === "software" || kind === "blocked" || kind === "compatible")) lines.push(el("div", { class: "row" }, ...driverButtons(req)));
-      if (can("desktop_requirements") && compatRescues(graphics, s)) {
+      else if (can(CAPABILITY.DESKTOP_REQUIREMENTS) && (kind === "fallback" || kind === "software" || kind === "blocked" || kind === "compatible")) lines.push(el("div", { class: "row" }, ...driverButtons(req)));
+      if (can(CAPABILITY.DESKTOP_REQUIREMENTS) && compatRescues(graphics, s)) {
         lines.push(el("p", { class: "muted small", text: t("req.vulkan12Rescue") }), el("div", { class: "row" }, compatButton()));
       }
     }
-    if (can("desktop_requirements") && s?.graphics_step && s.graphics_step !== "card" && s.launch_mode === "auto") {
+    if (can(CAPABILITY.DESKTOP_REQUIREMENTS) && s?.graphics_step && s.graphics_step !== "card" && s.launch_mode === "auto") {
       lines.push(
         el("p", { class: "status-line warning", role: "status", text: t("req.stepLine", { mode: t(STEP_MODES[s.graphics_step]) }) }),
         el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("req.stepReset"), onclick: () => settingCall(() => api.resetGraphicsStep()) })),
@@ -1167,7 +1171,7 @@ function registerBuiltIns() {
       const select = el(
         "select",
         { id: "gfxMode", class: "compact", onchange: (e) => changeGraphics(e.target.value) },
-        ...["auto", "high", "balanced", "light"].map((id) => el("option", { value: id, text: id === "auto" ? t("phone.gfxAuto") : presetName(id) })),
+        ...Object.values(GRAPHICS_MODE).map((id) => el("option", { value: id, text: id === GRAPHICS_MODE.AUTO ? t("phone.gfxAuto") : presetName(id) })),
       );
       select.value = phone.mode;
       select.disabled = Boolean(state.task) || Boolean(state.status?.game_running);
@@ -1184,7 +1188,7 @@ function registerBuiltIns() {
         el("div", { class: "row between" }, el("label", { for: "gfxMode", class: "row-label" }, el("span", { text: t("phone.gfxMode") }), el("span", { class: "muted small", text: t("phone.gfxInUse", { preset: presetName(phone.preset) }) })), select),
         el("p", { class: "muted small", text: t(`phone.gfxDesc${phone.preset[0].toUpperCase()}${phone.preset.slice(1)}`) }),
         ...notes,
-        phone.mode === "auto" ? null : el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("phone.gfxBackToAuto"), disabled: select.disabled, onclick: () => changeGraphics("auto") })),
+        phone.mode === GRAPHICS_MODE.AUTO ? null : el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("phone.gfxBackToAuto"), disabled: select.disabled, onclick: () => changeGraphics(GRAPHICS_MODE.AUTO) })),
         el("p", { class: "muted small", text: t("phone.gfxNext") }),
       );
     });
@@ -1205,7 +1209,7 @@ function registerBuiltIns() {
     );
     channel.value = s.update_channel;
     channel.disabled = state.checking || Boolean(state.task) || state.launcherInstalling;
-    if (can("team_packs")) {
+    if (can(CAPABILITY.TEAM_PACKS)) {
       // The game is inside the app (Actualizaciones sketch): the automatic start, download when notified, the channel and the team's packs.
       const line = packsLine();
       add(box,
@@ -1224,8 +1228,8 @@ function registerBuiltIns() {
     const last = lastCheckLine(s);
     add(box,
       toggle("autoUpdates", t("s.updatesAuto"), t("s.updatesAutoHint"), s.check_updates, (on) => api.setCheckUpdates(on)),
-      can("launcher_self_replace") ? toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)) : null,
-      can("game_package_update") ? toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)) : null,
+      can(CAPABILITY.LAUNCHER_SELF_REPLACE) ? toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)) : null,
+      can(CAPABILITY.GAME_PACKAGE_UPDATE) ? toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)) : null,
       el("div", { class: "row between" }, el("label", { for: "updateChannel", class: "row-label" }, el("span", { text: t("s.channel") }), el("span", { class: "muted small", text: t("s.channelHint") })), channel),
       el(
         "div",
@@ -1256,11 +1260,11 @@ function registerBuiltIns() {
         ...fact(t("s.factExtractor"), String(s.game?.extractor_version ?? t("s.none"))),
         ...fact(t("s.factPlatform"), s.platform),
       ),
-      el("p", { text: s.has_previous ? t(can("team_packs") ? "android.rollbackSettings" : "s.rollbackBody") : t("s.rollbackNone") }),
+      el("p", { text: s.has_previous ? t(can(CAPABILITY.TEAM_PACKS) ? "android.rollbackSettings" : "s.rollbackBody") : t("s.rollbackNone") }),
       s.has_previous
         ? el("div", { class: "row" }, el("button", {
-          class: "button", type: "button", text: t(can("team_packs") ? "android.rollbackButton" : "s.rollback"), disabled: Boolean(state.task) || Boolean(s.game_running),
-          onclick: () => { $("settingsDialog").close(); can("team_packs") ? rollback() : runTask(() => api.rollbackGame()); },
+          class: "button", type: "button", text: t(can(CAPABILITY.TEAM_PACKS) ? "android.rollbackButton" : "s.rollback"), disabled: Boolean(state.task) || Boolean(s.game_running),
+          onclick: () => { $("settingsDialog").close(); can(CAPABILITY.TEAM_PACKS) ? rollback() : runTask(() => api.rollbackGame()); },
         }))
         : null,
     );
@@ -1304,8 +1308,8 @@ function registerBuiltIns() {
 
   section("logs", "advanced", 1, "s.logsTitle", (box) => {
     add(box,
-      el("p", { text: t(can("open_logs_folder") ? "s.logsBody" : "android.logsBody") }),
-      el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t(can("open_logs_folder") ? "s.logsOpen" : "cfg.logsShare"), onclick: openLogs })),
+      el("p", { text: t(can(CAPABILITY.OPEN_LOGS_FOLDER) ? "s.logsBody" : "android.logsBody") }),
+      el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t(can(CAPABILITY.OPEN_LOGS_FOLDER) ? "s.logsOpen" : "cfg.logsShare"), onclick: openLogs })),
     );
   });
 }
@@ -1380,7 +1384,7 @@ function fillBugReports(box) {
 // Android: what the last look for the team's packs found.
 function packsLine() {
   if (state.packsChecking) return { text: t("s.updatesChecking"), tone: "muted" };
-  if (state.packsFailure) return { text: failureText(state.packsFailure), tone: state.packsFailure.code === "no-android-pack" ? "muted" : "warning" };
+  if (state.packsFailure) return { text: failureText(state.packsFailure), tone: state.packsFailure.code === FAILURE.NO_ANDROID_PACK ? "muted" : "warning" };
   if (state.packs?.available) return { text: t("phone.packsNew", { version: state.packs.version, size: formatBytes(state.packs.bytes) }), tone: "accent" };
   if (state.packs) return { text: t("phone.packsLatest"), tone: "muted" };
   return { text: t("s.updatesNever"), tone: "muted" };
@@ -1388,7 +1392,7 @@ function packsLine() {
 
 // Android: looks for newer team packs; "Descargar al avisar" downloads them by itself (the backend says download_now).
 async function checkPacks({ manual = false, download = true } = {}) {
-  if (!can("team_packs") || state.packsChecking) return;
+  if (!can(CAPABILITY.TEAM_PACKS) || state.packsChecking) return;
   state.packsChecking = true;
   renderAll();
   try {
@@ -1401,7 +1405,7 @@ async function checkPacks({ manual = false, download = true } = {}) {
   } catch (failure) {
     state.packs = null;
     state.packsFailure = failure;
-    if (manual && failure?.code !== "no-android-pack") showFailure(failure);
+    if (manual && failure?.code !== FAILURE.NO_ANDROID_PACK) showFailure(failure);
   } finally {
     state.packsChecking = false;
     renderAll();
@@ -1444,7 +1448,7 @@ async function runAutoStart() {
     showFailure(failure);
   } finally {
     if (!entered) hideAutoStart();
-    if (state.task?.task === "download" || state.task?.task === "verify" || state.task?.task === "install") state.task = null;
+    if ([TASK.DOWNLOAD, TASK.VERIFY, TASK.INSTALL].includes(state.task?.task)) state.task = null;
     await refresh();
   }
 }
@@ -1653,7 +1657,7 @@ async function start() {
   initAutoStart();
   initInput(() => renderPills());
 
-  await listen("task", async (payload) => {
+  await listen(EVENT.TASK, async (payload) => {
     const changed = state.task?.task !== payload.task;
     state.task = payload;
     showAutoTask(payload);
@@ -1664,8 +1668,8 @@ async function start() {
       renderViews();
     }
   });
-  await listen("autostart", (event) => showAutoStep(event.step));
-  await listen("game-exited", async (exit) => {
+  await listen(EVENT.AUTOSTART, (event) => showAutoStep(event.step));
+  await listen(EVENT.GAME_EXITED, async (exit) => {
     hideAutoStart();
     // The game may have written a report while it ran: Settings reads them again when it next draws.
     state.reports = null;
@@ -1695,7 +1699,7 @@ async function start() {
       if (event.type === "drop") dropOnImages(event.paths?.[0]);
       return;
     }
-    if (!can("drag_drop_disc")) return;
+    if (!can(CAPABILITY.DRAG_DROP_DISC)) return;
     const accepting = !state.task && (!state.status?.content_installed || state.discMoved !== null || state.status?.content_outdated);
     if (!accepting) return;
     if (event.type === "enter" || event.type === "over") {

@@ -5,10 +5,11 @@ import { api } from "./api.js";
 import { emblem } from "./art.js";
 import { $, el } from "./dom.js";
 import { formatBytes, t } from "./i18n.js";
+import { AUTOSTART_STEP, TASK } from "./contract/events.js";
 
-const STEPS = ["search", "download", "enter"];
-const STATUS = { search: "phone.autoSearch", download: "phone.autoDownload", enter: "phone.autoEnter" };
-const STEP_LABEL = { search: "phone.autoStepSearch", download: "phone.autoStepDownload", enter: "phone.autoStepEnter" };
+const STEPS = [AUTOSTART_STEP.SEARCH, AUTOSTART_STEP.DOWNLOAD, AUTOSTART_STEP.ENTER];
+const STATUS = { [AUTOSTART_STEP.SEARCH]: "phone.autoSearch", [AUTOSTART_STEP.DOWNLOAD]: "phone.autoDownload", [AUTOSTART_STEP.ENTER]: "phone.autoEnter" };
+const STEP_LABEL = { [AUTOSTART_STEP.SEARCH]: "phone.autoStepSearch", [AUTOSTART_STEP.DOWNLOAD]: "phone.autoStepDownload", [AUTOSTART_STEP.ENTER]: "phone.autoStepEnter" };
 
 let step = null;
 let cancelling = false;
@@ -73,13 +74,13 @@ export function showAutoStep(next) {
 
 // The download's progress (the "task" events of update_packs).
 export function showAutoTask(task) {
-  if (step !== "download" || task?.task !== "download" || !(task.total > 0)) return;
+  if (step !== AUTOSTART_STEP.DOWNLOAD || task?.task !== TASK.DOWNLOAD || !(task.total > 0)) return;
   const percent = Math.max(2, Math.min(100, (100 * (task.done ?? 0)) / task.total));
   const bar = $("autostartBar");
   bar.classList.remove("is-indeterminate");
   bar.setAttribute("aria-valuenow", String(Math.round(percent)));
   $("autostartFill").style.width = `${percent}%`;
-  $("autostartStatus").textContent = `${t(STATUS.download)} ${Math.round(percent)} % · ${formatBytes(task.done ?? 0)} / ${formatBytes(task.total)}`;
+  $("autostartStatus").textContent = `${t(STATUS[AUTOSTART_STEP.DOWNLOAD])} ${Math.round(percent)} % · ${formatBytes(task.done ?? 0)} / ${formatBytes(task.total)}`;
 }
 
 // The hint boot.js reads at the next first paint: whether the automatic start is on (and so may need its loading screen).
@@ -101,6 +102,6 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") sawHidden = true;
   else if (sawHidden) {
     sawHidden = false;
-    if (step === "enter") hideAutoStart();
+    if (step === AUTOSTART_STEP.ENTER) hideAutoStart();
   }
 });

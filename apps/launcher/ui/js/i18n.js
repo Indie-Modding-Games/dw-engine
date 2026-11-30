@@ -1,3 +1,4 @@
+import { FAILURE } from "./contract/failure-codes.js";
 import de from "./i18n/de.js";
 import en from "./i18n/en.js";
 import es from "./i18n/es.js";
@@ -66,9 +67,9 @@ function addonDetail(detail) {
 }
 
 export function failureText(failure) {
-  const code = failure?.code ?? "io";
+  const code = failure?.code ?? FAILURE.IO;
   let detail = failure?.detail ?? String(failure ?? "");
-  if (code === "addon-invalid") detail = addonDetail(detail);
+  if (code === FAILURE.ADDON_INVALID) detail = addonDetail(detail);
   const text = t(`failure.${code}`, { detail });
   return text === `failure.${code}` ? `${code}: ${detail}` : text.trim();
 }
