@@ -59,7 +59,7 @@ allow 'psx-spx|psx\.exe' '*'
 # Gamepad families: the player plugs in these pads and the prompts show their buttons (SDL names
 # them the same way).
 allow 'playstation|nintendo' 'packages/engine/platform/*' 'packages/engine/input/*' \
-  'packages/engine/ui/*' \
+  'packages/engine/input_gamepad/*' 'packages/engine/ui/*' \
   packages/engine/script/src/input_bindings.cpp packages/engine/debug/src/debug_ui.cpp \
   'apps/game/src/device_names.*' apps/game/src/ui_demo.cpp \
   'content/packs/*/localization/*/prompt.yaml' docs/adr/0014-gamepads-and-input.md \
