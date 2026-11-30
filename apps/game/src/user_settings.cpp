@@ -84,8 +84,6 @@ constexpr std::string_view LowPowerKey = "low_power";
 constexpr std::string_view RefreshRateKey = "refresh_rate";
 constexpr std::string_view TouchScaleKey = "touch_scale";
 constexpr std::string_view TouchOpacityKey = "touch_opacity";
-constexpr std::string_view LauncherTextSizeKey = "launcher_text_size";
-constexpr std::string_view LauncherHighContrastKey = "launcher_high_contrast";
 constexpr std::string_view OnlineNameKey = "online_name";
 constexpr std::string_view OnlineIconKey = "online_icon";
 constexpr std::string_view OnlineWinsKey = "online_wins";
@@ -93,8 +91,6 @@ constexpr std::string_view OnlineLossesKey = "online_losses";
 constexpr std::string_view OnlineRelayOnlyKey = "online_relay_only";
 constexpr std::string_view LauncherAutoStartKey = "launcher_auto_start";
 constexpr std::string_view LauncherDownloadOnNoticeKey = "launcher_download_on_notice";
-constexpr std::string_view LauncherChannelKey = "launcher_channel";
-constexpr std::string_view LauncherSeenVersionKey = "launcher_seen_version";
 constexpr std::string_view QuickBattleStartKey = "quick_battle_start";
 constexpr std::string_view DifficultyKey = "difficulty";
 constexpr std::string_view ShopJobModeKey = "shop_job_mode";
@@ -283,12 +279,10 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     if (const core::YamlNode* sessions = tree->find(GymSessionsKey)) {
       settings.gymSessions = reader.integer<int>(*sessions);
     }
-    for (const auto& [key, number] :
-         {std::pair{FpsLimitKey, &UserSettings::fpsLimit},
-          std::pair{RefreshRateKey, &UserSettings::refreshRate},
-          std::pair{TouchScaleKey, &UserSettings::touchScale},
-          std::pair{TouchOpacityKey, &UserSettings::touchOpacity},
-          std::pair{LauncherTextSizeKey, &UserSettings::launcherTextSize}}) {
+    for (const auto& [key, number] : {std::pair{FpsLimitKey, &UserSettings::fpsLimit},
+                                      std::pair{RefreshRateKey, &UserSettings::refreshRate},
+                                      std::pair{TouchScaleKey, &UserSettings::touchScale},
+                                      std::pair{TouchOpacityKey, &UserSettings::touchOpacity}}) {
       if (const core::YamlNode* value = tree->find(key)) {
         settings.*number = reader.integer<int>(*value);
       }
@@ -298,12 +292,6 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* icon = tree->find(OnlineIconKey)) {
       settings.onlineIcon = reader.text(*icon);
-    }
-    if (const core::YamlNode* channel = tree->find(LauncherChannelKey)) {
-      settings.launcherChannel = reader.text(*channel);
-    }
-    if (const core::YamlNode* seen = tree->find(LauncherSeenVersionKey)) {
-      settings.launcherSeenVersion = reader.text(*seen);
     }
     if (const core::YamlNode* wins = tree->find(OnlineWinsKey)) {
       settings.onlineWins = reader.integer<int>(*wins);
@@ -316,7 +304,6 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
           std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
           std::pair{LauncherAutoStartKey, &UserSettings::launcherAutoStart},
           std::pair{LowPowerKey, &UserSettings::lowPower},
-          std::pair{LauncherHighContrastKey, &UserSettings::launcherHighContrast},
           std::pair{LauncherDownloadOnNoticeKey, &UserSettings::launcherDownloadOnNotice},
           std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
           std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
@@ -562,12 +549,10 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     root.set(std::string{GymSessionsKey},
              core::YamlNode::scalar(std::to_string(*settings.gymSessions)));
   }
-  for (const auto& [key, number] :
-       {std::pair{FpsLimitKey, &UserSettings::fpsLimit},
-        std::pair{RefreshRateKey, &UserSettings::refreshRate},
-        std::pair{TouchScaleKey, &UserSettings::touchScale},
-        std::pair{TouchOpacityKey, &UserSettings::touchOpacity},
-        std::pair{LauncherTextSizeKey, &UserSettings::launcherTextSize}}) {
+  for (const auto& [key, number] : {std::pair{FpsLimitKey, &UserSettings::fpsLimit},
+                                    std::pair{RefreshRateKey, &UserSettings::refreshRate},
+                                    std::pair{TouchScaleKey, &UserSettings::touchScale},
+                                    std::pair{TouchOpacityKey, &UserSettings::touchOpacity}}) {
     if (const std::optional<int>& value = settings.*number; value) {
       root.set(std::string{key}, core::YamlNode::scalar(std::to_string(*value)));
     }
@@ -577,13 +562,6 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   }
   if (settings.onlineIcon) {
     root.set(std::string{OnlineIconKey}, core::YamlNode::scalar(*settings.onlineIcon));
-  }
-  if (settings.launcherChannel) {
-    root.set(std::string{LauncherChannelKey}, core::YamlNode::scalar(*settings.launcherChannel));
-  }
-  if (settings.launcherSeenVersion) {
-    root.set(std::string{LauncherSeenVersionKey},
-             core::YamlNode::scalar(*settings.launcherSeenVersion));
   }
   if (settings.onlineWins) {
     root.set(std::string{OnlineWinsKey},
@@ -598,7 +576,6 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
         std::pair{OnlineRelayOnlyKey, &UserSettings::onlineRelayOnly},
         std::pair{LauncherAutoStartKey, &UserSettings::launcherAutoStart},
         std::pair{LowPowerKey, &UserSettings::lowPower},
-        std::pair{LauncherHighContrastKey, &UserSettings::launcherHighContrast},
         std::pair{LauncherDownloadOnNoticeKey, &UserSettings::launcherDownloadOnNotice},
         std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
         std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},

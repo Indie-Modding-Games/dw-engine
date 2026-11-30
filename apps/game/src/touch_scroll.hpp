@@ -4,9 +4,9 @@
 
 namespace dwe::app::touch {
 
-// Finger scrolling and finger sliders for the launcher. The numbers (the drag threshold before a
-// touch counts as a drag, the coasting after a flick, the value under a finger) are decided here as
-// plain functions; touch_scroll_imgui.* applies them to Dear ImGui windows.
+// Finger scrolling for the first start's screen. The numbers (the drag threshold before a touch
+// counts as a drag, the coasting after a flick) are decided here as plain functions;
+// touch_scroll_imgui.* applies them to Dear ImGui windows.
 
 struct ScrollTuning {
   // How far (in pixels) the finger has to move before the touch is a drag and not a tap.
@@ -56,15 +56,5 @@ private:
   float lastScroll_ = 0.0F;
   float velocity_ = 0.0F; // scroll units per second
 };
-
-// The value of a slider under a finger at `x`: the track runs from `trackLeft` to `trackRight`,
-// the value from `lo` to `hi`, rounded to `step` (0 for a continuous one) and clamped.
-float sliderValueAt(float x, float trackLeft, float trackRight, float lo, float hi, float step);
-
-// Where `value` sits on the track, 0..1.
-float sliderFraction(float value, float lo, float hi);
-
-// A touch target is at least this tall (dp).
-constexpr float MinTouchTargetDp = 48.0F;
 
 } // namespace dwe::app::touch
