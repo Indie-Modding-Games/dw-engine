@@ -17,6 +17,7 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [render](engine/render.md) | The game's rendering on top of `rhi` |
 | [audio](engine/audio.md) | Sound output, the mixer, the voices and the volumes |
 | [input](engine/input.md) | Input by actions, never by keys or buttons |
+| [input_touch](engine/input_touch.md) | The touch screen: touch controls, fling scrolling, the report gesture, the DS format |
 | [assets](engine/assets.md) | Content by packs, stable ids and composed tables |
 | [animation](engine/animation.md) | Sampling and blending of the models' animations |
 | [scene](engine/scene.md) | Entities and components with EnTT |

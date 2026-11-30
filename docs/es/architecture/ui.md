@@ -137,7 +137,10 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   RmlUi deja de ver los movimientos. Un toque que no pasa de 10dp es un clic como antes. Soltar a menos de 80 ms del
   último movimiento conserva la velocidad (mínimo 300 px/s, máximo 8000) y la lista sigue en `Ui::tick`, frenando
   como `e^(-4,5 t)` hasta parar o llegar a un extremo; una vuelta de rueda o una nueva pulsación la detiene. Un
-  arrastre con el botón izquierdo del ratón sobre una lista la desplaza igual.
+  arrastre con el botón izquierdo del ratón sobre una lista la desplaza igual. La física es `FlingScroller` de
+  [input_touch](../modules/engine/input_touch.md#desplazamiento-con-inercia), compartida con la pantalla del primer
+  arranque; `RmlTouchScroll` (`ui/src/touch_scroll/`) le adapta la lista, con los números de arriba en
+  `RmlFlingTuning`.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
   del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,

@@ -22,7 +22,6 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <format>
@@ -44,6 +43,7 @@
 #include "scripting.hpp"
 #include "skin_styler.hpp"
 #include "text_fit.hpp"
+#include "touch_scroll/rml_touch_scroll.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -301,136 +301,9 @@ struct Ui::Impl {
   // moves again.
   bool pointerKnown = true;
 
-  // Dragging a list with a finger (a touch is the pointer's left button to RmlUi, which scrolls
-  // only with the wheel and the bar): the press on a scrollable element, then a vertical move past
-  // DragThresholdDp scrolls it with the finger and cancels the click; a quick release goes on
-  // scrolling with a fading speed (tick). A short touch stays a click.
-  static constexpr float DragThresholdDp = 10.0F;
-  static constexpr float FlingMinSpeed =
-      300.0F; // px/s of the release below which the list stops with the finger
-  static constexpr float FlingMaxSpeed = 8000.0F;
-  static constexpr float FlingDecay = 4.5F; // the speed's e-folding rate per second
-  struct PointerDrag {
-    bool down = false;
-    bool scrolling = false;
-    float startX = 0.0F;
-    float startY = 0.0F;
-    float lastY = 0.0F;
-    float speed = 0.0F; // px/s, positive = the finger goes down
-    std::chrono::steady_clock::time_point lastMove;
-    Rml::ObserverPtr<Rml::Element> target;
-  };
-  PointerDrag drag;
+  RmlTouchScroll touchScroll;
   float pointerX = 0.0F;
   float pointerY = 0.0F;
-  float flingSpeed = 0.0F;
-  Rml::ObserverPtr<Rml::Element> flingTarget;
-
-  // The element under a point that a finger's drag scrolls: the nearest ancestor with a vertical
-  // overflow it can scroll. Controls that drag for themselves (sliders, scroll bars, inputs,
-  // selects) are never scrolled by it.
-  Rml::Element* scrollableAt(float x, float y) {
-    Rml::Element* element = context->GetElementAtPoint(Rml::Vector2f{x, y});
-    for (; element != nullptr; element = element->GetParentNode()) {
-      const Rml::String& tag = element->GetTagName();
-      if (tag.starts_with("scrollbar") || tag.starts_with("slider") || tag == "input" ||
-          tag == "select" || tag == "textarea" || tag.starts_with("selectbox")) {
-        return nullptr;
-      }
-      const auto overflow = element->GetComputedValues().overflow_y();
-      if ((overflow == Rml::Style::Overflow::Auto || overflow == Rml::Style::Overflow::Scroll) &&
-          element->GetScrollHeight() > element->GetClientHeight()) {
-        return element;
-      }
-    }
-    return nullptr;
-  }
-
-  // Moves the content by `amount` pixels (positive = further down the list); false when it was
-  // already at its end.
-  static bool scrollBy(Rml::Element& element, float amount) {
-    const float most = std::max(0.0F, element.GetScrollHeight() - element.GetClientHeight());
-    const float before = element.GetScrollTop();
-    const float after = std::clamp(before + amount, 0.0F, most);
-    element.SetScrollTop(after);
-    return after != before;
-  }
-
-  void stopFling() {
-    flingSpeed = 0.0F;
-    flingTarget = {};
-  }
-
-  void beginDrag() {
-    stopFling();
-    drag = {};
-    Rml::Element* target = scrollableAt(pointerX, pointerY);
-    if (target != nullptr) {
-      drag.down = true;
-      drag.startX = pointerX;
-      drag.startY = pointerY;
-      drag.lastY = pointerY;
-      drag.lastMove = std::chrono::steady_clock::now();
-      drag.target = target->GetObserverPtr();
-    }
-  }
-
-  // A pointer move with the left button down; true when it is the drag's, which RmlUi must not see.
-  bool dragMoved(float x, float y) {
-    Rml::Element* target = drag.target.get();
-    if (target == nullptr) {
-      drag = {};
-      return false;
-    }
-    if (!drag.scrolling) {
-      const float up = std::abs(y - drag.startY);
-      if (up < DragThresholdDp * context->GetDensityIndependentPixelRatio() ||
-          up < std::abs(x - drag.startX)) {
-        return false;
-      }
-      drag.scrolling = true;
-      // The finger left the entry it pressed: no click when it lets go.
-      context->ProcessMouseLeave();
-      pointerEntry = {};
-    }
-    const auto now = std::chrono::steady_clock::now();
-    const float delta = y - drag.lastY;
-    const float seconds = std::chrono::duration<float>(now - drag.lastMove).count();
-    scrollBy(*target, -delta);
-    if (seconds > 0.0F) {
-      drag.speed = 0.5F * drag.speed + 0.5F * (delta / seconds);
-    }
-    drag.lastY = y;
-    drag.lastMove = now;
-    return true;
-  }
-
-  void endDrag() {
-    if (drag.scrolling && drag.target) {
-      // A finger that rested before it lifted leaves the list where it is.
-      const float resting =
-          std::chrono::duration<float>(std::chrono::steady_clock::now() - drag.lastMove).count();
-      if (resting < 0.08F && std::abs(drag.speed) >= FlingMinSpeed) {
-        flingSpeed = std::clamp(drag.speed, -FlingMaxSpeed, FlingMaxSpeed);
-        flingTarget = drag.target;
-      }
-    }
-    drag = {};
-  }
-
-  void tickFling(double seconds) {
-    Rml::Element* target = flingTarget.get();
-    if (target == nullptr || flingSpeed == 0.0F) {
-      stopFling();
-      return;
-    }
-    const auto step = static_cast<float>(seconds);
-    const bool moved = scrollBy(*target, -flingSpeed * step);
-    flingSpeed *= std::exp(-FlingDecay * step);
-    if (!moved || std::abs(flingSpeed) < FlingMinSpeed * 0.1F) {
-      stopFling();
-    }
-  }
   // The entry under the pointer at its last move: the focus follows the pointer only onto another
   // entry.
   Rml::ObserverPtr<Rml::Element> pointerEntry;
@@ -1091,7 +964,13 @@ struct Ui::Impl {
   bool pointerMoved(const platform::MouseMoved& moved) {
     pointerX = moved.x;
     pointerY = moved.y;
-    if (drag.down && dragMoved(moved.x, moved.y)) {
+    const input::touch::DragStep step = touchScroll.move(moved.x, moved.y);
+    if (step == input::touch::DragStep::Started) {
+      // The finger left the entry it pressed: no click when it lets go.
+      context->ProcessMouseLeave();
+      pointerEntry = {};
+    }
+    if (step != input::touch::DragStep::None) {
       return true;
     }
     context->ProcessMouseMove(static_cast<int>(moved.x), static_cast<int>(moved.y), 0);
@@ -1119,8 +998,7 @@ struct Ui::Impl {
       }
     }
     capturedButtons.fill(false);
-    drag = {};
-    stopFling();
+    touchScroll.cancel();
     pointerKnown = false;
   }
 
@@ -1136,9 +1014,9 @@ struct Ui::Impl {
       const auto slot = static_cast<std::size_t>(button->button);
       if (button->button == platform::MouseButton::Left) {
         if (button->down) {
-          beginDrag();
+          touchScroll.press(*context, pointerX, pointerY);
         } else {
-          endDrag();
+          touchScroll.release();
         }
       }
       if (!button->down) {
@@ -1167,7 +1045,7 @@ struct Ui::Impl {
       return capturedButtons.at(slot);
     }
     if (const auto* wheel = std::get_if<platform::MouseWheelMoved>(&event)) {
-      stopFling();
+      touchScroll.stopFling();
       // RmlUi scrolls down for positive values; the platform reports turning the wheel away as
       // positive.
       context->ProcessMouseWheel(Rml::Vector2f{wheel->x, -wheel->y}, 0);
@@ -1244,7 +1122,7 @@ struct Ui::Impl {
   void tick(const input::InputState& state, double seconds) {
     input = &state;
     capturedThisTick = false;
-    tickFling(seconds);
+    touchScroll.tick(seconds);
     if (state.lastDevice() != device || state.lastGamepadFamily() != family) {
       device = state.lastDevice();
       family = state.lastGamepadFamily();

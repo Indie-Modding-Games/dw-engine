@@ -4,8 +4,8 @@
 
 - Folder: `apps/game`; CMake targets: the `game` program (`apps` layer).
 - Depends on: `animation`, `assets`, `audio`, `battle`, `content`, `core`, `curling`, `debug`, `evolution`, `field`,
-  `fishing`, `gym`, `input`, `inventory`, `localization`, `partner`, `platform`, `render`, `rhi`, `ruleset`, `save`,
-  `scene`, `screens`, `script`, `session`, `signs`, `story`, `tournament`, `ui`, `video`, `weather`.
+  `fishing`, `gym`, `input`, `input_touch`, `inventory`, `localization`, `partner`, `platform`, `render`, `rhi`,
+  `ruleset`, `save`, `scene`, `screens`, `script`, `session`, `signs`, `story`, `tournament`, `ui`, `video`, `weather`.
 - Layout: `CMakeLists.txt` (the program and its dependencies), `src/` and `tests/`.
 - Documentation: [modules/apps/game](https://indie-modding-games.github.io/dw-engine/modules/apps/game).
 

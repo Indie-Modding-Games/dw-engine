@@ -18,6 +18,12 @@
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
+#include <dwe/input/touch/controls/fan_commands.hpp>
+#include <dwe/input/touch/controls/menu_action_buttons.hpp>
+#include <dwe/input/touch/controls/touch_controls.hpp>
+#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <dwe/input/touch/ds/ds_format.hpp>
+#include <dwe/input/touch/report_chord/report_chord.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/net/signal.hpp>
 #include <dwe/platform/locale.hpp>
@@ -64,6 +70,8 @@
 #include <variant>
 #include <vector>
 
+#include "android/device_sensors.hpp"
+#include "android/haptics.hpp"
 #include "android_bridge.hpp"
 #include "app_flow.hpp"
 #include "autotest.hpp"
@@ -94,7 +102,6 @@
 #include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"
 #include "display_settings.hpp"
-#include "ds_layout.hpp"
 #include "field_scene.hpp"
 #include "first_run_screen.hpp"
 #include "frame_stats.hpp"
@@ -124,7 +131,6 @@
 #include "player_commands.hpp"
 #include "player_registry.hpp"
 #include "remote_control.hpp"
-#include "report_chord.hpp"
 #include "save_figure.hpp"
 #include "save_indicator.hpp"
 #include "screenshot.hpp"
@@ -135,7 +141,8 @@
 #include "text_font_setting.hpp"
 #include "title_options.hpp"
 #include "title_screen.hpp"
-#include "touch_controls.hpp"
+#include "touch/finger_events.hpp"
+#include "touch/touch_controls_drawer.hpp"
 #include "ui_addon_setting.hpp"
 #include "ui_skin_setting.hpp"
 #include "user_settings.hpp"
@@ -144,6 +151,12 @@
 #include "walk_control.hpp"
 
 namespace dwe::app {
+
+using input::touch::DsLayout;
+using input::touch::ReportChord;
+using input::touch::TouchAction;
+using input::touch::TouchControls;
+
 namespace {
 
 // What the scenes play on the player and the partner, for the others' views; a battle draws its
@@ -917,16 +930,17 @@ int runGame(const Options& requested) {
     return EXIT_FAILURE;
   }
   // A phone's or tablet's own buttons, drawn over the UI and read as a gamepad
-  // (touch_controls.hpp); only on Android, and hidden while a real gamepad is connected.
-  TouchControls touchControls;
-  std::optional<TouchControlsDrawer> touchDrawer;
+  // (docs/modules/engine/input_touch.md); only on Android, and hidden while a real gamepad is
+  // connected.
+  TouchControls touchControls{android::hapticTick};
+  std::optional<touch::TouchControlsDrawer> touchDrawer;
   // The DS format's panel ground and hinge, drawn under the UI (the menus open on the panel).
-  std::optional<TouchControlsDrawer> dsFrameDrawer;
+  std::optional<touch::TouchControlsDrawer> dsFrameDrawer;
   bool dsWasActive = false;
   std::optional<double> batteryCheckedAt;
   // A menu is open in the DS panel but the stick still walks the partner (the last frame's value).
   bool panelWalks = false;
-  int lastShakes = deviceShakeCount();
+  int lastShakes = android::deviceShakeCount();
   // Where the pointer (a finger too) last was, in window pixels.
   glm::vec2 lastPointer{0.0F};
   // The DigiBuddy home is up in the panel.
@@ -943,9 +957,9 @@ int runGame(const Options& requested) {
   touchControls.setScale(static_cast<float>(touchScalePercent(userSettings.touchScale)) / 100.0F);
   touchControls.setOpacityScale(static_cast<float>(touchOpacityPercent(userSettings.touchOpacity)) /
                                 100.0F);
-  if (auto made = TouchControlsDrawer::create(**renderer, touchControls)) {
+  if (auto made = touch::TouchControlsDrawer::create(**renderer, touchControls)) {
     touchDrawer.emplace(std::move(*made));
-    if (auto frame = TouchControlsDrawer::create(**renderer, touchControls)) {
+    if (auto frame = touch::TouchControlsDrawer::create(**renderer, touchControls)) {
       dsFrameDrawer.emplace(std::move(*frame));
       dsFrameDrawer->setFrameOnly(true);
     }
@@ -1657,7 +1671,7 @@ int runGame(const Options& requested) {
   // Whether the player asked for a bug report this frame (report_bug).
   bool reportAsked = false;
   // Select and Start held together ask for it on a gamepad or the touch controls
-  // (report_chord.hpp).
+  // (docs/modules/engine/input_touch.md, «The bug report gesture»).
   ReportChord reportChord;
 
   FrameStats frameStats;
@@ -2063,9 +2077,9 @@ int runGame(const Options& requested) {
     // The DS format: a foldable half open shows the game in the upper half and the panel and
     // buttons in the lower.
     const platform::PixelSize windowPixels = window->pixelSize();
-    const float fold = foldAngle();
+    const float fold = android::foldAngle();
     // Shaking the phone charges the finisher as mashing L1/R1 does (BattleChargeCommand).
-    if (const int shakes = deviceShakeCount(); shakes != lastShakes) {
+    if (const int shakes = android::deviceShakeCount(); shakes != lastShakes) {
       const int fresh = std::clamp(shakes - lastShakes, 0, 4);
       lastShakes = shakes;
       if (PlaySession* play = flow.playing(); play != nullptr && play->battleScreen().active()) {
@@ -2075,8 +2089,9 @@ int runGame(const Options& requested) {
         }
       }
     }
-    const DsLayout ds = dsLayout(windowPixels.width, windowPixels.height,
-                                 dsTarget(windowPixels.width, windowPixels.height, fold));
+    const DsLayout ds = input::touch::dsLayout(
+        windowPixels.width, windowPixels.height,
+        input::touch::dsTarget(windowPixels.width, windowPixels.height, fold));
     if (ds.active != dsWasActive) {
       core::logInfo("DS format {} (fold {:.0f} degrees, window {}x{})", ds.active ? "on" : "off",
                     fold, windowPixels.width, windowPixels.height);
@@ -2092,7 +2107,7 @@ int runGame(const Options& requested) {
       if (const double seconds = platform->nowSeconds();
           !batteryCheckedAt || seconds - *batteryCheckedAt > 5.0) {
         batteryCheckedAt = seconds;
-        touchDrawer->setBattery(batteryState());
+        touchDrawer->setBattery(android::batteryState());
       }
       if (dsFrameDrawer) {
         dsFrameDrawer->setDsLayout(ds);
@@ -2111,7 +2126,9 @@ int runGame(const Options& requested) {
         (*debugUi)->handleRawEvent(raw);
       }
       if (touchDrawer && touchDrawer->visible()) {
-        touchControls.handle(raw, events);
+        if (const auto finger = touch::fingerEventOf(raw)) {
+          touchControls.handle(*finger, events);
+        }
         if (textInputWanted && raw.type == SDL_EVENT_FINGER_DOWN && raw.tfinger.y > 0.2F &&
             raw.tfinger.y < 0.4F) {
           reopenKeyboard = true;
@@ -2134,7 +2151,7 @@ int runGame(const Options& requested) {
       }
       // A real gamepad takes over: the buttons on the screen go away while one is connected.
       const bool realGamepad = std::ranges::any_of(
-          input.gamepads(), [](const auto& pad) { return pad.id != TouchControls::PadId; });
+          input.gamepads(), [](const auto& pad) { return pad.id != input::touch::TouchPadId; });
       if (realGamepad && touchDrawer->visible()) {
         std::vector<platform::Event> released;
         touchControls.releaseAll(released);
@@ -2183,7 +2200,7 @@ int runGame(const Options& requested) {
       // (docs/architecture/controls.md, «Touch buttons over a menu»).
       touchControls.setMenuOpen((*ui)->capturesInput());
       touchControls.setMenuActions(
-          TouchControls::buttonsOfActions(input.actionMap(), (*ui)->promptActions()));
+          input::touch::menuActionButtons(input.actionMap(), (*ui)->promptActions()));
       // The care buttons show in the field only, not over a menu or a screen that holds the player.
       // Nor during a training course: there the buttons are the pad's own, and Back ends the
       // session.
@@ -2196,10 +2213,11 @@ int runGame(const Options& requested) {
         if (PlaySession* play = flow.playing(); play != nullptr) {
           // The bag is the partner menu opened on its items page.
           ui::UiCommand command =
-              name == "bag" ? ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
-                                            .value = std::string{PartnerMenuShortcutPrefix} +
-                                                     std::string{PartnerMenuItemsPage}}
-              : name == "partner"
+              name == input::touch::BagCommand
+                  ? ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
+                                  .value = std::string{PartnerMenuShortcutPrefix} +
+                                           std::string{PartnerMenuItemsPage}}
+              : name == input::touch::PartnerCommand
                   ? ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
                                   .value = std::string{PartnerMenuShortcutPrefix} + "status"}
                   : ui::UiCommand{.name = std::move(name), .value = {}};
@@ -2237,11 +2255,11 @@ int runGame(const Options& requested) {
             minimap && lastPointer.x >= minimap->left && lastPointer.x <= minimap->right &&
             lastPointer.y >= minimap->top && lastPointer.y <= minimap->bottom) {
           input.handle(
-              platform::GamepadButtonChanged{.id = TouchControls::PadId,
+              platform::GamepadButtonChanged{.id = input::touch::TouchPadId,
                                              .button = platform::GamepadButton::LeftShoulder,
                                              .down = true});
           input.handle(
-              platform::GamepadButtonChanged{.id = TouchControls::PadId,
+              platform::GamepadButtonChanged{.id = input::touch::TouchPadId,
                                              .button = platform::GamepadButton::LeftShoulder,
                                              .down = false});
         }
@@ -2443,9 +2461,9 @@ int runGame(const Options& requested) {
       // first; with the menu open it switches it to the options page (or closes it when Select
       // opened it there); over another menu or where the menu is held it does nothing.
       // Select and Start together for a second are the bug report's gesture, not the options and
-      // the pause: each press waits a moment for the other (report_chord.hpp). Only on a gamepad or
+      // the pause: each press waits a moment for the other (ReportChord). Only on a gamepad or
       // the touch controls, in a game.
-      const ReportChord::Step chord =
+      const input::touch::ReportChordStep chord =
           reportChord.tick(!menuHeld && input.lastDevice() == input::DeviceKind::Gamepad,
                            input.wasPressed("settings"), input.wasPressed("pause"),
                            input.isDown("settings"), input.isDown("pause"), TickSeconds);
@@ -3271,9 +3289,10 @@ int runGame(const Options& requested) {
       if (command.name == "ds_select") {
         (*ui)->hide("ds_settings");
         input.handle(platform::GamepadButtonChanged{
-            .id = TouchControls::PadId, .button = platform::GamepadButton::Back, .down = true});
-        input.handle(platform::GamepadButtonChanged{
-            .id = TouchControls::PadId, .button = platform::GamepadButton::Back, .down = false});
+            .id = input::touch::TouchPadId, .button = platform::GamepadButton::Back, .down = true});
+        input.handle(platform::GamepadButtonChanged{.id = input::touch::TouchPadId,
+                                                    .button = platform::GamepadButton::Back,
+                                                    .down = false});
         continue;
       }
       // The DS panel's debug entry opens the developer menu, as its chord does (Ctrl+Shift+F9; a
