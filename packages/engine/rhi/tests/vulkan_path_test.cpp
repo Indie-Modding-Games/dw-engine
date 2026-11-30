@@ -3,6 +3,9 @@
 #include <doctest/doctest.h>
 #include <vulkan/vulkan.h>
 
+#include <array>
+#include <cstdint>
+
 using namespace dwe::rhi;
 
 namespace {
@@ -95,11 +98,74 @@ TEST_CASE("a failed device falls back from 1.4 to 1.3 to the compatible mode") {
   CHECK_FALSE(nextVulkanAttempt(Compatible, std::nullopt));
 }
 
-TEST_CASE("a format is copied on the host only with its feature, support and fast device access") {
-  CHECK(hostCopyFormatUsable(true, true, true));
-  CHECK_FALSE(hostCopyFormatUsable(false, true, true));
-  CHECK_FALSE(hostCopyFormatUsable(true, false, true));
-  CHECK_FALSE(hostCopyFormatUsable(true, true, false));
+TEST_CASE("a format is copied on the host only with its feature, support, fast device access and "
+          "video memory") {
+  constexpr HostCopyFormatSupport Usable{.hostTransferFeature = true,
+                                         .imageFormatSupported = true,
+                                         .optimalDeviceAccess = true,
+                                         .keepsDeviceMemory = true};
+  CHECK(hostCopyFormatUsable(Usable));
+  HostCopyFormatSupport missing = Usable;
+  missing.hostTransferFeature = false;
+  CHECK_FALSE(hostCopyFormatUsable(missing));
+  missing = Usable;
+  missing.imageFormatSupported = false;
+  CHECK_FALSE(hostCopyFormatUsable(missing));
+  missing = Usable;
+  missing.optimalDeviceAccess = false;
+  CHECK_FALSE(hostCopyFormatUsable(missing));
+  missing = Usable;
+  missing.keepsDeviceMemory = false;
+  CHECK_FALSE(hostCopyFormatUsable(missing));
+}
+
+TEST_CASE("host transfer images must still fit in the heaps of video memory the image could use") {
+  constexpr VkMemoryPropertyFlags DeviceLocal = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+  constexpr VkMemoryPropertyFlags HostVisible =
+      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+  constexpr std::uint32_t VideoHeap = 0;
+  constexpr std::uint32_t SystemHeap = 1;
+  constexpr std::uint32_t BarHeap = 2;
+
+  SUBCASE("a discrete GPU without resizable BAR keeps them in system memory or the small window") {
+    // As an NVIDIA driver reports it: host transfer images only in types 3, 4 and 5.
+    const std::array<VkMemoryType, 6> types{
+        {{.propertyFlags = 0, .heapIndex = SystemHeap},
+         {.propertyFlags = DeviceLocal, .heapIndex = VideoHeap},
+         {.propertyFlags = DeviceLocal, .heapIndex = VideoHeap},
+         {.propertyFlags = HostVisible, .heapIndex = SystemHeap},
+         {.propertyFlags = HostVisible | VK_MEMORY_PROPERTY_HOST_CACHED_BIT,
+          .heapIndex = SystemHeap},
+         {.propertyFlags = DeviceLocal | HostVisible, .heapIndex = BarHeap}}};
+    CHECK_FALSE(hostCopyKeepsDeviceMemory(types, 0b000011U, 0b111000U));
+    CHECK(hostCopyKeepsDeviceMemory(types, 0b000011U, 0b000011U));
+    CHECK(hostCopyKeepsDeviceMemory(types, 0b000011U, 0b000010U));
+  }
+  SUBCASE("resizable BAR puts host visible video memory in the same heap") {
+    const std::array<VkMemoryType, 3> types{
+        {{.propertyFlags = DeviceLocal, .heapIndex = VideoHeap},
+         {.propertyFlags = HostVisible, .heapIndex = SystemHeap},
+         {.propertyFlags = DeviceLocal | HostVisible, .heapIndex = VideoHeap}}};
+    CHECK(hostCopyKeepsDeviceMemory(types, 0b001U, 0b100U));
+    CHECK_FALSE(hostCopyKeepsDeviceMemory(types, 0b001U, 0b010U));
+  }
+  SUBCASE("a software or unified-memory device has one heap for everything") {
+    const std::array<VkMemoryType, 1> types{
+        {{.propertyFlags = DeviceLocal | HostVisible, .heapIndex = VideoHeap}}};
+    CHECK(hostCopyKeepsDeviceMemory(types, 0b1U, 0b1U));
+  }
+  SUBCASE("no memory type at all for host transfer images") {
+    const std::array<VkMemoryType, 2> types{
+        {{.propertyFlags = DeviceLocal, .heapIndex = VideoHeap},
+         {.propertyFlags = HostVisible, .heapIndex = SystemHeap}}};
+    CHECK_FALSE(hostCopyKeepsDeviceMemory(types, 0b01U, 0U));
+    CHECK_FALSE(hostCopyKeepsDeviceMemory(types, 0b10U, 0U));
+  }
+  SUBCASE("bits past the device's memory types are ignored") {
+    const std::array<VkMemoryType, 1> types{
+        {{.propertyFlags = DeviceLocal, .heapIndex = VideoHeap}}};
+    CHECK_FALSE(hostCopyKeepsDeviceMemory(types, 0b01U, 0b10U));
+  }
 }
 
 TEST_CASE("each path has a name for the log") {

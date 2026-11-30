@@ -129,9 +129,12 @@ public:
   // it is destroyed.
   void savePipelineCache();
   // The Vulkan 1.4 host copy entry points, when images of this format and usage can be written
-  // from the CPU without a staging buffer.
+  // from the CPU without a staging buffer. Decided once per format and usage.
   [[nodiscard]] std::optional<HostImageCopy> hostImageCopy(VkFormat format,
                                                            VkImageUsageFlags usage) const;
+  // An image of this format and usage could not be made for host copies: later ones of the same
+  // kind take the staging upload.
+  void refuseHostImageCopy(VkFormat format, VkImageUsageFlags usage) const;
 
   // Whether the validation layer is on: requested in DeviceDesc and installed.
   [[nodiscard]] bool validationEnabled() const;
