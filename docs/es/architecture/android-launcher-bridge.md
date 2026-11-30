@@ -201,7 +201,7 @@ sobrescribe `files/packs` con los suyos. Los registros, por el mismo puente: el 
 - Instalar o actualizar el APK del juego desde el launcher (no hay segundo APK).
 - `scripts/package_android.sh`, `android/AndroidManifest.xml`, `android/res`: sustituidos por `scripts/stage_android_game.sh` y el
   proyecto Gradle del launcher. `scripts/android.sh` mantiene sus comandos (`doctor`, `build`, `package`, `install`, `run`, `log`,
-  `all`); `launcher-build`, `launcher` y `launcher-run` quedan como alias de `package`, `all` y `run`.
+  `all`); los alias de la época de las dos apps y el `--release` que no hacía nada ya no existen.
 - `minSdk` es ahora 33 (el del juego), en lugar de 24.
 - El `FileProvider` del launcher (`res/xml/file_paths.xml`, plantilla de Tauri) ya no expone `external-path "."` ni
   `cache-path "."` (todo el almacenamiento externo y toda la caché); nada llama a `getUriForFile`, así que solo lista

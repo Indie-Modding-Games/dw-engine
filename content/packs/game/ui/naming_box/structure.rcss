@@ -46,9 +46,7 @@ body .letter.hidden, body .cell.hidden, body .grid-row.hidden { display: none; }
 body .page-arrow { pointer-events: auto; }
 #page-name { margin: 0 6dp; }
 
-/* The naming box for a finger (logic.lua: touch_layout): no letters' grid, the device's own keyboard writes the name.
-   The name's box and the two buttons sit under the Select and Start pills (124dp) and over the keyboard (it starts about 260dp down), where nothing covers them; Back and OK are 48dp
-   tall and take the touch (the rest of the box does not). Whatever the skin: the ids' two selectors beat its places. */
+/* Touch layout (docs/architecture/controls.md): between the Select/Start pills and the device's keyboard. */
 body #panel.touch {
 	top: 124dp;
 	left: 50%;

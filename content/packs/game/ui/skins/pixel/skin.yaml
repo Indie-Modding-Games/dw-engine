@@ -97,7 +97,7 @@ screens:
     styles: [pause_box/style]
   pause_menu:
     styles: [panel/style, pause_menu/style]
-  # The DS panel's home (Android): the pause menu's styles give its entries this skin's icons (.menu-item, .menu-digimon...).
+  # The DS panel's home takes this skin's menu icons.
   digibuddy:
     styles: [panel/style, pause_menu/style]
   save_indicator:

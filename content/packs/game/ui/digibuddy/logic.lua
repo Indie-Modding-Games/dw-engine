@@ -1,10 +1,11 @@
--- The DS panel's home shows the year and the day (what the pause menu's header says), so the Menu
--- entry is not needed here.
+local date_format = "%s %d   %s %d"
+local date_settings = { ["hud.clock.year"] = true, ["hud.clock.day"] = true }
+
 local function refresh(document)
   local now = clock.now()
   document:get("date"):set_text(
     string.format(
-      "%s %d   %s %d",
+      date_format,
       t("pause_menu.year_label"),
       now.year,
       t("pause_menu.day_label"),
@@ -18,7 +19,7 @@ function on_show(document)
 end
 
 function on_setting(document, name)
-  if name == "hud.clock.year" or name == "hud.clock.day" then
+  if date_settings[name] then
     refresh(document)
   end
 end

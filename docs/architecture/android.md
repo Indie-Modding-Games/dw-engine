@@ -85,6 +85,71 @@ The game is an activity of this same app, so it reads `files/content` directly. 
 A game shipped as another package could use the same action without `setPackage`, but it could not read the
 launcher's private storage: it would need a `FileProvider` grant for `content`. One APK avoids that.
 
+## The game's activity (`android/src`)
+
+`DweActivity` is SDL's activity told which library holds the game (`dwe-game`; SDL is linked into it statically, as on
+the other platforms) and that its entry point is the game's own `main` (SDL looks for `SDL_main` by default). It is a
+thin façade: each job lives in a class of its own in the same package.
+
+| Class | Job |
+|---|---|
+| `DweActivity` | Lifecycle, SDL hooks and the methods the game calls over JNI |
+| `PackInstaller` | Copies the APK's `assets/packs` into `files/packs/` |
+| `GameLock` | Writes and removes `files/game.running` |
+| `OrientationPolicy` | Picks the orientation SDL is allowed to ask for |
+| `SensorSubscription` | Base of the two sensor listeners: registers on resume, unregisters on pause |
+| `HingeSensor` | The fold angle of a foldable |
+| `ShakeDetector` | Counts shakes of the phone |
+| `BatteryStatus` | The battery level for the game's corner icon |
+| `WindowSettings` | Full screen and the preferred refresh rate |
+| `Streams` | The one copy loop (synced to disk) and small text files |
+| `DweConstants` | Values shared with the launcher and the game: the log tag, `game.running`, `packs` |
+| `RestartActivity` | Goes back to the launcher after the game ends |
+
+The game calls these by name and JNI signature (`apps/game/src/android_bridge.cpp`, `ds_layout.cpp`,
+`touch_controls.cpp`), so renaming one breaks the game silently:
+
+| Method | Signature | Answer |
+|---|---|---|
+| `tick` | `()V` | A short haptic tick when a touch button is pressed |
+| `foldAngle` | `()F` | Degrees, 180 flat and 0 shut; -1 without a hinge sensor |
+| `shakeCount` | `()I` | Shakes since the app started |
+| `batteryState` | `()I` | Charge in percent, plus 1000 while charging; -1 when unknown |
+| `setPreferredRefreshRate` | `(Ljava/lang/String;)Ljava/lang/String;` | `""` when asked, else the problem |
+| `restartToLauncher` | `()Ljava/lang/String;` | `""` when started, else the problem |
+
+- **Packs.** The game reads files, so before SDL starts the packs are copied to `files/packs/`, where
+  `content::teamPacksCandidates` looks. The copy is skipped while `files/packs/.installed` holds the APK's
+  `lastUpdateTime`, which every install or update changes. Packs an older APK carried and this one does not are
+  removed. Each pack is written to `<name>.partial`, synced and renamed, so a stopped copy or a power cut never leaves
+  half a pack under a valid stamp. If the copy fails the game starts anyway and its first-run screen says what is
+  missing; the cause is in logcat.
+- **Lock.** `files/game.running` holds the game process's pid while it runs. It is taken before the packs are
+  rewritten, so the launcher (another process of the app) never replaces content or packs under a running game;
+  `android_content.rs` checks that the pid is still the app's `:game` process, so a lock left by a killed process does
+  not count.
+- **Process end.** When the activity finishes, its process is killed: a cached process would start the next game with
+  the engine's statics of this one.
+- **Volume.** The volume keys move the media volume, not the ringer's.
+- **Orientation.** A phone, or a foldable's cover screen, plays sideways only (either way, never upright); a tablet or
+  an unfolded foldable turns freely. The rule reads the whole display (shortest side under 600 dp is small), not the
+  window: a letterboxed window on a foldable's inner screen would otherwise lock itself to landscape. SDL asks for its
+  own orientations on every surface change, so the rule replaces whatever it asks for, and a configuration change
+  (folding or unfolding) applies it again.
+- **Hinge.** The fold angle lets the game tell the DS posture (half open, game above, panel below). It is an
+  on-change sensor: after a pause the previous angle stays until the hinge moves.
+- **Shake.** Shaking charges the battle finisher (the L1/R1 mashing). A low-pass filter removes gravity from the
+  accelerometer; a jolt past 7 m/s² counts, at most once every 120 ms.
+- **Battery.** Read from the sticky `ACTION_BATTERY_CHANGED` broadcast, so no receiver is registered.
+- **Full screen.** The system bars are hidden whenever the window gains focus (a swipe from the edge shows them for a
+  moment); the game draws under a camera cutout (the theme's `layoutInDisplayCutoutMode`).
+- **Refresh rate.** 60 or 120 Hz, or 0 to let the system choose again. It is a preference: a screen without that rate
+  keeps its own.
+- **Back to the launcher.** `RestartActivity` runs in its own process (`:restart`) with a transparent theme. The game
+  saves, starts it with its pid and ends; it polls `/proc/<pid>` every 100 ms and stops the game after 4 s if its audio
+  or network threads hold it, then brings the app's launch activity to the front with `REORDER_TO_FRONT` (not
+  `CLEAR_TASK`: the launcher's process and page stay as the player left them) and kills its own process.
+
 ## What is desktop-only
 
 | PC feature | On Android |
@@ -118,6 +183,39 @@ library, the cooked packs and the phone's `dwx`, staged by `scripts/stage_androi
    (`tauri android build --debug`) with `libdwx.so` in `jniLibs`, signed with the debug key and without the Rust debug info. One APK per ABI
    (`arm64-v8a`, `x86_64`) makes the `dwe-android-launcher` artifact.
 
+### The developer build (`scripts/android.sh`)
+
+`scripts/android.sh` is the entry point (commands `doctor`, `build`, `package`, `install`, `run`, `log`, `all`, the
+default; `--help` lists the options). Its parts live in `scripts/android/`, one file per job:
+
+| File | Job |
+|---|---|
+| `lib.sh` | Constants (package, activity, preset, ABI, paths) and tool discovery: SDK, NDK, `llvm-strip`, host `dwx`, Tauri CLI, the newest APK, the build lock |
+| `doctor.sh` | The tool check: a table of label, probe, need and hint rows read by one loop |
+| `build.sh` | `cmake --build` of `game` and `dwx_cli` |
+| `package.sh` | Stages fonts, the phone's `dwx` and the game, runs `tauri android build` and checks the APK |
+| `device.sh` | Picks the phone, installs, runs and reads its log |
+| `build_dwx.sh` | CI's `dwx` build in the development image |
+
+`scripts/stage_android_game.sh` sources `lib.sh` too. What the scripts guard against:
+
+- cmake wants the NDK in the system's form (`C:\...` on Windows), the packager in the shell's (`/c/...`); Git Bash's
+  path rewriting (`MSYS_NO_PATHCONV`) is turned off so real Windows paths reach the SDK tools.
+- A build that fails quietly would leave the old APK: every step fails loudly, and the APK must be newer than the
+  engine's library, its Java, the staged packs and the launcher's sources.
+- Two builds at once break each other: `build/android.lock` lets one run.
+- It installs only this app's package, over itself (`adb install -r`): never a clear or an uninstall. The older
+  packages of this work (`com.indiemoddinggames.dwe`, `org.indie_modding_games.dwe_launcher`) are not touched.
+- Without a listed device it looks up wireless debugging over mDNS, whose port changes.
+- The Tauri CLI is `cargo tauri`, `tauri` on the `PATH`, `DWE_TAURI_CLI=<path>` or `~/.dwe-tools/tauri-cli`
+  (`npm install @tauri-apps/cli@2`); Gradle's Rust task runs `tauri` by name, so a CLI found by path is put on the
+  `PATH`. Cargo needs the `aarch64-linux-android` target.
+- Environment: `ANDROID_HOME` / `ANDROID_SDK_ROOT` (or Android Studio's folder), `DWE_ANDROID_NDK` /
+  `ANDROID_NDK_HOME` (else the SDK's newest NDK), `VCPKG_ROOT`, `ANDROID_SERIAL`, `DWE_DWX`.
+- The launcher runs its own `dwx`: the phone's build, stripped, goes into `jniLibs` as `libdwx.so` (an app may only
+  run programs from its library folder) and its extractor version into `assets/EXTRACTOR_VERSION`. The launcher's
+  fonts are copied from the game pack. None of it is versioned (`gen/android/app/.gitignore`).
+
 ## The NDK and C++26
 
 `dwx` is C++26 built with Clang and libc++ 22 on PC ([ADR 0002](../adr/0002-cpp26.md)). The NDK ships its own Clang
@@ -127,6 +225,23 @@ macOS), Android 13 (API 33) as the minimum of the app (the game's) and 16 KB ali
 order: a small shim in `core`, as the engine has for floating-point `std::from_chars` on older Apple libc++
 (`core/number_text.hpp`); a newer NDK; or our own Clang and libc++ built for Android against the NDK's sysroot, as
 `scripts/package/macos_cross_libs.sh` does for Intel Macs.
+
+The CMake side lives in `tooling/cmake/toolchains/android-ndk-libcxx.cmake`, shared by the engine's presets and the
+`arm64-android-libcxx` triplet:
+
+- `tooling/cmake/find_android_ndk.cmake` finds the NDK: `DWE_ANDROID_NDK`, then `ANDROID_NDK_HOME`, then the newest
+  NDK of the SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or Android Studio's folder on Windows). It stops with a clear
+  message before CMake's or vcpkg's compiler detection fails with an unrelated one, and exports `ANDROID_NDK_HOME`,
+  which vcpkg's own Android toolchain reads.
+- For a vcpkg port the toolchain does what vcpkg's `scripts/toolchains/android.cmake` does, because vcpkg does not pass
+  `VCPKG_ROOT` to the process that builds a port. The ABI comes from the triplet and the API level from its
+  `VCPKG_CMAKE_SYSTEM_VERSION`. The ports' assembly (aom's NEON code) is built with the NDK's Clang, since the NDK has
+  no plain `as`; the NDK's own `lib` folder is ignored by `find_library`; and the triplet's flags reach the
+  try-compile projects.
+- The engine's own build has no triplet: the toolchain sets `arm64-v8a` and API 33 (the engine calls Vulkan 1.3
+  functions directly, which the NDK's `libvulkan.so` exports from that level on).
+- The arm64 triplet adds `-ffile-prefix-map` to keep the build machine's folder out of the programs, except when that
+  folder has a space: the flag reaches the compiler unquoted and would split.
 
 ## Versions and devices
 

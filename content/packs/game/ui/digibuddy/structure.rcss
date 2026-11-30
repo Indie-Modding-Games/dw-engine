@@ -1,6 +1,3 @@
-/* The DS format's panel home, shown in the lower screen when no menu is open: a 3 x 3 grid of the entries. Everything
-   is a share of the panel (percent) or dp, so it follows any window; a cell is never under 48dp. The stick and the contextual button live in the band the game leaves under this document. */
-
 body {
 	width: 100%;
 	height: 100%;
@@ -81,26 +78,15 @@ body {
 	text-align: center;
 }
 
-.tag {
-	font-size: 22dp;
-	font-weight: normal;
-}
-
-.icon-partner { decorator: image(/ui/touch/icon_partner.png contain center center); }
-.icon-bag { decorator: image(/ui/touch/icon_items.png contain center center); }
-.icon-map { decorator: image(/ui/touch/icon_map.png contain center center); }
-.icon-praise { decorator: image(/ui/touch/icon_praise.png contain center center); }
-.icon-scold { decorator: image(/ui/touch/icon_scold.png contain center center); }
-.icon-sleep { decorator: image(/ui/touch/icon_sleep.png contain center center); }
-.icon-menu { decorator: image(/ui/touch/icon_player.png contain center center); }
-
-.icon-city { decorator: image(/ui/touch/icon_map.png contain center center); }
-.icon-evolution { decorator: image(/ui/touch/icon_partner.png contain center center); }
-.icon-settings { decorator: image(/ui/touch/icon_player.png contain center center); }
-.icon-debug { decorator: image(/ui/touch/icon_accept.png contain center center); }
-
-.icon-select { decorator: image(/ui/touch/icon_back.png contain center center); }
-.icon-back { decorator: image(/ui/touch/icon_back.png contain center center); }
+.touch-icon-accept { decorator: image(/ui/touch/icon_accept.png contain center center); }
+.touch-icon-back { decorator: image(/ui/touch/icon_back.png contain center center); }
+.touch-icon-items { decorator: image(/ui/touch/icon_items.png contain center center); }
+.touch-icon-map { decorator: image(/ui/touch/icon_map.png contain center center); }
+.touch-icon-partner { decorator: image(/ui/touch/icon_partner.png contain center center); }
+.touch-icon-player { decorator: image(/ui/touch/icon_player.png contain center center); }
+.touch-icon-praise { decorator: image(/ui/touch/icon_praise.png contain center center); }
+.touch-icon-scold { decorator: image(/ui/touch/icon_scold.png contain center center); }
+.touch-icon-sleep { decorator: image(/ui/touch/icon_sleep.png contain center center); }
 
 #date {
 	width: 100%;

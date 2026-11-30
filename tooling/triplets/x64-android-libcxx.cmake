@@ -1,5 +1,4 @@
-# Android (x86_64) with the NDK's Clang and libc++, for dwx in the Android launcher (docs/architecture/android.md): static
-# libraries with libc++ linked into the program, release only.
+# x86_64 Android (the emulator) with the NDK's Clang and libc++ (docs/architecture/android.md).
 set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE static)
 set(VCPKG_LIBRARY_LINKAGE static)

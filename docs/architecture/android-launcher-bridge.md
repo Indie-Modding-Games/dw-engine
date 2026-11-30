@@ -196,7 +196,7 @@ a new APK overwrites `files/packs` with its own. Logs, on the same bridge: the l
 - Installing or updating the game's APK from the launcher (there is no second APK).
 - `scripts/package_android.sh`, `android/AndroidManifest.xml`, `android/res`: replaced by `scripts/stage_android_game.sh` and the
   launcher's Gradle project. `scripts/android.sh` keeps its commands (`doctor`, `build`, `package`, `install`, `run`, `log`,
-  `all`); `launcher-build`, `launcher` and `launcher-run` stay as aliases of `package`, `all` and `run`.
+  `all`); the aliases of the two-app days and the no-op `--release` are gone.
 - `minSdk` is 33 now (the game's), instead of 24.
 - The launcher's `FileProvider` (`res/xml/file_paths.xml`, Tauri's template) no longer exposes `external-path "."` and
   `cache-path "."` (the whole external storage and the whole cache); nothing calls `getUriForFile`, so it only lists

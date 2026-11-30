@@ -214,6 +214,22 @@ below stay in the window. Tests: `screen_fit_tests.cpp` (status page) and `in_ga
 text check (`overflowingTexts`) does not count the boxes of rows that the list has scrolled out of its
 box: they are not drawn.
 
+A document links `common/screen_fit.lua` and calls `screen_fit.apply(document, box, scale)` each time it writes the
+box's transform and from its `on_tick` (the window and the scale can change while the box is up; `scale` is the box's
+own, an opening box's growth). A page whose boxes sit beside its main box calls
+`screen_fit.apply_around(document, element, left, top, width, height)`: that rectangle in dp decides the fit and the
+transform goes on the element that holds them all, round the rectangle's centre. `screen_fit.clear(element)` takes a
+fit off. The transform scales round the box's centre and moves the centre just enough to clear the margins; it is
+written only when it changes.
+
+In the DS format's lower screen (`data-panel`, `screen_fit.in_panel`) a document is drawn as large as the screen holds
+(up to 8×), not only shrunk to fit, and grows to cover at least the panel home's grid (`ui/digibuddy`): half the
+window's width and nine tenths of its height, so it follows any screen. The panel home and its settings page
+(`ui/ds_settings`) are a grid of touch cells whose pictures are one class per file of `ui/touch`
+(`touch-icon-<name>`, in `digibuddy/structure.rcss`); a skin's `skin.yaml` gives the home its pause-menu style, so
+the entries that also carry a `menu-*` class wear that skin's icons. `common/touch_input.lua` says whether the touch
+controls are the device in use (`touch_input.active()`) and names the layout class (`touch`) the menus put on.
+
 ## Minimap
 
 `MinimapGrid` is the map's grid with three cell classes: blocked (transparent), walkable and exit.
