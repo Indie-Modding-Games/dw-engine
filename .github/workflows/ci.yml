@@ -8,7 +8,14 @@ name: CI
 #
 # A pull request that only touches documentation builds nothing: the workflow still runs (a
 # required check that never reports would hold the pull request forever), and the jobs with
-# nothing to check are skipped, which counts as passed.
+# nothing to check are skipped, which counts as passed. The linux and windows jobs build and test
+# only the packages the change reaches (scripts/packages.py affected); all of them when a global
+# input, this workflow or its scripts changed, with the full-ci label and when run by hand.
+# release.yml's pr-caches job runs every test on main after the merge.
+#
+# The compiler caches: main's, saved by release.yml, plus the entries the pull request compiled
+# itself in its earlier runs (.github/actions/pr-ccache), so a new push compiles only what it
+# changed. cleanup.yml deletes a pull request's caches when it closes.
 #
 # The package jobs build the release's game packages, unsigned, from the pull request's head, so
 # the merge only has to sign and publish them (release.yml finds them by the code's tree). They
@@ -44,6 +51,7 @@ jobs:
       mapper: ${{ steps.changes.outputs.mapper }}
       release: ${{ steps.changes.outputs.release }}
       base: ${{ steps.changes.outputs.base }}
+      filters: ${{ steps.changes.outputs.filters }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +63,7 @@ jobs:
         id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
         run: |
           if [[ -n "$BASE" ]] && base="$(git merge-base "$BASE" HEAD)"; then
             files="$(git diff-tree -r --name-only "$base" HEAD)"
@@ -79,29 +88,49 @@ jobs:
           # nothing, so it needs no packages.
           not_released='^(docs/|docs-site/|\.github/|scripts/ci/|apps/versus-signal/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
+          # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
+          # tests everything. This workflow and the scripts it runs are checked in full.
+          filters=""
+          full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|scripts/dev\.sh|scripts/packages\.py|scripts/ci/)'
+          if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
+            selected="$(python3 scripts/packages.py affected --kinds --base "$base" \
+              | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
+            every="$(python3 scripts/packages.py list | awk -F'\t' '$3 == "cmake" { print $1 }' | sort)"
+            if [[ -n "$(comm -13 <(echo "$selected") <(echo "$every") | sed '/^$/d')" ]]; then
+              filters="$(sed '/^$/d; s/^/--filter /' <<<"${selected:-repo}" | tr '\n' ' ')"
+            fi
+          fi
           echo "code=$code launcher=$launcher mapper=$mapper release=$release base=$base"
+          echo "packages: ${filters:-all}"
           {
             echo "code=$code"
             echo "launcher=$launcher"
             echo "mapper=$mapper"
             echo "release=$release"
             echo "base=$base"
+            echo "filters=$filters"
           } >> "$GITHUB_OUTPUT"
 
-  # Required. The format and the lint of the changed files, then the engine, the game and the
-  # tools built for Linux (debug, warnings as errors) and every test; the tests that need the
-  # player's disc or extracted content skip.
+  # Required. The format and the lint of the changed files, then the packages the change reaches
+  # built for Linux (debug, warnings as errors) and their tests; the tests that need the player's
+  # disc or extracted content skip.
   linux:
     name: linux
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+      # Deleting the pull request's older compiler cache entries (.github/actions/pr-ccache).
+      actions: write
     env:
       PRESET: ci
       GH_TOKEN: ${{ github.token }}
       BASE: ${{ needs.changes.outputs.base }}
-      DWE_CCACHE_SIZE: 2G
+      FILTERS: ${{ needs.changes.outputs.filters }}
+      DWE_CCACHE_SIZE: 4G
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
       - name: Cache folders
@@ -135,6 +164,14 @@ jobs:
           key: ccache-ci-linux-${{ github.sha }}
           restore-keys: ccache-ci-linux-
 
+      - name: Restore the pull request's compiler cache
+        id: pr-ccache
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: restore
+          name: ci-linux
+
       - name: Format of the changed files
         if: env.BASE != ''
         run: scripts/dev.sh format --since "$BASE"
@@ -164,11 +201,31 @@ jobs:
       - name: Build
         id: build
         if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
-        run: scripts/dev.sh build
+        run: |
+          read -ra filters <<<"$FILTERS"
+          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
+          scripts/dev.sh build "${filters[@]}"
+
+      - name: Compiler cache statistics
+        if: always() && steps.build.outcome != 'skipped'
+        run: scripts/dev.sh shell -c 'ccache --show-stats' || true
+
+      # Before the tests, and even when the build failed or the run was cancelled: whatever was
+      # compiled is kept for the next push.
+      - name: Save the pull request's compiler cache
+        if: always() && steps.pr-ccache.outcome == 'success' && steps.build.outcome != 'skipped'
+        continue-on-error: true
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: save
+          name: ci-linux
 
       - name: Test
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: scripts/dev.sh test -j "$(nproc)"
+        run: |
+          read -ra filters <<<"$FILTERS"
+          [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
+          scripts/dev.sh test "${filters[@]}" -j "$(nproc)"
 
   # Required. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
@@ -179,10 +236,15 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     env:
       PRESET: windows-cross
       GH_TOKEN: ${{ github.token }}
-      DWE_CCACHE_SIZE: 2G
+      FILTERS: ${{ needs.changes.outputs.filters }}
+      DWE_CCACHE_SIZE: 4G
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
       - name: Cache folders
@@ -222,18 +284,43 @@ jobs:
           key: ccache-ci-windows-${{ github.sha }}
           restore-keys: ccache-ci-windows-
 
+      - name: Restore the pull request's compiler cache
+        id: pr-ccache
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: restore
+          name: ci-windows
+
       - name: Configure
         run: scripts/dev.sh configure
 
       - name: Build
-        run: scripts/dev.sh build
+        id: build
+        run: |
+          read -ra filters <<<"$FILTERS"
+          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
+          scripts/dev.sh build "${filters[@]}"
+
+      - name: Compiler cache statistics
+        if: always() && steps.build.outcome != 'skipped'
+        run: scripts/dev.sh shell -c 'ccache --show-stats' || true
+
+      - name: Save the pull request's compiler cache
+        if: always() && steps.pr-ccache.outcome == 'success' && steps.build.outcome != 'skipped'
+        continue-on-error: true
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: save
+          name: ci-windows
 
   # Not required. The release's game package of each computer, built by the same steps as
   # release.yml's game job (.github/actions/game-package) from the pull request's head commit,
   # not GitHub's temporary merge commit: when the pull request is up to date with main, its
   # squash merge has this tree, and release.yml publishes these files instead of building them
   # again. Unsigned: only release.yml's publish job holds the key. A fork's pull request skips
-  # them (its merge builds the packages on main), and the caches are only read here.
+  # them (its merge builds the packages on main). main's caches are only read here; the pull
+  # request keeps the compiler cache entries it adds (.github/actions/pr-ccache).
   package:
     name: package (${{ matrix.platform }})
     needs: changes
@@ -252,6 +339,10 @@ jobs:
           - { platform: darwin-x86_64, runner: macos-15, arch: x64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -278,6 +369,13 @@ jobs:
           path: ${{ runner.temp }}/ccache
           key: ccache-release-${{ matrix.platform }}-${{ github.run_id }}
           restore-keys: ccache-release-${{ matrix.platform }}-
+
+      - name: Restore the pull request's compiler cache
+        id: pr-ccache
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: restore
+          name: release-${{ matrix.platform }}
 
       - name: Game package
         id: package
@@ -306,6 +404,14 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then ccache --show-stats || true
           else scripts/dev.sh shell -c 'ccache --show-stats' || true; fi
+
+      - name: Save the pull request's compiler cache
+        if: always() && steps.pr-ccache.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/pr-ccache
+        with:
+          mode: save
+          name: release-${{ matrix.platform }}
 
       # Named by the tree, which is how release.yml looks for it (scripts/ci/packages.py find).
       # The last step: a package job that uploaded has succeeded.

@@ -18,12 +18,16 @@
 
   | Check | What it looks at | Time with caches |
   |---|---|---|
-  | `linux` | format and lint of the files the pull request changes, build (debug, warnings as errors) and all tests | ~8–10 min |
+  | `linux` | format and lint of the files the pull request changes, build (debug, warnings as errors) and tests of the packages it reaches | ~8–10 min |
   | `windows` | the same build for Windows (cross-compiled with clang-cl), tests built but not run | ~5–7 min |
   | `launcher-version` | if the launcher changed since the newest published release, its version goes up ([The launcher version](modules/apps/launcher.md#publishing-a-release)) | seconds |
 
   A pull request that only touches documentation builds nothing: `linux` and `windows` show as skipped, which counts
-  as passed. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests.
+  as passed. `linux` and `windows` build and test only the packages the pull request changes and the ones that depend
+  on them (`scripts/dev.sh affected`); everything when it touches a global input (the build, the toolchain, `content/`,
+  `tests/`), `ci.yml` or its scripts, or carries the `full-ci` label. `main` runs every test after each merge
+  (`release.yml`, `pr-caches (ci)`). Each run keeps the compiler cache entries it compiled, so the next push of the
+  same pull request compiles only what changed since; they are deleted when the pull request closes. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests.
   If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages for the
   four computers (they are not required); the merge publishes those same files in 2–4 min instead of building them
   again. For that, the pull request has to be **up to date with `main`** (`main` requires it) and it is best to merge

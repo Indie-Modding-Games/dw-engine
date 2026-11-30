@@ -1,0 +1,27 @@
+name: Cleanup
+
+# A closed pull request's caches (ci.yml's compiler cache entries, .github/actions/pr-ccache) are
+# deleted, so they never take the repository's cache space from main's. pull_request_target, so a
+# fork's pull request is cleaned too: the job checks out nothing and runs no code of the pull
+# request.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  caches:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: refs/pull/${{ github.event.pull_request.number }}/merge
+    steps:
+      - name: Delete the pull request's caches
+        run: |
+          gh cache list -R "$GITHUB_REPOSITORY" --ref "$REF" --limit 100 --json id,key \
+            --jq '.[] | "\(.id) \(.key)"' | while read -r id key; do
+            echo "Deleting $key"
+            gh cache delete "$id" -R "$GITHUB_REPOSITORY" || true
+          done
