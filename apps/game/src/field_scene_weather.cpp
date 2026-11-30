@@ -131,11 +131,12 @@ void FieldScene::updateWeather(double frameSeconds, bool paused) {
   if (!paused) {
     weatherSeconds_ += frameSeconds;
   }
+  weatherShown_ = weatherOverMap(weatherBlend_.look(), mistShown_.has_value());
   const game::weather::SeasonLook& season = seasonBlend_.look();
-  mapRenderer_->setGrade(mapGradeOf(season.grade, std::clamp(weatherBlend_.look().fog, 0.0F, 1.0F),
-                                    daylightOf(time_)));
+  mapRenderer_->setGrade(
+      mapGradeOf(season.grade, std::clamp(weatherShown_.fog, 0.0F, 1.0F), daylightOf(time_)));
   const bool drawn = mapRenderer_->hasMap() && !mapLayerHidden_ && !stage_.sceneryHidden &&
-                     !stage_.camera && (!weatherBlend_.look().clear() || !season.neutral());
+                     !stage_.camera && (!weatherShown_.clear() || !season.neutral());
   if (!drawn) {
     weatherDrawer_->clear();
     return;
@@ -150,8 +151,8 @@ void FieldScene::updateWeather(double frameSeconds, bool paused) {
                            .daylight = daylightOf(time_),
                            .dust = weatherArea_ != nullptr &&
                                    weatherArea_->wind == game::weather::WindDebris::Dust};
-  std::vector<WeatherQuad> quads = weatherQuads(weatherBlend_.look(), frame);
-  std::vector<WeatherQuad> falling = seasonQuads(season, weatherBlend_.look(), frame);
+  std::vector<WeatherQuad> quads = weatherQuads(weatherShown_, frame);
+  std::vector<WeatherQuad> falling = seasonQuads(season, weatherShown_, frame);
   quads.insert(quads.end(), falling.begin(), falling.end());
   weatherDrawer_->set(std::move(quads), inside.origin, inside.size);
 }
