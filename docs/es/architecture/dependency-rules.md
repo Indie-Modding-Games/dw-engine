@@ -37,7 +37,7 @@ La carpeta de un módulo también limita lo que puede usar ([estructura del repo
 |---|---|
 | `core` | La librería estándar y dependencias de terceros básicas |
 | `platform`, `rhi`, `net` | `core` |
-| `render`, `audio`, `input`, `assets`, `localization`, `animation`, `scene`, `signs`, `video` | Capas base, `core` y otros sistemas, sin ciclos (`animation`, `audio`, `render`, `localization`, `signs` y `video` usan `assets`) |
+| `render`, `audio`, `input`, `input_keyboard_mouse`, `input_gamepad`, `assets`, `localization`, `animation`, `scene`, `signs`, `video` | Capas base, `core` y otros sistemas, sin ciclos (`animation`, `audio`, `render`, `localization`, `signs` y `video` usan `assets`; `input` usa sus paquetes de dispositivo, que solo usan `platform` y `core`) |
 | `script`, `ui`, `debug`, `ruleset` | Sistemas, base y `core` |
 | `packages/game/*` | Servicios, sistemas, `net` y `core`; **no** `rhi` ni `platform` |
 | `packages/session` | `packages/game/*`, servicios, sistemas, `net` y `core`; **no** `rhi`, `platform` ni `render` (corre sin ventana en `dwe-sim` y en los tests) |

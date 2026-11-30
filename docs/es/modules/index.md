@@ -17,6 +17,8 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [render](engine/render.md) | El render del juego encima de `rhi` |
 | [audio](engine/audio.md) | La salida de sonido, el mezclador, las voces y los volúmenes |
 | [input](engine/input.md) | Entrada por acciones, nunca por teclas o botones |
+| [input_keyboard_mouse](engine/input_keyboard_mouse.md) | Teclado y ratón: teclas y botones pulsados, el puntero |
+| [input_gamepad](engine/input_gamepad.md) | Mandos: mandos conectados, lo que tienen pulsado, la tabla de familias |
 | [assets](engine/assets.md) | Contenido por paquetes, ids estables y tablas compuestas |
 | [animation](engine/animation.md) | Muestreo y mezcla de las animaciones de los modelos |
 | [scene](engine/scene.md) | Entidades y componentes con EnTT |

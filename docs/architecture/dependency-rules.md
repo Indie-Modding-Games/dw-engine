@@ -37,7 +37,7 @@ A module's folder also limits what it can use ([repository layout](repository-la
 |---|---|
 | `core` | The standard library and basic third-party dependencies |
 | `platform`, `rhi`, `net` | `core` |
-| `render`, `audio`, `input`, `assets`, `localization`, `animation`, `scene`, `signs`, `video` | Base layers, `core` and other systems, without cycles (`animation`, `audio`, `render`, `localization`, `signs` and `video` use `assets`) |
+| `render`, `audio`, `input`, `input_keyboard_mouse`, `input_gamepad`, `assets`, `localization`, `animation`, `scene`, `signs`, `video` | Base layers, `core` and other systems, without cycles (`animation`, `audio`, `render`, `localization`, `signs` and `video` use `assets`; `input` uses its device packages, which use only `platform` and `core`) |
 | `script`, `ui`, `debug`, `ruleset` | Systems, base and `core` |
 | `packages/game/*` | Services, systems, `net` and `core`; **not** `rhi` or `platform` |
 | `packages/session` | `packages/game/*`, services, systems, `net` and `core`; **not** `rhi`, `platform` or `render` (it runs without a window in `dwe-sim` and in tests) |

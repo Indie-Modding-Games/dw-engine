@@ -38,7 +38,7 @@ the prompt says "Ctrl", not "Left Ctrl", which also fits in the narrow prompt ro
 
 ## Current action map
 
-Single source: `packages/engine/input/src/action_map.cpp:defaultActionMap`. The first binding of an action is the
+Single source: `packages/engine/input/src/default_action_map.cpp:defaultActionMap`. The first binding of an action is the
 one the prompts show.
 
 | Action | Keyboard | Mouse | Gamepad | Use |
@@ -68,7 +68,33 @@ one the prompts show.
 
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). The glyph the player sees (X/Cross, ○/Circle, □/Square,
-△/Triangle, A/B/X/Y, etc.) is decided by the family detected in `packages/engine/ui/src/prompts.cpp`.
+△/Triangle, A/B/X/Y, etc.) is decided by the family's row in the gamepad family table ([below](#input-packages)),
+which `packages/engine/ui/src/prompts.cpp` reads.
+
+## Input packages
+
+Each kind of device is its own package under `packages/engine/`, and `input` puts them together:
+
+| Package | Handles | Owns |
+|---|---|---|
+| [`input`](../modules/engine/input.md) | Actions | `ActionMap`, `defaultActionMap`, the action ids (`dwe/input/action_ids.hpp`), the key codes, `InputState` |
+| [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Keyboard and mouse | Keys and mouse buttons held, the pointer's place and whether the player moved it |
+| [`input_gamepad`](../modules/engine/input_gamepad.md) | Gamepads | Connected pads, their buttons and axes, the deadzone, a lost pad, and the gamepad family table |
+| `input_touch` | Touch screens | The touch controls, which play as a virtual gamepad of the touch family |
+
+The platform's events reach `InputState::handle`, which visits the event (`std::visit` over `platform::Event`) and
+hands it to the package that owns that device: keys, mouse buttons, the pointer and the wheel to
+`input_keyboard_mouse`, gamepad events to `input_gamepad`, and losing the focus to both. The device package keeps what is
+held and says what the event did (a real pointer move, a known pad, a stick half that went past the middle); `InputState`
+turns that into the actions pressed this tick and the device used last, which picks the prompts. Each device package also
+owns its binding types (`KeyBinding`, `MouseBinding`, `GamepadButtonBinding`, `GamepadAxisBinding`) and reads their
+value; `ActionMap` only lists them per action.
+
+Everything the engine knows about a gamepad family (its id in the labels and the scripts, its label in the debug
+UI, how it marks its face buttons, what it prints on its buttons, how its stick clicks read, whether it is in use as
+soon as it connects) is one row of `input::gamepad::FamilyTable` ([input_gamepad, «The family table»](../modules/engine/input_gamepad.md#the-family-table));
+the prompts, the glyphs, the debug UI, the scripts and `InputState` read it. The USB ids a virtual gamepad borrows stay
+in `platform`, which attaches it and sits below the input packages.
 
 ## How each action is delivered to the game
 

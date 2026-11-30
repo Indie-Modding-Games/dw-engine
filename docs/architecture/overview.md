@@ -76,7 +76,7 @@ flowchart TB
 |---|---|---|
 | core | `core` | Types, math, log, memory, errors (`std::expected`) |
 | base | `platform`, `rhi` | Window, input, files, threads and time (SDL3); GPU device, memory, pipelines and synchronization (Vulkan) |
-| systems | `render`, `audio`, `video`, `input`, `assets`, `localization`, `signs`, `animation`, `scene` | Render graph, materials, skinning and backgrounds; mixing and synthesis; movies (reading and color); actions, contexts and profiles for keyboard, mouse and gamepads; virtual file system, packages and hot reload; the player's texts in their language; the translated signs on the maps; model clips; ECS world (EnTT) |
+| systems | `render`, `audio`, `video`, `input`, `input_keyboard_mouse`, `input_gamepad`, `assets`, `localization`, `signs`, `animation`, `scene` | Render graph, materials, skinning and backgrounds; mixing and synthesis; movies (reading and color); actions, contexts and profiles for keyboard, mouse and gamepads; keyboard and mouse state; gamepad state and families; virtual file system, packages and hot reload; the player's texts in their language; the translated signs on the maps; model clips; ECS world (EnTT) |
 | services | `script`, `ui`, `debug`, `ruleset` | Lua VM, sandbox and bindings; menus, HUD and minimap; development tools (console, panels); the [ruleset](rulesets.md) format, its strategies and the game clock |
 | game | `packages/game/*` | The rules: care, life and evolution, battle, field, story, inventory, saving, fishing, weather, gym, tournaments and curling |
 | apps | `game`, `session`, `screens`, `content`, `dwx`, `sim` | The windowless game session, the screens' view models, package mounting and the entry points |
