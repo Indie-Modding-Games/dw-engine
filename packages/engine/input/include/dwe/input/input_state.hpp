@@ -1,10 +1,14 @@
 #pragma once
 
 #include <dwe/input/action_map.hpp>
+#include <dwe/input/connected_gamepad.hpp>
+#include <dwe/input/device_kind.hpp>
+#include <dwe/input/gamepad/gamepads.hpp>
+#include <dwe/input/gamepad/thresholds.hpp>
+#include <dwe/input/keyboard_mouse/keyboard_mouse.hpp>
+#include <dwe/input/vector2.hpp>
 #include <dwe/platform/events.hpp>
 
-#include <array>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -13,26 +17,12 @@
 
 namespace dwe::input {
 
-// The kind of device the player used last. It decides which button prompts the game shows.
-enum class DeviceKind : std::uint8_t { KeyboardMouse, Gamepad };
-
-struct ConnectedGamepad {
-  platform::GamepadId id;
-  platform::GamepadFamily family;
-  std::string name;
-};
-
-struct Vector2 {
-  float x;
-  float y;
-};
-
 // What the player is doing, in actions. It is fed with the platform's events and read by the game
 // once per logic tick. Every connected gamepad drives the same actions.
 class InputState {
 public:
   // deadzone is the part of each stick half, from the center, that is ignored.
-  explicit InputState(ActionMap map, float deadzone = 0.2F);
+  explicit InputState(ActionMap map, float deadzone = gamepad::DefaultDeadzone);
 
   void handle(const platform::Event& event);
 
@@ -62,7 +52,7 @@ public:
 
   // True during the tick in which the player moved the pointer: a report of where it already was
   // (a window that gains the focus reports it) does not count.
-  [[nodiscard]] bool pointerMoved() const { return pointerMoved_; }
+  [[nodiscard]] bool pointerMoved() const { return keyboardMouse_.pointerMoved(); }
 
   // Keeps where the pointer is from a move the input does not handle (one the UI keeps for
   // itself), so a click that follows lands where the pointer is. It is not a move of the player's.
@@ -74,53 +64,39 @@ public:
 
   [[nodiscard]] DeviceKind lastDevice() const { return lastDevice_; }
 
-  // The device is a touch screen (a phone, a tablet): the keys and the pointer the system reports
-  // from it never make the prompts the keyboard's; only a gamepad (the touch controls' virtual one,
-  // or a real one) sets them.
+  // On a touch screen the system's keys and pointer never switch the prompts to the keyboard.
   void setTouchScreen(bool on) { touchScreen_ = on; }
 
   // The family of the gamepad used last; meaningful when lastDevice() is Gamepad.
-  [[nodiscard]] platform::GamepadFamily lastGamepadFamily() const { return lastGamepadFamily_; }
+  [[nodiscard]] platform::GamepadFamily lastGamepadFamily() const { return gamepads_.lastFamily(); }
 
-  [[nodiscard]] const std::vector<ConnectedGamepad>& gamepads() const { return gamepads_; }
+  [[nodiscard]] const std::vector<ConnectedGamepad>& gamepads() const {
+    return gamepads_.connected();
+  }
 
   // True during the tick in which a gamepad was disconnected, so the game can pause.
-  [[nodiscard]] bool gamepadLost() const { return gamepadLost_; }
+  [[nodiscard]] bool gamepadLost() const { return gamepads_.lost(); }
 
   [[nodiscard]] ActionMap& actionMap() { return map_; }
   [[nodiscard]] const ActionMap& actionMap() const { return map_; }
 
 private:
-  struct GamepadState {
-    platform::GamepadId id{};
-    std::array<bool, platform::GamepadButtonCount> buttons{};
-    std::array<float, platform::GamepadAxisCount> axes{};
-  };
+  class EventVisitor;
 
   [[nodiscard]] float bindingValue(const Binding& binding) const;
   void notePressed(const Binding& changed, bool byMouse);
-  GamepadState* findGamepad(platform::GamepadId id);
   void useGamepad(platform::GamepadId id);
   void useKeyboardMouse();
 
   ActionMap map_;
-  float deadzone_;
-
-  std::unordered_set<platform::KeyCode> keysDown_;
-  std::array<bool, platform::MouseButtonCount> mouseButtons_{};
-  std::vector<GamepadState> gamepadStates_;
-  std::vector<ConnectedGamepad> gamepads_;
+  keyboard_mouse::KeyboardMouse keyboardMouse_;
+  gamepad::Gamepads gamepads_;
 
   std::unordered_set<std::string> pressedThisTick_;
   // The actions of pressedThisTick_ that a mouse button pressed, and those a key or a gamepad did.
   std::unordered_set<std::string> clickedThisTick_;
   std::unordered_set<std::string> keyOrPadThisTick_;
-  bool pointerMoved_ = false;
   DeviceKind lastDevice_ = DeviceKind::KeyboardMouse;
-  // Where the pointer was last reported, to tell a real move from a report of where it already was.
-  std::optional<platform::MouseMoved> lastPointer_;
-  platform::GamepadFamily lastGamepadFamily_ = platform::GamepadFamily::Generic;
-  bool gamepadLost_ = false;
   bool touchScreen_ = false;
 };
 

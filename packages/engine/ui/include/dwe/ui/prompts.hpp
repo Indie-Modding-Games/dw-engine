@@ -2,6 +2,7 @@
 
 #include <dwe/core/error.hpp>
 #include <dwe/input/action_map.hpp>
+#include <dwe/input/gamepad/face_style.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/platform/events.hpp>
@@ -43,8 +44,8 @@ namespace dwe::ui {
 [[nodiscard]] std::string keyControl(platform::KeyCode key);
 [[nodiscard]] std::string gamepadButtonControl(platform::GamepadButton button);
 
-// The name of a family of gamepads in the labels and in the scripts: "xbox", "playstation",
-// "nintendo", "steam", "generic".
+// The id of a family of gamepads in the labels and in the scripts
+// (input::gamepad::FamilyTable).
 [[nodiscard]] std::string_view gamepadFamilyName(platform::GamepadFamily family);
 
 // --- Glyphs: a prompt drawn as the control itself (docs/architecture/ui.md, «Button glyphs»).
@@ -54,11 +55,7 @@ namespace dwe::ui {
 // device in use triggers the action.
 enum class GlyphKind : std::uint8_t { None, Key, Mouse, Face, Button, Stick };
 
-// How a family of gamepads marks its four face buttons: letters (each family its own, read from
-// the labels: some put A at the bottom, others on the right), four shapes (cross, circle, square
-// and triangle: the original's pad), or nothing but their position for a gamepad the game does not
-// know.
-enum class FaceStyle : std::uint8_t { Letters, Shapes, Positions };
+using FaceStyle = input::gamepad::FaceStyle;
 
 [[nodiscard]] FaceStyle faceStyleOf(platform::GamepadFamily family);
 

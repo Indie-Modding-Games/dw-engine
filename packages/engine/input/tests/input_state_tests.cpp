@@ -66,27 +66,6 @@ TEST_CASE("only a real pointer move switches back to the keyboard and mouse") {
   CHECK(input.lastDevice() == DeviceKind::KeyboardMouse);
 }
 
-TEST_CASE("events of an unknown gamepad are ignored") {
-  InputState input{defaultActionMap()};
-  input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::South, .down = true});
-  CHECK_FALSE(input.isDown("confirm"));
-}
-
-TEST_CASE("the stick deadzone is ignored and the rest is rescaled") {
-  InputState input = withGamepad();
-  input.handle(GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.1F});
-  CHECK(input.value("move_right") == doctest::Approx(0.0F));
-  input.handle(GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.6F});
-  CHECK(input.value("move_right") == doctest::Approx(0.5F));
-  CHECK(input.value("move_left") == doctest::Approx(0.0F));
-}
-
-TEST_CASE("pushing a stick past the middle is a press") {
-  InputState input = withGamepad();
-  input.handle(GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftY, .value = -0.9F});
-  CHECK(input.wasPressed("move_up"));
-}
-
 TEST_CASE("a diagonal direction never exceeds length 1") {
   InputState input{defaultActionMap()};
   input.handle(KeyChanged{.key = keys::D, .down = true, .repeat = false});
@@ -94,17 +73,6 @@ TEST_CASE("a diagonal direction never exceeds length 1") {
   const Vector2 move = input.vector("move_left", "move_right", "move_up", "move_down");
   CHECK(move.x == doctest::Approx(0.7071F).epsilon(0.001));
   CHECK(move.y == doctest::Approx(0.7071F).epsilon(0.001));
-}
-
-TEST_CASE("disconnecting a gamepad is reported for one tick and releases its controls") {
-  InputState input = withGamepad();
-  input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::South, .down = true});
-  input.handle(GamepadDisconnected{Pad});
-  CHECK(input.gamepadLost());
-  CHECK_FALSE(input.isDown("confirm"));
-  CHECK(input.gamepads().empty());
-  input.endTick();
-  CHECK_FALSE(input.gamepadLost());
 }
 
 TEST_CASE("an action can be rebound") {
@@ -115,17 +83,6 @@ TEST_CASE("an action can be rebound") {
   CHECK_FALSE(input.isDown("confirm"));
   input.handle(KeyChanged{.key = keys::E, .down = true, .repeat = false});
   CHECK(input.isDown("confirm"));
-}
-
-TEST_CASE("a stick is pressed exactly when it starts to count as down") {
-  InputState input = withGamepad();
-  // 0.55 is past the middle of the raw range but, after the deadzone, still short of it.
-  input.handle(GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.55F});
-  CHECK_FALSE(input.isDown("move_right"));
-  CHECK_FALSE(input.wasPressed("move_right"));
-  input.handle(GamepadAxisMoved{.id = Pad, .axis = GamepadAxis::LeftX, .value = 0.7F});
-  CHECK(input.isDown("move_right"));
-  CHECK(input.wasPressed("move_right"));
 }
 
 TEST_CASE("losing focus releases everything that was held") {
@@ -172,21 +129,9 @@ TEST_CASE("a click tells itself apart from a key's or a gamepad's press of the s
   CHECK_FALSE(input.wasClicked("confirm"));
 }
 
-TEST_CASE("the pointer's place is kept, and only a real move counts as moved for the tick") {
+TEST_CASE("the touch controls are the device in use as soon as they connect") {
   InputState input{defaultActionMap()};
-  CHECK_FALSE(input.pointer().has_value());
-  input.handle(MouseMoved{.x = 100.0F, .y = 50.0F});
-  REQUIRE(input.pointer().has_value());
-  CHECK(input.pointer()->x == 100.0F);
-  CHECK_FALSE(input.pointerMoved()); // the first report is where it was
-  input.endTick();
-  input.handle(MouseMoved{.x = 140.0F, .y = 50.0F});
-  CHECK(input.pointerMoved());
-  input.endTick();
-  CHECK_FALSE(input.pointerMoved());
-  // A move the UI kept for itself still places the pointer, without counting as the player's.
-  input.notePointer(MouseMoved{.x = 300.0F, .y = 200.0F});
-  CHECK(input.pointer()->x == 300.0F);
-  CHECK(input.pointer()->y == 200.0F);
-  CHECK_FALSE(input.pointerMoved());
+  input.handle(GamepadConnected{.id = Pad, .family = GamepadFamily::Touch, .name = "Touch"});
+  CHECK(input.lastDevice() == DeviceKind::Gamepad);
+  CHECK(input.lastGamepadFamily() == GamepadFamily::Touch);
 }

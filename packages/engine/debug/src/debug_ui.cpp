@@ -1,6 +1,7 @@
 #include <dwe/core/log.hpp>
 #include <dwe/debug/debug_ui.hpp>
 #include <dwe/debug/messages.hpp>
+#include <dwe/input/gamepad/families.hpp>
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
@@ -52,24 +53,6 @@ ImVec4 colorOf(core::LogLevel level) {
     break;
   }
   return {0.9F, 0.9F, 0.9F, 1.0F};
-}
-
-const char* familyLabel(platform::GamepadFamily family) {
-  switch (family) {
-  case platform::GamepadFamily::Xbox:
-    return "Xbox";
-  case platform::GamepadFamily::PlayStation:
-    return "PlayStation";
-  case platform::GamepadFamily::Nintendo:
-    return "Nintendo";
-  case platform::GamepadFamily::Steam:
-    return "Steam";
-  case platform::GamepadFamily::Touch:
-    return "Touch";
-  case platform::GamepadFamily::Generic:
-    break;
-  }
-  return "Generic";
 }
 
 void checkVulkan(VkResult result) {
@@ -301,10 +284,11 @@ void DebugUi::Impl::drawInput(const input::InputState& input) {
   ImGui::SetNextWindowPos({10, 110}, ImGuiCond_FirstUseEver);
   ImGui::Begin("Input", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
   const bool gamepad = input.lastDevice() == input::DeviceKind::Gamepad;
-  ImGui::TextUnformatted(std::format("last device: {}", gamepad
-                                                            ? familyLabel(input.lastGamepadFamily())
-                                                            : "keyboard and mouse")
-                             .c_str());
+  ImGui::TextUnformatted(
+      std::format("last device: {}",
+                  gamepad ? input::gamepad::familyInfo(input.lastGamepadFamily()).label
+                          : "keyboard and mouse")
+          .c_str());
   ImGui::Separator();
   if (input.gamepads().empty()) {
     ImGui::BeginDisabled();
@@ -313,7 +297,8 @@ void DebugUi::Impl::drawInput(const input::InputState& input) {
   }
   for (const input::ConnectedGamepad& pad : input.gamepads()) {
     ImGui::Bullet();
-    ImGui::TextUnformatted(std::format("{} ({})", pad.name, familyLabel(pad.family)).c_str());
+    ImGui::TextUnformatted(
+        std::format("{} ({})", pad.name, input::gamepad::familyInfo(pad.family).label).c_str());
   }
   ImGui::Separator();
   for (const auto& entry : input.actionMap().entries()) {

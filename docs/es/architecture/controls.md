@@ -38,7 +38,7 @@ el aviso dice «Ctrl», no «Ctrl izq.», que además cabe en las filas de aviso
 
 ## Mapa actual de acciones
 
-Fuente única: `packages/engine/input/src/action_map.cpp:defaultActionMap`. La primera vinculación de una acción es la
+Fuente única: `packages/engine/input/src/default_action_map.cpp:defaultActionMap`. La primera vinculación de una acción es la
 que muestran los avisos.
 
 | Acción | Teclado | Ratón | Mando | Uso |
@@ -68,7 +68,33 @@ que muestran los avisos.
 
 Los botones del mando se identifican por posición (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). El glifo que ve el jugador (X/Cross, ○/Circle, □/Square,
-△/Triangle, A/B/X/Y, etc.) lo decide la familia detectada en `packages/engine/ui/src/prompts.cpp`.
+△/Triangle, A/B/X/Y, etc.) lo decide la fila de la familia en la tabla de familias de mando ([abajo](#paquetes-de-entrada)),
+que lee `packages/engine/ui/src/prompts.cpp`.
+
+## Paquetes de entrada
+
+Cada tipo de dispositivo es su propio paquete en `packages/engine/`, e `input` los junta:
+
+| Paquete | Atiende | Contiene |
+|---|---|---|
+| [`input`](../modules/engine/input.md) | Acciones | `ActionMap`, `defaultActionMap`, los ids de acción (`dwe/input/action_ids.hpp`), los códigos de tecla, `InputState` |
+| [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Teclado y ratón | Teclas y botones del ratón pulsados, dónde está el puntero y si el jugador lo movió |
+| [`input_gamepad`](../modules/engine/input_gamepad.md) | Mandos | Mandos conectados, sus botones y ejes, la zona muerta, un mando perdido, y la tabla de familias de mando |
+| `input_touch` | Pantallas táctiles | Los controles táctiles, que juegan como un mando virtual de la familia táctil |
+
+Los eventos de la plataforma llegan a `InputState::handle`, que visita el evento (`std::visit` sobre `platform::Event`) y
+lo pasa al paquete dueño de ese dispositivo: teclas, botones del ratón, el puntero y la rueda a `input_keyboard_mouse`,
+los eventos de mando a `input_gamepad`, y la pérdida del foco a los dos. El paquete del dispositivo guarda lo pulsado y
+dice qué hizo el evento (un movimiento real del puntero, un mando conocido, una mitad de stick que pasó del medio);
+`InputState` lo convierte en las acciones pulsadas en el tick y en el último dispositivo usado, que elige los avisos.
+Cada paquete de dispositivo también es dueño de sus tipos de vinculación (`KeyBinding`, `MouseBinding`,
+`GamepadButtonBinding`, `GamepadAxisBinding`) y lee su valor; `ActionMap` solo los lista por acción.
+
+Todo lo que el motor sabe de una familia de mandos (su id en las etiquetas y los scripts, su nombre en la UI de
+depuración, cómo marca sus botones frontales, qué imprime en sus botones, cómo se leen sus clics de stick, si está en
+uso nada más conectarse) es una fila de `input::gamepad::FamilyTable` ([input_gamepad, «La tabla de familias»](../modules/engine/input_gamepad.md#la-tabla-de-familias));
+los avisos, los glifos, la UI de depuración, los scripts e `InputState` la leen. Los ids USB que toma prestados un mando virtual se quedan en `platform`, que lo conecta y está por
+debajo de los paquetes de entrada.
 
 ## Cómo se entrega cada acción al juego
 
