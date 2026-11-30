@@ -583,7 +583,7 @@ std::vector<std::string> promptClasses(const PromptGlyph& glyph) {
     classes.push_back(std::format("family-{}", faceStyleName(glyph.face)));
     classes.push_back(std::format("face-{}", glyph.position));
     if (glyph.touch) {
-      classes.push_back("family-touch");
+      classes.emplace_back("family-touch");
     }
     if (!glyph.shape.empty()) {
       classes.push_back(std::format("shape-{}", glyph.shape));
