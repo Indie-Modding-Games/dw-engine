@@ -730,10 +730,12 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 The launcher is one program for every platform. The official features (updates, update channel, check now, rolling back, logs,
 disc, add-ons, language, computer requirements, bug reports) exist everywhere and each platform does them in its own way; only
 what exists solely for a computer is absent on Android. Where the ways differ there is **one table**,
-`capabilities_for(platform)` in `src-tauri/src/capabilities.rs` (tested for Windows, Linux, macOS and Android), which `status`
+`capabilities_for(platform)` in `src-tauri/src/capabilities/` (tested for Windows, Linux, macOS and Android), which `status`
 sends as `status.capabilities`. The page asks `can(name)` (`ui/js/platform/capabilities.js`) instead of asking which platform it runs on;
 `isAndroid()` stays only for sections that exist only on a phone (Graphics quality, Automatic start, Bug reports, the first-run
 and About texts). Windows, Linux and macOS share one row: they differ in how a thing is done, not in whether it is offered.
+The table is picked by the first part of the platform key (`manifest::platform_key`: `windows-x86_64`, `linux-x86_64`,
+`darwin-aarch64`; a bare `macos` or `windows` works too): `android` gets the Android row, anything else is a computer.
 
 | Capability | Windows, Linux, macOS | Android | What the page does with it |
 |---|---|---|---|
@@ -855,9 +857,12 @@ label. Options weighed:
 | **An off-screen OpenGL ES context in the Kotlin plugin (`GamePlugin.kt`, `gpuInfo`) and `GL_RENDERER`** | **Chosen.** No new dependency, no permission, no game process, a few milliseconds; the driver reports the same name for GLES and Vulkan (on the Pixel Fold, `Mali-G710`). The 1×1 pbuffer context is made and dropped at once; the shared EGL display is not terminated (the WebView uses it). |
 
 `gpuInfo` also returns `GL_VENDOR`, the screen the window is on now (pixels, density, smallest width in dp, refresh rate) and
-whether the phone has a hinge sensor (`android.hardware.sensor.hinge_angle`, a foldable). `graphics_preset.rs` turns it into the
+whether the phone has a hinge sensor (`android.hardware.sensor.hinge_angle`, a foldable). `src-tauri/src/graphics_preset/` turns it into the
 **family** (`mali`, `adreno`, `other`, `unknown`), the model and the **screen kind**: `inner` (a foldable open, smallest width
-≥ 600 dp), `outer` (a foldable closed), `phone` and `tablet`. The Graphics row of Settings › General › Computer requirements
+≥ 600 dp, where Android starts calling a screen a tablet's), `outer` (a foldable closed), `phone` and `tablet`. The family comes
+from `GL_RENDERER` and `GL_VENDOR` together: `mali` or `immortalis` is `mali`, `adreno` or `qualcomm` is `adreno`, no name at all
+is `unknown`, anything else `other`. The model is `GL_RENDERER` without the `(TM)` some drivers add. For the Graphics row the
+family becomes the Vulkan vendor id (`0x13b5` ARM, `0x5143` Qualcomm, 0 otherwise), so the maker reads as on a computer. The Graphics row of Settings › General › Computer requirements
 shows `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` answers it in `graphics.gpu` and, more fully, in `phone`.
 
 **The preset.** The game has **no resolution or render-scale option**: what it reads in `settings.yaml` and the launcher can
@@ -874,8 +879,10 @@ set is its graphics options (`apps/game/src/graphics_options.hpp`), `hd_scenery`
 | `fps_limit` | 0 (none) | 60 | 30 |
 | `low_power` | off | off | on |
 
-*High* is the game's own defaults. The selection (`graphics_preset::choose`) is deliberately small, because the only evidence is
-one phone:
+*High* is the game's own defaults. The three option sets are constants (`graphics_preset/constants.rs`) and every key the
+launcher may write into the game's `settings.yaml` (these nine plus `launcher_auto_start` and `launcher_download_on_notice`)
+is named once in `game_settings::keys`. The selection (`graphics_preset::choose`, one match keyed by *verified GPU*, *GPU named*
+and *bigger screen than 2208×1840*) is deliberately small, because the only evidence is one phone:
 
 - **Evidence.** The game has been run and played on one GPU, the Mali-G710 of the Pixel Fold (Tensor G2), at its inner screen
   (2208×1840) with everything on, which is *High*. Nothing else was measured: no frame times, no other GPU.
@@ -884,18 +891,22 @@ one phone:
 - Any other GPU (another Mali, an Adreno, anything else, or none named) → *Balanced*, **provisional**; *Light* when the screen
   has more pixels than 2208×1840, since the sharpness options cost more the more pixels they cover. These are cautious guesses,
   not results, and the page says so ("Provisional: …") next to the choice. No performance is claimed for them.
+- The page words the reason it gets with the suggestion: `verified-gpu`, `verified-gpu-big-screen`, `untested-gpu`,
+  `untested-gpu-big-screen` or `unknown-gpu` (no GPU name, whatever the screen).
 
 **When it is written.** The launcher reads the phone when it opens (`check_system`) and again right before Play, and writes the
 preset into the game's `settings.yaml` (the data folder's, the game's own `files/`) only when `graphics_preset::needs_write`
 says so: the first run, another GPU or screen in "auto" (the fingerprint is family, model, Vulkan version, screen kind and size,
 whatever the orientation), or another choice of the player. Anything the player changes inside the game afterwards stays until
-one of those happens. The merge keeps every other line of the file (`merge_settings`); the first time, the file is copied to
-`settings.yaml.launcher-backup`. It is never written while the game runs (the game saves that file). The choice
-(`graphics_mode`: `auto`, `high`, `balanced`, `light`) and what was last written (`graphics_applied`) live in the launcher's
+one of those happens. The merge keeps every other line of the file (`game_settings::merge_settings`): the game's file is flat
+(`key: value`), so it is not parsed as YAML; a key counts only at the start of a line (an indented one belongs to another key), a
+key already there is replaced in place, the others are added at the end, and a file with CRLF line ends keeps them. Writing the
+same values twice changes nothing. The first time, the file is copied to `settings.yaml.launcher-backup`. It is never written while the game runs (the game saves that file). The choice
+(`graphics_mode`: `auto`, `high`, `balanced`, `light`, read with the same serde names the page sends) and what was last written (`graphics_applied`) live in the launcher's
 `settings.json`. Settings › General › Graphics quality changes the mode (`set_graphics_mode`); "Back to automatic" returns to
 the phone's choice and writes it at once.
 
-**Automatic start** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart/`; Settings › Updates ›
+**Automatic start** (`src-tauri/src/autostart/`, `commands::auto_start`, `ui/js/autostart/`; Settings › Updates ›
 "Automatic start", off until the player turns it on, as `UserSettings::launcherAutoStart` of the game's earlier launcher, which
 the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `launcher_download_on_notice`). When the app opens:
 
@@ -903,7 +914,9 @@ the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `laun
    running, no task is running, it has not already run in this process (once per opening of the app), and the page was **not**
    opened by the game handing the player back (`RestartActivity` brings the launcher forward with
    `FLAG_ACTIVITY_REORDER_TO_FRONT`, which `GamePlugin.openedByGame` reads): the player is never sent straight back into the game
-   they just left.
+   they just left. The checks are one ordered table and the first that applies is the reason the page shows, in this order:
+   off, already ran, returned from the game, game running, busy, no content (so with the switch off the page names the switch).
+   A run and a return from the game both count as having run (`Plan::marks_ran`): the launcher stays until the app opens again.
 2. A full-screen page shows the three steps (search, download, enter the game) and a **Cancel and open the launcher** button of
    48 px, focused, which also answers Esc and the controller's B.
    The screen stays up at least 2.5 s (`MIN_SCREEN`) before *Enter*, so a fast or failed search still leaves time to read it and to
@@ -916,6 +929,11 @@ the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `laun
    case today), a timeout or a failed download all end in entering the game with the packs it already has. Only Cancel stops it,
    and it leaves the player in the launcher; a download that was cancelled is stopped by its own cancel flag, never dropped in
    the middle of writing the game's packs.
+5. The steps are a small state machine (`autostart/machine.rs`): `Step::next(event)` gives the next step, or none to stop at the
+   launcher, plus a note for the log. *Search* goes to *Download* only for newer packs and to *Enter* for up to date, no answer
+   or a timeout; *Download* goes to *Enter* when done or failed and stops when cancelled; a Cancel at any step stops. The times
+   (`SEARCH_TIMEOUT` 10 s, `MIN_SCREEN` 2.5 s, and the 100 ms `CANCEL_POLL` at which a step that only reads checks for Cancel) are
+   in `autostart/constants.rs`.
 
 **Download when notified** (default on): when the launcher is open and `check_packs` finds newer packs, it downloads them by
 itself unless the game is running or a task is (`autostart::download_on_notice`); off, the news panel offers a Download
