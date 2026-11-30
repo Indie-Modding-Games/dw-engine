@@ -37,7 +37,9 @@ dwe_add_module(ui
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype ${LUA_LIBRARIES}
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.
-    TEST_LIBS lodepng KTX::ktx Freetype::Freetype)
+    TEST_LIBS lodepng KTX::ktx Freetype::Freetype
+    # Every screen in every skin and language takes minutes in a debug build: ctest runs them in parallel.
+    TEST_SHARDS 8)
 
 dwe_add_shaders(dwe_ui FILES shaders/rml.slang)
 

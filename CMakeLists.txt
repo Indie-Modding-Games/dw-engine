@@ -46,6 +46,18 @@ if(BUILD_TESTING)
             -P ${PROJECT_SOURCE_DIR}/tooling/cmake/expect_failure.cmake)
     add_test(NAME "filter guard: a catch-all entry may match no test case"
         COMMAND dwe_filter_guard_tests "--test-case=${guarded_case} in another name" --dwe-allow-no-match)
+    # The shards of tests/main.cpp: with more shards than cases some are empty, and the case still runs once.
+    add_test(NAME "test shards: more shards than cases run each case once"
+        COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:dwe_filter_guard_tests>
+            "-DARGUMENT=--test-case=${guarded_case}" -DSHARDS=3
+            -P ${PROJECT_SOURCE_DIR}/tooling/cmake/check_shards.cmake)
+    add_test(NAME "test shards: an empty shard runs no case" COMMAND dwe_filter_guard_tests --dwe-shard=1/2)
+    set_tests_properties("test shards: an empty shard runs no case"
+        PROPERTIES FAIL_REGULAR_EXPRESSION "test case ran")
+    add_test(NAME "test shards: a shard outside its count fails"
+        COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:dwe_filter_guard_tests> -DARGUMENT=--dwe-shard=3/2
+            -DEXIT_CODE=3 "-DMESSAGE=is not <index>/<count>"
+            -P ${PROJECT_SOURCE_DIR}/tooling/cmake/expect_failure.cmake)
 
     # The decisions of scripts/gate.sh (docs/guides/gate.md), which only runs on a Linux host. -B keeps Python's
     # bytecode out of the sources.
