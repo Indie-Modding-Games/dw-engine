@@ -5,7 +5,9 @@
 #include <dwe/core/error.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <string_view>
 #include <vector>
 
 namespace dwe::animation {
@@ -36,5 +38,11 @@ core::Result<PartnerClipsMade> addPartnerClips(assets::ModelData& model,
                                                const assets::ModelData& donor,
                                                const assets::PartnerClipBook& book,
                                                const assets::PartnerClipRecipe& recipe);
+
+// The donor of a recipe as it plays as the partner, loaded by `modelOf`: a donor with a recipe of
+// its own (a character model) lends the clips it was given too, made from its own donor's model.
+core::Result<assets::ModelData>
+partnerDonor(const assets::PartnerClipBook& book, const assets::PartnerClipRecipe& recipe,
+             const std::function<core::Result<assets::ModelData>(std::string_view)>& modelOf);
 
 } // namespace dwe::animation

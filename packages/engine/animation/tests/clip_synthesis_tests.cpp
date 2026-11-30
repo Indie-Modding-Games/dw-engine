@@ -394,7 +394,7 @@ TEST_CASE("the game pack's partner clip book reads") {
   const auto book =
       parsePartnerClipBook({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
   REQUIRE_MESSAGE(book.has_value(), (book ? "" : book.error().message));
-  CHECK(book->species.size() == 60);
+  CHECK(book->species.size() == 66);
   for (const std::uint32_t clip : book->clips) {
     CAPTURE(clip);
     CHECK(book->motions.contains(clip));
@@ -439,9 +439,10 @@ TEST_CASE("the user's disc, extracted: the partner clip book gives each species 
   for (const auto& [species, recipe] : book->species) {
     CAPTURE(species);
     auto model = modelOf(species);
-    const auto donor = modelOf(recipe.donor);
+    const auto donor = dwe::animation::partnerDonor(
+        *book, recipe, [&](std::string_view id) { return modelOf(std::string{id}); });
     REQUIRE(model.has_value());
-    REQUIRE(donor.has_value());
+    REQUIRE_MESSAGE(donor.has_value(), (donor ? "" : donor.error().message));
     std::vector<std::uint32_t> own;
     for (const AnimationClip& clip : model->clips) {
       if (clip.id) {
@@ -542,8 +543,9 @@ TEST_CASE("the user's disc, extracted: every species' clips have sound timing an
     auto model = modelOf(species);
     REQUIRE_MESSAGE(model.has_value(), (model ? "" : model.error().message));
     if (const auto recipe = book->species.find(species); recipe != book->species.end()) {
-      const auto donor = modelOf(recipe->second.donor);
-      REQUIRE(donor.has_value());
+      const auto donor = dwe::animation::partnerDonor(
+          *book, recipe->second, [&](std::string_view id) { return modelOf(std::string{id}); });
+      REQUIRE_MESSAGE(donor.has_value(), (donor ? "" : donor.error().message));
       REQUIRE(addPartnerClips(*model, *donor, *book, recipe->second).has_value());
     }
     const std::vector<std::string> fixed = dwe::animation::repairClipTiming(*model);

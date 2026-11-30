@@ -177,6 +177,16 @@ instead (`clips: {28: 11}` in `all_species`). `puti` is small and floats at the 
 player, like any small partner, and it is seen as soon as they move. The characters in the scenes do not change: only the
 partner's model receives the new clips.
 
+The developer menu's evolve also offers the story scenes' copies of six species (`cegr` Greymon, `cemg` MetalGreymon,
+`esea` Seadramon, `emon` Monzaemon, `ehoe` Whamon, `evan` Myotismon). Their models only have their idle and their scene
+clips, which use ids the partner plays for the gym (27) and the rebirth (28), and no walk or run: as partners they slid
+on their idle, and a scripted walk only ended on its timeout (Drill Tunnel's dirt dump with `evan`). Each keeps its idle
+and takes every other clip from the species it copies, whose skeleton it shares (`grey`, `mtgr`, `sead`, `monz`, `hoee`,
+`vand`; `evan` is `vand` at 1.35 times its size), so its techniques are those of the move list the battle gives it, its
+stand-in's. `vand` lends the clips it plays as the partner, its own and those its recipe makes from `devi`
+(`animation::partnerDonor`). `cegr` and `cemg` keep the original's filler list (16 times Fire Tower) and fight with it.
+`partner_species_clips_tests`: "every species with a model walks and runs as the partner".
+
 ## Evolution tree
 
 Each new form has its cell in the tree (`chart` with `y: 0`: outside the grid, it takes the first free slot of its level's

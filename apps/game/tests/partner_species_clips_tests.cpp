@@ -81,8 +81,12 @@ std::map<std::uint32_t, std::uint32_t>
 asPartner(const Content& content, std::string_view species, assets::ModelData& model,
           const std::map<std::uint32_t, std::uint32_t>& standIns) {
   if (const assets::PartnerClipRecipe* recipe = content.book.find(species)) {
-    const auto donor = modelOf(content, recipe->donor);
-    REQUIRE(donor.has_value());
+    const auto donor = animation::partnerDonor(content.book, *recipe, [&](std::string_view id) {
+      auto model = modelOf(content, id);
+      return model ? core::Result<assets::ModelData>{std::move(*model)}
+                   : core::fail(std::format("no model for {}", id));
+    });
+    REQUIRE_MESSAGE(donor.has_value(), (donor ? "" : donor.error().message));
     const auto made = animation::addPartnerClips(model, *donor, content.book, *recipe);
     REQUIRE_MESSAGE(made.has_value(), (made ? "" : made.error().message));
   }
@@ -224,4 +228,40 @@ TEST_CASE("the user's disc, extracted: the original's partners keep their own cl
     ++compared;
   }
   CHECK(compared >= 60);
+}
+
+// Any species can be the partner through the developer's evolve, the story scenes' character
+// copies too: each walks and runs on a clip that moves, as the scripted walks and the field ask.
+TEST_CASE("the user's disc, extracted: every species with a model walks and runs as the partner") {
+  const std::optional<std::filesystem::path> path = test_support::userContent();
+  if (!path) {
+    MESSAGE("DWE_CONTENT is not set: skipping the test on the extracted content");
+    return;
+  }
+  const assets::DiskFileSystem disk;
+  const std::optional<Content> content = openContent(disk, *path);
+  REQUIRE(content.has_value());
+  const auto table =
+      assets::loadDigimonTable(content->vfs, *assets::AssetId::parse("data/digimon"));
+  REQUIRE_MESSAGE(table.has_value(), (table ? "" : table.error().message));
+  constexpr std::array<std::uint32_t, 2> MovingClips{2, 4};
+  std::size_t checked = 0;
+  for (const assets::DigimonRow& row : table->digimon) {
+    auto model = modelOf(*content, row.id);
+    if (!model || model->clips.empty() || model->findClip(IdleClip) == nullptr) {
+      continue;
+    }
+    CAPTURE(row.id);
+    const std::string idleName = model->findClip(IdleClip)->name;
+    std::ignore = asPartner(*content, row.id, *model, {});
+    for (const std::uint32_t clip : MovingClips) {
+      CAPTURE(clip);
+      const assets::AnimationClip* played = model->findClip(clip);
+      REQUIRE(played != nullptr);
+      CHECK(played->name != std::format("{} as {}", idleName, clip));
+      CHECK(assets::clipMoves(*played));
+    }
+    ++checked;
+  }
+  CHECK(checked >= 150);
 }

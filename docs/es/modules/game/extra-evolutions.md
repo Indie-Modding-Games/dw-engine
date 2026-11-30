@@ -180,6 +180,17 @@ alegría (11) (`clips: {28: 11}` en `all_species`). `puti` es pequeño y flota a
 detrás de él, como cualquier compañero pequeño, y se ve en cuanto se mueven. Los personajes de las escenas no cambian:
 solo el modelo del compañero recibe los clips nuevos.
 
+La evolución del menú de desarrollo también ofrece las copias de las escenas de seis especies (`cegr` Greymon, `cemg`
+MetalGreymon, `esea` Seadramon, `emon` Monzaemon, `ehoe` Whamon, `evan` Myotismon). Sus modelos solo traen su reposo y
+los clips de su escena, con ids que el compañero usa para el gimnasio (27) y el renacer (28), y ni paseo ni carrera: como
+compañeros se deslizaban en reposo y un paseo guionizado solo acababa por su límite de tiempo (el vertido de tierra del
+Túnel Taladro con `evan`). Cada uno conserva su reposo y toma los demás clips de la especie que copia, cuyo esqueleto
+comparte (`grey`, `mtgr`, `sead`, `monz`, `hoee`, `vand`; `evan` es `vand` a 1,35 veces su tamaño), así que sus técnicas
+son las de la lista de ataques que le da el combate, la de su sustituto. `vand` presta los clips que usa como compañero,
+los suyos y los que su receta hace a partir de `devi` (`animation::partnerDonor`). `cegr` y `cemg` conservan la lista
+de relleno del original (16 veces Torre de fuego) y pelean con ella.
+`partner_species_clips_tests`: "every species with a model walks and runs as the partner".
+
 ## Árbol de evolución
 
 Cada forma nueva tiene su celda en el árbol (`chart` con `y: 0`: fuera de la rejilla, toma el primer hueco libre de la

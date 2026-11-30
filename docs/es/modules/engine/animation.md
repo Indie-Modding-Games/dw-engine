@@ -65,6 +65,9 @@ usuario extrajo de su disco: en git solo están las recetas, `animations/partner
   el mismo y, si no, la forma de compañero más parecida con un mapa de huesos; dos sin ninguna parecida reciben
   movimientos hechos. La lista por especie está en
   [animaciones de las especies extra](../content/extra-species-animations.md).
+- **Un donante con receta** (`animation::partnerDonor`). Un donante que tiene receta propia presta los clips que usa como
+  compañero: los suyos y los que su receta hace a partir de su donante, que no puede tener receta. La copia de escena de
+  un modelo de enemigo (`evan`, de `vand`) recibe así todos los clips de la especie que copia.
 
 Pruebas: `packages/engine/animation/tests/clip_synthesis_tests.cpp`, con modelos inventados (la reasignación gira
 igual en el espacio del modelo con otro reposo, copia los tiempos y el movimiento raíz, deja la voz; `keep` y los que
