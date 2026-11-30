@@ -83,11 +83,22 @@ dwe_add_app(game
         src/launcher_screen.cpp
         src/touch/imgui_touch_scroll.cpp
         src/touch/finger_events.cpp
+        src/touch/minimap_tap.cpp
+        src/touch/touch_action_rules.cpp
         src/touch/touch_controls_drawer.cpp
+        src/touch/touch_hud.cpp
+        src/touch/touch_icons.cpp
+        src/touch/touch_pad_tap.cpp
         src/touch/touch_shapes.cpp
+        src/ds_panel/ds_panel.cpp
+        src/ds_panel/ds_panel_commands.cpp
         src/android/android_activity.cpp
         src/android/device_sensors.cpp
         src/android/haptics.cpp
+        src/device_motion.cpp
+        src/frame_rate_cap.cpp
+        src/text_input_focus.cpp
+        src/launcher_hand_off.cpp
         src/battle_effect_bodies.cpp
         src/battle_glide.cpp
         src/battle_motion.cpp
@@ -314,8 +325,9 @@ if(BUILD_TESTING)
                                   src/save_indicator.cpp src/save_machine_flow.cpp src/award_screen.cpp src/sleep_steps.cpp src/slot_description.cpp src/state_trace.cpp src/story_commands.cpp src/story_text_rows.cpp src/ui_addon_setting.cpp src/ui_contract.cpp src/ui_skin_setting.cpp src/user_settings.cpp src/launcher_screen.cpp src/custom_images.cpp src/walk_control.cpp src/battle_speed.cpp src/gym_batch.cpp src/rule_options.cpp src/world_map.cpp
                                   src/graphics_options.cpp src/software_mode.cpp src/weather_particles.cpp src/volume_setting.cpp src/sprite_characters.cpp src/partner_clip_fallbacks.cpp
                                   src/title_options.cpp src/new_game_mode.cpp src/new_game_randomizer.cpp src/mode_options.cpp src/versus_flow.cpp src/language.cpp
-                                  src/hangul_input.cpp src/naming_box.cpp)
-    target_link_libraries(dwe_game_tests PRIVATE dwe::core dwe::assets dwe::platform dwe::input dwe::localization dwe::ui dwe::content
+                                  src/hangul_input.cpp src/naming_box.cpp src/touch/touch_action_rules.cpp
+                                  src/frame_rate_cap.cpp)
+    target_link_libraries(dwe_game_tests PRIVATE dwe::core dwe::assets dwe::platform dwe::input dwe::input_gamepad dwe::input_touch dwe::localization dwe::ui dwe::content
                                                  dwe::script dwe::save dwe::partner dwe::session dwe::field dwe::evolution
                                                  dwe::inventory dwe::screens dwe::animation dwe::battle dwe::render dwe::signs
                                                  dwe::ruleset dwe::curling dwe::shop_job dwe::carer dwe::weather dwe::audio dwe::debug dwe::modes dwe::randomizer

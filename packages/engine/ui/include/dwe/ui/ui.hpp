@@ -10,6 +10,8 @@
 #include <dwe/ui/minimap.hpp>
 #include <dwe/ui/skin_catalog.hpp>
 #include <dwe/ui/text_font.hpp>
+#include <dwe/ui/ui_constants.hpp>
+#include <dwe/ui/ui_types.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -116,10 +118,6 @@ inline constexpr std::string_view MenuArtLanguage = "en";
 // A document whose <body> has this attribute plays its own sounds (its game sends them, as the
 // original's egg box does): the keys pressed in it cue no menu sound.
 inline constexpr std::string_view OwnSoundsAttribute = "own-sounds";
-
-// The attribute element:set_prompt leaves on an element: the action it shows (Ui::promptActions
-// reads it).
-inline constexpr std::string_view PromptActionAttribute = "data-prompt-action";
 
 // Draws the UI's geometry. The headless UI (tests, tools) draws nothing; the game passes one built
 // on render.
@@ -257,17 +255,8 @@ public:
   // ones only a pad could do into buttons. Empty without a modal document.
   [[nodiscard]] std::vector<std::string> promptActions() const;
 
-  // A place in the window's pixels.
-  struct Area {
-    int x = 0;
-    int y = 0;
-    int width = 0;
-    int height = 0;
-    [[nodiscard]] bool operator==(const Area&) const = default;
-  };
-  // The box of the text being typed in a menu: the first visible element with the class "editing"
-  // (the field a menu marks while the player writes in it). The game tells the system's keyboard,
-  // which keeps it clear of it.
+  using Area = ScreenArea;
+  // The first visible element with the class "editing": the field the player writes in.
   [[nodiscard]] std::optional<Area> editingField() const;
 
   // The commands the menus sent since the last call, oldest first.
@@ -357,20 +346,15 @@ public:
   // first use.
   void update();
 
-  // The DS format: the window is split in two halves, the game's screens (the HUD, the field's
-  // notices) laid out in the upper one and the menus (the modal screens) in the lower one, in
-  // pixels from the window's top. All zero: every screen fills the window. Applies on the next
-  // update().
-  void setSplit(int gameHeight, int panelTop, int panelHeight, int panelReserve = 0,
-                int panelBand = 0);
+  // The DS format: the game's screens go to the upper half and the menus to the lower one. Applies
+  // on the next update().
+  void setSplit(const ScreenSplit& split);
 
-  // The screen that lives in the panel like a menu without being modal (it shares the menus' place
-  // and leaves the same room for the touch buttons); empty for none. Applies on the next update().
+  // The screen that lives in the DS panel like a menu without being modal; empty for none.
   void setPanelHome(std::string_view name);
-
-  // True while the directions (the stick, the D-pad, the keys) are not the menus': they walk the
-  // partner instead. The touch controls' fan is open (the HUD shows the date meanwhile).
+  // The touch controls' fan is open: the documents show the date (data-fan).
   void setTouchFan(bool open);
+  // The directions walk the partner instead of moving in the menus.
   void setDirectionsFree(bool free);
 
   // Re-reads the documents whose files changed, when hot reload is on. Cheap enough to call every
