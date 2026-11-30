@@ -1,3 +1,4 @@
+#include <dwe/input/gamepad/families.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/script/script_vm.hpp>
 
@@ -9,28 +10,6 @@
 #include "vm_state.hpp"
 
 namespace dwe::script {
-namespace {
-
-std::string familyName(platform::GamepadFamily family) {
-  switch (family) {
-  case platform::GamepadFamily::Xbox:
-    return "xbox";
-  case platform::GamepadFamily::PlayStation:
-    return "playstation";
-  case platform::GamepadFamily::Nintendo:
-    return "nintendo";
-  case platform::GamepadFamily::Steam:
-    return "steam";
-  case platform::GamepadFamily::Touch:
-    return "touch";
-  case platform::GamepadFamily::Generic:
-    break;
-  }
-  return "generic";
-}
-
-} // namespace
-
 void ScriptVm::bindInput(const input::InputState& input) {
   const input::InputState* state = &input;
   sol::table api = vm_->lua.create_named_table("input");
@@ -45,7 +24,9 @@ void ScriptVm::bindInput(const input::InputState& input) {
   api["device"] = [state]() -> std::string {
     return state->lastDevice() == input::DeviceKind::Gamepad ? "gamepad" : "keyboard_mouse";
   };
-  api["gamepad_family"] = [state]() { return familyName(state->lastGamepadFamily()); };
+  api["gamepad_family"] = [state]() {
+    return std::string{input::gamepad::familyInfo(state->lastGamepadFamily()).id};
+  };
 }
 
 } // namespace dwe::script

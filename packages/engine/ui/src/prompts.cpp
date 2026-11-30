@@ -1,3 +1,5 @@
+#include <dwe/input/action_ids.hpp>
+#include <dwe/input/gamepad/families.hpp>
 #include <dwe/ui/glyph_art.hpp>
 #include <dwe/ui/prompts.hpp>
 
@@ -5,7 +7,9 @@
 #include <array>
 #include <cctype>
 #include <format>
+#include <optional>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 namespace dwe::ui {
@@ -93,40 +97,35 @@ std::string_view mouseButtonName(MouseButton button) {
   return "left";
 }
 
+// The control names of the gamepad buttons, in GamepadButton's order.
+constexpr std::array<std::string_view, platform::GamepadButtonCount> GamepadButtonNames{
+    "south",
+    "east",
+    "west",
+    "north",
+    "back",
+    "guide",
+    "start",
+    "left_stick_click",
+    "right_stick_click",
+    "left_shoulder",
+    "right_shoulder",
+    "dpad_up",
+    "dpad_down",
+    "dpad_left",
+    "dpad_right",
+};
+
 std::string_view gamepadButtonName(GamepadButton button) {
-  switch (button) {
-  case GamepadButton::South:
-    return "south";
-  case GamepadButton::East:
-    return "east";
-  case GamepadButton::West:
-    return "west";
-  case GamepadButton::North:
-    return "north";
-  case GamepadButton::Start:
-    return "start";
-  case GamepadButton::Back:
-    return "back";
-  case GamepadButton::Guide:
-    return "guide";
-  case GamepadButton::LeftStick:
-    return "left_stick_click";
-  case GamepadButton::RightStick:
-    return "right_stick_click";
-  case GamepadButton::LeftShoulder:
-    return "left_shoulder";
-  case GamepadButton::RightShoulder:
-    return "right_shoulder";
-  case GamepadButton::DpadUp:
-    return "dpad_up";
-  case GamepadButton::DpadDown:
-    return "dpad_down";
-  case GamepadButton::DpadLeft:
-    return "dpad_left";
-  case GamepadButton::DpadRight:
-    return "dpad_right";
+  return GamepadButtonNames[std::to_underlying(button)];
+}
+
+std::optional<GamepadButton> gamepadButtonNamed(std::string_view name) {
+  const auto found = std::ranges::find(GamepadButtonNames, name);
+  if (found == GamepadButtonNames.end()) {
+    return std::nullopt;
   }
-  return "south";
+  return static_cast<GamepadButton>(std::distance(GamepadButtonNames.begin(), found));
 }
 
 std::string_view axisName(GamepadAxis axis) {
@@ -179,7 +178,8 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
     const std::string_view button = control.substr(GamepadPrefix.size());
     // The family's own wording first, then the generic one: a family without a label for a button
     // (the touch menu's "back") never shows the raw control id.
-    for (const std::string_view name : {gamepadFamilyName(family), std::string_view{"generic"}}) {
+    for (const std::string_view name :
+         {gamepadFamilyName(family), gamepadFamilyName(GamepadFamily::Generic)}) {
       if (auto found =
               texts.find(std::format("{}{}{}{}", FamilyKeyPrefix, name, KeySeparator, button))) {
         return localization::formatText(*found, {});
@@ -224,21 +224,7 @@ std::string gamepadButtonControl(GamepadButton button) {
 }
 
 std::string_view gamepadFamilyName(GamepadFamily family) {
-  switch (family) {
-  case GamepadFamily::Xbox:
-    return "xbox";
-  case GamepadFamily::PlayStation:
-    return "playstation";
-  case GamepadFamily::Nintendo:
-    return "nintendo";
-  case GamepadFamily::Steam:
-    return "steam";
-  case GamepadFamily::Touch:
-    return "touch";
-  case GamepadFamily::Generic:
-    break;
-  }
-  return "generic";
+  return input::gamepad::familyInfo(family).id;
 }
 
 namespace {
@@ -336,12 +322,13 @@ struct OriginalButton {
   std::string_view action;
 };
 constexpr std::array OriginalButtons{
-    OriginalButton{.text = "X button", .action = "confirm"},
-    OriginalButton{.text = "\xE2\x96\xB3", .action = "confirm"}, // △, the cross's cell
-    OriginalButton{.text = "\xE2\x9C\x95", .action = "confirm"}, // ✕
-    OriginalButton{.text = "\xC3\x97", .action = "menu"},        // ×, the triangle's cell
-    OriginalButton{.text = "\xE2\x97\x8B", .action = "alt"},     // ○
-    OriginalButton{.text = "\xE2\x96\xA1", .action = "extra"},   // □
+    OriginalButton{.text = "X button", .action = input::actions::Confirm},
+    OriginalButton{.text = "\xE2\x96\xB3",
+                   .action = input::actions::Confirm}, // △, the cross's cell
+    OriginalButton{.text = "\xE2\x9C\x95", .action = input::actions::Confirm}, // ✕
+    OriginalButton{.text = "\xC3\x97", .action = input::actions::Menu},    // ×, the triangle's cell
+    OriginalButton{.text = "\xE2\x97\x8B", .action = input::actions::Alt}, // ○
+    OriginalButton{.text = "\xE2\x96\xA1", .action = input::actions::Extra}, // □
 };
 
 constexpr std::string_view MarkerOpen = "{prompt:";
@@ -393,25 +380,6 @@ constexpr std::array KeyCaps{
 };
 constexpr std::string_view CapKeyPrefix = "prompt.cap.";
 
-// The pad buttons whose cap shows what the pad itself prints there, whatever the language.
-struct PadCap {
-  GamepadFamily family;
-  std::string_view button;
-  std::string_view symbol;
-};
-constexpr std::array PadCaps{
-    PadCap{.family = GamepadFamily::Xbox, .button = "start", .symbol = "@menu"},
-    PadCap{.family = GamepadFamily::Xbox, .button = "back", .symbol = "@view"},
-    PadCap{.family = GamepadFamily::Steam, .button = "start", .symbol = "@menu"},
-    PadCap{.family = GamepadFamily::Steam, .button = "back", .symbol = "@view"},
-    PadCap{.family = GamepadFamily::PlayStation, .button = "start", .symbol = "OPTIONS"},
-    PadCap{.family = GamepadFamily::PlayStation, .button = "back", .symbol = "CREATE"},
-    PadCap{.family = GamepadFamily::Nintendo, .button = "start", .symbol = "+"},
-    PadCap{.family = GamepadFamily::Nintendo, .button = "back", .symbol = "-"},
-    PadCap{.family = GamepadFamily::Generic, .button = "start", .symbol = "START"},
-    PadCap{.family = GamepadFamily::Generic, .button = "back", .symbol = "SELECT"},
-};
-
 // The longest text a cap draws: a longer label is cut (the drawing's font is the glyphs' own).
 constexpr std::size_t MaxSymbolText = 7;
 
@@ -452,21 +420,22 @@ std::string keySymbol(std::string_view key, std::string_view label,
   return symbolText(label);
 }
 
+// What the family prints on a button (input::gamepad::FamilyTable), or the fallback.
+std::string printedSymbol(GamepadFamily family, std::string_view button, std::string fallback) {
+  const auto padButton = gamepadButtonNamed(button);
+  const auto printed = padButton ? input::gamepad::buttonSymbol(family, *padButton) : std::nullopt;
+  return printed ? std::string{*printed} : std::move(fallback);
+}
+
 std::string padSymbol(GamepadFamily family, std::string_view button, std::string_view label) {
   if (button == "guide") {
     return "@home";
   }
   if (button == "left_stick_click" || button == "right_stick_click") {
     const char side = button.starts_with("left") ? 'L' : 'R';
-    return family == GamepadFamily::PlayStation ? std::format("{}3", side)
-                                                : std::format("{}S", side);
+    return std::format("{}{}", side, input::gamepad::familyInfo(family).stickClickMark);
   }
-  for (const PadCap& cap : PadCaps) {
-    if (cap.family == family && cap.button == button) {
-      return std::string{cap.symbol};
-    }
-  }
-  return symbolText(label);
+  return printedSymbol(family, button, symbolText(label));
 }
 
 std::string escapeRml(std::string_view text) {
@@ -535,18 +504,7 @@ std::string classicArtSource(const PromptGlyph& glyph, int frame) {
 } // namespace
 
 FaceStyle faceStyleOf(GamepadFamily family) {
-  switch (family) {
-  case GamepadFamily::PlayStation:
-    return FaceStyle::Shapes;
-  case GamepadFamily::Xbox:
-  case GamepadFamily::Nintendo:
-  case GamepadFamily::Steam:
-    return FaceStyle::Letters;
-  case GamepadFamily::Generic:
-  case GamepadFamily::Touch:
-    break;
-  }
-  return FaceStyle::Positions;
+  return input::gamepad::familyInfo(family).faceStyle;
 }
 
 std::string_view originalShapeCharacter(std::string_view shape) {
@@ -595,15 +553,7 @@ PromptGlyph promptGlyph(const input::ActionMap& map, input::DeviceKind device, G
       glyph.symbol = std::format("@{}", face->shape);
       break;
     case FaceStyle::Positions:
-      glyph.symbol = std::format("@{}", face->position);
-      if (family == GamepadFamily::Touch) {
-        // The touch buttons' own icons: the big check confirms, the arrow goes back.
-        if (face->position == "south") {
-          glyph.symbol = "@accept";
-        } else if (face->position == "east") {
-          glyph.symbol = "@back";
-        }
-      }
+      glyph.symbol = printedSymbol(family, button, std::format("@{}", face->position));
       break;
     case FaceStyle::Letters:
       glyph.symbol = symbolText(glyph.label);
