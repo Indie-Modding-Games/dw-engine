@@ -961,11 +961,19 @@ core::Result<ModelData> loadModel(const VirtualFileSystem& vfs, const AssetId& i
   return model;
 }
 
+bool clipMoves(const AnimationClip& clip) {
+  return std::ranges::any_of(clip.channels, [](const AnimationChannel& channel) {
+    return std::ranges::any_of(
+        channel.values, [&](const glm::vec4& value) { return value != channel.values.front(); });
+  });
+}
+
 std::vector<std::uint32_t> addClipStandIns(ModelData& model,
                                            const std::map<std::uint32_t, std::uint32_t>& standIns) {
   std::vector<std::uint32_t> added;
   for (const auto& [missing, copied] : standIns) {
-    if (model.findClip(missing) != nullptr) {
+    const AnimationClip* own = model.findClip(missing);
+    if (own != nullptr && clipMoves(*own)) {
       continue;
     }
     const AnimationClip* source = model.findClip(copied);
@@ -975,8 +983,14 @@ std::vector<std::uint32_t> addClipStandIns(ModelData& model,
     AnimationClip clip = *source;
     clip.name = std::format("{} as {}", source->name, missing);
     clip.id = missing;
-    // The copy goes at the end, which may move the clips: the source is not used past here.
-    model.clips.push_back(std::move(clip));
+    // The copy may move the clips: the source is not used past here.
+    if (const auto slot =
+            std::ranges::find(model.clips, std::optional{missing}, &AnimationClip::id);
+        slot != model.clips.end()) {
+      *slot = std::move(clip);
+    } else {
+      model.clips.push_back(std::move(clip));
+    }
     added.push_back(missing);
   }
   return added;

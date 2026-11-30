@@ -36,6 +36,8 @@ evolution: "진화 타이머"
 hours.value: "{hours}시간"
 # {hours} is the evolution counter and {check} the hours its level checks its evolution from.
 evolution.value: "{hours}/{check}h"
+evolution.left: "{left}시간 남음"
+evolution.due: "판정 중"
 # Its species' favourite food (the favorite_food option), with the item's name; "None" when it has none.
 favorite_food: "좋아하는 음식"
 favorite_food.none: "없음"
@@ -64,6 +66,7 @@ care.praise: "칭찬"
 care.scold: "꾸중"
 care.feed_hint: "파트너에게 먹이려면 가방의 음식을 사용하세요."
 care.training_hint: "훈련은 필드의 훈련 장소에서 해요."
+throw_target_hint: "파트너 선택"
 care_result.praised: "파트너를 칭찬했어요."
 care_result.scolded: "파트너를 꾸중했어요."
 

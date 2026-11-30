@@ -18,12 +18,29 @@ void Field::blockCells(assets::CollisionCell from, std::int32_t width, std::int3
                  width, height, from.column, from.row, mapId_);
 }
 
+void Field::openCells(assets::CollisionCell from, std::int32_t width, std::int32_t height) {
+  for (std::int32_t row = from.row; row < from.row + height; ++row) {
+    for (std::int32_t column = from.column; column < from.column + width; ++column) {
+      const assets::CollisionCell cell{.column = column, .row = row};
+      if (assets::MapCollision::contains(cell)) {
+        collision_.setValue(cell, mapCollision_.value(cell));
+      }
+    }
+  }
+}
+
 void Field::setCollision(const assets::MapCollision& collision) {
   collision_ = collision;
+  applyCollisionFixes(collision_, mapId_, collisionFixes_);
+  mapCollision_ = collision_;
   extraToiletCells_.clear();
   placeExtraToilets();
   lastTrigger_ = collision_.trigger(assets::originalCellAt(player().position)).value_or(0);
   core::logDebug("field: the collision of {} replaced in place", mapId_);
+}
+
+void Field::setCollisionFixes(std::vector<CollisionFix> fixes) {
+  collisionFixes_ = std::move(fixes);
 }
 
 void Field::setExtraToilets(std::vector<ExtraToilet> toilets) {

@@ -9,3 +9,5 @@ previous: "이전"
 next: "다음"
 # {page} of {pages}.
 page: "{page}/{pages}"
+# Under the title: why the chooser shows up and where to turn it off.
+subtitle: "탐험 바로가기(dev)가 켜져 있습니다. 개발자 메뉴(Ctrl+Shift+F9)에서 끌 수 있습니다."

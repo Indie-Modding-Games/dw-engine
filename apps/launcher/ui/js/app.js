@@ -3,7 +3,7 @@
 // register in. The settings view is settings.js; the add-on manager is addon-manager.js.
 import { initAddonManager, installAddonFrom, setAddonDragging, setSafeMode } from "./addon-manager.js";
 import { addonsView, initAddons, publishStatus, reloadAddons, setView } from "./addons.js";
-import { api, listen, onDragDrop, openUrl, pickDisc, pickFolder } from "./api.js";
+import { api, listen, onDragDrop, openUrl, pickDisc, pickDocuments, pickFolder } from "./api.js";
 import { emblem, GAMES } from "./art.js";
 import { hideAutoStart, initAutoStart, rememberAutoStart, showAutoStep, showAutoTask, wasCancelled } from "./autostart.js";
 import { $, add, ask, el, icon, reconcile, toast } from "./dom.js";
@@ -121,11 +121,15 @@ function renderViews() {
   renderNewsPill();
 }
 
+// The launcher on Android (docs/architecture/android.md): no game downloads, no GPU checks, a
+// private and fixed data folder.
+const onAndroid = () => Boolean(state.status?.platform?.startsWith("android"));
+
 function dropzoneButton() {
   const button = el(
     "button",
     { class: `dropzone ${state.dragging ? "is-dragging" : ""}`, type: "button", onclick: chooseDisc },
-    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t("dropTitle") }),
+    el("span", { class: "dropzone-title", text: state.dragging ? t("dropActive") : t(onAndroid() ? "dropTitleTouch" : "dropTitle") }),
   );
   button.disabled = Boolean(state.task);
   return button;
@@ -138,6 +142,7 @@ function renderNotice() {
   let body = null;
   let pick = false;
   let actions = null;
+  let content = null;
   const addons = addonsView();
   if (addons.crashed_last_time && !addons.safe_mode) {
     title = t("crashTitle");
@@ -153,7 +158,7 @@ function renderNotice() {
     body = state.discMoved ? t("discMovedBody", { path: state.discMoved }) : t("discMovedNone");
     pick = true;
   } else if (requirementNotice()) {
-    ({ title, body, actions } = requirementNotice());
+    ({ title, body, actions, content } = requirementNotice());
   } else if (state.status.content_outdated) {
     title = t("outdatedTitle");
     body = t("outdatedBody");
@@ -167,10 +172,15 @@ function renderNotice() {
       el("button", { class: "button primary", type: "button", text: t("launcherRestart"), disabled: playing || Boolean(state.task), onclick: restartLauncher }),
       el("button", { class: "button", type: "button", text: t("launcherLater"), onclick: () => { state.launcherLater = true; renderAll(); } }),
     );
+  } else if (state.status.content_installed && state.status.game_available === false) {
+    title = t("unavailableTitle");
+    body = t("failure.game-unavailable");
   }
   notice.hidden = !title;
   if (!title) return;
-  notice.append(el("h2", { text: title }), el("p", { text: body }));
+  notice.append(el("h2", { text: title }));
+  if (body) notice.append(el("p", { text: body }));
+  if (content) notice.append(content);
   if (pick) notice.append(dropzoneButton());
   if (actions) notice.append(actions);
 }
@@ -178,6 +188,32 @@ function renderNotice() {
 // ---- What this computer needs (check_system) -------------------------------------------------
 
 const MAKERS = { nvidia: "NVIDIA", amd: "AMD", intel: "Intel" };
+const STEP_MODES = { vulkan13: "req.stepVulkan13", compatible: "req.stepCompatible", software: "req.stepSoftware" };
+const LAUNCH_MODES = { auto: "s.launchModeAuto", skip: "s.launchModeSkip", software: "s.launchModeSoftware" };
+
+function switchRow(id, label, hint, checked, onchange, disabled = false) {
+  const input = el("input", { type: "checkbox", role: "switch", class: "switch", id, onchange: (e) => onchange(e.target.checked) });
+  input.checked = checked;
+  input.disabled = disabled;
+  return el("div", { class: "row between" }, el("label", { for: id, class: "row-label" }, el("span", { text: label }), el("span", { class: "muted small", text: hint })), input);
+}
+
+// The computer's drivers fail the Vulkan 1.3 check but pass it with --compatible, still off, and
+// nothing put the game on the card that way (an older check could leave the software driver on).
+const compatRescues = (graphics, s) => Boolean(graphics?.compat_rescues && !s?.compatibility_mode && graphics?.graphics !== "compatible");
+
+async function setCompatibility(on) {
+  await settingCall(() => api.setGraphicsSwitch("compatibility", on));
+  await checkRequirements(true);
+}
+
+async function enableCompatibility() {
+  if (state.checkingSystem) return;
+  state.compatSeen = true;
+  await setCompatibility(true);
+}
+
+const compatButton = () => el("button", { class: "button primary", type: "button", text: t("req.vulkan12Enable"), onclick: enableCompatibility });
 
 async function checkRequirements(again = false) {
   if (state.checkingSystem) return;
@@ -225,6 +261,102 @@ const phoneGpuLine = (phone) =>
 
 const gpuName = (graphics) => (graphics?.gpu?.name ? t("req.gpuName", { name: graphics.gpu.name }) : "");
 
+// ---- Why the graphics card cannot run the game (src-tauri/src/diagnosis.rs) --------------------
+
+// The programs behind the Vulkan layers that overlays and recorders install, by layer name.
+const OVERLAYS = [
+  ["VK_LAYER_OBS_HOOK", "OBS"], ["VK_LAYER_OW_", "Overwolf"], ["VK_LAYER_RTSS", "RivaTuner"],
+  ["VK_LAYER_bandicam", "Bandicam"], ["VK_LAYER_reshade", "ReShade"], ["VK_LAYER_MANGOHUD", "MangoHud"],
+  ["VK_LAYER_EOS", "Epic Games"], ["VK_LAYER_VALVE_steam_overlay", "Steam"], ["VK_LAYER_AMD_switchable", "AMD switchable graphics"],
+  ["VK_LAYER_GAMEPP", "GamePP"], ["VK_LAYER_TENCENT", "WeGame"],
+];
+// The reasons whose cause can be the driver or the card itself: a sentence says which.
+const FIX_SENTENCE = new Set(["vulkan-too-old", "missing-features", "gpu-unsuitable"]);
+
+function overlayNames(layers) {
+  const names = [];
+  for (const layer of layers.split(", ")) {
+    const known = OVERLAYS.find(([prefix]) => layer.toLowerCase().startsWith(prefix.toLowerCase()));
+    const name = known ? known[1] : layer;
+    if (!names.includes(name)) names.push(name);
+  }
+  return names.join(", ");
+}
+
+function adviceValues(advice) {
+  const values = { ...advice.params };
+  if (values.layers) values.programs = overlayNames(values.layers);
+  for (const key of ["gpu", "adapter", "dedicated"]) values[key] ??= t("why.yourCard");
+  values.maker = MAKERS[values.vendor] ?? t("why.yourCardMaker");
+  values.dedicatedMaker = MAKERS[values.dedicatedVendor] ?? t("why.yourCardMaker");
+  return values;
+}
+
+const reasonText = (advice, part) => t(`why.reason.${advice.code}.${part}`, adviceValues(advice));
+
+const linkButton = (link) =>
+  el("button", { class: "button", type: "button", text: t(`why.link.${link}`), onclick: () => api.openDriverPage(link).catch(showFailure) });
+
+// One reason in full (what happened, why, the steps, the buttons, what the game does meanwhile),
+// the others in a line each, and the report for "Copy details".
+function adviceBlock({ advice, meanwhile, report }, { details = true, links = true } = {}) {
+  if (!advice?.length) return null;
+  const [first, ...rest] = advice;
+  const values = adviceValues(first);
+  const why = [reasonText(first, "why")];
+  if (FIX_SENTENCE.has(first.code) && first.fix) why.push(t(`why.fix.${first.fix}`));
+  const box = el(
+    "div",
+    { class: "advice" },
+    el("p", { class: "advice-what", text: reasonText(first, "what") }),
+    el("p", { class: "advice-why", text: why.join(" ") }),
+    el("p", { class: "advice-label", text: t("why.stepsLabel") }),
+    el("ol", { class: "advice-steps" }, ...first.steps.map((step) => el("li", { text: t(`why.step.${step}`, values) }))),
+    links && first.links.length ? el("div", { class: "row" }, ...first.links.map(linkButton)) : null,
+    meanwhile ? el("p", { class: "advice-meanwhile", text: t(`why.meanwhile.${meanwhile}`) }) : null,
+  );
+  if (rest.length) {
+    box.append(
+      el("p", { class: "advice-label", text: t("why.alsoLabel") }),
+      el("ul", { class: "advice-more" }, ...rest.map((a) => el("li", { text: `${reasonText(a, "what")} ${t(`why.step.${a.steps[0]}`, adviceValues(a))}` }))),
+    );
+  }
+  if (details && report) {
+    const pre = el("pre", { text: report });
+    const copy = el("button", { class: "button", type: "button", text: t("copyDetails") });
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(report);
+        copy.textContent = t("copied");
+      } catch {
+        box.querySelector("details").open = true;
+      }
+    });
+    box.append(el("details", { class: "message-details" }, el("summary", { text: t("showDetails") }), pre), el("div", { class: "row" }, copy));
+  }
+  return box;
+}
+
+// A computer whose card works but is integrated, short of memory or not the dedicated one gets a
+// kind word once per card (kept by the webview).
+const tipKey = (graphics) => `dwe.gpuTip.${graphics?.gpu?.name ?? ""}`;
+function tipSeen(graphics) {
+  try {
+    return localStorage.getItem(tipKey(graphics)) === "1";
+  } catch {
+    return false;
+  }
+}
+function hideTip(graphics) {
+  try {
+    localStorage.setItem(tipKey(graphics), "1");
+  } catch {
+    // Without storage it shows again next time.
+  }
+  state.compatSeen = true;
+  renderAll();
+}
+
 // The home notice for a missing requirement, most blocking first: no room to read the disc or to
 // play, no GPU at all, then the compatibility mode (a heads-up the player can put away).
 function requirementNotice() {
@@ -242,24 +374,54 @@ function requirementNotice() {
     };
   }
   const graphics = req.graphics;
+  const advice = adviceBlock(graphics ?? {});
   if (graphics?.graphics === "blocked") {
+    const base = t(req.os === "linux" ? "req.blockedBodyLinux" : "req.blockedBody", { gpu: gpuName(graphics) });
+    const rescue = compatRescues(graphics, s);
     return {
       title: t("req.blockedTitle"),
-      body: t(req.os === "linux" ? "req.blockedBodyLinux" : "req.blockedBody", { gpu: gpuName(graphics) }),
-      actions: el("div", { class: "row" }, againButton(true), ...driverButtons(req)),
+      body: advice ? (rescue ? t("req.vulkan12Rescue") : null) : rescue ? `${base} ${t("req.vulkan12Rescue")}` : base,
+      content: advice,
+      actions: el("div", { class: "row" }, ...(rescue ? [compatButton(), againButton()] : [againButton(true)]), ...(advice ? [] : driverButtons(req))),
     };
   }
-  if ((graphics?.graphics === "fallback" || graphics?.graphics === "software") && !state.compatSeen) {
+  if (graphics?.graphics === "compatible" && !state.compatSeen) {
     return {
-      title: t("req.compatTitle"),
-      body: t(graphics.graphics === "fallback" ? "req.compatBody" : "req.compatSoftwareBody", { gpu: gpuName(graphics) }),
+      title: t("req.compatCardTitle"),
+      body: advice ? null : t("req.compatCardBody", { gpu: gpuName(graphics) }),
+      content: advice,
       actions: el(
         "div",
         { class: "row" },
         el("button", { class: "button primary", type: "button", text: t("req.compatOk"), onclick: () => { state.compatSeen = true; renderAll(); } }),
-        ...driverButtons(req),
+        ...(advice ? [] : driverButtons(req)),
         againButton(),
       ),
+    };
+  }
+  if ((graphics?.graphics === "fallback" || graphics?.graphics === "software") && !state.compatSeen) {
+    const rescue = compatRescues(graphics, s);
+    const body = t(graphics.graphics === "fallback" ? "req.compatBody" : "req.compatSoftwareBody", { gpu: gpuName(graphics) });
+    return {
+      title: t("req.compatTitle"),
+      body: advice ? (rescue ? t("req.vulkan12Rescue") : null) : rescue ? `${body} ${t("req.vulkan12Rescue")}` : body,
+      content: advice,
+      actions: el(
+        "div",
+        { class: "row" },
+        rescue ? compatButton() : null,
+        el("button", { class: `button${rescue ? "" : " primary"}`, type: "button", text: t("req.compatOk"), onclick: () => { state.compatSeen = true; renderAll(); } }),
+        ...(advice ? [] : driverButtons(req)),
+        againButton(),
+      ),
+    };
+  }
+  if (graphics?.graphics === "hardware" && advice && !state.compatSeen && !tipSeen(graphics)) {
+    return {
+      title: t("why.cardTitle"),
+      body: null,
+      content: advice,
+      actions: el("div", { class: "row" }, el("button", { class: "button primary", type: "button", text: t("req.compatOk"), onclick: () => hideTip(graphics) })),
     };
   }
   return null;
@@ -289,12 +451,12 @@ function renderPills() {
   if (s.game_running) pills.push(statusPill("is-running", el("span", { class: "dot is-live" }), el("span", { text: t("pill.running") })));
   if (padConnected()) pills.push(statusPill("is-pad", el("span", { class: "dot is-live" }), el("span", { text: t("pad.connected") })));
   const graphics = state.requirements?.graphics?.graphics;
-  if (graphics === "fallback" || graphics === "software") {
+  if (graphics === "fallback" || graphics === "software" || graphics === "compatible") {
     pills.push(
       el("li", { class: "status-pill is-compat" },
         el("button", { type: "button", class: "pill-button", onclick: () => { state.compatSeen = false; renderAll(); } },
           el("span", { class: "dot is-warn" }),
-          el("span", { text: t("pill.compat") }))),
+          el("span", { text: t(graphics === "compatible" ? "pill.compatCard" : "pill.compat") }))),
     );
   }
   const task = state.task;
@@ -348,7 +510,7 @@ function mainAction() {
     return { label: label.startsWith("busy.") ? t("busy.other") : label, disabled: true };
   }
   if (s.game_running) return { label: t("btnPlaying"), disabled: true };
-  if (isAndroid() && !s.game) return { label: t("android.getGame"), run: () => api.installDisc("").catch(showFailure) };
+  if (isAndroid() && !s.game) return { label: t("android.getGame"), run: chooseDisc };
   if (!s.content_installed || state.discMoved !== null) return { label: t("btnInstall"), run: chooseDisc };
   if (s.content_outdated) return { label: t("btnReadAgain"), run: () => runTask(() => api.reextract()) };
   if (state.update?.game_update && s.signing_ready) {
@@ -361,6 +523,7 @@ function mainAction() {
     };
   }
   if (!s.game) return { label: t("btnInstall"), run: chooseDisc };
+  if (s.game_available === false) return { label: t("btnUnavailable"), disabled: true };
   return { label: t("btnPlay"), run: play };
 }
 
@@ -381,7 +544,7 @@ function renderActionBar() {
   }
 
   const task = state.task;
-  $("stopButton").hidden = !task || !["download", "extract", "convert", "identify", "unpack"].includes(task.task);
+  $("stopButton").hidden = !task || !["download", "copy", "extract", "convert", "identify", "unpack"].includes(task.task);
   renderPills();
 }
 
@@ -432,17 +595,16 @@ const MENU_ICONS = {
 function configureItems() {
   const s = state.status;
   const busy = Boolean(state.task);
-  // On Android these three need the content bridge: shown, off, and each says why.
-  const soon = isAndroid() ? t("android.soon") : null;
-  return [
+  const items = [
     { id: "settings", label: t("cfg.settings"), run: () => openSettings("general") },
     {
       id: "reread", label: t("cfg.reread"), disabled: busy || !s.game || s.game_running,
       run: () => (s.disc_source_exists ? runTask(() => api.reextract()) : chooseDisc()),
     },
-    { id: "rollback", label: t("cfg.rollback"), disabled: Boolean(soon) || busy || !s.has_previous || s.game_running, hint: soon, run: rollback },
-    { id: "logs", label: t("cfg.logs"), disabled: Boolean(soon), hint: soon, run: () => settingCall(() => api.openLogs().then(api.status)) },
+    { id: "rollback", label: t("cfg.rollback"), disabled: busy || !s.has_previous || s.game_running, run: rollback },
+    { id: "logs", label: t("cfg.logs"), run: () => settingCall(() => api.openLogs().then(api.status)) },
   ];
+  return onAndroid() ? items.filter((item) => item.id !== "rollback" && item.id !== "logs") : items;
 }
 
 function renderConfigureMenu(focus) {
@@ -578,14 +740,63 @@ function showFailure(failure) {
 
 // ---- Tasks -----------------------------------------------------------------------------------
 
-function showMessage(title, body, log = null) {
+function exitText(exit) {
+  const path = (...keys) => keys.map((key) => t(key)).join(" › ");
+  const where = path("nav.settings", "st.general", "req.title");
+  if (exit.advice?.length) {
+    const lost = exit.reason === "device-lost" || exit.reason === "windows-hang";
+    const title = exit.reason === "graphics-start" ? t("gameStartTitle") : lost ? t("gameLostTitle") : t("gameFailedTitle");
+    return [title, exit.next_step ? t("gameNextStep", { mode: t(STEP_MODES[exit.next_step]), where }) : ""];
+  }
+  if (exit.next_step) {
+    const lost = exit.reason === "device-lost" || exit.reason === "windows-hang";
+    const lines = [t(lost ? "gameLostEarlyBody" : "gameStartBody"), t("gameNextStep", { mode: t(STEP_MODES[exit.next_step]), where })];
+    return [t(lost ? "gameLostTitle" : "gameStartTitle"), lines.join(" ")];
+  }
+  if (exit.reason === "graphics-start") {
+    const lines = [t("gameStartBody"), t("gameStartLast")];
+    return [t("gameStartTitle"), lines.join(" ")];
+  }
+  if (exit.reason === "device-lost") {
+    const lines = [t("gameLostBody")];
+    if (exit.offer_compatible) lines.push(t("gameLostCompatible", { mode: t("req.vulkan12Title"), where: path("nav.settings", "st.general", "req.title") }));
+    if (exit.offer_software) lines.push(t("gameLostSoftware", { mode: t("s.launchModeSoftware"), where: path("nav.settings", "st.advanced", "s.launchTitle") }));
+    return [t("gameLostTitle"), lines.join(" ")];
+  }
+  if (exit.reason === "windows-hang") return [t("gameHangTitle"), t("gameHangBody")];
+  return [t("gameFailedTitle"), exit.code == null ? t("gameFailedSignal") : t("gameFailedBody", { code: exit.code })];
+}
+
+// Copies a failure's details for a bug report; the selection fallback covers a webview without
+// the clipboard API.
+async function copyText(text, node) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    $("messageDetails").open = true;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.execCommand("copy");
+  }
+  $("messageCopy").textContent = t("copied");
+}
+
+function showMessage(title, body, log = null, advice = null, report = null) {
   $("messageTitle").textContent = title;
   $("messageBody").textContent = body;
-  $("messageLog").hidden = !log;
+  $("messageBody").hidden = !body;
+  $("messageAdvice").replaceChildren(...[advice].filter(Boolean));
+  state.messageReport = report;
+  $("messageDetails").hidden = !log;
+  $("messageDetails").open = false;
   $("messageLog").textContent = log ?? "";
+  $("messageCopy").hidden = !log;
+  $("messageCopy").textContent = t("copyDetails");
   const dialog = $("messageDialog");
   if (!dialog.open) dialog.showModal();
-  $("messageLog").scrollTop = $("messageLog").scrollHeight;
   $("messageDismiss").focus();
 }
 
@@ -660,6 +871,11 @@ async function convertLooseContent() {
 }
 
 async function chooseDisc() {
+  if (onAndroid()) {
+    const uris = await pickDocuments(t("pickTitle"));
+    if (uris.length) runTask(() => api.installDocuments(uris));
+    return;
+  }
   const f = state.status?.formats;
   const extensions = f ? [...f.images, ...f.archives] : ["cue", "bin", "iso", "zip", "7z"];
   const path = await pickDisc(t("pickTitle"), t("pickFilter"), extensions, t("pickAll"));
@@ -677,7 +893,7 @@ async function play() {
     await refresh();
   } catch (failure) {
     // The notice on the home view says what is missing and what to do.
-    if (failure?.code === "no-space" || failure?.code === "no-gpu") checkRequirements(true);
+    if (failure?.code === "no-space") checkRequirements(true);
     else showFailure(failure);
   }
 }
@@ -866,6 +1082,7 @@ function registerBuiltIns() {
 
   section("requirements", "general", 20, "req.title", (box) => {
     const req = state.requirements;
+    const s = state.status;
     const lines = [el("p", { text: t("req.body") })];
     if (!req) {
       lines.push(el("p", { class: "muted", text: t("req.checking") }));
@@ -881,14 +1098,33 @@ function registerBuiltIns() {
       const kind = graphics?.graphics ?? "unknown";
       const gpu = graphics?.gpu;
       const text = {
-        hardware: req.phone ? phoneGpuLine(req.phone) : t("req.gpuHardware", { name: gpu?.name ?? "", driver: gpu?.driver ?? "" }),
+        hardware: req.phone ? phoneGpuLine(req.phone) : t("req.gpuHardware", { name: gpu?.name ?? "", driver: gpu?.api ? `${gpu.driver}, Vulkan ${gpu.api}` : gpu?.driver ?? "" }),
+        compatible: t("req.gpuCompatible", { name: gpu?.name ?? "", driver: gpu?.api ? `${gpu.driver}, Vulkan ${gpu.api}` : gpu?.driver ?? "" }),
         software: t("req.gpuSoftware", { gpu: gpuName(graphics) }),
         fallback: t("req.gpuFallback", { gpu: gpuName(graphics) }),
         blocked: t("req.gpuBlocked", { gpu: gpuName(graphics) }),
         unknown: graphics ? t("req.gpuNoAnswer") : t("req.gpuUnknown"),
       }[kind];
       lines.push(el("p", { class: `status-line ${kind === "hardware" ? "accent" : kind === "unknown" ? "muted" : "warning"}`, role: "status", text }));
-      if (kind === "fallback" || kind === "software" || kind === "blocked") lines.push(el("div", { class: "row" }, ...driverButtons(req)));
+      const advice = adviceBlock(graphics ?? {});
+      if (advice) lines.push(advice);
+      else if (kind === "fallback" || kind === "software" || kind === "blocked" || kind === "compatible") lines.push(el("div", { class: "row" }, ...driverButtons(req)));
+      if (compatRescues(graphics, s)) {
+        lines.push(el("p", { class: "muted small", text: t("req.vulkan12Rescue") }), el("div", { class: "row" }, compatButton()));
+      }
+    }
+    if (s?.graphics_step && s.graphics_step !== "card" && s.launch_mode === "auto") {
+      lines.push(
+        el("p", { class: "status-line warning", role: "status", text: t("req.stepLine", { mode: t(STEP_MODES[s.graphics_step]) }) }),
+        el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("req.stepReset"), onclick: () => settingCall(() => api.resetGraphicsStep()) })),
+      );
+    }
+    if (s) {
+      const graphicsSwitch = (what) => (on) => settingCall(() => api.setGraphicsSwitch(what, on));
+      lines.push(
+        switchRow("compatMode", t("req.vulkan12Title"), t("req.vulkan12Hint"), s.compatibility_mode, setCompatibility),
+        switchRow("lowPerfMode", t("req.lowPerfTitle"), t("req.lowPerfHint"), s.low_performance_mode, graphicsSwitch("low-performance")),
+      );
     }
     lines.push(el("div", { class: "row" }, againButton()));
     add(box, ...lines);
@@ -931,12 +1167,8 @@ function registerBuiltIns() {
 
   section("updates", "updates", 0, "s.updatesTitle", (box) => {
     const s = state.status;
-    const toggle = (id, label, hint, checked, onchange, disabled = false) => {
-      const input = el("input", { type: "checkbox", role: "switch", class: "switch", id, onchange: (e) => settingCall(() => onchange(e.target.checked)) });
-      input.checked = checked;
-      input.disabled = disabled;
-      return el("div", { class: "row between" }, el("label", { for: id, class: "row-label" }, el("span", { text: label }), el("span", { class: "muted small", text: hint })), input);
-    };
+    const toggle = (id, label, hint, checked, onchange, disabled = false) =>
+      switchRow(id, label, hint, checked, (on) => settingCall(() => onchange(on)), disabled);
     const channel = el(
       "select",
       { id: "updateChannel", class: "compact", onchange: (e) => changeChannel(e.target.value) },
@@ -965,8 +1197,8 @@ function registerBuiltIns() {
     add(box,
       soonNote(),
       toggle("autoUpdates", t("s.updatesAuto"), t("s.updatesAutoHint"), s.check_updates, (on) => api.setCheckUpdates(on)),
-      toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)),
-      toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)),
+      onAndroid() ? null : toggle("autoLauncher", t("s.autoLauncher"), s.launcher_replaceable ? t("s.autoLauncherHint") : t("s.autoLauncherManual"), s.auto_update_launcher, (on) => api.setAutoUpdate("launcher", on)),
+      onAndroid() ? null : toggle("autoGame", t("s.autoGame"), t("s.autoGameHint"), s.auto_update_game, (on) => api.setAutoUpdate("game", on)),
       el("div", { class: "row between" }, el("label", { for: "updateChannel", class: "row-label" }, el("span", { text: t("s.channel") }), el("span", { class: "muted small", text: t("s.channelHint") })), channel),
       el(
         "div",
@@ -997,8 +1229,8 @@ function registerBuiltIns() {
         ...fact(t("s.factExtractor"), String(s.game?.extractor_version ?? t("s.none"))),
         ...fact(t("s.factPlatform"), s.platform),
       ),
-      el("p", { text: s.has_previous ? t("s.rollbackBody") : t("s.rollbackNone") }),
-      s.has_previous
+      onAndroid() ? null : el("p", { text: s.has_previous ? t("s.rollbackBody") : t("s.rollbackNone") }),
+      s.has_previous && !onAndroid()
         ? el("div", { class: "row" }, el("button", { class: "button", type: "button", text: t("s.rollback"), disabled: Boolean(state.task), onclick: () => { $("settingsDialog").close(); runTask(() => api.rollbackGame()); } }))
         : null,
     );
@@ -1020,7 +1252,27 @@ function registerBuiltIns() {
     );
   });
 
-  section("logs", "advanced", 0, "s.logsTitle", (box) => {
+  section("launch", "advanced", 0, "s.launchTitle", (box) => {
+    const s = state.status;
+    if (!s) return;
+    const save = () => settingCall(() => api.setLaunchOptions(mode.value, args.value, env.value));
+    const mode = el("select", { id: "launchModeSelect", onchange: save },
+      ...Object.entries(LAUNCH_MODES).map(([value, key]) => el("option", { value, text: t(key) })));
+    mode.value = s.launch_mode;
+    const args = el("input", { type: "text", id: "extraArgs", value: s.extra_args, spellcheck: "false", placeholder: t("s.launchArgsHint"), onchange: save });
+    const env = el("textarea", { id: "extraEnv", rows: "4", spellcheck: "false", placeholder: t("s.launchEnvHint"), onchange: save });
+    env.value = s.extra_env;
+    add(box,
+      el("p", { text: t("s.launchBody") }),
+      el("div", { class: "row between" }, el("label", { for: "launchModeSelect", class: "row-label" }, el("span", { text: t("s.launchMode") })), mode),
+      el("label", { class: "field-label", for: "extraArgs", text: t("s.launchArgs") }),
+      args,
+      el("label", { class: "field-label", for: "extraEnv", text: t("s.launchEnv") }),
+      env,
+    );
+  });
+
+  section("logs", "advanced", 1, "s.logsTitle", (box) => {
     add(box,
       el("p", { text: t("s.logsBody") }),
       soonNote(),
@@ -1267,6 +1519,11 @@ function renderAll() {
 function wireControls() {
   $("aboutButton").addEventListener("click", showAbout);
   $("messageDismiss").addEventListener("click", () => $("messageDialog").close());
+  $("messageDetails").addEventListener("toggle", () => {
+    if ($("messageDetails").open) $("messageLog").scrollTop = $("messageLog").scrollHeight;
+  });
+  $("messageCopy").addEventListener("click", () =>
+    copyText(state.messageReport ?? `${$("messageTitle").textContent}\n${$("messageBody").textContent}\n\n${$("messageLog").textContent}`, $("messageLog")));
   $("stopButton").addEventListener("click", () => api.cancel());
   $("configureButton").addEventListener("click", () => togglePopup("configure"));
   $("configureButton").addEventListener("keydown", (e) => {
@@ -1324,8 +1581,9 @@ async function start() {
     // An update found while the game ran waited for it to end.
     if (state.update?.launcher_plan === "wait" || state.update?.game_plan === "wait") checkUpdates();
     if (exit.failed) {
-      const body = exit.code == null ? t("gameFailedSignal") : t("gameFailedBody", { code: exit.code });
-      showMessage(t("gameFailedTitle"), body, exit.log.join("\n"));
+      const [title, body] = exitText(exit);
+      const advice = adviceBlock(exit, { details: false });
+      showMessage(title, body, advice ? exit.report : exit.log.join("\n"), advice, advice ? exit.report : null);
     }
   });
   await onDragDrop((event) => {

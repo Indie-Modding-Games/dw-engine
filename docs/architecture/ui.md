@@ -325,6 +325,10 @@ with an integer value.
 | `hud.need.<i>.active` | boolean | Hunger (0), sleep (1), potty (2), tiredness (3), wound (4) and sickness (5): whether the partner has that need now, that is, the condition `hungry`, `sleepy`, `needs_toilet`, `tired`, `injured` or `sick` (see below for when) |
 | `hud.need.<i>.urgency` | 0–6 | How urgent each need it has is, among those it has: 1 the one that soonest does lasting harm if nobody tends to it, then 2 and following; 0 if it does not have it. It is computed by `fieldHudViewOf` (`packages/screens`) from `game::partner::needDeadlinesOf` (see "Several needs at once", below); those without a deadline go behind those with one, and ties follow the original bubble's order. Only the stacked bubble (improvement) uses it |
 | `hud.need.<i>.label` | key | Once: `hud.need.hunger`, `hud.need.sleep`, `hud.need.toilet`, `hud.need.tired`, `hud.need.injured`, `hud.need.sick` |
+| `hud.gauge.<i>.{value,max,fill}` | numbers, 0–100 | The need meters (improvement, option `need_meters`): hunger (0), toilet (1) and tiredness (2). `value` of `max` is how near the need is, from 0 just after it was met to `max` when it is due: hunger in game minutes since the last meal time over the gap between meal times, the toilet in steps over the species' interval, tiredness 0 to 100 (`game::partner::needGaugesOf`, `session::PartnerView`); `fill` is that share in whole percent (`gaugeFillOf`). They go with `hud.revision` |
+| `hud.gauge.<i>.{label,need}` | key, number | Once: the need's label key (`hud.need.hunger`, `hud.need.toilet`, `hud.need.tired`) and its index in `hud.need.<i>` (0, 2, 3), so a view can read whether it is due |
+| `hud.danger.<n>.{visible,x,y}` | boolean, 0–100, tenths | The danger marks (improvement, option `danger_alert`), one per NPC slot of the map (0–7): `visible` over a wild monster on screen that would crush the partner, and where the mark hangs, in percent of the window from the top-left corner (a little over the monster's head); all `false` while the field is stopped or the option is off (`apps/game/src/danger_alert.hpp`) |
+| `hud.danger.revision` | number | Goes up by one when any mark changes (`field.danger` event) |
 | `hud.pool.<i>.{value,max}` | numbers | HP (0) and MP (1): what it has left and its maximum |
 | `hud.pool.<i>.label` | key | Once: the original's labels, `main.stat_labels.0000` (HP) and `.0001` (MP) |
 | `hud.partner.area` | 0, 1, 2 | What the partner thinks of the map it is on, with the original's numbers (`MAP_TILE_DATA.partnerAreaResponse`): 0 nothing special, 1 likes it, 2 dislikes it. It goes with `hud.revision`, like the rest of the status. The original computes it when loading the map (`map.c: loadMapSetup`): it walks at the same time, tile by tile, the map's two lists of regions (`regions.a` and `regions.b` of `map/<id>/data.yaml`) and the first tile of either list that has the species' favored region (`favored_region` of `data/raise`) decides: list `a` gives 1 and list `b` gives 2. The session computes it the same way on entering each map (`packages/game/partner`: `areaResponseOf`; `GameSession::areaResponse`), and the care rules also use it (`CareContext::area`, `SleepContext::area`) |
@@ -388,6 +392,8 @@ skin to draw its own way:
 | class `area-liked` or `area-disliked` on `#field-status` | Sets `area-liked` with `hud.partner.area` at 1, `area-disliked` with 2, and neither with 0 | The happiness face that alternates with another in a zone the partner likes or dislikes (see above); the modern one does not use it |
 | class `low` on `#field-meter-<i>` | Sets it if the value is below the middle of its range (`(min + max) / 2`) and removes it if not | The bar's icon: the happiness face turns sad below 0 and the discipline one changes below 50 (`partner_impl.c: renderStatusBars`); the modern one does not use it |
 | `#field-partner-bubble` | `left` and `top` from `hud.partner.x` and `hud.partner.y` (redraws with `hud.partner.revision`); the `shown` class only with `hud.partner.visible` and some need; and a single need class, `hunger`, `sleep`, `toilet`, `tired`, `injured` or `sick`; a need class on each `#field-partner-bubble-icon-<i>` that shows it (0 to 4, the most urgent first by `hud.need.<i>.urgency`; with only one, the 0); with several needs and `need_bubble_stack`, `stack-2` to `stack-5` instead of the bubble's need class, and a `margin-left` that tucks it into the window if it would stick out on a side; and `frame-<n>` (1 to 60), the original's frame the bubble is at; with `hud.partner.evolving`, the `evolving` class on the bubble and on `#field-partner-bubble-icon-0`, no need nor `stack-<n>`, and `frame-<n>` with the frame the game gives | The original's bubble over the partner (`bubble.c`). It hangs from the center of its bottom edge (`ui/hud/structure.rcss`), so the skin only gives it size and drawing; the modern one does not show it because it already has the needs panel |
+| `#field-gauge-<i>` (in `#field-gauges`) | The need's id as a class (`hunger`, `toilet`, `tired`), `active` while the partner has the need, and the width of `#field-gauge-<i>-fill` from `hud.gauge.<i>.fill` (in pips with `bars: pips`); `hidden` on `#field-gauges` with `need_meters` off | The need meters. `structure.rcss` hides `#field-gauges`; the pixel look shows them as thin boxes left of the bars with its own icons (`nb-field-alerts` in its `skin.yaml`, drawn by `scripts/art/make_field_alerts.py`) |
+| `#field-danger-<n>` (in `#field-dangers`) | `left` and `top` from `hud.danger.<n>.x` and `.y`, and the class `shown` with `.visible` (redraws on `field.danger`) | The danger marks. They hang from the middle of their bottom edge and their `.icon` bobs (`structure.rcss`); the pixel look draws the devil |
 | `#field-clock-minute-hand` | `transform: rotate(minute × 6deg)` | The minute hand of `clock.c: renderGameClock`, one turn per hour |
 | `#field-clock-hour-dot` | `left` and `top` in percent on a circle, 15° per hour, hour 0 at the top | The hour dot on the 24-hour ring |
 | class `night` on `#field-clock` | Sets it with the time before 6 or from 17 | The moon instead of the sun |
@@ -693,6 +699,7 @@ layout:                             # optional: layout options that scripts read
   | `picture` | `main_menu`, `save_slots`, `new_game_rules` | `modern`; `original`, with "widescreen images" the boxes and the logo go to their places from the original over the widened image (`common/title_picture.lua`) |
   | `bars` | `hud` | `continuous` (by default); `pips`, the field status bars fill in the original's 25 squares |
   | `heading` | `save_machine` | `original` (or unset), the machine's title only over the record and the slots, like the original; `always`, also over the save question |
+  | `strip` | `battle` | `text`, named buttons, which a Folder battle groups into techniques, stances and actions; `icons`, the original's icon strip (the original, pixel and DevVago skins) |
 
   The modern skin declares its own, and the original (and the pixel one, which extends it) those of the original. `pages: compact`, `pool`,
   `tabs` and `medals` are only set by the DevVago skin; without them each screen does what it always did (`tabs`, `medals` and
@@ -943,10 +950,12 @@ color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that
   (`Ａ`) and to its ASCII equivalent (`A`), the ink is white and is tinted by the RCSS `color`, and it grows in integer multiples
   (at 720 high, `round(size / 11)`, at least 1; at another height that multiple times the pixels per dp,
   rounded down, so the text does not grow more than its boxes) with pixels at integer coordinates, so it looks sharp at any
-  resolution. Each glyph falls on the original's 4-pixel grid from the start of its text (`font.c: drawGlyph`
-  puts the glyph into the 4-bit text area at `x / 4`), rounding down, while the pen advances as much as each
-  glyph says: after a 5-pixel one (`,` `.` `!`) the next one falls up to 3 pixels earlier. That only moves the drawing; the
-  widths the layout measures do not change.
+  resolution. Each glyph is drawn where the pen is. The original snaps it to a 4-pixel grid (`font.c: drawGlyph`
+  puts the glyph into the 4-bit text area at `x / 4`) while the pen moves by each glyph's width, so after a 5-pixel
+  sign (`,` `.` `;`) the next glyph fell up to 3 pixels back and swallowed the space, and the letters after a `j` moved
+  apart; dwe does not snap (an improvement over the original). A glyph also leaves at most 3 blank columns after its ink
+  (`MaxBlankAfterInk`, as the `i` does): the original's table gives the `j`, the `I` and the `+ - =` one more, which
+  read as a space inside a word. Digits keep their width so numbers line up.
 - **Accented letters and the signs the original lacks** are composed when loading the font
   (`src/composed_glyphs.cpp`) with its own glyphs, in new cells below those of the atlas: the base letter with a mark
   (acute, grave, circumflex, diaeresis, tilde, cedilla) one pixel thick centered over its ink with one free row
@@ -1008,7 +1017,9 @@ edge blends the two texels (`rml.slang: sharpUv`). With plain linear sampling, e
 at a ratio that is not an integer (3dp per original pixel, at 1.5 or 2 pixels per dp, draw a texel of the ×4
 copy at 1.125 or 1.5 pixels) the texels come out one or two pixels wide in turns and the image shakes when moving or when the
 bubble grows. It was checked with captures at 1920 × 1080 (1.5) and 2560 × 1440 (2), kept outside the repository because they carry art
-from the disc; the rest of the UI images are still filtered.
+from the disc; the rest of the UI images are still filtered. The bitmap font's atlas is sampled sharp too
+(`FontEngine::setBeforeBitmapAtlas` asks `RenderBridge::generateNextSharp`): filtered, a glyph at a fractional offset
+picked up a column of its neighbour cell's ink, a faint bar after the last letter of a large title.
 
 | Screen | What it draws | Source |
 |---|---|---|
@@ -1107,7 +1118,8 @@ button prompts in these boxes, as in the original; the battle mode question's "Y
 for the next one; the movie's restart on inactivity stays as it was.
 
 The text box (`ui/story_textbox`) arrived with the story interpreter and the original-look skin draws it
-(`ui/skins/original/story_textbox`).
+(`ui/skins/original/story_textbox`). The modern skin draws it as its slate panels (`ui/skins/modern/story_textbox`),
+scoped to `#box:not(.skin-original)` so the skins that extend it keep their own box.
 
 ## Fonts
 

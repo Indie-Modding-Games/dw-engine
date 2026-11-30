@@ -268,7 +268,8 @@ void FieldEffects::addCloud(std::int32_t x, std::int32_t z, Birth birth) {
     return;
   }
   // tickCloudFX the same frame when the maker is one of the objects.
-  clouds_.push_back({.x = x, .z = z, .state = birth == Birth::InObjects ? 1 : 0});
+  const std::int32_t state = birth == Birth::InObjects ? 1 : 0;
+  clouds_.push_back({.x = x, .z = z, .state = state, .born = state});
 }
 
 std::optional<glm::ivec3> FieldEffects::sparkColor(std::int32_t kind) {
@@ -312,6 +313,7 @@ void FieldEffects::addSpark(std::int32_t kind, std::int32_t mode, OriginalPoint 
     ++spark.state;
     --spark.endFrame;
   }
+  spark.born = spark.state;
   sparks_.push_back(spark);
 }
 
@@ -358,6 +360,13 @@ void FieldEffects::advance(double seconds, double frameSeconds, bool inMenu) {
   }
 }
 
+float FieldEffects::progress(double ahead, double frameSeconds) const {
+  if (frameSeconds <= 0.0) {
+    return 1.0F;
+  }
+  return static_cast<float>(std::clamp((pending_ + ahead) / frameSeconds, 0.0, 1.0));
+}
+
 void FieldEffects::tickFrame(bool inMenu) {
   // tickCloudFX.
   for (FieldCloud& cloud : clouds_) {
@@ -379,8 +388,11 @@ void FieldEffects::tickFrame(bool inMenu) {
     }
   }
   // tickButterfly.
-  if (butterfly_ && !inMenu) {
-    ++butterfly_->frame;
+  if (butterfly_) {
+    butterfly_->moved = !inMenu;
+    if (!inMenu) {
+      ++butterfly_->frame;
+    }
   }
 }
 
@@ -554,10 +566,13 @@ std::vector<ScenePrim> FieldEffects::draw(const FieldEffectView& view) const {
                                       *view.images.fighterParticles, glm::vec4{1.0F})});
   };
 
-  for (const FieldCloud& cloud : clouds_) {
+  const float behind = 1.0F - std::clamp(view.progress, 0.0F, 1.0F);
+  for (FieldCloud cloud : clouds_) {
+    cloud.behind = cloud.state > cloud.born ? behind : 0.0F;
     drawCloud(cloud);
   }
-  for (const FieldSpark& spark : sparks_) {
+  for (FieldSpark spark : sparks_) {
+    spark.behind = spark.state > spark.born ? behind : 0.0F;
     drawSpark(spark);
   }
   if (view.battle != nullptr) {
@@ -576,21 +591,30 @@ std::vector<ScenePrim> FieldEffects::draw(const FieldEffectView& view) const {
     addParticle(sorted, view, glow.position, glow.size, glow.color);
   }
 
-  // renderHealingParticles.
+  // renderHealingParticles. Smooth motion fades each particle's shade from the last frame's.
+  const auto shadeOf = [behind](const auto& colors, std::int32_t counter, std::int32_t lit) {
+    const auto now = static_cast<std::size_t>(counter);
+    if (behind <= 0.0F || counter + 1 >= lit) {
+      return colors.at(now);
+    }
+    return glm::ivec3{
+        glm::round(glm::mix(glm::vec3{colors.at(now)}, glm::vec3{colors.at(now + 1)}, behind))};
+  };
   if (healing_) {
     for (const HealingMote& mote : healing_->spiral) {
       if (mote.counter < 0) {
         continue;
       }
-      const auto shade = static_cast<std::size_t>(mote.counter);
-      addParticle(sorted, view, mote.position, mote.size, SpiralColors.at(shade));
-      addParticle(sorted, view, mote.position, mote.size >> 1, SpiralCoreColors.at(shade));
+      addParticle(sorted, view, mote.position, mote.size,
+                  shadeOf(SpiralColors, mote.counter, SpiralLit));
+      addParticle(sorted, view, mote.position, mote.size >> 1,
+                  shadeOf(SpiralCoreColors, mote.counter, SpiralLit));
     }
     if (healing_->ring) {
       for (const HealingMote& mote : healing_->rings) {
         if (mote.counter >= 0) {
           addParticle(sorted, view, mote.position, RingParticleSize,
-                      RingColors.at(static_cast<std::size_t>(mote.counter)));
+                      shadeOf(RingColors, mote.counter, RingLit));
         }
       }
     }
@@ -599,12 +623,19 @@ std::vector<ScenePrim> FieldEffects::draw(const FieldEffectView& view) const {
   // renderButterfly.
   if (butterfly_ && view.butterflyCentre && view.images.butterfly) {
     const std::int32_t frameNumber = butterfly_->frame;
-    std::int32_t angle = originalLerp(0, ButterflyTurn, 0, ButterflyCycle, frameNumber);
-    const std::int32_t dx = (sin512(angle) * ButterflyReach) / FixedOne;
-    const std::int32_t dz = (cos512(angle) * ButterflyReach) / FixedOne;
-    angle = originalLerp(0, ButterflyBobTurns, 0, ButterflyCycle, frameNumber);
-    const std::int32_t dy = ((sin512(angle) * ButterflyBob) / FixedOne) - ButterflyLift;
-    const glm::vec3 world = *view.butterflyCentre + worldOf({dx, dy, dz});
+    const auto offsetAt = [](std::int32_t number) {
+      std::int32_t angle = originalLerp(0, ButterflyTurn, 0, ButterflyCycle, number);
+      const std::int32_t dx = (sin512(angle) * ButterflyReach) / FixedOne;
+      const std::int32_t dz = (cos512(angle) * ButterflyReach) / FixedOne;
+      angle = originalLerp(0, ButterflyBobTurns, 0, ButterflyCycle, number);
+      const std::int32_t dy = ((sin512(angle) * ButterflyBob) / FixedOne) - ButterflyLift;
+      return worldOf({dx, dy, dz});
+    };
+    glm::vec3 offset = offsetAt(frameNumber);
+    if (butterfly_->moved && behind > 0.0F) {
+      offset = glm::mix(offset, offsetAt(frameNumber - 1), behind);
+    }
+    const glm::vec3 world = *view.butterflyCentre + offset;
     const float depth = frame.depth(world);
     if (depth > ButterflyNear && depth < ButterflyFar) {
       const float side =

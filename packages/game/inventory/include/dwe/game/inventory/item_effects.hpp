@@ -15,7 +15,7 @@ namespace dwe::game::inventory {
 // special chips, evolutions).
 class ItemEffects {
 public:
-  ItemEffects(assets::ItemEffectTable table, EffectRules rules, InventoryQuirks quirks);
+  ItemEffects(assets::ItemEffectTable table, EffectRules rules);
 
   // The effect of the item with this id; an error names an item whose effect neither the table nor
   // the ruleset gives.
@@ -36,7 +36,6 @@ private:
 
   assets::ItemEffectTable table_;
   EffectRules rules_;
-  InventoryQuirks quirks_;
 };
 
 } // namespace dwe::game::inventory

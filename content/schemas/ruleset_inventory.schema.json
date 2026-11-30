@@ -10,8 +10,7 @@
     "use",
     "defeat",
     "shop",
-    "effects",
-    "quirks"
+    "effects"
   ],
   "additionalProperties": false,
   "properties": {
@@ -412,10 +411,6 @@
                     "type": "integer",
                     "minimum": 0,
                     "description": "Speed gained."
-                  },
-                  "omni": {
-                    "description": "The disk that raises the three (quirk omni_disk_ignores_limit).",
-                    "type": "boolean"
                   }
                 }
               }
@@ -600,34 +595,6 @@
               }
             }
           }
-        }
-      }
-    },
-    "quirks": {
-      "type": "object",
-      "required": [
-        "stack_overflow_is_lost",
-        "baby_discount_limited_by_full_price",
-        "omni_disk_ignores_limit",
-        "useless_items_consumed"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "stack_overflow_is_lost": {
-          "description": "Items past a stack's limit are lost (item.c: giveItem).",
-          "type": "boolean"
-        },
-        "baby_discount_limited_by_full_price": {
-          "description": "The amount a baby's buyer can buy is limited by the full price.",
-          "type": "boolean"
-        },
-        "omni_disk_ignores_limit": {
-          "description": "The omni disk ignores the battle limit.",
-          "type": "boolean"
-        },
-        "useless_items_consumed": {
-          "description": "Items that do nothing are consumed when used.",
-          "type": "boolean"
         }
       }
     }

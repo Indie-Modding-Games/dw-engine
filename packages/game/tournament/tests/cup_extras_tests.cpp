@@ -122,7 +122,8 @@ TEST_CASE("extra_prizes: the hidden content's species patches give each new form
   }
 }
 
-TEST_CASE("checkTournamentMedalConditions: the first group won, the wins, the cards") {
+TEST_CASE(
+    "checkTournamentMedalConditions: the first unheld medal of a group, the wins, the cards") {
   auto medal = parseTournamentMedalRules(originalSection());
   REQUIRE(medal);
   REQUIRE(medal->has_value());
@@ -134,10 +135,12 @@ TEST_CASE("checkTournamentMedalConditions: the first group won, the wins, the ca
     world.triggers.insert(trigger);
   }
   CHECK(tournamentMedal(rules, MedalIds, world.facts()) == 1);
-  // Its medal held: nothing, even with 100 wins (only the first condition met counts).
+  // Its medal held: nothing more from it.
   world.medals.insert(1);
-  world.wins = 100;
   CHECK_FALSE(tournamentMedal(rules, MedalIds, world.facts()));
+  // With 100 wins the wins medal comes, though the group still holds (the original gave none).
+  world.wins = 100;
+  CHECK(tournamentMedal(rules, MedalIds, world.facts()) == 4);
   world.triggers.clear();
   CHECK(tournamentMedal(rules, MedalIds, world.facts()) == 4);
   // Every card and the game beaten: the last one, medal 12.

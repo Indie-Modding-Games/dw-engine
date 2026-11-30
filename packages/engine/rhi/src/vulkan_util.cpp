@@ -1,7 +1,11 @@
 #include "vulkan_util.hpp"
 
+#include <dwe/rhi/gpu_report.hpp>
+
 #include <algorithm>
 #include <format>
+
+#include "vulkan_calls.hpp"
 
 namespace dwe::rhi {
 
@@ -69,7 +73,7 @@ void transitionImage(VkCommandBuffer commands, VkImage image, VkImageAspectFlags
   dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
   dependency.imageMemoryBarrierCount = 1;
   dependency.pImageMemoryBarriers = &barrier;
-  vkCmdPipelineBarrier2(commands, &dependency);
+  sync2().pipelineBarrier2(commands, &dependency);
 }
 
 void recordImageClear(VkCommandBuffer commands, VkImage image) {
@@ -117,7 +121,7 @@ void transitionLevels(VkCommandBuffer commands, VkImage image, std::uint32_t fir
   dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
   dependency.imageMemoryBarrierCount = 1;
   dependency.pImageMemoryBarriers = &barrier;
-  vkCmdPipelineBarrier2(commands, &dependency);
+  sync2().pipelineBarrier2(commands, &dependency);
 }
 
 // Blits every level after the first from the one before it, the image in the transfer destination
@@ -132,9 +136,7 @@ void recordMipChain(VkCommandBuffer commands, VkImage image, Extent extent,
                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
                      VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_BLIT_BIT,
                      VK_ACCESS_2_TRANSFER_READ_BIT);
-    const VkImageBlit2 blit{
-        .sType = VK_STRUCTURE_TYPE_IMAGE_BLIT_2,
-        .pNext = nullptr,
+    const VkImageBlit blit{
         .srcSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
                            .mipLevel = level - 1,
                            .baseArrayLayer = 0,
@@ -150,16 +152,8 @@ void recordMipChain(VkCommandBuffer commands, VkImage image, Extent extent,
         .dstOffsets = {{.x = 0, .y = 0, .z = 0},
                        {.x = side(extent.width, level), .y = side(extent.height, level), .z = 1}},
     };
-    const VkBlitImageInfo2 info{.sType = VK_STRUCTURE_TYPE_BLIT_IMAGE_INFO_2,
-                                .pNext = nullptr,
-                                .srcImage = image,
-                                .srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                .dstImage = image,
-                                .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                .regionCount = 1,
-                                .pRegions = &blit,
-                                .filter = VK_FILTER_LINEAR};
-    vkCmdBlitImage2(commands, &info);
+    vkCmdBlitImage(commands, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, image,
+                   VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
   }
   transitionLevels(commands, image, 0, mipLevels - 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_BLIT_BIT,
@@ -177,10 +171,10 @@ void recordImageWrite(VkCommandBuffer commands, VkImage image, VkBuffer source, 
                       const Rect& region, Extent extent, std::uint32_t mipLevels) {
   // Earlier draws may still sample the image: the barrier waits for them before the copy overwrites
   // it.
-  transitionImage(commands, image, VK_IMAGE_ASPECT_COLOR_BIT,
-                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                  VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_NONE,
-                  VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+  transitionImage(
+      commands, image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_NONE,
+      VK_PIPELINE_STAGE_2_COPY_BIT | VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
   const VkBufferImageCopy copy{
       .bufferOffset = offset,
       .bufferRowLength = 0,
@@ -201,6 +195,35 @@ void recordImageWrite(VkCommandBuffer commands, VkImage image, VkBuffer source, 
                   VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COPY_BIT,
                   VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
                   VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+}
+
+core::Result<void> hostWriteImage(VkDevice device, const HostImageCopy& host, VkImage image,
+                                  std::uint32_t mipLevels,
+                                  std::span<const VkMemoryToImageCopy> regions) {
+  VkHostImageLayoutTransitionInfo transition{};
+  transition.sType = VK_STRUCTURE_TYPE_HOST_IMAGE_LAYOUT_TRANSITION_INFO;
+  transition.image = image;
+  transition.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  transition.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+  transition.subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                                 .baseMipLevel = 0,
+                                 .levelCount = mipLevels,
+                                 .baseArrayLayer = 0,
+                                 .layerCount = 1};
+  if (gpuCheck("vkTransitionImageLayout", host.transitionLayout(device, 1, &transition)) !=
+      VK_SUCCESS) {
+    return core::fail("could not prepare an image for a host copy");
+  }
+  VkCopyMemoryToImageInfo copy{};
+  copy.sType = VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INFO;
+  copy.dstImage = image;
+  copy.dstImageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+  copy.regionCount = static_cast<std::uint32_t>(regions.size());
+  copy.pRegions = regions.data();
+  if (gpuCheck("vkCopyMemoryToImage", host.copyToImage(device, &copy)) != VK_SUCCESS) {
+    return core::fail("could not copy texels into an image from the CPU");
+  }
+  return {};
 }
 
 namespace {
@@ -226,6 +249,9 @@ struct OneOff {
 
 core::Result<void> submitAndWait(Device& device,
                                  const std::function<void(VkCommandBuffer)>& record) {
+  if (device.lost()) {
+    return core::fail("the GPU device was lost");
+  }
   const NativeHandles gpu = device.nativeHandles();
   OneOff oneOff;
   oneOff.device = gpu.device;
@@ -234,7 +260,8 @@ core::Result<void> submitAndWait(Device& device,
   poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
   poolInfo.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
   poolInfo.queueFamilyIndex = gpu.queueFamily;
-  if (vkCreateCommandPool(gpu.device, &poolInfo, nullptr, &oneOff.pool) != VK_SUCCESS) {
+  if (gpuCheck("vkCreateCommandPool (upload)",
+               vkCreateCommandPool(gpu.device, &poolInfo, nullptr, &oneOff.pool)) != VK_SUCCESS) {
     return core::fail("could not create the command pool of an upload");
   }
   VkCommandBufferAllocateInfo allocateInfo{};
@@ -243,20 +270,29 @@ core::Result<void> submitAndWait(Device& device,
   allocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
   allocateInfo.commandBufferCount = 1;
   VkCommandBuffer commands = VK_NULL_HANDLE;
-  if (vkAllocateCommandBuffers(gpu.device, &allocateInfo, &commands) != VK_SUCCESS) {
+  if (gpuCheck("vkAllocateCommandBuffers (upload)",
+               vkAllocateCommandBuffers(gpu.device, &allocateInfo, &commands)) != VK_SUCCESS) {
     return core::fail("could not allocate the commands of an upload");
   }
 
   VkCommandBufferBeginInfo beginInfo{};
   beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
   beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-  vkBeginCommandBuffer(commands, &beginInfo);
+  if (gpuCheck("vkBeginCommandBuffer (upload)", vkBeginCommandBuffer(commands, &beginInfo)) !=
+      VK_SUCCESS) {
+    return core::fail("could not begin recording an upload");
+  }
+  gpuNoteActivity("upload");
   record(commands);
-  vkEndCommandBuffer(commands);
+  gpuMarker(commands, GpuWork::Upload);
+  if (gpuCheck("vkEndCommandBuffer (upload)", vkEndCommandBuffer(commands)) != VK_SUCCESS) {
+    return core::fail("could not finish recording an upload");
+  }
 
   const VkFenceCreateInfo fenceInfo{
       .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .pNext = nullptr, .flags = 0};
-  if (vkCreateFence(gpu.device, &fenceInfo, nullptr, &oneOff.fence) != VK_SUCCESS) {
+  if (gpuCheck("vkCreateFence (upload)",
+               vkCreateFence(gpu.device, &fenceInfo, nullptr, &oneOff.fence)) != VK_SUCCESS) {
     return core::fail("could not create the fence of an upload");
   }
   VkCommandBufferSubmitInfo commandInfo{};
@@ -266,15 +302,13 @@ core::Result<void> submitAndWait(Device& device,
   submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
   submit.commandBufferInfoCount = 1;
   submit.pCommandBufferInfos = &commandInfo;
-  if (const VkResult result = vkQueueSubmit2(gpu.queue, 1, &submit, oneOff.fence);
-      result != VK_SUCCESS) {
-    return core::fail(
-        std::format("could not submit an upload (Vulkan error {})", static_cast<int>(result)));
+  if (gpuCheck("vkQueueSubmit2 (upload)",
+               sync2().queueSubmit2(gpu.queue, 1, &submit, oneOff.fence)) != VK_SUCCESS) {
+    return core::fail("could not submit an upload");
   }
-  if (const VkResult result = vkWaitForFences(gpu.device, 1, &oneOff.fence, VK_TRUE, UINT64_MAX);
-      result != VK_SUCCESS) {
-    return core::fail(
-        std::format("an upload did not finish (Vulkan error {})", static_cast<int>(result)));
+  if (gpuCheck("vkWaitForFences (upload)",
+               vkWaitForFences(gpu.device, 1, &oneOff.fence, VK_TRUE, UINT64_MAX)) != VK_SUCCESS) {
+    return core::fail("an upload did not finish");
   }
   return {};
 }

@@ -65,6 +65,9 @@ struct FrameDesc {
   // 2D over the rest of the frame, for the whole window whatever `region` is (the touch buttons, the DS panel), drawn
   // after `ui` and before the overlay.
   std::span<Drawer* const> screen = {};
+  // The scene's resolution as a fraction of `region` (the whole window without one): below 1 it draws into a smaller
+  // target that is stretched back.
+  float sceneScale = 1.0F;
 };
 
 // The render foundation (docs/architecture/render.md): owns the bindless table, the upload ring,
@@ -231,6 +234,9 @@ private:
   // A frame has recorded its pending writes and is drawing (queueTexture then makes textures at once).
   bool recording_ = false;
   std::function<void(core::Result<rhi::CapturedImage>)> captureDone_;
+  std::unique_ptr<Drawer> stretch_;
+  bool stretchFailed_ = false;
+  Drawer* stretchDrawer();
 };
 
 } // namespace dwe::render

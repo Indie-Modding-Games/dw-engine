@@ -19,8 +19,7 @@
     "overwork_happiness",
     "overwork_discipline",
     "gain_formula",
-    "places",
-    "quirks"
+    "places"
   ],
   "additionalProperties": false,
   "properties": {
@@ -332,18 +331,6 @@
               }
             }
           }
-        }
-      }
-    },
-    "quirks": {
-      "type": "object",
-      "required": [
-        "brain_training_uses_mp_aptitude"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "brain_training_uses_mp_aptitude": {
-          "type": "boolean"
         }
       }
     }

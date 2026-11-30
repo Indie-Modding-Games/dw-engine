@@ -39,10 +39,8 @@ species:
     partner_type: 3
     partner_moves:
       infinity_cannon: { power: 240, iframes: 1 }
-    # Same substitutes as Myotismon (species_extra.yaml): its enemy model also lacks the care and gym clips.
-    # Its finisher (technique 6) is its own.
-    clips: { 3: 2, 5: 42, 7: 19, 8: 46, 9: 1, 10: 1, 11: 43, 12: 41, 13: 19, 14: 1, 15: 1, 16: 1, 17: 1, 18: 34,
-             21: 33, 22: 33, 23: 36, 24: 36, 25: 36, 27: 37 }
+    # Its enemy model has no care or gym clips: animations/partner_clips.yaml retargets Tyrannomon's. Its finisher
+    # (technique 6) is its own.
     # It is huge (radius 400 versus Megadramon's 220): on the field it is drawn at 0.6.
     field_scale: 0.6
     chart: { x: 298, y: 119, icon: mgdr, palette: 2 }

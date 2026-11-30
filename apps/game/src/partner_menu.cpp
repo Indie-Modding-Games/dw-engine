@@ -171,6 +171,11 @@ void PartnerMenu::publishPlayer(bool withCity) const {
     }
     desc_.ui->setSetting("player.chart.raised", std::move(raised));
   }
+  const std::string& species = desc_.session->partner().state().species;
+  const assets::DigimonRow* row = desc_.species != nullptr ? desc_.species->find(species) : nullptr;
+  desc_.ui->setSetting("player.chart.partner",
+                       static_cast<double>(row != nullptr ? row->index : -1));
+  desc_.ui->setSetting("player.chart.partner_name", row != nullptr ? row->name : species);
   if (desc_.city != nullptr && withCity) {
     publishCityTab(*desc_.ui, cityTab(desc_.city->residents()), desc_.city->prosperity());
   }
@@ -265,7 +270,8 @@ screens::ScreenSettings PartnerMenu::statusSettings() const {
       // The fighter carries the ruleset's partner type (a species with no table type).
       view.type = static_cast<std::int32_t>(partner->type);
       if (const auto* species = desc_.battle->partnerRow(partner->species)) {
-        screens::setTechniqueChoices(view, *species, desc_.battle->moves(), *catalog, names);
+        screens::setTechniqueChoices(view, *species, desc_.battle->moves(), *catalog,
+                                     partner->moveVariants, names);
       }
     }
   }

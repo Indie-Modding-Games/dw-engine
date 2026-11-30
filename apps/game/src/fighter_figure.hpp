@@ -32,6 +32,9 @@ struct FighterFigure {
   // partner on the podium); its screen points (fighterNodeOnWindow) stay where it stands.
   float rise = 0.0F;
   std::optional<game::battle::FlatSprite> flatSprite = std::nullopt;
+  // A co-op ally that ran off the battle (game::battle::Departure::Fled): the field lets it go and
+  // draws it only where its player is.
+  bool ranOff = false;
 };
 
 } // namespace dwe::app

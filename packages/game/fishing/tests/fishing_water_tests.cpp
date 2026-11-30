@@ -124,3 +124,14 @@ TEST_CASE("fishing water: switched off it neither moves nor rolls") {
   CHECK(water.fish().empty());
   CHECK(random.state() == state);
 }
+
+TEST_CASE("fishing reel: a reeled-in sea serpent swims to the player, not the world's origin") {
+  const glm::vec3 player{400.0F, 0.0F, 300.0F};
+  glm::vec3 serpent{1000.0F, 0.0F, -500.0F};
+  for (int frame = 0; frame < 40; ++frame) {
+    const ReelStep step = reelStep(serpent, player);
+    CHECK(glm::length(step.position - serpent) <= 50.0F + 0.01F);
+    serpent = step.position;
+  }
+  CHECK(glm::length(serpent - player) < 1.0F);
+}

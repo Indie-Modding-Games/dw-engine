@@ -3,6 +3,7 @@
 #include <dwe/core/log.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
+#include <algorithm>
 #include <cstddef>
 
 namespace dwe::app {
@@ -42,7 +43,7 @@ void FieldNumbers::add(std::span<const std::int32_t> damage,
   step();
 }
 
-void FieldNumbers::tick(double seconds) {
+void FieldNumbers::tick(double seconds, bool smooth) {
   if (!active()) {
     seconds_ = 0.0;
     return;
@@ -51,6 +52,11 @@ void FieldNumbers::tick(double seconds) {
   while (seconds_ + Tolerance >= frameSeconds_) {
     seconds_ -= frameSeconds_;
     step();
+  }
+  if (smooth && numbers_.moving()) {
+    const auto progress = static_cast<float>(std::min(seconds_ / frameSeconds_, 1.0));
+    screens::publish(*ui_, screens::settingsOf(numbers_, progress, screens::FieldNumbersSetting),
+                     screens::FieldNumbersRevisionSetting);
   }
 }
 

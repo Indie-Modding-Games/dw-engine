@@ -200,7 +200,7 @@ void StoryTextbox::publishView(const FieldScene& scene, const assets::DigimonTab
   if (staleRevision_ && *staleRevision_ != view.revision) {
     staleRevision_.reset();
   }
-  const bool shown = view.open && !covered_ && !staleRevision_;
+  const bool shown = view.open && !covered_ && !aside_ && !staleRevision_;
   if (shown != shown_) {
     shown_ = shown;
     if (shown_) {
@@ -223,6 +223,12 @@ void StoryTextbox::cover(bool covered) {
   }
   // The next update shows or hides the box again.
   published_.reset();
+}
+
+void StoryTextbox::putAside(bool aside) {
+  if (std::exchange(aside_, aside) != aside) {
+    published_.reset();
+  }
 }
 
 std::vector<TextRow> StoryTextbox::rowsOf(const DialogueView& view, const FieldScene& scene,

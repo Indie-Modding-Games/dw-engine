@@ -56,8 +56,6 @@ constexpr std::string_view StatKey = "stat";
 constexpr std::string_view BaseKey = "base";
 constexpr std::string_view BoostedByKey = "boosted_by";
 
-constexpr std::string_view BrainTrainingUsesMp = "brain_training_uses_mp_aptitude";
-
 // The stat names, as expectKeys wants them.
 bool expectStatKeys(YamlReader& reader, const YamlNode& node, std::string_view what) {
   return reader.expectKeys(node, what,
@@ -197,15 +195,6 @@ void readPlaces(YamlReader& reader, const YamlNode& root, TrainingRules& rules) 
   }
 }
 
-TrainingQuirks readTrainingQuirks(YamlReader& reader, const YamlNode& root) {
-  const YamlNode& node = reader.field(root, ruleset::QuirksKey);
-  if (!reader.ok()) {
-    return {};
-  }
-  const ruleset::Quirks quirks = ruleset::readQuirks(reader, node, {BrainTrainingUsesMp});
-  return {.brainTrainingUsesMpAptitude = quirks.on(BrainTrainingUsesMp)};
-}
-
 } // namespace
 
 std::string_view statName(Stat stat) {
@@ -224,14 +213,6 @@ const TrainingPlace* TrainingRules::findPlace(std::string_view place) const {
   return found == places.end() ? nullptr : &*found;
 }
 
-Stat TrainingRules::multiplierStat(const TrainingCourse& course) const {
-  // trn_reward.c: TRN_awardBrainTrainingGains asks for the multiplier of mode 1, the MP one.
-  if (course.aptitude == Stat::Brain && quirks.brainTrainingUsesMpAptitude) {
-    return Stat::Mp;
-  }
-  return course.aptitude;
-}
-
 core::Result<TrainingRules> readTrainingRules(const ruleset::Section& section) {
   YamlReader reader;
   const YamlNode& root = section.node;
@@ -240,7 +221,7 @@ core::Result<TrainingRules> readTrainingRules(const ruleset::Section& section) {
                           PracticeBonusKey, PracticeSessionsKey, PracticeLevelBelowKey,
                           ManualBonusKey, TiredOutTirednessKey, TiredOutGainKey, SlotDefaultKey,
                           OverworkTirednessKey, OverworkHappinessKey, OverworkDisciplineKey,
-                          GainFormulaKey, PlacesKey, ruleset::QuirksKey},
+                          GainFormulaKey, PlacesKey},
                          {GainPercentKey})) {
     return std::unexpected{reader.error(section.file)};
   }
@@ -268,7 +249,6 @@ core::Result<TrainingRules> readTrainingRules(const ruleset::Section& section) {
   const YamlNode& formula = reader.field(root, GainFormulaKey);
   rules.gainFormula = reader.ok() ? reader.text(formula) : std::string{};
   readPlaces(reader, root, rules);
-  rules.quirks = readTrainingQuirks(reader, root);
   return reader.finish(std::move(rules), section.file);
 }
 

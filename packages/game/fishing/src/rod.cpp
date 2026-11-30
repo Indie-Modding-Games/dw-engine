@@ -680,7 +680,7 @@ void Fishing::tickRod() {
     if (panToPlayer()) {
       break;
     }
-    if (hooked_ && groundDistance(glm::vec3{0.0F}, hooked_->position) >= SerpentAshore) {
+    if (hooked_ && groundDistance(input_->player, hooked_->position) >= SerpentAshore) {
       break;
     }
     {

@@ -7,7 +7,9 @@
 #include <string>
 #include <variant>
 
+#include "danger_alert.hpp"
 #include "dev_tools.hpp"
+#include "field_hud.hpp"
 
 namespace dwe::app {
 namespace {
@@ -19,9 +21,10 @@ namespace {
 // minimap, the display, skin, language and font) are the game's own handlers at the title too
 // (game.cpp).
 constexpr std::array Toggles{
-    // Game tab.
+    // The developer menu's switch, at the title too (dev_menu).
     GameToggle{
         .setting = "free_exploration", .saved = &UserSettings::freeExploration, .fallback = false},
+    // Game tab.
     GameToggle{.setting = "world_map", .saved = &UserSettings::worldMap, .fallback = true},
     GameToggle{.setting = "bulk_trades", .saved = &UserSettings::bulkTrades, .fallback = true},
     GameToggle{.setting = "long_names", .saved = &UserSettings::longNames, .fallback = true},
@@ -38,30 +41,29 @@ constexpr std::array Toggles{
                .fallback = false},
     GameToggle{
         .setting = "skip_evolution", .saved = &UserSettings::skipEvolution, .fallback = false},
-    GameToggle{.setting = "choice_cancel_closes",
-               .saved = &UserSettings::choiceCancelCloses,
-               .fallback = false},
-    GameToggle{.setting = "fair_sickness_chance",
-               .saved = &UserSettings::fairSicknessChance,
-               .fallback = false},
-    GameToggle{.setting = "fair_evolution_average",
-               .saved = &UserSettings::fairEvolutionAverage,
-               .fallback = false},
-    GameToggle{.setting = "fair_move_forgetting",
-               .saved = &UserSettings::fairMoveForgetting,
-               .fallback = false},
-    GameToggle{
-        .setting = "fair_card_stock", .saved = &UserSettings::fairCardStock, .fallback = false},
+    GameToggle{.setting = "hold_to_cancel_evolution",
+               .saved = &UserSettings::holdToCancelEvolution,
+               .fallback = true},
+    GameToggle{.setting = "evolution_timer_info",
+               .saved = &UserSettings::evolutionTimerInfo,
+               .fallback = true},
     GameToggle{.setting = "choose_egg_after_lives_lost",
                .saved = &UserSettings::chooseEggAfterLivesLost,
                .fallback = false},
+    GameToggle{.setting = "random_eligible_evolution",
+               .saved = &UserSettings::randomEligibleEvolution,
+               .fallback = false},
     GameToggle{.setting = "generous_talk", .saved = &UserSettings::generousTalk, .fallback = false},
     GameToggle{.setting = "extra_toilets", .saved = &UserSettings::extraToilets, .fallback = false},
+    GameToggle{.setting = "poop_cleanup", .saved = &UserSettings::poopCleanup, .fallback = true},
     GameToggle{.setting = "angemon_event_zone",
                .saved = &UserSettings::angemonEventZone,
                .fallback = true},
     GameToggle{
         .setting = "whamon_in_water", .saved = &UserSettings::whamonInWater, .fallback = true},
+    GameToggle{.setting = "boosted_techniques",
+               .saved = &UserSettings::boostedTechniques,
+               .fallback = true},
     // Graphics tab.
     GameToggle{.setting = "smooth_motion", .saved = &UserSettings::smoothMotion, .fallback = true},
     GameToggle{
@@ -84,16 +86,19 @@ constexpr std::array Toggles{
 
 // The options the UI applies by itself (the documents read their settings), at the title and in a
 // game alike: shop extras, the art fixes, the favourite food, the widescreen pictures (the movies
-// read it too, as each starts: game.cpp) and the developer tools.
+// read it too, as each starts: game.cpp), the developer tools, the need meters and the danger
+// alert (the game also reads it, to publish no marks while it is off).
 constexpr std::array UiToggles{
     GameToggle{.setting = "shop_extras", .saved = &UserSettings::shopExtras, .fallback = false},
-    GameToggle{.setting = "art_fixes", .saved = &UserSettings::artFixes, .fallback = false},
     GameToggle{.setting = "favorite_food", .saved = &UserSettings::favoriteFood, .fallback = true},
     GameToggle{.setting = WidescreenPicturesSetting,
                .saved = &UserSettings::widescreenPictures,
                .fallback = WidescreenPicturesDefault},
     GameToggle{
         .setting = DevToolsSetting, .saved = &UserSettings::devTools, .fallback = DevToolsDefault},
+    GameToggle{.setting = NeedMetersSetting, .saved = &UserSettings::needMeters, .fallback = true},
+    GameToggle{
+        .setting = DangerAlertSetting, .saved = &UserSettings::dangerAlert, .fallback = true},
 };
 
 // Keeps a toggle's value in the settings, saves them and publishes it.

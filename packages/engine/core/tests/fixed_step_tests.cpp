@@ -58,3 +58,55 @@ TEST_CASE("the time taken in is the frame's, capped as the ticks are") {
   step.reset();
   CHECK(step.takenSeconds() == doctest::Approx(0.0));
 }
+
+TEST_CASE("cheap ticks all run, however slow the frames") {
+  FixedStep step{0.01, 0.25};
+  for (int n = 0; n < 10; ++n) {
+    step.logicTook(0.0005, 1);
+  }
+  CHECK(step.advance(0.2) == 20);
+  CHECK(step.droppedTicks() == 0);
+  CHECK_FALSE(step.spiralling());
+}
+
+TEST_CASE("ticks that cost more than their time run only what fits in half the frame") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(0.04, 2);
+  REQUIRE(step.spiralling());
+  CHECK(step.advance(0.105) == 2);
+  CHECK(step.droppedTicks() == 8);
+  CHECK(step.alpha() == doctest::Approx(0.5));
+  CHECK(step.takenSeconds() == doctest::Approx(0.025));
+  CHECK(step.advance(0.001) == 0);
+  CHECK(step.advance(0.01) == 1);
+}
+
+TEST_CASE("one slow tick drops nothing: the cost is smoothed") {
+  FixedStep step{0.01, 0.25};
+  for (int n = 0; n < 10; ++n) {
+    step.logicTook(0.001, 1);
+  }
+  step.logicTook(0.03, 1);
+  CHECK_FALSE(step.spiralling());
+}
+
+TEST_CASE("dropping stops only once the cost is well under a tick") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(0.012, 1);
+  REQUIRE(step.spiralling());
+  for (int n = 0; n < 20; ++n) {
+    step.logicTook(0.009, 1);
+  }
+  CHECK(step.spiralling());
+  for (int n = 0; n < 20; ++n) {
+    step.logicTook(0.005, 1);
+  }
+  CHECK_FALSE(step.spiralling());
+}
+
+TEST_CASE("a bad measurement is ignored") {
+  FixedStep step{0.01, 0.25};
+  step.logicTook(-1.0, 1);
+  step.logicTook(1.0, 0);
+  CHECK_FALSE(step.spiralling());
+}

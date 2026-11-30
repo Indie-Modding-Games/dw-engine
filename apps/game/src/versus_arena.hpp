@@ -88,7 +88,7 @@ public:
 
   void battleStarted(game::battle::Battle& battle) override;
   void battleFrame(const game::battle::Battle& battle,
-                   const game::battle::BattleEvents& events) override;
+                   std::span<const game::battle::BattleEvents> ticks) override;
   void battlesOver() override;
   void useArena(std::int32_t arena) override;
   [[nodiscard]] bool presenting() const override;

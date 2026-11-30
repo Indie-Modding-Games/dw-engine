@@ -43,6 +43,9 @@ struct FieldCloud {
   // drawn, 0 to 1 of a frame, its height, size and shade on the way from the last frame's; its
   // picture is the frame's.
   float behind = 0.0F;
+  // The state it was first drawn at: smooth motion draws the field's own one between its frames
+  // from the next.
+  std::int32_t born = 0;
 };
 
 // A spark of light that bursts into particles (efe.c: PARTICLE_FX_DATA).
@@ -60,6 +63,7 @@ struct FieldSpark {
   // drawn, 0 to 1 of a frame, its particles' spread and colour on the way from the last frame's;
   // its flash shows on its frame.
   float behind = 0.0F;
+  std::int32_t born = 0;
 };
 
 // A particle on a fighter's node (efe.c: renderEntityParticleFX): where the node is now (world
@@ -89,6 +93,9 @@ struct FieldEffectView {
   std::optional<glm::vec3> butterflyCentre;
   // A battle's sparks, clouds and fighter particles; none outside one.
   const FieldBattleParticles* battle = nullptr;
+  // Smooth motion: where the field's own effects are drawn between their last frame and this one,
+  // 0 to 1 (FieldEffects::progress); 1 draws each frame as it is, as the original.
+  float progress = 1.0F;
 };
 
 // One particle of the healing effect (particle.c: ParticleObjEntry).
@@ -122,6 +129,8 @@ struct FieldGlow {
 // The butterfly that flies around the partner while it sulks (butterfly.c).
 struct FieldButterfly {
   std::int32_t frame = 0;
+  // Whether the last frame moved it (it waits in a menu).
+  bool moved = false;
 };
 
 // The field's own effects, as the original's object list runs them a frame at a time: the clouds
@@ -166,6 +175,8 @@ public:
   void tickFrame(bool inMenu = false);
   // Real seconds of the field; whole frames of `frameSeconds` tick.
   void advance(double seconds, double frameSeconds, bool inMenu = false);
+  // How far into the next frame a drawing `ahead` seconds past the last advance is, 0 to 1.
+  [[nodiscard]] float progress(double ahead, double frameSeconds) const;
 
   // The frame's primitives, back to front: the clouds, the sparks' flashes and particles, the
   // fighters' particles, the healing particles and the butterfly.

@@ -115,26 +115,32 @@ a player's choice. The stat inheritance (a % per tamer level, only with natural 
 `life.yaml`; the choice of the egg is logic and so it goes behind an interface that receives the dead partner.
 `Partner::rebirth` uses the egg from the box if lives remain; without them only if `life.rebirth.random_egg_without_lives`
 is `false` (in the original it is `true`: the egg comes out at random). The option "Choose the egg after losing all lives"
-turns it off ([game.md](../apps/game.md#quirks-as-options)).
+turns it off ([game.md](../apps/game.md#rule-options)).
 
 ## Quirks
 
-Each quirk of the sheet that the game notices goes behind a `quirks:` flag (all `true` in `original`):
+The original's bugs are fixed with no flag (issue #470; the original is only a minimum reference). One quirk stays
+by design behind a `quirks:` flag:
 
 | Flag | Quirk |
 |---|---|
-| `sleeping_hungry_keeps_weight` | Sleeping hungry does not lower weight |
-| `sleep_adds_default_hours_to_evolution` | Sleeping adds the pattern's sleep hours to the evolution counter |
-| `sickness_chance_wraps` | The chance of getting sick lives in a byte and a negative gives almost 100% |
-| `young_sleep_without_variation` | The baby's schedule does not vary (`randomLimit(1)`) |
-| `battle_midnight_skips_age` | A battle that crosses midnight does not add age |
-| `toilet_doubles_poop_interval` | After the toilet or poop on the ground the warning takes twice as long |
-| `food_clears_training_boost` | Any food clears the training bonus |
-| `skipped_hunger_window_counts_twice` | Skipping hours counts the hunger window's mistake twice |
-| `skipped_hours_add_sickness_tries` | Skipping hours while sick adds sickness attempts |
-| `skipped_hours_unhappiness_only_at_midnight` | Skipping hours only subtracts lifetime for unhappiness at midnight and in groups of 4 hours; `false` subtracts it for each multiple of 4 hours crossed |
-| `wake_searches_from_last_meal` | On waking up it searches for the next meal from the last one it set before sleeping and skips the earlier ones; `false` searches from the wake-up time |
-| `training.quirks.brain_training_uses_mp_aptitude` | Brains uses the MP multiplier |
+| `toilet_doubles_poop_interval` | After the toilet or poop on the ground the warning takes twice as long (American version only; the Japanese one waits the interval once) |
+
+Fixed bugs of the care sheet:
+
+| Original bug | dwe |
+|---|---|
+| `handleSleeping` clears the hunger before it checks it: sleeping hungry never lowers weight | Checks the hunger first: sleeping hungry loses `sleep.hungry_weight_loss` |
+| `handleSleeping` adds the pattern's sleep hours to the evolution counter however long the sleep | Adds the hours actually slept |
+| `tickSicknessMechanics` keeps the chance in a byte: a negative one wraps and always hits | A negative chance is 0 |
+| `setSleepTimes` rolls `randomLimit(1)`, always 0: the young schedule never varies | Rolls 0 or 1 extra hour (`young_awake_variation_hours`) |
+| `advanceBattleTime`: a battle across midnight adds no age, and the hour it ends adds no evolution hour | Adds the day of age and the evolution hour |
+| `handleFood` always sets the training boost: any food clears the running one | Only a food with a boost sets it |
+| `skipHours`, battles and training count the hunger window's mistake, then `tickHungerMechanics` counts it again | Counted once, when the window closes |
+| `skipHours` and `advanceBattleTime` add sickness tries for each sick hour | Only the sick hours go up |
+| `skipHours` checks `(HOUR + hours % 4) == 0`: unhappy lifetime only goes at midnight | Once for each multiple of 4 hours crossed |
+| The American `setFoodTimer` searches the next meal on from the one set before sleeping and skips the earlier ones | Searches from the wake hour, as the Japanese version |
+| `TRN_awardBrainsTrainingGains` asks for the MP multiplier: Brains training uses the MP aptitude, gym upgrade and practice | Brains uses its own aptitude |
 
 Two quirks have no flag: the dead counter `subTiredness`, because nothing raises it, and the 31-day year of
 training, which stays as a known gap without a flag (decision of the design lead, 2026-10-20; see the
@@ -142,7 +148,7 @@ table).
 
 ## Parity with the original
 
-Same: does the same as the decomp. Approved deviation: different on purpose. Gap: missing.
+Same: does the same as the decomp. Fixed: an original bug dwe corrects. Approved deviation: different on purpose. Gap: missing.
 
 | Rule | Decomp | Ours | Test | Status |
 |---|---|---|---|---|
@@ -151,17 +157,17 @@ Same: does the same as the decomp. Approved deviation: different on purpose. Gap
 | Order of the rules per frame | `partner_impl.c: tickConditions` | `Partner::stepCare` | `simulation_tests`: three days at once | Same |
 | The care rules and the toilet only run in the companion's normal state, not in a care scene (eating, toilet, pile); the clock keeps going | `partner.c: partnerTickNormal` (`PARTNER_STATE` 1 calls `tickConditions` and `tickPoopingMechanic`) | `CareContext::partnerNormal` (the session removes it with `Field::heldForCare`) | `hunger_tests`: care scene; `toilet_tests`: the urge runs only in the normal state... | Same: checked against the decomp (2026-11-01): the urge margin does not run in a care scene or with the player held, even if it is already at −1 |
 | Meal schedule | `partner_impl.c: setFoodTimer` | `setFoodTimer`, `nextAdultMealHour` | `hunger_tests`: meal hours, baby every 2 | Same |
-| Meal on waking up: searches from the last one it set, without a day, and may skip meals | `partner_impl.c: handleSleeping`, `setFoodTimer` (American version branch) | `wakeUp` → `setFoodTimer` (`care.quirks.wake_searches_from_last_meal`) | `waking searches the next meal from the one set before sleeping ...` | Same (quirk with flag) |
+| Meal on waking up: searches from the last one it set, without a day, and may skip meals | `partner_impl.c: handleSleeping`, `setFoodTimer` (American version branch) | `wakeUp` → `setFoodTimer` | `waking searches the next meal from the wake hour` | Fixed: the American branch skips meals; dwe searches from the wake hour, as the Japanese version |
 | Hunger window and care mistake | `partner_impl.c: tickHungerMechanics` | `tickHunger`, `closeHungerWindow` | `hunger_tests`: unfed window | Same |
 | Energy and weight without energy | `partner_impl.c: tickHungerMechanics` | `tickHunger` | `hunger_tests`: energy falls | Same |
 | Tiredness brings hunger forward | `partner_impl.c: tickTirednessMechanics` | `tickTiredness`, `tickHunger` | `hunger_tests`: long tiredness | Same |
-| Eating: fed, overfed, favorite, cap | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Same |
+| Eating: fed, overfed, favorite, cap | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Fixed: `handleFood` clears the training boost with any food; dwe only sets it with a food that has one |
 | Cheers when eating while hungry if it eats enough or its favorite (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` | `answerHunger` → `EventKind::Cheered`; `FeedScene::cheer` | `hunger_tests`: a hungry partner cheers... | Same |
 | Item refusal; the favorite mark lasts one offer; the discipline check follows the favorite one | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal` | `hunger_tests`, `mood_tests` | Same |
-| Sleep schedule | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Same |
+| Sleep schedule | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Fixed: the original's young schedule never varies (`randomLimit(1)`); dwe adds 0 or 1 hour |
 | Tiredness brings sleep forward | `partner_impl.c: tickSleepMechanics` | `tickSleep`, `cutAwakeTime` | `sleep_tests`: cut of 10 minutes | Same |
 | Penalty when sleepy, missed sleep | `partner_impl.c: tickSleepMechanics` | `tickSleep`, `missSleep` | `sleep_tests`: sleepy adult, misses its sleep | Same |
-| Sleeping and recovery | `partner_impl.c: handleSleeping`, `sleepRegen` | `sleep`, `regenerateWhileAsleep`, `wakeUp` | `sleep_tests` | Same |
+| Sleeping and recovery | `partner_impl.c: handleSleeping`, `sleepRegen` | `sleep`, `regenerateWhileAsleep`, `wakeUp` | `sleep_tests` | Fixed: the original never lowers the weight of a hungry sleeper and adds the pattern's hours to evolution; dwe checks the hunger first and adds the hours slept |
 | Protected hour | `partner_impl.c: setImmortalHour`, `tickDeathCondition` | `inProtectedHour` | `life_tests`: death waits | Same |
 | Toilet: warning, margin, on the ground | `partner_impl.c: tickPoopingMechanic`, `handleWildPoop`; `partner.c: tickWildPoop` | `tickPoop`, `poopOnGround`; with `CareContext::fieldScenes`, `wildPoopDue`, `leaveWildPile` and `finishWildPoop` for the field scene | `toilet_tests` | Same |
 | Toilet and Portable Potty | `partner_impl.c: handleToilet`; `item.c: handlePortaPotty` | `useToilet`, `usePortableToilet` | `toilet_tests` | Same |
@@ -171,7 +177,7 @@ Same: does the same as the decomp. Approved deviation: different on purpose. Gap
 | Eating poop | `partner_impl.c: handleEatingPoop` | `eatPoop` | `toilet_tests`, `health_tests` | Same |
 | Virus bar | `partner_impl.c: tickConditions` | `tickVirusBar` | `toilet_tests`: sixteenth pile | Same |
 | Copy of the virus form: species and stats | `partner_impl.c: tickConditions` (`sukaBackup*`); script variable `PSTAT_SUKAMON_BACKUP_DIGIMON` | `PartnerState::virusBackup` (`VirusBackup`), state version 2 | `toilet_tests`: sixteenth pile; `state_yaml_tests`: version 1 | Same (2026-10-20): the species is saved with the partner and not in a script variable; version 1 games load it empty |
-| Getting sick from not sleeping, by area, by injury | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `OriginalSicknessRoll` | `health_tests` | Same |
+| Getting sick from not sleeping, by area, by injury | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `OriginalSicknessRoll` | `health_tests` | Fixed: the original's byte chance wraps a negative one to a hit; dwe takes it as 0 |
 | Untreated sickness: lifetime | `partner_impl.c: tickSicknessMechanics` | `tickSickness`, `loseLife` | `health_tests`: twelve hours sick | Same |
 | Food that makes it sick | `item.c: handleItemSickness` | `rollFoodSickness` | `health_tests`: a food | Same |
 | Bandage and medicine | `item.c: handleStatusItems`, `handleMedicineHealing` | `cure` | `health_tests`: cures | Same |
@@ -184,11 +190,11 @@ Same: does the same as the decomp. Approved deviation: different on purpose. Gap
 | Lifetime from unhappiness | `partner_impl.c: tickConditions` | `tickUnhappyLifetime`, `loseUnhappyLifetime` | `life_tests`: unhappy | Same |
 | Natural death | `partner_impl.c: tickDeathCondition` | `tickDeath`: waits for the tamer to be free (`tamerIdle`) and for no script to be running (`scriptIdle`); the lifetime that an untreated sickness takes, too | `life_tests`: natural death, death waits | Same |
 | Rebirth and inheritance | `evolution.c: reincarnatePartner`; `partner_impl.c: initializeReincarnatedPartner`; `dooa.c` | `rebirth`, `OriginalRebirthChoice` | `life_tests`: rebirth | Same |
-| Battle: time, food and poop | `tamer.c: advanceBattleTime` | `passBattleTime` (the poop steps come from `toilet.poop_step_minutes`) | `a battle's minutes bring the meal closer ...`, `a battle across midnight ...` | Same |
+| Battle: time, food and poop | `tamer.c: advanceBattleTime` | `passBattleTime` (the poop steps come from `toilet.poop_step_minutes`) | `a battle's minutes bring the meal closer ...`, `a battle across midnight ...` | Fixed: the original adds no age at midnight and no evolution hour; dwe adds both |
 | Battle already resolved by `packages/game/battle`: its numbers and the hourly count if an hour ends | `tamer.c: startBattle`, `advanceBattleTime` | `applyBattle` (`BattleConsequences`), `passBattleTime` | `a battle the battle system settled ...`, `a settled battle that ends an hour ...` | Same |
-| Skipping hours | `partner_impl.c: skipHours` | `skipHours` | `activity_tests`: rest | Same |
-| Unhappiness when skipping hours | `partner_impl.c: skipHours` | `unhappyChecksWhileSkipping`, `care.quirks.skipped_hours_unhappiness_only_at_midnight` | `activity_tests`: rest, only at midnight | Same (2026-10-20): the quirk stays by default; `false` subtracts for each multiple of 4 hours crossed |
-| Training multiplier | `trn_reward.c: TRN_calculateTrainingMultiplier` | `OriginalGainFormula` | `training_tests` | Same |
+| Skipping hours | `partner_impl.c: skipHours` | `skipHours` | `activity_tests`: rest | Fixed: the original counts the hunger window twice and adds sickness tries; dwe counts it once and adds sick hours |
+| Unhappiness when skipping hours | `partner_impl.c: skipHours` | `unhappyChecksWhileSkipping` | `activity_tests`: rest, once per four-hour mark | Fixed: the original only subtracts at midnight; dwe subtracts for each multiple of 4 hours crossed |
+| Training multiplier | `trn_reward.c: TRN_calculateTrainingMultiplier` | `OriginalGainFormula` | `training_tests` | Fixed: the original gives Brains the MP multiplier; dwe uses the brain aptitude |
 | Gains and completely tired | `trn_reward.c: TRN_award*TrainingGains` | `OriginalGainFormula` | `training_tests` | Same |
 | Cap on each gain: 999 | `trn_reward.c: TRN_award*TrainingGains` (only the first gain of the session); no per-gain cap in `item.c: handleFood`, `evl.c: EVL_applyEvolution` and `partner_impl.c: setReincarnateStats` | `addStatGains`, `care.limits.stat_gain_max` | `stat_gain_tests` | Approved deviation (2026-10-20): every gain stays at 999, also an item's (an item of +1000 HP gives +999), the evolution's average (rises 999 at most) and the inheritance; both effects are accepted |
 | Cap on each stat: 9999 and 999 | `item.c: addWithLimit`; `evl.c: EVL_clampBaseStats` | `addStatGains`, `care.limits` | `training_tests`: stop at 9999 | Same |

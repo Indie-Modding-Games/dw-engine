@@ -295,7 +295,7 @@ core::Result<void> InventoryAdapter::readRules(const ruleset::Ruleset& rules) {
   if (auto checked = checkItemUseItems(*itemUse, items()); !checked) {
     return checked;
   }
-  effects_.emplace(*desc_.effects, inventoryRules.effects, inventoryRules.quirks);
+  effects_.emplace(*desc_.effects, inventoryRules.effects);
   if (inventory_) {
     auto stacking =
         game::inventory::stackingRules().create(*section_, game::inventory::StackingPath);
@@ -451,6 +451,19 @@ const game::inventory::Inventory& InventoryAdapter::inventory() const {
 const assets::ItemTable& InventoryAdapter::items() const {
   DWE_ASSERT(desc_.items.has_value());
   return *desc_.items;
+}
+
+std::vector<std::string>
+InventoryAdapter::randomItems(const game::randomizer::Randomizer& randomizer) const {
+  std::vector<std::string> pool;
+  for (const assets::ItemEntry& entry : items().entries()) {
+    if (entry.originalIndex && !game::inventory::isKeyItem(entry, inventory().rules().use) &&
+        !randomizer.keepsItem(entry.id) && !randomizer.excludesItem(entry.id)) {
+      pool.push_back(entry.id);
+    }
+  }
+  std::ranges::sort(pool);
+  return pool;
 }
 
 std::optional<std::string> InventoryAdapter::favoriteFood(const GameSession& session) const {

@@ -91,6 +91,9 @@ class ShopCounter final : public SessionSystem {
 public:
   explicit ShopCounter(ShopCounterDesc desc);
   ~ShopCounter() override;
+
+  // Items the shop also sells while this says so (the poop cleanup's kit); not the recycle shop.
+  void setExtraStock(std::function<bool(const assets::ItemEntry&)> stocked);
   ShopCounter(const ShopCounter&) = delete;
   ShopCounter& operator=(const ShopCounter&) = delete;
   ShopCounter(ShopCounter&&) = delete;

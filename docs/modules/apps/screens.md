@@ -96,6 +96,7 @@ puts it on the partner's node 1 as it looked when it appeared. `BattleScreen` pu
 | Setting | Value | What it is |
 |---|---|---|
 | `battle.death_countdown` | text | Empty if it is not visible; otherwise, seven values: x and y of the anchor in % of the window, the digit (5 to 1), the digit's scale and the star's (1 as is), the rotation in degrees and the star's palette (0 to 2) |
+| `battle.stun_signs` | text | Empty without a stunned fighter; otherwise four values per stun sign the field draws over a fighter: left, top, width and height in % of the window (the sign is 40 x 44 pixels of the original's 240-line screen over the foot of its post). The battle document keeps the enemies' bars off them |
 
 | Rule | Decomp | Here | Test | Status |
 |---|---|---|---|---|
@@ -180,8 +181,8 @@ update are the data contract of any look: they are in [ui.md](../../architecture
 | `partner.profile.special.<i>` | number | Species specialties (0–6); -1 stands for an absent position. |
 | `partner.profile.type` | number | Species' original type; 0 draws no icon. |
 | `partner.profile.active` | number | SpeciesCare activity pattern; -1 when the source is missing. The original presentation takes the labels from the disc's local text. |
-| `partner.technique.<i>.{empty,name,power,mp,range,effect}` | boolean, key, numbers | Three equipped (0–2) and the finisher (3), resolved from the battle catalog; MP already converted by its rules. An empty slot shows no figures or effect. |
-| `partner.technique.choice.<i>.{name,available,equipped,known,slot,special,power,mp,range,effect}` | key, booleans | 56 cells of the original grid; slot resolves the species-compatible position (or -1). Learning, variants and selection come from the session; Lua does not decide rules. |
+| `partner.technique.<i>.{empty,name,power,mp,range,effect,boosted}` | boolean, key, numbers | Three equipped (0–2) and the finisher (3), resolved from the battle catalog and the partner's own variants (its boosted technique too); MP already converted by its rules. An empty slot shows no figures or effect. |
+| `partner.technique.choice.<i>.{name,available,equipped,known,slot,special,power,mp,range,effect,boosted}` | key, booleans | 56 cells of the original grid; slot resolves the species-compatible position (or -1); boosted marks the partner's boosted technique, whose power and MP are already the boosted ones. Learning, variants and selection come from the session; Lua does not decide rules. |
 | `partner.technique.can_finish` | boolean | The editor can finish if an offensive technique remains equipped; the finisher does not count. |
 | `partner_menu.extra_presses` | number | Counts the presses of the `extra` action with the partner menu in view; the original skin uses it to open the techniques help page. |
 | `bag.slot.<i>.{empty,item,name,description,count,dimmed,usable,icon,icon_rect}` | boolean, number, keys, number, booleans, texts | The slots the bag has, in order (`inventory.c: renderInventoryTop`); `dimmed` is an item that is not used from the bag (`item_color` 255), which the original paints a different color; `usable`, whether its `item_color` allows using it in that context (`inventory.c: selectOptionMenu`); `icon`, the image of its icon with its palette (`/texture/etcdat/item?palette=N`, from `icon_palette`), and `icon_rect`, its 16 × 16 cell in it, `"x y width height"`, 15 wide in the last column (`utils2.c: setItemTexture`; `itemIconOf`, the same for any item list); both empty if the item has no icon. `ui/common/bag_slot.lua` paints a slot (icon, name, quantity, ink classes) in any document that lists the bag |

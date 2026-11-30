@@ -49,7 +49,9 @@ startFeedingItem`, `partner.c: partnerTickFeedItem`, in `feed_scene.cpp`). The m
 while time runs (`Field::holdForCare`). The partner walks to the distance at which it takes items: it comes closer if
 it is far and moves away if it is close (`Field::walkPartnerToRange`, `checkEatDistance`). That distance is per species in
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). The player holds out the item and the sound plays. After
-frame 7, the partner eats it and the item is applied at the end, or it refuses it and the item stays in the bag. While
+frame 7, the partner eats it and the item is applied at the end, or it refuses it and the item stays in the bag. A
+Portable Potty is not eaten: the partner plays the toilet clip (`toilet_walk.partner_clip`, 10) and the item leaves the
+hand at once, where the original played the eating clip ([original bugs](../../architecture/game-variants.md#original-bugs)). While
 it lasts, death and evolution wait, because the player is not free. When the scene opens, the menu closes
 (`startFeedingItem` sets `IS_IN_MENU = 0`). Care scenes wait for a clip to finish its first loop, also
 if it loops (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); with a looping clip, the refusal
@@ -178,6 +180,23 @@ frames) with the camera on top; then it walks back (animation 2) to the first po
 getting stuck (`dwe_assets_tests`: "a toilet's points turn the original's z the other way into world space"; `field_tests`:
 "a care walk to a point goes through walls and ends on the point's cell").
 
+### Collision fixes
+
+The original's collision has wrong cells in 73 maps ([original bugs](../../architecture/game-variants.md#original-bugs)).
+`field/collision_fixes.yaml` of the game pack (schema `field_collision_fixes.schema.json`) lists each one:
+
+```yaml
+  - {map: <map id>, cell: [column, row], original: <value on the disc>, fixed: <value>, reason: "..."}
+```
+
+`FieldScene` loads the list into `game::field::Field::setCollisionFixes`; `Field::enterMapAt` and
+`Field::setCollision` apply it on top of the map's collision (`applyCollisionFixes`). A cell changes only while it
+holds `original`, so a mod or a disc with other data keeps its own value, and the field logs each skipped entry.
+`column` runs along x and `row` along the original's z, the same cells as `originalCellAt`; 0 is free, 128 is solid
+and the other values are triggers (`field/triggers`). The 175 cells come from dw1horizon (MIT). Tests:
+`collision_fixes_tests` (the table applies only over its original value, and with `DWE_CONTENT` every original value
+is the disc's).
+
 ### Extra toilets
 
 An optional improvement, off by default, proposed by a tester so as not to always have to go back to the same toilet. The
@@ -221,6 +240,18 @@ Tests: "an extra toilet's booth is solid and its front takes the toilet trigger 
 "extra toilets read their booth's map, place, facing and model, and refuse a bad one", "an extra toilet's booth stands
 on 2 x 2 cells and its trigger strip is in front" and "the game pack's field data is valid", which also loads each
 model (`rules_tests.cpp`).
+
+### Poop cleanup
+
+An optional improvement, on by default (the Classic mode turns it off). The `poop_cleanup` setting (row "Poop cleanup",
+"Recoger cacas" in Spanish, Game tab, saved in the user's settings) turns `session::PoopCareAdapter` on or off; off, it
+draws, holds and says nothing and the game is the original's. `FieldCare` (`field_care.hpp`) runs it on the field: the
+scoop prompt next to a pile (with the kit) and the throw prompt next to a bin (with the bag not empty), the crouch on the
+ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (model `props/trash_bin`) and made solid
+on each map entry, the recruited File City residents met, and the `poop_care.*` settings of the UI API's `carer`
+namespace (screens `care_hud` and `care_achievements`). A co-op guest's scoop waits for the host's answer
+(`FieldPileShare::scoop`). The rules, the bins' maps and the prizes are in [Poop cleanup](../../reference/poop-care.md);
+the model is [`game/carer`](../game/carer.md).
 
 ### Angemon's event zone
 
@@ -277,6 +308,25 @@ and confirming on (885, 1561) shows "Going back to the city?" with Whamon in vie
 first ride from frzl16 (175 and 352 set) runs the entry with routine 262 answering 60, the patch does nothing and
 section 0x3C plays as the original's (Whamon at (1465, 2906), rotation 0). Sheet:
 `_work/tmp/w112/sheets/whamon-improvement.png`.
+
+## Boosted techniques
+
+The `boosted_techniques` setting (row "Boosted techniques", "Técnicas potenciadas" in Spanish, Game tab, on by
+default, saved in the user's settings) reaches `session::BattleAdapter::setBoostedMoves` in `PlaySession`'s
+`applyPlayOptions`, so it takes effect from the next battle. With it on, the partner fights with its species' boosted
+technique once it knows it ([battle](../game/battle.md#boosted-techniques)). Classic Enhanced fixes it off. The versus
+screen hands the host's value to the series (`VersusScreen::setBoostedMoves`, `SeriesSetup::boostedMoves`).
+
+## Starting stance
+
+The `battle_start_stance` setting (row "Starting stance", "Postura inicial" in Spanish, Game tab, values `aggressive`,
+the default, `hold`, `distance` and `guard`, saved in the user's settings) reaches
+`session::BattleAdapter::setStartStance` in `PlaySession::applyPlayOptions`, and the battle request carries it to
+`game::battle::BattleSetup::startStance`: a Folder battle starts the partner in that stance
+([Folder](../../architecture/folder-battle.md#the-strip)). Classic has no stances and ignores it. `BattleScreen` lets a
+Folder stance through during the opening, which takes no other command. In co-op every player's partner starts in that
+player's own stance: a guest's `coopFighter` profile carries it to the host (`session::VisitingPartner::startStance`,
+protocol 17), which sets each ally's `AllySetup::startStance`.
 
 ## Co-op difficulty
 
@@ -481,6 +531,12 @@ Measured in the original (forced with the time on `twna01`) and compared frame b
   vlall at the same moment the form changes, and battle cries do not use this. Test: `session_sound_tests.cpp`
   ("slots 3 and 4 keep the old form's banks while the evolution scene holds them"); live, the burst plays
   `slot=3 sound=50 bank=sound/vlall/001` and the `finish` clip `sound/vlall/002`.
+- Same (2026-11-23, a tester's report: leaving the canyon shop as the partner evolves left the screen black): the
+  original draws its fades on every frame (`fade.c: renderFadeIn`), whatever holds the logic. The scene stopped the
+  field, so a scripted warp's fade out and the new map's fade in froze until it ended. Now a pending warp runs on under
+  the scene (`EvolutionScene::runFieldFade`), a script-held scene starts once the warp has landed, and the fade in runs
+  on under the scene and the care holds (`Field::tickCare`). Tests: `field_tests.cpp` ("a map change's fade in runs on
+  while a care scene holds the player"); `tests/autotest/route-evolve-warp.yaml`.
 
 Assumptions:
 
@@ -726,7 +782,7 @@ the egg and confirm picks one; you cannot leave without choosing. What is missin
   `DOOA_getSequenceState` rolls the egg (`lives == 0`: `eggSlot = rand() % 4`). dwe does the same
   (`Partner::rebirth`: the box's egg only counts with lives; without them `life.rebirth.baby_choice` decides, at random).
   It is not a bug. Improvement (option, off by default): "Choose the egg after losing all lives"
-  (`choose_egg_after_lives_lost`, [Quirks as options](#quirks-as-options)) turns off
+  (`choose_egg_after_lives_lost`, [Rule options](#rule-options)) turns off
   `life.rebirth.random_egg_without_lives`; then routine 4 of section 0x49 first opens the egg box
   (`rebirthOpensEggBox`, `StoryScenes::screenClosed` goes on with the rebirth) and counts the chosen egg. The texts, the
   level drop and the forgotten techniques of that section stay the same. Tests: `story_death_tests.cpp`,
@@ -984,7 +1040,7 @@ deleted at the start of each tick and lost on frames that run more than one tick
 ## Free exploration
 
 `free_exploration.cpp` runs [free exploration](../../architecture/script-warps.md#free-exploration):
-it is turned on by the `free_exploration` setting (pause menu, saved in the user's settings) or `--explore` (only in
+it is turned on by the `free_exploration` setting (developer menu, Ctrl+Shift+F9, saved in the user's settings) or `--explore` (only in
 that run). When the field stops on a cell with several places (or on a step-on one closed by the story),
 it opens `ui/destination_choice` with the places (`exploration_place_name.N`, `exploration_place_map.N`,
 `exploration_places`, `exploration_story`) and passes to the field what is chosen (`choose_destination`) or staying
@@ -999,6 +1055,15 @@ one frame per tick (`anim.c: tickAnimation`). The game runs logic at a fixed 60 
 (`core::FixedStep`, cap of 0.25 s per image) and each system counts its 1/20 s frames; what is drawn between
 ticks (the characters' clips, the fades, the effects) advances with the time the step took
 (`FixedStep::takenSeconds`), with the same cap as the ticks, never with the image's real time.
+
+Every tick that is due runs, however slow the images: at 8 images a second the logic still runs 60 ticks a
+second. The loop only drops ticks when they cost more than the time they stand for, because then catching up
+on one image takes longer than the image and the next one longer still, and the game sped up and slowed down
+in bursts (#467). After the ticks the loop tells the step how long they took (`FixedStep::logicTook`); the cost
+of a tick is smoothed (a quarter of each new measure), and once it reaches a whole tick an image runs only the
+ticks that fit in half of its time and drops the rest (`FixedStep::droppedTicks`), so the game slows down
+evenly. It goes back to running them all once the cost falls under three quarters of a tick, so a cost that
+wavers around a tick does not switch it on and off.
 
 | Measurement (30 s) | Original (DuckStation) | dwe at 45 fps (vsync) | dwe at 100 fps | dwe at 280-300 fps (no vsync) | Status |
 |---|---|---|---|---|---|
@@ -1061,6 +1126,28 @@ drawn that fraction of a tick after the last (see `docs/guides/remote-control.md
 | Fighters' animations between ticks | The body changes pose on each frame | `ClipTween`: the clip at the time between the last two ticks, one tick behind; a new or restarted clip from its start; a scene clip put on top without `follow` (the victory pose) is drawn with the player (`ClipTween::follows`) | `battle_glide_tests.cpp` ("a held fighter's clip is drawn between its last two ticks…", "a fighter's new clip…", "a clip played over a held fighter…"); captures | Optional improvement (`smooth_motion`) |
 | Hit sparks and status effects between frames | Redrawn on each frame | Those of the previous frame paired by slot and owner (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` ("the status visuals' counts…", "a hit spark and a cloud…") | Optional improvement (`smooth_motion`) |
 | The battle's logic with and without smooth motion | | Same sequence of ticks: the per-tick hash of the battle and of what it reads from the drawing is the same on and off | `battle_glide_tests.cpp` ("smooth motion changes only the drawing…") | Same |
+| Thrown item in battle | Drawn at each frame's place of its flight | `FieldScene::setFlyingItem` glides it with its own `PoseGlide`, one frame behind like the fighters | `battle_glide_tests.cpp` ("smooth motion: a thrown item glides along its flight…") | Optional improvement (`smooth_motion`) |
+| Damage numbers (battle and field) | Rise and fall once per frame | Drawn between the last two frames' heights (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` publishes them again on each tick between battle frames | `damage_numbers_tests.cpp` ("smooth motion: a number is drawn between…"), `field_numbers_tests.cpp` ("smooth motion: a field number…") | Optional improvement (`smooth_motion`) |
+| Field particles: dust clouds, sparks, healing | Redrawn on each frame | `FieldEffects::progress` gives the share of the frame drawn; a cloud or spark older than its first frame is drawn one frame behind, a healing particle fades from the previous counter's shade | `field_effects_tests.cpp` ("smooth motion: the field's effects…", "…a healing particle fades…") | Optional improvement (`smooth_motion`) |
+| Butterfly over a confused partner | Jumps between the circle's points | Drawn between its last two points, on the partner's glided place; it stands still when the field is paused | `field_effects_tests.cpp` ("smooth motion: the butterfly circles…") | Optional improvement (`smooth_motion`) |
+
+Horizon 0.0.11 (the dw1horizon mod) lists what it draws between frames at 60 images per second. Against dwe:
+
+| Element | dwe |
+|---|---|
+| Clock hand | Already smooth with or without the option: the interface slides it with a transition in real time (`transition: left`, the HUD style of each skin); the hand moves once per game minute |
+| Care bars | Already smooth with or without the option: their fill slides with a transition in real time (`transition: right`) |
+| Thrown items | Interpolated (new, above) |
+| Doors and lids | Not ported yet: `Field::turnMapObjectByScript` logs `TurnNotPorted`, so there is nothing to glide |
+| Snow | Already smooth: the weather moves the flakes with the real time of each image (`updateWeather`) |
+| Butterflies | Interpolated (new, above) |
+| Damage numbers | Interpolated, in battle and on the field (new, above) |
+| Particles | Battle sparks and status effects already interpolated; the field's clouds, sparks and healing particles now too (above) |
+| Gym training boxes | Not interpolated: they change once per frame as in the original |
+
+The logic stays at 20 frames per second (60 ticks): the new interpolations only read the logic's state and the
+loop's alpha; the battle's per-tick hash with the option on and off stays the same ("smooth motion changes only the
+drawing…"), and the extra publishes between battle frames change no battle value.
 
 ## Chibi style
 
@@ -1429,25 +1516,33 @@ Off, the sheet and the lists look like the original.
 | Favorite food row on the sheet | Does not exist | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: "the status page names the partner's favourite food…"; route `route-favorite-food.yaml` (in both skins: the row, the text fits, it follows evolution and is hidden with the option off) | Improvement (option) |
 | Favorite marked in the bag and the shop | Does not exist | `BagSlotView::favorite`, `ShopScreen::settings`, `bag_slot.lua`, `shop_menu/logic.lua` | `bag_view_tests`, `ui_tests`: "the bag marks the partner's favourite food…"; route `route-favorite-food.yaml` | Improvement (option) |
 
-## Art fixes
+## Happiness label
 
-An optional improvement, off by default: the `art_fixes` setting (row "Art fixes", Interface
-tab). It gathers the drawings that the original takes from a wrong area of its texture; the original shows them wrong
-just the same, so off they look as in it.
+A bug of the original that dwe always fixes: the original skin's status page takes the happiness label from a wrong
+area of its texture, so it comes out cut. dwe draws it from where the word is.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Happiness label on the partner's sheet (original skin) | The status view draws the label with columns that are not the word's (it comes out cut, the same in the original) | With the option, the `fixed` class of `#status-happiness-name` uses the sprite `status-happiness-name-fixed` (columns 214–254, rows 60–67, measured on the texture) and ends where the bar starts; without it, the original's drawing | Route `route-art-fixes.yaml` (with `--lang en --ui-skin original`, where the sheet uses the label of the texture) | Improvement (option) |
+| Happiness label on the partner's sheet (original skin) | The status view draws the label with columns that are not the word's (it comes out cut, the same in the original) | The `fixed` class of `#status-happiness-name` uses the sprite `status-happiness-name-fixed` (columns 214–254, rows 60–67, measured on the texture) and ends where the bar starts | Route `route-happiness-label.yaml` (with `--lang en --ui-skin original`, where the sheet uses the label of the texture) | Fixed |
 
 ## Developer tools
 
-The `dev_tools` setting (row "Developer tools" of the Interface tab) turns on the console
-(F1 or `), the development menu (F2) and the map layer (F3). Off, those keys do nothing and, if the console or the
-menu were open, they are closed. Its default value depends on the build (`dev_tools.hpp`): off in
-packages (`DWE_PACKAGE`) and on in development builds; `--tuning` always turns them on.
-"Reset values" leaves it off.
+The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens it
+(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+Cancel (Ctrl) closes it, so typing the chord over the open menu shuts it and F9 does not open it again until Ctrl is let go.
+No player menu names it, links to it or hints at it, and it does not depend on the developer tools. Its first entry,
+"Developer settings", holds the developer switches, which left every player menu (pause, options, title options, new
+game and randomizer setup):
 
-The development menu (`ui/dev_menu`, `DevMenuScreen`) is a modal menu over the game that only writes console lines:
+- `dev_tools` ("Developer tools"): the console (F1 or `) and the map layer (F3). Off, those keys do nothing and an open
+  console closes. Its default value depends on the build (`dev_tools.hpp`): off in packages (`DWE_PACKAGE`) and on in
+  development builds; `--tuning` always turns them on.
+- `free_exploration` ("Exploration shortcuts (dev)", [free exploration](../../architecture/script-warps.md#free-exploration));
+  `--explore` turns it on for one run.
+
+A settings file that had either switch on from the old options page turns it off once (`migrateDevOptions`, the key
+`dev_options_moved`); turned on again from this menu, it stays. Over the title the menu offers only that page
+(`dev_menu.game` false). Over a game it is a modal menu that also writes console lines:
 giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
@@ -1458,7 +1553,8 @@ the characters, even if no evolution in the game reaches them. With the original
 with no model). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
 it: WereGarurumon, a form cut from the disc, keeps its row but has no bones, no model and a placeholder move list (16
 times Fire Tower: no finisher and nothing it learns); evolving into it left the status saying WereGarurumon while the field
-kept drawing the previous form. The menu and `evolve` use `evolveByCheat`, which is only reached from the development tools; the
+kept drawing the previous form (no evolution reaches such a form now, and one already saved is drawn as the form it
+comes from: [species without a model](../game/extra-evolutions.md#species-without-a-model)). The menu and `evolve` use `evolveByCheat`, which is only reached from the development tools; the
 game's evolutions do not change. What a species with no row lacks is taken from a stand-in
 (`assets::standInRow`): the first species with a row of the same name (the enemy copy of a partner form),
 then of the same level and type, then of the same level and if not that of a Rookie. This is how these come out:
@@ -1479,8 +1575,7 @@ then of the same level and type, then of the same level and if not that of a Roo
   species with a recipe in `animations/partner_clips.yaml` (the character models) receives all its partner and
   battle clips ([partner clips](../engine/animation.md#partner-clips)), so it lacks none.
 
-`Game` only runs a `dev_menu_run` line if the tools
-are on and the command is one the menu offers (`devMenuLineAllowed`). For this the console gained:
+`Game` only runs a `dev_menu_run` line while the menu is open over a game and the command is one the menu offers (`devMenuLineAllowed`). For this the console gained:
 
 - `warp("<map> [exit]")`: changes map like a script (`startScriptedMapChange`), with exit 0 if none is given.
 - `partner_set("happiness <n>")` and `partner_set("tiredness <n>")`, from 0 to 100.
@@ -1500,7 +1595,9 @@ Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes 
 `partner_clip_fallbacks_tests.cpp` (the stand-in clips), `battle_adapter_tests.cpp` (the borrowed attacks; `learn_all`:
 the learnable set, once, equipped and saved, and the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
-and the route `route-dev-menu.yaml` (F2, money, an item, and with the option off F2 opens nothing).
+and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
+settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
+together open it, and `user_settings_tests.cpp` the one-time migration.
 
 ## Recruit bars
 
@@ -1536,6 +1633,28 @@ hurts first coming first (`hud.need.<i>.urgency`, from `game::partner::needDeadl
 |---|---|---|---|---|
 | Bubble with two or more needs | `partner_impl.c: handleConditionBubble`: one at a time, by priority (sleep, tiredness, hunger, toilet, wound, sickness); at 50 frames it switches to the highest of the rest, so the two most urgent alternate and a third does not appear | Up to five in a row of a bubble widened with the original's pieces (50, 68, 86 or 104 pixels), ordered by the time left until each does lasting damage (toilet, hunger, sleep, wound, sickness; tiredness, with no deadline, last; ties by the original's priority), the most urgent on the left, and tucked into the window near an edge; with only one, the original's; off, the original's whole | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: "the need bubble shows several needs side by side ..."; `hud_fit_tests`; `user_settings_tests`; `in_game_options_tests`; captures with 1, 3 and 5 needs at 100 % and at 130 % | Improvement (option) |
 | Bubble frames: it grows in 10, each need animates by the bubble's counter (the three "Z"s of sleep, the drop that falls for tiredness, the frames of food, toilet, wound and sickness), bursts at 51 and is not seen until 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Measured in DuckStation: 180 vblanks per bubble, 150 on switching need; "Z" on frames 12, 17, 23 and 28 | `ui/hud/presenter.lua` counts the frames and `view.lua` publishes `frame-<n>`; the original skin draws it (`style.rcss`, `skin.yaml`). Before, only the first frame of each need appeared and the "Z" went down | `ui_tests`: "the need bubble plays the original's frames ..." | Same (without the 12-unit sway) |
+
+## Need meters
+
+An optional improvement, on by default (it changes no rule): the `need_meters` setting (row "Need meters" of the
+Interface tab of the options, at the title and in a game; saved in the user's settings) shows hunger, the toilet and
+tiredness as three bars on the field next to the happiness and discipline bars, all the time while the field runs. They
+hide with the rest of the field status in a battle, a menu, a scene or a chat (`hud.shown`). Off, the field shows the
+original's two bars only.
+
+Each bar fills as its need comes due, so a full bar means the partner is about to ask (or already does, then it turns
+red: `hud.need.<i>.active`). The values are the care state's own (`packages/game/partner`: `needGaugesOf`,
+`need_gauges.hpp`), published as `hud.gauge.<i>.{value,max,fill}` ([ui.md](../../architecture/ui.md#field-status)):
+
+| Bar | Value | Range |
+|---|---|---|
+| Hunger | Game minutes since the last meal time: the span minus `HungerState::foodLevel` (minutes to the next meal) | The gap between the previous and the next meal time of the species (`hunger_times`), or the baby's and in-training's fixed intervals (`care.hunger`) |
+| Toilet | Steps walked since the last time: the interval minus `ToiletState::poopLevel` (steps left) | The species' `poop_interval`, doubled after going for a species with the original's quirk (`toiletDoublesPoopInterval`) |
+| Tiredness | `MoodState::tiredness` | 0 to 100 (`tirednessMax`); the partner gets tired at 80 |
+
+| What | Original | dwe | Test | Status |
+|---|---|---|---|---|
+| Need meters on the field | Does not exist: a need only shows as the bubble over the partner once it is due (`partner_impl.c: handleConditionBubble`) | Hunger, toilet and tiredness bars with their own pixel icons (meal, toilet, drops), gold while the need builds up, red once due; in the pixel look, left of the happiness and discipline bars, sliding in and out with them. The other looks leave them out | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp` ("the need meters take hunger, the toilet and tiredness…", "a need meter's fill…"); `hud_fit_tests.cpp` ("the need meters fill to the game's share…", "the pixel look's need meters stay in the window…"); `title_options_tests.cpp`; `in_game_options_tests.cpp` ("the options page turns the need meters and the danger alert on and off…") | Improvement (option) |
 
 ## Round minimap
 
@@ -1582,6 +1701,29 @@ do not. An enemy outside the disc's view is not painted (it is not pinned to the
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Enemies on the minimap | Does not exist | An orange-red dot with a dark border for each character on the map that can fight, where it is, under the player's arrow; with both skins. Measured in dwe: on the second map of the fog the three wild ones appear and move with them, one leaves the view; in the tunnel (two that chase but only talk) and in the town, none. Off, none | `minimap_enemies_tests.cpp` (sections that fight, friends out, live positions, off, listing reader); `ui_tests.cpp` ("the minimap marks the enemies in view round the player, under the player's arrow"); `minimap_tests.cpp` (the dot); `in_game_options_tests.cpp` ("the options page turns the enemies on the minimap on and off…"); `user_settings_tests`; route `route-minimap-enemies.yaml` | Improvement (option) |
+
+## Danger alert
+
+An optional improvement, on by default (it changes no rule): the `danger_alert` setting (row "Danger alert" of the
+Interface tab of the options, at the title and in a game; saved in the user's settings) floats a small purple devil
+over each wild monster on the field that would crush the partner. Off, none shows.
+
+The rule (`crushes`, `apps/game/src/danger_alert.hpp`): the wild one's HP × (offense + defense) is at least 2.5 times
+the partner's. Each side counts what its battle would use: the wild one, its map record (`map/<id>/data.yaml`: `hp`,
+`current_hp` when the record keeps some, `off`, `def`), as `game::battle::enemyFromMap` reads it; the partner, its HP
+now and its offense and defense, as `session::BattleAdapter::visitorOf` sends it into battle. The marks are worked out
+every frame, so they follow the partner's stats and HP as they change.
+
+What a wild monster is: one whose section of the map's script can reach `start_battle` without the story's marks of a
+fixed fight (the ruleset's `story_scenes.yaml`: `battle.fixed_fight_trigger`, set with `set_trigger`, and
+`battle.predefined_variable`, named with `set_pstat`) on the way (`wildFightingSections`,
+`apps/game/src/minimap_enemies.hpp`). Town folk who only talk, recruitable friends and story bosses carry no mark.
+`PlaySession::publishDangerMarks` places each mark a little above the monster's head (its species' height) and
+publishes `hud.danger.<n>.{visible,x,y}` per NPC slot only while the field runs ([ui.md](../../architecture/ui.md#field-status)).
+
+| What | Original | dwe | Test | Status |
+|---|---|---|---|---|
+| Danger mark over strong wild monsters | Does not exist | A small purple devil, our own pixel drawing, bobbing gently over each wild monster on screen that would crush the partner; gone in battles, menus and scenes | `danger_alert_tests.cpp` (exactly 2.5 times, a partner with no HP or stats, battle HP, only wild ones on screen, story fights left out); `hud_fit_tests.cpp` ("a danger mark hangs over the point the game names…"); `title_options_tests.cpp`; `in_game_options_tests.cpp` | Improvement (option) |
 
 ## Items on the minimap
 
@@ -1662,8 +1804,8 @@ settings) applies at once; off, the original's exact pixels are seen. The why an
   samples per pixel, model outlines without jaggies) and `texture_filter` (`upscaled`, the models' textures
   enlarged on loading and filtered with mipmaps; `smooth`, only filtered; `nearest`, the original's texels).
   They are saved in the user's settings, `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled`
-  changes them for a game and the console and the routes with `scenery_quality("smooth")`, `antialiasing("off")` and
-  `texture_filter("nearest")`. The "Graphics" tab has its rows, after "HD scenery":
+  changes them for a game and the console and the routes with `scenery_quality("smooth")`, `antialiasing("off")`,
+  `texture_filter("nearest")`, `render_scale("75")` and `graphics_preset("quality")`. The "Graphics" tab has its rows, after "HD scenery":
   "Scenery quality" (Upscaled / Smooth, always "Improvement"), "Antialiasing" (Yes / No) and "Model
   textures" (Upscaled / Smooth / Pixels, "Like the original" on Pixels). `texture_filter` applies to all models:
   the field and battle (the fighters and the techniques' models belong to the field's `ModelRenderer`) and the
@@ -1813,10 +1955,10 @@ The page is divided into four tabs; each row appears in only one:
 
 | Tab | Rows |
 |---|---|
-| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Cancel closes choices, Fair sickness chance, Fair evolution average, Fair move forgetting, Card stock without repeats, Space after names, Free exploration |
-| Graphics | Display, Vertical sync, Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, 3D characters, Widescreen pictures, Enhanced lighting, Vivid colors, Shadows, Chibi style, Weather, Seasons |
+| Game | Walk with, Autosave, Island map, Items on minimap, Bulk trades, Long names, Evolution requirements, Canonical stages, Status extras, Rare items, Quick battles, Enemy life bars, Gym sessions, Battles without wait, Difficulty, Skip evolutions, Space after names, Free exploration |
+| Graphics | Display, Vertical sync, Automatic quality, Render scale, Frame limit ([software mode](../../architecture/software-mode.md)), Smooth motion, HD scenery, Scenery quality, Antialiasing, Model textures, 3D characters, Widescreen pictures, Enhanced lighting, Vivid colors, Shadows, Chibi style, Weather, Seasons |
 | Sound | Music volume, Effects volume, Continuous music, Reverb |
-| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Art fixes, Developer tools |
+| Interface | Interface style, Interface scale, Language, Original-look text, Translated signs, Show minimap, Enemies on minimap, Digital time, Save notice, Several needs, Recruit bar, Shop extras, Developer tools |
 
 Free exploration goes last in Game (decided by the coordinator, 2026-11-10): the tab opens with focus on its
 first row, so opening the options with Escape and confirming never turns it on by accident.
@@ -1841,7 +1983,9 @@ original, on the first line of the box), with their description in the box below
 "Save" and from there wraps around to "Back".
 
 How each value looks: a yes/no is a pill ("Yes" lit, "No" off); a list goes between arrows
-(‹ Keyboard/pad ›) and the two volumes are a bar from 0 to 10 with its number. Below the list, a box describes
+(‹ Keyboard/pad ›) and the two volumes are a bar from 0 to 10 with its number. The yes/no pills and the lists share
+one value column on every tab, skin and language: each value sits centred in a cell as wide as the tab's widest value,
+and a pill keeps the room of the arrows it does not show. Below the list, a box describes
 the focused row in one or two lines (`pause_menu.help.<row>`, in es and en) with a tag: "As the original"
 while the value is the original's and "Improvement" if not (the volumes and the options the original lacks are
 always "Improvement"); display, sync, scale and language carry no tag.
@@ -2038,6 +2182,11 @@ and receives `new_game_mode` with the id or `new_game_mode_back`. The chosen mod
 (`SessionDesc::modeId`, `mode` section of the save). The rules appear afterward only for a mode that admits
 `original` and `oculto`; another mode starts with its `ruleset`.
 
+**Design requirement:** this list is not an extra question in front of the old hidden-content switch: it replaces it.
+The mode is chosen when the new save is created and defines the save type; hidden content is part of Folder Mode's
+rulesets. The `ui/new_game_rules` rows that still ask for it are the legacy screen and are being folded into the mode
+choice ([task 10](../../architecture/game-variants.md#task-plan)).
+
 The test routes only see this screen if they ask for it (`new_game_rules: true`); the others start with the original's
 rules, as before. Those that ask for it first turn off "Every species" (`menu_select: rules-all`).
 `route-hidden-content.yaml` chooses hidden content and makes the partner evolve into
@@ -2117,6 +2266,11 @@ the detail work the same on all pages. The wheel reaches Lua with `event.wheel`
 ([editing menus](../../guides/edit-menus.md)). Without Mega species and with everything in its grid (the original's rules)
 there is no Mega box, nor arrows, nor page 2, and the tree is the original's pixel for pixel.
 
+The tree opens on the page of the partner's cell with the cursor on it (`player.chart.partner`, its species number,
+-1 for none), and the partner always counts as known, so a randomized starter is marked from day 0. A partner the
+tree has no cell for is named under it, where the prompts go («{name} has no place in this chart.»,
+`pause_menu.chart_partner_outside`, `#chart-partner-note`), and the tree opens on page 1.
+
 Off, the tree is the original's and its names those of [decision 4 of the glossary](../../guides/spanish-glossary.md);
 level 5 is called "Ultra" in Spanish in the tree too (before "Definitivo").
 
@@ -2141,6 +2295,54 @@ hidden content (rulesets `oculto` or `oculto_mega`, which bring the `rare_items`
 spots may leave a rare evolution item instead of their own
 ([evolution.md](../game/evolution.md#rare-evolution-items)). Off, or with the `original` ruleset, the field's
 items are the original's. Its help (`pause_menu.help.rare_items`) warns that it needs hidden content.
+
+## Roaming rare chance
+
+An optional improvement, 10% by default, from a community proposal: in the original the roaming rares show up so seldom
+that players spend hours walking in and out of their maps. The `roaming_rare_chance` setting (row "Roaming rares",
+"Raros errantes" in Spanish, Game tab of the pause menu's options and the title's, values `original`, `percent_5`,
+`percent_10`, `percent_25` and `percent_50`, saved in the user's settings) reaches
+`session::StoryAdapter::setRoamingRareChance` from `PlaySession::applyPlayOptions` (`rule_options.hpp`:
+`roamingRareStep`, `roamingRarePercent`). Classic Enhanced fixes it at `original` (`modes/classic/mode.yaml`); Folder
+Mode leaves it to the player.
+
+**The original's rule.** Each roaming rare is placed by its map's MAPHEAD section (script 0), which runs on every entry
+to the map: `store_random` (`script_interp.c: scriptInstruction10to27`, `SCRIPT_OP_STORE_RANDOM`) writes
+`randomLimit(100)` (`math.c`: `(100 * rand()) >> 15`) into a variable, and the section places the rare when it is 2 or
+less: 984 of the 32768 draws of `rand()`, 3.0%. There is no time, day or story-stage condition besides the rare's own
+"joined" trigger, and no other roaming rare: the other MAPHEAD rolls place town residents after they joined (Piximon 2
+in 10, MetalMamemon 1 in 8 in their town spots) or common characters (Otamamon 1 in 3).
+
+| Rare | Map | MAPHEAD section | Roll | Places it when | Notes |
+|---|---|---|---|---|---|
+| Piximon | trop01 (Tropical Jungle) | 0x0C | `store_random(100, 99)` | variable 100 ≤ 2 | Only rolls while trigger 255 (joined) is clear: once it joined, the entry draws nothing |
+| Mamemon | miha01 (Mt. Panorama plains) | 0x13 | `store_random(100, 99)` | variable 100 ≤ 2 and trigger 213 clear | Always draws; otherwise three Tutimon (81) stand there |
+| MetalMamemon | fact02 (Factorial Town) | 0x99 | `store_random(110, 99)` | variable 110 ≤ 2 and trigger 227 clear | Always draws; otherwise the guards by day (7 to 18 h) or the night ones |
+
+**The improvement.** The rolls are data: the `roaming_rares` list of the ruleset's story section
+(`rules/original/story.yaml`, schema `ruleset_story`), each `{script, section, variable, highest, hits_at_most}`, so a
+mod lists its own. `StoryOrders::storeRandom` asks a `StoryRollPort` at each roll; the adapter's answers only when a
+step other than `original` is chosen, the running section (`StoryRunner::runningSections`, the last one) is listed and
+the variable and highest match. Then `game::story::tunedRollValue` turns the same single draw into the value: a hit
+(0 to `hits_at_most`) for the lowest `percent * 32768 / 100` draws, a miss (above it, up to 99) for the rest, spread
+evenly. Only the chance changes: the section's own conditions (the joined trigger, the time of day) still decide, and
+the variable still takes a value from 0 to 99.
+
+- **Original** is the original's code path untouched: no port answer, `(100 * r) >> 15`, so vanilla seeds and the
+  oracle compare stay the same.
+- **RNG.** Every step draws once per roll, as the original, so every later roll of the session (the battle, the care,
+  the next map) gets the same numbers whatever the step. Piximon's map still draws nothing once it joined.
+- **Co-op.** Each game runs its own map entries with its own session random and its own setting, as it already rolls
+  the original's other entry dice (File City's visitors); the rares are not shared spawns. A rare that joins sets its
+  trigger in the shared world, so it leaves the other games' maps ([multiplayer](../../architecture/multiplayer.md),
+  `CoopNpcPresence`). Versus has no field.
+
+Tests: "without a tuned roll store_random is the original's…", "a tuned roll hits its chance in 100 of the draws with
+the same single draw", "a tuned roll hits about its chance over many seeded draws" and "a tuned roll's hits stay at
+hits_at_most or less…" (`story_orders_tests.cpp`); "a roaming rare's tuned chance places it about that often, with the
+original's draws" and "the tuned chance leaves the original's conditions and other rolls alone"
+(`story_adapter_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
+(`mode_options_tests.cpp`).
 
 ## Quick battles
 
@@ -2198,29 +2400,46 @@ in the Game tab of the pause menu's options and the title's, saved in the user's
 ## Difficulty
 
 An optional improvement, `normal` by default (the original's): the `difficulty` setting (row "Difficulty",
-values Normal and Easy, Game tab of the pause menu's options and the title's, saved in the user's
+values Normal, Easy and Hard, Game tab of the pause menu's options and the title's, saved in the user's
 settings). `RuleOptions` (`rule_options.hpp`) changes values of the game's ruleset with the same changes as the tuning
 panel (`RulesetStore::setValue`), so each system reads them like any rule; on going back to Normal each value goes back
 to its own, and after reloading or changing ruleset the changes are made again (a value the panel changed in between
 stays as the panel left it).
 
-What Easy changes is given by the ruleset's `difficulty` section (`rules/original/difficulty.yaml`, schema
+What Easy and Hard change is given by the ruleset's `difficulty` section (`rules/original/difficulty.yaml`, schema
 `ruleset_difficulty`): each level is a list of changes `{ section, path, value | percent }`, a new YAML value or a
 percentage of the ruleset's value, rounded down. A mod adjusts difficulty with its own section. The
 original ruleset:
 
-| What | Normal (original) | Easy |
-|---|---|---|
-| Damage the partner deals (hits, finishers, blocks; also in cups) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % |
-| Damage the partner takes | 100 % (`battle.damage.partner_taken_percent`) | 50 % |
-| Gains of each training session | 100 % (`training.gain_percent`) | 150 % |
-| Time to feed it before the care mistake | 90 minutes (`care.hunger.window_minutes`) | 180 minutes |
-| Part of the sickness probability that grows with the occasions | 5 (`care.sickness.tries_percent`) | 2 |
+| What | Normal (original) | Easy | Hard |
+|---|---|---|---|
+| Damage the partner deals (hits, finishers, blocks; also in cups) | 100 % (`battle.damage.partner_dealt_percent`) | 150 % | 95 % |
+| Damage the partner takes | 100 % (`battle.damage.partner_taken_percent`) | 50 % | 100 % |
+| Enemies' HP, offense, brains, defense and speed | 100 % (`battle.enemy_difficulty.*_percent`) | 100 % | 110 %, 150 %, 150 %, 105 %, 115 % |
+| Power of the enemies' finishers | 100 % (`battle.enemy_difficulty.finisher_power_percent`) | 100 % | 150 % |
+| Least an enemy's hit does to the partner, as a share of the same hit against defense 0 | 0 % (`battle.enemy_difficulty.damage_floor_percent`) | 0 % | 15 % |
+| Late-game step: enemies of more than 3500 HP, in a straight line to 6500 | none (`battle.enemy_difficulty.late`) | none | up to 150 % HP and a floor up to 20 % |
+| Gains of each training session | 100 % (`training.gain_percent`) | 150 % | 100 % |
+| Time to feed it before the care mistake | 90 minutes (`care.hunger.window_minutes`) | 180 minutes | 90 minutes |
+| Part of the sickness probability that grows with the occasions | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 The two battle percentages and the training one are new ruleset values, at 100 in the original: the damage in
 `attack_hits.cpp` (`damageOf`) and the gains in `strategies.cpp` are multiplied by them (rounded down, with
 the usual damage limits). Tests: `rule_options_tests.cpp` (Easy's changes exist in the ruleset, are
 applied, are kept after reloading and are undone).
+
+Hard follows the hard level of the dw1horizon mod (MIT; its `docs/reference/hard-difficulty.md`), with its late-game
+step kept inside Hard only: Normal stays the original's. The enemies' numbers are applied where the battle builds
+them (`difficultyStats`, [battle](../game/battle.md#hard-difficulty)), in Classic and Folder battles and in cups, not
+in versus. Story bosses and other fixed fights stay as they are (`enemy_difficulty.fixed_fights: false`; the mod
+scales them too, which a mod gets with that flag). Rewards and stat gains are still read from the enemy's own
+stats.
+
+Hard and [co-op difficulty](#co-op-difficulty) are separate settings that add up: in co-op the host's Hard sets each
+enemy's base first and the co-op scaling multiplies that base by the number of helpers; a guest's own Difficulty
+does not count, as only the host's game runs the battles. Tests: `difficulty_tests.cpp` of the battle (each stat, the
+caps, the late step, the floor in Classic and Folder, fixed fights and bosses frame by frame, the original ruleset
+changing nothing) and `rule_options_tests.cpp` ("the game pack's hard makes the battle's enemies tougher…").
 
 ## Skip evolutions
 
@@ -2230,37 +2449,65 @@ settings). With it, confirming or cancelling during the evolution scene
 field is restored and the new form is drawn. The result is the same: the evolution is already done in the partner's state before
 the scene, which only shows it. Without the option the original's scene lasts its 0x162 frames and takes no buttons.
 
+## Evolution QoL
+
+Three optional improvements adapted from dw1horizon's evolution changes (MIT, credited in the package's third-party
+notices); the original has none of them.
+
+**Hold to cancel** (`hold_to_cancel_evolution`, row "Hold cancel to stop evolving", on by default). An evolution the
+hours chose (`EvolutionReason::Normal`, the rookie fallback included) is held back by `session::EvolutionAdapter`
+instead of applied: the scene starts with the old form and the evolution is committed when the cancel window closes
+(the camera's close-in and the burst up to `grow.from`, frame 0xCC), or when the scene ends or is skipped. Holding cancel
+(Ctrl or Backspace on the keyboard, the pad's East) for 20 scene frames (about 1 s; it drains twice as fast when let go) fades to black over
+16 frames and ends the scene: the partner stays as it was and the hours' check pauses until it sleeps
+(`PartnerEvent::Slept`, a wake-up or a rebirth), so it can evolve after its next sleep. Story, item, praise-time and
+virus evolutions apply at once and cannot be stopped. Every scene starts with the cancel state cleared, so a cancel
+never leaves the next scene stuck. The `evolution_notice` document shows the prompt with the hold's bar. While the
+scene can be stopped, cancel only holds and `skip_evolution` answers to confirm. Off in co-op games. Tests:
+`evolution_adapter_tests.cpp` ("hold to cancel: …").
+
+**Evolution timer info** (`evolution_timer_info`, row "Evolution timer info", on by default). The partner page shows the
+hours left to its level's check (`partner.evolution.hours_left`, `screens::evolutionHoursLeft`, never below 0: "Due
+now" once it is due, never "0+") instead of the counter, and its lifetime in red when it is short
+(`partner.life_short`, `screens::lifeIsShort`: 24 hours or less, or fewer than the hours the evolution still waits,
+dw1horizon's rule). On the field a notice says so once a game day (`LifeWarning`, `evolution_notice.life`, 4 s). Tests:
+`partner_status_view_tests.cpp` ("evolution timer info: …"), `evolution_notice_tests.cpp`.
+
+**Random eligible evolution** (`random_eligible_evolution`, row "Random eligible evolution", off by default). The
+option switches the ruleset's `evolution.selection` to `random_eligible` (`RandomEligibleSelection`): where the
+original keeps the best average among the targets that qualify, it draws one of them with the session's random
+numbers (saved with the game, so a reload draws the same). The qualifying targets are taken in the tree's order, each
+scored against the last one taken; with one alone nothing is drawn, the requirements' preview shows the first, and the
+baby's fixed form and the special evolutions do not change. Tests: `selection_tests.cpp` ("random_eligible: …"),
+`rule_options_tests.cpp`.
+
 ## Cancel closes choices
 
-An optional improvement, off by default: the `choice_cancel_closes` setting (row "Cancel closes choices", Game tab,
-saved in the user's settings) reaches
-`game::story::Dialogue::setCancelClosesChoice`.
+A bug of the original that dwe always fixes: in 23 of the 330 choices the cancel runs on into the first option's code
+(in the training manual's sale, cancelling buys). dwe closes the choice.
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Cancelling a choice with an end marker | `script_interp.c: tickSelectionDialogue`: the cancel continues after the marker `0x12 0x00` that closes the choice | Same: the `else` arm of `story.set_selection` is the code after the marker | `lua_emitter_tests.cpp` | Same |
-| Cancelling a choice without a marker | 23 of the 330 choices lack it: the cancel continues in the code that follows, the first option's (in the training manual's sale, cancelling buys) | Same without the option | "a selection without its end marker asks before its cancel arm, and reads back so" | Same |
-| With the option | — | dwx writes at the start of the cancel arm of those choices `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, see [scripts](../../formats/scripts.md)): with the option the script ends there and the choice just closes | the same test | Improvement (option) |
+| Cancelling a choice without a marker | 23 of the 330 choices lack it: the cancel continues in the code that follows, the first option's | dwx writes at the start of the cancel arm of those choices `if story.cancel_closes_choice() then return ENDED end` (`CancelGuard`, see [scripts](../../formats/scripts.md)), which is always true: the script ends there and the choice just closes | "a selection without its end marker asks before its cancel arm, and reads back so" | Fixed |
 
-The option needs content extracted with `ExtractorVersion` 13 or later (modules `-- dwx lua 4`): the game
-reads the player's disc again by itself when its content is of another version. Older content (`-- dwx lua 3`) still
-loads and plays like the original, with the option having no effect.
+It needs content extracted with `ExtractorVersion` 13 or later (modules `-- dwx lua 4`): the game reads the player's disc
+again by itself when its content is of another version. Older content (`-- dwx lua 3`) still loads and plays like the
+original.
 
-## Quirks as options
+## Rule options
 
-Optional improvements, off by default (the original's quirks are kept): five rows of the Game tab,
-saved in the user's settings, that turn off a quirk or a rule of the game's ruleset with `RuleOptions`,
-like difficulty.
+An optional improvement, off by default: a row of the Game tab, saved in the user's settings, that turns off a rule of
+the game's ruleset with `RuleOptions`, like difficulty. The original's bugs that earlier versions offered here as
+options (sickness chance, evolution average, move forgetting, card stock) are now always fixed: see
+[partner](../game/partner.md), [evolution](../game/evolution.md) and [session](session.md). Saved settings that still
+carry those keys load as before and drop them on the next save.
 
 | Row | Setting | Value it turns off | Original |
 |---|---|---|---|
-| Fair sickness chance | `fair_sickness_chance` | `care.quirks.sickness_chance_wraps` | `tickSicknessMechanics` stores the probability in a `uint8_t`: a negative one wraps around and the roll always succeeds. With the option a negative one does not make it sick |
-| Fair evolution average | `fair_evolution_average` | `evolution.quirks.selection_average_carries_over` | `getRookieEvolutionTarget` and `getChampionEvolutionTarget` only reset the sum and the stat count when a candidate becomes the best; otherwise they carry over into the next one's average. With the option each candidate is measured by its own |
-| Fair move forgetting | `fair_move_forgetting` | `partner_moves.quirks.forget_mask_16_bits` | `unlearnMove` (`utils2.c`) clears the technique's bit with a 16-bit mask, so with it the technique 16 places further along in its 32-bit word goes away. With the option only the chosen one is forgotten |
-| Card stock without repeats | `fair_card_stock` | `card_shop.quirks.stock_repeats` | `dailyPStatTrigger` compares the slot with itself, so a card can fill two slots on the same day. With the option the repeated one is rolled again |
 | Choose the egg after losing all lives | `choose_egg_after_lives_lost` | `life.rebirth.random_egg_without_lives` | Without lives, section 0x49 of script 212 does not open the box and `DOOA_getSequenceState` rolls the egg (`rand() % 4`). With the option the box opens before the rebirth and the chosen egg counts; the rest of the section does not change |
 
-Test: `rule_options_tests.cpp`.
+Test: `rule_options_tests.cpp`, `user_settings_tests.cpp` (`settings of the removed bug-fix options…`).
 
 ## Talking from farther away
 
@@ -2387,8 +2634,10 @@ asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleRe
 partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
 draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3
 ticks, `BattleEnd`). The guest's field holds (`PlaySession::holdForCoopBattle`) and its actors take the frames'
-figures (`FieldScene::holdFighter`; the host's partner is `BattlePartner::CoopHost`); the `coop_battle` document shows
-the life bars, the orders for this player's partner, the cheer and the items of its own bag. On the host,
+figures (`FieldScene::holdFighter`; the host's partner is `BattlePartner::CoopHost`). The `battle` document draws the
+fight as the host's own HUD in the player's skin (`coopBattleViewOf`, `CoopBattles::publishHud`): its own partner's
+card, the other partners as ally rows, the foes and its strip; the strip orders its partner, the charge cheers and the
+bag throws from its own bag. The `coop_battle` document is only the end box the starter closes. On the host,
 `BattleScreen::visiting` blocks its own orders and finisher and takes the guest's (`commandFromPlayer`, `cheer`,
 `throwLentItem`, `closeEnd`). When both partners are on the battle's map, the guest's partner joins as an ally
 (`CoopBattles` reads the guest's `BattleOffer`; `BattleScreen::setCoopAllies`): each game commands its own partner
@@ -2463,15 +2712,4 @@ does not cut the series for silence.
 | Abandoning and network failures | — (one console) | Messages by reason, timeouts of 10 s and 8 s, 30 s to open the route and rooms of 5 minutes | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Improvement (online) |
 | Versus demo | `VS_playDemo` only exists in the Japanese trial version | The title demo stays as it was, without network | — | Does not apply |
 | Arena loading | — (the original loads versus before its menu) | The versus screen opens without loading the arena (35 ms in Release; before, 1.7 s all at once). `VersusScreen` builds it while the players connect, one tick after the wait is seen (1.5 to 3 s in Release), and during the wait it loads the models of the other arenas, one per tick, so the battle does not wait for its own | — | Improvement (loading) |
-| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus_arena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not shared | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Same |
-| Entrance and banner | `vs_intro.c: VS__runIntro` (the cup's entrance: each fighter walks in with their data and their music), `vs_combat.c: VS__combatSetup` (the "BATTLE" banner without the anger marks, which bursts at 60 frames, sounds 0x16, 0x10 and 0x11, clip 0x21) | `VersusArena`: the cup's `MatchIntro` and `BattleIntro` with `skipAnger` and `burstAfter(60)`; while it is presented, the flow does not advance the lockstep (both machines wait the same) and accepting shortens the entrance | `vs_combat.c VS__combatSetup: a versus banner opens at once and bursts after 60`; the two-machine test | Same |
-| Music | `vs_scene.c: VS_loadVSAssets`: each arena's bank (30, 32, 31) and its entrance, battle, victory and defeat tracks | The versus's `SessionMusic` with the tracks of `tournament.yaml` (`music_font` per arena) | — | Same |
-| Battle HUD | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Measured in the capture `versus2-original-fight.png` | `ui/versus` (`#hud`) with the story's sprites (frame and icons of BI_IN, "FINISH!!", "PUSH", BTLCOMND, the cup's clock) and the clock's 2P piece; the commands with the versus names ("Auto", "Defensive"). Differences: the rival's strip points at its current command (the other's cursor does not travel over the network); the letters' flash on filling is not there and "!!" appears at once; the local side's "PUSH" box carries the finisher key instead of the square button; in a wide window each side stays at its edge at the original's distance, as in the story | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; the two-machine test (icons, pointed-at, name) | Same; Improvement (widescreen) |
-| Camera | `vs_combat.c: VS__tickBattle`: the cup's, which returns to the orbit as soon as nobody attacks or is sent flying | `MatchCamera` with `Kind::Versus` | `match_show_tests` | Same |
-| End of each battle | `vs_combat.c: VS__deinitializeCombat`; `vs_hud.c: VS_addResultModelScene`, `VS_tickResultModelScene` (1P2PWIN.TMD; DRAW with both fallen), TIME UP, the winner's pose 0x2a | `VersusArena`: `VersusWinLetters` or the draw letters, TIME UP with the cup's box, the winner's pose 140 frames and its track; the techniques' effects go on until they end (`vs_combat.c: VS__deinitializeCombat` continues with `VS_tickFrame`) and the scoreboard removes them; it is seen between battles, when the result is already settled on both machines | `match_show_tests` | Same |
-| Scoreboard between battles | `vs_scene.c: VS_playVersusIntroSequence`, `VS_tickVersusIntro`, `VS_renderVersusIntro` (TAISEN1, TAISEN2 and 16TAISEN; panels 0x5b7080 and 0x805b5b; the row comes out, flashes and returns; at the end the series winner's letters from frame 0x3c) | `VersusScoreShow` and `#score` of `ui/versus` with the sprites of STDDAT. Differences: the panels go at half opacity with the color doubled (over black they give the original's, and the 3D letters, which here end up under the UI, are seen through); "Win" and "Lose" and their numbers are text in the player's language (the original's text texture is not identified) | `vs_scene.c VS_tickVersusIntro: each row slides out, flashes, slides back and the next` | Same, with the differences noted |
-
-With direct UDP it was tested live with two games on the same machine: joining, choosing, orders from both sides and one
-leaving, which the other sees as "The other player left the series." With WebRTC the connection is tested with
-two real `RtcPeerLink`s and an in-memory signaling server (`dwe_net_tests`); the live test of two
-games waits for the server to be deployed.
+| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus_arena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh

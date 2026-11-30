@@ -1,4 +1,4 @@
-# The developer menu (F2 with the developer tools on; apps/game/src/dev_menu_screen.hpp): runs console commands to
+# The developer menu (hidden, Ctrl+Shift+F9; apps/game/src/dev_menu_screen.hpp): runs console commands to
 # test the game.
 title: "개발자 메뉴"
 items: "아이템"
@@ -29,3 +29,10 @@ sleep: "잠자기"
 toilet: "화장실 가기"
 # What the menu did last, {what}.
 done: "완료: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "개발자 설정"
+dev_tools: "개발자 도구: {value}"
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
+exploration: "탐험 바로가기(dev): {value}"
+on: "켜기"
+off: "끄기"

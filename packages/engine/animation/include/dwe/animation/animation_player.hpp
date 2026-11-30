@@ -10,6 +10,13 @@
 
 namespace dwe::animation {
 
+// The fastest a clip plays: eight times its own pace.
+inline constexpr float MaxClipSpeed = 8.0F;
+
+// A play speed within 0..MaxClipSpeed: one past it (a ground speed over a cycle that barely moves)
+// is clamped, one that is no number plays at 1, and the first of them is logged.
+[[nodiscard]] float clampClipSpeed(float speed, const assets::AnimationClip* clip);
+
 // Plays the clips of one model instance: keeps its time, samples the pose, separates the root
 // motion and computes the joint matrices that render skins with. The model must outlive the player.
 class AnimationPlayer {
@@ -24,7 +31,7 @@ public:
   bool play(const assets::AnimationClip& clip, float fadeSeconds = 0.0F, float speed = 1.0F);
   // Starts the model's clip with this original id; false if the model has none.
   bool play(std::uint32_t clipId, float fadeSeconds = 0.0F, float speed = 1.0F);
-  void setSpeed(float speed) { speed_ = speed; }
+  void setSpeed(float speed) { speed_ = clampClipSpeed(speed, clip_); }
 
   // Moves time on and updates the pose and the joint matrices. Returns the root motion of this
   // step, in the model's space as if the entity faced its rest direction: the field decides whether

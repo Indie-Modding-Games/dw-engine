@@ -19,13 +19,13 @@ val tauriProperties = Properties().apply {
 
 android {
     compileSdk = 37
-    // The namespace is the package of the launcher's Kotlin and of the Rust JNI names; the app's id is the game's, so an
-    // install updates the game that is on the phone (same package, same debug key) and keeps its files/.
-    namespace = "org.indie_modding_games.dwe_launcher"
+    // One package for everything (ADR 0027): the namespace is the package of the launcher's Kotlin, of the game's Java
+    // (android/src/org/indiemoddinggames/dwe) and of the Rust JNI names, and it is the app's id.
+    namespace = "org.indiemoddinggames.dwe"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "com.indiemoddinggames.dwe"
-        // The game's own minimum: Vulkan 1.3 and the window metrics of Android 13.
+        applicationId = "org.indiemoddinggames.dwe"
+        // The game's own minimum (ADR 0027 asks for 29 for the launcher alone): Vulkan 1.3 and the window metrics of Android 13.
         minSdk = 33
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

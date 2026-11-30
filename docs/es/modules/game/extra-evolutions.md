@@ -2,9 +2,11 @@
 
 Mejora opcional, **encendida por defecto** (excepción a la regla de «el original por defecto», decidida el
 2026-11-10): toda especie con modelo que el original nunca deja criar se alcanza evolucionando en una partida
-normal, con sus clips de combate o con los que el motor le hace. Se elige en la [pantalla de reglas](../apps/game.md#contenido-oculto) de la partida nueva con la
-fila «Todas las especies como compañero» (Sí por defecto); con No la partida usa las reglas del original sin cambiar
-nada. La partida guardada recuerda el ruleset.
+normal, con sus clips de combate o con los que el motor le hace. Se elige entre los rulesets del Modo Folder al crear
+una partida nueva: el [selector de modo](../../architecture/game-variants.md#elegir-una-variante) define el tipo de
+guardado y reemplaza la antigua activación de contenido oculto. La [pantalla de reglas](../apps/game.md#contenido-oculto)
+heredada todavía ofrece la fila «Todas las especies como compañero» (Sí por defecto); con No la partida usa las reglas
+del original sin cambiar nada. La partida guardada recuerda el ruleset.
 
 Este documento es el diseño: qué especies entran, de dónde salen, con qué requisitos y por qué. El formato de los
 parches está en [rulesets](../../architecture/rulesets.md#parches-por-especie) y las reglas de la revisión en
@@ -30,6 +32,37 @@ Quedan fuera, con su razón:
   [contenido oculto](evolution.md#contenido-oculto).
 
 Los jefes entran (`vand`, `muge`): sus modelos tienen los clips de combate.
+
+## Especies sin modelo
+
+Dos de las 180 filas de la tabla de especies no tienen huesos ni modelo en el disco, en ninguna forma (compañero,
+enemigo o personaje), así que no hay otro modelo suyo que tomar:
+
+- `weag`, WereGarurumon (62): una forma recortada del disco. Conserva sus filas de evolución (requisitos, estadísticas
+  de referencia, una tabla que viene de Leomon, Garurumon, Frigimon y Mojyamon y no lleva a ninguna parte, y el objeto
+  Espejo lunar), pero su lista de ataques es de relleno (16 veces Torre de fuego) y su textura es la del jugador.
+- `taka` (114): un hueco vacío, sin nombre ni filas.
+
+Ninguna puede ser compañero:
+
+- Ninguna evolución convierte al compañero en una especie sin modelo (`Evolution::evolve` rechaza el destino, sea cual
+  sea el motivo: natural, objeto, especial, guion de evento o paso a Mega) y ninguna tabla lleva a una
+  (`EvolutionTables::pathTargets` la deja fuera), tampoco la de un conjunto de reglas o un paquete. El menú de
+  desarrollo no las lista y `evolve` las rechaza (`EvolutionTables::cheatTargets`). La partida original no cambia:
+  ninguna tabla del original lleva a WereGarurumon y el Espejo lunar no encuentra una forma una etapa más arriba
+  (WereGarurumon no tiene etapa).
+- Un compañero ya guardado como una de ellas (una partida guardada antes de esta guarda) conserva su especie y sus
+  estadísticas, pero el campo ya no deja el modelo anterior: él y el retrato del estado dibujan la forma de la que viene su tabla cuyo nombre termina
+  el suyo, si no la primera de ellas con modelo (`EvolutionTables::drawnAs`, `EvolutionAdapter::drawnSpecies`), con el
+  tamaño y los clips de esa forma, y el registro lo dice (`game: weag has no model of its own; the partner is drawn as
+  garu`). WereGarurumon se dibuja como Garurumon. Sus técnicas siguen siendo la lista de relleno. `taka` no tiene tabla
+  y se queda con el modelo de compañero del paquete del juego.
+
+Los modelos propios desde paquetes aún no están soportados. Un paquete tendría que traer `digimon/<id>/model.glb` y su
+textura, dar huesos a la especie en su fila (`bone_count`), los clips de compañero (propios o una receta en
+`animations/partner_clips.yaml`) y una lista de ataques real; con eso las guardas de arriba la dejan pasar solas. Falta
+comprobar ese modelo al cargar el paquete (esqueleto contra clips) y una forma de que un paquete parchee una fila de la
+tabla de especies base.
 
 ## Rulesets
 
@@ -112,34 +145,38 @@ alcance comprueba que cada camino nuevo lo elige la revisión con valores legale
   con los valores de compañero del paso Mega (potencia 240), lucha con el tipo 3 y va a 0,6 de tamaño en el campo.
 - **Técnica al evolucionar.** Una forma de reserva cuya primera especialidad no enseña ninguno de sus ataques (`clea`,
   `sabd`) aprende y equipa el primero de su lista, como la orden de evolucionar del desarrollador.
-- **Animaciones.** Los modelos de enemigo no tienen los clips de cuidado ni de gimnasio: el campo pone en su lugar uno
-  que sí tienen (`MissingClips::StandIn`), como ya hace con cualquier compañero. Los modelos de personaje reciben antes
-  todos sus clips de compañero de su receta (ver abajo), así que no les queda ninguno por sustituir.
+- **Animaciones.** Los modelos de enemigo no tienen los clips de cuidado ni de gimnasio: su receta de
+  `animations/partner_clips.yaml` (`keep: all`) los reasigna desde una forma de compañero con el mismo esqueleto o uno
+  parecido, o los hace como movimientos sobre su propia espera (`tank`, `otam`). Un remate puesto en una ranura vacía no
+  tiene clip propio y toca la primera técnica de la especie (`clips: {51: 46}` y demás), y donde al donante le falta el
+  renacer (28) el compañero se alegra (11). Los modelos de personaje reciben todos sus clips de compañero de su receta
+  (ver abajo). El inventario completo, por especie y clip, está en
+  [animaciones de las especies extra](../content/extra-species-animations.md).
 
 ## Modelos de personaje
 
 Los 11 modelos de personaje entran con su etapa (`level`, que la tabla deja en 0 o en otra etapa), su fila de técnicas
 copiada de la especie de la que salen sus clips (`moves: {copy}`, así cada técnica toca el clip de su ranura y lanza
 desde los huesos que esa especie usa, `effect_type`) y un tamaño para los gigantes (`field_scale`: `tirs` 0,7, `scud`
-0,5, `tono` 0,45, `jure` 0,38, `brak` 0,32: unos 450 de alto, como los compañeros Ultra grandes; en combate luchan con su radio y su altura a ese tamaño). Sus clips de compañero salen de una receta de
+0,5, `tono` 0,45, `jure` 0,38, `brak` 0,32: unos 450 de alto, como los compañeros Ultra grandes; en combate luchan con su radio y su altura a ese tamaño, y en el campo la burbuja de necesidad y los destellos de curación cuelgan sobre la altura a ese tamaño, no sobre la de la tabla de especies). Sus clips de compañero salen de una receta de
 `animations/partner_clips.yaml`:
 
 | Especie | Clips | Donante | Clips flojos |
 |---|---|---|---|
 | `tirs` | reasignados, misma jerarquía | `tyra` | — |
 | `scud` | reasignados, misma jerarquía | `scum` | — |
-| `puti` | reasignados, misma jerarquía | `tuno` | sin clip de renacer (28) |
+| `puti` | reasignados, misma jerarquía | `tuno` | el renacer (28) se alegra (11) |
 | `anlg` | reasignados con mapa de huesos | `andr` | — |
 | `jiji` | reasignados con mapa de huesos | `mtma` | la barba y el bastón siguen a su padre; el bastón se levanta con el brazo |
 | `tens` | reasignados con mapa de huesos | `mame` | — |
 | `brak` | reasignados con mapa de huesos | `mono` | el cuello largo se mueve rígido con su base |
-| `tono` | procedurales, tiempos del donante | `etem` | todos son movimientos sencillos del cuerpo; sin clip de renacer (28) |
+| `tono` | procedurales, tiempos del donante | `etem` | todos son movimientos sencillos del cuerpo; el renacer (28) se alegra (11) |
 | `jure` | procedurales, tiempos del donante | `vegi` | todos son movimientos sencillos del cuerpo |
-| `hagu` | procedurales, tiempos del donante | `elec` | movimientos sencillos; el cuerpo no se inclina (`upright`), se desplaza; sin clip de renacer (28) |
-| `brik` | procedurales, tiempos del donante | `ogre` | todos son movimientos sencillos del cuerpo; sin clip de renacer (28) |
+| `hagu` | procedurales, tiempos del donante | `elec` | movimientos sencillos; el cuerpo no se inclina (`upright`), se desplaza; el renacer (28) se alegra (11) |
+| `brik` | procedurales, tiempos del donante | `ogre` | todos son movimientos sencillos del cuerpo; el renacer (28) se alegra (11) |
 
-El clip de renacer (28) no existe en `tuno`, `etem`, `elec` ni `ogre`, así que sus cuatro especies se quedan sin él,
-igual que esos donantes. `puti` es pequeño y flota a la altura del pecho del jugador: justo tras la evolución queda
+El clip de renacer (28) no existe en `tuno`, `etem`, `elec` ni `ogre`, así que sus cuatro especies tocan en su lugar su
+alegría (11) (`clips: {28: 11}` en `all_species`). `puti` es pequeño y flota a la altura del pecho del jugador: justo tras la evolución queda
 detrás de él, como cualquier compañero pequeño, y se ve en cuanto se mueven. Los personajes de las escenas no cambian:
 solo el modelo del compañero recibe los clips nuevos.
 
@@ -237,6 +274,9 @@ original hasta 5 orígenes y 6 destinos; los caminos de más existen pero no se 
   combate avanzan paso a paso como los del donante y cada técnica se suelta en el mismo fotograma.
 - `an upright body moves forward where it would lean` (`clip_synthesis_tests.cpp`) y `a species drawn at another size
   fights with its body at that size` (`packages/session/tests/battle_adapter_tests.cpp`).
+- `a form with no model is no chart's target and is drawn as the form it comes from` (`tables_tests.cpp`), `no
+  evolution makes the partner a form with no model` (`specials_tests.cpp`) y `the developer's evolve refuses a form
+  with no model and keeps the partner as it was` (`packages/session/tests/evolution_adapter_tests.cpp`).
 - `a form only a ruleset's wake-up special leads to gets its cell` (`apps/game/tests/player_chart_tests.cpp`).
 - Ruta `route-all-species.yaml` ([prueba vertical](../../guides/vertical-slice.md)): la opción encendida por defecto,
   el árbol con 121 casillas y `tane` → `otam` → `geco` en el juego. Las rutas del contenido oculto, del paso Mega y de

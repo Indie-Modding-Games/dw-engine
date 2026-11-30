@@ -89,7 +89,10 @@ return {
 - If two packs patch the same section, the one higher in the stack wins (layer and priority of the `pack.yaml`) and
   the log says so. `original` is always the script's section, not that of the patch that lost.
 - A patch that does not load (Lua that does not compile, no `script`, a section outside 0–65535) is left out with an
-  error in the log and the game uses the script's section. `dwx validate` checks that the Lua compiles.
+  error in the log and the game uses the script's section. `dwx validate` checks that the Lua compiles. It also warns about
+  `story.entity_walk_to(PLAYER, x, z, run, ...)` aimed less than half a step (11 units walking, 26 running) from an
+  edge of its 100-unit cell: the walk ends only in that cell, and in the original such a walk could turn the player in
+  place for ever. The warning names the cell's centre, which is always safe.
 - The section numbers are those of the script: in the generated Lua they appear as `[0x0051] = routines.at_...`.
 - With the game open and the [control channel](../guides/remote-control.md#live-map-editing), `reload_map`
   makes the modules and the patches be read again from the packs at the next section that runs: a new patch or an

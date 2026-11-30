@@ -38,6 +38,14 @@ bool isTradeMessage(const game::coop::Message& message) {
       message);
 }
 
+bool isDuelMessage(const game::coop::Message& message) {
+  return std::holds_alternative<game::coop::DuelAsk>(message) ||
+         std::holds_alternative<game::coop::DuelAnswer>(message) ||
+         std::holds_alternative<game::coop::DuelCancel>(message) ||
+         std::holds_alternative<game::coop::DuelState>(message) ||
+         std::holds_alternative<game::coop::DuelClosed>(message);
+}
+
 } // namespace
 
 void CoopGameplayBridge::poll(net::Millis now) {
@@ -54,48 +62,61 @@ void CoopGameplayBridge::poll(net::Millis now) {
       (void)snapshotWatch_.observe(snapshot->worldTick);
       lastSnapshot_ = now;
       (void)snapshots_.push(*snapshot, now);
+    } else if (const auto* players = std::get_if<game::coop::MapPlayers>(&*message)) {
+      mapPlayers_.receive(players->mapId, players->players, now);
+    } else if (const auto* npcs = std::get_if<game::coop::LeadNpcs>(&*message);
+               npcs != nullptr && link_->localPlayer() != game::coop::HostPlayerId) {
+      if (leadOf_ != npcs->lead) {
+        leadOf_ = npcs->lead;
+        leadNpcs_.reset();
+      }
+      leadHeard_ = now;
+      (void)leadNpcs_.push({.mapId = npcs->mapId,
+                            .worldTick = npcs->tick,
+                            .acknowledgedCommand = 0,
+                            .entities = npcs->npcs,
+                            .npcsWhole = npcs->npcsWhole},
+                           now);
     } else if (std::holds_alternative<game::coop::SyncWatch>(*message) ||
                std::holds_alternative<game::coop::SyncReport>(*message)) {
       sync_.push_back(std::move(*message));
     } else if (std::holds_alternative<game::coop::WorldClock>(*message) ||
-               std::holds_alternative<game::coop::TrainingStatus>(*message)) {
+               std::holds_alternative<game::coop::TrainingStatus>(*message) ||
+               std::holds_alternative<game::coop::TrainingAsk>(*message) ||
+               std::holds_alternative<game::coop::TrainingAnswer>(*message) ||
+               std::holds_alternative<game::coop::TrainingReport>(*message) ||
+               std::holds_alternative<game::coop::TrainingTable>(*message)) {
       training_.push_back(std::move(*message));
+    } else if (std::holds_alternative<game::coop::EventStatus>(*message)) {
+      events_.push_back(std::move(*message));
     } else if (std::holds_alternative<game::coop::PlayerState>(*message) ||
                std::holds_alternative<game::coop::PlayerCorrection>(*message) ||
                std::holds_alternative<game::coop::Roster>(*message) ||
+               std::holds_alternative<game::coop::PartnerForm>(*message) ||
                std::holds_alternative<game::coop::WorldAsk>(*message) ||
                std::holds_alternative<game::coop::WorldChange>(*message) ||
                std::holds_alternative<game::coop::WorldSync>(*message) ||
+               std::holds_alternative<game::coop::MapEdits>(*message) ||
+               std::holds_alternative<game::coop::LeadNpcs>(*message) ||
+               std::holds_alternative<game::coop::NpcsGone>(*message) ||
+               std::holds_alternative<game::coop::GroundTaken>(*message) ||
+               std::holds_alternative<game::coop::LeadBattle>(*message) ||
+               std::holds_alternative<game::coop::TravelAsk>(*message) ||
                std::holds_alternative<game::coop::GroundItems>(*message) ||
                std::holds_alternative<game::coop::ItemClaim>(*message) ||
-               std::holds_alternative<game::coop::ClaimAnswer>(*message)) {
+               std::holds_alternative<game::coop::ClaimAnswer>(*message) ||
+               std::holds_alternative<game::coop::PoopPiles>(*message) ||
+               std::holds_alternative<game::coop::PileAsk>(*message) ||
+               std::holds_alternative<game::coop::PileAnswer>(*message)) {
       world_.push_back(std::move(*message));
-    } else if (const auto* chunk = std::get_if<game::coop::ProfileChunk>(&*message)) {
-      if (!profileTransferId_ || *profileTransferId_ != chunk->transferId) {
-        if (auto begun = profileAssembler_.begin(chunk->transferId, chunk->count, chunk->kind);
-            !begun) {
-          profileTransferId_.reset();
-          continue;
-        }
-        profileTransferId_ = chunk->transferId;
-      }
-      auto assembled = profileAssembler_.push(*chunk);
-      if (!assembled) {
-        profileAssembler_.reset();
-        profileTransferId_.reset();
-      } else if (*assembled) {
-        profiles_.push_back({.kind = chunk->kind,
-                             .transferId = chunk->transferId,
-                             .bytes = std::move(**assembled)});
-        profileAssembler_.reset();
-        profileTransferId_.reset();
-      }
     } else if (isBattleMessage(*message)) {
       battles_.push_back(std::move(*message));
     } else if (isTradeMessage(*message)) {
       trades_.push_back(std::move(*message));
+    } else if (isDuelMessage(*message)) {
+      duels_.push_back(std::move(*message));
     } else {
-      incoming_.push_back(std::move(*message));
+      ++ignored_;
     }
   }
 }
@@ -111,45 +132,6 @@ core::Result<void> CoopGameplayBridge::sendHostSnapshot(const game::coop::Snapsh
   return link_->send(game::coop::Message{snapshot});
 }
 
-core::Result<void> CoopGameplayBridge::sendProfile(game::coop::ProfilePayloadKind kind,
-                                                   std::uint32_t transferId,
-                                                   std::span<const std::uint8_t> bytes) {
-  if (transferId == 0 || bytes.empty() || bytes.size() > game::coop::MaxProfileBytes) {
-    return core::fail("invalid cooperative profile transfer size or id");
-  }
-  const std::size_t chunkCount =
-      (bytes.size() + game::coop::MaxProfileChunkBytes - 1) / game::coop::MaxProfileChunkBytes;
-  for (std::size_t index = 0; index < chunkCount; ++index) {
-    const std::size_t offset = index * game::coop::MaxProfileChunkBytes;
-    const std::size_t count = std::min(game::coop::MaxProfileChunkBytes, bytes.size() - offset);
-    game::coop::ProfileChunk chunk{
-        .transferId = transferId,
-        .index = static_cast<std::uint16_t>(index),
-        .count = static_cast<std::uint16_t>(chunkCount),
-        .kind = kind,
-        .bytes = net::Bytes{bytes.data() + offset, bytes.data() + offset + count}};
-    if (auto sent = link_->send(game::coop::Message{std::move(chunk)}); !sent)
-      return sent;
-  }
-  return {};
-}
-
-std::optional<game::coop::Message> CoopGameplayBridge::receive() {
-  if (incoming_.empty())
-    return std::nullopt;
-  game::coop::Message message = std::move(incoming_.front());
-  incoming_.pop_front();
-  return message;
-}
-
-std::optional<CoopGameplayBridge::ReceivedProfile> CoopGameplayBridge::receiveProfile() {
-  if (profiles_.empty())
-    return std::nullopt;
-  ReceivedProfile profile = std::move(profiles_.front());
-  profiles_.pop_front();
-  return profile;
-}
-
 std::optional<PresentedCoopWorld> CoopGameplayBridge::presentedWorld(net::Millis now) const {
   return snapshots_.sample(now);
 }
@@ -160,6 +142,10 @@ std::vector<game::coop::Message> CoopGameplayBridge::takeSyncMessages() {
 
 std::vector<game::coop::Message> CoopGameplayBridge::takeTrainingMessages() {
   return std::exchange(training_, {});
+}
+
+std::vector<game::coop::Message> CoopGameplayBridge::takeEventMessages() {
+  return std::exchange(events_, {});
 }
 
 std::vector<game::coop::Message> CoopGameplayBridge::takeWorldMessages() {
@@ -184,6 +170,15 @@ std::optional<game::coop::Message> CoopGameplayBridge::receiveTrade() {
   }
   game::coop::Message message = std::move(trades_.front());
   trades_.pop_front();
+  return message;
+}
+
+std::optional<game::coop::Message> CoopGameplayBridge::receiveDuel() {
+  if (duels_.empty()) {
+    return std::nullopt;
+  }
+  game::coop::Message message = std::move(duels_.front());
+  duels_.pop_front();
   return message;
 }
 

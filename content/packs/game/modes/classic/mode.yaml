@@ -7,9 +7,11 @@ name: modes.classic_name
 description: modes.classic_description
 ruleset: original
 rulesets: [original]
+# The original's battle, and no other.
+battle: classic
 order: 0
 options:
-  # The easy difficulty changes the original's balance.
+  # The easy and hard difficulties change the original's balance.
   difficulty: normal
   # Rare evolution items lying in the field are not in the original.
   rare_items: false
@@ -17,5 +19,11 @@ options:
   free_exploration: false
   # Extra toilet booths change the care's map.
   extra_toilets: false
+  # Scooping the poop, the bins and the carer score are not in the original.
+  poop_cleanup: false
   # Taking the egg after losing every life changes the original's rebirth rule.
   choose_egg_after_lives_lost: false
+  # The boosted techniques change the original's battle balance.
+  boosted_techniques: false
+  # The roaming rares appear at the original's chance.
+  roaming_rare_chance: original

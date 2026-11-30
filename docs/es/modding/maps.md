@@ -83,6 +83,12 @@ Para comprobar el paquete sin abrir el juego:
 dwx validate <carpeta de mods>/<id del paquete>
 ```
 
+## Arreglar la colisión de un mapa
+
+Una línea en `field/collision_fixes.yaml` del pack (mapa, celda, el valor que tiene el disco, el valor nuevo y un
+motivo corto) cambia una celda de colisión sobre la del disco, solo mientras la celda conserve ese valor. Los detalles
+están en [Arreglos de colisión](../modules/apps/game.md#arreglos-de-colision).
+
 ## Poner un baño en un mapa
 
 Con la opción «Baños extra», cualquier mapa puede tener una caseta de baño: una línea en `field/extra_toilets.yaml` del

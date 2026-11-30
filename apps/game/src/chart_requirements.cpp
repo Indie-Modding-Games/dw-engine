@@ -27,6 +27,7 @@ constexpr std::string_view PartnerPrefix = "evoreq.partner.";
 constexpr std::string_view OutlookSetting = "evoreq.partner";
 constexpr std::string_view VersionSetting = "evoreq.version";
 constexpr std::string_view ReadySetting = "evoreq.ready";
+constexpr std::string_view RandomSetting = "evoreq.random";
 constexpr std::string_view DiscoveredSetting = "player.chart.raised";
 
 // The stats of a requirement by their keys in the chart's texts, in the original's order.
@@ -224,7 +225,13 @@ void ChartRequirements::update(const session::GameSession& session) {
       parseDiscovered(raisedList != nullptr ? std::string_view{*raisedList} : std::string_view{});
   const auto outlook = evolution_->outlook(session);
   std::string line = outlook ? encodeOutlook(*outlook, discovered) : std::string{"-1"};
-  bool changed = line != outlook_;
+  const bool random =
+      evolution_->evolution()->rules().selection == game::evolution::RandomEligibleStrategy;
+  bool changed = line != outlook_ || random != random_;
+  if (random != random_) {
+    random_ = random;
+    ui_->setSetting(RandomSetting, random);
+  }
   std::vector<std::string> keys;
   if (outlook) {
     for (const RequirementReport* report : shownTargets(*outlook, discovered)) {

@@ -290,6 +290,26 @@ sus paquetes en `packs/` junto a `bin/`), con la salida en `<datos>/logs/game.lo
 lo arranca sin ventana de consola. Si el jugador eligió otra carpeta de datos, añade
 `--saves <datos>/saves --reports <datos>/reports`; con la de por defecto las partidas quedan en la carpeta del juego. Cuando el juego
 termina, el lanzador vuelve; si terminó con error, muestra las últimas 30 líneas de su registro.
+Dos códigos de salida tienen su propio mensaje. El 113 (desde 0.1.0-beta.1133, o una compilación que no es una versión)
+significa que la tarjeta gráfica dejó de responder: pide actualizar el controlador y, cuando aplican, sugiere el modo
+Vulkan 1.2 (apagado y conocido por ese juego) y el controlador por software del paquete (no usado en esa partida). El 113
+de un juego anterior recibe el mensaje genérico, porque nunca lo devolvía a propósito. El 0xCFFFFFFF
+significa que Windows cerró el juego porque se colgó.
+El 114 significa que ninguna ruta de Vulkan de la tarjeta pudo crear el dispositivo ([rhi](../engine/rhi.md)). El
+diálogo muestra una explicación sencilla; el final del registro queda bajo «Mostrar detalles técnicos», cerrado de
+entrada, y «Copiar detalles» lo copia igual para un reporte. Ningún código de Vulkan forma parte del mensaje; todo
+diálogo de salida con registro funciona así.
+
+**Pasos gráficos.** En el modo de arranque automático, un arranque que falla por los gráficos baja el siguiente un
+paso sin preguntar (`graphics_step.rs`): la tarjeta como la elige el juego (1.4 o 1.3), la tarjeta en 1.3
+(`--vulkan13`, solo cuando la tarjeta ofrece 1.4 y el juego conoce el flag, desde 0.1.0-beta.1136), la tarjeta en el
+modo compatible 1.2 (`--compatible`) y, por último, el controlador por software del paquete. Un arranque falla por los
+gráficos cuando sale con 114, o con 113 o un cuelgue de Windows en sus primeros 90 s; un dispositivo perdido después es
+un cierre durante la partida y conserva el paso. El diálogo dice qué paso usará el siguiente arranque y dónde volver
+atrás. El paso se guarda en `settings.json` (`graphics_step`, con la tarjeta y el controlador en que pasó,
+`graphics_step_gpu`); Ajustes › General › Requisitos del equipo lo muestra con «Volver a usar la tarjeta gráfica», y
+una comprobación que encuentra otra tarjeta u otro controlador (una actualización) lo devuelve a la tarjeta sola. Los
+modos de arranque manuales lo ignoran.
 
 ## Requisitos del equipo
 
@@ -301,8 +321,27 @@ Ajustes › General › Requisitos del equipo.
 | Qué | Cómo se comprueba | Qué ve el jugador |
 |---|---|---|
 | Espacio libre | El del disco donde está `<datos>` (la carpeta existente más cercana): `statvfs` en Linux y macOS, `GetDiskFreeSpaceExW` en Windows. Leer el disco necesita unos 3 GB (la copia parcial, el archivo descomprimido y la descarga del juego); jugar, unos 200 MB. | Si falta, «Falta espacio en el disco» en el inicio con cuánto hace falta, dónde y cuánto hay, y los botones «Comprobar de nuevo» y «Elegir otra carpeta». Leer el disco y «Jugar» se niegan con `no-space` en vez de fallar a medias. |
-| Tarjeta gráfica | `dwe-game --check-system` del juego instalado (abajo), primero con los controladores del equipo. | Nada si sirve. Si ninguna tarjeta sirve, el juego arranca igual en **modo de compatibilidad** (abajo): un aviso que se cierra con «Entendido», una etiqueta «Modo de compatibilidad» arriba y el botón del controlador del fabricante. |
-| Nada puede mover el juego | Ni las tarjetas del equipo ni el controlador por software del paquete (o el paquete no lo trae: Windows y macOS por ahora). | «Tu tarjeta gráfica no puede mover el juego»: qué hacer, el botón de la página de controladores del fabricante (NVIDIA, AMD o Intel, según el `vendor` de la tarjeta; las tres si no se sabe), en Windows también «Abrir Windows Update», y «Comprobar de nuevo». «Jugar» se niega con `no-gpu`. |
+| Tarjeta gráfica | `dwe-game --check-system` del juego instalado (abajo), primero con los controladores del equipo. | Si sirve, la tarjeta, su controlador y la versión de Vulkan que informa (`api`); el juego mismo elige la ruta 1.3 o 1.4 al arrancar. Si la tarjeta solo sirve en el modo compatible 1.2 (un controlador antiguo), el juego usa ese modo por su cuenta: un aviso «Modo gráfico compatible» que dice que no hay que cambiar nada y ofrece la página de controladores del fabricante, y una etiqueta «Gráficos compatibles» arriba. Si ninguna tarjeta sirve, el juego arranca igual **sin tarjeta gráfica** (abajo): un aviso que se cierra con «Entendido», una etiqueta «Sin tarjeta gráfica» arriba y el botón del controlador del fabricante. |
+| Nada puede mover el juego | Ni las tarjetas del equipo ni el controlador por software del paquete (o el paquete no lo trae: macOS por ahora). | «Tu tarjeta gráfica no puede mover el juego»: qué hacer, el botón de la página de controladores del fabricante (NVIDIA, AMD o Intel, según el `vendor` de la tarjeta; las tres si no se sabe), en Windows también «Abrir Windows Update», y «Comprobar de nuevo». Pulsar «Jugar» sigue intentando arrancar: el juego escribe el motivo en su registro y el lanzador muestra el final. |
+
+**El porqué, en palabras del jugador.** Todos los avisos gráficos, la página de requisitos y el diálogo tras un
+arranque fallido muestran el [diagnóstico gráfico](../../architecture/graphics-diagnosis.md) en vez de un texto
+general: la razón exacta con los nombres reales (tarjeta, controlador instalado y necesario, el overlay que estorba, la
+tarjeta dedicada sin usar de un portátil), si lo arregla un controlador o la tarjeta no puede, pasos numerados con
+botones a la página correcta (controladores del fabricante, Windows Update, configuración de gráficos de Windows), qué
+hace el juego mientras tanto, las otras razones encontradas y los detalles técnicos tras «Mostrar detalles técnicos»
+con «Copiar detalles» para un informe listo. Una tarjeta que funciona pero es integrada, con poca memoria o no es la
+dedicada del portátil recibe una vez por tarjeta el aviso «Tu tarjeta gráfica funciona, con un consejo». Lo llevan la
+línea `diagnosis=<json>` de la sonda y la línea `dwe-diagnosis 1 <json>` del registro del juego; `DWE_GRAPHICS_REASON`
+pasa la primera razón al aviso del propio juego.
+
+**Tarjetas débiles o antiguas.** Con tarjeta gráfica el juego necesita Vulkan 1.3, o Vulkan 1.2 con dynamic rendering
+y synchronization2 (el modo compatible, casi todos los controladores desde 2020). Una tarjeta integrada o en modo
+compatible arranca con el ajuste Equilibrado y la calidad automática encendida, y baja sola a Rendimiento cuando los
+fotogramas siguen lentos; Opciones › Gráficos muestra el modo, la tarjeta y por qué se eligió el nivel
+([modo software](../../architecture/software-mode.md#tarjetas-graficas-poco-potentes-y-ajustes-graficos)). Una
+tarjeta potente arranca como antes. Sin tarjeta, el mínimo es un procesador de 64 bits con 4 hilos a 3 GHz y AVX2 y
+4 GB de memoria.
 
 **`dwe-game --check-system`** (`packages/engine/rhi/include/dwe/rhi/system_check.hpp`) crea una instancia de Vulkan y elige
 GPU con la misma versión (1.3) y las mismas funciones que `Device::create` (`renderer_requirements.hpp`), sin ventana,
@@ -312,32 +351,67 @@ estándar líneas `clave=valor` bajo la cabecera `dwe-check-system 1`: `result` 
 `virtual`, `software`, `other`), `api` y `driver`; sale con 0 solo si es `ok`. Cuando ninguna sirve nombra la mejor de
 las que hay, para saber de qué fabricante es el controlador. La rama que limita las opciones de las compilaciones de
 distribución tiene que dejar pasar `--check-system`. El lanzador le da 20 s; sin respuesta (un juego anterior a la
-opción, que dice «bad argument») juega como antes.
+opción, que dice «bad argument») juega como antes. Con `--compatible` acepta Vulkan 1.2 cuando el controlador tiene
+las extensiones de renderizado dinámico y synchronization2. Sin él, una GPU que no pasa el mínimo 1.3 se comprueba otra
+vez con ese, como el propio juego cae a él: `result=ok` con `floor=1.2` (y el fallo de 1.3 en `detail`) significa que
+la tarjeta sirve en el modo compatible. Para un juego anterior a ese respaldo el lanzador prueba `--compatible` por su
+cuenta y, si pasa, añade el flag a «Jugar»: la tarjeta en modo 1.2 va antes que el controlador por software.
 
-**Modo de compatibilidad (Linux).** El paquete de Linux trae el cargador de Vulkan (`lib/libvulkan.so.1`, que el juego
-busca primero) y el controlador de Vulkan por software de Mesa, lavapipe, en `lib/lavapipe/` ([guía de la beta en
-Linux](../../guides/beta-linux.md)). Si la primera comprobación no encuentra GPU que sirva, el lanzador repite
-`--check-system` con `VK_DRIVER_FILES` (y `VK_ICD_FILENAMES`) apuntando a `lib/lavapipe/lvp_icd.json` y
-`LD_LIBRARY_PATH` a esa carpeta; si así sirve, arranca el juego con ese mismo entorno. Va más lento (lo dibuja el
-procesador), pero el juego arranca en una máquina virtual o con un controlador viejo o ausente. El script `dwe` del
-paquete hace lo mismo para quien juega sin lanzador. Un equipo cuyo único Vulkan es uno por software del sistema
-(llvmpipe) también ve el aviso, sin cambiar de controlador.
+**Sin tarjeta gráfica.** El paquete trae el cargador de Vulkan (en Linux, `lib/libvulkan.so.1`, que el juego
+busca primero; en Windows, `bin/vulkan-1.dll`) y el controlador de Vulkan por software de Mesa, lavapipe, en
+`lib/lavapipe/` ([guía de la beta en Linux](../../guides/beta-linux.md), [guía de Windows y
+macOS](../../guides/beta-windows-macos.md)). Si la primera comprobación no encuentra GPU que sirva, el lanzador
+repite `--check-system` con `VK_DRIVER_FILES` (y `VK_ICD_FILENAMES`) apuntando al manifest de lavapipe:
+`lvp_icd.json` en Linux, `lvp_icd.x86_64.json` en Windows. En Linux añade `LD_LIBRARY_PATH` con esa carpeta; en
+Windows, `PATH`. Si así sirve, arranca el juego con ese mismo entorno. Va más lento (lo dibuja el procesador),
+pero el juego arranca en una máquina virtual o con un controlador viejo o ausente. Los scripts del paquete
+(`dwe` en Linux, `dwe.cmd` en Windows) hacen lo mismo para quien juega sin lanzador. Un equipo cuyo único Vulkan
+es uno por software del sistema (llvmpipe) también ve el aviso, sin cambiar de controlador. Dentro del juego sigue el
+[modo software](../../architecture/software-mode.md): un ajuste ligero, calidad automática, su propio aviso y los
+requisitos mínimos medidos con lavapipe.
+
+**Interruptores gráficos.** Ajustes › General › Requisitos del equipo tiene dos interruptores, apagados por defecto,
+que añaden un flag del juego a cada arranque:
+
+| Interruptor | Flag | Qué hace |
+|---|---|---|
+| Modo Vulkan 1.2 | `--compatible` | Fuerza el modo compatible 1.2 en cada arranque, también en una tarjeta que mueve 1.3. Ya no hace falta para una tarjeta antigua: el juego y el lanzador eligen ese modo por su cuenta cuando solo ese sirve. |
+| Modo de bajo rendimiento | `--low-performance` | Cada arranque empieza con el preset gráfico más ligero; las opciones del juego pueden cambiar cada una durante la partida. |
+
+Un juego anterior a un flag rechaza toda la línea de órdenes («bad argument»), así que el lanzador solo pasa cada flag
+a los juegos que lo conocen: los dos desde 0.1.0-beta.1127 (una compilación de desarrollo los recibe). Volver a la
+versión anterior no rompe «Jugar». Los lanzadores antiguos pueden seguir pasando `--rdna2-safe`, que el juego acepta e
+ignora; este lanzador ya no tiene ese interruptor, y un `rdna2_safe_mode` que quede en `settings.json` se conserva
+pero no se usa.
+
+**Opciones manuales de arranque.** En Ajustes › Avanzado › Arranque del juego se puede dejar de depender de esa
+comprobación: «Modo de arranque» elige Automático (el de arriba), Sin comprobar (arranca con el controlador del
+sistema, sin sondeo y sin cambiar de controlador) o el controlador por software del paquete (usa lavapipe sin sondeo,
+para probar aunque la detección diga otra cosa; un paquete sin lavapipe, como el de macOS, arranca con el del
+sistema). También se pueden escribir argumentos extra del juego y variables de entorno (`NOMBRE=valor`, una por línea,
+hasta 32 de cada); las del jugador se aplican después de las del controlador por software, así que pueden corregir un
+`VK_DRIVER_FILES` mal detectado. Las líneas que no se entienden se ignoran, nunca impiden jugar, y nada de esto se pasa
+al sondeo: solo cambia el arranque del juego. Se guarda en `settings.json`, que conserva los campos que escribió un
+lanzador más nuevo, y un modo de arranque desconocido ahí se lee como Automático.
 
 **AppImage.** El arranque de la AppImage pone sus carpetas delante de `XDG_DATA_DIRS`, donde el cargador de Vulkan
 busca los controladores del equipo; el lanzador las quita del entorno de `--check-system` y del juego
 (`outside_appimage`).
 
 **.deb.** Recomienda `mesa-vulkan-drivers | vulkan-icd`, que apt instala por defecto: en un equipo con tarjeta AMD o
-Intel sin el controlador de Vulkan de Mesa, así se juega con la tarjeta y no en modo de compatibilidad. La AppImage no
-puede instalar nada y se apoya en el modo de compatibilidad.
+Intel sin el controlador de Vulkan de Mesa, así se juega con la tarjeta y no sin ella. La AppImage no
+puede instalar nada y se apoya en jugar sin tarjeta gráfica.
 
 **Windows.** El instalador trae WebView2 y el paquete del juego `vulkan-1.dll`; los controladores de las tarjetas no
-se pueden instalar con seguridad desde el lanzador, así que sin una tarjeta que sirva se ve la pantalla de arriba.
-Un lavapipe para Windows (para tener allí también modo de compatibilidad) está pendiente de decidir (abajo).
+se pueden instalar con seguridad desde el lanzador. El paquete trae lavapipe en `lib/lavapipe/`, así que sin una
+tarjeta que sirva se juega sin tarjeta gráfica (más lento) y se ve el aviso de arriba. Actualizar el
+controlador de la tarjeta (o Windows) devuelve el rendimiento. No se reparte `dzn`: la compilación disponible no
+ofrece `descriptorIndexing` ni `bufferDeviceAddress`, que el juego exige incluso en ese modo.
 
 `DWE_LAUNCHER_FREE_BYTES=<bytes>` finge el espacio libre, para ver las pantallas de espacio sin llenar un disco; con
-`VK_DRIVER_FILES=/no/existe.json` en el entorno del lanzador la primera comprobación no encuentra GPU (modo de
-compatibilidad si el juego trae `lib/lavapipe`, pantalla de bloqueo si no).
+`VK_DRIVER_FILES=/no/existe.json` en el entorno del lanzador la primera comprobación no encuentra GPU (sin tarjeta
+gráfica si el juego trae `lib/lavapipe`; si no, aviso e intento de arranque, o arranque directo con el modo
+manual «Sin comprobar»).
 
 ## Carpetas
 
@@ -650,37 +724,30 @@ Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they
 
 ## Pendiente
 
-- Modo de compatibilidad en Windows: el puerto `mesa` de vcpkg tiene la opción `lavapipe`, pero necesita bajar y
-  compilar Mesa y LLVM enteros (fuentes de unos 50 MB y 150 MB, varias horas y más de 20 GB de compilación) y no
-  admite el runtime de C estático del triplete de Windows. La alternativa es una compilación ya hecha de Mesa para
-  Windows (unos 30 MB). Las dos son descargas nuevas: decide el responsable.
-
 - Probar el lanzador en un Windows de verdad y todo en un Mac (el llavero, rutas y el instalador de cada sistema).
 - Probar los complementos en Windows (allí el esquema es `http://dweaddon.localhost/`) y macOS.
 
 ## Android (Tauri 2 móvil, experimental)
 
-En Android el launcher y el motor son **una sola app** (paquete `com.indiemoddinggames.dwe`, decisión del 2026-11-30): el
+En Android el launcher y el motor son **una sola app** (paquete `org.indiemoddinggames.dwe`, decisión del 2026-11-30, ADR 0027): el
 launcher es la Activity que abre la pantalla de inicio y el juego (`DweActivity`, proceso `:game`) es una segunda Activity del
 mismo APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` compila el motor, lo prepara con los packs del
 equipo (`scripts/stage_android_game.sh`), construye el APK debug arm64 con el Gradle de este proyecto, lo instala sobre la app del
-móvil (mismo paquete y clave: `files/content`, partidas y packs se conservan) y lo arranca; `package`, `install`, `run` y `log`
+móvil (mismo paquete y clave: `files/content`, partidas y packs se conservan; el paquete cambió con la fusión de la ADR 0027, así que la primera instalación es una app nueva) y lo arranca; `package`, `install`, `run` y `log`
 hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio:
 
-- Jugar abre la Activity del juego dentro de la app (`GamePlugin.kt`); responde `missing-file` si no hay contenido, y el propio
+- Jugar abre la Activity del juego dentro de la app (`GamePlugin.kt`, la acción `PLAY` y el array `ARGS` de la ADR 0027, con el preajuste gráfico escrito antes); se niega con `game-unavailable` si el APK no lleva motor (una compilación de la CI); responde `missing-file` si no hay contenido, y el propio
   juego vuelve al launcher si le falta. Salir del juego (o Reiniciar) trae el launcher de vuelta. `game_running` es el estado
   real del juego: un archivo de bloqueo de su proceso, vigilado por el launcher.
 - Instalar desde el disco, leer el disco otra vez, borrar el contenido, los packs del equipo y los requisitos funcionan con el
   `dwx` propio del launcher (`libdwx.so` en su paquete) (docs/architecture/android-launcher-bridge.md, "Flows implemented on
-  the launcher side"): el disco viene del selector de archivos del sistema (`.bin`, `.iso`, `.zip`, `.7z`; un `.cue` responde
-  `needs-single-file`), se copia a la carpeta de la app, se extrae y cuece allí y la capa de almacenamiento lo mueve a
+  the launcher side"): el disco viene del selector de archivos del sistema (`.bin`, `.iso`, `.zip`, `.7z`, o un `.cue` elegido junto con sus `.bin`: `install_documents`), se copia a la carpeta de la app, se extrae y cuece allí y la capa de almacenamiento lo mueve a
   `files/content` y `files/packs` (`android_content::ContentStorage`, `DirectStorage`: SHA-256 antes y después, renombrados
   atómicos con carpeta de retirados y un diario de escritura previa: si el proceso muere a medias, el siguiente arranque del
   launcher devuelve el contenido viejo y borra los `stage/` y `tmp/disc/` huérfanos; la carpeta de retirados solo se borra cuando
   el contenido es coherente, y se conserva si no se puede restaurar). Una instalación larga no tiene servicio en primer plano:
   hay que repetirla si Android mata la app mientras tanto (véase «Límite conocido» del puente). La carpeta de datos en Android es `files/` de la app, la del juego. Comandos nuevos: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` hasta que una release lleve el paquete
-  `android-aarch64`). Complementos, `update_game`, `convert_content` y las imágenes personalizadas siguen respondiendo
-  `unsupported`. No hay un segundo APK que instalar: un juego nuevo es una versión nueva de esta app.
+  `android-aarch64`). `update_game`, `convert_content` y las imágenes personalizadas siguen respondiendo `unsupported`; los complementos no los limita la plataforma (sin probar en el móvil). No hay un segundo APK que instalar: un juego nuevo es una versión nueva de esta app.
 - Requisitos: espacio libre de la carpeta de datos del launcher y, en lugar de la sonda del juego, la versión de Vulkan que
   declara el móvil (hace falta 1.3) con el nombre de la GPU que da el controlador (fila Gráficos); véase «Android: ajuste gráfico e
   inicio automático» más abajo.
@@ -694,8 +761,7 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
   sus pestañas en fila. La página sigue el tema claro u oscuro del sistema. Lo que aún espera al puente de contenido se muestra
   en su sitio con su motivo en lugar de fallar: las entradas «Volver atrás» y «Registros» de Configurar, la carpeta de datos,
   la búsqueda de actualizaciones, las imágenes personalizadas (un aviso sustituye la vista) y toda otra respuesta
-  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). Los códigos de fallo
-  `needs-single-file` y `no-android-pack` tienen texto propio.
+  `unsupported` abre un diálogo «Aún no disponible en Android» (claves `android.*` de `ui/js/i18n`). El código de fallo `no-android-pack` tiene texto propio.
 
 ### Android: ajuste gráfico e inicio automático
 

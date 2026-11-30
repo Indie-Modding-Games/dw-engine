@@ -1,35 +1,16 @@
-#include <dwe/core/log.hpp>
 #include <dwe/rhi/buffer.hpp>
 
 #include <vk_mem_alloc.h>
 
 #include <cstring>
-#include <deque>
-#include <map>
-#include <mutex>
 #include <format>
 #include <utility>
 
+#include "vulkan_calls.hpp"
 #include "vulkan_util.hpp"
 
 namespace dwe::rhi {
 namespace {
-
-// TEMP diagnostic: where every buffer lives in the GPU address space, and the last ones freed.
-struct DebugRegistry {
-  std::mutex lock;
-  std::map<std::uint64_t, std::uint64_t> live;
-  std::deque<std::pair<std::uint64_t, std::uint64_t>> freed;
-};
-constexpr std::uint64_t FaultAddress = 0x5FFC9BFFC0ULL;
-bool nearFault(std::uint64_t address, std::uint64_t size) {
-  constexpr std::uint64_t Window = 0x40000;
-  return address < FaultAddress + Window && address + size + Window > FaultAddress;
-}
-DebugRegistry& debugRegistry() {
-  static DebugRegistry registry;
-  return registry;
-}
 
 VkBufferUsageFlags toVulkan(BufferUsage usage) {
   VkBufferUsageFlags flags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
@@ -91,15 +72,6 @@ core::Result<Buffer> Buffer::create(Device& device, const BufferDesc& desc) {
                                               .pNext = nullptr,
                                               .buffer = buffer.buffer_};
   buffer.address_ = vkGetBufferDeviceAddress(device.nativeHandles().device, &addressInfo);
-  {
-    auto& registry = debugRegistry();
-    const std::scoped_lock guard{registry.lock};
-    registry.live[buffer.address_] = desc.size;
-  }
-  if (nearFault(buffer.address_, desc.size)) {
-    core::logWarning("bufreg NEAR create {:#x} size {} end {:#x}", buffer.address_, desc.size,
-                     buffer.address_ + desc.size);
-  }
   return buffer;
 }
 
@@ -141,7 +113,7 @@ core::Result<Buffer> Buffer::createWithData(Device& device, BufferUsage usage,
     dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
     dependency.memoryBarrierCount = 1;
     dependency.pMemoryBarriers = &barrier;
-    vkCmdPipelineBarrier2(commands, &dependency);
+    sync2().pipelineBarrier2(commands, &dependency);
   });
   if (!copied) {
     return std::unexpected{copied.error()};
@@ -177,45 +149,11 @@ void Buffer::release() {
   if (device_ == nullptr) {
     return;
   }
-  device_->destroyLater([allocator = device_->allocator(), buffer = buffer_,
-                         allocation = allocation_, address = address_, size = size_] {
-    vmaDestroyBuffer(allocator, buffer, allocation);
-    if (nearFault(address, size)) {
-      core::logWarning("bufreg NEAR free {:#x} size {} end {:#x}", address, size, address + size);
-    }
-    auto& registry = debugRegistry();
-    const std::scoped_lock guard{registry.lock};
-    registry.live.erase(address);
-    registry.freed.emplace_back(address, size);
-    if (registry.freed.size() > 600) {
-      registry.freed.pop_front();
-    }
-  });
+  device_->destroyLater(
+      [allocator = device_->allocator(), buffer = buffer_, allocation = allocation_] {
+        vmaDestroyBuffer(allocator, buffer, allocation);
+      });
   device_ = nullptr;
-}
-
-void Buffer::logDebugRegistry() {
-  auto& registry = debugRegistry();
-  const std::scoped_lock guard{registry.lock};
-  core::logWarning("bufreg: {} live, {} freed (address size)", registry.live.size(),
-                   registry.freed.size());
-  for (const auto& [address, size] : registry.live) {
-    core::logWarning("bufreg live {:#x} {}", address, size);
-  }
-  for (const auto& [address, size] : registry.freed) {
-    core::logWarning("bufreg freed {:#x} {}", address, size);
-  }
-}
-
-bool Buffer::debugAddressLive(std::uint64_t address, std::uint64_t bytes) {
-  auto& registry = debugRegistry();
-  const std::scoped_lock guard{registry.lock};
-  auto next = registry.live.upper_bound(address);
-  if (next == registry.live.begin()) {
-    return false;
-  }
-  --next;
-  return address >= next->first && address + bytes <= next->first + next->second;
 }
 
 } // namespace dwe::rhi

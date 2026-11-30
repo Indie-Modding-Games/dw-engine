@@ -621,6 +621,7 @@ struct Ui::Impl {
       return std::unexpected{chains.error()};
     }
     fontEngine->setFallbacks(std::move(*chains));
+    fontEngine->setBeforeBitmapAtlas([this] { render.generateNextSharp(); });
     Rml::SetFontEngineInterface(fontEngine.get());
     return {};
   }
@@ -2042,6 +2043,23 @@ std::vector<std::string> Ui::promptActions() const {
     }
   }
   return actions;
+}
+
+std::optional<Ui::Area> Ui::editingField() const {
+  Rml::ElementList found;
+  impl_->context->GetRootElement()->QuerySelectorAll(found, ".editing");
+  for (Rml::Element* element : found) {
+    if (!element->IsVisible(true)) {
+      continue;
+    }
+    const Rml::Vector2f origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+    const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+    return Area{.x = static_cast<int>(origin.x),
+                .y = static_cast<int>(origin.y),
+                .width = static_cast<int>(size.x),
+                .height = static_cast<int>(size.y)};
+  }
+  return std::nullopt;
 }
 
 bool Ui::hasModal() const {

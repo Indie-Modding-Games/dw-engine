@@ -13,8 +13,10 @@
 #include <cstdlib>
 #include <filesystem>
 #include <format>
+#include <limits>
 #include <numbers>
 #include <optional>
+#include <string>
 #include <vector>
 
 using dwe::animation::AnimationPlayer;
@@ -303,6 +305,61 @@ TEST_CASE("a fade blends from the previous pose") {
   CHECK(angleY(player.pose()[1].rotation) == doctest::Approx(20.0F).epsilon(1e-3));
   player.advance(0.05F);
   CHECK(angleY(player.pose()[1].rotation) == doctest::Approx(0.0F));
+}
+
+TEST_CASE("a play speed or a step that is no number or out of range is clamped") {
+  const ModelData model = testModel();
+  AnimationPlayer player{model};
+  REQUIRE(player.play(2U, 0.0F, std::numeric_limits<float>::quiet_NaN()));
+  player.advance(0.5F);
+  CHECK(player.time() == doctest::Approx(0.5));
+  player.setSpeed(1e9F);
+  player.advance(1.0F);
+  CHECK(player.time() == doctest::Approx(0.5 + dwe::animation::MaxClipSpeed));
+  player.setSpeed(-3.0F);
+  player.advance(1.0F);
+  CHECK(player.time() == doctest::Approx(0.5 + dwe::animation::MaxClipSpeed));
+  player.setSpeed(1.0F);
+  player.advance(std::numeric_limits<float>::infinity());
+  player.advance(std::numeric_limits<float>::quiet_NaN());
+  CHECK(player.time() == doctest::Approx(0.5 + dwe::animation::MaxClipSpeed));
+  for (const NodeTransform& node : player.pose()) {
+    CHECK(std::isfinite(node.rotation.w));
+  }
+}
+
+TEST_CASE("a clip whose timing is broken is put right before it plays") {
+  ModelData model = testModel();
+  AnimationClip& walk = model.clips[0];
+  walk.repeat = dwe::assets::ClipRepeat{.start = 0.1F, .end = 0.1F, .gap = 0.0F};
+  AnimationClip& lift = model.clips[1];
+  lift.duration = std::numeric_limits<float>::infinity();
+  AnimationClip broken = lift;
+  broken.name = "anim_09";
+  broken.id = 9;
+  broken.duration = 1e7F;
+  broken.channels.front().values[1].y = std::numeric_limits<float>::quiet_NaN();
+  model.clips.push_back(broken);
+
+  const std::vector<std::string> fixed = dwe::animation::repairClipTiming(model);
+  CHECK(fixed.size() == 4);
+  CHECK_FALSE(model.clips[0].repeat.has_value());
+  CHECK(model.clips[1].duration == 0.0F);
+  CHECK(model.clips[2].duration == dwe::animation::MaxClipSeconds);
+  CHECK(model.clips[2].channels.empty());
+  CHECK(dwe::animation::repairClipTiming(model).empty());
+
+  AnimationPlayer player{model};
+  REQUIRE(player.play(2U));
+  player.advance(100.0F);
+  CHECK(player.finished());
+  CHECK(locate(model.clips[0], std::numeric_limits<double>::quiet_NaN()).seconds == 0.0);
+}
+
+TEST_CASE("the original's clips need no repair") {
+  const ModelData model = testModel();
+  ModelData copy = model;
+  CHECK(dwe::animation::repairClipTiming(copy).empty());
 }
 
 TEST_CASE("the game pack's character models parse") {

@@ -48,6 +48,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [story](game/story.md) | El estado de la historia y el runtime de los scripts de eventos |
 | [save](game/save.md) | Partidas guardadas versionadas, ranuras y autoguardado |
 | [modes](game/modes.md) | Los modos de juego: el manifiesto `mode.yaml` y el catálogo de los paquetes |
+| [randomizer](game/randomizer.md) | El aleatorizador con semilla de una partida nueva: sus opciones, semillas y códigos de partida |
 
 ## Librerías compartidas (`packages/`)
 
@@ -75,6 +76,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 
 | Módulo | Qué hace |
 |---|---|
+| [content/extra-species-animations](content/extra-species-animations.md) | Inventario de los clips de compañero de las especies que añaden los conjuntos de reglas, y cómo se rellena cada hueco |
 | [shaders](shaders.md) | Módulos de Slang compartidos por los shaders del motor (`packages/engine/rhi/shaders/`) |
 | [tests/support](tests/support.md) | Lo que comparten los tests de todos los módulos |
 | [tests/mods](tests/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |

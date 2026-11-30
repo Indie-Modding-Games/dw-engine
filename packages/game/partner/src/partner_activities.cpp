@@ -33,12 +33,7 @@ void Partner::applyBattle(const BattleConsequences& battle, ruleset::GameClock& 
 }
 
 void Partner::passHungerWindow(std::int32_t steps) {
-  // The time skips count down the hunger window without closing it: the frame rules close it later
-  // and count the care mistake again (skipped_hunger_window_counts_twice).
   state_.hunger.windowSteps -= steps;
-  if (state_.hunger.windowSteps <= 0 && care().quirks.skippedHungerWindowCountsTwice) {
-    countCareMistake(CareMistakeCause::HungerWindow);
-  }
 }
 
 void Partner::passBattleTime(ruleset::GameClock& clock, const BattleTime& time) {
@@ -48,16 +43,13 @@ void Partner::passBattleTime(ruleset::GameClock& clock, const BattleTime& time) 
       (before.hour * constants::MinutesPerHour) + before.minute + time.minutes;
   const std::int32_t hour = (minutes / constants::MinutesPerHour) % constants::HoursPerDay;
   const ruleset::ClockAdvance advance = clock.jumpTo(hour, minutes % constants::MinutesPerHour);
-  // The battle's midnight adds no age (battle_midnight_skips_age).
-  addDays(advance.days, !care().quirks.battleMidnightSkipsAge);
+  addDays(advance.days, true);
   if (time.hourCrossed) {
+    ++state_.evolution.hours;
     spendLifetime(time.lifetimeHours);
     if (state_.conditions.has(Condition::Sleepy)) {
       ++state_.sleep.sleepyHoursForSickness;
       ++state_.sleep.missedSleepHours;
-    }
-    if (state_.conditions.has(Condition::Sick) && care().quirks.skippedHoursAddSicknessTries) {
-      ++state_.health.sicknessTries;
     }
     state_.health.injuredHours += state_.conditions.has(Condition::Injured) ? 1 : 0;
     state_.health.sickHours += state_.conditions.has(Condition::Sick) ? 1 : 0;
@@ -106,21 +98,17 @@ void Partner::skipHours(std::int32_t hours, const ruleset::GameClock& clock) {
   } else {
     state_.toilet.poopLevel -= hours * (constants::MinutesPerHour / care().toilet.poopStepMinutes);
   }
-  if (state_.conditions.has(Condition::Sick) && care().quirks.skippedHoursAddSicknessTries) {
-    state_.health.sicknessTries += hours;
-  }
   state_.health.injuredHours += state_.conditions.has(Condition::Injured) ? hours : 0;
   state_.health.sickHours += state_.conditions.has(Condition::Sick) ? hours : 0;
 }
 
+void Partner::startWorldDay(const ruleset::GameClock& clock) {
+  useClock(clock);
+  startDay(frameAt(clock.elapsedFrames()));
+}
+
 std::int32_t Partner::unhappyChecksWhileSkipping(std::int32_t hour, std::int32_t hours) const {
   const std::int32_t every = life().unhappyLifetime.everyHours;
-  if (care().quirks.skippedHoursUnhappinessOnlyAtMidnight) {
-    // The original checks (HOUR + hours % 4) == 0, true only at midnight with whole sets of four
-    // hours.
-    return hour + (hours % every) == 0 ? 1 : 0;
-  }
-  // Once for each multiple of the interval the skipped hours cross, as playing them would.
   return ((hour + hours) / every) - (hour / every);
 }
 

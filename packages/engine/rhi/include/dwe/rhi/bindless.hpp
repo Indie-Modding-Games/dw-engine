@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace dwe::rhi {
@@ -86,6 +87,8 @@ private:
   // Points the shaders' texture `slot` at the image.
   void write(std::uint32_t slot, const Image& image);
 
+  // What every unregistered slot points at. Declared first, so it is retired after the set.
+  std::optional<Image> fallback_;
   Device* device_;
   VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
   VkDescriptorPool pool_ = VK_NULL_HANDLE;

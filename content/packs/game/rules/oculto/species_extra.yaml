@@ -72,13 +72,9 @@ species:
     raise: { copy: devi, favorite_food: meat }
     moves: [death_claw]
     effect_type: devi
-    # Its enemy model does not have the care or gym clips: each one plays another of its own (missing id: id
-    # it plays). Walking badly walks; happy celebrates; unhappy, refuse and the usual sulk all sulk;
-    # eating is its technique 0; sleeping, the potty and the status effects stay still in a bad mood; lying down falls; after the potty
-    # or the scolding it takes a hit; tired is the battle tiredness; the gyms use the guard and the block; its
-    # finisher (technique 5) plays its technique 0.
-    clips: { 3: 2, 5: 42, 7: 19, 8: 46, 9: 1, 10: 1, 11: 43, 12: 41, 13: 19, 14: 1, 15: 1, 16: 1, 17: 1, 18: 34,
-             21: 33, 22: 33, 23: 36, 24: 36, 25: 36, 27: 37, 51: 46 }
+    # Its enemy model has no care or gym clips: animations/partner_clips.yaml retargets Devimon's. Its finisher
+    # (technique 5) has no clip of its own and plays its technique 0.
+    clips: { 51: 46 }
     chart: { x: 298, y: 100, icon: devi, palette: 2 }
 
 # Extra prizes per cup won, which the tournaments add to those of tournament.yaml (same format: cup and item by its

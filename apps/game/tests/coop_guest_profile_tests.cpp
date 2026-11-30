@@ -1,5 +1,7 @@
 #include <dwe/game/partner/state_yaml.hpp>
 #include <dwe/game/save/save_file.hpp>
+#include <dwe/game/story/story_state_yaml.hpp>
+#include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>
 
@@ -24,6 +26,7 @@ std::string guestSave(std::int32_t partnerVersion = game::partner::PartnerStateV
     partnerState.set("version", core::YamlNode::scalar("1"));
   }
   game::save::SaveFile file;
+  file.header.summary.tamer = "Guest";
   file.header.summary.nickname = "Guest pal";
   file.header.summary.map = "guest_map_must_not_be_applied";
   file.sections.emplace("partner", game::save::SavedSection{.version = partnerVersion,
@@ -69,7 +72,7 @@ TEST_CASE("cooperative guest session keeps the host world and imports only the g
   const auto loaded = game::save::parseSaveFile(*merged);
   REQUIRE(loaded);
   CHECK(loaded->header.summary.map == "host_map");
-  CHECK(loaded->header.summary.tamer == "Host");
+  CHECK(loaded->header.summary.tamer == "Guest");
   CHECK(loaded->header.summary.species == "guest_species");
   CHECK(loaded->header.summary.nickname == "Guest pal");
   REQUIRE(loaded->sections.contains("story"));
@@ -79,6 +82,60 @@ TEST_CASE("cooperative guest session keeps the host world and imports only the g
   REQUIRE(partner);
   CHECK(partner->species == "guest_species");
   CHECK(partner->stats.currentHp == 987);
+}
+
+TEST_CASE("a co-op guest's player page shows its own tamer, play time, record, medals and items") {
+  const auto storySection = [](std::initializer_list<std::int32_t> set) {
+    game::story::StoryState story;
+    for (const std::int32_t trigger : set) {
+      REQUIRE(story.setTrigger(trigger, true));
+    }
+    return game::save::SavedSection{.version = game::story::StoryStateVersion,
+                                    .state = game::story::toYaml(story)};
+  };
+  const auto tamerSection = [](std::string_view level) {
+    core::YamlNode tamer = core::YamlNode::mapping();
+    tamer.set("level", core::YamlNode::scalar(std::string{level}));
+    return game::save::SavedSection{.version = 1, .state = std::move(tamer)};
+  };
+  constexpr std::int32_t SharedTrigger = 10;
+  game::save::SaveFile host;
+  host.header.summary.tamer = "Host";
+  host.header.playSeconds = 5000;
+  host.sections.emplace("partner", game::save::SavedSection{.state = game::partner::toYaml(
+                                                                game::partner::PartnerState{})});
+  host.sections.emplace("tamer", tamerSection("7"));
+  host.sections.emplace("story", storySection({SharedTrigger, session::FirstMedalTrigger,
+                                               session::FirstPlayerItemTrigger + 1,
+                                               session::FirstRaisedTrigger + 2}));
+  const auto hostText = game::save::writeSaveFile(host);
+  REQUIRE(hostText);
+  auto guest = game::save::parseSaveFile(guestSave());
+  REQUIRE(guest);
+  guest->header.playSeconds = 75;
+  guest->sections.insert_or_assign("tamer", tamerSection("1"));
+  guest->sections.insert_or_assign(
+      "story", storySection({session::FirstMedalTrigger + 3, session::FirstRaisedTrigger + 5}));
+  const auto guestText = game::save::writeSaveFile(*guest);
+  REQUIRE(guestText);
+
+  const auto merged = app::hostWorldWithGuestPartner(*hostText, *guestText);
+  REQUIRE(merged);
+  const auto loaded = game::save::parseSaveFile(*merged);
+  REQUIRE(loaded);
+  CHECK(loaded->header.summary.tamer == "Guest");
+  CHECK(loaded->header.playSeconds == 75);
+  REQUIRE(loaded->sections.contains("tamer"));
+  CHECK(loaded->sections.at("tamer").state == tamerSection("1").state);
+  REQUIRE(loaded->sections.contains("story"));
+  const auto story = game::story::fromYaml(loaded->sections.at("story").state);
+  REQUIRE(story);
+  CHECK(story->trigger(SharedTrigger).value_or(false));
+  CHECK_FALSE(story->trigger(session::FirstMedalTrigger).value_or(true));
+  CHECK(story->trigger(session::FirstMedalTrigger + 3).value_or(false));
+  CHECK_FALSE(story->trigger(session::FirstPlayerItemTrigger + 1).value_or(true));
+  CHECK_FALSE(story->trigger(session::FirstRaisedTrigger + 2).value_or(true));
+  CHECK(story->trigger(session::FirstRaisedTrigger + 5).value_or(false));
 }
 
 TEST_CASE("a co-op guest's copy of the host world names no save slot to write to") {

@@ -11,8 +11,8 @@
 		<p id="title" text-key="naming.title"></p>
 		<p id="whose"></p>
 		<div id="buttons">
-			<span class="button" id="button-back" text-key="naming.back"></span>
-			<span class="button" id="button-ok" text-key="naming.ok"></span>
+			<span class="button" id="button-back" onclick="naming.erase()" text-key="naming.back"></span>
+			<span class="button" id="button-ok" onclick="naming.accept()" text-key="naming.ok"></span>
 		</div>
 		<div id="grid">
 			<div class="grid-row" id="row-0"><span class="cell" id="cell-0-0"></span><span class="cell" id="cell-0-1"></span><span class="cell" id="cell-0-2"></span><span class="cell" id="cell-0-3"></span><span class="cell" id="cell-0-4"></span><span class="cell" id="cell-0-5"></span><span class="cell" id="cell-0-6"></span><span class="cell" id="cell-0-7"></span><span class="cell" id="cell-0-8"></span><span class="cell" id="cell-0-9"></span></div>

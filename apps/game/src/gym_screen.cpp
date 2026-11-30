@@ -347,7 +347,7 @@ void GymScreen::continueBatch(GymBatchMoment moment) {
 }
 
 core::Result<void> GymScreen::start(std::string_view course) {
-  if (run_ != nullptr) {
+  if (run_ != nullptr || pending_) {
     return {};
   }
   auto rules = game::gym::readGymRules(desc_.session->rules().current());
@@ -369,10 +369,86 @@ core::Result<void> GymScreen::start(std::string_view course) {
   if (!slots) {
     return std::unexpected{slots.error()};
   }
+  if (gate_ != nullptr) {
+    pending_ = found->id;
+    pendingSlots_ = *slots == 1;
+    gate_->want(found->id);
+    return {};
+  }
+  ports_->setSpot(0);
+  launch(*found, *slots == 1);
+  return {};
+}
+
+void GymScreen::setGate(GymGate* gate) {
+  if (gate == gate_) {
+    return;
+  }
+  gate_ = gate;
+  if (gate_ == nullptr && pending_) {
+    const std::string course = *std::exchange(pending_, std::nullopt);
+    if (const game::gym::CourseRules* found =
+            rules_.findCourse(desc_.scene->field().mapId(), course)) {
+      ports_->setSpot(0);
+      launch(*found, pendingSlots_);
+    } else {
+      complete_ = true;
+    }
+  }
+}
+
+void GymScreen::launch(const game::gym::CourseRules& course, bool withSlots) {
   notices_.clear();
   recordPublished_ = false;
-  run_ = std::make_unique<game::gym::CourseRun>(rules_, *found, *slots == 1);
-  return {};
+  run_ = std::make_unique<game::gym::CourseRun>(rules_, course, withSlots);
+}
+
+void GymScreen::followGate() {
+  if (gate_ == nullptr) {
+    return;
+  }
+  if (pending_) {
+    const GymGate::Answer answer = gate_->answer();
+    if (answer == GymGate::Answer::Wait) {
+      return;
+    }
+    const std::string course = *std::exchange(pending_, std::nullopt);
+    const std::string& map = desc_.scene->field().mapId();
+    const game::gym::CourseRules* found = rules_.findCourse(map, course);
+    if (answer == GymGate::Answer::Refused || found == nullptr) {
+      core::logInfo("gym: the co-op host refused the course {}", course);
+      batch_.cancel();
+      complete_ = true;
+      return;
+    }
+    ports_->setSpot(gate_->spot());
+    launch(*found, pendingSlots_);
+    gate_->phase(game::coop::TrainingPhase::Running);
+    return;
+  }
+  if (run_ != nullptr && gate_->takeAbort()) {
+    core::logWarning("gym: the co-op host ended the course {}; its partner goes back to its player",
+                     run_->course().id);
+    ports_->setTraining(false);
+    ports_->stopHeldSounds();
+    run_.reset();
+    batch_.cancel();
+    complete_ = true;
+    gate_->phase(game::coop::TrainingPhase::Idle);
+  }
+}
+
+void GymScreen::tellPhase() {
+  if (gate_ == nullptr || run_ == nullptr) {
+    return;
+  }
+  if (!run_->record().award.has_value()) {
+    gate_->phase(game::coop::TrainingPhase::Running);
+  } else if (run_->countup().has_value() && !run_->countup()->done()) {
+    gate_->phase(game::coop::TrainingPhase::Awarding);
+  } else {
+    gate_->phase(game::coop::TrainingPhase::Releasing);
+  }
 }
 
 bool GymScreen::takeComplete() {
@@ -385,6 +461,7 @@ void GymScreen::pressCancel(bool pressed, bool held) {
 }
 
 void GymScreen::tick(double seconds, const game::field::FieldInput& intent) {
+  followGate();
   if (run_ != nullptr) {
     const double framesPerSecond = desc_.session->clock().rules().framesPerSecond;
     const bool pressed = intent.cancelTarget || std::exchange(cancelPressed_, false);
@@ -400,11 +477,15 @@ void GymScreen::tick(double seconds, const game::field::FieldInput& intent) {
     if (run_->record().award.has_value() && !std::exchange(recordPublished_, true)) {
       publishRecord(*run_);
     }
+    tellPhase();
   }
   tickBoxes(seconds);
   if (run_ != nullptr && run_->finished()) {
     run_.reset();
     complete_ = true;
+    if (gate_ != nullptr) {
+      gate_->phase(game::coop::TrainingPhase::Idle);
+    }
   }
 }
 

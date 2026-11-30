@@ -14,8 +14,6 @@ namespace dwe::game::partner {
 namespace {
 
 constexpr std::int32_t PercentRoll = 100;
-// The original keeps the sickness chance in a byte (tickSicknessMechanics: `u8 chance`).
-constexpr std::int32_t ByteRange = 256;
 // Gains and multipliers are in tenths.
 constexpr std::int32_t Tenths = 10;
 constexpr std::int32_t Hundredths = 100;
@@ -36,8 +34,8 @@ public:
   }
 };
 
-// The original (tickSicknessMechanics): (tries - 10) * 5 + (tiredness - 50) percent, kept in a byte
-// so that a negative chance wraps to a high one (the quirk sickness_chance_wraps).
+// The original (tickSicknessMechanics): (tries - 10) * 5 + (tiredness - 50) percent, none when
+// negative.
 class OriginalSicknessRoll final : public SicknessRoll {
 public:
   [[nodiscard]] bool fallsSick(const PartnerState& state, const CareRules& rules,
@@ -46,12 +44,7 @@ public:
     std::int32_t chance =
         ((state.health.sicknessTries - sickness.triesOffset) * sickness.triesPercent) +
         (state.mood.tiredness - sickness.tirednessOffset);
-    if (rules.quirks.sicknessChanceWraps) {
-      chance = ((chance % ByteRange) + ByteRange) % ByteRange;
-    } else {
-      chance = std::max(chance, 0);
-    }
-    return random.below(PercentRoll) < chance;
+    return random.below(PercentRoll) < std::max(chance, 0);
   }
 };
 
@@ -150,7 +143,7 @@ private:
   // bonuses.
   static std::int32_t multiplierTenths(const TrainingGainInputs& inputs) {
     const TrainingRules& rules = inputs.rules.get();
-    const Stat stat = rules.multiplierStat(inputs.course.get());
+    const Stat stat = inputs.course.get().aptitude;
     const auto tier =
         std::min(static_cast<std::size_t>(std::max(inputs.species.get().trainingAptitude, 0)),
                  AptitudeTierCount - 1);

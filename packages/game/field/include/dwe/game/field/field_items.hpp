@@ -57,10 +57,18 @@ struct Chest {
 
 // The cell a dropped item at `position` lies on: its own when free; else the free cell nearest to
 // it, ring by ring around it (the nearest centre within a ring); nothing when no free cell lies
-// within DropSearchCells.
+// within DropSearchCells. Given the player's cell, an original bug is fixed (battle moves skip the
+// map's collision, so a beaten enemy can stand inside a wall, its drop out of reach): a drop on a
+// blocked cell, or with no cell to stand on within one of it, moves cell by cell toward the
+// player to the first one with room to stand (dropRoom), at worst the player's own.
 inline constexpr std::int32_t DropSearchCells = 8;
-[[nodiscard]] std::optional<assets::CollisionCell> dropCell(const assets::MapCollision& collision,
-                                                            glm::vec3 position);
+[[nodiscard]] std::optional<assets::CollisionCell>
+dropCell(const assets::MapCollision& collision, glm::vec3 position,
+         std::optional<assets::CollisionCell> player = std::nullopt);
+
+// Whether the player has room to stand on a cell: it and the cells to its left and right are free
+// (the body is two cells wide and one deep).
+[[nodiscard]] bool dropRoom(const assets::MapCollision& collision, assets::CollisionCell cell);
 
 // The cell a chest is opened from (map_object.c: spawnChest): four cells in front of its own, by
 // its rotation (0: four rows on, 0x800: four rows back, 0x400: four columns back, 0xc00: four
@@ -83,7 +91,8 @@ public:
   // full. The original lays it where the enemy stood, which its battle collision keeps on a free
   // cell; a place on a blocked cell of `collision` (a wall) moves to the centre of the nearest free
   // cell (dropCell), so the item never lies out of reach.
-  bool drop(assets::ItemHandle item, glm::vec3 position, const assets::MapCollision& collision);
+  bool drop(assets::ItemHandle item, glm::vec3 position, const assets::MapCollision& collision,
+            std::optional<assets::CollisionCell> player = std::nullopt);
 
   // A chest a script places (spawnChest); false when there is no room for it.
   bool spawnChest(const Chest& chest);
@@ -91,6 +100,10 @@ public:
   // The ground items, by slot; an empty slot holds nothing.
   [[nodiscard]] std::span<const std::optional<GroundItem>> ground() const { return ground_; }
   [[nodiscard]] std::span<const std::optional<Chest>> chests() const { return chests_; }
+  // The item in a ground slot and the chest in a chest slot; none for a slot past the list (a map
+  // load emptied it while a notice held the slot).
+  [[nodiscard]] std::optional<GroundItem> groundAt(std::size_t slot) const;
+  [[nodiscard]] std::optional<Chest> chestAt(std::size_t chest) const;
 
   // The item the player picks up standing on `cell` (checkItemPickup): the first in reach, once;
   // it is offered again only after the player stood out of reach of every item.
@@ -110,7 +123,8 @@ public:
   bool takenElsewhere(std::size_t chest);
 
   // The ground as the co-op host has it on this map (#357): exactly these items in these slots
-  // (slots past the ground's are dropped), and nothing of this game's own.
+  // (slots past the ground's room are dropped), and nothing of this game's own. The ground keeps
+  // its length, so a slot a notice holds stays a slot after the host's list lost its item.
   void replaceGround(std::span<const std::optional<GroundItem>> ground);
 
   // One original frame of a chest's drawer sliding out (map_object.c: tickOpenChestTray) or back in

@@ -11,6 +11,18 @@ of the loop, and `AnimationPlayer::takeSounds()` those of the last `advance` so 
 Details in [models and animation in the engine](../../architecture/models.md) and in
 [ADR 0021](../../adr/0021-cpu-animation-and-gpu-skinning.md).
 
+## Broken clip timing
+
+A clip whose timing makes no sense must not change how fast the game runs (#467). `repairClipTiming` puts a
+model right before the field plays it, and the field logs one line per fix: it drops a channel whose times are not
+finite or do not grow, or whose values are not finite; it sets a duration that is not finite or is negative to 0 and
+cuts one above 10 minutes (`MaxClipSeconds`); it drops a loop with fields that are not finite, a negative gap, an
+end before its start or past the clip, or a period under a millisecond. `AnimationPlayer` clamps the play speed to
+0..8 (`MaxClipSpeed`; one that is not a number plays at 1) and ignores a step that is not finite or is negative; each
+of the two logs its first case only. The original's clips need none of this (`animation_tests`), and the
+content test of `clip_synthesis_tests` checks every species of the disc, with its made clips, and names the
+slowest to play.
+
 ## Partner clips
 
 The eleven character models that enter as a partner in the [extra evolutions](../game/extra-evolutions.md)
@@ -27,7 +39,9 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
   bone → donor bone, or `same` if the hierarchy is the same). Each bone rotates, in model space, what the donor's
   rotates relative to its rest, so it does not matter that the bones of the two point elsewhere at rest;
   the ones the map leaves out stay at rest under their parent. The hip's up and down is scaled with the height of
-  each model's hip.
+  each model's hip. On the same skeleton (`same`) each bone also takes the donor's scale keys relative to its rest
+  (the squash and stretch of a jump, a part a clip hides at size 0); on another skeleton the bones keep their own
+  rest size. A procedural clip keeps the sizes of the model's own idle it starts from.
 - **Procedural** (`mode: procedural`): for the model with no donor that resembles it, the clip is its own idle
   (clip 0) plus a motion (`breathe`, `stride`, `bounce`, `shake`, `nod`, `lie`, `squat`, `droop`, `guard`,
   `recoil`, `fall`, `rise`, `lunge`) on the bone groups of the recipe (`groups`: body, head, arms,
@@ -44,11 +58,20 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
 - **Partner only.** The field makes them in `FieldScene::loadActor` when it loads the partner model of
   a species with a recipe, before the stand-in clips (`MissingClips::StandIn`); the characters in scenes keep
   their model and their clips. `keep` leaves the own clips that the partner keeps (its idle, its walk).
+- **Enemy models** (`keep: all`). The 49 enemy and boss models that enter as a partner have their own idle, walk,
+  combat and technique clips but no care, gym or gesture clip. Their recipe keeps every clip of their own and makes
+  only the ones of the set they lack; it makes none of the donor's techniques and leaves their effects on their own
+  bones. The donor is the partner form they copy their raising from when the skeleton is the same, else the closest
+  partner form through a bone map; two with no similar partner form get made motions. The per-species list is
+  [extra species animations](../content/extra-species-animations.md).
 
 Tests: `packages/engine/animation/tests/clip_synthesis_tests.cpp`, with made-up models (the retargeting rotates
 the same in model space with another rest, copies the timings and the root motion, leaves the voice; `keep` and the ones that
 cannot be made; the effect map; the lunge at its hit; the book's errors) and, with `DWE_CONTENT`, that each
 species in the book receives all the partner and combat clips with the donor's duration and root motion.
+`apps/game/tests/partner_species_clips_tests.cpp`, with `DWE_CONTENT`: every new partner species plays a moving clip
+that is not its idle for each clip of the set and each technique of its row, and the original's partners keep their own
+clips (no recipe, no stand-in).
 
 ## Chibi style
 

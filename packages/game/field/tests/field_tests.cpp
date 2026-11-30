@@ -303,7 +303,7 @@ TEST_CASE("the guest waits on its warp until the host enters the next map") {
   CHECK_FALSE(field.waitingAtWarp(dwe::game::field::GuestPlayerId));
 }
 
-TEST_CASE("two player bodies stop at each other's collision boundary") {
+TEST_CASE("co-op: two players walking into each other pass through (#438)") {
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-200.0F, 0.0F));
@@ -317,22 +317,38 @@ TEST_CASE("two player bodies stop at each other's collision boundary") {
   const auto guest = field.player(dwe::game::field::GuestPlayerId);
   REQUIRE(host.has_value());
   REQUIRE(guest.has_value());
-  CHECK(guest->position.x - host->position.x >= 100.0F);
+  CHECK(host->position.x > 200.0F);
+  CHECK(guest->position.x < -200.0F);
 }
 
-TEST_CASE("the guest body also respects the host partner's collision boundary") {
+TEST_CASE("co-op: a guest walks through the host's partner (#438)") {
   dwe::scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-500.0F, 0.0F), at(0.0F, 0.0F));
   REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(500.0F, 0.0F, Pi)));
 
   CHECK(field.setInput(dwe::game::field::GuestPlayerId, {.stick = {-1.0F, 0.0F}, .run = true}));
-  for (int tick = 0; tick < 60; ++tick) {
-    field.tick(Tick);
-    const auto guest = field.player(dwe::game::field::GuestPlayerId);
-    REQUIRE(guest.has_value());
-    CHECK(std::abs(guest->position.x - field.partner().position.x) >= 110.0F);
-  }
+  run(field, 1.0F);
+  const auto guest = field.player(dwe::game::field::GuestPlayerId);
+  REQUIRE(guest.has_value());
+  CHECK(guest->position.x < field.partner().position.x - 200.0F);
+}
+
+TEST_CASE("a partner left on another player's body walks off it to its own player (#413)") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, -Pi / 2.0F));
+  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(-600.0F, 600.0F)));
+  REQUIRE(field.drivePlayer(dwe::game::field::GuestPlayerId,
+                            CharacterState{.position = {-1200.0F, 0.0F, 0.0F}}));
+  dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
+                    {-1200.0F, 0.0F, 0.0F}, Pi / 2.0F);
+
+  run(field, 3.0F);
+
+  CHECK(field.partnerTeleports() == 0);
+  CHECK(partnerDistance(field) <
+        (field.rules().partner.walkDistance * field.rules().partner.mover.radius) + 1.0F);
 }
 
 TEST_CASE("map entry keeps the guest beside the host in the shared map") {
@@ -386,6 +402,37 @@ TEST_CASE("the guest's partner follows the guest, not the host") {
   REQUIRE(moved.has_value());
   REQUIRE(followed.has_value());
   CHECK(glm::distance(followed->position, moved->position) < 400.0F);
+}
+
+TEST_CASE("a guest's held partner stands where its owner says and plays its owner's clip") {
+  using dwe::game::field::GuestPlayerId;
+  using dwe::game::field::PlayedClip;
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F));
+  CHECK_FALSE(field.drivePartner(GuestPlayerId, std::nullopt));
+  REQUIRE(field.addPlayer(GuestPlayerId, at(0.0F, 0.0F)));
+  REQUIRE(field.addPartner(GuestPlayerId, "models/guest_partner", 120.0F));
+  const auto entity = *field.partnerEntity(GuestPlayerId);
+
+  const glm::vec3 equipment{700.0F, 0.0F, 600.0F};
+  REQUIRE(field.drivePartner(GuestPlayerId,
+                             dwe::game::field::CharacterState{
+                                 .position = equipment, .yaw = 1.0F, .motion = Motion::Idle}));
+  field.showOwnerClip(entity, PlayedClip{.clip = 41, .starts = 3});
+  run(field, 0.5F);
+  CHECK(field.partner(GuestPlayerId)->position == equipment);
+  CHECK(field.scriptedClipOf(entity) == PlayedClip{.clip = 41, .starts = 3});
+  CHECK(world.registry().get<dwe::scene::Transform>(entity).position == equipment);
+
+  field.showOwnerClip(entity, std::nullopt);
+  REQUIRE(field.drivePartner(GuestPlayerId, std::nullopt));
+  CHECK_FALSE(world.registry().all_of<dwe::game::field::ScriptedActor>(entity));
+  CHECK_FALSE(field.scriptedClipOf(entity));
+  run(field, 2.0F);
+  const auto back = field.partner(GuestPlayerId);
+  REQUIRE(back.has_value());
+  CHECK(glm::distance(back->position, field.player(GuestPlayerId)->position) < 400.0F);
 }
 
 TEST_CASE("the same input gives the same move at any tick rate") {
@@ -2101,6 +2148,25 @@ TEST_CASE("play starts with a long fade in that holds no one, and a map change t
   CHECK(field.fadeLevel() == doctest::Approx(0.0F));
 }
 
+TEST_CASE("a map change's fade in runs on while a care scene holds the player") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  REQUIRE(field.enterMap(roomMap("town"), 0).has_value());
+  run(field, 1.1F);
+  field.startScriptedMapChange({.map = "house", .exit = 0, .trigger = 54}, false);
+  std::optional<MapChange> change;
+  for (int i = 0; i < 120 && !change; ++i) {
+    field.tick(Tick);
+    change = field.takeMapChange();
+  }
+  REQUIRE(change.has_value());
+  REQUIRE(field.enterMap(roomMap("house"), 0).has_value());
+  field.holdForCare(true, dwe::game::field::CareClock::Stops);
+  CHECK(field.fadeLevel() == doctest::Approx(1.0F));
+  run(field, 1.1F);
+  CHECK(field.fadeLevel() == doctest::Approx(0.0F));
+}
+
 TEST_CASE("a loaded game starts with the same long fade in, at its saved place") {
   // main.c: main: fadeFromBlack(0x28) follows initializeLoadedMap as it follows a new game's
   // initializeMap: the saved map comes in from black over 40 frames, with the player free.
@@ -2519,6 +2585,23 @@ TEST_CASE("an NPC put on the player stays where it was put; the player walks off
   CHECK(*field.npcs().positionOf(7) == glm::vec3{30.0F, 0.0F, 0.0F});
 }
 
+TEST_CASE("co-op: a player still stops at an NPC with another player beside it (#438)") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t slot = addNpc(map, 700.0F, 0.0F, 7);
+  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F), at(-300.0F, 0.0F));
+  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(150.0F, 0.0F, Pi)));
+  run(field, 0.2F);
+  REQUIRE(spawnNpc(field, slot));
+  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  run(field, 1.0F);
+  CHECK(field.player().position.x > 250.0F);
+  CHECK(field.player().position.x < field.npcs().positionOf(7)->x);
+  CHECK_FALSE(Field::overlaps(squareAt(field.player().position, field.rules().player.radius),
+                              squareAt(*field.npcs().positionOf(7), 100.0F)));
+}
+
 TEST_CASE("after a load the player steps off an enemy the map spawns on him, until he plays") {
   // dwe saves anywhere (the original only at save points, where no enemy stands): a wild enemy
   // the loaded map spawns where the player was saved must not start a battle by itself.
@@ -2594,6 +2677,35 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   loaded.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
   CHECK(loaded.npcs().goneUntilReload().empty());
   REQUIRE(spawnNpc(loaded, beaten));
+}
+
+TEST_CASE("an NPC another game's field places stands as told instead of walking its path") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t slot = addNpc(map, 1000.0F, 0.0F, 7);
+  map.npcs[slot].aiSections = {0, 0, 1, -1, -1, -1, -1, -1};
+  map.npcs[slot].waypoints = {{1, 0, 0}};
+  field.enterMapAt(map, at(-1500.0F, 0.0F, 1500.0F));
+  REQUIRE(spawnNpc(field, slot));
+  const dwe::game::field::NpcPose told{
+      .slot = slot, .position = {400.0F, 0.0F, -300.0F}, .yaw = 1.0F, .motion = Motion::Walk};
+  CHECK_FALSE(field.npcs().mirror({.slot = slot + 1}));
+  REQUIRE(field.npcs().mirror(told));
+  run(field, 3.0F);
+  const auto poses = field.npcs().poses();
+  REQUIRE(poses.size() == 1);
+  CHECK(poses.front() == told);
+
+  REQUIRE(field.npcs().hold(7, true));
+  CHECK(field.npcs().mirror({.slot = slot, .position = {0.0F, 0.0F, 900.0F}}));
+  CHECK(field.npcs().poses().front().position == told.position);
+  REQUIRE(field.npcs().hold(7, false));
+
+  CHECK(field.npcs().releaseMirror(slot));
+  CHECK_FALSE(field.npcs().mirrored(slot));
+  run(field, 3.0F);
+  CHECK(groundDistance(*field.npcs().positionOf(7), told.position) > 100.0F);
 }
 
 TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree") {
@@ -3216,4 +3328,47 @@ TEST_CASE("an autotalk NPC walking into the co-op guest's body runs no section o
   };
   CHECK(touches(false));
   CHECK_FALSE(touches(true));
+}
+
+TEST_CASE("a co-op placement on the same map brings the partner next to the player") {
+  dwe::scene::World world;
+  Field field{world, originalRules()};
+  field.setOffScreenTest([](glm::vec3) { return false; });
+  field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F));
+  field.setInput({.stick = {1.0F, 0.0F}, .run = true});
+  run(field, 1.0F);
+  field.setInput({});
+  run(field, 2.0F);
+  const glm::vec3 spot{1200.0F, 0.0F, 400.0F};
+  field.placePlayerWithPartner(at(spot.x, spot.z, -Pi / 2.0F));
+  CHECK(field.player().position == spot);
+  CHECK(partnerDistance(field) == doctest::Approx(field.rules().partner.spawnDistance));
+  run(field, 3.0F);
+  CHECK(partnerDistance(field) == doctest::Approx(field.rules().partner.spawnDistance));
+}
+
+TEST_CASE("«Go to» stands the player beside the one it goes to, on that one's side of a wall") {
+  MapDocument map = roomMap("room");
+  // A wall right of the spot: what stands beside it stays on this side.
+  dwe::game::field::testing::fill(map, {.column = 52, .row = 30}, {.column = 52, .row = 69},
+                                  MapCollision::BlockedBit);
+  const glm::vec3 wall = dwe::assets::collisionCellCenter({.column = 52, .row = 50});
+  const glm::vec3 target = dwe::assets::collisionCellCenter({.column = 50, .row = 50});
+  for (const float yaw : {0.0F, Pi / 2.0F, Pi, -Pi / 2.0F}) {
+    dwe::scene::World world;
+    Field field{world, originalRules()};
+    field.enterMapAt(map, at(-1500.0F, 0.0F));
+    REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(target.x, target.z, yaw)));
+    const dwe::assets::SpawnPoint spot = field.spotBeside(at(target.x, target.z, yaw));
+    const glm::vec2 apart{spot.position.x - target.x, spot.position.z - target.z};
+    CHECK(std::max(std::abs(apart.x), std::abs(apart.y)) >= field.rules().player.radius * 2.0F);
+    CHECK(glm::length(apart) < field.rules().player.radius * 4.0F);
+    CHECK((spot.position.x - wall.x) * (target.x - wall.x) > 0.0F);
+    CHECK(dwe::game::field::fitsOnGrid(map.collision, spot.position, field.rules().player.radius));
+    field.placePlayerWithPartner(spot);
+    CHECK(field.player().position == spot.position);
+    const glm::vec3 facing = dwe::assets::forwardOfYaw(field.player().yaw);
+    CHECK(glm::dot(glm::vec2{facing.x, facing.z}, -apart) > 0.0F);
+    CHECK(partnerDistance(field) == doctest::Approx(field.rules().partner.spawnDistance));
+  }
 }

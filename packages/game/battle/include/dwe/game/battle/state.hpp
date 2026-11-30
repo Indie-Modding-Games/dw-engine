@@ -1,6 +1,7 @@
 #pragma once
 
 #include <dwe/game/battle/combatant.hpp>
+#include <dwe/game/battle/folder/state.hpp>
 #include <dwe/game/battle/items.hpp>
 #include <dwe/game/battle/motion.hpp>
 #include <dwe/game/battle/moves.hpp>
@@ -180,6 +181,8 @@ struct AttackInFlight {
   // one still in its hit reaction by.
   std::vector<std::int32_t> laterContacts;
   bool contacted = false;
+  // The attack frame after which a hit on the attacker no longer stops it (EffectLanding).
+  std::optional<std::int32_t> committed;
 };
 
 // battle_effect.c: BTL_addAuraProjectile, BTL_tickAuraProjectile: the shot a flattened fighter
@@ -237,6 +240,9 @@ struct Fighter {
   // The clips of its model (motion.hpp); none for a fighter the battle has no model for, which then
   // walks at the ruleset's walk speed and keeps the ruleset's animation lengths.
   std::shared_ptr<const FighterClips> clips;
+  // Walking speed in percent of its clips' or the ruleset's: 100 but in a Folder battle, where VEL
+  // sets it (§6.4).
+  std::int32_t moveScalePercent = 100;
   // The root motion's fraction of a unit, in 1 / FacingScale (anim.c: anim.locX, locZ, which keep
   // 15 bits below the location): x's from 0 up, z's from 0 down (world z runs against the
   // original's, where the location rounds down).
@@ -422,6 +428,8 @@ struct BattleState {
   std::optional<std::int32_t> fleeFrames;
   // After the partner faints, the frames left to revive it.
   std::int32_t deathFrames = 0;
+  // The frames no fighter could act in a battle without flee (Battle::endStalemate).
+  std::int32_t stalemateFrames = 0;
   // The tamer's bag is open: the partner takes no command meanwhile (battle_tick.c:
   // handleCommands).
   bool bagOpen = false;
@@ -439,6 +447,7 @@ struct BattleState {
   std::vector<AllyState> allies;
   // The enemies' count, which the allies follow in the fighters.
   std::size_t enemies = 0;
+  std::optional<FolderState> folder;
 
   [[nodiscard]] Fighter& partner() { return fighters.front(); }
   [[nodiscard]] const Fighter& partner() const { return fighters.front(); }

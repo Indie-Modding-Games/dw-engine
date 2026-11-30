@@ -202,18 +202,20 @@ Tamaños de entrada calculados a partir de los `struct` de `include/dw/evl.h` y 
   (`initializeStatusObjects`, llamada desde `main`). Tras usar un objeto de evolución, todas las evoluciones
   naturales siguientes de esa sesión se quedan sin ganancias de stats ni bonus de vida **(comprobado)**. Si cargar
   una partida lo arregla no está claro: la marca no parece formar parte de la partida guardada **(suposición)**.
+  `dwe` lo corrige: solo la propia evolución por objeto no da stats.
 - **Acumulador sin reiniciar.** Al elegir entre candidatos de novato o campeón, la suma y la cuenta de stats solo se
   reinician cuando un candidato pasa a ser el mejor. Si un candidato aprueba pero no mejora, su suma se arrastra a la
   media del siguiente **(comprobado)**. Si un destino no pidiera ningún stat, la media dividiría entre 0
-  **(suposición: no sabemos si la tabla tiene algún caso así)**.
+  **(suposición: no sabemos si la tabla tiene algún caso así)**. `dwe` lo corrige: la media de cada candidato es
+  solo suya.
 - **Bebé sin destino.** `getFreshEvolutionTarget` devuelve un valor sin inicializar si la forma no es uno de los
   cuatro bebés; el propio decomp lo señala **(comprobado)**. Aun así pone el contador a 0, así que un bebé sin
-  destino vuelve a empezar su cuenta **(comprobado)**. En `dwe` se mantiene (`unlisted_baby_restarts_timer: true`): decidido
-  por el responsable de diseño (2026-10-20): fiel al original.
+  destino vuelve a empezar su cuenta **(comprobado)**. `dwe` lo corrige: el bebé evoluciona a su
+  primer camino de entrenamiento o, si no, a `fallback.baby_target`.
 - **Las 360 horas pisan la elección normal.** Cuando un campeón llega justo a 360 horas, `tickConditions` llama a
   las especiales del modo 3 después de la elección normal y guarda su resultado encima: si ninguna especial sale,
-  tampoco evoluciona aunque la elección normal hubiera encontrado destino **(comprobado)**. En `dwe` se mantiene
-  (`timer_special_overrides_normal: true`): decidido por el responsable de diseño (2026-10-20): fiel al original.
+  tampoco evoluciona aunque la elección normal hubiera encontrado destino **(comprobado)**. `dwe` lo corrige: la elección
+  normal se queda si no sale ninguna especial.
 - **Empate de stats en novato.** Gana el último stat empatado, no el primero **(comprobado)**.
 - **Regaño reforzado.** En `handlePraiseScold`, el regaño justo después de un rechazo de comida o de una caca
   en el suelo no inicializa el cambio de felicidad **(comprobado)**; el valor que acaba sumando es

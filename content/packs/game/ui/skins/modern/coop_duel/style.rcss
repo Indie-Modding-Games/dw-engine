@@ -1,0 +1,30 @@
+/* The friendly duel between players in the modern look: the skin's dark rounded card with its amber line, soft pill
+   buttons and amber focus, as the item trade. */
+
+.box {
+	border: 2dp #f2a93b;
+	border-radius: 12dp;
+	background-color: #121922f2;
+	color: #e9eef5;
+}
+
+.heading,
+#banner-title {
+	color: #f2a93b;
+}
+
+button {
+	border-radius: 14dp;
+	background-color: #1d2733;
+	border-color: #3a4a5c;
+}
+
+button:hover,
+button:focus {
+	border-color: #f2a93b;
+}
+
+#help,
+#banner-text {
+	color: #9fb0c2;
+}

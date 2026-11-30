@@ -14,6 +14,7 @@
 
 #include "mode_options.hpp"
 #include "new_game_mode.hpp"
+#include "rule_options.hpp"
 #include "user_settings.hpp"
 
 using dwe::app::ModeOptions;
@@ -49,10 +50,13 @@ UserSettings everythingOn() {
   settings.rareItems = true;
   settings.freeExploration = true;
   settings.extraToilets = true;
+  settings.poopCleanup = true;
   settings.chooseEggAfterLivesLost = true;
-  settings.fairSicknessChance = true;
+  settings.boostedTechniques = true;
+  settings.skipEvolution = true;
   settings.battleSpeed = "fast";
   settings.smoothMotion = false;
+  settings.roamingRareChance = "percent_50";
   return settings;
 }
 
@@ -63,15 +67,18 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
   REQUIRE(classic != nullptr);
   ModeOptions fixed{classic, nullptr};
-  CHECK(fixed.pins().size() == 5);
+  CHECK(fixed.pins().size() == 8);
   const UserSettings player = everythingOn();
   const UserSettings played = fixed.over(player);
   CHECK(played.difficulty == "normal");
   CHECK(played.rareItems == false);
   CHECK(played.freeExploration == false);
   CHECK(played.extraToilets == false);
+  CHECK(played.poopCleanup == false);
   CHECK(played.chooseEggAfterLivesLost == false);
-  CHECK(played.fairSicknessChance == true);
+  CHECK(played.boostedTechniques == false);
+  CHECK(played.roamingRareChance == "original");
+  CHECK(played.skipEvolution == true);
   CHECK(played.battleSpeed == "fast");
   CHECK(played.smoothMotion == false);
   CHECK(player.difficulty == "easy");
@@ -90,13 +97,38 @@ TEST_CASE("Folder Mode fixes nothing: the game applies the player's settings as 
   CHECK(none.over(everythingOn()).freeExploration == true);
 }
 
+TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#451)") {
+  const ModeCatalog modes = shippedModes();
+  const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
+  const GameMode* folder = modes.find(dwe::game::modes::FolderMode);
+  REQUIRE(classic != nullptr);
+  REQUIRE(folder != nullptr);
+  ModeOptions hostClassic{classic, nullptr};
+  hostClassic.follow(dwe::app::ChooseEggAfterLivesLostSetting, folder);
+  CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
+  CHECK(hostClassic.over(everythingOn()).chooseEggAfterLivesLost == true);
+  CHECK(hostClassic.over(everythingOn()).rareItems == false);
+  CHECK(hostClassic.pins().size() == 7);
+
+  ModeOptions hostFolder{folder, nullptr};
+  hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
+  CHECK(hostFolder.fixes("choose_egg_after_lives_lost"));
+  CHECK(hostFolder.over(everythingOn()).chooseEggAfterLivesLost == false);
+  CHECK(hostFolder.over(everythingOn()).rareItems == true);
+  CHECK(hostFolder.refuse("choose_egg_after_lives_lost"));
+
+  ModeOptions same{classic, nullptr};
+  same.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
+  CHECK(same.pins().size() == 8);
+}
+
 TEST_CASE("a change of a fixed option is refused; any other goes through") {
   const ModeCatalog modes = shippedModes();
   ModeOptions fixed{modes.find(dwe::game::modes::ClassicMode), nullptr};
   CHECK(fixed.fixes("rare_items"));
   CHECK(fixed.refuse("rare_items"));
   CHECK(fixed.refuse("difficulty"));
-  CHECK_FALSE(fixed.refuse("fair_sickness_chance"));
+  CHECK_FALSE(fixed.refuse("skip_evolution"));
   CHECK_FALSE(fixed.refuse("battle_speed"));
 }
 
@@ -149,4 +181,23 @@ TEST_CASE("the new game asks Classic Enhanced or Folder Mode; only Folder Mode a
   CHECK(modes.choose("folder", folder) == NewGameModes::Next::AskRules);
   CHECK(folder.modeId == "folder");
   CHECK_FALSE(folder.rulesetId.has_value());
+}
+
+TEST_CASE("the roaming rares appear 10% of the time by default and as the original in Classic") {
+  const ModeCatalog modes = shippedModes();
+  const UserSettings fresh;
+  ModeOptions folder{modes.find(dwe::game::modes::FolderMode), nullptr};
+  const std::string_view folderStep =
+      dwe::app::roamingRareStep(folder.over(fresh).roamingRareChance);
+  CHECK(folderStep == "percent_10");
+  CHECK(dwe::app::roamingRarePercent(folderStep) == 10);
+  ModeOptions classic{modes.find(dwe::game::modes::ClassicMode), nullptr};
+  CHECK(classic.refuse("roaming_rare_chance"));
+  const std::string_view classicStep =
+      dwe::app::roamingRareStep(classic.over(fresh).roamingRareChance);
+  CHECK(classicStep == "original");
+  CHECK_FALSE(dwe::app::roamingRarePercent(classicStep).has_value());
+  CHECK(dwe::app::roamingRareStep(std::string{"percent_25"}) == "percent_25");
+  CHECK(dwe::app::roamingRarePercent("percent_50") == 50);
+  CHECK(dwe::app::roamingRareStep(std::string{"often"}) == "percent_10");
 }

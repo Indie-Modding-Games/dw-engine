@@ -82,6 +82,12 @@ To check the pack without opening the game:
 dwx validate <mods folder>/<pack id>
 ```
 
+## Fix a map's collision
+
+A line in the pack's `field/collision_fixes.yaml` (map, cell, the value the disc holds, the new value and a short
+reason) changes one collision cell on top of the disc's, only while the cell still holds that value. The details are
+in [Collision fixes](../modules/apps/game.md#collision-fixes).
+
 ## Put a toilet on a map
 
 With the "Extra toilets" option, any map can have a toilet booth: a line in the pack's `field/extra_toilets.yaml`

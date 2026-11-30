@@ -291,6 +291,9 @@
 	color: #c9d3de;
 }
 
+#panel:not(.skin-original) #page-options .option .cell { min-width: 170dp; }
+#panel:not(.skin-original) #page-options .option.kind-range .cell { min-width: 0; }
+
 #panel:not(.skin-original) #page-options button.option:focus .value {
 	color: #f2a93b;
 }
@@ -299,7 +302,6 @@
 #panel:not(.skin-original) #page-options .option.kind-toggle .value {
 	min-width: 56dp;
 	height: 24dp;
-	margin-right: 28dp;
 	padding: 0 12dp;
 	border-radius: 12dp;
 	line-height: 24dp;

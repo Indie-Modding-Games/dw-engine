@@ -25,13 +25,11 @@ struct Stack {
 // What became of the items given to the bag.
 struct AddResult {
   std::int32_t added = 0;
-  // Taken but past the stack's limit, so gone (quirk stack_overflow_is_lost).
-  std::int32_t lost = 0;
   // Not taken: they stay where they were (on the ground, in the chest, in the shop).
   std::int32_t refused = 0;
 
   // Whether the bag took them, as giveItem returns 1.
-  [[nodiscard]] bool taken() const { return added > 0 || lost > 0; }
+  [[nodiscard]] bool taken() const { return added > 0; }
 };
 
 // Where items go when they enter the bag: the rule the section's `bag.stacking` names.
@@ -47,7 +45,7 @@ public:
   // Puts `count` of `item` into the usable slots.
   [[nodiscard]] virtual AddResult add(std::span<std::optional<Stack>> slots,
                                       assets::ItemHandle item, std::int32_t count,
-                                      std::int32_t maxStack, bool overflowIsLost) const = 0;
+                                      std::int32_t maxStack) const = 0;
 };
 
 // The stacking rules by name, with `original` registered (item.c: giveItem).

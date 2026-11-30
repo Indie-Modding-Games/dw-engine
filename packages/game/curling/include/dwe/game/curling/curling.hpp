@@ -342,8 +342,6 @@ private:
   void bounceOffWall();
   void resolveStoneCollision(Stone& a, Point atA, Stone& b, Point atB);
   void collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b);
-  void collideRestingStone(Stone& resting, Point a, Stone& mover, Point b);
-  void collideMovingStones(Stone& stoneA, Point a, Stone& stoneB, Point b);
   void classifyStoneRings();
   void registerThrownStone();
   bool tickScoreTally(const CurlingButtons& buttons);

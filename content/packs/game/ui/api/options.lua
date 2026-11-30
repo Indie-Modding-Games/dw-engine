@@ -167,17 +167,41 @@ local descriptors = {
     help = "pause_menu.help.quick_battle_start",
     original = false,
   },
-  -- Difficulty: normal is the original's; easy takes the ruleset's difficulty changes
+  -- Difficulty: normal is the original's; easy and hard take the ruleset's difficulty changes
   -- (rules/<id>/difficulty.yaml), so a mod tunes it.
   {
     name = "difficulty",
     label = "pause_menu.difficulty",
-    values = { "normal", "easy" },
+    values = { "normal", "easy", "hard" },
     texts = "pause_menu.difficulty",
     default = "normal",
     tab = "game",
     help = "pause_menu.help.difficulty",
     original = "normal",
+  },
+  -- The battle system of the game being played (docs/architecture/folder-battle.md): the save keeps
+  -- it and the next battle plays it; fixed unless the game's mode offers both.
+  {
+    name = "battle_system",
+    label = "pause_menu.battle_system",
+    values = { "classic", "folder" },
+    texts = "pause_menu.battle_system",
+    default = "classic",
+    tab = "game",
+    help = "pause_menu.help.battle_system",
+    original = "classic",
+  },
+  -- The stance a Folder battle starts the partner in: aggressive (the default) or one the player
+  -- picks, so a frail partner does not charge in before the first order.
+  {
+    name = "battle_start_stance",
+    label = "pause_menu.battle_start_stance",
+    values = { "aggressive", "hold", "distance", "guard" },
+    texts = "battle.stance",
+    default = "aggressive",
+    tab = "game",
+    help = "pause_menu.help.battle_start_stance",
+    original = "aggressive",
   },
   -- The canyon shop's job: improved (the default) plays a fair line of customers and a haggle
   -- screen with the odds in sight; original plays the original's price menus.
@@ -201,55 +225,48 @@ local descriptors = {
     help = "pause_menu.help.skip_evolution",
     original = false,
   },
-  -- Cancel closes choices: a cancel in a choice the original lets run on into its first option's
-  -- code only closes it (off by default: the original's cancel).
+  -- Hold to stop an evolution: holding cancel for a second while an evolution the hours chose
+  -- starts stops it, and the partner stays as it is until it has slept (on by default; the
+  -- original has no way to stop one).
   {
-    name = "choice_cancel_closes",
-    label = "pause_menu.choice_cancel_closes",
-    default = false,
+    name = "hold_to_cancel_evolution",
+    label = "pause_menu.hold_to_cancel_evolution",
+    default = true,
     tab = "game",
-    help = "pause_menu.help.choice_cancel_closes",
+    help = "pause_menu.help.hold_to_cancel_evolution",
     original = false,
   },
-  -- Fair sickness chance: a sickness chance below zero is none, not a sure one (off by
-  -- default: the original's quirk).
+  -- Random eligible evolution: when several targets qualify, the natural evolution draws one of
+  -- them (off by default: the original keeps the best).
   {
-    name = "fair_sickness_chance",
-    label = "pause_menu.fair_sickness_chance",
+    name = "random_eligible_evolution",
+    label = "pause_menu.random_eligible_evolution",
     default = false,
     tab = "game",
-    help = "pause_menu.help.fair_sickness_chance",
+    help = "pause_menu.help.random_eligible_evolution",
     original = false,
   },
-  -- Fair evolution averages: each evolution candidate is weighed by its own average, not one
-  -- carried over from the candidate before it (off by default: the original's quirk).
+  -- Evolution timer info: the partner's page shows the hours left to its evolution check and warns
+  -- when its life is short, with a notice once a day (on by default; the original shows neither).
   {
-    name = "fair_evolution_average",
-    label = "pause_menu.fair_evolution_average",
-    default = false,
+    name = "evolution_timer_info",
+    label = "pause_menu.evolution_timer_info",
+    default = true,
     tab = "game",
-    help = "pause_menu.help.fair_evolution_average",
+    help = "pause_menu.help.evolution_timer_info",
     original = false,
   },
-  -- Fair move forgetting: forgetting a move clears only that move, not another one sixteen places
-  -- after it too (off by default: the original's quirk).
+  -- Roaming rares' chance: how often a map entry places a roaming rare, the same single roll (10%
+  -- by default; original, the original's 3%).
   {
-    name = "fair_move_forgetting",
-    label = "pause_menu.fair_move_forgetting",
-    default = false,
+    name = "roaming_rare_chance",
+    label = "pause_menu.roaming_rare_chance",
+    values = { "original", "percent_5", "percent_10", "percent_25", "percent_50" },
+    texts = "pause_menu.roaming_rare_chance",
+    default = "percent_10",
     tab = "game",
-    help = "pause_menu.help.fair_move_forgetting",
-    original = false,
-  },
-  -- Fair card stock: the card shop's daily stock never shows the same card twice (off by
-  -- default: the original's quirk).
-  {
-    name = "fair_card_stock",
-    label = "pause_menu.fair_card_stock",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.fair_card_stock",
-    original = false,
+    help = "pause_menu.help.roaming_rare_chance",
+    original = "original",
   },
   -- Choose the egg after losing all lives: the egg box opens then too, as after a natural death
   -- (off by default: the original draws the egg at random).
@@ -281,6 +298,16 @@ local descriptors = {
     help = "pause_menu.help.extra_toilets",
     original = false,
   },
+  -- Poop cleanup: the bag and scoop, the bins of field/trash_bins and the carer score with its
+  -- prizes and achievements (on by default; off, as the original, nobody picks up the poop).
+  {
+    name = "poop_cleanup",
+    label = "pause_menu.poop_cleanup",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.poop_cleanup",
+    original = false,
+  },
   -- Angemon's event zone: once Angemon's light is freed, his event also starts on the Ice
   -- Sanctuary ground floor's corridor, whatever way the player came in (on by default; off, as
   -- the original, only the stairs up from the trapdoor passage start it).
@@ -301,6 +328,17 @@ local descriptors = {
     default = true,
     tab = "game",
     help = "pause_menu.help.whamon_in_water",
+    original = false,
+  },
+  -- Boosted techniques: each species has one technique it is better at; once the partner knows it,
+  -- it hits 25% harder and costs 25% less MP (on by default; off, as the original, every technique
+  -- is the table's).
+  {
+    name = "boosted_techniques",
+    label = "pause_menu.boosted_techniques",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.boosted_techniques",
     original = false,
   },
   -- Co-op difficulty: how a co-op battle scales its enemies by the partners that fight and the
@@ -324,7 +362,53 @@ local descriptors = {
     help = "pause_menu.help.coop_open_to_join",
     original = true,
   },
+  -- Where the players of a co-op room this player hosts may go: together (where the host goes) or
+  -- free (each their own map; docs/architecture/coop-free-roam.md). Only the host's counts.
+  {
+    name = "coop_roam",
+    label = "pause_menu.coop_roam",
+    values = { "together", "free" },
+    texts = "pause_menu.coop_roam",
+    default = "free",
+    tab = "game",
+    help = "pause_menu.help.coop_roam",
+    original = "together",
+  },
   -- Graphics tab.
+  {
+    name = "graphics_preset",
+    label = "pause_menu.graphics_preset",
+    values = { "performance", "balanced", "quality" },
+    texts = "pause_menu.graphics_preset",
+    default = "quality",
+    tab = "graphics",
+    help = "pause_menu.help.graphics_preset",
+  },
+  {
+    name = "auto_quality",
+    label = "pause_menu.auto_quality",
+    default = false,
+    tab = "graphics",
+    help = "pause_menu.help.auto_quality",
+  },
+  {
+    name = "render_scale",
+    label = "pause_menu.render_scale",
+    values = { "100", "75", "50" },
+    texts = "pause_menu.render_scale",
+    default = "100",
+    tab = "graphics",
+    help = "pause_menu.help.render_scale",
+  },
+  {
+    name = "frame_limit",
+    label = "pause_menu.frame_limit",
+    values = { "off", "60", "30" },
+    texts = "pause_menu.frame_limit",
+    default = "off",
+    tab = "graphics",
+    help = "pause_menu.help.frame_limit",
+  },
   -- Smooth motion: the characters and the camera glide between the original's frames (on by
   -- default; off draws them where each frame leaves them, as the original).
   {
@@ -573,6 +657,26 @@ local descriptors = {
     help = "pause_menu.help.need_bubble_stack",
     original = false,
   },
+  -- Need meters: hunger, the toilet and tiredness as bars on the field that fill as each need nears
+  -- (on by default; off leaves the original's happiness and discipline bars only).
+  {
+    name = "need_meters",
+    label = "pause_menu.need_meters",
+    default = true,
+    tab = "interface",
+    help = "pause_menu.help.need_meters",
+    original = false,
+  },
+  -- Danger alert: a small devil over each wild monster on the field that would crush the partner
+  -- (on by default; off shows none, as the original).
+  {
+    name = "danger_alert",
+    label = "pause_menu.danger_alert",
+    default = true,
+    tab = "interface",
+    help = "pause_menu.help.danger_alert",
+    original = false,
+  },
   -- Recruit bar: while a job or a match decides whether someone joins the city, a bar shows how
   -- close the player is: the canyon shop's takings and customers, the stones game's points and
   -- throws (on by default; off leaves the original's screen).
@@ -592,17 +696,6 @@ local descriptors = {
     default = true,
     tab = "game",
     help = "pause_menu.help.name_spacing",
-    original = false,
-  },
-  -- Free exploration: the scripts' map changes go anywhere they can, whatever the story (off by
-  -- default). Last of its tab, after the gameplay options: the tab opens focused on its first row,
-  -- so opening the options and confirming never turns it on by chance.
-  {
-    name = "free_exploration",
-    label = "pause_menu.free_exploration",
-    default = false,
-    tab = "game",
-    help = "pause_menu.help.free_exploration",
     original = false,
   },
   -- Shop extras: the focused item's description under a shop's list, how many of each the bag
@@ -626,25 +719,6 @@ local descriptors = {
     tab = "interface",
     help = "pause_menu.help.favorite_food",
     original = false,
-  },
-  -- Art fixes: the original look draws right what the original reads from the wrong part of its
-  -- textures, the status page's happiness label (off by default, as the original).
-  {
-    name = "art_fixes",
-    label = "pause_menu.art_fixes",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.art_fixes",
-    original = false,
-  },
-  -- Developer tools: the debug console, the developer menu and the map overlay. Its default is the
-  -- game's (on in a development build, off in a package), which it publishes at start.
-  {
-    name = "dev_tools",
-    label = "pause_menu.dev_tools",
-    default = false,
-    tab = "interface",
-    help = "pause_menu.help.dev_tools",
   },
 }
 

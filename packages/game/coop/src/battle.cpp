@@ -17,6 +17,8 @@ bool newer(std::uint32_t candidate, std::uint32_t current) {
 bool roleAllows(BattleRole role, BattleActionKind kind) {
   switch (kind) {
   case BattleActionKind::Command:
+  case BattleActionKind::Order:
+  case BattleActionKind::Stance:
     return role != BattleRole::Helper;
   case BattleActionKind::CloseEnd:
     return role == BattleRole::Starter;
@@ -25,6 +27,34 @@ bool roleAllows(BattleRole role, BattleActionKind kind) {
     return true;
   }
   return false;
+}
+
+void swapBattlePlayers(LeadBattleMessage& message, PlayerId a, PlayerId b) {
+  const auto swap = [a, b](PlayerId& id) {
+    if (id == a) {
+      id = b;
+    } else if (id == b) {
+      id = a;
+    }
+  };
+  if (auto* begin = std::get_if<BattleBegin>(&message)) {
+    swap(begin->starter);
+    std::ranges::for_each(begin->allies, swap);
+    if (begin->duelRival) {
+      swap(*begin->duelRival);
+    }
+  } else if (auto* frame = std::get_if<BattleFrame>(&message)) {
+    for (BattleThrow& thrown : frame->throws) {
+      swap(thrown.thrower);
+    }
+    for (BattleFigure& figure : frame->figures) {
+      if (figure.slot < PartnerFigureSlot && figure.slot >= LowestFigureSlot) {
+        auto owner = static_cast<PlayerId>(-2 - figure.slot);
+        swap(owner);
+        figure.slot = allyFigureSlot(owner);
+      }
+    }
+  }
 }
 
 bool spoilsInRange(const BattleSpoils& spoils) {
@@ -49,26 +79,57 @@ bool spoilsInRange(const BattleSpoils& spoils) {
          within(spoils.frames, std::int64_t{0}, FramesPerDay);
 }
 
-std::optional<BattleRefusal> BattleReferee::judge(const BattleAsk& ask, std::string_view hostMap,
-                                                  bool hostBusy) const {
-  if (running_ || hostBusy) {
-    return BattleRefusal::Busy;
+BattleAskVerdict BattleReferee::judge(const BattleAsk& ask, const HostMoment& host) const {
+  if (host.roamsFree && !host.map.empty() && ask.mapId != host.map) {
+    return {.waits = false,
+            .refusal = host.enemiesTaken ? BattleRefusal::Busy : BattleRefusal::NotHere};
   }
-  if (ask.mapId != hostMap) {
-    return BattleRefusal::NotHere;
+  if (running_) {
+    return {.waits = false, .refusal = BattleRefusal::Busy};
   }
-  return std::nullopt;
+  if (!host.map.empty() && ask.mapId != host.map) {
+    return {.waits = false, .refusal = BattleRefusal::NotHere};
+  }
+  if (host.map.empty() || !host.guestHere || host.battling || host.held || host.partnerDying) {
+    return {.waits = true,
+            .refusal = std::nullopt,
+            .waitRefusal = host.partnerDying ? BattleRefusal::PartnerDying : BattleRefusal::Busy};
+  }
+  return {};
+}
+
+bool BattleReferee::wait(PlayerId guest, const BattleAsk& ask, std::uint64_t tick) {
+  auto kept = std::ranges::find(waiting_, guest, &WaitingAsk::guest);
+  if (kept == waiting_.end() || kept->ask.ask != ask.ask) {
+    forget(guest);
+    waiting_.push_back({.guest = guest, .ask = ask, .since = tick});
+    return true;
+  }
+  if (tick - kept->since < BattleAskWaitTicks) {
+    return true;
+  }
+  forget(guest);
+  return false;
+}
+
+void BattleReferee::forget(PlayerId guest) {
+  std::erase_if(waiting_, [guest](const WaitingAsk& waiting) { return waiting.guest == guest; });
 }
 
 BattleBegin BattleReferee::begin(PlayerId starter, std::uint32_t ask, std::string mapId,
                                  std::vector<std::int16_t> enemyNpcs,
                                  std::vector<std::string> species, bool fixedFight,
-                                 std::vector<PlayerId> allies) {
+                                 std::vector<PlayerId> allies, bool folder) {
   const std::uint32_t battle = next_++;
   if (next_ == 0) {
     next_ = 1;
   }
-  running_ = Running{.battle = battle, .starter = starter, .ask = ask, .allies = allies};
+  running_ = Running{.battle = battle,
+                     .starter = starter,
+                     .ask = ask,
+                     .allies = allies,
+                     .duelRival = std::nullopt};
+  forget(starter);
   return {.battle = battle,
           .starter = starter,
           .ask = starter != HostPlayerId ? ask : 0,
@@ -76,7 +137,25 @@ BattleBegin BattleReferee::begin(PlayerId starter, std::uint32_t ask, std::strin
           .enemyNpcs = std::move(enemyNpcs),
           .species = std::move(species),
           .fixedFight = fixedFight,
-          .allies = std::move(allies)};
+          .allies = std::move(allies),
+          .folder = folder};
+}
+
+BattleBegin BattleReferee::beginDuel(PlayerId starter, PlayerId rival, std::uint32_t duel,
+                                     std::string mapId, std::vector<std::string> species) {
+  BattleBegin began = begin(starter, starter != HostPlayerId ? duel : 0, std::move(mapId),
+                            {allyFigureSlot(rival)}, std::move(species), true);
+  running_->duelRival = rival;
+  forget(rival);
+  began.duelRival = rival;
+  return began;
+}
+
+std::optional<BattleFighterProfile> BattleReferee::lastProfile(PlayerId guest) const {
+  if (!validGuest(guest) || !present_.at(guest) || !offers_.at(guest)) {
+    return std::nullopt;
+  }
+  return offers_.at(guest)->fighter;
 }
 
 void BattleReferee::receive(PlayerId guest, const BattleOffer& offer) {
@@ -96,6 +175,13 @@ std::optional<BattleFighterProfile> BattleReferee::offered(PlayerId guest) const
   return offer->fighter;
 }
 
+bool BattleReferee::partnerDying(std::span<const PlayerId> guests) const {
+  return std::ranges::any_of(guests, [this](PlayerId guest) {
+    return validGuest(guest) && present_.at(guest) && offers_.at(guest) &&
+           offers_.at(guest)->partnerDying;
+  });
+}
+
 std::optional<BattleRole> BattleReferee::roleOf(PlayerId player) const {
   if (!running_) {
     return std::nullopt;
@@ -103,7 +189,9 @@ std::optional<BattleRole> BattleReferee::roleOf(PlayerId player) const {
   if (running_->starter == player) {
     return BattleRole::Starter;
   }
-  return std::ranges::contains(running_->allies, player) ? BattleRole::Ally : BattleRole::Helper;
+  return std::ranges::contains(running_->allies, player) || running_->duelRival == player
+             ? BattleRole::Ally
+             : BattleRole::Helper;
 }
 
 bool BattleReferee::allows(PlayerId from, const BattleAction& action) const {
@@ -128,7 +216,8 @@ BattleReferee::end(BattleOutcome outcome, std::vector<std::int16_t> leftMap, std
                   .leftMap = leftMap,
                   .bits = bits,
                   .spoils = std::nullopt};
-    const bool fought = ended.starter == guest || std::ranges::contains(ended.allies, guest);
+    const bool fought = ended.starter == guest || std::ranges::contains(ended.allies, guest) ||
+                        ended.duelRival == guest;
     const auto own = std::ranges::find(spoils, guest, &std::pair<PlayerId, BattleSpoils>::first);
     if (fought && own != spoils.end()) {
       end.spoils = own->second;
@@ -148,6 +237,7 @@ void BattleReferee::guestLeft(PlayerId guest) {
   if (validGuest(guest)) {
     present_.at(guest) = false;
     offers_.at(guest).reset();
+    forget(guest);
   }
 }
 
@@ -241,6 +331,18 @@ std::optional<BattleEnd> BattleMirror::takeEnded() {
   return std::exchange(ended_, std::nullopt);
 }
 
+std::vector<PlayerId> BattleMirror::fighting() const {
+  if (!running_) {
+    return {};
+  }
+  std::vector<PlayerId> players{running_->starter};
+  players.append_range(running_->allies);
+  if (running_->duelRival) {
+    players.push_back(*running_->duelRival);
+  }
+  return players;
+}
+
 std::optional<BattleRole> BattleMirror::role() const {
   if (!running_) {
     return std::nullopt;
@@ -248,7 +350,9 @@ std::optional<BattleRole> BattleMirror::role() const {
   if (running_->starter == self_) {
     return BattleRole::Starter;
   }
-  return std::ranges::contains(running_->allies, self_) ? BattleRole::Ally : BattleRole::Helper;
+  return std::ranges::contains(running_->allies, self_) || running_->duelRival == self_
+             ? BattleRole::Ally
+             : BattleRole::Helper;
 }
 
 std::optional<PlayerId> BattleMirror::waitingFor() const {
@@ -259,8 +363,10 @@ std::optional<PlayerId> BattleMirror::waitingFor() const {
   return running_->starter;
 }
 
-std::optional<BattleOffer> BattleMirror::offer(bool available, BattleFighterProfile fighter) {
-  BattleOffer next{.available = available, .fighter = std::move(fighter)};
+std::optional<BattleOffer> BattleMirror::offer(bool available, BattleFighterProfile fighter,
+                                               bool partnerDying) {
+  BattleOffer next{
+      .available = available, .fighter = std::move(fighter), .partnerDying = partnerDying};
   if (offered_ && *offered_ == next) {
     return std::nullopt;
   }

@@ -2,9 +2,11 @@
 
 Optional improvement, **on by default** (an exception to the rule of "the original by default", decided on 2026-11-10):
 every species with a model that the original never lets you raise is reached by evolving in a normal game, with its
-combat clips or with the ones the engine makes for it. It is chosen on the new game's [rules screen](../apps/game.md#hidden-content)
-with the row "All species as a partner" (Yes by default); with No the game uses the original's rules with nothing
-changed. The saved game remembers the ruleset.
+combat clips or with the ones the engine makes for it. It is chosen from Folder Mode's rulesets when a new save is
+created: the [mode selector](../../architecture/game-variants.md#choosing-a-variant) defines the save type and replaces
+the old hidden-content activation. The legacy [rules screen](../apps/game.md#hidden-content) still offers the row
+"All species as a partner" (Yes by default); with No the game uses the original's rules with nothing changed. The saved
+game remembers the ruleset.
 
 This document is the design: which species come in, where they come from, with what requirements and why. The format of
 the patches is in [rulesets](../../architecture/rulesets.md#per-species-patches) and the check rules in
@@ -30,6 +32,34 @@ Left out, with the reason:
   [hidden content](evolution.md#hidden-content).
 
 The bosses come in (`vand`, `muge`): their models have the combat clips.
+
+## Species without a model
+
+Two of the 180 rows of the species table have no bones and no model on the disc, in no form (partner, enemy or
+character), so there is no other model of theirs to borrow:
+
+- `weag`, WereGarurumon (62): a form cut from the disc. It keeps its evolution rows (requirements, reference stats, a
+  chart that comes from Leomon, Garurumon, Frigimon and Mojyamon and leads nowhere, and the Moon mirror item), but its
+  move list is a placeholder (16 times Fire Tower) and its texture is the player's.
+- `taka` (114): an empty slot, with no name and no rows.
+
+Neither can be a partner:
+
+- No evolution makes the partner a species without a model (`Evolution::evolve` refuses the target, whatever the reason:
+  natural, item, special, event script or Mega step) and no chart leads to one (`EvolutionTables::pathTargets` leaves it
+  out), not even a ruleset's or a pack's. The developer menu does not list them and `evolve` refuses them
+  (`EvolutionTables::cheatTargets`). Vanilla play does not change: no chart of the original leads to WereGarurumon, and
+  the Moon mirror finds no form one stage up (WereGarurumon has no stage).
+- A partner already saved as one (a save made before this guard) keeps its species and stats, but the field no longer
+  keeps the previous model: it and the status portrait draw the form its chart comes from whose name ends its own, else the first of those with
+  a model (`EvolutionTables::drawnAs`, `EvolutionAdapter::drawnSpecies`), with that form's size and clips, and the log
+  says so (`game: weag has no model of its own; the partner is drawn as garu`). WereGarurumon is drawn as Garurumon. Its
+  techniques stay the placeholder list. `taka` has no chart and keeps the game pack's partner model.
+
+Custom models from packs are not supported yet. A pack would need to ship `digimon/<id>/model.glb` and its texture, give
+the species bones in its row (`bone_count`), the partner clips (its own or a recipe in `animations/partner_clips.yaml`)
+and a real move list; the guards above then let it in on their own. What is missing is checking such a model when the
+pack loads (skeleton against clips) and a way for a pack to patch one row of the base species table.
 
 ## Rulesets
 
@@ -112,9 +142,12 @@ checks that each new path is picked by the check with legal values.
   with type 3 and goes at 0.6 size in the field.
 - **Technique on evolving.** A reserve form whose first specialty teaches none of its attacks (`clea`, `sabd`) learns and
   equips the first one in its list, like the developer's evolve command.
-- **Animations.** Enemy models have no care or gym clips: the field puts in their place one they do have
-  (`MissingClips::StandIn`), as it already does with any partner. Character models first receive all their partner clips
-  from their recipe (see below), so none is left to substitute.
+- **Animations.** Enemy models have no care or gym clips: their recipe in `animations/partner_clips.yaml` (`keep: all`)
+  retargets them from a partner form with the same or a similar skeleton, or makes them as motions on their own idle
+  (`tank`, `otam`). A finisher put in an empty slot has no clip of its own and plays the species' first technique
+  (`clips: {51: 46}` and so on), and where the donor lacks the rebirth (28) the partner cheers (11). Character models
+  receive all their partner clips from their recipe (see below). The full inventory, per species and clip, is
+  [extra species animations](../content/extra-species-animations.md).
 
 ## Character models
 
@@ -122,24 +155,25 @@ The 11 character models come in with their stage (`level`, which the table leave
 technique row copied from the species their clips come from (`moves: {copy}`, so each technique plays its slot's clip and
 launches from the bones that species uses, `effect_type`) and a size for the giants (`field_scale`: `tirs` 0.7, `scud`
 0.5, `tono` 0.45, `jure` 0.38, `brak` 0.32: about 450 tall, like the big Ultimate partners; in combat they fight with
-their radius and height at that size). Their partner clips come from a recipe in `animations/partner_clips.yaml`:
+their radius and height at that size, and in the field the need bubble and the healing sparkles hang over the height at
+that size, not over the species table's). Their partner clips come from a recipe in `animations/partner_clips.yaml`:
 
 | Species | Clips | Donor | Weak clips |
 |---|---|---|---|
 | `tirs` | reassigned, same hierarchy | `tyra` | — |
 | `scud` | reassigned, same hierarchy | `scum` | — |
-| `puti` | reassigned, same hierarchy | `tuno` | no rebirth clip (28) |
+| `puti` | reassigned, same hierarchy | `tuno` | the rebirth (28) cheers (11) |
 | `anlg` | reassigned with a bone map | `andr` | — |
 | `jiji` | reassigned with a bone map | `mtma` | the beard and the staff follow their parent; the staff rises with the arm |
 | `tens` | reassigned with a bone map | `mame` | — |
 | `brak` | reassigned with a bone map | `mono` | the long neck moves stiffly with its base |
-| `tono` | procedural, the donor's timings | `etem` | all are simple body movements; no rebirth clip (28) |
+| `tono` | procedural, the donor's timings | `etem` | all are simple body movements; the rebirth (28) cheers (11) |
 | `jure` | procedural, the donor's timings | `vegi` | all are simple body movements |
-| `hagu` | procedural, the donor's timings | `elec` | simple movements; the body does not lean (`upright`), it shifts; no rebirth clip (28) |
-| `brik` | procedural, the donor's timings | `ogre` | all are simple body movements; no rebirth clip (28) |
+| `hagu` | procedural, the donor's timings | `elec` | simple movements; the body does not lean (`upright`), it shifts; the rebirth (28) cheers (11) |
+| `brik` | procedural, the donor's timings | `ogre` | all are simple body movements; the rebirth (28) cheers (11) |
 
-The rebirth clip (28) does not exist in `tuno`, `etem`, `elec` or `ogre`, so their four species go without it, just like
-those donors. `puti` is small and floats at the height of the player's chest: right after the evolution it is behind the
+The rebirth clip (28) does not exist in `tuno`, `etem`, `elec` or `ogre`, so their four species play their cheer (11)
+instead (`clips: {28: 11}` in `all_species`). `puti` is small and floats at the height of the player's chest: right after the evolution it is behind the
 player, like any small partner, and it is seen as soon as they move. The characters in the scenes do not change: only the
 partner's model receives the new clips.
 
@@ -237,6 +271,9 @@ targets; the extra paths exist but are not drawn.
   advance step by step like the donor's and each technique is released on the same frame.
 - `an upright body moves forward where it would lean` (`clip_synthesis_tests.cpp`) and `a species drawn at another size
   fights with its body at that size` (`packages/session/tests/battle_adapter_tests.cpp`).
+- `a form with no model is no chart's target and is drawn as the form it comes from` (`tables_tests.cpp`), `no
+  evolution makes the partner a form with no model` (`specials_tests.cpp`) and `the developer's evolve refuses a form
+  with no model and keeps the partner as it was` (`packages/session/tests/evolution_adapter_tests.cpp`).
 - `a form only a ruleset's wake-up special leads to gets its cell` (`apps/game/tests/player_chart_tests.cpp`).
 - Route `route-all-species.yaml` ([vertical slice](../../guides/vertical-slice.md)): the option on by default, the tree
   with 121 cells and `tane` → `otam` → `geco` in the game. The routes for the hidden content, the Mega step and the

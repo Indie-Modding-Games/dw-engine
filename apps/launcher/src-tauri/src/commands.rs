@@ -16,13 +16,15 @@ use crate::auto_update::{self, Action, LastCheck};
 use crate::autostart::{self, Downloaded, Found, Opening, Plan, Skip, Step};
 use crate::content::{self, Identity};
 use crate::graphics_preset::{self as preset, Applied, GpuFamily, GraphicsMode, Preset, RawDevice, ScreenKind, Suggestion};
+use crate::diagnosis::{self, Advice, Meanwhile};
 use crate::disc::{self, Pick};
 use crate::failure::{code, Failure, Result};
+use crate::graphics_step::{self, GraphicsStep, StepOptions};
 use crate::launch;
 use crate::log_line;
 use crate::manifest;
 use crate::releases::{self, Client, Release, UpdateChannel};
-use crate::settings;
+use crate::settings::{self, GraphicsSwitch, LaunchMode};
 use crate::store::{Game, GameStore};
 use crate::system_check::{self, Graphics, GraphicsCheck, Space};
 use crate::updates::{self, Stage};
@@ -50,6 +52,13 @@ pub struct Status {
     /// "stable" or "testing" (releases::UpdateChannel).
     update_channel: UpdateChannel,
     last_check: Option<LastCheck>,
+    compatibility_mode: bool,
+    low_performance_mode: bool,
+    launch_mode: LaunchMode,
+    /// Where an early graphics failure left the automatic start (graphics_step.rs).
+    graphics_step: GraphicsStep,
+    extra_args: String,
+    extra_env: String,
     /// A new launcher installed in this session: it runs after a restart.
     launcher_ready: Option<String>,
     /// This copy can replace itself (auto_update::launcher_replaceable).
@@ -70,6 +79,8 @@ pub struct Status {
     auto_start: bool,
     /// Android: download newer packs by itself when found while the launcher is open.
     download_on_notice: bool,
+    /// False on an Android device whose APK has no game yet (android.rs).
+    game_available: bool,
     formats: Formats,
     /// The main screen's links, built in (links.rs); none by default.
     links: Vec<crate::links::Link>,
@@ -93,7 +104,16 @@ pub(crate) fn emit(app: &AppHandle, task: &'static str, percent: Option<f64>, st
 struct GameExit {
     code: Option<i32>,
     failed: bool,
+    reason: Option<launch::ExitReason>,
+    offer_software: bool,
+    offer_compatible: bool,
+    /// The step the next start takes after this one failed early (graphics_step.rs).
+    next_step: Option<GraphicsStep>,
     log: Vec<String>,
+    /// Why it failed, most actionable first (diagnosis.rs), and what the next start does.
+    advice: Vec<Advice>,
+    meanwhile: Option<Meanwhile>,
+    report: String,
 }
 
 #[derive(Serialize)]
@@ -117,7 +137,18 @@ pub struct UpdateInfo {
 /// Android: the game's process ended (the page shows the launcher as it was left).
 #[cfg(target_os = "android")]
 pub(crate) fn emit_game_exited(app: &AppHandle) {
-    let _ = app.emit("game-exited", GameExit { code: Some(0), failed: false, log: Vec::new() });
+    let _ = app.emit("game-exited", GameExit {
+            code: Some(0),
+            failed: false,
+            reason: None,
+            offer_software: false,
+            offer_compatible: false,
+            next_step: None,
+            log: Vec::new(),
+            advice: Vec::new(),
+            meanwhile: None,
+            report: String::new(),
+        });
 }
 
 /// What needs the desktop game package (its `dwx` and `dwe-game` programs), the system's file manager or the
@@ -160,6 +191,16 @@ fn data_folder(state: &AppState) -> PathBuf {
     state.settings.lock().unwrap().data_folder()
 }
 
+#[cfg(target_os = "android")]
+fn game_available() -> bool {
+    crate::android::game_available()
+}
+
+#[cfg(not(target_os = "android"))]
+fn game_available() -> bool {
+    true
+}
+
 fn status_of(app: &AppHandle, state: &AppState) -> Status {
     let settings = state.settings.lock().unwrap().clone();
     let data = settings.data_folder();
@@ -199,6 +240,12 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         auto_update_game: settings.auto_update_game,
         update_channel: settings.update_channel,
         last_check: settings.last_check.clone(),
+        compatibility_mode: settings.compatibility_mode,
+        low_performance_mode: settings.low_performance_mode,
+        launch_mode: settings.launch_mode,
+        graphics_step: settings.graphics_step,
+        extra_args: settings.extra_args.clone(),
+        extra_env: settings.extra_env.clone(),
         launcher_ready: state.launcher_ready.lock().unwrap().clone(),
         launcher_replaceable: auto_update::launcher_replaceable(),
         has_previous: store.has_previous(),
@@ -214,6 +261,7 @@ fn status_of(app: &AppHandle, state: &AppState) -> Status {
         game_running: state.game_running.load(Ordering::SeqCst),
         auto_start: settings.auto_start,
         download_on_notice: settings.download_on_notice,
+        game_available: game_available(),
         formats: Formats {
             images: &disc::IMAGE_EXTENSIONS,
             archives: &disc::ARCHIVE_EXTENSIONS,
@@ -357,7 +405,7 @@ async fn look_for_updates(app: &AppHandle, state: &AppState) -> Result<UpdateInf
     let game = GameStore::new(&data).current();
     let current = launcher_version(app);
     let mut launcher_update = None;
-    if let Some(asset) = release.launcher_manifest() {
+    if let Some(asset) = release.launcher_manifest().filter(|_| cfg!(not(target_os = "android"))) {
         if let Ok(text) = client(state)?.fetch_text(asset).await {
             launcher_update = serde_json::from_str::<serde_json::Value>(&text)
                 .ok()
@@ -365,7 +413,8 @@ async fn look_for_updates(app: &AppHandle, state: &AppState) -> Result<UpdateInf
                 .filter(|v| manifest::is_newer(v, Some(&current)));
         }
     }
-    let game_update = updates::is_update(&release, game.as_ref());
+    // The APK carries the launcher and its dwx: there is nothing to download on Android.
+    let game_update = cfg!(not(target_os = "android")) && updates::is_update(&release, game.as_ref());
     log_line!(
         "release {} ({} channel): game {} (update: {game_update}), launcher {launcher_update:?}",
         release.tag,
@@ -430,7 +479,10 @@ async fn download_game(app: &AppHandle, state: &AppState, release: &Release) -> 
 /// The game that reads the disc: the newest release's, downloaded first when the installed one is
 /// older (its dwx may carry a fix for reading discs), or the installed one when the newest cannot
 /// be reached.
+#[cfg_attr(target_os = "android", allow(unreachable_code, unused_variables))]
 async fn ensure_game(app: &AppHandle, state: &AppState) -> Result<Game> {
+    #[cfg(target_os = "android")]
+    return crate::android::bundled_game().ok_or_else(|| Failure::new(code::NO_GAME, ""));
     if let Some(game) = GameStore::new(&data_folder(state)).current() {
         return match cached_or_latest(state).await {
             Ok((release, _)) if updates::is_update(&release, Some(&game)) => {
@@ -512,7 +564,7 @@ fn require_space(state: &AppState, needed: u64) -> Result<()> {
 #[tauri::command]
 pub async fn install_disc(app: AppHandle, state: State<'_, AppState>, path: String) -> Result<Status> {
     if cfg!(target_os = "android") {
-        return install_on_android(&app, &state, path).await;
+        return install_on_android(&app, &state, vec![path]).await;
     }
     desktop_only()?;
     let _busy = state.begin()?;
@@ -522,27 +574,28 @@ pub async fn install_disc(app: AppHandle, state: State<'_, AppState>, path: Stri
     Ok(status_of(&app, &state))
 }
 
-/// Android: reads the disc the player picked (a `content://` address from the system's file picker) with the
-/// launcher's own `dwx` and puts the result into the game's folders (android_content.rs, DirectStorage).
-async fn install_on_android(app: &AppHandle, state: &AppState, uri: String) -> Result<Status> {
+/// Android: reads the disc the player picked (`content://` addresses from the system's file picker: a disc image, an
+/// archive, or a CUE sheet with its BIN files) with the launcher's own `dwx` and puts the result into the game's folders
+/// (android_content.rs, DirectStorage).
+async fn install_on_android(app: &AppHandle, state: &AppState, uris: Vec<String>) -> Result<Status> {
     if state.game_running.load(Ordering::SeqCst) {
         return Err(Failure::new(code::GAME_RUNNING, ""));
     }
     let _busy = state.begin()?;
-    log_line!("the player picked {uri}");
+    log_line!("the player picked {} document(s): {}", uris.len(), uris.join(", "));
     require_space(state, system_check::INSTALL_BYTES)?;
     let (handle, data, cancel) = (app.clone(), data_folder(state), state.cancel.clone());
-    joined(tauri::async_runtime::spawn_blocking(move || install_picked(&handle, &data, &cancel, &uri)).await)?;
+    joined(tauri::async_runtime::spawn_blocking(move || install_picked(&handle, &data, &cancel, &uris)).await)?;
     Ok(status_of(app, state))
 }
 
 #[cfg(target_os = "android")]
-fn install_picked(app: &AppHandle, data: &Path, cancel: &std::sync::atomic::AtomicBool, uri: &str) -> Result<()> {
-    crate::android_content::install_picked(app, data, cancel, uri)
+fn install_picked(app: &AppHandle, data: &Path, cancel: &std::sync::atomic::AtomicBool, uris: &[String]) -> Result<()> {
+    crate::android_content::install_picked(app, data, cancel, uris)
 }
 
 #[cfg(not(target_os = "android"))]
-fn install_picked(_app: &AppHandle, _data: &Path, _cancel: &std::sync::atomic::AtomicBool, _uri: &str) -> Result<()> {
+fn install_picked(_app: &AppHandle, _data: &Path, _cancel: &std::sync::atomic::AtomicBool, _uris: &[String]) -> Result<()> {
     Err(Failure::new(code::UNSUPPORTED, "android"))
 }
 
@@ -552,7 +605,7 @@ fn install_picked(_app: &AppHandle, _data: &Path, _cancel: &std::sync::atomic::A
 pub async fn reextract(app: AppHandle, state: State<'_, AppState>, path: Option<String>) -> Result<Status> {
     if cfg!(target_os = "android") {
         return match path {
-            Some(uri) => install_on_android(&app, &state, uri).await,
+            Some(uri) => install_on_android(&app, &state, vec![uri]).await,
             None => Err(Failure::new(code::DISC_MOVED, "")),
         };
     }
@@ -565,6 +618,17 @@ pub async fn reextract(app: AppHandle, state: State<'_, AppState>, path: Option<
     };
     install_from(&app, &state, &source).await?;
     Ok(status_of(&app, &state))
+}
+
+/// Android: the disc arrives as picked documents (content:// addresses); several may be picked at once so that a CUE
+/// sheet comes with its BIN files. They are copied into the launcher's folder, read like a disc on PC, and the copy
+/// is deleted afterwards (android_content::install_picked).
+#[tauri::command]
+pub async fn install_documents(app: AppHandle, state: State<'_, AppState>, uris: Vec<String>) -> Result<Status> {
+    if !cfg!(target_os = "android") {
+        return Err(Failure::new(code::UNSUPPORTED_FORMAT, ""));
+    }
+    install_on_android(&app, &state, uris).await
 }
 
 fn remembered_disc(state: &AppState) -> Result<PathBuf> {
@@ -639,20 +703,28 @@ pub fn cancel(state: State<'_, AppState>) {
     state.cancel.store(true, Ordering::SeqCst);
 }
 
-/// The GPU check of a game: the one kept for its folder, or a new one (also when `again`). Runs
-/// off the page's thread; a second caller waits for the check in progress.
-async fn graphics_of(state: &AppState, game: &Game, again: bool) -> GraphicsCheck {
+/// The GPU check of a game: the one kept for its folder and Vulkan floor (`compatibility`), or a
+/// new one (also when `again`). Runs off the page's thread; a second caller waits for the check in
+/// progress.
+async fn graphics_of(state: &AppState, game: &Game, again: bool, compatibility: bool) -> GraphicsCheck {
     let mut kept = state.graphics.lock().await;
-    if let Some((dir, check)) = kept.as_ref() {
-        if !again && *dir == game.dir {
+    if let Some((dir, floor, check)) = kept.as_ref() {
+        if !again && *dir == game.dir && *floor == compatibility {
             return check.clone();
         }
     }
     let probed = game.clone();
-    let check = tauri::async_runtime::spawn_blocking(move || system_check::check_graphics(&probed))
+    let check = tauri::async_runtime::spawn_blocking(move || system_check::check_graphics(&probed, compatibility))
         .await
         .unwrap_or_else(|_| GraphicsCheck::unknown());
-    *kept = Some((game.dir.clone(), check.clone()));
+    *kept = Some((game.dir.clone(), compatibility, check.clone()));
+    let mut settings = state.settings.lock().unwrap();
+    if !graphics_step::still_holds(settings.graphics_step, &settings.graphics_step_gpu, check.gpu.as_ref()) {
+        log_line!("graphics step {:?} dropped: the GPU or its driver changed", settings.graphics_step);
+        settings.graphics_step = GraphicsStep::Card;
+        settings.graphics_step_gpu.clear();
+        let _ = settings.save();
+    }
     check
 }
 
@@ -673,6 +745,7 @@ pub struct Requirements {
 pub async fn check_system(app: AppHandle, state: State<'_, AppState>, again: Option<bool>) -> Result<Requirements> {
     let data = data_folder(&state);
     let space = system_check::space(&data, system_check::free_bytes(&data));
+    let compatibility = state.settings.lock().unwrap().compatibility_mode;
     // Android: no game package to run a probe from; the phone's declared Vulkan version answers (the game checks the
     // real device when it starts).
     let mut phone = None;
@@ -683,7 +756,7 @@ pub async fn check_system(app: AppHandle, state: State<'_, AppState>, again: Opt
         crate::android::declared_vulkan(&app).map(|declared| system_check::check_android(declared, device.as_ref()))
     } else {
         match GameStore::new(&data).current() {
-            Some(game) => Some(graphics_of(&state, &game, again.unwrap_or(false)).await),
+            Some(game) => Some(graphics_of(&state, &game, again.unwrap_or(false), compatibility).await),
             None => None,
         }
     };
@@ -700,6 +773,7 @@ pub fn open_driver_page(app: AppHandle, page: String) -> Result<()> {
         "amd" => system_check::driver_page(system_check::Vendor::Amd),
         "intel" => system_check::driver_page(system_check::Vendor::Intel),
         "windows-update" if cfg!(windows) => Some(system_check::WINDOWS_UPDATE),
+        "windows-graphics" if cfg!(windows) => Some(system_check::WINDOWS_GRAPHICS),
         _ => None,
     }
     .ok_or_else(|| Failure::new(code::IO, page.clone()))?;
@@ -707,8 +781,10 @@ pub fn open_driver_page(app: AppHandle, page: String) -> Result<()> {
 }
 
 /// Starts the game, hides the launcher while it runs and shows it again when it ends, with the
-/// end of the game's log when it failed. A computer whose GPUs cannot run the game starts it on
-/// the package's software driver; one where nothing can is refused (the page says what to do).
+/// end of the game's log when it failed. The usual start probes the GPU and falls back to the
+/// package's software driver when nothing else works; the manual modes in settings.rs skip that
+/// decision. Neither a failed probe nor a wrong detection refuses the start: the game writes the
+/// reason to its own log, whose end the launcher then shows.
 #[tauri::command]
 pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
     if cfg!(target_os = "android") {
@@ -728,14 +804,27 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
             phone_graphics(&app, &state, Some(&device), true);
         }
         log_line!("starting the game's activity");
-        return crate::android::launch_game(&app);
+        let game = crate::android::bundled_game().ok_or_else(|| Failure::new(code::NO_GAME, ""))?;
+        let (data, own, graphics_flags, extra_args) = {
+            let settings = state.settings.lock().unwrap();
+            (settings.data_folder(), settings.uses_default_data_folder(), settings.graphics_flags(), settings.game_args())
+        };
+        return crate::android::play(&app, &game, &data, own, graphics_flags, &extra_args);
     }
     if state.game_running.load(Ordering::SeqCst) {
         return Ok(());
     }
-    let (data, own) = {
+    let (data, own, graphics_flags, launch_mode, step, extra_args, extra_env) = {
         let settings = state.settings.lock().unwrap();
-        (settings.data_folder(), settings.uses_default_data_folder())
+        (
+            settings.data_folder(),
+            settings.uses_default_data_folder(),
+            settings.graphics_flags(),
+            settings.launch_mode,
+            settings.graphics_step,
+            settings.game_args(),
+            settings.game_env(),
+        )
     };
     let game = GameStore::new(&data).current().ok_or_else(|| Failure::new(code::NO_GAME, ""))?;
     let content = content::content_folder(&data);
@@ -743,21 +832,69 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
         return Err(Failure::new(code::MISSING_FILE, content.display().to_string()));
     }
     require_space(&state, system_check::PLAY_BYTES)?;
-    let graphics = graphics_of(&state, &game, false).await;
-    if graphics.graphics == Graphics::Blocked {
-        return Err(Failure::new(code::NO_GPU, graphics.detail));
+    let auto = launch_mode == LaunchMode::Auto;
+    let graphics = if auto {
+        graphics_of(&state, &game, false, graphics_flags.compatibility).await
+    } else {
+        log_line!("launch mode {launch_mode}: skipping the GPU check");
+        GraphicsCheck::unknown()
+    };
+    // The step may have been dropped by the check (a new driver).
+    let step = if auto { state.settings.lock().unwrap().graphics_step } else { step };
+    let GraphicsCheck { graphics: kind, env: graphics_env, compat_rescues, .. } = graphics.clone();
+    // Never refused: a game that cannot start writes why to its log, which the launcher then shows.
+    if kind == Graphics::Blocked {
+        log_line!("no GPU can run the game: starting it anyway to see what the game reports");
     }
     if state.game_running.swap(true, Ordering::SeqCst) {
         return Ok(());
     }
-    let mut child = match launch::start(&game, &data, own, &graphics.env) {
+    let software_step = auto && step == GraphicsStep::Software;
+    let mut env = if launch_mode == LaunchMode::Software || software_step {
+        system_check::software_env_for(&game)
+    } else {
+        graphics_env
+    };
+    if launch_mode == LaunchMode::Software && env.is_empty() {
+        log_line!("launch mode software: this game has no software driver, starting it with the system's");
+    }
+    let mut flags = if auto { graphics_flags.with_step(step) } else { graphics_flags };
+    if auto && compat_rescues && launch::knows_modes(&game) {
+        flags.compatibility = true;
+    }
+    if auto && step != GraphicsStep::Card {
+        log_line!("graphics step {step:?} after an earlier failed start");
+    }
+    let on_software = !env.is_empty() && (launch_mode == LaunchMode::Software || software_step || kind == Graphics::Fallback);
+    let offer_software = !on_software && system_check::software_manifest(&game).is_some();
+    let offer_compatible = !on_software && !flags.compatibility && launch::knows_modes(&game);
+    let options = StepOptions {
+        vulkan13: graphics.offers_vulkan14() && launch::knows_vulkan13(&game),
+        compatible: launch::knows_modes(&game),
+        software: system_check::software_manifest(&game).is_some(),
+    };
+    let ran_on = if on_software {
+        GraphicsStep::Software
+    } else if flags.compatibility || kind == Graphics::Compatible {
+        GraphicsStep::Compatible
+    } else {
+        step
+    };
+    let gpu_key = graphics_step::gpu_key(graphics.gpu.as_ref());
+    if on_software || ran_on == GraphicsStep::Compatible {
+        if let Some(reason) = diagnosis::reason_env(&graphics.advice) {
+            env.push((diagnosis::REASON_ENV.into(), reason.into()));
+        }
+    }
+    env.extend(extra_env);
+    let mut child = match launch::start(&game, &data, own, &env, flags, &extra_args) {
         Ok(child) => child,
         Err(failure) => {
             state.game_running.store(false, Ordering::SeqCst);
             return Err(failure);
         }
     };
-    if graphics.graphics == Graphics::Fallback {
+    if kind == Graphics::Fallback {
         log_line!("no GPU can run the game: starting it on the software driver");
     }
     log_line!("the game {} started", game.version);
@@ -765,10 +902,27 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
         let _ = window.hide();
     }
     let log = launch::game_log(&data);
+    let exited = game.clone();
+    let started = std::time::Instant::now();
     std::thread::spawn(move || {
         let code = child.wait().ok().and_then(|s| s.code());
         let failed = code != Some(0);
         log_line!("the game ended (exit {code:?})");
+        let reason = launch::exit_reason(&exited, code);
+        let written = if failed { diagnosis::from_log_file(&log) } else { None };
+        let next_step = if auto && !diagnosis::keeps_the_step(written.as_ref()) && graphics_step::failed_early(reason, started.elapsed()) {
+            graphics_step::next_step(ran_on, options)
+        } else {
+            None
+        };
+        if let Some(next) = next_step {
+            log_line!("the graphics failed early on {ran_on:?}: the next start uses {next:?}");
+            let state = app.state::<AppState>();
+            let mut settings = state.settings.lock().unwrap();
+            settings.graphics_step = next;
+            settings.graphics_step_gpu = gpu_key;
+            let _ = settings.save();
+        }
         app.state::<AppState>().game_running.store(false, Ordering::SeqCst);
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.show();
@@ -777,9 +931,26 @@ pub async fn play(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
             let _ = window.set_focus();
         }
         let tail = if failed { launch::tail(&log, 30) } else { Vec::new() };
-        let _ = app.emit("game-exited", GameExit { code, failed, log: tail });
+        let graphics_failure = matches!(reason, Some(launch::ExitReason::GraphicsStart) | Some(launch::ExitReason::DeviceLost));
+        let advice = diagnosis::exit_advice(written.as_ref(), &graphics.advice, graphics_failure, std::env::consts::OS);
+        let meanwhile = if advice.is_empty() { None } else { diagnosis::exit_meanwhile(next_step, graphics_failure) };
+        let report = diagnosis::report(written.as_ref().or(graphics.diagnosis.as_ref()), &advice, &tail);
+        let _ = app.emit("game-exited", GameExit { code, failed, reason, offer_software, offer_compatible, next_step, log: tail, advice, meanwhile, report });
     });
     Ok(())
+}
+
+/// Puts the automatic start back on the graphics card after an early failure moved it down.
+#[tauri::command]
+pub fn reset_graphics_step(app: AppHandle, state: State<'_, AppState>) -> Result<Status> {
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.graphics_step = GraphicsStep::Card;
+        settings.graphics_step_gpu.clear();
+        settings.save()?;
+    }
+    log_line!("graphics step back to the card");
+    Ok(status_of(&app, &state))
 }
 
 #[tauri::command]
@@ -832,6 +1003,34 @@ pub fn set_update_channel(app: AppHandle, state: State<'_, AppState>, channel: S
     }
     *state.release.lock().unwrap() = None;
     log_line!("update channel: {chosen}");
+    Ok(status_of(&app, &state))
+}
+
+/// One graphics switch on or off. Turning --compatible on or off changes the GPU check, so the
+/// page checks again.
+#[tauri::command]
+pub fn set_graphics_switch(app: AppHandle, state: State<'_, AppState>, switch: GraphicsSwitch, enabled: bool) -> Result<Status> {
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.set_graphics_switch(switch, enabled);
+        settings.save()?;
+    }
+    log_line!("graphics switch {switch:?}: {enabled}");
+    Ok(status_of(&app, &state))
+}
+
+/// How Play starts the game and the player's own arguments and environment, saved as typed: they
+/// are read on each start, where a line that makes no sense is left out (settings.rs).
+#[tauri::command]
+pub fn set_launch_options(app: AppHandle, state: State<'_, AppState>, mode: LaunchMode, args: String, env: String) -> Result<Status> {
+    {
+        let mut settings = state.settings.lock().unwrap();
+        settings.launch_mode = mode;
+        settings.extra_args = args;
+        settings.extra_env = env;
+        settings.save()?;
+    }
+    log_line!("launch mode: {mode}");
     Ok(status_of(&app, &state))
 }
 

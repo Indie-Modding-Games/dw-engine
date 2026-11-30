@@ -50,7 +50,19 @@ local function refresh(document)
   document:get("page-name"):set_text(state.page.count < 2 and "" or t(state.page.name_key))
 end
 
+-- On a phone or tablet the box has no letters' grid: the device's own keyboard writes the name (the game opens it while the
+-- box is up, game.cpp: Window::setTextInput), so the box keeps the name, Back (takes a letter back) and OK, as big
+-- buttons, and sits at the top where the keyboard does not cover it. The class "touch" on the panel and the name's box
+-- is the layout (structure.rcss).
+local function touch_layout(document)
+  local touch = ui.device() == "gamepad" and ui.gamepad_family() == "touch"
+  document:get("panel"):set_class("touch", touch)
+  document:get("name-box"):set_class("touch", touch)
+  return touch
+end
+
 local function refresh_prompts(document)
+  touch_layout(document)
   -- On a keyboard the box takes the typed text first, so Space writes a blank and Q a "q": their
   -- hints (Write and Clear all) would lie there; the typing hint says how to write instead.
   local keyboard = ui.device() ~= "gamepad"

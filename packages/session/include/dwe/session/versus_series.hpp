@@ -8,6 +8,7 @@
 #include <functional>
 #include <optional>
 #include <utility>
+#include <vector>
 
 namespace dwe::session {
 
@@ -50,8 +51,9 @@ public:
   // The command the player gives with this side's next input; a later one replaces it.
   void command(game::battle::Command command) { pending_ = command; }
   // One battle frame (20 a second): this side's input, and the ticks both sides' inputs allow.
-  // Returns the events of the ticks played (none while the other machine is behind).
-  game::battle::BattleEvents frame();
+  // Returns each played tick's events, one entry per tick (none while the other machine is
+  // behind, several when it catches up).
+  std::vector<game::battle::BattleEvents> frame();
   // Whether the battle on screen ended and both machines agreed on its result.
   [[nodiscard]] bool roundSettled() const;
 

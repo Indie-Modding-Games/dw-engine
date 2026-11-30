@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.29.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.38.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -338,6 +338,10 @@ function field.player() end
 ---@return table?
 function field.shop_job() end
 
+--- The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped.
+---@return table
+function field.dangers() end
+
 partner = {}
 
 --- The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil).
@@ -347,6 +351,10 @@ function partner.status() end
 --- The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it).
 ---@return table
 function partner.needs() end
+
+--- The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active.
+---@return table
+function partner.gauges() end
 
 --- Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil).
 ---@return table
@@ -463,11 +471,11 @@ function options.locked(name) end
 
 battle = {}
 
---- The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil) and cup (a cup battle).
+--- The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers).
 ---@return table
 function battle.state() end
 
---- The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted and hp_bar.
+--- The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued.
 ---@return table
 function battle.fighters() end
 
@@ -475,13 +483,17 @@ function battle.fighters() end
 ---@return table
 function battle.allies() end
 
---- The command strip, the finisher first: command, label_key, icon, available, current and mp_cost.
+--- The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies).
 ---@return table
 function battle.commands() end
 
 --- The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil).
 ---@return table
 function battle.finisher() end
+
+--- The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil).
+---@return table
+function battle.folder() end
 
 --- Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil).
 ---@return table
@@ -503,6 +515,10 @@ function battle.hp_bars() end
 ---@return table
 function battle.markers() end
 
+--- The stun signs over the fighters: left, top, width and height (percentage).
+---@return table
+function battle.stun_signs() end
+
 --- The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil.
 ---@return table?
 function battle.death_countdown() end
@@ -519,7 +535,7 @@ function battle.result() end
 ---@return table
 function battle.match() end
 
---- Asks the partner to follow a command of the strip (its command); only in the fight phase.
+--- Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening.
 ---@param command integer
 ---@return boolean
 ---@return string?
@@ -635,7 +651,7 @@ function online.list() end
 ---@return table
 function online.modes() end
 
---- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key and members (name, icon, host, ready, local).
+--- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local).
 ---@return table?
 function online.room() end
 
@@ -723,6 +739,12 @@ function online.start() end
 ---@return string?
 function online.set_open_to_join(open) end
 
+--- The host sets the room's roam before its game starts: together or free.
+---@param roam string
+---@return boolean
+---@return string?
+function online.set_coop_roam(roam) end
+
 --- Leaves the room.
 ---@return boolean
 function online.leave() end
@@ -763,6 +785,24 @@ function online.dismiss() end
 ---@return string?
 function online.set_sample(on) end
 
+carer = {}
+
+--- The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision.
+---@return table?
+function carer.state() end
+
+--- The notice shown now, or nil: key, name_key, thing_key and number.
+---@return table?
+function carer.notice() end
+
+--- The achievements in order: id, name_key, description_key, held and partner.
+---@return table
+function carer.achievements() end
+
+--- The achievements earlier partners kept: species_key, life, id and name_key.
+---@return table
+function carer.legacy() end
+
 ---@alias UiEventName string
 ---| "story.changed" The box changed: it opened, grew, another page, the cursor.
 ---| "story.text" A new page appears.
@@ -774,6 +814,7 @@ function online.set_sample(on) end
 ---| "field.map_title" The map name shown changed.
 ---| "field.minimap" Whether the minimap can be seen, or whether something covers it, changed.
 ---| "field.shop_job" The shop job changed.
+---| "field.danger" The danger marks changed.
 ---| "partner.changed" Something about the partner changed; name says which setting.
 ---| "partner.bubble_moved" Its head moved in the window.
 ---| "bag.changed" The bag changed.
@@ -792,3 +833,5 @@ function online.set_sample(on) end
 ---| "battle.match" What a cup battle shows on top changed.
 ---| "versus.changed" The versus changed.
 ---| "online.changed" The list, the room or the screens' state changed.
+---| "carer.changed" The score, the bag or the achievements changed.
+---| "carer.notice" A new notice is shown.

@@ -55,15 +55,15 @@ TEST_CASE("status items, revives and disks take their logic from the ruleset") {
   CHECK(boost.offense == 20);
   CHECK(boost.limitPercent == 130);
   CHECK(boost.limitCap == 999);
-  CHECK_FALSE(boost.ignoresLimit);
-  CHECK(required(resolved(effects, OmniDisk).battleBoost).ignoresLimit);
 }
 
-TEST_CASE("the omni disk keeps the limit when its quirk is off") {
-  InventoryRules rules = originalRules();
-  rules.quirks.omniDiskIgnoresLimit = false;
-  const ItemEffects effects = fixtureItemEffects(rules);
-  CHECK_FALSE(required(resolved(effects, OmniDisk).battleBoost).ignoresLimit);
+TEST_CASE("the omni disk keeps the battle limit") {
+  // The original's handleBuffDisks case 0x12 adds 20 to the three without checking the limit.
+  const ItemEffects effects = fixtureItemEffects(originalRules());
+  const auto omni = required(resolved(effects, OmniDisk).battleBoost);
+  CHECK(omni.offense == 20);
+  CHECK(omni.limitPercent == 130);
+  CHECK(omni.limitCap == 999);
 }
 
 TEST_CASE("chips give their decoded gains; the special chips do what the ruleset says") {

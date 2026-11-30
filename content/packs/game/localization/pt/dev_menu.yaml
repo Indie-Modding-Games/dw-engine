@@ -21,3 +21,10 @@ no_mistakes: "Sem erros de cuidado"
 sleep: "Dormir"
 toilet: "Ir ao banheiro"
 done: "Feito: {what}"
+# The developer switches, the first entry: each line names one and says {value}, on or off.
+settings: "Ajustes de desenvolvedor"
+dev_tools: "Ferramentas de desenvolvedor: {value}"
+# Free exploration, a developer switch (docs/architecture/script-warps.md).
+exploration: "Atalhos de exploração (dev): {value}"
+on: "Sim"
+off: "Não"

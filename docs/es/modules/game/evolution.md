@@ -84,7 +84,9 @@ La sección `evolution` del ruleset
 [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) tiene los números con su cita del decomp: horas de
 cada nivel, destinos de los bebés, puntuación, fallback, especiales (como reglas de datos: destino, tirada, formas de
 origen y requisitos), virus, objetos fijos, ganancias de stats, técnicas, bebés del renacer y las rarezas en
-`quirks:`. `selection` y `scoring` nombran las estrategias (`original` de cada una, en `strategies.hpp`).
+`quirks:`. `selection` y `scoring` nombran las estrategias (`original` de cada una, en `strategies.hpp`). `selection`
+también acepta `random_eligible`, que pone la opción `random_eligible_evolution`: sortea entre los destinos que cumplen
+([Mejoras de evolución](../apps/game.md#mejoras-de-evolución)).
 
 Las tablas salen del manifiesto del ruleset (`tables:`): `digimon`, `raise`, `moves`, `evolution` e `item_effects`,
 leídas con los lectores de [`assets`](../engine/assets.md#técnicas-y-evolución). `EvolutionTables` resuelve las
@@ -98,19 +100,27 @@ hay que extraerlo de nuevo.
 
 | Rareza (`quirks:`) | Con `true` (original) |
 |---|---|
-| `evolution_item_sticks` | Tras usar un objeto de evolución, ninguna evolución da stats ni vida extra |
-| `selection_average_carries_over` | La media de un candidato que no mejora se arrastra al siguiente |
-| `unlisted_baby_restarts_timer` | Un bebé sin destino vuelve a empezar su contador (decidido por el responsable de diseño (2026-10-20): fiel al original) |
-| `rookie_stat_tie_picks_last` | En un empate de stats de novato cuenta el último |
-| `timer_special_overrides_normal` | A las 360 horas de campeón, una especial fallida anula la elección normal (decidido por el responsable de diseño (2026-10-20): fiel al original) |
+| `rookie_stat_tie_picks_last` | En un empate de stats de novato cuenta el último (diseño previsto, se mantiene) |
+
+Fallos del original que dwe corrige sin opción (el original es solo la referencia mínima):
+
+| Fallo del original | Corrección |
+|---|---|
+| Tras un objeto de evolución, ninguna evolución posterior da stats ni vida extra (`handleEvoItems` deja la marca puesta) | Solo la propia evolución por objeto no da stats; la siguiente vuelve a darlos |
+| Un candidato de novato o campeón que no supera al mejor sigue sumando al acumulador, así que el siguiente se compara con una media mezclada | La media de cada candidato es solo suya |
+| Un bebé sin entrada en `baby_targets` reinicia su contador para siempre (destino sin inicializar) | Evoluciona a su primer camino de entrenamiento o, si no, a `fallback.baby_target` (`koro` en `original`); al cargar se avisa de los bebés sin ninguno |
+| A las 360 horas de campeón una especial de elogio/regaño fallida anula la elección normal | La elección normal se queda |
 
 ## Contenido oculto
 
 Mejora opcional, apagada por defecto: el ruleset `oculto` («Original + contenido oculto», `extends: original`) da un
 camino natural a tres formas que el disco trae completas pero que el original solo da con objetos: `species_k`
-(campeón), `species_m` y `species_o` (ultras), y a `species_q` (ultra), que el disco solo trae como jefe. Se elige al empezar una partida nueva
-([pantalla de reglas](../apps/game.md#contenido-oculto)) y queda en la partida guardada; el ruleset `original` sigue
-igual. Los objetos que las dan (`noble_mane`, `giga_hand`, `metalbanana`) siguen funcionando con los dos.
+(campeón), `species_m` y `species_o` (ultras), y a `species_q` (ultra), que el disco solo trae como jefe. Está disponible
+en el ruleset `oculto` del Modo Folder: el selector de modo de la partida nueva define el tipo de guardado y reemplaza
+la antigua activación de contenido oculto
+([selector de modo](../../architecture/game-variants.md#elegir-una-variante)). El ruleset elegido queda en la partida
+guardada; el `original` sigue igual. Los objetos que las dan (`noble_mane`, `giga_hand`, `metalbanana`) siguen
+funcionando con los dos.
 
 Todo está en `rules/oculto/species_extra.yaml` (la sección de [parches por
 especie](../../architecture/rulesets.md#parches-por-especie)), con números de diseño nuestros, no datos del juego:
@@ -184,7 +194,7 @@ prosperidad) un Mega sigue contando como nivel 5.
   clips que `species_q` y en el campo se dibuja a 0,6 (`field_scale`: radio 400 frente a 220 de `species_u`).
 - **Sin la opción** nada cambia: un ultra no vuelve a revisar y `species_t` no se alcanza.
 
-Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/battle_tests.cpp`),
+Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/battle_tests.cpp`),
 `a ruleset's species patches give the partner its own type and move values`
 (`packages/session/tests/battle_adapter_tests.cpp`) y los de «Contenido oculto».
 
@@ -244,22 +254,22 @@ la primera de su lista (`fightWithFirstMove`, la misma que usa la evolución de 
 | Umbrales 6/24/72/144 h y comprobación con el tamer libre | `partner_impl.c`: `tickConditions` | `Evolution::checkNatural`, `check_hours` | `each level checks from its own hours…`, `no natural evolution while the tamer is busy` | Igual |
 | Una comprobación por fotograma del reloj, también al adelantarlo | `clock.c`: `tickGameClock`; `partner_impl.c`: `tickConditions` | `checkNatural(CheckSpan)` | `a check over several hours…`, `a span checks each counter value…`, `at the timer hours the special rolls on every checked frame…` | Igual |
 | Bebé → entrenamiento fijo | `evolution.c`: `getFreshEvolutionTarget` | `OriginalSelection` (`babyTarget`), `baby_targets` | `a baby becomes its in-training form…` | Igual |
-| Bebé sin destino reinicia el contador | `evolution.c`: `getFreshEvolutionTarget` | `quirks.unlisted_baby_restarts_timer` | `quirk unlisted_baby_restarts_timer…` | Igual (el valor sin inicializar no se reproduce: no evoluciona); decidido por el responsable de diseño (2026-10-20): fiel al original |
+| Bebé sin destino reinicia el contador | `evolution.c`: `getFreshEvolutionTarget` | `OriginalSelection` (`babyTarget`), `fallback.baby_target` | `a baby baby_targets does not list evolves into fallback.baby_target` | Corregido: el original reinicia el contador para siempre; dwe lo evoluciona a su camino de entrenamiento o a `fallback.baby_target` |
 | Puntos de cuidado, peso, stats y bonus | `evolution.c`: `calculateRequirementScore` | `OriginalScoring`, `requirements` | `a target scores a point each…`, `the battles bonus…`, `the happiness and learned moves bonuses` | Igual |
 | Solo cuentan las técnicas aprendidas con índice menor que 64 | `evolution.c`: `getNumMasteredMoves` (dos palabras de 32 bits) | `requirements.mastered_moves_below`, `countMasteredMoves` | `the moves requirement counts only the learned moves below…` | Igual |
 | Stat favorecido de novato y empate | `evolution.c`: `calculateRequirementScore` | `OriginalScoring`, `quirks.rookie_stat_tie_picks_last` | `a rookie target scores…`, `quirk rookie_stat_tie_picks_last…` | Igual |
 | Preferencia por formas no criadas | `evolution.c`: `calculateRequirementScore` | `OriginalScoring` (`preferNew`) | `against a best candidate…` | Igual |
 | Entrenamiento: más puntos, primero en empate | `evolution.c`: `getInTrainingEvolutionTarget` | `OriginalSelection` (`bestScored`) | `an in-training partner takes…` | Igual |
-| Novato y campeón: mejor media, acumulador | `evolution.c`: `getRookieEvolutionTarget`, `getChampionEvolutionTarget` | `OriginalSelection` (`bestAverage`), `quirks.selection_average_carries_over` | `rookies and champions take…`, `quirk selection_average_carries_over…` | Igual (sin dividir entre 0) |
+| Novato y campeón: mejor media, acumulador | `evolution.c`: `getRookieEvolutionTarget`, `getChampionEvolutionTarget` | `OriginalSelection` (`bestAverage`) | `rookies and champions take…`, `each candidate's average is its own` | Corregido: el original arrastra las sumas de un candidato perdedor a la media del siguiente; dwe promedia cada uno por separado (sin dividir entre 0) |
 | Fallback de novato a las 96 h | `evolution.c`: `getRookieEvolutionTarget` | `fallback` | `a rookie with no candidate…`, slow `the known paths` | Igual |
 | Especiales al despertar | `evolution.c`: `handleSpecialEvolutions` (modo 2) | `Evolution::wakeUp`, `specials.wake_up` | `waking up: …`, `a special needs its roll…`, `one roll for every rule…` | Igual |
 | Especiales al elogiar o regañar; aviso de regaño | `evolution.c`: `handleSpecialEvolutions` (modo 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Igual |
-| Especial de las 360 h que pisa la normal | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `quirks.timer_special_overrides_normal` | `a champion at the timer hours…`, `quirk timer_special_overrides_normal…` | Igual; decidido por el responsable de diseño (2026-10-20): fiel al original |
+| Especial de las 360 h que pisa la normal | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `Evolution::timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Corregido: una especial fallida ya no anula la evolución normal |
 | Barra de virus y copia al entrar | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` y `virus_form` (dueña: `care`), `Evolution::fillVirusBar` con `EvolutionInputs::virusForm` (el aviso del partner), `EvolutionResult::virusBackup` (la guarda el partner, con la forma) | `the partner's full virus bar…` | Igual |
 | Vuelta de la forma virus y stats reconstruidos | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Igual: se restauran con `setStats` y la sesión los deja en el tope de cada stat, como `EVL_clampBaseStats`; sin el tope de 999 por ganancia (decidido por el responsable de diseño, 2026-10-20) |
 | Evolución por script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Igual |
 | Objetos de evolución fijos y de tabla | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Igual |
-| Marca de objeto contagiosa | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `quirks.evolution_item_sticks` | `quirk evolution_item_sticks…` | Igual |
+| Marca de objeto contagiosa | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Corregido: el original deja la marca y suprime todas las ganancias posteriores; dwe solo suprime la evolución por objeto |
 | Ganancias de stats y escala | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Igual |
 | Topes de los stats | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), no la evolución | `packages/game/partner`: `stat_gain_tests.cpp` | Desviación aprobada: además, cada ganancia queda en 999 como mucho (`stat_gain_max`, 2026-10-20) |
 | Peso, cuidado, batallas, contador, vida, nivel del tamer | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Igual |

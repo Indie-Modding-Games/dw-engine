@@ -1,0 +1,121 @@
+# Poop cleanup and carer score
+
+An engine improvement: the player picks up the partner's poop with a bag and scoop, empties the bag into trash bins
+and earns a carer score with levels, prizes, a clean streak, achievements and the praise of File City's residents. It
+is the option `poop_cleanup` (row "Poop cleanup" in the Game tab, on by default; the Classic mode turns it off). Off,
+the game is the original's. The numbers are in `rules/original/poop_care.yaml` of the game pack; the code is in
+[`game/carer`](../modules/game/carer.md).
+
+## The original
+
+- **Verified** (createPoopPile, partner_impl.c): a pile goes on the tile in front of the partner (a random step when
+  that one is taken), at most 16 per map and 100 in all. Each one adds to the virus bar unless the partner is Sukamon.
+- **Verified** (handleWildPoop): pooping away from a toilet costs a care mistake, 10 happiness and 5 discipline; the
+  piles stay on the ground.
+- **Verified** (tickPoopDetection, handleEatingPoop): only Numemon and Sukamon do anything with a pile: near the player
+  they eat it (HP, MP, weight, a chance to cure) and it leaves the ground.
+- **Verified**: the player never touches a pile. The virus bar counts the poops, not the piles on the ground, so taking
+  a pile away changes no counter.
+
+The only change to the original with the option on is that a pile scooped up leaves the map (so Numemon and Sukamon
+can no longer eat that one). The poop timers, the toilets, the care mistakes and the virus bar stay the same.
+
+## The kit and the bins
+
+- **Bag and scoop** (`game:poop_kit`, a key item): Jijimon hands it over the first time the partner leaves a pile on
+  the ground. The shops also sell it for 100 bits while the bag lacks it. The bag holds 5 piles (10 at Master carer) and
+  the HUD shows `n/5`.
+- **Scoop**: next to a pile the action key shows «Scoop up» (the player crouches on the pickup clip). With the bag full:
+  «The bag is full: find a bin».
+- **Throw**: next to a bin with something in the bag, «Throw away» empties it.
+- **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
+  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes; each
+  sits on a free cell with free cells around it, near the area's toilet.
+
+| Bin | Maps | Position (x, z) | City |
+|---|---|---|---|
+| `city_plaza` | File City, every stage (`twna01`..`twna13`) | −350, −3050 | yes |
+| `city_jijimon` | File City, every stage | 250, −1750 (by Jijimon's door) | yes |
+| `city_toilet` | File City, every stage | −2450, −2550 (by the toilet) | yes |
+| `native_forest` | `mayo01` | 150, −2450 | |
+| `tropical_jungle` | `trop02` | −850, 650 | |
+| `mt_panorama` | `miha04a`, `miha04b` | −1950, −50 | |
+| `great_canyon` | `gcan09` | −750, −1350 | |
+| `grey_lord_mansion` | `yaka15` | −750, 250 | |
+| `gear_savanna` | `gias08` | −2450, −1450 | |
+| `ancient_dino` | `koda00` | −150, 150 | |
+| `freezeland` | `frzl03` | 2950, −2850 | |
+| `geko_swamp` | `stic02` | 250, 1750 | |
+| `green_gym` | `trai00` | −450, −3450 | |
+
+A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
+
+## Points and levels
+
+| Action | Points |
+|---|---|
+| Each pile scooped | +10 |
+| The partner's own pile, within 2 game hours of being left | +5 more |
+| Each pile thrown into a bin | +5 |
+| A full bag emptied at once | +15 more |
+| Each of the partner's piles still on the ground when a game day ends | −5 (at most −20 a day) |
+
+The score never goes below 0. The levels: Novice 0, Apprentice 100, Carer 300, Expert 700, Master carer 1500. The bar
+is on the partner page (status) and shows for a few seconds in the HUD when points change.
+
+Each level's prize comes once (the save keeps the last level claimed), and the partner gets +5 happiness (never
+discipline or stats, so no evolution is bought with it):
+
+| Level | Prize |
+|---|---|
+| Apprentice | 2 Super recovery floppies, 2 Large MP floppies, 2 Omnipotents, 3 Sirloins and a missing card |
+| Carer | 3 Portable potties, 1 Restore and an evolution item |
+| Expert | 1 Super restore, a missing card and an evolution item |
+| Master carer | 2 Super restores, a rare item, the bag of 10 and the title |
+
+**Clean streak**: game days in a row ended with none of the partner's piles on the ground. 3 days: a rare item and 2
+Super recovery floppies; 7 days: a missing card and a rare item; 14 days: an evolution item, a rare item and a Super
+restore. After 14 the count starts again.
+
+**Gifts** (prizes, streaks and praise) try in order: a card the album lacks, then an evolution item for a species never
+raised, then a rare consumable from `rare_items` by weight. The draws use the cleanup's own random numbers, seeded from
+the game's seed, so they never shift the original's.
+
+## File City's residents
+
+A recruited resident passed within 300 units in File City, outside or in its houses (maps `twna`, `twnb` and `room`),
+may praise the player: never at Novice, then 25 / 40 / 55 / 70 % by level, once per resident per game day. A praise may
+come with a gift (20 / 25 / 30 / 35 %): one per resident a day and two a day in all. The lines are generic templates in
+the 9 languages (`poop_care.praise.<level>.<n>`, with the resident's species as `{name}`).
+
+## Achievements
+
+| Achievement | How |
+|---|---|
+| First Scoop | Scoop the first pile |
+| Hands On | Scoop 10 piles |
+| Sweeper | Scoop 50 piles |
+| Cleanup Hero | Scoop 100 piles |
+| Full Bag | Empty a full bag at once |
+| Clean City | Use every File City bin |
+| Spotless Day | End a whole game day with none of the partner's piles on the ground |
+| Good Neighbour | Scoop another player's pile (co-op) |
+| Tidy Digimon (partner) | 3 spotless days in a row in this life |
+| Always Clean (partner) | A life ended with every pile it left scooped |
+
+The partner's achievements belong to its life: on rebirth they go to the legacy list with the species. A toast shows
+each unlock; the list screen opens from the partner page's status with the next-tab key.
+
+## Save and co-op
+
+- The save keeps a `poop_care` section (score, bag, piles scooped, the kit, the last level claimed, the streak, the
+  bins used, the achievements and the legacy). A save from before it starts at 0, with no format change.
+- Co-op: the host decides each scoop, as with a partner eating a pile (protocol 17, `PileAction::Scoop`), so two players
+  never take one pile; each player keeps their own score, bag and achievements. The crouch shows through the existing
+  animation replication.
+
+## Not done yet
+
+- The Master carer title over other players' heads in co-op (it shows on the player's own partner page and in
+  `carer.state().title`).
+- Turning the option off inside a map leaves the bin's cell solid until the next map entry.

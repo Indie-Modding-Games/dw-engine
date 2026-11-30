@@ -70,7 +70,7 @@ What must be clear:
 
 | Mechanism | What it does |
 |---|---|
-| **`provenance.yaml`** | Planned: each team asset will declare its author, its license and its origin (original or derived). There is none yet: the game pack only carries YAML, Lua, the interface, two flags, the Noto Sans fonts, with their license (`noto_sans_license.txt`), and two public domain pixel fonts for the new look (`pixel_fonts_license.txt`) |
+| **`provenance.yaml`** | Planned: each team asset will declare its author, its license and its origin (original or derived). There is none yet: the game pack only carries YAML, Lua, the interface, two flags, the Noto Sans fonts, with their license (`noto_sans_license.txt`), and two public domain pixel fonts for the new look (`pixel_fonts_license.txt`); the MIT licence of the dw1horizon mod, whose hard difficulty the Hard level follows, goes with the rules (`rules/dw1horizon_license.txt`) |
 | **Git hooks** (`scripts/dev.sh setup-hooks`) | `pre-commit` and `commit-msg` reject the original's paths (disc images, game files, savestates, traces), another author identity and the words forbidden in the message (in files they only warn) (`scripts/hooks/policy.sh`) |
 | **Packages without disc data** | Before publishing, `scripts/package/no_disc_data.sh` (and its macOS version) checks that no package carries the base pack or original files. Each package carries `LICENSE`, `THIRD_PARTY_NOTICES.txt` and the third-party licenses |
 | **Hash check in CI** | Planned: reject any file whose hash matches one extracted from the disc. Today the CI does not do it |
@@ -96,6 +96,12 @@ The rules of [high definition](../architecture/high-definition.md#legal)
 
 - **Code:** MIT (see [`LICENSE`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/LICENSE)). Dependencies keep their own licenses.
 - **Team original assets:** CC BY-SA 4.0.
+- **dw1horizon** (MIT, Copyright (c) 2026 felixcarmona): the collision fixes (`field/collision_fixes.yaml`), the
+  restaurant counter's depth, the fixes of the [original bugs](../architecture/game-variants.md#original-bugs), the
+  evolution improvements (the random eligible evolution, holding cancel to stop one, the evolution timer) and the hard
+  difficulty's enemy numbers and late-game step (`rules/original/difficulty.yaml`, `enemy_difficulty` in
+  `rules/original/battle.yaml`) come from this mod. Its license ships in the game pack (`field/dw1horizon_license.txt`) and next to the game's other
+  licences in the packages.
 
 See [ADR 0011](../adr/0011-asset-legal-policy.md).
 

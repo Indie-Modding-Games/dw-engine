@@ -63,16 +63,14 @@ EvolutionInputs randomInTraining(ruleset::Random& random) {
 
 // --- The evolution state the save keeps ---
 
-TEST_CASE("each evolution is recorded as raised, with the item flag") {
+TEST_CASE("each evolution is recorded as raised") {
   EvolutionState state;
   EvolutionResult virus{.target = TableFixture::index("scum")};
   virus.virusBackup = VirusBackup{.species = TableFixture::index("species_b"), .stats = {.hp = 10}};
   recordEvolution(state, virus);
   CHECK(state.raised == std::set<Species>{TableFixture::index("scum")});
-  CHECK_FALSE(state.evolutionItemUsed);
-  recordEvolution(state, {.target = TableFixture::index("nume"), .evolutionItemUsed = true});
+  recordEvolution(state, {.target = TableFixture::index("nume")});
   CHECK(state.raised.size() == 2);
-  CHECK(state.evolutionItemUsed);
 }
 
 TEST_CASE("the evolution state goes to YAML by form id and back") {

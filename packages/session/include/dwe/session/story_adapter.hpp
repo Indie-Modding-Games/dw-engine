@@ -88,6 +88,17 @@ struct ExtraRaisedRange {
   friend bool operator==(const ExtraRaisedRange&, const ExtraRaisedRange&) = default;
 };
 
+// A map entry's roll that places a roaming rare: the section's store_random into `variable` from
+// 0 to `highest` places it on `hitsAtMost` or less.
+struct RoamingRareRoll {
+  game::story::SectionRef section;
+  std::int64_t variable = 0;
+  std::int64_t highest = 0;
+  std::int64_t hitsAtMost = 0;
+
+  friend bool operator==(const RoamingRareRoll&, const RoamingRareRoll&) = default;
+};
+
 struct StorySectionRules {
   // Engine ticks per frame of the original: the engine ticks at 60 Hz and the original's story ran
   // at 20 frames a second, so the original's is 3.
@@ -98,6 +109,16 @@ struct StorySectionRules {
   // the section leaves it out).
   game::story::StoryCapacity capacity;
   ExtraRaisedRange extraRaised;
+  std::vector<RoamingRareRoll> roamingRares;
+  // Variables each co-op player keeps for itself (`player_own_variables`): a reward a script gives
+  // once per player, as the meat farm's days since its last meat.
+  std::vector<std::int32_t> playerOwnVariables;
+  // Triggers each co-op player keeps for itself (`player_own_triggers`), as the shop job's
+  // halfway line.
+  std::vector<std::int32_t> playerOwnTriggers;
+  // Maps the co-op group enters together (`coop_group_maps`, story lock map patterns): in free
+  // roam a guest goes in only where the host stands (coop-free-roam.md).
+  std::vector<std::string> coopGroupMaps;
 };
 
 core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section);
@@ -148,8 +169,14 @@ public:
   // (docs/architecture/multiplayer.md). False when nothing spawned.
   bool spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk);
   // Asks for the sections of the NPCs the player touched or talked to in the last field tick, as
-  // events, at the next frame; a running script drops them (tamer.c: checkMapInteraction).
-  void runNpcContacts(std::span<const game::field::NpcContact> contacts);
+  // events, at the next frame; a running script drops them (tamer.c: checkMapInteraction). In a
+  // co-op game the NPCs of `leftBe` (script ids) are in another player's event: their contacts go.
+  void runNpcContacts(std::span<const game::field::NpcContact> contacts,
+                      std::span<const std::int32_t> leftBe = {});
+  // The script id of the NPC whose event the running script is, while it runs.
+  [[nodiscard]] std::optional<std::int32_t> eventNpc() const {
+    return scriptRunning() ? eventNpc_ : std::nullopt;
+  }
   // The script id of the NPC whose section last ran from a contact (TALKED_TO_ENTITY): a battle
   // with no predefined enemies fights it.
   [[nodiscard]] std::optional<std::int32_t> talkedTo() const { return talkedTo_; }
@@ -222,9 +249,12 @@ public:
   // Which triggers and variables belong to one player rather than to the world co-op players
   // share (multiplayer.md, "Shared world interactions"): the raised species, the medals and the
   // player page's items are the player's own, and so are the script flow's own (the freeze, the
-  // talk's facing, the next map's name), which follow that player's scripts. The rest is the world.
+  // talk's facing, the next map's name), which follow that player's scripts, and the ruleset's
+  // player_own_variables (a reward each player gets once). The rest is the world.
   [[nodiscard]] bool playerOwnTrigger(std::int32_t trigger) const;
   [[nodiscard]] bool playerOwnVariable(std::int32_t variable) const;
+  // Whether the ruleset's coop_group_maps lists map `mapId`.
+  [[nodiscard]] bool coopGroupMap(std::string_view mapId) const;
   // The ruleset's digimon table, when the rules named one the packs have.
   [[nodiscard]] const assets::DigimonTable* digimonTable() const {
     return digimon_ ? &*digimon_ : nullptr;
@@ -264,10 +294,15 @@ public:
   [[nodiscard]] std::int64_t shopTally() const { return shopTally_; }
   void setShopTally(std::int64_t tally) { shopTally_ = tally; }
 
+  // The chance in 100 that a roaming rare's roll places it (the option roaming_rare_chance);
+  // nothing rolls as the original.
+  void setRoamingRareChance(std::optional<std::int32_t> percent) { roamingRareChance_ = percent; }
+
 private:
   class Serializer;
   class StatePort;
   class RandomPort;
+  class RollPort;
   class SoundRelay;
   class MusicRelay;
 
@@ -311,6 +346,12 @@ private:
   std::unique_ptr<script::ScriptVm> vm_;
   std::unique_ptr<StatePort> statePort_;
   std::unique_ptr<RandomPort> randomPort_;
+  std::unique_ptr<RollPort> rollPort_;
+  std::vector<RoamingRareRoll> roamingRares_;
+  std::vector<std::int32_t> playerOwnVariables_;
+  std::vector<std::int32_t> playerOwnTriggers_;
+  std::vector<std::string> coopGroupMaps_;
+  std::optional<std::int32_t> roamingRareChance_;
   std::unique_ptr<SoundRelay> sound_;
   std::unique_ptr<MusicRelay> music_;
   std::unique_ptr<game::story::StoryOrders> orders_;
@@ -319,6 +360,7 @@ private:
   // Whether a script ran at the end of the last tick.
   bool scriptRan_ = false;
   std::optional<std::int32_t> talkedTo_;
+  std::optional<std::int32_t> eventNpc_;
   std::optional<scene::Entity> talkedNpc_;
   std::unique_ptr<StoryMapChanges> mapChanges_;
   std::unique_ptr<StoryFieldControl> fieldControl_;

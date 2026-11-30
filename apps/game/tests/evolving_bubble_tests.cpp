@@ -28,3 +28,15 @@ TEST_CASE("the evolving bubble keeps its place while the walk up holds the partn
   CHECK_FALSE(partnerBubblePlaced(true, false));
   CHECK(partnerBubblePlaced(true, true));
 }
+
+TEST_CASE("in a shared world the partner's bubble hides under the player's menus and pages") {
+  CHECK_FALSE(partnerBubblePlaced(false, false, true));
+  CHECK_FALSE(partnerBubblePlaced(true, true, true));
+  CHECK(partnerBubblePlaced(false, false, false));
+}
+
+TEST_CASE("the need bubble settles over the top of the partner as big as the field draws it") {
+  CHECK(dwe::app::partnerBubbleLift(400.0F, 1.0F) == doctest::Approx(445.0F));
+  CHECK(dwe::app::partnerBubbleLift(1500.0F, 0.32F) == doctest::Approx(525.0F));
+  CHECK(dwe::app::partnerBubbleLift(1500.0F, 0.32F) < dwe::app::partnerBubbleLift(1500.0F, 1.0F));
+}

@@ -6,6 +6,7 @@
 
 #include <compare>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <span>
@@ -27,6 +28,20 @@ inline constexpr std::string_view AssetReferenceKeyword = "assetReference";
 // table: its value is the table's asset id ("data/items"). The id must be an entry of the table as
 // the packs compose it.
 inline constexpr std::string_view EntryReferenceKeyword = "entryReference";
+
+// A scripted walk of the player to (x, z) in script units ends on the first frame the player stands
+// in the point's 100-unit cell (tickEntityWalkTo, getModelTile). It steps 20 units a frame walking
+// and 50 running, so a point closer than half a step plus one unit to an edge of its cell can make
+// every step miss the cell, and in the original the player turns in place for ever. What the walk
+// lacks, and the centre of the cell, which is always safe.
+struct WalkTargetMargin {
+  std::int32_t margin = 0;
+  std::int32_t needed = 0;
+  std::int32_t centreX = 0;
+  std::int32_t centreZ = 0;
+};
+[[nodiscard]] std::optional<WalkTargetMargin> walkTargetTooClose(std::int32_t x, std::int32_t z,
+                                                                 bool running);
 
 // The schema pack.yaml follows.
 inline constexpr std::string_view ManifestSchema = "pack";
@@ -51,6 +66,9 @@ struct ValidationReport {
   std::size_t references = 0; // references to assets followed, from documents and from glTF models
   std::size_t contracts = 0;  // models checked against their contract
   std::vector<ValidationProblem> problems; // sorted by file, place and message
+  // What may misbehave in game without being wrong, such as walkTargetTooClose; sorted the same
+  // way.
+  std::vector<ValidationProblem> warnings;
 };
 
 // Checks the packs at a folder, which findPacks takes: a pack or a folder of packs, folders and

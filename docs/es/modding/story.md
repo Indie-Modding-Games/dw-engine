@@ -88,7 +88,10 @@ return {
 - Si dos paquetes parchean la misma sección, gana el que está más arriba en la pila (capa y prioridad del
   `pack.yaml`) y el log lo dice. `original` es siempre la sección del script, no la del parche que perdió.
 - Un parche que no carga (Lua que no compila, sin `script`, una sección fuera de 0–65535) se deja fuera con un error
-  en el log y el juego usa la sección del script. `dwx validate` comprueba que el Lua compila.
+  en el log y el juego usa la sección del script. `dwx validate` comprueba que el Lua compila. También avisa de
+  un `story.entity_walk_to(PLAYER, x, z, correr, ...)` dirigido a menos de medio paso (11 unidades andando, 26
+  corriendo) de un borde de su celda de 100 unidades: la caminata solo termina en esa celda, y en el original una así
+  podía dejar al jugador girando en el sitio para siempre. El aviso da el centro de la celda, que siempre es seguro.
 - Los números de sección son los del script: en el Lua generado aparecen como `[0x0051] = routines.at_...`.
 - Con el juego abierto y el [canal de control](../guides/remote-control.md#edición-de-mapas-en-vivo), `reload_map`
   hace que los módulos y los parches se vuelvan a leer de los paquetes en la siguiente sección que corra: un parche

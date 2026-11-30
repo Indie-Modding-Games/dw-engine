@@ -380,7 +380,9 @@ What the original does to draw a field map, which is the specification of the en
     `(row · 16, 486)`; the CLUTs of the other 4-bit TIMs are not uploaded;
   - `clut` 16 or more: VRAM row `clut + 468`. There is the CLUT of an 8-bit TIM that goes to that row
     (`loadMapImage1` uploads all but those of row 480, which the `.TFS` rules) or, if not, the `.TFS` palette `clut − 13`
-    (row `481 + i`).
+    (row `481 + i`). When several 8-bit TIMs go to the same row, each upload overwrites the one before, so the
+    **last** TIM's CLUT is there: in `yaka25` (the statue), `gias05`, `tend01` and `tend02` two TIMs share row 484
+    and the sprites read the second one's (#462).
 - `transparency` 4 is opaque; 0–3 are the console's semi-transparent modes (half, add, subtract, add a
   quarter), which only affect colors with the STP bit (`renderMapOverlays` marks the primitive semi-transparent
   when it is not 4). Color `0x0000` is never drawn. In the US `.TFS` files, 71 of 242 have colors with STP (in

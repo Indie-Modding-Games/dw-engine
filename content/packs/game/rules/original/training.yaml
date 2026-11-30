@@ -90,7 +90,3 @@ places:
           gains: [{ stat: defense, base: 12, boosted_by: defense }] }
       - { id: defense_b, aptitude: defense, practice_bonuses: false, tiredness: 9, energy: 2, happiness: 2,
           gains: [{ stat: defense, base: 12, boosted_by: defense }, { stat: speed, base: 2, boosted_by: defense }] }
-quirks:
-  # trn_brain.c / trn_reward.c: TRN_awardBrainsTrainingGains asks for the MP multiplier (mode 1): the aptitude, the
-  # gym improvement and the practice sessions are the MP's.
-  brain_training_uses_mp_aptitude: true

@@ -45,13 +45,20 @@ RejectReason identityMismatch(const Identity& expected, const Identity& actual) 
 net::Lane laneFor(const Message& message) {
   if (std::holds_alternative<Commands>(message) || std::holds_alternative<Snapshot>(message) ||
       std::holds_alternative<ViewState>(message) || std::holds_alternative<BattleFrame>(message) ||
-      std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message))
+      std::holds_alternative<PlayerState>(message) || std::holds_alternative<SyncReport>(message) ||
+      std::holds_alternative<MapPlayers>(message) || std::holds_alternative<LeadNpcs>(message))
+    return net::Lane::Unreliable;
+  if (const auto* battle = std::get_if<LeadBattle>(&message);
+      battle != nullptr && std::holds_alternative<BattleFrame>(battle->message))
     return net::Lane::Unreliable;
   return net::Lane::Reliable;
 }
 
 bool directionAllowed(Side receiver, const Message& message) {
   if (std::holds_alternative<Leave>(message))
+    return true;
+  // Free roam (#450): a map lead's battle, between the lead and another guest through the host.
+  if (std::holds_alternative<LeadBattle>(message))
     return true;
   if (receiver == Side::Host) {
     // The guest's input and its own player's transform; whether that player is the guest's own is
@@ -62,7 +69,8 @@ bool directionAllowed(Side receiver, const Message& message) {
     if (std::holds_alternative<Ready>(message) || std::holds_alternative<SyncReport>(message))
       return true;
     // What the guest's game changed of the shared world, and its takes, asked of the host (#357).
-    if (std::holds_alternative<WorldAsk>(message) || std::holds_alternative<ItemClaim>(message))
+    if (std::holds_alternative<WorldAsk>(message) || std::holds_alternative<ItemClaim>(message) ||
+        std::holds_alternative<PileAsk>(message))
       return true;
     // A battle the guest's partner fights, its part in any battle and whether its partner can join
     // the host's.
@@ -71,13 +79,32 @@ bool directionAllowed(Side receiver, const Message& message) {
         std::holds_alternative<BattleOffer>(message))
       return true;
     // A trade's asks, answers, offers and replies; the host referees them (trade.hpp).
-    // Whether the guest's own partner trains (#365); the host takes it as that guest's.
-    if (std::holds_alternative<TrainingStatus>(message))
+    // The guest's own training (TrainingStatus) and form; the host takes them as that guest's.
+    if (std::holds_alternative<TrainingStatus>(message) ||
+        std::holds_alternative<PartnerForm>(message))
+      return true;
+    // The guest's own event; the host takes it as that guest's.
+    if (std::holds_alternative<EventStatus>(message))
+      return true;
+    // Its training asks and phases (#460); the host takes them as that guest's.
+    if (std::holds_alternative<TrainingAsk>(message) ||
+        std::holds_alternative<TrainingReport>(message))
       return true;
     if (std::holds_alternative<TradeAsk>(message) || std::holds_alternative<TradeAnswer>(message) ||
         std::holds_alternative<TradeOffer>(message) ||
         std::holds_alternative<TradeConfirm>(message) ||
         std::holds_alternative<TradeCancel>(message) || std::holds_alternative<TradeReply>(message))
+      return true;
+    if (std::holds_alternative<DuelAsk>(message) || std::holds_alternative<DuelAnswer>(message) ||
+        std::holds_alternative<DuelCancel>(message))
+      return true;
+    // Free roam (#450): «Go to», answered by the host's correction.
+    if (std::holds_alternative<TravelAsk>(message))
+      return true;
+    // Free roam (#450): a map lead's NPCs and ground, and the NPCs a guest's battle took off; the
+    // host takes them only from the lead or the player on that map (CoopHostWorld).
+    if (std::holds_alternative<LeadNpcs>(message) || std::holds_alternative<GroundItems>(message) ||
+        std::holds_alternative<NpcsGone>(message))
       return true;
     if (const auto* chunk = std::get_if<ProfileChunk>(&message))
       return chunk->kind == ProfilePayloadKind::GuestSave;
@@ -91,7 +118,14 @@ bool directionAllowed(Side receiver, const Message& message) {
       std::holds_alternative<SyncWatch>(message))
     return true;
   if (std::holds_alternative<WorldChange>(message) || std::holds_alternative<WorldSync>(message) ||
-      std::holds_alternative<GroundItems>(message) || std::holds_alternative<ClaimAnswer>(message))
+      std::holds_alternative<GroundItems>(message) ||
+      std::holds_alternative<ClaimAnswer>(message) || std::holds_alternative<PoopPiles>(message) ||
+      std::holds_alternative<PileAnswer>(message))
+    return true;
+  // Free roam (#450): the players of a host-less map and a map's live edits, relayed by the host.
+  if (std::holds_alternative<MapPlayers>(message) || std::holds_alternative<MapEdits>(message) ||
+      std::holds_alternative<LeadNpcs>(message) || std::holds_alternative<NpcsGone>(message) ||
+      std::holds_alternative<GroundTaken>(message))
     return true;
   if (std::holds_alternative<BattleBegin>(message) ||
       std::holds_alternative<BattleRefused>(message) ||
@@ -102,9 +136,15 @@ bool directionAllowed(Side receiver, const Message& message) {
       std::holds_alternative<TradeCommit>(message) ||
       std::holds_alternative<TradeRevert>(message) || std::holds_alternative<TradeClosed>(message))
     return true;
+  if (std::holds_alternative<DuelState>(message) || std::holds_alternative<DuelClosed>(message))
+    return true;
   // The world's clock is the host's, and so is the word of who trains (#365).
   if (std::holds_alternative<WorldClock>(message) ||
-      std::holds_alternative<TrainingStatus>(message))
+      std::holds_alternative<TrainingStatus>(message) ||
+      std::holds_alternative<EventStatus>(message))
+    return true;
+  if (std::holds_alternative<TrainingAnswer>(message) ||
+      std::holds_alternative<TrainingTable>(message))
     return true;
   if (const auto* chunk = std::get_if<ProfileChunk>(&message))
     return chunk->kind == ProfilePayloadKind::HostSave;
@@ -145,6 +185,9 @@ void CoopLink::poll(net::Millis now) {
   link_->poll(now);
   for (const auto lane : {net::Lane::Reliable, net::Lane::Unreliable}) {
     while (auto bytes = link_->receive(lane)) {
+      if (ended()) {
+        continue;
+      }
       auto decoded = decode(*bytes);
       if (!decoded || !*decoded) {
         fail(LinkFailure::Damaged);
@@ -153,14 +196,16 @@ void CoopLink::poll(net::Millis now) {
       handle(**decoded);
     }
   }
+  if (ended()) {
+    return;
+  }
   if (link_->state() == net::PeerState::Failed) {
     fail(LinkFailure::Disconnected);
     return;
   }
   if (link_->state() == net::PeerState::Open && !opened_)
     opened_ = now;
-  if (!opened_ || phase_ == LinkPhase::Rejected || phase_ == LinkPhase::Failed ||
-      phase_ == LinkPhase::Left)
+  if (!opened_)
     return;
   if (phase_ == LinkPhase::Connecting && now - *opened_ >= timeouts_.answer) {
     fail(LinkFailure::NoAnswer);

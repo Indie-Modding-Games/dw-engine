@@ -31,6 +31,9 @@ screens:
   # The slot list, the save dialog and the sleep menu, too.
   save_slots:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/save_slots/style]
+  # The story's textboxes: the pause menu's slate panel.
+  story_textbox:
+    styles: [ui/skins/modern/story_textbox/style]
   dialog:
     styles: [ui/skins/modern/pause_menu/style]
   # The new game's rules (hidden content, Ultra → Mega step), too.
@@ -39,6 +42,9 @@ screens:
   # The new game's mode (only with more than one mode), too.
   new_game_mode:
     styles: [ui/skins/modern/pause_menu/style]
+  # The randomizer of a new game (a mode that offers it), too.
+  new_game_randomizer:
+    styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/new_game_randomizer/style]
   # The box of each start that asks for the look, too.
   skin_picker:
     styles: [ui/skins/modern/pause_menu/style, ui/skins/modern/skin_picker/style]
@@ -107,6 +113,8 @@ screens:
     styles: [ui/skins/modern/coop_battle/style]
   coop_trade:
     styles: [ui/skins/modern/coop_trade/style]
+  coop_duel:
+    styles: [ui/skins/modern/coop_duel/style]
   online_status:
     styles: [ui/skins/modern/online_status/style]
   online_rooms:
@@ -119,9 +127,18 @@ screens:
 layout:
   pause_menu: {menu: modern, box: modern}
   partner_menu: {menu: modern, box: modern, pages: modern}
-  battle: {menu: modern}
+  battle: {menu: modern, strip: text}
   main_menu: {menu: modern, picture: modern}
   save_slots: {menu: modern, picture: modern}
   new_game_rules: {menu: modern, picture: modern}
   egg_box: {box: modern}
   field_item_notice: {box: modern}
+sprite_sheets:
+  # The boosted technique's marks (docs/modules/game/battle.md, «Boosted techniques»): the red arrow up over its
+  # power and its cell, the light blue one down over its MP. Pixel art, 2 pixels per dp; every look extends this one.
+  - name: boost-arrows
+    image: ui/skins/modern/assets/boost_arrows
+    dp_per_pixel: 0.5
+    sprites:
+      boost-up: [0, 0, 28, 32]
+      boost-down: [36, 0, 28, 32]

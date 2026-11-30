@@ -67,6 +67,15 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); the `coop_duel` screen for friendly duels between co-op players, with its `coop_duel.*` settings and the commands `coop_duel_challenge`, `coop_duel_answer` and `coop_duel_cancel`; the `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()`, its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens; the evolution's notices: the `evolution_notice` document with `evolution_notice.cancel`, `evolution_notice.fill` and `evolution_notice.life`; `partner.evolution.hours_left` and `partner.life_short` on the partner page; `evoreq.random` for the random eligible evolution; the options `hold_to_cancel_evolution`, `evolution_timer_info` and `random_eligible_evolution`; `hard` as a value of the `difficulty` option; the `battle_start_stance` setting (the Game tab's Starting stance option), and `battle.command` taking a stance during a Folder battle's opening; removed the options `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` and `art_fixes`: those bugs of the original are always fixed |
+| 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
+| 0.36.0 | How the host's battle ended on a co-op guest's end box: `coop_battle.outcome` (victory, fled or defeat), which the `coop_battle` headline names instead of the battle's invitation |
+| 0.35.0 | The ally a co-op guest's next item flies to: `battle.ally.<n>.throw_target` and `throw_target` in `battle.allies()` (the skins light that ally's card with the class `throw-target`), and `bag.throw_pick`, set while the bag is a guest's battle bag whose Q and E pick it (the bag shows that hint) |
+| 0.34.0 | The graphics notice's reason: `software_notice.kind`, `software_notice.reason` and its values `software_notice.<value>` ([graphics diagnosis](../architecture/graphics-diagnosis.md)) |
+| 0.33.0 | The Folder battle's order panel: `battle.folder()` and its `battle.folder.*` settings (the active order, its phase, the waiting orders, the target, each waiting order's foe, the defense bar and the break, the stance, the commit point, the foes' letters and which foes the orders aim at, the move that replaced an order), and the `battle_system` option and the `strip` skin layout option ([Folder battle](../architecture/folder-battle.md)); each co-op ally's current order (`order_key` in `battle.allies()`) |
+| 0.32.0 | Software mode ([software mode](../architecture/software-mode.md)): the options `auto_quality`, `render_scale` and `frame_limit`, and the `software_notice` notice with the `software_mode` setting |
+| 0.31.0 | The partner menu marks the partner's boosted technique (`partner.technique.<n>.boosted`, `partner.technique.choice.<n>.boosted`: its power and MP are already the boosted ones), and the `boosted_techniques` option arrives ([battle](../modules/game/battle.md#boosted-techniques)) |
+| 0.30.0 | The field's need meters and danger alert: `partner.gauges()` (hunger, the toilet and tiredness as they build up: `hud.gauge.<n>.label`, `need`, `value`, `max` and `fill`), `field.dangers()` and its event `field.danger` (the marks over the wild monsters that would crush the partner: `hud.danger.<n>.visible`, `x`, `y` and `hud.danger.revision`), and the options `need_meters` and `danger_alert` |
 | 0.29.0 | The `coop_battle` screen tells a player who cannot close the end box whom it waits on (`coop_battle.waiting`, the starter's `coop_battle.starter.name`, `name_key` and `number`) |
 | 0.28.0 | Game variants: `options.variant()` names the variant of the game being played (its mode's name key, nil at the title) and `options.locked(name)` says whether that variant fixes an option (`options.variant` and `options.locked.<name>` settings); `options.set` refuses a fixed option ([game variants](../architecture/game-variants.md)) |
 | 0.27.0 | The room shows the host's co-op difficulty before a guest readies (`online.current.coop_difficulty`, `online.room()` `coop_difficulty` and `coop_difficulty_key`), and the `coop_open_to_join` option arrives: whether a co-op game the player hosts takes new players once under way, applied at once to the room it hosts |
@@ -106,7 +115,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.29.0**.
+UI API version: **0.38.0**.
 
 ### `ui`
 
@@ -205,6 +214,15 @@ UI API version: **0.29.0**.
 | `hud.need.<n>.label` | setting | text | The text key of a need (hunger, sleep, toilet...). |
 | `hud.need.<n>.active` | setting | yes/no | Whether the partner has that need now. |
 | `hud.need.<n>.urgency` | setting | number | Its rank among the active needs; 1 is the most urgent. |
+| `hud.gauge.<n>.label` | setting | text | The text key of a need meter's need (hunger, toilet, tiredness). |
+| `hud.gauge.<n>.need` | setting | number | The place in the hud.need list of the meter's need. |
+| `hud.gauge.<n>.value` | setting | number | How far the need has built up: 0 just met, max when it is due. |
+| `hud.gauge.<n>.max` | setting | number | The value at which the need is due. |
+| `hud.gauge.<n>.fill` | setting | number | The meter's bar in whole percent, from 0 to 100. |
+| `hud.danger.revision` | setting | number | Goes up each time a danger mark below changes. |
+| `hud.danger.<n>.visible` | setting | yes/no | Whether the wild monster in that map slot shows the danger mark. |
+| `hud.danger.<n>.x` | setting | number | Where the mark hangs, as a percentage of the window's width. |
+| `hud.danger.<n>.y` | setting | number | Where the mark hangs, as a percentage of the window's height. |
 | `hud.partner.area` | setting | number | 1 if the partner likes the area, 2 if it dislikes it, 0 if neither. |
 | `hud.partner.revision` | setting | number | Goes up each time the partner position below changes. |
 | `hud.partner.x` | setting | number | The partner's position in the window, as a percentage of its width. |
@@ -233,6 +251,8 @@ UI API version: **0.29.0**.
 | `minimap_size` | option | text | The minimap's size. |
 | `digital_time` | option | yes/no | The time in digits. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner, not only the first. |
+| `need_meters` | option | yes/no | The need meters on the field. |
+| `danger_alert` | option | yes/no | The mark over the wild monsters that would crush the partner. |
 | `open_menu` | command | — | Opens the pause menu (the HUD's menu button). |
 | `shop_job_rules` | command | — | Opens the shop job's rules panel (the ? button on its bar). |
 
@@ -275,6 +295,8 @@ UI API version: **0.29.0**.
 | `player.chart.detail.paths_ready` | setting | yes/no | The cells' from and to lists are published. |
 | `player.chart.raised` | setting | text | The cells raised so far, as a list of numbers. |
 | `player.chart.mega` | setting | text | The species of the Mega step, separated by commas. |
+| `player.chart.partner` | setting | number | The partner's species number, -1 for none. |
+| `player.chart.partner_name` | setting | text | The partner's species name. |
 | `player.chart.preview` | setting | yes/no | Opens the player page on the chart (previews). |
 | `player.city.species` | setting | text | The city's residents, as a list. |
 | `player.city.levels` | setting | text | The residents' levels, as a list. |
@@ -285,6 +307,7 @@ UI API version: **0.29.0**.
 | `player.city.prosperity` | setting | number | The city's prosperity. |
 | `evoreq.version` | setting | number | Goes up each time the evolution requirements below change. |
 | `evoreq.ready` | setting | yes/no | The evolution requirements are published. |
+| `evoreq.random` | setting | yes/no | The natural evolution draws among every qualifying target. |
 | `evoreq.hours` | setting | text | The hours of each evolution step. |
 | `evoreq.partner` | setting | text | How the partner stands regarding its evolutions. |
 | `evoreq.partner.<id>` | setting | text | How the partner meets the requirements of an evolution. |
@@ -330,21 +353,32 @@ UI API version: **0.29.0**.
 | `enemy_hp_bars` | option | yes/no | Enemies' HP bars. |
 | `gym_sessions` | option | number | Gym sessions in a row. |
 | `quick_battle_start` | option | yes/no | Quick battle start. |
-| `difficulty` | option | text | Difficulty: normal or easy. |
+| `difficulty` | option | text | Difficulty: normal, easy or hard. |
 | `shop_job_mode` | option | text | The canyon shop job: improved or original. |
+| `battle_system` | option | text | The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both. |
+| `battle_start_stance` | option | text | The stance a Folder battle starts the partner in: aggressive, hold, distance or guard. |
 | `coop_difficulty` | option | text | How co-op battles scale their enemies: off, standard or hard. |
 | `coop_open_to_join` | option | yes/no | Whether a co-op game this player hosts takes new players once under way. |
+| `coop_roam` | option | text | Where the players of a co-op room this player hosts may go: together or free. |
+| `roaming_rare_chance` | option | text | How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50. |
 | `skip_evolution` | option | yes/no | Skip the evolution scene. |
-| `choice_cancel_closes` | option | yes/no | Cancel closes a choice. |
-| `fair_sickness_chance` | option | yes/no | Fair chance of falling sick. |
-| `fair_evolution_average` | option | yes/no | Fair evolution average. |
-| `fair_move_forgetting` | option | yes/no | Fair move forgetting. |
-| `fair_card_stock` | option | yes/no | Fair card stock. |
+| `hold_to_cancel_evolution` | option | yes/no | Holding cancel stops an evolution the hours chose. |
+| `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life warning. |
+| `random_eligible_evolution` | option | yes/no | A natural evolution draws among every qualifying target. |
 | `choose_egg_after_lives_lost` | option | yes/no | Choose the egg when the lives are lost. |
 | `generous_talk` | option | yes/no | Generous talk. |
 | `extra_toilets` | option | yes/no | Extra toilets. |
+| `poop_cleanup` | option | yes/no | The bag and scoop, the bins and the carer score. |
 | `angemon_event_zone` | option | yes/no | Angemon's event zone. |
 | `whamon_in_water` | option | yes/no | Whamon in the water. |
+| `boosted_techniques` | option | yes/no | Boosted techniques. |
+| `auto_quality` | option | yes/no | Automatic quality: the game adjusts the graphics to the frame time. |
+| `graphics_preset` | option | text | Graphics preset: performance, balanced or quality (the default look); custom when the options match none. |
+| `graphics.mode` | setting | text | How the game draws: card, compatible (the Vulkan 1.2 path) or processor. |
+| `graphics.gpu` | setting | text | The graphics device's name. |
+| `graphics.auto_reason` | setting | text | Why the automatic quality chose the look: software, integrated, compatible or slow; empty when it does not choose. |
+| `render_scale` | option | text | Render scale: 100, 75 or 50 (percent). |
+| `frame_limit` | option | text | Frame limit: off, 60 or 30. |
 | `smooth_motion` | option | yes/no | Smooth motion. |
 | `hd_scenery` | option | yes/no | HD scenery. |
 | `scenery_quality` | option | text | Scenery quality: upscaled or smooth. |
@@ -366,13 +400,12 @@ UI API version: **0.29.0**.
 | `digital_time` | option | yes/no | The time in digits. |
 | `save_notice` | option | yes/no | The save notice. |
 | `need_bubble_stack` | option | yes/no | All the active needs over the partner. |
+| `need_meters` | option | yes/no | The need meters. |
+| `danger_alert` | option | yes/no | The danger alert. |
 | `shop_job_bar` | option | yes/no | The shop job bar. |
 | `name_spacing` | option | yes/no | Name spacing. |
-| `free_exploration` | option | yes/no | Free exploration. |
 | `shop_extras` | option | yes/no | Shop extras. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
-| `art_fixes` | option | yes/no | Art fixes. |
-| `dev_tools` | option | yes/no | Development tools. |
 | `entry` | argument | text | When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout. |
 
 ### `ui_notice`
@@ -380,6 +413,15 @@ UI API version: **0.29.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `ui_addon.problem` | setting | text | Why the chosen interface could not be used; empty if it could. |
+
+### `software_notice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `software_mode` | setting | yes/no | Whether the game draws without a graphics card (software mode); the notice shows once a run. |
+| `software_notice.kind` | setting | text | software (no graphics card) or compatible (the card in the Vulkan 1.2 mode). |
+| `software_notice.reason` | setting | text | Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown. |
+| `software_notice.<value>` | setting | text | The reason's values: gpu, adapter, dedicated, driver, minimum and api. |
 
 ### `field_item_notice`
 
@@ -421,6 +463,14 @@ UI API version: **0.29.0**.
 | `save_indicator.lift` | setting | number | How far the indicator has risen on appearing, from 0 to 1. |
 | `save_indicator.figure` | setting | yes/no | Whether the indicator shows the spinning figure. |
 
+### `evolution_notice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `evolution_notice.cancel` | setting | yes/no | Whether the prompt to hold cancel and stop the evolution shows. |
+| `evolution_notice.fill` | setting | number | How far the cancel hold has filled, from 0 to 1. |
+| `evolution_notice.life` | setting | yes/no | Whether the once-a-day warning that the partner has little life left shows. |
+
 ### `coop_hud`
 
 | Name | Kind | Value | What it is |
@@ -448,6 +498,13 @@ UI API version: **0.29.0**.
 | `coop_hud.notice.name_key` | setting | text | The text key that names the player the notice is about, if they have no name. |
 | `coop_hud.notice.number` | setting | number | The number that fills {number} in that text key. |
 | `coop_hud.notice.revision` | setting | number | Goes up with each notice and when it goes: the notice is drawn again. |
+| `coop_hud.notice.zone_key` | setting | text | The text key of the zone that {zone} in the notice stands for, or empty. |
+| `coop_hud.away.<n>.visible` | setting | yes/no | In free roam, whether row n (1 to 3) of the players on other maps shows. |
+| `coop_hud.away.<n>.name` | setting | text | That player's own name, or empty. |
+| `coop_hud.away.<n>.name_key` | setting | text | The text key that names that player when it has no name of its own. |
+| `coop_hud.away.<n>.number` | setting | number | The number that fills {number} in that name's text key. |
+| `coop_hud.away.<n>.zone_key` | setting | text | The text key of the name of the map that player stands on. |
+| `coop_hud.away.revision` | setting | number | Goes up each time the list of players on other maps changes. |
 
 ### `coop_battle`
 
@@ -477,6 +534,7 @@ UI API version: **0.29.0**.
 | `coop_battle.item.<n>.name_key` | setting | text | The text key of an item's name. |
 | `coop_battle.item.<n>.count` | setting | number | How many of an item this player has. |
 | `coop_battle.waiting` | setting | yes/no | Whether the end box is up and this player waits on the starter to close it. |
+| `coop_battle.outcome` | setting | text | How the battle ended, for the end box: victory, fled or defeat; empty before it ends. |
 | `coop_battle.starter.name` | setting | text | The name of the player who started the battle; empty when it has none. |
 | `coop_battle.starter.name_key` | setting | text | Without a name, the text key that names the starter (Host, Guest {number}). |
 | `coop_battle.starter.number` | setting | number | The number in the starter's name_key text. |
@@ -529,6 +587,27 @@ UI API version: **0.29.0**.
 | `coop_trade_confirm` | command | yes/no | Says ready (true) or takes it back (false). |
 | `coop_trade_cancel` | command | — | Calls the trade (or this player's ask) off. |
 
+### `coop_duel`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `coop_duel.shown` | setting | yes/no | Whether a friendly duel's box or the duel's banner shows. |
+| `coop_duel.phase` | setting | text | What shows: menu (the menu next to another player), asking (this player waits for the answer), invited (another player challenges this one) or watching (the host watches two guests duel). |
+| `coop_duel.other.name` | setting | text | The other player's own name; empty when named by a text key. |
+| `coop_duel.other.name_key` | setting | text | The text key that names the other player without a name of their own. |
+| `coop_duel.other.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.seconds` | setting | number | The seconds left to answer a challenge before it declines by itself. |
+| `coop_duel.first.name` | setting | text | While watching: the first duelist's own name; empty when named by a text key. |
+| `coop_duel.first.name_key` | setting | text | The text key that names the first duelist without a name of their own. |
+| `coop_duel.first.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.second.name` | setting | text | While watching: the second duelist's own name; empty when named by a text key. |
+| `coop_duel.second.name_key` | setting | text | The text key that names the second duelist without a name of their own. |
+| `coop_duel.second.number` | setting | number | The number that fills {number} in that text key. |
+| `coop_duel.revision` | setting | number | Goes up each time the values above change: the box is drawn again. |
+| `coop_duel_challenge` | command | — | Challenges the player of the menu to a duel. |
+| `coop_duel_answer` | command | yes/no | The answer to a challenge: true accepts. |
+| `coop_duel_cancel` | command | — | Closes the menu or calls this player's challenge off. |
+
 ### `money_box`
 
 | Name | Kind | Value | What it is |
@@ -579,13 +658,15 @@ UI API version: **0.29.0**.
 | `partner.lifetime_hours` | setting | number | Hours lived. |
 | `partner.evolution.hours` | setting | number | Hours since it last changed level. |
 | `partner.evolution.check_hours` | setting | number | Hours from which its level checks for an evolution; -1 if never. |
+| `partner.evolution.hours_left` | setting | number | Hours left until its level checks for an evolution, 0 once due; -1 if never. |
+| `partner.life_short` | setting | yes/no | Its life left is under a day or shorter than the evolution's wait. |
 | `partner.awake.<id>` | setting | number | Its wake-up and sleep hour and minute (status extras). |
 | `partner.favorite_food` | setting | text | The text key of its favorite food's name. |
 | `partner.profile.type` | setting | number | Its type. |
 | `partner.profile.active` | setting | number | Its activity pattern. |
 | `partner.profile.special.<n>` | setting | number | A special type; -1 if none. |
-| `partner.technique.<n>.<id>` | setting | number or text | An equipped move: empty, name, power, mp, range, effect. |
-| `partner.technique.choice.<n>.<id>` | setting | number or text | A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special. |
+| `partner.technique.<n>.<id>` | setting | number or text | An equipped move: empty, name, power, mp, range, effect, boosted. |
+| `partner.technique.choice.<n>.<id>` | setting | number or text | A move of the grid: name, available, equipped, known, power, mp, range, effect, slot, special, boosted. |
 | `partner.technique.can_finish` | setting | yes/no | Whether the move editing can finish (a damage move is left). |
 | `partner.technique.result` | setting | text | The text key of the last change's message; empty if there is none. |
 | `partner.care_result` | setting | text | The text key of the last praise or scolding's message. |
@@ -595,6 +676,7 @@ UI API version: **0.29.0**.
 | `bag.slot.<n>.<id>` | setting | number or text | A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite. |
 | `bag.result` | setting | text | The text key of the last bag action's message. |
 | `bag.result_item` | setting | text | The item of the last bag action. |
+| `bag.throw_pick` | setting | yes/no | Whether this bag is a co-op guest's battle bag, whose tab_previous and tab_next pick the partner its item flies to. |
 | `field.player_x` | setting | number | The player's position in the window as a percentage, from where the boxes grow. |
 | `field.player_y` | setting | number | The player's position in the window as a percentage, from where the boxes grow. |
 | `partner_menu.portrait` | report | yes/no | Whether the game draws the partner in 3D over the status page (an improvement). |
@@ -607,8 +689,8 @@ UI API version: **0.29.0**.
 | `partner_scold` | command | — | Scolds the partner (the care tab). |
 | `language` | option | text | The language, for the text the page lays out by hand. |
 | `status_extras` | option | yes/no | The extras of the status page. |
+| `evolution_timer_info` | option | yes/no | The hours left to the evolution check and the short-life mark. |
 | `favorite_food` | option | yes/no | The partner's favorite food. |
-| `art_fixes` | option | yes/no | Art fixes. |
 
 ### `skin_picker`
 
@@ -722,7 +804,9 @@ UI API version: **0.29.0**.
 | `field.fade` | event | table | The fade changed. Comes from `screen_fade`. |
 | `field.map_title` | event | table | The map name shown changed. Comes from `map_title_key`. |
 | `field.minimap` | event | table | Whether the minimap can be seen, or whether something covers it, changed. Comes from `hud.minimap_allowed hud.minimap_covered battle.active`. |
+| `field.dangers(): table` | query | table | The danger marks over the wild monsters that would crush the partner: slot, x and y (percentage); empty with the option off or the field stopped. |
 | `field.shop_job` | event | table | The shop job changed. Comes from `shop_job.revision`. |
+| `field.danger` | event | table | The danger marks changed. Comes from `hud.danger.revision`. |
 
 ### `partner`
 
@@ -730,12 +814,13 @@ UI API version: **0.29.0**.
 |---|---|---|---|
 | `partner.status(): table` | query | table | The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil). |
 | `partner.needs(): table` | query | table | The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it). |
+| `partner.gauges(): table` | query | table | The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. |
 | `partner.bubble(): table` | query | table | Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil). |
 | `partner.extras(): table?` | query | table | Care mistakes, battles and hours lived; nil if the player has the status extras off. |
 | `partner.praise(): boolean` | action | yes/no | Asks to praise it. |
 | `partner.scold(): boolean` | action | yes/no | Asks to scold it. |
 | `partner.toggle_technique(slot: integer): boolean, string?` | action | yes/no | Asks to equip or remove the move of that slot of the species. |
-| `partner.changed` | event | table | Something about the partner changed; name says which setting. Comes from `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label`. |
+| `partner.changed` | event | table | Something about the partner changed; name says which setting. Comes from `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label`. |
 | `partner.bubble_moved` | event | table | Its head moved in the window. Comes from `hud.partner.revision`. |
 
 ### `bag`
@@ -790,6 +875,9 @@ UI API version: **0.29.0**.
 | `battle.menu.<n>.available` | setting | yes/no | Whether the command can be given now. |
 | `battle.menu.<n>.current` | setting | yes/no | Whether it is the command the partner follows now. |
 | `battle.menu.<n>.mp_cost` | setting | number | The MP the move costs the partner now; 0 for the other commands. |
+| `battle.menu.<n>.problem` | setting | text | In a folder battle, the text key of why the move cannot be ordered now (not enough MP, finisher not ready...); empty when it can. |
+| `battle.menu.<n>.area` | setting | text | In a folder battle, a technique's area: around_self, around_target or global; empty when it reaches its target alone. |
+| `battle.menu.<n>.friendly_fire` | setting | yes/no | In a folder battle, whether the technique also hits the partner's own side. |
 | `battle.menu.motion` | setting | number | Goes up each time the strip or the partner's bars move, or the icon under the cursor blinks. |
 | `battle.menu.top` | setting | number | The strip's top edge, in lines from the screen's center. |
 | `battle.menu.bottom` | setting | number | The strip's bottom edge. |
@@ -805,6 +893,10 @@ UI API version: **0.29.0**.
 | `battle.fighter.<n>.max_mp` | setting | number | A fighter's maximum MP. |
 | `battle.fighter.<n>.fainted` | setting | yes/no | Whether it has fainted. |
 | `battle.fighter.<n>.hp_bar` | setting | yes/no | Whether its HP bar is shown now (an enemy's, for a while after taking damage). |
+| `battle.fighter.<n>.id` | setting | number | Its number in the battle, the one battle.hp_bars names an enemy by. |
+| `battle.fighter.<n>.tag` | setting | text | A foe's letter (A, B...) when another foe is of its species; empty otherwise. |
+| `battle.fighter.<n>.targeted` | setting | yes/no | In a Folder battle, whether the next orders aim at this foe. |
+| `battle.fighter.<n>.queued` | setting | yes/no | In a Folder battle, whether the active or a waiting order aims at this foe. |
 | `battle.ally.count` | setting | number | How many other players' partners fight beside the partner (co-op; 0 otherwise). |
 | `battle.ally.<n>.name` | setting | text | The text key of an ally's name. |
 | `battle.ally.<n>.status` | setting | text | The text key of an ally's status ailment, or empty. |
@@ -815,6 +907,8 @@ UI API version: **0.29.0**.
 | `battle.ally.<n>.fainted` | setting | yes/no | Whether an ally has fainted. |
 | `battle.ally.<n>.hp_bar` | setting | yes/no | Always on for an ally. |
 | `battle.ally.<n>.revive_seconds` | setting | number | The countdown to revive a fainted ally; -1 without one. |
+| `battle.ally.<n>.order` | setting | text | The text key of an ally's current order: its command, its Folder move or stance. |
+| `battle.ally.<n>.throw_target` | setting | yes/no | In a co-op guest's battle, whether its next thrown item flies to this ally (tab_previous and tab_next pick it while the bag is open). |
 | `battle.finisher.progress` | setting | number | How much the finisher gauge has charged. |
 | `battle.finisher.goal` | setting | number | How much it has to charge to be full. |
 | `battle.finisher.ready` | setting | yes/no | Whether the finisher is ready. |
@@ -825,6 +919,28 @@ UI API version: **0.29.0**.
 | `battle.match_seconds` | setting | number | The clock of a cup battle; -1 in the other battles. |
 | `battle.bag.available` | setting | yes/no | Whether the bag can be opened. |
 | `battle.bag.open` | setting | yes/no | Whether the bag is open over the battle. |
+| `battle.folder.active` | setting | yes/no | Whether the battle is a Folder battle: the strip gives orders and stances. |
+| `battle.folder.move` | setting | text | The text key of the active order's move, or empty. |
+| `battle.folder.phase` | setting | text | The active order's phase: processing, positioning, preparing, executing, recovering or empty. |
+| `battle.folder.phase_percent` | setting | number | How far a timed phase is, in percent. |
+| `battle.folder.queue.count` | setting | number | How many orders wait. |
+| `battle.folder.queue.<n>.move` | setting | text | The text key of a waiting order's move, the next first. |
+| `battle.folder.queue.<n>.target` | setting | text | The name key of the foe a waiting order aims at; empty when it aims at none. |
+| `battle.folder.queue.<n>.tag` | setting | text | The letter of the foe a waiting order aims at (battle.fighter.&lt;n&gt;.tag). |
+| `battle.folder.active_target` | setting | text | The name key of the foe the active order aims at; empty when it aims at none. |
+| `battle.folder.active_tag` | setting | text | The letter of the foe the active order aims at. |
+| `battle.folder.committed` | setting | yes/no | Whether the active order's technique has thrown what lands: a hit no longer stops it. |
+| `battle.folder.stance` | setting | text | The stance the partner moves by now: aggressive, hold, distance or guard (hold while the defense is broken). |
+| `battle.folder.broken_seconds` | setting | number | The seconds the broken defense lasts yet. |
+| `battle.folder.bar` | setting | number | The partner's defense bar: the damage taken lately. |
+| `battle.folder.bar_max` | setting | number | The defense bar's capacity; full, the defense breaks. |
+| `battle.folder.broken` | setting | yes/no | Whether the partner's defense is broken now. |
+| `battle.folder.target` | setting | text | The name key of the foe the next orders aim at; empty without one. |
+| `battle.folder.target_tag` | setting | text | The letter of the foe the next orders aim at. |
+| `battle.folder.notice` | setting | text | For a few seconds after an order ends other than done, the text key of how (cancelled, interrupted, invalid, replaced); empty otherwise. |
+| `battle.folder.notice_move` | setting | text | The move name key of the order the notice tells about. |
+| `battle.folder.notice_reason` | setting | text | The text key of why that order ended; empty when the ending says it all. |
+| `battle.folder.notice_by` | setting | text | A replaced order's notice: the move name key of the order that took its place. |
 | `battle.item_in_flight` | setting | yes/no | Whether a thrown item is on its way to the partner. |
 | `battle.end.outcome` | setting | text | The text key of the result in the end box. |
 | `battle.end.count` | setting | number | How many lines the end box has. |
@@ -857,6 +973,7 @@ UI API version: **0.29.0**.
 | `battle.hp_bars` | setting | text | The enemies' health bars: nine values each. |
 | `battle.markers` | setting | text | The 1P and COM markers of a cup battle between two of the same species: three values each. |
 | `battle.death_countdown` | setting | text | The countdown over the fainted partner: seven values, or empty. |
+| `battle.stun_signs` | setting | text | The stun signs over the fighters: four values each (left, top, width, height as percentages). |
 | `battle.shout.revision` | setting | number | Goes up each time the player's shout changes. |
 | `battle.shout.shown` | setting | yes/no | Whether the player's shout is shown. |
 | `battle.shout.text` | setting | text | The text key of the shout. |
@@ -867,28 +984,30 @@ UI API version: **0.29.0**.
 | `battle.shout.y` | setting | number | The shout's line. |
 | `battle.shout.hop` | setting | number | The shout's hop. |
 | `battle.shout.scale` | setting | number | The shout's size. |
-| `battle_command` | command | number | Gives the partner a command (its number, battle.menu.&lt;n&gt;.command). For an addon, only in the fight phase. |
+| `battle_command` | command | number | Gives the partner a command (its number, battle.menu.&lt;n&gt;.command). For an addon, only in the fight phase, or a stance in a Folder battle's opening. |
 | `battle_bag_open` | command | — | Opens the player's bag. For an addon, only in the fight phase. |
 | `battle_bag_close` | command | — | Closes the player's bag and returns to the battle. For an addon, only with the bag open. |
 | `battle_charge` | command | — | A press of the finisher's charge. For an addon, only in the fight phase. |
 | `battle_close` | command | — | Closes the battle's end box. For an addon, only in the end phase. |
 | `battle_end_count` | command | — | A step of the count of the bits at the battle's end. For an addon, only in the end phase. |
 | `battle_end_counted` | command | — | The count of the bits at the battle's end has finished. For an addon, only in the end phase. |
-| `battle.state(): table` | query | table | The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil) and cup (a cup battle). |
-| `battle.fighters(): table` | query | table | The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted and hp_bar. |
+| `battle.state(): table` | query | table | The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers). |
+| `battle.fighters(): table` | query | table | The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued. |
 | `battle.allies(): table` | query | table | The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil). |
-| `battle.commands(): table` | query | table | The command strip, the finisher first: command, label_key, icon, available, current and mp_cost. |
+| `battle.commands(): table` | query | table | The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or ""), area and friendly_fire (folder battle: the technique's area, "" for one target, and whether it hits allies). |
 | `battle.finisher(): table` | query | table | The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil). |
+| `battle.folder(): table` | query | table | The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil). |
 | `battle.strip(): table` | query | table | Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil). |
 | `battle.intro(): table` | query | table | The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key). |
 | `battle.numbers(): table` | query | table | The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon. |
 | `battle.hp_bars(): table` | query | table | The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp). |
 | `battle.markers(): table` | query | table | The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage). |
+| `battle.stun_signs(): table` | query | table | The stun signs over the fighters: left, top, width and height (percentage). |
 | `battle.death_countdown(): table?` | query | table | The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil. |
 | `battle.shout(): table?` | query | table | The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil. |
 | `battle.result(): table` | query | table | The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames. |
 | `battle.match(): table` | query | table | What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe. |
-| `battle.command(command: integer): boolean, string?` | action | yes/no | Asks the partner to follow a command of the strip (its command); only in the fight phase. |
+| `battle.command(command: integer): boolean, string?` | action | yes/no | Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening. |
 | `battle.charge(): boolean, string?` | action | yes/no | A press of the finisher's charge; only in the fight phase. |
 | `battle.open_bag(): boolean, string?` | action | yes/no | Asks to open the bag over the battle (the partner_menu screen); only in the fight phase. |
 | `battle.close_bag(): boolean, string?` | action | yes/no | Asks to close the bag and return to the battle. |
@@ -1071,6 +1190,7 @@ UI API version: **0.29.0**.
 | `online.current.in_progress` | setting | yes/no | Whether the room's game is under way (a guest that readies joins it). |
 | `online.current.open_to_join` | setting | yes/no | Whether the room's game, once under way, takes new players (guests coming back to their seat always get in). |
 | `online.current.coop_difficulty` | setting | text | The host's co-op difficulty: off, standard, hard, or empty until it is known. |
+| `online.current.coop_roam` | setting | text | The room's roam: together, free, or empty until it is known. |
 | `online.member.<n>.name` | setting | text | A member's name, or empty. |
 | `online.member.<n>.name_key` | setting | text | The text key of a member's name when it has none of its own. |
 | `online.member.<n>.icon` | setting | text | The member's profile icon id, or empty when it has not sent one. |
@@ -1098,6 +1218,7 @@ UI API version: **0.29.0**.
 | `coop_ready` | command | — | The co-op lobby's: the guest marks itself ready, or not when it was. |
 | `coop_start` | command | — | The co-op lobby's: the host starts the room's game. |
 | `online_open_to_join` | command | yes/no | The host says whether its game, once under way, takes new players (true, the default) or only guests coming back. |
+| `online_coop_roam` | command | text | The host sets the room's roam before its game starts: together or free. |
 | `online_leave` | command | — | Leaves the room (the host closes it). |
 | `online_dismiss` | command | — | Clears the notice, the quick match's answer and a room that closed. |
 | `online_sample` | command | yes/no | Switches to the sample rooms and back (only with the developer tools on). |
@@ -1106,7 +1227,7 @@ UI API version: **0.29.0**.
 | `online.icons(): table` | query | table | The icons a profile can pick: id and label_key. |
 | `online.list(): table` | query | table | The room list: state, error, error_key, total and the rooms matching the filter (id, code, name, message, host_name, state, mode, mode_key, players, capacity, ping, ping_level, full, in_progress, joinable). |
 | `online.modes(): table` | query | table | The game modes: id, label_key, description_key, short_key, available and selected. |
-| `online.room(): table?` | query | table | The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key and members (name, icon, host, ready, local). |
+| `online.room(): table?` | query | table | The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local). |
 | `online.error_key(code: string?): string` | query | text | The text key of an error code; unknown codes give online.error.unknown. |
 | `online.notice_key(code: string?): string` | query | text | The text key of a notice code. |
 | `online.open(): boolean` | action | yes/no | The rooms screens opened. |
@@ -1123,6 +1244,7 @@ UI API version: **0.29.0**.
 | `online.set_ready(ready: boolean): boolean, string?` | action | yes/no | The guest marks itself ready or not. |
 | `online.start(): boolean` | action | yes/no | The host starts the game. |
 | `online.set_open_to_join(open: boolean): boolean, string?` | action | yes/no | The host says whether its game, once under way, takes new players or only guests coming back. |
+| `online.set_coop_roam(roam: string): boolean, string?` | action | yes/no | The host sets the room's roam before its game starts: together or free. |
 | `online.leave(): boolean` | action | yes/no | Leaves the room. |
 | `online.set_name_draft(value: string): boolean, string?` | action | yes/no | Replaces the name being typed on the profile screen. |
 | `online.save_name(): boolean` | action | yes/no | Keeps the typed name as the profile's. |
@@ -1132,5 +1254,45 @@ UI API version: **0.29.0**.
 | `online.dismiss(): boolean` | action | yes/no | Clears the notice, the quick match's answer and a closed room. |
 | `online.set_sample(on: boolean): boolean, string?` | action | yes/no | Switches to the sample rooms and back. |
 | `online.changed` | event | table | The list, the room or the screens' state changed. Comes from `online.revision`. |
+
+### `carer`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `poop_care.revision` | setting | number | Goes up each time the score, the bag or the achievements change. |
+| `poop_care.on` | setting | yes/no | Whether the poop cleanup is on (the poop_cleanup option). |
+| `poop_care.kit` | setting | yes/no | Whether the player has the bag and scoop. |
+| `poop_care.prompt` | setting | text | What the action key does here: scoop next to a pile, throw next to a bin, or empty. |
+| `poop_care.bag` | setting | number | How many piles the bag holds now. |
+| `poop_care.capacity` | setting | number | How many piles the bag holds at most. |
+| `poop_care.score` | setting | number | The carer score, never below 0. |
+| `poop_care.level` | setting | text | The text key of the carer level. |
+| `poop_care.level_index` | setting | number | The carer level, from 0 (novice) to 4 (master carer). |
+| `poop_care.level_from` | setting | number | The score the current level starts at. |
+| `poop_care.level_next` | setting | number | The score the next level starts at, or -1 at the top level. |
+| `poop_care.progress` | setting | number | How far the score is toward the next level, from 0 to 100. |
+| `poop_care.title` | setting | yes/no | Whether the player holds the master title. |
+| `poop_care.popup` | setting | number | The last points won (positive) or lost (negative). |
+| `poop_care.popup_revision` | setting | number | Goes up each time points are won or lost. |
+| `poop_care.achievement.count` | setting | number | How many achievements there are. |
+| `poop_care.achievement.<n>.id` | setting | text | The achievement's id. |
+| `poop_care.achievement.<n>.held` | setting | yes/no | Whether the achievement is unlocked. |
+| `poop_care.achievement.<n>.partner` | setting | yes/no | Whether it is the partner's own, of its current life. |
+| `poop_care.legacy.count` | setting | number | How many achievements earlier partners kept. |
+| `poop_care.legacy.<n>.species` | setting | text | The text key of the earlier partner's species. |
+| `poop_care.legacy.<n>.life` | setting | number | Which life it was, from 1. |
+| `poop_care.legacy.<n>.id` | setting | text | The achievement's id. |
+| `poop_care.toast.shown` | setting | yes/no | Whether a notice is shown now. |
+| `poop_care.toast.key` | setting | text | The notice's text key. |
+| `poop_care.toast.name` | setting | text | The text key the notice's {name} stands for, or empty. |
+| `poop_care.toast.thing` | setting | text | The text key the notice's {thing} stands for, or empty. |
+| `poop_care.toast.number` | setting | number | The notice's {number}. |
+| `poop_care.toast.revision` | setting | number | Goes up each time a new notice is shown. |
+| `carer.state(): table?` | query | table | The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision. |
+| `carer.notice(): table?` | query | table | The notice shown now, or nil: key, name_key, thing_key and number. |
+| `carer.achievements(): table` | query | table | The achievements in order: id, name_key, description_key, held and partner. |
+| `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
+| `carer.changed` | event | table | The score, the bag or the achievements changed. Comes from `poop_care.revision`. |
+| `carer.notice` | event | table | A new notice is shown. Comes from `poop_care.toast.revision`. |
 
 <!-- /ui-api:generated -->

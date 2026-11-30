@@ -28,7 +28,6 @@ Species readForm(YamlReader& reader, const YamlNode& node, const EvolutionTables
 
 void recordEvolution(EvolutionState& state, const EvolutionResult& result) {
   state.raised.insert(result.target);
-  state.evolutionItemUsed = state.evolutionItemUsed || result.evolutionItemUsed;
 }
 
 core::Result<YamlNode> toYaml(const EvolutionState& state, const EvolutionTables& tables) {

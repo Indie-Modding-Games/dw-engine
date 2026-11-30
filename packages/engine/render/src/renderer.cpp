@@ -1,6 +1,7 @@
 #include <dwe/core/log.hpp>
 #include <dwe/render/camera.hpp>
 #include <dwe/render/renderer.hpp>
+#include <dwe/render/scene_grade.hpp>
 #include <dwe/render/screen_target.hpp>
 #include <dwe/render/upload_budget.hpp>
 #include <dwe/rhi/command_list.hpp>
@@ -82,6 +83,19 @@ Renderer::Renderer(rhi::Device& device, std::unique_ptr<rhi::BindlessTable> bind
 // The images go to Device::destroyLater, like the table and its set: nothing here waits for the
 // GPU.
 Renderer::~Renderer() = default;
+
+Drawer* Renderer::stretchDrawer() {
+  if (!stretch_ && !stretchFailed_) {
+    auto made = SceneGrade::create(*this);
+    if (!made) {
+      core::logError("renderer: no render scale without a post pass ({})", made.error().message);
+      stretchFailed_ = true;
+      return nullptr;
+    }
+    stretch_ = std::move(*made);
+  }
+  return stretch_.get();
+}
 
 const rhi::Image* Renderer::depthTarget(rhi::Extent extent) {
   if (depth_ && depth_->extent() == extent) {
@@ -185,18 +199,27 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   const rhi::Extent gameExtent = frame.region ? rhi::Extent{.width = std::min(frame.region->width, extent.width),
                                                            .height = std::min(frame.region->height, extent.height)}
                                               : extent;
+  const rhi::Extent sceneExtent = sceneTargetExtent(gameExtent, frame.sceneScale);
+  Drawer* post = frame.post;
+  if (post == nullptr && sceneExtent != gameExtent) {
+    post = stretchDrawer();
+  }
+  // The size of the target the scene draws in: its own when a post pass stretches it back, else the window's.
+  const rhi::Extent drawnExtent = post != nullptr ? sceneExtent : extent;
+  PrepareContext scenePrepare{upload_, post != nullptr ? sceneExtent : gameExtent};
+  for (Drawer* drawer : frame.scene) {
+    drawer->prepare(scenePrepare);
+  }
   PrepareContext prepare{upload_, gameExtent};
-  for (const std::span<Drawer* const> drawers : {frame.scene, frame.ui}) {
-    for (Drawer* drawer : drawers) {
-      drawer->prepare(prepare);
-    }
+  for (Drawer* drawer : frame.ui) {
+    drawer->prepare(prepare);
   }
   PrepareContext screenPrepare{upload_, extent};
   for (Drawer* drawer : frame.screen) {
     drawer->prepare(screenPrepare);
   }
-  if (frame.post != nullptr) {
-    frame.post->prepare(prepare);
+  if (post != nullptr) {
+    post->prepare(prepare);
   }
   for (const TextureScene& scene : frame.textureScenes) {
     const auto target = std::ranges::find(sceneTargets_, scene.target, &SceneTarget::color);
@@ -219,16 +242,19 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
 
   // Multisampled, the scene draws into targets of its own, averaged into the frame (or the post
   // pass's texture) at the end of its pass.
-  const bool multisampled = multisampling_ && multisampledTargets(extent);
-  const rhi::Image* depth = multisampled ? &*msaaDepth_ : depthTarget(extent);
+  const bool multisampled = multisampling_ && multisampledTargets(drawnExtent);
+  const rhi::Image* depth = multisampled ? &*msaaDepth_ : depthTarget(drawnExtent);
   const rhi::Viewport viewport = fullViewport(gameExtent);
   const rhi::Rect scissor{.x = 0, .y = 0, .width = gameExtent.width, .height = gameExtent.height};
+  const rhi::Viewport sceneViewport = fullViewport(drawnExtent);
+  const rhi::Rect sceneScissor{
+      .x = 0, .y = 0, .width = drawnExtent.width, .height = drawnExtent.height};
   const rhi::Viewport screenViewport = fullViewport(extent);
   const rhi::Rect screenScissor{.x = 0, .y = 0, .width = extent.width, .height = extent.height};
 
   // With a post drawer the scene goes into a texture, which the post pass draws into the window.
   const rhi::Image* sceneColor =
-      frame.post != nullptr && depth != nullptr ? sceneColorTarget(extent) : nullptr;
+      post != nullptr && depth != nullptr ? sceneColorTarget(drawnExtent) : nullptr;
   if (depth != nullptr) {
     commands.prepareDepthTarget(*depth);
   }
@@ -240,7 +266,7 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
     commands.prepareColorTarget(*msaaColor_);
   }
   commands.beginRendering(
-      {.extent = extent,
+      {.extent = sceneColor != nullptr ? drawnExtent : extent,
        .color = {.view = multisampled ? msaaColor_->view() : frameView,
                  .clear = frame.clearColor,
                  .resolve = multisampled ? frameView : VK_NULL_HANDLE},
@@ -249,10 +275,11 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
   // Without a depth target the scene's pipelines cannot draw; the frame still clears and shows the
   // UI.
   if (depth != nullptr) {
-    DrawContext context{commands, upload_, Pass::Scene, gameExtent};
+    const bool scaled = sceneColor != nullptr;
+    DrawContext context{commands, upload_, Pass::Scene, scaled ? drawnExtent : gameExtent};
     for (Drawer* drawer : frame.scene) {
-      commands.setViewport(viewport);
-      commands.setScissor(scissor);
+      commands.setViewport(scaled ? sceneViewport : viewport);
+      commands.setScissor(scaled ? sceneScissor : scissor);
       drawer->draw(context);
     }
   }
@@ -262,10 +289,10 @@ bool Renderer::renderFrame(const FrameDesc& frame) {
     commands.finishSampledTarget(*sceneColor);
     commands.beginRendering(
         {.extent = extent, .color = {.view = begun->view, .clear = frame.clearColor}, .depth = {}});
-    DrawContext context{commands, upload_, Pass::Post, gameExtent, *sceneColor_};
+    DrawContext context{commands, upload_, Pass::Post, gameExtent, *sceneColor_, drawnExtent};
     commands.setViewport(viewport);
     commands.setScissor(scissor);
-    frame.post->draw(context);
+    post->draw(context);
     commands.endRendering();
   }
 
@@ -333,7 +360,7 @@ core::Result<TextureId> Renderer::queueTexture(rhi::Extent extent,
   // A texture made while a frame is being recorded would be drawn by it before its initialization (which the next
   // frame's applyPendingWrites records): an image that was never initialized, sampled, is undefined behavior and a
   // lost device on drivers with compressed images (Mali's AFBC, AMD's DCC). It is made at once instead.
-  if (recording_ || true /* TEMP experiment: every texture synchronous */) {
+  if (recording_) {
     return createTexture(extent, pixels, mipmapped);
   }
   const rhi::Rect whole{.x = 0, .y = 0, .width = extent.width, .height = extent.height};

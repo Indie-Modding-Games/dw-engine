@@ -148,6 +148,9 @@ TEST_CASE("the user's disc, extracted: each character model fights with its part
   REQUIRE(enemy != nullptr);
 
   for (const auto& [id, recipe] : book->species) {
+    if (recipe.keepAll) {
+      continue;
+    }
     CAPTURE(id);
     const assets::DigimonRow* row = species->find(id);
     const assets::DigimonRow* donorRow = species->find(recipe.donor);

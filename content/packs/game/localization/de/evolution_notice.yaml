@@ -1,0 +1,4 @@
+# The evolution notices (ui/evolution_notice): the prompt to hold cancel while an evolution can still be
+# stopped, and the once-a-day warning that the partner's life runs out soon.
+cancel: "Halten, um die Evolution zu stoppen"
+life_short: "Deinem Partner bleibt nur noch wenig Lebenszeit."

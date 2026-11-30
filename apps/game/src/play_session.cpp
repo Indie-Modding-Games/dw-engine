@@ -6,10 +6,13 @@
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/game/inventory/inventory.hpp>
+#include <dwe/game/randomizer/map_enemies.hpp>
 #include <dwe/ruleset/ruleset.hpp>
 #include <dwe/ruleset/species_extra.hpp>
 #include <dwe/scene/components.hpp>
+#include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
+#include <dwe/screens/partner_status_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
@@ -53,6 +56,7 @@
 #include "bulk_amount.hpp"
 #include "common.hpp"
 #include "condition_point.hpp"
+#include "coop_battle_view.hpp"
 #include "evolving_bubble.hpp"
 #include "gym_box_close.hpp"
 #include "hd_scenery_setting.hpp"
@@ -75,28 +79,23 @@ namespace {
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
 
-// Where the original's need bubble hangs over the partner, in world units: it starts 20 below the
-// top of its species' height (bubble.c: addConditionBubble: baseHeight = -height + 20) and rises 65
-// over its first 10 frames, where it settles (bubble.c: tickConditionBubble: activeHeight =
-// baseHeight - 65). Its bob of 12 up and down around that point is the skin's animation and is not
-// published. Across the ground it hangs where the partner's condition effects do
-// (renderConditionBubble: translateConditionFXToEntity's x and z), over its feet without that
-// point.
-constexpr float BubbleDrop = 20.0F;
-constexpr float BubbleRise = 65.0F;
+// The danger alert's mark hangs this far over the top of the wild one's species height.
+constexpr float DangerMarkLift = 30.0F;
 
 // Where the partner's need bubble settles in the window; nothing off the map's camera.
 std::optional<screens::WindowFraction> partnerBubbleOf(const FieldScene& scene,
                                                        const assets::DigimonTable* species,
-                                                       std::string_view partnerSpecies) {
+                                                       std::string_view partnerSpecies,
+                                                       float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
-  const float height = row != nullptr ? static_cast<float>(row->height) - BubbleDrop : 0.0F;
   glm::vec3 bubble = scene.field().partner().position;
+  // renderConditionBubble: translateConditionFXToEntity's x and z.
   if (const std::optional<glm::vec3> condition = scene.partnerConditionPoint()) {
     bubble.x = condition->x;
     bubble.z = condition->z;
   }
-  bubble.y += height + BubbleRise;
+  bubble.y += row != nullptr ? partnerBubbleLift(static_cast<float>(row->height), fieldScale)
+                             : PartnerBubbleRise;
   const std::optional<glm::vec2> fraction = scene.worldToWindowFraction(bubble);
   if (!fraction) {
     return std::nullopt;
@@ -419,16 +418,23 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   if (savedPlace) {
     (*scene)->field().yieldPlayerToNpcsOnLoad();
   }
+  (*scene)->shareClock(start.coop());
   const bool cleared = start.load.has_value() && session.gameCleared();
   auto play = std::make_unique<PlaySession>(Key{}, context, std::move(*game), std::move(*scene));
   play->coopGame_ = start.coop();
   play->coopGuest_ = start.coopGuest();
+  play->publishBattleSystem();
   // Co-op (docs/architecture/coop-training.md): one clock for the world, the host's.
   session.shareClock(start.coopGuest() ? session::ClockShare::Guest
                      : start.coop()    ? session::ClockShare::Host
                                        : session::ClockShare::Own);
   // Co-op (#357): a guest's chest or ground take waits for the host's word.
   play->fieldItemsScreen_.setCoop(start.coop(), start.coopGuest());
+  play->fieldPoop_.setCoopGuest(start.coopGuest());
+  if (play->fieldCare_ != nullptr) {
+    play->game_.systems.poopCare->setCoop(start.coop());
+    play->fieldCare_->setCoopGuest(start.coopGuest() ? &play->fieldPoop_.pileShare() : nullptr);
+  }
   if (cleared) {
     // main.c: main, MAIN_STATE 2: a game saved after the ending plays ED2 before its field.
     core::logDebug("[port:save] main (main.c:3474): a finished game, its movie first");
@@ -589,6 +595,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       [this] { return scene_ != nullptr && scene_->daytimeFadeRunning(); });
   game_.systems.story->attachNpcs(&scene_->npcs());
   storyLink_ = std::make_unique<StoryFieldLink>(*game_.systems.story, *scene_);
+  storyLink_->setCoopMapGate(coopMapGate_);
   if (game_.systems.scenes != nullptr) {
     storyLink_->followScreens(&game_.systems.scenes->screens());
   }
@@ -630,6 +637,16 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     game_.systems.cards->setDigimon(species_ ? &*species_ : nullptr);
   }
   storyScenes_.attachSaveMachine(&saveMachine_);
+  if (game_.systems.poopCare != nullptr && game_.systems.poop != nullptr) {
+    fieldCare_ = std::make_unique<FieldCare>(session, *game_.systems.poopCare, *game_.systems.poop,
+                                             *context.ui, session.sound());
+    fieldCare_->loadBins(*context.files);
+    fieldCare_->setNames(species_ ? &*species_ : nullptr, &game_.systems.inventory->items());
+    if (const auto& rules = game_.systems.fieldItems->rules(); rules) {
+      fieldCare_->setPickup(rules->pickupPlayerClip, rules->pickupSound);
+    }
+    fieldPoop_.setCare(game_.systems.poopCare);
+  }
   if (auto newGameScene = loadNewGameSceneRules(*context.files, session.rules().current().id())) {
     namingBox_ = std::make_unique<NamingBox>(*context.ui, std::move(newGameScene->naming),
                                              newGameScene->sounds);
@@ -642,6 +659,10 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     const auto* row = species_ ? species_->find(species) : nullptr;
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   });
+  scene_->attachDrawnSpecies([this](std::string_view species) {
+    return game_.systems.evolution != nullptr ? game_.systems.evolution->drawnSpecies(species)
+                                              : std::string{species};
+  });
   const ruleset::SpeciesExtra extra = speciesExtraOf(session);
   scene_->attachSpeciesClips([extra](std::string_view species) {
     const ruleset::SpeciesPatch* patch = extra.find(species);
@@ -652,6 +673,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     const ruleset::SpeciesPatch* patch = extra.find(species);
     return patch != nullptr ? patch->fieldScale.value_or(1.0F) : 1.0F;
   });
+  if (species_) {
+    scene_->attachMapNpcs(
+        [this, &session, pools = game::randomizer::stagePools(*species_, session.roster())](
+            std::string_view map, std::span<assets::MapNpc> npcs) {
+          game::randomizer::randomizeMapEnemies(session.randomizer(), map, npcs, *species_, pools);
+        });
+  }
   scene_->attachSound(session.sound(), [this](std::string_view species) {
     const auto* row = species_ ? species_->find(species) : nullptr;
     return row != nullptr
@@ -722,7 +750,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
     scene_->setWeatherSeed(game_.systems.weather->seed());
   }
   scene_->forceWeather(context.options->weather);
-  const bool weather = context.userSettings->weather.value_or(true);
+  const bool weather = context.userSettings->weather.value_or(context.userSettings->weatherDefault);
   scene_->setWeatherEnabled(weather);
   context_.ui->setSetting(WeatherSetting, weather);
   // The seasons, on unless turned off, and a season --season forces.
@@ -737,7 +765,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   minimapEnemiesShown_ = context.userSettings->minimapEnemies.value_or(true);
   context_.ui->setSetting(MinimapEnemiesSetting, minimapEnemiesShown_);
   if (context.files != nullptr) {
-    minimapEnemies_.emplace(*context.files);
+    StoryFightMarks storyFights;
+    if (game_.systems.scenes != nullptr) {
+      const game::story::StoryBattleRules& battle = game_.systems.scenes->rules().battle;
+      storyFights = {.fixedFightTrigger = battle.fixedFightTrigger,
+                     .predefinedVariable = battle.predefinedVariable};
+    }
+    minimapEnemies_.emplace(*context.files, storyFights);
     // The shops' and services' lines, read as the game loads rather than on the first visit's
     // frame (#221); they keep what this read (map_head_lines.cpp).
     static_cast<void>(session::readMapHeadLineTables(*context.files));
@@ -755,6 +789,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   // The save indicator's document goes up before the HUD's, which takes the focus.
   saveIndicator_.emplace(*context_.ui, game_.session->savesWritten(),
                          context.userSettings->saveNotice.value_or(true));
+  evolutionNotice_.emplace(*context_.ui);
   // The autosave, on unless turned off.
   const bool autosave = context.userSettings->autosave.value_or(true);
   game_.session->setAutosaveEnabled(autosave);
@@ -770,6 +805,9 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
 }
 
 PlaySession::~PlaySession() {
+  context_.ui->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
+  context_.ui->setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting},
+                          true);
   // The frames in flight may still draw the field's textures.
   context_.device->waitIdle();
   context_.debugUi->detachTuning();
@@ -831,8 +869,12 @@ bool PlaySession::holdsMenu() const {
 void PlaySession::pressStory(const PlayerCommands& commands,
                              const input::InputState& pointerInput) {
   const StoryButtons& story = commands.story;
-  // Skip the evolution (an engine improvement): confirm or cancel ends its scene.
-  if (skipEvolution_ && evolutionScene_.active() && (story.confirmPressed || story.cancelPressed)) {
+  evolutionScene_.holdCancel(story.cancelDown);
+  // Skip the evolution (an engine improvement): confirm or cancel ends its scene; a scene the hold
+  // can still stop keeps cancel for it.
+  const bool skipPressed =
+      story.confirmPressed || (story.cancelPressed && !evolutionScene_.stoppable());
+  if (skipEvolution_ && evolutionScene_.active() && skipPressed) {
     evolutionScene_.skip();
     return;
   }
@@ -842,7 +884,7 @@ void PlaySession::pressStory(const PlayerCommands& commands,
   if (storyScenes_.pressNaming(pointerInput)) {
     return;
   }
-  if (storyTextbox_) {
+  if (storyTextbox_ && !coopBattleHold_) {
     storyTextbox_->press(story, pointerInput);
   }
 }
@@ -955,7 +997,14 @@ void PlaySession::tick(const PlayerCommands& commands, std::span<const GuestFiel
   // Only this tick's: co-op takes them right after it (takeCoopWorld).
   coopMapEdits_.clear();
   tickSystems(commands.field, commands.fishing, guests);
+  if (worldShared_ && (battleScreen_.active() || coopBattleHold_)) {
+    putAwayFieldMenus();
+  }
+  if (game_.session->takeWorldJump()) {
+    scene_->matchClock();
+  }
   tickWater();
+  deathScript_ = deathHoldsWakeMap(deathScript_, deathScene_.active(), storyBusy());
   // A tick that did not leave the player walking freely (a talk, a battle, a gym course, a screen)
   // drops the click's target, so the player does not walk on to it once he is let go.
   if (!walksByPointer()) {
@@ -988,7 +1037,6 @@ void PlaySession::tickWater() {
 
 void PlaySession::tickSystems(const game::field::FieldInput& intent, const FishingButtons& fishing,
                               std::span<const GuestFieldIntent> guests) {
-  const ui::Ui& ui = *context_.ui;
   // Every tick starts with the characters where they stand: the screens below that run instead of
   // the field (a battle, the evolution, a sleep, the fishing, a menu) move them themselves or not
   // at all, and none is drawn sliding from where an older tick left it.
@@ -1017,34 +1065,47 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
   if (closesGymBoxBesideScene(gymScreen_.active(), holds)) {
     gymScreen_.tick(TickSeconds, {});
   }
-  if (sleepScreen_.active() || shopScreen_.active() || devMenu_.isOpen() ||
-      itemKeeperScreen_.active() || discardScreen_.active() || jukeboxScreen_.active() ||
-      tradeScreen_.active() || birdScreen_.active() || cardShopScreen_.active() ||
-      meritShopScreen_.active() || scheduleScreen_.active() || bracketScreen_.playing() ||
-      storyScenes_.tournamentIntro() || worldMapScreen_.isOpen()) {
+  if (sleepScreen_.active() || bracketScreen_.playing() || storyScenes_.tournamentIntro()) {
+    return;
+  }
+  // On the co-op host the world's clock runs on meanwhile (GameSession::tickHeldPlayer).
+  session::GameSession& session = *game_.session;
+  if (shopScreen_.active() || devMenu_.isOpen() || itemKeeperScreen_.active() ||
+      discardScreen_.active() || jukeboxScreen_.active() || tradeScreen_.active() ||
+      birdScreen_.active() || cardShopScreen_.active() || meritShopScreen_.active() ||
+      scheduleScreen_.active() || worldMapScreen_.isOpen()) {
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   if (fieldPoop_.active()) {
     guardFactsChanged_ = fieldPoop_.tick(static_cast<float>(TickSeconds)) || guardFactsChanged_;
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   if (fieldToilet_.active()) {
     guardFactsChanged_ = fieldToilet_.tick(static_cast<float>(TickSeconds)) || guardFactsChanged_;
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   if (feedScene_.active()) {
     guardFactsChanged_ = feedScene_.tick(static_cast<float>(TickSeconds)) || guardFactsChanged_;
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   if (praiseScold_.active()) {
     guardFactsChanged_ =
         praiseScold_.tick(*scene_, static_cast<float>(TickSeconds), *game_.systems.fieldItems) ||
         guardFactsChanged_;
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   // partner.c: partnerTickEvolving stops the game time and holds the player for the scene.
+  if (game_.systems.evolution != nullptr) {
+    game_.systems.evolution->setHoldNaturalEvolutions(holdToCancelEvolution_ && !coopGame_);
+  }
   evolutionScene_.tick(TickSeconds);
   if (evolutionScene_.active()) {
+    session.tickHeldPlayer(TickSeconds);
     return;
   }
   // murd.c and dooa.c: a lost life's or a death's scene holds the field once a battle is over; one
@@ -1064,18 +1125,21 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     return;
   }
   scene_->holdCamera(battleScreen_.active());
+  const LocalScreens open = localScreens();
   if (battleScreen_.active()) {
     // fade.c: a fade in the battle started under runs on with the drawing.
     scene_->field().tickFadeIn(static_cast<float>(TickSeconds));
-    if (!ui.isVisible(MenuDocument)) {
+    if (!localScreensHoldWorld({.gameMenu = open.gameMenu}, worldShared_)) {
       battleScreen_.tick(TickSeconds);
     }
-  } else if ((panelPlay_ || (!ui.isVisible(MenuDocument) && !ui.isVisible(PartnerMenuDocument))) &&
-             !ui.isVisible(MainMenuDocument)) {
-    // (panelPlay_: the DS format's panel holds the game's menus beside a field that runs on, the stick walking.)
+  } else if (!localScreensHoldWorld({.gameMenu = open.gameMenu,
+                                     .mainMenu = open.mainMenu,
+                                     .partnerMenu = open.partnerMenu},
+                                    worldShared_)) {
     // The fishing runs instead of the field and the game time (clock.c: tickGameClock).
     if (fishingScreen_.active()) {
       fishingScreen_.tick(*scene_, fishing, TickSeconds);
+      session.tickHeldPlayer(TickSeconds);
       return;
     }
     // kar.c: the stones game runs instead of the field while the story waits on it. It starts on
@@ -1083,6 +1147,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     if (curlingScreen_.active()) {
       scene_->field().tickFadeIn(static_cast<float>(TickSeconds));
       curlingScreen_.tick(*scene_, TickSeconds);
+      session.tickHeldPlayer(TickSeconds);
       return;
     }
     // tamer.c: checkMapInteraction talks and confirms on a cell only while no script runs
@@ -1098,7 +1163,13 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     // while the field runs on (Field::holdForItem).
     const game::field::Field& field = scene_->field();
     if (!field.mapChangePending() && field.fadeLevel() == 0.0F &&
-        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds)) {
+        fieldItemsScreen_.tick(*scene_, fieldIntent.confirm, TickSeconds, !field.heldByScript())) {
+      fieldIntent.confirm = false;
+    }
+    if (fieldCare_ != nullptr && !field.mapChangePending() && field.fadeLevel() == 0.0F &&
+        fieldCare_->tick(*scene_, fieldIntent.confirm, TickSeconds,
+                         !field.heldByScript() && !fieldItemsScreen_.active() &&
+                             !fieldPoop_.active() && !game_.systems.story->scriptRunning())) {
       fieldIntent.confirm = false;
     }
     // tamer.c: tamerTickWalkingState checks the medals and opens a due award notice while the
@@ -1108,7 +1179,8 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
         !fieldItemsScreen_.active()) {
       awardScreen_.tick();
     }
-    if (awardScreen_.active()) {
+    if (awardScreen_.holdsField(scene_->movingCoopSelf())) {
+      session.tickHeldPlayer(TickSeconds);
       return;
     }
     // A gym course takes the player's control; its buttons are the course's.
@@ -1119,9 +1191,9 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
     // Without a course it only closes the last one's stats box.
     gymScreen_.tick(TickSeconds, intent);
     scene_->tick(fieldIntent, guests, static_cast<float>(TickSeconds));
-    game_.systems.story->runNpcContacts(scene_->field().npcContacts());
+    game_.systems.story->runNpcContacts(scene_->field().npcContacts(), npcsLeftBe_);
     storyLink_->afterFieldTick();
-    game_.session->tick(TickSeconds);
+    session.tick(TickSeconds);
     std::vector<game::coop::WorldEdit> mapEdits =
         applyStoryMapEdits(*scene_, game_.systems.storyOrders);
     if (coopGame_) {
@@ -1137,7 +1209,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
       }
       fieldNumbers_->add(damage, feet);
     }
-    fieldNumbers_->tick(TickSeconds);
+    fieldNumbers_->tick(TickSeconds, scene_->field().smoothMotion());
     scene_->finishTick();
     // map.c: changeMap clears the last load's dropped items and chests as a map loads, the same
     // map's too (a script's warp back onto it), before its head script spawns this load's: none of
@@ -1150,6 +1222,17 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
       showLockNotice(*notice);
     }
   }
+}
+
+void PlaySession::setCoopMapGate(std::function<bool(std::string_view to)> gate) {
+  coopMapGate_ = std::move(gate);
+  if (storyLink_) {
+    storyLink_->setCoopMapGate(coopMapGate_);
+  }
+}
+
+bool PlaySession::coopGroupMap(std::string_view mapId) const {
+  return game_.systems.story != nullptr && game_.systems.story->coopGroupMap(mapId);
 }
 
 void PlaySession::showLockNotice(const std::string& textKey) {
@@ -1217,30 +1300,36 @@ struct PlayOption {
 constexpr std::array PlayOptions{
     PlayOption{.setting = QuickBattleStartSetting, .saved = &UserSettings::quickBattleStart},
     PlayOption{.setting = SkipEvolutionSetting, .saved = &UserSettings::skipEvolution},
-    PlayOption{.setting = ChoiceCancelClosesSetting, .saved = &UserSettings::choiceCancelCloses},
-    PlayOption{.setting = FairSicknessChanceSetting, .saved = &UserSettings::fairSicknessChance},
-    PlayOption{.setting = FairEvolutionAverageSetting,
-               .saved = &UserSettings::fairEvolutionAverage},
-    PlayOption{.setting = FairMoveForgettingSetting, .saved = &UserSettings::fairMoveForgetting},
-    PlayOption{.setting = FairCardStockSetting, .saved = &UserSettings::fairCardStock},
+    PlayOption{.setting = HoldToCancelEvolutionSetting,
+               .saved = &UserSettings::holdToCancelEvolution,
+               .fallback = true},
+    PlayOption{.setting = EvolutionTimerInfoSetting,
+               .saved = &UserSettings::evolutionTimerInfo,
+               .fallback = true},
     PlayOption{.setting = ChooseEggAfterLivesLostSetting,
                .saved = &UserSettings::chooseEggAfterLivesLost},
+    PlayOption{.setting = RandomEligibleEvolutionSetting,
+               .saved = &UserSettings::randomEligibleEvolution},
     PlayOption{.setting = GenerousTalkSetting, .saved = &UserSettings::generousTalk},
     PlayOption{.setting = ExtraToiletsSetting, .saved = &UserSettings::extraToilets},
+    PlayOption{
+        .setting = PoopCleanupSetting, .saved = &UserSettings::poopCleanup, .fallback = true},
     PlayOption{.setting = AngemonEventZoneSetting,
                .saved = &UserSettings::angemonEventZone,
                .fallback = true},
     PlayOption{
-        .setting = WhamonInWaterSetting, .saved = &UserSettings::whamonInWater, .fallback = true}};
+        .setting = WhamonInWaterSetting, .saved = &UserSettings::whamonInWater, .fallback = true},
+    PlayOption{.setting = BoostedTechniquesSetting,
+               .saved = &UserSettings::boostedTechniques,
+               .fallback = true}};
 
 RuleChoices ruleChoicesOf(const UserSettings& settings) {
   const std::string difficulty = settings.difficulty.value_or(std::string{DifficultyNormal});
-  return {.difficulty = difficulty == DifficultyEasy ? difficulty : std::string{DifficultyNormal},
-          .fairSicknessChance = settings.fairSicknessChance.value_or(false),
-          .fairEvolutionAverage = settings.fairEvolutionAverage.value_or(false),
-          .fairMoveForgetting = settings.fairMoveForgetting.value_or(false),
-          .fairCardStock = settings.fairCardStock.value_or(false),
-          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false)};
+  return {.difficulty = difficulty == DifficultyEasy || difficulty == DifficultyHard
+                            ? difficulty
+                            : std::string{DifficultyNormal},
+          .chooseEggAfterLivesLost = settings.chooseEggAfterLivesLost.value_or(false),
+          .randomEligibleEvolution = settings.randomEligibleEvolution.value_or(false)};
 }
 
 } // namespace
@@ -1267,6 +1356,18 @@ std::string_view coopLevelName(game::battle::CoopLevel level) {
   return CoopDifficultyStandard;
 }
 
+game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty) {
+  switch (difficulty) {
+  case game::coop::CoopDifficulty::Off:
+    return game::battle::CoopLevel::Off;
+  case game::coop::CoopDifficulty::Hard:
+    return game::battle::CoopLevel::Hard;
+  case game::coop::CoopDifficulty::Standard:
+    break;
+  }
+  return game::battle::CoopLevel::Standard;
+}
+
 game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
   switch (level) {
   case game::battle::CoopLevel::Off:
@@ -1279,6 +1380,16 @@ game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level) {
   return game::coop::CoopDifficulty::Standard;
 }
 
+game::battle::Stance startStanceOf(const std::optional<std::string>& saved) {
+  using game::battle::Stance;
+  for (const Stance stance : {Stance::Hold, Stance::Distance, Stance::Guard}) {
+    if (saved == screens::stanceName(stance)) {
+      return stance;
+    }
+  }
+  return Stance::Aggressive;
+}
+
 const std::string& PlaySession::modeId() const {
   return game_.session->mode();
 }
@@ -1287,8 +1398,36 @@ UserSettings PlaySession::playSettings() const {
   return modeOptions_.over(*context_.userSettings);
 }
 
+void PlaySession::followOwnVariant(const game::modes::GameMode* own) {
+  modeOptions_.follow(ChooseEggAfterLivesLostSetting, own);
+  applyPlayOptions();
+}
+
 bool PlaySession::refusesFixedOption(const ui::UiCommand& command) {
   return modeOptions_.refuse(command.name);
+}
+
+bool PlaySession::battleSystemSwitchable() const {
+  const game::modes::GameMode* mode = modeOf(context_, *game_.session);
+  return !coopGuest_ && mode != nullptr && mode->battles.size() > 1;
+}
+
+void PlaySession::publishBattleSystem() {
+  context_.ui->setSetting(BattleSystemSetting, game_.session->battleSystem());
+  context_.ui->setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting},
+                          !battleSystemSwitchable());
+}
+
+void PlaySession::changeBattleSystem(std::string_view name) {
+  const game::modes::GameMode* mode = modeOf(context_, *game_.session);
+  if (battleSystemSwitchable() && std::ranges::contains(mode->battles, name)) {
+    if (const auto changed = game_.session->setBattleSystem(name); !changed) {
+      core::logWarning("options: battle system: {}", changed.error().message);
+    } else {
+      core::logInfo(messages::BattleSystemChanged, name);
+    }
+  }
+  publishBattleSystem();
 }
 
 void PlaySession::applyPlayOptions() {
@@ -1312,15 +1451,32 @@ void PlaySession::applyPlayOptions() {
                                          settings.whamonInWater.value_or(true));
   }
   battleScreen_.setQuickStart(settings.quickBattleStart.value_or(false));
+  const game::battle::Stance startStance = startStanceOf(settings.battleStartStance);
+  context_.ui->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(startStance)});
+  if (game_.systems.battle != nullptr) {
+    game_.systems.battle->setBoostedMoves(settings.boostedTechniques.value_or(true));
+    game_.systems.battle->setStartStance(startStance);
+  }
   skipEvolution_ = settings.skipEvolution.value_or(false);
+  holdToCancelEvolution_ = settings.holdToCancelEvolution.value_or(true);
+  evolutionTimerInfo_ = settings.evolutionTimerInfo.value_or(true);
+  lifeCheckedHour_.reset();
   coopLevel_ = coopLevelOf(settings.coopDifficulty);
   context_.ui->setSetting(CoopDifficultySetting, std::string{coopLevelName(coopLevel_)});
   scene_->field().setGenerousTalk(settings.generousTalk.value_or(false));
   scene_->field().setExtraToiletsOn(settings.extraToilets.value_or(false));
   scene_->showExtraToilets();
+  if (game_.systems.poopCare != nullptr) {
+    const bool wasOn = game_.systems.poopCare->active();
+    game_.systems.poopCare->setEnabled(settings.poopCleanup.value_or(true));
+    if (fieldCare_ != nullptr && !wasOn && game_.systems.poopCare->active()) {
+      fieldCare_->enterMap(*scene_);
+    }
+  }
+  const std::string_view roamingRares = roamingRareStep(settings.roamingRareChance);
+  context_.ui->setSetting(RoamingRareChanceSetting, std::string{roamingRares});
   if (game_.systems.story != nullptr) {
-    game_.systems.story->dialogue().setCancelClosesChoice(
-        settings.choiceCancelCloses.value_or(false));
+    game_.systems.story->setRoamingRareChance(roamingRarePercent(roamingRares));
   }
   ruleOptions_.choose(rules);
   ruleOptions_.keep(game_.session->rules());
@@ -1384,6 +1540,14 @@ bool PlaySession::handle(const ui::UiCommand& command) {
   if (command.name == "world_map_action") {
     if (const auto* action = std::get_if<std::string>(&command.value);
         action != nullptr && *action == "cancel") {
+      worldMapScreen_.close();
+    }
+    return true;
+  }
+  if (command.name == "world_map_go_to") {
+    if (const double* id = std::get_if<double>(&command.value);
+        id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
+      coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
       worldMapScreen_.close();
     }
     return true;
@@ -1833,6 +1997,18 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   if (scene_->mapSerial() != mapSerial_) {
     mapSerial_ = scene_->mapSerial();
     scene_->showExtraToilets();
+    if (fieldCare_ != nullptr) {
+      std::vector<std::int32_t> residents;
+      if (game_.systems.city != nullptr) {
+        for (const game::story::CityResident& resident : game_.systems.city->residents()) {
+          if (resident.recruited) {
+            residents.push_back(resident.species);
+          }
+        }
+      }
+      fieldCare_->setResidents(std::move(residents));
+      fieldCare_->enterMap(*scene_);
+    }
     refreshMinimap();
     fishingScreen_.enterMap(*scene_, scene_->field().mapId());
     if (const auto& change = scene_->lastMapChange(); change && autotest != nullptr) {
@@ -1844,8 +2020,9 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   ui.setMinimapMarkers(markerOf(field.player()), markerOf(field.partner()), minimapEnemyMarkers(),
                        minimapItemMarkers());
 
-  partnerMenu_.setBagContext(battleScreen_.active() ? game::inventory::UseContext::Battle
-                                                    : game::inventory::UseContext::Field);
+  partnerMenu_.setBagContext(battleScreen_.active() || coopBattleHold_
+                                 ? game::inventory::UseContext::Battle
+                                 : game::inventory::UseContext::Field);
   partnerMenu_.update();
   chartRequirements_.update(*game_.session);
   shopScreen_.update();
@@ -1907,11 +2084,16 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
     const assets::DigimonRow* row =
         species_ ? species_->find(session.partnerView().species) : nullptr;
     const glm::vec3 feet = field.partner().position;
+    const float size = speciesScale(scene_->drawnSpeciesOf(session.partnerView().species));
+    const auto sized = [size](std::int32_t length) {
+      return static_cast<std::int32_t>(static_cast<float>(length) * size);
+    };
     // The original's axes: y and z point the other way.
-    scene_->fieldEffects().addHealing(
-        {static_cast<std::int32_t>(feet.x), static_cast<std::int32_t>(-feet.y),
-         static_cast<std::int32_t>(-feet.z)},
-        row != nullptr ? row->height : 0, row != nullptr ? row->radius : 0, healing->ring);
+    scene_->fieldEffects().addHealing({static_cast<std::int32_t>(feet.x),
+                                       static_cast<std::int32_t>(-feet.y),
+                                       static_cast<std::int32_t>(-feet.z)},
+                                      row != nullptr ? sized(row->height) : 0,
+                                      row != nullptr ? sized(row->radius) : 0, healing->ring);
   }
   const auto partnerEvents = session.takePartnerEvents();
   if (!battleScreen_.active()) {
@@ -1964,12 +2146,15 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // before the scene): bubble.c: addConditionBubble takes the height of the entity's type.
   const std::string& bubbleSpecies =
       evolutionScene_.active() ? evolutionScene_.drawnSpecies() : session.partnerView().species;
-  fieldHud_.update(fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
-                   partnerBubblePlaced(partnerHeld, evolutionScene_.active())
-                       ? partnerBubbleOf(*scene_, species, bubbleSpecies)
-                       : std::nullopt,
-                   evolutionScene_.bubbleFrame());
+  fieldHud_.update(
+      fieldRunning, fieldRunning || (!paused() && gymScreen_.active()),
+      partnerBubblePlaced(partnerHeld, evolutionScene_.active(), worldShared_ && localMenusOpen())
+          ? partnerBubbleOf(*scene_, species, bubbleSpecies,
+                            speciesScale(scene_->drawnSpeciesOf(bubbleSpecies)))
+          : std::nullopt,
+      evolutionScene_.bubbleFrame());
   publishShopJob();
+  publishDangerMarks(fieldRunning, species);
   battleScreen_.showIntro([&](const game::battle::Combatant& enemy, float lift) {
     return angerAnchorOf(*scene_, species, enemy, lift);
   });
@@ -1981,6 +2166,7 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
                          scheduleScreen_.active() || tradeScreen_.active() ||
                          birdScreen_.active() || cardShopScreen_.active() ||
                          meritShopScreen_.active());
+    storyTextbox_->putAside(coopBattleHold_);
     storyTextbox_->update(*scene_, species);
   }
   fieldPoop_.show();
@@ -1991,6 +2177,9 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   storyProps_.show();
   bossArrival_.show();
   fieldItemsScreen_.show(*scene_);
+  if (fieldCare_ != nullptr) {
+    fieldCare_->show(*scene_);
+  }
   const game::partner::PartnerState& partner = session.partner().state();
   scene_->setPartnerMood(partner.conditions, partner.mood.happiness);
   scene_->update(frameSeconds, alpha, fieldClock());
@@ -2007,6 +2196,37 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   // Last, after every save this frame could write (the autosave, a command, the save machine).
   saveIndicator_->noteSkippedAutosaves(session.autosavesSkipped());
   saveIndicator_->update(session.savesWritten(), frameSeconds);
+  publishEvolutionNotice(frameSeconds);
+}
+
+void PlaySession::publishEvolutionNotice(double frameSeconds) {
+  const ruleset::GameTime now = game_.session->clock().time();
+  const std::int64_t day = (static_cast<std::int64_t>(now.year) * 1000) + now.day;
+  const std::int64_t hour = (day * ruleset::HoursPerDay) + now.hour;
+  if (evolutionTimerInfo_ && fieldRunning_ && lifeCheckedHour_ != hour) {
+    lifeCheckedHour_ = hour;
+    lifeShort_ = partnerLifeShort();
+  }
+  lifeWarning_.update(evolutionTimerInfo_, lifeShort_, day, fieldRunning_, frameSeconds);
+  evolutionNotice_->update(evolutionScene_.cancelPrompt(), fieldRunning_ && lifeWarning_.shown());
+}
+
+bool PlaySession::partnerLifeShort() const {
+  const session::GameSession& session = *game_.session;
+  const session::PartnerView view = session.partnerView();
+  if (!view.alive) {
+    return false;
+  }
+  std::optional<std::int32_t> check;
+  if (const auto* evolution =
+          game_.systems.evolution != nullptr ? game_.systems.evolution->evolution() : nullptr;
+      evolution != nullptr) {
+    if (const auto form = evolution->tables().find(session.partner().state().species)) {
+      check = evolution->checkHoursFor(*form);
+    }
+  }
+  return screens::lifeIsShort(view.lifetimeHoursLeft,
+                              screens::evolutionHoursLeft(view.evolutionHours, check));
 }
 
 // The shop job's bar (shop_job_bar.hpp): the customer count and the tally, published when they
@@ -2022,6 +2242,39 @@ std::vector<ui::MinimapMarker> PlaySession::minimapEnemyMarkers() {
   const game::field::FieldNpcs& npcs = scene_->field().npcs();
   return minimapEnemies(minimapEnemiesShown_, scene_->map().npcs, fighting,
                         [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
+}
+
+void PlaySession::publishDangerMarks(bool fieldRunning, const assets::DigimonTable* species) {
+  DangerMarks marks{};
+  if (minimapEnemies_ && scene_ != nullptr && fieldRunning && game_.session->playing() &&
+      context_.userSettings->dangerAlert.value_or(true)) {
+    const game::story::StoryRunner* runner =
+        game_.systems.story != nullptr ? game_.systems.story->runner() : nullptr;
+    const std::set<std::int32_t>& wild =
+        minimapEnemies_->wildSectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
+    const FieldScene& fieldScene = *scene_;
+    marks = dangerMarksOf(
+        true, fieldScene.map().npcs, wild, strengthOf(game_.session->partnerView()),
+        [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
+          std::optional<glm::vec3> at = fieldScene.field().npcs().positionAt(slot);
+          if (!at) {
+            return std::nullopt;
+          }
+          const assets::DigimonRow* row =
+              species != nullptr && npc.digimon ? species->find(*npc.digimon) : nullptr;
+          at->y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + DangerMarkLift;
+          const std::optional<glm::vec2> fraction = fieldScene.worldToWindowFraction(*at);
+          if (!fraction) {
+            return std::nullopt;
+          }
+          return screens::WindowFraction{.x = fraction->x, .y = fraction->y};
+        });
+  }
+  if (publishedDanger_ == marks) {
+    return;
+  }
+  screens::publish(*context_.ui, settingsOf(marks), DangerRevisionSetting);
+  publishedDanger_ = marks;
 }
 
 void PlaySession::refreshMinimap() {
@@ -2155,6 +2408,20 @@ screens::ScreenSettings PlaySession::partnerStatus() const {
   return partnerMenu_.statusSettings();
 }
 
+void PlaySession::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
+  const game::field::Field& field = scene_->field();
+  const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
+                       !field.mapChangePending() && !scene_->movingCoopSelf();
+  const session::StoryAdapter* story = game_.systems.story;
+  (void)coopNpcMirror_.show(scene_->npcs(),
+                            {.world = sameMap ? world : nullptr,
+                             .mapSerial = scene_->mapSerial(),
+                             .ready = story == nullptr || !story->scriptRunning(),
+                             .battling = battleScreen_.active(),
+                             .watching = coopBattleHold_},
+                            now);
+}
+
 void PlaySession::followCoopFacts(std::span<const CoopFactChange> facts,
                                   std::span<const CoopFactChange> ownFacts) {
   session::StoryAdapter* story = game_.systems.story;
@@ -2197,13 +2464,17 @@ CoopWorldView PlaySession::takeCoopWorld() {
   CoopWorldView view{
       .story = game_.systems.story != nullptr ? &game_.systems.story->state() : nullptr,
       .items = game_.systems.fieldItems != nullptr ? &game_.systems.fieldItems->items() : nullptr,
+      .npcs = &scene_->npcs(),
       .itemTable = game_.systems.inventory != nullptr ? &game_.systems.inventory->items() : nullptr,
       .mapId = field.mapId(),
       .mapSerial = scene_->mapSerial(),
       .settled = !field.mapId().empty() && !field.mapChangePending(),
       .mapEdits = std::exchange(coopMapEdits_, {}),
       .shared = {},
-      .claim = coopGuest_ ? &fieldItemsScreen_.claim() : nullptr};
+      .claim = coopGuest_ ? &fieldItemsScreen_.claim() : nullptr,
+      .piles = game_.systems.poop != nullptr ? game_.systems.poop->piles() : nullptr,
+      .random = &game_.session->random(),
+      .pileShare = coopGuest_ ? &fieldPoop_.pileShare() : nullptr};
   if (const session::StoryAdapter* story = game_.systems.story; story != nullptr) {
     view.shared = [story](const game::coop::WorldEdit& edit) {
       switch (edit.kind) {
@@ -2223,18 +2494,57 @@ const game::story::StoryState* PlaySession::storyState() const {
   return game_.systems.story != nullptr ? &game_.systems.story->state() : nullptr;
 }
 
-bool PlaySession::paused() const {
+LocalScreens PlaySession::localScreens() const {
   const ui::Ui& ui = *context_.ui;
-  const bool gameMenu = ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument);
-  return (gameMenu && !panelPlay_) || ui.isVisible(MainMenuDocument) || screenStops();
+  // The DS format's panel holds the game's menus beside a field that runs on, the stick walking: they do not stop it.
+  return {.gameMenu = ui.isVisible(MenuDocument) && !panelPlay_,
+          .mainMenu = ui.isVisible(MainMenuDocument),
+          .partnerMenu = ui.isVisible(PartnerMenuDocument) && !panelPlay_,
+          .pauseBox = ui.isVisible(PauseBoxDocument),
+          .dialog = ui.isVisible(DialogDocument) || ui.isVisible(StoryTextboxDocument)};
+}
+
+bool PlaySession::localScreensBusy() const {
+  return app::localScreensBusy(localScreens());
+}
+
+bool PlaySession::localMenusOpen() const {
+  return app::localMenusOpen(localScreens());
+}
+
+// A battle in a shared world takes the player's screen: the game menu and the field's partner
+// pages close, and do not come back after it.
+void PlaySession::putAwayFieldMenus() {
+  if (context_.ui->isVisible(MenuDocument)) {
+    context_.ui->hide(MenuDocument);
+  }
+  closeFieldBag(*context_.ui);
+}
+
+bool PlaySession::paused() const {
+  LocalScreens open = localScreens();
+  open.pauseBox = false;
+  return localScreensHoldWorld(open, worldShared_) || screenStops();
 }
 
 FieldClock PlaySession::fieldClock() const {
-  const ui::Ui& ui = *context_.ui;
-  return fieldClockOf({.gameMenu = !panelPlay_ && (ui.isVisible(MenuDocument) || ui.isVisible(PartnerMenuDocument)),
-                       .battle = battleScreen_.active() || coopBattleHold_,
-                       .otherScreen = ui.isVisible(MainMenuDocument) ||
-                                      ui.isVisible(PauseBoxDocument) || otherScreenStops()});
+  const LocalScreens open = localScreens();
+  return fieldClockOf(
+      {.gameMenu = localScreensHoldWorld(
+           {.gameMenu = open.gameMenu, .partnerMenu = open.partnerMenu}, worldShared_),
+       .battle = battleScreen_.active() || coopBattleHold_,
+       .otherScreen = localScreensHoldWorld({.mainMenu = open.mainMenu, .pauseBox = open.pauseBox},
+                                            worldShared_) ||
+                      otherScreenStops()});
+}
+
+void PlaySession::holdForCoopBattle(bool on) {
+  if (on && !coopBattleHold_) {
+    closeFieldBag(*context_.ui);
+    awardScreen_.putAway();
+    scene_->matchClock();
+  }
+  coopBattleHold_ = on;
 }
 
 bool PlaySession::screenStops() const {
@@ -2488,7 +2798,20 @@ TraceFrame PlaySession::traceFrame(std::uint64_t tick, const input::InputState& 
         traced.phase = *text;
       }
     }
-    for (const game::battle::Fighter& fighter : battle->state().fighters) {
+    for (game::battle::FighterId id = 0; id < battle->state().fighters.size(); ++id) {
+      const game::battle::Fighter& fighter = battle->state().fighters[id];
+      std::optional<TraceFighter::Orders> orders;
+      if (const game::battle::FolderFighter* own = battle->folderOf(id)) {
+        orders = TraceFighter::Orders{
+            .phase = static_cast<std::int32_t>(own->phase),
+            .frames = own->phaseFrames,
+            .queued = static_cast<std::int32_t>(own->queue.size()),
+            .stance = static_cast<std::int32_t>(own->stance),
+            .lastEnd = static_cast<std::int32_t>(own->lastEnd),
+            .lastProblem = static_cast<std::int32_t>(own->lastProblem),
+            .bar = own->defenseBar,
+        };
+      }
       traced.fighters.push_back({
           .x = fighter.position.x,
           .z = fighter.position.z,
@@ -2505,6 +2828,7 @@ TraceFrame PlaySession::traceFrame(std::uint64_t tick, const input::InputState& 
           .pose = std::string{poseName(fighter.pose)},
           .pending = fighter.pendingDamage,
           .move = fighter.attack ? battle->moves().at(fighter.attack->move).index : -1,
+          .orders = orders,
       });
     }
     frame.battle = std::move(traced);

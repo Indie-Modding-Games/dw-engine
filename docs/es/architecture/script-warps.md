@@ -377,7 +377,13 @@ menú, que solo lista las entradas cuyo disparador está puesto.
 
 ### Exploración libre
 
-Ajuste `free_exploration` (en el menú de pausa) y `--explore`, apagada por defecto. Vainilla nunca la enseña.
+Ajuste `free_exploration` y `--explore`, apagada por defecto. Vainilla nunca la enseña. Es un interruptor de
+desarrollo, no una opción del jugador: ningún menú del jugador la lista (pausa, opciones, opciones de la portada, partida
+nueva ni configuración del aleatorizador). El menú de desarrollo oculto (Ctrl+Shift+F9, ver [controles](controls.md))
+la enciende y apaga como «Atajos de exploración (dev)», y `--explore` la enciende para una sesión. Los archivos de
+ajustes que la tenían encendida desde la antigua página de opciones la apagan una vez (`migrateDevOptions`,
+`dev_options_moved`). El subtítulo del selector dice que los atajos están encendidos y dónde apagarlos, y un sitio
+muestra el id de su mapa solo cuando otro sitio de la lista tiene el mismo nombre.
 Con ella, un warp de script de una casilla lleva a cualquiera de los sitios a los que llevan los warps de esa
 casilla, sea cual sea su condición (`explorationWarps`: el primer warp de cada mapa y salida distintos, solo a
 mapas que el paquete tiene):

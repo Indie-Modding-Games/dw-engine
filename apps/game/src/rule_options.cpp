@@ -4,6 +4,8 @@
 #include <dwe/core/message.hpp>
 #include <dwe/core/yaml.hpp>
 
+#include <algorithm>
+#include <array>
 #include <charconv>
 #include <iterator>
 #include <limits>
@@ -25,19 +27,13 @@ constexpr std::string_view ValueKey = "value";
 constexpr std::string_view PercentKey = "percent";
 constexpr std::int64_t WholePercent = 100;
 
-// The quirks the options turn off (care.yaml, evolution.yaml, partner_moves.yaml, card_shop.yaml).
-constexpr std::string_view CareSection = "care";
-constexpr std::string_view SicknessWrapPath = "quirks.sickness_chance_wraps";
-constexpr std::string_view EvolutionSection = "evolution";
-constexpr std::string_view AverageCarryPath = "quirks.selection_average_carries_over";
-constexpr std::string_view MovesSection = "partner_moves";
-constexpr std::string_view ForgetMaskPath = "quirks.forget_mask_16_bits";
-constexpr std::string_view CardShopSection = "card_shop";
-constexpr std::string_view StockRepeatsPath = "quirks.stock_repeats";
 constexpr std::string_view QuirkOff = "false";
 // The rule the option choose_egg_after_lives_lost turns off (life.yaml).
 constexpr std::string_view LifeSection = "life";
 constexpr std::string_view RandomEggPath = "rebirth.random_egg_without_lives";
+constexpr std::string_view EvolutionSection = "evolution";
+constexpr std::string_view SelectionPath = "selection";
+constexpr std::string_view RandomEligibleSelection = "random_eligible";
 
 // A value as one text, so two values compare whatever their spelling ("false", false, [1, 2]).
 std::string emitted(const YamlNode& node) {
@@ -88,6 +84,17 @@ core::Result<RuleChange> changeOf(const ruleset::Section& section, const YamlNod
   return change;
 }
 
+struct RoamingRareStep {
+  std::string_view name;
+  std::optional<std::int32_t> percent;
+};
+constexpr std::array RoamingRareSteps{
+    RoamingRareStep{.name = RoamingRareOriginal, .percent = std::nullopt},
+    RoamingRareStep{.name = "percent_5", .percent = 5},
+    RoamingRareStep{.name = RoamingRareDefault, .percent = 10},
+    RoamingRareStep{.name = "percent_25", .percent = 25},
+    RoamingRareStep{.name = "percent_50", .percent = 50}};
+
 } // namespace
 
 core::Result<std::vector<RuleChange>> difficultyChanges(const ruleset::Ruleset& rules,
@@ -121,30 +128,15 @@ core::Result<std::vector<RuleChange>> difficultyChanges(const ruleset::Ruleset& 
 core::Result<std::vector<RuleChange>> ruleChanges(const ruleset::Ruleset& rules,
                                                   const RuleChoices& choices) {
   std::vector<RuleChange> changes;
-  if (choices.fairSicknessChance) {
-    changes.push_back({.section = std::string{CareSection},
-                       .path = std::string{SicknessWrapPath},
-                       .value = std::string{QuirkOff}});
-  }
-  if (choices.fairEvolutionAverage) {
-    changes.push_back({.section = std::string{EvolutionSection},
-                       .path = std::string{AverageCarryPath},
-                       .value = std::string{QuirkOff}});
-  }
-  if (choices.fairMoveForgetting) {
-    changes.push_back({.section = std::string{MovesSection},
-                       .path = std::string{ForgetMaskPath},
-                       .value = std::string{QuirkOff}});
-  }
-  if (choices.fairCardStock) {
-    changes.push_back({.section = std::string{CardShopSection},
-                       .path = std::string{StockRepeatsPath},
-                       .value = std::string{QuirkOff}});
-  }
   if (choices.chooseEggAfterLivesLost) {
     changes.push_back({.section = std::string{LifeSection},
                        .path = std::string{RandomEggPath},
                        .value = std::string{QuirkOff}});
+  }
+  if (choices.randomEligibleEvolution) {
+    changes.push_back({.section = std::string{EvolutionSection},
+                       .path = std::string{SelectionPath},
+                       .value = std::string{RandomEligibleSelection}});
   }
   auto difficulty = difficultyChanges(rules, choices.difficulty);
   if (!difficulty) {
@@ -252,6 +244,17 @@ void RuleOptions::restore(ruleset::RulesetStore& store, const ValueKey& key,
   }
   core::logInfo("{}",
                 core::formatMessage(messages::RuleOptionSet, key.first, key.second, changed.own));
+}
+
+std::string_view roamingRareStep(const std::optional<std::string>& saved) {
+  const auto step = std::ranges::find(RoamingRareSteps, std::string_view{saved.value_or("")},
+                                      &RoamingRareStep::name);
+  return step != RoamingRareSteps.end() ? step->name : RoamingRareDefault;
+}
+
+std::optional<std::int32_t> roamingRarePercent(std::string_view step) {
+  const auto found = std::ranges::find(RoamingRareSteps, step, &RoamingRareStep::name);
+  return found != RoamingRareSteps.end() ? found->percent : std::nullopt;
 }
 
 } // namespace dwe::app

@@ -256,6 +256,18 @@ public:
   // Empty without a modal document.
   [[nodiscard]] std::vector<std::string> promptActions() const;
 
+  // A place in the window's pixels.
+  struct Area {
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    [[nodiscard]] bool operator==(const Area&) const = default;
+  };
+  // The box of the text being typed in a menu: the first visible element with the class "editing" (the field a menu
+  // marks while the player writes in it). The game tells the system's keyboard, which keeps it clear of it.
+  [[nodiscard]] std::optional<Area> editingField() const;
+
   // The commands the menus sent since the last call, oldest first.
   [[nodiscard]] std::vector<UiCommand> takeCommands();
 

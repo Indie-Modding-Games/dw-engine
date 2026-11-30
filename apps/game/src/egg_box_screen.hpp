@@ -28,6 +28,8 @@ public:
   bool handle(const ui::UiCommand& command);
   // Tells the story the egg taken and closes its screen, once.
   void update(session::StoryScenes& scenes);
+  // The box waits for the player's egg.
+  [[nodiscard]] bool open() const { return open_; }
 
 private:
   void playSound(const std::optional<session::StorySceneSound>& sound) const;

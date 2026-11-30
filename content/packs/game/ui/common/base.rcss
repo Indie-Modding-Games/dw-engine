@@ -122,3 +122,8 @@ button {
 	color: #ffe45c;
 	text-shadow: 2dp 2dp #000;
 }
+
+/* The partner page's lifetime when little is left (the evolution_timer_info option). */
+#scrim #status-timers #status-lifetime-value.life-short {
+	color: #ff6a6a;
+}

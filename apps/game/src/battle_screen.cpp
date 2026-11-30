@@ -149,8 +149,14 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   // After the music's facts: trigger 1 changes the battle's rules, not its song.
   applyFixedFight(request, fixedFight);
   const bool visiting = request.visitor.has_value();
+  const std::optional<game::coop::PlayerId> duelRival =
+      request.duel ? std::optional<game::coop::PlayerId>{request.duel->owner} : std::nullopt;
   addCoopAllies(request);
   std::vector<std::int32_t> fighterNpcs = enemyNpcs;
+  if (duelRival) {
+    request.allies.clear();
+    fighterNpcs.push_back(FieldScene::allyFighterSlot(*duelRival));
+  }
   for (const session::BattleAlly& ally : request.allies) {
     fighterNpcs.push_back(FieldScene::allyFighterSlot(ally.owner));
   }
@@ -159,6 +165,8 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
     return std::unexpected{battle.error()};
   }
   visiting_ = visiting;
+  duelRival_ = duelRival;
+  duelResult_.reset();
   visitorResult_.reset();
   allyResults_.clear();
   enemiesLeft_ = false;
@@ -213,9 +221,12 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   if (visiting_) {
     desc_.session->keepPartnerSounds(battle_->state().partner().combatant.species);
   }
-  if (game::story::SoundPort* sound = desc_.session->sound();
-      sound != nullptr && desc_.files != nullptr) {
-    effects_.emplace(*desc_.files, *sound);
+  if (desc_.files != nullptr) {
+    if (game::story::SoundPort* sound = desc_.session->sound(); sound != nullptr) {
+      effects_.emplace(*desc_.files, *sound);
+    } else {
+      effects_.emplace(*desc_.files);
+    }
     effects_->setBodies(*bodies_);
     effects_->useRolls(battle_->originalRolls(), &battle_->hitParticles());
   }
@@ -226,7 +237,7 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   publishNumbers();
   publishHpBars();
   fixedFight_ = fixedFight;
-  onScreenAtStart_ = npcsOnScreen();
+  onScreenAtStart_ = duelRival_ ? std::vector<std::int32_t>{} : npcsOnScreen();
   takeFigures();
   showFighters(0.0);
   if (session::SessionMusic* sessionMusic = desc_.session->music(); sessionMusic != nullptr) {
@@ -267,11 +278,13 @@ void BattleScreen::tick(double seconds) {
   syncBag();
   tickVictory(seconds);
   tickMatchEnd(seconds);
+  numbersShownFor_ += seconds;
   if (battle_) {
     tickBattle(seconds);
   } else {
     tickNumbers(seconds);
   }
+  publishNumbersBetween();
   if (exit_) {
     tickExit(seconds);
   }
@@ -284,6 +297,18 @@ void BattleScreen::tick(double seconds) {
 glm::vec3 BattleScreen::partnerWorld() const {
   const game::battle::Point at = battle_->state().partner().position;
   return {static_cast<float>(at.x), 0.0F, static_cast<float>(at.z)};
+}
+
+bool BattleScreen::openingStance(const ui::UiCommand& command) const {
+  using game::battle::Command;
+  const auto* number = std::get_if<double>(&command.value);
+  if (command.name != BattleCommandName || number == nullptr || !battle_ ||
+      battle_->system() != game::battle::BattleSystemId::Folder) {
+    return false;
+  }
+  const auto chosen = static_cast<Command>(static_cast<int>(*number));
+  return chosen == Command::Attack || chosen == Command::Moderate || chosen == Command::Distance ||
+         chosen == Command::Defend;
 }
 
 void BattleScreen::tickBattle(double seconds) {
@@ -359,7 +384,7 @@ void BattleScreen::stepFieldEffects(const game::battle::BattleEvents& frame) con
     if (event.kind != game::battle::EventKind::HealingShown) {
       continue;
     }
-    const game::battle::Fighter& partner = battle_->state().partner();
+    const game::battle::Fighter& partner = battle_->state().fighters.at(event.fighter);
     // The original's axes: z the other way.
     effects.addHealing({partner.position.x, 0, -partner.position.z}, partner.combatant.height,
                        partner.combatant.radius, event.amount != 0);
@@ -430,6 +455,7 @@ void BattleScreen::stepNumbers(const game::battle::BattleEvents& frame) {
                    feet ? "" : " off the camera");
   }
   numbers_.step();
+  numbersShownFor_ = 0.0;
   publishNumbers();
 }
 
@@ -443,12 +469,22 @@ void BattleScreen::tickNumbers(double seconds) {
   while (numbersSeconds_ >= IntroFrameSeconds) {
     numbersSeconds_ -= IntroFrameSeconds;
     numbers_.step();
+    numbersShownFor_ = numbersSeconds_;
   }
   publishNumbers();
 }
 
 void BattleScreen::publishNumbers() const {
   screens::publish(*desc_.ui, screens::settingsOf(numbers_.shown()),
+                   screens::DamageRevisionSetting);
+}
+
+void BattleScreen::publishNumbersBetween() const {
+  if (desc_.scene == nullptr || !desc_.scene->field().smoothMotion() || !numbers_.moving()) {
+    return;
+  }
+  const auto progress = static_cast<float>(std::min(numbersShownFor_ / IntroFrameSeconds, 1.0));
+  screens::publish(*desc_.ui, screens::settingsOf(numbers_, progress),
                    screens::DamageRevisionSetting);
 }
 
@@ -468,8 +504,10 @@ bool BattleScreen::reacting() const {
   if (!battle_) {
     return false;
   }
-  return battle_->state().finisher.charging || screens::deathCountdownTimerOf(*battle_) ||
-         bagShown_ || thrown_.has_value() || battle_->state().thrownItem.has_value();
+  const game::battle::FighterId own = localFighter_.value_or(game::battle::PartnerId);
+  return coopShared_ || battle_->state().finisher.charging ||
+         screens::deathCountdownTimerOf(*battle_, own) || bagShown_ || thrown_.has_value() ||
+         battle_->state().thrownItem.has_value() || battle_->thrownItemOf(own).has_value();
 }
 
 void BattleScreen::publishHpBars() {
@@ -480,9 +518,12 @@ void BattleScreen::publishHpBars() {
                           static_cast<double>(camera->viewportSize().y);
     const auto& fighters = battle_->state().fighters;
     const bool match = battle_->state().matchClock.has_value();
+    // A Folder battle keeps every foe's bar, the mark its letter and the orders go by.
+    const bool always =
+        enemyHpBarsAlways_ || battle_->system() == game::battle::BattleSystemId::Folder;
     for (game::battle::FighterId id = 1; id < fighters.size() && id <= enemyNpcs_.size(); ++id) {
       const game::battle::Fighter& enemy = fighters[id];
-      if (!screens::enemyHpBarShown({.always = enemyHpBarsAlways_,
+      if (!screens::enemyHpBarShown({.always = always,
                                      .match = match,
                                      .recentlyHit = battle_->hpBarShown(id),
                                      .standing = enemy.hp > 0 && !enemy.fainted})) {
@@ -521,13 +562,14 @@ void BattleScreen::publishHpBars() {
   }
   // command_menu.c: BTL_tickDeathCountdown, BTL_renderDeathCountdown: the countdown over the fallen
   // partner, where its node 1 showed as the countdown was added (BTL_addDeathCountdown).
+  const game::battle::FighterId own = localFighter_.value_or(game::battle::PartnerId);
   const std::optional<std::int32_t> timer =
-      battle_ ? screens::deathCountdownTimerOf(*battle_) : std::nullopt;
+      battle_ ? screens::deathCountdownTimerOf(*battle_, own) : std::nullopt;
   if (!timer) {
     deathCountdownAnchor_.reset();
   } else if (!deathCountdownAnchor_ && camera != nullptr && camera->viewportSize().y > 0.0F) {
     if (const std::optional<glm::vec2> node =
-            desc_.scene->fighterNodeOnWindow(std::nullopt, HpBarNode)) {
+            desc_.scene->fighterNodeOnWindow(npcOfFighter(own), HpBarNode)) {
       deathCountdownAnchor_ = screens::deathCountdownAnchorOf(
           {.x = node->x, .y = node->y}, static_cast<double>(camera->viewportSize().x) /
                                             static_cast<double>(camera->viewportSize().y));
@@ -536,12 +578,12 @@ void BattleScreen::publishHpBars() {
   // command_menu.c: BTL_initializeFinisherChargeup, BTL_renderFinisherChargeup: the charge gauge
   // over the partner while its finisher's aura lasts, where the point its species' height and
   // FinisherGaugeLift over its place showed as the aura started.
-  const bool charging = battle_ && battle_->state().finisher.charging &&
-                        battle_->state().finisher.fighter == game::battle::PartnerId;
+  const bool charging =
+      battle_ && battle_->state().finisher.charging && battle_->state().finisher.fighter == own;
   if (!charging) {
     finisherGaugeCorner_.reset();
   } else if (!finisherGaugeCorner_ && camera != nullptr && camera->viewportSize().y > 0.0F) {
-    const game::battle::Fighter& partner = battle_->state().partner();
+    const game::battle::Fighter& partner = battle_->state().fighters.at(own);
     const assets::DigimonRow* row =
         desc_.species != nullptr ? desc_.species->find(partner.combatant.species) : nullptr;
     const float lift =
@@ -554,10 +596,22 @@ void BattleScreen::publishHpBars() {
                                               static_cast<double>(camera->viewportSize().y));
     }
   }
+  // The stun signs the field draws over the fighters, which the bars keep off.
+  std::vector<screens::WindowFraction> stunSigns;
+  double stunAspect = 1.0;
+  if (battle_ && camera != nullptr && camera->viewportSize().y > 0.0F) {
+    stunAspect = static_cast<double>(camera->viewportSize().x) /
+                 static_cast<double>(camera->viewportSize().y);
+    for (const glm::vec2 foot : desc_.scene->stunSignsOnWindow()) {
+      stunSigns.push_back({.x = foot.x, .y = foot.y});
+    }
+  }
   screens::ScreenSettings settings = screens::settingsOf(bars);
   std::ranges::move(screens::finisherGaugeSettingsOf(finisherGaugeCorner_),
                     std::back_inserter(settings));
   std::ranges::move(screens::settingsOf(markers), std::back_inserter(settings));
+  std::ranges::move(screens::stunSignSettingsOf(stunSigns, stunAspect),
+                    std::back_inserter(settings));
   std::ranges::move(screens::settingsOf(deathCountdownAnchor_
                                             ? screens::deathCountdownLookOf(*timer)
                                             : std::nullopt,
@@ -843,9 +897,11 @@ void BattleScreen::publishIntro() const {
 }
 
 bool BattleScreen::handle(const ui::UiCommand& command) {
-  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons).
-  if (intro_ && (command.name == BattleCommandName || command.name == BattleChargeCommand ||
-                 command.name == BattleBagOpenCommand || command.name == BattleThrowCommand)) {
+  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons), but a Folder
+  // battle's stance (an engine improvement): the partner can be held back before it charges.
+  if (intro_ && !openingStance(command) &&
+      (command.name == BattleCommandName || command.name == BattleChargeCommand ||
+       command.name == BattleBagOpenCommand || command.name == BattleThrowCommand)) {
     return true;
   }
   if (command.name == BattleCommandName) {
@@ -868,6 +924,11 @@ bool BattleScreen::handle(const ui::UiCommand& command) {
     if (battle_) {
       // Another player's finisher takes this player's press as a cheer (co-op).
       const game::battle::FinisherState& finisher = battle_->state().finisher;
+      // A duelist charges only its own finisher; a duel's spectator does nothing.
+      if (duelRival_ &&
+          (!localFighter_ || (finisher.fighter && finisher.fighter != localFighter_))) {
+        return true;
+      }
       if (!finisher.fighter || finisher.fighter == localFighter_) {
         battle_->pressFinisherCharge();
       } else {
@@ -940,10 +1001,12 @@ void BattleScreen::publish() const {
   if (!battle_) {
     return;
   }
-  screens::publish(*desc_.ui,
-                   screens::settingsOf(screens::battleViewOf(
-                       *battle_, names(), localFighter_.value_or(game::battle::PartnerId))),
-                   screens::BattleRevisionSetting);
+  screens::BattleView view =
+      screens::battleViewOf(*battle_, names(), localFighter_.value_or(game::battle::PartnerId));
+  if (duelRival_ && !localFighter_) {
+    view.menu.clear();
+  }
+  screens::publish(*desc_.ui, screens::settingsOf(view), screens::BattleRevisionSetting);
 }
 
 void BattleScreen::openBag() {
@@ -1068,6 +1131,10 @@ void BattleScreen::finish() {
     return;
   }
   const game::battle::BattleResult& result = *finished;
+  if (duelRival_) {
+    finishDuel(result);
+    return;
+  }
   outcome_ = result.outcome;
   coopOutcome_ = result.outcome;
   won_ = result.outcome == game::battle::Outcome::Victory;
@@ -1214,12 +1281,16 @@ void BattleScreen::close() {
   const assets::MapCollision openGround;
   const assets::MapCollision& collision =
       desc_.scene != nullptr ? desc_.scene->field().collision() : openGround;
+  const std::optional<assets::CollisionCell> player =
+      desc_.scene != nullptr
+          ? std::optional{assets::collisionCellAt(desc_.scene->field().player().position)}
+          : std::nullopt;
   for (const game::battle::Drop& drop : std::exchange(drops_, {})) {
     if (desc_.fieldItems != nullptr &&
         !desc_.fieldItems->dropItem(
             map_, drop.item,
             {static_cast<float>(drop.position.x), 0.0F, static_cast<float>(drop.position.z)},
-            collision)) {
+            collision, player)) {
       core::logInfo("{}", core::formatMessage(messages::BattleDropLost, drop.item));
     }
   }
@@ -1302,7 +1373,12 @@ void BattleScreen::shout(game::battle::Command command) {
                static_cast<double>(camera->viewportSize().y);
     }
   }
-  shout_.shout(screens::shoutTextKey(command, battle_->state().partner(), names()), node, aspect);
+  const bool remapped =
+      battle_->system() == game::battle::BattleSystemId::Folder &&
+      game::battle::folderCommandTextKey(command) != game::battle::commandTextKey(command);
+  shout_.shout(remapped ? std::string{game::battle::folderCommandTextKey(command)}
+                        : screens::shoutTextKey(command, battle_->state().partner(), names()),
+               node, aspect);
   core::logDebug("[port:battle] BTL_drawCommandShout (command_shout.c:54): command {}{}",
                  static_cast<int>(command), node ? "" : " off the camera");
   publishShout();

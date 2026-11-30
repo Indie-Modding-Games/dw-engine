@@ -12,6 +12,7 @@ export const api = {
   checkUpdates: (record = true) => call("check_updates", { recordResult: record }),
   installDisc: (path) => call("install_disc", { path }),
   reextract: (path = null) => call("reextract", { path }),
+  installDocuments: (uris) => call("install_documents", { uris }),
   convertContent: () => call("convert_content"),
   updateGame: () => call("update_game"),
   rollbackGame: () => call("rollback_game"),
@@ -24,6 +25,12 @@ export const api = {
   installLauncherUpdate: () => call("install_launcher_update"),
   restartLauncher: () => call("restart_launcher"),
   setAutoUpdate: (what, enabled) => call("set_auto_update", { what, enabled }),
+  // what: "compatibility" or "low-performance".
+  setGraphicsSwitch: (what, enabled) => call("set_graphics_switch", { switch: what, enabled }),
+  // mode: "auto", "skip" or "software"; args and env as the player typed them.
+  setLaunchOptions: (mode, args, env) => call("set_launch_options", { mode, args, env }),
+  // Back to the graphics card after an early failure moved the start down (graphics_step.rs).
+  resetGraphicsStep: () => call("reset_graphics_step"),
   // "stable" or "testing"; the release found by the last check is dropped.
   setUpdateChannel: (channel) => call("set_update_channel", { channel }),
   // Free space and the GPU check (src-tauri/src/system_check.rs); again: check once more.
@@ -76,6 +83,14 @@ export async function pickDisc(title, filterName, extensions, allName) {
   const filters = [{ name: filterName, extensions }, { name: allName, extensions: ["*"] }];
   const picked = await tauri.dialog.open({ title, multiple: false, directory: false, filters });
   return typeof picked === "string" ? picked : picked?.path ?? null;
+}
+
+// Android's file picker: several documents at once (a CUE sheet with its BIN files), as
+// content:// addresses. File types are not filtered: Android knows no type for CUE or BIN.
+export async function pickDocuments(title) {
+  const picked = await tauri.dialog.open({ title, multiple: true, directory: false });
+  const list = Array.isArray(picked) ? picked : picked ? [picked] : [];
+  return list.map((p) => (typeof p === "string" ? p : p?.path)).filter(Boolean);
 }
 
 export async function pickAddonFile(title, filterName) {

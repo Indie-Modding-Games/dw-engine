@@ -23,6 +23,8 @@ public:
   StockTriggers& operator=(StockTriggers&&) = delete;
 
   [[nodiscard]] virtual bool isSet(std::int32_t trigger) const = 0;
+  // An item a dwe improvement stocks without a trigger (the poop cleanup's kit).
+  [[nodiscard]] virtual bool stocksExtra(const assets::ItemEntry& /*item*/) const { return false; }
 };
 
 // Who buys: a baby partner gets the discount (script_common.c: isPartnerBaby).
@@ -53,8 +55,8 @@ struct Purchase {
 };
 
 // The items in stock, in item number order, each marked buyable or not (script_common.c:
-// shopFillBuyItemList). Only the original's items have a stock trigger: an item a pack adds is
-// never in stock.
+// shopFillBuyItemList). Only the original's items have a stock trigger: an item a pack adds is in
+// stock only while StockTriggers::stocksExtra says so.
 std::vector<ShopOffer> shopStock(const Inventory& inventory, const assets::ItemTable& items,
                                  const StockTriggers& triggers);
 

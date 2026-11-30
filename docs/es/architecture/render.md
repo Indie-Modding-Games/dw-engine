@@ -49,6 +49,11 @@ Antes de cada `Drawer` el viewport y el scissor son el target entero. Un drawer 
 el rectángulo al target, así que valen los recortes fuera de pantalla que da RmlUi. Al enlazar un pipeline con depth
 bias dinámico el bias vuelve a 0: se fija con `setDepthBias` después de `bindPipeline`.
 
+`FrameDesc::region` (el formato DS de Android) limita el juego a un rectángulo de la ventana: el viewport, el scissor y el
+tamaño de la escena lo siguen (`sceneScale` se aplica a ese rectángulo), el contexto de `Post` recibe ese rectángulo como la
+extensión que ocupa el juego y el tamaño realmente dibujado, y `FrameDesc::screen` lleva los drawers del resto de la ventana
+(el panel táctil), dibujados sobre toda la ventana en la pasada de UI. Sin `region` el juego llena la ventana, como antes.
+
 ## Recursos y propiedad
 
 - **Valores con dueño** (`rhi::Buffer`, `rhi::Image`, `rhi::GraphicsPipeline`, `rhi::UploadRing`): se mueven, no se
@@ -239,6 +244,16 @@ medidas están en [Nitidez](high-definition.md#nitidez)):
   texturas que se reescriben en juego (`updateImage`, las caras) se doblan igual. Cambiar el filtro vuelve a subir
   las texturas de cada modelo.
 
+## Comprobar un fotograma
+
+`render::compareFrames` (`frame_compare.hpp`) dice si dos fotogramas capturados muestran la misma escena: `layout` es
+la diferencia media de color de una rejilla de 32×18 celdas y `detail` el detalle fino del fotograma (la diferencia
+media entre píxeles vecinos) sobre el de la referencia. Otro aspecto (luz, colores, filtros, suavizado de bordes,
+escala de renderizado) deja `layout` bajo y `detail` cerca de 1; un fotograma convertido en ruido de colores sobre la
+escena sube `detail` varias veces (5,4 en la captura de #462), y uno negro o vacío lo baja. `framesAlike` pasa con
+`layout` como mucho 0,08 y `detail` entre 1/1,6 y 1,6. Los autotests lo usan con `remember_frame` y `expect_frame`
+(`route-graphics-switch`).
+
 ## Modelos
 
 `render::ModelRenderer` sube cada `assets::ModelData` una vez y dibuja las instancias que se le envían cada frame
@@ -255,7 +270,11 @@ de su origen), no por triángulo. Cómo pinta luz, transparencias y caras está 
 
 Vulkan 1.3 con dynamic rendering y synchronization2; de 1.2, descriptor indexing (array en runtime, partially bound,
 update-after-bind y update-unused-while-pending de imágenes, índices no uniformes), buffer device address y layouts
-de profundidad separados; filtrado anisótropo ([ADR 0019](../adr/0019-bindless-descriptors.md)). Swapchain
+de profundidad separados; filtrado anisótropo ([ADR 0019](../adr/0019-bindless-descriptors.md)). Cuando el loader y
+la GPU informan Vulkan 1.4 el dispositivo se crea en la ruta 1.4, que sube las texturas con copia desde el host donde
+el controlador la ofrece; `--vulkan13` mantiene la ruta 1.3 ([rhi](../modules/engine/rhi.md)). Un controlador 1.2 con las extensiones de
+renderizado dinámico y synchronization2 va en el modo compatible, y un dispositivo que falla en 1.4 o 1.3 cae solo a
+la ruta siguiente. Swapchain
 `B8G8R8A8_UNORM` o `R8G8B8A8_UNORM`, con la mezcla en espacio gamma. Profundidad: `D32_SFLOAT`, o `X8_D24` o `D16` si
 no hay.
 

@@ -2,12 +2,16 @@
 //! data folder, which the player may change): where the data goes, the language, the release server
 //! and the disc the content was read from. The beta key is never here (beta_key.rs).
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{Map, Value};
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::auto_update::LastCheck;
 use crate::failure::Result;
+use crate::graphics_step::GraphicsStep;
+use crate::launch::GraphicsFlags;
 use crate::releases::UpdateChannel;
 use crate::store::write_atomically;
 
@@ -28,9 +32,76 @@ pub const API_BASE_ENV: &str = "DWE_LAUNCHER_API";
 pub const LANGUAGES: [&str; 9] = ["en", "es", "pt", "fr", "de", "ru", "zh", "ko", "ja"];
 /// The language of whatever has no text in the player's (the custom images' guide, add-ons).
 pub const FALLBACK_LANGUAGE: &str = "en";
+/// Caps on the manual launch options; whatever goes past them is left out, never fatal.
+const MAX_EXTRA_ARGS: usize = 32;
+const MAX_EXTRA_ENV: usize = 32;
+const MAX_ARG_BYTES: usize = 256;
+const MAX_VALUE_BYTES: usize = 2048;
 
 pub fn is_language(code: &str) -> bool {
     LANGUAGES.contains(&code)
+}
+
+/// How Play starts the game: Auto probes the GPU and falls back to the package's software driver,
+/// Skip starts with the system's drivers and no probe, Software starts on the package's driver.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LaunchMode {
+    #[default]
+    Auto,
+    Skip,
+    Software,
+}
+
+impl LaunchMode {
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "auto" => Some(Self::Auto),
+            "skip" => Some(Self::Skip),
+            "software" => Some(Self::Software),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Skip => "skip",
+            Self::Software => "software",
+        }
+    }
+}
+
+impl std::fmt::Display for LaunchMode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// One of the graphics switches, as the page names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GraphicsSwitch {
+    Compatibility,
+    LowPerformance,
+}
+
+/// An unknown mode in a hand-edited file reads as Auto instead of resetting every setting.
+fn lenient_launch_mode<'de, D: Deserializer<'de>>(deserializer: D) -> std::result::Result<LaunchMode, D::Error> {
+    let value = Value::deserialize(deserializer)?;
+    Ok(value.as_str().and_then(LaunchMode::parse).unwrap_or_default())
+}
+
+/// An unknown step reads as the card, so a hand-edited file never keeps the game off it.
+fn lenient_graphics_step<'de, D: Deserializer<'de>>(deserializer: D) -> std::result::Result<GraphicsStep, D::Error> {
+    let value = Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
+}
+
+fn valid_env_name(name: &str) -> bool {
+    let mut bytes = name.bytes();
+    bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+        && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -62,6 +133,20 @@ pub struct Settings {
     /// What the player picked last: a disc image or an archive holding one. An update whose
     /// extractor reads discs differently reads it again from here.
     pub disc_source: Option<PathBuf>,
+    /// The graphics switches (launch::GraphicsFlags): --compatible and --low-performance.
+    pub compatibility_mode: bool,
+    pub low_performance_mode: bool,
+    #[serde(deserialize_with = "lenient_launch_mode")]
+    pub launch_mode: LaunchMode,
+    /// Where an early graphics failure left the automatic start (graphics_step.rs), and the GPU and
+    /// driver it happened on.
+    #[serde(deserialize_with = "lenient_graphics_step")]
+    pub graphics_step: GraphicsStep,
+    pub graphics_step_gpu: String,
+    /// The player's own game arguments (whitespace-separated) and environment (NAME=value lines),
+    /// kept as typed; game_args and game_env read them.
+    pub extra_args: String,
+    pub extra_env: String,
     /// The beta key an older launcher kept in the system keyring was removed (lib.rs,
     /// forget_old_beta_key): done once, by the first launcher with the key built in.
     pub old_beta_key_removed: bool,
@@ -77,6 +162,9 @@ pub struct Settings {
     pub graphics_mode: crate::graphics_preset::GraphicsMode,
     /// Android: what was last written to the game's settings.yaml, and for which GPU and screen.
     pub graphics_applied: Option<crate::graphics_preset::Applied>,
+    /// Fields this launcher does not know (a newer one wrote them), saved back untouched.
+    #[serde(flatten)]
+    pub unknown: Map<String, Value>,
 }
 
 fn default_api_base() -> String {
@@ -100,12 +188,20 @@ impl Default for Settings {
             api_base: DEFAULT_API_BASE.into(),
             repository: DEFAULT_REPOSITORY.into(),
             disc_source: None,
+            compatibility_mode: false,
+            low_performance_mode: false,
+            launch_mode: LaunchMode::Auto,
+            graphics_step: GraphicsStep::Card,
+            graphics_step_gpu: String::new(),
+            extra_args: String::new(),
+            extra_env: String::new(),
             old_beta_key_removed: false,
             packs_applied: None,
             auto_start: false,
             download_on_notice: true,
             graphics_mode: crate::graphics_preset::GraphicsMode::Auto,
             graphics_applied: None,
+            unknown: Map::new(),
         }
     }
 }
@@ -123,6 +219,7 @@ impl Settings {
         if !is_language(&settings.language) {
             settings.language.clear();
         }
+        settings.unknown.remove("api_base");
         settings
     }
 
@@ -161,10 +258,55 @@ impl Settings {
     pub fn uses_default_data_folder(&self) -> bool {
         self.data_folder.as_ref().is_none_or(|f| *f == default_data_folder())
     }
+
+    pub fn graphics_flags(&self) -> GraphicsFlags {
+        GraphicsFlags {
+            compatibility: self.compatibility_mode,
+            low_performance: self.low_performance_mode,
+            vulkan13: false,
+        }
+    }
+
+    pub fn set_graphics_switch(&mut self, switch: GraphicsSwitch, enabled: bool) {
+        match switch {
+            GraphicsSwitch::Compatibility => self.compatibility_mode = enabled,
+            GraphicsSwitch::LowPerformance => self.low_performance_mode = enabled,
+        }
+    }
+
+    /// No shell reads these, so there is no quoting: each whitespace-separated word is one argument.
+    pub fn game_args(&self) -> Vec<String> {
+        self.extra_args
+            .split_whitespace()
+            .filter(|arg| arg.len() <= MAX_ARG_BYTES)
+            .take(MAX_EXTRA_ARGS)
+            .map(str::to_string)
+            .collect()
+    }
+
+    pub fn game_env(&self) -> Vec<(OsString, OsString)> {
+        self.extra_env
+            .lines()
+            .take(MAX_EXTRA_ENV + 1)
+            .filter_map(|line| {
+                let line = line.trim();
+                if line.is_empty() || line.starts_with('#') {
+                    return None;
+                }
+                let (name, value) = line.split_once('=')?;
+                let (name, value) = (name.trim(), value.trim());
+                if !valid_env_name(name) || value.len() > MAX_VALUE_BYTES {
+                    return None;
+                }
+                Some((OsString::from(name), OsString::from(value)))
+            })
+            .take(MAX_EXTRA_ENV)
+            .collect()
+    }
 }
 
 /// The standard folders (the `dirs` crate's). Android has no home folder, so there they are the app's
-/// own private ones (android_files_folder).
+/// own private ones (android::files_dir, which MainActivity gives through the environment).
 #[cfg(not(target_os = "android"))]
 fn config_dir() -> Option<PathBuf> {
     dirs::config_dir()
@@ -179,34 +321,15 @@ fn data_local_dir() -> Option<PathBuf> {
 }
 #[cfg(target_os = "android")]
 fn config_dir() -> Option<PathBuf> {
-    android_files_folder().map(|f| f.join("config"))
+    crate::android::files_dir().map(|f| f.join("config"))
 }
 #[cfg(target_os = "android")]
 fn data_dir() -> Option<PathBuf> {
-    android_files_folder().map(|f| f.join("data"))
+    crate::android::files_dir().map(|f| f.join("data"))
 }
 #[cfg(target_os = "android")]
 fn data_local_dir() -> Option<PathBuf> {
     data_dir()
-}
-
-/// The app's private `files` folder on Android (`/data/user/0/<package>/files`, where only this app
-/// reads and writes). The package name is the process's own name (`/proc/self/cmdline`); the
-/// launcher's settings, add-ons and logs live there, protected by Android's per-app sandbox.
-#[cfg(target_os = "android")]
-pub fn android_files_folder() -> Option<PathBuf> {
-    let cmdline = fs::read("/proc/self/cmdline").ok()?;
-    let name = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next()?).into_owned();
-    // A secondary process is "<package>:<name>"; the launcher has only one.
-    let package = name.split(':').next()?.to_string();
-    if package.is_empty() || package.contains('/') {
-        return None;
-    }
-    ["/data/user/0", "/data/data"]
-        .iter()
-        .map(|base| Path::new(base).join(&package))
-        .find(|app| app.is_dir())
-        .map(|app| app.join("files"))
 }
 
 /// The launcher's default data folder. On Linux and macOS it is the game's own
@@ -219,7 +342,7 @@ pub fn default_data_folder() -> PathBuf {
     // Android: the launcher and the game are one app, so its data folder is the game's own `files/` (content, packs,
     // saves and settings.yaml are there already; the launcher's work folders and logs join them).
     #[cfg(target_os = "android")]
-    if let Some(files) = android_files_folder() {
+    if let Some(files) = crate::android::files_dir() {
         return files;
     }
     default_data_folder_for(cfg!(windows), data_dir(), data_local_dir())
@@ -235,6 +358,9 @@ pub fn default_data_folder_for(windows: bool, data: Option<PathBuf>, local: Opti
 /// (~/.local/share/...), %APPDATA%\indie-modding-games\dwe on Windows and
 /// ~/Library/Application Support/indie-modding-games/dwe on macOS.
 pub fn game_data_folder() -> PathBuf {
+    #[cfg(target_os = "android")]
+    return crate::android::files_dir().unwrap_or_default();
+    #[cfg(not(target_os = "android"))]
     data_dir().unwrap_or_else(|| PathBuf::from(".")).join("indie-modding-games").join("dwe")
 }
 
@@ -264,6 +390,90 @@ mod tests {
         let saved = Settings { auto_update_game: false, last_check: Some(LastCheck::checked(5, None, None)), ..Settings::default() };
         saved.save_to(&file).unwrap();
         assert_eq!(Settings::load_from(&file), saved);
+    }
+
+    #[test]
+    fn manual_launch_options_default_to_auto_and_ignore_bad_lines() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("settings.json");
+        assert_eq!(Settings::load_from(&file).launch_mode, LaunchMode::Auto);
+        fs::write(&file, r#"{"launch_mode":"wrong","language":"es","compatibility_mode":true}"#).unwrap();
+        let hand_edited = Settings::load_from(&file);
+        assert_eq!(hand_edited.launch_mode, LaunchMode::Auto);
+        assert_eq!(hand_edited.language, "es", "a bad mode must not reset the other settings");
+        assert!(hand_edited.compatibility_mode);
+        fs::write(&file, r#"{"launch_mode":3,"language":"es"}"#).unwrap();
+        assert_eq!(Settings::load_from(&file).language, "es");
+
+        let saved = Settings {
+            launch_mode: LaunchMode::Skip,
+            extra_args: "  --compatible   --foo  ".into(),
+            extra_env: "# a comment\nVK_DRIVER_FILES=/x/y.json\nBAD-NAME=1\nNOEQUAL\nGOOD= a = b \n".into(),
+            ..Settings::default()
+        };
+        saved.save_to(&file).unwrap();
+        assert!(fs::read_to_string(&file).unwrap().contains(r#""launch_mode": "skip""#));
+        let read = Settings::load_from(&file);
+        assert_eq!(read.launch_mode, LaunchMode::Skip);
+        assert_eq!(read.game_args(), ["--compatible", "--foo"]);
+        let env = read.game_env();
+        assert_eq!(env.len(), 2, "{env:?}");
+        assert_eq!(env[0].0.to_string_lossy(), "VK_DRIVER_FILES");
+        assert_eq!(env[0].1.to_string_lossy(), "/x/y.json");
+        assert_eq!(env[1].0.to_string_lossy(), "GOOD");
+        assert_eq!(env[1].1.to_string_lossy(), "a = b");
+
+        let many = Settings { extra_args: "x ".repeat(40), extra_env: "A=1\n".repeat(40), ..Settings::default() };
+        assert_eq!(many.game_args().len(), 32);
+        assert_eq!(many.game_env().len(), 32);
+    }
+
+    #[test]
+    fn the_graphics_step_is_kept_and_an_unknown_one_reads_as_the_card() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("settings.json");
+        let saved = Settings { graphics_step: GraphicsStep::Compatible, graphics_step_gpu: "GPU | 1.0".into(), ..Settings::default() };
+        saved.save_to(&file).unwrap();
+        let read = Settings::load_from(&file);
+        assert_eq!(read.graphics_step, GraphicsStep::Compatible);
+        assert_eq!(read.graphics_step_gpu, "GPU | 1.0");
+        fs::write(&file, r#"{"graphics_step": "quantum", "language": "es"}"#).unwrap();
+        let read = Settings::load_from(&file);
+        assert_eq!(read.graphics_step, GraphicsStep::Card);
+        assert_eq!(read.language, "es", "the rest is still read");
+    }
+
+    #[test]
+    fn each_graphics_switch_sets_its_own_flag() {
+        let mut settings = Settings::default();
+        settings.set_graphics_switch(GraphicsSwitch::LowPerformance, true);
+        assert_eq!(settings.graphics_flags(), GraphicsFlags { low_performance: true, ..Default::default() });
+        settings.set_graphics_switch(GraphicsSwitch::Compatibility, true);
+        settings.set_graphics_switch(GraphicsSwitch::LowPerformance, false);
+        assert_eq!(settings.graphics_flags(), GraphicsFlags { compatibility: true, ..Default::default() });
+        let named: GraphicsSwitch = serde_json::from_str(r#""low-performance""#).unwrap();
+        assert_eq!(named, GraphicsSwitch::LowPerformance);
+        assert!(serde_json::from_str::<GraphicsSwitch>(r#""rdna2-safe""#).is_err());
+    }
+
+    #[test]
+    fn fields_from_a_newer_launcher_survive_a_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("settings.json");
+        fs::write(&file, r#"{"language":"ko","future_switch":true,"future_table":{"a":[1,2]}}"#).unwrap();
+        let read = Settings::load_from(&file);
+        assert_eq!(read.language, "ko");
+        Settings { check_updates: false, ..read }.save_to(&file).unwrap();
+        let again: Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(again["future_switch"], true);
+        assert_eq!(again["future_table"]["a"][1], 2);
+        assert_eq!(again["check_updates"], false);
+
+        fs::write(&file, r#"{"language":"es","rdna2_safe_mode":true}"#).unwrap();
+        let dropped = Settings::load_from(&file);
+        assert_eq!(dropped.graphics_flags(), GraphicsFlags::default(), "the removed switch adds no flag");
+        dropped.save_to(&file).unwrap();
+        assert!(fs::read_to_string(&file).unwrap().contains(r#""rdna2_safe_mode": true"#));
     }
 
     #[test]

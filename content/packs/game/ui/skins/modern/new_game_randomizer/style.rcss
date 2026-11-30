@@ -1,0 +1,21 @@
+/* The randomizer's setup in the modern look, over its panel (../pause_menu/style.rcss): held under the window's top
+   edge on closer rows, so a longer description grows it downwards instead of pushing the title off the window, with
+   room for three lines of description so the rows under it keep their place. */
+
+#scrim {
+	align-items: flex-start;
+}
+
+#panel {
+	margin-top: 12dp;
+}
+
+.about {
+	min-height: 54dp;
+	line-height: 18dp;
+}
+
+#panel:not(.skin-original) button {
+	height: 36dp;
+	line-height: 36dp;
+}

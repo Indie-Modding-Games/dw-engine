@@ -91,20 +91,16 @@ TEST_CASE(
   CHECK(fixture.inventory.countOf(handleOf(Tonic)) == 1);
 }
 
-TEST_CASE("an item that does nothing is consumed anyway, unless the quirk is off") {
+TEST_CASE("an item that does nothing is kept, not consumed") {
+  // The original's partner takes a rod, a key or a chip with no case and uses it up.
   UseFixture fixture;
   fixture.inventory.add(handleOf(Rod), 1);
   fixture.inventory.add(handleOf(Charm), 1);
-  CHECK(fixture.use(Rod, UseContext::Field) == UseOutcome::Used);
-  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 0);
-  CHECK_FALSE(fixture.target.applied.back().doesSomething());
-
-  InventoryRules fixed = fixture.inventory.rules();
-  fixed.quirks.uselessItemsConsumed = false;
-  fixture.inventory.setRules(
-      fixed, stackingRules().create(*originalRuleset().section(SectionName), StackingPath).value());
+  CHECK(fixture.use(Rod, UseContext::Field) == UseOutcome::Useless);
+  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 1);
   CHECK(fixture.use(Charm, UseContext::Field) == UseOutcome::Useless);
   CHECK(fixture.inventory.countOf(handleOf(Charm)) == 1);
+  CHECK(fixture.target.applied.empty());
 }
 
 TEST_CASE("an item whose effect neither the table nor the ruleset gives is an error, and is kept") {
@@ -121,7 +117,8 @@ TEST_CASE(
   fixture.inventory.add(handleOf(Rod), 1);
   fixture.inventory.add(handleOf(Tonic), 1);
   const UseResult rod = fixture.useResult(Rod, UseContext::Field);
-  CHECK(rod.outcome == UseOutcome::Used);
+  CHECK(rod.outcome == UseOutcome::Useless);
+  CHECK(fixture.inventory.countOf(handleOf(Rod)) == 1);
   CHECK(rod.keyItem);
   CHECK_FALSE(fixture.useResult(Tonic, UseContext::Field).keyItem);
   // A key item not used is still reported, so the caller knows what it was.
@@ -152,4 +149,26 @@ TEST_CASE("offering an item asks the partner and keeps it; giving it consumes an
   REQUIRE(none.has_value());
   CHECK(none->outcome == UseOutcome::NotInBag);
   CHECK(fixture.target.applied.size() == 1);
+}
+
+TEST_CASE("an offered Portable Potty is reported as used, not eaten, so the partner plays its "
+          "toilet clip") {
+  UseFixture fixture;
+  fixture.inventory.add(handleOf(Toilet), 1);
+  fixture.inventory.add(handleOf(Tonic), 1);
+  const auto potty = offerItem(fixture.inventory, handleOf(Toilet), UseContext::Field,
+                               fixture.items, fixture.effects, fixture.target);
+  REQUIRE(potty.has_value());
+  CHECK(potty->outcome == UseOutcome::Accepted);
+  CHECK(potty->relievesToilet);
+  const auto tonic = offerItem(fixture.inventory, handleOf(Tonic), UseContext::Field, fixture.items,
+                               fixture.effects, fixture.target);
+  REQUIRE(tonic.has_value());
+  CHECK_FALSE(tonic->relievesToilet);
+  fixture.target.refuses = true;
+  const auto refused = offerItem(fixture.inventory, handleOf(Toilet), UseContext::Field,
+                                 fixture.items, fixture.effects, fixture.target);
+  REQUIRE(refused.has_value());
+  CHECK(refused->outcome == UseOutcome::Refused);
+  CHECK_FALSE(refused->relievesToilet);
 }

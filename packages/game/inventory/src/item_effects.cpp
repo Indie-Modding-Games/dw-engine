@@ -46,8 +46,8 @@ bool ItemEffect::doesSomething() const {
          scriptSection.has_value() || relievesToilet || evolution.has_value();
 }
 
-ItemEffects::ItemEffects(assets::ItemEffectTable table, EffectRules rules, InventoryQuirks quirks)
-    : table_(std::move(table)), rules_(std::move(rules)), quirks_(quirks) {}
+ItemEffects::ItemEffects(assets::ItemEffectTable table, EffectRules rules)
+    : table_(std::move(table)), rules_(std::move(rules)) {}
 
 core::Result<ItemEffect> ItemEffects::resolve(std::string_view item) const {
   const assets::ItemEffectEntry* entry = table_.find(item);
@@ -140,8 +140,7 @@ core::Result<void> ItemEffects::describeDisk(std::string_view item, ItemEffect& 
                                    .defense = rule->defense,
                                    .speed = rule->speed,
                                    .limitPercent = rules_.diskLimitPercent,
-                                   .limitCap = rules_.diskLimitCap,
-                                   .ignoresLimit = rule->omni && quirks_.omniDiskIgnoresLimit};
+                                   .limitCap = rules_.diskLimitCap};
   return {};
 }
 

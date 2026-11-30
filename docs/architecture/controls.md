@@ -57,6 +57,7 @@ one the prompts show.
 | `help` | H | — | Left trigger | On-screen rules of the minigame (the shop job: opens and closes its panel while its bar is visible). A dwe improvement; F1 belongs to the console. |
 | `trade` | T | — | RightStick (R3) | Co-op only: asks the nearest player in reach for an item trade ([multiplayer, §6.2](multiplayer.md)). The hint under that player's tag names the key. |
 | `debug_console` | ` or F1 | — | — | Development console. |
+| `dev_menu` | Ctrl+Shift+F9 | — | — | The hidden developer menu, only with the three keys together (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); no player menu names it. On Android the DS settings panel has a debug entry that makes the same toggle (`open_dev_menu`): a phone has no keyboard. It holds the developer switches (developer tools, exploration shortcuts) and, in a game, the console's actions. Ctrl+Shift+F10 was asked for, but F10 is `settings` and would open the options too. |
 | `report_bug` | F12 | — | — | In-game bug report. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Development views (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Development views. |
@@ -116,6 +117,8 @@ the keyboard too.
 
 
 ## Touch controls (Android)
+
+When a box takes text (naming a Digimon, a room, a chat line) the game asks for the device's own on-screen keyboard (`Window::setTextInput`, SDL text input, the Android IME); the touch buttons stay as the other way to play the box. In the touch family the naming box (`ui/naming_box`) draws no letters' grid of its own: class `touch` on `#panel` and `#name-box` (`logic.lua: touch_layout`) leaves only the name and two 48 dp buttons, Back (`naming.erase()`) and OK (`naming.accept()`), in the top half of the screen where the keyboard does not cover them; the device's keyboard writes the letters. With a real gamepad (the touch controls hidden, e.g. the AYN Thor) the box keeps its own grid of letters and the device's keyboard stays closed (`game.cpp`: `gamepadPlay`). A touch on the name's box brings the keyboard back if the player closed it. In the other menus that take text (rooms' search and code, online profile, randomizer) the game tells the window where the field in use is (`Ui::editingField()`: the first visible element with the class `editing`; `Window::setTextInputArea`) and the Game activity has `windowSoftInputMode="adjustPan"`, so Android pans the picture just enough to keep that field above the keyboard.
 
 `apps/game/src/touch_controls.{hpp,cpp}` draws a virtual gamepad over the game when there is no real pad: a floating stick on the left half and round buttons on the right. Buttons only change what is shown and what they send; they never touch game time. Rules the layout keeps in every window shape (cover 2092x1080, inner 2208x1840 either way, DS lower half):
 

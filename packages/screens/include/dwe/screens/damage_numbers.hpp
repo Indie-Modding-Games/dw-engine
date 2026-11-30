@@ -80,6 +80,9 @@ public:
   [[nodiscard]] bool empty() const;
   // The numbers the last step drew, the partner's first.
   [[nodiscard]] const std::vector<ShownNumber>& shown() const { return shown_; }
+  // How far down each of them moved on the last step (0 for one it drew first).
+  [[nodiscard]] const std::vector<std::int32_t>& moved() const { return moved_; }
+  [[nodiscard]] bool moving() const;
 
 private:
   struct Entry {
@@ -100,10 +103,15 @@ private:
 
   std::array<Queue, Fighters> queues_{};
   std::vector<ShownNumber> shown_;
+  std::vector<std::int32_t> moved_;
 };
 
 // The numbers as the settings a document reads, under `setting` (the battle's by default).
 [[nodiscard]] ScreenSettings settingsOf(const std::vector<ShownNumber>& shown,
+                                        std::string_view setting = DamageNumbersSetting);
+// Smooth motion: the numbers `progress` (0 to 1) of the way from where the step before drew them
+// to where the last one did, one frame behind; at 1, settingsOf(numbers.shown()).
+[[nodiscard]] ScreenSettings settingsOf(const DamageNumbers& numbers, float progress,
                                         std::string_view setting = DamageNumbersSetting);
 
 } // namespace dwe::screens

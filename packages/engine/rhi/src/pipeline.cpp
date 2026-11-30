@@ -1,6 +1,9 @@
+#include <dwe/core/log.hpp>
+#include <dwe/rhi/gpu_report.hpp>
 #include <dwe/rhi/pipeline.hpp>
 
 #include <array>
+#include <chrono>
 #include <format>
 #include <string>
 #include <utility>
@@ -171,6 +174,12 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
     return std::unexpected{valid.error()};
   }
   const VkDevice gpu = device.nativeHandles().device;
+  const VkPipelineCache cache = device.pipelineCache();
+  if (device.lost()) {
+    return core::fail(std::format("{}: the GPU device was lost", desc.name));
+  }
+  gpuNoteActivity(
+      std::format("building pipeline '{}' (spirv {:#x})", desc.name, gpuSpirvHash(desc.spirv)));
 
   const VkShaderModuleCreateInfo moduleInfo{.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
                                             .pNext = nullptr,
@@ -178,7 +187,8 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
                                             .codeSize = desc.spirv.size_bytes(),
                                             .pCode = desc.spirv.data()};
   VkShaderModule module = VK_NULL_HANDLE;
-  if (vkCreateShaderModule(gpu, &moduleInfo, nullptr, &module) != VK_SUCCESS) {
+  if (gpuCheck("vkCreateShaderModule", vkCreateShaderModule(gpu, &moduleInfo, nullptr, &module)) !=
+      VK_SUCCESS) {
     return core::fail(std::format("{}: could not create the shader module", desc.name));
   }
 
@@ -295,23 +305,58 @@ core::Result<GraphicsPipeline> GraphicsPipeline::create(Device& device, const Bi
   pipelineInfo.pDynamicState = &dynamic;
   pipelineInfo.layout = table.pipelineLayout();
 
-  GraphicsPipeline pipeline{device};
-  pipeline.layout_ = table.pipelineLayout();
-  pipeline.depthBias_ = desc.depth.bias;
-  VkResult result = vkCreateGraphicsPipelines(gpu, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr,
-                                              &pipeline.pipeline_);
-  if (result == VK_SUCCESS && desc.multisampled > 1) {
-    // The same pipeline for multisampled targets: only the rasterization's sample count differs.
-    multisample.rasterizationSamples = static_cast<VkSampleCountFlagBits>(desc.multisampled);
-    result = vkCreateGraphicsPipelines(gpu, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr,
-                                       &pipeline.multisampled_);
-    pipeline.multisampledSamples_ = desc.multisampled;
+  const auto build = [&](VkPipelineCreateFlags flags, VkPipeline& single,
+                         VkPipeline& multisampledPipeline) {
+    pipelineInfo.flags = flags;
+    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    VkResult status =
+        gpuCheck("vkCreateGraphicsPipelines",
+                 vkCreateGraphicsPipelines(gpu, cache, 1, &pipelineInfo, nullptr, &single));
+    if (status == VK_SUCCESS && desc.multisampled > 1) {
+      // The same pipeline for multisampled targets: only the rasterization's sample count differs.
+      multisample.rasterizationSamples = static_cast<VkSampleCountFlagBits>(desc.multisampled);
+      status = gpuCheck(
+          "vkCreateGraphicsPipelines (multisampled)",
+          vkCreateGraphicsPipelines(gpu, cache, 1, &pipelineInfo, nullptr, &multisampledPipeline));
+    }
+    return status;
+  };
+
+  VkPipeline single = VK_NULL_HANDLE;
+  VkPipeline multisampledPipeline = VK_NULL_HANDLE;
+  const auto started = std::chrono::steady_clock::now();
+  VkResult result = build(0, single, multisampledPipeline);
+  if (result != VK_SUCCESS && !device.lost()) {
+    // Some drivers fail while optimizing a shader: a slower pipeline beats not starting.
+    core::logWarning("{}: pipeline build failed (Vulkan error {}, spirv {:#x}); retrying without "
+                     "optimization",
+                     desc.name, static_cast<int>(result), gpuSpirvHash(desc.spirv));
+    if (single != VK_NULL_HANDLE) {
+      vkDestroyPipeline(gpu, single, nullptr);
+    }
+    if (multisampledPipeline != VK_NULL_HANDLE) {
+      vkDestroyPipeline(gpu, multisampledPipeline, nullptr);
+    }
+    single = VK_NULL_HANDLE;
+    multisampledPipeline = VK_NULL_HANDLE;
+    result = build(VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT, single, multisampledPipeline);
   }
   vkDestroyShaderModule(gpu, module, nullptr);
+  core::logDebug(
+      "pipeline '{}' built in {:.1f} ms", desc.name,
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started)
+          .count());
   if (result != VK_SUCCESS) {
     return core::fail(std::format("{}: could not create the pipeline (Vulkan error {})", desc.name,
                                   static_cast<int>(result)));
   }
+
+  GraphicsPipeline pipeline{device};
+  pipeline.layout_ = table.pipelineLayout();
+  pipeline.depthBias_ = desc.depth.bias;
+  pipeline.pipeline_ = single;
+  pipeline.multisampled_ = multisampledPipeline;
+  pipeline.multisampledSamples_ = desc.multisampled;
   return pipeline;
 }
 

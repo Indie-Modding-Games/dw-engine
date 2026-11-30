@@ -65,12 +65,12 @@ pub mod code {
     pub const DISC_MOVED: &str = "disc-moved";
     /// This computer's launcher cannot do it (Android: the game is another app, no disc tools here).
     pub const UNSUPPORTED: &str = "unsupported";
-    /// Android: the picked file is a `.cue`, whose `.bin` files the file picker cannot reach; pick the `.bin`.
-    pub const NEEDS_SINGLE_FILE: &str = "needs-single-file";
     /// Android: no release carries the team's packs for this phone (`android-aarch64` in game-manifest.json).
     pub const NO_ANDROID_PACK: &str = "no-android-pack";
     /// The game did not start, or stopped with an error.
     pub const GAME_FAILED: &str = "game-failed";
+    /// Android: the APK has no game yet (docs/architecture/android.md).
+    pub const GAME_UNAVAILABLE: &str = "game-unavailable";
     /// The release of the player's channel is not newer than the installed game (never a downgrade).
     pub const UP_TO_DATE: &str = "up-to-date";
     /// There is no previous version to go back to.
@@ -93,8 +93,6 @@ pub mod code {
     pub const ADDON_HOST: &str = "addon-host";
     /// Not enough free space in the data folder; the detail is the folder (system_check.rs).
     pub const NO_SPACE: &str = "no-space";
-    /// No GPU of this computer can run the game, not even with the software driver.
-    pub const NO_GPU: &str = "no-gpu";
     /// The player's images need the game and its content installed first.
     pub const IMAGES_NO_CONTENT: &str = "images-no-content";
     /// dwx export-images failed; the detail is what it said.

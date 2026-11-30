@@ -11,14 +11,13 @@
 namespace dwe::game::battle {
 
 // Battle stats raised by a disk (main.c: handleBuffDisks): each up to limitPercent of its value
-// when the battle started and never past limitCap; with ignoresLimit only limitCap holds.
+// when the battle started and never past limitCap.
 struct StatBoost {
   std::int32_t offense = 0;
   std::int32_t defense = 0;
   std::int32_t speed = 0;
   std::int32_t limitPercent = 0;
   std::int32_t limitCap = 0;
-  bool ignoresLimit = false;
 };
 
 struct ThrownItem {

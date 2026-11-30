@@ -4,10 +4,12 @@
 #include <dwe/game/field/field.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
+#include <dwe/session/story_adapter.hpp>
 
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -37,7 +39,7 @@ bool throwable(const assets::ItemEntry& entry) {
 bool PlaySession::coopBattleBlocked() const {
   // A partner on a gym course is busy too: it trains on until its session ends (#365).
   return battleScreen_.active() || screenStops() || storyBusy() || gymScreen_.active() ||
-         scene_->field().mapChangePending();
+         sleepScreen_.active() || scene_->field().mapChangePending();
 }
 
 std::string PlaySession::trainingCourse() const {
@@ -52,17 +54,11 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
     return core::fail("no species table for the battle");
   }
   const game::field::Field& field = scene_->field();
-  const auto guest = field.player(owner);
-  const auto guestPartner = field.partner(owner);
-  if (!guest || !guestPartner) {
+  const auto standing = scene_->coopStandingOf(owner);
+  if (!standing) {
     return core::fail("the guest or its partner is not in this field");
   }
-  std::vector<std::size_t> slots;
-  for (const std::int32_t npc : npcs) {
-    if (npc >= 0) {
-      slots.push_back(static_cast<std::size_t>(npc));
-    }
-  }
+  const std::vector<std::size_t> slots = enemiesOnField(field, npcs, fixedFight || predefined);
   if (slots.empty()) {
     return core::fail("no enemy of the map's NPCs");
   }
@@ -70,8 +66,8 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   if (!battle) {
     return std::unexpected{battle.error()};
   }
-  battle->request.tamer = battlePointOf(guest->position);
-  battle->request.partner = battlePointOf(guestPartner->position);
+  battle->request.tamer = battlePointOf(standing->player);
+  battle->request.partner = battlePointOf(standing->partner);
   battle->request.predefined = predefined;
   battle->request.visitor = std::move(visitor);
   scene_->setBattlePartner(owner);
@@ -86,6 +82,41 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
 
 session::VisitingPartner PlaySession::coopFighter() const {
   return game_.systems.battle->visitorOf(*game_.session);
+}
+
+std::optional<game::battle::Fighter> PlaySession::coopBattleFighter() const {
+  if (game_.systems.battle == nullptr) {
+    return std::nullopt;
+  }
+  auto combatant = game_.systems.battle->visitingCombatant(coopFighter());
+  if (!combatant) {
+    return std::nullopt;
+  }
+  game::battle::Fighter fighter;
+  fighter.combatant = std::move(*combatant);
+  const game::battle::MoveCatalog& catalog = game_.systems.battle->catalog();
+  for (std::size_t slot = 0; slot < fighter.moves.size(); ++slot) {
+    if (const auto& id = fighter.combatant.moves.at(slot)) {
+      fighter.moves.at(slot) = catalog.find(*id);
+    }
+  }
+  return fighter;
+}
+
+const game::battle::MoveCatalog* PlaySession::coopMoves() const {
+  return game_.systems.battle != nullptr ? &game_.systems.battle->catalog() : nullptr;
+}
+
+game::story::SoundPort* PlaySession::coopSound() {
+  return game_.session->sound();
+}
+
+const game::battle::EffectRules* PlaySession::coopEffectRules() const {
+  return game_.systems.battle != nullptr ? &game_.systems.battle->rules().effects : nullptr;
+}
+
+std::optional<std::int32_t> PlaySession::eventNpc() const {
+  return game_.systems.story != nullptr ? game_.systems.story->eventNpc() : std::nullopt;
 }
 
 core::Result<void> PlaySession::applyCoopSpoils(const game::battle::BattleResult& result) {
@@ -128,7 +159,7 @@ std::vector<std::pair<std::string, std::int32_t>> PlaySession::coopThrowableItem
 screens::NameKeys PlaySession::coopNameKeys() const {
   const session::InventoryAdapter* inventory = game_.systems.inventory;
   return {species_ ? &*species_ : nullptr, inventory != nullptr ? &inventory->items() : nullptr,
-          nullptr};
+          coopMoves()};
 }
 
 session::InventoryAdapter* PlaySession::coopInventory() {

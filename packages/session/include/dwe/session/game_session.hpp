@@ -10,6 +10,7 @@
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/species.hpp>
+#include <dwe/game/randomizer/randomizer.hpp>
 #include <dwe/game/save/autosave.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/slots.hpp>
@@ -130,6 +131,11 @@ struct SessionDesc {
   std::optional<ruleset::Ruleset> rules;
   // The game mode a new game plays (packages/game/modes); a loaded game plays its save's.
   std::string modeId{game::modes::DefaultMode};
+  // The randomizer a new game plays with (docs/modules/game/randomizer.md); a loaded game plays its
+  // save's.
+  game::randomizer::RunSettings randomizer{};
+  // The battle system a new game plays (its mode's `battle`); a loaded game plays its save's.
+  std::string battle{game::modes::DefaultBattle};
   // The partner species, when already read (dwe-sim shares one table between its runs, tests make
   // their own); otherwise read from the ruleset's digimon and raise tables.
   std::shared_ptr<const game::partner::SpeciesTable> species;
@@ -220,6 +226,9 @@ public:
 
   // One tick of the game loop, of real seconds (the menu, which pauses the game, does not tick).
   void tick(double realSeconds);
+  // A tick a screen of the player's own runs instead of the field (a shop, fishing, care).
+  // On the co-op host the world's clock runs on; its partner lives it later (coop-training.md T9).
+  void tickHeldPlayer(double realSeconds);
   // Counts play time, once per tick of the whole game while a game is played and not paused: the
   // field, the menus, the battles and the scenes alike (clock.c: tickPlaytime, the object addClock
   // adds next to the game clock). It stops at 999:59 (PLAYTIME_HOURS 999, minutes held at 59).
@@ -316,6 +325,9 @@ public:
   core::Result<void> sleep(const game::partner::SleepContext& context);
   core::Result<void> fallAsleep(const game::partner::SleepContext& context);
   void wakeUp();
+  // A co-op guest that ends its wait for the world's morning early: its partner keeps only the
+  // part of the night's rest the world's clock ran (sleepRegen heals by the hours slept).
+  void wakeEarly();
   // A training session's award. In co-op its hour is the partner's own and the world's clock stays
   // (TrainingRequest::sharedClock).
   core::Result<game::partner::TrainingResult> train(const game::partner::TrainingRequest& request);
@@ -324,15 +336,33 @@ public:
   // Own outside co-op, where nothing below changes anything.
   void shareClock(ClockShare share);
   [[nodiscard]] ClockShare clockShare() const { return clockShare_; }
+  // Co-op free roam (#450): the host's own map change takes only its player, so the world's clock
+  // runs on through it as through a script of its own.
+  void setRoamsFree(bool free) { roamsFree_ = free; }
   // A guest: the host's clock as it heard it. Its own clock follows it from then on.
   void hearWorldClock(const WorldTime& time);
+  // A guest's own clock is far past the world's (its partner slept): its sleep waits for the world.
+  [[nodiscard]] bool aheadOfWorld() const;
+  // How many real seconds such a guest still waits for the world; none while the world stands.
+  [[nodiscard]] std::optional<double> secondsAheadOfWorld() const;
+  // A guest's clock took the world's time in one step (it joined, went back or skipped hours) since
+  // the last call: its time of day shows at once, with no fade.
+  [[nodiscard]] bool takeWorldJump() { return std::exchange(worldJumped_, false); }
   // The host: its clock as the world's, to tell the guests.
   [[nodiscard]] WorldTime worldTime() const;
   // A training course holds its player and partner (tamerSetState(8)). In co-op the world's clock
-  // runs on meanwhile, and the partner's care waits for the session's hour (train), as the
-  // original's clock stands still for it.
+  // runs on meanwhile; the course takes its partner's next hour, which the partner does not live
+  // again on the world's clock (the lead, "Robust sessions" in coop-training.md). A course let go
+  // without its award gives that hour back.
   void holdForCourse(bool held);
   [[nodiscard]] bool heldForCourse() const { return courseHeld_; }
+  // Co-op: how many frames the partner has lived past the world's clock (0 alone).
+  [[nodiscard]] std::int64_t partnerLeadFrames() const;
+  // The lead in whole minutes, rounded up, as a player's game tells it.
+  [[nodiscard]] std::int32_t partnerLeadMinutes() const;
+  // The co-op host: the world's clock jumps `minutes` on the next tick (every player busy as a
+  // session ended).
+  void jumpWorld(std::int32_t minutes);
 
   // After a system's command changed the partner (an item, an evolution): routes the partner's
   // events and writes a requested autosave, as the session's own commands do.
@@ -374,6 +404,13 @@ public:
   [[nodiscard]] std::uint64_t seed() const { return seed_; }
   // The game mode the playthrough plays: the new game's (SessionDesc::modeId) or the loaded save's.
   [[nodiscard]] const std::string& mode() const;
+  // The run's randomizer: inactive unless the new game turned options on, or the save has them.
+  [[nodiscard]] const game::randomizer::Randomizer& randomizer() const;
+  // The species of the partner's raise rows, by id: what a randomized run picks wild enemies from.
+  [[nodiscard]] std::vector<std::string> roster() const;
+  // ClassicBattle or FolderBattle; the next battle plays the one set.
+  [[nodiscard]] const std::string& battleSystem() const;
+  core::Result<void> setBattleSystem(std::string_view battle);
   // The game events mods handle (game_hooks.hpp); they fire once ModScripts bound them.
   [[nodiscard]] GameHooks& hooks() { return hooks_; }
   // The story's sound slots, or nullptr for a silent session.
@@ -412,15 +449,30 @@ private:
   // The partner's stats at the start: the extracted ones, or the ruleset's when the packs have
   // none.
   [[nodiscard]] game::partner::PartnerStats startingStats(const NewGameRules& start) const;
+  // The species of the partner's own raise rows that are rookies, by id: the randomized starters.
+  [[nodiscard]] std::vector<std::string> rookies() const;
   void followRules();
   core::Result<void> registerSaveSections();
   void advanceGameTime(double realSeconds);
+  // Held by a script of its own (a talk, the gym's menu), not by a map change (which holds all).
+  [[nodiscard]] bool heldByOwnScript() const;
+  [[nodiscard]] bool hostHeldByOwnScript() const;
+  [[nodiscard]] bool heldByOwnMapChange() const;
+  // The co-op host's world clock runs while its own player is held; its partner stands.
+  void runWorldPastHeldPlayer(double realSeconds);
+  // The partner of a player its own script held lives the time it stood: whole hours as a time
+  // skip, the rest frame by frame. Returns what the clock crossed in those frames.
+  ruleset::ClockAdvance liveStoodTime();
   // A guest's step after the world's clock; the partner's skipped hours, when the world skipped
   // some, are paid here.
   ruleset::ClockAdvance followWorld(double realSeconds);
   // The part of `advance` the partner has not lived yet (a guest that went back to the world's time
   // already lived some of it).
   [[nodiscard]] ruleset::ClockAdvance unlived(const ruleset::ClockAdvance& advance) const;
+  // The world's midnights in the frames its partner did not live (`advance` less `care`) still
+  // start its days, once.
+  void startSkippedDays(const ruleset::ClockAdvance& advance, const ruleset::ClockAdvance& care);
+  [[nodiscard]] std::int64_t framesPerHour() const;
   void followMap();
   // How the partner feels about the attached field's map now.
   [[nodiscard]] game::partner::AreaResponse areaOfFieldMap() const;
@@ -480,6 +532,7 @@ private:
   std::uint64_t autosavesSkipped_ = 0;
   PlayerNames names_;
   ClockShare clockShare_ = ClockShare::Own;
+  bool roamsFree_ = false;
   WorldClockFollower follower_;
   bool courseHeld_ = false;
   // Whether the clock ran on the last tick (the world's, told to the guests on the host).
@@ -487,6 +540,26 @@ private:
   // A guest's partner lived up to this frame of the clock: a guest that went back to the world's
   // time does not live those frames again.
   std::int64_t livedUntil_ = 0;
+  // The world's midnights up to this frame gave their day already (lived, slept or skipped).
+  std::int64_t daysUntil_ = 0;
+  // The lead before the running course took its hour, and whether its award was counted.
+  std::optional<std::int64_t> courseFrom_;
+  bool courseAwarded_ = false;
+  std::int64_t jumpFrames_ = 0;
+  bool followedWorld_ = false;
+  bool worldJumped_ = false;
+  // The co-op host: the frames the world's clock ran while a script or a screen of its own held its
+  // player, which its partner has not lived yet.
+  std::int64_t stoodFrames_ = 0;
+  // A co-op guest's night, from its sleep to its partner's morning, and the rest it gave.
+  struct GuestNight {
+    std::int64_t start = 0;
+    std::int64_t morning = 0;
+    std::int32_t hp = 0;
+    std::int32_t mp = 0;
+    std::int32_t tiredness = 0;
+  };
+  std::optional<GuestNight> guestNight_;
 };
 
 } // namespace dwe::session

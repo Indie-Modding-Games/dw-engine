@@ -157,11 +157,18 @@
           }
         },
         "keep": {
-          "description": "Clip ids of its own the partner keeps.",
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/clipId"
-          }
+          "description": "Clip ids of its own the partner keeps, or 'all': it keeps every clip and technique of its own and only the ones of the set it lacks are made.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/clipId"
+              }
+            },
+            {
+              "const": "all"
+            }
+          ]
         },
         "groups": {
           "description": "The joints the made motions move; a procedural recipe needs them (the loader checks).",

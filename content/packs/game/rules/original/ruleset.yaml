@@ -32,6 +32,7 @@ sections:
   - evolution
   - battle
   - partner_moves
+  - boosted_moves
   - movies
   - story
   - dialogue
@@ -57,4 +58,6 @@ sections:
   - tournament
   - curling
   - shop_job
+  - poop_care
   - difficulty
+  - randomizer

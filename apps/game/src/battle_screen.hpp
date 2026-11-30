@@ -14,6 +14,7 @@
 #include <dwe/screens/enemy_hp_bars.hpp>
 #include <dwe/screens/finisher_gauge.hpp>
 #include <dwe/screens/partner_bars.hpp>
+#include <dwe/screens/stun_signs.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/battle_effects.hpp>
 #include <dwe/session/field_items_adapter.hpp>
@@ -135,6 +136,11 @@ public:
   // open over the fight or an item in the hand or on its way. A quick battle waits at the
   // original's speed meanwhile (battle_speed.hpp).
   [[nodiscard]] bool reacting() const;
+  // Other players watch or fight it: no quick battle speed-up.
+  void setCoopShared(bool shared) { coopShared_ = shared; }
+  // Another player's game runs the map's NPCs (free roam, a map the host is not on, led by
+  // another guest): a battle here takes off its enemies only, the others stay theirs.
+  void setNpcsMirrored(bool mirrored) { npcsMirrored_ = mirrored; }
   // The outcome of the last battle, once, after its end box is closed: what a story battle reads.
   [[nodiscard]] std::optional<game::battle::Outcome> takeOutcome();
   // The battle_win debug command: the enemies fall at once; false when no fight is running.
@@ -197,8 +203,8 @@ public:
   [[nodiscard]] std::vector<game::battle::AllyResult> takeAllyResults() {
     return std::exchange(allyResults_, {});
   }
-  // A player whose link went: its partner fights on its own call.
-  void releaseAlly(game::coop::PlayerId owner);
+  // A player who left the battle (its link went, or it changed maps): withdrawCoopAlly.
+  void withdrawAlly(game::coop::PlayerId owner);
   [[nodiscard]] std::vector<game::coop::BattleThrow> coopThrows() const;
   // What the screen shows, for the other player's screen: the opening, the fight, the victory's
   // poses, the end box, or what follows it.
@@ -206,6 +212,9 @@ public:
   // A command of another player for its own partner (the visitor's or its ally), as its strip
   // would give it; false when the battle does not take it now.
   bool commandFromPlayer(game::coop::PlayerId owner, game::battle::Command command);
+  // The same in a Folder battle: an order (protocol's battleOrderValue) or a stance.
+  bool orderFromPlayer(game::coop::PlayerId owner, std::int32_t order);
+  bool stanceFromPlayer(game::coop::PlayerId owner, game::battle::Stance stance);
   // Another player's press of the finisher's charge buttons: its own partner's finisher takes it
   // whole, another's as a cheer.
   void cheer(game::coop::PlayerId from);
@@ -224,8 +233,19 @@ public:
   // the last call.
   [[nodiscard]] std::vector<std::int32_t> takeLeftMap() { return std::exchange(leftMap_, {}); }
   // How the last battle ended, once, for the other player's screen (the story takes takeOutcome).
+  // A friendly duel (battle_screen_duel.cpp; session::BattleRequest::duel): the rival's player,
+  // while one runs; its result once, after it ended (no end box, nothing applied to the session).
+  [[nodiscard]] std::optional<game::coop::PlayerId> duelRival() const { return duelRival_; }
+  [[nodiscard]] std::optional<game::battle::BattleResult> takeDuelResult() {
+    return std::exchange(duelResult_, std::nullopt);
+  }
+  // Player `owner` gives its duel up (it left the session or the map): the other side wins.
+  bool concedeDuel(game::coop::PlayerId owner);
   [[nodiscard]] std::optional<game::battle::Outcome> takeCoopOutcome() {
     return std::exchange(coopOutcome_, std::nullopt);
+  }
+  [[nodiscard]] const std::optional<game::battle::Outcome>& coopOutcome() const {
+    return coopOutcome_;
   }
   // Whether the running battle is a fixed fight (story trigger 1: no Run).
   [[nodiscard]] bool fixedFight() const { return fixedFight_; }
@@ -237,6 +257,7 @@ private:
   // battle_screen_coop.cpp: the co-op allies a field battle starts with (setCoopAllies), where the
   // field has them and their players.
   void addCoopAllies(session::BattleRequest& request) const;
+  [[nodiscard]] std::optional<std::int32_t> npcOfFighter(game::battle::FighterId id) const;
   // The partner a thrower's item lands on: its own while it is in the battle, else the fighting
   // one.
   [[nodiscard]] game::battle::FighterId throwTargetOf(game::battle::FighterId thrower) const;
@@ -270,6 +291,8 @@ private:
   void playSound(std::int64_t sound) const;
   void publishIntro() const;
   void tickBattle(double seconds);
+  // A Folder stance chosen on the strip, which the opening takes.
+  [[nodiscard]] bool openingStance(const ui::UiCommand& command) const;
   void takeFigures();
   void showEffects() const;
   void showStatusVisuals() const;
@@ -278,6 +301,7 @@ private:
   void stepNumbers(const game::battle::BattleEvents& frame);
   void tickNumbers(double seconds);
   void publishNumbers() const;
+  void publishNumbersBetween() const;
   // The enemies' HP bars beside them (battle_main.c: BTL_renderEnemyHPBars); none without a battle.
   void publishHpBars();
   void showFighters(double seconds);
@@ -329,6 +353,7 @@ private:
   void publishShout() const;
   void tickMenu(double seconds);
   void closeMenu();
+  void finishDuel(const game::battle::BattleResult& result);
   [[nodiscard]] session::BattleMusicFacts musicFactsOf(const session::BattleRequest& request) const;
 
   BattleScreenDesc desc_;
@@ -358,6 +383,8 @@ private:
   game::coop::PlayerId visitorOwner_ = game::coop::GuestPlayerId;
   game::battle::CoopScaling coopScaling_;
   std::optional<game::battle::FighterId> localFighter_;
+  std::optional<game::coop::PlayerId> duelRival_;
+  std::optional<game::battle::BattleResult> duelResult_;
   std::vector<game::battle::AllyResult> allyResults_;
   // The field's bag document is open over the battle.
   // Enemy life bars over every enemy still standing (setEnemyHpBars).
@@ -369,6 +396,8 @@ private:
   // battle is over: they go on through the victory until the last one goes.
   screens::DamageNumbers numbers_;
   double numbersSeconds_ = 0.0;
+  // Since the numbers last stepped: smooth motion draws them between their last two steps.
+  double numbersShownFor_ = 0.0;
   // The opening before the fight (battle_setup.c: BTL_handleBattleIntro), the enemies it marks and
   // where, and the time it has not run yet. Each battle seeds its own from their count.
   std::optional<screens::BattleIntro> intro_;
@@ -439,6 +468,8 @@ private:
   // Who each fighter after the partner is drawn on: the enemies' NPCs, then the co-op allies'
   // slots (FieldScene::allyFighterSlot). The beaten enemies' figures are let go as they get up.
   std::vector<std::int32_t> fighterNpcs_;
+  bool coopShared_ = false;
+  bool npcsMirrored_ = false;
   bool enemiesLeft_ = false;
   // Where the fallen partner's countdown stands, taken when it shows (command_menu.c:
   // BTL_addDeathCountdown reads the partner's node once).

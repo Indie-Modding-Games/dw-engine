@@ -57,6 +57,7 @@ que muestran los avisos.
 | `help` | H | — | Gatillo izq. | Reglas del minijuego en pantalla (el trabajo en la tienda: abre y cierra su panel mientras se ve su barra). Mejora de dwe; F1 es de la consola. |
 | `trade` | T | — | RightStick (R3) | Solo en cooperativo: pide un intercambio de objetos al jugador más cercano a su alcance ([multijugador, §6.2](multiplayer.md)). La pista bajo la etiqueta de ese jugador nombra la tecla. |
 | `debug_console` | ` o F1 | — | — | Consola de desarrollo. |
+| `dev_menu` | Ctrl+Shift+F9 | — | — | El menú de desarrollo oculto, solo con las tres teclas juntas (`dev_menu_ctrl`, `dev_menu_shift`, `developerMenuAsked`); ningún menú del jugador lo nombra. En Android el panel de ajustes DS tiene una entrada de depuración que hace el mismo cambio (`open_dev_menu`): un móvil no tiene teclado. Guarda los interruptores de desarrollo (herramientas de desarrollo, atajos de exploración) y, en partida, las acciones de la consola. Se pidió Ctrl+Shift+F10, pero F10 es `settings` y abriría también las opciones. |
 | `report_bug` | F12 | — | — | Reporte de bug de la partida. |
 | `debug_time_day/dusk/night` | 1 / 2 / 3 | — | — | Vistas de desarrollo (`dwe-game --map`). |
 | `debug_next_map` | N | — | — | Vistas de desarrollo. |
@@ -116,6 +117,8 @@ teclado.
 
 
 ## Controles táctiles (Android)
+
+Cuando un cuadro pide texto (poner nombre a un Digimon, a una sala, una línea de chat) el juego pide el teclado en pantalla del propio dispositivo (`Window::setTextInput`, entrada de texto de SDL, el IME de Android); los botones táctiles siguen siendo la otra forma de jugar el cuadro. En la familia táctil el cuadro de nombre (`ui/naming_box`) no dibuja la rejilla de letras propia: la clase `touch` en `#panel` y `#name-box` (`logic.lua: touch_layout`) deja solo el nombre y dos botones de 48 dp, Atrás (`naming.erase()`) y OK (`naming.accept()`), en la mitad alta de la pantalla donde el teclado no los tapa; las letras las escribe el teclado del dispositivo. Con un mando real (controles táctiles ocultos, p. ej. la AYN Thor) el cuadro conserva su rejilla de letras y el teclado del dispositivo no se abre (`game.cpp`: `gamepadPlay`). Un toque en la caja del nombre devuelve el teclado si el jugador lo cerró. En los demás menús que piden texto (búsqueda y código de salas, perfil online, aleatorizador) el juego dice a la ventana dónde está el campo en uso (`Ui::editingField()`: el primer elemento visible con la clase `editing`; `Window::setTextInputArea`) y la actividad del juego lleva `windowSoftInputMode="adjustPan"`, de modo que Android sube la imagen lo justo para dejar ese campo sobre el teclado.
 
 `apps/game/src/touch_controls.{hpp,cpp}` dibuja un mando virtual sobre el juego cuando no hay mando real: un stick flotante en la mitad izquierda y botones redondos a la derecha. Los botones solo cambian qué se ve y qué envían; nunca tocan el tiempo de juego. Reglas que el layout cumple en toda forma de pantalla (exterior 2092x1080, interior 2208x1840 en ambos sentidos, mitad inferior del DS):
 

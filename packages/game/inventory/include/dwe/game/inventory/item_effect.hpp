@@ -36,14 +36,14 @@ struct Medicine {
 };
 
 // A battle disk (main.c: handleBuffDisks): stats raised for the battle, each up to limitPercent of
-// its value when the battle started and never past limitCap, unless ignoresLimit.
+// its value when the battle started and never past limitCap (the original's omni disk skips the
+// limit).
 struct BattleBoost {
   std::int32_t offense = 0;
   std::int32_t defense = 0;
   std::int32_t speed = 0;
   std::int32_t limitPercent = 0;
   std::int32_t limitCap = 0;
-  bool ignoresLimit = false;
 };
 
 // Permanent stat gains (chips and food), each capped: statLimit for the four stats, hpMpLimit for

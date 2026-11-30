@@ -20,7 +20,8 @@ rutas necesitan el contenido extraído de un disco, así que no corren en la CI.
 | `route-save-*`, `route-sleep-save` | Guardar y cargar, también al dormir ([guardar y cargar](../../architecture/save-and-load.md#6-rutas-y-tests)) |
 | `route-bank*`, `route-bulk-*`, `route-feed-*`, `route-partner-*`, `route-status-extras` | Pantallas y sistemas sueltos: tiendas y guardián, cambios en lote, cuidado del compañero, ficha |
 | `route-settings-*`, `route-options*`, `route-skin*`, `route-language`, `route-text-*`, `route-signs*`, `route-minimap*` | Opciones, aspectos de la UI, idioma, textos que caben y carteles |
-| `route-evolve`, `route-evolution-requirements`, `route-field-hud`, `route-free-exploration*`, `route-fade` | Evolución y sus requisitos, el HUD del campo, la exploración libre y los fundidos |
+| `route-evolve`, `route-evolve-warp`, `route-evolution-requirements`, `route-field-hud`, `route-free-exploration*`, `route-fade` | Evolución y sus requisitos, el HUD del campo, la exploración libre y los fundidos |
+| `route-graphics-switch` | Cada ajuste y opción gráfica cambiados con un mapa en pantalla: cada fotograma debe pasar por el recordado antes ([comprobar un fotograma](../../architecture/render.md#comprobar-un-fotograma)) |
 | `route-menu-stress` | El menú de juego abierto y cerrado cientos de veces: sobre una casilla de paso, con pulsaciones durante los fotogramas de su caja, con el compañero moviéndose, en la página del jugador y en la escala de UI más pequeña y la más grande |
 | `route-mod-*`, `route-hidden-*`, `route-dev-assets` | Paquetes de mods, contenido oculto y assets de desarrollo |
 | `training/route-training-<mapa>-<curso>.yaml` | Una sesión entera de cada curso de cada gimnasio, con `expect_range` sobre los ajustes `gym.session.*` ([comprobar el entrenamiento](../../guides/check-training.md)) |
@@ -34,7 +35,9 @@ Una ruta nueva entra sola en el nivel `daily` del gate (todas las `route-*.yaml`
 - Un comentario al principio dice qué comprueba, qué función del original sigue y con qué opciones se arranca
   (`--start <mapa> --new-game --seed 1`...): la ruta no las lleva dentro.
 - Una ruta comprueba con pasos `expect_*` (`expect_setting`, `expect_range`, `expect_change`, `expect_clear`,
-  `expect_text_fits`), no solo con capturas: una captura no falla sola.
+  `expect_text_fits`, `expect_frame`), no solo con capturas: una captura no falla sola.
+- `remember_frame: <nombre>` guarda el siguiente fotograma; `expect_frame: {like: <nombre>, layout, detail, timeout}`
+  espera hasta que un fotograma pase por él ([comprobar un fotograma](../../architecture/render.md#comprobar-un-fotograma)).
 - Lo que el juego echa a suertes va en pasos `when` o `script_if`, para que la ruta pase con cualquier tirada.
 - Una ruta que nace de un reporte F12 lleva su partida (`load_save:`, relativa a la ruta).
 - El código de salida es 0 si todo pasa, 2 si pasa pero se saltaron pasos `walk_to` o `wait`, y 1 si falla.

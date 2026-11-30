@@ -2,6 +2,7 @@
 
 #include <dwe/assets/entry_class.hpp>
 #include <dwe/core/error.hpp>
+#include <dwe/game/battle/folder/rules.hpp>
 #include <dwe/ruleset/ruleset.hpp>
 
 #include <array>
@@ -29,22 +30,9 @@ inline constexpr std::size_t SpecialCount = 7;
 
 // The original's oddities, each a flag of `quirks:` (docs/reference/battle.md, "Rarezas").
 namespace quirk {
-inline constexpr std::string_view BrokenMpTiredness = "broken_mp_tiredness";
 inline constexpr std::string_view CommandDelayDiscarded = "command_delay_discarded";
-inline constexpr std::string_view SicknessAlwaysHits = "sickness_always_hits";
-inline constexpr std::string_view SmartMenuDropsAttackAndModerate =
-    "smart_menu_drops_attack_and_moderate";
-inline constexpr std::string_view CounterNeedsMp = "counter_needs_mp";
-inline constexpr std::string_view LowHpWeightsLoopBug = "low_hp_weights_loop_bug";
-inline constexpr std::string_view TargetScoreUsesOwnStats = "target_score_uses_own_stats";
-inline constexpr std::string_view WeakestReportsLastScore = "weakest_reports_last_score";
-inline constexpr std::string_view ConfusionWaitsForPartnerAttack =
-    "confusion_waits_for_partner_attack";
-inline constexpr std::string_view InjuryCountsAnyHit = "injury_counts_any_hit";
 inline constexpr std::string_view ScriptedEnemiesFreeMp = "scripted_enemies_free_mp";
 inline constexpr std::string_view ScriptedBattleEveryoneJoins = "scripted_battle_everyone_joins";
-inline constexpr std::string_view MpCheckAndPaymentRoundDifferently =
-    "mp_check_and_payment_round_differently";
 } // namespace quirk
 
 // The strategies the section names.
@@ -232,7 +220,6 @@ struct HitRules {
   std::int32_t blockFrames = 0;
   std::int32_t blockedMeleeMinPercent = 0;
   std::int32_t blockedMeleeMaxPercent = 0;
-  std::int32_t counterMinMp = 0;
   std::int32_t bigHitPercent = 0;
 };
 
@@ -303,6 +290,8 @@ struct EndingRules {
   std::int32_t fleeFadeFrom = 0;
   std::int32_t fleeFadeFrames = 0;
   std::int32_t fleeWayOut = 0;
+  // An engine fix: a battle without flee where nobody can pay for a move ends after this long.
+  std::int32_t stalemateSeconds = 0;
 };
 
 // The item the tamer throws (main.c: startThrowingItem, tickThrownItem): it leaves the hand at this
@@ -408,6 +397,28 @@ struct CoopScalingRules {
   std::int32_t hardHpBonusPercent = 0;
 };
 
+// An engine improvement (the original has none): the enemies of the hard difficulty
+// (difficulty.yaml). Percents of each enemy's own stats, the least of its hits on the partner in
+// percent of the same hit against defense 0, and the late step: an enemy with more maximum HP
+// than lateFromHp gets up to lateHpPercent of it, in a straight line to lateFullHp, and a floor
+// up to lateFloorPercent over the stepped HP. The defaults change nothing.
+struct EnemyDifficultyRules {
+  std::int32_t hpPercent = 100;
+  std::int32_t offensePercent = 100;
+  std::int32_t defensePercent = 100;
+  std::int32_t speedPercent = 100;
+  std::int32_t brainPercent = 100;
+  std::int32_t finisherPowerPercent = 100;
+  std::int32_t damageFloorPercent = 0;
+  std::int32_t hpCap = 0;
+  std::int32_t statCap = 0;
+  bool fixedFights = false;
+  std::int32_t lateFromHp = 0;
+  std::int32_t lateFullHp = 0;
+  std::int32_t lateHpPercent = 100;
+  std::int32_t lateFloorPercent = 0;
+};
+
 // Engine values for what the original's animations and map collision decide (Gap until measured).
 struct TimingRules {
   std::int32_t attackFrames = 0;
@@ -478,8 +489,11 @@ struct BattleRules {
   std::optional<VersusRules> versus;
   // None in a ruleset without co-op scaling: co-op battles keep the original numbers.
   std::optional<CoopScalingRules> coopScaling;
+  // None in a ruleset without the Folder battle.
+  std::optional<FolderRules> folder;
   ruleset::Quirks quirks;
   EffectRules effects;
+  EnemyDifficultyRules enemyDifficulty;
 };
 
 // Reads the `battle` section. The errors name the file, line and column.

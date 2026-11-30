@@ -29,17 +29,30 @@ constexpr std::size_t Serious = 2;
 constexpr Level Regular = 5;
 constexpr Level Cheapest = 8;
 
-ShopJobRules packRules() {
+std::string packText() {
   const auto bytes = dwe::assets::DiskFileSystem{}.readFile(std::filesystem::path{DWE_GAME_PACK} /
                                                             "rules" / "original" / "shop_job.yaml");
   REQUIRE(bytes);
-  auto node = dwe::core::parseYaml(
-      std::string_view{reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  return {reinterpret_cast<const char*>(bytes->data()), bytes->size()};
+}
+
+dwe::core::Result<ShopJobRules> parsed(std::string_view text) {
+  auto node = dwe::core::parseYaml(text);
   REQUIRE(node);
-  auto rules = parseShopJobRules(
+  return parseShopJobRules(
       {.name = "shop_job", .owner = "test", .file = "shop_job.yaml", .node = *node});
+}
+
+ShopJobRules packRules() {
+  auto rules = parsed(packText());
   REQUIRE_MESSAGE(rules, (rules ? std::string{} : rules.error().message));
   return *rules;
+}
+
+std::string replaced(std::string text, std::string_view from, std::string_view to) {
+  const std::size_t at = text.find(from);
+  REQUIRE(at != std::string::npos);
+  return text.replace(at, from.size(), to);
 }
 
 Customer customer(std::size_t species, std::size_t item, std::size_t mood, Level budget) {
@@ -111,6 +124,27 @@ TEST_CASE("every job's line lets a perfect player make 4000 to 4300") {
           std::map<std::size_t, int>{{Goburimon, 7}, {Gotsumon, 6}, {Weedmon, 4}, {Muchomon, 3}});
     CHECK(items == std::map<std::size_t, int>{{Medicine, 4}, {Potty, 10}, {Meat, 6}});
   }
+}
+
+TEST_CASE("every customer's budget is one its species and mood can give") {
+  const ShopJobRules rules = packRules();
+  for (std::uint64_t job = 0; job < 2000; ++job) {
+    Random random{lineupSeed(12345, job)};
+    for (const Customer& each : makeLineup(rules, random).customers) {
+      const BudgetWeights possible =
+          shiftWeights(budgetWeights(rules.species[each.species]), rules.moods[each.mood].shift);
+      INFO("job " << job << " species " << each.species << " mood " << each.mood << " budget "
+                  << each.budget);
+      CHECK(possible.at(static_cast<std::size_t>(each.budget)) > 0);
+    }
+  }
+}
+
+TEST_CASE("the bags must hold as many customers once a count below zero counts as none") {
+  const std::string text = replaced(packText(), "count: 3, patience: 3", "count: 2, patience: 3");
+  CHECK_FALSE(parsed(replaced(text, "- {id: meat, count: 6,",
+                              "- {id: none, count: -1, prices: [9, 8, 7, 6, 5, 4, 3, 2, 1]}\n"
+                              "  - {id: meat, count: 6,")));
 }
 
 TEST_CASE("a job's line is the same for the same playthrough and job, and new for the next job") {

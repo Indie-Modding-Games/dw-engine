@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <format>
+#include <string>
 #include <utility>
 
 namespace dwe::platform {
@@ -76,6 +77,21 @@ core::Result<void> Window::setTextInput(bool on) {
     return core::fail(std::format("could not switch the text input: {}", SDL_GetError()));
   }
   return {};
+}
+
+void Window::setTextInputArea(int x, int y, int width, int height) {
+  const SDL_Rect area{.x = x, .y = y, .w = width, .h = height};
+  SDL_SetTextInputArea(window_, &area, 0);
+}
+
+std::string Window::clipboardText() {
+  char* text = SDL_GetClipboardText();
+  if (text == nullptr) {
+    return {};
+  }
+  std::string copy{text};
+  SDL_free(text);
+  return copy;
 }
 
 bool Window::isFullscreen() const {

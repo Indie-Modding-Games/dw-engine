@@ -67,6 +67,15 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9); la pantalla `coop_duel` de los duelos amistosos entre jugadores en cooperativo, con sus ajustes `coop_duel.*` y los comandos `coop_duel_challenge`, `coop_duel_answer` y `coop_duel_cancel`; el espacio `carer`: la bolsita, el aviso de la tecla y la puntuación de cuidador de la recogida de cacas en `carer.state()`, sus avisos en `carer.notice()`, `carer.achievements()` y `carer.legacy()`, los eventos `carer.changed` y `carer.notice`, y las pantallas `care_hud` y `care_achievements`; los avisos de la evolución: el documento `evolution_notice` con `evolution_notice.cancel`, `evolution_notice.fill` y `evolution_notice.life`; `partner.evolution.hours_left` y `partner.life_short` en la página del compañero; `evoreq.random` para la evolución elegible al azar; las opciones `hold_to_cancel_evolution`, `evolution_timer_info` y `random_eligible_evolution`; `hard` como valor de la opción `difficulty`; el ajuste `battle_start_stance` (la opción Postura inicial de la pestaña Juego), y `battle.command` aceptando una postura durante la entrada de un combate Folder; se quitan las opciones `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` y `art_fixes`: esos fallos del original se corrigen siempre |
+| 0.37.0 | `helper` en `battle.state()`: un invitado en cooperativo cuyo compañero no está en el combate, cuya tira indica su tecla de ánimo |
+| 0.36.0 | Cómo acabó el combate del anfitrión en el cuadro final de un invitado en cooperativo: `coop_battle.outcome` (victory, fled o defeat), que el titular de `coop_battle` nombra en vez de la invitación del combate |
+| 0.35.0 | El aliado al que vuela el próximo objeto de un invitado en cooperativo: `battle.ally.<n>.throw_target` y `throw_target` en `battle.allies()` (las skins iluminan su tarjeta con la clase `throw-target`), y `bag.throw_pick`, activo mientras la bolsa es la de combate de un invitado, cuyas Q y E lo eligen (la bolsa enseña esa pista) |
+| 0.34.0 | La razón del aviso gráfico: `software_notice.kind`, `software_notice.reason` y sus valores `software_notice.<valor>` ([diagnóstico gráfico](../architecture/graphics-diagnosis.md)) |
+| 0.33.0 | El panel de órdenes del combate Folder: `battle.folder()` y sus ajustes `battle.folder.*` (la orden activa, su fase, las órdenes en espera, el objetivo, el enemigo de cada orden en espera, la barra de defensa y la ruptura, la postura, el punto de compromiso, las letras de los enemigos y a qué enemigos apuntan las órdenes, la técnica que reemplazó una orden), la opción `battle_system` y la opción de layout `strip` de las skins ([Combate Folder](../architecture/folder-battle.md)); la orden en curso de cada aliado en cooperativo (`order_key` en `battle.allies()`) |
+| 0.32.0 | Modo software ([modo software](../architecture/software-mode.md)): las opciones `auto_quality`, `render_scale` y `frame_limit`, y el aviso `software_notice` con el ajuste `software_mode` |
+| 0.31.0 | El menú del compañero marca su técnica potenciada (`partner.technique.<n>.boosted`, `partner.technique.choice.<n>.boosted`: su poder y su MP ya son los potenciados), y llega la opción `boosted_techniques` ([combate](../modules/game/battle.md#tecnicas-potenciadas)) |
+| 0.30.0 | Los medidores de necesidades y el aviso de peligro del campo: `partner.gauges()` (el hambre, el baño y el cansancio según se acumulan: `hud.gauge.<n>.label`, `need`, `value`, `max` y `fill`), `field.dangers()` y su evento `field.danger` (las marcas sobre los monstruos salvajes que aplastarían al compañero: `hud.danger.<n>.visible`, `x`, `y` y `hud.danger.revision`), y las opciones `need_meters` y `danger_alert` |
 | 0.29.0 | La pantalla `coop_battle` dice a quien no puede cerrar el cuadro final a quién espera (`coop_battle.waiting`, y `coop_battle.starter.name`, `name_key` y `number` de quien la empezó) |
 | 0.28.0 | Variantes de juego: `options.variant()` nombra la variante de la partida en juego (la clave del nombre de su modo, nil en el título) y `options.locked(name)` dice si esa variante fija una opción (ajustes `options.variant` y `options.locked.<name>`); `options.set` rechaza una opción fija ([variantes de juego](../architecture/game-variants.md)) |
 | 0.27.0 | La sala muestra la dificultad cooperativa del anfitrión antes de que un invitado se marque listo (`online.current.coop_difficulty`, `coop_difficulty` y `coop_difficulty_key` de `online.room()`), y llega la opción `coop_open_to_join`: si una partida cooperativa que aloja el jugador admite jugadores nuevos con la partida en marcha, aplicada al momento a la sala que aloja |
@@ -107,7 +116,7 @@ guardar y la caja del nombre); el resto de pantallas llega después.
 ## Referencia
 
 <!-- ui-api:generated -->
-Versión de la API de la interfaz: **0.28.0**.
+Versión de la API de la interfaz: **0.38.0**.
 
 ### `ui`
 
@@ -206,6 +215,15 @@ Versión de la API de la interfaz: **0.28.0**.
 | `hud.need.<n>.label` | ajuste | texto | La clave de texto de una necesidad (hambre, sueño, baño...). |
 | `hud.need.<n>.active` | ajuste | sí/no | Si el compañero tiene esa necesidad ahora. |
 | `hud.need.<n>.urgency` | ajuste | número | Su puesto entre las necesidades activas; 1 es la más urgente. |
+| `hud.gauge.<n>.label` | ajuste | texto | La clave de texto de la necesidad de un medidor (hambre, baño, cansancio). |
+| `hud.gauge.<n>.need` | ajuste | número | El puesto en la lista hud.need de la necesidad del medidor. |
+| `hud.gauge.<n>.value` | ajuste | número | Cuánto se ha acumulado la necesidad: 0 recién atendida, max cuando toca. |
+| `hud.gauge.<n>.max` | ajuste | número | El valor en el que la necesidad toca. |
+| `hud.gauge.<n>.fill` | ajuste | número | La barra del medidor en porcentaje entero, de 0 a 100. |
+| `hud.danger.revision` | ajuste | número | Sube cada vez que cambia una de las marcas de peligro de abajo. |
+| `hud.danger.<n>.visible` | ajuste | sí/no | Si el monstruo salvaje de ese hueco del mapa lleva la marca de peligro. |
+| `hud.danger.<n>.x` | ajuste | número | Dónde cuelga la marca, en porcentaje del ancho de la ventana. |
+| `hud.danger.<n>.y` | ajuste | número | Dónde cuelga la marca, en porcentaje del alto de la ventana. |
 | `hud.partner.area` | ajuste | número | 1 si al compañero le gusta la zona, 2 si no le gusta, 0 si ninguna de las dos. |
 | `hud.partner.revision` | ajuste | número | Sube cada vez que cambia la posición del compañero de abajo. |
 | `hud.partner.x` | ajuste | número | La posición del compañero en la ventana, en porcentaje de su ancho. |
@@ -234,6 +252,8 @@ Versión de la API de la interfaz: **0.28.0**.
 | `minimap_size` | opción | texto | El tamaño del minimapa. |
 | `digital_time` | opción | sí/no | La hora en cifras. |
 | `need_bubble_stack` | opción | sí/no | Todas las necesidades activas sobre el compañero, no solo la primera. |
+| `need_meters` | opción | sí/no | Los medidores de necesidades en el campo. |
+| `danger_alert` | opción | sí/no | La marca sobre los monstruos salvajes que aplastarían al compañero. |
 | `open_menu` | comando | — | Abre el menú de pausa (el botón de menú del HUD). |
 | `shop_job_rules` | comando | — | Abre el panel de reglas del trabajo en la tienda (el botón ? de su barra). |
 
@@ -276,6 +296,8 @@ Versión de la API de la interfaz: **0.28.0**.
 | `player.chart.detail.paths_ready` | ajuste | sí/no | Las listas from y to de las casillas están publicadas. |
 | `player.chart.raised` | ajuste | texto | Las casillas criadas hasta ahora, como lista de números. |
 | `player.chart.mega` | ajuste | texto | Las especies del paso Mega, separadas por comas. |
+| `player.chart.partner` | ajuste | número | El número de especie del compañero, -1 si no hay. |
+| `player.chart.partner_name` | ajuste | texto | El nombre de la especie del compañero. |
 | `player.chart.preview` | ajuste | sí/no | Abre la página del jugador en la tabla (vistas previas). |
 | `player.city.species` | ajuste | texto | Los habitantes de la ciudad, como lista. |
 | `player.city.levels` | ajuste | texto | Los niveles de los habitantes, como lista. |
@@ -331,21 +353,22 @@ Versión de la API de la interfaz: **0.28.0**.
 | `enemy_hp_bars` | opción | sí/no | Barras de PV de los enemigos. |
 | `gym_sessions` | opción | número | Sesiones de gimnasio seguidas. |
 | `quick_battle_start` | opción | sí/no | Inicio rápido de combate. |
-| `difficulty` | opción | texto | Dificultad: normal o easy. |
+| `difficulty` | opción | texto | Dificultad: normal, easy o hard. |
 | `shop_job_mode` | opción | texto | Trabajo en la tienda del cañón: improved (mejorado) u original. |
+| `battle_start_stance` | opción | texto | La postura con la que el compañero empieza una batalla Folder: aggressive (agresiva), hold (mantener), distance (distancia) o guard (protegerse). |
 | `coop_difficulty` | opción | texto | Cómo escalan los enemigos en los combates cooperativos: off (desactivada), standard (estándar) o hard (difícil). |
 | `coop_open_to_join` | opción | sí/no | Si una partida cooperativa que aloja este jugador admite jugadores nuevos una vez en marcha. |
+| `roaming_rare_chance` | opción | texto | Cada cuánto salen los raros errantes: original, percent_5, percent_10, percent_25 o percent_50. |
 | `skip_evolution` | opción | sí/no | Saltar la escena de evolución. |
-| `choice_cancel_closes` | opción | sí/no | Cancelar cierra una elección. |
-| `fair_sickness_chance` | opción | sí/no | Probabilidad justa de enfermar. |
-| `fair_evolution_average` | opción | sí/no | Media justa de evolución. |
-| `fair_move_forgetting` | opción | sí/no | Olvido justo de técnicas. |
-| `fair_card_stock` | opción | sí/no | Existencias justas de cartas. |
 | `choose_egg_after_lives_lost` | opción | sí/no | Elegir el huevo al perder las vidas. |
 | `generous_talk` | opción | sí/no | Conversación generosa. |
 | `extra_toilets` | opción | sí/no | Baños extra. |
 | `angemon_event_zone` | opción | sí/no | Zona del evento de Angemon. |
 | `whamon_in_water` | opción | sí/no | Whamon en el agua. |
+| `boosted_techniques` | opción | sí/no | Técnicas potenciadas. |
+| `auto_quality` | opción | sí/no | Calidad automática: el juego ajusta los gráficos al tiempo de cada fotograma. |
+| `render_scale` | opción | texto | Escala de renderizado: 100, 75 o 50 (por ciento). |
+| `frame_limit` | opción | texto | Límite de fotogramas: off, 60 o 30. |
 | `smooth_motion` | opción | sí/no | Movimiento suave. |
 | `hd_scenery` | opción | sí/no | Escenarios HD. |
 | `scenery_quality` | opción | texto | Calidad de los escenarios: upscaled o smooth. |
@@ -367,13 +390,12 @@ Versión de la API de la interfaz: **0.28.0**.
 | `digital_time` | opción | sí/no | La hora en cifras. |
 | `save_notice` | opción | sí/no | El aviso de guardado. |
 | `need_bubble_stack` | opción | sí/no | Todas las necesidades activas sobre el compañero. |
+| `need_meters` | opción | sí/no | Los medidores de necesidades. |
+| `danger_alert` | opción | sí/no | El aviso de peligro. |
 | `shop_job_bar` | opción | sí/no | La barra del trabajo en la tienda. |
 | `name_spacing` | opción | sí/no | Espaciado de los nombres. |
-| `free_exploration` | opción | sí/no | Exploración libre. |
 | `shop_extras` | opción | sí/no | Extras de las tiendas. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
-| `dev_tools` | opción | sí/no | Herramientas de desarrollo. |
 | `entry` | argumento | texto | Al volver del menú del compañero: items o partner, la entrada que recibe el foco en la maquetación original. |
 
 ### `ui_notice`
@@ -381,6 +403,12 @@ Versión de la API de la interfaz: **0.28.0**.
 | Nombre | Tipo | Valor | Qué es |
 |---|---|---|---|
 | `ui_addon.problem` | ajuste | texto | Por qué no se pudo usar la interfaz elegida; vacío si se pudo. |
+
+### `software_notice`
+
+| Nombre | Tipo | Valor | Qué es |
+|---|---|---|---|
+| `software_mode` | ajuste | sí/no | Si el juego dibuja sin tarjeta gráfica (modo software); el aviso sale una vez por partida. |
 
 ### `field_item_notice`
 
@@ -505,8 +533,8 @@ Versión de la API de la interfaz: **0.28.0**.
 | `partner.profile.type` | ajuste | número | Su tipo. |
 | `partner.profile.active` | ajuste | número | Su patrón de actividad. |
 | `partner.profile.special.<n>` | ajuste | número | Un tipo especial; -1 si ninguno. |
-| `partner.technique.<n>.<id>` | ajuste | número o texto | Una técnica equipada: empty, name, power, mp, range, effect. |
-| `partner.technique.choice.<n>.<id>` | ajuste | número o texto | Una técnica de la cuadrícula: name, available, equipped, known, power, mp, range, effect, slot, special. |
+| `partner.technique.<n>.<id>` | ajuste | número o texto | Una técnica equipada: empty, name, power, mp, range, effect, boosted. |
+| `partner.technique.choice.<n>.<id>` | ajuste | número o texto | Una técnica de la cuadrícula: name, available, equipped, known, power, mp, range, effect, slot, special, boosted. |
 | `partner.technique.can_finish` | ajuste | sí/no | Si la edición de técnicas puede acabar (queda una técnica de daño). |
 | `partner.technique.result` | ajuste | texto | La clave del mensaje del último cambio; vacía si no hay. |
 | `partner.care_result` | ajuste | texto | La clave del mensaje de la última felicitación o regañina. |
@@ -516,6 +544,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | `bag.slot.<n>.<id>` | ajuste | número o texto | Un hueco: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite. |
 | `bag.result` | ajuste | texto | La clave del mensaje de la última acción de la bolsa. |
 | `bag.result_item` | ajuste | texto | El objeto de la última acción de la bolsa. |
+| `bag.throw_pick` | ajuste | sí/no | Si esta bolsa es la de combate de un invitado en cooperativo, cuyas tab_previous y tab_next eligen el compañero al que vuela su objeto. |
 | `field.player_x` | ajuste | número | La posición del jugador en la ventana en porcentaje, desde donde crecen las cajas. |
 | `field.player_y` | ajuste | número | La posición del jugador en la ventana en porcentaje, desde donde crecen las cajas. |
 | `partner_menu.portrait` | estado | sí/no | Si el juego dibuja en 3D al compañero sobre la página de estado (una mejora). |
@@ -529,7 +558,6 @@ Versión de la API de la interfaz: **0.28.0**.
 | `language` | opción | texto | El idioma, para el texto que la página maqueta a mano. |
 | `status_extras` | opción | sí/no | Los extras de la página de estado. |
 | `favorite_food` | opción | sí/no | La comida favorita del compañero. |
-| `art_fixes` | opción | sí/no | Arreglos de arte. |
 
 ### `skin_picker`
 
@@ -643,7 +671,9 @@ Versión de la API de la interfaz: **0.28.0**.
 | `field.fade` | evento | tabla | Cambió el fundido. Sale de `screen_fade`. |
 | `field.map_title` | evento | tabla | Cambió el nombre del mapa que se enseña. Sale de `map_title_key`. |
 | `field.minimap` | evento | tabla | Cambió si el minimapa puede verse o si algo lo tapa. Sale de `hud.minimap_allowed hud.minimap_covered battle.active`. |
+| `field.dangers(): table` | consulta | tabla | Las marcas de peligro sobre los monstruos salvajes que aplastarían al compañero: slot, x e y (porcentaje); vacía con la opción apagada o el campo parado. |
 | `field.shop_job` | evento | tabla | Cambió el trabajo en la tienda. Sale de `shop_job.revision`. |
+| `field.danger` | evento | tabla | Cambiaron las marcas de peligro. Sale de `hud.danger.revision`. |
 
 ### `partner`
 
@@ -651,12 +681,13 @@ Versión de la API de la interfaz: **0.28.0**.
 |---|---|---|---|
 | `partner.status(): table` | consulta | tabla | Las barras (meters: id, label_key, value, min, max, two_tone, mood), los PV y PM (pools) y lo que le parece el mapa (area: liked, disliked o nil). |
 | `partner.needs(): table` | consulta | tabla | Las necesidades en orden: id, label_key, active y urgency (1 la más urgente; 0 si no la tiene). |
+| `partner.gauges(): table` | consulta | tabla | Los medidores de necesidades en orden (hunger, toilet, tired): id, label_key, value, max, fill (porcentaje) y active. |
 | `partner.bubble(): table` | consulta | tabla | Dónde está su cabeza en la ventana: visible, x, y (porcentaje) y evolving (el cuadro de la burbuja de evolución, o nil). |
 | `partner.extras(): table?` | consulta | tabla | Errores de cuidado, combates y horas vividas; nil si el jugador tiene apagados los extras del estado. |
 | `partner.praise(): boolean` | acción | sí/no | Pide felicitarlo. |
 | `partner.scold(): boolean` | acción | sí/no | Pide regañarlo. |
 | `partner.toggle_technique(slot: integer): boolean, string?` | acción | sí/no | Pide equipar o quitar la técnica de ese hueco de la especie. |
-| `partner.changed` | evento | tabla | Cambió algo del compañero; name dice qué ajuste. Sale de `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label`. |
+| `partner.changed` | evento | tabla | Cambió algo del compañero; name dice qué ajuste. Sale de `hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label`. |
 | `partner.bubble_moved` | evento | tabla | Su cabeza se movió en la ventana. Sale de `hud.partner.revision`. |
 
 ### `bag`
@@ -711,6 +742,8 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.menu.<n>.available` | ajuste | sí/no | Si la orden se puede dar ahora. |
 | `battle.menu.<n>.current` | ajuste | sí/no | Si es la orden que sigue el compañero ahora. |
 | `battle.menu.<n>.mp_cost` | ajuste | número | Los PM que le cuesta la técnica al compañero ahora; 0 en las demás órdenes. |
+| `battle.menu.<n>.area` | ajuste | texto | En un combate Folder, el área de la técnica: around_self, around_target o global; vacío si solo llega a su objetivo. |
+| `battle.menu.<n>.friendly_fire` | ajuste | booleano | En un combate Folder, si la técnica daña también al bando del compañero. |
 | `battle.menu.motion` | ajuste | número | Sube cada vez que la tira o las barras del compañero se mueven, o el icono bajo el cursor parpadea. |
 | `battle.menu.top` | ajuste | número | El borde de arriba de la tira, en líneas desde el centro de la pantalla. |
 | `battle.menu.bottom` | ajuste | número | El borde de abajo de la tira. |
@@ -736,6 +769,8 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.ally.<n>.fainted` | ajuste | sí/no | Si un aliado se ha desmayado. |
 | `battle.ally.<n>.hp_bar` | ajuste | sí/no | Siempre activo para un aliado. |
 | `battle.ally.<n>.revive_seconds` | ajuste | número | La cuenta atrás para que se levante un aliado caído; -1 sin ella. |
+| `battle.ally.<n>.order` | ajuste | texto | La clave de texto de la orden en curso de un aliado: su comando, su técnica Folder o su postura. |
+| `battle.ally.<n>.throw_target` | ajuste | sí/no | En el combate de un invitado en cooperativo, si su próximo objeto lanzado vuela a este aliado (tab_previous y tab_next lo eligen con la bolsa abierta). |
 | `battle.finisher.progress` | ajuste | número | Lo que lleva cargado el indicador del golpe final. |
 | `battle.finisher.goal` | ajuste | número | Lo que tiene que cargar para estar lleno. |
 | `battle.finisher.ready` | ajuste | sí/no | Si el golpe final está listo. |
@@ -778,6 +813,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.hp_bars` | ajuste | texto | Las barras de vida de los enemigos: nueve valores cada una. |
 | `battle.markers` | ajuste | texto | Las marcas de 1P y COM de un combate de copa entre dos de la misma especie: tres valores cada una. |
 | `battle.death_countdown` | ajuste | texto | La cuenta sobre el compañero caído: siete valores, o vacío. |
+| `battle.stun_signs` | ajuste | texto | Los carteles de aturdimiento sobre los luchadores: cuatro valores cada uno (izquierda, arriba, ancho y alto en porcentaje). |
 | `battle.shout.revision` | ajuste | número | Sube cada vez que cambia el grito del jugador. |
 | `battle.shout.shown` | ajuste | sí/no | Si se ve el grito del jugador. |
 | `battle.shout.text` | ajuste | texto | La clave de texto del grito. |
@@ -788,7 +824,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.shout.y` | ajuste | número | La línea del grito. |
 | `battle.shout.hop` | ajuste | número | El salto del grito. |
 | `battle.shout.scale` | ajuste | número | El tamaño del grito. |
-| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight. |
+| `battle_command` | comando | número | Da una orden al compañero (su número, battle.menu.&lt;n&gt;.command). Un addon, solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle_bag_open` | comando | — | Abre la bolsa del jugador. Un addon, solo en la fase fight. |
 | `battle_bag_close` | comando | — | Cierra la bolsa del jugador y vuelve al combate. Un addon, solo con la bolsa abierta. |
 | `battle_charge` | comando | — | Una pulsación de la carga del golpe final. Un addon, solo en la fase fight. |
@@ -798,7 +834,7 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.state(): table` | consulta | tabla | El combate: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds y match_seconds (o nil) y cup (un combate de copa). |
 | `battle.fighters(): table` | consulta | tabla | Los luchadores, el compañero primero: name_key, status_key, hp, max_hp, mp, max_mp, fainted y hp_bar. |
 | `battle.allies(): table` | consulta | tabla | Los compañeros de los otros jugadores que pelean junto al de este en un combate cooperativo (vacío si no): name_key, status_key, hp, max_hp, mp, max_mp, fainted y revive_seconds (la cuenta atrás de un aliado caído, o nil). |
-| `battle.commands(): table` | consulta | tabla | La tira de órdenes, el golpe final primero: command, label_key, icon, available, current y mp_cost. |
+| `battle.commands(): table` | consulta | tabla | La tira de órdenes, el golpe final primero: command, label_key, icon, available, current, mp_cost, problem_key, area y friendly_fire (combate Folder: el área de la técnica y si daña aliados). |
 | `battle.finisher(): table` | consulta | tabla | El golpe final: progress, goal, ready, charging (el aura), charge (en porcentaje) y gauge (la esquina superior izquierda del indicador de carga sobre el compañero: x, y en porcentaje, o nil). |
 | `battle.strip(): table` | consulta | tabla | Dónde están la tira y las barras del compañero al entrar y salir: top, bottom, blink, hp_x y mp_x (o nil). |
 | `battle.intro(): table` | consulta | tabla | La apertura: step, anger (3 marcas), flee (8), anger_scale, flash y pieces (las piezas del cartel, con key). |
@@ -806,10 +842,11 @@ Versión de la API de la interfaz: **0.28.0**.
 | `battle.hp_bars(): table` | consulta | tabla | Las barras de vida de los enemigos: always y bars (enemy, x, y, left, top, fill, red, green, hp). |
 | `battle.markers(): table` | consulta | tabla | Las marcas de 1P y COM: fighter (0 el compañero, 1 el rival), x e y (porcentaje). |
 | `battle.death_countdown(): table?` | consulta | tabla | La cuenta sobre el compañero caído (x, y, digit, digit_scale, badge_scale, turn, palette), o nil. |
+| `battle.stun_signs(): table` | consulta | tabla | Los carteles de aturdimiento sobre los luchadores: left, top, width y height (porcentaje). |
 | `battle.shout(): table?` | consulta | tabla | El grito del jugador (text_key, x, y, node_x, node_y, line, hop, scale), o nil. |
 | `battle.result(): table` | consulta | tabla | La caja del final: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames y wait_frames. |
 | `battle.match(): table` | consulta | tabla | Lo que un combate de copa enseña encima: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken y wipe. |
-| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight. |
+| `battle.command(command: integer): boolean, string?` | acción | sí/no | Pide que el compañero siga una orden de la tira (su command); solo en la fase fight, o una postura en la entrada de un combate Folder. |
 | `battle.charge(): boolean, string?` | acción | sí/no | Una pulsación de la carga del golpe final; solo en la fase fight. |
 | `battle.open_bag(): boolean, string?` | acción | sí/no | Pide abrir la bolsa sobre el combate (la pantalla partner_menu); solo en la fase fight. |
 | `battle.close_bag(): boolean, string?` | acción | sí/no | Pide cerrar la bolsa y volver al combate. |

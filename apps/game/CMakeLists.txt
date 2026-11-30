@@ -9,6 +9,7 @@ dwe_add_app(game
         src/battle_screen_retreat.cpp
         src/battle_screen_throw.cpp
         src/battle_screen_coop.cpp
+        src/battle_screen_duel.cpp
         src/battle_trigger.cpp
         src/care_commands.cpp
         src/chart_requirements.cpp
@@ -20,10 +21,15 @@ dwe_add_app(game
         src/coop_commands.cpp
         src/coop_connection.cpp
         src/coop_hud.cpp
+        src/coop_roam.cpp
         src/coop_battles.cpp
         src/coop_battle_view.cpp
+        src/coop_battle_cues.cpp
+        src/coop_battle_effects.cpp
         src/coop_trades.cpp
         src/coop_trade_bag.cpp
+        src/coop_duels.cpp
+        src/coop_duel_view.cpp
         src/online_coop_room.cpp
         src/online_profile.cpp
         src/online_signal_directory.cpp
@@ -34,11 +40,16 @@ dwe_add_app(game
         src/coop_gameplay_bridge.cpp
         src/coop_snapshot.cpp
         src/coop_snapshot_interpolation.cpp
+        src/coop_map_players.cpp
+        src/coop_roam_maps.cpp
+        src/coop_lead_battles.cpp
         src/coop_world.cpp
         src/coop_sync.cpp
         src/coop_training.cpp
+        src/coop_events.cpp
         src/coop_world_state.cpp
         src/coop_npc_presence.cpp
+        src/coop_npc_mirror.cpp
         src/coop_world_scene.cpp
         src/curling_recruit_bar.cpp
         src/curling_screen.cpp
@@ -54,6 +65,7 @@ dwe_add_app(game
         src/field_mist.cpp
         src/flame_texture.cpp
         src/evolution_scene.cpp
+        src/evolution_notice.cpp
         src/scene_sounds.cpp
         src/field_hud.cpp
         src/chibi_style.cpp
@@ -95,6 +107,7 @@ dwe_add_app(game
         src/main.cpp
         src/map_debug_overlay.cpp
         src/map_preview.cpp
+        src/danger_alert.cpp
         src/minimap_enemies.cpp
         src/minimap_items.cpp
         src/hd_scenery_setting.cpp
@@ -102,6 +115,7 @@ dwe_add_app(game
         src/minimap_setting.cpp
         src/display_settings.cpp
         src/graphics_options.cpp
+        src/software_mode.cpp
         src/walk_control.cpp
         src/battle_speed.cpp
         src/gym_batch.cpp
@@ -135,6 +149,7 @@ dwe_add_app(game
         src/play_session.cpp
         src/play_session_report.cpp
         src/play_session_coop.cpp
+        src/play_session_duel.cpp
         src/remote_control.cpp
         src/bug_report.cpp
         src/bug_reporter.cpp
@@ -186,6 +201,7 @@ dwe_add_app(game
         src/tournament_bracket_screen.cpp
         src/tournament_match_screen.cpp
         src/tournament_schedule_screen.cpp
+        src/field_care.cpp
         src/field_items_screen.cpp
         src/field_numbers.cpp
         src/award_screen.cpp
@@ -204,6 +220,7 @@ dwe_add_app(game
         src/text_font_setting.cpp
         src/title_screen.cpp
         src/new_game_mode.cpp
+        src/new_game_randomizer.cpp
         src/ui_demo.cpp
         src/ui_addon_setting.cpp
         src/ui_contract.cpp
@@ -217,7 +234,7 @@ dwe_add_app(game
         src/weather_particles.cpp
         src/weather_drawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job weather modes versus coop net
+    DEPS core platform audio video rhi assets localization animation render signs input script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net
     OUTPUT_NAME dwe-game
     ANDROID_ACTIVITY)
 
@@ -266,6 +283,16 @@ target_compile_definitions(game PRIVATE DWE_GAME_VERSION="${PROJECT_VERSION}")
 if(DWE_PACKAGE)
     target_compile_definitions(game PRIVATE DWE_PACKAGE)
 endif()
+# The co-op sync diagnostics (coop_sync.hpp) are a developer tool: a package leaves them out unless asked for.
+if(DWE_PACKAGE)
+    set(dwe_coop_sync_default OFF)
+else()
+    set(dwe_coop_sync_default ON)
+endif()
+option(DWE_COOP_SYNC "Build the co-op sync diagnostics (the coop_sync console command)" ${dwe_coop_sync_default})
+if(NOT DWE_COOP_SYNC)
+    target_compile_definitions(game PRIVATE DWE_NO_COOP_SYNC)
+endif()
 if(NOT DWE_PACKAGE)
     # A bug report names the commit of the source the game was built from (git describe in this folder).
     target_compile_definitions(game PRIVATE DWE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
@@ -281,18 +308,18 @@ endif()
 if(BUILD_TESTING)
     file(GLOB game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources} src/battle_glide.cpp src/battle_motion.cpp src/battle_trigger.cpp src/bug_report.cpp src/chibi_style.cpp src/chart_requirements.cpp src/control_json.cpp src/control_log.cpp src/control_socket.cpp src/curling_recruit_bar.cpp
-                                  src/evolution_effects.cpp src/field_effects.cpp src/field_mist.cpp src/field_numbers.cpp src/flame_texture.cpp
+                                  src/evolution_effects.cpp src/evolution_notice.cpp src/field_effects.cpp src/field_mist.cpp src/field_numbers.cpp src/flame_texture.cpp
                                   src/death_effects.cpp src/ending_effects.cpp src/scene_sounds.cpp
-                                  src/device_names.cpp src/dev_menu_screen.cpp src/dev_tools.cpp src/discard_screen.cpp src/game_saves.cpp src/money_box_screen.cpp src/hd_scenery_setting.cpp src/map_debug_overlay.cpp src/minimap_enemies.cpp src/minimap_items.cpp src/minimap_setting.cpp src/display_settings.cpp
-                                  src/pause_box.cpp src/place_command.cpp src/player_commands.cpp src/player_registry.cpp src/coop_commands.cpp src/coop_connection.cpp src/coop_hud.cpp src/coop_battle_view.cpp src/coop_trade_bag.cpp src/online_rooms.cpp src/online_profile.cpp src/online_signal_directory.cpp src/coop_guest_profile.cpp src/coop_guest_return.cpp src/coop_gameplay_bridge.cpp src/coop_snapshot.cpp src/coop_snapshot_interpolation.cpp src/coop_sync.cpp src/coop_training.cpp src/coop_world.cpp src/coop_world_state.cpp src/coop_npc_presence.cpp src/player_chart.cpp src/player_city.cpp src/partner_set_command.cpp src/story_set_command.cpp src/story_state_json.cpp src/shop_job_bar.cpp src/shop_haggle_screen.cpp src/shop_job_rules_panel.cpp src/remote_control.cpp src/save_command.cpp src/save_flow.cpp
+                                  src/device_names.cpp src/dev_menu_screen.cpp src/dev_tools.cpp src/discard_screen.cpp src/game_saves.cpp src/money_box_screen.cpp src/hd_scenery_setting.cpp src/map_debug_overlay.cpp src/danger_alert.cpp src/minimap_enemies.cpp src/minimap_items.cpp src/minimap_setting.cpp src/display_settings.cpp
+                                  src/pause_box.cpp src/place_command.cpp src/player_commands.cpp src/player_registry.cpp src/coop_commands.cpp src/coop_connection.cpp src/coop_hud.cpp src/coop_roam.cpp src/coop_battle_view.cpp src/coop_battle_cues.cpp src/coop_duel_view.cpp src/coop_trade_bag.cpp src/online_rooms.cpp src/online_profile.cpp src/online_signal_directory.cpp src/coop_guest_profile.cpp src/coop_guest_return.cpp src/coop_gameplay_bridge.cpp src/coop_snapshot.cpp src/coop_snapshot_interpolation.cpp src/coop_map_players.cpp src/coop_roam_maps.cpp src/coop_lead_battles.cpp src/coop_sync.cpp src/coop_training.cpp src/coop_events.cpp src/coop_world.cpp src/coop_world_state.cpp src/coop_npc_presence.cpp src/coop_npc_mirror.cpp src/player_chart.cpp src/player_city.cpp src/partner_set_command.cpp src/story_set_command.cpp src/story_state_json.cpp src/shop_job_bar.cpp src/shop_haggle_screen.cpp src/shop_job_rules_panel.cpp src/remote_control.cpp src/save_command.cpp src/save_flow.cpp
                                   src/save_indicator.cpp src/save_machine_flow.cpp src/award_screen.cpp src/sleep_steps.cpp src/slot_description.cpp src/state_trace.cpp src/story_commands.cpp src/story_text_rows.cpp src/ui_addon_setting.cpp src/ui_contract.cpp src/ui_skin_setting.cpp src/user_settings.cpp src/launcher_screen.cpp src/pad_test.cpp src/touch_scroll.cpp src/touch_controls.cpp src/saves_backup.cpp src/custom_images.cpp src/walk_control.cpp src/battle_speed.cpp src/gym_batch.cpp src/rule_options.cpp src/world_map.cpp
-                                  src/graphics_options.cpp src/weather_particles.cpp src/volume_setting.cpp src/sprite_characters.cpp src/partner_clip_fallbacks.cpp
-                                  src/title_options.cpp src/new_game_mode.cpp src/mode_options.cpp src/versus_flow.cpp src/language.cpp
+                                  src/graphics_options.cpp src/software_mode.cpp src/weather_particles.cpp src/volume_setting.cpp src/sprite_characters.cpp src/partner_clip_fallbacks.cpp
+                                  src/title_options.cpp src/new_game_mode.cpp src/new_game_randomizer.cpp src/mode_options.cpp src/versus_flow.cpp src/language.cpp
                                   src/hangul_input.cpp src/naming_box.cpp)
     target_link_libraries(dwe_game_tests PRIVATE dwe::core dwe::assets dwe::platform dwe::input dwe::localization dwe::ui dwe::content
                                                  dwe::script dwe::save dwe::partner dwe::session dwe::field dwe::evolution
                                                  dwe::inventory dwe::screens dwe::animation dwe::battle dwe::render dwe::signs
-                                                 dwe::ruleset dwe::curling dwe::shop_job dwe::weather dwe::audio dwe::debug dwe::modes
+                                                 dwe::ruleset dwe::curling dwe::shop_job dwe::carer dwe::weather dwe::audio dwe::debug dwe::modes dwe::randomizer
                                                  dwe::versus dwe::coop dwe::net dwe_test_main)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src

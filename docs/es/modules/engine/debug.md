@@ -31,7 +31,7 @@ La lógica sin widgets está en `src/tuning_model.hpp` (`TuningModel`, `buildTun
    45` en verde.
 3. En `clock › frames_per_minute` escribir `0` y Enter: sale en rojo `... frames_per_minute must be more than zero`, el
    campo vuelve a `20` y la revisión no cambia.
-4. Desmarcar `care › quirks › sleeping_hungry_keeps_weight`: revisión 3.
+4. Desmarcar `care › quirks › toilet_doubles_poop_interval`: revisión 3.
 5. *What would reloading change?*: lista `care.hunger.window_minutes: 45 -> 90` y la rareza. *Reload from files*: los
    valores vuelven a los del fichero y la revisión sube.
 6. Cambiar `window_minutes` otra vez y *save to file*: `git diff content/packs/game/rules/original/care.yaml` enseña

@@ -1,6 +1,10 @@
 #include <dwe/core/assert.hpp>
 #include <dwe/rhi/command_list.hpp>
+#include <dwe/rhi/gpu_report.hpp>
 
+#include <format>
+
+#include "vulkan_calls.hpp"
 #include "vulkan_util.hpp"
 
 namespace dwe::rhi {
@@ -50,11 +54,15 @@ void CommandList::beginRendering(const RenderingDesc& desc) {
   rendering.colorAttachmentCount = 1;
   rendering.pColorAttachments = &color;
   rendering.pDepthAttachment = desc.depth.view != VK_NULL_HANDLE ? &depth : nullptr;
-  vkCmdBeginRendering(commands_, &rendering);
+  gpuNoteActivity(std::format("dynamic rendering: {}x{}{}{} at {} samples", desc.extent.width,
+                              desc.extent.height, desc.depth.view ? " with depth" : "",
+                              desc.color.resolve ? " resolving the color" : "", desc.samples));
+  sync2().beginRendering(commands_, &rendering);
 }
 
 void CommandList::endRendering() {
-  vkCmdEndRendering(commands_);
+  sync2().endRendering(commands_);
+  gpuMarker(commands_, GpuWork::Frame);
 }
 
 void CommandList::colorPassBarrier() {
@@ -69,7 +77,7 @@ void CommandList::colorPassBarrier() {
   dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
   dependency.memoryBarrierCount = 1;
   dependency.pMemoryBarriers = &barrier;
-  vkCmdPipelineBarrier2(commands_, &dependency);
+  sync2().pipelineBarrier2(commands_, &dependency);
 }
 
 void CommandList::prepareColorTarget(const Image& color) {
@@ -117,8 +125,12 @@ void CommandList::writeImage(const Image& image, const Rect& region,
   DWE_ASSERT(source.buffer != nullptr);
   DWE_ASSERT(
       checkImageWrite(image.extent(), image.format(), region, source.data.size()).has_value());
+  gpuNoteActivity(std::format("image write: {}x{} into {}x{} with {} mips", region.width,
+                              region.height, image.extent().width, image.extent().height,
+                              image.mipLevels()));
   recordImageWrite(commands_, image.native(), source.buffer->native(), source.offset, region,
                    image.extent(), image.mipLevels());
+  gpuMarker(commands_, GpuWork::Frame);
 }
 
 void CommandList::bindPipeline(const GraphicsPipeline& pipeline) {

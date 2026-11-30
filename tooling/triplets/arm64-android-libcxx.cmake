@@ -2,7 +2,7 @@
 # static libraries and libc++ linked statically (c++_static), release only (a package build). Android 13 (API 33) is
 # the oldest it runs on: the engine calls Vulkan 1.3 functions directly, and the NDK's libvulkan.so exports them from
 # that level on. The features the engine needs from the GPU come from the phone's driver, and the engine checks them
-# at start, as on a PC.
+# at start, as on a PC. The launcher's dwx (docs/architecture/android.md) is built with it too: one app, one API level.
 set(VCPKG_TARGET_ARCHITECTURE arm64)
 set(VCPKG_CRT_LINKAGE static)
 set(VCPKG_LIBRARY_LINKAGE static)

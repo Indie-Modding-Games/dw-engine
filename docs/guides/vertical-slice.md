@@ -48,7 +48,7 @@ The game starts where `field/warps` in the `game` pack says (`start`: `twna01`, 
 | `--autotest <route.yaml>` | Runs a route and exits with 0 if it passes (see below) |
 | `--shots <folder>` | Where it saves an autotest's captures |
 | `--lang en\|es` | This run's language, for autotests; it is not saved. Without it, the game uses the one chosen in the main menu or, the first time, the system's ([localization](../architecture/localization.md)) |
-| `--explore` | Starts with [free exploration](../architecture/script-warps.md#free-exploration) turned on for this run, without saving it; without it, the game uses the pause menu's setting (off by default) |
+| `--explore` | Starts with [free exploration](../architecture/script-warps.md#free-exploration) turned on for this run, without saving it; without it, the game uses the developer menu's switch (Ctrl+Shift+F9, off by default) |
 | `--skip-steps <type>[,<type>...]` | Skips the steps of those types (`fullscreen` on an X without a window manager); the report says so, and skipping `walk_to` or `wait` leaves the run partial (it exits with 2) |
 
 The development views are still available: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
@@ -224,6 +224,10 @@ scripts/dev.sh run --content <folder> --lang en --saves $saves --load slot_01 \
   fog's second map (`--start mist03 --story-stage all`): the dots on arrival, with the player among the three wild
   ones and moving, and then the option turned off in the pause menu (`expect_setting`) and the minimap without dots.
   It is run with both looks (`--ui-skin original`, `modern`).
+- `route-field-alerts.yaml`: the [need meters](../modules/apps/game.md#need-meters) and the
+  [danger alert](../modules/apps/game.md#danger-alert) on the plain below the mountain (`--start miha01 --story-stage
+  all --ui-skin pixel`): the meters on arrival, the devils over the wild ones in view, and both rows on the options'
+  Interface tab (`expect_text_fits`). It is run once per language (`--lang es`, `de`).
 - `route-digital-time.yaml`: the [time in digits](../modules/apps/game.md#time-in-digits) under the HUD clock from a
   new game with the keyboard: 08:00 at 1280x720, 1920x1080 and 1024x768, the night (20:00), the pause menu open (the
   clock leaves with its box) and the option turned off from the menu. Each capture with the box checks that it does
@@ -292,7 +296,7 @@ scripts/dev.sh run --content <folder> --lang en --saves $saves --load slot_01 \
   the player at each arrival; it takes a capture in each zone. It is run in both languages, like
   `route-language.yaml`.
 - `route-free-exploration.yaml`: [free exploration](../architecture/script-warps.md#free-exploration) with the
-  keyboard, from a new game: it turns it on in the pause menu's options and goes through the doors that the story
+  keyboard, from a new game: it turns it on in the developer menu (Ctrl+Shift+F9) and goes through the doors that the story
   still has closed toward two zones that a new game does not reach (`mayo02_2` and `mayo08b`), with the destination
   selector and with a way back. It checks that the selector starts at the story's place, that it turns pages and that
   Escape leaves the player on the map. In `mayo00` it first plays the forest's first battle, like a new game, and its
@@ -329,6 +333,19 @@ done
 for lang in en es; do
     scripts/dev.sh run --content <folder> --mods tests/mods/game_mode --saves <empty folder> --lang $lang \
         --autotest tests/autotest/route-game-modes.yaml --shots <captures>/$lang
+done
+```
+- `route-randomizer.yaml`: a Folder Mode game through the [randomizer](../modules/game/randomizer.md)'s setup (off, then
+  the Chaos preset), its random starter on the field and on the partner's page, and a save;
+  `route-randomizer-slot.yaml`, run next with the same saves folder, shows the run code on the slot list. It needs an
+  empty saves folder:
+
+```sh
+for lang in en es; do
+    scripts/dev.sh run --content <folder> --saves <empty folder>/$lang --lang $lang \
+        --autotest tests/autotest/route-randomizer.yaml --shots <captures>/$lang
+    scripts/dev.sh run --content <folder> --saves <empty folder>/$lang --lang $lang \
+        --autotest tests/autotest/route-randomizer-slot.yaml --shots <captures>/$lang
 done
 ```
 - `route-stage2.yaml` and `route-stage2-jungle.yaml`: Stage 2 of the story, with the lock as it comes out (the
@@ -895,6 +912,7 @@ rules; they are shortcuts for routes and debugging:
 | `clock_speed("<multiplier>")` | Accelerates the clock: 1 is one game minute per real second, 600 is ten hours |
 | `hd_scenery("on"\|"off")` | Turns the high-definition scenery on or off, like its options row (and saves it the same) |
 | `battle_speed("normal"\|"key"\|"fast")` | Changes the battle speed, like its "Quick battles" options row (and saves it the same) |
+| `battle_system("classic"\|"folder")` | Switches the game's battle system for the next battles, like its "Battle system" options row; only when the game's mode offers both ([Folder battle](../architecture/folder-battle.md)) |
 | `shop_job_mode("improved"\|"original")` | Switches Monochromon's shop job, like its options row (and saves it the same); the stage 4 route plays the original |
 | `model_characters("on"\|"off")` | Turns the 3D characters on or off for the game (it does not save it) |
 | `save("slot_NN")` | Saves the game in that manual slot (`save("slot_01")`); the old autosaves (`autosave_NN`) are never written. An autotest only saves with `--saves` |

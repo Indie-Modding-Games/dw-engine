@@ -28,6 +28,8 @@ local function text_width(element, parts)
   for _, part in ipairs(parts) do
     local x, _, width = part:rect()
     if width > 0 then
+      -- A centred text wider than its box starts left of it.
+      left = math.min(left, x)
       right = math.max(right, x + width)
     end
   end

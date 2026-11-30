@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -56,7 +57,44 @@ std::int32_t sinTable(std::int32_t index) {
   return table.at(static_cast<std::size_t>(index));
 }
 
+// libgte's SQRT table: entry i is 512 * sqrt(64 + i) rounded down, i from 0 to 191.
+constexpr std::uint32_t SqrtFirst = 64;
+constexpr std::uint32_t SqrtSteps = 192;
+constexpr std::uint32_t SqrtOne = 512;
+
+std::uint32_t sqrtTable(std::uint32_t index) {
+  static const std::array<std::uint32_t, SqrtSteps> table = [] {
+    std::array<std::uint32_t, SqrtSteps> entries{};
+    for (std::uint32_t i = 0; i < SqrtSteps; ++i) {
+      const std::uint64_t square = static_cast<std::uint64_t>(SqrtFirst + i) * SqrtOne * SqrtOne;
+      auto root = static_cast<std::uint64_t>(std::sqrt(static_cast<double>(square)));
+      while (root * root > square) {
+        --root;
+      }
+      while ((root + 1) * (root + 1) <= square) {
+        ++root;
+      }
+      entries.at(i) = static_cast<std::uint32_t>(root);
+    }
+    return entries;
+  }();
+  return table.at(index);
+}
+
 } // namespace
+
+std::int32_t squareRoot0(std::uint32_t value) {
+  if (value == 0) {
+    return 0;
+  }
+  constexpr int MantissaBits = 24;
+  constexpr int Fraction = 12;
+  const int leading = std::countl_zero(value) & ~1;
+  const int shift = leading - MantissaBits;
+  const std::uint32_t mantissa = shift >= 0 ? value << shift : value >> -shift;
+  const int exponent = (31 - leading) >> 1;
+  return static_cast<std::int32_t>((sqrtTable(mantissa - SqrtFirst) << exponent) >> Fraction);
+}
 
 std::int32_t sin512(std::int32_t angle) {
   // math.c:13: the angle wraps to a turn; each quarter reads the table forward or backward.

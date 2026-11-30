@@ -233,13 +233,13 @@ void BattleScreen::startExit() {
 void BattleScreen::startFlight() {
   fleers_.clear();
   fleeSeconds_ = 0.0;
-  if (desc_.scene == nullptr) {
+  if (desc_.scene == nullptr || duelRival_) {
     return;
   }
   // btl.c: handleBattleStart:251/277: an NPC off the screen as the battle starts leaves the map
   // (isOnMap = 0) until the map loads again. A stage that hides the map shows none of its NPCs
   // and keeps them.
-  if (!desc_.scene->stage().sceneryHidden) {
+  if (!desc_.scene->stage().sceneryHidden && !npcsMirrored_) {
     std::int32_t gone = 0;
     const std::size_t slots = desc_.scene->map().npcs.size();
     for (std::size_t slot = 0; slot < slots; ++slot) {
@@ -397,7 +397,8 @@ void BattleScreen::endExit() {
     desc_.scene->playPlayerSceneClip(std::nullopt);
     desc_.scene->releaseFighters(fixedFight_);
     for (const std::int32_t npc : std::exchange(onScreenAtStart_, {})) {
-      if (fixedFight_ && std::ranges::contains(enemyNpcs_, npc)) {
+      const bool enemy = std::ranges::contains(enemyNpcs_, npc);
+      if ((fixedFight_ && enemy) || (npcsMirrored_ && !enemy)) {
         continue;
       }
       if (takeOff(npc)) {

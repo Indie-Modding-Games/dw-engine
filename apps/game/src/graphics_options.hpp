@@ -4,6 +4,8 @@
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <bitset>
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -39,6 +41,15 @@ inline constexpr std::string_view AntialiasingSetting = "antialiasing";
 // The models' textures (nearest, smooth or upscaled): the original's texels, filtered with
 // mipmaps, or doubled by the upscaler and filtered (render::ModelRenderer::TextureFilter).
 inline constexpr std::string_view TextureFilterSetting = "texture_filter";
+inline constexpr std::string_view RenderScaleSetting = "render_scale";
+inline constexpr std::string_view FrameLimitSetting = "frame_limit";
+inline constexpr std::string_view AutoQualitySetting = "auto_quality";
+// Options › Graphics (docs/architecture/software-mode.md#presets); the preset is "custom" when
+// none matches, and the reason is empty when the automatic quality is not choosing.
+inline constexpr std::string_view GraphicsPresetSetting = "graphics_preset";
+inline constexpr std::string_view GraphicsModeSetting = "graphics.mode";
+inline constexpr std::string_view GraphicsGpuSetting = "graphics.gpu";
+inline constexpr std::string_view GraphicsAutoReasonSetting = "graphics.auto_reason";
 
 enum class ShadowMode : std::uint8_t { Off, Round, Sun };
 enum class SceneryQuality : std::uint8_t { Smooth, Upscaled };
@@ -50,6 +61,29 @@ enum class TextureFilter : std::uint8_t { Nearest, Smooth, Upscaled };
 [[nodiscard]] std::string_view sceneryQualityName(SceneryQuality quality);
 [[nodiscard]] std::optional<TextureFilter> parseTextureFilter(std::string_view name);
 [[nodiscard]] std::string_view textureFilterName(TextureFilter filter);
+[[nodiscard]] std::optional<int> parseRenderScale(std::string_view name);
+[[nodiscard]] std::string renderScaleName(int percent);
+[[nodiscard]] std::optional<int> parseFrameLimit(std::string_view name);
+[[nodiscard]] std::string frameLimitName(int framesPerSecond);
+
+enum class GraphicsKnob : std::uint8_t {
+  Shadows,
+  EnhancedLighting,
+  VividColors,
+  SceneryQuality,
+  Antialiasing,
+  TextureFilter,
+  RenderScale,
+  FrameLimit,
+  Weather,
+  Count,
+};
+using GraphicsKnobs = std::bitset<static_cast<std::size_t>(GraphicsKnob::Count)>;
+
+[[nodiscard]] constexpr std::size_t knobIndex(GraphicsKnob knob) {
+  return static_cast<std::size_t>(knob);
+}
+[[nodiscard]] GraphicsKnobs unchosenKnobs(const UserSettings& settings);
 
 // The renderer's filter for the option (render::ModelRenderer::TextureFilter).
 [[nodiscard]] render::TextureFilter renderTextureFilter(TextureFilter filter);
@@ -65,6 +99,12 @@ void applyTextureFilter(render::ModelRenderer& models, const GraphicsOptions& op
 void prepareModels(render::ModelRenderer& models, const GraphicsOptions& options,
                    std::shared_ptr<const render::UpscaleCache> cache);
 
+enum class GraphicsPreset : std::uint8_t { Performance, Balanced, Quality };
+
+[[nodiscard]] std::optional<GraphicsPreset> parseGraphicsPreset(std::string_view name);
+[[nodiscard]] std::string_view graphicsPresetName(GraphicsPreset preset);
+[[nodiscard]] std::optional<GraphicsPreset> lighterPreset(GraphicsPreset preset);
+
 struct GraphicsOptions {
   ShadowMode shadows = ShadowMode::Sun;
   bool enhancedLighting = true;
@@ -72,6 +112,9 @@ struct GraphicsOptions {
   SceneryQuality sceneryQuality = SceneryQuality::Upscaled;
   bool antialiasing = true;
   TextureFilter textureFilter = TextureFilter::Upscaled;
+  int renderScale = 100;
+  int frameLimit = 0;
+  bool autoQuality = false;
 
   friend bool operator==(const GraphicsOptions&, const GraphicsOptions&) = default;
 };
@@ -80,9 +123,21 @@ struct GraphicsOptions {
 // mode that is not one is logged and starts with the default.
 [[nodiscard]] GraphicsOptions startGraphicsOptions(const UserSettings& settings);
 
+// The preset's look on the given knobs; the frame limit and the automatic quality stay as they are.
+// Quality is the default look.
+[[nodiscard]] GraphicsOptions withPreset(GraphicsOptions options, GraphicsPreset preset,
+                                         GraphicsKnobs knobs);
+[[nodiscard]] std::optional<GraphicsPreset> presetOf(const GraphicsOptions& options);
+
+// The low-performance preset (--low-performance, docs/architecture/render.md): every heavy option
+// off, for weak GPUs and old iGPUs that drop frames or crash on the enhanced look. The player can
+// still turn each one back on in the menus; this only changes what a run starts with.
+[[nodiscard]] GraphicsOptions potatoGraphicsOptions();
+
 // The options with a command line's --graphics on top: a comma-separated list of
-// shadows=off|round|sun, lighting=on|off, colors=on|off, scenery=smooth|upscaled, aa=on|off and
-// textures=nearest|smooth|upscaled. Nothing when the text is not one.
+// shadows=off|round|sun, lighting=on|off, colors=on|off, scenery=smooth|upscaled, aa=on|off,
+// textures=nearest|smooth|upscaled, scale=100|75|50, fps=off|30|60 and auto=on|off. Nothing when
+// the text is not one.
 [[nodiscard]] std::optional<GraphicsOptions> withGraphicsFlag(GraphicsOptions options,
                                                               std::string_view text);
 
@@ -97,11 +152,19 @@ public:
 
   [[nodiscard]] const GraphicsOptions& options() const { return options_; }
 
-  // Takes a command; returns whether it was one of the six (a value of the wrong kind or an
+  // Takes a command; returns whether it was one of the nine (a value of the wrong kind or an
   // unknown mode changes nothing but is still taken), and publishes what is in use.
   bool handle(const ui::UiCommand& command, ui::Ui& ui);
-  // Publishes the six settings.
+  // Publishes the nine settings.
   void publish(ui::Ui& ui) const;
+
+  void setAutomatic(GraphicsKnobs knobs) { automatic_ = knobs; }
+  [[nodiscard]] GraphicsKnobs automatic() const { return automatic_; }
+  void release(GraphicsKnob knob) { automatic_.reset(knobIndex(knob)); }
+  void applyAutomatic(const GraphicsOptions& tuned, ui::Ui& ui);
+  // The automatic quality's own preset, for a weak graphics card (graphics_options.cpp).
+  [[nodiscard]] std::optional<GraphicsPreset> automaticPreset() const { return automaticPreset_; }
+  void setAutomaticPreset(GraphicsPreset preset) { automaticPreset_ = preset; }
 
 private:
   void save();
@@ -109,6 +172,8 @@ private:
   UserSettings* settings_;
   std::optional<std::filesystem::path> settingsFile_;
   GraphicsOptions options_;
+  GraphicsKnobs automatic_;
+  std::optional<GraphicsPreset> automaticPreset_;
 };
 
 } // namespace dwe::app

@@ -41,6 +41,10 @@ struct PlayerRecord {
   net::Millis acceptedAt{0};
   // States refused since the newest one taken: past a few, the host corrects the player.
   std::uint32_t refusedInRow = 0;
+  // Its partner fights (the roster tells everyone, #450).
+  bool fighting = false;
+  // It leads its host-less map: its game simulates the NPCs and ground there (#450).
+  bool lead = false;
 };
 
 // What the authority made of a player state. Only Accepted changes the record.
@@ -97,17 +101,23 @@ public:
   // Removes a guest (left, dropped or timed out); false when it was not there. The host stays.
   bool leave(PlayerId id);
   void setPartner(PlayerId id, std::string partnerSpecies);
+  void setFighting(PlayerId id, bool fighting);
+  void setLead(PlayerId id, bool lead);
   [[nodiscard]] const PlayerRecord* find(PlayerId id) const;
   [[nodiscard]] std::span<const PlayerRecord> players() const { return players_; }
   [[nodiscard]] std::size_t size() const { return players_.size(); }
   [[nodiscard]] bool full() const { return players_.size() >= MaxPlayers; }
-  // Changes on every join, leave or partner change: the roster to send when it moved on.
+  // Changes on every join, leave, partner change, map change, fight or lead change: the roster to
+  // send when it moved on.
   [[nodiscard]] std::uint32_t revision() const { return revision_; }
   [[nodiscard]] Roster roster() const;
 
-  // The map the session is on: the host's. A player's state on another map is refused.
+  // The map the session is on: the host's. Together, a player's state on another map is refused;
+  // in free roam it is that player's own map change (#450).
   void setWorldMap(std::string mapId);
   [[nodiscard]] const std::string& worldMap() const { return worldMap_; }
+  void setRoam(CoopRoam roam) { roam_ = roam; }
+  [[nodiscard]] CoopRoam roam() const { return roam_; }
 
   // Presence (for what is shared per map, such as battles): the players whose newest valid pose is
   // on `mapId`, the host included, by id.
@@ -136,14 +146,14 @@ private:
   AuthorityRules rules_;
   std::vector<PlayerRecord> players_;
   std::string worldMap_;
+  CoopRoam roam_ = CoopRoam::Together;
   std::uint32_t revision_ = 1;
 };
 
-// A remote player's transform as a viewer draws it (#354): the states arrive with the sender's
-// sequence and clock; the track keeps the newest few, drops late or repeated ones, and plays them
-// back a little behind the newest so the motion between them is smooth whatever the network's
-// jitter. Past the newest it holds a short way and then stops; a jump farther than a player can
-// move (a correction, a respawn) is drawn as a jump, not a slide.
+// A remote player's transform as a viewer draws it: played back a little behind the newest state
+// so motion is smooth through jitter. A late state still ahead fills its place; past the newest it
+// holds and catches up after a loss; a step faster than the sender could move is drawn as a jump.
+// It only draws: the authority never reads it.
 struct TrackedPose {
   float x = 0.0F;
   float y = 0.0F;
@@ -158,8 +168,10 @@ struct PoseTrackRules {
   net::Millis delay{100};
   // How far past the newest state it extrapolates before it stops there.
   net::Millis extrapolation{100};
-  // A step longer than this between two states is a jump.
-  float snapDistance = 800.0F;
+  // The fastest anything on a field moves (world units per second; a run is about 1000) and a
+  // fixed allowance on top: a step farther than this reach in the sender's time is a teleport.
+  float maxSpeed = 2500.0F;
+  float snapSlack = 64.0F;
   // A state this much later than the quickest delivery seen means the sender stopped its clock (a
   // pause) or the route got slower for good: the track takes the new delay at once instead of
   // creeping toward it.
@@ -172,7 +184,8 @@ public:
   explicit PoseTrack(PoseTrackRules rules = {}) : rules_{rules} {}
 
   // A state the sender stamped `sequence` at `senderTime` (its own clock), received `now`. False
-  // for a state not newer than the newest one kept. A different map starts the track over.
+  // for one dropped: repeated, already played back, or from the map before a newer one. A newer
+  // state on a different map starts the track over.
   bool push(std::uint32_t sequence, net::Millis senderTime, const PlayerPose& pose,
             net::Millis now);
   // The pose to draw at `now` (local clock); none before the first state.
@@ -185,8 +198,16 @@ private:
   struct Entry {
     std::uint32_t sequence = 0;
     net::Millis senderTime{0};
-    PlayerPose pose;
+    TrackedPose pose;
+    // Farther from the state before it than the sender could move: drawn as a jump.
+    bool jump = false;
+    // Not a state: where the track held when states came again after a loss, to catch up from.
+    bool bridge = false;
   };
+  [[nodiscard]] net::Millis playhead(net::Millis now) const;
+  [[nodiscard]] const Entry* stateBefore(std::size_t index) const;
+  [[nodiscard]] bool jumped(const Entry* from, const Entry& to) const;
+
   PoseTrackRules rules_;
   std::vector<Entry> entries_;
   std::string mapId_;

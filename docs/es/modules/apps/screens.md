@@ -96,6 +96,7 @@ la pone en el nodo 1 del compañero tal como se veía al aparecer. `BattleScreen
 | Ajuste | Valor | Qué es |
 |---|---|---|
 | `battle.death_countdown` | texto | Vacío si no se ve; si no, siete valores: x e y del ancla en % de la ventana, la cifra (5 a 1), la escala de la cifra y la de la estrella (1 tal cual), el giro en grados y la paleta de la estrella (0 a 2) |
+| `battle.stun_signs` | texto | Vacío sin un luchador aturdido; si no, cuatro valores por cada cartel de aturdimiento que el campo dibuja sobre un luchador: izquierda, arriba, ancho y alto en % de la ventana (el cartel mide 40 x 44 píxeles de la pantalla de 240 líneas del original sobre el pie de su poste). El documento de batalla aparta de ellos las barras de los enemigos |
 
 | Regla | Decomp | Aquí | Test | Estado |
 |---|---|---|---|---|
@@ -181,8 +182,8 @@ actualizan son el contrato de datos de cualquier aspecto: están en [ui.md](../.
 | `partner.profile.special.<i>` | número | Especialidades de especie (0–6); -1 representa una posición ausente. |
 | `partner.profile.type` | número | Tipo original de especie; 0 no dibuja icono. |
 | `partner.profile.active` | número | Patrón de actividad de SpeciesCare; -1 cuando falta la fuente. La presentación original toma los rótulos del texto local del disco. |
-| `partner.technique.<i>.{empty,name,power,mp,range,effect}` | booleano, clave, números | Tres equipadas (0–2) y final (3), resueltas del catálogo de combate; MP ya convertido por sus reglas. Un hueco no presenta cifras ni efecto. |
-| `partner.technique.choice.<i>.{name,available,equipped,known,slot,special,power,mp,range,effect}` | clave, booleanos | 56 celdas de la cuadrícula original; slot resuelve la posición compatible de especie (o -1). Aprendizaje, variantes y selección proceden de sesión; Lua no decide reglas. |
+| `partner.technique.<i>.{empty,name,power,mp,range,effect,boosted}` | booleano, clave, números | Tres equipadas (0–2) y final (3), resueltas del catálogo de combate y de las variantes propias del compañero (también su técnica potenciada); MP ya convertido por sus reglas. Un hueco no presenta cifras ni efecto. |
+| `partner.technique.choice.<i>.{name,available,equipped,known,slot,special,power,mp,range,effect,boosted}` | clave, booleanos | 56 celdas de la cuadrícula original; slot resuelve la posición compatible de especie (o -1); boosted marca la técnica potenciada del compañero, cuyo poder y MP ya son los potenciados. Aprendizaje, variantes y selección proceden de sesión; Lua no decide reglas. |
 | `partner.technique.can_finish` | booleano | El editor puede terminar si queda una técnica ofensiva equipada; el final no cuenta. |
 | `partner_menu.extra_presses` | número | Cuenta las pulsaciones de la acción `extra` con el menú del compañero a la vista; la piel original abre con ella la página de ayuda de técnicas. |
 | `bag.slot.<i>.{empty,item,name,description,count,dimmed,usable,icon,icon_rect}` | booleano, número, claves, número, booleanos, textos | Las ranuras que tiene la bolsa, en orden (`inventory.c: renderInventoryTop`); `dimmed` es un objeto que no se usa desde la bolsa (`item_color` 255), que el original pinta de otro color; `usable`, si su `item_color` deja usarlo en ese contexto (`inventory.c: selectOptionMenu`); `icon`, la imagen de su icono con su paleta (`/texture/etcdat/item?palette=N`, de `icon_palette`), e `icon_rect`, su celda de 16 × 16 en ella, `"x y ancho alto"`, 15 de ancho en la última columna (`utils2.c: setItemTexture`; `itemIconOf`, el mismo para toda lista de objetos); los dos vacíos si el objeto no tiene icono. `ui/common/bag_slot.lua` pinta una ranura (icono, nombre, cantidad, clases de tinta) en cualquier documento que liste la bolsa |

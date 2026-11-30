@@ -2,6 +2,7 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/battle/battle.hpp>
+#include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/game/save/autosave.hpp>
@@ -21,6 +22,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
+#include <format>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -203,7 +205,8 @@ BattleRequest duelWithFoe() {
           .predefined = false,
           .visitor = std::nullopt,
           .allies = {},
-          .coopScaling = {}};
+          .coopScaling = {},
+          .duel = std::nullopt};
 }
 
 } // namespace
@@ -330,6 +333,93 @@ TEST_CASE("a ruleset's species patches give the partner its own type and move va
   REQUIRE(table.has_value());
   CHECK(variant->second != *table);
   CHECK(catalog.at(*table).power == 30);
+}
+
+namespace {
+
+// A ruleset whose boosted techniques give the made-up partner `move` and the foe its punch.
+TestPacks boostedPacks(std::string_view move) {
+  return TestPacks{
+      {"rules/boosted/ruleset.yaml",
+       "id: boosted\nname: boosted\nversion: 0.1.0\ndescription: test\nextends: original\n"
+       "sections:\n  - boosted_moves\n"},
+      {"rules/boosted/boosted_moves.yaml",
+       std::format("power_percent: 125\nmp_cost_percent: 75\nspecies:\n  agum: {}\n  foe: punch\n",
+                   move)}};
+}
+
+} // namespace
+
+TEST_CASE("the partner fights with its boosted technique once it knows it and the option is on") {
+  const TestPacks packs = boostedPacks("punch");
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
+  CHECK(adapters.battle->boostedMoveOf("agum") == "punch");
+  CHECK_FALSE(adapters.battle->boostedMoveOf("nobody"));
+
+  // The option starts off: no boost.
+  auto off = adapters.battle->partnerCombatant(*session);
+  REQUIRE_MESSAGE(off.has_value(), errorOf(off));
+  CHECK_FALSE(off->moveVariants.contains("punch"));
+
+  adapters.battle->setBoostedMoves(true);
+  auto on = adapters.battle->partnerCombatant(*session);
+  REQUIRE_MESSAGE(on.has_value(), errorOf(on));
+  const auto variant = on->moveVariants.find("punch");
+  REQUIRE(variant != on->moveVariants.end());
+  const auto& catalog = adapters.battle->catalog();
+  CHECK(catalog.at(variant->second).boosted);
+  CHECK(catalog.at(variant->second).power == 37);
+  CHECK(catalog.at(variant->second).mpCost == 12);
+
+  // Enemies never fight with it, even a species with a pick.
+  auto battle = adapters.battle->start(*session, duelWithFoe());
+  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
+  CHECK(battle->state().partner().moves.at(0) == variant->second);
+  CHECK(battle->state().fighters.at(1).moves.at(0) == catalog.find("punch"));
+
+  adapters.battle->setBoostedMoves(false);
+  auto offAgain = adapters.battle->partnerCombatant(*session);
+  REQUIRE_MESSAGE(offAgain.has_value(), errorOf(offAgain));
+  CHECK_FALSE(offAgain->moveVariants.contains("punch"));
+}
+
+TEST_CASE("a boosted technique the partner has not learned stays the table's") {
+  const TestPacks packs = boostedPacks("shot");
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
+  adapters.battle->setBoostedMoves(true);
+  REQUIRE_FALSE(dwe::session::knows(adapters.battle->moves(), "shot"));
+  auto fighter = adapters.battle->partnerCombatant(*session);
+  REQUIRE_MESSAGE(fighter.has_value(), errorOf(fighter));
+  CHECK_FALSE(fighter->moveVariants.contains("shot"));
+}
+
+TEST_CASE("a boosted pick the species cannot learn is left out") {
+  // The made-up partner's finisher, and a move that is not in the table.
+  for (const std::string_view move : {"big_finish", "no_such_move"}) {
+    CAPTURE(move);
+    const TestPacks packs = boostedPacks(move);
+    Adapters adapters;
+    auto session = sessionWithBattle(packs, adapters, nullptr, "boosted");
+    CHECK_FALSE(adapters.battle->boostedMoveOf("agum"));
+    CHECK(adapters.battle->boostedMoveOf("foe") == "punch");
+  }
+}
+
+TEST_CASE("the game pack's boosted techniques: power +25% and MP cost -25%") {
+  const TestPacks packs;
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  const dwe::ruleset::Section* section =
+      session->rules().current().section(dwe::game::battle::BoostedMovesSection);
+  REQUIRE(section != nullptr);
+  const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
+  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  CHECK(rules->powerPercent == 125);
+  CHECK(rules->mpCostPercent == 75);
+  CHECK(rules->species.size() >= 100);
+  CHECK(rules->species.at("agum") == "spit_fire");
 }
 
 TEST_CASE("a species drawn at another size fights with its body at that size") {
@@ -568,49 +658,7 @@ TEST_CASE("script_common.c lostAllLives: (10 - trainer level) * 2 percent of the
   CHECK(dwe::session::movesToForget(0, 0) == 0);
 }
 
-TEST_CASE("utils2.c unlearnMove: the 16-bit mask also clears the upper half of the move's word") {
-  using dwe::session::movesClearedBy;
-  const auto upperHalf = [](std::int32_t word) {
-    std::vector<std::int32_t> moves;
-    for (std::int32_t bit = 16; bit < 32; ++bit) {
-      moves.push_back((word * 32) + bit);
-    }
-    return moves;
-  };
-  std::vector<std::int32_t> expected{1};
-  std::ranges::copy(upperHalf(0), std::back_inserter(expected));
-  CHECK(movesClearedBy(1) == expected);
-  // A move of the upper half: its own bit is among them.
-  CHECK(movesClearedBy(20) == upperHalf(0));
-  // 0x30 clears 0x2C's bit, and itself only through the upper half.
-  expected = {0x2C};
-  std::ranges::copy(upperHalf(1), std::back_inserter(expected));
-  CHECK(movesClearedBy(0x30) == expected);
-  CHECK(movesClearedBy(0x37) == upperHalf(1));
-  // Without the quirk (partner_moves.quirks.forget_mask_16_bits false) only the move goes.
-  CHECK(movesClearedBy(1, false) == std::vector<std::int32_t>{1});
-  CHECK(movesClearedBy(0x30, false) == std::vector<std::int32_t>{0x30});
-  CHECK(movesClearedBy(0x37, false) == std::vector<std::int32_t>{0x37});
-}
-
-TEST_CASE("the original ruleset keeps unlearnMove's 16-bit mask, and another can fix it") {
-  const TestPacks packs;
-  Adapters adapters;
-  auto session = sessionWithBattle(packs, adapters);
-  REQUIRE(adapters.battle->finish(*session, victory()).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(1).has_value());
-  REQUIRE(adapters.battle->learnMoveNumber(22).has_value());
-  REQUIRE(session->rules()
-              .setValue("partner_moves", "quirks.forget_mask_16_bits", "false")
-              .has_value());
-  // The session reads changed rules on its next tick.
-  session->tick(0.0);
-  const std::vector<std::string> forgotten = adapters.battle->unlearnMoveNumber(*session, 1);
-  CHECK(forgotten == std::vector<std::string>{"shot"});
-  CHECK(dwe::session::knows(adapters.battle->moves(), "aqua_magic"));
-}
-
-TEST_CASE("utils2.c unlearnMove: the partner forgets the move, its place empties, others go too") {
+TEST_CASE("utils2.c unlearnMove: the partner forgets only that move and its place empties") {
   const TestPacks packs;
   Adapters adapters;
   auto session = sessionWithBattle(packs, adapters);
@@ -623,9 +671,9 @@ TEST_CASE("utils2.c unlearnMove: the partner forgets the move, its place empties
   CHECK(std::ranges::contains(known, 22));
   CHECK(std::ranges::contains(known, 46));
   const std::vector<std::string> forgotten = adapters.battle->unlearnMoveNumber(*session, 1);
-  // shot's bit, and aqua_magic (22) through the mask's upper half.
-  CHECK(std::ranges::contains(forgotten, "shot"));
-  CHECK(std::ranges::contains(forgotten, "aqua_magic"));
+  // The original's 16-bit mask also cleared aqua_magic (22), in the word's upper half.
+  CHECK(forgotten == std::vector<std::string>{"shot"});
+  CHECK(dwe::session::knows(adapters.battle->moves(), "aqua_magic"));
   const PartnerMoves& moves = adapters.battle->moves();
   CHECK_FALSE(moves.equipped.at(1).has_value());
   CHECK(dwe::session::knows(moves, "dynamite_kick"));
@@ -777,7 +825,7 @@ struct ExtractedSession {
 };
 
 // Nothing when DWE_CONTENT is not set (scripts/dev.sh mounts it).
-std::unique_ptr<ExtractedSession> extractedSession() {
+std::unique_ptr<ExtractedSession> extractedSession(std::string_view rulesetId = "original") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();
   if (!mountedFolder) {
     return nullptr;
@@ -803,7 +851,7 @@ std::unique_ptr<ExtractedSession> extractedSession() {
   std::vector<std::unique_ptr<SessionSystem>> systems;
   systems.push_back(std::move(battle));
   auto session = GameSession::create({.files = &*made->files,
-                                      .rulesetId = "original",
+                                      .rulesetId = std::string{rulesetId},
                                       .rules = std::nullopt,
                                       .species = nullptr,
                                       .seed = 7,
@@ -845,6 +893,30 @@ void checkStartingPartner(const PartnerState& partner, const StartingStats& expe
 }
 
 } // namespace
+
+TEST_CASE("the user's disc, extracted: every boosted pick is a technique its species can learn") {
+  // Every species as a partner (todas) gives the character models the move rows they fight with.
+  const auto extracted = extractedSession("todas");
+  if (!extracted) {
+    MESSAGE("DWE_CONTENT is not set: skipping the boosted picks on extracted content");
+    return;
+  }
+  const dwe::ruleset::Section* section =
+      extracted->session->rules().current().section(dwe::game::battle::BoostedMovesSection);
+  REQUIRE(section != nullptr);
+  const auto rules = dwe::game::battle::readBoostedMoveRules(*section);
+  REQUIRE_MESSAGE(rules.has_value(), errorOf(rules));
+  const auto& catalog = extracted->battle->catalog();
+  for (const auto& [species, move] : rules->species) {
+    CAPTURE(species);
+    CAPTURE(move);
+    CHECK(extracted->battle->boostedMoveOf(species) == move);
+    const auto ref = catalog.find(move);
+    REQUIRE(ref.has_value());
+    CHECK(catalog.at(*ref).learnable);
+    CHECK_FALSE(catalog.at(*ref).finisher);
+  }
+}
 
 TEST_CASE(
     "the user's disc, extracted: the first partner starts with its first technique and its finisher") {
@@ -1071,4 +1143,37 @@ TEST_CASE("a co-op ally fights beside the partner: a guest's visitor or this ses
   CHECK(state.partner().combatant.hp == 900);
   // Throws from the ally's player land on it.
   CHECK(battle->bagAvailableFor(state.allies.front().id));
+}
+
+TEST_CASE("a friendly duel: the other player's partner is the commanded rival, nothing at stake") {
+  using dwe::game::battle::Command;
+  using dwe::game::battle::RivalId;
+  const TestPacks packs;
+  Adapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  dwe::session::VisitingPartner rival = adapters.battle->visitorOf(*session);
+  rival.hp = 700;
+  rival.condition.discipline = 33;
+  BattleRequest request = duelWithFoe();
+  request.enemies.clear();
+  request.recruitOnVictory.reset();
+  request.kind = BattleKind::Versus;
+  request.timeLimit = 90;
+  request.duel =
+      dwe::session::BattleDuel{.rival = rival, .position = {.x = 0, .z = 500}, .owner = 2};
+  auto battle = adapters.battle->start(*session, std::move(request));
+  REQUIRE_MESSAGE(battle.has_value(), errorOf(battle));
+  const dwe::game::battle::BattleState& state = battle->state();
+  REQUIRE(state.fighters.size() == 2);
+  CHECK(state.versus());
+  CHECK(state.fighters.at(RivalId).combatant.hp == 700);
+  CHECK(state.fighters.at(RivalId).position.z == 500);
+  CHECK(state.rival->discipline == 33);
+  CHECK(std::ranges::contains(battle->menuOf(RivalId), Command::Flee));
+
+  const PartnerState before = session->partner().state();
+  REQUIRE(battle->command(Command::Flee, RivalId));
+  REQUIRE(battle->finished());
+  CHECK(battle->result()->outcome == Outcome::Victory);
+  CHECK(session->partner().state() == before);
 }

@@ -184,7 +184,22 @@ core::Result<void> EvolutionAdapter::readRules(const ruleset::Ruleset& rules) {
   if (!built) {
     return std::unexpected{built.error()};
   }
-  const game::evolution::Evolution& evolution = evolution_.emplace(std::move(*built));
+  game::evolution::Evolution& evolution = evolution_.emplace(std::move(*built));
+  stagePools_.clear();
+  const EvolutionTables& tables = evolution.tables();
+  for (const game::evolution::Species from : tables.allSpecies()) {
+    for (const game::evolution::Species target : tables.pathTargets(from)) {
+      if (!tables.isMega(target) && tables.statReference(target) != nullptr) {
+        stagePools_[tables.levelOf(target)].emplace_back(tables.idOf(target));
+      }
+    }
+  }
+  for (auto& [level, pool] : stagePools_) {
+    std::ranges::sort(pool);
+    const auto [first, last] = std::ranges::unique(pool);
+    pool.erase(first, last);
+  }
+  mapEvolutions();
   if (!maps_ && desc_.files != nullptr) {
     // Packs without a map table (tests' stand-in packs) leave the map unknown to the rules.
     if (auto maps = assets::loadMapTable(*desc_.files); maps) {
@@ -220,17 +235,50 @@ core::Result<void> EvolutionAdapter::startNewGame(GameSession& session) {
   // main.c: main marks the first partner as raised (setDigimonRaised); the item mark starts false.
   state_ = {};
   evolutions_.clear();
+  held_.reset();
+  checkPaused_ = false;
   if (!evolution_) {
     return core::fail(std::string{messages::EvolutionNotRead});
   }
   if (const auto species = evolution_->tables().find(session.partner().state().species)) {
     raise(*species);
   }
+  bindRandomizer(session);
   return {};
 }
 
+void EvolutionAdapter::afterLoad(GameSession& session) {
+  held_.reset();
+  checkPaused_ = false;
+  bindRandomizer(session);
+}
+
+void EvolutionAdapter::bindRandomizer(const GameSession& session) {
+  randomizer_ = &session.randomizer();
+  mapEvolutions();
+}
+
+void EvolutionAdapter::mapEvolutions() {
+  if (!evolution_) {
+    return;
+  }
+  if (randomizer_ == nullptr || !randomizer_->settings().evolutions) {
+    evolution_->mapNaturalTargets({});
+    return;
+  }
+  evolution_->mapNaturalTargets([this](auto from, auto target) {
+    const EvolutionTables& chart = evolution_->tables();
+    const auto pool = stagePools_.find(chart.levelOf(target));
+    if (pool == stagePools_.end()) {
+      return target;
+    }
+    const auto picked = randomizer_->evolution(chart.idOf(from), chart.idOf(target), pool->second);
+    return picked ? chart.find(*picked).value_or(target) : target;
+  });
+}
+
 void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& advance) {
-  if (advance.frames <= 0 || !evolution_ || !session.partner().alive()) {
+  if (advance.frames <= 0 || !evolution_ || !session.partner().alive() || held_ || checkPaused_) {
     return;
   }
   // partner_impl.c: tickConditions returns before the evolution checks while the map's palette
@@ -241,12 +289,7 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
                    "time-of-day fade");
     return;
   }
-  // partner_impl.c: tickConditions returns before the evolution checks during the hour after
-  // waking (HAS_IMMORTAL_HOUR, IMMORTAL_HOUR == HOUR).
   const game::partner::PartnerState& partner = session.partner().state();
-  if (partner.life.protectedHour == session.clock().time().hour) {
-    return;
-  }
   // IS_SCRIPT_PAUSED: the check runs every frame, so a story script may be running.
   const bool scriptRunning = desc_.story != nullptr && desc_.story->scriptRunning();
   const auto inputs = inputsOf(session, scriptRunning);
@@ -267,6 +310,12 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
   const game::evolution::NaturalCheck check = evolution_->checkNatural(
       *inputs, state_, checkSpanOf(session.clock(), advance), session.random());
   if (check.evolution) {
+    if (holdNatural_ && check.evolution->reason == game::evolution::EvolutionReason::Normal) {
+      core::logDebug("[evolution] hold to cancel: {} waits for its scene",
+                     evolution_->tables().idOf(check.evolution->target));
+      held_ = *check.evolution;
+      return;
+    }
     apply(session, *check.evolution);
     return;
   }
@@ -292,7 +341,12 @@ void EvolutionAdapter::routePartnerEvent(GameSession& session,
       }
     }
     break;
+  case EventKind::Slept:
+    checkPaused_ = false;
+    break;
   case EventKind::Reborn:
+    held_.reset();
+    checkPaused_ = false;
     // evolution.c: reincarnatePartner marks the new baby as raised.
     if (const auto species = evolution_->tables().find(session.partner().state().species)) {
       raise(*species);
@@ -304,6 +358,7 @@ void EvolutionAdapter::routePartnerEvent(GameSession& session,
 }
 
 void EvolutionAdapter::afterWakeUp(GameSession& session) {
+  checkPaused_ = false;
   if (!evolution_) {
     return;
   }
@@ -430,6 +485,15 @@ std::vector<std::string> EvolutionAdapter::cheatTargets() const {
   return ids;
 }
 
+std::string EvolutionAdapter::drawnSpecies(std::string_view species) const {
+  if (!evolution_) {
+    return std::string{species};
+  }
+  const EvolutionTables& tables = evolution_->tables();
+  const auto found = tables.find(species);
+  return found ? std::string{tables.idOf(tables.drawnAs(*found))} : std::string{species};
+}
+
 game::evolution::Level EvolutionAdapter::levelOf(std::string_view species) const {
   if (!evolution_) {
     return game::evolution::Level::None;
@@ -460,6 +524,31 @@ EvolutionAdapter::outlook(const GameSession& session) const {
   game::evolution::EvolutionState state = state_;
   syncRaised(desc_.story, state);
   return evolution_->outlook(*inputs, state);
+}
+
+void EvolutionAdapter::setHoldNaturalEvolutions(bool on) {
+  holdNatural_ = on;
+}
+
+std::optional<std::string> EvolutionAdapter::heldTarget() const {
+  if (!held_ || !evolution_) {
+    return std::nullopt;
+  }
+  return std::string{evolution_->tables().idOf(held_->target)};
+}
+
+void EvolutionAdapter::commitHeld(GameSession& session) {
+  if (auto result = std::exchange(held_, std::nullopt)) {
+    apply(session, *result);
+  }
+}
+
+void EvolutionAdapter::cancelHeld() {
+  if (std::exchange(held_, std::nullopt)) {
+    core::logInfo("[evolution] hold to cancel: the evolution stopped, the next check waits for "
+                  "the partner's sleep");
+    checkPaused_ = true;
+  }
 }
 
 std::vector<game::evolution::EvolutionResult> EvolutionAdapter::takeEvolutions() {
@@ -538,6 +627,8 @@ void EvolutionAdapter::apply(GameSession& session, const EvolutionResult& result
   if (!evolution_) {
     return;
   }
+  held_.reset();
+  checkPaused_ = false;
   game::partner::Partner& partner = session.partner();
   const EvolutionTables& tables = evolution_->tables();
   const std::string target{tables.idOf(result.target)};

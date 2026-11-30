@@ -7,6 +7,7 @@
 #include <dwe/platform/events.hpp>
 #include <dwe/platform/platform.hpp>
 #include <dwe/platform/window.hpp>
+#include <dwe/render/frame_compare.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/script/script_vm.hpp>
@@ -101,8 +102,12 @@ struct AutotestStep {
                     // button
     ExpectRange,    // expect_range: {name: [low, high]}: a setting's number lies in the range,
                     // ends included (the training check's bounds)
+    RememberFrame,  // remember_frame: <name>: keeps the next frame for a later expect_frame
+    ExpectFrame,    // expect_frame: {like: <name>, layout, detail}: a frame passes for the
+                    // remembered one (render::framesAlike) before the timeout
   };
   Kind kind = Kind::Wait;
+  render::FrameLimits frameLimits;
   std::string text; // what the step is about: a control, an element, a name, a setting's value
   std::string name; // a setting's name
   double seconds = 0.0;
@@ -171,6 +176,10 @@ struct AutotestRoute {
   // Whether a new game from the main menu shows its rules screen (ui/new_game_rules) for the route
   // to answer (new_game_rules); otherwise it starts with the command line's ruleset.
   bool newGameRules = false;
+  // Whether a new game of a mode that offers it shows the randomizer's setup
+  // (ui/new_game_randomizer) after its rules (new_game_randomizer); otherwise it starts as no
+  // randomized run.
+  bool newGameRandomizer = false;
   // Whether a new game from the main menu asks the opening's questions and the names first
   // (new_game_scene), as without a route; otherwise it starts without them.
   bool newGameScene = false;
@@ -269,6 +278,7 @@ public:
   [[nodiscard]] bool asksSkinFirst() const { return route_.skinFirst; }
   // Whether a new game shows its rules screen (AutotestRoute::newGameRules).
   [[nodiscard]] bool asksNewGameRules() const { return route_.newGameRules; }
+  [[nodiscard]] bool asksNewGameRandomizer() const { return route_.newGameRandomizer; }
   // Whether a new game asks the opening's questions (AutotestRoute::newGameScene).
   [[nodiscard]] bool asksNewGameScene() const { return route_.newGameScene; }
   // Whether the mouse walks the player (AutotestRoute::walksWithMouse).
@@ -330,6 +340,7 @@ private:
   bool menuStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool menuSelectStep(const AutotestHost& host, const AutotestStep& step);
   bool screenshotStep(const AutotestHost& host, const AutotestStep& step);
+  bool frameStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool resizeStep(const AutotestHost& host, const AutotestStep& step, double now);
   bool controlStep(const AutotestHost& host, const AutotestStep& step);
   bool clickStep(const AutotestHost& host, const AutotestStep& step);
@@ -413,6 +424,7 @@ private:
   int screenshots_ = 0;
   // The values remember steps kept, by setting name.
   std::map<std::string, std::string, std::less<>> remembered_;
+  std::map<std::string, rhi::CapturedImage, std::less<>> rememberedFrames_;
   // The [error] lines logged since the route was loaded; shared with the log sink, which outlives
   // the driver.
   std::shared_ptr<std::atomic<std::uint64_t>> errors_ =

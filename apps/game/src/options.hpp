@@ -36,6 +36,8 @@ struct Options {
   bool devAssets = false;
   // The ruleset the game plays with (--ruleset <id>): rules/<id>/ in the packs.
   std::string ruleset{dwe::ruleset::OriginalRuleset};
+  // --battle classic|folder, over the mode's or the save's system; nullopt: theirs.
+  std::optional<std::string> battle;
   // The story lock's stage to play (--story-stage <id>|all) instead of the ruleset's active_stage;
   // "all" opens everything, for development and tests. Empty: the ruleset's.
   std::string storyStage;
@@ -124,6 +126,20 @@ struct Options {
   // lighting=on|off,colors=on|off; graphics_options.hpp): for captures and autotests, unsaved.
   std::optional<std::string> graphics;
 
+  // Set by --compatible: a Vulkan 1.2 GPU that offers dynamic rendering and synchronization2
+  // through their extensions is accepted instead of requiring Vulkan 1.3 core (the launcher's
+  // compatibility mode; rhi/renderer_requirements.hpp). Off by default.
+  bool compatibleMode = false;
+
+  // Set by --vulkan13: stays on the Vulkan 1.3 path when the driver offers 1.4 (debugging).
+  bool forceVulkan13 = false;
+
+  // Set by --low-performance: starts the run with the potato preset (every heavy graphics option
+  // off, graphics_options.hpp). The launcher's low-performance mode. Off by default.
+  bool lowPerformance = false;
+
+  std::string softwareMode = "auto";
+
   // The language of the texts (--lang en|es...), instead of the saved one or the system's; for
   // autotests.
   std::optional<std::string> language;
@@ -167,12 +183,13 @@ struct Options {
 };
 
 inline constexpr std::string_view Usage =
-    "dwe-game [--content <folder>] [--mods <folder>]... [--dev-assets] [--ruleset <id>] [--story-stage <id>|all] "
+    "dwe-game [--content <folder>] [--mods <folder>]... [--dev-assets] [--ruleset <id>] [--battle classic|folder] [--story-stage <id>|all] "
     "[--saves <folder>] [--reports <folder>] [--versus-server <url>] [--size "
     "<width>x<height>] "
     "[--fullscreen] [--no-vsync] [--tuning] [--explore] [--chibi] [--start <map>[,<exit>]] [--time day|dusk|night] [--weather <kind>] [--season <season>] [--lang "
     "<language>] "
     "[--text-font modern|original] [--ui-skin <id>] [--safe-ui] [--graphics <option>=<value>[,...]] "
+    "[--compatible] [--vulkan13] [--low-performance] [--software-mode auto|on|off] "
     "[--new-game | --load <slot>] "
     "[--new-game-chain original|seeded] [--clock-speed <x>] "
     "[--seed <n>] [--original-rolls <state>] [--autotest <route.yaml> [--shots <folder>] [--skip-steps <kind>[,<kind>...]]] [--trace <file>] "
@@ -182,6 +199,7 @@ inline constexpr std::string_view Usage =
     "[--virtual-gamepad <file>] | --model-viewer [character or species model id...] [--viewer-yaw <degrees>] [--viewer-frame <units>]";
 
 inline constexpr std::string_view RulesetOption = "--ruleset";
+inline constexpr std::string_view BattleOption = "--battle";
 inline constexpr std::string_view StoryStageOption = "--story-stage";
 inline constexpr std::string_view NewGameChainOption = "--new-game-chain";
 
@@ -191,6 +209,11 @@ std::optional<session::NewGameChain> newGameChainNamed(std::string_view name);
 inline constexpr std::string_view CheckSystemOption = "--check-system";
 inline constexpr std::string_view TuningOption = "--tuning";
 inline constexpr std::string_view SafeUiOption = "--safe-ui";
+inline constexpr std::string_view CompatibleOption = "--compatible";
+inline constexpr std::string_view Vulkan13Option = "--vulkan13";
+inline constexpr std::string_view LowPerformanceOption = "--low-performance";
+// Accepted and ignored: launchers up to 0.1.13 may still pass it.
+inline constexpr std::string_view RetiredRdna2SafeOption = "--rdna2-safe";
 inline constexpr std::string_view ExploreOption = "--explore";
 inline constexpr std::string_view ChibiOption = "--chibi";
 inline constexpr std::string_view LanguageOption = "--lang";

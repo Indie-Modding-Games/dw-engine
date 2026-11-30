@@ -60,6 +60,12 @@ core::Result<MapBattle> mapBattleRequest(const game::field::Field& field,
                                          const assets::DigimonTable& species,
                                          const std::vector<std::size_t>& npcs);
 
+// The enemies a co-op guest's wild battle asks for that stand on this game's field: one beaten or
+// gone here would fight unseen (#447). A story battle keeps them all.
+[[nodiscard]] std::vector<std::size_t> enemiesOnField(const game::field::Field& field,
+                                                      const std::vector<std::int32_t>& npcs,
+                                                      bool storyBattle);
+
 // btl.c: handleBattleStart: FLEE_DISABLED[0] is the story's trigger 1, a fixed fight: the battle
 // offers no Run (battle_tick.c: handleCommands skips it on the strip) and its enemies spend no MP.
 // A story battle is fixed whenever trigger 1 is on, predefined enemies or not. Only the battle's

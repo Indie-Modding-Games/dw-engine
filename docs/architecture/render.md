@@ -66,6 +66,11 @@ Before each `Drawer` the viewport and scissor are the whole target. A drawer can
 rectangle to the target, so the off-screen clips that RmlUi gives are fine. When binding a pipeline with dynamic depth
 bias the bias goes back to 0: it is set with `setDepthBias` after `bindPipeline`.
 
+`FrameDesc::region` (Android's DS format) confines the game to a rectangle of the window: viewport, scissor and the scene's
+size follow it (`sceneScale` applies to that rectangle), the `Post` context gets it as the extent the game occupies and the
+size actually drawn, and `FrameDesc::screen` holds the drawers of the rest of the window (the touch panel), drawn over the
+whole window in the UI pass. Without a `region` the game fills the window, as before.
+
 ## Resources and ownership
 
 - **Owned values** (`rhi::Buffer`, `rhi::Image`, `rhi::GraphicsPipeline`, `rhi::UploadRing`): they are moved, not
@@ -259,6 +264,16 @@ are in [Sharpness](high-definition.md#sharpness)):
   outlines. The textures that are rewritten in game (`updateImage`, the faces) are doubled the same way. Changing the
   filter re-uploads each model's textures.
 
+## Checking a frame
+
+`render::compareFrames` (`frame_compare.hpp`) tells whether two captured frames show the same scene: `layout` is the
+mean color difference of a 32×18 grid of cells and `detail` the frame's fine detail (the mean difference between
+neighboring pixels) over the reference's. Another look (lighting, colors, filters, edge smoothing, render scale) keeps
+`layout` low and `detail` near 1; a frame turned into colored noise over the scene raises `detail` several times
+(5.4 in #462's capture), and a black or blank one lowers it. `framesAlike` passes with `layout` at most 0.08 and
+`detail` between 1/1.6 and 1.6. Autotests use it through `remember_frame` and `expect_frame`
+(`route-graphics-switch`).
+
 ## Models
 
 `render::ModelRenderer` uploads each `assets::ModelData` once and draws the instances sent to it each frame with their
@@ -274,7 +289,11 @@ How it paints light, transparency and faces is in [models](models.md#drawing-mod
 
 Vulkan 1.3 with dynamic rendering and synchronization2; from 1.2, descriptor indexing (runtime array, partially bound,
 update-after-bind and update-unused-while-pending of images, non-uniform indexing), buffer device address and separate
-depth layouts; anisotropic filtering ([ADR 0019](../adr/0019-bindless-descriptors.md)). Swapchain `B8G8R8A8_UNORM` or
+depth layouts; anisotropic filtering ([ADR 0019](../adr/0019-bindless-descriptors.md)). When the loader and the GPU
+report Vulkan 1.4 the device is created on the 1.4 path, which uploads textures with host image copy where the driver
+offers it; `--vulkan13` keeps the 1.3 path ([rhi](../modules/engine/rhi.md)). A 1.2 driver with the dynamic rendering
+and synchronization2 extensions runs in the compatible mode, and a device that fails on 1.4 or 1.3 falls back to the
+next path by itself. Swapchain `B8G8R8A8_UNORM` or
 `R8G8B8A8_UNORM`, with blending in gamma space. Depth: `D32_SFLOAT`, or `X8_D24` or `D16` if there is none.
 
 To test the life of the textures, `dwe-game --texture-churn` creates and destroys a texture on each frame (the little

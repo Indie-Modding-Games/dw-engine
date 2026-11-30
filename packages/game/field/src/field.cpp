@@ -248,6 +248,14 @@ void Field::enterMapAt(const assets::MapDocument& map, assets::SpawnPoint spawn,
                        std::optional<assets::SpawnPoint> partner) {
   mapId_ = map.id;
   collision_ = map.collision;
+  for (const CollisionFix* skipped :
+       mismatchedCollisionFixes(collision_, mapId_, collisionFixes_)) {
+    core::logWarning("field: collision fix ({}, {}) on {} skipped: the cell holds {}, not {}",
+                     skipped->cell.column, skipped->cell.row, mapId_,
+                     collision_.value(skipped->cell), skipped->original);
+  }
+  applyCollisionFixes(collision_, mapId_, collisionFixes_);
+  mapCollision_ = collision_;
   extraToiletCells_.clear();
   placeExtraToilets();
   regions_ = map.regions;
@@ -361,9 +369,8 @@ bool Field::setInput(PlayerId id, const FieldInput& input) {
     setInput(input);
     return true;
   }
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end()) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr) {
     return false;
   }
   if (player->fieldPlayer.waitingAtWarp) {
@@ -372,12 +379,7 @@ bool Field::setInput(PlayerId id, const FieldInput& input) {
   }
   player->fieldPlayer.input = input;
   // A command received while the shared world holds players cannot be banked for later.
-  if (input.cancelTarget || leaving_ || pendingChange_ || waitingForMap_ || scriptHeld_ ||
-      careHeld_ || itemHold_ != ItemHold::None) {
-    player->fieldPlayer.moveTarget.reset();
-    player->fieldPlayer.path.clear();
-    player->fieldPlayer.pathStallSeconds = 0.0F;
-  } else if (glm::length(input.stick) > rules_.input.deadZone) {
+  if (input.cancelTarget || worldHeld() || glm::length(input.stick) > rules_.input.deadZone) {
     player->fieldPlayer.moveTarget.reset();
     player->fieldPlayer.path.clear();
     player->fieldPlayer.pathStallSeconds = 0.0F;
@@ -440,8 +442,7 @@ core::Result<void> Field::addPlayerNearHost(PlayerId id) {
 }
 
 bool Field::removePlayer(PlayerId id) {
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
+  const auto player = std::ranges::find(otherPlayers_, id, &Field::playerIdOf);
   if (player == otherPlayers_.end()) {
     return false;
   }
@@ -454,9 +455,8 @@ bool Field::removePlayer(PlayerId id) {
 }
 
 bool Field::drivePlayer(PlayerId id, std::optional<CharacterState> state) {
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end()) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr) {
     return false;
   }
   player->driven = state;
@@ -469,9 +469,55 @@ bool Field::drivePlayer(PlayerId id, std::optional<CharacterState> state) {
   return true;
 }
 
+bool Field::drivePartner(PlayerId id, std::optional<CharacterState> state) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr || !player->partner) {
+    return false;
+  }
+  if (!state && player->drivenPartner) {
+    const Transform& body = world_->registry().get<Transform>(player->fieldPlayer.entity);
+    player->partner->follow.forgetTrail(originalPointOf(body.position));
+  }
+  player->drivenPartner = state;
+  return true;
+}
+
+std::optional<PlayedClip> Field::scriptedClipOf(scene::Entity entity) const {
+  const auto* scripted = world_->registry().try_get<const ScriptedActor>(entity);
+  if (scripted == nullptr || !scripted->clip) {
+    return std::nullopt;
+  }
+  return PlayedClip{.clip = *scripted->clip, .starts = scripted->starts};
+}
+
+void Field::showOwnerClip(scene::Entity entity, std::optional<PlayedClip> clip) {
+  entt::registry& registry = world_->registry();
+  if (clip) {
+    auto& scripted = registry.get_or_emplace<ScriptedActor>(entity);
+    scripted.clip = clip->clip;
+    scripted.starts = clip->starts;
+    return;
+  }
+  if (const auto* scripted = registry.try_get<const ScriptedActor>(entity);
+      scripted != nullptr && scripted->velocity == glm::vec3{0.0F}) {
+    registry.remove<ScriptedActor>(entity);
+  }
+}
+
 void Field::placeDrivenPlayers() {
   entt::registry& registry = world_->registry();
   for (PlayerRuntime& player : otherPlayers_) {
+    if (player.drivenPartner && player.partner) {
+      OtherPartner& partner = *player.partner;
+      Transform& transform = registry.get<Transform>(partner.entity);
+      transform.position = player.drivenPartner->position;
+      transform.yaw = player.drivenPartner->yaw;
+      partner.follow.place(originalPointOf(transform.position),
+                           assets::yawToOriginal(transform.yaw));
+      partner.motion = player.drivenPartner->motion;
+      registry.get<AnimationIntent>(partner.entity) = {.motion = partner.motion,
+                                                       .speedScale = 1.0F};
+    }
     if (!player.driven) {
       continue;
     }
@@ -488,9 +534,8 @@ std::optional<CharacterState> Field::player(PlayerId id) const {
   if (id == HostPlayerId) {
     return player();
   }
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end()) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr) {
     return std::nullopt;
   }
   const entt::registry& registry = world_->registry();
@@ -502,9 +547,8 @@ std::optional<CharacterState> Field::player(PlayerId id) const {
 
 core::Result<void> Field::addPartner(PlayerId id, std::string model, float radius,
                                      assets::ClipMotions clips) {
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end()) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr) {
     return core::fail("field partner needs its player first");
   }
   if (!(radius > 0.0F)) {
@@ -537,9 +581,8 @@ std::optional<CharacterState> Field::partner(PlayerId id) const {
   if (id == HostPlayerId) {
     return partner();
   }
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end() || !player->partner) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr || !player->partner) {
     return std::nullopt;
   }
   const entt::registry& registry = world_->registry();
@@ -553,9 +596,8 @@ std::optional<scene::Entity> Field::partnerEntity(PlayerId id) const {
   if (id == HostPlayerId) {
     return partner_;
   }
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end() || !player->partner) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr || !player->partner) {
     return std::nullopt;
   }
   return player->partner->entity;
@@ -593,7 +635,7 @@ void Field::placeOtherPartner(const PlayerRuntime& player, OtherPartner& partner
 void Field::moveOtherPartners(std::int32_t frames) {
   entt::registry& registry = world_->registry();
   for (PlayerRuntime& player : otherPlayers_) {
-    if (!player.partner) {
+    if (!player.partner || player.drivenPartner) {
       continue;
     }
     OtherPartner& partner = *player.partner;
@@ -630,18 +672,31 @@ std::optional<scene::Entity> Field::playerEntity(PlayerId id) const {
   if (id == HostPlayerId) {
     return player_;
   }
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  if (player == otherPlayers_.end()) {
+  auto* player = otherPlayer(id);
+  if (player == nullptr) {
     return std::nullopt;
   }
   return player->fieldPlayer.entity;
 }
 
 bool Field::waitingAtWarp(PlayerId id) const {
-  const auto player = std::ranges::find(
-      otherPlayers_, id, [](const PlayerRuntime& runtime) { return runtime.fieldPlayer.id; });
-  return player != otherPlayers_.end() && player->fieldPlayer.waitingAtWarp;
+  const auto* player = otherPlayer(id);
+  return player != nullptr && player->fieldPlayer.waitingAtWarp;
+}
+
+Field::PlayerRuntime* Field::otherPlayer(PlayerId id) {
+  const auto found = std::ranges::find(otherPlayers_, id, &Field::playerIdOf);
+  return found != otherPlayers_.end() ? &*found : nullptr;
+}
+
+const Field::PlayerRuntime* Field::otherPlayer(PlayerId id) const {
+  const auto found = std::ranges::find(otherPlayers_, id, &Field::playerIdOf);
+  return found != otherPlayers_.end() ? &*found : nullptr;
+}
+
+bool Field::worldHeld() const {
+  return leaving_ || pendingChange_ || waitingForMap_ || choice_ || mapId_.empty() || scriptHeld_ ||
+         careHeld_ || itemHold_ != ItemHold::None;
 }
 
 void Field::dropMoveTarget() {
@@ -664,9 +719,8 @@ void Field::tick(float seconds) {
   // its map their own tick does not run, and a transform left as an older tick left it would draw
   // a move that is not happening.
   beginTicks(seconds);
-  const bool worldHeld = leaving_ || pendingChange_ || waitingForMap_ || choice_ ||
-                         mapId_.empty() || scriptHeld_ || careHeld_ || itemHold_ != ItemHold::None;
-  if (worldHeld) {
+  const bool held = worldHeld();
+  if (held) {
     resetOtherPlayerMotion(true);
   } else {
     for (PlayerRuntime& player : otherPlayers_) {
@@ -682,8 +736,7 @@ void Field::tick(float seconds) {
   const bool wasFollowing = std::exchange(partnerFollowing_, false);
   registry.get<AnimationIntent>(partner_) = {};
   // The overlap watch looks at the ticks the player moves freely only; a hold starts it over.
-  if (leaving_ || pendingChange_ || waitingForMap_ || choice_ || mapId_.empty() || scriptHeld_ ||
-      careHeld_ || itemHold_ != ItemHold::None) {
+  if (held) {
     overlapWatch_.clear();
     // Held, the player has no click-to-move target to walk on to once let go.
     dropMoveTarget();
@@ -1417,6 +1470,7 @@ void Field::placeOtherPlayersNearHost() {
     player.fieldPlayer.path.clear();
     player.fieldPlayer.waitingAtWarp = false;
     player.driven.reset();
+    player.drivenPartner.reset();
     world_->registry().get<AnimationIntent>(player.fieldPlayer.entity) = {};
     if (player.partner) {
       placeOtherPartner(player, *player.partner);
@@ -1553,7 +1607,7 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
     }
     const glm::vec2 moved = ground(transform.position - start);
     if (npcs_.blocks(start, transform.position, rules_.player.radius) ||
-        playerTouchesOtherPlayer(entity, start, moved)) {
+        touchesOwnPartner(player, start, moved)) {
       transform.position = start;
     }
     transform.yaw = turnToward(transform.yaw, assets::yawOfDirection({facing.x, 0.0F, facing.y}),
@@ -1584,7 +1638,7 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
   const glm::vec3 start = transform.position;
   const glm::vec2 movement = still(ground(assets::forwardOfYaw(transform.yaw)) * distance);
   const glm::vec3 end = start + glm::vec3{movement.x, 0.0F, movement.y};
-  const bool touchesActor = playerTouchesOtherPlayer(entity, start, movement);
+  const bool touchesActor = touchesOwnPartner(player, start, movement);
   if (!stepCollides(collision_, start, movement, rules_.player.radius)) {
     if (!touchesActor && !npcs_.blocks(start, end, rules_.player.radius)) {
       transform.position = end;
@@ -1594,32 +1648,22 @@ void Field::stepOtherPlayer(PlayerRuntime& player, const Step& step) {
   const Grace grace = collisionGrace(transform.yaw, distance, [&](glm::vec2 probe) {
     const glm::vec3 probeEnd = start + glm::vec3{probe.x, 0.0F, probe.y};
     return stepCollides(collision_, start, probe, rules_.player.radius) ||
-           playerTouchesOtherPlayer(entity, start, probe) ||
+           touchesOwnPartner(player, start, probe) ||
            npcs_.blocks(start, probeEnd, rules_.player.radius);
   });
   transform.yaw = grace.yaw;
   transform.position += glm::vec3{grace.step.x, 0.0F, grace.step.y};
 }
 
-bool Field::playerTouchesOtherPlayer(scene::Entity entity, glm::vec3 from, glm::vec2 step) const {
-  const GroundSquare moved{.centre = ground(from) + step, .half = rules_.player.radius};
-  const auto overlapsBody = [&](scene::Entity other, float radius) {
-    if (other == entity) {
-      return false;
-    }
-    const GroundSquare square{.centre = ground(world_->registry().get<Transform>(other).position),
-                              .half = radius};
-    return overlaps(moved, square);
-  };
-  if (overlapsBody(player_, rules_.player.radius) ||
-      (entity != player_ && overlapsBody(partner_, rules_.partner.mover.radius))) {
-    return true;
+bool Field::touchesOwnPartner(const PlayerRuntime& player, glm::vec3 from, glm::vec2 step) const {
+  if (!player.fieldPlayer.partner) {
+    return false;
   }
-  return std::ranges::any_of(otherPlayers_, [&](const PlayerRuntime& other) {
-    return overlapsBody(other.fieldPlayer.entity, rules_.player.radius) ||
-           (other.fieldPlayer.partner &&
-            overlapsBody(*other.fieldPlayer.partner, rules_.partner.mover.radius));
-  });
+  const GroundSquare moved{.centre = ground(from) + step, .half = rules_.player.radius};
+  const GroundSquare partner{
+      .centre = ground(world_->registry().get<Transform>(*player.fieldPlayer.partner).position),
+      .half = rules_.partner.mover.radius};
+  return overlaps(moved, partner);
 }
 
 void Field::stepPlayer(const Step& step) {
@@ -1692,15 +1736,7 @@ bool Field::playerTouchesSomeone(glm::vec3 from, glm::vec2 step) const {
   const GroundSquare self{.centre = ground(to), .half = radius};
   const GroundSquare partner{.centre = ground(world_->registry().get<Transform>(partner_).position),
                              .half = rules_.partner.mover.radius};
-  if (squaresOverlap(self, partner)) {
-    return true;
-  }
-  return std::ranges::any_of(otherPlayers_, [&](const PlayerRuntime& player) {
-    const GroundSquare other{
-        .centre = ground(world_->registry().get<Transform>(player.fieldPlayer.entity).position),
-        .half = rules_.player.radius};
-    return squaresOverlap(self, other);
-  });
+  return squaresOverlap(self, partner);
 }
 
 void Field::walkForward(float distance) {
@@ -1713,8 +1749,7 @@ void Field::walkForward(float distance) {
   // 2); the map turns it aside (collisionGrace).
   if (!stepCollides(collision_, start, step, radius)) {
     // anim.c: applyRootMomentum: the whole step, the map tested no more.
-    if (!npcs_.blocks(start, start + glm::vec3{step.x, 0.0F, step.y}, radius) &&
-        (otherPlayers_.empty() || !playerTouchesOtherPlayer(player_, start, step))) {
+    if (!npcs_.blocks(start, start + glm::vec3{step.x, 0.0F, step.y}, radius)) {
       transform.position += glm::vec3{step.x, 0.0F, step.y};
     }
     return;
@@ -1939,6 +1974,7 @@ void Field::tickCare(float seconds) {
   tickCareWalk(seconds);
   tickCameraPan(seconds);
   tickNpcs(seconds, false);
+  tickFadeIn(seconds);
 }
 
 void Field::holdForItem(ItemHold hold) {
@@ -2173,19 +2209,8 @@ void Field::movePartner(float seconds) {
                 .playerRadius = static_cast<std::int32_t>(std::lround(rules_.player.radius)),
                 .npcBlocks =
                     [&](OriginalPoint from, OriginalPoint to) {
-                      const glm::vec3 worldFrom = worldPointOf(from, height);
-                      const glm::vec3 worldTo = worldPointOf(to, height);
-                      if (npcs_.blocks(worldFrom, worldTo, radius)) {
-                        return true;
-                      }
-                      const GroundSquare nextPartner{.centre = ground(worldTo), .half = radius};
-                      return std::ranges::any_of(otherPlayers_, [&](const PlayerRuntime& other) {
-                        const GroundSquare player{
-                            .centre =
-                                ground(registry.get<Transform>(other.fieldPlayer.entity).position),
-                            .half = rules_.player.radius};
-                        return overlaps(nextPartner, player);
-                      });
+                      return npcs_.blocks(worldPointOf(from, height), worldPointOf(to, height),
+                                          radius);
                     },
                 .mood = partnerMood_,
                 .randomBelow = partnerRandom_});
@@ -2372,6 +2397,17 @@ bool Field::placePartnerOffScreen() {
     return true;
   }
   return false;
+}
+
+void Field::placePlayerWithPartner(assets::SpawnPoint spot) {
+  placeAt(player_, spot.position, spot.yaw);
+  lastPlayerCell_ = assets::collisionCellAt(spot.position);
+  playerTrail_.enter(lastPlayerCell_);
+  lastTrigger_ = collision_.trigger(assets::originalCellAt(spot.position)).value_or(0);
+  follow_.forgetTrail(originalPointOf(spot.position));
+  if (!scriptedClipOf(partner_)) {
+    placePartnerNearPlayer();
+  }
 }
 
 void Field::placePartnerNearPlayer() {

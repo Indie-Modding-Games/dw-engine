@@ -8,6 +8,7 @@
 
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -15,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "coop_hud.hpp"
 
@@ -169,6 +171,27 @@ TEST_CASE("a co-op notice names the player who left and goes after a few seconds
   hud.ui->update();
   CHECK_FALSE(coop.noticeShown());
   CHECK_FALSE(hud.ui->isVisible(CoopHudDocument));
+}
+
+TEST_CASE("a co-op notice lasts its four seconds of game time at any frame rate and battle speed") {
+  constexpr double Tick = 1.0 / 60.0;
+  // At 30 frames a second two ticks run each frame; a quick battle runs four, two of the clock's.
+  for (const auto [ticksPerFrame, ticksPerTick] :
+       {std::pair{1, 1}, std::pair{2, 1}, std::pair{4, 2}}) {
+    CAPTURE(ticksPerFrame);
+    CoopHudUi hud;
+    CoopHud coop{*hud.ui};
+    coop.notice(CoopBattleWaitsRebirthText);
+    const int frames = static_cast<int>(std::lround(CoopHud::NoticeSeconds * 60.0)) /
+                       (ticksPerFrame / ticksPerTick);
+    for (int frame = 1; frame < frames; ++frame) {
+      coop.advance(coopHudSeconds(ticksPerFrame, ticksPerTick, Tick));
+    }
+    CHECK(coop.noticeShown());
+    coop.advance(coopHudSeconds(ticksPerFrame, ticksPerTick, Tick));
+    coop.advance(coopHudSeconds(ticksPerFrame, ticksPerTick, Tick));
+    CHECK_FALSE(coop.noticeShown());
+  }
 }
 
 TEST_CASE("a guest's progress going home is told after the host's leaving, not hidden by it") {

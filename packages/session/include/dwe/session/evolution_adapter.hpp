@@ -6,10 +6,12 @@
 #include <dwe/game/evolution/result.hpp>
 #include <dwe/game/evolution/state.hpp>
 #include <dwe/game/evolution/tables.hpp>
+#include <dwe/game/randomizer/randomizer.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -60,6 +62,7 @@ public:
   void routePartnerEvent(GameSession& session, const game::partner::PartnerEvent& event) override;
   void afterPraiseOrScold(GameSession& session, const PraiseOrScold& event) override;
   void afterWakeUp(GameSession& session) override;
+  void afterLoad(GameSession& session) override;
 
   // Where the partner's moves are: the session's battle adapter, which owns them and must outlive
   // this adapter. The battle adapter is built after this one (it needs the inventory, which needs
@@ -91,6 +94,9 @@ public:
   // (EvolutionTables::cheatTargets), in the tables' order; empty before the rules are read.
   [[nodiscard]] std::vector<std::string> cheatTargets() const;
 
+  // EvolutionTables::drawnAs by name; an unknown species is returned as it is.
+  [[nodiscard]] std::string drawnSpecies(std::string_view species) const;
+
   // The level of a form of the tables; Level::None for an unknown one.
   [[nodiscard]] game::evolution::Level levelOf(std::string_view species) const;
   // The level of the form an evolution item turns into, if it is one.
@@ -110,6 +116,20 @@ public:
   // its form is not in the tables.
   [[nodiscard]] std::optional<game::evolution::EvolutionOutlook>
   outlook(const GameSession& session) const;
+  // Hold to cancel (the hold_to_cancel_evolution option, an engine improvement, off here): an
+  // evolution of the periodic check waits for its scene, which applies it (commitHeld) or stops it
+  // (cancelHeld), instead of changing the partner at once. Every other evolution applies at once.
+  void setHoldNaturalEvolutions(bool on);
+  // The form the waiting evolution goes into, if one waits.
+  [[nodiscard]] std::optional<std::string> heldTarget() const;
+  // Applies the waiting evolution.
+  void commitHeld(GameSession& session);
+  // Drops the waiting evolution: the partner stays as it is and the periodic check waits until the
+  // partner has slept.
+  void cancelHeld();
+  // Whether a stopped evolution keeps the periodic check off until the partner sleeps.
+  [[nodiscard]] bool checkPaused() const { return checkPaused_; }
+
   // The evolutions applied since the last call, oldest first, for the UI.
   [[nodiscard]] std::vector<game::evolution::EvolutionResult> takeEvolutions();
 
@@ -136,6 +156,9 @@ private:
   static void syncRaised(const StoryAdapter* story, game::evolution::EvolutionState& state);
   // Marks a form raised in the story and in the rules' view of it.
   void raise(game::evolution::Species species);
+  // Hands the run's evolution picks to the rules: each chart target's stage is its pool.
+  void bindRandomizer(const GameSession& session);
+  void mapEvolutions();
 
   EvolutionAdapterDesc desc_;
   BattleAdapter* battle_ = nullptr;
@@ -147,7 +170,12 @@ private:
   std::optional<assets::MapTable> maps_;
   game::evolution::EvolutionState state_;
   std::vector<game::evolution::EvolutionResult> evolutions_;
+  bool holdNatural_ = false;
+  std::optional<game::evolution::EvolutionResult> held_;
+  bool checkPaused_ = false;
   std::unique_ptr<Serializer> serializer_;
+  std::map<game::evolution::Level, std::vector<std::string>> stagePools_;
+  const game::randomizer::Randomizer* randomizer_ = nullptr;
 };
 
 } // namespace dwe::session

@@ -480,8 +480,7 @@ TEST_CASE(
   REQUIRE(sessions->tables().itemEffects.has_value());
   const auto bag = game::inventory::Inventory::fromRuleset(rules);
   REQUIRE_MESSAGE(bag.has_value(), errorOf(bag));
-  const game::inventory::ItemEffects effects{*sessions->tables().itemEffects, bag->rules().effects,
-                                             bag->rules().quirks};
+  const game::inventory::ItemEffects effects{*sessions->tables().itemEffects, bag->rules().effects};
   const auto sicknessCure =
       sureCureOf(*sessions->tables().items, effects, partner::Condition::Sick);
   const auto injuryCure =

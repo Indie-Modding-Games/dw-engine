@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <string>
 #include <variant>
@@ -147,4 +148,31 @@ TEST_CASE("a healing or raise number keeps its icon and green tint while it boun
   // handleDoubleFloppy: the MP comes second, 4 pixels further right and down.
   CHECK(numbers.shown().back().icon == NumberIcon::Mp);
   CHECK(numbers.shown().back().x == 4);
+}
+
+TEST_CASE("smooth motion: a number is drawn between its last two frames' heights") {
+  const auto textOf = [](const dwe::screens::ScreenSettings& settings) {
+    REQUIRE(settings.size() == 1);
+    return std::get<std::string>(settings.front().value);
+  };
+  DamageNumbers numbers;
+  numbers.add(1, 91, NumberColour::Plain, Feet);
+  numbers.step();
+  // Its first frame: nothing to move from.
+  REQUIRE(numbers.moved() == std::vector<std::int32_t>{0});
+  CHECK_FALSE(numbers.moving());
+  CHECK(textOf(dwe::screens::settingsOf(numbers, 0.0F)) ==
+        textOf(dwe::screens::settingsOf(numbers.shown())));
+  numbers.step();
+  const std::int32_t y = numbers.shown().front().y;
+  REQUIRE(numbers.moved() == std::vector<std::int32_t>{-7});
+  CHECK(numbers.moving());
+  CHECK(textOf(dwe::screens::settingsOf(numbers, 0.0F)) ==
+        std::format("50.0 45.0 0 {:.2f} 91 0 0 ", y + 7.0));
+  CHECK(textOf(dwe::screens::settingsOf(numbers, 0.5F)) ==
+        std::format("50.0 45.0 0 {:.2f} 91 0 0 ", y + 3.5));
+  CHECK(textOf(dwe::screens::settingsOf(numbers, 1.0F)) ==
+        textOf(dwe::screens::settingsOf(numbers.shown())));
+  numbers.clear();
+  CHECK(numbers.moved().empty());
 }

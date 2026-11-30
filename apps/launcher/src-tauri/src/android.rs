@@ -1,15 +1,54 @@
-//! The launcher on Android: the game is the second Activity (`DweActivity`, process `:game`) of the same app
-//! (`com.indiemoddinggames.dwe`), not a program the launcher unpacks. What the launcher does with it, through a small
-//! Kotlin plugin (`GamePlugin.kt`): read the app's own version (PackageManager) and open the game's Activity (an
-//! explicit intent inside the app). The design is in docs/architecture/android-launcher-bridge.md.
+//! The launcher on Android (ADR 0027, docs/architecture/android.md and android-launcher-bridge.md): the game is an
+//! activity of the same app (`org.indiemoddinggames.dwe`: `DweActivity`, process `:game`) that answers the `PLAY`
+//! action, not a program the launcher unpacks; `dwx` is the APK's `libdwx.so`, run from the library folder.
+//! `MainActivity` puts the app's folders in the environment before the launcher starts; what needs the Android API
+//! goes through a small Kotlin plugin (`GamePlugin.kt`): the app's own version, the game's activity, the file picker,
+//! the Vulkan version and the GPU.
 
 use serde::Deserialize;
+use std::path::PathBuf;
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::AppHandle;
 
 use crate::failure::{code, Failure, Result};
+use crate::launch::{self, GraphicsFlags};
+use crate::store::Game;
 
-pub const GAME_PACKAGE: &str = "com.indiemoddinggames.dwe";
+pub const GAME_PACKAGE: &str = "org.indiemoddinggames.dwe";
+
+/// The app's private storage (Context.getFilesDir()).
+pub const FILES_ENV: &str = "DWE_ANDROID_FILES";
+/// The APK's extracted libraries (ApplicationInfo.nativeLibraryDir), the only place programs run from.
+pub const LIBS_ENV: &str = "DWE_ANDROID_LIBS";
+/// "1" when an activity of the app answers the PLAY action and the game's library is in the APK.
+pub const GAME_ENV: &str = "DWE_ANDROID_GAME";
+
+pub fn files_dir() -> Option<PathBuf> {
+    std::env::var_os(FILES_ENV).map(PathBuf::from)
+}
+
+pub fn libs_dir() -> Option<PathBuf> {
+    std::env::var_os(LIBS_ENV).map(PathBuf::from)
+}
+
+pub fn game_available() -> bool {
+    std::env::var_os(GAME_ENV).is_some_and(|value| value == "1")
+}
+
+/// A program of the APK: lib<name>.so in the library folder.
+pub fn program(name: &str) -> PathBuf {
+    libs_dir().unwrap_or_default().join(format!("lib{name}.so"))
+}
+
+/// What the launcher reads the disc with: the APK's own dwx, with the APK's version.
+pub fn bundled_game() -> Option<Game> {
+    Some(Game {
+        dir: files_dir()?,
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        commit: String::new(),
+        extractor_version: None,
+    })
+}
 
 /// What the system says about the app that holds the game (this one: always installed).
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
@@ -30,7 +69,7 @@ pub fn plugin() -> TauriPlugin<tauri::Wry> {
             #[cfg(target_os = "android")]
             {
                 use tauri::Manager;
-                let handle = api.register_android_plugin("org.indie_modding_games.dwe_launcher", "GamePlugin")?;
+                let handle = api.register_android_plugin("org.indiemoddinggames.dwe", "GamePlugin")?;
                 app.manage(Handle(handle));
             }
             #[cfg(not(target_os = "android"))]
@@ -57,17 +96,13 @@ pub fn game_app(app: &AppHandle) -> GameApp {
     GameApp::default()
 }
 
-/// What the launcher's own app says about itself: where its programs are and the extractor version of the `dwx`
-/// it carries (the same pair a desktop game package carries as `bin/dwx` and `EXTRACTOR_VERSION`).
+/// What the launcher's own app says about itself: the extractor version of the `dwx` it carries (what a desktop game
+/// package carries as `EXTRACTOR_VERSION`; assets/EXTRACTOR_VERSION of the APK, written by scripts/android.sh).
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Environment {
-    pub native_library_dir: String,
     pub extractor_version: Option<i32>,
 }
-
-/// The name Android gives the launcher's own `dwx` in its native library folder (`jniLibs/arm64-v8a/libdwx.so`).
-pub const DWX_LIBRARY: &str = "libdwx.so";
 
 #[cfg(target_os = "android")]
 fn plugin_call<T: serde::de::DeserializeOwned>(app: &AppHandle, command: &str, args: serde_json::Value) -> Result<T> {
@@ -89,9 +124,9 @@ pub fn environment(app: &AppHandle) -> Result<Environment> {
 }
 
 /// The launcher's own `dwx`: the program Android extracts from the APK next to the app's libraries (an app may only
-/// run programs from there; docs/architecture/android-launcher-bridge.md). Missing when the APK was built without it.
-pub fn dwx_path(environment: &Environment) -> Result<std::path::PathBuf> {
-    let dwx = std::path::Path::new(&environment.native_library_dir).join(DWX_LIBRARY);
+/// run programs from there; docs/architecture/android.md). Missing when the APK was built without it.
+pub fn dwx_path() -> Result<PathBuf> {
+    let dwx = program("dwx");
     if dwx.is_file() {
         Ok(dwx)
     } else {
@@ -186,22 +221,31 @@ pub fn opened_by_game(app: &AppHandle) -> bool {
     }
 }
 
-/// Opens the game's Activity inside this app. The game goes back to the launcher by itself (RestartActivity) when it
-/// ends or finds no content.
-pub fn launch_game(app: &AppHandle) -> Result<()> {
+/// Play: starts the game's activity with the `PLAY` action and the command line the PC launcher gives `dwe-game` (the
+/// string array extra `org.indiemoddinggames.dwe.extra.ARGS`, ADR 0027). The graphics steps of the PC launcher, which
+/// restart the game as another program, do not apply: the game's graphics preset is written to its settings before
+/// (commands.rs, phone_graphics). The game goes back to the launcher by itself (RestartActivity) when it ends.
+pub fn play(app: &AppHandle, game: &Game, data: &std::path::Path, own_data_folder: bool, graphics: GraphicsFlags, extra: &[String]) -> Result<()> {
+    if !game_available() {
+        return Err(Failure::new(code::GAME_UNAVAILABLE, ""));
+    }
+    let command = launch::command(game, data, own_data_folder, graphics, extra);
+    let args: Vec<String> = command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect();
+    start_game(app, &args).map_err(|error| Failure::new(code::GAME_FAILED, error))
+}
+
+#[allow(unused_variables)]
+fn start_game(app: &AppHandle, args: &[String]) -> std::result::Result<(), String> {
     #[cfg(target_os = "android")]
     {
         use tauri::Manager;
-        let handle = app.try_state::<Handle>().ok_or_else(|| Failure::new(code::GAME_FAILED, "no plugin"))?;
+        let handle = app.try_state::<Handle>().ok_or("no plugin")?;
         return handle
             .0
-            .run_mobile_plugin::<serde_json::Value>("launchGame", ())
+            .run_mobile_plugin::<serde_json::Value>("launchGame", serde_json::json!({ "args": args }))
             .map(|_| ())
-            .map_err(|e| Failure::new(code::GAME_FAILED, e.to_string()));
+            .map_err(|e| e.to_string());
     }
     #[cfg(not(target_os = "android"))]
-    {
-        let _ = app;
-        Err(Failure::new(code::UNSUPPORTED, "launch"))
-    }
+    Err("not on Android".into())
 }

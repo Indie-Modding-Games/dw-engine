@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <ostream>
+#include <set>
 
 #include "partner_fixture.hpp"
 
@@ -35,15 +36,22 @@ TEST_CASE("care.md sleep: a rookie follows the sleep pattern of its species") {
 }
 
 TEST_CASE(
-    "care.md sleep: a baby sleeps 3 hours after it starts and an in-training partner 7, for their pattern's "
-    "hours") {
+    "care.md sleep: a baby sleeps 3 or 4 hours after it starts and an in-training partner 7 or 8, for "
+    "their pattern's hours") {
+  // The original rolls randomLimit(1), always 0, so its young schedule never varies.
   OriginalRuleset original;
-  Raising baby(original.rules(), "bota");
-  CHECK(baby.state().sleep.sleepyHour == 11);
-  CHECK(baby.state().sleep.wakeHour == 12);
-  Raising inTraining(original.rules(), "koro");
-  CHECK(inTraining.state().sleep.sleepyHour == 15);
-  CHECK(inTraining.state().sleep.wakeHour == 18);
+  std::set<std::int32_t> babyHours;
+  std::set<std::int32_t> inTrainingHours;
+  for (std::uint64_t seed = 1; seed <= 32; ++seed) {
+    Raising baby(original.rules(), "bota", seed);
+    CHECK(baby.state().sleep.wakeHour == baby.state().sleep.sleepyHour + 1);
+    babyHours.insert(baby.state().sleep.sleepyHour);
+    Raising inTraining(original.rules(), "koro", seed);
+    CHECK(inTraining.state().sleep.wakeHour == inTraining.state().sleep.sleepyHour + 3);
+    inTrainingHours.insert(inTraining.state().sleep.sleepyHour);
+  }
+  CHECK(babyHours == std::set<std::int32_t>{11, 12});
+  CHECK(inTrainingHours == std::set<std::int32_t>{15, 16});
 }
 
 TEST_CASE("care.md sleep: tiredness brings bedtime forward a cut of 10 minutes at a time") {
@@ -198,8 +206,8 @@ TEST_CASE("care.md sleep: a sick partner wakes up worse and counts the night as 
   CHECK(raising.state().health.sickHours == 10);
 }
 
-TEST_CASE(
-    "care.md sleep: a partner that sleeps hungry wakes up fed, and keeps its weight in the original") {
+TEST_CASE("care.md sleep: a partner that sleeps hungry wakes up fed and lighter") {
+  // The original clears the hunger before it checks it and keeps the weight at 28.
   OriginalRuleset original;
   Raising raising(original.rules());
   raising.quiet();
@@ -210,24 +218,12 @@ TEST_CASE(
   });
   raising.partner().sleep(raising.clock(), {});
   CHECK_FALSE(raising.state().conditions.has(Condition::Hungry));
-  CHECK(raising.state().weight == 28);
-
-  original.set("care", "quirks.sleeping_hungry_keeps_weight", "false");
-  Raising fixed(original.rules());
-  fixed.quiet();
-  fixed.playUntil(SleepyHour, 0);
-  fixed.edit([](PartnerState& state) {
-    state.conditions.set(Condition::Hungry);
-    state.weight = 30;
-  });
-  fixed.partner().sleep(fixed.clock(), {});
-  CHECK(fixed.state().weight == 27);
+  CHECK(raising.state().weight == 27);
 }
 
-TEST_CASE(
-    "care.md sleep: the original adds the pattern's hours to the evolution timer, however long the sleep") {
+TEST_CASE("care.md sleep: a short sleep adds the hours actually slept to the evolution timer") {
+  // The original adds the pattern's hours however long the sleep.
   OriginalRuleset original;
-  original.set("care", "quirks.sleep_adds_default_hours_to_evolution", "false");
   Raising raising(original.rules());
   raising.quiet();
   raising.playUntil(2, 0);

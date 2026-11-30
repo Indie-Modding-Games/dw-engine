@@ -1,7 +1,8 @@
-# The developer menu (docs/modules/apps/game.md, «Developer tools»): F2 opens it over the field while the
-# developer tools are on (a development build's default). Money and stats pages run their console lines; the items
-# list gives the first item; cancel goes back a page and closes the menu from the first. Then the option off: F2 and
-# the console keys do nothing. From a new game with the keyboard.
+# The hidden developer menu (docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9 opens it over the
+# field; F2 and F9 alone do nothing. Its first entry is the developer settings page; money and items pages run their
+# console lines; cancel goes back a page and closes the menu from the first. Then the developer tools off from its
+# settings page: the console keys do nothing, and the menu still opens with the combo; the combo over the open menu
+# shuts it (Ctrl is cancel) and F9 leaves it shut. From a new game with the keyboard.
 name: dev-menu
 device: keyboard
 timeout: 200
@@ -11,9 +12,18 @@ steps:
   - resize: [1280, 720]
   - expect_setting: {dev_tools: "true"}
   - tap: {key: f2}
+  - tap: {key: f9}
+  - wait: {seconds: 0.5}
+  - wait: {hidden: dev_menu, timeout: 2}
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
   - screenshot: main
   # Money: the third amount.
+  - tap: {key: down}
   - tap: {key: down}
   - tap: {key: return}
   - wait: {seconds: 0.3}
@@ -25,7 +35,8 @@ steps:
   - screenshot: money-set
   - tap: {key: backspace}
   - wait: {seconds: 0.3}
-  # Items: the first one of the list.
+  # Items: the first one of the list. Back puts the focus on the first entry.
+  - tap: {key: down}
   - tap: {key: return}
   - wait: {seconds: 0.3}
   - screenshot: items
@@ -33,29 +44,28 @@ steps:
   - wait: {seconds: 0.3}
   - tap: {key: backspace}
   - wait: {seconds: 0.3}
+  # The developer settings: the tools off.
+  - tap: {key: return}
+  - wait: {seconds: 0.3}
+  - screenshot: settings
+  - tap: {key: return}
+  - expect_setting: {dev_tools: "false"}
+  - tap: {key: backspace}
+  - wait: {seconds: 0.3}
   - tap: {key: backspace}
   - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}
-  # The option off: F2 does nothing.
-  - menu: open
-  - wait: {seconds: 0.6}
-  - when:
-      setting: {ui_skin: original}
-      steps:
-        - menu_select: open-player
-        - wait: {seconds: 0.5}
-        - tap: {key: tab}
-        - wait: {seconds: 0.3}
-        - menu_select: player-options
-  - when:
-      setting: {ui_skin: modern}
-      steps:
-        - menu_select: open-options
+  # The tools off: the console key does nothing, the combo still opens the menu, and over it shuts it.
+  - tap: {key: f1}
   - wait: {seconds: 0.3}
-  - menu_select: dev-tools
-  - expect_setting: {dev_tools: "false"}
-  - menu: close
-  - wait: {menu_open: false}
-  - wait: {seconds: 0.5}
-  - tap: {key: f2}
-  - wait: {seconds: 0.5}
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
+  - wait: {shown: dev_menu, seconds: 0.3, timeout: 5}
+  - press: {key: left_ctrl}
+  - press: {key: left_shift}
+  - tap: {key: f9}
+  - release: {key: left_shift}
+  - release: {key: left_ctrl}
   - wait: {hidden: dev_menu, timeout: 2}

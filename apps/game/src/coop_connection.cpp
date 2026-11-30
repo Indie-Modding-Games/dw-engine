@@ -198,19 +198,46 @@ void CoopConnection::pollRoom() {
   std::erase_if(closing_, [](const net::RoomSession& room) { return !room.noticesPending(); });
 }
 
+void CoopConnection::settle(net::Millis now) {
+  now_ = std::max(now_, now);
+  if (room_) {
+    room_->poll(now_);
+  }
+  pollRoom();
+  std::erase_if(leaving_, [&](Leaving& leaving) {
+    leaving.peer->poll(now_);
+    return now_ >= leaving.until || leaving.peer->state() == net::PeerState::Failed;
+  });
+}
+
+bool CoopConnection::settled() const {
+  return leaving_.empty() && closing_.empty() && (!room_ || !room_->noticesPending());
+}
+
+CoopConnection::~CoopConnection() {
+  close();
+}
+
 void CoopConnection::close() {
   closeRoom({});
-  if (link_ && view_ == View::Connected)
+  if (link_ && view_ == View::Connected && link_->phase() == game::coop::LinkPhase::Ready) {
     link_->leave();
+    leaving_.push_back(
+        {.peer = std::move(peer_), .link = std::move(link_), .until = now_ + CoopLeaveFlush});
+  }
   for (Seat& seat : seats_) {
     if (seat.link->phase() == game::coop::LinkPhase::Ready) {
       seat.link->leave();
+      leaving_.push_back({.peer = std::move(seat.peer),
+                          .link = std::move(seat.link),
+                          .until = now_ + CoopLeaveFlush});
     }
   }
   seats_.clear();
   seatsOpen_ = false;
   guestEverIn_ = false;
   announced_ = {};
+  seatsDue_ = false;
   playing_ = false;
   openToNewPlayers_ = true;
   departed_.clear();
@@ -344,8 +371,7 @@ const CoopConnection::Seat* CoopConnection::waitingSeat() const {
 
 void CoopConnection::openSeat() {
   if (!seatsOpen_ || hostSeats() <= 2 || waitingSeat() != nullptr || roomCode_.empty() ||
-      roomToken_.empty() || static_cast<int>(seats_.size()) >= hostSeats() - 1 ||
-      now_ < seatRetryAt_) {
+      roomToken_.empty() || static_cast<int>(seats_.size()) >= hostSeats() || now_ < seatRetryAt_) {
     return;
   }
   const int taken = readyGuests();
@@ -364,6 +390,7 @@ void CoopConnection::openSeat() {
   watchHello(seats_.back());
   // The seat's address told the server how many guests are in; how the game goes follows.
   announced_ = {.taken = taken, .playing = false, .joinable = true};
+  seatsDue_ = false;
 }
 
 bool CoopConnection::host(bool listed) {
@@ -385,6 +412,7 @@ bool CoopConnection::host(bool listed) {
   roomToken_.clear();
   guestEverIn_ = false;
   announced_ = {};
+  seatsDue_ = false;
   playing_ = false;
   departed_.clear();
   seatRetryAt_ = net::Millis{0};
@@ -398,7 +426,11 @@ bool CoopConnection::host(bool listed) {
                               .compat = desc_.compat,
                               .mode = "campaign"};
   }
-  beginRoom({.hosting = true, .code = {}, .server = desc_.signalServer, .open = desc_.open});
+  beginRoom({.hosting = true,
+             .listed = listed,
+             .code = {},
+             .server = desc_.signalServer,
+             .open = desc_.open});
   auto peer = desc_.host(listing);
   if (!peer) {
     view_ = View::Error;
@@ -455,7 +487,7 @@ bool CoopConnection::join(std::string_view code) {
   hosting_ = false;
   seats_.clear();
   returning_ = false;
-  beginRoom({.hosting = false, .code = *normalized, .server = {}, .open = {}});
+  beginRoom({.hosting = false, .listed = false, .code = *normalized, .server = {}, .open = {}});
   peer_ = desc_.join(*normalized);
   if (!peer_) {
     view_ = View::Error;
@@ -578,6 +610,8 @@ void CoopConnection::tickHost(net::Millis now) {
     }
     lastReason = reasonOf(*seat);
     inPlay_.erase(seat->generation);
+    // The server counted its pair as a guest once both said done: it hears the real count again.
+    seatsDue_ = true;
     // What its link said last (a refusal's welcome, a goodbye) goes out before the link does.
     seat->peer->poll(now);
     seat = seats_.erase(seat);
@@ -601,16 +635,17 @@ void CoopConnection::tickHost(net::Millis now) {
   // lists a game under way that takes players.
   const net::SeatsNotice notice{
       .taken = readyGuests(), .playing = playing_, .joinable = openToNewPlayers_};
-  if (notice != announced_) {
+  if (notice != announced_ || seatsDue_) {
     if (const Seat* waiting = waitingSeat()) {
       waiting->peer->announceSeats(notice);
       announced_ = notice;
+      seatsDue_ = false;
     }
   }
 }
 
 void CoopConnection::tick(net::Millis now) {
-  pollRoom();
+  settle(now);
   if (view_ == View::Error)
     return;
   if (hosting_) {

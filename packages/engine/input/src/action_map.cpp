@@ -143,9 +143,13 @@ ActionMap defaultActionMap() {
   map.bind("debug_console", KeyBinding{keys::Grave});
   map.bind("debug_console", KeyBinding{keys::F1});
 
-  // The developer menu (apps/game dev_menu_screen.hpp): F2, like the console only while the
-  // developer tools option is on.
-  map.bind("dev_menu", KeyBinding{keys::F2});
+  // The hidden developer menu (apps/game dev_menu_screen.hpp): Ctrl+Shift+F9 together, read from
+  // these three (Ctrl+Shift+F10 would open the options too, as F10 is `settings`).
+  map.bind("dev_menu", KeyBinding{keys::F9});
+  map.bind("dev_menu_ctrl", KeyBinding{keys::LeftCtrl});
+  map.bind("dev_menu_ctrl", KeyBinding{keys::RightCtrl});
+  map.bind("dev_menu_shift", KeyBinding{keys::LeftShift});
+  map.bind("dev_menu_shift", KeyBinding{keys::RightShift});
 
   // Writes a bug report of the game being played (docs/guides/vertical-slice.md).
   map.bind("report_bug", KeyBinding{keys::F12});

@@ -11,9 +11,11 @@ pub mod autostart;
 pub mod beta_key;
 pub mod content;
 pub mod custom_images;
+pub mod diagnosis;
 pub mod disc;
 pub mod failure;
 pub mod graphics_preset;
+pub mod graphics_step;
 pub mod launch;
 pub mod links;
 pub mod log;
@@ -59,7 +61,7 @@ pub struct AppState {
     pub launcher_pending: Mutex<Option<PendingLauncher>>,
     /// The last GPU check (system_check.rs) and the game folder it was made for; held while a
     /// check runs, so Play waits for the one the page started.
-    pub graphics: tokio::sync::Mutex<Option<(std::path::PathBuf, system_check::GraphicsCheck)>>,
+    pub graphics: tokio::sync::Mutex<Option<(std::path::PathBuf, bool, system_check::GraphicsCheck)>>,
     /// Android: the automatic start ran (or was cancelled) in this process; it runs once per opening of the app.
     pub auto_start_ran: AtomicBool,
     /// Android: the player pressed Cancel on the automatic start's screen.
@@ -194,6 +196,7 @@ pub fn run() {
             commands::check_updates,
             commands::install_disc,
             commands::reextract,
+            commands::install_documents,
             commands::convert_content,
             commands::update_game,
             commands::rollback_game,
@@ -207,6 +210,9 @@ pub fn run() {
             commands::restart_launcher,
             commands::set_auto_update,
             commands::set_update_channel,
+            commands::set_graphics_switch,
+            commands::set_launch_options,
+            commands::reset_graphics_step,
             commands::check_system,
             commands::open_driver_page,
             commands::delete_content,
@@ -261,7 +267,7 @@ pub fn run() {
                     let handle = app.handle().clone();
                     std::thread::spawn(move || {
                         let started = std::time::Instant::now();
-                        let outcome = android_content::install_picked(&handle, &data, &cancel, uri.trim());
+                        let outcome = android_content::install_picked(&handle, &data, &cancel, &[uri.trim().to_string()]);
                         let text = format!("{outcome:?} after {:?}
 ", started.elapsed());
                         let _ = std::fs::write(data.join("install-selftest.txt"), text);

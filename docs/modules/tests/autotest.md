@@ -20,7 +20,8 @@ routes need content extracted from a disc, so they do not run in CI.
 | `route-save-*`, `route-sleep-save` | Saving and loading, also when sleeping ([save and load](../../architecture/save-and-load.md#6-routes-and-tests)) |
 | `route-bank*`, `route-bulk-*`, `route-feed-*`, `route-partner-*`, `route-status-extras` | Individual screens and systems: shops and the guardian, bulk changes, partner care, the status sheet |
 | `route-settings-*`, `route-options*`, `route-skin*`, `route-language`, `route-text-*`, `route-signs*`, `route-minimap*` | Options, UI skins, language, text that fits and signs |
-| `route-evolve`, `route-evolution-requirements`, `route-field-hud`, `route-free-exploration*`, `route-fade` | Evolution and its requirements, the field HUD, free exploration and fades |
+| `route-evolve`, `route-evolve-warp`, `route-evolution-requirements`, `route-field-hud`, `route-free-exploration*`, `route-fade` | Evolution and its requirements, the field HUD, free exploration and fades |
+| `route-graphics-switch` | Every graphics preset and option changed with a map on screen: each frame must pass for the one remembered before ([checking a frame](../../architecture/render.md#checking-a-frame)) |
 | `route-menu-stress` | The game menu opened and closed hundreds of times: on a pass-through tile, with key presses during the frames of its box, with the partner moving, on the player page and at the smallest and largest UI scale |
 | `route-mod-*`, `route-hidden-*`, `route-dev-assets` | Mod packs, hidden content and development assets |
 | `training/route-training-<map>-<course>.yaml` | A whole session of each course of each gym, with `expect_range` on the `gym.session.*` settings ([checking training](../../guides/check-training.md)) |
@@ -34,7 +35,9 @@ A new route enters the gate's `daily` level on its own (every `route-*.yaml` in 
 - A comment at the top says what it checks, which original function it follows and which options it starts with
   (`--start <map> --new-game --seed 1`...): the route does not carry them inside.
 - A route checks with `expect_*` steps (`expect_setting`, `expect_range`, `expect_change`, `expect_clear`,
-  `expect_text_fits`), not only with screenshots: a screenshot does not fail on its own.
+  `expect_text_fits`, `expect_frame`), not only with screenshots: a screenshot does not fail on its own.
+- `remember_frame: <name>` keeps the next frame; `expect_frame: {like: <name>, layout, detail, timeout}` waits until a
+  frame passes for it ([checking a frame](../../architecture/render.md#checking-a-frame)).
 - Anything the game decides by chance goes in `when` or `script_if` steps, so the route passes with any roll.
 - A route that comes from an F12 report carries its save (`load_save:`, relative to the route).
 - The exit code is 0 if everything passes, 2 if it passes but `walk_to` or `wait` steps were skipped, and 1 if it fails.

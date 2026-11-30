@@ -37,6 +37,8 @@ evolution: "Evolución"
 hours.value: "{hours} h"
 # {hours} is the evolution counter and {check} the hours from which its level looks at evolution.
 evolution.value: "{hours}/{check} h"
+evolution.left: "Faltan {left} h"
+evolution.due: "Ya toca"
 # The favorite food of its species (the favorite_food option), with the item's name; «Ninguna» if it has none.
 favorite_food: "Comida favorita"
 favorite_food.none: "Ninguna"
@@ -65,6 +67,7 @@ care.praise: "Felicitar"
 care.scold: "Regañar"
 care.feed_hint: "Para dar de comer a tu compañero, usa comida de la bolsa."
 care.training_hint: "Se entrena en los lugares de entrenamiento del campo."
+throw_target_hint: "Elegir compañero"
 care_result.praised: "Has felicitado a tu compañero."
 care_result.scolded: "Has regañado a tu compañero."
 

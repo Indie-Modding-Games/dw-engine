@@ -48,6 +48,8 @@ public:
   // after it until the story changes the box (the original's box closed with the screen's last
   // line).
   void cover(bool covered);
+  // A co-op battle on show puts the box aside; it comes back as it was once the battle is gone.
+  void putAside(bool aside);
 
 private:
   void publishView(const FieldScene& scene, const assets::DigimonTable* species);
@@ -71,6 +73,7 @@ private:
   std::optional<std::uint32_t> published_;
   bool shown_ = false;
   bool covered_ = false;
+  bool aside_ = false;
   // Whether the player holds confirm, as the last press() read it: a story command presses with
   // it, so a confirm held as the box opened still counts only once let go.
   bool confirmHeld_ = false;

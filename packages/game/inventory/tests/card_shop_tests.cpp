@@ -58,38 +58,25 @@ TEST_CASE("a new day's card stock rolls each slot in the range and skips the ski
   CHECK(random.state() == replay.state());
 }
 
-TEST_CASE("a card stock keeps a card twice, as the original's check never retries") {
-  // Only card 2 can come out: every slot holds it.
-  const CardStockRules rules{.size = 3, .first = 1, .last = 2, .skipped = {1}};
-  Random random{7};
-  CHECK(rollCardStock(rules, random) == std::vector<std::int32_t>{2, 2, 2});
-  // A range with nothing to roll gives no stock instead of rolling forever.
-  CHECK(rollCardStock({.size = 3, .first = 1, .last = 1, .skipped = {1}}, random).empty());
-}
-
-TEST_CASE("without the stock_repeats quirk a new day's stock holds each card once") {
-  // Cards 2 and 3 only: the quirk fills the stock as it rolls, the fix rolls a held card again.
-  CardStockRules rules{.size = 2, .first = 1, .last = 3, .skipped = {1}, .repeats = false};
+TEST_CASE("a new day's stock holds each card once while the range has another") {
+  // Cards 2 and 3 only: the original's check compares the slot with itself and can repeat a card.
+  CardStockRules rules{.size = 2, .first = 1, .last = 3, .skipped = {1}};
   for (std::uint32_t seed = 1; seed < 64; ++seed) {
     Random random{seed};
     const std::vector<std::int32_t> stock = rollCardStock(rules, random);
     REQUIRE(stock.size() == 2);
     CHECK(stock[0] != stock[1]);
   }
-  rules.repeats = true;
-  bool twice = false;
-  for (std::uint32_t seed = 1; seed < 64 && !twice; ++seed) {
-    Random random{seed};
-    const std::vector<std::int32_t> stock = rollCardStock(rules, random);
-    twice = stock[0] == stock[1];
-  }
-  CHECK(twice);
   // More slots than good cards: once every card is in, the rest repeat instead of rolling forever.
-  rules = {.size = 3, .first = 1, .last = 3, .skipped = {1}, .repeats = false};
+  rules = {.size = 3, .first = 1, .last = 3, .skipped = {1}};
   Random random{9};
   const std::vector<std::int32_t> stock = rollCardStock(rules, random);
   REQUIRE(stock.size() == 3);
   CHECK(stock[0] != stock[1]);
+  CHECK(rollCardStock({.size = 3, .first = 1, .last = 2, .skipped = {1}}, random) ==
+        std::vector<std::int32_t>{2, 2, 2});
+  // A range with nothing to roll gives no stock instead of rolling forever.
+  CHECK(rollCardStock({.size = 3, .first = 1, .last = 1, .skipped = {1}}, random).empty());
 }
 
 TEST_CASE("the buy list prices each card and tells what the player can buy") {

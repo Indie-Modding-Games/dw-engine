@@ -328,6 +328,10 @@ con valor entero.
 | `hud.need.<i>.active` | booleano | Hambre (0), sueño (1), baño (2), cansancio (3), herida (4) y enfermedad (5): si el compañero tiene ahora esa necesidad, es decir, la condición `hungry`, `sleepy`, `needs_toilet`, `tired`, `injured` o `sick` (ver abajo cuándo) |
 | `hud.need.<i>.urgency` | 0–6 | Cuánto urge cada necesidad que tiene, entre las que tiene: 1 la que antes hace un daño duradero si nadie la atiende, luego 2 y siguientes; 0 si no la tiene. Lo calcula `fieldHudViewOf` (`packages/screens`) de `game::partner::needDeadlinesOf` (ver «Varias necesidades a la vez», abajo); las que no tienen plazo van detrás de las que sí, y los empates siguen el orden de la burbuja del original. Solo lo usa la burbuja apilada (mejora) |
 | `hud.need.<i>.label` | clave | Una vez: `hud.need.hunger`, `hud.need.sleep`, `hud.need.toilet`, `hud.need.tired`, `hud.need.injured`, `hud.need.sick` |
+| `hud.gauge.<i>.{value,max,fill}` | números, 0–100 | Los medidores de necesidades (mejora, opción `need_meters`): hambre (0), baño (1) y cansancio (2). `value` sobre `max` es lo cerca que está la necesidad, de 0 justo tras atenderla a `max` cuando toca: el hambre en minutos de juego desde la última hora de comer sobre el hueco entre horas de comer, el baño en pasos sobre el intervalo de la especie, el cansancio de 0 a 100 (`game::partner::needGaugesOf`, `session::PartnerView`); `fill` es esa parte en porcentaje entero (`gaugeFillOf`). Van con `hud.revision` |
+| `hud.gauge.<i>.{label,need}` | clave, número | Una vez: la clave del nombre de la necesidad (`hud.need.hunger`, `hud.need.toilet`, `hud.need.tired`) y su índice en `hud.need.<i>` (0, 2, 3), para que una vista sepa si ya toca |
+| `hud.danger.<n>.{visible,x,y}` | booleano, 0–100, décimas | Las marcas de peligro (mejora, opción `danger_alert`), una por hueco de NPC del mapa (0–7): `visible` sobre un monstruo salvaje en pantalla que aplastaría al compañero, y dónde cuelga la marca, en porcentaje de la ventana desde la esquina superior izquierda (un poco por encima de la cabeza del monstruo); todas `false` con el campo parado o la opción apagada (`apps/game/src/danger_alert.hpp`) |
+| `hud.danger.revision` | número | Sube en uno cuando cambia alguna marca (evento `field.danger`) |
 | `hud.pool.<i>.{value,max}` | números | HP (0) y MP (1): lo que le queda y su máximo |
 | `hud.pool.<i>.label` | clave | Una vez: las etiquetas del original, `main.stat_labels.0000` (HP) y `.0001` (MP) |
 | `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `GameSession::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
@@ -391,6 +395,8 @@ aspecto lo dibuje a su manera:
 | clase `area-liked` o `area-disliked` en `#field-status` | Pone `area-liked` con `hud.partner.area` a 1, `area-disliked` con 2, y ninguna con 0 | La cara de la felicidad que alterna con otra en una zona que le gusta o le disgusta al compañero (ver arriba); el moderno no la usa |
 | clase `low` en `#field-meter-<i>` | La pone si el valor está por debajo de la mitad de su rango (`(min + max) / 2`) y la quita si no | El icono de la barra: la cara de la felicidad se pone triste por debajo de 0 y el de la disciplina cambia por debajo de 50 (`partner_impl.c: renderStatusBars`); el moderno no la usa |
 | `#field-partner-bubble` | `left` y `top` desde `hud.partner.x` y `hud.partner.y` (redibuja con `hud.partner.revision`); la clase `shown` solo con `hud.partner.visible` y alguna necesidad; y una sola clase de necesidad, `hunger`, `sleep`, `toilet`, `tired`, `injured` o `sick`; una clase de necesidad en cada `#field-partner-bubble-icon-<i>` que la enseña (0 a 4, la más urgente primero por `hud.need.<i>.urgency`; con una sola, el 0); con varias necesidades y `need_bubble_stack`, `stack-2` a `stack-5` en vez de la clase de necesidad de la burbuja, y un `margin-left` que la mete en la ventana si se saldría por un lado; y `frame-<n>` (1 a 60), el frame del original en que va la burbuja; con `hud.partner.evolving`, la clase `evolving` en la burbuja y en `#field-partner-bubble-icon-0`, ninguna necesidad ni `stack-<n>`, y `frame-<n>` con el cuadro que da la partida | La burbuja del original sobre el compañero (`bubble.c`). Cuelga del centro de su borde de abajo (`ui/hud/structure.rcss`), así que el aspecto solo le da tamaño y dibujo; el moderno no la enseña porque ya tiene el panel de necesidades |
+| `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `scripts/art/make_field_alerts.py`) |
+| `#field-danger-<n>` (en `#field-dangers`) | `left` y `top` desde `hud.danger.<n>.x` e `.y`, y la clase `shown` con `.visible` (se redibuja con `field.danger`) | Las marcas de peligro. Cuelgan del centro de su borde inferior y su `.icon` flota (`structure.rcss`); el aspecto pixel dibuja el diablo |
 | `#field-clock-minute-hand` | `transform: rotate(minuto × 6deg)` | La aguja de minutos de `clock.c: renderGameClock`, una vuelta por hora |
 | `#field-clock-hour-dot` | `left` y `top` en porcentaje sobre un círculo, 15° por hora, la hora 0 arriba | El punto de las horas en el anillo de 24 horas |
 | clase `night` en `#field-clock` | La pone con la hora antes de las 6 o desde las 17 | La luna en vez del sol |
@@ -698,6 +704,7 @@ layout:                             # opcional: opciones de maquetación que lee
   | `picture` | `main_menu`, `save_slots`, `new_game_rules` | `modern`; `original`, con «imágenes panorámicas» las cajas y el logo van a sus sitios del original sobre la imagen ensanchada (`common/title_picture.lua`) |
   | `bars` | `hud` | `continuous` (por defecto); `pips`, las barras del estado del campo se llenan en los 25 cuadritos del original |
   | `heading` | `save_machine` | `original` (o sin poner), el título de la máquina solo sobre el registro y las ranuras, como el original; `always`, también sobre la pregunta de guardar |
+  | `strip` | `battle` | `text`, botones con nombre, que un combate Folder agrupa en técnicas, posturas y acciones; `icons`, la tira de iconos del original (skins original, pixel y DevVago) |
 
   El moderno declara las suyas, y el original (y el pixel, que lo extiende) las del original. `pages: compact`, `pool`,
   `tabs` y `medals` solo las pone el aspecto DevVago; sin ellas cada pantalla hace lo de siempre (`tabs`, `medals` y
@@ -950,10 +957,12 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   (`Ａ`) y a su equivalente ASCII (`A`), la tinta es blanca y la tiñe el `color` de RCSS, y crece en múltiplos enteros
   (a 720 de alto, `round(tamaño / 11)`, al menos 1; a otra altura ese múltiplo por los píxeles por dp,
   redondeado hacia abajo, para que el texto no crezca más que sus cajas) con los píxeles en coordenadas enteras, así que se ve nítida a cualquier
-  resolución. Cada glifo cae en la rejilla de 4 píxeles del original desde el inicio de su texto (`font.c: drawGlyph`
-  sube el glifo al área de texto de 4 bits en `x / 4`), redondeando hacia abajo, mientras la pluma avanza lo que dice
-  cada glifo: tras uno de 5 píxeles (`,` `.` `!`) el siguiente cae hasta 3 píxeles antes. Eso solo mueve el dibujo; los
-  anchos que mide la maquetación no cambian.
+  resolución. Cada glifo se dibuja donde está la pluma. El original lo ajusta a una rejilla de 4 píxeles (`font.c:
+  drawGlyph` sube el glifo al área de texto de 4 bits en `x / 4`) mientras la pluma avanza el ancho de cada glifo, así
+  que tras un signo de 5 píxeles (`,` `.` `;`) el glifo siguiente caía hasta 3 píxeles antes y se comía el espacio, y
+  las letras tras una `j` se separaban; dwe no ajusta (una mejora sobre el original). Además un glifo deja como mucho 3
+  columnas vacías tras su tinta (`MaxBlankAfterInk`, como la `i`): la tabla del original da una más a la `j`, la `I` y
+  `+ - =`, que se leía como un espacio dentro de la palabra. Las cifras conservan su ancho para que los números cuadren.
 - **Las letras con tilde y los signos que el original no tiene** se componen al cargar la fuente
   (`src/composed_glyphs.cpp`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
   (aguda, grave, circunfleja, diéresis, virgulilla, cedilla) de un píxel de grosor centrada sobre su tinta con una fila
@@ -1015,7 +1024,9 @@ borde mezcla los dos texels (`rml.slang: sharpUv`). Con muestreo lineal sin más
 cercano sin más, a una proporción que no es entera (3dp por píxel del original, a 1,5 o 2 píxeles por dp, dibujan un texel de la copia
 ×4 de 1,125 o 1,5 píxeles) los texels salen de uno o dos píxeles a turnos y la imagen tiembla al moverse o al crecer
 la burbuja. Se comprobó con capturas a 1920 × 1080 (1,5) y 2560 × 1440 (2), fuera del repositorio porque llevan arte
-del disco; el resto de imágenes de la UI se siguen filtrando.
+del disco; el resto de imágenes de la UI se siguen filtrando. El atlas de la fuente de mapa de bits también se muestrea
+nítido (`FontEngine::setBeforeBitmapAtlas` pide `RenderBridge::generateNextSharp`): filtrado, un glifo en una posición
+fraccionaria cogía una columna de la tinta de la celda vecina, una barra tenue tras la última letra de un título grande.
 
 | Pantalla | Qué dibuja | Fuente |
 |---|---|---|
@@ -1114,7 +1125,8 @@ avisos de botones en estas cajas, como en el original; el «Sí» de la pregunta
 para la siguiente; el reinicio de la película por inactividad sigue como estaba.
 
 El cuadro de texto (`ui/story_textbox`) llegó con el intérprete de historia y el aspecto original lo dibuja
-(`ui/skins/original/story_textbox`).
+(`ui/skins/original/story_textbox`). El aspecto moderno lo dibuja como sus paneles pizarra (`ui/skins/modern/story_textbox`),
+limitado a `#box:not(.skin-original)` para que los aspectos que lo extienden conserven su propia caja.
 
 ## Fuentes
 

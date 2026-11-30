@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <iterator>
 #include <optional>
 
@@ -83,10 +84,64 @@ glm::vec3 repeatDistance(const ModelData& model, const assets::ClipRepeat& repea
                     static_cast<double>(repeat.start) - static_cast<double>(repeat.gap));
 }
 
+bool finite(glm::vec4 v) {
+  return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z) && std::isfinite(v.w);
+}
+
+bool sound(const AnimationChannel& channel) {
+  if (channel.times.empty() || channel.times.size() != channel.values.size()) {
+    return false;
+  }
+  float previous = -1.0F;
+  for (const float time : channel.times) {
+    if (!std::isfinite(time) || time < 0.0F || time <= previous) {
+      return false;
+    }
+    previous = time;
+  }
+  return std::ranges::all_of(channel.values, finite);
+}
+
+// Shorter than this a repeat would go round thousands of times a second.
+constexpr float MinRepeatSeconds = 1e-3F;
+
 } // namespace
 
+std::vector<std::string> repairClipTiming(ModelData& model) {
+  std::vector<std::string> fixed;
+  for (AnimationClip& clip : model.clips) {
+    const auto dropped = std::erase_if(
+        clip.channels, [](const AnimationChannel& channel) { return !sound(channel); });
+    if (dropped > 0) {
+      fixed.push_back(
+          std::format("{}: {} channel(s) with bad keyframes dropped", clip.name, dropped));
+    }
+    if (!std::isfinite(clip.duration) || clip.duration < 0.0F) {
+      fixed.push_back(std::format("{}: length {} set to 0", clip.name, clip.duration));
+      clip.duration = 0.0F;
+    } else if (clip.duration > MaxClipSeconds) {
+      fixed.push_back(
+          std::format("{}: length {} s cut to {} s", clip.name, clip.duration, MaxClipSeconds));
+      clip.duration = MaxClipSeconds;
+    }
+    if (clip.repeat) {
+      const assets::ClipRepeat& repeat = *clip.repeat;
+      const bool numbers = std::isfinite(repeat.start) && std::isfinite(repeat.end) &&
+                           std::isfinite(repeat.gap) && repeat.gap >= 0.0F;
+      if (!numbers || repeat.start < 0.0F || repeat.end < repeat.start ||
+          repeat.end > clip.duration + MinRepeatSeconds ||
+          repeat.end - repeat.start + repeat.gap < MinRepeatSeconds) {
+        fixed.push_back(std::format("{}: repeat {}..{} (gap {}) dropped", clip.name, repeat.start,
+                                    repeat.end, repeat.gap));
+        clip.repeat.reset();
+      }
+    }
+  }
+  return fixed;
+}
+
 ClipPosition locate(const AnimationClip& clip, double seconds) {
-  seconds = std::max(seconds, 0.0);
+  seconds = std::isfinite(seconds) ? std::max(seconds, 0.0) : 0.0;
   if (!clip.repeat) {
     return {.seconds = std::min(seconds, static_cast<double>(clip.duration))};
   }
@@ -97,7 +152,7 @@ ClipPosition locate(const AnimationClip& clip, double seconds) {
     return {.seconds = seconds};
   }
   const double period = end - start + gap;
-  if (period <= 0.0) {
+  if (!(period > 0.0)) {
     return {.seconds = end};
   }
   const double rounds = std::floor((seconds - start) / period);

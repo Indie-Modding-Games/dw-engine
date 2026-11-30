@@ -394,6 +394,43 @@ TEST_CASE("updateCollisions: a thrown stone knocks a resting one on and they end
   CHECK((heard.has(CurlingEvent::Kind::Sound, 8, 1) || heard.has(CurlingEvent::Kind::Sound, 8, 2)));
 }
 
+TEST_CASE("updateCollisions: two stones inside each other moving apart part without a hang") {
+  // An original bug (#607): two free stones left inside each other that both move apart have no
+  // push between them (KAR_computeSeparation gives none to a stone heading away), so
+  // KAR_collideMovingStones put both back where they touched and KAR_updateCollisions ran its last
+  // step again for ever.
+  const CurlingRules rules = originalRules();
+  Random random{7};
+  Match match{rules, Opponent::Penguinmon, random};
+  auto teams = emptyRink();
+  teams.at(PlayerTeam).stones.at(0) = sliding({.x = 0, .z = -500}, 1800, -Up);
+  teams.at(OpponentTeam).stones.at(0) = sliding({.x = 0, .z = -640}, 1800, Up);
+  match.setScene(teams, Phase::Rolling, PlayerTeam, 0);
+  static_cast<void>(rollToStop(match, random));
+  CHECK(gap(match.teams().at(PlayerTeam).stones.at(0),
+            match.teams().at(OpponentTeam).stones.at(0)) >= 0x96);
+}
+
+TEST_CASE(
+    "updateCollisions: a stone that hits another on its side sends it along the line between them") {
+  // The fix of the original's knock (#607, after the MIT-licensed dw1horizon project): two free
+  // stones swap the part of their speed along the line between their centres and keep the rest.
+  // The original shared it by the angle alone, so the hit stone left along the thrower's line.
+  const CurlingRules rules = originalRules();
+  Random random{7};
+  Match match{rules, Opponent::Penguinmon, random};
+  auto teams = emptyRink();
+  teams.at(PlayerTeam).stones.at(0) = sliding({.x = 0, .z = 0}, 1800, Up);
+  teams.at(OpponentTeam).stones.at(0) = sliding({.x = 100, .z = -500}, 0, 0);
+  match.setScene(teams, Phase::Rolling, PlayerTeam, 0);
+  static_cast<void>(rollToStop(match, random));
+  const Stone& thrown = match.teams().at(PlayerTeam).stones.at(0);
+  const Stone& hit = match.teams().at(OpponentTeam).stones.at(0);
+  CHECK(hit.position.x > 200);
+  CHECK(thrown.position.x < 0);
+  CHECK(gap(thrown, hit) >= 0x96);
+}
+
 TEST_CASE("classifyStoneRings and the tally: each team scores its rings, newest first") {
   const CurlingRules rules = originalRules();
   for (const bool skip : {false, true}) {
@@ -446,6 +483,32 @@ TEST_CASE("classifyStoneRings and the tally: each team scores its rings, newest 
       CHECK(frame < 10);
     }
   }
+}
+
+TEST_CASE(
+    "classifyStoneRings measures with SquareRoot0: 146 off the centre is in the ring of 145") {
+  // kar.c: KAR_distance: the table root of 146 * 146 is 145.
+  const CurlingRules rules = originalRules();
+  Random random{7};
+  Match match{rules, Opponent::Penguinmon, random};
+  auto teams = emptyRink();
+  teams.at(PlayerTeam).stones.at(0) = sliding({.x = 146, .z = -1718}, 0, 0);
+  teams.at(PlayerTeam).stones.at(1) = sliding({.x = 0, .z = -1718 - 147}, 0, 0);
+  for (std::size_t index = 2; index < StonesPerTeam; ++index) {
+    teams.at(PlayerTeam).stones.at(index).state = Waiting;
+    teams.at(OpponentTeam).stones.at(index).state = Waiting;
+  }
+  teams.at(PlayerTeam).thrown = 1;
+  teams.at(OpponentTeam).thrown = 2;
+  match.setScene(teams, Phase::Rings, PlayerTeam, 1);
+  for (std::int32_t frame = 0; frame < FrameCap && match.phase() != Phase::NextThrower; ++frame) {
+    CurlingButtons buttons;
+    buttons.confirmPressed = frame == 3;
+    static_cast<void>(match.tick(buttons, random));
+  }
+  REQUIRE(match.phase() == Phase::NextThrower);
+  CHECK(match.teams().at(PlayerTeam).stones.at(0).ring == 1);
+  CHECK(match.teams().at(PlayerTeam).stones.at(1).ring == 2);
 }
 
 TEST_CASE("finishMatch: 2 a win of 10 or more, 1 a win, 0 a draw or a loss") {

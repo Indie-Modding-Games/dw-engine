@@ -2,16 +2,20 @@
 #include <dwe/game/coop/profile_transfer.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/net/loopback.hpp>
+#include <dwe/net/peer_link.hpp>
 #include <dwe/net/wire.hpp>
 
 #include <doctest/doctest.h>
 
 #include <array>
 #include <cstdint>
+#include <optional>
+#include <span>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using namespace dwe::game::coop;
@@ -75,6 +79,7 @@ TEST_CASE("cooperative control and state messages round trip") {
                                .confirm = true,
                                .moveTarget = std::pair{-123456, 789012}}});
   roundTrip(Commands{.sequence = 12, .field = {}});
+  roundTrip(Snapshot{.mapId = "m", .worldTick = 1, .entities = {}, .npcsWhole = true});
   roundTrip(Snapshot{.mapId = "city/field",
                      .worldTick = 456,
                      .acknowledgedCommand = 78,
@@ -117,6 +122,7 @@ TEST_CASE("cooperative control and state messages round trip") {
                         .z = MaxWorldCoordinate,
                         .yaw = 65535,
                         .motion = Motion::Walk});
+  roundTrip(PlayerState{.player = 2, .sequence = 7, .epoch = 1, .mapId = "start", .away = true});
   roundTrip(PlayerCorrection{.player = 2,
                              .epoch = 4,
                              .mapId = "mayo02",
@@ -130,8 +136,98 @@ TEST_CASE("cooperative control and state messages round trip") {
   // Only guests send states and get corrections; a roster always has its host.
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = HostPlayerId, .mapId = "m"}})));
   CHECK_FALSE(decode(encode(Message{PlayerState{.player = MaxPlayers, .mapId = "m"}})));
-  CHECK_FALSE(decode(encode(
-      Message{Roster{.revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}}}}})));
+  CHECK_FALSE(decode(encode(Message{Roster{
+      .revision = 1, .players = {{.id = 1, .name = "g", .partnerSpecies = {}, .mapId = {}}}}})));
+  // Where each player stands (#450).
+  roundTrip(Roster{
+      .revision = 3,
+      .players = {
+          {.id = HostPlayerId, .name = "h", .partnerSpecies = "agu", .mapId = "mayo02"},
+          {.id = 2, .name = "g", .partnerSpecies = {}, .mapId = "drim01", .fighting = true}}});
+  CHECK_FALSE(decode(
+      encode(Message{Roster{.revision = 1,
+                            .players = {{.id = HostPlayerId,
+                                         .name = "h",
+                                         .partnerSpecies = {},
+                                         .mapId = std::string(MaxEventMapText + 1, 'm')}}}})));
+  // Free roam's relay of a host-less map's players and a map's live edits (#450).
+  roundTrip(PlayerState{
+      .player = 2, .sequence = 9, .epoch = 1, .mapId = "drim01", .away = false, .fighting = true});
+  const PlayerState walker{.player = 2,
+                           .sequence = 30,
+                           .epoch = 2,
+                           .mapId = "drim01",
+                           .x = 100,
+                           .y = 0,
+                           .z = -40,
+                           .yaw = 900,
+                           .motion = Motion::Run,
+                           .action = ActionClip{.clip = 0x21, .starts = 3},
+                           .partner = HeldPartner{.x = 150, .y = 0, .z = -40, .yaw = 900}};
+  PlayerState other = walker;
+  other.player = 3;
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {walker, other}});
+  roundTrip(MapPlayers{.mapId = "drim01", .players = {}});
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = "drim01", .players = {walker, walker}}})));
+  CHECK_FALSE(decode(encode(Message{MapPlayers{.mapId = {}, .players = {}}})));
+  roundTrip(MapEdits{
+      .mapId = "drim01",
+      .edits = {{.kind = WorldEditKind::MapObject, .key = 3, .value = 1},
+                {.kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1}}});
+  CHECK_FALSE(decode(encode(Message{MapEdits{.mapId = {}, .edits = {}}})));
+  // A host-less map's lead (#450, protocol 18).
+  roundTrip(Roster{.revision = 4,
+                   .players = {{.id = 0, .name = "h", .partnerSpecies = {}, .mapId = "room08"},
+                               {.id = 2,
+                                .name = "g",
+                                .partnerSpecies = {},
+                                .mapId = "gias01",
+                                .fighting = false,
+                                .lead = true}}});
+  const EntityState wild{.networkId = NpcNetworkBase + 3,
+                         .owner = 2,
+                         .role = EntityRole::Npc,
+                         .x = 300,
+                         .y = 0,
+                         .z = -900,
+                         .yaw = 1024,
+                         .motion = Motion::Walk};
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 77, .npcs = {wild}, .npcsWhole = true});
+  roundTrip(LeadNpcs{.mapId = "gias01", .lead = 2, .tick = 78, .npcs = {}, .npcsWhole = true});
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 0, .npcs = {}}})));
+  CHECK_FALSE(
+      decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {wild, wild}}})));
+  EntityState player = wild;
+  player.role = EntityRole::Player;
+  CHECK_FALSE(decode(encode(Message{LeadNpcs{.mapId = "gias01", .lead = 2, .npcs = {player}}})));
+  roundTrip(NpcsGone{.mapId = "gias01", .slots = {3, 5}});
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {3, 3}}})));
+  CHECK_FALSE(decode(encode(Message{NpcsGone{.mapId = "gias01", .slots = {-1}}})));
+  roundTrip(GroundTaken{.mapId = "gias01", .slot = 4, .id = 12});
+  CHECK_FALSE(decode(encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 0}})));
+  roundTrip(LeadBattle{.peer = 2,
+                       .message = BattleBegin{.battle = 3,
+                                              .starter = HostPlayerId,
+                                              .mapId = "gias01",
+                                              .enemyNpcs = {4},
+                                              .species = {"Agumon", "Kunemon", "Gabumon"},
+                                              .allies = {2}}});
+  roundTrip(LeadBattle{.peer = 3, .message = BattleAction{.battle = 3, .value = 1}});
+  roundTrip(LeadBattle{.peer = 1, .message = BattleFrame{.battle = 3, .frame = 9}});
+  CHECK_FALSE(decode(encode(Message{LeadBattle{.peer = 0, .message = BattleAction{}}})));
+  // Only a battle message goes in the envelope, whole.
+  net::Bytes wrapped{LeadBattleKind, 2};
+  const net::Bytes taken = encode(Message{GroundTaken{.mapId = "gias01", .slot = 4, .id = 12}});
+  wrapped.insert(wrapped.end(), taken.begin(), taken.end());
+  CHECK_FALSE(decode(wrapped));
+  net::Bytes cut = encode(Message{LeadBattle{.peer = 2, .message = BattleAction{.battle = 3}}});
+  cut.pop_back();
+  CHECK_FALSE(decode(cut));
+  // «Go to» names a player of the session, the host included.
+  roundTrip(TravelAsk{.to = HostPlayerId});
+  roundTrip(TravelAsk{.to = 3});
+  CHECK_FALSE(decode(encode(Message{TravelAsk{.to = 7}})));
 }
 
 LobbySeat seat(PlayerId id, std::string name = "x", SeatState state = SeatState::Connected) {
@@ -178,11 +274,29 @@ TEST_CASE("the lobby of up to four seats and the sync diagnostics round-trip and
                                       .open = true,
                                       .difficulty = CoopDifficulty::Hard}});
     bytes.pop_back();
+    bytes.pop_back();
     const auto older = decode(bytes);
     REQUIRE(older);
     REQUIRE(older->has_value());
     CHECK(std::get<Lobby>(**older).difficulty == CoopDifficulty::Standard);
+    CHECK(std::get<Lobby>(**older).roam == CoopRoam::Together);
     bytes.push_back(3);
+    CHECK_FALSE(decode(bytes));
+  }
+  roundTrip(Lobby{.capacity = 4,
+                  .seats = {seat(HostPlayerId, "Mika")},
+                  .playing = true,
+                  .open = true,
+                  .difficulty = CoopDifficulty::Standard,
+                  .roam = CoopRoam::Free});
+  {
+    auto bytes = encode(Message{Lobby{.capacity = 2,
+                                      .seats = {seat(HostPlayerId, "Mika")},
+                                      .playing = false,
+                                      .open = true,
+                                      .difficulty = CoopDifficulty::Hard,
+                                      .roam = CoopRoam::Free}});
+    bytes.back() = 2;
     CHECK_FALSE(decode(bytes));
   }
   roundTrip(Welcome{.identity = identity(),
@@ -263,18 +377,52 @@ TEST_CASE(
       WorldChange{.revision = 1, .origin = 0, .ask = 0, .mapId = "m", .edits = {}}};
   const Message claim{
       ItemClaim{.claim = 1, .kind = ClaimKind::Chest, .key = 3, .id = 0, .mapId = "m"}};
-  CHECK(guest.send(Message{WorldAsk{.ask = 1, .mapId = "m", .edits = {}}}));
+  CHECK(guest.send(Message{WorldAsk{.ask = 1, .seen = 0, .mapId = "m", .edits = {}}}));
   CHECK(guest.send(claim));
   CHECK(host.send(change));
   CHECK(host.send(Message{ClaimAnswer{.claim = 1, .granted = true}}));
   CHECK_FALSE(guest.send(change));
   CHECK_FALSE(host.send(claim));
+  const Message pileAsk{
+      PileAsk{.ask = 1, .action = PileAction::Eat, .mapId = "m", .x = 1, .y = 2, .size = 0}};
+  const Message piles{PoopPiles{.mapId = "m", .restart = false, .piles = {}}};
+  CHECK(guest.send(pileAsk));
+  CHECK(host.send(piles));
+  CHECK(host.send(Message{PileAnswer{.ask = 1, .granted = false, .size = 0}}));
+  CHECK_FALSE(guest.send(piles));
+  CHECK_FALSE(host.send(pileAsk));
+  // Free roam's relays come from the host only (#450).
+  const Message mapPlayers{MapPlayers{.mapId = "m", .players = {}}};
+  const Message mapEdits{MapEdits{.mapId = "m", .edits = {}}};
+  CHECK(host.send(mapPlayers));
+  CHECK(host.send(mapEdits));
+  CHECK_FALSE(guest.send(mapPlayers));
+  CHECK_FALSE(guest.send(mapEdits));
+  // A map lead's NPCs and ground go both ways through the host; a taken item only to the lead.
+  const Message leadNpcs{LeadNpcs{.mapId = "m", .lead = 1, .tick = 1, .npcs = {}}};
+  const Message gone{NpcsGone{.mapId = "m", .slots = {2}}};
+  const Message ground{GroundItems{.mapId = "m", .mapSerial = 1, .items = {}}};
+  const Message taken{GroundTaken{.mapId = "m", .slot = 1, .id = 3}};
+  CHECK(guest.send(leadNpcs));
+  CHECK(guest.send(gone));
+  CHECK(guest.send(ground));
+  CHECK(host.send(leadNpcs));
+  CHECK(host.send(gone));
+  CHECK(host.send(taken));
+  CHECK_FALSE(guest.send(taken));
+  // A map lead's battle goes both ways through the host.
+  const Message leadBattle{LeadBattle{.peer = 2, .message = BattleAction{.battle = 1, .value = 1}}};
+  CHECK(guest.send(leadBattle));
+  CHECK(host.send(leadBattle));
+  // «Go to» is a guest's ask; the host answers with a correction.
+  CHECK(guest.send(Message{TravelAsk{.to = 2}}));
+  CHECK_FALSE(host.send(Message{TravelAsk{.to = 2}}));
 }
 
 TEST_CASE("cooperative decoder ignores foreign message kinds and rejects damaged frames") {
   CHECK(decode(std::vector<std::uint8_t>{})->has_value() == false);
   CHECK(decode(std::vector<std::uint8_t>{0x10, 0x01})->has_value() == false);
-  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xD0, 0x01})->has_value());
+  CHECK_FALSE(decode(std::vector<std::uint8_t>{0xE0, 0x01})->has_value());
   // A kind of the co-op ranges this game does not know is skipped too.
   CHECK_FALSE(decode(std::vector<std::uint8_t>{0x8F, 0x01})->has_value());
   // A known kind cut short is damaged, not foreign.
@@ -492,6 +640,92 @@ TEST_CASE("cooperative handshake and silence timeouts end the link") {
   }
 }
 
+namespace {
+
+// A transport whose incoming messages and state the test sets.
+class ScriptedPeer final : public net::PeerLink {
+public:
+  void send(net::Lane /*lane*/, std::span<const std::uint8_t> /*message*/) override {}
+  std::optional<net::Bytes> receive(net::Lane lane) override {
+    auto& queue = lane == net::Lane::Reliable ? reliable : unreliable;
+    if (queue.empty()) {
+      return std::nullopt;
+    }
+    net::Bytes bytes = std::move(queue.front());
+    queue.erase(queue.begin());
+    return bytes;
+  }
+  void poll(net::Millis /*now*/) override {}
+  [[nodiscard]] net::PeerState state() const override { return peerState; }
+  [[nodiscard]] net::PeerFailure failure() const override {
+    return peerState == net::PeerState::Failed ? net::PeerFailure::Closed : net::PeerFailure::None;
+  }
+  [[nodiscard]] std::optional<net::Millis> lastHeard() const override { return net::Millis{0}; }
+
+  std::vector<net::Bytes> reliable;
+  std::vector<net::Bytes> unreliable;
+  net::PeerState peerState = net::PeerState::Open;
+};
+
+net::Bytes welcome() {
+  return encode(Message{Welcome{.identity = identity(),
+                                .accepted = true,
+                                .assignedPlayer = GuestPlayerId,
+                                .reason = RejectReason::None,
+                                .sessionId = 1,
+                                .hostName = "Host",
+                                .seatKey = 0}});
+}
+
+} // namespace
+
+TEST_CASE("a link keeps how it ended whatever its transport does next") {
+  SUBCASE("the host's goodbye and the closing transport in one poll read as the host leaving") {
+    ScriptedPeer peer;
+    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
+    peer.reliable.push_back(welcome());
+    guest.poll(net::Millis{1});
+    REQUIRE(guest.phase() == LinkPhase::Ready);
+    peer.reliable.push_back(encode(Message{Leave{LeaveReason::Quit}}));
+    peer.peerState = net::PeerState::Failed;
+    guest.poll(net::Millis{2});
+    CHECK(guest.phase() == LinkPhase::Left);
+    CHECK(guest.leaveReason() == LeaveReason::Quit);
+    guest.poll(net::Millis{3});
+    CHECK(guest.phase() == LinkPhase::Left);
+    CHECK(guest.failure() == LinkFailure::None);
+  }
+  SUBCASE("a damaged message ends the link; a goodbye after it changes nothing") {
+    ScriptedPeer peer;
+    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
+    peer.reliable.push_back(welcome());
+    guest.poll(net::Millis{1});
+    REQUIRE(guest.phase() == LinkPhase::Ready);
+    peer.reliable.push_back(net::Bytes{WelcomeKind});
+    peer.reliable.push_back(encode(Message{Leave{LeaveReason::Quit}}));
+    guest.poll(net::Millis{2});
+    CHECK(guest.phase() == LinkPhase::Failed);
+    CHECK(guest.failure() == LinkFailure::Damaged);
+    CHECK_FALSE(guest.leaveReason());
+  }
+  SUBCASE("a refused guest keeps the host's reason") {
+    ScriptedPeer peer;
+    CoopLink guest = CoopLink::guest(peer, identity(), "Guest");
+    peer.reliable.push_back(encode(Message{Welcome{.identity = identity(),
+                                                   .accepted = false,
+                                                   .assignedPlayer = GuestPlayerId,
+                                                   .reason = RejectReason::RoomFull,
+                                                   .sessionId = 0,
+                                                   .hostName = {},
+                                                   .seatKey = 0}}));
+    peer.reliable.push_back(encode(Message{Leave{LeaveReason::SessionEnded}}));
+    peer.peerState = net::PeerState::Failed;
+    guest.poll(net::Millis{1});
+    CHECK(guest.phase() == LinkPhase::Rejected);
+    CHECK(guest.failure() == LinkFailure::RoomFull);
+  }
+}
+
 TEST_CASE("a side busy with a long load keeps its link, and one that hangs is dropped in time") {
   // `stalled`: which side stops polling (0 the host, 1 the guest); `stall`: for how long.
   const auto run = [](std::size_t stalled, net::Millis stall) {
@@ -644,4 +878,23 @@ TEST_CASE("the host's admission seats a returning guest by its key and refuses a
   CHECK(stranger.phase() == LinkPhase::Rejected);
   CHECK(stranger.failure() == LinkFailure::RoomClosed);
   CHECK(closedHost.phase() == LinkPhase::Rejected);
+}
+
+TEST_CASE("every message has its own kind byte, which decodes back to the same message") {
+  std::array<bool, 256> taken{};
+  [&]<std::size_t... Index>(std::index_sequence<Index...>) {
+    (
+        [&] {
+          CAPTURE(Index);
+          const net::Bytes bytes = encode(Message{std::in_place_index<Index>});
+          REQUIRE_FALSE(bytes.empty());
+          CHECK_FALSE(taken.at(bytes.front()));
+          taken.at(bytes.front()) = true;
+          const auto decoded = decode(bytes);
+          if (decoded && decoded->has_value()) {
+            CHECK((*decoded)->index() == Index);
+          }
+        }(),
+        ...);
+  }(std::make_index_sequence<std::variant_size_v<Message>>{});
 }

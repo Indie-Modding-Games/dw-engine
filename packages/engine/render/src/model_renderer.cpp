@@ -314,7 +314,7 @@ core::Result<void> ModelRenderer::replaceTextures(GpuModel& model,
   for (std::size_t i = 0; i < model.images.size() && i < pixels.size(); ++i) {
     const assets::Image& image = model.images[i];
     auto texture =
-        renderer_->createTexture({.width = image.width * scale, .height = image.height * scale},
+        renderer_->queueTexture({.width = image.width * scale, .height = image.height * scale},
                                 pixels[i], filter_ != TextureFilter::Nearest);
     if (!texture) {
       for (const rhi::TextureId other : made) {
@@ -562,13 +562,6 @@ void ModelRenderer::record(rhi::CommandList& commands, const GpuModel& model,
   if (bound != &wanted) {
     commands.bindPipeline(wanted);
     bound = &wanted;
-  }
-  // TEMP diagnostic: a draw whose addresses are not in a live buffer would lose the device.
-  if (!rhi::Buffer::debugAddressLive(instance.joints, sizeof(glm::mat4)) ||
-      !rhi::Buffer::debugAddressLive(frameAddress_, sizeof(GpuFrame))) {
-    core::logError("models: draw skipped, bad address (joints {:#x}, frame {:#x}, model {})",
-                   instance.joints, frameAddress_, instance.model.index);
-    return;
   }
   commands.bindVertexBuffer(model.geometry);
   commands.bindIndexBuffer(model.geometry, rhi::IndexType::Uint32, model.indexOffset);

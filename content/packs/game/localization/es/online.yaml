@@ -46,6 +46,8 @@ info.state: "Estado:"
 info.players: "Jugadores:"
 info.visibility: "Acceso:"
 info.difficulty: "Dificultad:"
+info.difficulty_own: "{host} · la tuya: {own} (no cuenta)"
+info.roam: "Exploración:"
 visibility.public: "Pública"
 visibility.private: "Privada"
 # El acceso, y si una partida en curso admite jugadores nuevos (#356).
@@ -54,6 +56,8 @@ join_open: "abierta"
 join_closed: "cerrada"
 open_to_join: "Admitir jugadores"
 close_to_join: "No admitir jugadores"
+roam_free: "Cambiar a exploración libre"
+roam_together: "Cambiar a juntos"
 # Una partida pública ya en curso que admite jugadores.
 mode_in_progress: "En curso"
 untitled_room: "Sala sin nombre"
@@ -197,6 +201,12 @@ coop.joined: "{name} entró en la partida."
 coop.item_gone: "¡Tarde! Otro jugador ya lo tomó."
 # Un invitado cuyo anfitrión está ocupado en una carga larga.
 coop.waiting_host: "Esperando a {name}..."
+coop.host_changed_zone: "{name} cambió de zona."
+coop.entered_zone: "{name} entró en {zone}."
+coop.came_here: "{name} está aquí."
+coop.group_map: "Este lugar es para todo el grupo: podrás entrar cuando el anfitrión esté allí."
+coop.go_to_closed: "Ahora no puedes ir con {name}."
+coop.battle_waits_rebirth: "Un compañero está renaciendo: la batalla espera a que vuelva."
 # La partida del invitado es el mundo del anfitrión en memoria: solo su compañero y su bolsa vuelven a su propio
 # guardado (multiplayer.md, «Guardado en cooperativo»); {name} es el anfitrión.
 coop.guest_not_saved: "Estás en el mundo de {name}. Tu compañero y tu bolsa vuelven contigo; lo demás se queda aquí."
@@ -206,7 +216,16 @@ coop.came_home: "De vuelta del mundo de {name}: tu compañero y tu bolsa volvier
 # Un jugador que entrena en el gimnasio, bajo su etiqueta; y el primer curso de una partida
 # cooperativa (coop-training.md): el reloj del mundo no se detiene por él.
 coop.training: "Entrenando"
-coop.training_clock: "Entrenas en compañía: el tiempo del mundo sigue corriendo y cada sesión cuenta su propia hora para tu compañero."
+coop.training_clock: "Entrenas en compañía: el tiempo del mundo sigue corriendo mientras entrenas y cada sesión sigue costando una hora a tu compañero."
+coop.sleep_wait: "Dormido hasta la mañana: en un mundo compartido tu compañero despierta cuando el reloj del mundo llega a su hora, o cuando el anfitrión también duerme."
+coop.training_exhausted: "Tu compañero está agotado de entrenar por delante del mundo: espera {name} a que el mundo lo alcance."
+coop.training_full: "Todos los puestos de esta máquina están ocupados: espera a que un compañero termine."
+coop.training_no_answer: "El anfitrión no respondió: vuelve a intentar el entrenamiento."
+coop.training_lead: "Tu compañero vivió esta hora por delante del mundo ({name}): no tendrá hambre ni cansancio hasta que el mundo lo alcance."
+coop.lead_hours: "+{number} h"
+coop.lead_minutes: "{number} min"
+coop.sleep_left: "Amanece en {time}"
+coop.sleep_wake: "Despertar ya"
 # Un invitado que trajo una partida de la otra variante, y el aviso del anfitrión (game-variants.md, "Cooperativo").
 coop.guest_other_variant: "El mundo de {name} juega otra variante, con sus reglas. Tu compañero y tu bolsa vuelven igual."
 coop.guest_other_variant_kept: "El mundo de {name} juega otra variante: nada vuelve contigo, tu partida queda como estaba."

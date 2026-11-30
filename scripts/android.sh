@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command for the Android build of the app: ONE app (package com.indiemoddinggames.dwe) that holds the Tauri launcher
+# One command for the Android build of the app: ONE app (package org.indiemoddinggames.dwe, ADR 0027) that holds the Tauri launcher
 # (its home Activity) and the SDL engine (DweActivity, process :game). It compiles the engine's library (cmake, the
 # android-arm64-release preset), stages it with the team's cooked packs and the phone's dwx, builds the APK with the
 # launcher's Gradle project (apps/launcher/src-tauri/gen/android, which also compiles the engine's Java), installs it over
@@ -25,8 +25,9 @@
 #
 # Besides the Android tools it needs cargo with the aarch64-linux-android target (rustup) and the Tauri CLI (`cargo tauri`,
 # `tauri` on the PATH, DWE_TAURI_CLI=<path>, or ~/.dwe-tools/tauri-cli from `npm install @tauri-apps/cli@2`).
-# It installs only this app's package, over itself: never a clear or an uninstall. The old second package
-# (org.indie_modding_games.dwe_launcher) is not touched; it is orphaned, and only the user removes it.
+# It installs only this app's package, over itself: never a clear or an uninstall. The older packages of this work
+# (com.indiemoddinggames.dwe, org.indie_modding_games.dwe_launcher) are not touched; they are orphaned, and only the user
+# removes them.
 #
 # Environment: ANDROID_HOME / ANDROID_SDK_ROOT (or Android Studio's folder), DWE_ANDROID_NDK / ANDROID_NDK_HOME (the
 # newest NDK of the SDK otherwise), VCPKG_ROOT for cmake. A second run while one is going stops at once.
@@ -39,9 +40,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 preset=android-arm64-release
 build="$root/build/$preset"
 lib="$build/apps/game/libdwe-game.so"
-package_name=com.indiemoddinggames.dwe
-# The launcher's Activity is the app's home; its class lives in the launcher's namespace, not in the package.
-activity=org.indie_modding_games.dwe_launcher.MainActivity
+package_name=org.indiemoddinggames.dwe
+# The launcher's Activity is the app's home; the Kotlin and the Java share the package (namespace of the Gradle project).
+activity=org.indiemoddinggames.dwe.MainActivity
 launcher_dir="$root/apps/launcher"
 launcher_target="$root/build/launcher-android"
 launcher_apk_dir="$launcher_dir/src-tauri/gen/android/app/build/outputs/apk/universal/debug"
@@ -224,7 +225,7 @@ do_run() {
         echo "alive: pid $pid"
     else
         echo "NOT running after 6 s. Last lines of the log:" >&2
-        adbs logcat -d -t 300 | grep -aE "$package_name|AndroidRuntime|FATAL|dwe_launcher|RustStdoutStderr|dwe|SDL" | tail -n 25 >&2 || true
+        adbs logcat -d -t 300 | grep -aE "$package_name|AndroidRuntime|FATAL|RustStdoutStderr|dwe|SDL" | tail -n 25 >&2 || true
         exit 1
     fi
 }
@@ -289,7 +290,8 @@ do_package() {
     stage_launcher_dwx "$ndk"
     DWE_ANDROID_NDK="$ndk" DWE_DWX="$d" bash "$root/scripts/stage_android_game.sh" "$build" || fail "staging the engine failed (the APK was NOT touched)"
     now="$(launcher_apk)"; [ -n "$now" ] && before="$(date -r "$now" +%s)"
-    ( cd "$launcher_dir" && JAVA_HOME="$(winpath "$jdk")" ANDROID_HOME="$(winpath "$sdk")" ANDROID_SDK_ROOT="$(winpath "$sdk")" \
+    # Gradle's Rust task runs `tauri` by name (tauri, .exe, .cmd, .bat): a CLI found by path must be on the PATH it inherits.
+    ( [ -e "$tauri" ] && export PATH="$(dirname "$tauri"):$PATH"; cd "$launcher_dir" && JAVA_HOME="$(winpath "$jdk")" ANDROID_HOME="$(winpath "$sdk")" ANDROID_SDK_ROOT="$(winpath "$sdk")" \
         NDK_HOME="$(winpath "$ndk")" CARGO_TARGET_DIR="$(winpath "$launcher_target")" \
         $tauri android build --apk --target aarch64 --debug --ci ) || fail "the build failed (the APK was NOT touched)"
     now="$(launcher_apk)"

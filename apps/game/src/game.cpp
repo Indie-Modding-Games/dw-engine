@@ -25,6 +25,9 @@
 #include <dwe/render/screen_fade.hpp>
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/rhi/device.hpp>
+#include <dwe/rhi/gpu_diagnosis.hpp>
+#include <dwe/rhi/system_check.hpp>
+#include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/script/script_vm.hpp>
 #include <dwe/session/session_sound.hpp>
@@ -57,6 +60,7 @@
 #include <span>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -72,9 +76,13 @@
 #include "control_log.hpp"
 #include "control_socket.hpp"
 #include "coop_battles.hpp"
+#include "coop_duels.hpp"
+#include "coop_events.hpp"
 #include "coop_gameplay_bridge.hpp"
 #include "coop_guest_return.hpp"
 #include "coop_hud.hpp"
+#include "coop_lead_battles.hpp"
+#include "coop_roam.hpp"
 #include "coop_screen.hpp"
 #include "coop_snapshot.hpp"
 #include "coop_sync.hpp"
@@ -82,6 +90,7 @@
 #include "coop_training.hpp"
 #include "coop_world.hpp"
 #include "dev_assets_banner.hpp"
+#include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"
 #include "display_settings.hpp"
 #include "field_scene.hpp"
@@ -120,7 +129,9 @@
 #include "save_figure.hpp"
 #include "save_indicator.hpp"
 #include "screenshot.hpp"
+#include "shared_pause.hpp"
 #include "slow_frame_log.hpp"
+#include "software_mode.hpp"
 #include "state_trace.hpp"
 #include "text_font_setting.hpp"
 #include "title_options.hpp"
@@ -134,6 +145,50 @@
 
 namespace dwe::app {
 namespace {
+
+// What the scenes play on the player and the partner, for the others' views; a battle draws its
+// fighters itself (coop_battles.hpp).
+CoopSceneClips sceneClipsOf(PlaySession& play, bool fighting) {
+  if (fighting) {
+    return {};
+  }
+  return {.player = play.scene().playerHeldClip(), .partner = play.scene().partnerSceneClip()};
+}
+
+// The launcher reads this log line (docs/architecture/graphics-diagnosis.md).
+void logDiagnosis(std::optional<rhi::StartFailure> failure) {
+  const rhi::SystemFacts facts = rhi::gatherSystemFacts(std::move(failure));
+  core::logInfo("{}{}", rhi::DiagnosisLogPrefix, rhi::diagnosisJson(facts, rhi::diagnose(facts)));
+}
+
+// The launcher's first reason, else in the compatible mode the game's own diagnosis.
+std::optional<NoticeReason> noticeReason(bool compatible) {
+  // NOLINTNEXTLINE(concurrency-mt-unsafe): read once at start; nothing sets it.
+  if (const char* passed = std::getenv(GraphicsReasonVariable.data()); passed != nullptr) {
+    return parseNoticeReason(passed);
+  }
+  if (!compatible) {
+    return std::nullopt;
+  }
+  const rhi::Diagnosis diagnosis = rhi::diagnose(rhi::gatherSystemFacts());
+  const auto found = std::ranges::find_if(diagnosis.reasons, [](const rhi::Reason& reason) {
+    return reason.severity != rhi::Severity::Info;
+  });
+  if (found == diagnosis.reasons.end()) {
+    return std::nullopt;
+  }
+  return NoticeReason{.code = found->code, .params = found->params};
+}
+
+void showGraphicsNotice(ui::Ui& ui, bool compatible, const std::optional<NoticeReason>& reason) {
+  ui.setSetting(NoticeKindSetting, std::string{compatible ? "compatible" : "software"});
+  ui.setSetting(NoticeReasonSetting, reason ? reason->code : std::string{});
+  for (const std::string_view key : NoticeParams) {
+    ui.setSetting(std::format("software_notice.{}", key),
+                  std::string{reason ? reason->param(key) : std::string_view{}});
+  }
+  ui.show(SoftwareNoticeDocument);
+}
 
 core::Result<game::save::SaveFile> readSaveSlot(const assets::VirtualFileSystem& files,
                                                 const Options& options, game::save::SlotId slot,
@@ -150,6 +205,9 @@ core::Result<game::save::SaveFile> readSaveSlot(const assets::VirtualFileSystem&
 
 // Smaller changes of the map change's fade are not worth telling the UI.
 constexpr double FadeEpsilon = 1e-4;
+
+constexpr double CoopShutdownSeconds = 1.5;
+constexpr double CoopSleepWaitSeconds = 8.0;
 
 // Tells the HUD what the map change shows: how much the fade takes away and the key of the map name
 // it shows, which the HUD writes in the player's language.
@@ -472,6 +530,7 @@ public:
     seconds_.at(phase) = now - last_;
     last_ = now;
   }
+  [[nodiscard]] double seconds(Phase phase) const { return seconds_.at(phase); }
   [[nodiscard]] std::string text() const {
     return std::format("ticks {:.1f} ms, update {:.1f} ms, ui {:.1f} ms, render {:.1f} ms",
                        seconds_.at(Ticks) * 1000.0, seconds_.at(Update) * 1000.0,
@@ -573,6 +632,10 @@ int runGame(const Options& requested) {
   const std::optional<std::filesystem::path> settingsFile =
       autotest || options.control ? std::nullopt : userSettingsFile();
   UserSettings userSettings = settingsFile ? loadUserSettings(*settingsFile) : UserSettings{};
+  if (std::error_code missing; settingsFile && std::filesystem::exists(*settingsFile, missing) &&
+                               migrateDevOptions(userSettings)) {
+    saveUserSettings(*settingsFile, userSettings);
+  }
   // Read before the window opens: its mode, vsync and the UI's scale are the player's from the
   // first frame (display_settings.hpp).
   const DisplayStart display = startDisplay(options.fullscreen, options.vsync, userSettings);
@@ -581,6 +644,8 @@ int runGame(const Options& requested) {
       platform::Window::create({.title = "dwe", .width = options.width, .height = options.height});
   if (!window) {
     core::logError("{}", window.error().message);
+    logDiagnosis(rhi::StartFailure{
+        .stage = rhi::StartStage::Window, .result = 0, .message = window.error().message});
     return EXIT_FAILURE;
   }
   Settings settings{.fullscreen = false, .uiScale = 1.0, .vsync = display.vsync};
@@ -591,10 +656,23 @@ int runGame(const Options& requested) {
       core::logWarning("game: {}", changed.error().message);
     }
   }
-  auto device = rhi::Device::create(*window, {.validation = Validation, .vsync = display.vsync});
+  // Kept under the user's data like the settings, so the second start skips most shader builds.
+  std::filesystem::path pipelineCacheFile;
+  if (settingsFile) {
+    if (const auto data =
+            platform::userDataFolder(content::UserDataOrganization, content::UserDataApplication)) {
+      pipelineCacheFile = *data / "cache" / "pipelines.bin";
+    }
+  }
+  auto device = rhi::Device::create(*window, {.validation = Validation,
+                                              .vsync = display.vsync,
+                                              .compatibleMode = options.compatibleMode,
+                                              .forceVulkan13 = options.forceVulkan13,
+                                              .pipelineCacheFile = pipelineCacheFile});
   if (!device) {
     core::logError("{}", device.error().message);
-    return EXIT_FAILURE;
+    logDiagnosis(rhi::lastStartFailure());
+    return GraphicsStartExitCode;
   }
   core::logInfo("game: validation layer {}, vsync {}",
                 validationState((*device)->validationEnabled()), display.vsync ? "on" : "off");
@@ -685,6 +763,62 @@ int runGame(const Options& requested) {
   }
   // The enhanced graphics: the saved choices, with --graphics on top for this run only.
   GraphicsOptions startGraphics = startGraphicsOptions(userSettings);
+  // The launcher's low-performance mode starts the run from the potato preset; --graphics still
+  // overrides on top of it, and the player can change each option in the menus as usual.
+  const rhi::GpuInfo gpu = rhi::deviceGpu(**device);
+  const bool softwareMode =
+      softwareModeActive(parseSoftwareMode(options.softwareMode).value_or(SoftwareMode::Auto),
+                         gpu.kind == rhi::GpuKind::Software, autotest != nullptr);
+  GraphicsKnobs automaticKnobs;
+  std::optional<QualityTuner> qualityTuner;
+  if (softwareMode) {
+    // NOLINTNEXTLINE(concurrency-mt-unsafe): read once at start; nothing sets it.
+    const char* lpThreads = std::getenv("LP_NUM_THREADS");
+    const unsigned threads = softwareThreads(
+        lpThreads != nullptr ? std::optional<std::string_view>{lpThreads} : std::nullopt,
+        std::thread::hardware_concurrency());
+    const int level = startQuality(threads);
+    automaticKnobs = unchosenKnobs(userSettings);
+    startGraphics = withQuality(startGraphics, level, automaticKnobs);
+    startGraphics.autoQuality = userSettings.autoQuality.value_or(true);
+    if (automaticKnobs.test(knobIndex(GraphicsKnob::Weather))) {
+      userSettings.weatherDefault = qualityStep(level).weather;
+    }
+    qualityTuner.emplace(level, startGraphics.frameLimit > 0 ? startGraphics.frameLimit
+                                                             : SoftwareFrameLimit);
+    core::logInfo("game: software mode on {} ({} threads): quality {}, scale {}%, {} fps limit, "
+                  "automatic quality {}",
+                  gpu.name, threads, level, startGraphics.renderScale, startGraphics.frameLimit,
+                  startGraphics.autoQuality ? "on" : "off");
+  }
+  // Weak cards (integrated, Compatible12) start unchosen options balanced, auto quality on.
+  const bool compatiblePath = (*device)->vulkanPath() == rhi::VulkanPath::Compatible12;
+  const bool weakGpu = !softwareMode && autotest == nullptr && !options.lowPerformance &&
+                       (gpu.kind == rhi::GpuKind::Integrated || compatiblePath);
+  std::optional<SlowFrameWatch> weakGpuWatch;
+  std::string autoReason = softwareMode ? "software" : "";
+  if (weakGpu) {
+    automaticKnobs = unchosenKnobs(userSettings);
+    automaticKnobs.reset(knobIndex(GraphicsKnob::FrameLimit));
+    automaticKnobs.reset(knobIndex(GraphicsKnob::Weather));
+    startGraphics = withPreset(startGraphics, GraphicsPreset::Balanced, automaticKnobs);
+    startGraphics.autoQuality = userSettings.autoQuality.value_or(true);
+    weakGpuWatch.emplace();
+    autoReason = compatiblePath ? "compatible" : "integrated";
+    core::logInfo("game: weak graphics card {} ({}): the options not chosen start balanced, "
+                  "automatic quality {}",
+                  gpu.name, autoReason, startGraphics.autoQuality ? "on" : "off");
+  }
+  if (options.lowPerformance) {
+    const GraphicsOptions kept = startGraphics;
+    startGraphics = potatoGraphicsOptions();
+    startGraphics.renderScale = kept.renderScale;
+    startGraphics.frameLimit = kept.frameLimit;
+    startGraphics.autoQuality = kept.autoQuality;
+    automaticKnobs &= GraphicsKnobs{}
+                          .set(knobIndex(GraphicsKnob::RenderScale))
+                          .set(knobIndex(GraphicsKnob::FrameLimit));
+  }
   if (options.graphics) {
     startGraphics = withGraphicsFlag(startGraphics, *options.graphics).value_or(startGraphics);
   }
@@ -793,7 +927,6 @@ int runGame(const Options& requested) {
   bool panelWalks = false;
   // Where the pointer (a finger too) last was, in window pixels.
   int lastShakes = deviceShakeCount();
-  bool devMenuFromPanel = false;
   glm::vec2 lastPointer{0.0F};
   // The DigiBuddy home is up in the panel.
   bool homeShown = false;
@@ -971,6 +1104,9 @@ int runGame(const Options& requested) {
     return EXIT_FAILURE;
   }
   settings.uiScale = (*ui)->scale();
+  // The hidden developer menu over the title (Ctrl+Shift+F9): its settings page only.
+  DevMenuScreen titleDevMenu{**ui};
+  DeveloperMenuChord devMenuChord;
   // The prologue's naming box hides its documents in its destructor: it must be destroyed
   // before the UI (locals go in reverse order).
   std::unique_ptr<NewGameInterview> interview;
@@ -1000,6 +1136,27 @@ int runGame(const Options& requested) {
                              : asksLanguage(options.language, userSettings.language));
   MinimapChanger minimapChanger{userSettings, settingsFile};
   GraphicsChanger graphics{userSettings, settingsFile, startGraphics};
+  graphics.setAutomatic(automaticKnobs);
+  if (weakGpu) {
+    graphics.setAutomaticPreset(GraphicsPreset::Balanced);
+  }
+  (*ui)->setSetting(GraphicsModeSetting,
+                    std::string{gpu.kind == rhi::GpuKind::Software ? "processor"
+                                : compatiblePath                   ? "compatible"
+                                                                   : "card"});
+  (*ui)->setSetting(GraphicsGpuSetting, gpu.name);
+  (*ui)->setSetting(GraphicsAutoReasonSetting, autoReason);
+  (*ui)->setSetting(SoftwareModeSetting, softwareMode);
+  const bool compatibleNotice = !softwareMode && autotest == nullptr &&
+                                (*device)->vulkanPath() == rhi::VulkanPath::Compatible12;
+  double softwareNoticeLeft = softwareMode || compatibleNotice ? SoftwareNoticeSeconds : 0.0;
+  if (softwareMode || compatibleNotice) {
+    showGraphicsNotice(**ui, compatibleNotice, noticeReason(compatibleNotice));
+  }
+  // Seconds to an early cache save, so the first field's pipelines survive a crash.
+  double pipelineCacheSaveLeft = 15.0;
+  FrameLimiter frameLimiter;
+  double limiterWaited = 0.0;
   // The title's pictures, smoothed with the texture filter «upscaled», keep what the upscaler made
   // where the models' textures do.
   (*ui)->setUpscaleCache(upscaleCache);
@@ -1032,14 +1189,20 @@ int runGame(const Options& requested) {
                     userSettings.difficulty.value_or(std::string{DifficultyNormal}));
   (*ui)->setSetting(ShopJobModeSetting,
                     userSettings.shopJobMode.value_or(std::string{ShopJobImproved}));
+  (*ui)->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
+  (*ui)->setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting}, true);
   (*ui)->setSetting(CoopDifficultySetting,
                     std::string{coopLevelName(coopLevelOf(userSettings.coopDifficulty))});
+  (*ui)->setSetting(RoamingRareChanceSetting,
+                    std::string{roamingRareStep(userSettings.roamingRareChance)});
+  (*ui)->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(
+                                                  startStanceOf(userSettings.battleStartStance))});
   (*ui)->setSetting(AutosaveSetting, userSettings.autosave.value_or(true));
   // The options only a game applies, for the title's options page (title_options.hpp).
   publishGameToggles(**ui, userSettings);
   (*ui)->setSetting(MinimapSetting, std::string{startMinimapMode(userSettings.minimap)});
   (*ui)->setSetting(MinimapSizeSetting, std::string{display.minimapSize});
-  (*ui)->setSetting(WeatherSetting, userSettings.weather.value_or(true));
+  (*ui)->setSetting(WeatherSetting, userSettings.weather.value_or(userSettings.weatherDefault));
   (*ui)->setSetting(SeasonsSetting, userSettings.seasons.value_or(true));
   (*ui)->setSetting(HdScenerySetting, hdScenery.on());
   (*ui)->setSetting(FullscreenSetting, settings.fullscreen);
@@ -1084,11 +1247,13 @@ int runGame(const Options& requested) {
   (*scripts)->bindCommand(HdScenerySetting, [&consoleHdScenery](std::string_view value) {
     consoleHdScenery = value != "off";
   });
-  // The console's and the routes' scenery_quality("smooth"|"upscaled"), antialiasing("on"|"off")
-  // and texture_filter("nearest"|"smooth"|"upscaled"), the sharpness settings
-  // (graphics_options.hpp), applied between frames in the same way.
+  // The console's and the routes' scenery_quality("smooth"|"upscaled"), antialiasing("on"|"off"),
+  // texture_filter("nearest"|"smooth"|"upscaled"), render_scale("100"|"75"|"50") and
+  // graphics_preset("performance"|"balanced"|"quality") (graphics_options.hpp), applied between
+  // frames in the same way.
   std::vector<ui::UiCommand> consoleGraphics;
-  for (const std::string_view name : {SceneryQualitySetting, TextureFilterSetting}) {
+  for (const std::string_view name :
+       {SceneryQualitySetting, TextureFilterSetting, RenderScaleSetting, GraphicsPresetSetting}) {
     (*scripts)->bindCommand(name, [&consoleGraphics, name](std::string_view value) {
       consoleGraphics.push_back({.name = std::string{name}, .value = std::string{value}});
     });
@@ -1113,6 +1278,11 @@ int runGame(const Options& requested) {
   std::optional<std::string> consoleShopJobMode;
   (*scripts)->bindCommand(ShopJobModeSetting, [&consoleShopJobMode](std::string_view mode) {
     consoleShopJobMode = std::string{mode};
+  });
+  // The console's and routes' battle_system(), applied between frames like the options row.
+  std::optional<std::string> consoleBattleSystem;
+  (*scripts)->bindCommand(BattleSystemSetting, [&consoleBattleSystem](std::string_view name) {
+    consoleBattleSystem = std::string{name};
   });
   // The console's ui_skin("<id>"), the menus' skin setting, applied between frames in the same way.
   std::optional<std::string> consoleUiSkin;
@@ -1218,6 +1388,9 @@ int runGame(const Options& requested) {
   coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
   coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
+  const game::coop::CoopRoam savedRoam = coopRoamOf(userSettings.coopRoam.value_or(std::string{}));
+  coop.setCoopRoam(savedRoam);
+  (*ui)->setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (options.onlineSample) {
     online.setSample(true, platform->nowSeconds());
   }
@@ -1257,18 +1430,31 @@ int runGame(const Options& requested) {
   // The co-op game's shared world (coop_world.hpp): the host's authority over the session, or a
   // guest's side of it. Both go with the bridge.
   std::optional<CoopHostWorld> coopHostWorld;
+  // Free roam (#450): the held seats' places while no guest is in (the world goes with the last).
+  std::map<game::coop::PlayerId, game::coop::PlayerPose> coopSeatsKept;
   std::optional<CoopGuestWorld> coopGuestWorld;
   // Players that left while a battle ran: their bodies go once it ends.
   std::set<game::field::PlayerId> coopLeftBodies;
   // The co-op game's tag over the other player and its notices (coop_hud.hpp), and how the other
   // player is named while a gameplay bridge is up.
   CoopHud coopHud{**ui};
+  // Co-op free roam (#450): where the others stand, for the HUD's list and the zone notices.
+  CoopWhereabouts coopWhereabouts{[&](std::string_view mapId) {
+    const PlaySession* play = flow.playing();
+    return play != nullptr ? play->scene().nameKeyOf(mapId) : std::string{};
+  }};
   // The battles while playing together (coop_battles.hpp).
   CoopBattles coopBattles{**ui};
+  // Free roam (#450): the battles of a map the host is not on, run by its lead.
+  CoopLeadBattles coopLeadBattles;
   // The item trades between the players (coop_trades.hpp).
   CoopTrades coopTrades{**ui};
+  // The friendly duels between the players (coop_duels.hpp).
+  CoopDuels coopDuels{**ui, coopBattles};
   // The world's clock and who trains (#365).
   CoopTraining coopTraining;
+  CoopEvents coopEvents;
+  bool coopSleepWaitShown = false;
   // The host's room went while the guest played: its game ends after this frame's ticks.
   bool coopHostLeft = false;
   // How a player of the session is named (the trades' document and notices): a player of a link
@@ -1359,6 +1545,8 @@ int runGame(const Options& requested) {
   flow.setBeforeEnd([&](PlaySession& play) { bringGuestHome(play, true); });
   // A new game asks its rules (an addition); an autotest only when its route asks.
   title.setAsksRules(autotest == nullptr || autotest->asksNewGameRules());
+  title.setAsksRandomizer(autotest == nullptr || autotest->asksNewGameRandomizer());
+  title.setClipboard([] { return platform::Window::clipboardText(); });
   // A boot asks the UI skin after the language box (an addition) until the player has chosen one;
   // an autotest only when its route asks, and a run with no settings to keep it in (the control
   // channel's) never.
@@ -1457,6 +1645,10 @@ int runGame(const Options& requested) {
   MouseSteering mouse;
   std::vector<platform::Event> events;
   bool touchAnnounced = false;
+  // The keyboard of a naming box the player closed (the system's back) comes back with a touch on the name's box.
+  bool textInputWanted = false;
+  bool reopenKeyboard = false;
+  std::optional<ui::Ui::Area> textInputField;
   std::uint64_t ticksRun = 0;
   double previous = platform->nowSeconds();
   // Where the last frame's time went, for the slow frame's line: the ticks, the session's update,
@@ -1465,7 +1657,6 @@ int runGame(const Options& requested) {
   bool running = true;
   std::optional<PlayStart> loadAfterIndicator;
   double loadingIndicatorSeconds = 0.0;
-  bool loadingIndicator = false;
   debug::FrameStats overlayStats{};
   // Built once; the frame takes it by reference, so drawing it allocates nothing.
   const auto drawOverlay = [&](const rhi::Frame& frame) {
@@ -1784,6 +1975,14 @@ int runGame(const Options& requested) {
   bool optionsDirect = false;
 
   while (running) {
+    if ((*device)->lost()) {
+      core::logError("game: the GPU stopped responding (device lost); closing without saving");
+      logDiagnosis(rhi::StartFailure{.stage = rhi::StartStage::Running,
+                                     .result = VK_ERROR_DEVICE_LOST,
+                                     .message = "device lost while playing"});
+      exitCode = DeviceLostExitCode;
+      return exitCode;
+    }
     events.clear();
     if (autotest && !routeOver) {
       const PlaySession* play = flow.playing();
@@ -1866,6 +2065,9 @@ int runGame(const Options& requested) {
       }
       if (touchDrawer && touchDrawer->visible()) {
         touchControls.handle(raw, events);
+        if (textInputWanted && raw.type == SDL_EVENT_FINGER_DOWN && raw.tfinger.y > 0.2F && raw.tfinger.y < 0.4F) {
+          reopenKeyboard = true;
+        }
       }
     });
     if (touchDrawer) {
@@ -2023,9 +2225,32 @@ int runGame(const Options& requested) {
     const bool takesText = (interview && interview->takesText()) ||
                            (flow.playing() != nullptr && flow.playing()->takesText()) ||
                            (flow.playing() == nullptr && versus.takesText()) || coop.takesText() ||
-                           online.takesText();
-    // With the buttons on the screen the naming box is played with them: the soft keyboard stays away.
-    if (auto switched = window->setTextInput(takesText && !touchDrawer); !switched) {
+                           online.takesText() || (flow.playing() == nullptr && title.takesText());
+    // A naming box open brings up the device's own keyboard (the desktop's typing, Android's IME through SDL). With a
+    // real gamepad (the touch controls are hidden then, as on the AYN Thor) the box keeps its own letters' grid and the
+    // device's keyboard stays closed; ui.gamepad_family() tells the box's layout the same.
+    const bool gamepadPlay = touchDrawer && !touchDrawer->visible();
+    textInputWanted = takesText && !gamepadPlay;
+    if (reopenKeyboard && textInputWanted) {
+      // Stopped and started, the system shows its keyboard again though the game thinks it open.
+      static_cast<void>(window->setTextInput(false));
+    }
+    reopenKeyboard = false;
+    // The system's keyboard keeps the field in use clear of it (Android pans the window): the field's place is told to
+    // the window, and a changed one starts the input again so the keyboard goes to it.
+    if (textInputWanted) {
+      const std::optional<ui::Ui::Area> field = (*ui)->editingField();
+      if (field != textInputField) {
+        textInputField = field;
+        if (field) {
+          window->setTextInputArea(field->x, field->y, field->width, field->height);
+          static_cast<void>(window->setTextInput(false));
+        }
+      }
+    } else {
+      textInputField.reset();
+    }
+    if (auto switched = window->setTextInput(takesText && !gamepadPlay); !switched) {
       core::logDebug("game: {}", switched.error().message);
     }
     if (interview && interview->takesText()) {
@@ -2038,6 +2263,8 @@ int runGame(const Options& requested) {
       coop.type(typed, typedEnter);
     } else if (online.takesText()) {
       online.type(typed, typedEnter, platform->nowSeconds());
+    } else if (flow.playing() == nullptr && title.takesText()) {
+      title.type(typed, typedEnter);
     }
 
     const double now = platform->nowSeconds();
@@ -2110,17 +2337,24 @@ int runGame(const Options& requested) {
         }
       }
       // The developer tools (dev_tools.hpp): while the option is off their keys do nothing, and
-      // turning it off closes the console and the developer menu. --tuning asks for the console.
+      // turning it off closes the console. --tuning asks for the console.
       const bool devTools = userSettings.devTools.value_or(DevToolsDefault) || options.tuning;
       if (!devTools && (*debugUi)->visible()) {
         (*debugUi)->toggle();
       }
-      if (PlaySession* play = flow.playing();
-          play != nullptr && play->devMenuOpen() && ((!devTools && !devMenuFromPanel) || input.wasPressed("dev_menu"))) {
-        devMenuFromPanel = false;
-        play->toggleDevMenu();
-      } else if (play != nullptr && devTools && input.wasPressed("dev_menu")) {
-        play->toggleDevMenu();
+      // The hidden developer menu: only Ctrl+Shift+F9 opens it, over a game or the
+      // title.
+      PlaySession* const devMenuPlay = flow.playing();
+      const bool devMenuAsked = devMenuChord.asked(
+          input, devMenuPlay != nullptr ? devMenuPlay->devMenuOpen() : titleDevMenu.isOpen());
+      if (devMenuPlay != nullptr) {
+        if (devMenuAsked) {
+          devMenuPlay->toggleDevMenu();
+        }
+      } else if (devMenuAsked && titleDevMenu.isOpen()) {
+        titleDevMenu.close();
+      } else if (devMenuAsked && !(*ui)->hasModal()) {
+        titleDevMenu.open(DevMenuLists{.items = {}, .species = {}, .maps = {}, .game = false});
       }
       if (devTools && input.wasPressed("debug_console")) {
         (*debugUi)->toggle();
@@ -2154,6 +2388,12 @@ int runGame(const Options& requested) {
       if (!(*ui)->isVisible(MenuDocument)) {
         optionsDirect = false;
       }
+      // Co-op: menus and pause hold only this player's input; the world goes on (shared_pause.hpp).
+      const bool coopShared =
+          flow.playing() != nullptr && flow.playing()->coopGame() && coop.connected();
+      if (PlaySession* shared = flow.playing()) {
+        shared->shareWorld(coopShared);
+      }
       // Start's pause freezes everything but the box, menus and battle included (handlePause).
       if (const PauseStep pause =
               pauseBox.tick(input.wasPressed("pause") || (settingsAsked && pauseBox.paused()),
@@ -2165,10 +2405,13 @@ int runGame(const Options& requested) {
         } else if (pause.closed) {
           (*ui)->hide(PauseBoxDocument);
         }
-        if (pause.paused) {
+        if (pause.paused && localScreensHoldWorld({.pauseBox = true}, coopShared)) {
           input.endTick();
           ++ticksRun;
           continue;
+        }
+        if (pause.paused) {
+          input.endTick();
         }
       }
       if (flow.playing() != nullptr && input.wasPressed("menu")) {
@@ -2251,6 +2494,7 @@ int runGame(const Options& requested) {
             const bool otherVariant = coop.startedInOtherVariant();
             const game::modes::GameMode* ownMode = modeCatalog.find(coop.ownVariant());
             const game::modes::GameMode* hostMode = modeCatalog.find(coop.hostVariant());
+            flow.playing()->followOwnVariant(ownMode);
             const bool goesHome =
                 !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
                                   game::modes::takesProgressFrom(*ownMode, *hostMode));
@@ -2331,12 +2575,16 @@ int runGame(const Options& requested) {
           coopBattles.guestLeft(peer->id);
           // A trade with that player closes; a swap the host applied for it is undone.
           coopTrades.playerLeft(peer->id);
+          coopDuels.playerLeft(play, peer->id);
           coopTraining.playerLeft(peer->id);
+          coopEvents.playerLeft(peer->id);
           coopHud.notice(CoopDisconnectedText, peer->label);
           break;
         case CoopLinkLoss::HostLeft:
           coopBattles.hostLeft(play);
+          coopLeadBattles.reset();
           coopTrades.hostLeft();
+          coopDuels.hostLeft();
           coopHostLeft = true;
           break;
         case CoopLinkLoss::Quiet:
@@ -2348,11 +2596,21 @@ int runGame(const Options& requested) {
       if (coopDropped && coopPeers.empty()) {
         if (play != nullptr) {
           play->scene().field().holdExits(false);
+          play->setCoopMapGate({});
+          play->gameSession().setRoamsFree(false);
+        }
+        coopWhereabouts.reset();
+        if (coopHostWorld) {
+          coopSeatsKept = coopHostWorld->seats();
         }
         coopHostWorld.reset();
         coopGuestWorld.reset();
         coopSync.reset();
         coopTraining.reset();
+        coopEvents.reset();
+        if (play != nullptr) {
+          play->leaveNpcsBe({});
+        }
         coop.takeLinkBack();
         core::logInfo("coop: the link or the game ended, the gameplay bridges were dropped");
         // A co-op game that ended (back to the title) ends its room: the others hear it leave
@@ -2364,7 +2622,9 @@ int runGame(const Options& requested) {
       }
       if (play == nullptr) {
         coopBattles.reset();
+        coopLeadBattles.reset();
         coopTrades.reset();
+        coopDuels.reset();
         coopLeftBodies.clear();
       } else if (!coopLeftBodies.empty() && !play->battleScreen().active()) {
         for (const game::field::PlayerId id : coopLeftBodies) {
@@ -2378,7 +2638,11 @@ int runGame(const Options& requested) {
       if (play != nullptr && play->coopGame() && coop.connected() && coop.isHost()) {
         if (!coopHostWorld) {
           coopHostWorld.emplace(online.profile().name(), std::string{});
+          coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Free));
+          coopHostWorld->restoreSeats(std::exchange(coopSeatsKept, {}));
+          play->gameSession().setRoamsFree(coopHostWorld->roam() == game::coop::CoopRoam::Free);
         }
+        coopHostWorld->setGroupMaps([play](std::string_view to) { return play->coopGroupMap(to); });
         // A guest that picked its save while the game is under way gets the host's world as it is
         // now (#356): its game starts there, and it gets its bridge below as the others did.
         for (const game::coop::PlayerId id : coop.guestsWaitingForWorld()) {
@@ -2441,6 +2705,11 @@ int runGame(const Options& requested) {
           coopPeers.push_back(std::move(peer));
         }
         std::ranges::sort(coopPeers, {}, &CoopPeer::id);
+        std::vector<game::coop::PlayerId> coopSeats = coop.connection().held();
+        for (const CoopConnection::Guest& guest : coopGuestsIn) {
+          coopSeats.push_back(guest.id);
+        }
+        coopHostWorld->keepSeats(coopSeats);
       } else if (play != nullptr && play->coopGame() && coop.connected() && coopPeers.empty() &&
                  coop.link() != nullptr) {
         auto controller = std::make_unique<NetworkFieldController>();
@@ -2455,8 +2724,16 @@ int runGame(const Options& requested) {
                       .label = coopPeerLabel(false, coop.remoteName()),
                       .attachFailed = nullptr};
         coopGuestWorld.emplace(coop.link()->localPlayer());
-        // The group goes where the host goes: the guest takes no exit of its own.
-        play->scene().field().holdExits(true);
+        // Together the group goes where the host goes: the guest takes no exit of its own. In free
+        // roam it goes where it likes, but a group map only while the host is there (#450).
+        const bool freeRoam = coop.coopRoam() == game::coop::CoopRoam::Free;
+        play->scene().field().holdExits(!freeRoam);
+        if (freeRoam) {
+          play->setCoopMapGate([&coopGuestWorld, play](std::string_view to) {
+            const auto& roster = coopGuestWorld->roster();
+            return coopMapOpenToGuest(play->coopGroupMap(to), roster ? &*roster : nullptr, to);
+          });
+        }
         core::logInfo("coop: joined the host's session as player {}", coop.link()->localPlayer());
         coop.handLinkToPlay();
         coopPeers.push_back(std::move(peer));
@@ -2467,11 +2744,27 @@ int runGame(const Options& requested) {
       // the others must still hear from the host in between.
       if (play != nullptr && coop.isHost()) {
         for (CoopPeer& peer : coopPeers) {
+          if (const game::coop::PlayerRecord* record =
+                  coopHostWorld ? coopHostWorld->authority().find(peer.id) : nullptr;
+              record != nullptr && !record->partnerSpecies.empty() &&
+              record->partnerSpecies != peer.partner) {
+            peer.partner = record->partnerSpecies;
+            peer.attachFailed = nullptr;
+          }
           if (peer.attachFailed == play) {
             continue;
           }
           const game::field::Field& field = play->scene().field();
-          const bool partnerMissing = !peer.partner.empty() && !field.partner(peer.id);
+          // In free roam the host's field holds only the guests on its map (#450).
+          if (coopHostWorld && !coopHostWorld->bodyWanted(peer.id, field.mapId())) {
+            if (field.player(peer.id) && !play->battleScreen().active()) {
+              play->scene().removeCoopPlayer(peer.id);
+            }
+            continue;
+          }
+          const bool partnerMissing =
+              !peer.partner.empty() && (!field.partner(peer.id) ||
+                                        play->scene().coopPartnerSpecies(peer.id) != peer.partner);
           if (!field.player(peer.id) || partnerMissing) {
             if (auto added = play->scene().addCoopGuest(peer.id, peer.partner); !added) {
               core::logError("coop: could not add player {} to the field: {}", peer.id,
@@ -2525,7 +2818,7 @@ int runGame(const Options& requested) {
       if (!pointerWalks) {
         mouse.release();
       }
-      if (play != nullptr && (!(*ui)->capturesInput() || panelWalks)) {
+      if (play != nullptr && (!(*ui)->capturesInput() || panelWalks) && !pauseBox.paused()) {
         move = input.vector("move_left", "move_right", "move_up", "move_down");
         // Up gives a negative y; the field's y points away from the camera.
         walk = walkOrderOf(
@@ -2564,6 +2857,7 @@ int runGame(const Options& requested) {
         play->pressBattle(input);
         coopBattles.press(input);
         coopTrades.press(input, *play);
+        coopDuels.press(input, *play);
         play->pressItemKeeper(input);
         play->pressPartnerMenu(input);
         play->pressDestinationChoice(input);
@@ -2584,18 +2878,41 @@ int runGame(const Options& requested) {
           }
         }
         if (coopGuestWorld && coopLinked) {
-          applyCoopMove(play->scene(), *coopGuestWorld);
+          applyCoopMove(play->scene(), *coopGuestWorld, play->ownDeathHoldsMap());
+          if (coopGuestWorld->takeZoneChange()) {
+            coopHud.notice(CoopHostChangedZoneText, coopLabelOf(game::coop::HostPlayerId));
+          }
         }
         play->tick(commands, guestIntents);
         if (coopLinked) {
           std::vector<CoopOutgoing> outgoing;
           if (coopHostWorld) {
+            coopHostWorld->setPartner(game::coop::HostPlayerId,
+                                      std::string{play->partnerSpecies()});
+            std::vector<game::coop::PlayerId> fighters = coopBattles.fighting();
+            if (play->battleScreen().active()) {
+              fighters.push_back(game::coop::HostPlayerId);
+            }
+            coopHostWorld->setBattle(std::move(fighters));
             outgoing = coopHostWorld->tick(play->scene().field(), play->scene().mapSerial(),
                                            play->scene().mapArrival().exit, coopNow);
+            const auto away = coopHostWorld->away(play->scene().field().mapId());
+            for (const game::field::PlayerId id : play->scene().coopPlayers()) {
+              play->scene().showCoopGuest(id, !std::ranges::contains(away, id));
+            }
           } else if (coopGuestWorld) {
-            if (auto state = coopGuestWorld->report(play->scene().field(),
-                                                    play->scene().movingCoopSelf(), ticksRun)) {
+            coopGuestWorld->setFighting(play->battleScreen().active());
+            if (auto state = coopGuestWorld->report(
+                    play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
+                    play->ownDeathHoldsMap() || !play->scene().stage().showsOtherPlayers(),
+                    sceneClipsOf(*play, play->heldForCoopBattle()))) {
               outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*state)});
+            }
+            if (auto form = coopGuestWorld->partnerForm(play->partnerSpecies(), ticksRun)) {
+              outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*form)});
+            }
+            if (auto npcs = coopGuestWorld->leadNpcs(play->scene().field(), ticksRun)) {
+              outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*npcs)});
             }
           }
           // The world's interactions (#357): what this game changed of the shared world, and the
@@ -2629,7 +2946,8 @@ int runGame(const Options& requested) {
             watched.push_back({.id = peer.id, .bridge = peer.bridge.get()});
           }
           for (const std::string& line :
-               coopSync.hostTick(play->scene().field(), coopWorldTick, watched, coopNow)) {
+               coopSync.hostTick(play->scene().field(), coopWorldTick, watched, coopNow,
+                                 coopHostWorld ? &coopHostWorld->authority() : nullptr)) {
             core::logInfo("coop sync: {}", line);
           }
         } else if (coopLinked && coopGuestWorld) {
@@ -2637,26 +2955,94 @@ int runGame(const Options& requested) {
           coopSync.guestTick(play->scene().field(), presented ? &*presented : nullptr,
                              coopGuestWorld->self(), *coopBridge(), ticksRun);
         }
-        // One clock for the world, the host's, and who of the players trains (#365).
+        // One clock for the world, the host's, with its weather (#455), and who of the players
+        // trains (#365).
         if (coopLinked && coop.isHost()) {
           std::vector<CoopTrainingPeer> trainees;
           for (CoopPeer& peer : coopPeers) {
             trainees.push_back({.id = peer.id, .bridge = peer.bridge.get()});
           }
-          coopTraining.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds);
+          coopTraining.shareWeather(play->scene().weatherRoll());
+          coopTraining.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds,
+                                play->asleep());
         } else if (coopLinked && coopGuestWorld) {
           coopTraining.guestTick(play->gameSession(), play->trainingCourse(),
-                                 coopGuestWorld->self(), *coopBridge());
+                                 coopGuestWorld->self(), *coopBridge(), TickSeconds,
+                                 play->asleep());
+          play->scene().followWeather(coopTraining.hostWeather());
+        }
+        play->setGymGate(coopLinked && (coop.isHost() || coopGuestWorld) ? &coopTraining : nullptr);
+        // An event starts once in the shared world: the NPCs in the others' events are left be.
+        if (coopLinked && (coop.isHost() || coopGuestWorld)) {
+          const std::string_view eventMap = play->scene().field().mapId();
+          const std::optional<CoopEvent> ownEvent =
+              play->eventNpc().and_then([&](std::int32_t npc) -> std::optional<CoopEvent> {
+                if (!std::in_range<std::uint16_t>(npc)) {
+                  return std::nullopt;
+                }
+                return CoopEvent{.mapId = std::string{eventMap},
+                                 .npc = static_cast<std::uint16_t>(npc)};
+              });
+          game::coop::PlayerId self = game::coop::HostPlayerId;
+          if (coop.isHost()) {
+            std::vector<CoopEventPeer> others;
+            for (CoopPeer& peer : coopPeers) {
+              others.push_back({.id = peer.id, .bridge = peer.bridge.get()});
+            }
+            coopEvents.hostTick(ownEvent, others);
+          } else {
+            self = coopGuestWorld->self();
+            coopEvents.guestTick(ownEvent, self, *coopBridge());
+          }
+          play->leaveNpcsBe(coopEvents.heldByOthers(self, eventMap));
+        }
+        if (coopLinked && play->sleepWaitsForWorld() != coopSleepWaitShown) {
+          coopSleepWaitShown = !coopSleepWaitShown;
+          if (coopSleepWaitShown) {
+            coopHud.notice(CoopSleepWaitText, {}, CoopSleepWaitSeconds);
+          }
         }
         if (coopLinked && coopTraining.takeClockNotice()) {
           coopHud.notice(CoopTrainingClockText);
         }
+        if (const auto notice = coopTraining.takeNotice(); coopLinked && notice) {
+          coopHud.notice(notice->text, notice->label);
+        }
         // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
         const std::string& coopMap = play->scene().field().mapId();
-        const std::vector<game::coop::PlayerId> coopHere =
+        std::vector<game::coop::PlayerId> coopHere =
             !coopLinked     ? std::vector<game::coop::PlayerId>{}
-            : coopHostWorld ? coopHostWorld->authority().playersOn(coopMap)
+            : coopHostWorld ? coopHostWorld->playersOn(coopMap)
                             : coopBridge()->playersOn(coopMap);
+        // A map a guest leads, shared with another guest: its battles run on the lead's game.
+        CoopLeadBattles::Part leadPart = CoopLeadBattles::Part::None;
+        if (coopLinked && coopGuestWorld) {
+          const bool changing = play->scene().field().mapChangePending();
+          leadPart = coopLeadBattles.update(
+              {.self = coopGuestWorld->self(),
+               .roamsFree = coop.coopRoam() == game::coop::CoopRoam::Free,
+               .map = changing ? std::string_view{} : std::string_view{coopMap},
+               .lead = coopGuestWorld->leadOf(coopMap),
+               .hostHere = coopGuestWorld->hostOn(coopMap),
+               .shared = coopGuestWorld->sharesMap(coopMap),
+               .guests = coopGuestWorld->otherGuests(),
+               .busy = play->battleScreen().active() || coopBattles.runsBattle() ||
+                       coopBattles.followsBattle(),
+               .waiting = coopBattles.followsBattle()},
+              coopGuestWorld->takeLeadBattles(), coopNow,
+              [&](const game::coop::Message& message) { return coopBridge()->send(message); });
+          if (coopLeadBattles.takeRunnerLost()) {
+            coopBattles.hostLeft(play);
+          }
+          for (const game::coop::PlayerId gone : coopLeadBattles.takeGone()) {
+            coopBattles.guestLeft(gone);
+          }
+          if (leadPart != CoopLeadBattles::Part::None) {
+            coopHere = coopGuestWorld->playersOn(coopMap);
+            while (coopBridge()->receiveBattle()) {
+            }
+          }
+        }
         if (const auto fell = std::exchange(coopFell, std::nullopt)) {
           if (!coopLinked || !coop.isHost()) {
             core::logWarning("coop fell: only the host of a co-op game runs its battles");
@@ -2666,12 +3052,34 @@ int runGame(const Options& requested) {
             core::logInfo("coop fell: player {}'s partner falls", *fell);
           }
         }
-        coopBattles.tick(*play, coopLinked ? coopBattlePeers() : std::vector<CoopBattles::Peer>{},
-                         !coopLinked     ? CoopBattles::Role::None
-                         : coop.isHost() ? CoopBattles::Role::Host
-                                         : CoopBattles::Role::Guest,
+        coopBattles.setEngagements(coopHostWorld &&
+                                           coopHostWorld->roam() == game::coop::CoopRoam::Free
+                                       ? &coopHostWorld->engagements()
+                                       : nullptr);
+        const bool roamShared = coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free &&
+                                coopGuestWorld->sharesMap(play->scene().field().mapId());
+        coopBattles.setRoamShared(roamShared);
+        play->battleScreen().setNpcsMirrored(roamShared &&
+                                             !coopGuestWorld->leads(play->scene().field().mapId()));
+        coopBattles.setSessionLevel(coopGuestWorld && coop.coopDifficulty()
+                                        ? std::optional{coopLevelOf(*coop.coopDifficulty())}
+                                        : std::nullopt);
+        coopBattles.tick(*play,
+                         leadPart != CoopLeadBattles::Part::None ? coopLeadBattles.peers()
+                         : coopLinked                            ? coopBattlePeers()
+                                                                 : std::vector<CoopBattles::Peer>{},
+                         !coopLinked ? CoopBattles::Role::None
+                         : coop.isHost() || leadPart == CoopLeadBattles::Part::Lead
+                             ? CoopBattles::Role::Host
+                             : CoopBattles::Role::Guest,
                          coopGuestWorld ? coopGuestWorld->self() : game::coop::HostPlayerId,
                          coopHere, coopLabelOf);
+        if (auto notice = coopBattles.takeNotice()) {
+          coopHud.notice(*notice);
+        }
+        if (auto fought = coopBattles.takeEnemiesRunHere(); fought && coopGuestWorld) {
+          coopGuestWorld->noteFought(*fought);
+        }
         // The trades: on the host, where every player of the session stands; a battle on the
         // host's map keeps everyone there busy (they fight or watch it).
         std::vector<game::coop::TradePlace> tradeWorld;
@@ -2707,11 +3115,36 @@ int runGame(const Options& requested) {
         if (auto notice = coopTrades.takeNotice()) {
           coopHud.notice(notice->key, coopLabelOf(notice->player));
         }
+        // The duels: on the host, what keeps each player of the session from one. A guest's own
+        // game judges its sleep and rebirth; the host sees its battles and gym courses.
+        std::vector<game::coop::DuelPlace> duelWorld;
+        for (const game::coop::TradePlace& place : tradeWorld) {
+          duelWorld.push_back({.player = place.player,
+                               .map = place.map,
+                               .block = place.player == game::coop::HostPlayerId
+                                            ? CoopDuels::localBlock(*play)
+                                        : place.busy && coopTraining.training(place.player)
+                                            ? game::coop::DuelBlock::Busy
+                                        : place.busy ? game::coop::DuelBlock::Battling
+                                                     : game::coop::DuelBlock::None});
+        }
+        coopDuels.tick(*play, tradeLinks,
+                       !coopLinked     ? CoopDuels::Role::None
+                       : coop.isHost() ? CoopDuels::Role::Host
+                                       : CoopDuels::Role::Guest,
+                       coopGuestWorld ? coopGuestWorld->self() : game::coop::HostPlayerId,
+                       duelWorld, coopLabelOf);
+        if (auto notice = coopDuels.takeNotice()) {
+          coopHud.notice(notice->key, coopLabelOf(notice->player));
+        }
         if (coopLinked && coop.isHost() && ticksRun % 3 == 0) {
           // One capture of the world for every guest, each told the newest of its own commands
           // the host took.
-          auto snapshot = makeCoopSnapshot(play->scene().field(), play->scene().field().mapId(),
-                                           ++coopWorldTick, 0);
+          const std::string& mapId = play->scene().field().mapId();
+          auto snapshot = makeCoopSnapshot(play->scene().field(), mapId, ++coopWorldTick, 0,
+                                           coopHostWorld ? coopHostWorld->away(mapId)
+                                                         : std::vector<game::coop::PlayerId>{},
+                                           sceneClipsOf(*play, play->battleScreen().active()));
           if (snapshot) {
             for (CoopPeer& peer : coopPeers) {
               snapshot->acknowledgedCommand = peer.controller->latestSequence().value_or(0);
@@ -2724,6 +3157,18 @@ int runGame(const Options& requested) {
             core::logWarning("coop: could not capture world snapshot: {}",
                              snapshot.error().message);
           }
+          if (coopHostWorld) {
+            for (const CoopOutgoing& relay : coopHostWorld->mapPlayers(coopNow)) {
+              const auto peer = std::ranges::find(coopPeers, relay.to, &CoopPeer::id);
+              if (peer == coopPeers.end()) {
+                continue;
+              }
+              if (auto sent = peer->bridge->send(relay.message); !sent) {
+                core::logWarning("coop: could not send map players to player {}: {}", relay.to,
+                                 sent.error().message);
+              }
+            }
+          }
         }
         if (trace) {
           trace->write(play->traceFrame(ticksRun, input));
@@ -2733,6 +3178,7 @@ int runGame(const Options& requested) {
       ++ticksRun;
     }
     phases.mark(FramePhases::Ticks, platform->nowSeconds());
+    step.logicTook(phases.seconds(FramePhases::Ticks), ticks / ticksPerTick);
     if (control) {
       control->afterFrame(ticksRun);
       for (const ControlReply& reply : control->takeReplies()) {
@@ -2741,7 +3187,6 @@ int runGame(const Options& requested) {
     }
 
     for (const ui::UiCommand& command : (*ui)->takeCommands()) {
-      // The DS panel's debug entry opens the developer menu, as its key does (only with the developer tools on).
       // The settings' Select entry (Android's DS panel): the same press as Select on a gamepad (the options page).
       if (command.name == "ds_select") {
         (*ui)->hide("ds_settings");
@@ -2751,11 +3196,11 @@ int runGame(const Options& requested) {
             .id = TouchControls::PadId, .button = platform::GamepadButton::Back, .down = false});
         continue;
       }
+      // The DS panel's debug entry opens the developer menu, as its chord does (Ctrl+Shift+F9; a phone has no keyboard).
       if (command.name == "open_dev_menu") {
-        // Pressed on purpose from the settings, so it does not wait for the developer tools option.
+        // Pressed on purpose from the settings: the same toggle the chord makes.
         if (PlaySession* play = flow.playing(); play != nullptr && !play->devMenuOpen()) {
           (*ui)->hide("ds_settings");
-          devMenuFromPanel = true;
           play->toggleDevMenu();
         }
         continue;
@@ -2787,6 +3232,13 @@ int runGame(const Options& requested) {
           }
           (*ui)->setSetting(CoopOpenToJoinSetting, *open);
         }
+        if (const std::optional<game::coop::CoopRoam> roam = coop.takeRoamChange()) {
+          userSettings.coopRoam = std::string{coopRoamName(*roam)};
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+          (*ui)->setSetting(CoopRoamSetting, *userSettings.coopRoam);
+        }
         if (online.takeProfileChanged()) {
           online.profile().store(userSettings);
           if (settingsFile) {
@@ -2799,10 +3251,11 @@ int runGame(const Options& requested) {
       }
       // The title menu's cooperative room actions belong to CoopScreen. Dispatch them before
       // generic UI add-ons and option handlers so they cannot be consumed or reported as unknown.
-      if ((command.name == CoopOpenCommand || command.name == "coop_host" ||
-           command.name == "coop_join" || command.name == "coop_connect" ||
-           command.name == "coop_close" || command.name == "coop_ready" ||
-           command.name == "coop_start") &&
+      // coop_open_to_join is the pause menu's option too: its handler below saves it.
+      if ((command.name == CoopOpenCommand || command.name == CoopHostCommand ||
+           command.name == CoopJoinCommand || command.name == CoopConnectCommand ||
+           command.name == CoopCloseCommand || command.name == CoopReadyCommand ||
+           command.name == CoopStartCommand) &&
           coop.handle(command)) {
         if (coop.takeGuestProfileRequest() || coop.takeStartRequested()) {
           static_cast<void>(title.handle(ui::UiCommand{.name = "continue", .value = {}}));
@@ -2822,10 +3275,11 @@ int runGame(const Options& requested) {
         continue;
       }
       if (command.name == DevMenuRunCommand) {
-        // The developer menu's console line, only while the developer tools are on and only the
+        // The developer menu's console line, only while that menu is open over a game and only the
         // commands the menu offers.
         const std::string* line = std::get_if<std::string>(&command.value);
-        if (line == nullptr || !userSettings.devTools.value_or(DevToolsDefault) ||
+        const PlaySession* play = flow.playing();
+        if (line == nullptr || play == nullptr || !play->devMenuOpen() ||
             !devMenuLineAllowed(*line)) {
           core::logWarning("game: developer menu: refused {}",
                            line != nullptr ? *line : std::string{"?"});
@@ -2844,6 +3298,9 @@ int runGame(const Options& requested) {
         continue;
       }
       if (flow.playing() != nullptr && coopTrades.handle(command)) {
+        continue;
+      }
+      if (flow.playing() != nullptr && coopDuels.handle(command)) {
         continue;
       }
       if (flow.playing() != nullptr && flow.playing()->handle(command)) {
@@ -2899,10 +3356,11 @@ int runGame(const Options& requested) {
         continue;
       }
       if (command.name == DifficultySetting) {
-        // The difficulty (rule_options.hpp), from the title's options or the game's: normal or
-        // easy; anything else changes nothing.
+        // The difficulty (rule_options.hpp), from the title's options or the game's: normal, easy
+        // or hard; anything else changes nothing.
         if (const std::string* level = std::get_if<std::string>(&command.value);
-            level != nullptr && (*level == DifficultyNormal || *level == DifficultyEasy)) {
+            level != nullptr &&
+            (*level == DifficultyNormal || *level == DifficultyEasy || *level == DifficultyHard)) {
           userSettings.difficulty = *level;
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
@@ -2921,6 +3379,13 @@ int runGame(const Options& requested) {
         }
         continue;
       }
+      if (command.name == BattleSystemSetting) {
+        const std::string* name = std::get_if<std::string>(&command.value);
+        if (PlaySession* play = flow.playing(); play != nullptr && name != nullptr) {
+          play->changeBattleSystem(*name);
+        }
+        continue;
+      }
       if (command.name == CoopOpenToJoinSetting) {
         if (const bool* open = std::get_if<bool>(&command.value)) {
           userSettings.coopOpenToJoin = *open;
@@ -2930,6 +3395,20 @@ int runGame(const Options& requested) {
           }
         }
         (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
+        continue;
+      }
+      if (command.name == CoopRoamSetting) {
+        if (const std::string* name = std::get_if<std::string>(&command.value);
+            name != nullptr && (*name == CoopRoamTogether || *name == CoopRoamFree)) {
+          userSettings.coopRoam = *name;
+          coop.setCoopRoam(coopRoamOf(*name));
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+        }
+        (*ui)->setSetting(
+            CoopRoamSetting,
+            std::string{coopRoamName(coopRoamOf(userSettings.coopRoam.value_or(std::string{})))});
         continue;
       }
       if (command.name == CoopDifficultySetting) {
@@ -2951,6 +3430,37 @@ int runGame(const Options& requested) {
                           std::string{coopLevelName(coopLevelOf(userSettings.coopDifficulty))});
         continue;
       }
+      if (command.name == RoamingRareChanceSetting) {
+        if (const std::string* chance = std::get_if<std::string>(&command.value);
+            chance != nullptr && roamingRareStep(*chance) == *chance) {
+          userSettings.roamingRareChance = *chance;
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+          if (PlaySession* play = flow.playing()) {
+            play->applyPlayOptions();
+          }
+        }
+        (*ui)->setSetting(RoamingRareChanceSetting,
+                          std::string{roamingRareStep(userSettings.roamingRareChance)});
+        continue;
+      }
+      if (command.name == BattleStartStanceSetting) {
+        if (const std::string* stance = std::get_if<std::string>(&command.value);
+            stance != nullptr && screens::stanceName(startStanceOf(*stance)) == *stance) {
+          userSettings.battleStartStance = *stance;
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+          if (PlaySession* play = flow.playing()) {
+            play->applyPlayOptions();
+          }
+        }
+        (*ui)->setSetting(
+            BattleStartStanceSetting,
+            std::string{screens::stanceName(startStanceOf(userSettings.battleStartStance))});
+        continue;
+      }
       if (command.name == WalkControlSetting) {
         PlaySession* play = flow.playing();
         walkControl.change(command.value, play != nullptr ? &play->scene().field() : nullptr);
@@ -2962,6 +3472,7 @@ int runGame(const Options& requested) {
         // The weather (an engine improvement): shown or hidden at once, on the title screen too.
         if (const bool* shown = std::get_if<bool>(&command.value)) {
           userSettings.weather = *shown;
+          graphics.release(GraphicsKnob::Weather);
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
           }
@@ -2969,7 +3480,8 @@ int runGame(const Options& requested) {
             play->scene().setWeatherEnabled(*shown);
           }
         }
-        (*ui)->setSetting(WeatherSetting, userSettings.weather.value_or(true));
+        (*ui)->setSetting(WeatherSetting,
+                          userSettings.weather.value_or(userSettings.weatherDefault));
         continue;
       }
       if (command.name == SeasonsSetting) {
@@ -2986,6 +3498,9 @@ int runGame(const Options& requested) {
         (*ui)->setSetting(SeasonsSetting, userSettings.seasons.value_or(true));
         continue;
       }
+      if (flow.playing() == nullptr && titleDevMenu.handle(command)) {
+        continue;
+      }
       // With no game the options page's rows that only a game applies are kept for the next one.
       if (flow.playing() == nullptr &&
           changeGameToggle(command, **ui, userSettings, settingsFile)) {
@@ -2994,6 +3509,7 @@ int runGame(const Options& requested) {
       if (flow.playing() == nullptr && command.name == VersusCommand) {
         // The arena draws with the smooth motion setting, as a game does (PlaySession).
         versus.setSmoothMotion(userSettings.smoothMotion.value_or(true));
+        versus.setBoostedMoves(userSettings.boostedTechniques.value_or(true));
         if (versus.open()) {
           title.hide();
         }
@@ -3042,7 +3558,6 @@ int runGame(const Options& requested) {
           if (start->load) {
             // Give the shared save indicator time to render and animate before the synchronous
             // save read starts blocking this loop.
-            loadingIndicator = true;
             loadAfterIndicator = *start;
             loadAfterIndicator->coopHost = hostsCoop;
             loadingIndicatorSeconds = 0.0;
@@ -3128,9 +3643,35 @@ int runGame(const Options& requested) {
     if (PlaySession* play = flow.playing()) {
       if (!coopPeers.empty() && coop.connected() && coopGuestWorld) {
         const net::Millis drawnAt{static_cast<std::int64_t>(platform->nowSeconds() * 1000.0)};
-        const auto presented = coopBridge()->presentedWorld(drawnAt);
-        presentCoopPlayers(play->scene(), presented ? &*presented : nullptr, *coopGuestWorld,
-                           coop.remotePartnerSpecies());
+        auto presented = coopBridge()->presentedWorld(drawnAt);
+        // A duel this guest does not watch takes both partners into the host's battle.
+        if (const auto hidden = coopBattles.hiddenPartners(); presented && !hidden.empty()) {
+          std::erase_if(presented->entities, [&](const PresentedCoopEntity& entity) {
+            return entity.role == game::coop::EntityRole::Partner &&
+                   std::ranges::contains(hidden, entity.owner);
+          });
+        }
+        // Free roam: on a map the host is not on, the others there as the host relays them.
+        std::optional<PresentedCoopWorld> mapPlayers;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && coopBridge()->mapPlayersMap() == here) {
+          mapPlayers = coopBridge()->presentedMapPlayers(drawnAt);
+        }
+        const PresentedCoopWorld* shown = mapPlayers  ? &*mapPlayers
+                                          : presented ? &*presented
+                                                      : nullptr;
+        presentCoopPlayers(play->scene(), shown, *coopGuestWorld, coop.remotePartnerSpecies(),
+                           coopBattles.fighting());
+        // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
+        // lead itself: they are its own).
+        std::optional<PresentedCoopWorld> leadNpcs;
+        if (const std::string& here = play->scene().field().mapId();
+            (!presented || presented->mapId != here) && !coopGuestWorld->leads(here)) {
+          leadNpcs = coopBridge()->presentedLeadNpcs(drawnAt);
+        }
+        play->mirrorCoopNpcs(leadNpcs ? &*leadNpcs : presented ? &*presented : nullptr, drawnAt);
+      } else {
+        play->mirrorCoopNpcs(nullptr, {});
       }
       play->update(sessionCommands, autotest.get(), frameStats, gameSeconds, drawAlpha);
       // A tag over each other player: the host's guests; on a guest the host and the other
@@ -3153,14 +3694,83 @@ int runGame(const Options& requested) {
       std::vector<CoopTagView> coopTags;
       for (const auto& [id, label] : coopOthers) {
         const std::optional<glm::vec2> head = play->scene().coopHeadInWindow(id);
-        coopTags.push_back(coopTagViewOf(
-            label,
-            head ? std::optional{screens::WindowFraction{.x = head->x, .y = head->y}}
-                 : std::nullopt,
-            play->fieldRunning(), coopTrades.askNearest(*play, id) && !coopTraining.training(id),
-            coopTraining.training(id)));
+        coopTags.push_back(
+            coopTagViewOf(label,
+                          head ? std::optional{screens::WindowFraction{.x = head->x, .y = head->y}}
+                               : std::nullopt,
+                          play->fieldRunning() && !play->localMenusOpen(),
+                          coopTrades.askNearest(*play, id) && !coopTraining.training(id),
+                          coopTraining.training(id)));
       }
       coopHud.showTags(coopTags);
+      std::vector<CoopAwayView> coopAway;
+      std::vector<WorldMapPlayer> coopOnMap;
+      const bool coopFreeRoam =
+          coopHostWorld ? coopHostWorld->roam() == game::coop::CoopRoam::Free
+                        : coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free;
+      std::optional<game::coop::Roster> coopRoster;
+      // A guest goes into a group map only with the host there; the host goes anywhere.
+      std::function<bool(std::string_view)> coopGroupMapOf;
+      if (coopFreeRoam && !coopPeers.empty() && coop.connected()) {
+        std::vector<CoopWhere> others;
+        if (coopHostWorld) {
+          coopRoster = coopHostWorld->authority().roster();
+          others = coopWhereOf(*coopRoster, game::coop::HostPlayerId);
+        } else if (coopGuestWorld->roster()) {
+          coopRoster = *coopGuestWorld->roster();
+          others = coopWhereOf(*coopRoster, coopGuestWorld->self());
+          coopGroupMapOf = [play](std::string_view to) { return play->coopGroupMap(to); };
+        }
+        const std::string& selfMap = play->scene().field().mapId();
+        const bool selfFree = !play->battleScreen().active() &&
+                              !play->scene().field().mapChangePending() &&
+                              !play->scene().movingCoopSelf() && !play->ownDeathHoldsMap();
+        for (const CoopZoneNotice& notice :
+             coopWhereabouts.update(others, selfMap, platform->nowSeconds())) {
+          coopHud.noticeNext(notice.zoneKey.empty() ? CoopCameHereText : CoopEnteredZoneText,
+                             coopLabelOf(notice.id), CoopHud::NoticeSeconds, notice.zoneKey);
+        }
+        if (play->fieldRunning() && !play->localMenusOpen()) {
+          for (const CoopElsewhere& away : coopWhereabouts.elsewhere(others, selfMap)) {
+            coopAway.push_back({.peer = coopLabelOf(away.id), .zoneKey = away.zoneKey});
+          }
+        }
+        for (const CoopWhere& where : others) {
+          const CoopPeerLabel label = coopLabelOf(where.id);
+          coopOnMap.push_back({.name = label.name,
+                               .nameKey = label.key,
+                               .number = label.number,
+                               .mapId = where.mapId,
+                               .fighting = where.fighting,
+                               .id = where.id,
+                               .canGo = selfFree && coopTravelOpen(coopGroupMapOf, *coopRoster,
+                                                                   where.id, selfMap)});
+        }
+        // «Go to» (#450): the host goes there itself; a guest asks the host, which moves it.
+        if (const auto goTo = play->takeCoopGoTo(); goTo && coopRoster) {
+          const game::coop::PlayerRecord* target =
+              coopHostWorld ? coopHostWorld->authority().find(*goTo) : nullptr;
+          if (!selfFree || !coopTravelOpen(coopGroupMapOf, *coopRoster, *goTo, selfMap) ||
+              (coopHostWorld && (target == nullptr || !target->pose))) {
+            coopHud.notice(CoopGoToClosedText, coopLabelOf(*goTo));
+          } else if (coopHostWorld) {
+            core::logInfo("coop: the host goes to player {} on {}", *goTo, target->pose->mapId);
+            play->scene().moveCoopSelf(target->pose->mapId, std::nullopt,
+                                       coopSpawnOf(*target->pose), false, true);
+          } else if (auto sent = coopPeers.front().bridge->send(
+                         game::coop::Message{game::coop::TravelAsk{.to = *goTo}});
+                     !sent) {
+            core::logWarning("coop: could not ask the host to go to player {}: {}", *goTo,
+                             sent.error().message);
+          } else if (const auto there = std::ranges::find(coopRoster->players, *goTo,
+                                                          &game::coop::RosterEntry::id);
+                     there != coopRoster->players.end()) {
+            coopGuestWorld->askedToGo(there->mapId);
+          }
+        }
+      }
+      coopHud.showAway(coopAway);
+      play->showCoopOnWorldMap(std::move(coopOnMap));
       screenFade->setDarkness(play->fadeLevel());
       screenFade->setWhiteness(play->whiteLevel());
       mapChangeView.show(play->scene(), play->fadeLevel());
@@ -3178,8 +3788,11 @@ int runGame(const Options& requested) {
     } else {
       sessionCommands.drop(autotest.get());
       coopHud.showTag({});
+      coopHud.showAway({});
     }
-    coopHud.advance(frameSeconds);
+    // Its notices last the game's time, the ticks that ran: a stall or the control channel's
+    // pause does not eat them.
+    coopHud.advance(coopHudSeconds(ticks, ticksPerTick, TickSeconds));
     phases.mark(FramePhases::Update, platform->nowSeconds());
     if (consoleUiSkin) {
       uiSkinChanger.change(*std::exchange(consoleUiSkin, std::nullopt));
@@ -3196,6 +3809,11 @@ int runGame(const Options& requested) {
     }
     if (consoleShopJobMode) {
       changeShopJobMode(*std::exchange(consoleShopJobMode, std::nullopt));
+    }
+    if (const auto name = std::exchange(consoleBattleSystem, std::nullopt)) {
+      if (PlaySession* play = flow.playing()) {
+        play->changeBattleSystem(*name);
+      }
     }
     if (consoleBattleSpeed) {
       battleSpeed.change(ui::UiValue{*std::exchange(consoleBattleSpeed, std::nullopt)});
@@ -3338,7 +3956,7 @@ int runGame(const Options& requested) {
       // The portrait follows the partner's form ahead of the status page: loaded on that page's
       // first frame, its model and textures stalled the menu (#221). A new form comes in as the
       // game starts (under its fade in) or evolves.
-      const std::string species{flow.playing()->partnerSpecies()};
+      const std::string species = flow.playing()->drawnPartnerSpecies();
       if (species != portraitSpecies) {
         portraitSpecies = species;
         (*portrait)->clear();
@@ -3386,7 +4004,7 @@ int runGame(const Options& requested) {
       portraitScenes.push_back((*medalFigure)->scene(frameSeconds));
     }
     if (!showingMovie && saveFigure && (*saveFigure)->loaded() &&
-        (loadingIndicator || (flow.playing() != nullptr && flow.playing()->saveIndicatorShown())))
+        (loadAfterIndicator || (flow.playing() != nullptr && flow.playing()->saveIndicatorShown())))
       portraitScenes.push_back((*saveFigure)->scene(frameSeconds));
     mapOverlayShapes.clear();
     if (mapOverlay && !showingMovie) {
@@ -3410,14 +4028,59 @@ int runGame(const Options& requested) {
                                                                     static_cast<std::uint32_t>(ds.gameHeight)}}
                             : std::nullopt,
         .screen = showingMovie ? movieScreenSpan : screenSpan,
+        .sceneScale =
+            showingMovie ? 1.0F : static_cast<float>(graphics.options().renderScale) / 100.0F,
     });
     phases.mark(FramePhases::Render, platform->nowSeconds());
+    if (pipelineCacheSaveLeft > 0.0) {
+      pipelineCacheSaveLeft -= std::clamp(frameSeconds, 0.0, MaxFrameSeconds);
+      if (pipelineCacheSaveLeft <= 0.0) {
+        (*device)->savePipelineCache();
+      }
+    }
+    if (softwareNoticeLeft > 0.0 && !showingMovie) {
+      softwareNoticeLeft -= std::clamp(frameSeconds, 0.0, MaxFrameSeconds);
+      if (softwareNoticeLeft <= 0.0) {
+        (*ui)->hide(SoftwareNoticeDocument);
+      }
+    }
+    if (qualityTuner && graphics.options().autoQuality && drawn && !showingMovie &&
+        flow.playing() != nullptr && !loadAfterIndicator) {
+      qualityTuner->setTargetFps(graphics.options().frameLimit > 0 ? graphics.options().frameLimit
+                                                                   : SoftwareFrameLimit);
+      if (const auto level = qualityTuner->frame(frameSeconds, frameSeconds - limiterWaited)) {
+        graphics.applyAutomatic(withQuality(graphics.options(), *level, graphics.automatic()),
+                                **ui);
+        if (graphics.automatic().test(knobIndex(GraphicsKnob::Weather))) {
+          userSettings.weatherDefault = qualityStep(*level).weather;
+          flow.playing()->scene().setWeatherEnabled(userSettings.weatherDefault);
+          (*ui)->setSetting(WeatherSetting, userSettings.weatherDefault);
+        }
+        core::logInfo("game: automatic quality {} (ceiling {}), scale {}%", *level,
+                      qualityTuner->ceiling(), graphics.options().renderScale);
+      }
+    } else if (qualityTuner) {
+      qualityTuner->pause();
+    }
+    if (weakGpuWatch && graphics.options().autoQuality && graphics.automaticPreset() && drawn &&
+        !showingMovie && flow.playing() != nullptr && !loadAfterIndicator) {
+      if (const auto lighter = lighterPreset(*graphics.automaticPreset());
+          lighter && weakGpuWatch->frame(frameSeconds - limiterWaited)) {
+        graphics.setAutomaticPreset(*lighter);
+        graphics.applyAutomatic(withPreset(graphics.options(), *lighter, graphics.automatic()),
+                                **ui);
+        (*ui)->setSetting(GraphicsAutoReasonSetting, std::string{"slow"});
+        core::logInfo("game: slow frames on {}: automatic quality {}", gpu.name,
+                      graphicsPresetName(*lighter));
+      }
+    } else if (weakGpuWatch) {
+      weakGpuWatch->pause();
+    }
     if (loadAfterIndicator) {
       loadingIndicatorSeconds += std::max(0.0, frameSeconds);
       if (loadingIndicatorSeconds >= 0.3) {
         PlayStart start = std::move(*loadAfterIndicator);
         loadAfterIndicator.reset();
-        loadingIndicator = false;
         (*ui)->setSetting(SaveIndicatorShownSetting, false);
         (*ui)->hide(SaveIndicatorDocument);
         startPlaying(start);
@@ -3431,11 +4094,17 @@ int runGame(const Options& requested) {
     if (!drawn || (control && control->idle())) {
       platform->waitForEvents(IdleWait);
     }
+    limiterWaited = frameLimiter.wait(platform->nowSeconds(), graphics.options().frameLimit);
+    if (limiterWaited > 0.0) {
+      std::this_thread::sleep_for(std::chrono::duration<double>(limiterWaited));
+    }
   }
   (*device)->waitIdle();
   if (PlaySession* play = flow.playing()) {
     bringGuestHome(*play, true);
   }
+  // Leaves the room at once: the others do not wait on the transport's keep-alive.
+  coop.shutDown([&] { return platform->nowSeconds(); }, CoopShutdownSeconds);
   if (!autotest) {
     // The locals go in reverse order: the scene and the UI release their textures into the renderer
     // before it.

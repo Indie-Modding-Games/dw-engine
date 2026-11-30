@@ -50,6 +50,8 @@ constexpr std::string_view ShopJobBarKey = "shop_job_bar";
 constexpr std::string_view NameSpacingKey = "name_spacing";
 constexpr std::string_view ContinuousMusicKey = "continuous_music";
 constexpr std::string_view NeedBubbleStackKey = "need_bubble_stack";
+constexpr std::string_view NeedMetersKey = "need_meters";
+constexpr std::string_view DangerAlertKey = "danger_alert";
 constexpr std::string_view WorldMapKey = "world_map";
 constexpr std::string_view ChibiStyleKey = "chibi_style";
 constexpr std::string_view MinimapEnemiesKey = "minimap_enemies";
@@ -60,6 +62,9 @@ constexpr std::string_view VividColorsKey = "vivid_colors";
 constexpr std::string_view SceneryQualityKey = "scenery_quality";
 constexpr std::string_view AntialiasingKey = "antialiasing";
 constexpr std::string_view TextureFilterKey = "texture_filter";
+constexpr std::string_view RenderScaleKey = "render_scale";
+constexpr std::string_view FrameLimitKey = "frame_limit";
+constexpr std::string_view AutoQualityKey = "auto_quality";
 constexpr std::string_view WeatherKey = "weather";
 constexpr std::string_view SeasonsKey = "seasons";
 constexpr std::string_view HdSceneryKey = "hd_scenery";
@@ -69,10 +74,10 @@ constexpr std::string_view ReverbKey = "reverb";
 constexpr std::string_view BattleSpeedKey = "battle_speed";
 constexpr std::string_view EnemyHpBarsKey = "enemy_hp_bars";
 constexpr std::string_view ShopExtrasKey = "shop_extras";
-constexpr std::string_view ArtFixesKey = "art_fixes";
 constexpr std::string_view FavoriteFoodKey = "favorite_food";
 constexpr std::string_view WidescreenPicturesKey = "widescreen_pictures";
 constexpr std::string_view DevToolsKey = "dev_tools";
+constexpr std::string_view DevOptionsMovedKey = "dev_options_moved";
 constexpr std::string_view GymSessionsKey = "gym_sessions";
 constexpr std::string_view FpsLimitKey = "fps_limit";
 constexpr std::string_view LowPowerKey = "low_power";
@@ -94,18 +99,21 @@ constexpr std::string_view QuickBattleStartKey = "quick_battle_start";
 constexpr std::string_view DifficultyKey = "difficulty";
 constexpr std::string_view ShopJobModeKey = "shop_job_mode";
 constexpr std::string_view CoopDifficultyKey = "coop_difficulty";
+constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
+constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
+constexpr std::string_view CoopRoamKey = "coop_roam";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
-constexpr std::string_view ChoiceCancelClosesKey = "choice_cancel_closes";
-constexpr std::string_view FairSicknessChanceKey = "fair_sickness_chance";
-constexpr std::string_view FairEvolutionAverageKey = "fair_evolution_average";
-constexpr std::string_view FairMoveForgettingKey = "fair_move_forgetting";
-constexpr std::string_view FairCardStockKey = "fair_card_stock";
+constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
+constexpr std::string_view EvolutionTimerInfoKey = "evolution_timer_info";
 constexpr std::string_view ChooseEggAfterLivesLostKey = "choose_egg_after_lives_lost";
+constexpr std::string_view RandomEligibleEvolutionKey = "random_eligible_evolution";
 constexpr std::string_view GenerousTalkKey = "generous_talk";
 constexpr std::string_view ExtraToiletsKey = "extra_toilets";
+constexpr std::string_view PoopCleanupKey = "poop_cleanup";
 constexpr std::string_view AngemonEventZoneKey = "angemon_event_zone";
 constexpr std::string_view WhamonInWaterKey = "whamon_in_water";
+constexpr std::string_view BoostedTechniquesKey = "boosted_techniques";
 
 } // namespace
 
@@ -203,6 +211,12 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     if (const core::YamlNode* stack = tree->find(NeedBubbleStackKey)) {
       settings.needBubbleStack = reader.boolean(*stack);
     }
+    if (const core::YamlNode* meters = tree->find(NeedMetersKey)) {
+      settings.needMeters = reader.boolean(*meters);
+    }
+    if (const core::YamlNode* danger = tree->find(DangerAlertKey)) {
+      settings.dangerAlert = reader.boolean(*danger);
+    }
     if (const core::YamlNode* worldMap = tree->find(WorldMapKey)) {
       settings.worldMap = reader.boolean(*worldMap);
     }
@@ -232,6 +246,15 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* filter = tree->find(TextureFilterKey)) {
       settings.textureFilter = reader.text(*filter);
+    }
+    if (const core::YamlNode* scale = tree->find(RenderScaleKey)) {
+      settings.renderScale = reader.text(*scale);
+    }
+    if (const core::YamlNode* limit = tree->find(FrameLimitKey)) {
+      settings.frameLimit = reader.text(*limit);
+    }
+    if (const core::YamlNode* tuning = tree->find(AutoQualityKey)) {
+      settings.autoQuality = reader.boolean(*tuning);
     }
     if (const core::YamlNode* weather = tree->find(WeatherKey)) {
       settings.weather = reader.boolean(*weather);
@@ -296,16 +319,16 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
           std::pair{LauncherHighContrastKey, &UserSettings::launcherHighContrast},
           std::pair{LauncherDownloadOnNoticeKey, &UserSettings::launcherDownloadOnNotice},
           std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
-          std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
-          std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
-          std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
-          std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
-          std::pair{FairCardStockKey, &UserSettings::fairCardStock},
+          std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
+          std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
           std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
+          std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
           std::pair{GenerousTalkKey, &UserSettings::generousTalk},
           std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
+          std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
           std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
           std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
+          std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},
           std::pair{CoopOpenToJoinKey, &UserSettings::coopOpenToJoin}}) {
       if (const core::YamlNode* value = tree->find(key)) {
         settings.*flag = reader.boolean(*value);
@@ -317,14 +340,20 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     if (const core::YamlNode* coopDifficulty = tree->find(CoopDifficultyKey)) {
       settings.coopDifficulty = reader.text(*coopDifficulty);
     }
+    if (const core::YamlNode* coopRoam = tree->find(CoopRoamKey)) {
+      settings.coopRoam = reader.text(*coopRoam);
+    }
     if (const core::YamlNode* shopJob = tree->find(ShopJobModeKey)) {
       settings.shopJobMode = reader.text(*shopJob);
     }
+    if (const core::YamlNode* roamingRares = tree->find(RoamingRareChanceKey)) {
+      settings.roamingRareChance = reader.text(*roamingRares);
+    }
+    if (const core::YamlNode* stance = tree->find(BattleStartStanceKey)) {
+      settings.battleStartStance = reader.text(*stance);
+    }
     if (const core::YamlNode* extras = tree->find(ShopExtrasKey)) {
       settings.shopExtras = reader.boolean(*extras);
-    }
-    if (const core::YamlNode* fixes = tree->find(ArtFixesKey)) {
-      settings.artFixes = reader.boolean(*fixes);
     }
     if (const core::YamlNode* favorite = tree->find(FavoriteFoodKey)) {
       settings.favoriteFood = reader.boolean(*favorite);
@@ -334,6 +363,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
     }
     if (const core::YamlNode* tools = tree->find(DevToolsKey)) {
       settings.devTools = reader.boolean(*tools);
+    }
+    if (const core::YamlNode* moved = tree->find(DevOptionsMovedKey)) {
+      settings.devOptionsMoved = reader.boolean(*moved);
     }
   }
   return reader.finish(std::move(settings), messages::UserSettingsContext);
@@ -444,6 +476,14 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     root.set(std::string{NeedBubbleStackKey},
              core::YamlNode::scalar(*settings.needBubbleStack ? "true" : "false"));
   }
+  if (settings.needMeters) {
+    root.set(std::string{NeedMetersKey},
+             core::YamlNode::scalar(*settings.needMeters ? "true" : "false"));
+  }
+  if (settings.dangerAlert) {
+    root.set(std::string{DangerAlertKey},
+             core::YamlNode::scalar(*settings.dangerAlert ? "true" : "false"));
+  }
   if (settings.worldMap) {
     root.set(std::string{WorldMapKey},
              core::YamlNode::scalar(*settings.worldMap ? "true" : "false"));
@@ -479,6 +519,16 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   }
   if (settings.textureFilter) {
     root.set(std::string{TextureFilterKey}, core::YamlNode::scalar(*settings.textureFilter));
+  }
+  if (settings.renderScale) {
+    root.set(std::string{RenderScaleKey}, core::YamlNode::scalar(*settings.renderScale));
+  }
+  if (settings.frameLimit) {
+    root.set(std::string{FrameLimitKey}, core::YamlNode::scalar(*settings.frameLimit));
+  }
+  if (settings.autoQuality) {
+    root.set(std::string{AutoQualityKey},
+             core::YamlNode::scalar(*settings.autoQuality ? "true" : "false"));
   }
   if (settings.weather) {
     root.set(std::string{WeatherKey}, core::YamlNode::scalar(*settings.weather ? "true" : "false"));
@@ -551,16 +601,16 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
         std::pair{LauncherHighContrastKey, &UserSettings::launcherHighContrast},
         std::pair{LauncherDownloadOnNoticeKey, &UserSettings::launcherDownloadOnNotice},
         std::pair{SkipEvolutionKey, &UserSettings::skipEvolution},
-        std::pair{ChoiceCancelClosesKey, &UserSettings::choiceCancelCloses},
-        std::pair{FairSicknessChanceKey, &UserSettings::fairSicknessChance},
-        std::pair{FairEvolutionAverageKey, &UserSettings::fairEvolutionAverage},
-        std::pair{FairMoveForgettingKey, &UserSettings::fairMoveForgetting},
-        std::pair{FairCardStockKey, &UserSettings::fairCardStock},
+        std::pair{HoldToCancelEvolutionKey, &UserSettings::holdToCancelEvolution},
+        std::pair{EvolutionTimerInfoKey, &UserSettings::evolutionTimerInfo},
         std::pair{ChooseEggAfterLivesLostKey, &UserSettings::chooseEggAfterLivesLost},
+        std::pair{RandomEligibleEvolutionKey, &UserSettings::randomEligibleEvolution},
         std::pair{GenerousTalkKey, &UserSettings::generousTalk},
         std::pair{ExtraToiletsKey, &UserSettings::extraToilets},
+        std::pair{PoopCleanupKey, &UserSettings::poopCleanup},
         std::pair{AngemonEventZoneKey, &UserSettings::angemonEventZone},
         std::pair{WhamonInWaterKey, &UserSettings::whamonInWater},
+        std::pair{BoostedTechniquesKey, &UserSettings::boostedTechniques},
         std::pair{CoopOpenToJoinKey, &UserSettings::coopOpenToJoin}}) {
     if (const std::optional<bool>& value = settings.*flag; value) {
       root.set(std::string{key}, core::YamlNode::scalar(*value ? "true" : "false"));
@@ -572,8 +622,19 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   if (settings.coopDifficulty) {
     root.set(std::string{CoopDifficultyKey}, core::YamlNode::scalar(*settings.coopDifficulty));
   }
+  if (settings.coopRoam) {
+    root.set(std::string{CoopRoamKey}, core::YamlNode::scalar(*settings.coopRoam));
+  }
   if (settings.shopJobMode) {
     root.set(std::string{ShopJobModeKey}, core::YamlNode::scalar(*settings.shopJobMode));
+  }
+  if (settings.roamingRareChance) {
+    root.set(std::string{RoamingRareChanceKey},
+             core::YamlNode::scalar(*settings.roamingRareChance));
+  }
+  if (settings.battleStartStance) {
+    root.set(std::string{BattleStartStanceKey},
+             core::YamlNode::scalar(*settings.battleStartStance));
   }
   const auto flag = [&root](std::string_view key, const std::optional<bool>& value) {
     if (value) {
@@ -581,11 +642,25 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
     }
   };
   flag(ShopExtrasKey, settings.shopExtras);
-  flag(ArtFixesKey, settings.artFixes);
   flag(FavoriteFoodKey, settings.favoriteFood);
   flag(WidescreenPicturesKey, settings.widescreenPictures);
   flag(DevToolsKey, settings.devTools);
+  flag(DevOptionsMovedKey, settings.devOptionsMoved);
   return core::emitYaml(root);
+}
+
+bool migrateDevOptions(UserSettings& settings) {
+  if (settings.devOptionsMoved.value_or(false)) {
+    return false;
+  }
+  settings.devOptionsMoved = true;
+  if (settings.freeExploration.value_or(false)) {
+    settings.freeExploration = false;
+  }
+  if (settings.devTools.value_or(false)) {
+    settings.devTools = false;
+  }
+  return true;
 }
 
 std::optional<std::filesystem::path> userSettingsFile() {

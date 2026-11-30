@@ -65,8 +65,6 @@ struct EvolutionResult {
   // What to keep when turning into the virus form: the session stores the form and the stats where
   // the partner's virus backup lives, and passes them back in EvolutionInputs::virusBackup.
   std::optional<VirusBackup> virusBackup = std::nullopt;
-  // Whether an evolution item has been used in this session after this evolution.
-  bool evolutionItemUsed = false;
 };
 
 // The result of the periodic check: the evolution counter after it, and the evolution if there is

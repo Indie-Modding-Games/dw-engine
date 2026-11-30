@@ -171,23 +171,15 @@ TEST_CASE(
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Special);
 }
 
-TEST_CASE(
-    "quirk timer_special_overrides_normal: at the timer hours a failed special also drops the normal target") {
+TEST_CASE("at the timer hours a failed special keeps the normal target") {
+  // The original's tickConditions lets the failed special replace it, so nothing evolves at 360.
   TableFixture fixture;
   fixture.setPath("species_b", {"species_e"});
   fixture.requirement("species_e").offense = 0;
   EvolutionInputs inputs = inputsOf("species_b", 360);
   inputs.stats.offense = 10;
   const EvolutionRules never = withRolls(testing::originalRules(), false);
-  CHECK_FALSE(checkAt(fixture.makeEvolution(never), inputs).evolution);
-  // One hour later the normal check is back.
-  inputs.evolutionTimer = 361;
-  CHECK(checkAt(fixture.makeEvolution(never), inputs).evolution);
-
-  inputs.evolutionTimer = 360;
-  EvolutionRules fixed =
-      withRolls(testing::originalRulesWithQuirk(TimerSpecialOverridesNormal, false), false);
-  const NaturalCheck check = checkAt(fixture.makeEvolution(fixed), inputs);
+  const NaturalCheck check = checkAt(fixture.makeEvolution(never), inputs);
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("species_e"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -212,15 +204,9 @@ TEST_CASE("a span checks each counter value its frames went through") {
   EvolutionInputs inputs = inputsOf("species_b", 360);
   inputs.stats.offense = 10;
   ruleset::Random random{Seed};
-  // Two frames, both in the timer hour: the failed specials drop the normal target.
-  CHECK_FALSE(
-      evolution
-          .checkNatural(inputs, {}, {.frames = 2, .frameInHour = 1, .framesPerHour = 1200}, random)
-          .evolution);
-  // Three frames: two at 360 h, then the first of 361 h, where the normal check is back.
-  inputs.evolutionTimer = 361;
+  // Two frames, both in the timer hour: the specials fail and the normal target stays.
   const NaturalCheck check = evolution.checkNatural(
-      inputs, {}, {.frames = 3, .frameInHour = 0, .framesPerHour = 1200}, random);
+      inputs, {}, {.frames = 2, .frameInHour = 1, .framesPerHour = 1200}, random);
   REQUIRE(check.evolution);
   CHECK(valueOf(check.evolution).target == TableFixture::index("species_e"));
   CHECK(valueOf(check.evolution).reason == EvolutionReason::Normal);
@@ -303,7 +289,6 @@ TEST_CASE("a fixed evolution item works at any level and gives no stats") {
   CHECK(valueOf(result).reason == EvolutionReason::Item);
   CHECK(valueOf(result).statChange == BaseStats{});
   CHECK(valueOf(result).lifetimeBonusHours == 0);
-  CHECK(valueOf(result).evolutionItemUsed);
   CHECK(valueOf(result).evolutionTimer == 0);
   CHECK(valueOf(evolution.useItem(inputs, {}, "noble_mane")).target == TableFixture::index("panj"));
   CHECK(valueOf(evolution.useItem(inputs, {}, "metalbanana")).target ==
@@ -337,7 +322,6 @@ TEST_CASE("a pack's evolution item, a row with no original number, works as an U
   CHECK(valueOf(result).target == TableFixture::index("species_e"));
   CHECK(valueOf(result).reason == EvolutionReason::Item);
   CHECK(valueOf(result).statChange == BaseStats{});
-  CHECK(valueOf(result).evolutionItemUsed);
   CHECK_FALSE(evolution.useItem(inputsOf("agum"), {}, "my_pack:gem"));
   CHECK_FALSE(evolution.useItem(inputsOf("species_e"), {}, "my_pack:gem"));
 }
@@ -414,22 +398,30 @@ TEST_CASE("an item effect that names an unknown form is refused") {
   CHECK(errorOf(tables).contains("item_effects: unknown digimon 'nobody'"));
 }
 
-TEST_CASE("quirk evolution_item_sticks: after an item, later evolutions give no stats either") {
-  const EvolutionInputs inputs = inputsOf("agum");
+TEST_CASE("after an item evolution, the next evolution gives its stats again") {
+  // The original's HAS_USED_EVOITEM stays set until the game starts, so every later evolution of
+  // the session gives no stats and no life bonus.
+  const Evolution evolution = TableFixture{}.makeEvolution();
   EvolutionState state;
-  state.evolutionItemUsed = true;
-  const auto sticking = TableFixture{}.makeEvolution().evolveByScript(
-      inputs, state, TableFixture::index("species_b"));
-  REQUIRE(sticking);
-  CHECK(valueOf(sticking).statChange == BaseStats{});
-  CHECK(valueOf(sticking).evolutionItemUsed);
-
-  const Evolution fixed =
-      TableFixture{}.makeEvolution(testing::originalRulesWithQuirk(EvolutionItemSticks, false));
-  const auto result = fixed.evolveByScript(inputs, state, TableFixture::index("species_b"));
+  const auto item = evolution.useItem(inputsOf("agum"), state, "giga_hand");
+  REQUIRE(item);
+  recordEvolution(state, *item);
+  const auto result =
+      evolution.evolveByScript(inputsOf("agum"), state, TableFixture::index("species_b"));
   REQUIRE(result);
   CHECK(valueOf(result).statChange != BaseStats{});
-  CHECK_FALSE(valueOf(result).evolutionItemUsed);
+}
+
+TEST_CASE("no evolution makes the partner a form with no model") {
+  TableFixture fixture;
+  fixture.form("species_b").boneCount = 0;
+  const Evolution evolution = fixture.makeEvolution();
+  const auto result = evolution.evolveByScript(inputsOf("agum"), EvolutionState{},
+                                               TableFixture::index("species_b"));
+  CHECK_FALSE(result.has_value());
+  CHECK(
+      evolution.evolveByScript(inputsOf("agum"), EvolutionState{}, TableFixture::index("species_d"))
+          .has_value());
 }
 
 } // namespace dwe::game::evolution

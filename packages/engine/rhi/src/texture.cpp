@@ -1,3 +1,4 @@
+#include <dwe/rhi/gpu_report.hpp>
 #include <dwe/rhi/texture.hpp>
 
 #include <algorithm>
@@ -9,6 +10,8 @@
 #include <vector>
 
 #include "transition.hpp"
+#include "vulkan_calls.hpp"
+#include "vulkan_util.hpp"
 
 namespace dwe::rhi {
 namespace {
@@ -74,10 +77,9 @@ core::Result<VkDeviceMemory> allocate(const NativeHandles& gpu,
                                   .allocationSize = requirements.size,
                                   .memoryTypeIndex = *type};
   VkDeviceMemory memory = VK_NULL_HANDLE;
-  if (const VkResult result = vkAllocateMemory(gpu.device, &info, nullptr, &memory);
-      result != VK_SUCCESS) {
-    return core::fail(std::format("could not allocate {} bytes of GPU memory (Vulkan error {})",
-                                  requirements.size, static_cast<int>(result)));
+  if (gpuCheck("vkAllocateMemory", vkAllocateMemory(gpu.device, &info, nullptr, &memory)) !=
+      VK_SUCCESS) {
+    return core::fail(std::format("could not allocate {} bytes of GPU memory", requirements.size));
   }
   return memory;
 }
@@ -124,7 +126,8 @@ core::Result<void> fill(Upload& upload, const NativeHandles& gpu,
   bufferInfo.size = offsets.back();
   bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
   bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-  if (vkCreateBuffer(gpu.device, &bufferInfo, nullptr, &upload.buffer) != VK_SUCCESS) {
+  if (gpuCheck("vkCreateBuffer (staging)",
+               vkCreateBuffer(gpu.device, &bufferInfo, nullptr, &upload.buffer)) != VK_SUCCESS) {
     return core::fail("could not create the staging buffer of a texture");
   }
   VkMemoryRequirements requirements{};
@@ -139,7 +142,8 @@ core::Result<void> fill(Upload& upload, const NativeHandles& gpu,
   vkBindBufferMemory(gpu.device, upload.buffer, upload.memory, 0);
 
   void* mapped = nullptr;
-  if (vkMapMemory(gpu.device, upload.memory, 0, VK_WHOLE_SIZE, 0, &mapped) != VK_SUCCESS) {
+  if (gpuCheck("vkMapMemory (staging)", vkMapMemory(gpu.device, upload.memory, 0, VK_WHOLE_SIZE, 0,
+                                                    &mapped)) != VK_SUCCESS) {
     return core::fail("could not map the staging buffer of a texture");
   }
   for (std::size_t level = 0; level < levels.size(); ++level) {
@@ -219,11 +223,34 @@ core::Result<void> copyToImage(const NativeHandles& gpu, const TextureDesc& desc
   submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
   submit.commandBufferInfoCount = 1;
   submit.pCommandBufferInfos = &commandInfo;
-  if (vkQueueSubmit2(gpu.queue, 1, &submit, upload.fence) != VK_SUCCESS ||
+  if (sync2().queueSubmit2(gpu.queue, 1, &submit, upload.fence) != VK_SUCCESS ||
       vkWaitForFences(gpu.device, 1, &upload.fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS) {
     return core::fail("could not upload a texture to the GPU");
   }
   return {};
+}
+
+core::Result<void> hostCopyToImage(const NativeHandles& gpu, const HostImageCopy& host,
+                                   const TextureDesc& desc, VkImage image) {
+  std::vector<VkMemoryToImageCopy> regions;
+  regions.reserve(desc.levels.size());
+  for (std::uint32_t level = 0; level < desc.levels.size(); ++level) {
+    regions.push_back(VkMemoryToImageCopy{
+        .sType = VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY,
+        .pNext = nullptr,
+        .pHostPointer = desc.levels[level].data(),
+        .memoryRowLength = 0,
+        .memoryImageHeight = 0,
+        .imageSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                             .mipLevel = level,
+                             .baseArrayLayer = 0,
+                             .layerCount = 1},
+        .imageOffset = {.x = 0, .y = 0, .z = 0},
+        .imageExtent = levelExtent(desc.width, desc.height, level),
+    });
+  }
+  return hostWriteImage(gpu.device, host, image, static_cast<std::uint32_t>(regions.size()),
+                        regions);
 }
 
 } // namespace
@@ -260,6 +287,11 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
   Texture texture{device, desc.width, desc.height};
   const VkFormat format = vulkanFormat(desc.format);
   const auto levelCount = static_cast<std::uint32_t>(desc.levels.size());
+  const auto host = device.hostImageCopy(format, VK_IMAGE_USAGE_SAMPLED_BIT);
+  const VkImageUsageFlags usage =
+      VK_IMAGE_USAGE_SAMPLED_BIT |
+      static_cast<VkImageUsageFlags>(host ? VK_IMAGE_USAGE_HOST_TRANSFER_BIT
+                                          : VK_IMAGE_USAGE_TRANSFER_DST_BIT);
 
   const VkImageCreateInfo imageInfo{.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
                                     .pNext = nullptr,
@@ -271,8 +303,7 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
                                     .arrayLayers = 1,
                                     .samples = VK_SAMPLE_COUNT_1_BIT,
                                     .tiling = VK_IMAGE_TILING_OPTIMAL,
-                                    .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT |
-                                             VK_IMAGE_USAGE_SAMPLED_BIT,
+                                    .usage = usage,
                                     .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
                                     .queueFamilyIndexCount = 0,
                                     .pQueueFamilyIndices = nullptr,
@@ -289,7 +320,9 @@ core::Result<Texture> Texture::create(Device& device, const TextureDesc& desc) {
   texture.memory_ = *memory;
   vkBindImageMemory(gpu.device, texture.image_, texture.memory_, 0);
 
-  if (auto copied = copyToImage(gpu, desc, texture.image_); !copied) {
+  if (auto copied = host ? hostCopyToImage(gpu, *host, desc, texture.image_)
+                         : copyToImage(gpu, desc, texture.image_);
+      !copied) {
     return std::unexpected{copied.error()};
   }
 

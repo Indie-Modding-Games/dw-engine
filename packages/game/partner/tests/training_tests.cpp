@@ -118,7 +118,8 @@ TEST_CASE("care.md training: a food's boost multiplies the gains of its stats wh
   CHECK(gains[Stat::Offense] == 2);
 }
 
-TEST_CASE("care.md training: in the original any later food ends the boost") {
+TEST_CASE("care.md training: a later food without a boost keeps the running one") {
+  // The original's handleFood always sets the boost, so the snack would end it.
   OriginalRuleset original;
   Raising raising(original.rules());
   FoodEffect boost;
@@ -130,13 +131,7 @@ TEST_CASE("care.md training: in the original any later food ends the boost") {
   snack.meal = false;
   raising.partner().eat(boost, raising.clock());
   raising.partner().eat(snack, raising.clock());
-  CHECK(trained(raising, hpCourse())[Stat::Hp] == 80);
-
-  original.set("care", "quirks.food_clears_training_boost", "false");
-  Raising fixed(original.rules());
-  fixed.partner().eat(boost, fixed.clock());
-  fixed.partner().eat(snack, fixed.clock());
-  CHECK(trained(fixed, hpCourse())[Stat::Hp] == 160);
+  CHECK(trained(raising, hpCourse())[Stat::Hp] == 160);
 }
 
 TEST_CASE("care.md training: a tired-out partner gains 1 of each") {
@@ -160,18 +155,14 @@ TEST_CASE("care.md training: the gains stop at 9999 for HP and MP and 999 for th
   CHECK(raising.state().stats.base[Stat::Offense] == 999);
 }
 
-TEST_CASE("care.md training: brain training uses the MP aptitude in the original") {
+TEST_CASE("care.md training: brain training uses the brain aptitude") {
+  // The original's TRN_awardBrainsTrainingGains asks for the MP multiplier (×0.9 here). Its tables
+  // give MP and brain the same aptitudes; make them differ to see which one is used.
   OriginalRuleset original;
-  // The original's tables give MP and brain the same aptitudes; make them differ to see which one
-  // is used.
   original.set("training", "aptitude_tenths.brain", "[20, 20, 20, 20, 20]");
   const TrainingRequest brain{.place = "trn", .course = "brain"};
   Raising raising(original.rules());
-  // MP aptitude 1: ×0.9.
-  CHECK(trained(raising, brain)[Stat::Brain] == 8 * 9 / 10);
-  original.set("training", "quirks.brain_training_uses_mp_aptitude", "false");
-  Raising fixed(original.rules());
-  CHECK(trained(fixed, brain)[Stat::Brain] == 16);
+  CHECK(trained(raising, brain)[Stat::Brain] == 16);
 }
 
 TEST_CASE("care.md training: a session takes an hour, tires, costs energy and happiness") {

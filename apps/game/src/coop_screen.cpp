@@ -8,6 +8,7 @@
 #include <dwe/session/versus_match.hpp>
 
 #include <chrono>
+#include <thread>
 #include <utility>
 
 #include "coop_guest_profile.hpp"
@@ -101,7 +102,7 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     publish();
     return true;
   }
-  if (command.name == "coop_host") {
+  if (command.name == CoopHostCommand) {
     // The title script sends coop_open when it reveals this view, but input can reach the
     // command queue before that lifecycle command is handled (for example after restoring the
     // title view). A host/join intent is sufficient to activate the lobby itself.
@@ -123,7 +124,7 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     publish();
     return true;
   }
-  if (command.name == "coop_join") {
+  if (command.name == CoopJoinCommand) {
     if (!active_) {
       connection_.open();
       active_ = true;
@@ -137,7 +138,7 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     publish();
     return true;
   }
-  if (command.name == "coop_connect") {
+  if (command.name == CoopConnectCommand) {
     if (!isHost_ && active_ &&
         (connection_.view() == CoopConnection::View::JoinEntry ||
          connection_.view() == CoopConnection::View::Error)) {
@@ -146,7 +147,7 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     }
     return true;
   }
-  if (command.name == "coop_ready") {
+  if (command.name == CoopReadyCommand) {
     if (!isHost_ && connection_.connected() && connection_.link() != nullptr) {
       if (localReady_) {
         if (const auto sent =
@@ -166,7 +167,7 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     }
     return true;
   }
-  if (command.name == "coop_open_to_join") {
+  if (command.name == CoopOpenToJoinCommand) {
     // The host's choice: whether its game, once under way, takes new players (#356).
     if (const bool* open = std::get_if<bool>(&command.value); open != nullptr && isHost_) {
       openToJoin_ = *open;
@@ -176,14 +177,24 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     }
     return true;
   }
-  if (command.name == "coop_start") {
+  if (command.name == CoopRoamCommand) {
+    if (const auto* name = std::get_if<std::string>(&command.value);
+        name != nullptr && isHost_ && !connection_.playing() &&
+        (*name == CoopRoamTogether || *name == CoopRoamFree)) {
+      roam_ = coopRoamOf(*name);
+      roamChange_ = roam_;
+      publish();
+    }
+    return true;
+  }
+  if (command.name == CoopStartCommand) {
     if (isHost_ && connection_.connected() && guestReady()) {
       startRequested_ = true;
       selectingHostStart_ = true;
     }
     return true;
   }
-  if (command.name == "coop_close") {
+  if (command.name == CoopCloseCommand) {
     // Keep a ready peer alive while the player leaves the lobby to load their save. An unfinished
     // attempt is still cancelled when the page closes.
     if (!connection_.connected())
@@ -198,8 +209,6 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
     publish();
     return true;
   }
-  if (!active_)
-    return false;
   return false;
 }
 
@@ -211,13 +220,14 @@ void CoopScreen::type(std::string_view text, bool enter) {
 }
 
 void CoopScreen::tick(double nowSeconds) {
+  constexpr double MillisPerSecond = 1000.0;
+  const net::Millis now{static_cast<std::int64_t>(nowSeconds * MillisPerSecond)};
   if (connection_.link() == nullptr || connection_.view() == CoopConnection::View::Closed) {
-    // A room that just closed may still be telling the directory.
-    connection_.pollRoom();
+    // A room that just closed may still be saying goodbye and telling the directory.
+    connection_.settle(now);
     return;
   }
-  constexpr double MillisPerSecond = 1000.0;
-  connection_.tick(net::Millis{static_cast<std::int64_t>(nowSeconds * MillisPerSecond)});
+  connection_.tick(now);
   if (isHost_) {
     followGuests();
   }
@@ -291,6 +301,7 @@ game::coop::Lobby CoopScreen::lobbyMessage() const {
   lobby.playing = connection_.playing();
   lobby.open = connection_.openToNewPlayers();
   lobby.difficulty = difficulty_;
+  lobby.roam = roam_;
   return lobby;
 }
 
@@ -300,6 +311,28 @@ void CoopScreen::setOpenToJoin(bool open) {
     connection_.setOpenToNewPlayers(open);
     publish();
   }
+}
+
+game::coop::CoopRoam coopRoamOf(std::string_view saved) {
+  return saved == CoopRoamTogether ? game::coop::CoopRoam::Together : game::coop::CoopRoam::Free;
+}
+
+std::string_view coopRoamName(game::coop::CoopRoam roam) {
+  return roam == game::coop::CoopRoam::Free ? CoopRoamFree : CoopRoamTogether;
+}
+
+void CoopScreen::setCoopRoam(game::coop::CoopRoam roam) {
+  if (!connection_.playing()) {
+    roam_ = roam;
+    publish();
+  }
+}
+
+std::optional<game::coop::CoopRoam> CoopScreen::coopRoam() const {
+  if (isHost_) {
+    return roam_;
+  }
+  return lobby_.has_value() ? std::optional{lobby_->roam} : std::nullopt;
 }
 
 std::optional<game::coop::CoopDifficulty> CoopScreen::coopDifficulty() const {
@@ -527,8 +560,7 @@ core::Result<void> CoopScreen::sendProfile(game::coop::CoopLink& link,
     return core::fail("cooperative save profile is empty, too large, or disconnected");
   }
   const auto* begin = reinterpret_cast<const std::uint8_t*>(saveText.data());
-  const std::size_t count =
-      (saveText.size() + game::coop::MaxProfileChunkBytes - 1) / game::coop::MaxProfileChunkBytes;
+  const std::size_t count = game::coop::profileChunkCount(saveText.size());
   for (std::size_t index = 0; index < count; ++index) {
     const std::size_t offset = index * game::coop::MaxProfileChunkBytes;
     const std::size_t size = std::min(game::coop::MaxProfileChunkBytes, saveText.size() - offset);
@@ -542,6 +574,13 @@ core::Result<void> CoopScreen::sendProfile(game::coop::CoopLink& link,
     }
   }
   return {};
+}
+
+std::uint32_t CoopScreen::nextTransferId() {
+  if (nextTransferId_ == 0) {
+    ++nextTransferId_;
+  }
+  return nextTransferId_++;
 }
 
 core::Result<void> CoopScreen::provideGuestSave(std::string_view saveText, game::save::SlotId slot,
@@ -570,9 +609,7 @@ core::Result<void> CoopScreen::sendGuestSave(std::string_view saveText) {
   if (connection_.link() == nullptr) {
     return core::fail("the guest is not in a room");
   }
-  std::uint32_t transferId = nextTransferId_++;
-  if (transferId == 0)
-    transferId = nextTransferId_++;
+  const std::uint32_t transferId = nextTransferId();
   if (auto sent = sendProfile(*connection_.link(), game::coop::ProfilePayloadKind::GuestSave,
                               transferId, saveText);
       !sent) {
@@ -613,24 +650,16 @@ core::Result<void> CoopScreen::sendWorld(game::coop::CoopLink& link, std::string
     return std::unexpected{save.error()};
   if (save->header.summary.map.empty())
     return core::fail("the host save has no map");
-  std::uint32_t transferId = nextTransferId_++;
-  if (transferId == 0)
-    transferId = nextTransferId_++;
-  const std::size_t count =
-      (saveText.size() + game::coop::MaxProfileChunkBytes - 1) / game::coop::MaxProfileChunkBytes;
-  if (count == 0 || count > game::coop::MaxProfileChunks ||
-      saveText.size() > game::coop::MaxProfileBytes) {
-    return core::fail("the host save exceeds the cooperative transfer limit");
-  }
+  const std::uint32_t transferId = nextTransferId();
   if (auto sent = sendProfile(link, game::coop::ProfilePayloadKind::HostSave, transferId, saveText);
       !sent) {
     return sent;
   }
-  return link.send(
-      game::coop::Message{game::coop::JoinState{.mapId = save->header.summary.map,
-                                                .saveTransferId = transferId,
-                                                .saveChunkCount = static_cast<std::uint16_t>(count),
-                                                .entities = {}}});
+  return link.send(game::coop::Message{game::coop::JoinState{
+      .mapId = save->header.summary.map,
+      .saveTransferId = transferId,
+      .saveChunkCount = static_cast<std::uint16_t>(game::coop::profileChunkCount(saveText.size())),
+      .entities = {}}});
 }
 
 std::vector<game::coop::PlayerId> CoopScreen::guestsWaitingForWorld() const {
@@ -746,6 +775,17 @@ void CoopScreen::leave() {
   remoteJoinState_.reset();
   remoteStartText_.reset();
   publish();
+}
+
+void CoopScreen::shutDown(const std::function<double()>& now, double budgetSeconds) {
+  constexpr double MillisPerSecond = 1000.0;
+  constexpr auto Step = std::chrono::milliseconds{10};
+  connection_.close();
+  const double end = now() + budgetSeconds;
+  while (!connection_.settled() && now() < end) {
+    connection_.settle(net::Millis{static_cast<std::int64_t>(now() * MillisPerSecond)});
+    std::this_thread::sleep_for(Step);
+  }
 }
 
 std::string CoopScreen::error() const {

@@ -48,7 +48,7 @@ El juego empieza donde dice `field/warps` del paquete `game` (`start`: `twna01`,
 | `--autotest <ruta.yaml>` | Recorre una ruta y sale con 0 si pasa (ver abajo) |
 | `--shots <carpeta>` | Dónde guarda las capturas de un autotest |
 | `--lang en\|es` | El idioma de esta ejecución, para autotests; no se guarda. Sin él, el juego usa el que se eligió en el menú principal o, la primera vez, el del sistema ([localización](../architecture/localization.md)) |
-| `--explore` | Empieza con la [exploración libre](../architecture/script-warps.md#exploración-libre) encendida en esta ejecución, sin guardarlo; sin él, el juego usa el ajuste del menú de pausa (apagado por defecto) |
+| `--explore` | Empieza con la [exploración libre](../architecture/script-warps.md#exploración-libre) encendida en esta ejecución, sin guardarlo; sin él, el juego usa el interruptor del menú de desarrollo (Ctrl+Shift+F9, apagado por defecto) |
 | `--skip-steps <tipo>[,<tipo>...]` | Salta los pasos de esos tipos (`fullscreen` en un X sin gestor de ventanas); el informe lo dice, y saltar `walk_to` o `wait` deja la ejecución en parcial (sale con 2) |
 
 Las vistas de desarrollo siguen disponibles: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
@@ -224,6 +224,10 @@ scripts/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
   en el segundo mapa de la niebla (`--start mist03 --story-stage all`): los puntos al llegar, con el jugador entre
   los tres salvajes y moviéndose, y luego la opción apagada en el menú de pausa (`expect_setting`) y el minimapa sin
   puntos. Se corre con los dos aspectos (`--ui-skin original`, `modern`).
+- `route-field-alerts.yaml`: los [medidores de necesidades](../modules/apps/game.md#medidores-de-necesidades) y el
+  [aviso de peligro](../modules/apps/game.md#aviso-de-peligro) en la llanura al pie de la montaña (`--start miha01
+  --story-stage all --ui-skin pixel`): los medidores al llegar, los diablos sobre los salvajes a la vista y las dos filas en
+  la pestaña Interfaz de las opciones (`expect_text_fits`). Se corre una vez por idioma (`--lang es`, `de`).
 - `route-digital-time.yaml`: la [hora en dígitos](../modules/apps/game.md#hora-en-dígitos) bajo el reloj del HUD
   desde una partida nueva con el teclado: las 08:00 a 1280x720, 1920x1080 y 1024x768, la noche (las 20:00), el menú
   de pausa abierto (el reloj se va con su caja) y la opción apagada desde el menú. Cada captura con la caja comprueba
@@ -290,7 +294,7 @@ scripts/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
   [warps de script](../architecture/script-warps.md), y que el compañero sigue al jugador en cada llegada; hace
   una captura en cada zona. Se corre en los dos idiomas, como `route-language.yaml`.
 - `route-free-exploration.yaml`: la [exploración libre](../architecture/script-warps.md#exploración-libre) con el
-  teclado, desde una partida nueva: la enciende en las opciones del menú de pausa y pasa las puertas que la historia
+  teclado, desde una partida nueva: la enciende en el menú de desarrollo (Ctrl+Shift+F9) y pasa las puertas que la historia
   aún tiene cerradas hacia dos zonas a las que una partida nueva no llega (`mayo02_2` y `mayo08b`), con el
   selector de destinos y con camino de vuelta. Comprueba que el selector empieza en el lugar de la historia, que pasa
   de página y que Escape deja al jugador en el mapa. En `mayo00` juega antes el primer combate del bosque, como
@@ -327,6 +331,19 @@ done
 for lang in en es; do
     scripts/dev.sh run --content <carpeta> --mods tests/mods/game_mode --saves <carpeta vacía> --lang $lang \
         --autotest tests/autotest/route-game-modes.yaml --shots <capturas>/$lang
+done
+```
+- `route-randomizer.yaml`: una partida del Modo Folder por la configuración del
+  [aleatorizador](../modules/game/randomizer.md) (apagado y luego el preajuste Caos), su compañero inicial al azar en el
+  campo y en la página del compañero, y un guardado; `route-randomizer-slot.yaml`, corrida después con la misma carpeta
+  de partidas, muestra el código de partida en la lista de ranuras. Necesita una carpeta de partidas vacía:
+
+```sh
+for lang in en es; do
+    scripts/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
+        --autotest tests/autotest/route-randomizer.yaml --shots <capturas>/$lang
+    scripts/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
+        --autotest tests/autotest/route-randomizer-slot.yaml --shots <capturas>/$lang
 done
 ```
 - `route-stage2.yaml` y `route-stage2-jungle.yaml`: la Etapa 2 de la historia, con el candado tal como sale (la
@@ -889,6 +906,7 @@ no añaden reglas; son atajos para las rutas y la depuración:
 | `clock_speed("<multiplicador>")` | Acelera el reloj: 1 es un minuto de juego por segundo real, 600 son diez horas |
 | `hd_scenery("on"\|"off")` | Enciende o apaga los escenarios en alta definición, como su fila de opciones (y lo guarda igual) |
 | `battle_speed("normal"\|"key"\|"fast")` | Cambia la velocidad de los combates, como su fila de opciones «Combates rápidos» (y la guarda igual) |
+| `battle_system("classic"\|"folder")` | Cambia el sistema de batalla de la partida para las próximas batallas, como su fila de opciones «Sistema de batalla»; solo si el modo de la partida ofrece ambos ([batalla Folder](../architecture/folder-battle.md)) |
 | `shop_job_mode("improved"\|"original")` | Cambia el trabajo en la tienda de Monochromon, como su fila de opciones (y la guarda igual); la ruta de la etapa 4 juega el original |
 | `model_characters("on"\|"off")` | Enciende o apaga los personajes en 3D para la partida (no lo guarda) |
 | `save("slot_NN")` | Guarda la partida en ese hueco manual (`save("slot_01")`); los autoguardados antiguos (`autosave_NN`) no se escriben nunca. Un autotest solo guarda con `--saves` |

@@ -48,6 +48,8 @@ screens:
   # The new game's mode (only with more than one mode), with the rules box.
   new_game_mode:
     styles: [pause_menu/style, new_game_rules/style, new_game_mode/style]
+  new_game_randomizer:
+    styles: [pause_menu/style, new_game_rules/style, new_game_randomizer/style]
   skin_picker:
     styles: [pause_menu/style, new_game_rules/style, skin_picker/style]
   sleep_menu:
@@ -82,6 +84,8 @@ screens:
   # The item trade between co-op players: the same boxes.
   coop_trade:
     styles: [coop_trade/style]
+  coop_duel:
+    styles: [coop_duel/style]
   coop_battle:
     styles: [coop_battle/style]
   # The bird transport: the original's boxes and the PLACE and POINT labels.
@@ -179,7 +183,11 @@ document_classes:
     panel: [skin-original]
   dialog:
     panel: [skin-original]
+  story_textbox:
+    box: [skin-original]
   new_game_mode:
+    panel: [skin-original]
+  new_game_randomizer:
     panel: [skin-original]
   versus:
     panel: [skin-original]
@@ -225,6 +233,7 @@ document_classes:
 layout:
   pause_menu: {menu: original, tabs: minimal, medals: profile}
   partner_menu: {pages: compact, pool: current}
+  battle: {strip: icons}
   main_menu: {menu: original}
   save_slots: {menu: original}
   new_game_rules: {menu: original}

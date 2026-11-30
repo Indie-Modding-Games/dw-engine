@@ -102,6 +102,7 @@ struct Player {
                          return std::make_unique<BorrowedLink>(*peer);
                        },
                        .seed = [] { return std::uint64_t{4321}; },
+                       .boostedMoves = [] { return true; },
                        .view = view,
                        .placement = {}});
     flow->open();
@@ -222,8 +223,12 @@ public:
   landing(std::string_view /*move*/, dwe::game::battle::FighterId /*attacker*/,
           dwe::game::battle::FighterId /*defender*/,
           std::optional<std::int32_t> /*clip*/) const override {
-    return dwe::game::battle::EffectLanding{
-        .frame = 37, .at = {}, .touch = {}, .facingTarget = {}, .laterContacts = {}};
+    return dwe::game::battle::EffectLanding{.frame = 37,
+                                            .at = {},
+                                            .touch = {},
+                                            .facingTarget = {},
+                                            .laterContacts = {},
+                                            .committed = std::nullopt};
   }
 };
 
@@ -237,7 +242,7 @@ public:
     shown = &battle;
   }
   void battleFrame(const dwe::game::battle::Battle& battle,
-                   const dwe::game::battle::BattleEvents& /*events*/) override {
+                   std::span<const dwe::game::battle::BattleEvents> /*ticks*/) override {
     framesWhilePresenting += presentLeft > 0 ? 1 : 0;
     if (&battle == shown && battle.state().frame != lastFrame) {
       lastFrame = battle.state().frame;

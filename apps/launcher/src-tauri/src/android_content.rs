@@ -53,14 +53,12 @@ pub fn packs_update_needed(release_version: &str, game_version: Option<&str>, ap
     }
 }
 
-/// The extension of the picked file's name, when it is something the launcher can read on a phone: a single disc
-/// image (`.bin`, `.iso`) or an archive holding one. A `.cue` is refused with its own code: the picker gives one
-/// file, so the `.bin` it names beside it cannot be reached.
+/// The extension of a picked file's name, when it is something the launcher can read on a phone: a disc image (`.bin`,
+/// `.iso`), its CUE sheet (picked together with the `.bin` files it names) or an archive holding one.
 pub fn picked_extension(name: &str) -> Result<String> {
     let extension = Path::new(name).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
     match extension.as_str() {
-        "cue" => Err(Failure::new(code::NEEDS_SINGLE_FILE, "cue")),
-        e if e == "bin" || e == "iso" || disc::ARCHIVE_EXTENSIONS.contains(&e) => Ok(extension),
+        e if e == "cue" || e == "bin" || e == "iso" || disc::ARCHIVE_EXTENSIONS.contains(&e) => Ok(extension),
         "" => Err(Failure::new(code::UNSUPPORTED_FORMAT, "?")),
         _ => Err(Failure::new(code::UNSUPPORTED_FORMAT, extension)),
     }
@@ -512,7 +510,7 @@ fn sha256_file(path: &Path, cancel: &AtomicBool, bytes: &mut dyn FnMut(u64)) -> 
 /// The app's `files/` folder: the game's and the launcher's data live in it.
 #[cfg(target_os = "android")]
 pub fn files_folder() -> PathBuf {
-    crate::settings::android_files_folder().unwrap_or_else(crate::settings::default_data_folder)
+    crate::android::files_dir().unwrap_or_else(crate::settings::default_data_folder)
 }
 
 /// The storage this build uses.
@@ -559,7 +557,7 @@ pub fn watch_game(app: tauri::AppHandle) {
 /// cook in the launcher's folder, move it into the game's folders (DirectStorage). Blocking; the page's Stop is `cancel`. On any error or
 /// a stop the game's content stays as it was and the launcher's work folders are removed.
 #[cfg(target_os = "android")]
-pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, uri: &str) -> Result<()> {
+pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, uris: &[String]) -> Result<()> {
     use crate::content::Identity;
     use crate::failure::code::{NOT_THE_GAME, OTHER_REGION};
 
@@ -567,7 +565,7 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
         crate::commands::emit(app, task, percent, step.map(str::to_string), done, total);
     };
     let environment = crate::android::environment(app)?;
-    let dwx = crate::android::dwx_path(&environment)?;
+    let dwx = crate::android::dwx_path()?;
     let tmp = data.join(DISC_FOLDER).join("disc");
     let stage = data.join(STAGE_FOLDER);
     let clean = || {
@@ -577,14 +575,34 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
     clean();
     let work = || -> Result<()> {
         emit("unpack", Some(0.0), None, 0, 0);
-        let picked = crate::android::open_picked(app, uri)?;
-        let extension = picked_extension(&picked.name)?;
-        let copy = tmp.join(format!("picked.{extension}"));
-        crate::log_line!("copying the picked disc ({}, {:?} bytes) into the launcher's folder", picked.name, picked.size);
-        copy_picked(picked.file, picked.size.unwrap_or(0), &copy, cancel, &mut |done, total| {
-            emit("unpack", (total > 0).then(|| share(done, total, 0, 100)), None, done, total);
-        })?;
-        let image = disc::unpack(&disc::classify(&copy)?, &tmp.join("unpacked"))?;
+        // Several files may be picked at once: a CUE sheet names its BIN files by name, so each is copied under its own.
+        let mut pickeds = Vec::new();
+        for uri in uris {
+            let picked = crate::android::open_picked(app, uri)?;
+            picked_extension(&picked.name)?;
+            pickeds.push(picked);
+        }
+        let all: u64 = pickeds.iter().map(|picked| picked.size.unwrap_or(0)).sum();
+        let (mut before, mut chosen) = (0u64, None::<PathBuf>);
+        for picked in pickeds {
+            let name = Path::new(&picked.name).file_name().map_or_else(|| "disc.bin".to_string(), |n| n.to_string_lossy().into_owned());
+            let copy = tmp.join(&name);
+            crate::log_line!("copying the picked file ({name}, {:?} bytes) into the launcher's folder", picked.size);
+            let size = picked.size.unwrap_or(0);
+            copy_picked(picked.file, size, &copy, cancel, &mut |done, _| {
+                emit("unpack", (all > 0).then(|| share(before + done, all, 0, 100)), None, before + done, all);
+            })?;
+            before += size;
+            let cue = copy.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue"));
+            if chosen.is_none() || cue {
+                chosen = Some(copy);
+            }
+        }
+        let chosen = chosen.ok_or_else(|| Failure::new(code::CANCELLED, ""))?;
+        let image = disc::unpack(&disc::classify(&chosen)?, &tmp.join("unpacked"))?;
+        if let Some(missing) = disc::missing_cue_files(&image).into_iter().next() {
+            return Err(Failure::new(code::MISSING_FILE, missing));
+        }
         emit("identify", None, None, 0, 0);
         match content::identify(&dwx, &image, cancel)? {
             Identity::Supported(version) => crate::log_line!("the disc is the supported release ({version})"),
@@ -592,7 +610,7 @@ pub fn install_picked(app: &tauri::AppHandle, data: &Path, cancel: &AtomicBool, 
             Identity::Unknown => return Err(Failure::new(NOT_THE_GAME, "")),
         }
         emit("extract", Some(0.0), Some("read"), 0, 0);
-        content::extract(&dwx, &image, Path::new(uri), environment.extractor_version, &stage, cancel, |p| {
+        content::extract(&dwx, &image, Path::new(uris.first().map_or("", String::as_str)), environment.extractor_version, &stage, cancel, |p| {
             emit("extract", Some(share(u64::from(p.percent), 100, 0, WORK_SHARE)), Some(&p.step), 0, 0);
         })?;
         // The disc copy is not needed any more: free it before the result is copied into the game.
@@ -630,8 +648,8 @@ mod tests {
         assert_eq!(picked_extension("disc.iso").unwrap(), "iso");
         assert_eq!(picked_extension("disc.zip").unwrap(), "zip");
         assert_eq!(picked_extension("disc.7z").unwrap(), "7z");
-        // A cue sheet names files the picker cannot reach.
-        assert_eq!(picked_extension("disc.cue").unwrap_err().code, code::NEEDS_SINGLE_FILE);
+        // A cue sheet comes with the bin files it names (picked together).
+        assert_eq!(picked_extension("disc.cue").unwrap(), "cue");
         assert_eq!(picked_extension("disc.chd").unwrap_err(), Failure::new(code::UNSUPPORTED_FORMAT, "chd"));
         assert_eq!(picked_extension("disc").unwrap_err(), Failure::new(code::UNSUPPORTED_FORMAT, "?"));
     }
@@ -774,7 +792,7 @@ mod tests {
         // The pid belongs to another program: neither.
         write_file(&proc.join("4242/cmdline"), b"com.other.app\0");
         assert!(!game_running_in(&files, &proc));
-        write_file(&proc.join("4242/cmdline"), b"com.indiemoddinggames.dwe:game\0");
+        write_file(&proc.join("4242/cmdline"), b"org.indiemoddinggames.dwe:game\0");
         assert!(game_running_in(&files, &proc));
         // A pid that is not a number is no lock.
         write_file(&files.join(GAME_LOCK), b"nope");

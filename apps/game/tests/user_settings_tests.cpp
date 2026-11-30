@@ -47,12 +47,10 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
                               .difficulty = "easy",
                               .coopDifficulty = "hard",
                               .coopOpenToJoin = false,
+                              .coopRoam = "free",
+                              .roamingRareChance = "percent_25",
+                              .battleStartStance = "guard",
                               .skipEvolution = true,
-                              .choiceCancelCloses = true,
-                              .fairSicknessChance = true,
-                              .fairEvolutionAverage = false,
-                              .fairMoveForgetting = true,
-                              .fairCardStock = false,
                               .chooseEggAfterLivesLost = true,
                               .generousTalk = true,
                               .extraToilets = true,
@@ -103,13 +101,11 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->quickBattleStart == std::optional<bool>{true});
   CHECK(read->difficulty == std::optional<std::string>{"easy"});
   CHECK(read->coopDifficulty == std::optional<std::string>{"hard"});
+  CHECK(read->roamingRareChance == std::optional<std::string>{"percent_25"});
+  CHECK(read->battleStartStance == std::optional<std::string>{"guard"});
   CHECK(read->coopOpenToJoin == std::optional<bool>{false});
+  CHECK(read->coopRoam == std::optional<std::string>{"free"});
   CHECK(read->skipEvolution == std::optional<bool>{true});
-  CHECK(read->choiceCancelCloses == std::optional<bool>{true});
-  CHECK(read->fairSicknessChance == std::optional<bool>{true});
-  CHECK(read->fairEvolutionAverage == std::optional<bool>{false});
-  CHECK(read->fairMoveForgetting == std::optional<bool>{true});
-  CHECK(read->fairCardStock == std::optional<bool>{false});
   CHECK(read->chooseEggAfterLivesLost == std::optional<bool>{true});
   CHECK(read->generousTalk == std::optional<bool>{true});
   CHECK(read->extraToilets == std::optional<bool>{true});
@@ -146,15 +142,27 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK_FALSE(older->quickBattleStart.has_value());
   CHECK_FALSE(older->difficulty.has_value());
   CHECK_FALSE(older->skipEvolution.has_value());
-  CHECK_FALSE(older->choiceCancelCloses.has_value());
-  CHECK_FALSE(older->fairSicknessChance.has_value());
-  CHECK_FALSE(older->fairEvolutionAverage.has_value());
-  CHECK_FALSE(older->fairMoveForgetting.has_value());
   CHECK_FALSE(older->generousTalk.has_value());
   CHECK_FALSE(older->extraToilets.has_value());
-  CHECK_FALSE(older->fairCardStock.has_value());
   CHECK_FALSE(older->chooseEggAfterLivesLost.has_value());
   CHECK_FALSE(formatUserSettings(UserSettings{})->contains("ui_skin"));
+}
+
+TEST_CASE("settings of the removed bug-fix options still load and are dropped on the next save") {
+  const auto old = parseUserSettings(
+      "language: en\nchoice_cancel_closes: true\nfair_sickness_chance: true\n"
+      "fair_evolution_average: false\nfair_move_forgetting: true\nfair_card_stock: true\n"
+      "art_fixes: true\nskip_evolution: true\n");
+  REQUIRE_MESSAGE(old.has_value(), old.error().message);
+  CHECK(old->language == std::optional<std::string>{"en"});
+  CHECK(old->skipEvolution == std::optional<bool>{true});
+  const auto text = formatUserSettings(*old);
+  REQUIRE(text.has_value());
+  for (const char* key : {"choice_cancel_closes", "fair_sickness_chance", "fair_evolution_average",
+                          "fair_move_forgetting", "fair_card_stock", "art_fixes"}) {
+    CAPTURE(key);
+    CHECK_FALSE(text->contains(key));
+  }
 }
 
 TEST_CASE("the player's settings file is written and read back") {
@@ -202,3 +210,34 @@ TEST_CASE("the launcher's phone options are written and read back") {
 }
 
 } // namespace dwe::app
+
+TEST_CASE("the developer switches a player turned on go off once, when they leave the menus") {
+  dwe::app::UserSettings settings;
+  settings.freeExploration = true;
+  settings.devTools = true;
+  settings.extraToilets = true;
+  CHECK(dwe::app::migrateDevOptions(settings));
+  CHECK(settings.freeExploration == false);
+  CHECK(settings.devTools == false);
+  CHECK(settings.extraToilets == true);
+  CHECK(settings.devOptionsMoved == true);
+
+  // Turned on again from the developer menu, they stay: the move happens once.
+  settings.freeExploration = true;
+  settings.devTools = true;
+  CHECK_FALSE(dwe::app::migrateDevOptions(settings));
+  CHECK(settings.freeExploration == true);
+  CHECK(settings.devTools == true);
+
+  auto text = dwe::app::formatUserSettings(settings);
+  REQUIRE(text.has_value());
+  auto read = dwe::app::parseUserSettings(*text);
+  REQUIRE(read.has_value());
+  CHECK(read->devOptionsMoved == true);
+  CHECK_FALSE(dwe::app::migrateDevOptions(*read));
+
+  dwe::app::UserSettings untouched;
+  CHECK(dwe::app::migrateDevOptions(untouched));
+  CHECK_FALSE(untouched.freeExploration.has_value());
+  CHECK_FALSE(untouched.devTools.has_value());
+}

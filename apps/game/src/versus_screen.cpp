@@ -18,6 +18,7 @@
 #include <functional>
 #include <optional>
 #include <random>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -77,7 +78,7 @@ public:
   explicit ReadiedOnly(VersusArena& arena) : arena_{&arena} {}
   void battleStarted(game::battle::Battle& battle) override { arena_->prepare(battle); }
   void battleFrame(const game::battle::Battle& /*battle*/,
-                   const game::battle::BattleEvents& /*events*/) override {}
+                   std::span<const game::battle::BattleEvents> /*ticks*/) override {}
   void battlesOver() override {}
 
 private:
@@ -231,6 +232,7 @@ bool VersusScreen::open() {
               std::random_device device;
               return (static_cast<std::uint64_t>(device()) << 32U) | device();
             },
+        .boostedMoves = [this] { return boostedMoves_; },
         .view = nullptr,
         .placement = [this](std::int32_t arena) -> std::optional<session::VersusPlacement> {
           if (arena < 0 || static_cast<std::size_t>(arena) >= placements_.size()) {

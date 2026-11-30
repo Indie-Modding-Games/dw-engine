@@ -286,6 +286,21 @@ TEST_CASE("two fighters using the same move each run their own copy of its effec
   CHECK(counts == std::map<std::size_t, std::size_t>{{0, Frames}, {1, Frames}});
 }
 
+TEST_CASE("the effects run and draw without a sound port") {
+  const EffectPack pack{SparkEffectYaml, SparkScriptYaml};
+  const Duel bodies{"agum"};
+  dwe::session::BattleEffects effects{pack.files()};
+  effects.setBodies(bodies);
+  dwe::game::battle::BattleEvent start;
+  start.kind = EventKind::AttackStarted;
+  start.fighter = 0;
+  start.other = FighterId{1};
+  start.move = battle_test::refOf(battle_test::testCatalog(), Move);
+  effects.frame({start}, battle_test::testCatalog());
+  CHECK_FALSE(effects.draws().empty());
+  effects.end();
+}
+
 TEST_CASE("another fighter's hit or start does not cut an effect of the same move") {
   // A fighter's hit lands on its own effect only (BTL_applyBoxAttackHit answers the effect that
   // checked), and a start clears only the starting fighter's: with one copy shared, Spit Fire lost

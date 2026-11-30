@@ -36,6 +36,7 @@ dwe_add_module(dwx
         src/image_extractors.cpp
         src/index_scale.cpp
         src/map_extractors.cpp
+        src/map_reach.cpp
         src/overlay_extractor.cpp
         src/padding_extractor.cpp
         src/script_extractors.cpp
@@ -56,7 +57,7 @@ dwe_add_module(dwx
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp
-    DEPS core formats assets
+    DEPS core formats assets field
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
     TEST_LIBS dwe_cgltf dwe::video)
 

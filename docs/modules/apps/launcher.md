@@ -288,6 +288,23 @@ its packs in `packs/` next to `bin/`), with the output in `<data>/logs/game.log`
 it starts it without a console window. If the player chose another data folder, it adds
 `--saves <data>/saves --reports <data>/reports`; with the default one the saves stay in the game's folder. When the game
 ends, the launcher comes back; if it ended with an error, it shows the last 30 lines of its log.
+Two exit codes get their own message. Exit 113 (from 0.1.0-beta.1133, or a build that is not a version) means the
+graphics card stopped responding: it asks to update the driver and, when they apply, suggests Vulkan 1.2 mode (off and
+known by that game) and the package's software driver (not used in that run). An older game's 113 gets the generic
+message, since it never returned it on purpose. Exit 0xCFFFFFFF means Windows closed the game because it hung.
+Exit 114 means no Vulkan path of the card could make the device ([rhi](../engine/rhi.md)). The dialog shows a plain
+explanation; the log's end sits under "Show technical details", closed by default, and "Copy details" copies it either
+way for a report. No Vulkan code is part of the message itself; every exit dialog with a log works this way.
+
+**Graphics steps.** In the automatic launch mode a start that fails on the graphics moves the next one down a step
+without asking (`graphics_step.rs`): the card as the game picks (1.4 or 1.3), the card on 1.3 (`--vulkan13`, only when
+the card offers 1.4 and the game knows the flag, from 0.1.0-beta.1136), the card in the 1.2 compatible mode
+(`--compatible`), then the package's software driver. A start fails on the graphics when it exits with 114, or with
+113 or a Windows hang in its first 90 s; a device lost after that is a crash during play and keeps the step. The
+dialog says which step the next start uses and where to go back. The step is saved in `settings.json`
+(`graphics_step`, with the card and driver it happened on, `graphics_step_gpu`); Settings › General › Computer
+requirements shows it with "Use the graphics card again", and a check that finds another card or driver (an update)
+puts it back on the card by itself. The manual launch modes ignore it.
 
 ## Computer requirements
 
@@ -299,8 +316,25 @@ Settings › General › Computer requirements.
 | What | How it is checked | What the player sees |
 |---|---|---|
 | Free space | That of the disk where `<data>` is (the nearest existing folder): `statvfs` on Linux and macOS, `GetDiskFreeSpaceExW` on Windows. Reading the disc needs about 3 GB (the partial copy, the unpacked archive and the game download); playing, about 200 MB. | If it is short, "Not enough disk space" on the home screen with how much is needed, where and how much there is, and the buttons "Check again" and "Pick another folder". Reading the disc and "Play" refuse with `no-space` instead of failing halfway. |
-| Graphics card | `dwe-game --check-system` of the installed game (below), first with the computer's drivers. | Nothing if it works. If no card works, the game starts anyway in **compatibility mode** (below): a notice that closes with "Got it", a "Compatibility mode" label at the top and the maker's driver button. |
-| Nothing can run the game | Neither the computer's cards nor the package's software driver (or the package does not carry it: Windows and macOS for now). | "Your graphics card cannot run the game": what to do, the button to the maker's driver page (NVIDIA, AMD or Intel, according to the card's `vendor`; all three if unknown), on Windows also "Open Windows Update", and "Check again". "Play" refuses with `no-gpu`. |
+| Graphics card | `dwe-game --check-system` of the installed game (below), first with the computer's drivers. | If it works, the card, its driver and the Vulkan version it reports (`api`); the game itself picks the 1.3 or 1.4 path when it starts. If the card works only in the 1.2 compatible mode (an old driver), the game uses that mode on its own: a "Compatible graphics mode" notice that says nothing needs changing and offers the maker's driver page, and a "Compatible graphics" label at the top. If no card works, the game starts anyway **without a graphics card** (below): a notice that closes with "Got it", a "No graphics card" label at the top and the maker's driver button. |
+| Nothing can run the game | Neither the computer's cards nor the package's software driver (or the package does not carry it: macOS for now). | "Your graphics card cannot run the game": what to do, the button to the maker's driver page (NVIDIA, AMD or Intel, according to the card's `vendor`; all three if unknown), on Windows also "Open Windows Update", and "Check again". Pressing "Play" still tries to start: the game writes the reason to its log and the launcher shows the end. |
+
+**Why, in the player's words.** Every graphics notice, the requirements page and the dialog after a failed start
+show the [graphics diagnosis](../../architecture/graphics-diagnosis.md) instead of a general text: the exact reason
+with the real names (card, driver installed and required, the overlay in the way, the unused dedicated card of a
+laptop), whether a driver fixes it or the card cannot, numbered steps with buttons to the right page (the maker's
+drivers, Windows Update, Windows graphics settings), what the game does meanwhile, the other reasons found, and the
+technical details behind "Show technical details" with "Copy details" for a ready report. A card that works but is
+integrated, short of memory or not the laptop's dedicated one gets a "Your graphics card works, with a tip" notice
+once per card. The probe's line `diagnosis=<json>` and the game's log line `dwe-diagnosis 1 <json>` carry it;
+`DWE_GRAPHICS_REASON` passes the first reason to the game's own notice.
+
+**Weak or old cards.** With a graphics card the game needs Vulkan 1.3, or Vulkan 1.2 with dynamic rendering and
+synchronization2 (the compatible mode, most drivers from 2020 on). An integrated card or one in the compatible mode
+starts on the Balanced preset with automatic quality on, and steps down to Performance by itself when frames stay
+slow; Options › Graphics shows the mode, the card and why the level was picked
+([software mode](../../architecture/software-mode.md#weak-graphics-cards-and-presets)). A strong card starts as
+before. Without a card, the minimum is a 64-bit processor with 4 threads at 3 GHz and AVX2 and 4 GB of memory.
 
 **`dwe-game --check-system`** (`packages/engine/rhi/include/dwe/rhi/system_check.hpp`) creates a Vulkan instance and picks a
 GPU with the same version (1.3) and the same features as `Device::create` (`renderer_requirements.hpp`), with no window,
@@ -310,32 +344,66 @@ output `key=value` lines under the header `dwe-check-system 1`: `result` (`ok`, 
 `virtual`, `software`, `other`), `api` and `driver`; it exits with 0 only if it is `ok`. When none works it names the best of
 those there are, to know which maker the driver is from. The branch that limits the options of the
 distribution builds has to let `--check-system` through. The launcher gives it 20 s; with no answer (a game older than the
-option, which says "bad argument") it plays as before.
+option, which says "bad argument") it plays as before. With `--compatible` it accepts Vulkan 1.2 when the driver has the
+dynamic rendering and synchronization2 extensions. Without it, a GPU that fails the 1.3 floor is checked again on that
+one, as the game itself falls back to it: `result=ok` with `floor=1.2` (and the 1.3 failure in `detail`) means the
+card works in the compatible mode. For a game older than that fallback the launcher probes `--compatible` itself and,
+when it passes, adds the flag to Play: the card in the 1.2 mode comes before the software driver.
 
-**Compatibility mode (Linux).** The Linux package carries the Vulkan loader (`lib/libvulkan.so.1`, which the game
-looks for first) and Mesa's software Vulkan driver, lavapipe, in `lib/lavapipe/` ([Linux beta
-guide](../../guides/beta-linux.md)). If the first check finds no GPU that works, the launcher repeats
-`--check-system` with `VK_DRIVER_FILES` (and `VK_ICD_FILENAMES`) pointing to `lib/lavapipe/lvp_icd.json` and
-`LD_LIBRARY_PATH` to that folder; if it works that way, it starts the game with that same environment. It is slower (the
-processor draws it), but the game starts on a virtual machine or with an old or missing driver. The package's `dwe`
-script does the same for those who play without the launcher. A computer whose only Vulkan is a system software one
-(llvmpipe) also sees the notice, without switching drivers.
+**Without a graphics card.** The package carries the Vulkan loader (on Linux, `lib/libvulkan.so.1`, which the game
+looks for first; on Windows, `bin/vulkan-1.dll`) and Mesa's software Vulkan driver, lavapipe, in
+`lib/lavapipe/` ([Linux beta guide](../../guides/beta-linux.md), [Windows and macOS
+guide](../../guides/beta-windows-macos.md)). If the first check finds no GPU that works, the launcher repeats
+`--check-system` with `VK_DRIVER_FILES` (and `VK_ICD_FILENAMES`) pointing to lavapipe's manifest:
+`lvp_icd.json` on Linux, `lvp_icd.x86_64.json` on Windows. On Linux it also adds `LD_LIBRARY_PATH` with that
+folder; on Windows, `PATH`. If it works that way, it starts the game with that same environment. It is slower (the
+processor draws it), but the game starts on a virtual machine or with an old or missing driver. The package's
+scripts (`dwe` on Linux, `dwe.cmd` on Windows) do the same for those who play without the launcher. A computer
+whose only Vulkan is a system software one (llvmpipe) also sees the notice, without switching drivers. Inside the
+game, [software mode](../../architecture/software-mode.md) takes over from there: a cheap preset, automatic quality,
+its own notice and the minimum requirements measured on lavapipe.
+
+**Graphics switches.** Settings › General › Computer requirements has two switches, off by default, that add a
+game flag to every start:
+
+| Switch | Flag | What it does |
+|---|---|---|
+| Vulkan 1.2 mode | `--compatible` | Forces the 1.2 compatible mode on every start, even on a card that runs 1.3. It is no longer needed for an old card: the game and the launcher pick that mode on their own when only it works. |
+| Low-performance mode | `--low-performance` | Every start begins from the lightest graphics preset; the game's options can still change each one during the run. |
+
+A game older than a flag refuses the whole command line ("bad argument"), so the launcher only passes each flag to
+games that know it: both from 0.1.0-beta.1127 (a development build gets them). Going back to a previous version
+keeps Play working. Older launchers may still pass `--rdna2-safe`, which the game accepts and ignores; this launcher
+no longer has that switch, and a `rdna2_safe_mode` left in `settings.json` is kept but unused.
+
+**Manual launch options.** In Settings › Advanced › Starting the game you can stop relying on that check: "Launch
+mode" picks Automatic (the one above), Without checking (start with the system's driver, no probe and no driver
+change) or the package's software driver (use lavapipe without probing, to try it even when detection says
+otherwise; a package without lavapipe, such as the macOS one, starts with the system's driver). You can also write
+extra game arguments and environment variables (`NAME=value`, one per line, up to 32 of each); the player's ones are
+applied after the software driver's, so they can correct a wrongly detected `VK_DRIVER_FILES`. Lines that are not
+understood are ignored, never keep you from playing, and none of this is passed to the probe: it only changes how
+the game starts. It is saved in `settings.json`, which keeps the fields a newer launcher wrote, and an unknown launch
+mode there reads as Automatic.
 
 **AppImage.** The AppImage's startup puts its folders ahead of `XDG_DATA_DIRS`, where the Vulkan loader
 looks for the computer's drivers; the launcher removes them from the environment of `--check-system` and of the game
 (`outside_appimage`).
 
 **.deb.** It recommends `mesa-vulkan-drivers | vulkan-icd`, which apt installs by default: on a computer with an AMD or
-Intel card without Mesa's Vulkan driver, this way the game plays with the card and not in compatibility mode. The AppImage cannot
-install anything and relies on compatibility mode.
+Intel card without Mesa's Vulkan driver, this way the game plays with the card and not without it. The AppImage cannot
+install anything and relies on playing without a graphics card.
 
-**Windows.** The installer brings WebView2 and the game package `vulkan-1.dll`; card drivers cannot
-be installed safely from the launcher, so without a card that works the screen above is shown.
-A lavapipe for Windows (to have compatibility mode there too) is still to be decided (below).
+**Windows.** The installer brings WebView2 and the game package `vulkan-1.dll`; card drivers cannot be installed
+safely from the launcher. The package carries lavapipe in `lib/lavapipe/`, so without a card that works the game
+plays without a graphics card (slower) and the notice above is shown. Updating the card's driver (or Windows) brings
+the performance back. `dzn` is not shipped: the available build does not offer `descriptorIndexing` or
+`bufferDeviceAddress`, which the game requires even in that mode.
 
 `DWE_LAUNCHER_FREE_BYTES=<bytes>` fakes the free space, to see the space screens without filling a disk; with
-`VK_DRIVER_FILES=/does/not/exist.json` in the launcher's environment the first check finds no GPU (compatibility mode
-if the game carries `lib/lavapipe`, block screen if not).
+`VK_DRIVER_FILES=/does/not/exist.json` in the launcher's environment the first check finds no GPU (no graphics card mode
+if the game carries `lib/lavapipe`; if not, notice and start attempt, or a direct start with the manual "Without
+checking" mode).
 
 ## Folders
 
@@ -648,39 +716,32 @@ The tests: `custom_images/tests.rs` and `the_players_images_are_mounted_while_th
 
 ## To do
 
-- Compatibility mode on Windows: vcpkg's `mesa` port has the `lavapipe` option, but it needs to download and
-  build all of Mesa and LLVM (sources of about 50 MB and 150 MB, several hours and more than 20 GB of building) and does not
-  support the static C runtime of the Windows triplet. The alternative is a prebuilt Mesa for
-  Windows (about 30 MB). Both are new downloads: the owner decides.
-
 - Test the launcher on a real Windows and everything on a Mac (the keyring, paths and each system's installer).
 - Test the add-ons on Windows (there the scheme is `http://dweaddon.localhost/`) and macOS.
 
 
 ## Android (Tauri 2 mobile, experimental)
 
-On Android the launcher and the engine are **one app** (package `com.indiemoddinggames.dwe`, decision of 2026-11-30): the
+On Android the launcher and the engine are **one app** (package `org.indiemoddinggames.dwe`, decision of 2026-11-30, ADR 0027): the
 launcher is the Activity the home screen opens and the game (`DweActivity`, process `:game`) is a second Activity of the same
 APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` compiles the engine, stages it with the team's packs
 (`scripts/stage_android_game.sh`), builds the arm64 debug APK with this project's Gradle build, installs it over the app on the
-phone (same package and key: `files/content`, saves and packs stay) and starts it; `package`, `install`, `run`, `log` do each
+phone (same package and key: `files/content`, saves and packs stay; the package changed with the merge of ADR 0027, so the first install is a new app) and starts it; `package`, `install`, `run`, `log` do each
 step; `doctor` checks the tools. Differences from the desktop:
 
-- Play starts the game's Activity inside the app (`GamePlugin.kt`); it answers `missing-file` when there is no content, and the
+- Play starts the game's Activity inside the app (`GamePlugin.kt`, the `PLAY` action and the `ARGS` array of ADR 0027, with the graphics preset written first); it refuses with `game-unavailable` when the APK has no engine (a CI build); it answers `missing-file` when there is no content, and the
   game itself goes back to the launcher when its content is missing. Leaving the game (or Restart) brings the launcher back.
   `game_running` is the game's real state: a lock file of the game's process, watched by the launcher.
 - Install from disc, reading the disc again, deleting the content, the team's packs and the requirements work on the launcher's
   own `dwx` (`libdwx.so` in its package) (docs/architecture/android-launcher-bridge.md, "Flows implemented on the launcher
-  side"): the disc comes from the system's file picker (`.bin`, `.iso`, `.zip`, `.7z`; a `.cue` answers `needs-single-file`), is
-  copied to the app's folder, extracted and cooked there and then moved into `files/content` and `files/packs` by the storage
+  side"): the disc comes from the system's file picker (`.bin`, `.iso`, `.zip`, `.7z`, or a `.cue` picked together with its `.bin` files: `install_documents`), is copied to the app's folder, extracted and cooked there and then moved into `files/content` and `files/packs` by the storage
   layer (`android_content::ContentStorage`, `DirectStorage`: SHA-256 before and after, atomic renames with a retired folder and a
   write-ahead journal: if the process dies in the middle, the next start of the launcher puts the old content back and removes
   the orphan `stage/` and `tmp/disc/`; the retired folder is deleted only when the content is consistent, and kept if it cannot
   be restored). A long install has no foreground service: it must be started again if Android kills the app meanwhile (see
   the bridge's "Known limit").
   The data folder on Android is the app's `files/`, the game's own. New commands: `delete_content`, `check_packs`, `update_packs` (`no-android-pack` until a
-  release carries the `android-aarch64` package). Add-ons, `update_game`, `convert_content` and the custom images still answer
-  `unsupported`. There is no second APK to install: a new game is a new version of this app.
+  release carries the `android-aarch64` package). `update_game`, `convert_content` and the custom images still answer `unsupported`; the add-ons are not gated by the platform (not tried on the phone). There is no second APK to install: a new game is a new version of this app.
 - Requirements: free space of the launcher's data folder and, instead of the game's probe, the Vulkan version the phone declares
   (1.3 needed) with the GPU's name from the driver (Graphics row); see "Android: graphics preset and automatic start" below.
 - No updater plugin; the beta key lives in a file in the private folder (no keyring), a documented sandbox compromise.
@@ -692,7 +753,7 @@ step; `doctor` checks the tools. Differences from the desktop:
   light or dark theme. What still waits for the content bridge is shown in place with its reason instead of failing: the
   Configure entries «Rollback» and «Logs», the data folder, the update check, the custom images (a notice replaces the view),
   and every other `unsupported` answer opens a dialog «Not available on Android yet» (`android.*` keys of `ui/js/i18n`).
-  The failure codes `needs-single-file` and `no-android-pack` have their own texts.
+  The failure code `no-android-pack` has its own text.
 
 ### Android: graphics preset and automatic start
 

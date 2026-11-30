@@ -125,6 +125,12 @@ public:
     return set.value_or(false);
   }
 
+  [[nodiscard]] bool stocksExtra(const assets::ItemEntry& item) const override {
+    return extra && extra(item);
+  }
+
+  std::function<bool(const assets::ItemEntry&)> extra;
+
 private:
   const StoryAdapter* story_;
 };
@@ -197,6 +203,10 @@ ShopCounter::ShopCounter(ShopCounterDesc desc)
       serializer_(std::make_unique<Serializer>(*this)) {}
 
 ShopCounter::~ShopCounter() = default;
+
+void ShopCounter::setExtraStock(std::function<bool(const assets::ItemEntry&)> stocked) {
+  stockPort_->extra = std::move(stocked);
+}
 
 ruleset::SectionChecks ShopCounter::sectionChecks() const {
   return {{std::string{ShopSection}, checkShopSection}};

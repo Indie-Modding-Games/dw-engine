@@ -29,6 +29,7 @@ constexpr std::uint8_t SpeciesSoundBank = 4;
 // A channel whose values all stay this close to the rest pose is left out.
 constexpr float RotationEpsilon = 1.0e-5F;
 constexpr float TranslationEpsilon = 1.0e-3F;
+constexpr float ScaleEpsilon = 1.0e-4F;
 constexpr float TwoPi = 2.0F * std::numbers::pi_v<float>;
 
 // The parts of the shapes the motions share: how long the wind-ups and the recoveries take, as
@@ -70,6 +71,16 @@ const glm::vec3 axisZ{0.0F, 0.0F, 1.0F};
 
 glm::vec4 fromQuat(glm::quat q) {
   return {q.x, q.y, q.z, q.w};
+}
+
+glm::vec3 scaledLike(glm::vec3 targetRest, glm::vec3 donorRest, glm::vec3 donorPosed) {
+  glm::vec3 out{};
+  for (glm::length_t axis = 0; axis < 3; ++axis) {
+    out[axis] = std::abs(donorRest[axis]) > ScaleEpsilon
+                    ? targetRest[axis] * donorPosed[axis] / donorRest[axis]
+                    : donorPosed[axis];
+  }
+  return out;
 }
 
 std::vector<NodeTransform> restOf(const ModelData& model) {
@@ -226,11 +237,13 @@ void writeChannels(const Skeleton& target, const Frames& frames, AnimationClip& 
     }
     bool turns = false;
     bool moves = false;
+    bool grows = false;
     for (const std::vector<NodeTransform>& pose : frames.poses) {
       const float dot = std::abs(glm::dot(pose[node].rotation, target.rest[node].rotation));
       turns = turns || 1.0F - dot > RotationEpsilon;
       moves = moves || glm::length(pose[node].translation - target.rest[node].translation) >
                            TranslationEpsilon;
+      grows = grows || glm::length(pose[node].scale - target.rest[node].scale) > ScaleEpsilon;
     }
     const auto channel = [&](ChannelPath path) {
       AnimationChannel out;
@@ -238,9 +251,17 @@ void writeChannels(const Skeleton& target, const Frames& frames, AnimationClip& 
       out.path = path;
       out.times = frames.times;
       for (const std::vector<NodeTransform>& pose : frames.poses) {
-        out.values.push_back(path == ChannelPath::Rotation
-                                 ? fromQuat(pose[node].rotation)
-                                 : glm::vec4{pose[node].translation, 0.0F});
+        switch (path) {
+        case ChannelPath::Rotation:
+          out.values.push_back(fromQuat(pose[node].rotation));
+          break;
+        case ChannelPath::Translation:
+          out.values.emplace_back(pose[node].translation, 0.0F);
+          break;
+        case ChannelPath::Scale:
+          out.values.emplace_back(pose[node].scale, 0.0F);
+          break;
+        }
       }
       return out;
     };
@@ -249,6 +270,9 @@ void writeChannels(const Skeleton& target, const Frames& frames, AnimationClip& 
     }
     if (moves) {
       clip.channels.push_back(channel(ChannelPath::Translation));
+    }
+    if (grows) {
+      clip.channels.push_back(channel(ChannelPath::Scale));
     }
   }
 }
@@ -320,6 +344,10 @@ AnimationClip retarget(const Skeleton& target, const Skeleton& donor,
           pose[node].translation =
               target.rest[node].translation +
               ((donorPose[*from].translation - donor.rest[*from].translation) * scale);
+        }
+        if (recipe.sameBones) {
+          pose[node].scale =
+              scaledLike(target.rest[node].scale, donor.rest[*from].scale, donorPose[*from].scale);
         }
       }
       global[node] = parentGlobal * pose[node].rotation;
@@ -583,7 +611,7 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   }
   std::vector<std::uint32_t> wanted = book.clips;
   for (const AnimationClip& clip : donor.clips) {
-    if (clip.id && *clip.id >= book.firstTechnique) {
+    if (!recipe.keepAll && clip.id && *clip.id >= book.firstTechnique) {
       wanted.push_back(*clip.id);
     }
   }
@@ -598,7 +626,8 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   PartnerClipsMade out;
   std::vector<AnimationClip> made;
   for (const std::uint32_t id : wanted) {
-    if (model.findClip(id) != nullptr && std::ranges::contains(recipe.keep, id)) {
+    if (model.findClip(id) != nullptr &&
+        (recipe.keepAll || std::ranges::contains(recipe.keep, id))) {
       continue;
     }
     const AnimationClip* donorClip = donor.findClip(id);
@@ -624,7 +653,9 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
   for (AnimationClip& clip : made) {
     model.clips.push_back(std::move(clip));
   }
-  out.effectJoints = effectJointsOf(from, recipe);
+  if (!recipe.keepAll) {
+    out.effectJoints = effectJointsOf(from, recipe);
+  }
   return out;
 }
 

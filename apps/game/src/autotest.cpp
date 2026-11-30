@@ -76,11 +76,12 @@ constexpr int StableFrames = 5;
 
 // The other documents menu_select picks from while they are open: the battle screen, the partner's
 // menu, free exploration's chooser, the title screen's slot list, the save dialog, the sleep
-// menu, the shop, the item keeper, the new game's rules and mode and the boot's skin picker.
-constexpr std::array<std::string_view, 11> ScreenDocuments{
-    "partner_menu",   "battle",        "destination_choice", "dialog",
-    "save_slots",     "sleep_menu",    "shop_menu",          "item_keeper",
-    "new_game_rules", "new_game_mode", "skin_picker"};
+// menu, the shop, the item keeper, the new game's rules, mode and randomizer and the boot's skin
+// picker.
+constexpr std::array<std::string_view, 12> ScreenDocuments{
+    "partner_menu",   "battle",        "destination_choice",  "dialog",
+    "save_slots",     "sleep_menu",    "shop_menu",           "item_keeper",
+    "new_game_rules", "new_game_mode", "new_game_randomizer", "skin_picker"};
 
 // The menu menu_select picks from: the pause menu while it is open (over the title too, as its
 // options), then the main menu, then the battle screen or the partner's menu; the pause menu when
@@ -126,12 +127,12 @@ std::string_view deviceName(AutotestDevice device) {
 }
 
 // The steps' names in routes, in the order of AutotestStep::Kind.
-constexpr std::array<std::string_view, 23> StepNames{
-    "wait",          "walk_to",   "menu",        "menu_select", "expect_setting",
-    "screenshot",    "resize",    "fullscreen",  "press",       "release",
-    "tap",           "axis",      "click",       "script",      "remember",
-    "expect_change", "script_if", "hold",        "when",        "expect_text_fits",
-    "expect_clear",  "hover",     "expect_range"};
+constexpr std::array<std::string_view, 25> StepNames{
+    "wait",          "walk_to",   "menu",         "menu_select",    "expect_setting",
+    "screenshot",    "resize",    "fullscreen",   "press",          "release",
+    "tap",           "axis",      "click",        "script",         "remember",
+    "expect_change", "script_if", "hold",         "when",           "expect_text_fits",
+    "expect_clear",  "hover",     "expect_range", "remember_frame", "expect_frame"};
 
 // What an expect_text_fits step names to check every shown document.
 constexpr std::string_view AllDocuments = "all";
@@ -583,6 +584,21 @@ AutotestStep readStep(assets::YamlReader& reader, const core::YamlNode& node) {
   } else if (kind == "screenshot") {
     step.kind = Kind::Screenshot;
     step.text = reader.text(value);
+  } else if (kind == "remember_frame") {
+    step.kind = Kind::RememberFrame;
+    step.text = reader.text(value);
+  } else if (kind == "expect_frame") {
+    step.kind = Kind::ExpectFrame;
+    step.timeout = 10.0;
+    reader.expectKeys(value, "expect_frame", {"like"}, {"layout", "detail", "timeout"});
+    step.text = reader.text(reader.field(value, "like"));
+    if (const core::YamlNode* layout = value.find("layout")) {
+      step.frameLimits.layout = reader.number(*layout);
+    }
+    if (const core::YamlNode* detail = value.find("detail")) {
+      step.frameLimits.detail = reader.number(*detail);
+    }
+    readCommon(reader, value, step);
   } else if (kind == "resize") {
     step.kind = Kind::Resize;
     const auto items = reader.sequence(value, "resize", 2);
@@ -737,6 +753,8 @@ struct Autotest::Progress {
   // screenshot: 0 waiting, 1 written, 2 failed
   std::shared_ptr<int> shot;
   std::shared_ptr<std::string> shotMessage;
+  // remember_frame and expect_frame: the frame asked for, once captured
+  std::shared_ptr<std::optional<core::Result<rhi::CapturedImage>>> frame;
 };
 
 core::Result<AutotestRoute> parseAutotestRoute(std::string_view yaml) {
@@ -748,8 +766,8 @@ core::Result<AutotestRoute> parseAutotestRoute(std::string_view yaml) {
   AutotestRoute route;
   reader.expectKeys(*document, "route", {"name", "device", "steps"},
                     {"gamepad", "timeout", "main_menu", "boot_screen", "language_first",
-                     "skin_first", "new_game_rules", "new_game_scene", "walk_control", "new_game",
-                     "names", "load_save", "movies", "text_fit"});
+                     "skin_first", "new_game_rules", "new_game_randomizer", "new_game_scene",
+                     "walk_control", "new_game", "names", "load_save", "movies", "text_fit"});
   route.name = reader.text(reader.field(*document, "name"));
   const core::YamlNode& device = reader.field(*document, "device");
   if (const auto known = deviceNamed(reader.text(device))) {
@@ -789,6 +807,12 @@ core::Result<AutotestRoute> parseAutotestRoute(std::string_view yaml) {
     route.newGameRules = reader.boolean(*rules);
     if (route.newGameRules && !route.mainMenu) {
       reader.fail(*rules, "new_game_rules needs main_menu: true");
+    }
+  }
+  if (const core::YamlNode* randomizer = document->find("new_game_randomizer")) {
+    route.newGameRandomizer = reader.boolean(*randomizer);
+    if (route.newGameRandomizer && !route.newGameRules) {
+      reader.fail(*randomizer, "new_game_randomizer needs new_game_rules: true");
     }
   }
   if (const core::YamlNode* scene = document->find("new_game_scene")) {
@@ -1030,6 +1054,9 @@ bool Autotest::runStep(const AutotestHost& host, const AutotestStep& step, doubl
     return inRange(settingText(host, step.name), step.low, step.high);
   case Kind::Screenshot:
     return screenshotStep(host, step);
+  case Kind::RememberFrame:
+  case Kind::ExpectFrame:
+    return frameStep(host, step, now);
   case Kind::Resize:
   case Kind::Fullscreen:
     return resizeStep(host, step, now);
@@ -1835,6 +1862,55 @@ bool Autotest::screenshotStep(const AutotestHost& host, const AutotestStep& step
   }
   core::logInfo("autotest: screenshot {}", *progress.shotMessage);
   return true;
+}
+
+bool Autotest::frameStep(const AutotestHost& host, const AutotestStep& step, double now) {
+  Progress& progress = *progress_;
+  if (!progress.frame) {
+    progress.frame = std::make_shared<std::optional<core::Result<rhi::CapturedImage>>>();
+    host.renderer->captureNextFrame(
+        [frame = progress.frame](core::Result<rhi::CapturedImage> captured) {
+          *frame = std::move(captured);
+        });
+    return false;
+  }
+  if (!progress.frame->has_value()) {
+    return false;
+  }
+  core::Result<rhi::CapturedImage> captured = std::move(**progress.frame);
+  progress.frame.reset();
+  if (!captured) {
+    failStep(captured.error().message);
+    return false;
+  }
+  if (step.kind == Kind::RememberFrame) {
+    rememberedFrames_.insert_or_assign(step.text, std::move(*captured));
+    return true;
+  }
+  const auto reference = rememberedFrames_.find(step.text);
+  if (reference == rememberedFrames_.end()) {
+    failStep(std::format("the frame {} was not remembered", step.text));
+    return false;
+  }
+  const auto view = [](const rhi::CapturedImage& image) {
+    return render::FrameView{.width = image.width, .height = image.height, .pixels = image.pixels};
+  };
+  const render::FrameDifference difference =
+      render::compareFrames(view(reference->second), view(*captured));
+  if (render::framesAlike(difference, step.frameLimits)) {
+    core::logInfo("autotest: the frame passes for {} (layout {:.3f}, detail {:.2f})", step.text,
+                  difference.layout, difference.detail);
+    return true;
+  }
+  core::logInfo("autotest: the frame does not pass yet for {} (layout {:.3f}, detail {:.2f})",
+                step.text, difference.layout, difference.detail);
+  if (now - progress.start >= step.timeout) {
+    failStep(std::format("the frame does not pass for {}: layout {:.3f} (at most {:.3f}), detail "
+                         "{:.2f} (at most {:.2f})",
+                         step.text, difference.layout, step.frameLimits.layout, difference.detail,
+                         step.frameLimits.detail));
+  }
+  return false;
 }
 
 bool Autotest::resizeStep(const AutotestHost& host, const AutotestStep& step, double now) {

@@ -16,12 +16,17 @@
 #include <tuple>
 #include <vector>
 
+#include "danger_alert.hpp"
+#include "field_hud.hpp"
 #include "pause_menu_ui.hpp"
 #include "title_options.hpp"
 #include "user_settings.hpp"
 
 namespace dwe::app {
 namespace {
+
+// The developer menu's switch: no tab of the page shows it.
+constexpr std::string_view DeveloperSwitch = "free_exploration";
 
 // The page's row of a setting: its name with dashes.
 std::string rowOf(std::string_view setting) {
@@ -68,6 +73,9 @@ TEST_CASE("every game option's row on the title's options page changes and saves
     menu.ui->update();
     for (const GameToggle& toggle : gameToggles()) {
       const std::string row = rowOf(toggle.setting);
+      if (toggle.setting == DeveloperSwitch) {
+        CHECK_FALSE(menu.ui->elementShown("pause_menu", row));
+      }
       if (!menu.ui->elementShown("pause_menu", row)) {
         continue;
       }
@@ -83,10 +91,13 @@ TEST_CASE("every game option's row on the title's options page changes and saves
       changed.push_back(toggle.setting);
     }
   }
-  // Each one is on one of the tabs, and each one is saved flipped.
-  CHECK(changed.size() == gameToggles().size());
+  // Each one but the developer switch is on one of the tabs, and each one is saved flipped.
+  CHECK(changed.size() == gameToggles().size() - 1);
   const UserSettings saved = loadUserSettings(file);
   for (const GameToggle& toggle : gameToggles()) {
+    if (toggle.setting == DeveloperSwitch) {
+      continue;
+    }
     CAPTURE(toggle.setting);
     CHECK(saved.*toggle.saved == std::optional<bool>{!toggle.fallback});
   }
@@ -109,6 +120,25 @@ TEST_CASE("the widescreen pictures are the UI's option: on until the player turn
                      *menu.ui, settings, file));
   CHECK(menu.ui->setting(WidescreenPicturesSetting) == ui::UiValue{false});
   CHECK(loadUserSettings(file).widescreenPictures == std::optional<bool>{false});
+}
+
+TEST_CASE(
+    "the need meters and the danger alert are UI options, on until the player turns them off") {
+  const test_support::TempFolder folder;
+  const std::filesystem::path file = folder.path() / "settings.yaml";
+  test::MenuUi menu;
+  UserSettings settings;
+  publishGameToggles(*menu.ui, settings);
+  for (const std::string_view setting : {NeedMetersSetting, DangerAlertSetting}) {
+    CAPTURE(setting);
+    CHECK(menu.ui->setting(setting) == ui::UiValue{true});
+    CHECK(changeUiToggle(ui::UiCommand{.name = std::string{setting}, .value = false}, *menu.ui,
+                         settings, file));
+    CHECK(menu.ui->setting(setting) == ui::UiValue{false});
+  }
+  const UserSettings saved = loadUserSettings(file);
+  CHECK(saved.needMeters == std::optional<bool>{false});
+  CHECK(saved.dangerAlert == std::optional<bool>{false});
 }
 
 TEST_CASE("a game option's command keeps a true or false and leaves other commands alone") {

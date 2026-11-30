@@ -158,6 +158,23 @@ The tests: `tests/script_warps_command_tests.cpp`, with synthetic content (a mod
 one with `DWE_CONTENT` that checks that the base pack's two documents come out byte for byte and that the game pack's
 patches are followed.
 
+## `dwx validate`'s reach audit
+
+On the collision as the field loads it (map patches, then `field/collision_fixes`), `dwx validate` walks the player's
+body (its `field/rules` radius) over a 10-unit lattice with the field's own step test, from every arrival something
+leads to. It warns about trap cells (free, next to a wall, never walked, with a point the body can never leave),
+arrivals that are blocked, inside the body square of an NPC that talks on touch, unable to take a step or to reach any
+exit, and exits whose trigger no walk reaches (`apps/dwx/src/map_reach.cpp`, `map_reach_tests`). The idea comes from
+dw1horizon's reach checker (MIT). Findings dwe cannot fix are allowed in `map_reach.cpp` with their reason: today only
+twna01's arrivals 3 to 5, which no door leads to while their warps are live.
+
+A point is dead when none of the field's longest steps (running, 50 units a frame) in 32 directions is free. A step
+counts from the body's leading edge, as dw1horizon's checker tests it, so a cell beside a wall that the edge touches
+counts as walked. An exit's trigger fires only when the walk steps onto it from another value, so a point the walk
+starts on is not an exit. A map that only a script's teleport enters starts from its warps' spawns. Only NPCs that
+talk on touch (`field/npc_spawns` `autotalk`) count for arrivals: the field lets a body walk out of a square it starts
+in. A section run on arrival places the player itself, so its warp is no arrival.
+
 ## `dwx evolution-guide`
 
 ```sh

@@ -24,8 +24,7 @@ namespace {
 class SpillStacking final : public StackingRule {
 public:
   [[nodiscard]] AddResult add(std::span<std::optional<Stack>> slots, dwe::assets::ItemHandle item,
-                              std::int32_t count, std::int32_t maxStack,
-                              bool /*overflowIsLost*/) const override {
+                              std::int32_t count, std::int32_t maxStack) const override {
     AddResult result;
     for (std::optional<Stack>& slot : slots) {
       if (count == 0) {
@@ -59,10 +58,6 @@ TEST_CASE("the original ruleset's inventory section has the original's numbers")
   CHECK(rules.defeatLostPercent == 30);
   CHECK(rules.shop.stockTriggerBase == 0x180);
   CHECK(rules.shop.babyDiscountPercent == 90);
-  CHECK(rules.quirks.stackOverflowIsLost);
-  CHECK(rules.quirks.babyDiscountLimitedByFullPrice);
-  CHECK(rules.quirks.omniDiskIgnoresLimit);
-  CHECK(rules.quirks.uselessItemsConsumed);
 }
 
 TEST_CASE("a changed ruleset value changes the bag: a stack of 50") {
@@ -74,7 +69,7 @@ TEST_CASE("a changed ruleset value changes the bag: a stack of 50") {
   REQUIRE_MESSAGE(inventory.has_value(), errorOf(inventory));
   const AddResult added = inventory->add(handleOf(Tonic), 60);
   CHECK(added.added == 50);
-  CHECK(added.lost == 10);
+  CHECK(added.refused == 10);
 }
 
 TEST_CASE("a bad value is refused at its line") {
@@ -105,7 +100,7 @@ TEST_CASE(
   Inventory inventory{std::move(*rules), std::move(*stacking)};
   const AddResult added = inventory.add(handleOf(Tonic), 150);
   CHECK(added.added == 150);
-  CHECK(added.lost == 0);
+  CHECK(added.refused == 0);
   const auto countIn = [&](std::size_t slot) {
     return required(
         inventory.slots()[slot].transform([](const Stack& stack) { return stack.count; }));
@@ -114,16 +109,12 @@ TEST_CASE(
   CHECK(countIn(1) == 51);
 }
 
-TEST_CASE("without the overflow quirk the rest of a stack is refused, not lost") {
+TEST_CASE("the rest of a full stack is refused, not lost") {
+  // The original's giveItem loses it, after the shop charged for it.
   Inventory inventory = originalInventory();
-  InventoryRules rules = inventory.rules();
-  rules.quirks.stackOverflowIsLost = false;
-  inventory.setRules(
-      rules, stackingRules().create(*originalRuleset().section(SectionName), StackingPath).value());
   inventory.add(handleOf(Tonic), 95);
   const AddResult added = inventory.add(handleOf(Tonic), 10);
   CHECK(added.added == 4);
-  CHECK(added.lost == 0);
   CHECK(added.refused == 6);
 }
 

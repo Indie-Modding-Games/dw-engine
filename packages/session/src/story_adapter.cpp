@@ -12,12 +12,15 @@
 #include <dwe/session/messages.hpp>
 #include <dwe/session/session_music.hpp>
 #include <dwe/session/story_adapter.hpp>
+#include <dwe/session/story_lock.hpp>
 #include <dwe/session/story_music_api.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <limits>
 #include <set>
 #include <utility>
+#include <vector>
 
 namespace dwe::session {
 
@@ -45,6 +48,15 @@ constexpr std::string_view ExtraVariableMaxKey = "extra_variable_max";
 constexpr std::string_view ExtraRaisedKey = "extra_raised";
 constexpr std::string_view FirstTriggerKey = "first_trigger";
 constexpr std::string_view SpeciesKey = "species";
+constexpr std::string_view RoamingRaresKey = "roaming_rares";
+constexpr std::string_view ScriptKey = "script";
+constexpr std::string_view SectionKey = "section";
+constexpr std::string_view VariableKey = "variable";
+constexpr std::string_view HighestKey = "highest";
+constexpr std::string_view HitsAtMostKey = "hits_at_most";
+constexpr std::string_view PlayerOwnVariablesKey = "player_own_variables";
+constexpr std::string_view PlayerOwnTriggersKey = "player_own_triggers";
+constexpr std::string_view CoopGroupMapsKey = "coop_group_maps";
 // An engine guard, not a rule: past a second per frame of the original the story would crawl.
 constexpr std::int64_t MaxTicksPerFrame = 60;
 // A story variable is one byte in the state and in saves (script.h:158: ScriptState.pstats).
@@ -133,6 +145,67 @@ void readCapacity(assets::YamlReader& reader, const core::YamlNode& root,
                        .species = static_cast<std::int32_t>(species)};
 }
 
+std::vector<RoamingRareRoll> readRoamingRares(assets::YamlReader& reader,
+                                              const core::YamlNode& root) {
+  const core::YamlNode* list = root.isMapping() ? root.find(RoamingRaresKey) : nullptr;
+  if (list == nullptr || !reader.ok()) {
+    return {};
+  }
+  constexpr std::int64_t Sections = std::int64_t{std::numeric_limits<std::uint16_t>::max()} + 1;
+  constexpr std::int64_t Values = MaxVariableMax + 1;
+  std::vector<RoamingRareRoll> rolls;
+  for (const core::YamlNode& item : reader.sequence(*list, messages::StoryRoamingRaresText)) {
+    if (!reader.expectKeys(item, messages::StoryRoamingRareText,
+                           {ScriptKey, SectionKey, VariableKey, HighestKey, HitsAtMostKey})) {
+      break;
+    }
+    const auto script = static_cast<std::uint16_t>(stateNumber(reader, item, ScriptKey, Sections));
+    const auto at = static_cast<std::uint16_t>(stateNumber(reader, item, SectionKey, Sections));
+    const auto highest = stateNumber(reader, item, HighestKey, Values);
+    rolls.push_back(
+        {.section = {.script = script, .section = at},
+         .variable = stateNumber(reader, item, VariableKey, game::story::BaseVariableCount),
+         .highest = highest,
+         .hitsAtMost = stateNumber(reader, item, HitsAtMostKey, highest + 1)});
+  }
+  return rolls;
+}
+
+std::vector<std::int32_t> readPlayerOwn(assets::YamlReader& reader, const core::YamlNode& root,
+                                        std::string_view key, std::int32_t count) {
+  const core::YamlNode* list = root.isMapping() ? root.find(key) : nullptr;
+  if (list == nullptr || !reader.ok()) {
+    return {};
+  }
+  std::vector<std::int32_t> numbers;
+  for (const core::YamlNode& item : reader.sequence(*list, key)) {
+    const auto value = reader.integer<std::int64_t>(item);
+    if (reader.ok() && (value < 0 || value >= count)) {
+      reader.fail(item, formatMessage(messages::StoryNumberOutside, key, value, count - 1));
+    }
+    numbers.push_back(static_cast<std::int32_t>(value));
+  }
+  return numbers;
+}
+
+std::vector<std::string> readGroupMaps(assets::YamlReader& reader, const core::YamlNode& root) {
+  const core::YamlNode* list = root.isMapping() ? root.find(CoopGroupMapsKey) : nullptr;
+  if (list == nullptr || !reader.ok()) {
+    return {};
+  }
+  std::vector<std::string> patterns;
+  for (const core::YamlNode& item : reader.sequence(*list, CoopGroupMapsKey)) {
+    std::string pattern = reader.ok() ? reader.text(item) : std::string{};
+    const auto wildcard = pattern.find(MapPatternWildcard);
+    if (reader.ok() &&
+        (pattern.empty() || (wildcard != std::string::npos && wildcard + 1 != pattern.size()))) {
+      reader.fail(item, formatMessage(messages::StoryLockBadPattern, pattern));
+    }
+    patterns.push_back(std::move(pattern));
+  }
+  return patterns;
+}
+
 } // namespace
 
 core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) {
@@ -142,7 +215,8 @@ core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) 
                          {TicksPerFrameKey, VariableMaxKey, FrozenVariableKey, FrozenValueKey,
                           TalkFacingTriggerKey, ShowNameVariableKey, ShowNameByEventKey,
                           ShowNameAlwaysKey, ShowNameNeverKey},
-                         {CapacityKey})) {
+                         {CapacityKey, RoamingRaresKey, PlayerOwnVariablesKey, PlayerOwnTriggersKey,
+                          CoopGroupMapsKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   const core::YamlNode& ticksNode = reader.field(root, TicksPerFrameKey);
@@ -170,7 +244,13 @@ core::Result<StorySectionRules> readStoryRules(const ruleset::Section& section) 
                           .rules = {.variableMax = variableMax},
                           .flow = flow,
                           .capacity = {},
-                          .extraRaised = {}};
+                          .extraRaised = {},
+                          .roamingRares = readRoamingRares(reader, root),
+                          .playerOwnVariables = readPlayerOwn(reader, root, PlayerOwnVariablesKey,
+                                                              game::story::BaseVariableCount),
+                          .playerOwnTriggers = readPlayerOwn(reader, root, PlayerOwnTriggersKey,
+                                                             game::story::BaseTriggerCount),
+                          .coopGroupMaps = readGroupMaps(reader, root)};
   readCapacity(reader, root, rules);
   return reader.finish(rules, section.file);
 }
@@ -232,6 +312,37 @@ public:
 
 private:
   ruleset::Random* source_ = nullptr;
+};
+
+class StoryAdapter::RollPort final : public game::story::StoryRollPort {
+public:
+  explicit RollPort(const StoryAdapter& adapter) : adapter_{&adapter} {}
+
+  [[nodiscard]] std::optional<game::story::TunedRoll> tuned(std::int64_t variable,
+                                                            std::int64_t highest) const override {
+    const std::optional<std::int32_t> percent = adapter_->roamingRareChance_;
+    if (!percent || !adapter_->runner_) {
+      return std::nullopt;
+    }
+    const std::vector<game::story::SectionRef> running = adapter_->runner_->runningSections();
+    if (running.empty()) {
+      return std::nullopt;
+    }
+    const auto roll =
+        std::ranges::find_if(adapter_->roamingRares_, [&](const RoamingRareRoll& candidate) {
+          return candidate.section == running.back() && candidate.variable == variable &&
+                 candidate.highest == highest;
+        });
+    if (roll == adapter_->roamingRares_.end()) {
+      return std::nullopt;
+    }
+    core::logDebug("{}", formatMessage(messages::RoamingRareRollTuned, roll->section.script,
+                                       roll->section.section, *percent));
+    return game::story::TunedRoll{.hitsAtMost = roll->hitsAtMost, .percent = *percent};
+  }
+
+private:
+  const StoryAdapter* adapter_;
 };
 
 // The VM is built before any session, so its sound orders go through here to the session's sound
@@ -522,12 +633,20 @@ bool StoryAdapter::playerOwnTrigger(std::int32_t trigger) const {
   return within(FirstRaisedTrigger, RaisedSpeciesLimit) ||
          within(extraRaisedRange_.firstTrigger, extraRaisedRange_.species) ||
          within(FirstMedalTrigger, MedalCount) || within(FirstPlayerItemTrigger, PlayerItemCount) ||
-         std::cmp_equal(trigger, flow_.talkFacingTrigger);
+         std::cmp_equal(trigger, flow_.talkFacingTrigger) ||
+         std::ranges::contains(playerOwnTriggers_, trigger);
+}
+
+bool StoryAdapter::coopGroupMap(std::string_view mapId) const {
+  return std::ranges::any_of(coopGroupMaps_, [&](const std::string& pattern) {
+    return mapPatternMatches(pattern, mapId);
+  });
 }
 
 bool StoryAdapter::playerOwnVariable(std::int32_t variable) const {
   return std::cmp_equal(variable, flow_.frozenVariable) ||
-         std::cmp_equal(variable, flow_.showNameVariable);
+         std::cmp_equal(variable, flow_.showNameVariable) ||
+         std::ranges::contains(playerOwnVariables_, variable);
 }
 
 core::Result<void> StoryAdapter::clearFixedFight(game::story::StoryState& state) const {
@@ -560,9 +679,15 @@ core::Result<void> StoryAdapter::wire(const StorySectionRules& story,
   vm_ = std::move(*vm);
   statePort_ = std::make_unique<StatePort>(state_);
   randomPort_ = std::make_unique<RandomPort>();
+  rollPort_ = std::make_unique<RollPort>(*this);
+  roamingRares_ = story.roamingRares;
+  playerOwnVariables_ = story.playerOwnVariables;
+  playerOwnTriggers_ = story.playerOwnTriggers;
+  coopGroupMaps_ = story.coopGroupMaps;
   sound_ = std::make_unique<SoundRelay>();
   music_ = std::make_unique<MusicRelay>();
-  orders_ = std::make_unique<game::story::StoryOrders>(*statePort_, *randomPort_, story.rules);
+  orders_ = std::make_unique<game::story::StoryOrders>(*statePort_, *randomPort_, story.rules,
+                                                       rollPort_.get());
   host_ = std::make_unique<StoryLuaHost>(*vm_, *desc_.files);
   if (auto published = host_->publishApi(*statePort_, *orders_, *sound_); !published) {
     return core::fail(formatMessage(messages::StoryApiFailed, published.error().message));
@@ -621,7 +746,11 @@ void StoryAdapter::followCapacity(const StorySectionRules& story) {
 
 void StoryAdapter::followRules(const StorySectionRules& story,
                                const game::story::DialogueRules& dialogue) {
-  *orders_ = game::story::StoryOrders{*statePort_, *randomPort_, story.rules};
+  *orders_ = game::story::StoryOrders{*statePort_, *randomPort_, story.rules, rollPort_.get()};
+  roamingRares_ = story.roamingRares;
+  playerOwnVariables_ = story.playerOwnVariables;
+  playerOwnTriggers_ = story.playerOwnTriggers;
+  coopGroupMaps_ = story.coopGroupMaps;
   dialogue_->dialogue().setRules(dialogue);
   if (story.ticksPerFrame == ticksPerFrame_ && sameFlow(story.flow, flow_)) {
     return;
@@ -673,8 +802,14 @@ core::Result<void> StoryAdapter::reloadScripts() {
 
 core::Result<void> StoryAdapter::startNewGame(GameSession& session) {
   randomPort_->bind(session.random());
-  state_ = newGameState(session.partner().state().species);
+  const std::string& partner = session.partner().state().species;
+  state_ = newGameState(partner);
   extraRaised_.clear();
+  // A randomized starter numbered past the raised triggers is raised all the same.
+  if (const assets::DigimonRow* row = digimon_ ? digimon_->find(partner) : nullptr;
+      row != nullptr && !raisedTrigger(row->index)) {
+    extraRaised_.insert(row->index);
+  }
   shopTally_ = 0;
   core::logInfo("{}", formatMessage(messages::StoryNewGame, state_.triggersSet()));
   return {};
@@ -690,7 +825,7 @@ game::story::StoryState StoryAdapter::newGameState(std::string_view firstPartner
   if (!firstPartner.empty()) {
     const assets::DigimonRow* row = digimon_ ? digimon_->find(firstPartner) : nullptr;
     raised = row != nullptr ? raisedTrigger(row->index) : std::nullopt;
-    if (!raised) {
+    if (row == nullptr) {
       core::logWarning("{}", formatMessage(messages::StoryPartnerUnnumbered, firstPartner));
     }
   }

@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <format>
 #include <utility>
+#include <vector>
 
 namespace dwe::app {
 
@@ -231,13 +232,15 @@ void VersusFlow::fail(std::string key, std::string detail) {
 }
 
 void VersusFlow::startHosting() {
-  room_.emplace(net::RoomSessionDesc{.hosting = true, .code = {}, .server = {}, .open = {}});
+  room_.emplace(
+      net::RoomSessionDesc{.hosting = true, .listed = false, .code = {}, .server = {}, .open = {}});
   link_ = desc_.host();
   room_->observe(*link_);
   const game::versus::SeriesSetup setup{.battles = battles(),
                                         .arena = arenaOf(),
                                         .seed = desc_.seed(),
-                                        .inputDelay = game::versus::DefaultInputDelay};
+                                        .inputDelay = game::versus::DefaultInputDelay,
+                                        .boostedMoves = desc_.boostedMoves && desc_.boostedMoves()};
   series_.emplace(*desc_.battles, game::versus::VersusLink::host(*link_, desc_.identity, setup),
                   Placement);
   core::logInfo("versus: hosting a series of {} on arena {}", setup.battles, setup.arena);
@@ -250,7 +253,8 @@ void VersusFlow::startJoining() {
     badEntry_ = true;
     return;
   }
-  room_.emplace(net::RoomSessionDesc{.hosting = false, .code = *code, .server = {}, .open = {}});
+  room_.emplace(net::RoomSessionDesc{
+      .hosting = false, .listed = false, .code = *code, .server = {}, .open = {}});
   link_ = desc_.join(*code);
   room_->observe(*link_);
   series_.emplace(*desc_.battles, game::versus::VersusLink::guest(*link_, desc_.identity),
@@ -626,10 +630,12 @@ void VersusFlow::tick(net::Millis now) {
     leaveFrames_ = std::max(leaveFrames_ - 1, 0);
     ++shownFrames_;
     const std::int64_t before = series_->battle()->state().frame;
-    const game::battle::BattleEvents events = series_->frame();
-    takeEvents(events);
+    const std::vector<game::battle::BattleEvents> ticks = series_->frame();
+    for (const game::battle::BattleEvents& events : ticks) {
+      takeEvents(events);
+    }
     if (desc_.view != nullptr) {
-      desc_.view->battleFrame(*series_->battle(), events);
+      desc_.view->battleFrame(*series_->battle(), ticks);
     }
     stalledFrames_ = series_->battle()->state().frame == before ? stalledFrames_ + 1 : 0;
     if (series_->roundSettled()) {

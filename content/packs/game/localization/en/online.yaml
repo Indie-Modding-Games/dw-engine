@@ -46,6 +46,8 @@ info.state: "State:"
 info.players: "Players:"
 info.visibility: "Access:"
 info.difficulty: "Difficulty:"
+info.difficulty_own: "{host} · yours: {own} (not used)"
+info.roam: "Exploration:"
 visibility.public: "Public"
 visibility.private: "Private"
 # Access, and whether a game under way takes new players (#356).
@@ -54,6 +56,8 @@ join_open: "open"
 join_closed: "locked"
 open_to_join: "Let new players join"
 close_to_join: "Close to new players"
+roam_free: "Switch to free roam"
+roam_together: "Switch to together"
 # A listed game already under way that takes players.
 mode_in_progress: "In progress"
 untitled_room: "Untitled room"
@@ -198,6 +202,12 @@ coop.joined: "{name} joined the game."
 coop.item_gone: "Too late! Someone else took it."
 # A guest whose host is busy with a long load.
 coop.waiting_host: "Waiting for {name}..."
+coop.host_changed_zone: "{name} went to another area."
+coop.entered_zone: "{name} entered {zone}."
+coop.came_here: "{name} is here."
+coop.group_map: "This place is for the whole group: you can go in once the host is there."
+coop.go_to_closed: "You can't go to {name} right now."
+coop.battle_waits_rebirth: "A partner is being reborn: the battle waits until it is back."
 # A guest's game is the host's world in memory: only its partner and bag go home to its own save (multiplayer.md,
 # "Saves in co-op"); {name} is the host.
 coop.guest_not_saved: "You are in {name}'s world. Your partner and your bag go home with you; the rest stays here."
@@ -210,7 +220,16 @@ coop.came_home: "Back from {name}'s world: your partner and your bag came home w
 # A player training at the gym, under their tag; and the first course of a co-op game
 # (coop-training.md): the world's clock does not stop for it.
 coop.training: "Training"
-coop.training_clock: "Training in company: the world's time keeps running, and each session counts its own hour for your partner."
+coop.training_clock: "Training in company: the world's time keeps running while you train, and each session still costs your partner one hour."
+coop.sleep_wait: "Asleep until morning: in a shared world your partner wakes when the world's clock reaches its hour, or when the host sleeps too."
+coop.training_exhausted: "Your partner is worn out from training ahead of the world: wait {name} for the world to catch up."
+coop.training_full: "Every spot of this machine is taken: wait for a partner to finish."
+coop.training_no_answer: "The host did not answer: try the course again."
+coop.training_lead: "Your partner lived this hour ahead of the world ({name}): it will not get hungry or tired until the world catches up."
+coop.lead_hours: "+{number} h"
+coop.lead_minutes: "{number} min"
+coop.sleep_left: "Morning in {time}"
+coop.sleep_wake: "Wake up now"
 # A guest who brought a save of the other game variant, and the host's notice of it (game-variants.md, "Co-op").
 coop.guest_other_variant: "{name}'s world plays another variant, under its rules. Your partner and bag still go home."
 coop.guest_other_variant_kept: "{name}'s world plays another variant: nothing goes home, your save stays as it was."

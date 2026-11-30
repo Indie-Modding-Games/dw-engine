@@ -169,6 +169,7 @@ for copyright in "$build_dir"/vcpkg_installed/x64-linux-libcxx-package/share/*/c
   [[ "$port" == vcpkg-* ]] || cp "$copyright" "$licences/$port.txt"
 done
 cp "$root/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
+cp "$root/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
 libcxx_copyright="/usr/share/doc/libc++-*-dev/copyright"
 "$root/scripts/dev.sh" shell -c "cat $libcxx_copyright" >"$licences/llvm-libcxx.txt"
 

@@ -37,6 +37,7 @@ bool sharedRule(const WorldEdit& edit) {
 TEST_CASE("the shared world's messages round trip within one datagram") {
   const WorldAsk ask{
       .ask = 7,
+      .seen = 41,
       .mapId = std::string(255, 'm'),
       .edits = std::vector<WorldEdit>(
           MaxWorldEdits,
@@ -94,6 +95,27 @@ TEST_CASE("the shared world's messages round trip within one datagram") {
         ClaimAnswer{.claim = 4, .granted = true});
   CHECK(roundTrip(ClaimAnswer{.claim = 5, .granted = false}) ==
         ClaimAnswer{.claim = 5, .granted = false});
+
+  const PoopPiles piles{.mapId = std::string(MaxPileMapText, 'p'),
+                        .restart = true,
+                        .piles =
+                            std::vector<PileEntry>(MaxMapPiles, {.x = -3, .y = 99, .size = 40})};
+  CHECK(roundTrip(piles) == piles);
+  const PoopPiles between{.mapId = {}, .restart = true, .piles = {}};
+  CHECK(roundTrip(between) == between);
+  const PileAsk left{
+      .ask = 2, .action = PileAction::Leave, .mapId = "START", .x = 5, .y = 7, .size = 12};
+  CHECK(roundTrip(left) == left);
+  const PileAsk eat{
+      .ask = 3, .action = PileAction::Eat, .mapId = "START", .x = 5, .y = 7, .size = 0};
+  CHECK(roundTrip(eat) == eat);
+  const PileAsk scoop{
+      .ask = 4, .action = PileAction::Scoop, .mapId = "START", .x = 5, .y = 7, .size = 0};
+  CHECK(roundTrip(scoop) == scoop);
+  CHECK(roundTrip(PileAnswer{.ask = 3, .granted = true, .size = 12}) ==
+        PileAnswer{.ask = 3, .granted = true, .size = 12});
+  CHECK(roundTrip(PileAnswer{.ask = 4, .granted = false, .size = 0}) ==
+        PileAnswer{.ask = 4, .granted = false, .size = 0});
 }
 
 TEST_CASE("damaged shared world messages are refused") {
@@ -103,7 +125,7 @@ TEST_CASE("damaged shared world messages are refused") {
   CHECK_FALSE(decode(bytes));
   CHECK_FALSE(decode(encode(
       Message{WorldChange{.revision = 0, .origin = 0, .ask = 0, .mapId = "M", .edits = {}}})));
-  CHECK_FALSE(decode(encode(Message{WorldAsk{.ask = 1, .mapId = {}, .edits = {}}})));
+  CHECK_FALSE(decode(encode(Message{WorldAsk{.ask = 1, .seen = 0, .mapId = {}, .edits = {}}})));
   CHECK_FALSE(decode(encode(Message{GroundItems{
       .mapId = "M",
       .mapSerial = 1,
@@ -122,6 +144,21 @@ TEST_CASE("damaged shared world messages are refused") {
   CHECK_FALSE(decode(encode(
       Message{ItemClaim{.claim = 1, .kind = ClaimKind::Chest, .key = -1, .id = 0, .mapId = "M"}})));
   CHECK_FALSE(decode(encode(Message{ClaimAnswer{.claim = 0, .granted = true}})));
+
+  CHECK_FALSE(decode(encode(
+      Message{PoopPiles{.mapId = "M", .restart = false, .piles = {{.x = 1, .y = 1, .size = 0}}}})));
+  CHECK_FALSE(decode(encode(Message{PoopPiles{.mapId = {}, .restart = false, .piles = {}}})));
+  CHECK_FALSE(decode(
+      encode(Message{PoopPiles{.mapId = "M",
+                               .restart = false,
+                               .piles = std::vector<PileEntry>(MaxMapPiles + 1, {.size = 1})}})));
+  CHECK_FALSE(decode(encode(Message{
+      PileAsk{.ask = 0, .action = PileAction::Eat, .mapId = "M", .x = 0, .y = 0, .size = 0}})));
+  CHECK_FALSE(decode(encode(Message{
+      PileAsk{.ask = 1, .action = PileAction::Leave, .mapId = "M", .x = 0, .y = 0, .size = 0}})));
+  CHECK_FALSE(decode(encode(Message{
+      PileAsk{.ask = 1, .action = PileAction::Eat, .mapId = {}, .x = 0, .y = 0, .size = 0}})));
+  CHECK_FALSE(decode(encode(Message{PileAnswer{.ask = 1, .granted = true, .size = 0}})));
 }
 
 TEST_CASE("the host numbers its own shared changes and keeps a player's own facts out") {
@@ -145,7 +182,7 @@ TEST_CASE("the host numbers its own shared changes and keeps a player's own fact
 TEST_CASE("the host takes a guest's ask once, only the shared part, and only on its map") {
   WorldLedger ledger{sharedRule};
   const auto always = [](const WorldEdit&) { return true; };
-  const WorldAsk ask{.ask = 1, .mapId = "START", .edits = {trigger(12), trigger(44)}};
+  const WorldAsk ask{.ask = 1, .seen = 0, .mapId = "START", .edits = {trigger(12), trigger(44)}};
 
   CHECK(ledger.accept(1, ask, "START", false, always).verdict == AskVerdict::UnknownPlayer);
   CHECK(ledger.accept(HostPlayerId, ask, "START", true, always).verdict ==
@@ -165,25 +202,30 @@ TEST_CASE("the host takes a guest's ask once, only the shared part, and only on 
   CHECK(ledger.revision() == 1);
 
   // What changes nothing on the host is not news.
-  const auto none = ledger.accept(1, {.ask = 2, .mapId = "START", .edits = {trigger(12)}}, "START",
-                                  true, [](const WorldEdit&) { return false; });
+  const auto none =
+      ledger.accept(1, {.ask = 2, .seen = 0, .mapId = "START", .edits = {trigger(12)}}, "START",
+                    true, [](const WorldEdit&) { return false; });
   CHECK(none.verdict == AskVerdict::Nothing);
   CHECK_FALSE(none.change);
 
   // A door on a map the session left is nobody's; the facts in the same ask still count.
   const WorldEdit door{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
-  CHECK(ledger.accept(1, {.ask = 3, .mapId = "OLD", .edits = {door}}, "START", true, always)
-            .verdict == AskVerdict::WrongMap);
-  const auto mixed = ledger.accept(1, {.ask = 4, .mapId = "OLD", .edits = {door, trigger(20)}},
-                                   "START", true, always);
+  CHECK(
+      ledger
+          .accept(1, {.ask = 3, .seen = 0, .mapId = "OLD", .edits = {door}}, "START", true, always)
+          .verdict == AskVerdict::WrongMap);
+  const auto mixed =
+      ledger.accept(1, {.ask = 4, .seen = 0, .mapId = "OLD", .edits = {door, trigger(20)}}, "START",
+                    true, always);
   REQUIRE(mixed.change);
   CHECK(mixed.change->edits == std::vector<WorldEdit>{trigger(20)});
 
   // A guest that leaves and comes back with the same id starts its asks over.
   ledger.leave(1);
-  CHECK(
-      ledger.accept(1, {.ask = 1, .mapId = "START", .edits = {trigger(21)}}, "START", true, always)
-          .verdict == AskVerdict::Accepted);
+  CHECK(ledger
+            .accept(1, {.ask = 1, .seen = 0, .mapId = "START", .edits = {trigger(21)}}, "START",
+                    true, always)
+            .verdict == AskVerdict::Accepted);
 }
 
 TEST_CASE("a guest applies each host change once and in order, and a sync covers the rest") {
@@ -217,4 +259,118 @@ TEST_CASE("a guest applies each host change once and in order, and a sync covers
   CHECK(asks[0].ask == 1);
   CHECK(asks[1].ask == 2);
   CHECK(replica.ask("M", {}).empty());
+}
+
+TEST_CASE("a room reset overtakes what a guest asked before it saw the reset") {
+  WorldLedger ledger{sharedRule};
+  const auto always = [](const WorldEdit&) { return true; };
+  ledger.newMapLoad();
+  REQUIRE(ledger.revision() == 1);
+  // The guest walks the trial: its step sets a path trigger the host takes.
+  const auto step = ledger.accept(
+      1, {.ask = 1, .seen = 1, .mapId = "ROOM", .edits = {trigger(161)}}, "ROOM", true, always);
+  REQUIRE(step.verdict == AskVerdict::Accepted);
+  // The host's game resets the room: a new load of the map and the path cleared.
+  ledger.newMapLoad();
+  const auto reset = ledger.record("ROOM", std::vector{trigger(161, false), trigger(162, false)});
+  REQUIRE(reset.size() == 1);
+  const std::uint32_t afterReset = reset.front().revision;
+  // An ask the guest's game made before it saw the reset: its path and its gate are the old room's.
+  const WorldEdit gate{.kind = WorldEditKind::MapObject, .key = 38, .value = 0};
+  const auto stale =
+      ledger.accept(1, {.ask = 2, .seen = 2, .mapId = "ROOM", .edits = {trigger(162), gate}},
+                    "ROOM", true, always);
+  CHECK(stale.verdict == AskVerdict::Overtaken);
+  CHECK_FALSE(stale.change);
+  CHECK(stale.overtaken == std::vector{trigger(162)});
+  CHECK(ledger.revision() == afterReset);
+  // Even a path trigger the reset found clear: it was stepped on in the old room.
+  CHECK(ledger
+            .accept(1, {.ask = 3, .seen = 2, .mapId = "ROOM", .edits = {trigger(170)}}, "ROOM",
+                    true, always)
+            .overtaken == std::vector{trigger(170)});
+  // A guest's asks from the map the group left keep their facts: only the room's load is gone.
+  CHECK(ledger
+            .accept(1, {.ask = 4, .seen = 2, .mapId = "HALL", .edits = {trigger(171), gate}},
+                    "ROOM", true, always)
+            .change->edits == std::vector{trigger(171)});
+  // Another guest's change it had not seen overtakes it too; its own earlier change never does.
+  REQUIRE(ledger
+              .accept(2, {.ask = 1, .seen = afterReset, .mapId = "ROOM", .edits = {trigger(165)}},
+                      "ROOM", true, always)
+              .change);
+  CHECK(ledger
+            .accept(1,
+                    {.ask = 7, .seen = afterReset, .mapId = "ROOM", .edits = {trigger(165, false)}},
+                    "ROOM", true, always)
+            .verdict == AskVerdict::Overtaken);
+  CHECK(ledger
+            .accept(2,
+                    {.ask = 2, .seen = afterReset, .mapId = "ROOM", .edits = {trigger(165, false)}},
+                    "ROOM", true, always)
+            .verdict == AskVerdict::Accepted);
+  // Once the guest saw the reset its asks count again, and a fact nobody touched never waits.
+  const auto fresh = ledger.accept(
+      1, {.ask = 8, .seen = afterReset, .mapId = "ROOM", .edits = {trigger(162), gate}}, "ROOM",
+      true, always);
+  REQUIRE(fresh.verdict == AskVerdict::Accepted);
+  CHECK(fresh.change->edits == std::vector{trigger(162), gate});
+  const auto untouched =
+      ledger.accept(1, {.ask = 9, .seen = afterReset, .mapId = "ROOM", .edits = {trigger(300)}},
+                    "ROOM", true, always);
+  CHECK(untouched.verdict == AskVerdict::Accepted);
+}
+
+TEST_CASE("a guest's asks say the newest revision it took") {
+  WorldReplica replica;
+  CHECK(replica.ask("M", std::vector{trigger(1)}).front().seen == 0);
+  REQUIRE(
+      replica.take(WorldChange{.revision = 5, .origin = 0, .ask = 0, .mapId = "M", .edits = {}}));
+  CHECK(replica.ask("M", std::vector{trigger(1)}).front().seen == 5);
+}
+
+TEST_CASE("in free roam the host takes a guest's map edits on its own map, named by it (#450)") {
+  WorldLedger ledger{sharedRule};
+  ledger.setRoam(CoopRoam::Free);
+  const auto always = [](const WorldEdit&) { return true; };
+  const WorldEdit door{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
+  const auto cave =
+      ledger.accept(1, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door, trigger(20)}},
+                    "START", true, always);
+  REQUIRE(cave.verdict == AskVerdict::Accepted);
+  REQUIRE(cave.change);
+  CHECK(cave.change->mapId == "CAVE");
+  CHECK(cave.change->edits == std::vector<WorldEdit>{door, trigger(20)});
+  // A room reset on the host's map does not overtake what is done on another one.
+  ledger.newMapLoad();
+  CHECK(
+      ledger
+          .accept(2, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door}}, "START", true, always)
+          .verdict == AskVerdict::Accepted);
+  // Together it stays refused.
+  WorldLedger together{sharedRule};
+  CHECK(
+      together
+          .accept(1, {.ask = 1, .seen = 0, .mapId = "CAVE", .edits = {door}}, "START", true, always)
+          .verdict == AskVerdict::WrongMap);
+}
+
+TEST_CASE("the map edit log keeps each map's live edits once, newest door flag, until it empties") {
+  MapEditLog log;
+  const WorldEdit open{.kind = WorldEditKind::MapObject, .key = 3, .value = 1};
+  const WorldEdit shut{.kind = WorldEditKind::MapObject, .key = 3, .value = 0};
+  const WorldEdit block{
+      .kind = WorldEditKind::MapBlock, .key = 4, .value = 5, .width = 2, .height = 1};
+  log.record("CAVE", std::vector<WorldEdit>{open, trigger(9), block});
+  log.record("CAVE", std::vector<WorldEdit>{shut, block});
+  log.record("", std::vector<WorldEdit>{open});
+  log.record("TOWN", std::vector<WorldEdit>{open});
+  CHECK(log.of("CAVE") == std::vector<WorldEdit>{block, shut});
+  CHECK(log.of("TOWN") == std::vector<WorldEdit>{open});
+  CHECK(log.of("NONE").empty());
+  const std::vector<std::string> occupied{"CAVE"};
+  log.keepOnly(occupied);
+  CHECK(log.of("TOWN").empty());
+  log.clear("CAVE");
+  CHECK(log.empty());
 }

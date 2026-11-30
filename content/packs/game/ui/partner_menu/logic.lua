@@ -123,6 +123,21 @@ local function slot_filled(index)
   return index < number("bag.slot.count") and not setting(slot_setting(index, "empty"), true)
 end
 
+-- In a battle the bag lays out only up to its last filled row, so it stays short over the fight.
+local function shown_slot_count()
+  local count = number("bag.slot.count")
+  if not in_battle() then
+    return count
+  end
+  local last = -1
+  for index = 0, count - 1 do
+    if slot_filled(index) then
+      last = index
+    end
+  end
+  return math.min(count, (math.floor(math.max(last, 0) / 2) + 1) * 2)
+end
+
 local function draw_bar(document, prefix, list, index)
   local base = list .. "." .. index .. "."
   local value = number(base .. "value")
@@ -194,6 +209,23 @@ local function draw_meter(document, index)
   document:get(prefix .. "-high"):set_property("width", high .. "%")
 end
 
+-- The carer's level and bar under the status (the poop cleanup, carer namespace), with the key
+-- that opens the achievements; hidden while the cleanup is off.
+local function draw_carer(document)
+  local state = carer.state()
+  local shown = state ~= nil and state.kit and current == "status"
+  document:get("status-carer"):set_class("hidden", not shown)
+  if not shown then
+    return
+  end
+  document
+    :get("status-carer-level")
+    :set_text(t("poop_care.bar.label") .. ": " .. t(state.level_key))
+  document:get("status-carer-score"):set_text(t("poop_care.bar.score", { score = state.score }))
+  document:get("status-carer-fill"):set_property("width", string.format("%d%%", state.progress))
+  document:get("status-carer-key"):set_prompt("tab_next", true)
+end
+
 -- The page's extras, which the original keeps hidden (the status_extras option, on by default):
 -- the tiredness as a plain bar after the care meters, the numbers of the care bars, the counts of
 -- care mistakes and battles, the hours it is awake today, the hours of life left and the evolution
@@ -211,9 +243,17 @@ local function draw_extras(document)
   local evolution = check >= 0
       and t("partner_menu.evolution.value", { hours = hours, check = check })
     or t("partner_menu.hours.value", { hours = hours })
-  document
-    :get("status-lifetime-value")
-    :set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  -- The evolution timer info (the evolution_timer_info option, on by default): the hours left to
+  -- the check instead of the counter, and the lifetime marked when it is short.
+  local timer_info = options.get("evolution_timer_info")
+  local left = math.floor(setting("partner.evolution.hours_left", -1))
+  if timer_info and check >= 0 and left >= 0 then
+    evolution = left > 0 and t("partner_menu.evolution.left", { left = left })
+      or t("partner_menu.evolution.due")
+  end
+  local lifetime = document:get("status-lifetime-value")
+  lifetime:set_text(t("partner_menu.hours.value", { hours = number("partner.lifetime_hours") }))
+  lifetime:set_class("life-short", timer_info and setting("partner.life_short", false) == true)
   document:get("status-evolution-value"):set_text(evolution)
   if not extras then
     return
@@ -386,6 +426,7 @@ local function draw_status(document)
     document:get("meter-2-label"):set_text(words[3] or "")
   end
   draw_extras(document)
+  draw_carer(document)
   local count = number("partner.condition.count")
   for index = 0, max_conditions - 1 do
     local condition = document:get("condition-" .. index)
@@ -446,10 +487,11 @@ local function draw_tech(document)
       local box_left, _, box_width = name_box:rect()
       return box_width - (name_text:rect() - box_left)
     end)
+    local boosted = filled and setting(base .. "boosted", false)
     for _, field in ipairs({ "power", "mp" }) do
-      document
-        :get("tech-" .. field .. "-" .. index)
-        :set_text(filled and tostring(number(base .. field)) or "")
+      local value = document:get("tech-" .. field .. "-" .. index)
+      value:set_text(filled and tostring(number(base .. field)) or "")
+      value:set_class("boosted", boosted)
     end
     for _, field in ipairs({ "range", "effect" }) do
       local value = number(base .. field)
@@ -504,7 +546,12 @@ local function draw_tech_info(document)
             label = tech_value_label(field, value)
           end
         end
-        document:get("tech-info-" .. field):set_text(label)
+        local info_value = document:get("tech-info-" .. field)
+        info_value:set_text(label)
+        info_value:set_class(
+          "boosted",
+          known and (field == "power" or field == "mp") and setting(base .. "boosted", false)
+        )
       end
       return
     end
@@ -524,6 +571,7 @@ local function draw_tech_choices(document)
       button:set_class("special-" .. special, number(base .. "special") == special)
     end
     button:set_class("unavailable", not setting(base .. "available", false))
+    button:set_class("boosted", setting(base .. "boosted", false))
   end
 end
 
@@ -603,14 +651,8 @@ function toggle_technique(document, slot)
   if compact_menu() and editing_tech then
     document:get("tech-choice-" .. slot):focus()
     draw_tech_info(document)
-    assign_technique(document, slot)
-    return
   end
-  if not setting("partner.technique.choice." .. slot .. ".available", false) then
-    document:get("tech-message"):set_text(t("partner_menu.tech.unavailable"))
-    return
-  end
-  ui.send("partner_toggle_technique", number("partner.technique.choice." .. slot .. ".slot"))
+  assign_technique(document, slot)
 end
 -- The slot the boxes over the bag are open on keeps its cursor under them (inventory.c:
 -- renderInventoryTop draws it in every state).
@@ -621,7 +663,7 @@ local function mark_picked(document)
 end
 
 local function draw_bag(document)
-  local count = number("bag.slot.count")
+  local count = shown_slot_count()
   local original = original_menu()
   local rows = count > 10 and 9 or 5
   row_offset = math.max(0, math.min(row_offset, math.ceil(count / 2) - rows))
@@ -660,7 +702,7 @@ end
 local function focus_slot(document, index)
   if original_menu() then
     local row = math.floor(index / 2)
-    local rows = number("bag.slot.count") > 10 and 9 or 5
+    local rows = shown_slot_count() > 10 and 9 or 5
     if row < row_offset then
       row_offset = row
     elseif row >= row_offset + rows then
@@ -720,6 +762,15 @@ local function draw_prompts(document)
   document:get("tech-cancel-icon"):set_prompt("cancel")
   document:get("tech-help-key"):set_prompt("extra")
   document:get("tech-help-cancel-key"):set_prompt("confirm")
+  document:get("throw-previous-key"):set_prompt("tab_previous")
+  document:get("throw-next-key"):set_prompt("tab_next")
+end
+
+-- A co-op guest's battle bag: Q and E pick the partner its item flies to (bag.throw_pick).
+local function draw_throw_hint(document)
+  document
+    :get("throw-hint")
+    :set_class("hidden", not (in_battle() and setting("bag.throw_pick", false)))
 end
 
 local function draw(document)
@@ -727,6 +778,7 @@ local function draw(document)
   draw_tech(document)
   draw_tech_choices(document)
   draw_bag(document)
+  draw_throw_hint(document)
   draw_description(document)
   draw_care(document)
 end
@@ -1056,7 +1108,8 @@ local function fit_to_window(document)
     local left, top, width, height = panel:rect()
     local right, bottom = left + width, top + height
     local prompts_left, prompts_top, prompts_width, prompts_height = document:get("prompts"):rect()
-    if prompts_width > 0 and prompts_height > 0 then
+    -- The battle's bag shows no prompts, whose box keeps its last place while hidden.
+    if prompts_width > 0 and prompts_height > 0 and not in_battle() then
       left, top = math.min(left, prompts_left), math.min(top, prompts_top)
       right = math.max(right, prompts_left + prompts_width)
       bottom = math.max(bottom, prompts_top + prompts_height)
@@ -1069,10 +1122,10 @@ local function fit_to_window(document)
 end
 
 -- inventory.c: initializeInventoryUI: the bag opens with no box and no move under way.
--- Art fixes (the art_fixes setting): the happiness label's picture from where the word is in the
--- texture, instead of the original's columns, which cut its last letter and show a stray mark.
-local function draw_art_fixes(document)
-  document:get("status-happiness-name"):set_class("fixed", options.get("art_fixes"))
+-- The happiness label's picture from where the word is in the texture, instead of the original's
+-- columns, which cut its last letter and show a stray mark.
+local function draw_happiness_label(document)
+  document:get("status-happiness-name"):set_class("fixed", true)
 end
 
 local TimerLabels = { "status-lifetime-label", "status-evolution-label" }
@@ -1089,7 +1142,7 @@ end
 
 function on_show(document)
   draw_navigation(document)
-  draw_art_fixes(document)
+  draw_happiness_label(document)
   panel_enter.start(document)
   fit_timer_labels(document)
   status_condition_bob = nil
@@ -1130,8 +1183,8 @@ function on_hide(document)
 end
 
 function on_setting(document, name)
-  if name == "art_fixes" then
-    draw_art_fixes(document)
+  if name == "poop_care.revision" or name == "poop_care.on" then
+    draw_carer(document)
     return
   end
   -- tickDigimonMenu: the square opens the help page from the change view, with playSound(0, 3).
@@ -1145,9 +1198,11 @@ function on_setting(document, name)
   if
     name == "partner.revision"
     or name == "status_extras"
+    or name == "evolution_timer_info"
     or name == "favorite_food"
     or name == "bag.revision"
     or name == "bag.result"
+    or name == "bag.throw_pick"
     or name == "partner.care_result"
     or name == "partner.technique.result"
   then
@@ -1208,6 +1263,17 @@ end
 function on_action(document, action)
   -- tickUIBox: a box takes no input until it is in place.
   if original_box.busy() then
+    return true
+  end
+  if
+    action == "tab_next"
+    and current == "status"
+    and box == nil
+    and not editing_tech
+    and carer.state() ~= nil
+    and carer.state().kit
+  then
+    ui.show("care_achievements", true)
     return true
   end
   -- tickDigimonMenu: on the help page only cancel works, back to the change view (MENU_STATE 9).
@@ -1345,11 +1411,11 @@ function on_action(document, action)
         local next_index = index
         if action == "up" and index >= 2 then
           next_index = index - 2
-        elseif action == "down" and index < number("bag.slot.count") - 2 then
+        elseif action == "down" and index < shown_slot_count() - 2 then
           next_index = index + 2
         elseif action == "left" and index % 2 == 1 then
           next_index = index - 1
-        elseif action == "right" and index % 2 == 0 and index + 1 < number("bag.slot.count") then
+        elseif action == "right" and index % 2 == 0 and index + 1 < shown_slot_count() then
           next_index = index + 1
         end
         focus_slot(document, next_index)

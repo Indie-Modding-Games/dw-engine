@@ -380,7 +380,9 @@ Lo que hace el original para dibujar un mapa de campo, que es la especificación
     `(fila · 16, 486)`; las CLUT de los demás TIM de 4 bits no se suben;
   - `clut` 16 o más: la fila `clut + 468` de VRAM. Ahí está la CLUT de un TIM de 8 bits que vaya a esa fila
     (`loadMapImage1` sube todas menos las de la fila 480, que manda el `.TFS`) o, si no, la paleta `clut − 13` del
-    `.TFS` (la fila `481 + i`).
+    `.TFS` (la fila `481 + i`). Si varios TIM de 8 bits van a la misma fila, cada subida pisa la anterior, así que
+    queda la CLUT del **último**: en `yaka25` (la estatua), `gias05`, `tend01` y `tend02` dos TIM comparten la fila
+    484 y los sprites leen la del segundo (#462).
 - `transparency` 4 es opaco; 0–3 son los modos semitransparentes de la consola (media, suma, resta, suma de un
   cuarto), que solo afectan a los colores con el bit STP (`renderMapOverlays` marca la primitiva semitransparente
   cuando no es 4). El color `0x0000` no se dibuja nunca. En los `.TFS` del US 71 de 242 tienen colores con STP (en

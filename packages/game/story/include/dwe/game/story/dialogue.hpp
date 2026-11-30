@@ -190,12 +190,6 @@ public:
   // How many pages the boxes have turned to so far: one more for each page shown.
   [[nodiscard]] std::uint32_t pagesShown() const { return pagesShown_; }
 
-  // The «cancel closes the choice» improvement (docs/modules/game/story.md): in the original a
-  // cancel in a choice without an end marker runs the code after it, the first option's. Off by
-  // default; the extracted scripts ask for it before that code (story.cancel_closes_choice).
-  void setCancelClosesChoice(bool on) { cancelClosesChoice_ = on; }
-  [[nodiscard]] bool cancelClosesChoice() const { return cancelClosesChoice_; }
-
   std::optional<ResumeValue> poll() override;
   void scriptStarted() override;
   void frameBegan() override;
@@ -257,7 +251,6 @@ private:
   bool closeAfterPage_ = false;
   // The player skipped the sized box's pages: the pages that follow it show nothing.
   bool skipPages_ = false;
-  bool cancelClosesChoice_ = false;
 
   DialogueKeys latched_;
   bool confirmHeld_ = false;

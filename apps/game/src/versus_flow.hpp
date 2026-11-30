@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -46,9 +47,10 @@ public:
   // A battle of the series starts: the view shows its fighters and readies the battle before its
   // first tick (session::VersusSeries::BattlePrep: the same on both machines).
   virtual void battleStarted(game::battle::Battle& battle) = 0;
-  // A battle frame played the ticks of `events` (none while the other machine is behind).
+  // A battle frame played these ticks, each with its events (none while the other machine is
+  // behind, several when it catches up).
   virtual void battleFrame(const game::battle::Battle& battle,
-                           const game::battle::BattleEvents& events) = 0;
+                           std::span<const game::battle::BattleEvents> ticks) = 0;
   // The series is over, failed or left: the battle it showed goes.
   virtual void battlesOver() = 0;
 
@@ -85,6 +87,8 @@ struct VersusFlowDesc {
   std::function<std::unique_ptr<net::PeerLink>(std::string_view code)> join;
   // The seed of a new series, for the host.
   std::function<std::uint64_t()> seed;
+  // Whether the series the host starts plays with the boosted techniques (the host's option).
+  std::function<bool()> boostedMoves;
   // What shows the battles; none shows only the document. It must outlive the flow.
   VersusBattleView* view = nullptr;
   // Where an arena puts the host's and the guest's fighters (its start: vs_intro.c:

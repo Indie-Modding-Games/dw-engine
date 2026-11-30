@@ -314,7 +314,7 @@ inline InventoryRules originalRules() {
 }
 
 inline ItemEffects fixtureItemEffects(const InventoryRules& rules) {
-  return {fixtureEffects(), rules.effects, rules.quirks};
+  return {fixtureEffects(), rules.effects};
 }
 
 } // namespace dwe::game::inventory::testing

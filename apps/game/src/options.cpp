@@ -3,6 +3,7 @@
 #include <dwe/content/dev_assets.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/number_text.hpp>
+#include <dwe/game/modes/game_mode.hpp>
 #include <dwe/session/slot_names.hpp>
 
 #include <algorithm>
@@ -14,6 +15,7 @@
 
 #include "graphics_options.hpp"
 #include "messages.hpp"
+#include "software_mode.hpp"
 
 namespace dwe::app {
 namespace {
@@ -105,6 +107,10 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
   if (argument == RulesetOption) {
     options.ruleset = value;
     return !value.empty();
+  }
+  if (argument == BattleOption) {
+    options.battle = value;
+    return value == game::modes::ClassicBattle || value == game::modes::FolderBattle;
   }
   if (argument == StoryStageOption) {
     options.storyStage = value;
@@ -246,6 +252,10 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     options.textFont = ui::textFontNamed(value);
     return options.textFont.has_value();
   }
+  if (argument == "--software-mode") {
+    options.softwareMode = std::string{value};
+    return parseSoftwareMode(value).has_value();
+  }
   if (argument == "--graphics") {
     options.graphics = std::string{value};
     return withGraphicsFlag({}, value).has_value();
@@ -303,6 +313,14 @@ bool readFlag(Options& options, std::string_view argument) {
     options.tuning = true;
   } else if (argument == SafeUiOption) {
     options.safeUi = true;
+  } else if (argument == CompatibleOption) {
+    options.compatibleMode = true;
+  } else if (argument == Vulkan13Option) {
+    options.forceVulkan13 = true;
+  } else if (argument == LowPerformanceOption) {
+    options.lowPerformance = true;
+  } else if (argument == RetiredRdna2SafeOption) {
+    core::logInfo("game: {} is retired and does nothing", argument);
   } else if (argument == ExploreOption) {
     options.explore = true;
   } else if (argument == ChibiOption) {

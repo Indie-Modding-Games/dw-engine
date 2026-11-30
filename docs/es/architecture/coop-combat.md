@@ -59,7 +59,7 @@ Los enemigos lanzan los suyos por su cuenta.
 
 ### 1.4 Elección de objetivo
 
-- **Los enemigos solo apuntan al compañero** (dwe: `selectTarget` en `ai_ticks.cpp`, por defecto `PartnerId`). Una
+- **Los enemigos solo apuntan al compañero** (dwe: `selectTarget` en `targets.cpp`, por defecto `PartnerId`). Una
   excepción: un enemigo alcanzado por la técnica de área de otro enemigo se vuelve contra él el 71 % de las veces.
 - **El compañero** (`BTL_selectFighterTarget`, en dwe `original_partner_ai.cpp` y `targeting.cpp`): con Inteligencia
   ≥ 300 prefiere un enemigo con un estado alterado; con ≥ 150, el más débil (HP y una puntuación de Defensa y tipo) y
@@ -116,7 +116,8 @@ El paso siguiente, este documento, es **que todos los compañeros presentes pele
 - `PartnerId` se sustituye por consultas: `isPlayerSide(id)`, `partnerOf(PlayerId)`, `partners()`, `enemies()`. Con un
   compañero, `partnerOf(starter) == 0`.
 - Quién entra: todo compañero cuyo jugador esté en el mapa del combate y no esté ocupado (en un menú que no se puede
-  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363.
+  cerrar, en una escena). Los jugadores que no pueden entrar son ayudantes, como en el PR #363. Un jugador que duerme
+  ni entra ni mira: su sueño sigue (#448, [entrenamiento](coop-training.md) §4.5).
 - Colocación: cada compañero empieza donde está en el campo (el PR #363 ya lo hace con el visitante), limitado al área
   del combate; los enemigos, como en el original.
 
@@ -148,7 +149,12 @@ sus técnicas de área ignoran a los aliados (los enemigos conservan el fuego am
 - Cada compañero tiene su propio `CommandState`; el combate busca las órdenes por luchador (`commandsOf(id)`), como
   hace el versus.
 - Cambiar de objetivo (orden 7) rota el objetivo de ese compañero entre los enemigos.
-- Nadie puede dar órdenes al compañero de otro jugador. Un compañero cuyo jugador se desconectó pasa a A tu modo.
+- Nadie puede dar órdenes al compañero de otro jugador. Un compañero cuyo jugador se fue (se desconectó o cambió de
+  mapa) huye y cuenta como huido; en un combate de la historia se queda y pasa a A tu modo.
+- La barra de órdenes de un invitado muestra las órdenes en el orden del anfitrión: el fotograma las envía como lista
+  ordenada.
+  Sus técnicas y su golpe final llevan los nombres de los movimientos que la batalla del anfitrión dio a ese compañero
+  (`BattleBegin.moves`).
 
 ### 4.5 Remate y ánimos
 
@@ -166,6 +172,11 @@ sus técnicas de área ignoran a los aliados (los enemigos conservan el fuego am
 - Cada jugador lanza desde **su propia bolsa**, desde su propio domador. Las bolsas nunca se juntan.
 - Objetivo: su propio compañero por defecto; izquierda y derecha en la bolsa eligen un compañero aliado (su tarjeta se
   ilumina). Los objetos de revivir pueden apuntar a un aliado en la cuenta atrás de la derrota.
+- Un invitado en la pantalla de combate de la skin elige con Q y E (`tab_previous`, `tab_next`; los gatillos en un
+  mando) con la bolsa abierta: su propio compañero y luego cada otro compañero por turno; la tarjeta del aliado elegido
+  lleva `battle.ally.<n>.throw_target` y se ilumina en todas las skins, y la bolsa enseña la pista de Q/E
+  (`bag.throw_pick`). La tarjeta queda iluminada mientras la bolsa está abierta: cerrarla o lanzar desde ella la
+  apaga, pero un objeto elegido justo cuando la bolsa se cierra sigue volando al aliado elegido.
 - La bolsa no pausa el combate en cooperativo (decisión 5 de [multijugador](multiplayer.md) §6).
 - Un objeto en vuelo por jugador (`ThrownItemState` por jugador); cualquier objeto en vuelo hacia un compañero pausa la
   cuenta atrás de ese compañero, como en el original.
@@ -204,7 +215,9 @@ el escalado se recalcula.
   jugador local es la más grande y contiene la tira de órdenes.
 - El grito de orden del domador aparece sobre cada domador, en el color de su jugador.
 - Cámara: la vista de cada jugador sigue a su propio compañero y a su objetivo como la cámara de combate del original,
-  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`).
+  y se aleja para encuadrar al grupo cuando los compañeros se separan (opción `group_camera`). Hoy la vista de un
+  invitado se desliza hacia el centro de los luchadores de los frames del anfitrión en todo combate que muestra,
+  incluido el suyo (#468).
 - Skins: la tarjeta es un bloque nuevo del documento `battle`; la skin original muestra una tarjeta por compañero con
   el estilo de marco del original.
 
@@ -245,18 +258,44 @@ jugador puede acaparar las decisiones porque cada uno solo da órdenes a su prop
   #363.
 - El anfitrión valida cada acción: un `Command` solo para el compañero propio del remitente, un objeto solo de la bolsa
   del remitente (la copia de la bolsa del invitado que llegó con su perfil; el invitado quita el objeto cuando el
-  anfitrión confirma el lanzamiento), un ánimo solo durante el aura de un aliado.
+  anfitrión confirma el lanzamiento), un ánimo solo durante el aura de un aliado. La confirmación es el lanzamiento que
+  aparece en el `BattleFrame` del anfitrión con el id del invitado: hasta entonces el objeto sigue en su bolsa, así que
+  un lanzamiento que el anfitrión rechaza (otro en vuelo) no cuesta nada; un lanzamiento espera la respuesta cada vez,
+  como mucho 40 cuadros (2 s).
 
 ### 7.2 Qué se replica
 
 | Mensaje | Cambio respecto al PR #363 |
 |---|---|
-| `BattleBegin` | Plantilla: ranura → lado, `PlayerId` del dueño, especie |
+| `BattleBegin` | Plantilla: ranura → lado, `PlayerId` del dueño, especie; los cuatro ids de técnica de cada luchador (protocolo 15) |
 | `BattleFrame` (cada 3 ticks) | Cada luchador (hasta 7): HP, HP máximo, MP, estado, orden actual, barra y aura del remate, cuenta atrás; las figuras como hoy (posición, orientación, clip y su inicio) |
 | `BattleAction` | `Command` (el compañero propio va implícito en el remitente), `ThrowItem` con la ranura objetivo, `Cheer` con la ranura del aliado, `Run`, `Join` (con `join_running`), `CloseEnd` |
 | `BattleEnd` | Un bloque de botín por jugador (el `PartnerResult` de su compañero y los objetos soltados que recibió) |
 
 Límites: `MaxBattleFighters` 4 → 7. `ProtocolVersion` sube.
+
+El protocolo 15 da además a cada luchador de un `BattleFrame` su orden actual (un comando, o en un combate Folder la
+ranura activa y la postura) y el estado que nombra su fila, y el fotograma de cada invitado lleva el progreso y la meta de su remate y, en un combate
+Folder, la placa de su compañero: orden activa y su fase, la cola con objetivos, el objetivo, la postura, la barra de
+defensa, la cuenta atrás de la ruptura, el compromiso y el aviso de la última orden. Una placa ocupa como mucho 23
+bytes.
+
+El protocolo 17 añade las señales del combate para que las vistas de los invitados reproduzcan por sí mismas los efectos
+de las técnicas y las chispas de los golpes (#456). El anfitrión lee su combate en cada tick y lista, de los últimos 8
+fotogramas de combate, cada ataque que empezó (luchador, número de la técnica en la tabla de técnicas, objetivo,
+fotograma de inicio), cada ataque que alcanzó a un luchador, cada luchador golpeado o que bloqueó y cada chispa (tipo,
+color, lugar, duración), con la cuenta de fotogramas del combate. Un fotograma perdido no pierde nada: el siguiente
+los repite. El invitado ejecuta su propio motor de efectos sobre los cuerpos que su escena tiene para el combate, un
+paso por fotograma de combate del anfitrión, y dibuja los efectos y las chispas como el anfitrión; los guiones tiran
+sus propios números, así que una partícula dispersa puede caer en otro sitio que en el anfitrión. Si un fotograma no
+cabe en un datagrama, se quitan primero las chispas más antiguas y luego las señales más antiguas.
+Las burbujas del veneno, el remolino de la confusión y los anillos del aturdimiento siguen el estado que lleva el
+fotograma de cada luchador; al invitado no se le dice cuánto dura un aturdimiento, así que sus anillos giran hasta que
+el estado se quita.
+
+El protocolo 17 añade la postura inicial Folder del jugador («Postura inicial») al perfil de luchador de `BattleAsk` y
+`BattleOffer`. El anfitrión sigue mandando: empieza cada compañero, el suyo y el de cada invitado, en la postura de su
+jugador.
 
 ```mermaid
 sequenceDiagram
@@ -288,8 +327,16 @@ sequenceDiagram
 
 ### 7.4 Desconexión
 
-- **Se desconecta un invitado:** su compañero sigue peleando en A tu modo hasta el final; su botín se descarta (el
-  guardado propio del invitado no se toca, como en el PR #363). Sigue contando para el escalado.
+- **Un invitado se desconecta o deja el mapa:** el anfitrión cierra su bolsa y su compañero huye, contado como huido; el
+  combate sigue sin él. En un combate de la historia el compañero se queda en A tu modo hasta el final. Cuando termina de
+  huir, ninguna vista lo dibuja ya en el campo del combate y su fila sale del HUD. El invitado que cambió de mapa quita
+  su HUD de combate al momento y recibe el resultado cuando el combate termina; si para entonces vuelve a estar en el
+  mapa del combate, los enemigos vencidos salen de su mapa igual que del del anfitrión.
+- **Un invitado toca un enemigo que el anfitrión ya no tiene (#447):** su mapa aún muestra un NPC que el anfitrión
+  venció o quitó, así que el anfitrión lo combatiría sin verlo. El anfitrión deja fuera esos enemigos del combate salvaje
+  de un invitado (`enemiesOnField`); si no queda ninguno rechaza el combate (`Busy`, sin combate en solitario en el
+  invitado) y el NPC del invitado se va con la siguiente instantánea completa del anfitrión. Un combate de la historia
+  conserva sus enemigos.
 - **Se desconecta el anfitrión:** la sesión termina (ADR 0024); el combate de cada invitado termina sin resultado y el
   invitado vuelve a su propia partida.
 
@@ -299,7 +346,56 @@ sequenceDiagram
   enemigos salvajes esperan como hoy («ocupado», después ayudante). Varios combates a la vez en mapas distintos es la
   tarea 12.
 - Cuando empieza un combate, los actores de campo de sus compañeros y enemigos salen del campo en todos los clientes;
-  cuando termina, los enemigos retirados por el combate salen de todos los campos (el PR #363 ya los envía).
+  cuando termina, los enemigos retirados por el combate salen de todos los campos (el PR #363 ya los envía). Una
+  instantánea dice cuándo lleva todos los NPC del mapa (`npcsWhole`), así que un mapa vacío también retira los últimos
+  enemigos en los invitados.
+- Un combate que empieza en el mundo compartido cierra el menú del juego y las páginas del compañero de cada jugador que
+  está en él. Un jugador con un menú, una página del compañero o un diálogo abiertos no ofrece su compañero como aliado.
+  Un diálogo que tuviera abierto espera bajo el combate que ve (oculto y sin recibir sus pulsaciones) y vuelve tal cual
+  cuando el combate termina; un jugador retenido por su script no recoge objetos del suelo, como en el original
+  (`checkItemPickup` solo corre mientras el jugador camina).
+- Un aliado cuyo jugador informa de otro mapa (un salto propio bajo el combate) deja de estar en el mapa del combate: su
+  compañero huye al momento, aunque el anfitrión devuelva al jugador a su mapa (`CoopHostWorld::playersOn`).
+- Un jugador en una escena propia en otro mapa (muerte, renacimiento) o en otro mapa se oculta en los mundos de los
+  demás, con su compañero, hasta que vuelve.
+- Un invitado toma la hora del día del mundo al momento, sin fundido, cuando su reloj salta al del mundo (al unirse, al
+  volver atrás, horas saltadas) y cuando queda retenido por un combate.
+
+### 7.6 Duelos amistosos (#458)
+
+Dos jugadores de la sesión enfrentan a sus compañeros, uno contra uno, sin nada en juego.
+
+- **Reto.** Junto a otro jugador o a su compañero (a 300 unidades como mucho, tres celdas de colisión) la
+  tecla de acción (Espacio, Enter, F o el botón izquierdo del ratón; el botón Sur del mando) abre un menú pequeño,
+  «Retar a duelo». El otro jugador recibe «X te reta a un duelo» con Aceptar y Rechazar; se rechaza solo a los 15 s. Quien
+  reta puede retirar el reto mientras espera.
+- **Quién puede batirse.** Los dos en el mapa del anfitrión; ninguno en un combate, un menú, un diálogo, una escena, un
+  script o un curso de entrenamiento; los dos compañeros despiertos y sin estar renaciendo. El juego de cada jugador
+  juzga su sueño, su renacer y sus pantallas (quien reta antes de pedirlo; el retado rechaza solo y dice por qué); el
+  anfitrión juzga dónde está cada uno, sus propios combates y los cursos del gimnasio. Quien reta recibe un motivo corto.
+  Cada jugador está en un duelo a la vez y solo un duelo combate a la vez, como el único combate del mapa.
+- **El combate.** El combate cooperativo compartido del anfitrión corre un versus entre los dos compañeros
+  (`VersusSetup::duel`): las órdenes y los remates normales, los objetos desactivados por el reloj del versus, sin
+  aliados ni enemigos del mapa. El `game::coop::DuelBroker` del anfitrión arbitra los retos; `BattleReferee::beginDuel`
+  empieza el combate y el rival manda a su compañero como lo hace un aliado. El anfitrión es quien empieza siempre que se
+  bate; entre dos invitados lo es quien retó.
+- **Final.** Un KO a 0 PV lo termina (sin cuenta atrás de muerte ni renacer); Huir se rinde y gana el otro; a los 90 s
+  gana la mayor proporción de PV y una proporción igual es empate. El HUD dice «¡Gana X!» o «¡Empate!». Quien deja la
+  sesión o el mapa a mitad de duelo lo pierde.
+- **Nada en juego.** El combate se salta el final de la sesión: PV, PM y estados quedan como antes, y nada cambia la vida,
+  la disciplina, la felicidad, el cansancio, el peso, los errores de cuidado, los bits, los objetos, las estadísticas, la
+  cuenta de combates ni los disparadores de evolución. Su `BattleEnd` no lleva botín.
+- **Los demás.** Los jugadores que no se baten siguen jugando; su vista oculta a los dos compañeros mientras dura el
+  duelo. Los NPC del mapa no huyen de él.
+- **El anfitrión mirando a dos invitados.** El juego del anfitrión corre el combate pero solo lo mira: un cartel «Duelo
+  entre X y Y» / «Mirando el duelo» en lugar de la tira de órdenes, y su propio compañero no se juega nada. Mientras
+  mira, al anfitrión no se le puede retar y no puede empezar nada (cuenta como en un combate).
+
+**Límites (v1).** El duelo corre en la `BattleScreen` del anfitrión, así que los dos duelistas deben estar en el mapa del
+anfitrión, y el anfitrión queda retenido en el combate mientras dos invitados se baten. Su tiempo de campo se detiene
+entonces como en cualquier combate; esa pausa no cuenta para la edad, la vida ni los temporizadores de cuidado de ningún
+compañero, y el duelo no añade ningún avance de reloj propio (la edad por compañero es de #459). Los duelos en cualquier
+mapa, sin retener al anfitrión, quedan como seguimiento del modo libre cooperativo (#450).
 
 ## 8. Mecánicas cooperativas (mejoras opcionales)
 
@@ -390,6 +486,8 @@ siguen jugando.
   del cuerpo de ese jugador en la pantalla del anfitrión, con la animación de lanzar. Cada aliado suena como su especie
   (los bancos de sonido de los aliados en las ranuras 16–18; el compañero visitante conserva su especie en las del
   compañero).
+- Tarea 10, filas: la tarjeta de cada aliado enseña su orden en curso junto al nombre (`battle.ally.<n>.order`: su
+  comando, su técnica de Folder o su postura); con tres aliados las tarjetas quitan la barra de MP para ser compactas.
 - Tarea 11: la dificultad cooperativa, ver [dificultad cooperativa](coop-difficulty.md) §9.
 - Tarea 10, la pantalla del invitado (versión 12 del protocolo): el `BattleFrame` del anfitrión lleva los objetos
   lanzados (`throws`: quién lo lanzó, el objeto, en la mano, en vuelo con su punto, o caído sobre un luchador), y la
@@ -408,6 +506,19 @@ siguen jugando.
   - Ranuras de sonido: el compañero de este juego conserva la ranura 4 y los enemigos toman de la 5 en adelante, como
     en el original; cada otro compañero toma la siguiente ranura de aliado. Pasadas las tres de aliados, un cuerpo suena
     desde la del compañero de este juego.
+- Tarea 10, el HUD del invitado (protocolo 15): la pantalla de combate de la skin de un invitado lee los mismos ajustes
+  que la del anfitrión. Las tarjetas de los aliados nombran la orden de cada compañero, el indicador del remate se
+  llena, la placa Folder enseña al compañero propio del invitado y los enemigos a los que apunta o que tiene en cola (con
+  las letras de los gemelos), las tarjetas nombran también el estado de cada compañero, y la bolsa elige el aliado al
+  que vuela un objeto. La barra de PV de cada enemigo solo se ve cuando se ve la del anfitrión (`Battle::hpBarShown`:
+  un rato tras un golpe en un combate salvaje Classic), así que el invitado tampoco ve ninguna antes del primer golpe.
+  Aún no se envía: la esquina del indicador de carga del remate, y el coste de PM y el problema de las entradas del
+  menú.
+- El HUD del invitado se ve desde la presentación del anfitrión, sin el cartel. Su bolsa se abre como la del anfitrión:
+  el HUD sabe que la bolsa está abierta antes de que se vea, así el documento de combate nunca le quita el foco (el
+  propio menú del compañero del invitado vuelve a publicar la bolsa en ese tick), y su Usar siempre lanza, aunque la
+  bolsa ya se haya cerrado. Cuando el combate del anfitrión ocupa la pantalla de un invitado, una bolsa de campo abierta
+  se cierra y un aviso de campo (una enfermedad, una medalla) espera a que acabe el combate.
 - Falta: la tarea 12 (un combate por mapa: mientras uno sigue, otro en otro mapa se rechaza), las mecánicas opcionales
   de §8 y un grito por domador.
 

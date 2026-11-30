@@ -5,6 +5,7 @@
 #include <dwe/assets/map_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/math.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/field/partner_follow.hpp>
@@ -114,6 +115,14 @@ struct DestinationChoice {
   std::vector<MapChange> places;
   // The place the original's conditions take now, if any: what the choice starts on.
   std::optional<std::size_t> vanilla;
+};
+
+// A clip a script plays on a character (ScriptedActor) and how many times one was started.
+struct PlayedClip {
+  std::uint32_t clip = 0;
+  std::uint32_t starts = 0;
+
+  friend bool operator==(const PlayedClip&, const PlayedClip&) = default;
 };
 
 // A character as the minimap and the debug views see it.
@@ -226,6 +235,13 @@ public:
   // as usual. Nothing undoes it until the player is placed again (placeOtherPlayersNearHost) or
   // driven with nothing. False when there is no such guest.
   bool drivePlayer(PlayerId id, std::optional<CharacterState> state);
+  // The same for a guest's partner held by its owner's game (a gym course, a scene); nothing lets
+  // it follow again from where it stands. False when that guest has no partner.
+  bool drivePartner(PlayerId id, std::optional<CharacterState> state);
+  // The clip a script plays on a character now (ScriptedActor), nothing while its motion picks it.
+  [[nodiscard]] std::optional<PlayedClip> scriptedClipOf(scene::Entity entity) const;
+  // A co-op body plays the clip its owner's script plays on it, or its motion's again with none.
+  void showOwnerClip(scene::Entity entity, std::optional<PlayedClip> clip);
   [[nodiscard]] std::optional<CharacterState> player(PlayerId id) const;
   [[nodiscard]] std::optional<scene::Entity> playerEntity(PlayerId id) const;
   [[nodiscard]] bool waitingAtWarp(PlayerId id) const;
@@ -409,10 +425,16 @@ public:
   // script closes an area (map_collision.c: setImpassableRect); cells outside the grid are left
   // alone.
   void blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
+  // Gives cells back the values the map entered with, its fixes applied.
+  void openCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
   // Puts another collision grid in place of the current map's without entering it again (a map
   // editor's preview of its collision). The cells blockCells closed open again until the next map
   // entry; a trigger under the player fires only once stepped onto again.
   void setCollision(const assets::MapCollision& collision);
+
+  // The collision fixes of every map (collision_fixes.hpp), applied on each map entry and to a
+  // collision setCollision puts in place.
+  void setCollisionFixes(std::vector<CollisionFix> fixes);
 
   // Extra toilets (extra_toilets.hpp, an engine improvement, off by default): the list of every
   // map's, and whether they are on. While on, the free cells under the current map's booths are
@@ -603,6 +625,12 @@ public:
   // starts). It lets go as above, but nothing moves them off it: no release check and no making
   // room, as the original's characters stand where its trace starts.
   void placeAt(scene::Entity entity, glm::vec3 position, float yaw);
+  // Moves the player and its partner next to it as a map entry does; a scripted partner stays.
+  void placePlayerWithPartner(assets::SpawnPoint spot);
+  // Where the player stands beside someone at `at` (co-op «Go to», #450): the nearest free spot
+  // clear of that one, its sides first, reached from `at` without a wall between, facing it; `at`
+  // itself if there is none. The partner then comes along as on any placement.
+  [[nodiscard]] assets::SpawnPoint spotBeside(assets::SpawnPoint at) const;
   // The release rule now, the engine's (the original has none): the partner in a wall cell or deep
   // in another's collision square (overlaps), or the player in a wall cell, goes to the nearest
   // spot where it fits on the grid, touches nobody, reaches from where it stood and warps nothing.
@@ -662,7 +690,16 @@ private:
     std::optional<OtherPartner> partner;
     // Where the owner says the body is (drivePlayer): placed there instead of walking.
     std::optional<CharacterState> driven;
+    std::optional<CharacterState> drivenPartner;
   };
+  [[nodiscard]] static PlayerId playerIdOf(const PlayerRuntime& player) {
+    return player.fieldPlayer.id;
+  }
+  [[nodiscard]] PlayerRuntime* otherPlayer(PlayerId id);
+  [[nodiscard]] const PlayerRuntime* otherPlayer(PlayerId id) const;
+  // Leaving, changing or waiting for a map, a choice, a script, care or an item hold: no player
+  // walks.
+  [[nodiscard]] bool worldHeld() const;
   void tickOtherPlayers(float seconds);
   void placeDrivenPlayers();
   void moveOtherPartners(std::int32_t frames);
@@ -673,8 +710,10 @@ private:
   void placeOtherPlayersNearHost();
   [[nodiscard]] bool spotTaken(glm::vec3 spot, PlayerId self) const;
   [[nodiscard]] std::optional<glm::vec3> freeSpotNearHost(PlayerId self) const;
-  [[nodiscard]] bool playerTouchesOtherPlayer(scene::Entity entity, glm::vec3 from,
-                                              glm::vec2 step) const;
+  // In co-op the players and the other players' partners pass through each other (#438): a body
+  // stops only at its own partner.
+  [[nodiscard]] bool touchesOwnPartner(const PlayerRuntime& player, glm::vec3 from,
+                                       glm::vec2 step) const;
   void planPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,
                 glm::vec3 position, glm::vec3 target, bool allowTargetWarp = false);
   glm::vec2 followPath(std::optional<glm::vec3>& moveTarget, std::vector<glm::vec3>& path,
@@ -831,6 +870,7 @@ private:
   bool fieldRan_ = false;
   bool smoothMotion_ = true;
   bool generousTalk_ = false;
+  std::vector<CollisionFix> collisionFixes_;
   std::vector<ExtraToilet> extraToilets_;
   bool extraToiletsOn_ = false;
   // A cell an extra toilet of the current map took: solid under the booth, the toilet trigger in
@@ -856,6 +896,7 @@ private:
   // A battle started its partner's trail: the next release keeps it.
   bool battleTrail_ = false;
   assets::MapCollision collision_;
+  assets::MapCollision mapCollision_;
   assets::MapRegions regions_;
   std::vector<assets::MapWarp> warps_;
   glm::vec3 cameraForward_{0.0F, 0.0F, -1.0F};

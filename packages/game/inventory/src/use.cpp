@@ -33,13 +33,15 @@ core::Result<UseResult> offerItem(const Inventory& inventory, assets::ItemHandle
   if (!effect) {
     return std::unexpected{effect.error()};
   }
-  if (!effect->doesSomething() && !inventory.rules().quirks.uselessItemsConsumed) {
-    return result(UseOutcome::Useless);
-  }
   if (context == UseContext::Field && !target.accepts(*effect, context)) {
     return result(UseOutcome::Refused);
   }
-  return result(UseOutcome::Accepted);
+  if (!effect->doesSomething()) {
+    return result(UseOutcome::Useless);
+  }
+  UseResult accepted = result(UseOutcome::Accepted);
+  accepted.relievesToilet = effect->relievesToilet;
+  return accepted;
 }
 
 core::Result<UseResult> giveItem(Inventory& inventory, assets::ItemHandle item, UseContext context,

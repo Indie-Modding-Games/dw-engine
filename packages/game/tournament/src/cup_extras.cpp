@@ -217,33 +217,28 @@ std::optional<std::int32_t> tournamentMedal(const TournamentMedalRules& rules,
     }
     return true;
   };
-  std::optional<std::int32_t> result;
-  for (std::size_t group = 0; group < rules.cupGroups.size() && !result; ++group) {
-    if (allWon(rules.cupGroups[group])) {
-      result = static_cast<std::int32_t>(group);
-    }
-  }
+  const auto unheld = [&](std::int32_t result) {
+    return std::cmp_less(result, medalIds.size()) &&
+           !facts.hasMedal(medalIds[static_cast<std::size_t>(result)]);
+  };
   const auto groups = static_cast<std::int32_t>(rules.cupGroups.size());
-  if (!result && facts.tournamentWins >= rules.wins) {
-    result = groups;
-  }
-  if (!result) {
-    for (std::int32_t card = 0; card < rules.cards; ++card) {
-      if (facts.cardCopies(card) == 0) {
-        return std::nullopt;
-      }
+  for (std::int32_t group = 0; group < groups; ++group) {
+    if (allWon(rules.cupGroups[static_cast<std::size_t>(group)]) && unheld(group)) {
+      return group;
     }
-    if (!facts.trigger(rules.beatenTrigger)) {
+  }
+  if (facts.tournamentWins >= rules.wins && unheld(groups)) {
+    return groups;
+  }
+  for (std::int32_t card = 0; card < rules.cards; ++card) {
+    if (facts.cardCopies(card) == 0) {
       return std::nullopt;
     }
-    result = groups + 1;
   }
-  // hasMedal(TOURNAMENT_MEDAL_IDS[result]): the first condition met decides, held or not.
-  if (std::cmp_greater_equal(*result, medalIds.size()) ||
-      facts.hasMedal(medalIds[static_cast<std::size_t>(*result)])) {
-    return std::nullopt;
+  if (facts.trigger(rules.beatenTrigger) && unheld(groups + 1)) {
+    return groups + 1;
   }
-  return result;
+  return std::nullopt;
 }
 
 } // namespace dwe::game::tournament

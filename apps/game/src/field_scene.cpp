@@ -7,6 +7,7 @@
 #include <dwe/assets/map_warps.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
+#include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
@@ -115,6 +116,15 @@ render::TimeOfDaySchedule scheduleOf(const game::field::TimeOfDayRules& rules) {
           .nightLight = rules.nightLight};
 }
 
+void loadCollisionFixesInto(game::field::Field& field, const assets::VirtualFileSystem& files) {
+  auto fixes = game::field::loadCollisionFixes(files);
+  if (!fixes) {
+    core::logWarning("field: no collision fixes: {}", fixes.error().message);
+    fixes.emplace();
+  }
+  field.setCollisionFixes(std::move(*fixes));
+}
+
 // The extra toilets of the packs (an improvement the option turns on); a pack without the list has
 // none.
 void loadExtraToiletsInto(game::field::Field& field, const assets::VirtualFileSystem& files) {
@@ -177,9 +187,10 @@ core::Result<void> FieldScene::addCoopGuest(game::field::PlayerId id,
   CoopPartner& partner = body.partner;
   if (partnerSpecies.empty() || (partner.actor && partner.species == partnerSpecies))
     return {};
-  const float scale = speciesScale_ ? speciesScale_(partnerSpecies) : 1.0F;
-  const float radius = speciesRadius_ ? speciesRadius_(partnerSpecies) * scale : 0.0F;
-  auto added = field_->addPartner(id, speciesModelOf(partnerSpecies), radius);
+  const std::string drawn = drawnSpeciesOf(partnerSpecies);
+  const float scale = speciesScale_ ? speciesScale_(drawn) : 1.0F;
+  const float radius = speciesRadius_ ? speciesRadius_(drawn) * scale : 0.0F;
+  auto added = field_->addPartner(id, speciesModelOf(drawn), radius);
   if (!added)
     return added;
   const auto entity = field_->partnerEntity(id);
@@ -189,7 +200,7 @@ core::Result<void> FieldScene::addCoopGuest(game::field::PlayerId id,
     return loaded;
   partner.shown = true;
   // It walks by its clips' root motion, as the host's partner does.
-  return field_->addPartner(id, speciesModelOf(partnerSpecies), radius,
+  return field_->addPartner(id, speciesModelOf(drawn), radius,
                             battleClipsOf(*partner.actor->model));
 }
 
@@ -232,28 +243,48 @@ void FieldScene::removeCoopPlayer(game::field::PlayerId id) {
   coopBodies_.erase(found);
 }
 
+void FieldScene::showCoopGuest(game::field::PlayerId id, bool shown) {
+  const auto found = coopBodies_.find(id);
+  if (found == coopBodies_.end() || !found->second.fieldBody || !found->second.player) {
+    return;
+  }
+  CoopBody& body = found->second;
+  body.shown = shown;
+  if (body.partner.actor && !body.partner.actor->fighter) {
+    body.partner.shown = shown;
+  }
+}
+
 core::Result<void> FieldScene::loadCoopPartner(CoopPartner& partner, scene::Entity entity,
                                                std::string_view species) {
-  auto model = assets::AssetId::parse(speciesModelOf(species));
+  const std::string drawn = drawnSpeciesOf(species);
+  auto model = assets::AssetId::parse(speciesModelOf(drawn));
   if (!model)
     return std::unexpected{model.error()};
-  const ClipStandIns standIns = speciesClips_ ? speciesClips_(species) : ClipStandIns{};
+  const ClipStandIns standIns = speciesClips_ ? speciesClips_(drawn) : ClipStandIns{};
   auto actor = loadActor(PartnerCharacter, entity, partnerMover_, *model, MissingClips::StandIn,
-                         standIns, species);
+                         standIns, drawn);
   if (!actor)
     return std::unexpected{actor.error()};
   if (partner.actor)
     models_->remove(partner.actor->handle);
   partner.actor = std::move(*actor);
   partner.species = std::string{species};
-  partner.scale = speciesScale_ ? speciesScale_(species) : 1.0F;
+  partner.scale = speciesScale_ ? speciesScale_(drawn) : 1.0F;
   return {};
 }
 
-core::Result<void> FieldScene::presentCoopPlayer(game::field::PlayerId id,
-                                                 std::optional<game::field::CharacterState> state,
-                                                 std::optional<game::field::CharacterState> partner,
-                                                 std::string_view partnerSpecies) {
+std::string_view FieldScene::coopPartnerSpecies(game::field::PlayerId id) const {
+  const CoopPartner* partner = coopPartnerOf(id);
+  return partner != nullptr && partner->actor ? std::string_view{partner->species}
+                                              : std::string_view{};
+}
+
+core::Result<void> FieldScene::presentCoopPlayer(
+    game::field::PlayerId id, std::optional<game::field::CharacterState> state,
+    std::optional<game::field::CharacterState> partner, std::string_view partnerSpecies,
+    std::optional<game::field::PlayedClip> playerClip,
+    std::optional<game::field::PlayedClip> partnerClip) {
   CoopBody& body = coopBodies_[id];
   if (body.fieldBody) {
     return core::fail("a co-op field body is not presented");
@@ -278,7 +309,7 @@ core::Result<void> FieldScene::presentCoopPlayer(game::field::PlayerId id,
       }
       body.player = std::move(*actor);
     }
-    placeCoopProxy(body.player->entity, *state);
+    placeCoopProxy(body.player->entity, *state, playerClip);
     body.shown = true;
   }
   CoopPartner& drawn = body.partner;
@@ -292,7 +323,8 @@ core::Result<void> FieldScene::presentCoopPlayer(game::field::PlayerId id,
       world_.registry().emplace<scene::Transform>(entity);
       world_.registry().emplace<scene::AnimationIntent>(entity);
     }
-    world_.registry().emplace_or_replace<scene::ModelRef>(entity, speciesModelOf(partnerSpecies));
+    world_.registry().emplace_or_replace<scene::ModelRef>(
+        entity, speciesModelOf(drawnSpeciesOf(partnerSpecies)));
     if (auto loaded = loadCoopPartner(drawn, entity, partnerSpecies); !loaded) {
       if (fresh)
         world_.destroy(entity);
@@ -300,12 +332,14 @@ core::Result<void> FieldScene::presentCoopPlayer(game::field::PlayerId id,
       return loaded;
     }
   }
-  placeCoopProxy(drawn.actor->entity, *partner);
+  placeCoopProxy(drawn.actor->entity, *partner, partnerClip);
   drawn.shown = true;
   return {};
 }
 
-void FieldScene::placeCoopProxy(scene::Entity entity, const game::field::CharacterState& state) {
+void FieldScene::placeCoopProxy(scene::Entity entity, const game::field::CharacterState& state,
+                                std::optional<game::field::PlayedClip> clip) {
+  field_->showOwnerClip(entity, clip);
   // The state is already smoothed for this frame, so the transform draws it as it is.
   auto& transform = world_.registry().get<scene::Transform>(entity);
   transform.position = state.position;
@@ -316,13 +350,13 @@ void FieldScene::placeCoopProxy(scene::Entity entity, const game::field::Charact
 }
 
 void FieldScene::moveCoopSelf(const std::string& mapId, std::optional<std::int32_t> exit,
-                              assets::SpawnPoint at) {
-  if (field_->mapId() == mapId && !field_->mapChangePending()) {
+                              assets::SpawnPoint at, bool reload, bool beside) {
+  if (field_->mapId() == mapId && !field_->mapChangePending() && !reload) {
     coopArrival_.reset();
-    field_->placeAt(field_->playerEntity(), at.position, at.yaw);
+    field_->placePlayerWithPartner(beside ? field_->spotBeside(at) : at);
     return;
   }
-  coopArrival_ = CoopArrival{.map = mapId, .at = at};
+  coopArrival_ = CoopArrival{.map = mapId, .at = at, .beside = beside};
   field_->startScriptedMapChange(
       {.map = mapId, .exit = exit.value_or(0), .trigger = 0, .arrivalSection = std::nullopt}, true);
 }
@@ -343,6 +377,28 @@ FieldScene::coopDrawnPose(game::field::PlayerId id) const {
   }
   const auto& transform = world_.registry().get<scene::Transform>(found->second.player->entity);
   return game::field::CharacterState{.position = transform.position, .yaw = transform.yaw};
+}
+
+std::optional<glm::vec3> FieldScene::coopDrawnPartnerAt(game::field::PlayerId id) const {
+  const CoopPartner* partner = coopPartnerOf(id);
+  if (partner == nullptr || !partner->actor || !partner->shown) {
+    return std::nullopt;
+  }
+  return world_.registry().get<scene::Transform>(partner->actor->entity).position;
+}
+
+std::optional<FieldScene::CoopStanding> FieldScene::coopStandingOf(game::field::PlayerId id) const {
+  const auto player = field_->player(id);
+  const auto partner = field_->partner(id);
+  if (player && partner) {
+    return CoopStanding{.player = player->position, .partner = partner->position};
+  }
+  const auto drawn = coopDrawnPose(id);
+  const auto drawnPartner = coopDrawnPartnerAt(id);
+  if (drawn && drawnPartner) {
+    return CoopStanding{.player = drawn->position, .partner = *drawnPartner};
+  }
+  return std::nullopt;
 }
 
 FieldScene::CoopPartner* FieldScene::coopPartnerOf(game::field::PlayerId id) {
@@ -476,6 +532,7 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
                                      const auto id = assets::mapDataId(map);
                                      return id && files.resolve(*id) != nullptr;
                                    }});
+  loadCollisionFixesInto(*scene->field_, files);
   loadExtraToiletsInto(*scene->field_, files);
   scene->schedule_ = scheduleOf(rules->timeOfDay);
   scene->clock_ = desc.clock;
@@ -522,21 +579,25 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
 }
 
 core::Result<void> FieldScene::showPartnerSpecies(std::string_view species) {
+  const std::string drawn = drawnSpeciesOf(species);
   // map.c and partner.c size the partner by its species' radius in the species table.
-  partnerSpeciesScale_ = speciesScale_ ? speciesScale_(species) : 1.0F;
+  partnerSpeciesScale_ = speciesScale_ ? speciesScale_(drawn) : 1.0F;
   if (speciesRadius_) {
-    field_->setPartnerRadius(speciesRadius_(species) * partnerSpeciesScale_);
+    field_->setPartnerRadius(speciesRadius_(drawn) * partnerSpeciesScale_);
   }
-  auto model = assets::AssetId::parse(speciesModelOf(species));
+  auto model = assets::AssetId::parse(speciesModelOf(drawn));
   if (!model) {
     return std::unexpected{model.error()};
   }
   if (model->str() == partnerModel().str()) {
     return {};
   }
-  const ClipStandIns standIns = speciesClips_ ? speciesClips_(species) : ClipStandIns{};
+  if (drawn != species) {
+    core::logWarning("{}", core::formatMessage(messages::PartnerDrawnAs, species, drawn));
+  }
+  const ClipStandIns standIns = speciesClips_ ? speciesClips_(drawn) : ClipStandIns{};
   auto partner = loadActor(PartnerCharacter, partnerActor_->entity, partnerMover_, *model,
-                           MissingClips::StandIn, standIns, species);
+                           MissingClips::StandIn, standIns, drawn);
   if (!partner) {
     return std::unexpected{partner.error()};
   }
@@ -560,6 +621,9 @@ void FieldScene::playPartnerClip(std::optional<std::uint32_t> clipId, bool moves
   partnerClipOnceAt_.reset();
   partnerClip_ = clipId;
   partnerClipStarted_ = false;
+  if (clipId) {
+    ++partnerClipStarts_;
+  }
   // A held fighter's tween starts over with the next battle clip, even the same one again.
   partnerActor_->clipTween = {};
   // The clip's root motion carries the partner as a script's clip does (Field::moveByClip); a
@@ -668,6 +732,9 @@ FieldScene::loadActor(std::string_view characterId, scene::Entity entity,
                      character->model.str(), clip, fallbacks.at(clip));
     }
   }
+  for (const std::string& fix : animation::repairClipTiming(*model)) {
+    core::logWarning("field: {}: {}", character->model.str(), fix);
+  }
   if (missingClips == MissingClips::Drop) {
     for (const std::string& animation : assets::dropMissingClips(*character, *model)) {
       core::logDebug("[port:field] {} has no clip for '{}': drawn without it",
@@ -765,6 +832,9 @@ core::Result<void> FieldScene::enterMap(const std::string& mapId, std::int32_t e
   auto scene = render::loadMapSceneData(*files_, mapId, extra);
   if (!scene) {
     return core::fail(std::format("map {}: {}", mapId, scene.error().message));
+  }
+  if (mapNpcs_) {
+    mapNpcs_(mapId, scene->document.npcs);
   }
   if (mapTable_) {
     // Where each warp leads: a warp with a problem is named in the log, and disabled unless it
@@ -877,6 +947,7 @@ core::Result<void> FieldScene::reloadMap(std::optional<std::int32_t> exit) {
                      table.error().message);
   }
   field_->reloadData(std::move(*rules), std::move(*scriptWarps));
+  loadCollisionFixesInto(*field_, *files_);
   loadExtraToiletsInto(*field_, *files_);
   schedule_ = scheduleOf(field_->rules().timeOfDay);
   // The packs are what is shown from now on.
@@ -1002,14 +1073,19 @@ void FieldScene::finishTick() {
   followClock();
   if (auto change = field_->takeMapChange()) {
     std::optional<assets::SpawnPoint> at;
+    bool beside = false;
     if (coopArrival_ && coopArrival_->map == change->map) {
       at = coopArrival_->at;
+      beside = coopArrival_->beside;
     }
     coopArrival_.reset();
     if (auto entered = enterMap(change->map, change->exit, at); !entered) {
       // The field waits for a map that never comes: say why, once.
       core::logError("field: {}", entered.error().message);
     } else {
+      if (beside) {
+        field_->placePlayerWithPartner(field_->spotBeside(*at));
+      }
       arrival_.trigger = change->trigger;
       arrival_.section = change->arrivalSection;
     }
@@ -1058,15 +1134,27 @@ void FieldScene::followClock() {
   clockHour_ = hour;
   // map.c: renderMap starts the palette fade at the top of the hours where the time of day changes,
   // on maps without a fixed time; tickDaytimeTransition switches the lights when it ends.
-  if (!render::timeOfDayChangesAt(hour, schedule_) ||
-      render::timeOfDayAt(hour, schedule_) == time_) {
+  const std::optional<render::TimeOfDay> turn = timeOfDayTurn(hour, time_, schedule_, sharedClock_);
+  if (!turn) {
     return;
   }
-  time_ = render::timeOfDayAt(hour, schedule_);
+  time_ = *turn;
   if (!fixedTime_) {
     mapRenderer_->setVariant(map_.backgroundVariant(time_, false));
     lightingDelay_ = render::TimeOfDayFadeSeconds;
   }
+}
+
+void FieldScene::matchClock() {
+  clockHour_ = clock_->time().hour;
+  time_ = render::timeOfDayAt(clockHour_, schedule_);
+  if (!fixedTime_) {
+    mapRenderer_->setVariant(map_.backgroundVariant(time_, false), 0.0);
+  }
+  lightingDelay_ = 0.0;
+  applyLighting();
+  weatherBlend_.snap(weatherTarget());
+  seasonBlend_.snap(seasonTarget());
 }
 
 bool FieldScene::daytimeFadeRunning() const {
@@ -1074,8 +1162,8 @@ bool FieldScene::daytimeFadeRunning() const {
     return true;
   }
   const std::int32_t hour = clock_->time().hour;
-  return hour != clockHour_ && !fixedTime_ && render::timeOfDayChangesAt(hour, schedule_) &&
-         render::timeOfDayAt(hour, schedule_) != time_;
+  return hour != clockHour_ && !fixedTime_ &&
+         timeOfDayTurn(hour, time_, schedule_, sharedClock_).has_value();
 }
 
 void FieldScene::applyLighting() {
@@ -1494,8 +1582,8 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
             .additive = stage_.playerAdditive});
   }
   for (const auto& [id, body] : coopBodies_) {
-    if (body.shown && body.player && stage_.showsPlayer())
-      submit(*body.player, alpha, {});
+    if (body.shown && body.player && stage_.showsOtherPlayers())
+      submit(*body.player, alpha, {.tint = sceneryTint()});
   }
   if (stage_.showsNpcs()) {
     drawNpcs(animationSeconds, alpha);
@@ -1524,8 +1612,8 @@ void FieldScene::update(double frameSeconds, float alpha, FieldClock clock) {
   }
   for (const auto& [id, body] : coopBodies_) {
     const CoopPartner& remote = body.partner;
-    if (remote.shown && remote.actor && stage_.showsPartner())
-      submit(*remote.actor, alpha, {.scale = glm::vec3{remote.scale}});
+    if (remote.shown && remote.actor && stage_.showsOtherPlayers())
+      submit(*remote.actor, alpha, {.scale = glm::vec3{remote.scale}, .tint = sceneryTint()});
   }
   if (!paused) {
     advanceObjectSmoke(frameSeconds);
@@ -1616,6 +1704,7 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
   }
   actor.heldClip = clip;
   if (clip) {
+    ++playerClipStarts_;
     if (!actor.player->play(*clip, ClipFadeSeconds)) {
       core::logWarning("{}", core::formatMessage(messages::NoPlayerClip, *clip));
     }
@@ -1627,6 +1716,20 @@ void FieldScene::setPlayerClip(std::optional<std::uint32_t> clip) {
 
 bool FieldScene::playerClipPlaying() const {
   return playerActor_->heldClip && !playerActor_->player->finished();
+}
+
+std::optional<game::field::PlayedClip> FieldScene::playerHeldClip() const {
+  if (!playerActor_->heldClip) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *playerActor_->heldClip, .starts = playerClipStarts_};
+}
+
+std::optional<game::field::PlayedClip> FieldScene::partnerSceneClip() const {
+  if (!partnerClip_) {
+    return std::nullopt;
+  }
+  return game::field::PlayedClip{.clip = *partnerClip_, .starts = partnerClipStarts_};
 }
 
 void FieldScene::playPlayerSceneClip(std::optional<std::uint32_t> clip) {
@@ -1836,7 +1939,9 @@ std::optional<glm::vec3> FieldScene::pickGround(glm::vec2 windowPixel) const {
   if (!mapRenderer_->hasMap()) {
     return std::nullopt;
   }
-  return mapRenderer_->camera().pickGround(windowPixel);
+  const float scale =
+      graphics_.renderScale < 100 ? static_cast<float>(graphics_.renderScale) / 100.0F : 1.0F;
+  return mapRenderer_->camera().pickGround(windowPixel * scale);
 }
 
 std::optional<glm::vec2> FieldScene::worldToWindow(glm::vec3 world) const {

@@ -54,7 +54,6 @@ constexpr std::int32_t DiagonalLine = 0xDC5;
 constexpr std::int32_t HalfTurn = 0x800;
 constexpr std::int32_t AngleMask = 0xFFF;
 constexpr std::int32_t QuarterTurn = 0x400;
-constexpr std::int32_t ThreeQuarters = 0xC00;
 // The sounds of bank 8.
 constexpr std::int32_t Bank = 8;
 constexpr std::int32_t HardKnockSound = 1;
@@ -64,8 +63,11 @@ constexpr std::int32_t PegSound = 4;
 // KAR_tickStones: a shaking pegged stone moves a tenth of its move.
 constexpr std::int32_t ShakeDivisor = 10;
 constexpr std::int32_t SpinStep = 0x14;
-// KAR_collideMovingStones: two stones that meet head on with this little left stop.
-constexpr std::int32_t StallMove = 5;
+// An original bug: KAR_updateCollisions runs a knocked last step again until nothing
+// touches, which two stones left inside each other never stop doing; it runs at most this often.
+constexpr std::int32_t LastStepReruns = 8;
+// The walks the original takes a unit at a time until two things part end after this many.
+constexpr std::int32_t WalkLimit = 4 * Apart;
 
 std::int32_t shortOf(std::int32_t value) {
   return static_cast<std::int16_t>(value);
@@ -110,7 +112,7 @@ Point wallContact(const Stone& stone, bool right) {
     at.z = stone.position.z + alongZ(length, back);
     ++length;
     side = right ? (at.z + DiagonalLine) - (at.x * 2) : (at.z + DiagonalLine) + (at.x * 2);
-  } while (side <= 0);
+  } while (side <= 0 && length < WalkLimit);
   return at;
 }
 
@@ -129,40 +131,34 @@ void placeAtContact(Stone& stone, Point contact) {
   stone.position.z = contact.z + alongZ(rest, stone.angle);
 }
 
-// KAR_computeImpactShare: how much of a stone's speed goes into what it hits at `b`.
-std::int32_t impactShare(const Stone& stone, Point a, Point b) {
-  const std::int32_t heading = stone.angle & AngleMask;
-  const std::int32_t toward = ratan2(b.z - a.z, b.x - a.x) & AngleMask;
-  std::int32_t off = (heading - toward) & AngleMask;
-  if (off < QuarterTurn || off > ThreeQuarters) {
-    if (off > ThreeQuarters) {
-      off = (kar::Turn - off) & AngleMask;
+// The fix of the original's knock between two free stones (after the MIT-licensed
+// dw1horizon project): they swap the part of their speed along the line between their centres
+// and keep the rest, only when they close in, and stay where they touched for the rest of the
+// frame. The original shared the speed by the angle alone and parted them by guessed amounts
+// (KAR_collideRestingStone, KAR_collideMovingStones). Returns whether they were closing in.
+bool exchangeAlongCentres(Stone& stoneA, Point a, Stone& stoneB, Point b) {
+  const std::int32_t along = ratan2(b.z - a.z, b.x - a.x);
+  const std::array<Stone*, 2> stones{&stoneA, &stoneB};
+  std::array<std::int32_t, 2> normal{};
+  std::array<std::int32_t, 2> tangent{};
+  for (std::size_t i = 0; i < stones.size(); ++i) {
+    if (stones.at(i)->speed > 0) {
+      const std::int32_t off = (stones.at(i)->angle - along) & AngleMask;
+      normal.at(i) = stones.at(i)->speed * kar::rcos(off) / kar::One;
+      tangent.at(i) = stones.at(i)->speed * kar::rsin(off) / kar::One;
     }
-    off = QuarterTurn - (off % QuarterTurn);
-    return off * stone.speed / QuarterTurn;
   }
-  return 0;
-}
-
-// KAR_computeSeparation: the push that parts a stone from what it hits at `b`.
-Point separation(const Stone& stone, Point a, Point b) {
-  const std::int32_t heading = stone.angle & AngleMask;
-  const std::int32_t toward = ratan2(b.z - a.z, b.x - a.x) & AngleMask;
-  std::int32_t off = std::abs(heading - toward);
-  Point push;
-  if (off < QuarterTurn || off > ThreeQuarters) {
-    off %= QuarterTurn;
-    const std::int32_t gap = distance(stone.position.z - a.z, stone.position.x - a.x);
-    std::int32_t length = (QuarterTurn - off) * gap / QuarterTurn;
-    std::int32_t size = 0;
-    do {
-      push.x = alongX(length, toward);
-      push.z = alongZ(length, toward);
-      size = distance(push.x, push.z);
-      ++length;
-    } while (size == 0);
+  if ((normal[0] * stoneB.weight) - (normal[1] * stoneA.weight) <= 0) {
+    return false;
   }
-  return push;
+  stoneA.position = stoneA.target = a;
+  stoneB.position = stoneB.target = b;
+  for (std::size_t i = 0; i < stones.size(); ++i) {
+    const std::int32_t carried = normal.at(1 - i);
+    stones.at(i)->speed = shortOf(distance(carried, tangent.at(i)));
+    stones.at(i)->angle = (along + ratan2(tangent.at(i), carried)) & AngleMask;
+  }
+  return true;
 }
 
 } // namespace
@@ -261,6 +257,7 @@ void Match::updateCollisions() {
     return teams_.at(slot / StonesPerTeam).stones.at(slot % StonesPerTeam);
   };
   bool collided = false;
+  std::int32_t reruns = 0;
   for (std::int32_t step = 0; step <= Substeps; ++step) {
     for (std::size_t slot = 0; slot < All; ++slot) {
       const Stone& stone = at(slot);
@@ -291,8 +288,9 @@ void Match::updateCollisions() {
     }
     before = now;
     // A knock on the last step runs that step again.
-    if (collided && step == Substeps) {
+    if (collided && step == Substeps && reruns < LastStepReruns) {
       --step;
+      ++reruns;
     }
     collided = false;
   }
@@ -352,21 +350,15 @@ void Match::bounceOffWall() {
 
 void Match::resolveStoneCollision(Stone& a, Point atA, Stone& b, Point atB) {
   const std::int32_t speed = shortOf(a.speed + b.speed);
-  sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
   if (a.pegged() || b.pegged()) {
+    sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
     if (a.pegged()) {
       collidePeggedStone(a, atA, b, atB);
     } else {
       collidePeggedStone(b, atB, a, atA);
     }
-  } else if (a.speed <= 0 || b.speed <= 0) {
-    if (a.speed <= 0) {
-      collideRestingStone(a, atA, b, atB);
-    } else {
-      collideRestingStone(b, atB, a, atA);
-    }
-  } else {
-    collideMovingStones(b, atB, a, atA);
+  } else if (exchangeAlongCentres(a, atA, b, atB)) {
+    sound(Bank, speed >= HardKnock ? HardKnockSound : SoftKnockSound);
   }
 }
 
@@ -390,7 +382,7 @@ void Match::collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
     mover.position.z = b.z + alongZ(length, bounce);
     ++length;
     gap = distance(mover.position.x - pegged.position.x, mover.position.z - pegged.position.z);
-  } while (gap < Apart);
+  } while (gap < Apart && length < WalkLimit);
   const std::int32_t given = (mover.speed >> 1) * share / QuarterTurn;
   pegged.speed = shortOf(given);
   mover.speed = shortOf(mover.speed - given);
@@ -398,104 +390,6 @@ void Match::collidePeggedStone(Stone& pegged, Point a, Stone& mover, Point b) {
   mover.angle = bounce;
   pegged.state = Shaking;
   mover.target = b;
-}
-
-// KAR_collideRestingStone: the mover pushes a stopped stone off with its impact share and both are
-// parted until they no longer touch.
-void Match::collideRestingStone(Stone& resting, Point a, Stone& mover, Point b) {
-  if (resting.speed == 0 && mover.speed == 0) {
-    resting.position = a;
-    mover.position = b;
-    return;
-  }
-  const std::int32_t share = impactShare(mover, b, a);
-  const Point push = separation(mover, b, a);
-  resting.position.x += push.x;
-  resting.position.z += push.z;
-  mover.position.x -= push.x;
-  mover.position.z -= push.z;
-  std::int32_t gap =
-      distance(resting.position.x - mover.position.x, resting.position.z - mover.position.z);
-  const std::int32_t angle = ratan2(push.z, push.x);
-  const std::int32_t size = distance(push.x, push.z);
-  std::int32_t length = 0;
-  const Point restingFrom = resting.position;
-  const Point moverFrom = mover.position;
-  if (size != 0) {
-    while (gap < Apart) {
-      resting.position.x = restingFrom.x + alongX(length, angle);
-      resting.position.z = restingFrom.z + alongZ(length, angle);
-      mover.position.x = moverFrom.x - alongX(length, angle);
-      mover.position.z = moverFrom.z - alongZ(length, angle);
-      gap = distance(resting.position.x - mover.position.x, resting.position.z - mover.position.z);
-      ++length;
-    }
-  } else {
-    const std::int32_t away =
-        ratan2(mover.position.z - resting.position.z, mover.position.x - resting.position.x);
-    while (gap < Apart) {
-      mover.position.x = moverFrom.x + alongX(length, away);
-      mover.position.z = moverFrom.z + alongZ(length, away);
-      gap = distance(resting.position.x - mover.position.x, resting.position.z - mover.position.z);
-      ++length;
-    }
-  }
-  resting.target = a;
-  mover.target = b;
-  mover.speed = shortOf(mover.speed - share);
-  resting.speed = shortOf(share);
-  resting.angle = ratan2(resting.position.z - a.z, resting.position.x - a.x) & AngleMask;
-  mover.angle = ratan2(mover.position.z - b.z, mover.position.x - b.x) & AngleMask;
-}
-
-void Match::collideMovingStones(Stone& stoneA, Point a, Stone& stoneB, Point b) {
-  const std::int32_t shareA = impactShare(stoneA, a, b);
-  const std::int32_t shareB = impactShare(stoneB, b, a);
-  const Point pushB = separation(stoneB, b, a);
-  const Point pushA = separation(stoneA, a, b);
-  const Point delta{.x = pushA.x - pushB.x, .z = pushA.z - pushB.z};
-  if (distance(delta.x, delta.z) != 0) {
-    const std::int32_t angle = ratan2(delta.z, delta.x);
-    stoneB.position.x += delta.x;
-    stoneB.position.z += delta.z;
-    stoneA.position.x -= delta.x;
-    stoneA.position.z -= delta.z;
-    std::int32_t gap =
-        distance(stoneA.position.x - stoneB.position.x, stoneA.position.z - stoneB.position.z);
-    std::int32_t length = 0;
-    const Point fromA = stoneA.position;
-    const Point fromB = stoneB.position;
-    stoneA.speed = shortOf(stoneA.speed + shortOf(shareB - shareA));
-    stoneB.speed = shortOf(stoneB.speed + shortOf(shareA - shareB));
-    if (stoneA.speed > stoneB.speed) {
-      while (gap < Apart) {
-        stoneA.position.x = fromA.x + alongX(length, angle);
-        stoneA.position.z = fromA.z + alongZ(length, angle);
-        gap =
-            distance(stoneB.position.x - stoneA.position.x, stoneB.position.z - stoneA.position.z);
-        ++length;
-      }
-    } else {
-      while (gap < Apart) {
-        stoneB.position.x = fromB.x + alongX(length, angle);
-        stoneB.position.z = fromB.z + alongZ(length, angle);
-        gap =
-            distance(stoneB.position.x - stoneA.position.x, stoneB.position.z - stoneA.position.z);
-        ++length;
-      }
-    }
-    stoneA.target = a;
-    stoneB.target = b;
-    stoneA.angle = ratan2(stoneA.position.z - a.z, stoneA.position.x - a.x);
-    stoneB.angle = ratan2(stoneB.position.z - b.z, stoneB.position.x - b.x);
-  } else if (stoneB.speed / stoneA.weight < StallMove || stoneA.speed / stoneB.weight < StallMove) {
-    stoneB.speed = 0;
-    stoneB.position = stoneB.target;
-    stoneA.position = stoneA.target;
-  } else {
-    stoneB.position = b;
-    stoneA.position = a;
-  }
 }
 
 } // namespace dwe::game::curling
