@@ -157,8 +157,7 @@ Outcome throwAway(CarerRecord& record, const CarerRules& rules, std::string_view
   addPoints(record, outcome, points);
   if (std::ranges::find(cityBins, bin) != cityBins.end()) {
     record.binsUsed.emplace(bin);
-    if (std::ranges::all_of(cityBins,
-                            [&](const std::string& id) { return record.binsUsed.contains(id); })) {
+    if (++record.cityThrows >= rules.achievements.cleanCity) {
       unlock(record, outcome, achievement::CleanCity);
     }
   }

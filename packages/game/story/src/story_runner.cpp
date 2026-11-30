@@ -524,6 +524,17 @@ void StoryRunner::continueWith(const RunSection& next) {
   }
 }
 
+void StoryRunner::endScript() {
+  if (changingMap_ || !busy()) {
+    return;
+  }
+  closeSections();
+  continuations_.clear();
+  pending_.reset();
+  continueAt_.reset();
+  finishScript();
+}
+
 void StoryRunner::finishScript() {
   // script_interp.c: tickScript, once the script is over.
   core::logDebug("{}", messages::formatMessage(messages::PortFinish, rules_.frozenVariable,

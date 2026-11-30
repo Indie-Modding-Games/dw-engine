@@ -189,7 +189,7 @@ TEST_CASE("a bin empties the bag for points; the level's prize and happiness com
   CHECK(care.care->record().score == 75);
   const std::int32_t happiness = care.session->partner().state().mood.happiness;
   std::ignore = care.care->takeNotices();
-  CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Thrown);
+  CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Thrown);
   CHECK(care.care->record().score == 115);
   CHECK(care.care->record().bag == 0);
   const auto notices = care.care->takeNotices();
@@ -198,7 +198,7 @@ TEST_CASE("a bin empties the bag for points; the level's prize and happiness com
   CHECK(held(care, "sup_recovery") == 2);
   CHECK(held(care, "sirloin") == 3);
   CHECK(care.session->partner().state().mood.happiness == happiness + 5);
-  CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Empty);
+  CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Empty);
 }
 
 TEST_CASE("the day's end costs the piles left on the ground") {
@@ -220,7 +220,9 @@ TEST_CASE("the day's end costs the piles left on the ground") {
 TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   const TestPacks packs;
   Care saving = play(packs);
+  saving.care->setCityBins({"city_toilet"});
   REQUIRE(saving.care->scoop(*saving.session, Map, leavePile(saving, 0)) == ScoopResult::Scooped);
+  REQUIRE(saving.care->throwAway(*saving.session, "city_toilet") == ThrowResult::Thrown);
   leavePile(saving, 4);
   auto file = saving.session->saveFile();
   REQUIRE_MESSAGE(file.has_value(), errorOf(file));
@@ -235,6 +237,21 @@ TEST_CASE("the carer record goes in the save; an older save starts at zero") {
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK(loading.care->record() == saving.care->record());
   CHECK(loading.care->record().piles.size() == 1);
+  CHECK(loading.care->record().cityThrows == 1);
+
+  auto section = dwe::core::emitYaml(reread->sections.at("poop_care").state);
+  REQUIRE_MESSAGE(section.has_value(), errorOf(section));
+  const std::size_t throws = section->find("city_throws");
+  REQUIRE(throws != std::string::npos);
+  section->erase(throws, section->find('\n', throws) - throws + 1);
+  auto withoutThrows = dwe::core::parseYaml(*section);
+  REQUIRE_MESSAGE(withoutThrows.has_value(), errorOf(withoutThrows));
+  auto earlierFile = *reread;
+  earlierFile.sections.at("poop_care").state = std::move(*withoutThrows);
+  Care earlier = play(packs);
+  REQUIRE(earlier.session->loadFile(earlierFile).has_value());
+  CHECK(earlier.care->record().cityThrows == 0);
+  CHECK(earlier.care->record().binsUsed.contains("city_toilet"));
 
   reread->sections.erase("poop_care");
   Care older = play(packs);
@@ -253,7 +270,7 @@ TEST_CASE("off, the game is the original's: the same care gives the same game") 
       leavePile(care, pile * 3);
       if (care.care != nullptr) {
         CHECK(care.care->scoop(*care.session, Map, {.x = pile * 3, .y = 9}) == ScoopResult::Off);
-        CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Off);
+        CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Off);
       }
     }
     if (care.care != nullptr) {

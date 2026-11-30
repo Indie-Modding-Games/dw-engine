@@ -907,10 +907,12 @@
 	background-color: #2a2228;
 }
 
+/* Over the co-op allies' panels, which come later in the document. */
 #fight.folder #command-name.problem,
 #fight.folder #command-name.reach {
 	position: absolute;
 	margin: 0;
+	z-index: 1;
 }
 
 /* The stance chip beside the defense bar, red while a broken defense forces it. */

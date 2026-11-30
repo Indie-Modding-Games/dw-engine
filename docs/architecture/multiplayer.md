@@ -730,17 +730,23 @@ game is under way, `playing`) and its ready mark with its own save. The host the
 of the start save: the field's current save (`PlaySession::reportSave`) as `HostSave` chunks and `JoinState`, so
 the guest starts from where the game is now. On the host its gameplay bridge is attached only then, and
 `CoopHostWorld` takes it in as a guest of any game: the world sync of §5.7/§5.8, the correction that puts it next to
-the host and its partner spawned. The host sees a "joined" notice with its name.
+the host and its partner spawned. The host sees a "joined" notice with its name. Where a name is shared (everyone
+keeps the profile's default one), the notices and the duel menu add the player's place in the room after it, «Player 2»
+(#444). The other players and their partners are left out of this player's own stones game (curling), as in its other
+scenes of its own.
 
 **A returning guest.** The host hands every guest a seat key in its `Welcome` (`seatKey`, random per seat). A guest
 keeps it with the room code; when its link drops (silence or disconnect, not the host closing the room), it goes back
 to the rooms screen, rejoins the same code with the key in its `Hello` (`rejoinKey`) and readies again with the save it
 brought before. Within the grace window (`CoopRejoinGrace`, 5 minutes) the host gives it the same player id and key
-back. The key is the only proof: a guest without it (a restarted game, another machine) joins as a new player even
+back. The guest also writes the key into its settings (`coop_seat`), so a game restarted after a crash comes back to
+its seat too. The key is the only proof: a guest without it (another machine) joins as a new player even
 with the same name, so nobody who happens to share a name (the default "Player") takes a dropped seat. A guest whose
 old link is still open (the host has not noticed the drop yet) takes its seat over with its key, and the old link is
 closed. Past the grace window
-it is a new player. A departed guest's id is held during the window, so a late joiner never takes it.
+it is a new player. A departed guest's id is held during the window, so a late joiner takes another free one; when no
+other seat is free, the oldest held seat goes to the player joining now, so a held seat never makes the room «full»
+(#444).
 
 **Seat counts.** The signaling server holds a seat for a pair that said `done` only until the host next tells how many
 guests it holds, or for 30 s (its game link may still fail). The host tells it again whenever one of its seats ends,
@@ -821,6 +827,9 @@ the **host's simulation**:
   button calls the finisher for the starter and cheers for the helper.
 - **Who touched it.** On the host, an enemy that walks into the guest's body is only blocked by it: the guest's own game
   runs that touch and asks for the battle, so the host's script never starts it with the host's partner.
+  The other way round, while the host fights on the map a guest left (or never joined) that battle on, the battle's
+  enemies touch no one in that guest's game, and when the battle takes them off the map an event they started there
+  ends with them (#444).
 - **Rewards and defeat (decision 4).** Bits and drops go to the host's world. What the battle leaves the fighting
   partner (HP, MP, stat gains, learned moves, care, lives lost, injury, counters) goes back to the guest in `BattleEnd`
   and the guest's game applies it as its own battle's result, defeat included (its lives and its scenes). The NPCs the
