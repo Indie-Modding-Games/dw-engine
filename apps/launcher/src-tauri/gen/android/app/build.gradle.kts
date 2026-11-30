@@ -20,7 +20,7 @@ val tauriProperties = Properties().apply {
 android {
     compileSdk = 37
     // One package for everything (ADR 0027): the namespace is the package of the launcher's Kotlin, of the game's Java
-    // (android/src/org/indiemoddinggames/dwe) and of the Rust JNI names, and it is the app's id.
+    // (apps/game/android/org/indiemoddinggames/dwe) and of the Rust JNI names, and it is the app's id.
     namespace = "org.indiemoddinggames.dwe"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
@@ -61,8 +61,8 @@ android {
     sourceSets {
         getByName("main") {
             // The engine's Java: SDL's (unchanged, third_party) and the game's activities (docs/architecture/android-launcher-bridge.md).
-            java.srcDir(File(repoRoot, "android/src"))
-            java.srcDir(File(repoRoot, "android/third_party/sdl"))
+            java.srcDir(File(repoRoot, "apps/game/android"))
+            java.srcDir(File(repoRoot, "packages/vendor/sdl-android"))
         }
     }
     buildFeatures {

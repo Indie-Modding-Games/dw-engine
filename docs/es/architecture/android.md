@@ -106,7 +106,7 @@ El launcher escribe algunas elecciones del jugador en el `settings.yaml` del jue
 Hoy ninguna página del launcher escribe `refresh_rate`, `touch_scale` ni `touch_opacity`: el juego las aplica solo
 cuando el archivo las tiene.
 
-## La activity del juego (`android/src`)
+## La activity del juego (`apps/game/android`)
 
 `DweActivity` es la activity de SDL, a la que se le dice qué biblioteca tiene el juego (`dwe-game`; SDL va enlazado
 dentro de forma estática, como en las otras plataformas) y que su punto de entrada es el `main` del propio juego (SDL

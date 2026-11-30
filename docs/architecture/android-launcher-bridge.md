@@ -11,14 +11,14 @@ used to describe the two-app design, whose ContentProvider ("the bridge") is gon
 | Piece | Where | What it is |
 |---|---|---|
 | `MainActivity` (Kotlin, Tauri) | `apps/launcher/src-tauri/gen/android/app/src/main/java/org/indiemoddinggames/dwe` | The app's home (`LAUNCHER`). The launcher's page in a WebView, the Rust library `libdwe_launcher_lib.so`, the plugin `GamePlugin.kt`. Free orientation (portrait, landscape, folded, unfolded) |
-| `DweActivity` (Java, SDL) | `android/src/org/indiemoddinggames/dwe`, with SDL's own Java in `android/third_party/sdl` | The game. Not exported: only the launcher starts it. Process `:game` |
+| `DweActivity` (Java, SDL) | `apps/game/android/org/indiemoddinggames/dwe`, with SDL's own Java in `packages/vendor/sdl-android` | The game. Not exported: only the launcher starts it. Process `:game` |
 | `RestartActivity` | same folder | Brings the launcher back to the front from a game that ends (process `:restart`) |
 | `libdwe-game.so`, `libdwx.so` | `jniLibs/arm64-v8a` (staged, not versioned) | The engine (SDL inside, as on every platform) and the phone's `dwx`, which the launcher runs on the player's disc |
 | The team's packs | `assets/packs/*.pak` (staged, cooked at build time) | `DweActivity.installPacks` copies them to `files/packs` when the APK is newer than the copy |
 
 The Gradle project of the launcher is the only build of the APK: `app/build.gradle.kts` sets `applicationId` and
 `namespace` to `org.indiemoddinggames.dwe` (ADR 0027: the Kotlin of the launcher, the Java of the game and the JNI names of the
-Rust library are all in that one package) and adds `android/src` and `android/third_party/sdl` as Java source folders. The
+Rust library are all in that one package) and adds `apps/game/android` and `packages/vendor/sdl-android` as Java source folders. The
 manifest of that module declares both Activities (`.MainActivity`, `.DweActivity` with the `PLAY` intent filter) and
 `RestartActivity`.
 

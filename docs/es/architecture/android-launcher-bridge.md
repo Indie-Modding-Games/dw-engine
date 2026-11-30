@@ -12,14 +12,14 @@ app única retiró».
 | Pieza | Dónde | Qué es |
 |---|---|---|
 | `MainActivity` (Kotlin, Tauri) | `apps/launcher/src-tauri/gen/android/app/src/main/java/org/indiemoddinggames/dwe` | El inicio de la app (`LAUNCHER`). La página del launcher en un WebView, la biblioteca Rust `libdwe_launcher_lib.so`, el plugin `GamePlugin.kt`. Orientación libre (vertical, horizontal, plegado, desplegado) |
-| `DweActivity` (Java, SDL) | `android/src/org/indiemoddinggames/dwe`, con el Java propio de SDL en `android/third_party/sdl` | El juego. No exportada: solo la inicia el launcher. Proceso `:game` |
+| `DweActivity` (Java, SDL) | `apps/game/android/org/indiemoddinggames/dwe`, con el Java propio de SDL en `packages/vendor/sdl-android` | El juego. No exportada: solo la inicia el launcher. Proceso `:game` |
 | `RestartActivity` | misma carpeta | Trae el launcher al frente desde un juego que termina (proceso `:restart`) |
 | `libdwe-game.so`, `libdwx.so` | `jniLibs/arm64-v8a` (preparados, sin versionar) | El motor (SDL dentro, como en todas las plataformas) y el `dwx` del móvil, que el launcher ejecuta sobre el disco del jugador |
 | Los packs del equipo | `assets/packs/*.pak` (preparados, cocinados al construir) | `DweActivity.installPacks` los copia a `files/packs` cuando el APK es más nuevo que la copia |
 
 El proyecto Gradle del launcher es la única construcción del APK: `app/build.gradle.kts` fija `applicationId` y
 `namespace` a `org.indiemoddinggames.dwe` (ADR 0027: el Kotlin del launcher, el Java del juego y los nombres JNI de la
-biblioteca Rust están todos en ese único paquete) y añade `android/src` y `android/third_party/sdl` como carpetas de fuentes
+biblioteca Rust están todos en ese único paquete) y añade `apps/game/android` y `packages/vendor/sdl-android` como carpetas de fuentes
 Java. El manifiesto de ese módulo declara las dos Activities (`.MainActivity`, `.DweActivity` con el intent filter `PLAY`) y
 `RestartActivity`.
 
