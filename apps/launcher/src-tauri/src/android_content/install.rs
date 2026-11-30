@@ -10,7 +10,7 @@ use super::fs_ops::remove_tree;
 use super::picked::{choose_image, copy_picked, picked_extension, picked_file_name, share};
 use super::types::Area;
 use crate::android::{self, PickedFile};
-use crate::content::{self, Identity};
+use crate::content;
 use crate::disc;
 use crate::events::{self, Task, READ_STEP, TRANSFER_STEP};
 use crate::failure::{code, Failure, Result};
@@ -99,9 +99,7 @@ impl DiscInstall<'_> {
 
     fn identify_supported(&self, image: &Path) -> Result<()> {
         self.emit(Task::Identify, None, None, 0, 0);
-        let version = supported_release(content::identify(&self.dwx, image, self.cancel)?)?;
-        crate::log_line!("the disc is the supported release ({version})");
-        Ok(())
+        content::identify_supported(&self.dwx, image, self.cancel)
     }
 
     fn extract_and_transfer(&self, image: &Path, source: &Path, extractor_version: Option<i32>) -> Result<()> {
@@ -122,13 +120,5 @@ impl DiscInstall<'_> {
     fn clean(&self) {
         remove_tree(&self.disc);
         remove_tree(&self.stage);
-    }
-}
-
-fn supported_release(identity: Identity) -> Result<String> {
-    match identity {
-        Identity::Supported(version) => Ok(version),
-        Identity::OtherVersion(version) => Err(Failure::new(code::OTHER_REGION, version)),
-        Identity::Unknown => Err(Failure::new(code::NOT_THE_GAME, "")),
     }
 }

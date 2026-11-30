@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use super::constants::{JOURNAL_COMMITTED, JOURNAL_NONE};
 use super::fs_ops::{exists, remove_tree};
 use super::types::Moved;
-use crate::failure::{code, Failure, Result};
+use crate::failure::{code, detail, Failure, Result};
 use crate::layout::{JOURNAL_FILE, RETIRED_FOLDER};
 
 pub(super) struct Journal {
@@ -29,7 +29,7 @@ impl Journal {
             None => Some(JOURNAL_NONE.to_string()),
         };
         let (Some(away), Some(entry)) = (away, relative(entry, &self.files)) else {
-            return Err(Failure::new(code::IO, "a move outside the game's folders"));
+            return Err(Failure::io(detail::MOVE_OUTSIDE_GAME_FOLDERS));
         };
         if [&away, &entry].iter().any(|text| text.contains(['\t', '\n'])) {
             return Err(Failure::new(code::IO, format!("a name the journal cannot hold: {entry}")));
@@ -56,7 +56,7 @@ pub(super) fn recover(files: &Path) -> Result<()> {
     let text = fs::read_to_string(retired.join(JOURNAL_FILE)).unwrap_or_default();
     let moved = uncommitted_moves(&text, files, &retired);
     if !roll_back(&moved) {
-        return Err(Failure::new(code::IO, "the old content could not be put back"));
+        return Err(Failure::io(detail::OLD_CONTENT_NOT_RESTORED));
     }
     remove_tree(&retired);
     Ok(())

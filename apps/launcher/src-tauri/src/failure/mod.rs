@@ -2,6 +2,10 @@ use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub mod code;
+pub mod detail;
+mod feature;
+
+pub use feature::Feature;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, thiserror::Error)]
 #[error("{code}: {detail}")]
@@ -17,6 +21,22 @@ impl Failure {
 
     pub fn cancelled() -> Self {
         Self::new(code::CANCELLED, "")
+    }
+
+    pub fn busy() -> Self {
+        Self::new(code::BUSY, "")
+    }
+
+    pub fn game_running() -> Self {
+        Self::new(code::GAME_RUNNING, "")
+    }
+
+    pub fn unsupported(feature: Feature) -> Self {
+        Self::new(code::UNSUPPORTED, feature.detail())
+    }
+
+    pub fn io(detail: impl Into<String>) -> Self {
+        Self::new(code::IO, detail)
     }
 }
 

@@ -212,6 +212,16 @@ pub enum Identity {
     Unknown,
 }
 
+impl Identity {
+    pub fn into_result(self) -> Result<String> {
+        match self {
+            Identity::Supported(version) => Ok(version),
+            Identity::OtherVersion(version) => Err(Failure::new(code::OTHER_REGION, version)),
+            Identity::Unknown => Err(Failure::new(code::NOT_THE_GAME, "")),
+        }
+    }
+}
+
 /// dwx identify's answer from its exit code and output.
 pub fn read_identity(exit_code: Option<i32>, lines: &[String]) -> Result<Identity> {
     let said = lines
@@ -293,6 +303,12 @@ pub fn identify(dwx: &Path, image: &Path, cancel: &AtomicBool) -> Result<Identit
     command.arg("identify").arg(image);
     let (exit, lines) = run_lines(command, cancel, |_| {})?;
     read_identity(exit, &lines)
+}
+
+pub fn identify_supported(dwx: &Path, image: &Path, cancel: &AtomicBool) -> Result<()> {
+    let version = identify(dwx, image, cancel)?.into_result()?;
+    log_line!("the disc is the supported release ({version})");
+    Ok(())
 }
 
 /// Whether the game's dwx cooks a pack into an archive (dwx cook-pak). Its usage, which it prints

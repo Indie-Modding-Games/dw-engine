@@ -6,7 +6,7 @@ use super::journal::recover;
 use super::moves::Moves;
 use super::packs_records::previous_packs_usable;
 use super::types::{Area, PacksApplied};
-use crate::failure::{code, Failure, Result};
+use crate::failure::{code, detail, Failure, Result};
 use crate::layout::{PACKS_SWAP_FOLDER, PREVIOUS_PACKS_FOLDER, PREVIOUS_PACKS_NEW_FOLDER, PREVIOUS_PACKS_OLD_FOLDER};
 
 impl DirectStorage {
@@ -119,7 +119,7 @@ fn swap_in(moves: &mut Moves, swap: &Path, packs: &Path, previous: &Path) -> Res
     let away = moves.vacate(packs)?;
     rename(swap, packs)?;
     if files_of(packs)? != files_of(previous)? {
-        return Err(Failure::new(code::IO, "the packs that came back differ from the kept set"));
+        return Err(Failure::io(detail::RESTORED_PACKS_DIFFER));
     }
     Ok(away)
 }

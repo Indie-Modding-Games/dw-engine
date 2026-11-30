@@ -12,7 +12,7 @@ use super::moves::Moves;
 use super::place::place;
 use super::types::{Area, InstalledContent};
 use crate::content;
-use crate::failure::{code, Failure, Result};
+use crate::failure::{code, detail, Failure, Result};
 use crate::layout;
 
 pub struct DirectStorage {
@@ -31,7 +31,7 @@ impl DirectStorage {
 
     pub(super) fn refuse_while_game_runs(&self) -> Result<()> {
         if game_running(&self.files) {
-            return Err(Failure::new(code::GAME_RUNNING, ""));
+            return Err(Failure::game_running());
         }
         Ok(())
     }
@@ -58,7 +58,7 @@ impl ContentStorage for DirectStorage {
         recover(&self.files)?;
         let files = files_of(folder)?;
         if files.is_empty() {
-            return Err(Failure::new(code::IO, "nothing to write"));
+            return Err(Failure::io(detail::NOTHING_TO_WRITE));
         }
         let total = 2 * files.iter().map(|(_, size)| size).sum::<u64>();
         let mut done = 0u64;
