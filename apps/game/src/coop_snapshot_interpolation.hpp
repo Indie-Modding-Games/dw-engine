@@ -27,7 +27,7 @@ struct PresentedCoopWorld {
   std::string mapId;
   std::uint32_t worldTick = 0;
   std::uint32_t acknowledgedCommand = 0;
-  std::vector<PresentedCoopEntity> entities;
+  std::vector<PresentedCoopEntity> entities{};
   // Snapshot::npcsWhole.
   bool npcsWhole = false;
 };
