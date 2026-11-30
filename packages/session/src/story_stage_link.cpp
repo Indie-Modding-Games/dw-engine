@@ -52,6 +52,10 @@ float StoryActorsLink::groundSpeed(std::int64_t character, std::int64_t animatio
   return target_ != nullptr ? target_->groundSpeed(character, animation) : 0.0F;
 }
 
+float StoryActorsLink::fieldSpeed(std::int64_t character, bool running) const {
+  return target_ != nullptr ? target_->fieldSpeed(character, running) : 0.0F;
+}
+
 bool StoryActorsLink::wouldTouchCharacter(std::int64_t character) const {
   return target_ != nullptr && target_->wouldTouchCharacter(character);
 }
