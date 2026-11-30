@@ -22,7 +22,10 @@ ofrece.
 | Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `BattleAdapter::randomizeDrops` |
 
 Los preajustes son **Apagado** (todo apagado) y **Caos** (todas las opciones encendidas y probabilidad de aprender
-del 100%: toda técnica vista en combate se aprende).
+del 100%: toda técnica vista en combate se aprende). Sobre un preajuste, la línea de descripción de la pantalla dice
+lo que tiene la partida ahora: Caos enumera todo lo que encendió y, con opciones puestas a mano, avisa de que solo
+cambian las que están en Sí. Un preajuste elegido con el ratón también toma el foco, así que esa línea se ve al momento
+(#431).
 
 ### Evoluciones
 

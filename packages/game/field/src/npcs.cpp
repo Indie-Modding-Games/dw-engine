@@ -580,7 +580,8 @@ void FieldNpcs::tick(float seconds, const assets::MapCollision& collision,
       const NpcTrackingRules& tracking = *rules_.tracking;
       const assets::MapNpc& record = records_[npc.slot];
       if (const NpcTrackingMode* mode = trackingOf(tracking, record); mode != nullptr) {
-        track(npc, record, tracking, *mode, surroundings.player.centre, seconds);
+        track(npc, record, tracking, *mode, quarry(npc, record, tracking, mode->spot, surroundings),
+              seconds);
       }
     }
     move(npc, seconds, collision, surroundings);
@@ -611,6 +612,25 @@ bool FieldNpcs::sees(const Npc& npc, const assets::MapNpc& record, const NpcTrac
   const float dz = player.y - at.y;
   const std::int32_t radius = record.trackingRange * tracking.radiusTenths / Tenths;
   return dx + dz < static_cast<float>(radius * radius);
+}
+
+glm::vec2 FieldNpcs::quarry(const Npc& npc, const assets::MapNpc& record,
+                            const NpcTrackingRules& tracking, NpcSpot spot,
+                            const NpcSurroundings& surroundings) const {
+  const glm::vec2 at = ground(world_->registry().get<Transform>(npc.entity).position);
+  const bool reacting = npc.trackState != TrackUnseen;
+  glm::vec2 best = surroundings.player.centre;
+  bool found = reacting || sees(npc, record, tracking, spot, best);
+  for (const GroundSquare& other : surroundings.otherPlayers) {
+    if (!reacting && !sees(npc, record, tracking, spot, other.centre)) {
+      continue;
+    }
+    if (!found || glm::distance(at, other.centre) < glm::distance(at, best)) {
+      best = other.centre;
+      found = true;
+    }
+  }
+  return best;
 }
 
 void FieldNpcs::track(Npc& npc, const assets::MapNpc& record, const NpcTrackingRules& tracking,

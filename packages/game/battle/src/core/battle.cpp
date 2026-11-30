@@ -567,8 +567,11 @@ core::Result<void> Battle::setTarget(FighterId target, FighterId side) {
 
 OrderProblem Battle::orderProblem(std::size_t slot, FighterId side) const {
   const AllyState* ally = state_.allyOf(side);
-  return folderSlotProblem(state_, *moves_, *rules_,
-                           ally != nullptr ? ally->condition : setup_.condition, side, slot);
+  const OrderProblem problem = folderSlotProblem(
+      state_, *moves_, *rules_, ally != nullptr ? ally->condition : setup_.condition, side, slot);
+  return problem == OrderProblem::None && state_.fighters.at(side).status.stunned
+             ? OrderProblem::Stunned
+             : problem;
 }
 
 const FolderFighter* Battle::folderOf(FighterId fighter) const {

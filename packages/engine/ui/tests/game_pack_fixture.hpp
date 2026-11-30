@@ -127,8 +127,11 @@ struct Content {
 };
 
 struct Screen {
+  static constexpr double FrameSeconds = 1.0 / 60.0;
+
   Content content;
   localization::Catalog texts;
+  double seconds = 0.0;
   std::unique_ptr<Ui> ui;
   input::InputState input{input::defaultActionMap()};
 
@@ -139,7 +142,7 @@ struct Screen {
                             .texts = &texts,
                             .width = 1280,
                             .height = 720,
-                            .clock = {},
+                            .clock = [this] { return seconds; },
                             .scripts = {},
                             .cursor = {}});
     REQUIRE_MESSAGE(made.has_value(), made.error().message);
@@ -148,6 +151,9 @@ struct Screen {
     REQUIRE(id.has_value());
     REQUIRE(ui->loadDocument(document, *id));
   }
+
+  Screen(const Screen&) = delete;
+  Screen& operator=(const Screen&) = delete;
 
   static localization::Catalog catalog(const assets::VirtualFileSystem& files,
                                        std::string_view language) {
@@ -187,7 +193,8 @@ struct Screen {
   // A few frames: the documents lay out and fit_text measures what they wrote.
   void frames(int count = 5) {
     for (int frame = 0; frame < count; ++frame) {
-      ui->tick(input, 1.0 / 60.0);
+      seconds += FrameSeconds;
+      ui->tick(input, FrameSeconds);
       input.endTick();
       ui->update();
     }

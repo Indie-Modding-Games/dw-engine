@@ -44,6 +44,7 @@ constexpr std::string_view KitGivenKey = "kit_given";
 constexpr std::string_view LevelClaimedKey = "level_claimed";
 constexpr std::string_view AchievementsKey = "achievements";
 constexpr std::string_view BinsUsedKey = "bins_used";
+constexpr std::string_view CityThrowsKey = "city_throws";
 constexpr std::string_view PilesKey = "piles";
 constexpr std::string_view MapKey = "map";
 constexpr std::string_view XKey = "x";
@@ -119,6 +120,7 @@ YamlNode writeRecord(const CarerRecord& record) {
   root.set(std::string{LevelClaimedKey}, number(record.levelClaimed));
   root.set(std::string{AchievementsKey}, texts(record.achievements));
   root.set(std::string{BinsUsedKey}, texts(record.binsUsed));
+  root.set(std::string{CityThrowsKey}, number(record.cityThrows));
   YamlNode piles = YamlNode::sequence();
   for (const OwnPile& pile : record.piles) {
     YamlNode entry = YamlNode::mapping();
@@ -162,7 +164,8 @@ core::Result<CarerRecord> readRecord(const YamlNode& root) {
   if (!reader.expectKeys(root, SaveText,
                          {ScoreKey, BagKey, ScoopedKey, KitGivenKey, LevelClaimedKey,
                           AchievementsKey, BinsUsedKey, PilesKey, CleanStreakKey, WholeDayKey,
-                          LifeKey, PartnerKey, LegacyKey, PraiseKey, RandomKey})) {
+                          LifeKey, PartnerKey, LegacyKey, PraiseKey, RandomKey},
+                         {CityThrowsKey})) {
     return std::unexpected{reader.error(PoopCareAdapter::SaveName)};
   }
   CarerRecord record;
@@ -173,6 +176,9 @@ core::Result<CarerRecord> readRecord(const YamlNode& root) {
   record.levelClaimed = reader.integer<std::int32_t>(reader.field(root, LevelClaimedKey));
   record.achievements = readTexts(reader, root, AchievementsKey);
   record.binsUsed = readTexts(reader, root, BinsUsedKey);
+  if (const YamlNode* throws = root.find(CityThrowsKey)) {
+    record.cityThrows = reader.integer<std::int32_t>(*throws);
+  }
   for (const YamlNode& entry : reader.sequence(reader.field(root, PilesKey), PilesKey)) {
     if (!reader.expectKeys(entry, PileText, {MapKey, XKey, YKey, DroppedKey})) {
       break;

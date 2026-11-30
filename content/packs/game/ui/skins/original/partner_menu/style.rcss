@@ -1250,3 +1250,8 @@ button:focus .original-look, button.original-look:focus {
 #throw-hint .key {
 	margin-right: 6dp;
 }
+
+/* The carer's level under the panel's left half: the prompts take its right end. */
+#status-carer {
+	margin-left: -450dp;
+}

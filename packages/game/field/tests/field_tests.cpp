@@ -2585,6 +2585,58 @@ TEST_CASE("an NPC put on the player stays where it was put; the player walks off
   CHECK(*field.npcs().positionOf(7) == glm::vec3{30.0F, 0.0F, 0.0F});
 }
 
+namespace {
+
+dwe::game::field::FieldRules chasingRules() {
+  using dwe::game::field::NpcReaction;
+  using dwe::game::field::NpcSpot;
+  dwe::game::field::FieldRules rules = originalRules();
+  rules.npc.tracking = dwe::game::field::NpcTrackingRules{
+      .radiusTenths = 6,
+      .chaseWaitFrames = 40,
+      .followWaitFrames = 80,
+      .modes = {{.followModes = {3}, .spot = NpcSpot::Rect, .reaction = NpcReaction::Chase},
+                {.followModes = {8}, .spot = NpcSpot::Rect, .reaction = NpcReaction::Follow}}};
+  return rules;
+}
+
+} // namespace
+
+TEST_CASE(
+    "co-op: a wild enemy goes after the nearest player on its map, not only the host (#434)") {
+  for (const std::int32_t followMode : {3, 8}) {
+    CAPTURE(followMode);
+    dwe::scene::World world;
+    Field field{world, chasingRules()};
+    MapDocument map = roomMap("room");
+    const std::size_t slot = addNpc(map, 400.0F, 0.0F, 7);
+    map.npcs[slot].followMode = followMode;
+    map.npcs[slot].trackingRange = 1500;
+    field.enterMapAt(map, at(-700.0F, 0.0F), at(-700.0F, 900.0F));
+    REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(1100.0F, 0.0F, Pi)));
+    REQUIRE(spawnNpc(field, slot));
+    run(field, 1.0F);
+    const glm::vec3 enemy = *field.npcs().positionOf(7);
+    CHECK(enemy.x > 600.0F);
+    CHECK(groundDistance(enemy, field.player(dwe::game::field::GuestPlayerId)->position) <
+          groundDistance(enemy, field.player().position));
+  }
+}
+
+TEST_CASE("co-op: an enemy only the guest's spot reaches goes after the guest (#434)") {
+  dwe::scene::World world;
+  Field field{world, chasingRules()};
+  MapDocument map = roomMap("room");
+  const std::size_t slot = addNpc(map, 400.0F, 0.0F, 7);
+  map.npcs[slot].followMode = 3;
+  map.npcs[slot].trackingRange = 600;
+  field.enterMapAt(map, at(-1500.0F, 0.0F), at(-1500.0F, 900.0F));
+  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(900.0F, 0.0F, Pi)));
+  REQUIRE(spawnNpc(field, slot));
+  run(field, 1.0F);
+  CHECK(field.npcs().positionOf(7)->x > 600.0F);
+}
+
 TEST_CASE("co-op: a player still stops at an NPC with another player beside it (#438)") {
   dwe::scene::World world;
   Field field{world, originalRules()};

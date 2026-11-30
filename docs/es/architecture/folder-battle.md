@@ -226,7 +226,7 @@ una función pequeña, así que puede cambiar sin tocar el resto.
 | Descuento por cerebro | Folder quita el descuento de MP por cerebro del original: en el diseño la INT solo procesa (§6.5), y un descuento le daría un segundo papel. Un partner enfermo o herido sigue pagando el recargo del original: es su condición, no una estadística. |
 | Bonus de bloqueo por distancia | La probabilidad de cobertura gana `cover_near_bonus_percent` puntos a quemarropa, bajando en línea recta hasta `cover_far_bonus_percent` a `cover_far_pixels` (provisional 10 → 0 en 800 px), medido desde donde se lanzó el ataque. Sigue la propuesta del diseño (cuanto más cerca, más fácil bloquear); dirección y tamaño son datos, así que el balance puede invertirlo sin código. Guardia sigue cubriendo siempre. |
 | Rango de estadísticas | Las estadísticas llegan hasta 999; las fórmulas las normalizan a 1000 (§6.3). |
-| Confusión, aturdimiento, aplastamiento | Los estados alterados siguen anulando las órdenes mientras duran: son efectos, no elecciones de la IA. |
+| Confusión, aturdimiento, aplastamiento | Los estados alterados siguen anulando las órdenes mientras duran: son efectos, no elecciones de la IA. Un compañero aturdido rechaza una orden nueva como se avisa una inválida: «Inválida» con «Aturdido: no obedece», que la tira de técnicas también enseña mientras dura (#444). |
 
 ## Plan
 
@@ -376,8 +376,9 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
 
 ## Huecos restantes
 
-- **Guardia** sigue al aliado más cercano cuando lo hay y si no se queda quieta; nunca se interpone entre un aliado y un
-  enemigo (el diseño deja abiertas las tolerancias, §2.9 "Pendiente").
+- **Guardia** se pone delante del aliado más cercano: se coloca a distancia de contacto de ese aliado, del lado del
+  enemigo que lo apunta (o de su enemigo más cercano), y mira a ese enemigo; sin aliado se queda quieta (#433). El diseño
+  sigue dejando abiertas las tolerancias (§2.9 "Pendiente").
 - **El objetivo de la placa** sigue al enemigo de la última orden ejecutada: ejecutar una orden apunta al partner hacia
   su enemigo, así que tras repartir órdenes la siguiente orden de la tira apunta a ese enemigo, no al último que eligió
   Cambiar.

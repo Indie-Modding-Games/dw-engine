@@ -130,6 +130,8 @@ struct CharacterState {
   glm::vec3 position{};
   float yaw = 0.0F;
   scene::Motion motion = scene::Motion::Idle;
+  // The body's Transform::placements: a driven body whose count changes is placed, not moved.
+  std::uint8_t placements = 0;
 };
 
 // How a script's glide goes with the root motion of the clip the character plays (moveByClip): a
@@ -686,6 +688,8 @@ private:
     // Where the owner says the body is (drivePlayer): placed there instead of walking.
     std::optional<CharacterState> driven;
     std::optional<CharacterState> drivenPartner;
+    // The owner's placements count the body last stood at.
+    std::optional<std::uint8_t> drivenPlacements;
   };
   [[nodiscard]] static PlayerId playerIdOf(const PlayerRuntime& player) {
     return player.fieldPlayer.id;

@@ -43,8 +43,11 @@ inline constexpr std::size_t MaxPlayers = 4;
 // each player's map and fight in the roster, the players of a host-less map and a map's live edits
 // for a player that comes to it (#450). 18: the lead of a host-less map in the roster, its NPCs
 // relayed to the others there, the NPCs a battle there took off and its ground, claimed through
-// the host (#450).
-inline constexpr std::uint32_t ProtocolVersion = 20;
+// the host (#450). 21: a teleport count in the entity and player states, so a viewer draws a jump
+// as one even after a long loss (#439).
+inline constexpr std::uint32_t ProtocolVersion = 21;
+// The teleport counts wrap at this (they ride in the motion byte's free bits).
+inline constexpr std::uint8_t TeleportWrap = 32;
 
 [[nodiscard]] constexpr bool validPlayer(PlayerId id) {
   return id < MaxPlayers;
@@ -161,6 +164,8 @@ struct EntityState {
   std::uint16_t yaw = 0;
   Motion motion = Motion::Idle;
   std::optional<ActionClip> action = std::nullopt;
+  // Bumped (mod TeleportWrap) each time the sender put the entity somewhere without a move.
+  std::uint8_t teleports = 0;
 
   friend bool operator==(const EntityState&, const EntityState&) = default;
 };
@@ -390,7 +395,7 @@ inline constexpr std::size_t MaxBattleThrows = MaxPlayers;
 inline constexpr std::size_t MaxBattleQueue = 2;
 inline constexpr std::uint8_t LastOrderPhase = 5;
 inline constexpr std::uint8_t LastOrderEnd = 4;
-inline constexpr std::uint8_t LastOrderProblem = 7;
+inline constexpr std::uint8_t LastOrderProblem = 8;
 struct BattleOrderShown {
   std::uint8_t slot = 0;
   std::optional<std::uint8_t> target{};
@@ -585,6 +590,8 @@ struct PlayerState {
   std::uint16_t yaw = 0;
   Motion motion = Motion::Idle;
   std::optional<ActionClip> action = std::nullopt;
+  // As EntityState::teleports, for the player's body.
+  std::uint8_t teleports = 0;
   std::optional<HeldPartner> partner = std::nullopt;
   // The player is in a scene of its own (its partner's death or rebirth, an evolution): the others
   // do not draw it, and the host takes no pose from it.

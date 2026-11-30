@@ -304,6 +304,7 @@ void CoopBattles::tick(PlaySession& play, std::span<const Peer> peers, Role role
     guestTick(play, *host);
     return;
   }
+  play.leaveFightersBe({});
   if (mirror_.running() || mirror_.pendingAsk() || play.heldForCoopBattle() || ownBattle_) {
     hostLeft(&play);
   }
@@ -757,6 +758,10 @@ void CoopBattles::guestTick(PlaySession& play, CoopBattleLink& bridge) {
       duelShown_ = false;
     }
   }
+  play.leaveFightersBe(coopFightersLeftBe(mirror_.running().has_value(), watching_, duelShown_,
+                                          battleMap_ == play.scene().field().mapId())
+                           ? battleNpcs_
+                           : std::vector<std::size_t>{});
 }
 
 void CoopBattles::followPurse(PlaySession& play) {
@@ -799,6 +804,12 @@ void CoopBattles::startShowing(PlaySession& play, const coop::BattleBegin& begin
   }
   allyBattle_ = !duelShown_ && std::ranges::contains(begin.allies, self);
   battleMap_ = begin.mapId;
+  battleNpcs_.clear();
+  for (const std::int16_t npc : begin.enemyNpcs) {
+    if (npc >= 0) {
+      battleNpcs_.push_back(static_cast<std::size_t>(npc));
+    }
+  }
   target_.reset();
   // A battle not this player's to watch leaves its field going on (its partner, when it joined,
   // still fights).
@@ -1057,7 +1068,9 @@ void CoopBattles::takeOffBeaten(PlaySession& play, const coop::BattleEnd& end) {
   for (const std::size_t npc : coopBeatenNpcsHere(end, battleMap_, play.scene().field().mapId())) {
     static_cast<void>(play.scene().npcs().takeOffUntilReload(npc));
   }
+  play.endEventOfGoneNpc();
   battleMap_.clear();
+  battleNpcs_.clear();
 }
 
 // This player's map changes under the host's battle (a warp, a script): it stops watching and goes;

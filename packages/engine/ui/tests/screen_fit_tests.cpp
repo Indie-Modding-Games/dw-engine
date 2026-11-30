@@ -176,6 +176,39 @@ TEST_CASE("the partner's status page stays inside the window at every UI scale")
   }
 }
 
+TEST_CASE("the carer's level on the partner's status page covers nothing of the panel (#444)") {
+  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+    for (const Window window : {Window{.width = 1280, .height = 720, .scale = 1.0F},
+                                Window{.width = 1024, .height = 768, .scale = 1.0F}}) {
+      CAPTURE(skin);
+      CAPTURE(window.width);
+      Screen screen{"partner_menu", "es"};
+      screen.skin(skin);
+      screen.ui->resize(window.width, window.height);
+      screen.ui->setScale(window.scale);
+      screen.ui->setSetting("status_extras", true);
+      screen.ui->setSetting("poop_care.on", true);
+      screen.ui->setSetting("poop_care.kit", true);
+      screen.ui->setSetting("poop_care.level", std::string{"poop_care.level.novice"});
+      screen.ui->show("partner_menu", true);
+      screen.frames(30);
+      REQUIRE(screen.ui->elementShown("partner_menu", "status-carer"));
+      const auto carer = screen.ui->elementDrawnRect("partner_menu", "status-carer");
+      const auto panel = screen.ui->elementDrawnRect("partner_menu", "panel");
+      REQUIRE(carer.has_value());
+      REQUIRE(panel.has_value());
+      CHECK(carer->top >= panel->bottom);
+      if (screen.ui->elementShown("partner_menu", "prompts")) {
+        const auto prompts = screen.ui->elementDrawnRect("partner_menu", "prompts");
+        REQUIRE(prompts.has_value());
+        CHECK((carer->right <= prompts->left || carer->top >= prompts->bottom ||
+               carer->bottom <= prompts->top));
+      }
+      checkInside(*carer, windowRect(window));
+    }
+  }
+}
+
 TEST_CASE("the shop's window opens clear of the money box in every skin") {
   // The tester's report: in the original look «Anything else?» covered the money box's right side.
   for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {

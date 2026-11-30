@@ -250,6 +250,26 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("the randomizer's setup says what Chaos turns on, and when only some options are on "
+          "(#431)") {
+  constexpr std::string_view Document = "new_game_randomizer";
+  const auto screen = screenIn(Document, "en");
+  Ui& ui = *screen->ui;
+  publishRandomizer(ui, {.active = true});
+  ui.show(Document, true);
+  screen->frames(4);
+  REQUIRE(ui.focusedElementId(Document) == "preset-off");
+  CHECK(ui.elementText(Document, "about").starts_with("Chaos is on:"));
+  CHECK(ui.elementHasClass(Document, "preset-chaos", "selected"));
+  ui.setSetting("new_game_randomizer.drops", false);
+  ui.setSetting("new_game_randomizer.revision", 100.0);
+  screen->frames(2);
+  CHECK(ui.elementText(Document, "about") == "Custom: only the options set to Yes change.");
+  publishRandomizer(ui, {});
+  screen->frames(2);
+  CHECK(ui.elementText(Document, "about") == "Every option off: the game as it is.");
+}
+
 TEST_CASE("every screen's labels stay inside their boxes in every skin and language") {
   const std::vector<std::string> names = documents();
   for (const std::string_view language : Languages) {
@@ -427,6 +447,36 @@ TEST_CASE("the field menu's words stay apart from their neighbours' in every ski
           screen->ui->hide("pause_menu");
           screen->frames(1);
         }
+      }
+    }
+  }
+}
+
+TEST_CASE("the original field menu centres each word under its icon, a clear gap apart (#444)") {
+  constexpr std::array<std::array<std::string_view, 3>, 2> Rows{
+      {{"open-items", "open-partner", "open-player"}, {"praise", "scold", "sleep"}}};
+  for (const std::string_view language : {"es", "de", "fr", "pt"}) {
+    CAPTURE(language);
+    const auto screen = screenIn("pause_menu", language, true);
+    screen->skin("original");
+    screen->ui->setSetting("language", std::string{language});
+    screen->ui->show("pause_menu", true);
+    screen->frames(40);
+    REQUIRE(screen->ui->elementHasClass("pause_menu", "panel", "on-main"));
+    for (const auto& row : Rows) {
+      std::optional<Ui::Rect> previous;
+      for (const std::string_view entry : row) {
+        CAPTURE(entry);
+        const auto icon = screen->ui->elementRect("pause_menu", entry);
+        const auto word = screen->ui->elementDrawnRect("pause_menu", std::format("{}-text", entry));
+        REQUIRE(icon.has_value());
+        REQUIRE(word.has_value());
+        CHECK((word->left + word->right) / 2.0F ==
+              doctest::Approx((icon->left + icon->right) / 2.0F).epsilon(0.02));
+        if (previous) {
+          CHECK(previous->right + 8.0F <= word->left);
+        }
+        previous = word;
       }
     }
   }

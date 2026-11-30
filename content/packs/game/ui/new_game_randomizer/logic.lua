@@ -21,6 +21,13 @@ function act(action)
   ui.send("new_game_randomizer", action)
 end
 
+-- A preset chosen with the mouse takes the focus too, so its line shows what it turned on.
+function choose_preset(document, name)
+  focused = "preset-" .. name
+  document:get(focused):focus()
+  act("preset:" .. name)
+end
+
 function edit_seed()
   act(editing() and "commit" or "edit")
 end
@@ -40,7 +47,17 @@ local function set_row(document, id, key, value)
   document:get(id .. "-after"):set_text(after)
 end
 
+local chaos
+
 local function about_key(row)
+  -- On a preset the line says what the run has now: Chaos's whole list once it is on, and a
+  -- reminder that only some options change when the player set them by hand.
+  if string.sub(row, 1, 7) == "preset-" and chaos() then
+    return "new_game_randomizer.chaos_note"
+  end
+  if row == "preset-off" and setting("active") == true then
+    return "new_game_randomizer.custom_note"
+  end
   if row == "seed" and setting("invalid") == true then
     return "new_game_randomizer.seed_invalid"
   end
@@ -58,7 +75,7 @@ local function describe(document)
   document:get("about"):set_text(key ~= nil and t(key) or "")
 end
 
-local function chaos()
+chaos = function()
   for _, name in ipairs(Options) do
     if setting(name) ~= true then
       return false

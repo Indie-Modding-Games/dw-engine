@@ -55,7 +55,7 @@ core::Result<void> CareCommands::run(session::GameSession& session, const Queued
     core::logInfo("{}", messages::CareToilet);
     return {};
   case Kind::Sleep:
-    if (!session.partner().canSleep()) {
+    if (!session.canSleep()) {
       return core::fail(std::string{messages::CannotSleep});
     }
     if (auto slept = session.sleep({.hasPillow = false, .area = session.areaResponse()}); !slept) {
