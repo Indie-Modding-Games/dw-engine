@@ -60,7 +60,8 @@ coop::PlayerPose coopPoseOf(std::string mapId, const game::field::CharacterState
           .y = clampedCoordinate(state.position.y),
           .z = clampedCoordinate(state.position.z),
           .yaw = yawUnitsOf(state.yaw),
-          .motion = coopMotionOf(state.motion)};
+          .motion = coopMotionOf(state.motion),
+          .teleports = static_cast<std::uint8_t>(state.placements % coop::TeleportWrap)};
 }
 
 scene::Motion sceneMotionOf(coop::Motion motion) {
@@ -82,8 +83,10 @@ assets::SpawnPoint coopSpawnOf(const coop::PlayerPose& pose) {
 }
 
 game::field::CharacterState fieldStateOf(const coop::TrackedPose& pose) {
-  return {
-      .position = {pose.x, pose.y, pose.z}, .yaw = pose.yaw, .motion = sceneMotionOf(pose.motion)};
+  return {.position = {pose.x, pose.y, pose.z},
+          .yaw = pose.yaw,
+          .motion = sceneMotionOf(pose.motion),
+          .placements = pose.teleports};
 }
 
 CoopHostWorld::CoopHostWorld(std::string hostName, std::string hostPartner)
@@ -684,6 +687,7 @@ std::optional<coop::PlayerState> CoopGuestWorld::report(const game::field::Field
                            .motion = pose.motion,
                            .action =
                                coopActionOf(field.scriptedClipOf(field.playerEntity()), own.player),
+                           .teleports = pose.teleports,
                            .partner = partner,
                            .fighting = fighting_};
 }

@@ -46,7 +46,8 @@ TrackedPose tracked(const PlayerPose& pose) {
           .y = static_cast<float>(pose.y),
           .z = static_cast<float>(pose.z),
           .yaw = yawRadians(pose.yaw),
-          .motion = pose.motion};
+          .motion = pose.motion,
+          .teleports = pose.teleports};
 }
 
 PlayerCorrection correctionOf(const PlayerRecord& record, std::optional<std::int32_t> exit) {
@@ -219,7 +220,8 @@ StateVerdict WorldAuthority::accept(PlayerId from, const PlayerState& state, net
                   .y = state.y,
                   .z = state.z,
                   .yaw = state.yaw,
-                  .motion = state.motion};
+                  .motion = state.motion,
+                  .teleports = state.teleports};
   const auto refuse = [&](StateVerdict verdict) {
     ++player->refusedInRow;
     return verdict;
@@ -313,6 +315,9 @@ const PoseTrack::Entry* PoseTrack::stateBefore(std::size_t index) const {
 bool PoseTrack::jumped(const Entry* from, const Entry& to) const {
   if (from == nullptr) {
     return false;
+  }
+  if (from->pose.teleports != to.pose.teleports) {
+    return true;
   }
   const float seconds =
       static_cast<float>(std::max(to.senderTime - from->senderTime, net::Millis{0}).count()) /
@@ -425,7 +430,8 @@ std::optional<TrackedPose> PoseTrack::sample(net::Millis now) const {
                      .y = std::lerp(from.pose.y, to.pose.y, t),
                      .z = std::lerp(from.pose.z, to.pose.z, t),
                      .yaw = mixYaw(from.pose.yaw, to.pose.yaw, t),
-                     .motion = t < 0.5F ? from.pose.motion : to.pose.motion};
+                     .motion = t < 0.5F ? from.pose.motion : to.pose.motion,
+                     .teleports = to.pose.teleports};
 }
 
 std::optional<std::uint32_t> PoseTrack::newest() const {

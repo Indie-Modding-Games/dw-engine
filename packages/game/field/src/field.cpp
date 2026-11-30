@@ -460,6 +460,9 @@ bool Field::drivePlayer(PlayerId id, std::optional<CharacterState> state) {
     return false;
   }
   player->driven = state;
+  if (!state) {
+    player->drivenPlacements.reset();
+  }
   if (state) {
     player->fieldPlayer.input = {};
     player->fieldPlayer.moveTarget.reset();
@@ -522,8 +525,13 @@ void Field::placeDrivenPlayers() {
       continue;
     }
     Transform& transform = registry.get<Transform>(player.fieldPlayer.entity);
-    transform.position = player.driven->position;
-    transform.yaw = player.driven->yaw;
+    if (player.drivenPlacements && *player.drivenPlacements != player.driven->placements) {
+      scene::place(transform, player.driven->position, player.driven->yaw);
+    } else {
+      transform.position = player.driven->position;
+      transform.yaw = player.driven->yaw;
+    }
+    player.drivenPlacements = player.driven->placements;
     player.motion = player.driven->motion;
     registry.get<AnimationIntent>(player.fieldPlayer.entity) = {.motion = player.driven->motion,
                                                                 .speedScale = 1.0F};
@@ -542,7 +550,8 @@ std::optional<CharacterState> Field::player(PlayerId id) const {
   const Transform& transform = registry.get<Transform>(player->fieldPlayer.entity);
   return CharacterState{.position = transform.position,
                         .yaw = transform.yaw,
-                        .motion = registry.get<AnimationIntent>(player->fieldPlayer.entity).motion};
+                        .motion = registry.get<AnimationIntent>(player->fieldPlayer.entity).motion,
+                        .placements = transform.placements};
 }
 
 core::Result<void> Field::addPartner(PlayerId id, std::string model, float radius,
@@ -589,7 +598,8 @@ std::optional<CharacterState> Field::partner(PlayerId id) const {
   const Transform& transform = registry.get<Transform>(player->partner->entity);
   return CharacterState{.position = transform.position,
                         .yaw = transform.yaw,
-                        .motion = registry.get<AnimationIntent>(player->partner->entity).motion};
+                        .motion = registry.get<AnimationIntent>(player->partner->entity).motion,
+                        .placements = transform.placements};
 }
 
 std::optional<scene::Entity> Field::partnerEntity(PlayerId id) const {
@@ -953,7 +963,8 @@ CharacterState Field::player() const {
   const auto& transform = world_->registry().get<Transform>(player_);
   return {.position = transform.position,
           .yaw = transform.yaw,
-          .motion = world_->registry().get<AnimationIntent>(player_).motion};
+          .motion = world_->registry().get<AnimationIntent>(player_).motion,
+          .placements = transform.placements};
 }
 
 void Field::startGlide(FrameGlide& glide, scene::Entity entity) const {
@@ -1030,7 +1041,8 @@ CharacterState Field::partner() const {
   const auto& transform = world_->registry().get<Transform>(partner_);
   return {.position = transform.position,
           .yaw = transform.yaw,
-          .motion = world_->registry().get<AnimationIntent>(partner_).motion};
+          .motion = world_->registry().get<AnimationIntent>(partner_).motion,
+          .placements = transform.placements};
 }
 
 bool Field::warpsOn(std::int32_t trigger) const {

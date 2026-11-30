@@ -43,7 +43,8 @@ void CoopMapPlayers::receive(std::string_view mapId, std::span<const coop::Playe
                              .y = state.y,
                              .z = state.z,
                              .yaw = state.yaw,
-                             .motion = state.motion},
+                             .motion = state.motion,
+                             .teleports = state.teleports},
                             now);
     shown.action = state.action;
     shown.hasPartner = state.partner.has_value();
@@ -81,7 +82,8 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
                               .position = {player->x, player->y, player->z},
                               .yaw = player->yaw,
                               .motion = player->motion,
-                              .action = shown.action});
+                              .action = shown.action,
+                              .teleports = player->teleports});
     if (const auto partner = shown.hasPartner ? shown.partner.sample(now) : std::nullopt) {
       world.entities.push_back({.networkId = networkIdOf(id, coop::EntityRole::Partner),
                                 .owner = id,

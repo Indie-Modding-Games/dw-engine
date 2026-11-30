@@ -454,8 +454,10 @@ sender could have moved in the time between two states (2500 units a second plus
 teleport, such as a warp inside a map, a script putting a character somewhere or a correction, and is drawn as a jump,
 never a slide; a map change starts the track over. A sender whose clock paused is picked up again without a slow
 catch-up. The host draws guests this way, and guests draw everyone from the host's snapshots, timed on the host's
-clock. Drawing is presentation only: it never changes what the authority holds. A teleport hidden inside a long loss
-cannot be told from a run, so it is drawn as the 100 ms catch-up. Audit: [#358](audits/358-audit.md).
+clock. Drawing is presentation only: it never changes what the authority holds. Every entity and player state also
+carries the sender's teleport count (bumped by each `scene::place`, wrapping at 32, in the motion byte's free bits;
+protocol 21): a state whose count changed is a jump whatever the distance, so a teleport inside a long loss snaps too
+(#439). Audit: [#358](audits/358-audit.md).
 
 **The partner's form (#412).** Each partner lives and evolves in its owner's game only, so its form travels like the
 roster's names. The host lists its own partner's species in the roster on every tick it changes; a guest tells its own

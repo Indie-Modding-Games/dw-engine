@@ -19,6 +19,8 @@ struct Transform {
   float yaw = 0.0F;
   glm::vec3 previousPosition{};
   float previousYaw = 0.0F;
+  // How many times `place` put it somewhere (wrapping): a change tells a viewer it jumped.
+  std::uint8_t placements = 0;
 };
 
 // A position and a facing to draw.

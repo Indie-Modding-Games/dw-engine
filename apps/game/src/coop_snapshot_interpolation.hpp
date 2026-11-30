@@ -21,6 +21,7 @@ struct PresentedCoopEntity {
   float yaw = 0.0F;
   game::coop::Motion motion = game::coop::Motion::Idle;
   std::optional<game::coop::ActionClip> action = std::nullopt;
+  std::uint8_t teleports = 0;
 };
 
 struct PresentedCoopWorld {

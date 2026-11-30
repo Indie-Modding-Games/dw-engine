@@ -90,7 +90,9 @@ TEST_CASE("cooperative control and state messages round trip") {
                                    .y = 3,
                                    .z = 2000,
                                    .yaw = 65530,
-                                   .motion = Motion::Run},
+                                   .motion = Motion::Run,
+                                   .action = ActionClip{.clip = 7, .starts = 2},
+                                   .teleports = TeleportWrap - 1},
                                   {.networkId = 2,
                                    .owner = GuestPlayerId,
                                    .role = EntityRole::Partner,
@@ -121,7 +123,8 @@ TEST_CASE("cooperative control and state messages round trip") {
                         .y = 0,
                         .z = MaxWorldCoordinate,
                         .yaw = 65535,
-                        .motion = Motion::Walk});
+                        .motion = Motion::Walk,
+                        .teleports = 5});
   roundTrip(PlayerState{.player = 2, .sequence = 7, .epoch = 1, .mapId = "start", .away = true});
   roundTrip(PlayerCorrection{.player = 2,
                              .epoch = 4,
