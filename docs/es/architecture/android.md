@@ -95,7 +95,7 @@ almacenamiento privado del launcher: necesitaría un permiso de `FileProvider` s
 |---|---|
 | Descargar, actualizar y volver atrás el juego | Oculto: no hay paquetes del juego para Android que descargar; el juego va en el APK |
 | Que el launcher se actualice solo | Oculto: el APK se actualiza entero, fuera del launcher |
-| La comprobación de la GPU, los pasos gráficos, el modo de arranque y las páginas de controladores | Sustituido: la versión de Vulkan que declara el teléfono y el nombre de su GPU dan la comprobación, y un preajuste gráfico automático (`graphics_preset.rs`) las opciones; sin páginas de controladores ni pasos |
+| La comprobación de la GPU, los pasos gráficos, el modo de arranque y las páginas de controladores | Sustituido: la versión de Vulkan que declara el teléfono y el nombre de su GPU dan la comprobación, y un preajuste gráfico automático (`graphics_preset/`) las opciones; sin páginas de controladores ni pasos |
 | Argumentos y variables de entorno extra para el juego | Los argumentos llegan al juego; las variables de entorno no (el juego arranca por un intent) |
 | Mover la carpeta de datos, abrir la carpeta de registros | Desactivado: el almacenamiento es privado y fijo |
 | La clave de la beta guardada en el llavero del sistema por launchers antiguos | No se lee: Android no tiene ese llavero; funciona una clave incluida en el launcher |

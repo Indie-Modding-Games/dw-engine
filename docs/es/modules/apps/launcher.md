@@ -736,11 +736,13 @@ Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they
 El launcher es un solo programa para todas las plataformas. Las funciones oficiales (actualizaciones, canal de actualizaciones,
 comprobar ahora, volver atrás, registros, disco, complementos, idioma, requisitos del equipo, reportes de bug) existen en todas y
 cada plataforma las hace a su manera; en Android solo falta lo que existe únicamente para un ordenador. Donde las maneras difieren
-hay **una sola tabla**, `capabilities_for(platform)` en `src-tauri/src/capabilities.rs` (probada para Windows, Linux, macOS y
+hay **una sola tabla**, `capabilities_for(platform)` en `src-tauri/src/capabilities/` (probada para Windows, Linux, macOS y
 Android), que `status` envía como `status.capabilities`. La página pregunta `can(nombre)` (`ui/js/platform/capabilities.js`) en lugar de
 preguntar en qué plataforma corre; `isAndroid()` queda solo para las secciones que existen únicamente en un móvil (Calidad
 gráfica, Inicio automático, Reportes de bug, los textos de primer uso y de «Acerca de»). Windows, Linux y macOS comparten una
 fila: se diferencian en cómo se hace algo, no en si se ofrece.
+La tabla se elige por la primera parte de la clave de plataforma (`manifest::platform_key`: `windows-x86_64`, `linux-x86_64`,
+`darwin-aarch64`; también vale un `macos` o `windows` a secas): `android` recibe la fila de Android y todo lo demás es un ordenador.
 
 | Capacidad | Windows, Linux, macOS | Android | Qué hace la página con ella |
 |---|---|---|---|
@@ -865,9 +867,13 @@ proceso por una etiqueta. Opciones sopesadas:
 | **Un contexto OpenGL ES fuera de pantalla en el plugin de Kotlin (`GamePlugin.kt`, `gpuInfo`) y `GL_RENDERER`** | **Elegida.** Sin dependencias nuevas, sin permisos, sin proceso del juego, unos milisegundos; el controlador da el mismo nombre a GLES y a Vulkan (en el Pixel Fold, `Mali-G710`). El contexto con un pbuffer de 1×1 se crea y se libera al instante; la pantalla EGL compartida no se termina (la usa el WebView). |
 
 `gpuInfo` devuelve además `GL_VENDOR`, la pantalla en la que está la ventana ahora (píxeles, densidad, ancho mínimo en dp,
-frecuencia) y si el móvil tiene sensor de bisagra (`android.hardware.sensor.hinge_angle`, un plegable). `graphics_preset.rs` lo
+frecuencia) y si el móvil tiene sensor de bisagra (`android.hardware.sensor.hinge_angle`, un plegable). `src-tauri/src/graphics_preset/` lo
 convierte en la **familia** (`mali`, `adreno`, `other`, `unknown`), el modelo y el **tipo de pantalla**: `inner` (un plegable
-abierto, ancho mínimo ≥ 600 dp), `outer` (un plegable cerrado), `phone` y `tablet`. La fila Gráficos de Ajustes › General ›
+abierto, ancho mínimo ≥ 600 dp, donde Android empieza a llamar a una pantalla de tableta), `outer` (un plegable cerrado), `phone`
+y `tablet`. La familia sale de `GL_RENDERER` y `GL_VENDOR` juntos: `mali` o `immortalis` es `mali`, `adreno` o `qualcomm` es
+`adreno`, sin ningún nombre es `unknown` y cualquier otra cosa `other`. El modelo es `GL_RENDERER` sin el `(TM)` que añaden
+algunos controladores. Para la fila Gráficos la familia se convierte en el id de fabricante de Vulkan (`0x13b5` ARM, `0x5143`
+Qualcomm, 0 en otro caso), así el fabricante se lee como en un ordenador. La fila Gráficos de Ajustes › General ›
 Requisitos del equipo muestra `Mali-G710 · ARM Mali · Vulkan 1.4`; `check_system` la responde en `graphics.gpu` y, más completa,
 en `phone`.
 
@@ -885,7 +891,10 @@ fijar son sus opciones gráficas (`apps/game/src/graphics_options.hpp`), `hd_sce
 | `fps_limit` | 0 (sin límite) | 60 | 30 |
 | `low_power` | no | no | sí |
 
-*Alto* son los valores por defecto del juego. La selección (`graphics_preset::choose`) es deliberadamente pequeña, porque la única
+*Alto* son los valores por defecto del juego. Los tres conjuntos de opciones son constantes (`graphics_preset/constants.rs`) y cada
+clave que el lanzador puede escribir en el `settings.yaml` del juego (estas nueve más `launcher_auto_start` y
+`launcher_download_on_notice`) se nombra una sola vez en `game_settings::keys`. La selección (`graphics_preset::choose`, un solo
+match por *GPU verificada*, *GPU con nombre* y *pantalla mayor que 2208×1840*) es deliberadamente pequeña, porque la única
 evidencia es un móvil:
 
 - **Evidencia.** El juego se ha ejecutado y jugado en una sola GPU, la Mali-G710 del Pixel Fold (Tensor G2), en su pantalla interior
@@ -895,18 +904,23 @@ evidencia es un móvil:
 - Cualquier otra GPU (otra Mali, una Adreno, cualquier otra, o ninguna nombrada) → *Equilibrado*, **provisional**; *Ligero* si la
   pantalla tiene más píxeles que 2208×1840, porque las opciones de nitidez cuestan más cuantos más píxeles cubren. Son estimaciones
   prudentes, no resultados, y la página lo dice («Provisional: …») junto a la elección. No se afirma ningún rendimiento para ellas.
+- La página redacta el motivo que recibe con la sugerencia: `verified-gpu`, `verified-gpu-big-screen`, `untested-gpu`,
+  `untested-gpu-big-screen` o `unknown-gpu` (sin nombre de GPU, sea cual sea la pantalla).
 
 **Cuándo se escribe.** El lanzador lee el móvil al abrirse (`check_system`) y otra vez justo antes de Jugar, y escribe el ajuste en el
 `settings.yaml` del juego (el de la carpeta de datos, el `files/` del propio juego) solo cuando `graphics_preset::needs_write` lo
 dice: la primera ejecución, otra GPU u otra pantalla en «automático» (la huella es familia, modelo, versión de Vulkan, tipo y
 tamaño de pantalla, sea cual sea la orientación) o otra elección del jugador. Lo que el jugador cambie dentro del juego después
-se queda hasta que ocurra una de esas cosas. La mezcla conserva todas las demás líneas del archivo (`merge_settings`); la primera
-vez se copia el archivo a `settings.yaml.launcher-backup`. Nunca se escribe mientras el juego corre (el juego guarda ese archivo).
-La elección (`graphics_mode`: `auto`, `high`, `balanced`, `light`) y lo último escrito (`graphics_applied`) viven en el
+se queda hasta que ocurra una de esas cosas. La mezcla conserva todas las demás líneas del archivo
+(`game_settings::merge_settings`): el archivo del juego es plano (`clave: valor`), así que no se interpreta como YAML; una clave
+solo cuenta al principio de una línea (una sangrada pertenece a otra clave), una clave que ya está se sustituye en su sitio, las
+demás se añaden al final y un archivo con finales de línea CRLF los conserva. Escribir los mismos valores dos veces no cambia
+nada. La primera vez se copia el archivo a `settings.yaml.launcher-backup`. Nunca se escribe mientras el juego corre (el juego guarda ese archivo).
+La elección (`graphics_mode`: `auto`, `high`, `balanced`, `light`, leída con los mismos nombres serde que envía la página) y lo último escrito (`graphics_applied`) viven en el
 `settings.json` del lanzador. Ajustes › General › Calidad gráfica cambia el modo (`set_graphics_mode`); «Volver a automático»
 vuelve a la elección del móvil y la escribe al momento.
 
-**Inicio automático** (`src-tauri/src/autostart.rs`, `commands::auto_start`, `ui/js/autostart/`; Ajustes › Actualizaciones ›
+**Inicio automático** (`src-tauri/src/autostart/`, `commands::auto_start`, `ui/js/autostart/`; Ajustes › Actualizaciones ›
 «Inicio automático», apagado hasta que el jugador lo enciende, como `UserSettings::launcherAutoStart` del lanzador anterior del
 juego, que el lanzador también escribe en `settings.yaml` como `launcher_auto_start`, con `launcher_download_on_notice`). Al
 abrir la app:
@@ -915,7 +929,10 @@ abrir la app:
    está en marcha, ninguna tarea está en marcha, no ha corrido ya en este proceso (una vez por apertura de la app) y la página
    **no** la abrió el juego devolviendo al jugador (`RestartActivity` trae el lanzador al frente con
    `FLAG_ACTIVITY_REORDER_TO_FRONT`, que lee `GamePlugin.openedByGame`): nunca se manda al jugador de vuelta al juego que acaba de
-   dejar.
+   dejar. Las comprobaciones son una sola tabla ordenada y la primera que se cumple es el motivo que muestra la página, en este
+   orden: apagado, ya corrió, vuelta del juego, juego en marcha, tarea en marcha, sin contenido (así, con el interruptor apagado,
+   la página nombra el interruptor). Una ejecución y una vuelta del juego cuentan las dos como ya corrido (`Plan::marks_ran`): el
+   lanzador se queda hasta que la app se vuelva a abrir.
 2. Una página a pantalla completa muestra los tres pasos (buscar, descargar, entrar al juego) y un botón **Cancelar y abrir el
    lanzador** de 48 px, con el foco, que también responde a Esc y a la B del mando.
    La pantalla se mantiene al menos 2,5 s (`MIN_SCREEN`) antes de *Entrar*, así que una búsqueda rápida o fallida deja tiempo para
@@ -928,6 +945,11 @@ abrir la app:
    (`no-android-pack`, el caso de hoy), un tiempo agotado o una descarga fallida acaban entrando al juego con los paquetes que ya
    tiene. Solo Cancelar lo detiene y deja al jugador en el lanzador; una descarga cancelada la detiene su propia bandera de
    cancelación, nunca se abandona a mitad de escribir los paquetes del juego.
+5. Los pasos son una pequeña máquina de estados (`autostart/machine.rs`): `Step::next(evento)` da el paso siguiente, o ninguno
+   para quedarse en el lanzador, y una nota para el registro. *Buscar* pasa a *Descargar* solo con paquetes más nuevos y a
+   *Entrar* si está al día, sin respuesta o con tiempo agotado; *Descargar* pasa a *Entrar* si termina o falla y se detiene si se
+   cancela; un Cancelar en cualquier paso detiene. Los tiempos (`SEARCH_TIMEOUT` 10 s, `MIN_SCREEN` 2,5 s y los 100 ms de
+   `CANCEL_POLL` con que un paso que solo lee mira si se pulsó Cancelar) están en `autostart/constants.rs`.
 
 **Descargar al avisar** (activado por defecto): con el lanzador abierto, si `check_packs` encuentra paquetes más nuevos, los
 descarga solo salvo que el juego o una tarea estén en marcha (`autostart::download_on_notice`); desactivado, el panel de novedades

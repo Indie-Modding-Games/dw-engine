@@ -91,7 +91,7 @@ launcher's private storage: it would need a `FileProvider` grant for `content`. 
 |---|---|
 | Downloading, updating and rolling back the game | Hidden: there are no game packages for Android to download; the game is in the APK |
 | The launcher updating itself | Hidden: the APK is updated as a whole, outside the launcher |
-| The GPU check, the graphics steps, the launch mode and the driver pages | Replaced: the phone's declared Vulkan version and its GPU name give the check, and an automatic graphics preset (`graphics_preset.rs`) the flags; no driver pages, no steps |
+| The GPU check, the graphics steps, the launch mode and the driver pages | Replaced: the phone's declared Vulkan version and its GPU name give the check, and an automatic graphics preset (`graphics_preset/`) the flags; no driver pages, no steps |
 | Extra arguments and environment variables for the game | The arguments reach the game; environment variables do not (the game starts through an intent) |
 | Moving the data folder, opening the logs folder | Disabled: the storage is private and fixed |
 | The beta key kept in the system keyring by older launchers | Not read: Android has no such keyring; a key built into the launcher works |

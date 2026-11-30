@@ -17,6 +17,7 @@ pub mod diagnosis;
 pub mod disc;
 pub mod events;
 pub mod failure;
+pub mod game_settings;
 pub mod graphics_preset;
 pub mod graphics_step;
 pub mod launch;
