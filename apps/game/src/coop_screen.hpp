@@ -66,6 +66,12 @@ public:
   [[nodiscard]] game::coop::CoopLink* link() { return connection_.link(); }
   void setPlayerName(std::string name) { connection_.setPlayerName(std::move(name)); }
   void setPlayerIcon(std::string icon) { connection_.setPlayerIcon(std::move(icon)); }
+  [[nodiscard]] const std::optional<CoopConnection::SeatTicket>& seatTicket() const {
+    return connection_.seatTicket();
+  }
+  void restoreSeatTicket(CoopConnection::SeatTicket ticket) {
+    connection_.restoreSeatTicket(std::move(ticket));
+  }
   // Connect the next rooms through a relay (TURN) only: the other player never learns this
   // machine's address (the online profile's «relay only»).
   void setRelayOnly(bool relayOnly);

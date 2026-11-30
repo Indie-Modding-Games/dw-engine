@@ -856,11 +856,14 @@ su nombre.
 plaza). El invitado la guarda con el código de la sala; cuando su enlace cae (silencio o desconexión, no el anfitrión
 cerrando la sala), vuelve a la pantalla de salas, entra de nuevo al mismo código con la clave en su `Hello`
 (`rejoinKey`) y se marca listo otra vez con el guardado que trajo antes. Dentro de la ventana de gracia
-(`CoopRejoinGrace`, 5 minutos) el anfitrión le devuelve el mismo id de jugador y la misma clave. La clave es la única
-prueba: un invitado sin ella (un juego reiniciado, otra máquina) entra como jugador nuevo aunque tenga el mismo nombre,
+(`CoopRejoinGrace`, 5 minutos) el anfitrión le devuelve el mismo id de jugador y la misma clave. El invitado también
+guarda la clave en sus ajustes (`coop_seat`), así un juego reiniciado tras un cierre inesperado vuelve a su plaza. La
+clave es la única prueba: un invitado sin ella (otra máquina) entra como jugador nuevo aunque tenga el mismo nombre,
 así nadie que comparta nombre por casualidad (el «Jugador» por defecto) toma una plaza caída. Un invitado cuyo enlace
 viejo sigue abierto (el anfitrión aún no notó la caída) recupera su plaza con su clave, y el enlace viejo se cierra. Pasada la ventana es un jugador nuevo. El id de un
-invitado que se fue queda reservado durante la ventana, así un jugador tardío nunca lo toma.
+invitado que se fue queda reservado durante la ventana, así un jugador tardío toma otro libre; si no queda ninguna
+otra plaza libre, la reservada más antigua pasa al jugador que entra ahora, así una plaza reservada nunca deja la sala
+«llena» (#444).
 
 **Cuenta de plazas.** El servidor de señalización guarda la plaza de una pareja que dijo `done` solo hasta que el
 anfitrión vuelve a decir cuántos invitados tiene, o durante 30 s (su enlace de juego aún puede fallar). El anfitrión la

@@ -735,11 +735,14 @@ the host and its partner spawned. The host sees a "joined" notice with its name.
 keeps it with the room code; when its link drops (silence or disconnect, not the host closing the room), it goes back
 to the rooms screen, rejoins the same code with the key in its `Hello` (`rejoinKey`) and readies again with the save it
 brought before. Within the grace window (`CoopRejoinGrace`, 5 minutes) the host gives it the same player id and key
-back. The key is the only proof: a guest without it (a restarted game, another machine) joins as a new player even
+back. The guest also writes the key into its settings (`coop_seat`), so a game restarted after a crash comes back to
+its seat too. The key is the only proof: a guest without it (another machine) joins as a new player even
 with the same name, so nobody who happens to share a name (the default "Player") takes a dropped seat. A guest whose
 old link is still open (the host has not noticed the drop yet) takes its seat over with its key, and the old link is
 closed. Past the grace window
-it is a new player. A departed guest's id is held during the window, so a late joiner never takes it.
+it is a new player. A departed guest's id is held during the window, so a late joiner takes another free one; when no
+other seat is free, the oldest held seat goes to the player joining now, so a held seat never makes the room «full»
+(#444).
 
 **Seat counts.** The signaling server holds a seat for a pair that said `done` only until the host next tells how many
 guests it holds, or for 30 s (its game link may still fail). The host tells it again whenever one of its seats ends,

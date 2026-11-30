@@ -1203,6 +1203,11 @@ int runGame(const Options& requested) {
     versus.setRelayOnly(online.profile().relayOnly());
   };
   applyOnlineProfile();
+  if (userSettings.coopSeat) {
+    if (auto ticket = parseSeatTicket(*userSettings.coopSeat)) {
+      coop.restoreSeatTicket(std::move(*ticket));
+    }
+  }
   coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
   coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
@@ -2109,6 +2114,14 @@ int runGame(const Options& requested) {
                           .choice = std::nullopt,
                           .withoutSaving = false,
                           .rulesetId = std::nullopt,
+      if (const auto& ticket = coop.seatTicket()) {
+        if (std::string text = seatTicketText(*ticket); userSettings.coopSeat != text) {
+          userSettings.coopSeat = std::move(text);
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+        }
+      }
                           .modeId = std::nullopt,
                           .networkSaveText = std::move(*networkSave)};
           startPlaying(start);
