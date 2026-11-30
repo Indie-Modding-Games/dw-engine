@@ -389,6 +389,34 @@ TEST_CASE("coop clock: a guest woken at once keeps none of the night's rest; at 
   }
 }
 
+TEST_CASE("coop clock: a guest that goes back to bed after a battle rests again (#454)") {
+  TestPacks packs;
+  MemorySaveStorage storage;
+  Night night = hurtGuestAsleep(packs, storage);
+  GameSession& guest = *night.guest;
+  // Woken at once by a battle: the world's night goes on and the guest's clock goes back to it.
+  guest.wakeEarly();
+  guest.wakeUp();
+  guest.hearWorldClock({.elapsedFrames = night.start, .running = true, .speed = 1.0});
+  run(guest, 0.5);
+  REQUIRE_FALSE(guest.aheadOfWorld());
+  CHECK(guest.clock().elapsedFrames() < night.morning);
+  dwe::game::partner::PartnerState hurt = guest.partner().state();
+  hurt.stats.currentHp = 1;
+  REQUIRE(guest.partner().restore(hurt).has_value());
+  REQUIRE(guest.canSleep());
+  REQUIRE(guest.fallAsleep({}));
+  CHECK(guest.partner().state().stats.currentHp > night.hpBefore + 100);
+  CHECK(guest.clock().elapsedFrames() >= night.morning - FramesPerHour);
+  // Slept through to the world's morning this time, the rest stays.
+  guest.hearWorldClock(
+      {.elapsedFrames = guest.clock().elapsedFrames(), .running = true, .speed = 1.0});
+  const std::int32_t rested = guest.partner().state().stats.currentHp;
+  guest.wakeEarly();
+  guest.wakeUp();
+  CHECK(guest.partner().state().stats.currentHp == rested);
+}
+
 TEST_CASE("coop clock: a guest asleep ahead of the world knows how long it still waits (#424)") {
   WorldClockFollower follower;
   CHECK_FALSE(follower.waitSeconds(Start, FramesPerSecond, FramesPerMinute));

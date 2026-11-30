@@ -250,6 +250,26 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("the randomizer's setup says what Chaos turns on, and when only some options are on "
+          "(#431)") {
+  constexpr std::string_view Document = "new_game_randomizer";
+  const auto screen = screenIn(Document, "en");
+  Ui& ui = *screen->ui;
+  publishRandomizer(ui, {.active = true});
+  ui.show(Document, true);
+  screen->frames(4);
+  REQUIRE(ui.focusedElementId(Document) == "preset-off");
+  CHECK(ui.elementText(Document, "about").starts_with("Chaos is on:"));
+  CHECK(ui.elementHasClass(Document, "preset-chaos", "selected"));
+  ui.setSetting("new_game_randomizer.drops", false);
+  ui.setSetting("new_game_randomizer.revision", 100.0);
+  screen->frames(2);
+  CHECK(ui.elementText(Document, "about") == "Custom: only the options set to Yes change.");
+  publishRandomizer(ui, {});
+  screen->frames(2);
+  CHECK(ui.elementText(Document, "about") == "Every option off: the game as it is.");
+}
+
 TEST_CASE("every screen's labels stay inside their boxes in every skin and language") {
   const std::vector<std::string> names = documents();
   for (const std::string_view language : Languages) {

@@ -192,6 +192,10 @@ Sleeping skips the night, and the night is the world's. The rules:
   (`GameSession::wakeEarly`, `Partner::loseRest`): woken at once it keeps none, at half the night half, and at the
   world's morning (or within five minutes of it) all. The night's lifetime and evolution hours stay paid, as the
   partner does not live those hours again. Alone, and on the host, a sleep heals as before.
+- **Back to bed the same night (#454).** Until the world's morning, a guest woken early may go to bed again even if
+  its partner is not sleepy (`GameSession::canSleep`): the partner gets back the share of the lost rest for the part
+  of the night still ahead (`Partner::regainRest`), and its clock jumps to the same morning. Days, lifetime and
+  evolution hours are not counted twice.
 - **A sleeper is out of battles (#448).** While a player's sleep runs (from walking to bed to the fade back in) its
   partner is not offered as an ally, it is busy for trades, and a battle another player starts on its map is not
   shown on its screen: its sleep goes on. Once awake it plays on as usual.

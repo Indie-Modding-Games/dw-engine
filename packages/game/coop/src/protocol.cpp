@@ -15,6 +15,8 @@ namespace {
 constexpr std::uint8_t LastKind = TravelAskKind;
 // A motion byte with this bit set is followed by the character's scripted clip (ActionClip).
 constexpr std::uint8_t ActionBit = 0x80;
+constexpr std::uint8_t MotionBits = 0x03;
+constexpr int TeleportShift = 2;
 
 // A kind this protocol may decode: any byte outside is another protocol's (versus, lockstep).
 constexpr bool coopKind(std::uint8_t kind) {
@@ -46,8 +48,10 @@ void put(net::WireWriter& out, const FieldCommand& field) {
   }
 }
 
-void putMotion(net::WireWriter& out, Motion motion, const std::optional<ActionClip>& action) {
+void putMotion(net::WireWriter& out, Motion motion, const std::optional<ActionClip>& action,
+               std::uint8_t teleports = 0) {
   const auto byte = static_cast<std::uint8_t>(static_cast<std::uint8_t>(motion) |
+                                              ((teleports % TeleportWrap) << TeleportShift) |
                                               (action ? ActionBit : std::uint8_t{0}));
   out.put(byte);
   if (action) {
@@ -56,9 +60,14 @@ void putMotion(net::WireWriter& out, Motion motion, const std::optional<ActionCl
 }
 
 // The motion byte and the clip it may carry; false for a motion this protocol does not know.
-bool getMotion(net::WireReader& in, Motion& motion, std::optional<ActionClip>& action) {
+bool getMotion(net::WireReader& in, Motion& motion, std::optional<ActionClip>& action,
+               std::uint8_t* teleports = nullptr) {
   const std::uint8_t byte = in.get<std::uint8_t>();
-  const auto value = static_cast<std::uint8_t>(byte & ~ActionBit);
+  auto value = static_cast<std::uint8_t>(byte & ~ActionBit);
+  if (teleports != nullptr) {
+    *teleports = static_cast<std::uint8_t>(value >> TeleportShift);
+    value &= MotionBits;
+  }
   if ((byte & ActionBit) != 0) {
     action = ActionClip{.clip = in.get<std::uint16_t>(), .starts = in.get<std::uint8_t>()};
   }
@@ -69,7 +78,7 @@ bool getMotion(net::WireReader& in, Motion& motion, std::optional<ActionClip>& a
 void put(net::WireWriter& out, const EntityState& entity) {
   out.put(entity.networkId).put(entity.owner).put(entity.role);
   out.put(entity.x).put(entity.y).put(entity.z).put(entity.yaw);
-  putMotion(out, entity.motion, entity.action);
+  putMotion(out, entity.motion, entity.action, entity.teleports);
 }
 
 std::optional<EntityState> readEntity(net::WireReader& in) {
@@ -80,7 +89,7 @@ std::optional<EntityState> readEntity(net::WireReader& in) {
                      .y = in.get<std::int32_t>(),
                      .z = in.get<std::int32_t>(),
                      .yaw = in.get<std::uint16_t>()};
-  if (!getMotion(in, entity.motion, entity.action)) {
+  if (!getMotion(in, entity.motion, entity.action, &entity.teleports)) {
     return std::nullopt;
   }
   return entity;
@@ -576,7 +585,7 @@ void putPlayerState(net::WireWriter& out, const PlayerState& state) {
   out.put(state.player).put(state.sequence).put(state.epoch);
   out.put(std::string_view{state.mapId});
   out.put(state.x).put(state.y).put(state.z).put(state.yaw);
-  putMotion(out, state.motion, state.action);
+  putMotion(out, state.motion, state.action, state.teleports);
   out.put(state.partner.has_value());
   if (state.partner) {
     out.put(state.partner->x).put(state.partner->y).put(state.partner->z);
@@ -595,7 +604,7 @@ bool getPlayerState(net::WireReader& in, PlayerState& state) {
   state.y = in.get<std::int32_t>();
   state.z = in.get<std::int32_t>();
   state.yaw = in.get<std::uint16_t>();
-  bool motionKnown = getMotion(in, state.motion, state.action);
+  bool motionKnown = getMotion(in, state.motion, state.action, &state.teleports);
   if (in.get<bool>()) {
     HeldPartner partner{.x = in.get<std::int32_t>(),
                         .y = in.get<std::int32_t>(),

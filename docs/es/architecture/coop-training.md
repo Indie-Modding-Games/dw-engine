@@ -200,6 +200,10 @@ Dormir salta la noche, y la noche es del mundo. Las reglas:
   se acostó (`GameSession::wakeEarly`, `Partner::loseRest`): si despierta al momento no conserva nada, a media noche la
   mitad y en la mañana del mundo (o a menos de cinco minutos de ella) todo. Las horas de vida y de evolución de la noche
   quedan pagadas, porque el compañero no vuelve a vivir esas horas. A solas, y en el anfitrión, dormir cura como antes.
+- **Volver a la cama esa noche (#454).** Hasta la mañana del mundo, un invitado que despertó antes puede acostarse otra
+  vez aunque su compañero no tenga sueño (`GameSession::canSleep`): el compañero recupera la parte del descanso perdido
+  que corresponde a lo que queda de noche (`Partner::regainRest`) y su reloj salta a la misma mañana. Los días y las
+  horas de vida y de evolución no se cuentan dos veces.
 - **Quien duerme queda fuera de los combates (#448).** Mientras corre el sueño de un jugador (de ir a la cama a que la
   pantalla vuelve) su compañero no se ofrece como aliado, está ocupado para intercambios, y un combate que otro jugador
   empieza en su mapa no se muestra en su pantalla: su sueño sigue. Al despertar juega como siempre.

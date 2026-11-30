@@ -67,15 +67,17 @@ core::Result<game::coop::EntityState> toCoopEntityState(std::uint16_t networkId,
   if (yaw < 0.0)
     yaw += Tau;
   const auto yawUnits = static_cast<std::uint32_t>(std::lround(yaw * 65536.0 / Tau));
-  return game::coop::EntityState{.networkId = networkId,
-                                 .owner = owner,
-                                 .role = role,
-                                 .x = quantizeCoordinate(state.position.x),
-                                 .y = quantizeCoordinate(state.position.y),
-                                 .z = quantizeCoordinate(state.position.z),
-                                 .yaw = static_cast<std::uint16_t>(yawUnits & 0xFFFFU),
-                                 .motion = motionOf(state.motion),
-                                 .action = std::nullopt};
+  return game::coop::EntityState{
+      .networkId = networkId,
+      .owner = owner,
+      .role = role,
+      .x = quantizeCoordinate(state.position.x),
+      .y = quantizeCoordinate(state.position.y),
+      .z = quantizeCoordinate(state.position.z),
+      .yaw = static_cast<std::uint16_t>(yawUnits & 0xFFFFU),
+      .motion = motionOf(state.motion),
+      .action = std::nullopt,
+      .teleports = static_cast<std::uint8_t>(state.placements % game::coop::TeleportWrap)};
 }
 
 core::Result<game::coop::Snapshot> makeCoopSnapshot(const game::field::Field& field,

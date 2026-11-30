@@ -21,6 +21,8 @@ struct PlayerPose {
   std::int32_t z = 0;
   std::uint16_t yaw = 0;
   Motion motion = Motion::Idle;
+  // The sender's teleport count (EntityState::teleports): a change is a jump, however slow.
+  std::uint8_t teleports = 0;
 
   friend bool operator==(const PlayerPose&, const PlayerPose&) = default;
 };
@@ -152,7 +154,8 @@ private:
 
 // A remote player's transform as a viewer draws it: played back a little behind the newest state
 // so motion is smooth through jitter. A late state still ahead fills its place; past the newest it
-// holds and catches up after a loss; a step faster than the sender could move is drawn as a jump.
+// holds and catches up after a loss; a step faster than the sender could move, or one with a new
+// teleport count, is drawn as a jump.
 // It only draws: the authority never reads it.
 struct TrackedPose {
   float x = 0.0F;
@@ -161,6 +164,7 @@ struct TrackedPose {
   // Radians.
   float yaw = 0.0F;
   Motion motion = Motion::Idle;
+  std::uint8_t teleports = 0;
 };
 
 struct PoseTrackRules {

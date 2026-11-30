@@ -376,8 +376,9 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
 
 ## Huecos restantes
 
-- **Guardia** sigue al aliado más cercano cuando lo hay y si no se queda quieta; nunca se interpone entre un aliado y un
-  enemigo (el diseño deja abiertas las tolerancias, §2.9 "Pendiente").
+- **Guardia** se pone delante del aliado más cercano: se coloca a distancia de contacto de ese aliado, del lado del
+  enemigo que lo apunta (o de su enemigo más cercano), y mira a ese enemigo; sin aliado se queda quieta (#433). El diseño
+  sigue dejando abiertas las tolerancias (§2.9 "Pendiente").
 - **El objetivo de la placa** sigue al enemigo de la última orden ejecutada: ejecutar una orden apunta al partner hacia
   su enemigo, así que tras repartir órdenes la siguiente orden de la tira apunta a ese enemigo, no al último que eligió
   Cambiar.

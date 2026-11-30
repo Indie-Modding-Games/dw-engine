@@ -1282,10 +1282,46 @@ core::Result<void> GameSession::sleep(const game::partner::SleepContext& context
   return {};
 }
 
+bool GameSession::canSleep() const {
+  return state_->partner.canSleep() || resumesNight();
+}
+
+bool GameSession::resumesNight() const {
+  return clockShare_ == ClockShare::Guest && brokenNight_ && state_->partner.alive() &&
+         state_->clock.elapsedFrames() < brokenNight_->morning;
+}
+
+void GameSession::resumeNight() {
+  const GuestNight night = *std::exchange(brokenNight_, std::nullopt);
+  const std::int64_t now = state_->clock.elapsedFrames();
+  const std::int64_t length = night.morning - night.start;
+  const std::int64_t ahead = std::clamp<std::int64_t>(night.morning - now, 0, length);
+  const auto share = [&](std::int32_t rest) {
+    return length > 0 ? static_cast<std::int32_t>(rest * ahead / length) : 0;
+  };
+  const GuestNight given{.start = now,
+                         .morning = night.morning,
+                         .hp = share(night.hp),
+                         .mp = share(night.mp),
+                         .tiredness = share(night.tiredness)};
+  core::logInfo("[coop] back to bed {} frames before the partner's morning: it gets that part of "
+                "its rest back",
+                ahead);
+  state_->partner.regainRest(given.hp, given.mp, given.tiredness);
+  state_->clock.restore(night.morning, 0.0);
+  guestNight_ = given;
+  afterCommand();
+}
+
 core::Result<void> GameSession::fallAsleep(const game::partner::SleepContext& context) {
   if (!state_->partner.canSleep()) {
+    if (resumesNight()) {
+      resumeNight();
+      return {};
+    }
     return core::fail(std::string{messages::NotSleepy});
   }
+  brokenNight_.reset();
   const game::partner::PartnerStats stats = state_->partner.state().stats;
   const std::int32_t tiredness = state_->partner.state().mood.tiredness;
   const std::int64_t start = state_->clock.elapsedFrames();
@@ -1322,7 +1358,13 @@ void GameSession::wakeEarly() {
   core::logInfo("[coop] woke early after {} of {} frames of the night: the partner keeps that part "
                 "of its rest",
                 slept, length);
-  state_->partner.loseRest(unslept(night->hp), unslept(night->mp), unslept(night->tiredness));
+  const GuestNight lost{.start = world,
+                        .morning = night->morning,
+                        .hp = unslept(night->hp),
+                        .mp = unslept(night->mp),
+                        .tiredness = unslept(night->tiredness)};
+  state_->partner.loseRest(lost.hp, lost.mp, lost.tiredness);
+  brokenNight_ = lost;
   afterCommand();
 }
 

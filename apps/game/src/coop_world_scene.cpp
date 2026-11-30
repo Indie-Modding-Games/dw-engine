@@ -44,8 +44,10 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
       if (found == nullptr) {
         return std::nullopt;
       }
-      return game::field::CharacterState{
-          .position = found->position, .yaw = found->yaw, .motion = sceneMotionOf(found->motion)};
+      return game::field::CharacterState{.position = found->position,
+                                         .yaw = found->yaw,
+                                         .motion = sceneMotionOf(found->motion),
+                                         .placements = found->teleports};
     };
     const auto clipOf = [&](coop::PlayerId owner,
                             coop::EntityRole role) -> std::optional<game::field::PlayedClip> {

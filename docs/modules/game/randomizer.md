@@ -22,7 +22,9 @@ offer it.
 | Drops | Each species drops one random item instead of its table's | `BattleAdapter::randomizeDrops` |
 
 The presets are **Off** (everything off) and **Chaos** (every option on and a 100% learning chance: every technique
-seen in battle is learned).
+seen in battle is learned). On a preset the screen's description line says what the run has now: Chaos lists
+everything it turned on, and with options set by hand it says only those marked Yes change. A preset chosen with the
+mouse also takes the focus, so that line shows at once (#431).
 
 ### Evolutions
 

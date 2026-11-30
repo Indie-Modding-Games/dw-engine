@@ -368,8 +368,9 @@ Nothing of the alternative is built in Folder until that model is chosen.
 
 ## Remaining gaps
 
-- **Guard** follows the nearest ally when there is one and otherwise holds; it never steps between an ally and a foe
-  (the design leaves the tolerances open, §2.9 "Pending").
+- **Guard** steps in front of the nearest ally: it stands at contact reach from that ally toward the foe aiming at it
+  (else that ally's nearest foe) and faces the foe; with no ally it holds (#433). The design still leaves the tolerances
+  open (§2.9 "Pending").
 - **The plate's target** follows the last executed order's foe: running an order points the partner at its foe, so after
   a split order the next strip order aims at that foe, not at the last one Change picked.
 - **Give-up:** positioning gives an order up after `give_up_frames` without reaching range; a preparation that ends out

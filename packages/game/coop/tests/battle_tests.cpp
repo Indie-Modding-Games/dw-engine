@@ -426,6 +426,41 @@ TEST_CASE("an ask held by a dying partner waits and is refused for that reason")
   CHECK(held.waitRefusal == BattleRefusal::Busy);
 }
 
+TEST_CASE("host and guest touching the same wild enemy on the host's map start one battle (#435)") {
+  const BattleAsk ask{.ask = 4, .mapId = "forest", .enemyNpcs = {2}, .fighter = fighter()};
+  const HostMoment free{.map = "forest", .guestHere = true};
+  {
+    // The host touched it first: the guest's ask waits on the battle starting, then is refused
+    // and the guest helps in the host's.
+    BattleReferee referee;
+    referee.guestJoined(GuestPlayerId);
+    const HostMoment starting{.map = "forest", .guestHere = true, .battling = true};
+    CHECK(referee.judge(ask, starting).waits);
+    REQUIRE(referee.wait(GuestPlayerId, ask, 10));
+    static_cast<void>(referee.begin(HostPlayerId, 0, "forest", {2}, {"agumon", "kunemon"}, false));
+    REQUIRE(referee.waiting().size() == 1);
+    CHECK(referee.judge(referee.waiting().front().ask, free).refusal == BattleRefusal::Busy);
+    CHECK(referee.running()->starter == HostPlayerId);
+    CHECK(referee.roleOf(GuestPlayerId) == BattleRole::Helper);
+  }
+  {
+    // The guest's ask came first: that is the battle, and nothing else starts against the enemy.
+    BattleReferee referee;
+    referee.guestJoined(GuestPlayerId);
+    referee.guestJoined(2);
+    REQUIRE(referee.judge(ask, free).starts());
+    static_cast<void>(
+        referee.begin(GuestPlayerId, ask.ask, "forest", {2}, {"agumon", "kunemon"}, false));
+    CHECK(referee.judge(ask, free).refusal == BattleRefusal::Busy);
+    CHECK(referee
+              .judge(BattleAsk{.ask = 9, .mapId = "forest", .enemyNpcs = {2}, .fighter = fighter()},
+                     free)
+              .refusal == BattleRefusal::Busy);
+    CHECK(referee.running()->starter == GuestPlayerId);
+    CHECK(referee.roleOf(HostPlayerId) == BattleRole::Helper);
+  }
+}
+
 TEST_CASE("a guest keeps its partner offered while its own ask waits on the host (#411)") {
   BattleMirror mirror;
   CHECK(mirror.partnerFree(true));

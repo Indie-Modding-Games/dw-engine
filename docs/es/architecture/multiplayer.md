@@ -549,8 +549,10 @@ emisor) es un teletransporte, como un salto dentro de un mapa, un script que pon
 corrección, y se dibuja como salto, nunca como deslizamiento; un cambio de mapa empieza la pista de nuevo. Un emisor
 cuyo reloj se pausó se retoma sin una recuperación lenta. El anfitrión dibuja así a los invitados, y los invitados
 dibujan a todos desde las instantáneas del anfitrión, con la hora del reloj del anfitrión. Dibujar es solo
-presentación: nunca cambia lo que guarda la autoridad. Un teletransporte escondido dentro de una pérdida larga no se
-distingue de una carrera, así que se dibuja como la recuperación de 100 ms. Auditoría:
+presentación: nunca cambia lo que guarda la autoridad. Cada estado de entidad y de jugador lleva además el contador de
+teletransportes del emisor (sube con cada `scene::place`, da la vuelta en 32 y va en los bits libres del byte de
+movimiento; protocolo 21): un estado cuyo contador cambió es un salto sea cual sea la distancia, así que un
+teletransporte dentro de una pérdida larga también aparece de golpe (#439). Auditoría:
 [#358](audits/358-audit.md).
 
 **La forma del compañero (#412).** Cada compañero vive y evoluciona solo en la partida de su dueño, así que su forma
