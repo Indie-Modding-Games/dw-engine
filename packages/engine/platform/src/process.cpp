@@ -9,6 +9,7 @@
 #include <format>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -48,7 +49,8 @@ constexpr std::string_view ExecutableExtension;
 // How a started program's standard error goes: to this program's, or into its own output.
 enum class ErrorOutput : std::uint8_t { Inherited, Merged };
 
-// What a read of a program's output gave: bytes, and whether the output has ended (nothing more will come).
+// What a read of a program's output gave: bytes, and whether the output has ended (nothing more
+// will come).
 struct OutputChunk {
   std::size_t size = 0;
   bool ended = false;
@@ -56,15 +58,16 @@ struct OutputChunk {
 
 } // namespace
 
-// A started program. SDL runs the programs of the desktop systems; Android has no SDL process support ("That
-// operation is not supported"), so there the program is started with posix_spawn and read through a pipe.
+// A started program. SDL runs the programs of the desktop systems; Android has no SDL process
+// support ("That operation is not supported"), so there the program is started with posix_spawn and
+// read through a pipe.
 #ifdef __ANDROID__
 
 struct ChildProcessHandle {
   pid_t pid = -1;
   int output = -1;
-  bool reaped = false;
-  int status = 0;
+  // Set once the program is reaped.
+  std::optional<int> exitCode;
 };
 
 namespace {
@@ -77,28 +80,27 @@ int exitCodeOf(int status) {
 }
 
 bool waitProcess(ChildProcessHandle& process, bool block, int* code) {
-  if (!process.reaped) {
+  if (!process.exitCode) {
     int status = 0;
     pid_t done = 0;
     do {
       done = waitpid(process.pid, &status, block ? 0 : WNOHANG);
     } while (done < 0 && errno == EINTR);
     if (done == process.pid) {
-      process.reaped = true;
-      process.status = status;
+      process.exitCode = exitCodeOf(status);
     } else if (done < 0) {
-      process.reaped = true;
-      process.status = 0;
+      // The program is gone but its status cannot be read: never taken for a success.
+      process.exitCode = -1;
     }
   }
-  if (process.reaped && code != nullptr) {
-    *code = exitCodeOf(process.status);
+  if (process.exitCode && code != nullptr) {
+    *code = *process.exitCode;
   }
-  return process.reaped;
+  return process.exitCode.has_value();
 }
 
 void killProcess(ChildProcessHandle& process) {
-  if (!process.reaped) {
+  if (!process.exitCode) {
     ::kill(process.pid, SIGKILL);
   }
 }
@@ -285,8 +287,7 @@ core::Result<ProcessResult> readAll(ChildProcessHandle& process) {
   const std::unique_ptr<void, decltype(&SDL_free)> output{
       SDL_ReadProcess(process.process, &size, &exitCode), &SDL_free};
   if (!output) {
-    std::string error =
-        core::formatMessage(messages::CannotReadProcess, "the program", SDL_GetError());
+    std::string error = SDL_GetError();
     // The program may still be running: end it and wait for it, so it never outlives the call.
     killProcess(process);
     waitProcess(process, true, nullptr);
@@ -318,7 +319,12 @@ core::Result<ProcessResult> runProcess(std::span<const std::string> arguments) {
   if (!process) {
     return std::unexpected{process.error()};
   }
-  return readAll(**process);
+  auto result = readAll(**process);
+  if (!result) {
+    return core::fail(core::formatMessage(messages::CannotReadProcess, arguments.front(),
+                                          result.error().message));
+  }
+  return result;
 }
 
 core::Result<ChildProcess> ChildProcess::start(std::span<const std::string> arguments) {
@@ -401,7 +407,8 @@ std::string executableFileName(std::string_view program) {
 }
 
 core::Result<void> copyToFile(std::string_view source, const std::filesystem::path& target) {
-  // SDL opens a file, and on Android also a content:// address (what the system's file picker gives).
+  // SDL opens a file, and on Android also a content:// address (what the system's file picker
+  // gives).
   SDL_IOStream* in = SDL_IOFromFile(std::string{source}.c_str(), "rb");
   if (in == nullptr) {
     return core::fail(std::format("cannot open {}: {}", source, SDL_GetError()));
@@ -457,10 +464,11 @@ core::Result<std::filesystem::path> executableFolder() {
   }
 #endif
 #ifdef __ANDROID__
-  // An app has no executable of its own: the folder of its native libraries is where the program's files are (dwx
-  // goes there as libdwx.so, the one place Android lets an app run a program from).
+  // An app has no executable of its own: the folder of its native libraries is where the program's
+  // files are (dwx goes there as libdwx.so, the one place Android lets an app run a program from).
   Dl_info library{};
-  if (dladdr(reinterpret_cast<void*>(&executableFolder), &library) != 0 && library.dli_fname != nullptr) {
+  if (dladdr(reinterpret_cast<void*>(&executableFolder), &library) != 0 &&
+      library.dli_fname != nullptr) {
     return std::filesystem::path{library.dli_fname}.parent_path();
   }
 #endif
