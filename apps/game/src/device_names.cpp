@@ -55,7 +55,7 @@ std::optional<platform::GamepadAxis> gamepadAxisNamed(std::string_view name) {
 }
 
 std::optional<platform::GamepadFamily> gamepadFamilyNamed(std::string_view name) {
-  const auto* found =
+  const auto found =
       std::ranges::find(input::gamepad::FamilyTable, name, &input::gamepad::FamilyInfo::id);
   if (found == input::gamepad::FamilyTable.end()) {
     return std::nullopt;
