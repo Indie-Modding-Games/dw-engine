@@ -949,10 +949,11 @@ jobs:
               "$apksigner" sign --ks "$keystore" --ks-key-alias dwe --ks-pass env:DWE_ANDROID_KEYSTORE_PASSWORD \
                 --key-pass env:DWE_ANDROID_KEYSTORE_PASSWORD "$apk"
             fi
-            "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certificates.txt"
+            "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certificates.txt" 2>&1 || true
             grep -qx "Signer #1 certificate SHA-256 digest: $certificate" "$RUNNER_TEMP/apk-certificates.txt" \
               && ! grep -q '^Signer #2' "$RUNNER_TEMP/apk-certificates.txt" || {
-              echo "$apk is not signed with the release key alone" >&2
+              echo "$apk is not signed with the release key alone (release key SHA-256 $certificate):" >&2
+              grep -E '^(Signer|WARNING|ERROR)' "$RUNNER_TEMP/apk-certificates.txt" >&2
               exit 1
             }
             echo "$(basename "$apk"): signed with the release key"
