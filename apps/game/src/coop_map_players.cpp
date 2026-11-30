@@ -56,7 +56,8 @@ void CoopMapPlayers::receive(std::string_view mapId, std::span<const coop::Playe
                                 .y = partner.y,
                                 .z = partner.z,
                                 .yaw = partner.yaw,
-                                .motion = partner.motion},
+                                .motion = partner.motion,
+                                .teleports = state.teleports},
                                now);
       shown.partnerAction = partner.action;
     }
@@ -91,7 +92,8 @@ std::optional<PresentedCoopWorld> CoopMapPlayers::present(net::Millis now) const
                                 .position = {partner->x, partner->y, partner->z},
                                 .yaw = partner->yaw,
                                 .motion = partner->motion,
-                                .action = shown.partnerAction});
+                                .action = shown.partnerAction,
+                                .teleports = partner->teleports});
     }
   }
   return world;

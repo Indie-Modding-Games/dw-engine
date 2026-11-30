@@ -82,3 +82,29 @@ TEST_CASE("a player that leaves the relay, goes into a scene of its own or anoth
   CHECK(players.present(now + Millis{150})->mapId == "TOWN");
   CHECK(players.present(now + Millis{150})->entities.empty());
 }
+
+TEST_CASE("a player put far away after a long loss jumps there with its partner (#439)") {
+  CoopMapPlayers players;
+  Millis now{1000};
+  for (std::uint32_t sequence = 3; sequence <= 60; sequence += 3) {
+    players.receive("CAVE", std::vector{stateOf(2, sequence, 0)}, now);
+    now += Millis{50};
+  }
+  now += Millis{3000};
+  coop::PlayerState moved = stateOf(2, 240, 1500);
+  moved.motion = coop::Motion::Idle;
+  moved.teleports = 1;
+  players.receive("CAVE", std::vector{moved}, now);
+  for (Millis at = now; at <= now + Millis{200}; at += Millis{20}) {
+    const auto world = players.present(at);
+    REQUIRE(world);
+    const PresentedCoopEntity* player = find(*world, 2, coop::EntityRole::Player);
+    const PresentedCoopEntity* partner = find(*world, 2, coop::EntityRole::Partner);
+    REQUIRE(player != nullptr);
+    REQUIRE(partner != nullptr);
+    CHECK(partner->position.x - player->position.x == doctest::Approx(50.0F));
+  }
+  const auto after = players.present(now + Millis{200});
+  REQUIRE(after);
+  CHECK(find(*after, 2, coop::EntityRole::Player)->position.x == doctest::Approx(1500.0F));
+}
