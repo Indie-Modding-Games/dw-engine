@@ -2,11 +2,11 @@ name: Release
 
 # Every push to main (a merged pull request) publishes a prerelease, the launcher's «Pruebas»
 # channel: the game packages for the launcher (no game data) for Linux, Windows and macOS, the
-# launcher's installers (AppImage and .deb, the Windows NSIS installer, the macOS .dmg), their
-# signatures, game-manifest.json and latest.json. A merge that only touches documentation, tests or
-# the CI's own files publishes nothing. Actions > Release > Run workflow does the same for main's
-# tip by hand. The pr-caches job also keeps the compiler caches ci.yml's pull request checks start
-# from.
+# launcher's installers (AppImage and .deb, the Windows NSIS installer, the macOS .dmg), the
+# Android APKs (one per ABI, android.yml), their signatures, game-manifest.json and latest.json. A
+# merge that only touches documentation, tests or the CI's own files publishes nothing. Actions >
+# Release > Run workflow does the same for main's tip by hand. The pr-caches job also keeps the
+# compiler caches ci.yml's pull request checks start from.
 #
 # Two ways to the same files, and the run's summary says which one was taken:
 #   - promotion, the usual one (2-4 min): the pull request's CI already built every game package
@@ -16,9 +16,9 @@ name: Release
 #   - full build, the fallback (~10-12 min): when there are no such packages (a fork's pull
 #     request, one merged before its packages were built, packages expired, a run by hand with
 #     "full build"), the game job builds them here as the package jobs do.
-# The launcher is built only when what it is built from changed since the previous release
-# (scripts/ci/launcher_reuse.sh); otherwise that release's launcher files, the same version and
-# already signed, are published again.
+# The launcher, and apart from it the APKs, are built only when what they are built from changed
+# since the previous release (scripts/ci/launcher_reuse.sh); otherwise that release's files, the
+# same version and already signed, are published again.
 #
 # The version needs no one (scripts/ci/release.py version): <CMakeLists.txt's version>-beta.<N>, N
 # the commits on main, and the tag is v<version>. A newer merge cancels the run of an older one:
@@ -34,7 +34,8 @@ name: Release
 # stop the others, and the publish job then says in the run's summary which computers are missing
 # and publishes nothing; "Re-run failed jobs" builds only what failed and publishes. The release is
 # uploaded as a draft and published once every file and both manifests are there and checked, so a
-# launcher never sees a half-uploaded release. Only the publish job holds the signing key.
+# launcher never sees a half-uploaded release. Only the publish job holds the signing key and the
+# Android keystore.
 #
 # docs/modules/apps/launcher.md explains the secrets:
 #   secrets.DWE_SIGNING_KEY            the private key of `tauri signer generate` (its text)
@@ -48,6 +49,9 @@ name: Release
 #                                      the launcher can read it out of the program
 #   vars.DWE_LAUNCHER_LINKS            optional: the main screen's links, a JSON object of https URLs
 #                                      by kind ({"repo", "community", "web"}); unset, none are shown
+# docs/architecture/android.md explains the Android ones:
+#   secrets.DWE_ANDROID_KEYSTORE           the release keystore (.jks), in base64; its key is "dwe"
+#   secrets.DWE_ANDROID_KEYSTORE_PASSWORD  its password, the key's too
 # Changing one of the launcher's values (the public key, the gateway, the beta key or the links)
 # rebuilds the launcher on the next merge: plan compares them with the previous launcher.
 on:
@@ -94,6 +98,7 @@ jobs:
       packages-run: ${{ steps.packages.outputs.run }}
       # build or reuse
       launcher: ${{ steps.launcher.outputs.launcher }}
+      android: ${{ steps.launcher.outputs.android }}
     env:
       GH_TOKEN: ${{ github.token }}
       # Built into the launcher; plan only checks it and compares it with the previous launcher.
@@ -106,9 +111,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Check the signing key, the gateway and the beta key
+      # Only whether the keystore is there: it never reaches this job.
+      - name: Check the signing key, the gateway, the beta key and the Android keystore
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
+          HAS_ANDROID_KEYSTORE: ${{ secrets.DWE_ANDROID_KEYSTORE != '' && secrets.DWE_ANDROID_KEYSTORE_PASSWORD != '' }}
         run: |
           [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$DWE_LAUNCHER_PUBKEY" ] || {
             echo "Set secrets.DWE_SIGNING_KEY and vars.DWE_SIGNING_PUBKEY first" >&2
@@ -122,6 +129,11 @@ jobs:
           [[ "$DWE_LAUNCHER_BETA_KEY" =~ ^[^[:space:]]{24,}$ ]] || {
             echo "Set secrets.DWE_BETA_KEY to the beta gateway's BETA_KEY first" \
               "(24 characters or more, no spaces)" >&2
+            exit 1
+          }
+          [ "$HAS_ANDROID_KEYSTORE" = true ] || {
+            echo "Set secrets.DWE_ANDROID_KEYSTORE (the .jks in base64) and secrets.DWE_ANDROID_KEYSTORE_PASSWORD" \
+              "first (docs/architecture/android.md)" >&2
             exit 1
           }
 
@@ -195,15 +207,19 @@ jobs:
             || run=""
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
-      - name: Build or reuse the launcher
+      - name: Build or reuse the launcher and the APKs
         id: launcher
         env:
           FULL: ${{ steps.mode.outputs.full }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
         run: |
-          if [ "$FULL" = true ]; then launcher=build
-          else launcher="$(scripts/ci/launcher_reuse.sh "$PREVIOUS")" || launcher=build; fi
+          if [ "$FULL" = true ]; then launcher=build android=build
+          else
+            launcher="$(scripts/ci/launcher_reuse.sh "$PREVIOUS")" || launcher=build
+            android="$(scripts/ci/launcher_reuse.sh --android "$PREVIOUS")" || android=build
+          fi
           echo "launcher=$launcher" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
 
       - name: Say which way this run goes
         env:
@@ -211,6 +227,7 @@ jobs:
           TREE: ${{ steps.mode.outputs.tree }}
           RUN: ${{ steps.packages.outputs.run }}
           LAUNCHER: ${{ steps.launcher.outputs.launcher }}
+          ANDROID: ${{ steps.launcher.outputs.android }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
         run: |
           {
@@ -225,6 +242,8 @@ jobs:
             fi
             if [ "$LAUNCHER" = reuse ]; then echo "- Launcher: reused from $PREVIOUS (unchanged)."
             else echo "- Launcher: built here."; fi
+            if [ "$ANDROID" = reuse ]; then echo "- Android APKs: reused from $PREVIOUS (unchanged)."
+            else echo "- Android APKs: built here."; fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The full build: one unsigned game package per computer, by the same steps as ci.yml's package
@@ -597,6 +616,16 @@ jobs:
             ~/.cargo/git/db
           key: launcher-${{ matrix.system }}-${{ hashFiles('apps/launcher/src-tauri/Cargo.lock', '.devcontainer/launcher.Dockerfile') }}
 
+  # The APKs, signed with the debug key: the publish job signs them with the release key. On ubuntu,
+  # beside the other jobs. Only when plan says they changed since the previous release, and every
+  # Monday.
+  android:
+    needs: plan
+    if: needs.plan.outputs.android == 'build'
+    uses: ./.github/workflows/android.yml
+    secrets:
+      DWE_BETA_KEY: ${{ secrets.DWE_BETA_KEY }}
+
   # Not part of the release: the objects of ci.yml's presets (ci for Linux, windows-cross for
   # Windows) built on main and saved, so a pull request's linux and windows checks compile only
   # what it changed. Nothing is tested here: the pull request was.
@@ -742,9 +771,9 @@ jobs:
         run: scripts/dev.sh test -j "$(nproc)"
 
   # Runs even when a computer failed, to say which in the summary; then it publishes nothing. The
-  # only job with the signing key.
+  # only job with the signing key and the Android keystore.
   publish:
-    needs: [plan, game, launcher]
+    needs: [plan, game, launcher, android]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.publish == 'true' }}
     runs-on: ubuntu-24.04
     env:
@@ -753,6 +782,7 @@ jobs:
       PREVIOUS: ${{ needs.plan.outputs.previous }}
       PACKAGES_RUN: ${{ needs.plan.outputs.packages-run }}
       LAUNCHER: ${{ needs.plan.outputs.launcher }}
+      ANDROID: ${{ needs.plan.outputs.android }}
       TREE: ${{ needs.plan.outputs.tree }}
       GH_TOKEN: ${{ github.token }}
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DWE_SIGNING_KEY }}
@@ -760,10 +790,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # What this run built: the full build's game packages, a launcher that changed. The
+      # What this run built: the full build's game packages, a launcher or APKs that changed. The
       # artifacts of earlier attempts of this run count too ("Re-run failed jobs").
       - uses: actions/download-artifact@v4
-        if: env.PACKAGES_RUN == '' || env.LAUNCHER == 'build'
+        if: env.PACKAGES_RUN == '' || env.LAUNCHER == 'build' || env.ANDROID == 'build'
         with:
           path: artifacts
 
@@ -786,11 +816,19 @@ jobs:
         if: env.LAUNCHER == 'reuse'
         run: |
           from="$RUNNER_TEMP/launcher"
-          gh release download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -p 'dwe-launcher*' -D "$from"
+          gh release download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -D "$from" -p 'dwe-launcher*.AppImage*' \
+            -p 'dwe-launcher*.deb*' -p 'dwe-launcher*-setup.exe*' -p 'dwe-launcher*.dmg*' -p 'dwe-launcher*.app.tar.gz*'
           mkdir -p artifacts/launcher-linux artifacts/launcher-windows artifacts/launcher-macos
           mv "$from"/*.AppImage* "$from"/*.deb* artifacts/launcher-linux/
           mv "$from"/*-setup.exe* artifacts/launcher-windows/
           mv "$from"/*.dmg* "$from"/*.app.tar.gz* artifacts/launcher-macos/
+
+      # The APKs did not change: the previous release's, signed when they were published.
+      - name: Fetch the previous release's APKs
+        if: env.ANDROID == 'reuse'
+        run: |
+          gh release download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -p 'dwe-launcher_*_android-*.apk*' \
+            -D artifacts/launcher-android
 
       - name: Check that every computer was built
         id: built
@@ -799,7 +837,7 @@ jobs:
           import os, sys
           from pathlib import Path
           wanted = [("game", p) for p in ("linux-x86_64", "windows-x86_64", "darwin-aarch64", "darwin-x86_64")]
-          wanted += [("launcher", s) for s in ("linux", "windows", "macos")]
+          wanted += [("launcher", s) for s in ("linux", "windows", "macos", "android")]
           rows, missing = [], []
           for kind, name in wanted:
               folder = Path("artifacts") / f"{kind}-{name}"
@@ -811,9 +849,10 @@ jobs:
           server, repo = os.environ["GITHUB_SERVER_URL"], os.environ["GITHUB_REPOSITORY"]
           game = (f"promoted from the pull request's CI run [{run}]({server}/{repo}/actions/runs/{run})" if run
                   else "built in this run")
-          launcher = (f"reused from {os.environ['PREVIOUS']}" if os.environ["LAUNCHER"] == "reuse"
-                      else "built in this run")
-          summary = ["## Release " + os.environ["TAG"], "", f"Game packages {game}; launcher {launcher}.", "",
+          launcher, android = (f"reused from {os.environ['PREVIOUS']}" if os.environ[kind] == "reuse"
+                               else "built in this run" for kind in ("LAUNCHER", "ANDROID"))
+          summary = ["## Release " + os.environ["TAG"], "",
+                     f"Game packages {game}; launcher {launcher}; Android APKs {android}.", "",
                      "| What | Computer | Files |", "|---|---|---|", *rows, ""]
           if missing:
               summary += [f"**Not published**: {', '.join(missing)} did not build. The other files are kept as "
@@ -863,6 +902,57 @@ jobs:
           python3 scripts/package/release_manifest.py verify --pubkey "$probe/key.pub" "$probe/probe"
           rm -rf "$probe"
 
+      # keytool and apksigner (the runner's Android SDK).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Android updates an installed app only from an APK signed with the same key, and every CI run's
+      # debug key is a new one: the APKs built in this run are signed again with the release key, and
+      # every APK of the release, reused ones too, must carry its certificate and dwx.
+      - name: Sign the APKs
+        env:
+          DWE_ANDROID_KEYSTORE: ${{ secrets.DWE_ANDROID_KEYSTORE }}
+          DWE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DWE_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$DWE_ANDROID_KEYSTORE" ] && [ -n "$DWE_ANDROID_KEYSTORE_PASSWORD" ] || {
+            echo "Set secrets.DWE_ANDROID_KEYSTORE and secrets.DWE_ANDROID_KEYSTORE_PASSWORD first" \
+              "(docs/architecture/android.md)" >&2
+            exit 1
+          }
+          keystore="$RUNNER_TEMP/android.jks"
+          trap 'rm -f "$keystore" "$RUNNER_TEMP/android.cer"' EXIT
+          printf '%s' "$DWE_ANDROID_KEYSTORE" | base64 -d > "$keystore" 2>/dev/null || {
+            echo "secrets.DWE_ANDROID_KEYSTORE is not a keystore in base64" >&2
+            exit 1
+          }
+          keytool -exportcert -keystore "$keystore" -storepass:env DWE_ANDROID_KEYSTORE_PASSWORD -alias dwe \
+            -file "$RUNNER_TEMP/android.cer" >/dev/null 2>&1 || {
+            echo "The Android keystore has no key dwe, or its password is not secrets.DWE_ANDROID_KEYSTORE_PASSWORD" >&2
+            exit 1
+          }
+          certificate="$(sha256sum < "$RUNNER_TEMP/android.cer" | cut -d' ' -f1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -1)"
+          [ -x "$apksigner" ] || { echo "No apksigner in $ANDROID_HOME/build-tools" >&2; exit 1; }
+          for abi in arm64:arm64-v8a x86_64:x86_64; do
+            apks=(artifacts/launcher-android/dwe-launcher_*_android-"${abi%%:*}".apk)
+            apk="${apks[0]}"
+            [ "${#apks[@]}" -eq 1 ] && [ -f "$apk" ] || { echo "Expected one ${abi%%:*} APK: ${apks[*]}" >&2; exit 1; }
+            unzip -Z1 "$apk" | grep -qx "lib/${abi#*:}/libdwx.so" || { echo "$apk has no dwx" >&2; exit 1; }
+            if [ ! -f "$apk.sig" ]; then
+              "$apksigner" sign --ks "$keystore" --ks-key-alias dwe --ks-pass env:DWE_ANDROID_KEYSTORE_PASSWORD \
+                --key-pass env:DWE_ANDROID_KEYSTORE_PASSWORD "$apk"
+            fi
+            "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certificates.txt"
+            grep -qx "Signer #1 certificate SHA-256 digest: $certificate" "$RUNNER_TEMP/apk-certificates.txt" \
+              && ! grep -q '^Signer #2' "$RUNNER_TEMP/apk-certificates.txt" || {
+              echo "$apk is not signed with the release key alone" >&2
+              exit 1
+            }
+            echo "$(basename "$apk"): signed with the release key"
+          done
+
       # One game-manifest.json of one version names every package; it names main's commit, which
       # only exists now (the packages name their tree). Every launcher file built in this run is
       # signed here; reused ones keep the signatures they were published with.
@@ -882,7 +972,7 @@ jobs:
           scripts/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
             --commit "$GITHUB_SHA" --out dist
           cp artifacts/launcher-*/* dist/
-          for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.dmg dist/*.app.tar.gz; do
+          for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.dmg dist/*.app.tar.gz dist/*.apk; do
             [ -f "$file" ] || continue
             [ -f "$file.sig" ] && continue
             scripts/launcher.sh sign "$file"

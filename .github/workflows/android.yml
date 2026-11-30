@@ -1,25 +1,14 @@
 name: Android
 
 # The Android launcher (docs/architecture/android.md): dwx cross-compiled with the NDK, the launcher
-# built with Tauri around it, one debug-signed APK.
+# built with Tauri around it, one APK per ABI signed with the debug key. release.yml calls this
+# workflow for its releases, and its publish job signs the APKs again with the release key; by hand
+# (Actions > Android > Run workflow) it only builds them.
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/launcher/**
-      - apps/dwx/**
-      - android/**
-      - packages/engine/**
-      - packages/formats/**
-      - packages/game/field/**
-      - packages/vendor/**
-      - tooling/android/**
-      - tooling/cmake/**
-      - tooling/triplets/**
-      - scripts/android/**
-      - CMakeLists.txt
-      - CMakePresets.json
-      - .github/workflows/android.yml
+  workflow_call:
+    secrets:
+      DWE_BETA_KEY:
+        required: false
   workflow_dispatch:
 
 permissions:
@@ -28,10 +17,6 @@ permissions:
   packages: read
   # Deleting the older copies of this workflow's caches (one is kept per ABI).
   actions: write
-
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   NDK_VERSION: 30.0.16248370
@@ -166,6 +151,12 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      # Built into the launcher, as in release.yml's launcher job; the log never shows the beta key.
+      DWE_LAUNCHER_GATEWAY: ${{ vars.DWE_BETA_GATEWAY }}
+      DWE_LAUNCHER_PUBKEY: ${{ vars.DWE_SIGNING_PUBKEY }}
+      DWE_LAUNCHER_LINKS: ${{ vars.DWE_LAUNCHER_LINKS }}
+      DWE_LAUNCHER_BETA_KEY: ${{ secrets.DWE_BETA_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -240,22 +231,50 @@ jobs:
           done
 
       # A debug APK, signed with the debug key, without the Rust debug info that made it 140 MB; one
-      # APK per ABI.
+      # APK per ABI. The public key checks the team's packs before they are installed.
       - name: Build the APK
         working-directory: apps/launcher
         env:
           CARGO_PROFILE_DEV_DEBUG: "0"
           CARGO_PROFILE_DEV_STRIP: symbols
-        run: tauri android build --ci --debug --apk --split-per-abi --target aarch64 x86_64
+        run: |
+          config=()
+          [ -z "$DWE_LAUNCHER_PUBKEY" ] \
+            || config=(--config "{\"plugins\":{\"updater\":{\"pubkey\":\"$DWE_LAUNCHER_PUBKEY\"}}}")
+          tauri android build --ci --debug --apk --split-per-abi "${config[@]}" --target aarch64 x86_64
 
+      # Named as the release names them, by the launcher's version.
       - name: Gather the APK
         run: |
+          version="$(python3 -c 'import json; print(json.load(open("apps/launcher/src-tauri/tauri.conf.json"))["version"])')"
           mkdir -p "$RUNNER_TEMP/apk"
-          find apps/launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} "$RUNNER_TEMP/apk/" \;
+          for abi in arm64 x86_64; do
+            mapfile -t found < <(find apps/launcher/src-tauri/gen/android/app/build/outputs/apk -name "app-$abi-debug.apk")
+            [ "${#found[@]}" -eq 1 ] || { echo "Expected one $abi APK, found: ${found[*]}" >&2; exit 1; }
+            cp "${found[0]}" "$RUNNER_TEMP/apk/dwe-launcher_${version}_android-$abi.apk"
+          done
           ls -l "$RUNNER_TEMP/apk"
+
+      # As release.yml checks the computers' launchers, when the repository has the values.
+      - name: Check the gateway, the public key and the beta key in the launcher
+        if: env.DWE_LAUNCHER_GATEWAY != ''
+        run: |
+          public_key="$(printf '%s' "$DWE_LAUNCHER_PUBKEY" | tr -d '[:space:]')"
+          for apk in "$RUNNER_TEMP"/apk/*.apk; do
+            library="$RUNNER_TEMP/libdwe_launcher.so"
+            unzip -p "$apk" 'lib/*/libdwe_launcher.so' > "$library"
+            [ -s "$library" ] || { echo "$apk has no launcher library" >&2; exit 1; }
+            grep -q -a -F "$DWE_LAUNCHER_GATEWAY" "$library" || { echo "$apk does not have the gateway" >&2; exit 1; }
+            grep -q -a -F "$public_key" "$library" || { echo "$apk does not have the public key" >&2; exit 1; }
+            grep -q -a -F -e "$DWE_LAUNCHER_BETA_KEY" "$library" || { echo "$apk does not have the beta key" >&2; exit 1; }
+          done
+          echo "The launcher has the gateway $DWE_LAUNCHER_GATEWAY, the public key and the beta key"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dwe-android-launcher
+          name: launcher-android
           path: ${{ runner.temp }}/apk
+          if-no-files-found: error
+          # "Re-run failed jobs" after a failed dwx builds the APK again in the same run.
+          overwrite: true
           retention-days: 14

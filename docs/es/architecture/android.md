@@ -198,8 +198,9 @@ no aplica. Cada texto nuevo está en los nueve idiomas.
 
 ## Compilación
 
-`.github/workflows/android.yml` genera el APK en los runners de GitHub; los contenedores del proyecto no tienen el SDK
-de Android. Se ejecuta con cada push a `main` que toque el launcher, `dwx` o sus bibliotecas, y a mano (`workflow_dispatch`):
+`.github/workflows/android.yml` genera los APK en los runners de GitHub; los contenedores del proyecto no tienen el SDK
+de Android. No tiene disparador propio en `main`: `release.yml` lo llama (`workflow_call`) en cada release cuyos APK
+cambiaron, así que un merge los compila una sola vez, y *Actions → Android → Run workflow* los compila a mano.
 
 Allí solo se compilan el launcher y `dwx`. `scripts/android.sh` compila la app entera en la máquina de quien desarrolla
 (la biblioteca del motor, los paquetes cocinados y el `dwx` del teléfono, preparados por `scripts/stage_android_game.sh`),
@@ -210,8 +211,48 @@ así que el APK de la CI no lleva juego.
    `tooling/android/vcpkg.json`): `core`, `assets`, `scene`, `field` (las reglas de mapa que lee la comprobación de alcance), `formats`, libyaml, EnTT, glm, lodepng, cgltf, zstd, Opus, libopusenc,
    KTX, AV1 y Lua.
 2. **apk**: JDK 17, el SDK de Android, los targets de Rust para Android y la CLI de Tauri compilan el launcher
-   (`tauri android build --debug`) con `libdwx.so` en `jniLibs`, firmado con la clave de depuración y sin la información de depuración de Rust. Un APK por ABI
-   (`arm64-v8a`, `x86_64`) forma el artefacto `dwe-android-launcher`.
+   (`tauri android build --debug`) con `libdwx.so` en `jniLibs`, firmado con la clave de depuración y sin la información de depuración de Rust.
+   Como los launchers de los ordenadores, lleva la pasarela de la beta, la clave de la beta, los enlaces y la clave pública que
+   comprueba los paquetes del equipo (las variables del repositorio y `DWE_BETA_KEY`), y un paso comprueba que estén en
+   `libdwe_launcher.so`. Un APK por ABI forma el artefacto `launcher-android`:
+   `dwe-launcher_<versión del launcher>_android-arm64.apk` y `dwe-launcher_<versión del launcher>_android-x86_64.apk`.
+
+### En las releases
+
+Cada release (`release.yml`, docs/es/modules/apps/launcher.md) lleva los dos APK, cada uno con su `.sig` como los demás
+archivos del launcher, y promoverla a la release estable los conserva. Plan decide con
+`scripts/ci/launcher_reuse.sh --android` si se compilan de nuevo: solo cuando cambió algo de lo que se compilan desde la
+release anterior (el launcher, `dwx` y las bibliotecas de `DWE_DWX_ONLY`, `apps/game/android`, `packages/vendor`, los
+archivos de la toolchain, la imagen de desarrollo, `android.yml` o `release.yml`), o cuando esa release no los tiene o no
+llevan los valores de esta ejecución. Si no, se publican otra vez sus APK tal cual. El trabajo `android` corre en ubuntu
+junto a los demás, y solo el trabajo publish tiene el keystore: firma otra vez con la clave de release (`apksigner`) los APK
+compilados en esa ejecución, comprueba que todos, también los reutilizados, llevan `dwx` y solo el certificado de esa clave,
+y después los firma para la release como los demás archivos. Siguen siendo compilaciones de depuración (el tipo `debug` de
+Gradle, depurable) con otra firma: el tipo `release` activa R8, que necesitaría reglas para conservar el Java al que SDL y el
+juego llaman por JNI y una prueba en un teléfono.
+
+Android solo instala una actualización firmada con la misma clave que la app instalada. La clave de depuración es nueva en
+cada ejecución de la CI, así que un APK firmado con ella nunca actualiza al anterior; la clave de release es fija.
+
+**El keystore de release**, creado una vez, en un ordenador de confianza y fuera del repositorio:
+
+```bash
+keytool -genkeypair -keystore dwe-release.jks -storetype PKCS12 -alias dwe -keyalg RSA -keysize 4096 \
+  -validity 36500 -dname "CN=dwe"
+```
+
+Pide una contraseña; un keystore PKCS12 la usa también para la clave, como espera `release.yml`. Después, en GitHub
+(*Settings → Secrets and variables → Actions*):
+
+- `DWE_ANDROID_KEYSTORE`: el keystore en base64, en una línea (`base64 -w0 dwe-release.jks`);
+- `DWE_ANDROID_KEYSTORE_PASSWORD`: su contraseña.
+
+Mientras falte alguno, el plan de `release.yml` se detiene con un mensaje que los nombra y no se publica nada.
+
+**Guarda una copia del keystore y de su contraseña** (un gestor de contraseñas, una copia sin conexión). Si se pierde,
+ningún APK nuevo puede actualizar la app instalada: cada jugador tiene que desinstalarla, perdiendo lo que guarda la app (el
+contenido, las partidas y los paquetes), e instalar la nueva. Si se filtra, cualquiera puede publicar una actualización para
+las apps instaladas: hay que cambiarlo, con el mismo coste de desinstalar.
 
 ### La compilación de desarrollo (`scripts/android.sh`)
 
