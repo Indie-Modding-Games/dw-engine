@@ -187,6 +187,39 @@ TEST_CASE("a retargeted clip turns each joint as the donor's turns from its rest
   }
 }
 
+TEST_CASE(
+    "a retarget onto the same skeleton keeps the donor's scale keys, another skeleton its rest") {
+  ModelData donor = donorModel();
+  AnimationClip& walk = *std::ranges::find(donor.clips, 2U, &AnimationClip::id);
+  std::vector<glm::vec4> sizes;
+  for (std::uint32_t t = 0; t < Ticks; ++t) {
+    const float size = t == 2 ? 0.0F : (t == 3 ? 1.5F : 1.0F);
+    sizes.emplace_back(size, size, size, 0.0F);
+  }
+  walk.channels.push_back(
+      {.node = 2, .path = ChannelPath::Scale, .times = tickTimes(), .values = sizes});
+
+  for (const bool sameBones : {true, false}) {
+    CAPTURE(sameBones);
+    ModelData target = targetModel();
+    target.nodes[2].rest.scale = glm::vec3{2.0F};
+    const PartnerClipRecipe recipe{.donor = "made_up",
+                                   .mode = PartnerClipMode::Retarget,
+                                   .sameBones = sameBones,
+                                   .bones = {{1, 1}, {2, 2}}};
+    REQUIRE(addPartnerClips(target, donor, bookOf({2}), recipe).has_value());
+    const AnimationClip* made = target.findClip(std::uint32_t{2});
+    REQUIRE(made != nullptr);
+    for (std::uint32_t t = 0; t < Ticks; ++t) {
+      CAPTURE(t);
+      const float size = t == 2 ? 0.0F : (t == 3 ? 1.5F : 1.0F);
+      const float expected = sameBones ? 2.0F * size : 2.0F;
+      CHECK(poseAt(target, *made, static_cast<float>(t) / TicksPerSecond)[2].scale.y ==
+            doctest::Approx(expected));
+    }
+  }
+}
+
 TEST_CASE("the made clips replace the model's own but those it keeps") {
   const ModelData donor = donorModel();
   ModelData target = targetModel();

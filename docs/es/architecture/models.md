@@ -177,6 +177,11 @@ player.advance(seconds);
   media = `Alpha` con alfa 0,5; suma = `Additive`; resta = `Subtractive`; suma de un cuarto = `Additive` con alfa
   0,25). Los texels con alfa 0 se descartan también aquí.
 - **Caras.** `doubleSided` dibuja sin descartar caras; si no, se descartan las traseras (glTF es antihorario).
+  El original (libgs `GsSortObject4J` y sus rutinas `GsTMDfast*`) ignora la marca de doble cara de la primitiva y
+  conserva o descarta un quad entero según el giro de sus tres primeras esquinas, mientras que dwe descarta cada uno de
+  los dos triángulos del quad. Comprobado contra la extracción del disco (2026-11-29): ningún modelo tiene primitivas de
+  doble cara, y de 49038 quads solo 222 se doblan más de 10 grados entre sus mitades (12 más de 30, en seis modelos),
+  así que solo difieren en ángulos rasantes en esas pocas caras. El modelo de un mod que pide `doubleSided` lo conserva.
 
 ## Visor de modelos
 

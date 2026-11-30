@@ -485,6 +485,32 @@ TEST_CASE("classifyStoneRings and the tally: each team scores its rings, newest 
   }
 }
 
+TEST_CASE(
+    "classifyStoneRings measures with SquareRoot0: 146 off the centre is in the ring of 145") {
+  // kar.c: KAR_distance: the table root of 146 * 146 is 145.
+  const CurlingRules rules = originalRules();
+  Random random{7};
+  Match match{rules, Opponent::Penguinmon, random};
+  auto teams = emptyRink();
+  teams.at(PlayerTeam).stones.at(0) = sliding({.x = 146, .z = -1718}, 0, 0);
+  teams.at(PlayerTeam).stones.at(1) = sliding({.x = 0, .z = -1718 - 147}, 0, 0);
+  for (std::size_t index = 2; index < StonesPerTeam; ++index) {
+    teams.at(PlayerTeam).stones.at(index).state = Waiting;
+    teams.at(OpponentTeam).stones.at(index).state = Waiting;
+  }
+  teams.at(PlayerTeam).thrown = 1;
+  teams.at(OpponentTeam).thrown = 2;
+  match.setScene(teams, Phase::Rings, PlayerTeam, 1);
+  for (std::int32_t frame = 0; frame < FrameCap && match.phase() != Phase::NextThrower; ++frame) {
+    CurlingButtons buttons;
+    buttons.confirmPressed = frame == 3;
+    static_cast<void>(match.tick(buttons, random));
+  }
+  REQUIRE(match.phase() == Phase::NextThrower);
+  CHECK(match.teams().at(PlayerTeam).stones.at(0).ring == 1);
+  CHECK(match.teams().at(PlayerTeam).stones.at(1).ring == 2);
+}
+
 TEST_CASE("finishMatch: 2 a win of 10 or more, 1 a win, 0 a draw or a loss") {
   const CurlingRules rules = originalRules();
   struct Case {

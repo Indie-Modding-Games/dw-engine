@@ -41,6 +41,7 @@
 #include "asset_names.hpp"
 #include "cook.hpp"
 #include "dwx.hpp"
+#include "map_reach.hpp"
 #include "messages.hpp"
 
 namespace dwe::dwx {
@@ -257,6 +258,7 @@ public:
     for (assets::SourcesLockProblem& problem : assets::checkSourcesLocks(*stack_)) {
       add(std::move(problem.file), 0, 0, std::move(problem.message));
     }
+    checkReach();
     std::ranges::sort(report_.problems);
     std::ranges::sort(report_.warnings);
     const auto repeated = std::ranges::unique(report_.warnings);
@@ -378,6 +380,18 @@ private:
     }
     if (source.packId != ExtractedBasePack) {
       checkWalkTargets(source, text);
+    }
+  }
+
+  void checkReach() {
+    auto maps = auditStackReach(*stack_);
+    if (!maps) {
+      return; // checkContent reports the tables it could not read
+    }
+    for (const MapReach& map : *maps) {
+      for (const ReachFinding& finding : map.findings) {
+        report_.warnings.push_back({.file = map.file, .message = reachMessage(map.map, finding)});
+      }
     }
   }
 

@@ -158,7 +158,7 @@ alcance comprueba que cada camino nuevo lo elige la revisión con valores legale
 Los 11 modelos de personaje entran con su etapa (`level`, que la tabla deja en 0 o en otra etapa), su fila de técnicas
 copiada de la especie de la que salen sus clips (`moves: {copy}`, así cada técnica toca el clip de su ranura y lanza
 desde los huesos que esa especie usa, `effect_type`) y un tamaño para los gigantes (`field_scale`: `tirs` 0,7, `scud`
-0,5, `tono` 0,45, `jure` 0,38, `brak` 0,32: unos 450 de alto, como los compañeros Ultra grandes; en combate luchan con su radio y su altura a ese tamaño). Sus clips de compañero salen de una receta de
+0,5, `tono` 0,45, `jure` 0,38, `brak` 0,32: unos 450 de alto, como los compañeros Ultra grandes; en combate luchan con su radio y su altura a ese tamaño, y en el campo la burbuja de necesidad y los destellos de curación cuelgan sobre la altura a ese tamaño, no sobre la de la tabla de especies). Sus clips de compañero salen de una receta de
 `animations/partner_clips.yaml`:
 
 | Especie | Clips | Donante | Clips flojos |

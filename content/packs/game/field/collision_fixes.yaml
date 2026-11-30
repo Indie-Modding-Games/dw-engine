@@ -4,7 +4,8 @@
 # where the cell still holds `original` (data from another disc or a mod's map is left alone).
 # map: the map id. cell: [column, row] of the 100 x 100 grid (column along x, row along the original's z, as
 # MAP_COLLISION_DATA). original, fixed: the raw values (0 free, 128 blocked, another a trigger). reason: why.
-# Coordinates come from the MIT-licensed dw1horizon project (docs/legal/third-party.md).
+# Coordinates come from the MIT-licensed dw1horizon project (docs/legal/third-party.md) and from `dwx validate`'s reach
+# audit, which also proves that every arrival and exit stays reachable with them.
 fixes:
   # betl02
   - {map: betl02, cell: [61, 50], original: 0, fixed: 128, reason: "Jungle root body: closes a pocket the body could not leave."}
@@ -61,8 +62,23 @@ fixes:
   - {map: fact11a, cell: [54, 50], original: 0, fixed: 128, reason: "Raised sewer ledge edge outside the lower walking floor: closes a pocket the body could not leave."}
   - {map: fact11a, cell: [59, 50], original: 0, fixed: 128, reason: "Raised sewer ledge edge outside the lower walking floor: closes a pocket the body could not leave."}
   # frzl01
+  - {map: frzl01, cell: [42, 0], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl01, cell: [54, 0], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   - {map: frzl01, cell: [35, 99], original: 0, fixed: 128, reason: "Outside the rendered frozen route: closes a pocket the body could not leave."}
   - {map: frzl01, cell: [60, 99], original: 0, fixed: 128, reason: "Outside the rendered frozen route: closes a pocket the body could not leave."}
+  # frzl03
+  - {map: frzl03, cell: [48, 14], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [50, 14], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [56, 22], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [48, 25], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [66, 33], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [10, 79], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [11, 79], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [12, 79], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [10, 80], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [11, 80], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [87, 84], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: frzl03, cell: [83, 90], original: 0, fixed: 128, reason: "Frozen wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # frzl05
   - {map: frzl05, cell: [32, 50], original: 0, fixed: 128, reason: "Frozen wall foot or outside the rendered route: closes a pocket the body could not leave."}
   - {map: frzl05, cell: [42, 50], original: 0, fixed: 128, reason: "Frozen wall foot or outside the rendered route: closes a pocket the body could not leave."}
@@ -99,14 +115,30 @@ fixes:
   - {map: gcan11, cell: [36, 46], original: 0, fixed: 128, reason: "Shop wall, counter or the outer ledge face: closes a pocket the body could not leave."}
   - {map: gcan11, cell: [36, 49], original: 0, fixed: 128, reason: "Shop wall, counter or the outer ledge face: closes a pocket the body could not leave."}
   - {map: gcan11, cell: [55, 49], original: 0, fixed: 128, reason: "Shop wall, counter or the outer ledge face: closes a pocket the body could not leave."}
+  # gias00
+  - {map: gias00, cell: [89, 70], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias00, cell: [89, 97], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # gias02
   - {map: gias02, cell: [55, 10], original: 0, fixed: 128, reason: "Savanna cliff base: closes a pocket the body could not leave."}
   - {map: gias02, cell: [64, 10], original: 0, fixed: 128, reason: "Savanna cliff base: closes a pocket the body could not leave."}
   - {map: gias02, cell: [54, 13], original: 0, fixed: 128, reason: "Savanna cliff base: closes a pocket the body could not leave."}
   - {map: gias02, cell: [55, 13], original: 0, fixed: 128, reason: "Savanna cliff base: closes a pocket the body could not leave."}
   - {map: gias02, cell: [64, 13], original: 0, fixed: 128, reason: "Savanna cliff base: closes a pocket the body could not leave."}
+  # gias03
+  - {map: gias03, cell: [26, 37], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias03, cell: [26, 52], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias03, cell: [87, 54], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias03, cell: [87, 62], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias03, cell: [50, 67], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # gias06b
+  - {map: gias06b, cell: [54, 88], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias06b, cell: [54, 96], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # gias07
   - {map: gias07, cell: [38, 98], original: 0, fixed: 128, reason: "Outside the rendered savanna route: closes a pocket the body could not leave."}
+  # gias09
+  - {map: gias09, cell: [71, 81], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias09, cell: [62, 94], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: gias09, cell: [71, 94], original: 0, fixed: 128, reason: "Savanna cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # gkyo02
   - {map: gkyo02, cell: [47, 27], original: 0, fixed: 128, reason: "Rim of the raised circular platform; the apparent one-cell hole cannot carry the player's body: closes a pocket the body could not leave."}
   - {map: gkyo02, cell: [52, 27], original: 0, fixed: 128, reason: "Rim of the raised circular platform; the apparent one-cell hole cannot carry the player's body: closes a pocket the body could not leave."}
@@ -120,9 +152,47 @@ fixes:
   - {map: leom01, cell: [34, 12], original: 0, fixed: 128, reason: "Cave wall foot: closes a pocket the body could not leave."}
   # leom02
   - {map: leom02, cell: [56, 67], original: 0, fixed: 128, reason: "Cave rock spur: closes a pocket the body could not leave."}
+  # mayo00
+  - {map: mayo00, cell: [46, 2], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo00, cell: [58, 2], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # mayo01_2
+  - {map: mayo01_2, cell: [79, 20], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo01_2, cell: [79, 42], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo01_2, cell: [23, 72], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo01_2, cell: [30, 72], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo01_2, cell: [43, 80], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo01_2, cell: [51, 80], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # mayo02_2
+  - {map: mayo02_2, cell: [16, 5], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [79, 20], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [79, 42], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [23, 72], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [30, 72], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [43, 80], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo02_2, cell: [51, 80], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # mayo08a
+  - {map: mayo08a, cell: [84, 18], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo08a, cell: [84, 29], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo08a, cell: [35, 86], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo08a, cell: [46, 86], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # mayo08b
+  - {map: mayo08b, cell: [35, 86], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: mayo08b, cell: [46, 86], original: 0, fixed: 128, reason: "Forest wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # mgen14
   - {map: mgen14, cell: [74, 50], original: 0, fixed: 128, reason: "Raised circuit block rim: closes a pocket the body could not leave."}
   - {map: mgen14, cell: [81, 50], original: 0, fixed: 128, reason: "Raised circuit block rim: closes a pocket the body could not leave."}
+  # miha05
+  - {map: miha05, cell: [35, 30], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha05, cell: [42, 30], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha05, cell: [77, 39], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha05, cell: [77, 46], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha05, cell: [42, 76], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha05, cell: [50, 76], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  # miha06
+  - {map: miha06, cell: [44, 11], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha06, cell: [55, 11], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha06, cell: [38, 79], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: miha06, cell: [48, 79], original: 0, fixed: 128, reason: "Mountain wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # ogre00
   - {map: ogre00, cell: [61, 53], original: 0, fixed: 128, reason: "Crate or barrel foot: closes a pocket the body could not leave."}
   # ogre03
@@ -166,8 +236,43 @@ fixes:
   - {map: topn01, cell: [77, 13], original: 0, fixed: 128, reason: "Cliff and pond bank outside the town walking path: closes a pocket the body could not leave."}
   - {map: topn01, cell: [77, 17], original: 0, fixed: 128, reason: "Cliff and pond bank outside the town walking path: closes a pocket the body could not leave."}
   - {map: topn01, cell: [82, 19], original: 0, fixed: 128, reason: "Cliff and pond bank outside the town walking path: closes a pocket the body could not leave."}
+  - {map: topn01, cell: [12, 74], original: 0, fixed: 128, reason: "Town cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: topn01, cell: [12, 84], original: 0, fixed: 128, reason: "Town cliff corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # trop01
   - {map: trop01, cell: [67, 50], original: 0, fixed: 128, reason: "Solid cliff vegetation at the jungle edge: closes a pocket the body could not leave."}
+  # trop02
+  - {map: trop02, cell: [23, 79], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 79], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 80], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 80], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 81], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 81], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 82], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 82], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 79 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 83], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 83], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [25, 83], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [26, 83], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 84], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 84], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [25, 84], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [26, 84], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 85], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 85], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [25, 85], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [26, 85], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 86], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [24, 86], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [25, 86], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [26, 86], original: 128, fixed: 0, reason: "Grass at the west edge of the south approach: the boundary stepped inward at row 83 and the body caught on its corner on the way to exit 1."}
+  - {map: trop02, cell: [23, 87], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [24, 87], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [25, 87], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [26, 87], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [23, 88], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [24, 88], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [25, 88], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
+  - {map: trop02, cell: [26, 88], original: 128, fixed: 111, reason: "Exit 1's trigger runs on under the straightened grass edge, so walking down the west edge leaves the map."}
   # trop05
   - {map: trop05, cell: [37, 88], original: 0, fixed: 128, reason: "Mangrove trunk and root body: closes a pocket the body could not leave."}
   # trop06
@@ -197,6 +302,9 @@ fixes:
   - {map: trop06, cell: [61, 81], original: 54, fixed: 128, reason: "Solid visible stone body and foot of the south-east rock."}
   - {map: trop06, cell: [38, 82], original: 52, fixed: 128, reason: "Solid visible stone body and foot of the south-west rock."}
   - {map: trop06, cell: [61, 82], original: 54, fixed: 128, reason: "Solid visible stone body and foot of the south-east rock."}
+  # tunn03
+  - {map: tunn03, cell: [22, 31], original: 0, fixed: 128, reason: "Tunnel wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
+  - {map: tunn03, cell: [22, 34], original: 0, fixed: 128, reason: "Tunnel wall corner past the walked route, found by dwx validate's reach audit: closes a pocket the body could not leave."}
   # tunn05
   - {map: tunn05, cell: [39, 48], original: 0, fixed: 128, reason: "Timber support foot: closes a pocket the body could not leave."}
   # tunn08

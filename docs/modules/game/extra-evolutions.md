@@ -155,7 +155,8 @@ The 11 character models come in with their stage (`level`, which the table leave
 technique row copied from the species their clips come from (`moves: {copy}`, so each technique plays its slot's clip and
 launches from the bones that species uses, `effect_type`) and a size for the giants (`field_scale`: `tirs` 0.7, `scud`
 0.5, `tono` 0.45, `jure` 0.38, `brak` 0.32: about 450 tall, like the big Ultimate partners; in combat they fight with
-their radius and height at that size). Their partner clips come from a recipe in `animations/partner_clips.yaml`:
+their radius and height at that size, and in the field the need bubble and the healing sparkles hang over the height at
+that size, not over the species table's). Their partner clips come from a recipe in `animations/partner_clips.yaml`:
 
 | Species | Clips | Donor | Weak clips |
 |---|---|---|---|

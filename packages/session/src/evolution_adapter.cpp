@@ -289,12 +289,7 @@ void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& a
                    "time-of-day fade");
     return;
   }
-  // partner_impl.c: tickConditions returns before the evolution checks during the hour after
-  // waking (HAS_IMMORTAL_HOUR, IMMORTAL_HOUR == HOUR).
   const game::partner::PartnerState& partner = session.partner().state();
-  if (partner.life.protectedHour == session.clock().time().hour) {
-    return;
-  }
   // IS_SCRIPT_PAUSED: the check runs every frame, so a story script may be running.
   const bool scriptRunning = desc_.story != nullptr && desc_.story->scriptRunning();
   const auto inputs = inputsOf(session, scriptRunning);
