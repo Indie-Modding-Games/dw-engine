@@ -51,7 +51,8 @@ dw-engine/
 │  ├─ content/              how the game and dwe-sim mount the packages
 │  ├─ formats/              readers for the original disc's formats: images, models, maps, audio, video,
 │  │                        scripts (only dwx uses them)
-│  └─ vendor/               build wrappers for external libraries that come from vcpkg (cgltf), not our own code
+│  └─ vendor/               build wrappers for external libraries that come from vcpkg (cgltf) and SDL's
+│                           Android Java, not our own code
 ├─ tooling/                 common build configuration
 │  ├─ cmake/                our own functions: dwe_add_module, dwe_add_shaders, warnings, sanitizers
 │  │  └─ toolchains/        compiler and standard library for each platform

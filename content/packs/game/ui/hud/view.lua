@@ -136,7 +136,9 @@ local function draw_field_clock(document, clock)
     drawn_time = time
   end
   document:get("minimap-day"):set_text(t("hud.minimap.day", { day = clock.day }))
-  document:get("field-date"):set_text(t("hud.clock.date", { day = clock.day, year = clock.year }))
+  local date = t("hud.clock.date", { day = clock.day, year = clock.year })
+  document:get("field-date"):set_text(date)
+  document:get("fan-date"):set_text(date)
 end
 
 -- A bar's fill in percent; in whole pips when the skin lays the bars out in pips (skin.yaml layout:

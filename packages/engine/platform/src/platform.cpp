@@ -15,6 +15,7 @@
 #include <utility>
 
 #include "messages.hpp"
+#include "utf8_path.hpp"
 
 namespace dwe::platform {
 namespace {
@@ -145,20 +146,25 @@ struct UsbIds {
   Uint16 product;
 };
 
+// SDL tells the families apart by USB ids, so a virtual gamepad borrows those of a common model of
+// each; the other families get none.
+struct VirtualModel {
+  GamepadFamily family;
+  UsbIds ids;
+};
+
+constexpr std::array VirtualModels{
+    VirtualModel{.family = GamepadFamily::Xbox, .ids = {.vendor = 0x045E, .product = 0x0B12}},
+    VirtualModel{.family = GamepadFamily::PlayStation,
+                 .ids = {.vendor = 0x054C, .product = 0x0CE6}},
+    VirtualModel{.family = GamepadFamily::Nintendo, .ids = {.vendor = 0x057E, .product = 0x2009}},
+    VirtualModel{.family = GamepadFamily::Steam,
+                 .ids = {.vendor = ValveVendorId, .product = 0x1205}},
+};
+
 UsbIds virtualGamepadIds(GamepadFamily family) {
-  switch (family) {
-  case GamepadFamily::Xbox:
-    return {.vendor = 0x045E, .product = 0x0B12}; // Xbox Series controller
-  case GamepadFamily::PlayStation:
-    return {.vendor = 0x054C, .product = 0x0CE6}; // DualSense
-  case GamepadFamily::Nintendo:
-    return {.vendor = 0x057E, .product = 0x2009}; // Switch Pro Controller
-  case GamepadFamily::Steam:
-    return {.vendor = ValveVendorId, .product = 0x1205}; // Steam Deck
-  case GamepadFamily::Generic:
-    break;
-  }
-  return {.vendor = 0, .product = 0};
+  const auto model = std::ranges::find(VirtualModels, family, &VirtualModel::family);
+  return model == VirtualModels.end() ? UsbIds{.vendor = 0, .product = 0} : model->ids;
 }
 
 // How many drawable pixels one window coordinate covers in a window; 1 when the window is unknown.
@@ -377,8 +383,6 @@ core::Result<GamepadId> Platform::attachVirtualGamepad(GamepadFamily family) {
   desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
   desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
   desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
-  // SDL tells the families apart by USB ids, so the virtual gamepad borrows those of a common model
-  // of each.
   const auto [vendor, product] = virtualGamepadIds(family);
   desc.vendor_id = vendor;
   desc.product_id = product;
@@ -433,11 +437,9 @@ core::Result<std::filesystem::path> userDataFolder(std::string_view organization
   if (folder == nullptr) {
     return core::fail(std::format(messages::NoUserDataFolder, SDL_GetError()));
   }
-  // SDL gives UTF-8, which a path only reads as such from char8_t (on Windows a char path is the
-  // ANSI code page).
-  const std::u8string text{reinterpret_cast<const char8_t*>(folder)};
+  std::filesystem::path path = pathFromUtf8(folder);
   SDL_free(folder);
-  return std::filesystem::path{text};
+  return path;
 }
 
 bool shiftHeld() {

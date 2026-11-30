@@ -796,6 +796,11 @@ jobs:
             scripts/package_release.sh --platform "$platform" --tarball "${tarballs[0]}" --version "$VERSION" \
               --commit "$GITHUB_SHA" --out dist
           done
+          # The team's packs for the phone (the engine ships in the APK): the cooked packs of the Linux
+          # package (the same bytes on every system), signed and named in the same game-manifest.json.
+          linux=(artifacts/game-linux-x86_64/dwe-beta-*-linux-x86_64.tar.xz)
+          scripts/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
+            --commit "$GITHUB_SHA" --out dist
           cp artifacts/launcher-*/* dist/
           for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.dmg dist/*.app.tar.gz; do
             [ -f "$file" ] || continue
@@ -813,7 +818,7 @@ jobs:
           # Every file's signature, sizes and game-manifest.json; latest.json is checked once it has
           # the files' URLs, after the upload.
           python3 scripts/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
-            "${platform_args[@]}" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
+            "${platform_args[@]}" --packs-only android-aarch64 --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
           # Nothing read from a disc in any package: the packagers' own check, again on what ships.
           # shellcheck source=scripts/package/no_disc_data.sh
           source scripts/package/no_disc_data.sh
@@ -892,7 +897,7 @@ jobs:
           platform_args=()
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
           python3 scripts/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
-            "${platform_args[@]}" --latest dist/latest.json --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
+            "${platform_args[@]}" --packs-only android-aarch64 --latest dist/latest.json --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
           gh release upload "$TAG" dist/latest.json
           gh release edit "$TAG" --draft=false --prerelease
           url="$(gh release view "$TAG" --json url --jq .url)"

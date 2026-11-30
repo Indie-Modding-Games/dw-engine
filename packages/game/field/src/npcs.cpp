@@ -504,11 +504,11 @@ bool FieldNpcs::overlaps(glm::vec3 at, float half) const {
   });
 }
 
-void FieldNpcs::touchFromPlayer(GroundSquare player, glm::vec2 facing, bool standing, bool confirm,
-                                bool generous) {
+const FieldNpcs::Npc* FieldNpcs::inReach(GroundSquare player, glm::vec2 facing, bool stretched,
+                                         bool generous) const {
   glm::vec2 low = player.centre - glm::vec2{player.half};
   glm::vec2 high = player.centre + glm::vec2{player.half};
-  if (confirm && (standing || generous)) {
+  if (stretched) {
     // map.c: entityCheckEntityCollision stretches the player's box toward the sides it faces.
     const float reach = generous ? GenerousTalkAhead : rules_.talkReach;
     low.x -= facing.x < -AxisEpsilon ? reach : 0.0F;
@@ -525,21 +525,31 @@ void FieldNpcs::touchFromPlayer(GroundSquare player, glm::vec2 facing, bool stan
       continue;
     }
     const GroundSquare other = squareOf(npc);
-    if (!spansOverlap(low.x, high.x, other.centre.x - other.half, other.centre.x + other.half) ||
-        !spansOverlap(low.y, high.y, other.centre.y - other.half, other.centre.y + other.half)) {
-      continue;
+    if (spansOverlap(low.x, high.x, other.centre.x - other.half, other.centre.x + other.half) &&
+        spansOverlap(low.y, high.y, other.centre.y - other.half, other.centre.y + other.half)) {
+      // tamer.c: checkMapInteraction looks at the first NPC the player collides with only.
+      return &npc;
     }
-    // tamer.c: checkMapInteraction looks at the first NPC the player collides with only.
-    if (npc.autotalk || confirm) {
-      const NpcContactCause cause =
-          npc.autotalk ? NpcContactCause::Touch : NpcContactCause::Confirm;
-      core::logDebug("[port:npc] checkMapInteraction (tamer.c:667): player {} script id {} (slot "
-                     "{})",
-                     cause == NpcContactCause::Touch ? "touches" : "talks to", npc.scriptId,
-                     npc.slot);
-      contacts_.push_back({.scriptId = npc.scriptId, .entity = npc.entity, .cause = cause});
-    }
+  }
+  return nullptr;
+}
+
+bool FieldNpcs::canTalkTo(GroundSquare player, glm::vec2 facing, bool generous) const {
+  return inReach(player, facing, true, generous) != nullptr;
+}
+
+void FieldNpcs::touchFromPlayer(GroundSquare player, glm::vec2 facing, bool standing, bool confirm,
+                                bool generous) {
+  const Npc* npc = inReach(player, facing, confirm && (standing || generous), generous);
+  if (npc == nullptr) {
     return;
+  }
+  if (npc->autotalk || confirm) {
+    const NpcContactCause cause = npc->autotalk ? NpcContactCause::Touch : NpcContactCause::Confirm;
+    core::logDebug("[port:npc] checkMapInteraction (tamer.c:667): player {} script id {} (slot {})",
+                   cause == NpcContactCause::Touch ? "touches" : "talks to", npc->scriptId,
+                   npc->slot);
+    contacts_.push_back({.scriptId = npc->scriptId, .entity = npc->entity, .cause = cause});
   }
 }
 

@@ -59,6 +59,11 @@ struct FrameDesc {
   // a texture the window's size instead of the window, and this drawer draws that texture
   // (DrawContext::sceneColor) into the window before the UI. The field's light and colour pass.
   Drawer* post = nullptr;
+  // The top-left part of the window the scene, post and ui draw in; empty for the whole window.
+  std::optional<rhi::Extent> region = std::nullopt;
+  // 2D over the whole window whatever the region, drawn after ui (touch buttons, the DS panel).
+  std::span<Drawer* const> screen = {};
+  // The scene's resolution as a fraction of the region; below 1 it is stretched back.
   float sceneScale = 1.0F;
 };
 
@@ -223,6 +228,8 @@ private:
   std::vector<SceneTarget> sceneTargets_;
   TextureId white_;
   std::vector<PendingWrite> pending_;
+  // Set once a frame has recorded its pending writes: queueTexture then makes textures at once.
+  bool recording_ = false;
   std::function<void(core::Result<rhi::CapturedImage>)> captureDone_;
   std::unique_ptr<Drawer> stretch_;
   bool stretchFailed_ = false;

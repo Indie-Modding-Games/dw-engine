@@ -33,7 +33,7 @@ dwe_add_module(script
         src/string_patterns.cpp
         src/text_bindings.cpp
         src/vm_state.cpp
-    DEPS core assets input localization
+    DEPS core assets input input_gamepad localization
     PRIVATE_LIBS sol2::sol2 ${LUA_LIBRARIES})
 
 target_include_directories(dwe_script SYSTEM PRIVATE ${LUA_INCLUDE_DIR})

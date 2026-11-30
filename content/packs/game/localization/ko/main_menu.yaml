@@ -20,6 +20,7 @@ quit: "게임 종료"
 # button prompts name it ({key}), or a click with the mouse. In capitals on screen.
 press_key: "{key}을(를) 누르세요"
 press_click: "클릭하세요"
+press_touch: "화면을 터치하세요"
 original.new_game: "새 게임"
 original.continue: "이어하기"
 original.erase: "데이터 삭제"

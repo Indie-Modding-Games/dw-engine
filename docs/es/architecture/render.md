@@ -49,6 +49,11 @@ Antes de cada `Drawer` el viewport y el scissor son el target entero. Un drawer 
 el rectángulo al target, así que valen los recortes fuera de pantalla que da RmlUi. Al enlazar un pipeline con depth
 bias dinámico el bias vuelve a 0: se fija con `setDepthBias` después de `bindPipeline`.
 
+`FrameDesc::region` (el formato DS de Android) limita el juego a un rectángulo de la ventana: el viewport, el scissor y el
+tamaño de la escena lo siguen (`sceneScale` se aplica a ese rectángulo), el contexto de `Post` recibe ese rectángulo como la
+extensión que ocupa el juego y el tamaño realmente dibujado, y `FrameDesc::screen` lleva los drawers del resto de la ventana
+(el panel táctil), dibujados sobre toda la ventana en la pasada de UI. Sin `region` el juego llena la ventana, como antes.
+
 ## Recursos y propiedad
 
 - **Valores con dueño** (`rhi::Buffer`, `rhi::Image`, `rhi::GraphicsPipeline`, `rhi::UploadRing`): se mueven, no se

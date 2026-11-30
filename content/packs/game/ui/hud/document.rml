@@ -8,6 +8,7 @@
 </head>
 <body>
 	<button id="menu-button" onclick="ui.send('open_menu')"><span class="key" id="prompt-menu"></span><span text-key="hud.menu"></span></button>
+	<div id="fan-date"></div>
 	<div id="minimap" class="size-medium">
 		<div id="minimap-banner"><div id="minimap-name"></div></div>
 		<div id="minimap-map">

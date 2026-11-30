@@ -94,6 +94,11 @@ shows nothing of this. In the folder:
 | `log.txt` | The last 2000 lines of the log. A slow frame writes its line, but in a streak of them only one per second, with how many were silenced and the worst (`slow_frame_log.hpp`), so that the rest of the log fits |
 | `route.yaml` | An autotest route that loads `save.yaml` (`load_save`) and waits on that map |
 
+**On Android** the folder is `files/reports/` inside the app, out of the player's reach. In the launcher, Settings › General › **Bug
+reports** shows how many reports there are and the newest one's date, and **Share the latest report** zips it (a save, a
+screenshot, the log tail, `state.yaml` and `route.yaml`) and opens Android's share sheet, where the player picks the app to send it
+with. Nothing is sent by itself.
+
 To reproduce it, from the repository root:
 
 ```bash

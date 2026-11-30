@@ -3,15 +3,25 @@
 // ambient plus three directional lights, where 1.0 leaves the texel as it is and the light may brighten it up to 2x.
 import dwe.bindless;
 
-struct Light {
-    // The direction the light travels, in world space, and its color (w unused).
-    float4 direction;
-    float4 color;
-};
+// Matrices in memory are read as glm's four columns, with flat structs and untyped addresses (docs/modules/shaders.md).
+static const uint ColumnsPerMatrix = 4;
+
+float4x4 matrixOf(float4 row0, float4 row1, float4 row2, float4 row3) {
+    return transpose(float4x4(row0, row1, row2, row3));
+}
 
 struct Frame {
-    float4x4 viewProjection;
-    Light lights[3];
+    float4 viewProjection0;
+    float4 viewProjection1;
+    float4 viewProjection2;
+    float4 viewProjection3;
+    // Three lights: the way each travels, in world space, then its color (w unused).
+    float4 lightDirection0;
+    float4 lightColor0;
+    float4 lightDirection1;
+    float4 lightColor1;
+    float4 lightDirection2;
+    float4 lightColor2;
     float4 ambient;
 };
 
@@ -22,9 +32,9 @@ static const uint FlagMask = 2;
 static const uint FlagSmooth = 4;
 
 struct Push {
-    // One matrix per joint: world * joint * inverse bind.
-    float4x4* joints;
-    Frame* frame;
+    // One matrix per joint, as its columns: world * joint * inverse bind.
+    uint64_t joints;
+    uint64_t frame;
     float4 baseColor;
     uint texture;
     uint flags;
@@ -42,6 +52,12 @@ struct Push {
 [[vk::push_constant]]
 Push push;
 
+float4x4 jointMatrix(uint joint) {
+    float4* columns = (float4*)push.joints;
+    const uint at = joint * ColumnsPerMatrix;
+    return matrixOf(columns[at], columns[at + 1], columns[at + 2], columns[at + 3]);
+}
+
 struct VertexIn {
     [[vk::location(0)]] float3 position;
     [[vk::location(1)]] float3 normal;
@@ -58,13 +74,20 @@ struct VertexOut {
     float4 color : COLOR0;
 };
 
+Frame* frameOf() {
+    return (Frame*)push.frame;
+}
+
 [shader("vertex")]
 VertexOut vertexMain(VertexIn input) {
-    float4x4 skin = push.joints[input.joints.x] * input.weights.x + push.joints[input.joints.y] * input.weights.y +
-                    push.joints[input.joints.z] * input.weights.z + push.joints[input.joints.w] * input.weights.w;
+    float4x4 skin = jointMatrix(input.joints.x) * input.weights.x + jointMatrix(input.joints.y) * input.weights.y +
+                    jointMatrix(input.joints.z) * input.weights.z + jointMatrix(input.joints.w) * input.weights.w;
+    Frame* frame = frameOf();
     VertexOut output;
     float4 world = mul(skin, float4(input.position, 1.0));
-    output.position = mul(push.frame->viewProjection, world);
+    output.position = mul(matrixOf(frame->viewProjection0, frame->viewProjection1, frame->viewProjection2,
+                              frame->viewProjection3),
+                    world);
     output.normal = mul(skin, float4(input.normal, 0.0)).xyz;
     output.uv = input.uv + push.uvOffset;
     output.color = input.color;
@@ -73,6 +96,7 @@ VertexOut vertexMain(VertexIn input) {
 
 [shader("fragment")]
 float4 fragmentMain(VertexOut input) : SV_Target {
+    Frame* frame = frameOf();
     const bool repeat = any(push.uvOffset != 0.0);
     uint sampler = repeat ? SamplerNearestRepeat : SamplerNearestClamp;
     if ((push.flags & FlagSmooth) != 0) {
@@ -90,10 +114,10 @@ float4 fragmentMain(VertexOut input) : SV_Target {
         // A degenerate normal (a joint scaled to zero) gets only the ambient light instead of NaN.
         float normalLength = length(input.normal);
         float3 normal = normalLength > 0.0 ? input.normal / normalLength : float3(0.0);
-        float3 light = push.frame->ambient.rgb;
-        for (uint i = 0; i < 3; ++i) {
-            light += max(dot(normal, -push.frame->lights[i].direction.xyz), 0.0) * push.frame->lights[i].color.rgb;
-        }
+        float3 light = frame->ambient.rgb;
+        light += max(dot(normal, -frame->lightDirection0.xyz), 0.0) * frame->lightColor0.rgb;
+        light += max(dot(normal, -frame->lightDirection1.xyz), 0.0) * frame->lightColor1.rgb;
+        light += max(dot(normal, -frame->lightDirection2.xyz), 0.0) * frame->lightColor2.rgb;
         color *= clamp(light, 0.0, 2.0);
     }
     return float4(min(color, 1.0), push.blendAlpha);

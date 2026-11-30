@@ -66,6 +66,11 @@ Before each `Drawer` the viewport and scissor are the whole target. A drawer can
 rectangle to the target, so the off-screen clips that RmlUi gives are fine. When binding a pipeline with dynamic depth
 bias the bias goes back to 0: it is set with `setDepthBias` after `bindPipeline`.
 
+`FrameDesc::region` (Android's DS format) confines the game to a rectangle of the window: viewport, scissor and the scene's
+size follow it (`sceneScale` applies to that rectangle), the `Post` context gets it as the extent the game occupies and the
+size actually drawn, and `FrameDesc::screen` holds the drawers of the rest of the window (the touch panel), drawn over the
+whole window in the UI pass. Without a `region` the game fills the window, as before.
+
 ## Resources and ownership
 
 - **Owned values** (`rhi::Buffer`, `rhi::Image`, `rhi::GraphicsPipeline`, `rhi::UploadRing`): they are moved, not

@@ -7,6 +7,7 @@
     "vulkan",
     {
       "name": "vulkan-loader",
+      "platform": "!android",
       "features": [
         { "name": "xcb", "platform": "linux" },
         { "name": "xlib", "platform": "linux" },

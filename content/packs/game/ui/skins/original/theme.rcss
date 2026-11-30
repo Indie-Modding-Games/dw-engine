@@ -53,6 +53,9 @@ button:active {
 	color: #d0d0d0;
 }
 
+/* The touch menu button wears the original's player icon (FI_INFO). */
+.family-touch.face-north .glyph-art { decorator: image(menu-player contain); }
+
 /* Button glyphs (../../common/base.rcss): a shape of the original's pad is the original font's own character, drawn as
    the text around it is, with no key frame round it, as the original writes its buttons in its texts; a face button
    of another family is a round frame round its letter or position. */

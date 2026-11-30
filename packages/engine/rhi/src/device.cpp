@@ -29,33 +29,20 @@
 
 #include "messages.hpp"
 #include "renderer_requirements.hpp"
+#include "swapchain/swapchain.hpp"
+#include "swapchain/swapchain_platform.hpp"
+#include "swapchain/swapchain_response.hpp"
+#include "swapchain/swapchain_results.hpp"
 #include "transition.hpp"
 #include "vulkan_calls.hpp"
 
 namespace dwe::rhi {
 namespace {
 
-// UNORM rather than SRGB, because the debug UI writes colors that are already in sRGB.
-constexpr VkSurfaceFormatKHR SwapchainFormat{.format = VK_FORMAT_B8G8R8A8_UNORM,
-                                             .colorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR};
-
 // The warnings and errors the validation layer reported, for every device of the process (the
 // callback has no device): scripted runs fail when it is not zero.
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): the layer's callback has no user data to reach.
 std::atomic<std::uint64_t> validationMessages{0};
-
-const char* presentModeName(VkPresentModeKHR mode) {
-  switch (mode) {
-  case VK_PRESENT_MODE_FIFO_KHR:
-    return "fifo (vsync)";
-  case VK_PRESENT_MODE_MAILBOX_KHR:
-    return "mailbox";
-  case VK_PRESENT_MODE_IMMEDIATE_KHR:
-    return "immediate";
-  default:
-    return "other present mode";
-  }
-}
 
 VkBool32 VKAPI_PTR logValidationMessage(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
                                         VkDebugUtilsMessageTypeFlagsEXT /*types*/,
@@ -278,17 +265,10 @@ struct Device::Impl {
   std::uint32_t queueFamily = 0;
   VmaAllocator allocator = VK_NULL_HANDLE;
 
-  vkb::Swapchain swapchain;
-  std::vector<VkImage> images;
-  std::vector<VkImageView> views;
-  // One per swapchain image: presentation waits on the semaphore of the image it presents.
-  std::vector<VkSemaphore> renderFinished;
+  Swapchain swapchain;
   bool swapchainStale = false;
-  // Whether the swapchain images can be copied from (FrameCapture).
-  bool swapchainCopyable = false;
-  // The window size the swapchain was made for. The swapchain's own extent can differ (the surface
-  // may clamp it), so comparing against it could rebuild the swapchain on every frame.
-  platform::PixelSize swapchainWindowSize{.width = 0, .height = 0};
+  // Frames are skipped until the window's surface is made again (Android in the background).
+  bool surfaceLost = false;
 
   std::array<FrameSlot, FramesInFlight> frames{};
   std::size_t frameIndex = 0;
@@ -309,7 +289,9 @@ struct Device::Impl {
   HostCopyDecision& hostCopyDecision(VkFormat format, VkImageUsageFlags usage);
 
   core::Result<void> createSwapchain();
-  void destroySwapchainViews();
+  // False while the window has no surface to give (the app is in the background).
+  bool recreateSurface();
+  void respond(const SwapchainResponse& response, std::string_view call, VkResult result);
   core::Result<void> createFrames();
   // Runs what was retired for the frames up to completedFrame, which the GPU has finished.
   void destroyRetired(std::uint64_t completedFrame);
@@ -336,69 +318,37 @@ HostCopyDecision& Device::Impl::hostCopyDecision(VkFormat format, VkImageUsageFl
 }
 
 core::Result<void> Device::Impl::createSwapchain() {
-  const platform::PixelSize size = window->pixelSize();
-  // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization): Vulkan fills it in.
-  VkSurfaceCapabilitiesKHR capabilities{};
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &capabilities);
-  // Screenshots of scripted runs copy the presented image; every desktop driver allows it, but it
-  // is optional.
-  swapchainCopyable = (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
-  VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-  if (swapchainCopyable) {
-    usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+  auto created = swapchain.create(
+      {.device = &device, .surface = surface, .size = window->pixelSize(), .vsync = vsync});
+  if (created) {
+    swapchainStale = false;
   }
-  vkb::SwapchainBuilder builder{device, surface};
-  auto built =
-      builder
-          .set_desired_format(SwapchainFormat)
-          // Some drivers offer no BGRA format; the renderer handles both.
-          .add_fallback_format(
-              {.format = VK_FORMAT_R8G8B8A8_UNORM, .colorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR})
-          .set_desired_present_mode(vsync ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_MAILBOX_KHR)
-          // Without vsync, a driver without mailbox (common on X11) presents at once, tearing,
-          // rather than waiting.
-          .add_fallback_present_mode(vsync ? VK_PRESENT_MODE_FIFO_KHR
-                                           : VK_PRESENT_MODE_IMMEDIATE_KHR)
-          .add_fallback_present_mode(VK_PRESENT_MODE_FIFO_KHR)
-          .set_desired_extent(static_cast<std::uint32_t>(size.width),
-                              static_cast<std::uint32_t>(size.height))
-          .set_image_usage_flags(usage)
-          .set_old_swapchain(swapchain)
-          .build();
-  if (!built) {
-    return core::fail(std::format("could not create the swapchain: {}", built.error().message()));
-  }
-
-  destroySwapchainViews();
-  vkb::destroy_swapchain(swapchain);
-  swapchain = built.value();
-  images = swapchain.get_images().value();
-  views = swapchain.get_image_views().value();
-
-  for (VkSemaphore semaphore : renderFinished) {
-    vkDestroySemaphore(device, semaphore, nullptr);
-  }
-  renderFinished.assign(images.size(), VK_NULL_HANDLE);
-  VkSemaphoreCreateInfo semaphoreInfo{
-      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = nullptr, .flags = 0};
-  for (VkSemaphore& semaphore : renderFinished) {
-    if (gpuCheck("vkCreateSemaphore (render finished)",
-                 vkCreateSemaphore(device, &semaphoreInfo, nullptr, &semaphore)) != VK_SUCCESS) {
-      return core::fail("could not create the render-finished semaphore");
-    }
-  }
-  swapchainStale = false;
-  swapchainWindowSize = size;
-  core::logInfo("swapchain {}x{}, {} images, {}", swapchain.extent.width, swapchain.extent.height,
-                images.size(), presentModeName(swapchain.present_mode));
-  return {};
+  return created;
 }
 
-void Device::Impl::destroySwapchainViews() {
-  if (!views.empty()) {
-    swapchain.destroy_image_views(views);
-    views.clear();
+bool Device::Impl::recreateSurface() {
+  swapchain.release();
+  if (surface != VK_NULL_HANDLE) {
+    vkb::destroy_surface(instance, surface);
+    surface = VK_NULL_HANDLE;
   }
+  if (!SDL_Vulkan_CreateSurface(window->sdlWindow(), instance, nullptr, &surface)) {
+    surface = VK_NULL_HANDLE;
+    return false;
+  }
+  surfaceLost = false;
+  swapchainStale = true;
+  core::logInfo(messages::SurfaceRemade);
+  return true;
+}
+
+void Device::Impl::respond(const SwapchainResponse& response, std::string_view call,
+                           VkResult result) {
+  if (response.reportFailure) {
+    gpuCheck(call, result);
+  }
+  swapchainStale = swapchainStale || response.stale;
+  surfaceLost = surfaceLost || response.surfaceLost;
 }
 
 core::Result<void> Device::Impl::createFrames() {
@@ -529,11 +479,7 @@ Device::Impl::~Impl() {
       vkDestroySemaphore(device, frame.imageAcquired, nullptr);
       vkDestroyCommandPool(device, frame.pool, nullptr);
     }
-    for (VkSemaphore semaphore : renderFinished) {
-      vkDestroySemaphore(device, semaphore, nullptr);
-    }
-    destroySwapchainViews();
-    vkb::destroy_swapchain(swapchain);
+    swapchain.destroy();
     vkb::destroy_device(device);
   }
   if (extensionCalls) {
@@ -748,12 +694,15 @@ std::optional<Frame> Device::beginFrame() {
   // A fence also covers everything submitted before it, so every frame up to this slot's is done.
   impl.destroyRetired(slot.submittedFrame);
 
+  if (impl.surfaceLost && !impl.recreateSurface()) {
+    return std::nullopt;
+  }
   const platform::PixelSize size = impl.window->pixelSize();
   if (size.width <= 0 || size.height <= 0) {
     return std::nullopt;
   }
-  const bool resized = size.width != impl.swapchainWindowSize.width ||
-                       size.height != impl.swapchainWindowSize.height;
+  const platform::PixelSize made = impl.swapchain.windowSize();
+  const bool resized = size.width != made.width || size.height != made.height;
   if (impl.swapchainStale || resized) {
     gpuNoteActivity("rebuilding the swapchain");
     if (gpuCheck("vkDeviceWaitIdle (swapchain rebuild)", vkDeviceWaitIdle(impl.device)) !=
@@ -762,21 +711,21 @@ std::optional<Frame> Device::beginFrame() {
     }
     if (auto created = impl.createSwapchain(); !created) {
       core::logError("{}", created.error().message);
+      impl.surfaceLost = ThisSwapchainPlatform.failedSwapchainLosesSurface;
       return std::nullopt;
     }
   }
 
   std::uint32_t imageIndex = 0;
-  const VkResult acquired = vkAcquireNextImageKHR(impl.device, impl.swapchain, UINT64_MAX,
+  const VkResult acquired = vkAcquireNextImageKHR(impl.device, impl.swapchain.handle(), UINT64_MAX,
                                                   slot.imageAcquired, VK_NULL_HANDLE, &imageIndex);
-  if (acquired == VK_ERROR_OUT_OF_DATE_KHR) {
-    impl.swapchainStale = true;
-    return std::nullopt;
+  if (isSwapchainTrouble(acquired)) {
+    core::logWarning(messages::AcquireResult, static_cast<int>(acquired), size.width, size.height,
+                     impl.swapchain.extent().width, impl.swapchain.extent().height);
   }
-  if (acquired == VK_SUBOPTIMAL_KHR) {
-    impl.swapchainStale = true;
-  } else if (gpuCheck("vkAcquireNextImageKHR", acquired) != VK_SUCCESS) {
-    impl.swapchainStale = true;
+  const SwapchainResponse response = acquireResponse(acquired);
+  impl.respond(response, "vkAcquireNextImageKHR", acquired);
+  if (response.skipFrame) {
     return std::nullopt;
   }
 
@@ -789,9 +738,9 @@ std::optional<Frame> Device::beginFrame() {
   gpuCheck("vkBeginCommandBuffer", vkBeginCommandBuffer(slot.commands, &beginInfo));
 
   Frame frame{.commands = slot.commands,
-              .image = impl.images[imageIndex],
-              .view = impl.views[imageIndex],
-              .extent = impl.swapchain.extent,
+              .image = impl.swapchain.image(imageIndex),
+              .view = impl.swapchain.view(imageIndex),
+              .extent = impl.swapchain.extent(),
               .imageIndex = imageIndex,
               .slot = static_cast<std::uint32_t>(impl.frameIndex)};
   transitionImage(frame.commands, frame.image, VK_IMAGE_LAYOUT_UNDEFINED,
@@ -839,7 +788,7 @@ void Device::endFrame(const Frame& frame) {
   gpuMarker(frame.commands, GpuWork::Frame);
   gpuCheck("vkEndCommandBuffer", vkEndCommandBuffer(frame.commands));
 
-  VkSemaphore renderFinished = impl.renderFinished[frame.imageIndex];
+  VkSemaphore renderFinished = impl.swapchain.renderFinished(frame.imageIndex);
 
   VkSemaphoreSubmitInfo wait{};
   wait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
@@ -866,7 +815,7 @@ void Device::endFrame(const Frame& frame) {
   gpuCheck("vkQueueSubmit2 (frame)", sync2().queueSubmit2(impl.queue, 1, &submit, slot.finished));
   slot.submittedFrame = ++impl.submittedFrames;
 
-  VkSwapchainKHR swapchain = impl.swapchain;
+  VkSwapchainKHR swapchain = impl.swapchain.handle();
   VkPresentInfoKHR present{};
   present.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
   present.waitSemaphoreCount = 1;
@@ -875,11 +824,10 @@ void Device::endFrame(const Frame& frame) {
   present.pSwapchains = &swapchain;
   present.pImageIndices = &frame.imageIndex;
   const VkResult presented = vkQueuePresentKHR(impl.queue, &present);
-  if (presented == VK_ERROR_OUT_OF_DATE_KHR || presented == VK_SUBOPTIMAL_KHR) {
-    impl.swapchainStale = true;
-  } else if (gpuCheck("vkQueuePresentKHR (frame)", presented) != VK_SUCCESS) {
-    impl.swapchainStale = true;
+  if (isSwapchainTrouble(presented)) {
+    core::logWarning(messages::PresentResult, static_cast<int>(presented));
   }
+  impl.respond(presentResponse(presented), "vkQueuePresentKHR (frame)", presented);
 
   impl.frameIndex = (impl.frameIndex + 1) % FramesInFlight;
 }
@@ -933,7 +881,7 @@ std::uint64_t Device::validationMessageCount() {
 }
 
 bool Device::canCaptureFrames() const {
-  return impl_->swapchainCopyable;
+  return impl_->swapchain.copyable();
 }
 
 VmaAllocator Device::allocator() const {
@@ -960,8 +908,8 @@ NativeHandles Device::nativeHandles() const {
       .device = impl.device,
       .queueFamily = impl.queueFamily,
       .queue = impl.queue,
-      .swapchainFormat = impl.swapchain.image_format,
-      .imageCount = static_cast<std::uint32_t>(impl.images.size()),
+      .swapchainFormat = impl.swapchain.format(),
+      .imageCount = static_cast<std::uint32_t>(impl.swapchain.imageCount()),
       .apiVersion = apiVersionOf(impl.vulkan.path),
   };
 }

@@ -20,6 +20,7 @@ quit: "Quit game"
 # button prompts name it ({key}), or a click with the mouse. In capitals on screen.
 press_key: "Press {key}"
 press_click: "Click"
+press_touch: "Tap to start"
 original.new_game: "NEW GAME"
 original.continue: "CONTINUE GAME"
 original.erase: "DELETE GAME"

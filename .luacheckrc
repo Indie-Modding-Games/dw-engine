@@ -15,7 +15,8 @@ files["content/packs/*/ui/**/*.lua"] = {
   ignore = { "131" },
   read_globals = {
     "ui", "t", "document_name", "skin_choice", "original_box", "bag_slot", "game_options",
-    "panel_enter", "fit_text", "screen_fit", "title_picture", "hud_digits", "hud", "hooks",
+    "panel_enter", "fit_text", "screen_fit", "title_picture", "touch_input", "hud_digits", "hud",
+    "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
     "naming", "online", "talk_wait", "carer",
   },
@@ -75,6 +76,10 @@ files["content/packs/*/ui/common/fit_text.lua"] = {
 
 files["content/packs/*/ui/common/talk_wait.lua"] = {
   globals = { "talk_wait" },
+}
+
+files["content/packs/*/ui/common/touch_input.lua"] = {
+  globals = { "touch_input" },
 }
 
 -- A box kept whole inside the window, loaded into the documents with a box at the original's place.

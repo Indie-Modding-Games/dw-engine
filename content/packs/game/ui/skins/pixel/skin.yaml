@@ -97,6 +97,9 @@ screens:
     styles: [pause_box/style]
   pause_menu:
     styles: [panel/style, pause_menu/style]
+  # The DS panel's home takes this skin's menu icons.
+  digibuddy:
+    styles: [panel/style, pause_menu/style]
   save_indicator:
     styles: [save_indicator/style]
   save_machine:

@@ -1,0 +1,4 @@
+# The Android DS panel's settings (ui/ds_settings).
+select: "Select"
+debug: "Depurar"
+close: "Volver"

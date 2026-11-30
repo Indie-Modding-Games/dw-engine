@@ -5,12 +5,14 @@
 #include <print>
 #include <vector>
 
+#include "system_log_sinks.hpp"
+
 namespace dwe::core {
 namespace {
 
 struct Log {
   std::mutex mutex;
-  std::vector<LogSink> sinks;
+  std::vector<LogSink> sinks = systemLogSinks();
 };
 
 Log& theLog() {

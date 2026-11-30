@@ -285,6 +285,10 @@ public:
   void setGenerousTalk(bool on) { generousTalk_ = on; }
   [[nodiscard]] bool generousTalk() const { return generousTalk_; }
 
+  // What a confirm pressed now would reach (a touch screen's action button); NPCs first.
+  enum class Interaction : std::uint8_t { None, Talk, Cell };
+  [[nodiscard]] Interaction interaction() const;
+
   // The warp the player stepped on, once the fade out has ended: after taking it the app loads the
   // map and calls enterMap.
   std::optional<MapChange> takeMapChange();

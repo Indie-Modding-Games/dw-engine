@@ -74,3 +74,4 @@ saving: "저장 중"
 loading: "불러오는 중"
 # The save indicator when an autosave was skipped: the adventure has no slot and every slot holds another one.
 autosave_no_slot: "자동 저장 안 됨: 모든 슬롯에 다른 모험이 있어요. 메뉴에서 저장하세요."
+launcher_confirm: "게임을 저장하고 런처로 돌아갈까요?"

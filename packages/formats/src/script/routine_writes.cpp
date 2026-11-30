@@ -18,7 +18,8 @@ constexpr std::uint16_t MedalCount =
 
 std::vector<std::uint16_t> range(std::uint16_t first, std::size_t count) {
   std::vector<std::uint16_t> triggers(count);
-  std::ranges::iota(triggers, first);
+  // NOLINTNEXTLINE(modernize-use-ranges): NDK r29's libc++ has no std::ranges::iota.
+  std::iota(triggers.begin(), triggers.end(), first);
   return triggers;
 }
 

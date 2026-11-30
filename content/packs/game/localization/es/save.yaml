@@ -75,3 +75,4 @@ saving: "Guardando"
 loading: "Cargando"
 # The save indicator when an autosave is skipped: the adventure has no slot and all of them have another one.
 autosave_no_slot: "Sin autoguardado: todas las ranuras tienen otra aventura. Guarda desde el menú."
+launcher_confirm: "¿Guardar la partida y volver al launcher?"

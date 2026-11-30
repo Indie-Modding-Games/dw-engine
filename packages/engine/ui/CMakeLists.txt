@@ -29,11 +29,13 @@ dwe_add_module(ui
         src/text_fit.cpp
         src/text_font.cpp
         src/ui_addon.cpp
+        src/split_layout/split_layout.cpp
+        src/touch_scroll/rml_touch_scroll.cpp
         src/ui.cpp
         src/ui_contract.cpp
         src/ui_renderer.cpp
         src/world_map.cpp
-    DEPS core platform input assets render script
+    DEPS core platform input input_gamepad input_touch assets render script
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype ${LUA_LIBRARIES}
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.

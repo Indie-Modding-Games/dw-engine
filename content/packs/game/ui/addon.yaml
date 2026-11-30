@@ -60,6 +60,8 @@ screens:
   save_indicator: save_indicator/document
   evolution_notice: evolution_notice/document
   world_map: world_map/document
+  digibuddy: digibuddy/document
+  ds_settings: ds_settings/document
   ui_notice: ui_notice/document
   software_notice: software_notice/document
   coop_hud: coop_hud/document

@@ -312,7 +312,7 @@ UI API version: **0.38.0**.
 | `evoreq.partner` | setting | text | How the partner stands regarding its evolutions. |
 | `evoreq.partner.<id>` | setting | text | How the partner meets the requirements of an evolution. |
 | `evoreq.req.<id>` | setting | text | A species' evolution requirements, as ranges. |
-| `open_partner_menu` | command | text | Opens the partner's menu on a page: items or status. |
+| `open_partner_menu` | command | text | Opens the partner's menu on a page: items or status; shortcut:items or shortcut:status leaves to the field on Cancel. |
 | `pause_menu.portrait` | report | yes/no | Whether the game draws the player in 3D over its page (an improvement). |
 | `pause_menu.medal` | report | number | The medal the game draws in 3D over the medals page, from 0 to 14; -1 none. |
 | `praise` | command | — | Praises the partner. |
@@ -635,7 +635,7 @@ UI API version: **0.38.0**.
 | Name | Kind | Value | What it is |
 |---|---|---|---|
 | `partner_menu.start_page` | setting | text | The page the menu opens on: items or status. |
-| `partner_menu.context` | setting | text | battle for the player's bag in a battle; empty in the field. |
+| `partner_menu.context` | setting | text | battle for the player's bag in a battle; shortcut when opened from a shortcut (Cancel goes back to the field); empty in the field. |
 | `partner_menu.extra_presses` | setting | number | The presses of the extra button while the menu is open. |
 | `partner.revision` | setting | number | Goes up each time the partner settings below change. |
 | `partner.name` | setting | text | The text key of the species' name. |

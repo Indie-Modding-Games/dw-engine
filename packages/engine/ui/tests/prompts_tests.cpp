@@ -125,6 +125,13 @@ TEST_CASE("controls have stable names, and labels fall back to them") {
   CHECK(controlLabel("gamepad:south", GamepadFamily::Xbox, labels) == "A");
   CHECK(controlLabel("gamepad:south", GamepadFamily::PlayStation, labels) == "Cross");
   CHECK(controlLabel("gamepad:dpad_up", GamepadFamily::PlayStation, labels) == "D-pad up");
+  // The touch menu has its own wording, and a family without a label falls back to the generic one.
+  CHECK(controlLabel("gamepad:back", GamepadFamily::Touch, labels) == "Back");
+  CHECK(controlLabel("gamepad:start", GamepadFamily::Touch, labels) == "Menu");
+  CHECK(controlLabel("gamepad:right_shoulder", GamepadFamily::Touch, labels) == "R");
+  CHECK(controlLabel("gamepad:back", GamepadFamily::Generic, labels) == "Select");
+  // Nothing in any catalog: a readable name, never the raw id.
+  CHECK(controlLabel("gamepad:left_paddle", GamepadFamily::Touch, labels) == "left paddle");
 }
 
 namespace {

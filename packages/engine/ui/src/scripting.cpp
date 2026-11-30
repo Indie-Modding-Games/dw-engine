@@ -8,6 +8,7 @@
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/EventListener.h>
 #include <RmlUi/Core/Factory.h>
@@ -684,6 +685,9 @@ void Scripting::registerApi() {
         }
         const PromptGlyph glyph = host_.glyph ? host_.glyph(action) : PromptGlyph{};
         setPromptClasses(*self.element.get(), glyph);
+        // The action stays on the element: the touch controls read which actions the open menu
+        // shows (Ui::promptActions).
+        self.element->SetAttribute(Rml::String{PromptActionAttribute}, Rml::String{action});
         self.element->SetInnerRML(promptMarkup(glyph, icon.value_or(false), self.element->GetId()));
       },
       // element:set_prompt_text(text, original): the text with its {prompt:<action>} markers
@@ -759,8 +763,10 @@ void Scripting::registerApi() {
           self.element->RemoveProperty(Rml::String{name});
         }
       },
-      // The element's border box in dp from the window's top left corner: left, top, width,
-      // height (for a box that grows from another element, as the original's).
+      // The element's border box in dp from its document's top left corner: left, top, width,
+      // height (for a box that grows from another element, as the original's). A document that
+      // fills the window starts at the window's corner; the DS format puts a menu's in the lower
+      // half, and its scripts still lay out as if the document were the window.
       "rect",
       [](const LuaElement& self) {
         if (!self.element) {
@@ -768,7 +774,10 @@ void Scripting::registerApi() {
         }
         const Rml::Context* context = self.element->GetContext();
         const float ratio = context != nullptr ? context->GetDensityIndependentPixelRatio() : 1.0F;
-        const Rml::Vector2f at = self.element->GetAbsoluteOffset(Rml::BoxArea::Border);
+        Rml::Vector2f at = self.element->GetAbsoluteOffset(Rml::BoxArea::Border);
+        if (Rml::ElementDocument* owner = self.element->GetOwnerDocument()) {
+          at -= owner->GetAbsoluteOffset(Rml::BoxArea::Border);
+        }
         const Rml::Vector2f size = self.element->GetBox().GetSize(Rml::BoxArea::Border);
         return std::make_tuple(static_cast<double>(at.x / ratio), static_cast<double>(at.y / ratio),
                                static_cast<double>(size.x / ratio),

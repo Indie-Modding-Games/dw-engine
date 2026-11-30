@@ -1,0 +1,100 @@
+body {
+	width: 100%;
+	height: 100%;
+}
+
+#console {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-content: center;
+	box-sizing: border-box;
+	padding: 0 31%;
+	background-color: #0b1420;
+}
+
+.cell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 30%;
+	height: 28%;
+	min-height: 48dp;
+	margin: 0.8% 1.1%;
+	padding: 1%;
+	border: 3dp #3cc6f2;
+	border-radius: 0;
+	background-color: #25343f;
+	color: #e8f4fa;
+	font-family: original-look;
+	font-size: 22dp;
+	font-weight: normal;
+}
+
+.cell:hover {
+	background-color: #31515f;
+	border-color: #9fe6ff;
+}
+
+.cell:active {
+	background-color: #3cc6f2;
+	border-color: #ffffff;
+	color: #0b1420;
+}
+
+.cell.soon {
+	background-color: #1a252d;
+	border-color: #2d6076;
+	color: #7f98a6;
+}
+
+.cell.soon .icon {
+	opacity: 0.45;
+}
+
+.cell.soon:hover,
+.cell.soon:active {
+	background-color: #1a252d;
+	border-color: #2d6076;
+	color: #7f98a6;
+}
+
+.icon {
+	flex: none;
+	width: 100%;
+	height: 62%;
+}
+
+.label {
+	flex: none;
+	margin-top: 2%;
+	text-align: center;
+	/* Long names (Portuguese, Russian) keep inside their cell. */
+	font-size: 19dp;
+}
+
+.touch-icon-accept { decorator: image(/ui/touch/icon_accept.png contain center center); }
+.touch-icon-back { decorator: image(/ui/touch/icon_back.png contain center center); }
+.touch-icon-items { decorator: image(/ui/touch/icon_items.png contain center center); }
+.touch-icon-map { decorator: image(/ui/touch/icon_map.png contain center center); }
+.touch-icon-partner { decorator: image(/ui/touch/icon_partner.png contain center center); }
+.touch-icon-player { decorator: image(/ui/touch/icon_player.png contain center center); }
+.touch-icon-praise { decorator: image(/ui/touch/icon_praise.png contain center center); }
+.touch-icon-scold { decorator: image(/ui/touch/icon_scold.png contain center center); }
+.touch-icon-sleep { decorator: image(/ui/touch/icon_sleep.png contain center center); }
+
+#date {
+	width: 100%;
+	margin-bottom: 1.5%;
+	text-align: center;
+	font-family: original-look;
+	font-size: 30dp;
+	color: #ffe45e;
+}

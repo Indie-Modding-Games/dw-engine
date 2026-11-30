@@ -267,13 +267,21 @@ function(dwe_add_module name)
     endif()
 endfunction()
 
-# dwe_add_app(<name> LAYER <layer> SOURCES <files...> DEPS <modules...> [OUTPUT_NAME <name>])
+# dwe_add_app(<name> LAYER <layer> SOURCES <files...> DEPS <modules...> [OUTPUT_NAME <name>] [ANDROID_ACTIVITY])
 # Declares an executable. On Linux libc++ is linked statically so the binary runs on a host without it; on Windows the
-# toolchain selects the static CRT.
+# toolchain selects the static CRT. On Android an app has no executable to start: with ANDROID_ACTIVITY it is a shared
+# library that the activity of the APK (android/) loads and whose main() it runs, and SDL (static) comes inside it.
 function(dwe_add_app name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "LAYER;OUTPUT_NAME" "SOURCES;DEPS")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME" "SOURCES;DEPS")
     _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
-    add_executable(${name} ${arg_SOURCES})
+    if(ANDROID AND arg_ANDROID_ACTIVITY)
+        add_library(${name} SHARED ${arg_SOURCES})
+        # JNI_OnLoad and the Java_org_libsdl_* functions live in an object of the static SDL that nothing in the app
+        # names, so the linker would leave it out. main() is what the activity looks up by name.
+        target_link_options(${name} PRIVATE -Wl,-u,JNI_OnLoad -Wl,--export-dynamic-symbol=main -Wl,--no-undefined)
+    else()
+        add_executable(${name} ${arg_SOURCES})
+    endif()
     list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
     target_link_libraries(${name} PRIVATE ${dep_targets})
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

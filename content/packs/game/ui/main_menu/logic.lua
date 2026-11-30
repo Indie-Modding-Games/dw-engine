@@ -167,7 +167,9 @@ local pointer = false
 local function refresh_press(document)
   -- The key or button is its glyph: the line is written in capitals around it.
   local text
-  if ui.device() == "gamepad" then
+  if touch_input.active() then
+    text = upper(t("main_menu.press_touch"))
+  elseif ui.device() == "gamepad" then
     text = upper(t("main_menu.press_key", { key = "@@" })):gsub("@@", "{prompt:pause}")
   elseif pointer then
     text = upper(t("main_menu.press_click"))

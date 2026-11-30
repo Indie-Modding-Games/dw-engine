@@ -1,35 +1,12 @@
 #pragma once
 
-#include <dwe/platform/events.hpp>
+#include <dwe/input/binding.hpp>
 
 #include <string>
 #include <string_view>
-#include <variant>
 #include <vector>
 
 namespace dwe::input {
-
-struct KeyBinding {
-  platform::KeyCode key;
-};
-
-struct MouseBinding {
-  platform::MouseButton button;
-};
-
-struct GamepadButtonBinding {
-  platform::GamepadButton button;
-};
-
-// One half of a gamepad axis: direction is 1 for the positive half (right, down, a pulled trigger)
-// and -1 for the negative half.
-struct GamepadAxisBinding {
-  platform::GamepadAxis axis;
-  float direction;
-};
-
-// One physical control that drives an action.
-using Binding = std::variant<KeyBinding, MouseBinding, GamepadButtonBinding, GamepadAxisBinding>;
 
 // Which physical controls drive each action. The game only ever asks about actions ("confirm",
 // "move_left"), never about keys or buttons, so every action works with every device and can be

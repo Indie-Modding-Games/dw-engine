@@ -18,7 +18,7 @@ enum class MouseButton : std::uint8_t { Left, Middle, Right, Back, Forward };
 constexpr std::size_t MouseButtonCount = 5;
 
 // The maker's family of a gamepad. It decides which button prompts the game shows.
-enum class GamepadFamily : std::uint8_t { Generic, Xbox, PlayStation, Nintendo, Steam };
+enum class GamepadFamily : std::uint8_t { Generic, Xbox, PlayStation, Nintendo, Steam, Touch };
 
 // Buttons by position, not by label: South is A on Xbox, Cross on PlayStation and B on Nintendo.
 enum class GamepadButton : std::uint8_t {

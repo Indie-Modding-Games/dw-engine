@@ -246,6 +246,16 @@ struct UserSettings {
   std::optional<int> onlineWins = std::nullopt;
   std::optional<int> onlineLosses = std::nullopt;
   std::optional<bool> onlineRelayOnly = std::nullopt;
+  // The launcher's own choices, kept so a save of the file does not lose them.
+  std::optional<bool> launcherAutoStart = std::nullopt;
+  std::optional<bool> launcherDownloadOnNotice = std::nullopt;
+  // The launcher's phone options
+  // (docs/architecture/android.md#the-launchers-choices-in-settingsyaml).
+  std::optional<int> fpsLimit = std::nullopt;
+  std::optional<bool> lowPower = std::nullopt;
+  std::optional<int> refreshRate = std::nullopt;
+  std::optional<int> touchScale = std::nullopt;
+  std::optional<int> touchOpacity = std::nullopt;
 };
 
 // Reads the settings. Keys it does not know are left out, so an older game reads a newer file.

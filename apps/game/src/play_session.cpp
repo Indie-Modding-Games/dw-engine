@@ -78,6 +78,18 @@ namespace {
 // Frames left out of the steady frame times after a map change: the new map's textures upload in
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
+// The pause menu's quit question: a co-op guest leaves the room, a launcher run goes back to the
+// launcher, anything else closes the game.
+constexpr std::string_view QuitQuestion = "save.quit_confirm";
+constexpr std::string_view CoopGuestQuitQuestion = "save.coop_guest_quit_confirm";
+constexpr std::string_view LauncherQuitQuestion = "save.launcher_confirm";
+
+std::string_view quitQuestion(bool coopGuest, bool returnsToLauncher) {
+  if (coopGuest) {
+    return CoopGuestQuitQuestion;
+  }
+  return returnsToLauncher ? LauncherQuitQuestion : QuitQuestion;
+}
 
 // The danger alert's mark hangs this far over the top of the wild one's species height.
 constexpr float DangerMarkLift = 30.0F;
@@ -1790,7 +1802,7 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       context_.ui->hide(MenuDocument);
       screens::publish(
           *context_.ui,
-          dialogSettings({.text = coopGuest_ ? "save.coop_guest_quit_confirm" : "save.quit_confirm",
+          dialogSettings({.text = std::string{quitQuestion(coopGuest_, context_.returnsToLauncher)},
                           .file = {},
                           .question = true,
                           .startOnYes = true}),
@@ -2509,9 +2521,11 @@ const game::story::StoryState* PlaySession::storyState() const {
 
 LocalScreens PlaySession::localScreens() const {
   const ui::Ui& ui = *context_.ui;
-  return {.gameMenu = ui.isVisible(MenuDocument),
+  // The DS format's panel holds the game's menus beside a field that runs on, the stick walking:
+  // they do not stop it.
+  return {.gameMenu = ui.isVisible(MenuDocument) && !panelPlay_,
           .mainMenu = ui.isVisible(MainMenuDocument),
-          .partnerMenu = ui.isVisible(PartnerMenuDocument),
+          .partnerMenu = ui.isVisible(PartnerMenuDocument) && !panelPlay_,
           .pauseBox = ui.isVisible(PauseBoxDocument),
           .dialog = ui.isVisible(DialogDocument) || ui.isVisible(StoryTextboxDocument)};
 }

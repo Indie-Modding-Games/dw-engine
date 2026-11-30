@@ -179,6 +179,34 @@ TEST_CASE("the player's settings file is written and read back") {
   CHECK(loadUserSettings(file).minimap == std::optional<std::string>{"on"});
 }
 
+TEST_CASE("the launcher's choices are written and read back") {
+  UserSettings settings;
+  settings.launcherAutoStart = true;
+  settings.launcherDownloadOnNotice = false;
+  settings.fpsLimit = 30;
+  settings.lowPower = true;
+  settings.refreshRate = 120;
+  settings.touchScale = 130;
+  settings.touchOpacity = 50;
+  const auto text = formatUserSettings(settings);
+  REQUIRE(text);
+  const auto read = parseUserSettings(*text);
+  REQUIRE_MESSAGE(read.has_value(), read.error().message);
+  CHECK(read->launcherAutoStart == std::optional<bool>{true});
+  CHECK(read->launcherDownloadOnNotice == std::optional<bool>{false});
+  CHECK(read->fpsLimit == std::optional<int>{30});
+  CHECK(read->lowPower == std::optional<bool>{true});
+  CHECK(read->refreshRate == std::optional<int>{120});
+  CHECK(read->touchScale == std::optional<int>{130});
+  CHECK(read->touchOpacity == std::optional<int>{50});
+  // Not chosen: nothing is written, so an older file has none of the keys.
+  const auto empty = formatUserSettings(UserSettings{});
+  REQUIRE(empty);
+  CHECK_FALSE(empty->contains("launcher_auto_start"));
+  CHECK_FALSE(empty->contains("fps_limit"));
+  CHECK_FALSE(empty->contains("touch_scale"));
+}
+
 } // namespace dwe::app
 
 TEST_CASE("the developer switches a player turned on go off once, when they leave the menus") {

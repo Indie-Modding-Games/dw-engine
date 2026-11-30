@@ -64,8 +64,13 @@ std::optional<std::filesystem::path> printedFolder(std::string_view output) {
 
 std::vector<std::filesystem::path> dwxCandidates(const std::filesystem::path& executableFolder) {
   const std::string program = platform::executableFileName(DwxProgram);
-  return {executableFolder / program,
-          executableFolder.parent_path() / BuildTreeDwxFolder / program};
+  std::vector<std::filesystem::path> candidates;
+  if (const auto packaged = platform::packagedProgramFileName(DwxProgram)) {
+    candidates.push_back(executableFolder / *packaged);
+  }
+  candidates.push_back(executableFolder / program);
+  candidates.push_back(executableFolder.parent_path() / BuildTreeDwxFolder / program);
+  return candidates;
 }
 
 core::Result<std::filesystem::path> findDwx(std::span<const std::filesystem::path> candidates) {

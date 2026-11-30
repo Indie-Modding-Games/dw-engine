@@ -45,3 +45,48 @@ body .letter.hidden, body .cell.hidden, body .grid-row.hidden { display: none; }
 /* The page arrows take the pointer (the body does not), so a click on them turns the page. */
 body .page-arrow { pointer-events: auto; }
 #page-name { margin: 0 6dp; }
+
+/* Touch layout (docs/architecture/controls.md): between the Select/Start pills and the device's keyboard. */
+body #panel.touch {
+	top: 124dp;
+	left: 50%;
+	width: 560dp;
+	height: auto;
+	margin-left: -280dp;
+	padding: 0;
+	background-color: transparent;
+	decorator: none;
+	border-width: 0;
+}
+body #panel.touch #title, body #panel.touch #whose, body #panel.touch #grid, body #panel.touch #prompts { display: none; }
+body #panel.touch #buttons { position: relative; float: none; left: 0; top: 0; width: 100%; margin: 0; display: flex; }
+body #panel.touch .button {
+	position: relative;
+	left: 0;
+	top: 0;
+	flex: 1 1 0;
+	width: auto;
+	height: 48dp;
+	margin: 0 6dp;
+	padding: 0;
+	line-height: 48dp;
+	text-align: center;
+	pointer-events: auto;
+	border-radius: 6dp;
+	background-color: #2d3840f0;
+	color: #ffffff;
+}
+body #name-box.touch {
+	top: 178dp;
+	left: 50%;
+	width: 560dp;
+	height: auto;
+	margin-left: -280dp;
+	padding: 6dp 24dp;
+	background-color: #2d3840f0;
+	decorator: none;
+	border-width: 0;
+}
+body #name-box.touch #name { position: relative; left: 0; top: 0; }
+body #name-box.touch .letter { width: 36dp; height: 40dp; line-height: 40dp; font-size: 28dp; }
+body #name-box.touch #typing { display: none; }

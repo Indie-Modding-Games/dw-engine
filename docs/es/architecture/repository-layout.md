@@ -51,7 +51,8 @@ dw-engine/
 │  ├─ content/              cómo montan los paquetes el juego y dwe-sim
 │  ├─ formats/              lectores de los formatos del disco original: imágenes, modelos, mapas, audio, vídeo,
 │  │                        scripts (solo los usa dwx)
-│  └─ vendor/               envoltorios de build de librerías externas que vienen de vcpkg (cgltf), no código propio
+│  └─ vendor/               envoltorios de build de librerías externas que vienen de vcpkg (cgltf) y el
+│                           Java de SDL para Android, no código propio
 ├─ tooling/                 configuración de build común
 │  ├─ cmake/                funciones propias: dwe_add_module, dwe_add_shaders, warnings, sanitizers
 │  │  └─ toolchains/        compilador y biblioteca estándar de cada plataforma

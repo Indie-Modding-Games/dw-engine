@@ -20,6 +20,7 @@ quit: "Salir del juego"
 # as the button prompts name it ({key}), or a mouse click. Uppercase on screen.
 press_key: "Pulsa {key}"
 press_click: "Haz clic"
+press_touch: "Toca para empezar"
 original.new_game: "NUEVA PARTIDA"
 original.continue: "CONTINUAR PARTIDA"
 original.erase: "BORRAR PARTIDA"

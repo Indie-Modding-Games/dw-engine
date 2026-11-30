@@ -3,7 +3,7 @@
 Input by actions: the game asks about actions (`confirm`, `move_left`...), never about keys or buttons.
 
 - Folder: `packages/engine/input`; CMake targets: `dwe::input` (`systems` layer).
-- Depends on: `core`, `platform`.
+- Depends on: `core`, `platform`, `input_keyboard_mouse`, `input_gamepad`.
 - Layout: `CMakeLists.txt` (the package and its dependencies, with `dwe_add_module`), `include/` (the public part, as
   `<dwe/...>`), `src/` and `tests/`.
 - Documentation: [modules/engine/input](https://indie-modding-games.github.io/dw-engine/modules/engine/input).
