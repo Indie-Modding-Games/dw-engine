@@ -69,7 +69,7 @@ y diálogos), tiene anillo de foco visible, contraste AA y respeta «reducir mov
 2560×1440: el texto crece con el ancho de la ventana.
 
 **Temas.** El CSS tiene un tema oscuro (el predeterminado) y uno claro, elegidos por el sistema (`prefers-color-scheme`; no hay
-ajuste propio). Todos los colores son tokens en `:root` (`ui/styles.css`, primer bloque y el bloque `@media
+ajuste propio). Todos los colores son tokens en `:root` (`ui/css/base.css`, primer bloque y el bloque `@media
 (prefers-color-scheme: light)`); las capas translúcidas usan tokens de canales (`rgb(var(--ink-rgb) / 0.08)`), así que una
 sola regla sirve a ambos temas. El texto cumple WCAG AA (4,5:1) en los dos fondos; el acento claro es `#0b6e55`. Las páginas
 de los complementos son documentos propios y conservan sus colores (los marcos solo declaran `color-scheme`).
@@ -785,7 +785,7 @@ hacen cada paso; `doctor` revisa las herramientas. Diferencias con el escritorio
 - Sin plugin de actualización; la clave beta vive en un archivo de la carpeta privada (sin llavero), un compromiso del sandbox
   documentado; la copia de seguridad de Android está desactivada para que ni la clave ni los ajustes salgan del móvil.
 - Táctil: todo control interactivo mide al menos 48 px css (dp) con `pointer: coarse` sea cual sea el tamaño de letra raíz (el
-  último bloque `@media (pointer: coarse)` de `styles.css` usa píxeles, porque los tamaños en rem se encogen en el viewport
+  último bloque `@media (pointer: coarse)` de `css/platform-touch.css` usa píxeles, porque los tamaños en rem se encogen en el viewport
   corto). Diseños: un bloque `max-height: 460px` ajusta la pantalla exterior plegada (unos 800×345 px css: Ajustes llena la
   pantalla y se desplaza, la cuadrícula de juegos se reduce), el interior plegado (unos 840×700) usa el diseño de escritorio,
   y por debajo de 640 px de ancho (vertical) la barra lateral pasa a barra inferior con nombres y Ajustes es una columna con
@@ -975,6 +975,14 @@ actualizaciones y paquetes).
 | `views/` | `home/` (cadena de avisos, tabla del botón principal, barra de acciones, píldoras, zona de soltar), `popups/` (un registro: menú Configurar, ventana de complementos, panel de novedades; un clic fuera o Esc los cierra), `news/`, la barra lateral, las páginas de juegos y de complementos, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (tabla de destinos al soltar: Ajustes › Complementos, Imágenes, el disco) y `render-all.js`. |
 | `settings/sections/` | Un archivo por tarjeta de Ajustes (`{id, tab, order, title, fill, available?}`); `index.js` las registra en orden. `settings.js` lleva el diálogo, la lista de pestañas y sus teclas. |
 | `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | Las llamadas privilegiadas, el anfitrión y el puente de complementos, el gestor de complementos, la vista Imágenes, las ranuras y los textos. Un elemento de ranura es `{id, order, label?(), render(contenedor, contexto), disabled?}`: la barra lateral usa `label()` e `icon()`, una pestaña o una sección de Ajustes rellena su panel y una novedad rellena una tarjeta (devolver `false` la oculta). |
+
+Los estilos se dividen igual y `index.html` los enlaza en el orden de cascada que tenía la hoja única anterior:
+`css/base.css` (las fuentes, los tokens del tema oscuro y claro, el tamaño raíz que escala con la ventana), `css/layout.css`
+(fondo, barra lateral, descripciones emergentes, el escenario y sus píldoras), `css/components/*.css` (un archivo por parte de la
+página), `css/layout-compact.css` (ventanas bajas y estrechas) y, al final, `css/platform-touch.css` (objetivos táctiles, los
+diseños del móvil plegado y en vertical y la pantalla de inicio automático). La fuente del texto es la Noto Sans del juego,
+copiada del paquete del juego al compilar (latino y cirílico); chino, coreano y japonés usan las fuentes CJK del sistema
+(`--cjk-fonts`, elegidas por `lang`), así que no se descarga nada. Los componentes solo usan los tokens.
 
 El aviso sobre el botón principal, el botón principal, las píldoras, los textos de tareas, los destinos al soltar y el mensaje
 de salida son tablas que recorre `firstMatch`, así un caso nuevo es una entrada. Las notas de versión se pintan como DOM

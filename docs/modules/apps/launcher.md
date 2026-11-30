@@ -70,7 +70,7 @@ and dialogs), has a visible focus ring, AA contrast and respects "reduce motion"
 2560×1440: the text grows with the window width.
 
 **Themes.** The CSS has a dark theme (the default) and a light one, chosen by the system (`prefers-color-scheme`; there is
-no setting of its own). All colours are tokens in `:root` (`ui/styles.css`, first block and the `@media
+no setting of its own). All colours are tokens in `:root` (`ui/css/base.css`, first block and the `@media
 (prefers-color-scheme: light)` block); the translucent layers use channel tokens (`rgb(var(--ink-rgb) / 0.08)`), so one
 rule serves both themes. Text meets WCAG AA (4.5:1) on both backgrounds; the light accent is `#0b6e55`. Add-ons' pages are
 their own documents and keep their own colours (the frames only declare `color-scheme`).
@@ -777,7 +777,7 @@ step; `doctor` checks the tools. Differences from the desktop:
   (1.3 needed) with the GPU's name from the driver (Graphics row); see "Android: graphics preset and automatic start" below.
 - No updater plugin; the beta key lives in a file in the private folder (no keyring), a documented sandbox compromise.
 - Touch: every interactive control is at least 48 css px (dp) at `pointer: coarse` whatever the root font size (the last
-  `@media (pointer: coarse)` block of `styles.css` uses pixels, because the rem sizes shrink on the short viewport). Layouts:
+  `@media (pointer: coarse)` block of `css/platform-touch.css` uses pixels, because the rem sizes shrink on the short viewport). Layouts:
   a `max-height: 460px` block fits the folded outer screen (about 800×345 css px: Settings fills the screen and scrolls, the
   games grid shrinks), the interior folded (about 840×700) uses the desktop layout, and under 640 px wide (portrait) the
   sidebar becomes a bottom bar with names and Settings is one column with its tabs in a row. The page follows the system's
@@ -961,6 +961,14 @@ automatic start, add-ons, loose content, then the update and pack checks).
 | `views/` | `home/` (notice chain, main action table, action bar, pills, drop zone), `popups/` (a registry: configure menu, add-ons popover, news panel; outside click and Esc close them), `news/`, the sidebar, the games and add-on pages, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (a drop target table: Settings › Add-ons, Images, the disc) and `render-all.js`. |
 | `settings/sections/` | One file per Settings card (`{id, tab, order, title, fill, available?}`); `index.js` registers them in order. `settings.js` owns the dialog, the tab list and its keys. |
 | `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | The privileged calls, the add-on host and bridge, the add-on manager, the Images view, the slots and the texts. A slot item is `{id, order, label?(), render(container, context), disabled?}`: the sidebar uses `label()` and `icon()`, a tab or a Settings section fills its panel, a news item fills one card (returning `false` hides it). |
+
+The styles are split the same way and linked from `index.html` in the cascade order the old single sheet had:
+`css/base.css` (the fonts, the theme tokens for dark and light, the root size that scales with the window), `css/layout.css`
+(backdrop, sidebar, tooltips, the stage and its pills), `css/components/*.css` (one file per part of the page),
+`css/layout-compact.css` (short and narrow windows) and `css/platform-touch.css` (touch targets, the folded and portrait
+phone layouts and the automatic start screen) last. The text font is the game's Noto Sans, copied from the game pack at build
+time (Latin and Cyrillic); Chinese, Korean and Japanese use the system's CJK fonts (`--cjk-fonts`, chosen per `lang`), so
+nothing is downloaded. Components use only the tokens.
 
 The notice above the main button, the main button, the pills, the task texts, the drop targets and the exit message are
 tables walked by `firstMatch`, so a new case is one entry. Release notes are rendered as DOM (`notes.js`), never parsed as
