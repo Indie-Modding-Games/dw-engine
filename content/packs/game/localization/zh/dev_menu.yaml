@@ -28,3 +28,9 @@ dev_tools: "开发者工具：{value}"
 exploration: "探索捷径（dev）：{value}"
 on: "开"
 off: "关"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (剧情)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (剧情 {number})"

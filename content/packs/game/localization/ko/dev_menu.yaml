@@ -36,3 +36,9 @@ dev_tools: "개발자 도구: {value}"
 exploration: "탐험 바로가기(dev): {value}"
 on: "켜기"
 off: "끄기"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (NPC)"
+scene_copy: "{name} (이벤트)"
+map_copy_number: "{name} (NPC {number})"
+scene_copy_number: "{name} (이벤트 {number})"
