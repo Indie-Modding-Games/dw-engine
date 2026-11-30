@@ -209,15 +209,23 @@ mod tests {
         remove_stored(store.as_ref());
     }
 
+    fn page_sources(folder: &std::path::Path) -> String {
+        let mut entries: Vec<_> = std::fs::read_dir(folder).unwrap().flatten().map(|e| e.path()).collect();
+        entries.sort();
+        entries
+            .iter()
+            .filter(|path| !path.ends_with("i18n"))
+            .map(|path| match path.extension().and_then(|e| e.to_str()) {
+                _ if path.is_dir() => page_sources(path),
+                Some("html" | "js") => std::fs::read_to_string(path).unwrap(),
+                _ => String::new(),
+            })
+            .collect()
+    }
+
     #[test]
     fn the_page_never_asks_for_the_key_and_tells_an_old_launcher_to_update() {
-        let page = [
-            include_str!("../../ui/index.html"),
-            include_str!("../../ui/js/app.js"),
-            include_str!("../../ui/js/api.js"),
-            include_str!("../../ui/js/settings.js"),
-        ]
-        .concat();
+        let page = page_sources(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui"));
         for prompt in ["save_token", "clear_token", "saveToken", "tokenInput", "\"password\"", "\"account\""] {
             assert!(!page.contains(prompt), "the page still has {prompt}");
         }

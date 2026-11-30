@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -33,7 +33,7 @@ fn quoted_constants(text: &str, prefix: &str) -> BTreeMap<String, String> {
         .filter_map(|line| line.trim().strip_prefix(prefix))
         .filter_map(|rest| {
             let (name, value) = rest.split_once('=')?;
-            let value = value.trim().trim_end_matches(';').trim();
+            let value = value.trim().trim_end_matches([';', ',']).trim();
             let value = value.strip_prefix('"')?.strip_suffix('"')?;
             let name = name.split(':').next()?.trim();
             Some((name.to_string(), value.to_string()))
@@ -93,4 +93,51 @@ fn the_game_activity_answers_the_same_play_contract() {
     }
     let packaging = read(&repo_dir().join("scripts/android.sh"));
     assert!(packaging.contains(&format!("assets/{}", kotlin["EXTRACTOR_VERSION_ASSET"])));
+}
+
+const PAGE_CONTRACT_DIR: &str = "../ui/js/contract";
+
+fn page_contract(file: &str, export: &str) -> BTreeMap<String, String> {
+    let text = read(&crate_dir().join(PAGE_CONTRACT_DIR).join(file));
+    let start = format!("export const {export} = Object.freeze({{");
+    let block = text.split_once(&start).unwrap_or_else(|| panic!("{file} has no {export}")).1;
+    let block = block.split_once("});").expect("a closed block").0;
+    quoted_constants(&block.replace(':', " ="), "")
+}
+
+fn serialized<T: serde::Serialize>(values: &[T]) -> BTreeSet<String> {
+    values.iter().map(|value| serde_json::to_value(value).unwrap().as_str().unwrap().to_string()).collect()
+}
+
+fn values(map: &BTreeMap<String, String>) -> BTreeSet<String> {
+    map.values().cloned().collect()
+}
+
+#[test]
+fn the_page_knows_every_failure_code_by_the_same_name() {
+    let rust = quoted_constants(&read(&crate_dir().join("src/failure/code.rs")), "pub const ");
+    assert_eq!(page_contract("failure-codes.js", "FAILURE"), rust);
+}
+
+#[test]
+fn the_page_listens_to_the_events_the_backend_emits() {
+    use dwe_launcher::events::{Task, AUTOSTART_EVENT, COOK_STEP, GAME_EXITED_EVENT, READ_STEP, TASK_EVENT, TRANSFER_STEP};
+    let events = page_contract("events.js", "EVENT");
+    assert_eq!(values(&events), [TASK_EVENT, AUTOSTART_EVENT, GAME_EXITED_EVENT].map(String::from).into());
+    let steps = page_contract("events.js", "TASK_STEP");
+    assert_eq!(values(&steps), [READ_STEP, TRANSFER_STEP, COOK_STEP].map(String::from).into());
+    let tasks = [Task::Unpack, Task::Identify, Task::Extract, Task::Convert, Task::Download, Task::Verify, Task::Install, Task::Launcher];
+    assert_eq!(values(&page_contract("events.js", "TASK")), serialized(&tasks));
+    use dwe_launcher::autostart::Step;
+    assert_eq!(values(&page_contract("events.js", "AUTOSTART_STEP")), serialized(&[Step::Search, Step::Download, Step::Enter]));
+}
+
+#[test]
+fn the_page_names_the_graphics_modes_and_capabilities_of_the_backend() {
+    use dwe_launcher::graphics_preset::GraphicsMode;
+    let modes = [GraphicsMode::Auto, GraphicsMode::High, GraphicsMode::Balanced, GraphicsMode::Light];
+    assert_eq!(values(&page_contract("graphics-modes.js", "GRAPHICS_MODE")), serialized(&modes));
+    let flags = serde_json::to_value(dwe_launcher::capabilities::capabilities_for("android")).unwrap();
+    let rust: BTreeSet<String> = flags.as_object().unwrap().keys().cloned().collect();
+    assert_eq!(values(&page_contract("capabilities.js", "CAPABILITY")), rust);
 }
