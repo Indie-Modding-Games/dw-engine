@@ -1,4 +1,6 @@
 #include <dwe/game/coop/protocol.hpp>
+#include <dwe/game/field/npcs.hpp>
+#include <dwe/scene/world.hpp>
 #include <dwe/session/session_sound.hpp>
 
 #include <doctest/doctest.h>
@@ -10,6 +12,7 @@
 #include <vector>
 
 #include "coop_battle_view.hpp"
+#include "packages/game/field/tests/fixture.hpp"
 
 namespace coop = dwe::game::coop;
 using dwe::app::coopBattleSoundsOf;
@@ -257,4 +260,42 @@ TEST_CASE("a guest's camera eases toward the middle of the host's fighters") {
   CHECK(coopFollowFight(oneFrame, to, 1).x == doctest::Approx(coopFollowFight(from, to, 2).x));
   CHECK(coopFollowFight(from, to, 120).x == doctest::Approx(100.0).epsilon(0.001));
   CHECK(coopFollowFight(to, to, 5).x == doctest::Approx(100.0));
+}
+
+TEST_CASE("the enemies of the host's battle a guest left touch no one in its game (#444)") {
+  using dwe::app::coopContactsBesides;
+  using dwe::app::coopFightersLeftBe;
+  namespace field = dwe::game::field;
+  CHECK(coopFightersLeftBe(true, false, false, true));
+  CHECK_FALSE(coopFightersLeftBe(true, true, false, true));
+  CHECK_FALSE(coopFightersLeftBe(true, false, false, false));
+  CHECK_FALSE(coopFightersLeftBe(false, false, false, true));
+  CHECK_FALSE(coopFightersLeftBe(true, false, true, true));
+
+  dwe::scene::World world;
+  field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
+  std::vector<dwe::assets::MapNpc> records(3);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    records[slot].typeId = 40;
+    records[slot].scriptId = static_cast<std::int32_t>(slot) + 8;
+    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
+  }
+  npcs.enterMap(records);
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    REQUIRE(npcs.spawn(
+        {.slot = slot, .species = 40, .autotalk = true, .model = "npc", .radius = 100.0F}));
+  }
+  std::vector<field::NpcContact> contacts;
+  for (std::size_t slot = 0; slot < records.size(); ++slot) {
+    const auto entity = npcs.entityAt(slot);
+    REQUIRE(entity.has_value());
+    contacts.push_back({.scriptId = records[slot].scriptId,
+                        .entity = *entity,
+                        .cause = field::NpcContactCause::Touch});
+  }
+  const std::vector<std::size_t> fighters{0, 2};
+  const auto free = coopContactsBesides(contacts, fighters, npcs);
+  REQUIRE(free.size() == 1);
+  CHECK(free.front().scriptId == 9);
+  CHECK(coopContactsBesides(contacts, {}, npcs).size() == 3);
 }

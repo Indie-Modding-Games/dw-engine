@@ -12,6 +12,14 @@ local function whole(name)
   return math.floor(value)
 end
 
+local function number(name)
+  local value = ui.setting(name)
+  if type(value) ~= "number" then
+    return -1
+  end
+  return value
+end
+
 local function key(name)
   local value = ui.setting(name)
   if type(value) ~= "string" then
@@ -28,6 +36,8 @@ function carer.state()
   return {
     kit = ui.setting("poop_care.kit") == true,
     prompt = key("poop_care.prompt"),
+    prompt_x = number("poop_care.prompt_x"),
+    prompt_y = number("poop_care.prompt_y"),
     bag = whole("poop_care.bag"),
     capacity = whole("poop_care.capacity"),
     score = whole("poop_care.score"),

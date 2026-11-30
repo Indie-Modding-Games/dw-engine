@@ -257,4 +257,29 @@ TEST_CASE("a danger mark hangs over the point the game names, and leaves when th
   CHECK_FALSE(screen.ui->elementHasClass("hud", "field-danger-3", "shown"));
 }
 
+TEST_CASE("the pick-up prompt stands over the pile it scoops, not mid-screen (#444)") {
+  for (const std::string_view skin : {"modern", "original"}) {
+    CAPTURE(skin);
+    Screen screen{"care_hud", "en"};
+    screen.skin(skin);
+    screen.ui->setSetting("poop_care.on", true);
+    screen.ui->setSetting("poop_care.prompt", std::string{"scoop"});
+    screen.ui->setSetting("poop_care.prompt_x", 0.7);
+    screen.ui->setSetting("poop_care.prompt_y", 0.8);
+    screen.ui->show("care_hud", false);
+    screen.frames(2);
+    const auto prompt = screen.ui->elementDrawnRect("care_hud", "prompt");
+    REQUIRE(prompt.has_value());
+    CHECK((prompt->left + prompt->right) / 2.0F == doctest::Approx(1280.0F * 0.7F).epsilon(0.01));
+    CHECK(prompt->bottom < 720.0F * 0.8F);
+    CHECK(prompt->bottom > 720.0F * 0.8F - 60.0F);
+    screen.ui->setSetting("poop_care.prompt_x", -1.0);
+    screen.ui->setSetting("poop_care.prompt_y", -1.0);
+    screen.frames(2);
+    const auto centred = screen.ui->elementDrawnRect("care_hud", "prompt");
+    REQUIRE(centred.has_value());
+    CHECK((centred->left + centred->right) / 2.0F == doctest::Approx(640.0F).epsilon(0.01));
+  }
+}
+
 } // namespace dwe::ui

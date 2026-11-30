@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "coop_hud.hpp"
 
@@ -89,6 +90,18 @@ TEST_CASE("the co-op tag names the other player by its name, or by its role with
         CoopPeerLabel{.name = {}, .key = std::string{HostPlayerText}, .number = 0});
   // The host's name reaches the guest with its welcome.
   CHECK(coopPeerLabel(false, "Ana") == Ana);
+}
+
+TEST_CASE(
+    "players sharing a name read apart by their place in the room, the duel menu too (#444)") {
+  const std::vector<std::string> room{"Jugador", "Jugador", "Ana", "Jugador"};
+  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador", .key = {}}, 0, room).name ==
+        "Jugador 1");
+  CHECK(distinctPeerLabel(CoopPeerLabel{.name = "Jugador", .key = {}}, 3, room).name ==
+        "Jugador 4");
+  CHECK(distinctPeerLabel(Ana, 2, room) == Ana);
+  const CoopPeerLabel unnamed{.name = {}, .key = std::string{GuestPlayerText}, .number = 1};
+  CHECK(distinctPeerLabel(unnamed, 1, room) == unnamed);
 }
 
 TEST_CASE("the co-op tag shows only with a linked player whose head is in the running field") {

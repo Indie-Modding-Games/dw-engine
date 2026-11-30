@@ -209,8 +209,8 @@ local function draw_meter(document, index)
   document:get(prefix .. "-high"):set_property("width", high .. "%")
 end
 
--- The carer's level and bar under the status (the poop cleanup, carer namespace), with the key
--- that opens the achievements; hidden while the cleanup is off.
+-- The carer's level and bar under the panel while the status shows (the poop cleanup, carer
+-- namespace), with the key that opens the achievements; hidden while the cleanup is off.
 local function draw_carer(document)
   local state = carer.state()
   local shown = state ~= nil and state.kit and current == "status"

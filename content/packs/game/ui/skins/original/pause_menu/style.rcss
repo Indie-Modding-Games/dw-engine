@@ -232,12 +232,13 @@
 	border-radius: 6dp;
 }
 
+/* Centred on its icon and narrower than the gap to the next one: fit_text squeezes a longer word into it. */
 #panel.on-main .menu-label {
 	display: block;
 	position: absolute;
 	top: 84dp;
-	left: -2dp;
-	width: 88dp;
+	left: -6dp;
+	width: 96dp;
 	white-space: nowrap;
 	margin: 0;
 	font-size: 15dp;

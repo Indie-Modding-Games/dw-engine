@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 
@@ -46,13 +47,27 @@ TEST_CASE("the pack's trash bins follow their schema and load") {
   auto bins = parseTrashBins(pack);
   REQUIRE_MESSAGE(bins, (bins ? std::string{} : bins.error().message));
   const auto city = dwe::game::carer::cityBins(*bins);
-  CHECK(city == std::vector<std::string>{"city_plaza", "city_jijimon", "city_toilet"});
+  CHECK(city == std::vector<std::string>{"city_toilet"});
   CHECK(std::ranges::all_of(*bins, [](const auto& bin) { return bin.model == "props/trash_bin"; }));
-  const auto plaza = std::ranges::find(*bins, "city_plaza", &dwe::game::carer::TrashBin::id);
-  REQUIRE(plaza != bins->end());
-  CHECK(plaza->on("twna01"));
-  CHECK(plaza->on("twna13"));
-  CHECK_FALSE(plaza->on("twnb01"));
+  const auto town = std::ranges::find(*bins, "city_toilet", &dwe::game::carer::TrashBin::id);
+  REQUIRE(town != bins->end());
+  CHECK(town->on("twna01"));
+  CHECK(town->on("twna13"));
+  CHECK_FALSE(town->on("twnb01"));
+  CHECK_FALSE(std::ranges::any_of(*bins, [](const auto& bin) { return bin.on("trai00"); }));
+}
+
+TEST_CASE("the pack's bins stand one to a map") {
+  auto bins =
+      parseTrashBins(readText(std::filesystem::path{DWE_GAME_PACK} / "field" / "trash_bins.yaml"));
+  REQUIRE(bins);
+  std::set<std::string, std::less<>> maps;
+  for (const auto& bin : *bins) {
+    for (const std::string& map : bin.maps) {
+      CHECK_MESSAGE(maps.insert(map).second, map);
+    }
+  }
+  CHECK(bins->size() == 10);
 }
 
 TEST_CASE("a trash bin needs a map, a unique id and an original rotation") {

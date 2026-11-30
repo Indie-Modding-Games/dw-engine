@@ -149,6 +149,9 @@ public:
   core::Result<void> sectionOnExit(std::int64_t section);
   // Holds the player still for the script (script_interp.c: scriptPauseGame).
   void freezeWorld();
+  // Ends the running script at once, as its end would (its boxes close, the world moves again),
+  // with nothing it left waiting run after it. Not during a script's map change.
+  void endScript();
   // Whether set_script set up `map`'s script: until then the map's cells and NPCs have no
   // sections to run.
   [[nodiscard]] bool scriptsMap(std::int32_t map) const {

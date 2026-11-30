@@ -81,6 +81,18 @@ void StoryAdapter::runNpcContacts(std::span<const game::field::NpcContact> conta
   }
 }
 
+bool StoryAdapter::endEventOfGoneNpc() {
+  const game::field::FieldNpcs* field = npcs_ != nullptr ? npcs_->field() : nullptr;
+  if (field == nullptr || !scriptRunning() || !eventNpc_ || !talkedNpc_ ||
+      field->slotOf(*talkedNpc_)) {
+    return false;
+  }
+  core::logInfo("story: NPC {} left the map during its event; the event ends", *eventNpc_);
+  runner_->endScript();
+  eventNpc_.reset();
+  return true;
+}
+
 std::optional<std::int64_t> StoryAdapter::talkedEntity() const {
   const game::field::FieldNpcs* field = npcs_ != nullptr ? npcs_->field() : nullptr;
   if (field == nullptr || !talkedNpc_) {

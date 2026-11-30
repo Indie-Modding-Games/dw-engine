@@ -86,15 +86,15 @@ constexpr std::string_view TouchScaleKey = "touch_scale";
 constexpr std::string_view TouchOpacityKey = "touch_opacity";
 constexpr std::string_view LauncherTextSizeKey = "launcher_text_size";
 constexpr std::string_view LauncherHighContrastKey = "launcher_high_contrast";
+constexpr std::string_view LauncherAutoStartKey = "launcher_auto_start";
+constexpr std::string_view LauncherDownloadOnNoticeKey = "launcher_download_on_notice";
+constexpr std::string_view LauncherChannelKey = "launcher_channel";
+constexpr std::string_view LauncherSeenVersionKey = "launcher_seen_version";
 constexpr std::string_view OnlineNameKey = "online_name";
 constexpr std::string_view OnlineIconKey = "online_icon";
 constexpr std::string_view OnlineWinsKey = "online_wins";
 constexpr std::string_view OnlineLossesKey = "online_losses";
 constexpr std::string_view OnlineRelayOnlyKey = "online_relay_only";
-constexpr std::string_view LauncherAutoStartKey = "launcher_auto_start";
-constexpr std::string_view LauncherDownloadOnNoticeKey = "launcher_download_on_notice";
-constexpr std::string_view LauncherChannelKey = "launcher_channel";
-constexpr std::string_view LauncherSeenVersionKey = "launcher_seen_version";
 constexpr std::string_view QuickBattleStartKey = "quick_battle_start";
 constexpr std::string_view DifficultyKey = "difficulty";
 constexpr std::string_view ShopJobModeKey = "shop_job_mode";
@@ -102,6 +102,7 @@ constexpr std::string_view CoopDifficultyKey = "coop_difficulty";
 constexpr std::string_view RoamingRareChanceKey = "roaming_rare_chance";
 constexpr std::string_view BattleStartStanceKey = "battle_start_stance";
 constexpr std::string_view CoopOpenToJoinKey = "coop_open_to_join";
+constexpr std::string_view CoopSeatKey = "coop_seat";
 constexpr std::string_view CoopRoamKey = "coop_roam";
 constexpr std::string_view SkipEvolutionKey = "skip_evolution";
 constexpr std::string_view HoldToCancelEvolutionKey = "hold_to_cancel_evolution";
@@ -293,17 +294,20 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
         settings.*number = reader.integer<int>(*value);
       }
     }
+    if (const core::YamlNode* channel = tree->find(LauncherChannelKey)) {
+      settings.launcherChannel = reader.text(*channel);
+    }
+    if (const core::YamlNode* seen = tree->find(LauncherSeenVersionKey)) {
+      settings.launcherSeenVersion = reader.text(*seen);
+    }
     if (const core::YamlNode* name = tree->find(OnlineNameKey)) {
       settings.onlineName = reader.text(*name);
     }
     if (const core::YamlNode* icon = tree->find(OnlineIconKey)) {
       settings.onlineIcon = reader.text(*icon);
     }
-    if (const core::YamlNode* channel = tree->find(LauncherChannelKey)) {
-      settings.launcherChannel = reader.text(*channel);
-    }
-    if (const core::YamlNode* seen = tree->find(LauncherSeenVersionKey)) {
-      settings.launcherSeenVersion = reader.text(*seen);
+    if (const core::YamlNode* seat = tree->find(CoopSeatKey)) {
+      settings.coopSeat = reader.text(*seat);
     }
     if (const core::YamlNode* wins = tree->find(OnlineWinsKey)) {
       settings.onlineWins = reader.integer<int>(*wins);
@@ -572,18 +576,21 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
       root.set(std::string{key}, core::YamlNode::scalar(std::to_string(*value)));
     }
   }
-  if (settings.onlineName) {
-    root.set(std::string{OnlineNameKey}, core::YamlNode::scalar(*settings.onlineName));
-  }
-  if (settings.onlineIcon) {
-    root.set(std::string{OnlineIconKey}, core::YamlNode::scalar(*settings.onlineIcon));
-  }
   if (settings.launcherChannel) {
     root.set(std::string{LauncherChannelKey}, core::YamlNode::scalar(*settings.launcherChannel));
   }
   if (settings.launcherSeenVersion) {
     root.set(std::string{LauncherSeenVersionKey},
              core::YamlNode::scalar(*settings.launcherSeenVersion));
+  }
+  if (settings.onlineName) {
+    root.set(std::string{OnlineNameKey}, core::YamlNode::scalar(*settings.onlineName));
+  }
+  if (settings.onlineIcon) {
+    root.set(std::string{OnlineIconKey}, core::YamlNode::scalar(*settings.onlineIcon));
+  }
+  if (settings.coopSeat) {
+    root.set(std::string{CoopSeatKey}, core::YamlNode::scalar(*settings.coopSeat));
   }
   if (settings.onlineWins) {
     root.set(std::string{OnlineWinsKey},

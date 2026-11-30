@@ -1396,6 +1396,11 @@ int runGame(const Options& requested) {
     versus.setRelayOnly(online.profile().relayOnly());
   };
   applyOnlineProfile();
+  if (userSettings.coopSeat) {
+    if (auto ticket = parseSeatTicket(*userSettings.coopSeat)) {
+      coop.restoreSeatTicket(std::move(*ticket));
+    }
+  }
   coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
   coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
@@ -1470,7 +1475,7 @@ int runGame(const Options& requested) {
   bool coopHostLeft = false;
   // How a player of the session is named (the trades' document and notices): a player of a link
   // as its tag names it, any other by its name in the session, else "Guest {number}".
-  const auto coopLabelOf = [&](game::coop::PlayerId id) -> CoopPeerLabel {
+  const auto coopNamedLabelOf = [&](game::coop::PlayerId id) -> CoopPeerLabel {
     if (coop.isHost()) {
       const auto peer = std::ranges::find(coopPeers, id, &CoopPeer::id);
       if (peer != coopPeers.end()) {
@@ -1500,6 +1505,19 @@ int runGame(const Options& requested) {
       return {.name = {}, .key = std::string{HostPlayerText}, .number = 0};
     }
     return {.name = {}, .key = std::string{GuestPlayerText}, .number = id};
+  };
+  const auto coopLabelOf = [&](game::coop::PlayerId id) {
+    std::vector<std::string> names;
+    if (coopHostWorld) {
+      for (const game::coop::PlayerRecord& record : coopHostWorld->authority().players()) {
+        names.push_back(record.name);
+      }
+    } else if (coopGuestWorld && coopGuestWorld->roster()) {
+      for (const game::coop::RosterEntry& entry : coopGuestWorld->roster()->players) {
+        names.push_back(entry.name);
+      }
+    }
+    return distinctPeerLabel(coopNamedLabelOf(id), id, names);
   };
   CoopGuestHome guestHome;
   std::optional<game::save::SaveFile> guestSafeSave;
@@ -2518,6 +2536,14 @@ int runGame(const Options& requested) {
         }
       }
       coop.tick(platform->nowSeconds());
+      if (const auto& ticket = coop.seatTicket()) {
+        if (std::string text = seatTicketText(*ticket); userSettings.coopSeat != text) {
+          userSettings.coopSeat = std::move(text);
+          if (settingsFile) {
+            saveUserSettings(*settingsFile, userSettings);
+          }
+        }
+      }
       if (flow.playing() == nullptr) {
         online.tick(platform->nowSeconds());
         online.setSampleOffered(options.onlineSample ||
@@ -2948,7 +2974,7 @@ int runGame(const Options& requested) {
             coopGuestWorld->setFighting(play->battleScreen().active());
             if (auto state = coopGuestWorld->report(
                     play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
-                    play->ownDeathHoldsMap() || !play->scene().stage().showsOtherPlayers(),
+                    play->ownDeathHoldsMap() || play->scene().stage().sceneryHidden,
                     sceneClipsOf(*play, play->heldForCoopBattle()))) {
               outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*state)});
             }
