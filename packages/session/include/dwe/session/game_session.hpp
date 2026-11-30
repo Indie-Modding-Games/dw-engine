@@ -326,8 +326,12 @@ public:
   core::Result<void> fallAsleep(const game::partner::SleepContext& context);
   void wakeUp();
   // A co-op guest that ends its wait for the world's morning early: its partner keeps only the
-  // part of the night's rest the world's clock ran (sleepRegen heals by the hours slept).
+  // part of the night's rest the world's clock ran (sleepRegen heals by the hours slept). Until
+  // that morning it may go back to bed: fallAsleep then gives back the rest of the night still
+  // ahead, without living the night's hours twice (#454).
   void wakeEarly();
+  // Whether the partner can go to bed now: sleepy, or a guest's night cut short still runs.
+  [[nodiscard]] bool canSleep() const;
   // A training session's award. In co-op its hour is the partner's own and the world's clock stays
   // (TrainingRequest::sharedClock).
   core::Result<game::partner::TrainingResult> train(const game::partner::TrainingRequest& request);
@@ -560,6 +564,10 @@ private:
     std::int32_t tiredness = 0;
   };
   std::optional<GuestNight> guestNight_;
+  // The rest a guest woken early did not sleep: `start` is the world's frame it woke at.
+  std::optional<GuestNight> brokenNight_;
+  [[nodiscard]] bool resumesNight() const;
+  void resumeNight();
 };
 
 } // namespace dwe::session
