@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::game_settings::Value;
+use crate::game_settings::{merge_settings, Value};
 use crate::graphics_preset::test_support::outer;
 use crate::graphics_preset::*;
 

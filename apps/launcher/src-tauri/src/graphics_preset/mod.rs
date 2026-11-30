@@ -5,7 +5,6 @@ mod fingerprint;
 mod presets;
 mod types;
 
-pub use crate::game_settings::merge_settings;
 pub use choose::choose;
 pub use classify::{gpu_family, gpu_model, screen_kind, vendor_id};
 pub use constants::{ARM_VENDOR_ID, QUALCOMM_VENDOR_ID};
