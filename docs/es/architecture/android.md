@@ -18,6 +18,14 @@ como `lib/<abi>/libdwx.so` y el APK mantiene sus bibliotecas extraídas (`useLeg
 la `nativeLibraryDir` de la app, desde donde el launcher lo ejecuta con `std::process::Command`, exactamente como en
 PC: `dwx identify`, `dwx extract --progress` y `dwx cook-pak --progress`, con las mismas líneas de progreso.
 
+La extracción es lo que hace necesario `useLegacyPackaging`. Sin ella, las bibliotecas se quedan comprimidas dentro del APK
+y el enlazador de Android las carga desde ahí, lo que basta para la propia `libdwe_launcher.so` del launcher pero no para
+`dwx`: un programa necesita un archivo real en disco para arrancar, y una app solo puede arrancar uno desde
+`nativeLibraryDir`. La opción afecta a todas las bibliotecas del APK, así que la del launcher también se extrae;
+instaladas, las dos ocupan unos 40 MB (25 MB el launcher, 15 MB `dwx`), frente a unos 20 MB del APK comprimido. Ejecutar
+`dwx` como biblioteca por JNI dejaría las dos comprimidas, pero necesitaría una segunda entrada a `dwx` y perdería el
+proceso aparte que evita que un fallo de `dwx` cierre el launcher.
+
 ## El disco del jugador
 
 La pantalla *Instalar desde el disco* es la de PC. Solo cambia cómo llega el archivo:

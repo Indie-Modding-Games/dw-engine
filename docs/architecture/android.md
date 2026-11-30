@@ -18,6 +18,14 @@ the APK keeps its libraries extracted (`useLegacyPackaging`). Android then insta
 `nativeLibraryDir`, from where the launcher runs it with `std::process::Command`, exactly as on PC: `dwx identify`,
 `dwx extract --progress` and `dwx cook-pak --progress`, with the same progress lines.
 
+The extraction is what makes `useLegacyPackaging` necessary. Without it, the libraries stay compressed inside the APK and
+Android's linker loads them from there, which is enough for the launcher's own `libdwe_launcher.so` but not for `dwx`: a
+program needs a real file on disk to start, and an app may only start one from `nativeLibraryDir`. The setting covers
+every library of the APK, so the launcher's is extracted too; installed, the two take about 40 MB (25 MB the launcher,
+15 MB `dwx`), against about 20 MB for the compressed APK. Running `dwx` as a library through JNI instead would let both
+stay compressed, but it would need a second entry point to `dwx` and lose the separate process that keeps a crash in
+`dwx` from closing the launcher.
+
 ## The player's disc
 
 The *Install from disc* screen is the PC one. Only how the file arrives changes:

@@ -54,7 +54,8 @@ function renderStaticTexts() {
   $("links").setAttribute("aria-label", t("links.label"));
   $("newsPanel").setAttribute("aria-label", t("newsTitle"));
   $("dropOverlayText").textContent = t("dropActive");
-  $("dropTitle").textContent = t("firstRunHint");
+  $("dropTitle").textContent = t(onAndroid() ? "firstRunHintTouch" : "firstRunHint");
+  if (onAndroid()) for (const node of document.querySelectorAll('[data-text="privacyBody"]')) node.textContent = t("privacyBodyDevice");
   const f = state.status?.formats;
   if (f) {
     const list = (exts) => exts.map((e) => `.${e}`).join(", ");
