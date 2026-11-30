@@ -203,10 +203,10 @@ TEST_CASE("in free roam each other player's marker stands on its area, set aroun
   const dwe::app::WorldMapLayout layout = smallLayout();
   const dwe::assets::MapTable table = smallTable();
   const std::vector<dwe::app::WorldMapPlayer> players{
-      {.name = "Ana", .nameKey = {}, .mapId = "mayo01", .fighting = false},
-      {.name = "Bo", .nameKey = {}, .mapId = "nowhere", .fighting = false},
-      {.name = "Cy", .nameKey = {}, .mapId = "twna01", .fighting = true},
-      {.name = "Di", .nameKey = {}, .mapId = "mayo02", .fighting = false},
+      {.label = dwe::app::coopPlayerLabel(1, "Ana"), .mapId = "mayo01", .fighting = false},
+      {.label = dwe::app::coopPlayerLabel(2, "Bo"), .mapId = "nowhere", .fighting = false},
+      {.label = dwe::app::coopPlayerLabel(3, "Cy"), .mapId = "twna01", .fighting = true},
+      {.label = dwe::app::coopPlayerLabel(4, "Di"), .mapId = "mayo02", .fighting = false},
   };
   // The player stands in the city: Cy's marker goes beside its own.
   const auto marks = dwe::app::worldMapPlayerMarks(layout, table, players, 0);
