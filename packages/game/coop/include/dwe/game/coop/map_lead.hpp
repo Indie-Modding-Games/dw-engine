@@ -61,9 +61,9 @@ public:
 private:
   struct Engagement {
     PlayerId by = GuestPlayerId;
-    std::string mapId;
-    std::vector<std::int16_t> slots;
-    std::optional<net::Millis> since;
+    std::string mapId{};
+    std::vector<std::int16_t> slots{};
+    std::optional<net::Millis> since{};
     bool seenFighting = false;
   };
   std::vector<Engagement> engagements_;
