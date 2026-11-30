@@ -441,16 +441,4 @@ std::vector<Ui::Rect> findDrawnRects(Rml::Element& root, float windowWidth, floa
   return found;
 }
 
-float widestTextLine(Rml::Element& element) {
-  float widest = 0.0F;
-  for (int child = 0; child < element.GetNumChildren(); ++child) {
-    if (auto* text = rmlui_dynamic_cast<Rml::ElementText*>(element.GetChild(child))) {
-      for (const Rml::ElementText::Line& line : text->GetLines()) {
-        widest = std::max(widest, static_cast<float>(line.width));
-      }
-    }
-  }
-  return widest;
-}
-
 } // namespace dwe::ui

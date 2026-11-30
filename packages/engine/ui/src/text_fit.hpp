@@ -30,8 +30,4 @@ namespace dwe::ui {
                                                    float windowHeight,
                                                    Rml::Element* leftOut = nullptr);
 
-// How wide the widest line of an element's own text is, in pixels (0 without text): a line wider
-// than the element holds a word longer than its box.
-[[nodiscard]] float widestTextLine(Rml::Element& element);
-
 } // namespace dwe::ui

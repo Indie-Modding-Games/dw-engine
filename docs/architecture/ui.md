@@ -185,7 +185,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
 - **A key by name:** `set_prompt("key:<name>")` (`key:enter`, `key:backspace`) draws that key itself on the keyboard
   and nothing on a pad. The text fields use it while they take letters: there the letters of the keyboard type, so
   the prompts name Enter (keep) and Backspace (erase) instead of the actions' first keys, and the cancel label says
-  Erase (`common.erase`).
+  Erase (`common.erase`); `ui/common/text_field_prompts.lua` does it for every such screen.
 - **Markers in texts:** `element:set_prompt_text(text)` replaces each `{prompt:<action>}` in the text with that action's
   glyph (`promptText`); with `set_prompt_text(text, true)`, for an original text, also its button characters
   and its "X button": the cross (which extraction writes as "△", font cell 77) is `confirm`, the triangle
@@ -300,7 +300,7 @@ can place them and style them however it likes, but with these ids and these rol
 | Id | Constant | What the UI does |
 |---|---|---|
 | `minimap-frame` | `hud::MinimapFrame` | The disc: a skin puts `decorator: minimap-disc(...)` on it and the UI gives it the map's window; the markers go inside, in percent of its box |
-| `minimap-name` | `hud::MinimapName` | Its text is the map's name, the text of the key `setMinimap` gives, in the game's language. It breaks only between words: when one word is wider than the box, the UI draws its letters up to 2dp closer or, if that is not enough, the name smaller until it fits (`fitWholeWords`; a bitmap face shrinks in whole steps), never cut inside a word |
+| `minimap-name` | `hud::MinimapName` | Its text is the map's name, the text of the key `setMinimap` gives, in the game's language. It breaks only between words: when one word is wider than the box, the UI draws its letters up to 2dp closer or, if that is not enough, the name smaller until it fits (`WholeWords`, `whole_words.hpp`; a bitmap face shrinks in whole steps), never cut inside a word |
 | `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | The markers: `left`, `top` (in percent of the disc; the player always at 50%), `transform: rotate(...)`, the `pinned` class on the partner when out of view, and `display: none` without a marker |
 | `minimap-enemies` | `hud::MinimapEnemies` | The enemies' layer, inside the disc and before the partner's and player's markers (which stay on top): the UI creates for it one `<img class="marker enemy" id="minimap-enemy-N">` child per enemy (`hud::MinimapEnemyPrefix`, image `generated:minimap_enemy`: a white disc with a dark border that the skin tints with `image-color`), with `left`, `top` like the partner, and `display: none` on the spare ones or those out of view |
 | `minimap-items` | `hud::MinimapItems` | The layer of items on the ground, inside the disc and before the enemies' (which stays on top): like the enemies' one, one `<img class="marker item" id="minimap-item-N">` child per item (`hud::MinimapItemPrefix`, image `generated:minimap_item`: a white diamond with a dark border that the skin tints with `image-color`), with `left`, `top` and `display: none` on the spare ones or those out of view |

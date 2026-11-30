@@ -46,6 +46,7 @@
 #include "text_fit.hpp"
 #include "touch_scroll/rml_touch_scroll.hpp"
 #include "ui_selectors.hpp"
+#include "whole_words.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -345,13 +346,8 @@ struct Ui::Impl {
 
   std::optional<Minimap> minimap;
   int minimapGeneration = 0;
-  // Texts that break only between words: each is drawn smaller while a word is wider than its box.
-  struct WholeWords {
-    Rml::ObserverPtr<Rml::Element> element;
-    // How many dp its letters were drawn closer, before any smaller size.
-    int tightened = 0;
-  };
-  std::vector<WholeWords> wholeWords;
+  // Texts that break only between words (the minimap's name).
+  WholeWords wholeWords;
   // The images the app made (Ui::setGeneratedImage): the source each name shows now.
   std::map<std::string, std::string, std::less<>> appImages;
   int appImageGeneration = 0;
@@ -1156,70 +1152,8 @@ struct Ui::Impl {
                                    ? std::string{}
                                    : texts->text(minimap->mapNameKey);
       name->SetInnerRML(Rml::StringUtilities::EncodeRml(Rml::String{trimmed(text)}));
-      keepWordsWhole(*name);
+      wholeWords.keep(*name);
     }
-  }
-
-  void keepWordsWhole(Rml::Element& element) {
-    std::erase_if(wholeWords, [&element](const WholeWords& entry) {
-      return !entry.element || entry.element.get() == &element;
-    });
-    element.RemoveProperty("font-size");
-    element.RemoveProperty("letter-spacing");
-    wholeWords.push_back({.element = element.GetObserverPtr()});
-  }
-
-  // A new skin or font measures the words again from the skin's own size.
-  void measureWordsAgain() {
-    for (WholeWords& entry : wholeWords) {
-      if (entry.element) {
-        entry.element->RemoveProperty("font-size");
-        entry.element->RemoveProperty("letter-spacing");
-        entry.tightened = 0;
-      }
-    }
-  }
-
-  // Fits each text whose widest line, a single word, passes its box; true when one changed and the
-  // layout has to run again. The letters first come closer (a word just too long keeps its size),
-  // else the text is drawn smaller with its own spacing; a bitmap face draws only whole steps of
-  // its size, so a size that did not narrow the line is shrunk again, down to the smallest one.
-  bool fitWholeWords() {
-    constexpr float MinimumFontDp = 6.0F;
-    constexpr float MarginDp = 3.0F;
-    constexpr int MostTightenedDp = 2;
-    bool changed = false;
-    for (WholeWords& entry : wholeWords) {
-      if (!entry.element || !entry.element->IsVisible(true)) {
-        continue;
-      }
-      Rml::Element& element = *entry.element.get();
-      const float widest = widestTextLine(element);
-      const float room = element.GetBox().GetSize(Rml::BoxArea::Content).x;
-      if (room <= 0.0F || widest <= room + 0.5F) {
-        continue;
-      }
-      if (entry.tightened < MostTightenedDp) {
-        ++entry.tightened;
-        element.SetProperty("letter-spacing", std::format("{}dp", -entry.tightened));
-        changed = true;
-        continue;
-      }
-      const float ratio = context->GetDensityIndependentPixelRatio();
-      const float size = element.GetComputedValues().font_size() / ratio;
-      // A little short of the box, so the word's last letter stays clear of its border.
-      const float target = room - (MarginDp * ratio);
-      const float fitted =
-          std::max(MinimumFontDp, std::floor(size * target / widest * 4.0F) / 4.0F);
-      if (fitted >= size) {
-        continue;
-      }
-      // Smaller letters keep their own spacing: close ones would touch.
-      element.RemoveProperty("letter-spacing");
-      element.SetProperty("font-size", std::format("{:.2f}dp", fitted));
-      changed = true;
-    }
-    return changed;
   }
 
   void refreshTexts() {
@@ -1878,7 +1812,7 @@ void Ui::setAddonCommandFilter(std::function<bool(std::string_view)> filter) {
 
 void Ui::setTextFont(TextFont font) {
   if (font != textFont()) {
-    impl_->measureWordsAgain();
+    impl_->wholeWords.measureAgain();
   }
   impl_->setTextFont(font);
 }
@@ -1901,7 +1835,7 @@ const SkinCatalog& Ui::skins() const {
 
 core::Result<void> Ui::setSkin(std::string_view id) {
   if (id != skin()) {
-    impl_->measureWordsAgain();
+    impl_->wholeWords.measureAgain();
   }
   return impl_->setSkin(id);
 }
@@ -2078,7 +2012,7 @@ void Ui::update() {
   impl_->warmOne();
   impl_->applySplit();
   impl_->context->Update();
-  if (impl_->fitWholeWords()) {
+  if (impl_->wholeWords.fit(impl_->context->GetDensityIndependentPixelRatio())) {
     impl_->context->Update();
   }
   impl_->render.beginFrame();

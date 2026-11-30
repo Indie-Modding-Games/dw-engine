@@ -94,12 +94,12 @@ local function close_dialog(document)
   place_focus(document)
 end
 
--- While a field takes letters on the keyboard, Enter ends it and Backspace erases.
 local function refresh_prompts(document)
-  local typing = editing ~= nil and ui.device() ~= "gamepad"
-  document:get("prompt-confirm"):set_prompt(typing and "key:enter" or "confirm")
-  document:get("prompt-cancel"):set_prompt(typing and "key:backspace" or "cancel")
-  document:get("prompt-cancel-text"):set_text(t(editing ~= nil and "common.erase" or "online.back"))
+  text_field_prompts.show(
+    document,
+    editing ~= nil,
+    { confirm = "online.accept", cancel = "online.back" }
+  )
   document:get("prompt-refresh"):set_prompt("tab_next")
   document:get("prompt-quick"):set_prompt("tab_previous")
   document:get("prompt-sample"):set_prompt("menu")

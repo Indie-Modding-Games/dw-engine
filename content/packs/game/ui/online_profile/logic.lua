@@ -17,10 +17,11 @@ local editing = false
 local edit_seen = false
 local settle = 0
 
+local PromptTexts =
+  { confirm = "online.accept", keep = "online.profile.save", cancel = "online.back" }
+
 local function refresh_prompts(document)
-  local typing = editing and ui.device() ~= "gamepad"
-  document:get("prompt-confirm"):set_prompt(typing and "key:enter" or "confirm")
-  document:get("prompt-cancel"):set_prompt(typing and "key:backspace" or "cancel")
+  text_field_prompts.show(document, editing, PromptTexts)
 end
 
 local function show(document, id, visible)
@@ -145,10 +146,6 @@ local function refresh(document)
   show(document, "toast", state.notice ~= "")
   document:get("toast-text"):set_text(state.notice ~= "" and t(state.notice_key) or "")
 
-  document
-    :get("prompt-confirm-text")
-    :set_text(t(editing and "online.profile.save" or "online.accept"))
-  document:get("prompt-cancel-text"):set_text(t(editing and "common.erase" or "online.back"))
   refresh_prompts(document)
   if not editing then
     place_focus(document)

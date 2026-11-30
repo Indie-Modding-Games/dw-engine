@@ -189,7 +189,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
 - **Una tecla por su nombre:** `set_prompt("key:<nombre>")` (`key:enter`, `key:backspace`) dibuja esa misma tecla en
   el teclado y nada en un mando. La usan los campos de texto mientras reciben letras: ahí las letras del teclado
   escriben, así que los avisos nombran Intro (guardar) y Retroceso (borrar) en vez de la primera tecla de cada acción,
-  y la etiqueta de cancelar dice Borrar (`common.erase`).
+  y la etiqueta de cancelar dice Borrar (`common.erase`); `ui/common/text_field_prompts.lua` lo hace en todas esas pantallas.
 - **Marcadores en los textos:** `element:set_prompt_text(texto)` cambia cada `{prompt:<acción>}` del texto por el glifo
   de esa acción (`promptText`); con `set_prompt_text(texto, true)`, para un texto del original, también sus caracteres
   de botón y su «X button»: la cruz (que la extracción escribe «△», celda 77 de la fuente) es `confirm`, el triángulo
@@ -307,7 +307,7 @@ un mod puede colocarlos y darles estilo como quiera, pero con estos ids y estos 
 | Id | Constante | Qué hace la UI |
 |---|---|---|
 | `minimap-frame` | `hud::MinimapFrame` | El disco: un aspecto le pone `decorator: minimap-disc(...)` y la UI le da la ventana del mapa; los marcadores van dentro, en porcentaje de su caja |
-| `minimap-name` | `hud::MinimapName` | Su texto es el nombre del mapa, el texto de la clave que da `setMinimap`, en el idioma del juego. Solo se parte entre palabras: si una palabra es más ancha que la caja, la UI junta sus letras hasta 2dp o, si no basta, dibuja el nombre más pequeño hasta que cabe (`fitWholeWords`; una fuente de mapa de bits encoge en pasos enteros), nunca lo corta dentro de una palabra |
+| `minimap-name` | `hud::MinimapName` | Su texto es el nombre del mapa, el texto de la clave que da `setMinimap`, en el idioma del juego. Solo se parte entre palabras: si una palabra es más ancha que la caja, la UI junta sus letras hasta 2dp o, si no basta, dibuja el nombre más pequeño hasta que cabe (`WholeWords`, `whole_words.hpp`; una fuente de mapa de bits encoge en pasos enteros), nunca lo corta dentro de una palabra |
 | `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | Los marcadores: `left`, `top` (en porcentaje del disco; el jugador siempre al 50 %), `transform: rotate(...)`, la clase `pinned` en el compañero fuera de la vista, y `display: none` sin marcador |
 | `minimap-enemies` | `hud::MinimapEnemies` | La capa de los enemigos, dentro del disco y antes de los marcadores del compañero y del jugador (que quedan encima): la UI le crea un hijo `<img class="marker enemy" id="minimap-enemy-N">` por enemigo (`hud::MinimapEnemyPrefix`, imagen `generated:minimap_enemy`: disco blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` como el compañero, y `display: none` en los que sobran o quedan fuera de la vista |
 | `minimap-items` | `hud::MinimapItems` | La capa de los objetos del suelo, dentro del disco y antes de la de los enemigos (que queda encima): como la de los enemigos, un hijo `<img class="marker item" id="minimap-item-N">` por objeto (`hud::MinimapItemPrefix`, imagen `generated:minimap_item`: un rombo blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` y `display: none` en los que sobran o quedan fuera de la vista |

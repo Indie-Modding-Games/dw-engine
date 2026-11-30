@@ -84,14 +84,12 @@ chaos = function()
   return setting("learn") == "100"
 end
 
--- While the seed takes letters the keyboard's prompts name Enter, which keeps it, and Backspace,
--- which erases.
 local function prompts(document)
-  local typing = editing() and ui.device() ~= "gamepad"
-  document:get("prompt-confirm"):set_prompt(typing and "key:enter" or "confirm")
-  document:get("prompt-cancel"):set_prompt(typing and "key:backspace" or "cancel")
-  document:get("prompt-confirm-text"):set_text(t("common.accept"))
-  document:get("prompt-cancel-text"):set_text(t(editing() and "common.erase" or "common.back"))
+  text_field_prompts.show(
+    document,
+    editing(),
+    { confirm = "common.accept", cancel = "common.back" }
+  )
 end
 
 local function refresh(document)
