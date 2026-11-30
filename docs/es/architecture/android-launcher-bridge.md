@@ -96,7 +96,7 @@ instalados y huérfanos (no hacen nada útil; solo los retira el usuario, `scrip
 
 La tubería (elegir el disco, copiar, `dwx identify`/`extract`/`cook-pak`, progreso, Detener, la descarga y las comprobaciones de
 los packs, requisitos, borrado) solo habla con el trait `android_content::ContentStorage`; su implementación en esta
-construcción es `DirectStorage` (`android_content.rs`), el mismo patrón que usaba el proveedor, sin IPC:
+construcción es `DirectStorage` (`android_content/direct_storage.rs`), el mismo patrón que usaba el proveedor, sin IPC:
 
 1. El launcher cocina en `files/stage/content` (`content::extract` con la etapa como carpeta de datos).
 2. `write(area, folder, ...)` se niega mientras el juego corre (`game-running`), calcula el SHA-256 de cada archivo de la etapa
@@ -122,6 +122,15 @@ construcción es `DirectStorage` (`android_content.rs`), el mismo patrón que us
    borra; también se niega mientras el juego corre.
 6. `tidy` también elimina los huérfanos de una instalación que murió: `files/stage` y `files/tmp/disc` (nunca `content`,
    `packs` ni `saves`).
+7. **Una sola unidad de movimientos.** Una escritura, un borrado y una vuelta atrás de los packs comparten la misma unidad de
+   trabajo (`Moves`, `android_content/moves.rs`): `begin` recupera y abre una carpeta de retirados nueva con su diario; cada
+   movimiento se anota en el diario antes de hacerse (`vacate` retira la entrada que estorba a `retired/<n>`, o anota `-` si no
+   hay ninguna; `retire_as` le da nombre a la entrada retirada); después, o `commit` y `finish` (la carpeta de retirados se va) o
+   `abort`. `abort` es el único camino de fallo de los tres flujos: devuelve lo movido, lo último primero, y borra la carpeta de
+   retirados solo cuando todo ha vuelto; si no, la conserva, lo registra y responde `io` («rollback incomplete, old content/packs
+   kept in retired»).
+8. Los árboles de carpetas se recorren sin seguir enlaces: `files_of` y la copia con enlaces duros saltan los enlaces simbólicos y
+   los archivos especiales, y borrar un árbol elimina el enlace mismo, nunca aquello a lo que apunta.
 
 El mismo trait lleva los packs del equipo (área `packs`) y el estado instalado (`has_base_pack`, `install.yaml`).
 
@@ -170,7 +179,24 @@ cuando los packs nuevos están verificados, lo deja como `files/packs.previous` 
 el anterior. `DirectStorage::rollback_packs` intercambia los dos con el mismo diario que una escritura (copia del conjunto
 anterior en `packs.swap`, `packs` a la carpeta de retirados, renombrado, verificación de la lista de archivos, confirmación; el
 conjunto reemplazado pasa a ser el anterior); `tidy` borra `packs.previous.new` y `packs.swap` y deshace un intercambio
-interrumpido. Se niega mientras el juego corre. Los ajustes del launcher guardan de qué versión es cada conjunto
+interrumpido. Se niega mientras el juego corre. Detalles del orden:
+
+- Una escritura de packs convierte la instantánea en `packs.previous` solo después de la confirmación del diario: una muerte antes
+  haría que el siguiente arranque devolviera los packs viejos cuando el conjunto anterior ya era una copia de ellos. Guardarlo es
+  a mejor esfuerzo: los packs nuevos ya están en su sitio, así que un fallo ahí solo significa que no hay a dónde volver.
+- Una vuelta atrás cuya confirmación falla se deshace en la misma llamada (el diario no está confirmado, así que el siguiente
+  arranque devolvería igualmente los packs más nuevos): el disco y la respuesta coinciden. Ya confirmada, el conjunto del que se
+  volvió pasa a ser el anterior sin ningún momento sin uno: el anterior viejo se renombra a `packs.previous.old`, el nuevo entra
+  con otro renombrado y solo entonces se borra el viejo. Si antes de la vuelta atrás no había ningún conjunto en su sitio, el
+  anterior viejo se queda. Un fallo en esos renombrados se registra; los packs en su sitio son correctos en cualquier caso.
+- En cada arranque, con los ajustes ya cargados, `drop_unusable_previous_packs` borra un conjunto anterior registrado para otra
+  versión del juego (`previous_packs_usable`). Una versión desconocida (el plugin no respondió) no prueba nada, así que el conjunto
+  se queda hasta un arranque que la conozca.
+- Los registros siguen a los conjuntos (`android_content/packs_records.rs`): tras un envío, el registro aplicado es la release y
+  el guardado es lo que estaba aplicado antes para esta versión del juego (los packs propios de la versión si el launcher nunca
+  envió ninguno); una vuelta atrás intercambia los dos registros.
+
+Los ajustes del launcher guardan de qué versión es cada conjunto
 (`packs_applied`, `packs_previous`); un conjunto guardado para otra versión del juego nunca se ofrece, porque un APK nuevo
 sobrescribe `files/packs` con los suyos. Los registros, por el mismo puente: el launcher comparte un zip de `files/logs` con
 `shareFile` (la misma carpeta `cache/reports/` que los reportes de bug). Detalles: docs/es/modules/apps/launcher.md, «Android: volver atrás y registros».
@@ -259,5 +285,5 @@ Pixel Fold, 2026-11-30, `scripts/android.sh package` y luego `install --no-run`:
   (docs/architecture/ui.md, «Button prompts»). Aún sin verla en el móvil.
 - **No probado:** el regreso del propio juego cuando falta contenido; instalar un disco por el selector SAF; matar el launcher a
   mitad de una instalación (cubierto solo por las pruebas de escritorio del diario: `an_interrupted_write_is_undone_at_the_next_start`
-  y sus compañeras en `android_content.rs`); el paquete antiguo (`org.indie_modding_games.dwe_launcher`) queda instalado y
+  y sus compañeras en `android_content/tests/`); el paquete antiguo (`org.indie_modding_games.dwe_launcher`) queda instalado y
   huérfano, para que lo retire solo el usuario.

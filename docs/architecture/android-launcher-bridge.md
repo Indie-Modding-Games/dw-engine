@@ -95,7 +95,7 @@ on start (`DirectStorage::tidy`: never `content`, `packs` or `saves`).
 
 The pipeline (pick the disc, copy, `dwx identify`/`extract`/`cook-pak`, progress, Stop, the packs' download and checks,
 requirements, delete) talks only to the trait `android_content::ContentStorage`; its implementation in this build is
-`DirectStorage` (`android_content.rs`), the same pattern the provider used, without any IPC:
+`DirectStorage` (`android_content/direct_storage.rs`), the same pattern the provider used, without any IPC:
 
 1. The launcher cooks into `files/stage/content` (`content::extract` with the stage as data folder).
 2. `write(area, folder, ...)` refuses while the game runs (`game-running`), hashes every staged file (SHA-256, honouring
@@ -121,6 +121,15 @@ requirements, delete) talks only to the trait `android_content::ContentStorage`;
    afterwards) and deletes it, also refused while the game runs.
 6. `tidy` also removes the orphans of an install that died: `files/stage` and `files/tmp/disc` (never `content`, `packs` or
    `saves`).
+7. **One unit of moves.** A write, a delete and a rollback of the packs share the same unit of work (`Moves`,
+   `android_content/moves.rs`): `begin` recovers, then opens a fresh retired folder and its journal; each move is journaled
+   before it is made (`vacate` retires the entry in the way under `retired/<n>`, or journals `-` when there is none;
+   `retire_as` gives the retired entry a name); then either `commit` and `finish` (the retired folder goes) or `abort`. `abort`
+   is the one failure path of all three flows: it puts back what was moved, newest first, and deletes the retired folder only
+   when everything is back; otherwise it keeps it, logs it and answers `io` ("rollback incomplete, old content/packs kept in
+   retired").
+8. Folder trees are walked without following links: `files_of` and the hard-link copy skip symbolic links and special files,
+   and deleting a tree removes a link itself, never what it points to.
 
 The same trait carries the team's packs (area `packs`) and the installed state (`has_base_pack`, `install.yaml`).
 
@@ -166,8 +175,24 @@ gateway (`android-aarch64`), checks size, SHA-256 and minisign signature (`updat
 once the new packs are verified, makes it `files/packs.previous`, dropping the older one: only current and previous are kept.
 `DirectStorage::rollback_packs` swaps the two with the same journal as a write (copy of the previous set into `packs.swap`,
 `packs` to the retired folder, rename, verify the file list, commit, the replaced set becomes the previous one); `tidy` removes
-`packs.previous.new` and `packs.swap` and undoes an interrupted swap. It refuses while the game runs. The launcher's settings
-keep which version each set is (`packs_applied`, `packs_previous`); a set kept for another game build is never offered, since
+`packs.previous.new` and `packs.swap` and undoes an interrupted swap. It refuses while the game runs. Details of the order:
+
+- A write of packs turns the snapshot into `packs.previous` only after the journal's commit: a death before it would have the
+  next start put the old packs back while the previous set already was a copy of them. Keeping it is best effort: the new
+  packs are already in place, so a failure there only means there is nothing to go back to.
+- A rollback whose commit fails is undone in the same call (the journal is not committed, so the next start would put the newer
+  packs back anyway): the disk and the answer agree. Once committed, the set rolled back from becomes the previous one without a
+  moment with none: the old previous set is renamed to `packs.previous.old`, the new one renamed in, and only then the old one
+  deleted. If there was no set in place before the rollback, the old previous set stays. A failure in these renames is logged;
+  the packs in place are right either way.
+- At every start, after the settings are loaded, `drop_unusable_previous_packs` removes a previous set recorded for another game
+  build (`previous_packs_usable`). An unknown build (the plugin did not answer) proves nothing, so the set stays until a start
+  that knows it.
+- The records follow the sets (`android_content/packs_records.rs`): after a send the applied record is the release and the kept
+  one is what was applied before for this build (the build's own packs when the launcher never sent any); a rollback swaps
+  both records.
+
+The launcher's settings keep which version each set is (`packs_applied`, `packs_previous`); a set kept for another game build is never offered, since
 a new APK overwrites `files/packs` with its own. Logs, on the same bridge: the launcher shares a zip of `files/logs` through
 `shareFile` (the same `cache/reports/` folder as the bug reports). Details: docs/modules/apps/launcher.md, "Android: rollback and logs".
 
@@ -253,5 +278,5 @@ Pixel Fold, 2026-11-30, `scripts/android.sh package` then `install --no-run`:
   id (docs/architecture/ui.md, "Button prompts"). Not yet seen on the phone.
 - **Not tested:** the game's own return when content is missing; installing a disc through the SAF picker; killing the launcher
   in the middle of an install (covered only by the desktop tests of the journal: `an_interrupted_write_is_undone_at_the_next_start`
-  and its companions in `android_content.rs`); the old package (`org.indie_modding_games.dwe_launcher`) is left installed
+  and its companions in `android_content/tests/`); the old package (`org.indie_modding_games.dwe_launcher`) is left installed
   and orphaned, to be removed only by the user.
