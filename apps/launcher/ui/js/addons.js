@@ -2,6 +2,7 @@ import { api } from "./api.js";
 import { FAILURE } from "./contract/failure-codes.js";
 import { el, toast } from "./dom.js";
 import { formatDate } from "./i18n.js";
+import { SETTINGS_TAB } from "./settings.js";
 import * as slots from "./slots.js";
 
 export const API_VERSION = 1;
@@ -12,6 +13,11 @@ const MAX_MESSAGES_PER_SECOND = 40;
 const NOTIFY_EVERY_MS = 3000;
 const MAX_NEWS = 3;
 const EVENTS = new Set(["game.status", "language"]);
+const TEXT_MAX = Object.freeze({ PATH: 200, LABEL: 32, SETTINGS_LABEL: 40, NEWS_TITLE: 80, NEWS_BODY: 500, NOTICE: 200 });
+const SLOT_ORDER = Object.freeze({ NEWS: 50, TAB: 100, SIDEBAR: 200, SETTINGS: 500 });
+const FRAME_HEIGHT_PX = Object.freeze({ MIN: 80, MAX: 1600 });
+const PAGE_FILE = /\.html?$/i;
+const ICON_FILE = /\.(svg|png|webp)$/i;
 
 const addons = new Map(); // id -> loaded add-on
 const frames = new Map(); // contentWindow -> { addon, view, iframe }
@@ -34,8 +40,16 @@ function cleanText(value, max) {
   return text.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 }
 
+const labelOf = (addon, params, max) => cleanText(params?.label, max) || addon.manifest.name;
+
+function pageOf(addon, params) {
+  const page = params?.page == null ? addon.manifest.entry : safePage(params.page, PAGE_FILE);
+  if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
+  return page;
+}
+
 function safePage(path, extensions) {
-  if (typeof path !== "string" || path.length > 200) return null;
+  if (typeof path !== "string" || path.length > TEXT_MAX.PATH) return null;
   if (!/^[A-Za-z0-9_\-./]+$/.test(path) || path.startsWith("/") || path.split("/").some((p) => p === ".." || p === "." || p === "")) return null;
   return extensions.test(path) ? path : null;
 }
@@ -146,13 +160,13 @@ const handlers = {
 
   "ui.sidebar": (addon, frame, params) => {
     needsSlot(addon, "sidebar");
-    const label = cleanText(params?.label, 32) || addon.manifest.name;
-    const iconPath = safePage(params?.icon, /\.(svg|png|webp)$/i);
+    const label = labelOf(addon, params, TEXT_MAX.LABEL);
+    const iconPath = safePage(params?.icon, ICON_FILE);
     if (!iconPath) throw refuse(FAILURE.ADDON_DENIED, "icon must be an .svg, .png or .webp of the add-on's folder");
     slots.register("sidebar", {
       id: slots.addonItemId(addon.id),
       addon: addon.id,
-      order: 200,
+      order: SLOT_ORDER.SIDEBAR,
       label: () => label,
       iconUrl: `${addon.listed.base_url}${iconPath}`,
       onSelect: () => hooks.selectTab(slots.addonItemId(addon.id)),
@@ -162,13 +176,12 @@ const handlers = {
 
   "ui.tab": (addon, frame, params) => {
     needsSlot(addon, "tabs");
-    const label = cleanText(params?.label, 32) || addon.manifest.name;
-    const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
-    if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
+    const label = labelOf(addon, params, TEXT_MAX.LABEL);
+    const page = pageOf(addon, params);
     slots.register("tabs", {
       id: slots.addonItemId(addon.id),
       addon: addon.id,
-      order: 100,
+      order: SLOT_ORDER.TAB,
       persistent: true,
       label: () => label,
       render: (panel) => panel.append(frameFor(addon, "tab", "tab", page, "addon-tab")),
@@ -178,14 +191,13 @@ const handlers = {
 
   "ui.settings": (addon, frame, params) => {
     needsSlot(addon, "settings");
-    const label = cleanText(params?.label, 40) || addon.manifest.name;
-    const page = params?.page == null ? addon.manifest.entry : safePage(params.page, /\.html?$/i);
-    if (!page) throw refuse(FAILURE.ADDON_DENIED, "page must be an .html of the add-on's folder");
+    const label = labelOf(addon, params, TEXT_MAX.SETTINGS_LABEL);
+    const page = pageOf(addon, params);
     slots.register("settings", {
       id: slots.addonItemId(addon.id),
       addon: addon.id,
-      tab: "addons",
-      order: 500,
+      tab: SETTINGS_TAB.ADDONS,
+      order: SLOT_ORDER.SETTINGS,
       persistent: true,
       label: () => label,
       byline: () => addon.manifest.name,
@@ -199,14 +211,14 @@ const handlers = {
     const items = Array.isArray(params?.items) ? params.items.slice(0, MAX_NEWS) : [];
     for (const item of slots.itemsOf("news")) if (item.addon === addon.id) slots.unregister("news", item.id);
     items.forEach((raw, index) => {
-      const title = cleanText(raw?.title, 80);
-      const body = cleanText(raw?.body, 500);
+      const title = cleanText(raw?.title, TEXT_MAX.NEWS_TITLE);
+      const body = cleanText(raw?.body, TEXT_MAX.NEWS_BODY);
       if (!title && !body) return;
       const date = typeof raw?.date === "string" && !Number.isNaN(Date.parse(raw.date)) ? raw.date : null;
       slots.register("news", {
         id: `${slots.addonItemId(addon.id)}:${index}`,
         addon: addon.id,
-        order: 50 + index,
+        order: SLOT_ORDER.NEWS + index,
         render: (card) => {
           card.classList.add("is-addon");
           const head = el("div", { class: "card-title" }, el("h2", { text: title }));
@@ -225,7 +237,7 @@ const handlers = {
     if (frame.view === "background") throw refuse(FAILURE.ADDON_DENIED, "only a tab or a settings page can resize");
     const height = Math.round(Number(params?.height));
     if (!Number.isFinite(height)) throw refuse(FAILURE.ADDON_DENIED, "height");
-    frame.iframe.style.height = `${Math.min(1600, Math.max(80, height))}px`;
+    frame.iframe.style.height = `${Math.min(FRAME_HEIGHT_PX.MAX, Math.max(FRAME_HEIGHT_PX.MIN, height))}px`;
   },
 
   notify: (addon, frame, params) => {
@@ -233,7 +245,7 @@ const handlers = {
     const now = Date.now();
     if (now - addon.lastNotify < NOTIFY_EVERY_MS) throw refuse(FAILURE.ADDON_DENIED, "too many notices");
     addon.lastNotify = now;
-    const text = cleanText(params?.text, 200);
+    const text = cleanText(params?.text, TEXT_MAX.NOTICE);
     if (!text) throw refuse(FAILURE.ADDON_DENIED, "text");
     toast({ title: addon.manifest.name, text, kind: params?.kind === "success" ? "success" : "info" });
   },

@@ -1,3 +1,4 @@
+import { addonName } from "../../addon-manager.js";
 import { addonsView } from "../../addons.js";
 import { button } from "../../controls.js";
 import { $, el } from "../../dom.js";
@@ -20,7 +21,7 @@ const ADDON_STATES = [
 const addonState = (listed, view) => t(firstMatch(ADDON_STATES, listed, view).build());
 
 function addonRow(listed, view, pages) {
-  const name = listed.manifest?.name ?? listed.id;
+  const name = addonName(listed);
   const page = slots.addonItemId(listed.id);
   return el(
     "li",

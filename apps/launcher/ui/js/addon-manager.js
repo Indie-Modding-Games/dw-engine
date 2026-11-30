@@ -9,6 +9,10 @@ let dragging = false;
 let installing = false;
 let hooks = null;
 
+export const addonName = (listed) => listed.manifest?.name ?? listed.id;
+
+const showError = (failure) => hooks.message(t("errorTitle"), failureText(failure));
+
 export function initAddonManager(given) {
   hooks = given;
   registerSections();
@@ -101,13 +105,13 @@ async function setEnabled(listed, enabled) {
     await api.addonSetEnabled(listed.id, enabled);
     await reloadAddons();
   } catch (failure) {
-    hooks.message(t("errorTitle"), failureText(failure));
+    showError(failure);
   }
   hooks.redraw();
 }
 
 async function uninstall(listed) {
-  const name = listed.manifest?.name ?? listed.id;
+  const name = addonName(listed);
   const ok = await ask({
     title: t("addons.askRemove", { name }),
     body: el("p", { text: t("addons.removeBody") }),
@@ -121,7 +125,7 @@ async function uninstall(listed) {
     await reloadAddons();
     toast({ title: name, text: t("addons.removed") });
   } catch (failure) {
-    hooks.message(t("errorTitle"), failureText(failure));
+    showError(failure);
   }
   hooks.redraw();
 }

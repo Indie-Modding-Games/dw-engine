@@ -3,7 +3,7 @@ import { emblem } from "../art.js";
 import { AUTOSTART_STEP } from "../contract/events.js";
 import { $, el } from "../dom.js";
 import { formatBytes, t } from "../i18n.js";
-import { isTransfer, transferPercent, visiblePercent } from "../progress.js";
+import { isTransfer, progressValue, transferPercent, visiblePercent } from "../progress.js";
 import { ART_SIZE, INDETERMINATE, STATUS, STEP_LABEL, STEPS } from "./constants.js";
 
 let step = null;
@@ -87,7 +87,7 @@ export function showAutoTask(task) {
   const percent = visiblePercent(transferPercent(task));
   const bar = $("autostartBar");
   bar.classList.remove(INDETERMINATE);
-  bar.setAttribute("aria-valuenow", String(Math.round(percent)));
+  bar.setAttribute("aria-valuenow", progressValue(percent));
   $("autostartFill").style.width = `${percent}%`;
   $("autostartStatus").textContent = `${t(STATUS[AUTOSTART_STEP.DOWNLOAD])} ${Math.round(percent)} % · ${formatBytes(task.done ?? 0)} / ${formatBytes(task.total)}`;
 }

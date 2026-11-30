@@ -1,7 +1,7 @@
 import { $, el } from "../../dom.js";
 import { t } from "../../i18n.js";
 import { padConnected } from "../../input/index.js";
-import { isTransfer, transferPercent, visiblePercent } from "../../progress.js";
+import { isTransfer, progressValue, transferPercent, visiblePercent } from "../../progress.js";
 import { COMPAT_PILL_KINDS, GRAPHICS } from "../../requirements/constants.js";
 import { showCompatAgain } from "../../requirements/check.js";
 import { state } from "../../state/state.js";
@@ -43,7 +43,7 @@ function progressBar(task) {
   );
   if (!known) return bar;
   const percent = typeof task.percent === "number" ? task.percent : transferPercent(task);
-  bar.setAttribute("aria-valuenow", String(Math.round(percent)));
+  bar.setAttribute("aria-valuenow", progressValue(percent));
   bar.firstChild.style.setProperty("width", `${visiblePercent(percent)}%`);
   return bar;
 }
