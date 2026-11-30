@@ -31,7 +31,7 @@
 #include <vector>
 
 #include "language.hpp"
-#include "touch_scroll_imgui.hpp"
+#include "touch/imgui_touch_scroll.hpp"
 #include "user_settings.hpp"
 
 namespace dwe::app {
