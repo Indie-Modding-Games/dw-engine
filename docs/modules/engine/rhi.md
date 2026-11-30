@@ -77,3 +77,19 @@ at almost no cost, and the log says which (`gpu report: device fault details on,
 
 After a `VK_ERROR_DEVICE_LOST` nothing waits for the GPU any more (`Device::lost`): `beginFrame` gives no frame, and
 `waitIdle` and uploads return at once. The game then closes without saving, with exit code 113.
+
+## Swapchain
+
+`Swapchain` (`src/swapchain/`) owns the swapchain, its views and one render-finished semaphore per image. When the
+driver cannot make a new one from the old (Android's `VK_ERROR_NATIVE_WINDOW_IN_USE_KHR`, which would repeat every
+frame), it lets the old one go and makes one from nothing. What a `VkResult` of acquire or present asks of the device
+(skip the frame, rebuild the swapchain, make the surface again, report the failure) is a table in
+`swapchain_results.cpp`, and how the systems differ is data in `swapchain_platform.hpp`:
+
+- Android answers `SUBOPTIMAL` to every frame of a swapchain whose pre-transform is not the surface's (a phone held
+  sideways), and making it again changes nothing, so only the desktop rebuilds on it.
+- Android takes the window's surface away while the app is in the background: a swapchain that cannot be made, or
+  `VK_ERROR_SURFACE_LOST_KHR`, makes the surface again on the next frame; until then frames are skipped.
+- The renderer draws upright and Android's compositor does the turning, so the swapchain has the identity
+  pre-transform (vk-bootstrap would take the surface's 90° turn), and since the surface reports its extent in the
+  panel's orientation, the images are made again at the window's size when it fits.

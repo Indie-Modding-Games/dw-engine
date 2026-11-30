@@ -45,6 +45,12 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
 
 Sus shaders están en `shaders/` y se compilan con `dwe_add_shaders` ([ADR 0018](../../adr/0018-slang-shaders-with-vcpkg.md)).
 
+`FrameDesc::region` deja la escena, el pase de post y la UI en la parte superior izquierda de la ventana (la mitad de
+arriba del formato DS), maquetados como en una ventana de ese tamaño, mientras `FrameDesc::screen` dibuja 2D sobre toda
+la ventana después de la UI (los botones táctiles, el panel DS). Una textura puesta en cola mientras se graba un frame
+se crea en el acto: en cola, el frame la muestrearía antes de que `applyPendingWrites` del siguiente frame la
+inicialice, lo que es indefinido y pierde el dispositivo en drivers con imágenes comprimidas (AFBC de Mali, DCC de AMD).
+
 ## Mapas de campo
 
 Cómo dibuja el original un mapa está en [Mapas: cómo se dibuja](../../formats/maps.md#cómo-se-dibuja); la

@@ -29,4 +29,8 @@ rhi::Viewport fullViewport(rhi::Extent extent) {
           .maxDepth = 1.0F};
 }
 
+rhi::Rect fullRect(rhi::Extent extent) {
+  return {.x = 0, .y = 0, .width = extent.width, .height = extent.height};
+}
+
 } // namespace dwe::render

@@ -11,5 +11,8 @@ inline constexpr std::string_view NoExecutableFolder = "cannot find the executab
 inline constexpr std::string_view NoProgram = "no program to run";
 inline constexpr std::string_view CannotStartProcess = "cannot start {}: {}";
 inline constexpr std::string_view CannotReadProcess = "cannot read the output of {}: {}";
+inline constexpr std::string_view CannotOpenFile = "cannot open {}: {}";
+inline constexpr std::string_view CannotWriteFile = "cannot write {}";
+inline constexpr std::string_view CannotCopyFile = "cannot copy {} to {}";
 
 } // namespace dwe::platform::messages

@@ -3,11 +3,10 @@
 // ambient plus three directional lights, where 1.0 leaves the texel as it is and the light may brighten it up to 2x.
 import dwe.bindless;
 
-// The matrices behind the device addresses are read as four vectors (its columns, as glm writes them) and the structs behind them are flat,
-// with the addresses as plain 64-bit numbers in the push constants: the shader compiler of the Mali driver of the
-// Pixel 9 Pro Fold crashed on the SPIR-V that Slang writes for a float4x4 or an array in memory behind a typed pointer.
+// Matrices in memory are read as glm's four columns, with flat structs and untyped addresses (docs/modules/shaders.md).
+static const uint ColumnsPerMatrix = 4;
+
 float4x4 matrixOf(float4 row0, float4 row1, float4 row2, float4 row3) {
-    // The vectors are the columns of the matrix in memory (glm), which a float4x4 in a buffer is read from.
     return transpose(float4x4(row0, row1, row2, row3));
 }
 
@@ -16,7 +15,7 @@ struct Frame {
     float4 viewProjection1;
     float4 viewProjection2;
     float4 viewProjection3;
-    // Three lights, flat (see matrixOf): direction (the way the light travels, in world space), then color (w unused).
+    // Three lights: the way each travels, in world space, then its color (w unused).
     float4 lightDirection0;
     float4 lightColor0;
     float4 lightDirection1;
@@ -33,7 +32,7 @@ static const uint FlagMask = 2;
 static const uint FlagSmooth = 4;
 
 struct Push {
-    // Four vectors per joint, the columns of its matrix: world * joint * inverse bind.
+    // One matrix per joint, as its columns: world * joint * inverse bind.
     uint64_t joints;
     uint64_t frame;
     float4 baseColor;
@@ -54,8 +53,9 @@ struct Push {
 Push push;
 
 float4x4 jointMatrix(uint joint) {
-    const uint at = joint * 4;
-    return matrixOf(((float4*)push.joints)[at], ((float4*)push.joints)[at + 1], ((float4*)push.joints)[at + 2], ((float4*)push.joints)[at + 3]);
+    float4* columns = (float4*)push.joints;
+    const uint at = joint * ColumnsPerMatrix;
+    return matrixOf(columns[at], columns[at + 1], columns[at + 2], columns[at + 3]);
 }
 
 struct VertexIn {

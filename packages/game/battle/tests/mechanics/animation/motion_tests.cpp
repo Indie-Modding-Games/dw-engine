@@ -395,6 +395,7 @@ public:
                            .committed = std::nullopt};
     }
     std::vector<std::int32_t> facing(static_cast<std::size_t>(facing_));
+    // NOLINTNEXTLINE(modernize-use-ranges): NDK r29's libc++ has no std::ranges::iota.
     std::iota(facing.begin(), facing.end(), 0);
     return EffectLanding{.frame = frames_,
                          .at = std::nullopt,

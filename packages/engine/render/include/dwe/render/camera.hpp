@@ -26,5 +26,6 @@ glm::mat4 pixelProjection(rhi::Extent extent);
 
 // The viewport that covers a whole target.
 rhi::Viewport fullViewport(rhi::Extent extent);
+rhi::Rect fullRect(rhi::Extent extent);
 
 } // namespace dwe::render
