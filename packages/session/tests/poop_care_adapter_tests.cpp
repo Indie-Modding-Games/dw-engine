@@ -189,7 +189,7 @@ TEST_CASE("a bin empties the bag for points; the level's prize and happiness com
   CHECK(care.care->record().score == 75);
   const std::int32_t happiness = care.session->partner().state().mood.happiness;
   std::ignore = care.care->takeNotices();
-  CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Thrown);
+  CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Thrown);
   CHECK(care.care->record().score == 115);
   CHECK(care.care->record().bag == 0);
   const auto notices = care.care->takeNotices();
@@ -198,7 +198,7 @@ TEST_CASE("a bin empties the bag for points; the level's prize and happiness com
   CHECK(held(care, "sup_recovery") == 2);
   CHECK(held(care, "sirloin") == 3);
   CHECK(care.session->partner().state().mood.happiness == happiness + 5);
-  CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Empty);
+  CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Empty);
 }
 
 TEST_CASE("the day's end costs the piles left on the ground") {
@@ -253,7 +253,7 @@ TEST_CASE("off, the game is the original's: the same care gives the same game") 
       leavePile(care, pile * 3);
       if (care.care != nullptr) {
         CHECK(care.care->scoop(*care.session, Map, {.x = pile * 3, .y = 9}) == ScoopResult::Off);
-        CHECK(care.care->throwAway(*care.session, "city_plaza") == ThrowResult::Off);
+        CHECK(care.care->throwAway(*care.session, "city_toilet") == ThrowResult::Off);
       }
     }
     if (care.care != nullptr) {

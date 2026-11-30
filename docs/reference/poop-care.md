@@ -31,24 +31,24 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
   co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
-  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes; each
-  sits on a free cell with free cells around it, near the area's toilet.
+  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes. The rule
+  is one bin per public toilet, right beside it: the bag goes where the partner goes. Each one stands against the
+  toilet's wall, on a free cell that blocks no path or door, with its label toward the camera; never two on one screen
+  and never out of the camera's reach. Areas without a toilet have no bin, and File City has only the one by its
+  toilet, on every growth stage.
 
-| Bin | Maps | Position (x, z) | City |
-|---|---|---|---|
-| `city_plaza` | File City, every stage (`twna01`..`twna13`) | −350, −3050 | yes |
-| `city_jijimon` | File City, every stage | 250, −1750 (by Jijimon's door) | yes |
-| `city_toilet` | File City, every stage | −2450, −2550 (by the toilet) | yes |
-| `native_forest` | `mayo01` | 150, −2450 | |
-| `tropical_jungle` | `trop02` | −850, 650 | |
-| `mt_panorama` | `miha04a`, `miha04b` | −1950, −50 | |
-| `great_canyon` | `gcan09` | −750, −1350 | |
-| `grey_lord_mansion` | `yaka15` | −750, 250 | |
-| `gear_savanna` | `gias08` | −2450, −1450 | |
-| `ancient_dino` | `koda00` | −150, 150 | |
-| `freezeland` | `frzl03` | 2950, −2850 | |
-| `geko_swamp` | `stic02` | 250, 1750 | |
-| `green_gym` | `trai00` | −450, −3450 | |
+| Bin | Maps | Position (x, z) | Why there | City |
+|---|---|---|---|---|
+| `city_toilet` | File City, every stage (`twna01`..`twna13`) | −1750, −1850 | Against the right pillar of the town's public toilet, facing the plaza | yes |
+| `native_forest` | `mayo01` | 350, −1350 | Against the toilet hut's right pillar, at the edge of the bushes | |
+| `tropical_jungle` | `trop02` | −1050, 1050 | Against the right wall of the toilet booth, by its front corner | |
+| `mt_panorama` | `miha04a`, `miha04b` | −2650, −550 | Against the right edge of the toilet's deck, clear of the clock in the corner | |
+| `great_canyon` | `gcan09` | −1450, −650 | Against the cliff between the toilet door and the right crate | |
+| `grey_lord_mansion` | `yaka15` | 250, 850 | Against the back wall between the toilet's door and the barrel | |
+| `gear_savanna` | `gias08` | −750, −450 | Beside the «Public poo» building, against the striped fence | |
+| `ancient_dino` | `koda00` | 850, 150 | Against the outhouse trunk, on the side of the path out | |
+| `freezeland` | `frzl03` | 2850, −2250 | Against the front corner of the snowed toilet booth | |
+| `geko_swamp` | `stic02` | 250, 1750 | Against the right wall of the toilet shack | |
 
 A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
 

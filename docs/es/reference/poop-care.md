@@ -32,24 +32,24 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
 - El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
   abre el menú de duelo del cooperativo en el mismo fotograma.
 - **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestro modelo
-  `props/trash_bin` (lo genera `scripts/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original;
-  cada una está en una casilla libre rodeada de casillas libres, cerca del baño de la zona.
+  `props/trash_bin` (lo genera `scripts/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original.
+  La regla es una caneca por baño público, justo a su lado: la bolsita va adonde va el compañero. Cada una está contra
+  la pared del baño, en una casilla libre que no tapa camino ni puerta, con la etiqueta hacia la cámara; nunca dos en
+  la misma pantalla ni fuera del alcance de la cámara. Las zonas sin baño no tienen caneca, y File City tiene solo la
+  de su baño, en todas las etapas de crecimiento.
 
-| Caneca | Mapas | Posición (x, z) | Ciudad |
-|---|---|---|---|
-| `city_plaza` | File City, todas las etapas (`twna01`..`twna13`) | −350, −3050 | sí |
-| `city_jijimon` | File City, todas las etapas | 250, −1750 (junto a la puerta de Jijimon) | sí |
-| `city_toilet` | File City, todas las etapas | −2450, −2550 (junto al baño) | sí |
-| `native_forest` | `mayo01` | 150, −2450 | |
-| `tropical_jungle` | `trop02` | −850, 650 | |
-| `mt_panorama` | `miha04a`, `miha04b` | −1950, −50 | |
-| `great_canyon` | `gcan09` | −750, −1350 | |
-| `grey_lord_mansion` | `yaka15` | −750, 250 | |
-| `gear_savanna` | `gias08` | −2450, −1450 | |
-| `ancient_dino` | `koda00` | −150, 150 | |
-| `freezeland` | `frzl03` | 2950, −2850 | |
-| `geko_swamp` | `stic02` | 250, 1750 | |
-| `green_gym` | `trai00` | −450, −3450 | |
+| Caneca | Mapas | Posición (x, z) | Por qué ahí | Ciudad |
+|---|---|---|---|---|
+| `city_toilet` | File City, todas las etapas (`twna01`..`twna13`) | −1750, −1850 | Contra el pilar derecho del baño público del pueblo, de cara a la plaza | sí |
+| `native_forest` | `mayo01` | 350, −1350 | Contra el pilar derecho de la caseta del baño, al borde de los arbustos | |
+| `tropical_jungle` | `trop02` | −1050, 1050 | Contra la pared derecha de la cabina del baño, junto a la esquina del frente | |
+| `mt_panorama` | `miha04a`, `miha04b` | −2650, −550 | Contra el borde derecho de la tarima del baño, lejos del reloj de la esquina | |
+| `great_canyon` | `gcan09` | −1450, −650 | Contra el risco, entre la puerta del baño y la caja de la derecha | |
+| `grey_lord_mansion` | `yaka15` | 250, 850 | Contra la pared del fondo, entre la puerta del baño y el barril | |
+| `gear_savanna` | `gias08` | −750, −450 | Junto al edificio «Public poo», contra la reja de rayas | |
+| `ancient_dino` | `koda00` | 850, 150 | Contra el tronco de la letrina, del lado del camino de salida | |
+| `freezeland` | `frzl03` | 2850, −2250 | Contra la esquina del frente de la cabina nevada del baño | |
+| `geko_swamp` | `stic02` | 250, 1750 | Contra la pared derecha de la choza del baño | |
 
 Una caneca más es otra línea en `bins`: `{id, maps, position: [x, z], facing, city}`.
 
