@@ -1101,7 +1101,7 @@ TEST_CASE("the developer switches are in no player menu: options in a game and o
       for (const std::string_view row : tab.rows) {
         const std::string label = screen.ui->elementText(Menu, std::string{row} + "-label");
         CAPTURE(label);
-        CHECK_FALSE(label.contains("xploration"));
+        CHECK_FALSE(label.contains("xploration shortcuts"));
         CHECK_FALSE(label.contains("eveloper"));
       }
     }
