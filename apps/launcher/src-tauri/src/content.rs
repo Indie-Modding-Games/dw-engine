@@ -644,7 +644,6 @@ mod tests {
     /// writes the archive (a fake one) after leaving its cooked folder, or fails with `cook_exit`.
     #[cfg(unix)]
     fn fake_dwx(dir: &Path, cooks: bool, cook_exit: i32) -> PathBuf {
-        use std::os::unix::fs::PermissionsExt;
         let dwx = dir.join("dwx");
         let usage = if cooks { "  dwx cook-pak <pack folder> -o <file.pak> [--progress]" } else { "  dwx pack <pack folder> -o <file.pak>" };
         let script = format!(
@@ -660,8 +659,7 @@ mod tests {
              *) echo 'Usage:' >&2; echo '{usage}' >&2; exit 2;;\n\
              esac\n"
         );
-        fs::write(&dwx, script).unwrap();
-        fs::set_permissions(&dwx, fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_script(&dwx, &script);
         dwx
     }
 

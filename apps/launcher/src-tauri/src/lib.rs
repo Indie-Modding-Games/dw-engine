@@ -26,6 +26,8 @@ pub mod reports;
 pub mod settings;
 pub mod store;
 pub mod system_check;
+#[cfg(all(test, unix))]
+mod test_programs;
 pub mod updates;
 pub mod verify;
 

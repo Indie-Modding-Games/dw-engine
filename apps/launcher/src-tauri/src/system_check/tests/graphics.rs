@@ -24,7 +24,6 @@ fn the_decision_falls_back_to_the_software_driver() {
 #[cfg(unix)]
 #[test]
 fn a_card_that_passes_only_with_compatible_plays_on_it() {
-    use std::os::unix::fs::PermissionsExt;
     let answer = |result: &str| format!("printf 'dwe-check-system 1\\nresult={result}\\ndetail=\\ndevices=1\\n'");
     let fake = |dir: &Path, knows_compatible: bool| {
         let bin = dir.join("bin");
@@ -36,8 +35,7 @@ fn a_card_that_passes_only_with_compatible_plays_on_it() {
             answer("ok"),
             answer("unsuitable")
         );
-        std::fs::write(&program, body).unwrap();
-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_script(&program, &body);
         let lavapipe = dir.join(SOFTWARE_DRIVER);
         std::fs::create_dir_all(&lavapipe).unwrap();
         std::fs::write(lavapipe.join(SOFTWARE_MANIFESTS[0]), "{}").unwrap();

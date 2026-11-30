@@ -46,12 +46,10 @@ fn the_appimage_folders_are_left_out_of_the_driver_search() {
 #[cfg(unix)]
 #[test]
 fn a_probe_that_hangs_or_says_nothing_is_no_answer() {
-    use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let write = |name: &str, body: &str| {
         let path = dir.path().join(name);
-        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_script(&path, &format!("#!/bin/sh\n{body}\n"));
         path
     };
     let answers = write("answers", &format!("[ \"$1\" = --check-system ] && printf '{}' \"$VK_DRIVER_FILES\"", "dwe-check-system 1\\nresult=ok\\ndetail=%s\\ndevices=1\\n"));
