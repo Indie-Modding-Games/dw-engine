@@ -804,7 +804,7 @@ button:focus .original-look, button.original-look:focus {
 	border-radius: 8dp;
 	background-color: #1a1f27e0;
 	color: #f2f4f7;
-	font-size: 15dp;
+	font-size: 14dp;
 	z-index: 5;
 }
 
@@ -837,7 +837,7 @@ button:focus .original-look, button.original-look:focus {
 }
 
 #status-carer-hint {
-	font-size: 13dp;
+	font-size: 14dp;
 	color: #c9d3de;
 }
 
