@@ -34,14 +34,14 @@ dump() {
   run 20 pull /sdcard/ui.xml "$out/$1.xml" >/dev/null 2>&1
 }
 
-# The centre of the first node whose text or description matches, from a dump.
+# The centre of the first node whose resource id, text or description matches, from a dump.
 centre() {
   python3 - "$1" "$2" <<'PY'
 import re, sys
 xml = open(sys.argv[1], encoding="utf-8").read()
 for node in re.findall(r"<node [^>]*>", xml):
-    label = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
-    if re.search(sys.argv[2], label):
+    values = re.findall(r'(?:resource-id|text|content-desc)="([^"]*)"', node)
+    if any(re.search(sys.argv[2], value) for value in values if value):
         box = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
         x1, y1, x2, y2 = map(int, box.groups())
         print((x1 + x2) // 2, (y1 + y2) // 2)
@@ -80,7 +80,7 @@ echo "== wait for the launcher's page"
 point=""
 for _ in $(seq 1 12); do
   sleep 5
-  dump launcher && point="$(centre "$out/launcher.xml" '^(Install|Read again|Play)$')"
+  dump launcher && point="$(centre "$out/launcher.xml" '^mainAction$')"
   [[ -n "$point" ]] && break
 done
 shot launcher
