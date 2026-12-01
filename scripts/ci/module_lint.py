@@ -240,7 +240,8 @@ def every_source(root: Path) -> list[str]:
 
 def every_violation(root: Path, files: list[str] | None = None) -> list[Violation]:
     layout = load_layout(root)
-    return [violation for file in (files or every_source(root)) for violation in violations_of(layout, file)]
+    checked = every_source(root) if files is None else files
+    return [violation for file in checked for violation in violations_of(layout, file)]
 
 
 def read_baseline(path: Path) -> set[str]:

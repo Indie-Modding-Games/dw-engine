@@ -120,6 +120,14 @@ class ModuleLintTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("warning: 1 of 1 C++ files are not named in PascalCase", output)
 
+    def test_files_outside_the_linted_folders_lint_nothing(self):
+        self.write("tests/support/src/Helper.cpp", "#include <SDL3/SDL.h>\n")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = module_lint.main(["--root", str(self.root), "tests/support/src/Helper.cpp"])
+        self.assertEqual(status, 0)
+        self.assertEqual(output.getvalue(), "")
+
     def test_the_baseline_allows_old_violations_and_only_shrinks(self):
         file = "packages/game/field/src/old.cpp"
         key = f"sdl\t{file}\tSDL3/SDL.h"
