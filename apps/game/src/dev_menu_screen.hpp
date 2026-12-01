@@ -1,8 +1,11 @@
 #pragma once
 
+#include <dwe/assets/digimon_table.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <functional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -16,7 +19,28 @@ inline constexpr std::string_view DevMenuDocument = "dev_menu";
 struct DevMenuEntry {
   std::string id;
   std::string nameKey;
+  // The text key that shows the name ({name}) with what tells the entry apart from another of the
+  // same name, and its {number} when that is not enough; empty for the name alone.
+  std::string formKey{};
+  int formNumber = 0;
 };
+
+// The text keys of a species copy another species shares its name with: a map character's, whose
+// own model walks, and a story scene's, whose model has only the scene's clips; the numbered ones
+// when several copies of a name are of one kind.
+inline constexpr std::string_view MapCopyKey = "dev_menu.map_copy";
+inline constexpr std::string_view SceneCopyKey = "dev_menu.scene_copy";
+inline constexpr std::string_view MapCopyNumberKey = "dev_menu.map_copy_number";
+inline constexpr std::string_view SceneCopyNumberKey = "dev_menu.scene_copy_number";
+
+// The evolve page's entries for `targets`. Of the targets that share a name in the table, the
+// first in it (the partner form) shows the name alone and each other is marked as a map or a scene
+// copy, as `walksOnItsOwn` says of its own model, numbered in the table's order when its kind
+// repeats.
+[[nodiscard]] std::vector<DevMenuEntry>
+devMenuSpecies(std::span<const std::string> targets, const assets::DigimonTable& table,
+               const std::function<std::string(std::string_view)>& nameKey,
+               const std::function<bool(std::string_view)>& walksOnItsOwn);
 
 // The lists the developer menu picks from: the items to give, the species to evolve to and the
 // maps the adventure has visited, to warp to.

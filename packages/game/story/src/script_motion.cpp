@@ -170,13 +170,24 @@ void ScriptMotion::walk(std::string_view order, std::int64_t character,
   }
   const std::int64_t clip = walkClip(character, animation);
   actors_->animate(character, clip);
+  const Walk walk{.target = target,
+                  .point = point,
+                  .clip = clip,
+                  .running = animation != 0,
+                  .withCamera = withCamera};
   core::logDebug("{}", messages::formatMessage(messages::WalkClip, character, animation, clip,
-                                               actors_->groundSpeed(character, clip)));
-  const Walk walk{.target = target, .point = point, .clip = clip, .withCamera = withCamera};
+                                               walkSpeed(character, walk)));
   // tickEntityWalkTo faces the target before the walk clip's first step moves the walker, so that
   // step already goes toward it, never along the facing the walker had.
   static_cast<void>(faceWalkTarget(character, walk));
   fill(*slot, character, walk);
+}
+
+float ScriptMotion::walkSpeed(std::int64_t character, const Walk& move) const {
+  // Every form of the original walks on its clip. A form whose model has no walk or run plays a
+  // stand-in that carries nobody, and would never get there: it goes at its field speed instead.
+  const float speed = actors_->groundSpeed(character, move.clip);
+  return speed > 0.0F ? speed : actors_->fieldSpeed(character, move.running);
 }
 
 std::optional<glm::vec3> ScriptMotion::faceWalkTarget(std::int64_t character, const Walk& move) {
@@ -485,7 +496,7 @@ bool ScriptMotion::tick(std::int64_t character, Walk& move) {
     return true;
   }
   const glm::vec3 position = actors_->position(character);
-  const float speed = actors_->groundSpeed(character, move.clip);
+  const float speed = walkSpeed(character, move);
   const float yaw = actors_->yaw(character);
   // getModelTile's cells, as tickEntityWalkTo compares them: a point on a cell edge is in the cell
   // away from 0, where the walk overshoots to.

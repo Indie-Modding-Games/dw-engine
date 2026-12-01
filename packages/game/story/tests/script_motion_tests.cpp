@@ -36,6 +36,9 @@ public:
   bool touching = false;
   // Units per second of every walk clip.
   float speed = 900.0F;
+  // Units per second the field walks and runs everyone.
+  float walkFieldSpeed = 0.0F;
+  float runFieldSpeed = 0.0F;
   // The camera's pans asked for (focus, seconds), and whether one is still under way.
   std::vector<std::pair<glm::vec3, float>> pans;
   bool panning = false;
@@ -69,6 +72,9 @@ public:
   [[nodiscard]] float groundSpeed(std::int64_t /*character*/,
                                   std::int64_t /*animation*/) const override {
     return speed;
+  }
+  [[nodiscard]] float fieldSpeed(std::int64_t /*character*/, bool running) const override {
+    return running ? runFieldSpeed : walkFieldSpeed;
   }
   [[nodiscard]] bool wouldTouchCharacter(std::int64_t /*character*/) const override {
     return touching;
@@ -478,4 +484,41 @@ TEST_CASE("a partner's walk that never gets there ends on its point after 600 fr
   CHECK(frame == 601);
   CHECK(floor.actors[PartnerScriptId].position.x == doctest::Approx(1000.0F));
   CHECK(floor.actors[PartnerScriptId].position.z == doctest::Approx(1000.0F));
+}
+
+TEST_CASE("a partner whose model has no walk or run walks and runs at its field speed") {
+  // tunn01's dirt dump (script 25, section 0x33) with a partner form made from a character model
+  // with no moving clip: its walk and run are stand-ins that carry nobody, so the partner stood
+  // still and the scene waited on both walks.
+  using dwe::game::story::PartnerScriptId;
+  Floor floor;
+  floor.speed = 0.0F;
+  floor.walkFieldSpeed = 452.0F;
+  floor.runFieldSpeed = 870.0F;
+  floor.actors[PlayerScriptId] = {.slot = 0, .position = {-150.0F, 0.0F, -1900.0F}};
+  floor.actors[PartnerScriptId] = {.slot = 1, .position = {-1200.0F, 0.0F, -2100.0F}};
+  ScriptMotion motion{floor, MotionRules{.frameSeconds = FrameSeconds}};
+
+  motion.walkToCharacter(PartnerScriptId, 1, PlayerScriptId);
+  const auto ran = motion.waitFor(PartnerScriptId);
+  motion.scriptFrame();
+  CHECK(glm::length(floor.actors[PartnerScriptId].velocity) == doctest::Approx(870.0F));
+  int frame = 1;
+  for (; frame < 120 && !ran(); ++frame) {
+    floor.step();
+    motion.scriptFrame();
+  }
+  REQUIRE(ran());
+
+  motion.walkTo(PartnerScriptId, 1200, 1583, 0);
+  const auto walked = motion.waitFor(PartnerScriptId);
+  motion.scriptFrame();
+  CHECK(glm::length(floor.actors[PartnerScriptId].velocity) == doctest::Approx(452.0F));
+  for (frame = 1; frame < 240 && !walked(); ++frame) {
+    floor.step();
+    motion.scriptFrame();
+  }
+  REQUIRE(walked());
+  CHECK(glm::distance(floor.actors[PartnerScriptId].position, glm::vec3{1200.0F, 0.0F, -1583.0F}) <
+        100.0F);
 }

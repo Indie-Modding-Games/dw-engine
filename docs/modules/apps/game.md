@@ -1546,11 +1546,11 @@ A settings file that had either switch on from the old options page turns it off
 giving items (1, 10 or 99), setting money, the clock's speed, stats, care
 (happiness, discipline, tiredness, mistakes, sleeping, toilet), making evolve, learning every technique, traveling to an
 already visited map and saving (with the pause menu's `quick_save`). The lists (items, species, maps) come from the player's tables with their name keys
-(`dev_menu.<list>.count`, `.N.id`, `.N.name`). The evolve one is that of all species with a model
+(`dev_menu.<list>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). The evolve one is that of all species with a model
 (`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), in the table's order: the partner forms,
 the special ones (virus, by item or event, the Megas a ruleset adds) and also the enemies, the bosses and
 the characters, even if no evolution in the game reaches them. With the original's data there are 178 (all but the two
-with no model). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
+with no model). Many share a name: the partner form shows the name alone, and each other copy says what it is, "(NPC)" for a map character's copy, whose own model walks, or "(scene)" for a story scene's copy, whose contract has no `anim_02` (`devMenuSpecies`); copies of one kind are numbered, as MetalGreymon's two map copies ("NPC 1", "NPC 2"). A species with no model is left out even with an evolution row of its own, and `evolve` refuses
 it: WereGarurumon, a form cut from the disc, keeps its row but has no bones, no model and a placeholder move list (16
 times Fire Tower: no finisher and nothing it learns); evolving into it left the status saying WereGarurumon while the field
 kept drawing the previous form (no evolution reaches such a form now, and one already saved is drawn as the form it

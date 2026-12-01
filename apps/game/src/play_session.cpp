@@ -3,6 +3,7 @@
 #include <dwe/assets/map_document.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
+#include <dwe/core/yaml.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/game/inventory/inventory.hpp>
@@ -283,6 +284,26 @@ const game::modes::GameMode* modeOf(const PlayContext& context,
     core::logWarning(messages::ModeNotMounted, session.mode());
   }
   return mode;
+}
+
+// Whether the species' own model has a walk (anim_02): a map character's copy has one, a story
+// scene's has only the scene's clips.
+bool walksOnItsOwn(const assets::VirtualFileSystem& files, std::string_view species) {
+  const auto id = assets::AssetId::parse(assets::speciesContractId(species));
+  if (!id) {
+    return false;
+  }
+  const auto bytes = files.read(*id);
+  if (!bytes) {
+    return false;
+  }
+  const auto contract =
+      core::parseYaml({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  const core::YamlNode* animations = contract ? contract->find("animations") : nullptr;
+  return animations != nullptr && animations->isSequence() &&
+         std::ranges::any_of(animations->items(), [](const core::YamlNode& node) {
+           return node.isScalar() && node.text() == "anim_02";
+         });
 }
 
 } // namespace
@@ -925,8 +946,16 @@ void PlaySession::toggleDevMenu() {
   // Every species with a model: the forms the partner can evolve into (the virus, item and event
   // forms and a ruleset's Mega step too) and the enemies' and characters', which borrow the rows
   // they lack (EvolutionTables::cheatReference, the species table's borrowed care).
-  for (const std::string& form : game_.systems.evolution->cheatTargets()) {
-    lists.species.push_back({.id = form, .nameKey = names.species(form)});
+  const std::vector<std::string> forms = game_.systems.evolution->cheatTargets();
+  const auto nameKey = [&](std::string_view form) { return names.species(form); };
+  if (species_ && context_.files != nullptr) {
+    lists.species = devMenuSpecies(forms, *species_, nameKey, [&](std::string_view form) {
+      return walksOnItsOwn(*context_.files, form);
+    });
+  } else {
+    for (const std::string& form : forms) {
+      lists.species.push_back({.id = form, .nameKey = nameKey(form)});
+    }
   }
   if (const session::MapVisits* visits = game_.systems.mapVisits; visits != nullptr) {
     for (const std::string& map : visits->maps()) {

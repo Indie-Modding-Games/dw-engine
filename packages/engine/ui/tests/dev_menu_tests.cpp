@@ -6,10 +6,12 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -98,6 +100,42 @@ TEST_CASE("a list page of the developer menu leaves the first page's last two sl
   CHECK(screen.ui->elementShown(Menu, "entry-8"));
   CHECK_FALSE(screen.ui->elementShown(Menu, "entry-9"));
   CHECK_FALSE(screen.ui->elementShown(Menu, "entry-10"));
+}
+
+TEST_CASE("the evolve list marks the copies of a name as the game says, in every language") {
+  struct Shown {
+    std::string_view language;
+    std::string_view map;
+    std::string_view numbered;
+  };
+  for (const Shown shown : {Shown{"en", "form_1 (NPC)", "form_2 (scene 2)"},
+                            Shown{"es", "form_1 (NPC)", "form_2 (escena 2)"},
+                            Shown{"fr", "form_1 (PNJ)", "form_2 (scène 2)"},
+                            Shown{"ja", "form_1 (NPC)", "form_2 (イベント 2)"}}) {
+    CAPTURE(shown.language);
+    Screen screen{Menu, shown.language};
+    screen.ui->setSetting("dev_menu.species.count", 3.0);
+    const std::vector<std::pair<std::string, double>> forms{
+        {"", 0.0}, {"dev_menu.map_copy", 0.0}, {"dev_menu.scene_copy_number", 2.0}};
+    for (int index = 0; index < 3; ++index) {
+      const auto& [form, number] = forms.at(static_cast<std::size_t>(index));
+      screen.ui->setSetting(std::format("dev_menu.species.{}.id", index),
+                            std::format("form_{}", index));
+      screen.ui->setSetting(std::format("dev_menu.species.{}.name", index), std::string{});
+      screen.ui->setSetting(std::format("dev_menu.species.{}.form", index), form);
+      screen.ui->setSetting(std::format("dev_menu.species.{}.number", index), number);
+    }
+    screen.ui->show(Menu, true);
+    screen.frames();
+    for (int step = 0; step < 6; ++step) {
+      screen.press(input::keys::Down);
+    }
+    screen.press(input::keys::Return);
+    screen.frames();
+    CHECK(screen.ui->elementText(Menu, "entry-1") == "form_0");
+    CHECK(screen.ui->elementText(Menu, "entry-2") == shown.map);
+    CHECK(screen.ui->elementText(Menu, "entry-3") == shown.numbered);
+  }
 }
 
 TEST_CASE("the developer switches page sends the switch and shows what the game took back") {

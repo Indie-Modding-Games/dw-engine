@@ -17,6 +17,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <map>
@@ -41,6 +42,8 @@ constexpr std::int32_t OutOfReachMp = 9999;
 constexpr std::uint64_t Seed = 7;
 // The enemy both partners fight.
 constexpr std::string_view Enemy = "agum";
+// The original's filler move list of the character rows: one move in every slot.
+constexpr std::size_t FillerMoves = 16;
 
 // A fighter of a species with the first moves of its list and stats by its level (as the battle's
 // disc tests make them).
@@ -156,12 +159,28 @@ TEST_CASE("the user's disc, extracted: each character model fights with its part
     const assets::DigimonRow* donorRow = species->find(recipe.donor);
     REQUIRE(row != nullptr);
     REQUIRE(donorRow != nullptr);
-    // A partner form: its level and its donor's techniques, slot by slot.
+    // A partner form: its level and its donor's techniques, slot by slot. A story scene's copy
+    // lists none and fights with its stand-in's, as the battle gives it (BattleAdapter), or keeps
+    // the original's filler list and only has to fight to an end.
     CHECK(row->level > 0);
-    CHECK(row->moves == donorRow->moves);
+    assets::DigimonRow fighter = *row;
+    if (!assets::listsMoves(fighter)) {
+      const assets::DigimonRow* standIn = assets::standInRow(*species, *row, assets::listsMoves);
+      REQUIRE(standIn != nullptr);
+      fighter.moves = standIn->moves;
+    }
+    const bool filler = fighter.moves.size() == FillerMoves &&
+                        std::ranges::all_of(fighter.moves, [&](const auto& move) {
+                          return move == fighter.moves.front();
+                        });
+    CHECK((filler || fighter.moves == donorRow->moves));
 
     assets::ModelData model = modelOf(id);
-    const assets::ModelData donor = modelOf(recipe.donor);
+    const auto lent = animation::partnerDonor(*book, recipe, [&](std::string_view donorId) {
+      return core::Result<assets::ModelData>{modelOf(std::string{donorId})};
+    });
+    REQUIRE_MESSAGE(lent.has_value(), (lent ? "" : lent.error().message));
+    const assets::ModelData& donor = *lent;
     REQUIRE(animation::addPartnerClips(model, donor, *book, recipe).has_value());
     const FighterClips clips = app::battleClipsOf(model);
     const FighterClips donorClips = app::battleClipsOf(donor);
@@ -175,9 +194,12 @@ TEST_CASE("the user's disc, extracted: each character model fights with its part
       CHECK(clips.at(clip).repeatFrom == motion.repeatFrom);
     }
 
-    const Fought own = fight(*row, clips, *enemy, *moves);
+    const Fought own = fight(fighter, clips, *enemy, *moves);
     const Fought asDonor = fight(*donorRow, donorClips, *enemy, *moves);
     CHECK(own.finished);
+    if (filler) {
+      continue;
+    }
     CHECK_FALSE(own.releaseAfter.empty());
     for (const auto& [move, frames] : own.releaseAfter) {
       CAPTURE(moves->at(move).id);

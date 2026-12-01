@@ -64,6 +64,9 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
   bones. The donor is the partner form they copy their raising from when the skeleton is the same, else the closest
   partner form through a bone map; two with no similar partner form get made motions. The per-species list is
   [extra species animations](../content/extra-species-animations.md).
+- **A donor with a recipe** (`animation::partnerDonor`). A donor that has a recipe of its own lends the clips it plays
+  as the partner: its own and those its recipe makes from its donor, which must have no recipe itself. A story
+  scene's copy of an enemy model (`evan`, of `vand`) gets that way every clip of the species it copies.
 
 Tests: `packages/engine/animation/tests/clip_synthesis_tests.cpp`, with made-up models (the retargeting rotates
 the same in model space with another rest, copies the timings and the root motion, leaves the voice; `keep` and the ones that
