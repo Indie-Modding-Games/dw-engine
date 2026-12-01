@@ -94,7 +94,7 @@ if(BUILD_TESTING)
         add_test(NAME "dev scripts: the packages, their dependencies and what a change affects"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_packages
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/tests)
-        foreach(check IN ITEMS module_lint feature_map)
+        foreach(check IN ITEMS module_lint feature_map clone_check)
             add_test(NAME "architecture checks: ${check}"
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/ci/tests)

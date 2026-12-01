@@ -95,9 +95,11 @@ Usage: scripts/dev.sh <command> [args]
                       staged ones and stages them again, --since only reports on the ones changed
                       since the commit (a pull request's check)
   lint [--staged|--since <commit>]
-                      Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources and
-                      the NOLINT comments of C++, or only the staged ones, or only the ones changed
-                      since the commit
+                      Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources, the
+                      NOLINT comments and the module rules of C++ (scripts/ci/module_lint.py), or
+                      only the staged ones, or only the ones changed since the commit; except with
+                      --staged, it also checks the feature map and the duplicate code, whose new
+                      clones since the commit fail (docs/architecture/modules.md)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -433,6 +435,15 @@ format_staged() {
   ((${#files[@]} > 0)) || return 0
   run_style "$style_dir/format_files.sh" --jobs "$jobs" -- "${files[@]}" || return 1
   git -C "$root" --literal-pathspecs add -- "${files[@]}"
+}
+
+# The checks of docs/architecture/modules.md that read the whole repository, on the host (they
+# ask git): the feature map and the duplicate code, whose new clones since the commit given fail.
+architecture_checks() {
+  local since="$1" status=0
+  python3 -B "$root/scripts/ci/feature_map.py" || status=1
+  python3 -B "$root/scripts/ci/clone_check.py" ${since:+--since "$since"} || status=1
+  return "$status"
 }
 
 # Fails when any C++ or Lua source of the repository uses goto (project rule: structured control
@@ -905,7 +916,12 @@ case "$command" in
     else
       read_lines files < <(style_sources)
     fi
-    ((${#files[@]} == 0)) || run_style "$style_dir/lint_files.sh" -- "${files[@]}"
+    lint_status=0
+    ((${#files[@]} == 0)) || run_style "$style_dir/lint_files.sh" -- "${files[@]}" || lint_status=1
+    if [[ "${1:-}" != "--staged" ]]; then
+      architecture_checks "${2:-}" || lint_status=1
+    fi
+    exit "$lint_status"
     ;;
   setup-hooks)
     git -C "$root" config core.hooksPath "$hooks_dir"
