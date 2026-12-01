@@ -438,7 +438,8 @@ public:
   // The weather shown this frame, read-only, faded between kinds: its kind, cloud cover, rain,
   // snow and sunshine, each 0 to 1 (WeatherLook). For the lighting pass (dim the light and the
   // shadows under clouds) and the ambience; None on maps without weather or with the option off.
-  [[nodiscard]] const game::weather::WeatherLook& weather() const { return weatherBlend_.look(); }
+  // Its fog is left out where the map draws its own mist (weatherShown_).
+  [[nodiscard]] const game::weather::WeatherLook& weather() const { return weatherShown_; }
   // The climate area of the map shown (field/weather.yaml), nothing for a map without weather.
   [[nodiscard]] const game::weather::ClimateArea* weatherArea() const { return weatherArea_; }
   // Seconds of weather animation (they stop with the pause): the clock of the particles and of the
@@ -847,6 +848,8 @@ public:
   // How fast the clip with the original's animation id carries the player or the partner over the
   // ground, world units a second: its root's speed (anim.c: applyRootMomentum); 0 without it.
   [[nodiscard]] float clipGroundSpeed(scene::Entity entity, std::uint32_t clip) const;
+  // How fast the field walks or runs the player, the partner or a map NPC, world units a second.
+  [[nodiscard]] float moverSpeed(scene::Entity entity, bool running) const;
   // Whether the clip a script last started on the player, the partner or a map NPC has played
   // through once (anim.c: animFrame reaching frameCount); true without such an actor.
   [[nodiscard]] bool clipPlayedThrough(scene::Entity entity) const;
@@ -1430,6 +1433,9 @@ private:
   bool weatherEnabled_ = true;
   std::optional<game::weather::WeatherKind> forcedWeather_;
   game::weather::WeatherBlend weatherBlend_;
+  // The blend's look as drawn: without its fog under the map's own mist (Misty Trees), which is
+  // already the original's fog and with both the field and the battles turn unreadable.
+  game::weather::WeatherLook weatherShown_;
   bool seasonsEnabled_ = true;
   std::optional<game::weather::Season> forcedSeason_;
   game::weather::SeasonBlend seasonBlend_;

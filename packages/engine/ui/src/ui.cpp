@@ -46,6 +46,7 @@
 #include "text_fit.hpp"
 #include "touch_scroll/rml_touch_scroll.hpp"
 #include "ui_selectors.hpp"
+#include "whole_words.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -345,6 +346,8 @@ struct Ui::Impl {
 
   std::optional<Minimap> minimap;
   int minimapGeneration = 0;
+  // Texts that break only between words (the minimap's name).
+  WholeWords wholeWords;
   // The images the app made (Ui::setGeneratedImage): the source each name shows now.
   std::map<std::string, std::string, std::less<>> appImages;
   int appImageGeneration = 0;
@@ -921,10 +924,24 @@ struct Ui::Impl {
     if (!std::exchange(pointerKnown, true)) {
       return true; // nor switch the prompts to the mouse
     }
-    if (entered && entry != nullptr && !modalStack.empty() && context->GetFocusElement() != entry) {
+    if (entered && entry != nullptr && !modalStack.empty() && context->GetFocusElement() != entry &&
+        !typingInTopModal()) {
       entry->Focus(true);
     }
     return false;
+  }
+
+  // Whether the open menu has a text field taking the keyboard's letters: the highlight stays on
+  // it, where the letters go, until the field is left.
+  [[nodiscard]] bool typingInTopModal() {
+    Document* modal = topModal();
+    if (modal == nullptr) {
+      return false;
+    }
+    Rml::ElementList fields;
+    modal->element->QuerySelectorAll(fields, Rml::String{EditingFieldSelector});
+    return std::ranges::any_of(fields,
+                               [](const Rml::Element* field) { return field->IsVisible(true); });
   }
 
   // The window lost the focus: buttons held now are released where the UI cannot see it. RmlUi
@@ -1135,6 +1152,7 @@ struct Ui::Impl {
                                    ? std::string{}
                                    : texts->text(minimap->mapNameKey);
       name->SetInnerRML(Rml::StringUtilities::EncodeRml(Rml::String{trimmed(text)}));
+      wholeWords.keep(*name);
     }
   }
 
@@ -1793,6 +1811,9 @@ void Ui::setAddonCommandFilter(std::function<bool(std::string_view)> filter) {
 }
 
 void Ui::setTextFont(TextFont font) {
+  if (font != textFont()) {
+    impl_->wholeWords.measureAgain();
+  }
   impl_->setTextFont(font);
 }
 
@@ -1813,6 +1834,9 @@ const SkinCatalog& Ui::skins() const {
 }
 
 core::Result<void> Ui::setSkin(std::string_view id) {
+  if (id != skin()) {
+    impl_->wholeWords.measureAgain();
+  }
   return impl_->setSkin(id);
 }
 
@@ -1988,6 +2012,9 @@ void Ui::update() {
   impl_->warmOne();
   impl_->applySplit();
   impl_->context->Update();
+  if (impl_->wholeWords.fit(impl_->context->GetDensityIndependentPixelRatio())) {
+    impl_->context->Update();
+  }
   impl_->render.beginFrame();
   impl_->context->Render();
 }

@@ -5,7 +5,9 @@
 -- an icon at once, and confirm, left or right switch the connection. Confirm on the name gives the
 -- keyboard's letters to it (the game types them, online.edit): Enter keeps the name, cancel erases
 -- the last letter or, with none left, leaves the field keeping the old name. A gamepad's confirm
--- keeps what is typed.
+-- keeps what is typed, and so does leaving the field with the mouse (another row, Back). While the
+-- field takes letters the prompts name Enter and Backspace on the keyboard, and the highlight stays
+-- on the field.
 
 local Rows = { "name", "icon", "relay", "back" }
 local EditSettleSeconds = 0.25
@@ -15,9 +17,11 @@ local editing = false
 local edit_seen = false
 local settle = 0
 
+local PromptTexts =
+  { confirm = "online.accept", keep = "online.profile.save", cancel = "online.back" }
+
 local function refresh_prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
+  text_field_prompts.show(document, editing, PromptTexts)
 end
 
 local function show(document, id, visible)
@@ -142,10 +146,7 @@ local function refresh(document)
   show(document, "toast", state.notice ~= "")
   document:get("toast-text"):set_text(state.notice ~= "" and t(state.notice_key) or "")
 
-  document
-    :get("prompt-confirm-text")
-    :set_text(t(editing and "online.profile.save" or "online.accept"))
-  document:get("prompt-cancel-text"):set_text(t("online.back"))
+  refresh_prompts(document)
   if not editing then
     place_focus(document)
   end
@@ -172,7 +173,7 @@ end
 
 local function leave()
   if editing then
-    online.edit(nil)
+    online.save_name()
     editing = false
   end
   online.dismiss()
@@ -180,7 +181,15 @@ local function leave()
   ui.show("online_hub", true)
 end
 
+-- A click on another row while the name takes letters keeps what is typed first.
+local function keep_typed(document)
+  if editing then
+    end_edit(document, true)
+  end
+end
+
 function pick_icon(document, index)
+  keep_typed(document)
   local icon = online.icons()[index]
   row = 2
   if icon ~= nil then
@@ -190,6 +199,7 @@ function pick_icon(document, index)
 end
 
 local function switch_relay(document)
+  keep_typed(document)
   row = 3
   online.dismiss()
   online.set_relay_only(not online.profile().relay_only)

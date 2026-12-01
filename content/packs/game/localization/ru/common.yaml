@@ -2,6 +2,7 @@ yes: "Да"
 no: "Нет"
 accept: "Принять"
 back: "Назад"
+erase: "Стереть"
 cancel: "Отмена"
 # The currency, in the menus that label it.
 bits: "Bits"

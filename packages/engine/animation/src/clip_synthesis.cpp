@@ -4,9 +4,11 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <functional>
 #include <numbers>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <utility>
 
 namespace dwe::animation {
@@ -657,6 +659,31 @@ core::Result<PartnerClipsMade> addPartnerClips(ModelData& model, const ModelData
     out.effectJoints = effectJointsOf(from, recipe);
   }
   return out;
+}
+
+core::Result<ModelData>
+partnerDonor(const assets::PartnerClipBook& book, const PartnerClipRecipe& recipe,
+             const std::function<core::Result<ModelData>(std::string_view)>& modelOf) {
+  auto donor = modelOf(recipe.donor);
+  if (!donor) {
+    return donor;
+  }
+  const PartnerClipRecipe* own = book.find(recipe.donor);
+  if (own == nullptr) {
+    return donor;
+  }
+  if (book.find(own->donor) != nullptr) {
+    return core::fail(std::format("the donor {} takes its clips from {}, which has a recipe too",
+                                  recipe.donor, own->donor));
+  }
+  const auto lender = modelOf(own->donor);
+  if (!lender) {
+    return std::unexpected{lender.error()};
+  }
+  if (auto made = addPartnerClips(*donor, *lender, book, *own); !made) {
+    return std::unexpected{made.error()};
+  }
+  return donor;
 }
 
 } // namespace dwe::animation

@@ -92,6 +92,11 @@ inline constexpr double LongestThunderDelay = 3.5;
 // a second.
 [[nodiscard]] float lightningFlash(double seconds);
 
+// The weather look as drawn over a map: without its fog where the map draws its own mist (the
+// Misty Trees' renderMist), which is already as thick as the original gets.
+[[nodiscard]] game::weather::WeatherLook weatherOverMap(game::weather::WeatherLook look,
+                                                        bool mapMist);
+
 // The quads of a weather look, back to front: the sky's veil (overcast tint, snow haze and cloud
 // shadows in one quad), the sun's warmth, the fog's haze, the wind's dust haze, then the rain's
 // streaks and splashes (slanted by the wind), the snowflakes, the leaves or dust the wind blows and

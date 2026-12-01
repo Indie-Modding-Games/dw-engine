@@ -170,7 +170,12 @@ local function entry_of(slot)
   local prefix = "dev_menu." .. page_name .. "." .. index .. "."
   local id = ui.setting(prefix .. "id") or ""
   local key = ui.setting(prefix .. "name") or ""
-  return { name = key ~= "" and t(key) or id, id = id, line = list.line(id) }
+  local form = ui.setting(prefix .. "form") or ""
+  local name = key ~= "" and t(key) or id
+  if form ~= "" then
+    name = t(form, { name = name, number = math.floor(ui.setting(prefix .. "number") or 0) })
+  end
+  return { name = name, id = id, line = list.line(id) }
 end
 
 local function at_title()

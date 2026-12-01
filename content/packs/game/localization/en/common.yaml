@@ -3,6 +3,7 @@ yes: "Yes"
 no: "No"
 accept: "Accept"
 back: "Back"
+erase: "Erase"
 cancel: "Cancel"
 # The currency, in the menus that label it.
 bits: "Bits"

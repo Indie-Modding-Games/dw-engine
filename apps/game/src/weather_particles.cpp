@@ -426,6 +426,13 @@ std::vector<WeatherQuad> seasonQuads(const game::weather::SeasonLook& season,
   return std::move(out.quads);
 }
 
+game::weather::WeatherLook weatherOverMap(game::weather::WeatherLook look, bool mapMist) {
+  if (mapMist) {
+    look.fog = 0.0F;
+  }
+  return look;
+}
+
 std::vector<WeatherQuad> weatherQuads(const WeatherLook& look, const WeatherFrame& frame) {
   Builder out{frame};
   if (look.clear() || frame.scale <= 0.0F || frame.areaSize.x <= 0.0F || frame.areaSize.y <= 0.0F) {

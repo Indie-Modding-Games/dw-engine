@@ -28,3 +28,9 @@ dev_tools: "Outils de développement : {value}"
 exploration: "Raccourcis d'exploration (dev) : {value}"
 on: "Oui"
 off: "Non"
+# An evolve entry that shares its {name} with the partner form: a map character's copy and a story
+# scene's copy of the species, and the {number} of each when several copies are of one kind.
+map_copy: "{name} (PNJ)"
+scene_copy: "{name} (scène)"
+map_copy_number: "{name} (PNJ {number})"
+scene_copy_number: "{name} (scène {number})"

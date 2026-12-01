@@ -34,6 +34,7 @@ dwe_add_module(ui
         src/ui.cpp
         src/ui_contract.cpp
         src/ui_renderer.cpp
+        src/whole_words.cpp
         src/world_map.cpp
     DEPS core platform input input_gamepad input_touch assets render script
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).

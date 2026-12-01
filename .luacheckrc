@@ -18,7 +18,7 @@ files["content/packs/*/ui/**/*.lua"] = {
     "panel_enter", "fit_text", "screen_fit", "title_picture", "touch_input", "hud_digits", "hud",
     "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer",
+    "naming", "online", "talk_wait", "carer", "text_field_prompts",
   },
 }
 
@@ -72,6 +72,11 @@ files["content/packs/*/ui/common/game_options.lua"] = {
 -- The text that shrinks to fit its room, loaded into the documents that need it.
 files["content/packs/*/ui/common/fit_text.lua"] = {
   globals = { "fit_text" },
+}
+
+-- The confirm and cancel prompts of a screen with a text field.
+files["content/packs/*/ui/common/text_field_prompts.lua"] = {
+  globals = { "text_field_prompts" },
 }
 
 files["content/packs/*/ui/common/talk_wait.lua"] = {

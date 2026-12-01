@@ -213,6 +213,10 @@ the option is changed and with `--weather`.
   map's background rectangle (never over the bands), after the translucent models and before the fog, the flashes, the
   story fades and the UI.
 - It is not drawn with the map hidden, in story camera scenes or with the scenery hidden.
+- Where the map draws its own mist (Misty Trees, `overworld.c: renderMist`, `field_mist.cpp`), the weather's fog adds
+  nothing: no haze and no duller, paler scenery (`FieldScene::weather` leaves its `fog` at 0). The original's mist is
+  already as thick as the area gets, and with both on the field and its battles were hard to read. The rest of a foggy
+  weather (its clouds) still shows.
 
 ## Sound
 

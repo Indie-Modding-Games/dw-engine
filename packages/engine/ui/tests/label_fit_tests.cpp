@@ -409,6 +409,65 @@ TEST_CASE("the minimap's name and clock stay inside their boxes in every skin an
   }
 }
 
+TEST_CASE("the minimap's name breaks only between words in every skin and language") {
+  constexpr std::array<std::string_view, 2> AnyCharacterBreaks{"ja", "zh"};
+  const auto words = [](std::string_view text) {
+    return static_cast<float>(std::ranges::count_if(
+        std::views::split(text, ' '), [](auto word) { return !std::ranges::empty(word); }));
+  };
+  for (const std::string_view language : Languages) {
+    if (std::ranges::contains(AnyCharacterBreaks, language)) {
+      continue;
+    }
+    std::vector<Text> names = textsOf(language, "map_names.");
+    std::erase_if(names, [](const Text& name) { return name.value.empty(); });
+    const auto oneWord = std::ranges::min_element(names, {}, [](const Text& name) {
+      return name.value.find(' ') == std::string::npos ? name.value.size() : std::string::npos;
+    });
+    if (oneWord == names.end() || oneWord->value.find(' ') != std::string::npos) {
+      continue;
+    }
+    std::ranges::sort(names, [](const Text& left, const Text& right) {
+      return longestWord(left.value) > longestWord(right.value);
+    });
+    names.resize(std::min<std::size_t>(names.size(), 4));
+    const auto screen = screenIn("hud", language);
+    const auto height = [&screen](const std::string& key) {
+      MinimapGrid grid{.columns = 4,
+                       .rows = 2,
+                       .cells = {},
+                       .cellSize = 100.0F,
+                       .originX = 0.0F,
+                       .originZ = 0.0F};
+      grid.cells.assign(8, MinimapCell::Walkable);
+      screen->ui->setMinimap(grid, key);
+      screen->frames(20);
+      const auto rect = screen->ui->elementRect("hud", "minimap-name");
+      REQUIRE(rect.has_value());
+      return rect->bottom - rect->top;
+    };
+    for (const std::string_view skin : Skins) {
+      for (const std::string_view size : {"small", "medium"}) {
+        CAPTURE(language);
+        CAPTURE(skin);
+        CAPTURE(size);
+        screen->skin(skin);
+        screen->ui->setSetting("minimap", std::string{"auto"});
+        screen->ui->setSetting("minimap_size", std::string{size});
+        screen->ui->show("hud");
+        const float line = height(oneWord->key);
+        REQUIRE(line > 0.0F);
+        for (const Text& name : names) {
+          CAPTURE(name.value);
+          CHECK(height(name.key) <= words(name.value) * line + 0.5F);
+        }
+        screen->ui->hide("hud");
+        screen->frames(1);
+      }
+    }
+  }
+}
+
 TEST_CASE("the field menu's words stay apart from their neighbours' in every skin and language") {
   constexpr float MinGap = 3.0F;
   constexpr std::array<std::array<std::string_view, 3>, 2> Rows{

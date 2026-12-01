@@ -7,6 +7,6 @@
 </head>
 <body>
 	<div id="box"><span id="label" text-key="main.utils2_pause.0000"></span></div>
-	<p id="hint"></p>
+	<p id="hint"><span id="hint-row"></span></p>
 </body>
 </rml>

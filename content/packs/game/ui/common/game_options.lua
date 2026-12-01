@@ -3,8 +3,8 @@
 -- the element id of its row while its tab is shown (also what routes select with menu_select). The
 -- page fills a free row of each option's tab, so no document needs a row of its own.
 --
--- Each entry: id, setting (the option's name), label, default, values, texts, range, tab, help and
--- original, as the descriptors of ui/api/options.lua.
+-- Each entry: id, setting (the option's name), label, default, values, texts, range, tab, help,
+-- help_prompt and original, as the descriptors of ui/api/options.lua.
 --
 -- The menu never changes a setting itself: it asks with options.set and shows what the game
 -- publishes back.
@@ -24,6 +24,7 @@ for _, option in ipairs(options.list()) do
     range = option.min ~= nil and { option.min, option.max } or nil,
     tab = option.tab,
     help = option.help_key,
+    help_prompt = option.help_prompt,
     original = option.original,
   }
 end

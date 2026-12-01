@@ -64,6 +64,14 @@ float FieldScene::clipGroundSpeed(scene::Entity entity, std::uint32_t clip) cons
   return found == nullptr ? 0.0F : animation::repeatGroundSpeed(*actor->model, *found);
 }
 
+float FieldScene::moverSpeed(scene::Entity entity, bool running) const {
+  const Actor* actor = actorOfEntity(entity);
+  if (actor == nullptr) {
+    return 0.0F;
+  }
+  return running ? actor->runSpeed : actor->walkSpeed;
+}
+
 bool FieldScene::clipPlayedThrough(scene::Entity entity) const {
   const Actor* actor = actorOfEntity(entity);
   return actor == nullptr || actor->player == nullptr || actor->player->playedThrough();

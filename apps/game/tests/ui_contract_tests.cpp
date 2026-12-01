@@ -69,8 +69,8 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
      .files = {"common/hud_digits.lua", "versus/logic.lua", "versus/document.rml"}},
     // The online rooms.
     {.screen = "online_rooms",
-     .files = {"common/screen_fit.lua", "common/fit_text.lua", "online_rooms/logic.lua",
-               "online_rooms/document.rml"}},
+     .files = {"common/screen_fit.lua", "common/fit_text.lua", "common/text_field_prompts.lua",
+               "online_rooms/logic.lua", "online_rooms/document.rml"}},
     {.screen = "online_room",
      .files = {"common/screen_fit.lua", "common/fit_text.lua", "online_room/logic.lua",
                "online_room/document.rml"}},

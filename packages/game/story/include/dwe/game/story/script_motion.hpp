@@ -55,6 +55,9 @@ public:
   // How fast the clip's root carries the character over the ground, world units a second: the
   // original walks a scripted character by its animation (anim.c: applyRootMomentum).
   [[nodiscard]] virtual float groundSpeed(std::int64_t character, std::int64_t animation) const = 0;
+  // How fast the character walks or runs on the field, world units a second: a scripted walk goes
+  // at it when the clip carries nobody (a form whose model lacks the walk plays a stand-in).
+  [[nodiscard]] virtual float fieldSpeed(std::int64_t character, bool running) const = 0;
   // Whether the character, one step of its clip further ahead, would touch another character
   // (map.c: entityCheckCollision).
   [[nodiscard]] virtual bool wouldTouchCharacter(std::int64_t character) const = 0;
@@ -160,6 +163,8 @@ private:
     std::optional<std::int64_t> target;
     glm::vec3 point{};
     std::int64_t clip = 0;
+    // The run (any walk animation but the first) rather than the walk.
+    bool running = false;
     bool withCamera = false;
     // Whether a frame of the walk went by. On the first the walk's clip has just started, with no
     // momentum (anim.c: startAnimation), so entityCheckCollision steps nowhere and meets nobody.
@@ -230,6 +235,7 @@ private:
   // Turns a walker to its walk's point (tamer.c: tickEntityWalkTo, entityLookAtLocation); returns
   // that point, or nothing when the target left the map.
   std::optional<glm::vec3> faceWalkTarget(std::int64_t character, const Walk& move);
+  [[nodiscard]] float walkSpeed(std::int64_t character, const Walk& move) const;
   bool tick(std::int64_t character, MoveTo& move);
   bool tick(std::int64_t character, MoveToAxis& move);
   bool tick(CameraPan& move);

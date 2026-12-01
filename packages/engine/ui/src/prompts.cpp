@@ -263,6 +263,10 @@ std::string keyPromptControl(const input::ActionMap& map, std::string_view actio
 
 std::string promptControl(const input::ActionMap& map, input::DeviceKind device,
                           std::string_view action) {
+  // A key named for itself ("key:enter"): a text field's keys, which no action binds.
+  if (action.starts_with(KeyPrefix)) {
+    return device == input::DeviceKind::KeyboardMouse ? std::string{action} : std::string{};
+  }
   std::string fallback;
   for (const input::Binding& binding : map.bindings(action)) {
     if (device == input::DeviceKind::KeyboardMouse) {

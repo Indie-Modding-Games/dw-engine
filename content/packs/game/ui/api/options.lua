@@ -12,6 +12,7 @@
 --   range    (numbers only) { lowest, highest }: the whole numbers it takes
 --   tab      the options page's tab: game, graphics, sound or interface
 --   help     the text key of the one or two lines that tell what the option does
+--   help_prompt  (optional) the action whose control {key} in that help names
 --   original the value that behaves as the original game; without it the option has no
 --            counterpart in the original and is always an improvement.
 --
@@ -51,6 +52,7 @@ local descriptors = {
     default = true,
     tab = "game",
     help = "pause_menu.help.world_map",
+    help_prompt = "world_map",
     original = false,
   },
   -- Items on the minimap: a green diamond for each item lying on the map's ground, where it lies
@@ -751,8 +753,8 @@ local function kind_of(option)
   return option.values ~= nil and "list" or "toggle"
 end
 
--- Every option, in the page's order: {name, kind, label_key, help_key, tab, default, original,
--- values, texts, min, max}.
+-- Every option, in the page's order: {name, kind, label_key, help_key, help_prompt, tab, default,
+-- original, values, texts, min, max}.
 function options.list()
   local list = {}
   for index, option in ipairs(descriptors) do
@@ -761,6 +763,7 @@ function options.list()
       kind = kind_of(option),
       label_key = option.label,
       help_key = option.help,
+      help_prompt = option.help_prompt,
       tab = option.tab,
       default = option.default,
       original = option.original,

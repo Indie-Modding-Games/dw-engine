@@ -216,3 +216,15 @@ TEST_CASE("a storm's lightning flashes now and then, the same every time, and br
   CHECK(additive(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), frameAt(at + 0.15))) == 1);
   CHECK(additive(dwe::app::weatherQuads(lookOf(WeatherKind::Storm), frameAt(at + 0.9))) == 0);
 }
+
+TEST_CASE("under the map's own mist a foggy weather draws its clouds but no haze") {
+  const auto open = dwe::app::weatherQuads(lookOf(WeatherKind::Fog), frameAt(3.0));
+  CHECK(countShape(open, WeatherShape::Fog) == 1);
+  const auto misty = dwe::app::weatherOverMap(lookOf(WeatherKind::Fog), true);
+  CHECK(misty.fog == 0.0F);
+  CHECK(misty.cloudCover == lookOf(WeatherKind::Fog).cloudCover);
+  const auto underMist = dwe::app::weatherQuads(misty, frameAt(3.0));
+  CHECK(countShape(underMist, WeatherShape::Fog) == 0);
+  CHECK(countShape(underMist, WeatherShape::Clouds) == 1);
+  CHECK(dwe::app::weatherOverMap(lookOf(WeatherKind::Fog), false).fog == 1.0F);
+}

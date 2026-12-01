@@ -1558,11 +1558,11 @@ menú solo ofrece esa página (`dev_menu.game` falso). Sobre una partida es un m
 consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
-(`dev_menu.<lista>.count`, `.N.id`, `.N.name`). La de evolucionar es la de todas las especies con modelo
+(`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
 (`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), en el orden de la tabla: las formas de compañero,
 las especiales (virus, de objeto o evento, las Mega que añada un conjunto de reglas) y también los enemigos, los jefes y
 los personajes, aunque ninguna evolución del juego los alcance. Con los datos del original son 178 (todas salvo las dos
-sin modelo). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
+sin modelo). Muchas comparten nombre: la forma de compañero muestra el nombre solo, y cada otra copia dice qué es, "(NPC)" la copia de un personaje del mapa, cuyo modelo camina, o "(escena)" la copia de una escena de la historia, cuyo contrato no tiene `anim_02` (`devMenuSpecies`); las copias de un mismo tipo van numeradas, como las dos copias de mapa de MetalGreymon ("NPC 1", "NPC 2"). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
 WereGarurumon, una forma recortada del disco, conserva su fila pero no tiene huesos, ni modelo, y su lista de ataques es
 de relleno (16 veces Torre de fuego: ni final ni nada que aprender); evolucionar a ella dejaba el estado diciendo
 WereGarurumon mientras el campo seguía dibujando la forma anterior (ninguna evolución llega ya a una forma así, y una ya

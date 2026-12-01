@@ -792,9 +792,14 @@ std::map<std::int32_t, std::int32_t> FieldScene::addPartnerClips(std::string_vie
   if (recipe == nullptr) {
     return {};
   }
-  auto donorId = assets::AssetId::parse(speciesModelOf(recipe->donor));
-  auto donor = donorId ? assets::loadModel(*files_, *donorId)
-                       : core::Result<assets::ModelData>{std::unexpected{donorId.error()}};
+  auto donor = animation::partnerDonor(
+      *book, *recipe, [&](std::string_view id) -> core::Result<assets::ModelData> {
+        const auto asset = assets::AssetId::parse(speciesModelOf(id));
+        if (!asset) {
+          return std::unexpected{asset.error()};
+        }
+        return assets::loadModel(*files_, *asset);
+      });
   if (!donor) {
     core::logWarning("field: {} gets no partner clips: donor {}: {}", species, recipe->donor,
                      donor.error().message);

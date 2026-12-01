@@ -1,5 +1,5 @@
 {
-  "version": "0.38.0",
+  "version": "0.39.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -39,7 +39,7 @@
       {"name": "Element.id", "kind": "function", "value": "text", "summary": "Its id (a read-only field)."},
       {"name": "Element:get", "kind": "function", "value": "table", "summary": "The element with that id inside this one.", "signature": "(id: string): Element"},
       {"name": "Element:set_text", "kind": "function", "value": "none", "summary": "Sets its text.", "signature": "(text: string)"},
-      {"name": "Element:set_prompt", "kind": "function", "value": "none", "summary": "Turns it into the picture of the control that performs the action.", "signature": "(action: string, icon: boolean?)"},
+      {"name": "Element:set_prompt", "kind": "function", "value": "none", "summary": "Turns it into the picture of the control that performs the action; `key:<name>` (`key:enter`, `key:backspace`) is that key itself, on the keyboard only.", "signature": "(action: string, icon: boolean?)"},
       {"name": "Element:set_prompt_text", "kind": "function", "value": "none", "summary": "Sets a text with its {prompt:action} marks drawn as controls.", "signature": "(text: string, original: boolean?)"},
       {"name": "Element:text", "kind": "function", "value": "text", "summary": "Its content.", "signature": "(): string"},
       {"name": "Element:set_class", "kind": "function", "value": "none", "summary": "Adds or removes a class.", "signature": "(name: string, on: boolean)"},
@@ -642,7 +642,7 @@
       {"name": "player.city", "kind": "query", "value": "table", "summary": "The city: recruited, total and prosperity.", "signature": "(): table"}
     ],
     "options": [
-      {"name": "options.list", "kind": "query", "value": "table", "summary": "The game's options in order: name, kind (toggle, list, range), label_key, help_key, tab, default, original, values, texts, min, max.", "signature": "(): table"},
+      {"name": "options.list", "kind": "query", "value": "table", "summary": "The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max.", "signature": "(): table"},
       {"name": "options.get", "kind": "query", "value": "any", "summary": "An option's value now (or its default value); nil if it does not exist.", "signature": "(name: string): any"},
       {"name": "options.set", "kind": "action", "value": "boolean", "summary": "Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes.", "signature": "(name: string, value: any): boolean, string?"},
       {"name": "options.variant", "kind": "query", "value": "text", "summary": "The name key of the game variant (the game mode) of the game being played; nil at the title.", "signature": "(): string?"},

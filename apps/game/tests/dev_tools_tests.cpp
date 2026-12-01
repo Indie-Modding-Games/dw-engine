@@ -1,3 +1,4 @@
+#include <dwe/assets/digimon_table.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
@@ -6,10 +7,14 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <initializer_list>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <utility>
 #include <variant>
+#include <vector>
 
 #include "dev_menu_screen.hpp"
 #include "dev_tools.hpp"
@@ -57,7 +62,10 @@ TEST_CASE("developer tools: the menu runs only the console lines its pages write
 TEST_CASE("developer tools: the menu's lists are published with their ids and name keys") {
   const dwe::app::DevMenuLists lists{
       .items = {{.id = "item_a", .nameKey = "items.a"}, {.id = "item_b", .nameKey = "items.b"}},
-      .species = {{.id = "form_a", .nameKey = "species.a"}},
+      .species = {{.id = "form_a",
+                   .nameKey = "species.a",
+                   .formKey = "dev_menu.map_copy_number",
+                   .formNumber = 2}},
       .maps = {}};
   const dwe::screens::ScreenSettings settings = dwe::app::devMenuSettings(lists);
   CHECK(number(settings, "dev_menu.items.count") == doctest::Approx(2.0));
@@ -65,7 +73,48 @@ TEST_CASE("developer tools: the menu's lists are published with their ids and na
   CHECK(text(settings, "dev_menu.items.1.name") == "items.b");
   CHECK(number(settings, "dev_menu.species.count") == doctest::Approx(1.0));
   CHECK(text(settings, "dev_menu.species.0.id") == "form_a");
+  CHECK(text(settings, "dev_menu.species.0.form") == "dev_menu.map_copy_number");
+  CHECK(number(settings, "dev_menu.species.0.number") == doctest::Approx(2.0));
+  CHECK(text(settings, "dev_menu.items.0.form").empty());
   CHECK(number(settings, "dev_menu.maps.count") == doctest::Approx(0.0));
+}
+
+TEST_CASE("developer tools: the evolve list tells the copies of a species' name apart") {
+  dwe::assets::DigimonTable table;
+  for (const auto& [id, index, name] :
+       {std::tuple{"evan", 177, "Myotismon"}, std::tuple{"vand", 66, "Myotismon"},
+        std::tuple{"egre", 129, "Greymon"}, std::tuple{"grey", 5, "Greymon"},
+        std::tuple{"agum", 3, "Agumon"}, std::tuple{"emtm", 149, "MetalGreymon"},
+        std::tuple{"mtgr", 12, "MetalGreymon"}, std::tuple{"emtg", 136, "MetalGreymon"}}) {
+    dwe::assets::DigimonRow row;
+    row.id = id;
+    row.index = index;
+    row.name = name;
+    table.digimon.push_back(std::move(row));
+  }
+  const std::vector<std::string> targets{"agum", "grey", "vand", "egre", "evan",
+                                         "none", "emtm", "mtgr", "emtg"};
+  const auto entries = dwe::app::devMenuSpecies(
+      targets, table, [](std::string_view id) { return "species." + std::string{id}; },
+      [](std::string_view id) { return id.starts_with("e") && id != "evan"; });
+  REQUIRE(entries.size() == targets.size());
+  for (std::size_t i = 0; i < targets.size(); ++i) {
+    CAPTURE(targets[i]);
+    CHECK(entries[i].id == targets[i]);
+    CHECK(entries[i].nameKey == "species." + targets[i]);
+  }
+  CHECK(entries[0].formKey.empty());
+  CHECK(entries[1].formKey.empty());
+  CHECK(entries[2].formKey.empty());
+  CHECK(entries[3].formKey == dwe::app::MapCopyKey);
+  CHECK(entries[4].formKey == dwe::app::SceneCopyKey);
+  CHECK(entries[5].formKey.empty());
+  CHECK(entries[3].formNumber == 0);
+  CHECK(entries[7].formKey.empty());
+  CHECK(entries[8].formKey == dwe::app::MapCopyNumberKey);
+  CHECK(entries[8].formNumber == 1);
+  CHECK(entries[6].formKey == dwe::app::MapCopyNumberKey);
+  CHECK(entries[6].formNumber == 2);
 }
 
 namespace {

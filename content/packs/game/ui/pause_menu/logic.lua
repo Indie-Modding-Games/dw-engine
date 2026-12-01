@@ -1853,7 +1853,10 @@ local function refresh_option_info(document)
   elseif entry ~= nil and entry.help_text ~= nil then
     document:get("option-help"):set_text(entry.help_text())
   else
-    document:get("option-help"):set_text(help and t(help) or "")
+    -- {key} in a help names the control of the entry's help_prompt action, as the device shows it.
+    local key = entry ~= nil and entry.help_prompt and ("{prompt:" .. entry.help_prompt .. "}")
+      or ""
+    document:get("option-help"):set_prompt_text(help and t(help, { key = key }) or "")
   end
   local element = document:get("option-tag")
   element:set_class("hidden", tag == nil)

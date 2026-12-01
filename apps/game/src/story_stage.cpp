@@ -146,6 +146,11 @@ float StoryStage::groundSpeed(std::int64_t character, std::int64_t animation) co
   return scene_->clipGroundSpeed(*entity, static_cast<std::uint32_t>(animation));
 }
 
+float StoryStage::fieldSpeed(std::int64_t character, bool running) const {
+  const auto entity = entityOf(character);
+  return entity ? scene_->moverSpeed(*entity, running) : 0.0F;
+}
+
 bool StoryStage::wouldTouchCharacter(std::int64_t character) const {
   // map.c: entityCheckCollision steps the character forward and tests every other character.
   const auto entity = entityOf(character);

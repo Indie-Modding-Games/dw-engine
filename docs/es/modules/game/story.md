@@ -104,6 +104,18 @@ registra en la partida guardada y se lo da al campo.
   demás paseos acaban como antes, en el primer paso dentro de la casilla. `script_motion_tests`: "a walk at a point on
   its cell's corner from outside the cell stops on the point", "a walk still ends as it steps into its point's
   cell, short of the point"; `route-stage9-back-mansion.yaml`.
+- **Una forma de compañero sin paseo ni carrera camina igual para los guiones** (`tamer.c: tickEntityWalkTo`,
+  `anim.c: applyRootMomentum`): el original mueve a un personaje guionizado con la raíz de su clip, y todas sus formas
+  de compañero traen el paseo (2) y la carrera (4). Una forma hecha de un modelo de personaje sin clips de movimiento
+  (`evan` del menú de desarrollo, que solo tiene los clips 0 y 27 a 32) pone el reposo como sustituto, que no mueve a
+  nadie: en el vertido de tierra de tunn01 (guion 25, sección 0x33) el compañero se quedaba quieto en
+  `entity_walk_to_entity(PARTNER, 1, PLAYER)` y luego en `entity_walk_to(PARTNER, 1200, 1583, 0)`, y solo el límite de
+  600 fotogramas del compañero (30 s cada uno, 1 minuto en total) acababa la escena; las versiones de antes se colgaban
+  para siempre. Mejora: un paseo cuyo clip no mueve a nadie va a la velocidad de campo del personaje (452 andando, 870
+  corriendo el compañero), para todo personaje y todo guion (124 paseos del compañero en 52 guiones). Medido en dwe con
+  `evan`: antes el compañero seguía en (−1200, 2100) y el texto tardaba más de 1 minuto; ahora corre a 870, anda a
+  452, llega a (1212, 1580) y el texto sale 4 s después del disparador, como con una forma original.
+  `script_motion_tests`: "a partner whose model has no walk or run walks and runs at its field speed".
 - **El paso de un deslizamiento es uno para todos** (`tamer.c: tickEntityMoveTo`, `tickEntityMoveToAxis`, con
   `MOVE_TO_DELTA_X`/`MOVE_TO_DELTA_Z` y `PREVIOUS_CAMERA_POS_INITIALIZED`): el primer fotograma de un `entity_move_to`
   o `entity_move_to_axis` toma su paso (la distancia en unidades enteras dividida entre los fotogramas, con división

@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.38.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.39.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -152,7 +152,7 @@ function Element:get(id) end
 ---@param text string
 function Element:set_text(text) end
 
---- Turns it into the picture of the control that performs the action.
+--- Turns it into the picture of the control that performs the action; `key:<name>` (`key:enter`, `key:backspace`) is that key itself, on the keyboard only.
 ---@param action string
 ---@param icon boolean?
 function Element:set_prompt(action, icon) end
@@ -444,7 +444,7 @@ function player.city() end
 
 options = {}
 
---- The game's options in order: name, kind (toggle, list, range), label_key, help_key, tab, default, original, values, texts, min, max.
+--- The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max.
 ---@return table
 function options.list() end
 

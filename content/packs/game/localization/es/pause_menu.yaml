@@ -310,7 +310,7 @@ reset_confirm: "Restablecer"
 # The row descriptions: one or two lines under the list.
 help.walk_control: "Camina con el teclado y el mando o con el ratón (nunca los dos a la vez)."
 help.autosave: "El juego guarda solo en la ranura de tu aventura cuando las reglas lo piden."
-help.world_map: "M (L1 en el mando) abre un mapa de toda la isla con dónde estás."
+help.world_map: "{key} abre un mapa de toda la isla con dónde estás."
 help.bulk_trades: "El trueque de objetos y los sobres de cartas preguntan cuántos de una vez."
 help.long_names: "Los nombres admiten hasta doce letras en vez de las seis del original."
 help.evolution_requirements: "El árbol de evolución dice qué pide cada destino y cómo va tu compañero."

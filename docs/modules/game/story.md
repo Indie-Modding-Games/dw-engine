@@ -104,6 +104,18 @@ in the saved game and gives it to the field.
   other walks end as before, on the first step inside the cell. `script_motion_tests`: "a walk at a point on
   its cell's corner from outside the cell stops on the point", "a walk still ends as it steps into its point's
   cell, short of the point"; `route-stage9-back-mansion.yaml`.
+- **A partner form with no walk or run still walks for the scripts** (`tamer.c: tickEntityWalkTo`,
+  `anim.c: applyRootMomentum`): the original walks a scripted character by its clip's root, and every partner form it
+  has carries the walk (2) and the run (4). A form made from a character model with no moving clip (the developer
+  menu's `evan`, which only has clips 0 and 27 to 32) plays the idle as a stand-in, which carries nobody: in tunn01's
+  dirt dump (script 25, section 0x33) the partner stood still on `entity_walk_to_entity(PARTNER, 1, PLAYER)` and then
+  on `entity_walk_to(PARTNER, 1200, 1583, 0)`, and only the 600-frame partner timeout (30 s each, 1 minute in all)
+  ended the scene; builds before it hung for ever. Improvement: a walk whose clip carries nobody goes at the
+  character's field speed instead (452 walking, 870 running for the partner), for every character and every
+  script (124 partner walks in 52 scripts). Measured in dwe with `evan`: before, the partner stayed at (−1200, 2100)
+  and the text took over 1 minute; now it runs at 870, walks at 452, reaches (1212, 1580) and the text shows 4 s
+  after the trigger, as with a vanilla form. `script_motion_tests`: "a partner whose model has no walk or run walks
+  and runs at its field speed".
 - **The step of a slide is one for all** (`tamer.c: tickEntityMoveTo`, `tickEntityMoveToAxis`, with
   `MOVE_TO_DELTA_X`/`MOVE_TO_DELTA_Z` and `PREVIOUS_CAMERA_POS_INITIALIZED`): the first frame of an `entity_move_to`
   or `entity_move_to_axis` takes its step (the distance in whole units divided by the frames, with integer
