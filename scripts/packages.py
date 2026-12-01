@@ -32,8 +32,12 @@ from pathlib import Path
 
 PACKAGE_ROOTS = ("packages", "apps")
 REPO = "repo"
-DECLARATION = re.compile(r"\b(dwe_add_module|dwe_add_app)\s*\(([^)]*)\)", re.S)
-KEYWORDS = {"LAYER", "SOURCES", "DEPS", "PUBLIC_LIBS", "PRIVATE_LIBS", "TEST_LIBS", "OUTPUT_NAME"}
+# A feature's package shares its folder name with the game module it builds on (packages/features/battle on
+# packages/game/battle): its name takes this suffix, as tooling/cmake/DweModule.cmake's package does.
+FEATURES_ROOT = "packages/features/"
+FEATURE_SUFFIX = "_feature"
+DECLARATION = re.compile(r"\b(dwe_add_module|dwe_add_app_core|dwe_add_app)\s*\(([^)]*)\)", re.S)
+KEYWORDS = {"LAYER", "SOURCES", "DEPS", "PUBLIC_LIBS", "PRIVATE_LIBS", "TEST_LIBS", "OUTPUT_NAME", "CORE"}
 MODULE_REFERENCE = re.compile(r"\bdwe::(\w+)")
 COMMENT = re.compile(r"#[^\n]*")
 FOLDER_REFERENCE = re.compile(r"\b((?:packages|apps)/[\w./-]+)")
@@ -52,6 +56,8 @@ class Package:
     folder: str
     cmake: bool
     deps: set[str] = field(default_factory=set)
+    # The layer of its first declaration (dwe_add_module, dwe_add_app); empty without CMake.
+    layer: str = ""
     # Folders outside its own that belong to it (an app's crates named by path in its Cargo.toml).
     extra_folders: list[str] = field(default_factory=list)
 
@@ -92,6 +98,20 @@ def declared_deps(text: str) -> set[str]:
     return deps
 
 
+def declared_layer(text: str) -> str:
+    """The LAYER of the first declaration of a CMakeLists.txt."""
+    for _, arguments in DECLARATION.findall(text):
+        tokens = arguments.split()
+        if "LAYER" in tokens[:-1]:
+            return tokens[tokens.index("LAYER") + 1]
+    return ""
+
+
+def package_name(folder: str) -> str:
+    name = folder.rsplit("/", 1)[-1]
+    return name + FEATURE_SUFFIX if folder.startswith(FEATURES_ROOT) else name
+
+
 def find_packages(root: Path) -> dict[str, Package]:
     packages: dict[str, Package] = {}
     texts: dict[str, str] = {}
@@ -100,8 +120,11 @@ def find_packages(root: Path) -> dict[str, Package]:
             text = COMMENT.sub("", build_file.read_text(encoding="utf-8"))
             if DECLARATION.search(text):
                 folder = build_file.parent.relative_to(root).as_posix()
-                packages[build_file.parent.name] = Package(build_file.parent.name, folder, True)
-                texts[build_file.parent.name] = text
+                name = package_name(folder)
+                if name in packages:
+                    raise SystemExit(f"packages.py: {folder} and {packages[name].folder} are both package {name}")
+                packages[name] = Package(name, folder, True, layer=declared_layer(text))
+                texts[name] = text
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
             if app.is_dir() and not (app / "CMakeLists.txt").exists():
                 packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False,

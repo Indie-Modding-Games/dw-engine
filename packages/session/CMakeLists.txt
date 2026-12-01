@@ -1,8 +1,8 @@
-# The game session: the app-layer glue of the game systems (ruleset, clock, field, partner, save, and the systems that
+# The game session: the session-layer glue of the game systems (ruleset, clock, field, partner, save, and the systems that
 # plug in as adapters), which the game and dwe-sim play the same way. Game modules never use each other (rule 4 of
 # docs/architecture/dependency-rules.md), so this is the one place that joins them.
 dwe_add_module(session
-    LAYER apps
+    LAYER session
     SOURCES
         src/battle_adapter.cpp
         src/battle_registry.cpp

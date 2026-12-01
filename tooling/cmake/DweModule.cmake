@@ -2,10 +2,31 @@
 # and enforces the layer rules of docs/architecture/dependency-rules.md at configure time.
 
 # The layers, from the bottom up. A module may depend on its own layer or the layers below it.
-set(DWE_LAYERS core base systems services game apps)
-# The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's, the rest
-# of packages/ the libraries above them, and apps/ the programs. A package never depends on something under apps/.
+set(DWE_LAYERS core base systems services game session presentation features apps)
+# The modules a layer may not use although they are below it, and what to do instead
+# (docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
+set(DWE_LAYER_FORBIDS_game rhi platform modules)
+set(DWE_LAYER_FORBIDS_session rhi platform render)
+set(DWE_LAYER_FORBIDS_presentation rhi platform render)
+set(DWE_LAYER_FORBIDS_features rhi platform)
+set(DWE_LAYER_INSTEAD_game "the domain declares a port and its feature fills it and registers it with the modules")
+set(DWE_LAYER_INSTEAD_session "it runs without a window (dwe-sim, tests): take a port the app fills")
+set(DWE_LAYER_INSTEAD_presentation "build view models and let the app draw them")
+set(DWE_LAYER_INSTEAD_features "take a port that the app, the composition root, fills")
+# The only module that links SDL; the rest reach the window and the devices through it.
+set(DWE_SDL_OWNER platform)
+set(DWE_SDL_LIBRARY "^SDL3::")
+set(DWE_RULES_DOC "docs/architecture/modules.md")
+# The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's,
+# packages/features the features', the rest of packages/ the libraries above them, and apps/ the programs. A package
+# never depends on something under apps/. Each folder group, by the first prefix that matches.
 set(DWE_ENGINE_LAYERS core base systems services)
+set(DWE_FOLDER_GROUPS "packages/engine/=engine" "packages/game/=game" "packages/features/=feature" "packages/=package"
+    "apps/=app")
+set(DWE_GROUP_LAYER_game game)
+set(DWE_GROUP_LAYER_feature features)
+# A feature's package shares its folder name with its game module, so its name takes this suffix (scripts/packages.py).
+set(DWE_FEATURE_PACKAGE_SUFFIX _feature)
 
 # CMake's default flags for MSVC-style compilers turn exceptions on; the project builds without them (ADR 0007).
 if(MSVC)
@@ -56,21 +77,20 @@ function(_dwe_layer_index layer out)
     set(${out} ${index} PARENT_SCOPE)
 endfunction()
 
-# The folder group of the current directory: engine (packages/engine), game (packages/game), package (the rest of
-# packages/), app (apps/) or other.
+# The folder group of the current directory (DWE_FOLDER_GROUPS), or other.
 function(_dwe_folder_group out)
     cmake_path(RELATIVE_PATH CMAKE_CURRENT_SOURCE_DIR BASE_DIRECTORY "${PROJECT_SOURCE_DIR}" OUTPUT_VARIABLE folder)
-    if(folder MATCHES "^packages/engine/")
-        set(${out} engine PARENT_SCOPE)
-    elseif(folder MATCHES "^packages/game/")
-        set(${out} game PARENT_SCOPE)
-    elseif(folder MATCHES "^packages/")
-        set(${out} package PARENT_SCOPE)
-    elseif(folder MATCHES "^apps/")
-        set(${out} app PARENT_SCOPE)
-    else()
-        set(${out} other PARENT_SCOPE)
-    endif()
+    foreach(entry IN LISTS DWE_FOLDER_GROUPS)
+        string(REPLACE "=" ";" entry "${entry}")
+        list(GET entry 0 prefix)
+        list(GET entry 1 group)
+        string(FIND "${folder}/" "${prefix}" at)
+        if(at EQUAL 0)
+            set(${out} ${group} PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+    set(${out} other PARENT_SCOPE)
 endfunction()
 
 # Fails the configuration if <name> in <layer>, declared in the current directory, may not depend on each of <deps>.
@@ -80,8 +100,9 @@ function(_dwe_check_deps name layer)
     if(group STREQUAL "engine" AND NOT layer IN_LIST DWE_ENGINE_LAYERS)
         message(FATAL_ERROR "${name}: a module of packages/engine must be in one of the layers ${DWE_ENGINE_LAYERS}")
     endif()
-    if(group STREQUAL "game" AND NOT layer STREQUAL "game")
-        message(FATAL_ERROR "${name}: a module of packages/game must be in the game layer")
+    if(DEFINED DWE_GROUP_LAYER_${group} AND NOT layer STREQUAL DWE_GROUP_LAYER_${group})
+        message(FATAL_ERROR "${name}: a module of the ${group} folders must be in the ${DWE_GROUP_LAYER_${group}} "
+            "layer. See ${DWE_RULES_DOC}#layers")
     endif()
     foreach(dep IN LISTS ARGN)
         get_property(dep_layer GLOBAL PROPERTY DWE_LAYER_${dep})
@@ -90,20 +111,38 @@ function(_dwe_check_deps name layer)
         endif()
         get_property(dep_group GLOBAL PROPERTY DWE_GROUP_${dep})
         if(group STREQUAL "engine" AND NOT dep_group STREQUAL "engine")
-            message(FATAL_ERROR "${name}: the engine may only use the engine, not ${dep} (${dep_group})")
+            message(FATAL_ERROR "${name}: the engine may only use the engine, not ${dep} (${dep_group}); keep the "
+                "engine free of game knowledge and let the game fill an engine port. See ${DWE_RULES_DOC}#layers")
         endif()
         if(NOT group STREQUAL "app" AND dep_group STREQUAL "app")
-            message(FATAL_ERROR "${name}: a package may not depend on ${dep}, which is under apps/")
+            message(FATAL_ERROR "${name}: a package may not depend on ${dep}, which is under apps/; move what you "
+                "need into a package. See ${DWE_RULES_DOC}#folders")
         endif()
         if(dep STREQUAL "formats" AND NOT name STREQUAL "dwx")
             message(FATAL_ERROR "${name}: only dwx may use formats; the runtime never reads PS1 formats")
         endif()
         _dwe_layer_index(${dep_layer} theirs)
         if(theirs GREATER own)
-            message(FATAL_ERROR "${name} (${layer}) may not depend on ${dep} (${dep_layer}): dependencies only go down")
+            message(FATAL_ERROR "${name} (${layer}) may not depend on ${dep} (${dep_layer}): dependencies only go "
+                "down; move the shared part down or declare a port the upper layer fills. See ${DWE_RULES_DOC}#layers")
         endif()
         if(layer STREQUAL "game" AND dep_layer STREQUAL "game")
-            message(FATAL_ERROR "${name}: game modules may not use each other directly (${dep})")
+            message(FATAL_ERROR "${name}: game modules may not use each other directly (${dep}); declare the "
+                "interface you need in ${name} and let session join them. See ${DWE_RULES_DOC}#exports")
+        endif()
+        if(dep IN_LIST DWE_LAYER_FORBIDS_${layer})
+            message(FATAL_ERROR "${name}: the ${layer} layer may not use ${dep}; ${DWE_LAYER_INSTEAD_${layer}}. "
+                "See ${DWE_RULES_DOC}#layers")
+        endif()
+    endforeach()
+endfunction()
+
+# Fails the configuration if <name> links SDL and is not its owner.
+function(_dwe_check_libs name)
+    foreach(lib IN LISTS ARGN)
+        if(lib MATCHES "${DWE_SDL_LIBRARY}" AND NOT name STREQUAL DWE_SDL_OWNER)
+            message(FATAL_ERROR "${name}: only ${DWE_SDL_OWNER} links SDL (${lib}); use the ${DWE_SDL_OWNER} "
+                "module's API, or add what you need to it. See ${DWE_RULES_DOC}#platform")
         endif()
     endforeach()
 endfunction()
@@ -202,6 +241,10 @@ endfunction()
 # build and test one package (--filter).
 function(_dwe_package out)
     cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME package)
+    _dwe_folder_group(group)
+    if(group STREQUAL "feature")
+        string(APPEND package ${DWE_FEATURE_PACKAGE_SUFFIX})
+    endif()
     set(${out} ${package} PARENT_SCOPE)
 endfunction()
 
@@ -233,6 +276,7 @@ function(dwe_add_module name)
         set(arg_TEST_SHARDS 1)
     endif()
     _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    _dwe_check_libs(${name} ${arg_PUBLIC_LIBS} ${arg_PRIVATE_LIBS} ${arg_TEST_LIBS})
     set_property(GLOBAL PROPERTY DWE_LAYER_${name} ${arg_LAYER})
     _dwe_folder_group(group)
     set_property(GLOBAL PROPERTY DWE_GROUP_${name} ${group})

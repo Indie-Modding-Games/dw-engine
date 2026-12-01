@@ -50,6 +50,15 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(self.packages["field"].folder, "packages/game/field")
         self.assertFalse(self.packages["launcher"].cmake)
 
+    def test_a_feature_package_takes_a_suffix_to_differ_from_its_game_module(self):
+        self.assertEqual(packages.package_name("packages/features/battle"), "battle_feature")
+        self.assertEqual(packages.package_name("packages/game/battle"), "battle")
+
+    def test_the_layer_is_the_one_its_first_declaration_names(self):
+        self.assertEqual(self.packages["field"].layer, "game")
+        self.assertEqual(self.packages["core"].layer, "core")
+        self.assertEqual(self.packages["launcher"].layer, "")
+
     def test_the_dependencies_are_the_modules_and_folders_its_build_file_names(self):
         self.assertEqual(self.packages["field"].deps, {"assets"})
         self.assertEqual(self.packages["session"].deps, {"field", "core"})

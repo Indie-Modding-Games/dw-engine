@@ -26,6 +26,8 @@ A module's folder also limits what it can use ([repository layout](repository-la
 - **`packages/engine/` only uses the engine.** Its modules are in the `core`, base, systems or services layers and
   only depend on other modules in `packages/engine/`. The engine knows nothing about the game or the apps' libraries.
 - **`packages/game/` is the game layer.** All its modules are declared with `LAYER game`.
+- **`packages/features/` is the features layer.** All its modules are declared with `LAYER features`: the application
+  layer of each feature on top of its game module ([module rules](modules.md#layers)).
 - **No package depends on `apps/`.** What is in `packages/` cannot use a module declared in `apps/`; the apps do use
   the packages. If two apps need the same code, that code is a package.
 - **`packages/vendor/` is not a layer.** It only has build wrappers for external libraries (the `dwe_cgltf` library);
@@ -56,10 +58,15 @@ does (`platform::runProcess`); the `dwx` program does not link it.
 - `dwe_add_module(<name> DEPS ...)` declares the allowed dependencies. CMake does not let you include the headers of
   an undeclared module.
 - When configuring, `tooling/cmake/DweModule.cmake` checks each dependency against the layers and fails if a
-  forbidden arrow shows up: upward, between two modules in `packages/game/`, or toward `formats` from a module other
-  than `dwx`. It also checks the [folder rules](#folder-rules): it knows which group each module belongs to
+  forbidden arrow shows up: upward (the layers are `core`, `base`, `systems`, `services`, `game`, `session`,
+  `presentation`, `features` and `apps`), between two modules in `packages/game/`, toward a module the layer may not
+  use (`rhi` and `platform` from `game`, `session`, `presentation` and `features`, `render` from `session` and
+  `presentation`, the module framework from `game`), toward `formats` from a module other than `dwx`, or a link to
+  SDL from a module other than `platform`. It also checks the [folder rules](#folder-rules): it knows which group each module belongs to
   (engine, game, package or app) from the folder where it is declared. CI configures on every pull request, so it
   fails there too.
 - `scripts/packages.py` reads the same dependencies from the `CMakeLists.txt` files so that `scripts/dev.sh` knows
   what to build and test with `--filter` and `--affected`.
+- `scripts/ci/module_lint.py` checks the same rules on each `#include` ([module rules](modules.md#the-lint)), so a
+  header reached through another module's dependencies does not slip past them.
 - An exception to these rules needs an ADR.
