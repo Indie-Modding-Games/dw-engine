@@ -94,6 +94,15 @@ class PackageTests(unittest.TestCase):
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
         self.assertEqual(packages.affected_by(self.packages, ["docs/index.md", "packages/session/README.md"]), set())
+
+    def test_a_change_only_to_tests_affects_no_code(self):
+        test_change = ["packages/game/field/tests/a_tests.cpp"]
+        self.assertEqual(packages.affected_by(self.packages, test_change), {"field", "session", "game"})
+        self.assertEqual(packages.affected_by(self.packages, test_change, "code"), set())
+        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"]), set(self.packages))
+        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"], "code"), set())
+        self.assertEqual(packages.affected_by(self.packages, ["packages/game/field/src/a.cpp"], "code"),
+                         {"field", "session", "game"})
         self.assertEqual(packages.affected_by(self.packages, ["tooling/cmake/DweModule.cmake"]), set(self.packages))
         self.assertEqual(packages.affected_by(self.packages, ["packages/CMakeLists.txt"]), set(self.packages))
         self.assertEqual(packages.affected_by(self.packages, ["packages/vendor/cgltf/cgltf.cpp"]), set(self.packages))

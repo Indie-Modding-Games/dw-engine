@@ -239,9 +239,10 @@ function(_dwe_add_tests name target shards)
     dwe_label_tests(${tests})
 endfunction()
 
-# The package of the current directory is the name of its folder (packages/engine/core is core, apps/game is game).
-# Its tests carry it as a ctest label and its targets are built by the target pkg_<package>, so scripts/dev.sh can
-# build and test one package (--filter).
+# The package of the current directory is the name of its folder (packages/engine/core is core, apps/game is game; a
+# feature's takes DWE_FEATURE_PACKAGE_SUFFIX). Its tests carry it as a ctest label and its targets are built by the
+# target pkg_<package>, so scripts/dev.sh can build and test one package (--filter): pkg_<package>_code builds its
+# libraries and programs, pkg_<package>_tests its test programs and what they run (--part).
 function(_dwe_package out)
     cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME package)
     _dwe_folder_group(group)
@@ -257,13 +258,34 @@ function(dwe_label_tests)
     set_property(TEST ${ARGN} APPEND PROPERTY LABELS ${package})
 endfunction()
 
-# dwe_add_to_package(<targets...>): builds the targets with pkg_<package> of the current directory.
-function(dwe_add_to_package)
-    _dwe_package(package)
+function(_dwe_package_targets package)
     if(NOT TARGET pkg_${package})
         add_custom_target(pkg_${package})
+        add_custom_target(pkg_${package}_code)
+        add_custom_target(pkg_${package}_tests)
+        add_dependencies(pkg_${package} pkg_${package}_code pkg_${package}_tests)
     endif()
-    add_dependencies(pkg_${package} ${ARGN})
+endfunction()
+
+# dwe_add_to_package(<targets...>): builds the targets with pkg_<package> of the current directory, a test program
+# (named *_tests) with its tests part and the rest with its code part.
+function(dwe_add_to_package)
+    _dwe_package(package)
+    _dwe_package_targets(${package})
+    foreach(target IN LISTS ARGN)
+        if(target MATCHES "_tests$")
+            add_dependencies(pkg_${package}_tests ${target})
+        else()
+            add_dependencies(pkg_${package}_code ${target})
+        endif()
+    endforeach()
+endfunction()
+
+# dwe_add_to_package_tests(<targets...>): builds programs that the package's tests run with its tests part too.
+function(dwe_add_to_package_tests)
+    _dwe_package(package)
+    _dwe_package_targets(${package})
+    add_dependencies(pkg_${package}_tests ${ARGN})
 endfunction()
 
 # dwe_add_module(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [PUBLIC_LIBS <libs...>]

@@ -34,8 +34,8 @@ if(BUILD_TESTING)
     dwe_apply_options(dwe_filter_guard_tests)
     dwe_use_utf8(dwe_filter_guard_tests)
     # The repository's own tests, outside every package (scripts/dev.sh --filter repo).
-    add_custom_target(pkg_repo)
-    add_dependencies(pkg_repo dwe_filter_guard_tests)
+    _dwe_package_targets(repo)
+    add_dependencies(pkg_repo_tests dwe_filter_guard_tests)
     set(guarded_case "the filter guard's test case runs")
     add_test(NAME "filter guard: a filter that matches a test case runs it"
         COMMAND dwe_filter_guard_tests "--test-case=${guarded_case}")

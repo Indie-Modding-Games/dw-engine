@@ -14,6 +14,7 @@ editor's crates in packages/rust) belong to it. repo stands for the repository's
                                            folders and the inputs of every package (a release's reuse checks)
     packages.py affected [--base <ref>]    the packages changed since the merge base with <ref> (origin/main), in the
                                            working tree too, and every package that depends on them
+    --part code (affected)                 only the packages whose code changed, not only their tests
     --kinds (select, affected)             each name followed by a tab and its kind: cmake, other or repo
 
 A spec is a name (core), a name with its dependencies (game...), a name with its dependents (...core) or a folder
@@ -48,6 +49,10 @@ GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devconta
                  "tests/", "content/", "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
                  "packages/game/CMakeLists.txt", "apps/CMakeLists.txt")
 DOCUMENTATION = ("docs/",)
+# The test sources: the repository's shared ones and each package's tests/ folder. A change only there rebuilds the test
+# programs, not the packages' code (dev.sh build --part code).
+TESTS_FOLDER = "tests/"
+PARTS = ("code", "tests")
 
 
 @dataclass
@@ -196,15 +201,22 @@ def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
     return sorted(folders | {path.rstrip("/") for path in GLOBAL_INPUTS})
 
 
-def affected_by(packages: dict[str, Package], changed: list[str]) -> set[str]:
+def is_test_source(path: str, owner: Package | None) -> bool:
+    return path.startswith(TESTS_FOLDER) or (owner is not None and path.startswith(f"{owner.folder}/{TESTS_FOLDER}"))
+
+
+def affected_by(packages: dict[str, Package], changed: list[str], part: str = "") -> set[str]:
+    """The packages a change affects; with part code, only those whose code (not only their tests) it affects."""
     by_folder = folders_of(packages)
     touched: set[str] = set()
     for path in changed:
         if path.startswith(DOCUMENTATION) or path.endswith(".md"):
             continue
+        owner = owner_of(path, by_folder)
+        if part == "code" and is_test_source(path, packages[owner] if owner else None):
+            continue
         if path in GLOBAL_INPUTS or path.startswith(tuple(p for p in GLOBAL_INPUTS if p.endswith("/"))):
             return set(packages)
-        owner = owner_of(path, by_folder)
         touched.add(owner or REPO)
     return dependents(packages, touched)
 
@@ -234,6 +246,7 @@ def main(argv: list[str]) -> int:
     inputs_parser.add_argument("specs", nargs="+")
     affected_parser = commands.add_parser("affected")
     affected_parser.add_argument("--base", default="origin/main")
+    affected_parser.add_argument("--part", choices=PARTS, default="")
     for subparser in (select_parser, affected_parser):
         subparser.add_argument("--kinds", action="store_true")
     args = parser.parse_args(argv)
@@ -250,7 +263,7 @@ def main(argv: list[str]) -> int:
     if args.command == "select":
         names = select(packages, args.specs)
     else:
-        names = affected_by(packages, changed_files(args.root, args.base))
+        names = affected_by(packages, changed_files(args.root, args.base), args.part)
     for name in sorted(names):
         print(f"{name}\t{kind_of(packages[name])}" if args.kinds else name)
     return 0

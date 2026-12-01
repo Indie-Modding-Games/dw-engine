@@ -80,8 +80,9 @@ Usage: scripts/dev.sh <command> [args]
   image-name          Print the name of the image the commands run in (DWE_IMAGE or the default)
   shell               Open a shell in the container
   configure           Configure the preset (PRESET=$preset)
-  build [--filter <spec>]... [--affected] [args]
-                      Build the preset, or only the packages selected (Packages, below)
+  build [--filter <spec>]... [--affected] [--part code|tests] [args]
+                      Build the preset, or only the packages selected (Packages, below); --part
+                      builds only their code (libraries and programs) or only their tests
   test [--filter <spec>]... [--affected] [args]
                       Run the tests of the preset, in parallel, or only those of the packages
                       selected (built first)
@@ -518,14 +519,24 @@ builds_for_linux() {
 
 # The packages that --filter <spec> and --affected select (scripts/packages.py), as name<TAB>kind
 # lines in selected_packages; package_selection says whether either was given, and package_args
-# keeps the other arguments.
+# keeps the other arguments. --part picks the code or the tests of the packages (every CMake package
+# when none is selected).
 package_selection=false
 selected_packages=()
 package_args=()
+package_part=""
 select_packages() {
   local specs=() affected=false listed=""
   while (($#)); do
     case "$1" in
+      --part)
+        [[ "${2:-}" == code || "${2:-}" == tests ]] || {
+          echo "dev.sh: --part needs code or tests" >&2
+          exit 1
+        }
+        package_part="$2"
+        shift 2
+        ;;
       --filter)
         [[ $# -ge 2 ]] || {
           echo "dev.sh: --filter needs a package" >&2
@@ -556,22 +567,30 @@ select_packages() {
     package_selection=true
     listed+="$(python3 "$packages_tool" affected --kinds --base "$affected_base")"$'\n'
   fi
+  if [[ -n "$package_part" && "$package_selection" == false ]]; then
+    package_selection=true
+    listed="$(python3 "$packages_tool" list | awk -F'\t' '$3 == "cmake" || $3 == "repo" {
+      print $1 "\t" $3 }')"
+  fi
   read_lines selected_packages < <(sed '/^$/d' <<<"$listed" | sort -u)
   if [[ "$package_selection" == true ]]; then
     echo "dev.sh: packages: $(cut -f1 <<<"$listed" | sed '/^$/d' | sort -u | tr '\n' ' ')" >&2
   fi
 }
 
-# Builds (build) or tests (test) the selected packages: the CMake ones with their pkg_<name> targets
-# and their ctest labels, the others with their own tools.
+# Builds (build) or tests (test) the selected packages: the CMake ones with their pkg_<name>
+# targets (pkg_<name>_<part> for a part; a test builds only the tests) and their ctest labels, the
+# others with their own tools.
 run_packages() {
-  local action="$1" entry name kind targets=() labels=()
+  local action="$1" entry name kind targets=() labels=() suffix=""
+  [[ -z "$package_part" ]] || suffix="_$package_part"
+  [[ "$action" != test ]] || suffix="_tests"
   for entry in ${selected_packages[@]+"${selected_packages[@]}"}; do
     name="${entry%%$'\t'*}"
     kind="${entry##*$'\t'}"
     case "$kind" in
       cmake | repo)
-        targets+=("pkg_$name")
+        targets+=("pkg_$name$suffix")
         labels+=("$name")
         ;;
       *) run_other_package "$action" "$name" ;;
