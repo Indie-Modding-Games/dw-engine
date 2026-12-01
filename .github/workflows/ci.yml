@@ -82,6 +82,8 @@ jobs:
           # The map editor builds with cargo alone: a change only there builds no C++.
           mapper_paths='^(apps/mapper/|packages/rust/|scripts/mapper\.sh$)'
           grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
+          # The feature map is checked with the code (scripts/ci/feature_map.py).
+          grep -qx 'docs/features.yaml' <<<"$files" && code=true
           grep -qE "$mapper_paths" <<<"$files" && mapper=true
           launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|scripts/launcher\.sh$|scripts/ci/|'
           launcher_paths+='scripts/package/|scripts/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
