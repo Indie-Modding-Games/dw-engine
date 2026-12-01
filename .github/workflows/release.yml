@@ -947,15 +947,13 @@ jobs:
             done
             if [ ! -f "$apk.sig" ]; then
               "$apksigner" sign --ks "$keystore" --ks-key-alias dwe --ks-pass env:DWE_ANDROID_KEYSTORE_PASSWORD \
-                --key-pass env:DWE_ANDROID_KEYSTORE_PASSWORD "$apk"
+                --key-pass env:DWE_ANDROID_KEYSTORE_PASSWORD --v4-signing-enabled false "$apk"
             fi
             "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certificates.txt" 2>&1 && verified=0 || verified=$?
-            grep -qx "Signer #1 certificate SHA-256 digest: $certificate" "$RUNNER_TEMP/apk-certificates.txt" \
-              && ! grep -q '^Signer #2' "$RUNNER_TEMP/apk-certificates.txt" || {
+            signers="$(sed -n 's/^.*certificate SHA-256 digest: \([0-9a-f]*\)$/\1/p' "$RUNNER_TEMP/apk-certificates.txt" | sort -u)"
+            [ "$verified" -eq 0 ] && [ "$signers" = "$certificate" ] || {
               echo "$apk is not signed with the release key alone (release key SHA-256 $certificate):" >&2
-              echo "apksigner verify exited with $verified and printed:" >&2
               cat "$RUNNER_TEMP/apk-certificates.txt" >&2
-              ls -l "$(dirname "$apk")" >&2
               exit 1
             }
             echo "$(basename "$apk"): signed with the release key"
