@@ -1,6 +1,8 @@
+#include <dwe/test_support/TestSkip.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <cstdlib>
+#include <format>
 #include <string>
 
 namespace dwe::test_support {
@@ -9,6 +11,7 @@ namespace {
 std::optional<std::filesystem::path> pathFromVariable(std::string_view variable) {
   const char* value = std::getenv(std::string{variable}.c_str());
   if (value == nullptr || *value == '\0') {
+    skipCase(std::format("{} is not set", variable));
     return std::nullopt;
   }
   return std::filesystem::path{value};

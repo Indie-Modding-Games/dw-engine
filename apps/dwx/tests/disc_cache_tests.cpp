@@ -1,6 +1,7 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/core/sha1.hpp>
 #include <dwe/platform/process.hpp>
+#include <dwe/test_support/TestSkip.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>
@@ -11,6 +12,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iterator>
 #include <memory>
@@ -353,7 +355,7 @@ TEST_CASE(
   if (error) {
     // Windows only lets an administrator or developer mode make links: there is nothing to test
     // without one.
-    MESSAGE("cannot make a link here: " << error.message());
+    dwe::test_support::skipCase(std::format("cannot make a link here: {}", error.message()));
     return;
   }
   std::filesystem::create_directory_symlink(outside, cache / "ab-v5");

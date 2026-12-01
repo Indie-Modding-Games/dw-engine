@@ -18,7 +18,7 @@ endif()
 
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)
-    add_library(dwe_test_main STATIC tests/main.cpp tests/support/src/user_assets.cpp)
+    add_library(dwe_test_main STATIC tests/main.cpp tests/support/src/user_assets.cpp tests/support/src/TestSkip.cpp)
     target_link_libraries(dwe_test_main PUBLIC doctest::doctest)
     # What the tests of every module share (docs/modules/tests/support.md).
     target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/tests/support/include)

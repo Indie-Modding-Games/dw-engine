@@ -1,6 +1,7 @@
 #include <dwe/net/rtc_peer_link.hpp>
 #include <dwe/net/signal.hpp>
 #include <dwe/net/trusted_roots.hpp>
+#include <dwe/test_support/TestSkip.hpp>
 
 #include <doctest/doctest.h>
 #include <rtc/rtc.h>
@@ -149,7 +150,7 @@ TEST_CASE("the live signaling server makes a room over a verified wss (DWE_VERSU
   // refused when none of the roots signed it.
   const char* live = std::getenv("DWE_VERSUS_LIVE_SERVER");
   if (live == nullptr || *live == '\0') {
-    MESSAGE("DWE_VERSUS_LIVE_SERVER is not set: skipped");
+    dwe::test_support::skipCase("DWE_VERSUS_LIVE_SERVER is not set");
     return;
   }
   CHECK(normalizedRoomCode(liveRoom(openWebSocket(hostUrl(live)))));

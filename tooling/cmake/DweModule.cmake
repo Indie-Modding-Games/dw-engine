@@ -27,6 +27,8 @@ set(DWE_GROUP_LAYER_game game)
 set(DWE_GROUP_LAYER_feature features)
 # A feature's package shares its folder name with its game module, so its name takes this suffix (scripts/packages.py).
 set(DWE_FEATURE_PACKAGE_SUFFIX _feature)
+# The exit code of a test run whose every case skipped (tests/support/include/dwe/test_support/TestSkip.hpp).
+set(DWE_SKIPPED_TEST_EXIT_CODE 77)
 
 # CMake's default flags for MSVC-style compilers turn exceptions on; the project builds without them (ADR 0007).
 if(MSVC)
@@ -233,6 +235,7 @@ function(_dwe_add_tests name target shards)
     add_test(NAME ${name}.disc COMMAND ${target} ${rest} --dwe-allow-no-match)
     set_tests_properties(${name}.disc PROPERTIES LABELS slow)
     list(APPEND tests ${name}.disc)
+    set_tests_properties(${tests} PROPERTIES SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE})
     dwe_label_tests(${tests})
 endfunction()
 

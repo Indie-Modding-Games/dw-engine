@@ -1,4 +1,6 @@
 #define DOCTEST_CONFIG_IMPLEMENT
+#include <dwe/test_support/TestSkip.hpp>
+
 #include <doctest/doctest.h>
 
 #include <charconv>
@@ -15,8 +17,9 @@
 // matches no test case fails, because ctest registers one entry per test name and an entry whose
 // filter matches nothing (a name split across string literals, a test renamed since the last
 // configure) would otherwise pass without running anything. A test that skips itself by returning,
-// such as one on the user's disc when DWE_DISC is not set, still matches its filter. Skip by
-// returning, not with doctest::skip(): a case with that decorator matches no filter.
+// such as one on the user's disc when DWE_DISC is not set, still matches its filter. Skip with
+// dwe::test_support::skipCase and return, not with doctest::skip(): a case with that decorator
+// matches no filter. A run whose every case skipped exits with SkippedRunExitCode.
 //
 // --dwe-shard=<index>/<count> runs one of count slices (index from 1) of the cases that pass the
 // filters, so ctest runs the slices of a big executable side by side. The cases are put in an order
@@ -210,6 +213,9 @@ int main(int argc, char** argv) {
   if (options.hasTestCaseFilter && !options.allowNoMatch && casesPassingFilters() == 0U) {
     std::println(stderr, "{}", NoMatchMessage);
     return NoMatchExitCode;
+  }
+  if (dwe::test_support::skippedEveryCase()) {
+    return dwe::test_support::SkippedRunExitCode;
   }
   return 0;
 }
