@@ -1,4 +1,5 @@
-dwe_add_app(game
+# The game's sources but main.cpp, compiled once for the game and its tests.
+dwe_add_app_core(game_core
     LAYER apps
     SOURCES
         src/autotest.cpp
@@ -123,7 +124,6 @@ dwe_add_app(game
         src/game.cpp
         src/game_audio.cpp
         src/language.cpp
-        src/main.cpp
         src/map_debug_overlay.cpp
         src/map_preview.cpp
         src/danger_alert.cpp
@@ -253,20 +253,25 @@ dwe_add_app(game
         src/weather_particles.cpp
         src/weather_drawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net)
+
+dwe_add_app(game
+    LAYER apps
+    SOURCES src/main.cpp
+    CORE game_core
     OUTPUT_NAME dwe-game
     ANDROID_ACTIVITY)
 
-dwe_add_shaders(game FILES shaders/test_scene.slang shaders/scene_prims.slang shaders/weather.slang
+dwe_add_shaders(dwe_game_core FILES shaders/test_scene.slang shaders/scene_prims.slang shaders/weather.slang
                  shaders/movie_upscale.slang shaders/movie_sharpen.slang)
 
 # The first start's screen asks for the player's disc before the game's UI has any content to draw with, so it uses
 # Dear ImGui on the game's window and device (first_run/imgui_session.hpp).
 find_package(imgui CONFIG REQUIRED)
-target_link_libraries(game PRIVATE imgui::imgui)
+target_link_libraries(dwe_game_core PRIVATE imgui::imgui)
 # The control channel's TCP socket (control_socket.hpp) needs Winsock on Windows.
 if(WIN32)
-    target_link_libraries(game PRIVATE ws2_32)
+    target_link_libraries(dwe_game_core PUBLIC ws2_32)
 endif()
 
 # A package's layout (scripts/package_linux.sh): the game in bin/ next to dwx, and the team's packs in packs/, where
@@ -295,12 +300,12 @@ if(DWE_BUILD_COMMIT)
 endif()
 
 # The version a save file names as the game that wrote it.
-target_compile_definitions(game PRIVATE DWE_GAME_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(dwe_game_core PRIVATE DWE_GAME_VERSION="${PROJECT_VERSION}")
 # A development build reads from the source tree, so editing reloads live; a package build (DWE_PACKAGE) names no
 # folder of the build machine: it finds the team's packs next to the executable (content::teamPacksFolder) and its
 # bug reports name DWE_BUILD_COMMIT. A package also starts with the developer tools off (dev_tools.hpp).
 if(DWE_PACKAGE)
-    target_compile_definitions(game PRIVATE DWE_PACKAGE)
+    target_compile_definitions(dwe_game_core PUBLIC DWE_PACKAGE)
 endif()
 # The co-op sync diagnostics (coop_sync.hpp) are a developer tool: a package leaves them out unless asked for.
 if(DWE_PACKAGE)
@@ -310,40 +315,23 @@ else()
 endif()
 option(DWE_COOP_SYNC "Build the co-op sync diagnostics (the coop_sync console command)" ${dwe_coop_sync_default})
 if(NOT DWE_COOP_SYNC)
-    target_compile_definitions(game PRIVATE DWE_NO_COOP_SYNC)
+    target_compile_definitions(dwe_game_core PUBLIC DWE_NO_COOP_SYNC)
 endif()
 if(NOT DWE_PACKAGE)
     # A bug report names the commit of the source the game was built from (git describe in this folder).
-    target_compile_definitions(game PRIVATE DWE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    target_compile_definitions(dwe_game_core PRIVATE DWE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     # The test scene's script, which a package does not ship.
-    target_compile_definitions(game PRIVATE DWE_GAME_SCRIPTS="${CMAKE_CURRENT_SOURCE_DIR}/scripts")
+    target_compile_definitions(dwe_game_core PRIVATE DWE_GAME_SCRIPTS="${CMAKE_CURRENT_SOURCE_DIR}/scripts")
 endif()
 
-# The game is an executable, so its tests build the sources they check into a test program of their own: the player's
-# settings (settings.yaml), how the UI skin is chosen at start and changed, the minimap mode, its enemies and its items, the sprite characters drawn as models, the save and place debug
-# commands, the state trace's lines, the control channel's requests, the title screen's and the game's save flows,
-# the battle's root steps of a model, a map battle's enemies, the discard menu's list, the trade menu's cursor, the player page's City tab
-# and the UI API's reference.
+# The game's tests link its sources from game_core: the player's settings, the UI skin, the minimap, the save and
+# place debug commands, the state trace, the control channel, the save flows, the battle and the UI API's reference.
 if(BUILD_TESTING)
     file(GLOB game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
-    add_executable(dwe_game_tests ${game_test_sources} src/battle_glide.cpp src/battle_motion.cpp src/battle_trigger.cpp src/bug_report.cpp src/chibi_style.cpp src/chart_requirements.cpp src/control_json.cpp src/control_log.cpp src/control_socket.cpp src/curling_recruit_bar.cpp
-                                  src/evolution_effects.cpp src/evolution_notice.cpp src/field_effects.cpp src/field_mist.cpp src/field_numbers.cpp src/flame_texture.cpp
-                                  src/death_effects.cpp src/ending_effects.cpp src/scene_sounds.cpp
-                                  src/device_names.cpp src/dev_menu_screen.cpp src/dev_tools.cpp src/discard_screen.cpp src/game_saves.cpp src/money_box_screen.cpp src/hd_scenery_setting.cpp src/map_debug_overlay.cpp src/danger_alert.cpp src/minimap_enemies.cpp src/minimap_items.cpp src/minimap_setting.cpp src/display_settings.cpp
-                                  src/pause_box.cpp src/place_command.cpp src/player_commands.cpp src/player_registry.cpp src/coop_commands.cpp src/coop_connection.cpp src/coop_hud.cpp src/coop_roam.cpp src/coop_battle_view.cpp src/coop_battle_cues.cpp src/coop_duel_view.cpp src/coop_trade_bag.cpp src/online_rooms.cpp src/online_profile.cpp src/online_signal_directory.cpp src/coop_guest_profile.cpp src/coop_guest_return.cpp src/coop_gameplay_bridge.cpp src/coop_snapshot.cpp src/coop_snapshot_interpolation.cpp src/coop_map_players.cpp src/coop_roam_maps.cpp src/coop_lead_battles.cpp src/coop_sync.cpp src/coop_training.cpp src/coop_events.cpp src/coop_world.cpp src/coop_world_state.cpp src/coop_npc_presence.cpp src/coop_npc_mirror.cpp src/player_chart.cpp src/player_city.cpp src/partner_set_command.cpp src/story_set_command.cpp src/story_state_json.cpp src/shop_job_bar.cpp src/shop_haggle_screen.cpp src/shop_job_rules_panel.cpp src/remote_control.cpp src/save_command.cpp src/save_flow.cpp
-                                  src/save_indicator.cpp src/save_machine_flow.cpp src/award_screen.cpp src/sleep_steps.cpp src/slot_description.cpp src/state_trace.cpp src/story_commands.cpp src/story_text_rows.cpp src/ui_addon_setting.cpp src/ui_contract.cpp src/ui_skin_setting.cpp src/user_settings.cpp src/launcher_choices/launcher_choices.cpp src/player_run.cpp src/custom_images/custom_images.cpp src/walk_control.cpp src/battle_speed.cpp src/gym_batch.cpp src/rule_options.cpp src/world_map.cpp
-                                  src/graphics_options.cpp src/software_mode.cpp src/weather_particles.cpp src/volume_setting.cpp src/sprite_characters.cpp src/partner_clip_fallbacks.cpp
-                                  src/title_options.cpp src/new_game_mode.cpp src/new_game_randomizer.cpp src/mode_options.cpp src/versus_flow.cpp src/language.cpp
-                                  src/hangul_input.cpp src/naming_box.cpp src/touch/touch_action_rules.cpp
-                                  src/frame_rate_cap.cpp)
-    target_link_libraries(dwe_game_tests PRIVATE dwe::core dwe::assets dwe::platform dwe::input dwe::input_gamepad dwe::input_touch dwe::localization dwe::ui dwe::content
-                                                 dwe::script dwe::save dwe::partner dwe::session dwe::field dwe::evolution
-                                                 dwe::inventory dwe::screens dwe::animation dwe::battle dwe::render dwe::signs
-                                                 dwe::ruleset dwe::curling dwe::shop_job dwe::carer dwe::weather dwe::audio dwe::debug dwe::modes dwe::randomizer
-                                                 dwe::versus dwe::coop dwe::net dwe_test_main)
+    add_executable(dwe_game_tests ${game_test_sources})
+    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
-    target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
-                                                      ${PROJECT_SOURCE_DIR}/packages/session/tests
+    target_include_directories(dwe_game_tests PRIVATE ${PROJECT_SOURCE_DIR}/packages/session/tests
                                                       # The systems' made-up tables, as
                                                       # "packages/game/<system>/tests/fixture.hpp".
                                                       ${PROJECT_SOURCE_DIR})
@@ -357,9 +345,6 @@ if(BUILD_TESTING)
         # The UI API's reference page and its JSON twin, which the contract test checks.
         DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs"
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas")
-    if(WIN32)
-        target_link_libraries(dwe_game_tests PRIVATE ws2_32)
-    endif()
     dwe_apply_options(dwe_game_tests)
     dwe_add_to_package(dwe_game_tests)
     _dwe_add_tests(game dwe_game_tests 4 ${game_test_sources})

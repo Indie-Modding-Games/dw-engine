@@ -314,13 +314,33 @@ function(dwe_add_module name)
     endif()
 endfunction()
 
-# dwe_add_app(<name> LAYER <layer> SOURCES <files...> DEPS <modules...> [OUTPUT_NAME <name>] [ANDROID_ACTIVITY])
+# dwe_add_app_core(<name> LAYER <layer> SOURCES <files...> DEPS <modules...>)
+# Declares the static library dwe::<name> with an app's sources, compiled once for the program and its tests: src/ is
+# public to both. Only the apps may use it.
+function(dwe_add_app_core name)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "LAYER" "SOURCES;DEPS")
+    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    set_property(GLOBAL PROPERTY DWE_LAYER_${name} ${arg_LAYER})
+    _dwe_folder_group(group)
+    set_property(GLOBAL PROPERTY DWE_GROUP_${name} ${group})
+    add_library(dwe_${name} STATIC ${arg_SOURCES})
+    add_library(dwe::${name} ALIAS dwe_${name})
+    target_include_directories(dwe_${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
+    target_link_libraries(dwe_${name} PUBLIC ${dep_targets})
+    dwe_apply_options(dwe_${name})
+    dwe_add_to_package(dwe_${name})
+endfunction()
+
+# dwe_add_app(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [CORE <core>] [OUTPUT_NAME <name>]
+#             [ANDROID_ACTIVITY])
 # Declares an executable. On Linux libc++ is linked statically so the binary runs on a host without it; on Windows the
 # toolchain selects the static CRT. On Android an app has no executable to start: with ANDROID_ACTIVITY it is a shared
 # library that the activity of the APK (android/) loads and whose main() it runs, and SDL (static) comes inside it.
+# CORE links a library of dwe_add_app_core whole, so the objects that only register themselves are kept.
 function(dwe_add_app name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME" "SOURCES;DEPS")
-    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME;CORE" "SOURCES;DEPS")
+    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS} ${arg_CORE})
     if(ANDROID AND arg_ANDROID_ACTIVITY)
         add_library(${name} SHARED ${arg_SOURCES})
         # JNI_OnLoad and the Java_org_libsdl_* functions live in an object of the static SDL that nothing in the app
@@ -331,6 +351,9 @@ function(dwe_add_app name)
     endif()
     list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
     target_link_libraries(${name} PRIVATE ${dep_targets})
+    if(arg_CORE)
+        target_link_libraries(${name} PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,dwe::${arg_CORE}>")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(${name} PRIVATE -static-libstdc++)
     endif()

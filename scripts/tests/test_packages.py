@@ -20,8 +20,9 @@ TREE = {
     "packages/session/CMakeLists.txt": "dwe_add_module(session LAYER apps DEPS field)\n"
                                        "target_include_directories(x PRIVATE\n"
                                        "    ${PROJECT_SOURCE_DIR}/packages/engine/core/tests)\n",
-    "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n"
-                                "target_link_libraries(dwe_game_tests PRIVATE dwe::assets dwe_test_main)\n",
+    "apps/game/CMakeLists.txt": "dwe_add_app_core(game_core LAYER apps SOURCES src/a.cpp DEPS session)\n"
+                                "dwe_add_app(game LAYER apps SOURCES src/main.cpp CORE game_core)\n"
+                                "target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe::assets)\n",
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
     "packages/vendor/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
     "apps/launcher/package.json": "{}\n",
