@@ -5,6 +5,7 @@
 	<link type="text/rcss" href="structure.rcss"/>
 	<script src="../common/screen_fit.lua"></script>
 	<script src="../common/fit_text.lua"></script>
+	<script src="../common/text_field_prompts.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
@@ -63,8 +64,8 @@
 			</div>
 
 			<div id="prompts">
-				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="online.accept"></span></span>
-				<span class="prompt"><span class="key" id="prompt-cancel"></span><span text-key="online.back"></span></span>
+				<span class="prompt"><span class="key" id="prompt-confirm"></span><span id="prompt-confirm-text" text-key="online.accept"></span></span>
+				<span class="prompt"><span class="key" id="prompt-cancel"></span><span id="prompt-cancel-text" text-key="online.back"></span></span>
 				<span class="prompt"><span class="key" id="prompt-refresh"></span><span text-key="online.refresh"></span></span>
 				<span id="prompt-quick-box" class="prompt"><span class="key" id="prompt-quick"></span><span text-key="online.quick"></span></span>
 				<span id="prompt-sample-box" class="prompt hidden"><span class="key" id="prompt-sample"></span><span text-key="online.sample"></span></span>

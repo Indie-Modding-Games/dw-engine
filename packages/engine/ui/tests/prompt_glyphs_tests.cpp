@@ -3,8 +3,12 @@
 
 #include <doctest/doctest.h>
 
+#include <array>
+#include <cmath>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "game_pack_fixture.hpp"
 
@@ -102,6 +106,50 @@ TEST_CASE("the menus' prompts and hints name the device's control as glyphs") {
   touchPad(screen, platform::GamepadFamily::Generic);
   // A gamepad the game does not know: its Back button by name.
   CHECK(screen.ui->elementText("pause_box", "hint").contains("glyph-button"));
+}
+
+TEST_CASE("the pause box's hint is centred on it and fits with every language, skin and pad") {
+  using platform::GamepadFamily;
+  constexpr std::array<std::string_view, 9> Languages{"en", "es", "pt", "fr", "de",
+                                                      "ru", "ja", "zh", "ko"};
+  constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
+  for (const std::string_view language : Languages) {
+    Screen screen{"pause_box", language};
+    for (const std::optional<GamepadFamily> family :
+         {std::optional<GamepadFamily>{}, std::optional{GamepadFamily::Generic},
+          std::optional{GamepadFamily::Xbox}, std::optional{GamepadFamily::PlayStation},
+          std::optional{GamepadFamily::Nintendo}, std::optional{GamepadFamily::Steam}}) {
+      if (family) {
+        touchPad(screen, *family);
+      }
+      for (const std::string_view skin : Skins) {
+        CAPTURE(language);
+        CAPTURE(skin);
+        CAPTURE(family.has_value() ? static_cast<int>(*family) : -1);
+        screen.skin(skin);
+        screen.ui->show("pause_box");
+        screen.frames(4);
+        const auto box = screen.ui->elementDrawnRect("pause_box", "box");
+        const auto row = screen.ui->elementDrawnRect("pause_box", "hint-row");
+        REQUIRE(box.has_value());
+        REQUIRE(row.has_value());
+        CHECK(row->right - row->left > 0.0F);
+        CHECK(std::abs((row->left + row->right) - (box->left + box->right)) / 2.0F <= 2.0F);
+        CHECK(row->left >= 0.0F);
+        CHECK(row->right <= 1280.0F);
+        std::vector<Ui::TextOverflow> found = screen.ui->overflowingTexts();
+        std::erase_if(found, [](const Ui::TextOverflow& overflow) {
+          return overflow.document != "pause_box" || !overflow.element.contains("hint");
+        });
+        for (const Ui::TextOverflow& overflow : found) {
+          MESSAGE(overflow.element << " '" << overflow.text << "' " << overflow.box);
+        }
+        CHECK(found.empty());
+        screen.ui->hide("pause_box");
+        screen.frames(1);
+      }
+    }
+  }
 }
 
 } // namespace dwe::ui

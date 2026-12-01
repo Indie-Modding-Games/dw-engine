@@ -27,9 +27,10 @@ body {
 
 /* Under the box, the key that opens the options from the pause (Select/Back on the pad, «In-game options»; no keyboard shortcut): the engine's, not the
    original's. */
+/* Centred on the box: with its border it is 174dp wide and its middle sits 9dp right of the screen's. */
 #hint {
 	position: absolute;
-	left: 0;
+	left: 18dp;
 	right: 0;
 	top: 402dp;
 	text-align: center;

@@ -305,7 +305,7 @@ reset_confirm: "Zurücksetzen"
 # The rows' descriptions: one or two lines under the list.
 help.walk_control: "Laufe mit Tastatur und Pad oder mit der Maus (nie beides zugleich)."
 help.autosave: "Das Spiel speichert von selbst im Platz deines Abenteuers, wenn die Regeln es sagen."
-help.world_map: "M (L1 am Pad) öffnet eine Karte der ganzen Insel, die zeigt, wo du bist."
+help.world_map: "{key} öffnet eine Karte der ganzen Insel, die zeigt, wo du bist."
 help.bulk_trades: "Der Itemhändler und die Kartenpacks fragen, wie viele auf einmal."
 help.long_names: "Namen dürfen zwölf Buchstaben lang sein statt sechs wie im Original."
 help.evolution_requirements: "Der Evolutionsbaum zeigt, was jedes Ziel braucht und wie dein Partner dasteht."

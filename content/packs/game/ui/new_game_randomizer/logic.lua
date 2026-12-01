@@ -84,6 +84,14 @@ chaos = function()
   return setting("learn") == "100"
 end
 
+local function prompts(document)
+  text_field_prompts.show(
+    document,
+    editing(),
+    { confirm = "common.accept", cancel = "common.back" }
+  )
+end
+
 local function refresh(document)
   for _, name in ipairs(Options) do
     set_row(
@@ -108,16 +116,12 @@ local function refresh(document)
     or "new_game_randomizer.code_off"
   document:get("code"):set_text(t(code, { code = setting("code") or "" }))
   describe(document)
+  prompts(document)
 end
 
 function row_focus(document, row)
   focused = row
   describe(document)
-end
-
-local function prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
 end
 
 function on_show(document)

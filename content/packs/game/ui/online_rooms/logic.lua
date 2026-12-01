@@ -95,8 +95,11 @@ local function close_dialog(document)
 end
 
 local function refresh_prompts(document)
-  document:get("prompt-confirm"):set_prompt("confirm")
-  document:get("prompt-cancel"):set_prompt("cancel")
+  text_field_prompts.show(
+    document,
+    editing ~= nil,
+    { confirm = "online.accept", cancel = "online.back" }
+  )
   document:get("prompt-refresh"):set_prompt("tab_next")
   document:get("prompt-quick"):set_prompt("tab_previous")
   document:get("prompt-sample"):set_prompt("menu")
@@ -241,6 +244,7 @@ local function refresh(document)
   if zone == "list" and #rooms == 0 then
     zone = "side"
   end
+  refresh_prompts(document)
   if editing == nil then
     place_focus(document)
   end
@@ -252,6 +256,7 @@ local function start_edit(document, field)
   pad_letter = 1
   online.edit(field)
   document:get(field):focus()
+  refresh_prompts(document)
 end
 
 local function end_edit()

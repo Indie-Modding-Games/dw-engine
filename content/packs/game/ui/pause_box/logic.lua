@@ -3,7 +3,7 @@
 -- en partida»), on the device in use: the keyboard's Escape, the pad's Select.
 
 local function refresh_hint(document)
-  local hint = document:get("hint")
+  local hint = document:get("hint-row")
   hint:set_prompt_text(t("pause_menu.settings_hint", { key = "{prompt:settings}" }))
 end
 

@@ -248,7 +248,8 @@ constexpr std::array NativeContract{
            "The element with that id inside this one."),
     native("Element", "Element:set_text", NoValue, "(text: string)", "Sets its text."),
     native("Element", "Element:set_prompt", NoValue, "(action: string, icon: boolean?)",
-           "Turns it into the picture of the control that performs the action."),
+           "Turns it into the picture of the control that performs the action; `key:<name>` "
+           "(`key:enter`, `key:backspace`) is that key itself, on the keyboard only."),
     native("Element", "Element:set_prompt_text", NoValue, "(text: string, original: boolean?)",
            "Sets a text with its {prompt:action} marks drawn as controls."),
     native("Element", "Element:text", TextValue, "(): string", "Its content."),

@@ -67,6 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.39.0 | `set_prompt` takes `key:<name>` (`key:enter`, `key:backspace`): that key itself, on the keyboard only; `help_prompt` in `options.list()`: the action whose control `{key}` in the option's help names |
 | 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); the `coop_duel` screen for friendly duels between co-op players, with its `coop_duel.*` settings and the commands `coop_duel_challenge`, `coop_duel_answer` and `coop_duel_cancel`; the `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()` with `prompt_x` and `prompt_y` (settings `poop_care.prompt_x` and `poop_care.prompt_y`: where on the window the pile or bin the prompt is for stands), its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens; the evolution's notices: the `evolution_notice` document with `evolution_notice.cancel`, `evolution_notice.fill` and `evolution_notice.life`; `partner.evolution.hours_left` and `partner.life_short` on the partner page; `evoreq.random` for the random eligible evolution; the options `hold_to_cancel_evolution`, `evolution_timer_info` and `random_eligible_evolution`; `hard` as a value of the `difficulty` option; the `battle_start_stance` setting (the Game tab's Starting stance option), and `battle.command` taking a stance during a Folder battle's opening; removed the options `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` and `art_fixes`: those bugs of the original are always fixed |
 | 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
 | 0.36.0 | How the host's battle ended on a co-op guest's end box: `coop_battle.outcome` (victory, fled or defeat), which the `coop_battle` headline names instead of the battle's invitation |
@@ -115,7 +116,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.38.0**.
+UI API version: **0.39.0**.
 
 ### `ui`
 
@@ -167,7 +168,7 @@ UI API version: **0.38.0**.
 | `Element.id` | function | text | Its id (a read-only field). |
 | `Element:get(id: string): Element` | function | table | The element with that id inside this one. |
 | `Element:set_text(text: string)` | function | — | Sets its text. |
-| `Element:set_prompt(action: string, icon: boolean?)` | function | — | Turns it into the picture of the control that performs the action. |
+| `Element:set_prompt(action: string, icon: boolean?)` | function | — | Turns it into the picture of the control that performs the action; `key:<name>` (`key:enter`, `key:backspace`) is that key itself, on the keyboard only. |
 | `Element:set_prompt_text(text: string, original: boolean?)` | function | — | Sets a text with its {prompt:action} marks drawn as controls. |
 | `Element:text(): string` | function | text | Its content. |
 | `Element:set_class(name: string, on: boolean)` | function | — | Adds or removes a class. |
@@ -851,7 +852,7 @@ UI API version: **0.38.0**.
 
 | Name | Kind | Value | What it is |
 |---|---|---|---|
-| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, tab, default, original, values, texts, min, max. |
+| `options.list(): table` | query | table | The game's options in order: name, kind (toggle, list, range), label_key, help_key, help_prompt (the action whose control `{key}` in the help names), tab, default, original, values, texts, min, max. |
 | `options.get(name: string): any` | query | number or text | An option's value now (or its default value); nil if it does not exist. |
 | `options.set(name: string, value: any): boolean, string?` | action | yes/no | Asks to give an option a value; checks the type and the values it accepts, and refuses an option the game fixes. |
 | `options.variant(): string?` | query | text | The name key of the game variant (the game mode) of the game being played; nil at the title. |
