@@ -312,6 +312,11 @@ function(dwe_add_module name)
 
     add_library(dwe_${name} STATIC ${arg_SOURCES})
     add_library(dwe::${name} ALIAS dwe_${name})
+    # A thin archive only names its objects, so a changed source does not rewrite all of them.
+    if(CMAKE_AR MATCHES "llvm-ar(-[0-9]+)?$")
+        set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+        set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+    endif()
     target_include_directories(dwe_${name}
         PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -347,6 +352,11 @@ function(dwe_add_app_core name)
     set_property(GLOBAL PROPERTY DWE_GROUP_${name} ${group})
     add_library(dwe_${name} STATIC ${arg_SOURCES})
     add_library(dwe::${name} ALIAS dwe_${name})
+    # A thin archive only names its objects, so a changed source does not rewrite all of them.
+    if(CMAKE_AR MATCHES "llvm-ar(-[0-9]+)?$")
+        set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+        set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+    endif()
     target_include_directories(dwe_${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
     list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
     target_link_libraries(dwe_${name} PUBLIC ${dep_targets})
