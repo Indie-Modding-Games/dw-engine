@@ -213,6 +213,10 @@ zona o a un mapa sin clima, al cambiar la opción y con `--weather`.
   recortado al rectángulo del fondo del mapa (nunca sobre las bandas), después de los modelos traslúcidos y antes de
   la niebla, los destellos, los fundidos de la historia y la UI.
 - No se dibuja con el mapa oculto, en escenas de cámara de la historia ni con el escenario escondido.
+- Donde el mapa dibuja su propia niebla (Árboles Brumosos, `overworld.c: renderMist`, `field_mist.cpp`), la niebla
+  del tiempo no añade nada: ni bruma ni el escenario más apagado y pálido (`FieldScene::weather` deja su `fog` en 0).
+  La niebla del original ya es todo lo espesa que se pone la zona, y con las dos el campo y sus combates se leían mal.
+  El resto de un tiempo con niebla (sus nubes) sigue viéndose.
 
 ## Sonido
 

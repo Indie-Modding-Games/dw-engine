@@ -157,7 +157,7 @@ areas:
     maps: [betl*]
     weights: { clear: 4, cloudy: 3, light_rain: 2, heavy_rain: 1, fog: 1, storm: 1, wind: 1 }
     neighbours: [native_forest, factorial_town]
-  # Misty Trees: cloudy, rain and fog often (thicker than in the original).
+  # Misty Trees: cloudy, rain and fog often; under the map's own mist a fog adds no haze of its own.
   - id: misty_trees
     maps: [mist*]
     weights: { clear: 1, cloudy: 4, light_rain: 3, heavy_rain: 1, fog: 3, storm: 1 }
