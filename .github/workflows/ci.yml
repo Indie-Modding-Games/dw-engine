@@ -208,6 +208,11 @@ jobs:
             || { sudo apt-get update -q && sudo apt-get install -y -q python3-fonttools; }
           python3 scripts/art/make_fonts.py check
 
+      # The limits of docs/architecture/modules.md#limits, as warnings until the code meets them.
+      - name: Architecture limits
+        if: ${{ !cancelled() }}
+        run: python3 -B scripts/ci/arch_limits.py
+
       # The build runs even when the format or the lint failed, so one run says everything.
       - name: Configure
         id: configure
