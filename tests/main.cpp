@@ -1,4 +1,5 @@
 #define DOCTEST_CONFIG_IMPLEMENT
+#include <dwe/test_support/QuietReporter.hpp>
 #include <dwe/test_support/TestSkip.hpp>
 
 #include <doctest/doctest.h>
@@ -89,24 +90,13 @@ std::optional<unsigned>& casesPassingFilters() {
 }
 
 // A doctest listener that records the count of the run.
-class FilterMatchListener final : public doctest::IReporter {
+class FilterMatchListener final : public dwe::test_support::QuietReporter {
 public:
-  explicit FilterMatchListener(const doctest::ContextOptions& /*options*/) {}
+  using QuietReporter::QuietReporter;
 
-  void report_query(const doctest::QueryData& /*data*/) override {}
-  void test_run_start() override {}
   void test_run_end(const doctest::TestRunStats& stats) override {
     casesPassingFilters() = stats.numTestCasesPassingFilters;
   }
-  void test_case_start(const doctest::TestCaseData& /*data*/) override {}
-  void test_case_reenter(const doctest::TestCaseData& /*data*/) override {}
-  void test_case_end(const doctest::CurrentTestCaseStats& /*stats*/) override {}
-  void test_case_exception(const doctest::TestCaseException& /*exception*/) override {}
-  void subcase_start(const doctest::SubcaseSignature& /*signature*/) override {}
-  void subcase_end() override {}
-  void log_assert(const doctest::AssertData& /*data*/) override {}
-  void log_message(const doctest::MessageData& /*data*/) override {}
-  void test_case_skipped(const doctest::TestCaseData& /*data*/) override {}
 };
 
 } // namespace
@@ -139,24 +129,13 @@ std::optional<Shard> shardOf(std::string_view text) {
 }
 
 // How many cases pass the filters, counted by doctest without printing anything.
-class CaseCounter final : public doctest::IReporter {
+class CaseCounter final : public dwe::test_support::QuietReporter {
 public:
-  explicit CaseCounter(const doctest::ContextOptions& /*options*/) {}
+  using QuietReporter::QuietReporter;
 
   void report_query(const doctest::QueryData& data) override {
     counted() = data.run_stats->numTestCasesPassingFilters;
   }
-  void test_run_start() override {}
-  void test_run_end(const doctest::TestRunStats& /*stats*/) override {}
-  void test_case_start(const doctest::TestCaseData& /*data*/) override {}
-  void test_case_reenter(const doctest::TestCaseData& /*data*/) override {}
-  void test_case_end(const doctest::CurrentTestCaseStats& /*stats*/) override {}
-  void test_case_exception(const doctest::TestCaseException& /*exception*/) override {}
-  void subcase_start(const doctest::SubcaseSignature& /*signature*/) override {}
-  void subcase_end() override {}
-  void log_assert(const doctest::AssertData& /*data*/) override {}
-  void log_message(const doctest::MessageData& /*data*/) override {}
-  void test_case_skipped(const doctest::TestCaseData& /*data*/) override {}
 
   static unsigned& counted() {
     static unsigned count = 0;
