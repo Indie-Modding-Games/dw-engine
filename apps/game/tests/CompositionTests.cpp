@@ -1,0 +1,177 @@
+#include <CommandId.hpp>
+#include <FeatureLifecycle.hpp>
+#include <dwe/session/bird_transport.hpp>
+#include <dwe/session/game_session.hpp>
+
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <format>
+#include <string>
+#include <string_view>
+
+#include "Composition.hpp"
+#include "SessionLifecycle.hpp"
+#include "adapter_fixture.hpp"
+#include "pause_menu_ui.hpp"
+
+namespace dwe::app {
+namespace {
+
+// The commands the game's handle() chains still take (the play session's, the title's and the app
+// flow's). Phase A1 moves each into the route table of a feature and takes it off this list.
+constexpr auto ChainCommands = std::to_array<std::string_view>({
+    "award_notice_ok",
+    "bag_drop",
+    "bag_move",
+    "bag_sort",
+    "bag_use",
+    "battle_bag_close",
+    "battle_bag_open",
+    "battle_charge",
+    "battle_close",
+    "battle_command",
+    "battle_end_count",
+    "battle_end_counted",
+    "coop_battle_cheer",
+    "coop_battle_close",
+    "coop_battle_item",
+    "coop_battle_order",
+    "coop_battle_target",
+    "coop_duel_answer",
+    "coop_duel_cancel",
+    "coop_duel_challenge",
+    "coop_host",
+    "coop_join",
+    "coop_ready",
+    "coop_start",
+    "coop_trade_add",
+    "coop_trade_answer",
+    "coop_trade_cancel",
+    "coop_trade_confirm",
+    "coop_trade_take",
+    "dialog_answer",
+    "field_item_notice_closed",
+    "field_item_notice_ok",
+    "fish",
+    "fishing_notice_ok",
+    "naming_accept",
+    "naming_erase",
+    "naming_write",
+    "online_close",
+    "online_code",
+    "online_coop_roam",
+    "online_dismiss",
+    "online_field",
+    "online_filter",
+    "online_join",
+    "online_join_code",
+    "online_leave",
+    "online_mode",
+    "online_open",
+    "online_open_to_join",
+    "online_profile_icon",
+    "online_profile_name",
+    "online_profile_relay",
+    "online_profile_save",
+    "online_quick",
+    "online_refresh",
+    "online_retry",
+    "online_sample",
+    "open_menu",
+    "open_partner_menu",
+    "partner_praise",
+    "partner_scold",
+    "partner_toggle_technique",
+    "praise",
+    "quick_save",
+    "quit",
+    "scold",
+    "shop_job_rules",
+    "skin_picker_done",
+    "sleep",
+    "story_advance",
+    "story_cancel",
+    "story_choose",
+    "title_options_back",
+    "to_title",
+    "ui_addon_reload",
+    "ui_skin_preview",
+    "versus_action",
+});
+
+class CountedFeature final : public modules::FeatureLifecycle {
+public:
+  core::Result<void> onNewGame() override {
+    ++newGames;
+    return {};
+  }
+  core::Result<void> onLoad() override {
+    ++loads;
+    return {};
+  }
+
+  int newGames = 0;
+  int loads = 0;
+};
+
+bool chained(std::string_view name) {
+  return std::ranges::find(ChainCommands, name) != ChainCommands.end();
+}
+
+} // namespace
+
+TEST_CASE("the game composes with every optional feature left out, each on its null object") {
+  const test::MenuUi menu;
+  const auto composition = Composition::create({.ui = *menu.ui});
+  REQUIRE(composition != nullptr);
+  CHECK(composition->modules().report.disabled("bird_transport"));
+  features::bird_transport::BirdTransportPort& bird = composition->birdTransport();
+  bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
+  CHECK_FALSE(bird.active());
+  CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
+  CHECK_FALSE(composition->router().route({.name = "open_menu", .value = {}}));
+  composition->modules().scheduler.tick();
+  composition->modules().scheduler.present();
+  CHECK(composition->modules().scheduler.newGame().has_value());
+}
+
+TEST_CASE("every command of the UI contract has one handler: a feature's route or the chain") {
+  const test::MenuUi menu;
+  const session::testing::TestPacks packs;
+  const auto session = session::testing::newGameWith(packs, {});
+  session::BirdTransport transport{{}};
+  const auto composition =
+      Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
+  REQUIRE(composition->modules().report.notes().empty());
+  const routing::CommandRouter& router = composition->router();
+  for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
+    const std::string_view name = contract::CommandNames.at(command);
+    const std::string_view route = router.handlerOf(command);
+    CHECK_MESSAGE(route.empty() == chained(name),
+                  std::format("{} has {} handlers: the route of {} and the chain {}", name,
+                              int{!route.empty()} + int{chained(name)}, route, chained(name)));
+  }
+  for (const std::string_view name : ChainCommands) {
+    CHECK_MESSAGE(contract::commandIdOf(name).has_value(),
+                  std::format("{} is no command of contract.yaml", name));
+  }
+}
+
+TEST_CASE("the session's new game and loaded save reach the features in the scheduler") {
+  const session::testing::TestPacks packs;
+  const auto session = session::testing::newGameWith(packs, {});
+  modules::EventBus events;
+  modules::TickScheduler scheduler{events};
+  CountedFeature feature;
+  scheduler.add(feature);
+  SessionLifecycle lifecycle{scheduler};
+  REQUIRE(lifecycle.startNewGame(*session).has_value());
+  lifecycle.afterLoad(*session);
+  CHECK(feature.newGames == 1);
+  CHECK(feature.loads == 1);
+}
+
+} // namespace dwe::app

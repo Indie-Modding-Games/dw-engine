@@ -32,6 +32,12 @@ TEST_CASE("a name outside the contract has no CommandId") {
   CHECK(commandIdOf("bird_action") == CommandId::BirdAction);
 }
 
+TEST_CASE("declaresName finds a name of a kind on any screen") {
+  CHECK(declaresName(ui::UiContractKind::Command, "bird_action"));
+  CHECK_FALSE(declaresName(ui::UiContractKind::Setting, "bird_action"));
+  CHECK_FALSE(declaresName(ui::UiContractKind::Command, "no_such_command"));
+}
+
 TEST_CASE("the game's contract starts with the engine's own Lua API") {
   const auto contract = gameUiContract();
   const auto native = ui::nativeUiContract();

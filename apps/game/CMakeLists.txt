@@ -191,7 +191,9 @@ dwe_add_app_core(game_core
         src/money_box_screen.cpp
         src/discard_screen.cpp
         src/trade_screen.cpp
-        src/bird_transport_screen.cpp
+        src/Composition.cpp
+        src/SessionLifecycle.cpp
+        src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
         src/item_keeper_screen.cpp
@@ -252,7 +254,7 @@ dwe_add_app_core(game_core
         src/weather_particles.cpp
         src/weather_drawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature)
 
 dwe_add_app(game
     LAYER apps

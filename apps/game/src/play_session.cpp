@@ -606,11 +606,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                                               .session = game_.session.get(),
                                               .sound = game_.session->sound(),
                                               .ui = context.ui}),
-      birdScreen_({.transport = game_.systems.birdTransport,
-                   .session = game_.session.get(),
-                   .sound = game_.session->sound(),
-                   .ui = context.ui,
-                   .story = game_.systems.story}),
+      composition_(Composition::create(
+          {.ui = *context.ui,
+           .session = game_.session.get(),
+           .birdTransport = game_.systems.birdTransport,
+           .sound = game_.session->sound(),
+           .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
+           .species = species_ ? &*species_ : nullptr})),
       worldMapScreen_({.ui = context.ui, .files = context.files}),
       cardShopScreen_({.shop = game_.systems.cardShop, .ui = context.ui}),
       meritShopScreen_(
@@ -659,8 +661,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                                      species_ ? &*species_ : nullptr);
   storyScenes_.attachTrade(&tradeScreen_);
   tradeScreen_.setSpecies(species_ ? &*species_ : nullptr);
-  storyScenes_.attachBirdTransport(&birdScreen_);
-  birdScreen_.setSpecies(species_ ? &*species_ : nullptr);
+  storyScenes_.attachBirdTransport(&composition_->birdTransport());
   storyProps_.setSpecies(species_ ? &*species_ : nullptr);
   storyProps_.setEffectRules(game_.systems.battle != nullptr ? game_.systems.battle->effectRules()
                                                              : nullptr);
@@ -880,7 +881,7 @@ PlaySession::~PlaySession() {
                                           ShopJobRulesDocument,
                                           NamingBoxDocument,
                                           LivesBoxDocument,
-                                          BirdTransportDocument,
+                                          features::bird_transport::BirdTransportDocument,
                                           MoneyBoxDocument,
                                           WorldMapDocument,
                                           CareHudDocument,
@@ -1021,7 +1022,7 @@ void PlaySession::pressItemKeeper(const input::InputState& input) {
   jukeboxScreen_.press(input);
   scheduleScreen_.press(input);
   tradeScreen_.press(input);
-  birdScreen_.press(input);
+  composition_->birdTransport().press(input);
   cardShopScreen_.press(input);
   meritShopScreen_.press(input);
   fieldItemsScreen_.press(input);
@@ -1124,10 +1125,7 @@ void PlaySession::tickSystems(const game::field::FieldInput& intent, const Fishi
   }
   // On the co-op host the world's clock runs on meanwhile (GameSession::tickHeldPlayer).
   session::GameSession& session = *game_.session;
-  if (shopScreen_.active() || devMenu_.isOpen() || itemKeeperScreen_.active() ||
-      discardScreen_.active() || jukeboxScreen_.active() || tradeScreen_.active() ||
-      birdScreen_.active() || cardShopScreen_.active() || meritShopScreen_.active() ||
-      scheduleScreen_.active() || worldMapScreen_.isOpen()) {
+  if (heldScreenOpen()) {
     session.tickHeldPlayer(TickSeconds);
     return;
   }
@@ -1563,7 +1561,7 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
       itemKeeperScreen_.handle(command) || discardScreen_.handle(command) ||
       jukeboxScreen_.handle(command) || scheduleScreen_.handle(command) ||
-      tradeScreen_.handle(command) || birdScreen_.handle(command) ||
+      tradeScreen_.handle(command) || composition_->router().route(command) ||
       cardShopScreen_.handle(command) || meritShopScreen_.handle(command) ||
       sleepScreen_.handle(command) || saveMachine_.handle(command) ||
       praiseScold_.handle(command) || feedScene_.handle(command) || fieldToilet_.handle(command) ||
@@ -2218,7 +2216,7 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
     // "regular or recycled") leaves the screen as the shop opens.
     storyTextbox_->cover(shopScreen_.active() || jukeboxScreen_.active() ||
                          scheduleScreen_.active() || tradeScreen_.active() ||
-                         birdScreen_.active() || cardShopScreen_.active() ||
+                         composition_->birdTransport().active() || cardShopScreen_.active() ||
                          meritShopScreen_.active());
     storyTextbox_->putAside(coopBattleHold_);
     storyTextbox_->update(*scene_, species);
@@ -2608,12 +2606,15 @@ bool PlaySession::screenStops() const {
 
 bool PlaySession::otherScreenStops() const {
   return (sleepScreen_.active() && !sleepScreen_.fieldRuns()) || saveMachine_.active() ||
-         toTitleAsked_ || evolutionScene_.active() || deathScene_.active() ||
-         shopScreen_.active() || devMenu_.isOpen() || itemKeeperScreen_.active() ||
+         toTitleAsked_ || evolutionScene_.active() || deathScene_.active() || heldScreenOpen() ||
+         awardScreen_.active() || bracketScreen_.playing() || storyScenes_.tournamentIntro();
+}
+
+bool PlaySession::heldScreenOpen() const {
+  return shopScreen_.active() || devMenu_.isOpen() || itemKeeperScreen_.active() ||
          discardScreen_.active() || jukeboxScreen_.active() || tradeScreen_.active() ||
-         birdScreen_.active() || cardShopScreen_.active() || meritShopScreen_.active() ||
-         awardScreen_.active() || scheduleScreen_.active() || bracketScreen_.playing() ||
-         storyScenes_.tournamentIntro() || worldMapScreen_.isOpen();
+         composition_->birdTransport().active() || cardShopScreen_.active() ||
+         meritShopScreen_.active() || scheduleScreen_.active() || worldMapScreen_.isOpen();
 }
 
 float PlaySession::fadeLevel() const {

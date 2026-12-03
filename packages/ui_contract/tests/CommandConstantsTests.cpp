@@ -7,8 +7,8 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
-#include <iterator>
 #include <regex>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -36,8 +36,9 @@ bool isConstant(std::string_view constant) {
 }
 
 std::string readText(const std::filesystem::path& path) {
-  std::ifstream stream{path, std::ios::binary};
-  return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
+  std::ostringstream text;
+  text << std::ifstream{path, std::ios::binary}.rdbuf();
+  return text.str();
 }
 
 } // namespace

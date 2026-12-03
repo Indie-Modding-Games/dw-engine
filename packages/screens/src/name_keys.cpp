@@ -1,4 +1,5 @@
 #include <dwe/assets/content_id.hpp>
+#include <dwe/assets/map_table.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/screens/name_keys.hpp>
 
@@ -24,6 +25,18 @@ std::string keyOfEntry(std::string_view block, std::string_view id, std::int32_t
 }
 
 } // namespace
+
+std::string mapNameKeyOf(const assets::MapTable& table, std::string_view mapId) {
+  const assets::MapEntry* entry = table.find(mapId);
+  if (auto added = assets::ContentId::parse(mapId);
+      entry != nullptr && added && added->isNamespaced()) {
+    return localization::addedMapNameKey(*added);
+  }
+  if (entry == nullptr || table.displayName(*entry).empty()) {
+    return {};
+  }
+  return localization::mapNameKey(entry->loadingName);
+}
 
 std::string NameKeys::species(std::string_view id) const {
   const assets::DigimonRow* row = species_ == nullptr ? nullptr : species_->find(id);

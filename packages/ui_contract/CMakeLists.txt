@@ -16,7 +16,7 @@ add_custom_command(
 
 dwe_add_module(ui_contract
     LAYER presentation
-    SOURCES ${generated_dir}/UiContractTable.cpp ${generated_dir}/CommandId.hpp
+    SOURCES src/UiContract.cpp ${generated_dir}/UiContractTable.cpp ${generated_dir}/CommandId.hpp
     DEPS ui)
 target_include_directories(dwe_ui_contract PUBLIC ${generated_dir})
 

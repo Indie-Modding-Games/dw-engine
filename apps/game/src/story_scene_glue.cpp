@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "StoryBirdTransport.hpp"
 #include "battle_trigger.hpp"
 
 namespace dwe::app {
@@ -112,7 +113,7 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
         (jukebox_ != nullptr && jukebox_->take(*screen, scene)) ||
         (schedule_ != nullptr && schedule_->take(*screen, scene)) ||
         (trade_ != nullptr && trade_->take(*screen, scene)) ||
-        (bird_ != nullptr && bird_->take(*screen, scene)) ||
+        (bird_ != nullptr && openBirdTransport(*bird_, *screen, scene)) ||
         (cardShop_ != nullptr && cardShop_->take(*screen, scene)) ||
         (meritShop_ != nullptr && meritShop_->take(*screen, scene)) ||
         (moneyBox_ != nullptr && moneyBox_->take(*screen, scene)) || takeSaveMachine(*screen)) {

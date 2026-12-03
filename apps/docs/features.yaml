@@ -36,3 +36,11 @@
     unit: []
     e2e: []
   evidence: "the guest back in their seat, with their partner, bag and world"
+- id: bird-transport.travel
+  module: bird_transport_feature
+  reach: "Talk to the carrier in the city's room12 with a place listed; pick it, say yes and fly there"
+  proof:
+    unit: [packages/features/bird_transport/tests/talk/BirdTransportServiceTests.cpp,
+           packages/features/bird_transport/tests/screen/BirdTransportControllerTests.cpp]
+    e2e: [packages/testing/autotest/route-stage4-birdramon.yaml]
+  evidence: "the list of places with their price, the bits after the trip and the new map"

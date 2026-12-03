@@ -2,6 +2,7 @@
 
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
+#include <dwe/assets/map_table.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 
@@ -27,6 +28,11 @@ inline constexpr std::string_view ItemMenuLabelsBlock = "item_menu_labels";
 inline constexpr std::string_view SortLabelsBlock = "inventory_sort_labels";
 inline constexpr std::string_view ConfirmLabelsBlock = "inventory_confirm_labels";
 inline constexpr std::string_view BitsLabelBlock = "battle_ui_bits_labels";
+
+// The key of a map's name among the texts (localization::mapNameKey of the map table, or
+// addedMapNameKey for a map a pack adds), empty when the map has no name. The one place a map's
+// name is looked up.
+[[nodiscard]] std::string mapNameKeyOf(const assets::MapTable& table, std::string_view mapId);
 
 // The text keys of the names of species, items and moves, from the tables that give their rows'
 // indices; an entry a pack adds has its own key (localization::addedEntryTextKey). A name whose row
