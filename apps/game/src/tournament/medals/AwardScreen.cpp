@@ -9,7 +9,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view NoticeAnswer = "award_notice_ok";
 constexpr std::string_view LinesSetting = "award_notice.lines";
 constexpr std::string_view ColorSetting = "award_notice.color";
 constexpr std::string_view NameSetting = "award_notice.name";
@@ -88,10 +87,7 @@ void AwardScreen::show(std::string_view lines, double color, std::string_view na
   }
 }
 
-bool AwardScreen::handle(const ui::UiCommand& command) {
-  if (command.name != NoticeAnswer || !active_) {
-    return false;
-  }
+void AwardScreen::dismiss() {
   active_ = false;
   shownSickness_.reset();
   if (medals_ != nullptr) {
@@ -99,7 +95,6 @@ bool AwardScreen::handle(const ui::UiCommand& command) {
   }
   session_->clearTamerLevelAward();
   ui_->hide(AwardNoticeDocument);
-  return true;
 }
 
 void AwardScreen::putAway() {

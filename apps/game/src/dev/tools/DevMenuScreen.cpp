@@ -12,8 +12,6 @@
 namespace dwe::app {
 namespace {
 
-constexpr std::string_view CloseCommand = "dev_menu_close";
-
 void addList(screens::ScreenSettings& out, std::string_view list,
              const std::vector<DevMenuEntry>& entries) {
   out.push_back({.name = std::format("dev_menu.{}.count", list),
@@ -91,14 +89,6 @@ void DevMenuScreen::open(const DevMenuLists& lists) {
 
 void DevMenuScreen::close() {
   ui_->hide(DevMenuDocument);
-}
-
-bool DevMenuScreen::handle(const ui::UiCommand& command) {
-  if (command.name != CloseCommand) {
-    return false;
-  }
-  close();
-  return true;
 }
 
 } // namespace dwe::app

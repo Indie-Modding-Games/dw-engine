@@ -1,5 +1,7 @@
 #include "game.hpp"
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/audio/output.hpp>
@@ -86,10 +88,15 @@
 #include "coop_trades.hpp"
 #include "coop_training.hpp"
 #include "coop_world.hpp"
-#include "dev_assets_banner.hpp"
+#include "core/display/GraphicsOptions.hpp"
+#include "core/settings/UserSettings.hpp"
+#include "core/settings/VolumeSetting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
+#include "dev/control/RemoteControl.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
+#include "dev_assets_banner.hpp"
 #include "dev_tools.hpp"
-#include "platform/DeviceMotion.hpp"
 #include "display_settings.hpp"
 #include "ds_panel/ds_panel.hpp"
 #include "ds_panel/ds_panel_commands.hpp"
@@ -98,7 +105,6 @@
 #include "frame_rate_cap.hpp"
 #include "frame_stats.hpp"
 #include "game_audio.hpp"
-#include "core/display/GraphicsOptions.hpp"
 #include "gym_batch.hpp"
 #include "hd_scenery_setting.hpp"
 #include "language.hpp"
@@ -118,11 +124,11 @@
 #include "online_signal_directory.hpp"
 #include "partner_portrait.hpp"
 #include "pause_box.hpp"
+#include "platform/DeviceMotion.hpp"
 #include "play_session.hpp"
 #include "player_chart.hpp"
 #include "player_commands.hpp"
 #include "player_registry.hpp"
-#include "dev/control/RemoteControl.hpp"
 #include "save_figure.hpp"
 #include "save_indicator.hpp"
 #include "screenshot.hpp"
@@ -136,11 +142,7 @@
 #include "title_screen.hpp"
 #include "touch/minimap_tap.hpp"
 #include "touch_hud/icons/TouchHud.hpp"
-#include "core/skins/UiAddonSetting.hpp"
-#include "core/skins/UiSkinSetting.hpp"
-#include "core/settings/UserSettings.hpp"
 #include "versus_screen.hpp"
-#include "core/settings/VolumeSetting.hpp"
 #include "walk_control.hpp"
 
 namespace dwe::app {
@@ -953,6 +955,11 @@ int runGame(const Options& requested) {
   settings.uiScale = (*ui)->scale();
   // The hidden developer menu over the title (Ctrl+Shift+F9): its settings page only.
   DevMenuScreen titleDevMenu{**ui};
+  routing::CommandRouter titleRoutes{contract::CommandNames};
+  if (auto added = titleDevMenu.addRoutes(titleRoutes); !added) {
+    core::logError("{}", added.error().message);
+    return EXIT_FAILURE;
+  }
   DeveloperMenuChord devMenuChord;
   // The prologue's naming box hides its documents in its destructor: it must be destroyed
   // before the UI (locals go in reverse order).
@@ -3209,7 +3216,7 @@ int runGame(const Options& requested) {
         (*ui)->setSetting(SeasonsSetting, userSettings.seasons.value_or(true));
         continue;
       }
-      if (flow.playing() == nullptr && titleDevMenu.handle(command)) {
+      if (flow.playing() == nullptr && titleRoutes.route(command)) {
         continue;
       }
       // With no game the options page's rows that only a game applies are kept for the next one.

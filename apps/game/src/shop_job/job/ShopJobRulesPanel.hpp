@@ -1,6 +1,10 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/item_table.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/game/shop_job/shop_job.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
@@ -20,8 +24,6 @@ namespace dwe::app {
 
 inline constexpr std::string_view ShopJobRulesDocument = "shop_job_rules";
 inline constexpr std::string_view ShopJobRulesRevisionSetting = "shop_job_rules.revision";
-// The command that opens the panel: the HUD bar's "?" and the haggle screen's menu button.
-inline constexpr std::string_view ShopJobRulesCommand = "shop_job_rules";
 // The action that opens and closes the panel while the job runs (the "?" key cap).
 inline constexpr std::string_view HelpAction = "help";
 // What closes the open panel besides confirm and cancel: Escape and the pad's Back.
@@ -62,7 +64,16 @@ public:
   [[nodiscard]] ShopJobRulesView view() const;
   void show();
   void close();
-  bool handle(const ui::UiCommand& command);
+
+  // shop_job_rules (the HUD bar's "?" and the haggle screen's menu button) opens the panel.
+  static constexpr std::string_view Name = "shop_job_rules";
+  static constexpr auto routes() {
+    using contract::CommandId;
+    return routing::commands(routing::on<CommandId::ShopJobRules>(&ShopJobRulesPanel::show),
+                             routing::on<CommandId::ShopJobRulesClose>(&ShopJobRulesPanel::close));
+  }
+  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+
   // The keys the document does not get: help opens the panel while `jobRuns` (the HUD bar shows)
   // and nothing else holds the screen but `counterOpen` (the haggle screen); help, Escape and the
   // pad's Back (settings) close it. `canOpen` false: the panel only closes.

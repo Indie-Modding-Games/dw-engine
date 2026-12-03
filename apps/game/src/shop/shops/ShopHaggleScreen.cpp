@@ -20,9 +20,6 @@ namespace {
 
 namespace shop_job = game::shop_job;
 
-constexpr std::string_view OfferCommand = "shop_haggle_offer";
-constexpr std::string_view TalkCommand = "shop_haggle_talk";
-constexpr std::string_view DismissCommand = "shop_haggle_dismiss";
 constexpr std::string_view RowList = "shop_haggle.row";
 constexpr std::string_view OfferList = "shop_haggle.offer";
 // The face of no reaction yet: the document shows none.
@@ -149,32 +146,32 @@ bool ShopHaggleScreen::take(const session::StoryScreenRequest& request,
   return true;
 }
 
-bool ShopHaggleScreen::handle(const ui::UiCommand& command) {
-  if (!open_ || (command.name != OfferCommand && command.name != TalkCommand &&
-                 command.name != DismissCommand)) {
-    return false;
+void ShopHaggleScreen::offer(const ui::UiValue& value) {
+  const double* level = std::get_if<double>(&value);
+  if (level != nullptr && *level >= 0.0 && *level < static_cast<double>(shop_job::NoSale)) {
+    endTurn(desc_.job->play(session::ShopJobAction::Offer, static_cast<shop_job::Level>(*level)));
   }
-  bool played = false;
-  if (command.name == OfferCommand) {
-    const double* level = std::get_if<double>(&command.value);
-    if (level != nullptr && *level >= 0.0 && *level < static_cast<double>(shop_job::NoSale)) {
-      played = desc_.job->play(session::ShopJobAction::Offer, static_cast<shop_job::Level>(*level));
-    }
-  } else if (command.name == TalkCommand) {
-    played = desc_.job->play(session::ShopJobAction::Talk);
-  } else {
-    played = desc_.job->play(session::ShopJobAction::Dismiss);
+}
+
+void ShopHaggleScreen::talk() {
+  endTurn(desc_.job->play(session::ShopJobAction::Talk));
+}
+
+void ShopHaggleScreen::dismiss() {
+  endTurn(desc_.job->play(session::ShopJobAction::Dismiss));
+}
+
+void ShopHaggleScreen::endTurn(bool played) {
+  if (!played) {
+    return;
   }
-  if (played) {
-    // The story plays the turn's lines with the counter out of the way.
-    desc_.ui->hide(ShopHaggleDocument);
-    if (desc_.rules != nullptr) {
-      desc_.rules->close();
-    }
-    open_ = false;
-    over_ = true;
+  // The story plays the turn's lines with the counter out of the way.
+  desc_.ui->hide(ShopHaggleDocument);
+  if (desc_.rules != nullptr) {
+    desc_.rules->close();
   }
-  return true;
+  open_ = false;
+  over_ = true;
 }
 
 void ShopHaggleScreen::update(session::StoryScenes& scenes) {

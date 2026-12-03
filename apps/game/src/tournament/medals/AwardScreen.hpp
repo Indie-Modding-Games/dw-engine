@@ -1,5 +1,9 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <RouteTable.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/medals_adapter.hpp>
@@ -38,8 +42,14 @@ public:
   // `partnerName` is the name shown before the line.
   void noteSickness(std::string partnerName);
 
-  // Takes the notice's answer; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "award_notice";
+  static constexpr auto routes() {
+    return routing::commands(routing::on<contract::CommandId::AwardNoticeOk>(
+        &AwardScreen::dismiss, routing::when<&AwardScreen::active>));
+  }
+  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  // The notice's answer: clears both notices and closes the box.
+  void dismiss();
 
   // A co-op guest's battle takes the screen: the notice opens again on a later tick.
   void putAway();

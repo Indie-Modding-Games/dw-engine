@@ -1,6 +1,10 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 
@@ -66,8 +70,12 @@ public:
   // dev_menu.<list>.<n>.id/.name (lists items, species and maps).
   void open(const DevMenuLists& lists);
   void close();
-  // Takes the document's dev_menu_close; false for any other command.
-  bool handle(const ui::UiCommand& command);
+
+  static constexpr std::string_view Name = "dev_menu";
+  static constexpr auto routes() {
+    return routing::commands(routing::on<contract::CommandId::DevMenuClose>(&DevMenuScreen::close));
+  }
+  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
 
 private:
   ui::Ui* ui_;

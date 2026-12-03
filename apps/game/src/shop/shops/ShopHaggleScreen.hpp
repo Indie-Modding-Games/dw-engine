@@ -1,7 +1,11 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/game/shop_job/shop_job.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/story_scenes.hpp>
@@ -77,8 +81,16 @@ public:
 
   // Takes the story's ShopHaggle screen and shows the counter; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const session::StoryScenes& scenes);
-  // The document's commands: an offer, a talk, a dismissal or the rules panel.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "shop_haggle";
+  static constexpr auto routes() {
+    using contract::CommandId;
+    constexpr auto whileOpen = routing::when<&ShopHaggleScreen::open>;
+    return routing::commands(
+        routing::on<CommandId::ShopHaggleOffer>(&ShopHaggleScreen::offer, whileOpen),
+        routing::on<CommandId::ShopHaggleTalk>(&ShopHaggleScreen::talk, whileOpen),
+        routing::on<CommandId::ShopHaggleDismiss>(&ShopHaggleScreen::dismiss, whileOpen));
+  }
+  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
   // Tells the story the turn played and closes its screen, once.
   void update(session::StoryScenes& scenes);
   // Shows the counter again (after the rules panel closed over it).
@@ -86,6 +98,11 @@ public:
   [[nodiscard]] bool open() const { return open_; }
 
 private:
+  // The document's answers: an offer (the price row), a talk or a dismissal.
+  void offer(const ui::UiValue& value);
+  void talk();
+  void dismiss();
+  void endTurn(bool played);
   [[nodiscard]] ShopHaggleView view() const;
   void speciesSprite(std::int32_t number, ShopHaggleNames& names) const;
   void publish() const;

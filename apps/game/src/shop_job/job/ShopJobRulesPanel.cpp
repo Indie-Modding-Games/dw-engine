@@ -11,8 +11,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view CloseCommand = "shop_job_rules_close";
-
 double number(std::int64_t value) {
   return static_cast<double>(value);
 }
@@ -93,18 +91,6 @@ void ShopJobRulesPanel::press(bool helpPressed, bool settingsPressed, bool canOp
   if (helpPressed && canOpen) {
     show();
   }
-}
-
-bool ShopJobRulesPanel::handle(const ui::UiCommand& command) {
-  if (command.name == ShopJobRulesCommand) {
-    show();
-    return true;
-  }
-  if (command.name == CloseCommand) {
-    close();
-    return true;
-  }
-  return false;
 }
 
 } // namespace dwe::app

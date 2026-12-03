@@ -1,3 +1,5 @@
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -16,11 +18,24 @@
 #include <string_view>
 #include <variant>
 
-#include "tournament/medals/AwardScreen.hpp"
 #include "session_fixture.hpp"
+#include "tournament/medals/AwardScreen.hpp"
 
 namespace dwe::app {
 namespace {
+
+// The notice's routes, as the session adds them.
+struct NoticeRouter {
+  routing::CommandRouter router{contract::CommandNames};
+
+  explicit NoticeRouter(AwardScreen& screen) { REQUIRE(screen.addRoutes(router).has_value()); }
+
+  bool answer() {
+    return router.route(
+        {.name = std::string{contract::commandName(contract::CommandId::AwardNoticeOk)},
+         .value = {}});
+  }
+};
 
 // The game pack from the source tree with the award notice loaded, the original's sickness line in
 // a made-up base pack, and their UI at 1280x720.
@@ -99,8 +114,9 @@ TEST_CASE("the partner falling sick opens the award box with its name and the si
   CHECK(notice.ui->elementHasClass(AwardNoticeDocument, "line-1", "color-1"));
   CHECK(notice.ui->elementHasClass(AwardNoticeDocument, "line-2", "hidden"));
 
-  CHECK_FALSE(screen.handle({.name = "other", .value = {}}));
-  CHECK(screen.handle({.name = "award_notice_ok", .value = {}}));
+  NoticeRouter routes{screen};
+  CHECK_FALSE(routes.router.route({.name = "other", .value = {}}));
+  CHECK(routes.answer());
   CHECK_FALSE(screen.active());
   notice.ui->update();
   CHECK_FALSE(notice.ui->isVisible(AwardNoticeDocument));
@@ -129,7 +145,7 @@ TEST_CASE("a co-op guest's battle puts the sickness notice away until the field 
   notice.ui->update();
   CHECK(notice.ui->isVisible(AwardNoticeDocument));
   CHECK(notice.text("name") == "Agumon ");
-  CHECK(screen.handle({.name = "award_notice_ok", .value = {}}));
+  CHECK(NoticeRouter{screen}.answer());
   screen.putAway();
   screen.tick();
   CHECK_FALSE(screen.active());
@@ -158,7 +174,7 @@ TEST_CASE("a co-op guest follows the host to another zone under the sickness not
   notice.ui->update();
   CHECK(notice.ui->isVisible(AwardNoticeDocument));
   CHECK(notice.text("name") == "Palmon ");
-  CHECK(screen.handle({.name = "award_notice_ok", .value = {}}));
+  CHECK(NoticeRouter{screen}.answer());
   CHECK_FALSE(screen.holdsField(true));
   screen.tick();
   CHECK_FALSE(screen.active());

@@ -15,7 +15,18 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "coop/trades/TradeScreen.hpp"
+#include "core/ui/ScreenRoutes.hpp"
+#include "dev/tools/DevMenuScreen.hpp"
+#include "inventory/field_items/ItemKeeperScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
 #include "pause_menu_ui.hpp"
+#include "shop/shops/CardShopScreen.hpp"
+#include "shop/shops/MeritShopScreen.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "shop/shops/ShopScreen.hpp"
+#include "shop_job/job/ShopJobRulesPanel.hpp"
+#include "tournament/medals/AwardScreen.hpp"
 
 namespace dwe::app {
 namespace {
@@ -23,7 +34,6 @@ namespace {
 // The commands the game's handle() chains still take (the play session's, the title's and the app
 // flow's). Phase A1 moves each into the route table of a feature and takes it off this list.
 constexpr auto ChainCommands = std::to_array<std::string_view>({
-    "award_notice_ok",
     "bag_drop",
     "bag_move",
     "bag_sort",
@@ -89,7 +99,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "quick_save",
     "quit",
     "scold",
-    "shop_job_rules",
     "skin_picker_done",
     "sleep",
     "story_advance",
@@ -117,6 +126,28 @@ public:
   int loads = 0;
 };
 
+// The play session's menu screens, whose routes it adds to the composition's router.
+struct SessionScreens {
+  DevMenuScreen devMenu;
+  ShopJobRulesPanel shopJobRules{{}};
+  ShopHaggleScreen shopHaggle{{}};
+  ShopScreen shop{{}};
+  ItemKeeperScreen itemKeeper{{}};
+  JukeboxScreen jukebox{{}};
+  TradeScreen trade{{}};
+  CardShopScreen cardShop{{}};
+  MeritShopScreen meritShop{{}};
+  AwardScreen award;
+
+  SessionScreens(ui::Ui& ui, session::GameSession& session)
+      : devMenu(ui), award(nullptr, session, ui, nullptr) {}
+
+  core::Result<void> addRoutes(routing::CommandRouter& router) {
+    return addScreenRoutes(router, devMenu, shopJobRules, shopHaggle, shop, itemKeeper, jukebox,
+                           trade, cardShop, meritShop, award);
+  }
+};
+
 bool chained(std::string_view name) {
   return std::ranges::find(ChainCommands, name) != ChainCommands.end();
 }
@@ -138,7 +169,7 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   CHECK(composition->modules().scheduler.newGame().has_value());
 }
 
-TEST_CASE("every command of the UI contract has one handler: a feature's route or the chain") {
+TEST_CASE("every command of the UI contract has one handler: a route or the chain") {
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
@@ -146,6 +177,8 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   const auto composition =
       Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
+  SessionScreens screens{*menu.ui, *session};
+  REQUIRE(screens.addRoutes(composition->router()).has_value());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
