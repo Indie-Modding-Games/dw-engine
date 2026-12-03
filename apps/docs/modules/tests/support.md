@@ -28,3 +28,8 @@ deliberate protocol change. The game's side replays it: each socket the client o
 must open its URL and say what the transcript's client said (`packages/engine/net/tests/SignalLobbyContractTests.cpp`
 for the signaling client, the public list, `/v1/info` and the room's notices; `apps/game/tests/OnlineLobbyContractTests.cpp`
 for the room list as the screens show it). ctest runs the Node side too when Node 22.18 or later is installed.
+
+`StandInBasePacks.hpp` and `ExtractedContentPacks.hpp` (target `dwe_test_packs`) mount packs for a test.
+`StandInBasePacks` puts a pack folder (the game pack, `DWE_GAME_PACK`) over a base pack whose original tables are empty,
+so the game pack's rules and data load with no disc; `ExtractedContentPacks::open()` mounts the content `DWE_CONTENT`
+names, or gives nothing and skips the case when it is not set. Both mount through `TestPackMount.hpp`.

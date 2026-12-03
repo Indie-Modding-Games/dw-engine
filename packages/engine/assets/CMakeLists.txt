@@ -64,6 +64,7 @@ dwe_add_module(assets
 
 # The tests read the maps the editor writes (dwe-map's tests/written.rs makes them) from the source tree.
 if(TARGET dwe_assets_tests)
+    target_link_libraries(dwe_assets_tests PRIVATE dwe_test_packs)
     target_compile_definitions(dwe_assets_tests
         PRIVATE DWE_MAPPER_WRITTEN="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/written_maps")
 endif()

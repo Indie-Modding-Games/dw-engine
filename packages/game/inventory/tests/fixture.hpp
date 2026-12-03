@@ -1,5 +1,6 @@
 #pragma once
 
+#include <StandInBasePacks.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/item_effect_table.hpp>
 #include <dwe/assets/item_table.hpp>
@@ -39,8 +40,7 @@ T required(const std::optional<T>& value) {
   return value.value_or(T{});
 }
 
-inline constexpr std::array<std::string_view, 8> TableRoles{
-    "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
+inline constexpr auto TableRoles = test_support::OriginalTableRoles;
 
 // The made-up items, by id. Those the original ruleset names keep the id it names them by, at a
 // made-up number that its ranges put in the same classes as the original's number of that id (never
@@ -279,38 +279,9 @@ inline assets::ItemEffectTable fixtureEffects() {
 
 // The game pack mounted over a stand-in base pack whose tables are empty: what the game pack adds,
 // alone.
-class GamePackOverStandInBase {
+class GamePackOverStandInBase : public test_support::StandInBasePacks {
 public:
-  GamePackOverStandInBase() {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : TableRoles) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
-    const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
-        assets::PackLocation{.fileSystem = &disk_,
-                             .root = DWE_GAME_PACK,
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine}};
-    auto vfs = assets::VirtualFileSystem::mount(packs);
-    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-    vfs_.emplace(std::move(*vfs));
-  }
-  GamePackOverStandInBase(const GamePackOverStandInBase&) = delete;
-  GamePackOverStandInBase& operator=(const GamePackOverStandInBase&) = delete;
-  GamePackOverStandInBase(GamePackOverStandInBase&&) = delete;
-  GamePackOverStandInBase& operator=(GamePackOverStandInBase&&) = delete;
-  ~GamePackOverStandInBase() = default;
-
-  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *vfs_; }
-
-private:
-  assets::MemoryFileSystem memory_;
-  assets::DiskFileSystem disk_;
-  std::optional<assets::VirtualFileSystem> vfs_;
+  GamePackOverStandInBase() : StandInBasePacks{DWE_GAME_PACK} {}
 };
 
 // The original ruleset of the game pack, mounted over the stand-in base pack, its inventory section

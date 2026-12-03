@@ -121,6 +121,7 @@ dwe_add_module(session
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_session_tests)
+    target_link_libraries(dwe_session_tests PRIVATE dwe_test_packs)
     target_compile_definitions(dwe_session_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
                                                          DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
                                                          DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/apps/docs"

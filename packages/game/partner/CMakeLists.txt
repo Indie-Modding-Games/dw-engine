@@ -23,6 +23,7 @@ dwe_add_module(partner
 
 # The tests read the game pack and its schemas from the source tree.
 if(TARGET dwe_partner_tests)
+    target_link_libraries(dwe_partner_tests PRIVATE dwe_test_packs)
     target_compile_definitions(dwe_partner_tests PRIVATE
         DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")

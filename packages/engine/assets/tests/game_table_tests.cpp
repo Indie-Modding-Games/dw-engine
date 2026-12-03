@@ -1,18 +1,15 @@
+#include <ExtractedContentPacks.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/move_table.hpp>
-#include <dwe/assets/pak.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 
 #include <cstdint>
 #include <cstdlib>
-#include <filesystem>
-#include <optional>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -182,19 +179,11 @@ TEST_CASE("a species without rows borrows those of its namesake, then of its lev
 
 // Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE("the user's disc, extracted: the Digimon, raise, move and evolution tables read") {
-  const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
-  if (!mountedContent) {
-    MESSAGE("DWE_CONTENT is not set: skipping the tables on extracted content");
+  const auto content = dwe::test_support::ExtractedContentPacks::open();
+  if (!content) {
     return;
   }
-  const std::filesystem::path& content = *mountedContent;
-  const dwe::assets::DiskFileSystem disk;
-  const auto found = dwe::assets::findPacks(disk, content);
-  REQUIRE_MESSAGE(found.has_value(), errorOf(found));
-  const auto opened = dwe::assets::openPacks(disk, found->packs, dwe::assets::PackOrigin::Engine);
-  REQUIRE_MESSAGE(opened.has_value(), errorOf(opened));
-  const auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
+  const dwe::assets::VirtualFileSystem* vfs = &content->files();
   const auto idOf = [](std::string_view text) {
     auto id = dwe::assets::AssetId::parse(text);
     REQUIRE_MESSAGE(id.has_value(), errorOf(id));

@@ -20,7 +20,7 @@
 // Co-op rooms in one process: the signaling server's pairing played by loopback networks.
 namespace dwe::app::test {
 
-class BorrowedPeer final : public net::PeerLink {
+class BorrowedPeer : public net::PeerLink {
 public:
   explicit BorrowedPeer(net::PeerLink& peer) : peer_{&peer} {}
   void send(net::Lane lane, std::span<const std::uint8_t> bytes) override {
@@ -33,30 +33,24 @@ public:
   std::optional<net::Millis> lastHeard() const override { return peer_->lastHeard(); }
   std::string roomCode() const override { return peer_->roomCode(); }
 
+protected:
+  [[nodiscard]] const net::PeerLink& borrowed() const { return *peer_; }
+
 private:
   net::PeerLink* peer_;
 };
 
 // A host's link in a room of more seats: it carries the room's token, as the signaling server's
 // room message does.
-class SeatedPeer final : public net::PeerLink {
+class SeatedPeer final : public BorrowedPeer {
 public:
   // `waits`: a seat no guest reaches, as the server keeps one waiting in a full room.
   // `found`, when given: whether a guest reached the seat yet.
   explicit SeatedPeer(net::PeerLink& peer, std::vector<net::SeatsNotice>* notices = nullptr,
                       bool waits = false, std::function<bool()> found = {})
-      : peer_{&peer}, notices_{notices}, waits_{waits}, found_{std::move(found)} {}
-  void send(net::Lane lane, std::span<const std::uint8_t> bytes) override {
-    peer_->send(lane, bytes);
-  }
-  std::optional<net::Bytes> receive(net::Lane lane) override { return peer_->receive(lane); }
-  void poll(net::Millis now) override { peer_->poll(now); }
-  net::PeerState state() const override { return peer_->state(); }
-  net::PeerFailure failure() const override { return peer_->failure(); }
-  std::optional<net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  std::string roomCode() const override { return peer_->roomCode(); }
+      : BorrowedPeer{peer}, notices_{notices}, waits_{waits}, found_{std::move(found)} {}
   std::string roomToken() const override { return "token"; }
-  bool peerFound() const override { return found_ ? found_() : !waits_ && peer_->peerFound(); }
+  bool peerFound() const override { return found_ ? found_() : !waits_ && borrowed().peerFound(); }
   void announceSeats(const net::SeatsNotice& notice) override {
     if (notices_ != nullptr) {
       notices_->push_back(notice);
@@ -64,7 +58,6 @@ public:
   }
 
 private:
-  net::PeerLink* peer_;
   std::vector<net::SeatsNotice>* notices_;
   bool waits_;
   std::function<bool()> found_;

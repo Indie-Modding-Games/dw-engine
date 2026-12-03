@@ -30,3 +30,8 @@ decir lo que dijo el cliente de la transcripción (`packages/engine/net/tests/Si
 cliente de señalización, la lista pública, `/v1/info` y los avisos de la sala; `apps/game/tests/OnlineLobbyContractTests.cpp`
 para la lista de salas tal como la muestran las pantallas). ctest corre también el lado de Node cuando hay Node 22.18 o
 posterior.
+
+`StandInBasePacks.hpp` y `ExtractedContentPacks.hpp` (target `dwe_test_packs`) montan packs para un test.
+`StandInBasePacks` pone una carpeta de pack (el pack del juego, `DWE_GAME_PACK`) sobre un pack base con las tablas del
+original vacías, así las reglas y los datos del pack del juego cargan sin disco; `ExtractedContentPacks::open()` monta el
+contenido que nombra `DWE_CONTENT`, o no da nada y omite el caso cuando no está. Los dos montan con `TestPackMount.hpp`.

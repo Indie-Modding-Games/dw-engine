@@ -36,6 +36,10 @@ if(BUILD_TESTING)
     target_link_libraries(dwe_signal_replay INTERFACE dwe_test_main nlohmann_json::nlohmann_json)
     target_compile_definitions(dwe_signal_replay INTERFACE
         DWE_SIGNAL_TRANSCRIPTS="${PROJECT_SOURCE_DIR}/packages/testing/support/signal")
+    # Packs mounted for the tests: a pack over a stand-in base, or the user's extracted content
+    # (packages/testing/support/src/StandInBasePacks.hpp, ExtractedContentPacks.hpp).
+    add_library(dwe_test_packs INTERFACE)
+    target_link_libraries(dwe_test_packs INTERFACE dwe_test_main dwe::assets)
 
     # The guard of packages/testing/main.cpp: an entry whose --test-case filter matches nothing fails, here a truncated name.
     add_executable(dwe_filter_guard_tests packages/testing/filter_guard_tests.cpp)
