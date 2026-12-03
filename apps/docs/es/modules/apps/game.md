@@ -1366,7 +1366,7 @@ Todo sale de `Evolution::outlook` y `Evolution::report` ([evolution.md](../game/
 deciden la evolución: `ChartRequirements` (`chart_requirements.cpp`), mientras el menú de pausa se ve, publica una vez
 los requisitos de cada forma (`evoreq.req.<especie>`, «clave:rango|…») y las horas por nivel (`evoreq.hours`), y en
 cada fotograma en que algo cambia los valores del partner (`evoreq.partner`, `evoreq.partner.<especie>`) y sube
-`evoreq.version`; la lógica del menú (`pause_menu/logic.lua`) dibuja el panel y el cursor. El ajuste
+`evoreq.version`; la lógica del menú (`pause_menu/`) dibuja el panel y el cursor. El ajuste
 `evolution_requirements` (fila «Requisitos de evolución» de las opciones del menú de pausa, guardado en los ajustes del
 usuario) apagado deja el gráfico original. El gráfico solo existe en el aspecto original; la fila de la opción está en
 los dos.
@@ -2057,7 +2057,7 @@ sí/no, sus valores (`values`) y el prefijo de sus textos (`texts`), o, para las
 número entero que se ve tal cual). Cada entrada dice además su pestaña (`tab`: `game`, `graphics`, `sound` o
 `interface`; sin ella, Juego), el texto de su descripción (`help`) y el valor que se ve en el original (`original`;
 sin él, la opción es siempre una mejora). `default` es también lo que envía «Restablecer valores». Las filas de
-pantalla, aspecto, escala, idioma y letra están en `pause_menu/logic.lua` (`display_entries`), con los mismos campos.
+pantalla, aspecto, escala, idioma y letra están en `pause_menu/options.lua` (`pause_options.display_entries`), con los mismos campos.
 
 El documento tiene 16 filas (`row-1`…`row-16`) que la página reparte al mostrar cada pestaña: les da el id de la
 opción (`<id>`, `<id>-label`, `<id>-value`, `<id>-less`, `<id>-more`, `<id>-bar`) y oculta las que sobran. Una opción
@@ -2231,7 +2231,7 @@ Huevo y Ultra quedan definidos (`pause_menu.chart_stage.*`) pero sin especies. E
 dice su etapa canónica («Supremo» para una Mega).
 
 La caja Mega roja (`.stage-5`) sale cuando el árbol tiene alguna especie Mega: con la opción encendida, las que la
-serie llama Mega (`MEGA_ORDER` en `ui/pause_menu/logic.lua`: `species_v`, `species_bd`, y `species_o` y
+serie llama Mega (`mega_order` en `ui/pause_menu/chart/layout.lua`: `species_v`, `species_bd`, y `species_o` y
 `species_t` cuando el ruleset los trae), y con el paso Mega, aunque la opción esté apagada, las Megas del ruleset
 (`player.chart.mega`). Va en la misma página, a la derecha de la de Ultra y de su misma altura: las seis cajas (Bebé I,
 Bebé II, Infantil, Maduro, Perfecto/Ultra y Supremo) en un panel de 960dp. Para que quepan dentro del marco, con 30dp
@@ -2254,7 +2254,7 @@ Regla de reparto (`chart_places`): la caja de una casilla es la de su columna en
 que empieza en su x o antes; las Megas, la caja Mega). Una casilla en un hueco libre de la rejilla de su caja se queda
 en él en la página 1, así que las del original quedan donde las pone el original. Las demás (una Mega, una del ruleset
 fuera de la rejilla o en un hueco ya ocupado) toman en orden los huecos libres de su caja, columna a columna de arriba
-abajo, primero en la página 1 y luego en la 2, la 3...; las Megas en el orden de `MEGA_ORDER` y luego por casilla. Así,
+abajo, primero en la página 1 y luego en la 2, la 3...; las Megas en el orden de `mega_order` y luego por casilla. Así,
 con la opción encendida `species_v` y `species_bd` dejan sus huecos de Ultra y `species_q` del contenido oculto
 ocupa uno. Con el contenido oculto y todo apagado la caja de Ultra (15 del original y `species_m`) está llena y
 `species_o` y `species_q` pasan a la página 2; con el paso Mega y la opción apagada `species_o` y `species_t` van a la

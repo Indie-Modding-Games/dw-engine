@@ -19,7 +19,7 @@ packages/content/packs/game/ui/
                              describe la familia original-look (ver apps/docs/architecture/ui.md)
   pause_menu/document.rml    el menú de pausa
   pause_menu/structure.rcss  su comportamiento en todos los aspectos: las listas dan la vuelta
-  pause_menu/logic.lua
+  pause_menu/main.lua        sus puntos de entrada; tabs.lua, options.lua, chart/... tienen el resto
   sleep_menu/                el menú de dormir (dormir, o guardar y dormir)
   save_slots/, dialog/       la lista de ranuras de la portada y el diálogo de guardar
   hud/document.rml           el HUD con el minimapa
@@ -85,6 +85,13 @@ Lua y ven `event`, `element` y `document`:
 <button id="quit" onclick="ui.send('quit')" text-key="pause_menu.quit"></button>
 <button id="open-options" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
 ```
+
+Una pantalla larga reparte su lógica en ficheros de su carpeta (`pause_menu/`, `battle/`, `partner_menu/`). Cada
+fichero define una tabla con el nombre de la pantalla y del fichero (`pause_chart_layout` para
+`pause_menu/chart/layout.lua`), y `.luacheckrc` la declara. El documento los lista con `<script src>` antes de
+`main.lua`, que conserva las funciones que el documento y el juego llaman por su nombre (`on_show`, `on_action`, los
+manejadores de su marcado). Todos corren en el entorno del documento, así que un fichero llega a otro por su tabla. Lo
+que comparten dos pantallas va en `common/` (`common/battle/widgets.lua` para el combate y el HUD del versus).
 
 Un documento no lleva texto escrito: el atributo `text-key` pone el texto de esa clave en el idioma del juego, al
 cargar y al cambiar de idioma. Las claves están en `packages/content/packs/game/localization/<idioma>/` y cada una tiene que
