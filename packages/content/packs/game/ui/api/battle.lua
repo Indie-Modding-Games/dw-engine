@@ -35,6 +35,19 @@ local function numbers(name)
   return list
 end
 
+-- The records packed in a list of numbers, as many numbers each as `fields` names.
+local function records(values, fields)
+  local list = {}
+  for base = 0, #values - #fields, #fields do
+    local record = {}
+    for offset, field in ipairs(fields) do
+      record[field] = values[base + offset]
+    end
+    list[#list + 1] = record
+  end
+  return list
+end
+
 -- A number of seconds the game publishes as -1 while there is none: nil then.
 local function seconds(name)
   local found = whole(name)
@@ -48,12 +61,8 @@ local function phase()
   return value("battle.phase", "fight")
 end
 
--- The battle's state: phase ("intro" the opening, "fight", "victory" the poses after a win, "end"
--- the end box, "closing" while the command strip goes back up), active (a battle is on screen,
--- from its opening to the end box's close), fast (the fight runs at twice the speed), frame_seconds
--- (a battle frame's length, for the end box's pacing), bag (available: the player's bag can open;
--- open; item_in_flight: a thrown item is on its way), revive_seconds (the fallen partner's
--- countdown, or nil), match_seconds (a cup match's clock, or nil) and cup (a cup match).
+-- The battle's state: phase, active, fast, frame_seconds, bag, revive_seconds, match_seconds,
+-- cup and helper (fields: ui/contract/battle.yaml).
 function battle.state()
   local match = seconds("battle.match_seconds")
   return {
@@ -103,30 +112,19 @@ local function fighters_of(list)
   return found
 end
 
--- The fighters, the partner first, then the enemies: name_key, status_key (its status effect's
--- text key, or ""), hp, max_hp, mp, max_mp, fainted, hp_bar (whether its HP bar shows now: the
--- partner's always, an enemy's a while after it takes damage), id (its number, as battle.hp_bars
--- names an enemy), tag (a foe's letter when another foe is of its species, else "") and, in a
--- Folder battle, targeted and queued (the next orders, or an order, aim at it). In a co-op battle
--- the partner is this player's own.
+-- The fighters, the partner first, then the enemies (fields: ui/contract/battle.yaml); in a co-op
+-- battle the partner is this player's own.
 function battle.fighters()
   return fighters_of("battle.fighter")
 end
 
--- The other players' partners fighting beside this player's in a co-op battle, with the same
--- fields as battle.fighters, revive_seconds (a fallen ally's countdown, or nil), order_key (the
--- text key of its current command, Folder move or stance) and throw_target (a guest's next item
--- flies to it); empty in any other battle.
+-- The other players' partners beside this player's in a co-op battle, as battle.fighters with
+-- revive_seconds, order_key and throw_target; empty in any other battle.
 function battle.allies()
   return fighters_of("battle.ally")
 end
 
--- The command strip in the game's order, the finisher first: command (the number battle.command
--- takes), label_key, icon (its icon in the skins' sheets, "" for the finisher), available (it can
--- be given now), current (the partner follows it now), mp_cost (a technique's MP now, else 0) and
--- problem_key (in a Folder battle, the text key of why a move cannot be ordered now, or ""), area
--- and friendly_fire (in a Folder battle, the technique's area: "around_self", "around_target",
--- "global" or "" for one target, and whether it also hits allies).
+-- The command strip in the game's order, the finisher first (fields: ui/contract/battle.yaml).
 function battle.commands()
   local list = {}
   for index = 0, whole("battle.menu.count") - 1 do
@@ -145,17 +143,8 @@ function battle.commands()
   return list
 end
 
--- The Folder battle's HUD (apps/docs/architecture/folder-battle.md): active (the battle is a Folder
--- one: its strip gives orders and stances, battle.commands()), move_key (the active order's move,
--- or ""), phase ("processing", "positioning", "preparing", "executing", "recovering", or ""),
--- phase_percent (how far a timed phase is), queue (the waiting orders' move keys, the next first),
--- queue_targets (the name key of each waiting order's foe, or "") and queue_tags (their letters),
--- active_target_key and active_tag (the active order's foe), committed (its technique has thrown
--- what lands: a hit no longer stops it), target_key and target_tag (the foe Change picked), stance
--- (the one it moves by now), bar and bar_max (the partner's defense bar: full, its defense breaks),
--- broken and broken_seconds, and notice (for a few seconds after an order ends other than done:
--- key, how it ended; move_key; reason_key, why, or ""; by_key, the move that replaced it, or "";
--- nil otherwise).
+-- The Folder battle's HUD (apps/docs/architecture/folder-battle.md; fields:
+-- ui/contract/battle.yaml).
 function battle.folder()
   local queue, queue_targets, queue_tags = {}, {}, {}
   for index = 0, whole("battle.folder.queue.count") - 1 do
@@ -214,13 +203,12 @@ end
 -- second frame) and hp_x, mp_x (each bar's left edge from the middle, or nil before the game moves
 -- them).
 function battle.strip()
-  local hp_x, mp_x = ui.setting("battle.bars.hp_x"), ui.setting("battle.bars.mp_x")
   return {
     top = whole("battle.menu.top"),
     bottom = whole("battle.menu.bottom"),
     blink = value("battle.menu.blink", false),
-    hp_x = hp_x,
-    mp_x = mp_x,
+    hp_x = ui.setting("battle.bars.hp_x"),
+    mp_x = ui.setting("battle.bars.mp_x"),
   }
 end
 
@@ -241,11 +229,8 @@ end
 -- piece's group ending with a space.
 local piece_pattern = "((%S+) (%S+) (%S+) (%S+) (%S+) (%S+) (%S+) )"
 
--- The opening: step ("anger", "banner", "burst" or "done"), anger (3 marks over the enemies),
--- flee (8 marks over the others, who run off), anger_scale (the marks' size in percent), flash
--- (the banner's flash, 0 to 2) and pieces (the "BATTLE" banner's blocks: x, y, width, height,
--- texture 0 to 2, trail and left, 1 for a trail on the left; key changes whenever one of them
--- does).
+-- The opening: its step, the anger and flee marks, their scale, the banner's flash and its pieces
+-- (each piece's key changes whenever one of its numbers does) (fields: ui/contract/battle.yaml).
 function battle.intro()
   local pieces = {}
   for key, x, y, width, height, texture, trail, left in
@@ -275,95 +260,50 @@ end
 local number_icons = { "hp", "mp", "offense", "defense", "speed" }
 local number_kinds = { [11] = "gain", [12] = "poison" }
 
--- The numbers over the fighters: x and y (the anchor, in percent of the window), dx and dy (the
--- first digit from it), value, kind ("damage", "gain" or "poison") and icon (the stat it is:
--- "hp", "mp", "offense", "defense", "speed", or nil).
+-- The numbers over the fighters (x and y in percent of the window).
 function battle.numbers()
-  local values = numbers("battle.damage.numbers")
-  local list = {}
-  for base = 0, #values - 7, 7 do
-    list[#list + 1] = {
-      x = values[base + 1],
-      y = values[base + 2],
-      dx = values[base + 3],
-      dy = values[base + 4],
-      value = math.floor(values[base + 5]),
-      kind = number_kinds[values[base + 6]] or "damage",
-      icon = number_icons[math.floor(values[base + 7])],
-    }
+  local fields = { "x", "y", "dx", "dy", "value", "kind", "icon" }
+  local list = records(numbers("battle.damage.numbers"), fields)
+  for _, number in ipairs(list) do
+    number.value = math.floor(number.value)
+    number.kind = number_kinds[number.kind] or "damage"
+    number.icon = number_icons[math.floor(number.icon)]
   end
   return list
 end
 
--- The enemies' HP bars beside them: always (the player wants them the whole fight) and bars, each
--- {enemy (1 to 3), x, y (the anchor, in percent), left, top (the bar's corner from it), fill (the
--- fill's width), red, green (its tint, 128 as it is, 255 twice as bright), hp}.
+-- The enemies' HP bars beside them (x and y in percent of the window).
 function battle.hp_bars()
-  local values = numbers("battle.hp_bars")
-  local bars = {}
-  for base = 0, #values - 9, 9 do
-    bars[#bars + 1] = {
-      enemy = math.floor(values[base + 1]),
-      x = values[base + 2],
-      y = values[base + 3],
-      left = values[base + 4],
-      top = values[base + 5],
-      fill = values[base + 6],
-      red = values[base + 7],
-      green = values[base + 8],
-      hp = values[base + 9],
-    }
+  local fields = { "enemy", "x", "y", "left", "top", "fill", "red", "green", "hp" }
+  local bars = records(numbers("battle.hp_bars"), fields)
+  for _, bar in ipairs(bars) do
+    bar.enemy = math.floor(bar.enemy)
   end
   return { always = ui.setting("battle.hp_bars.always") == true, bars = bars }
 end
 
--- The marks over the fighters of a cup match between two of the same species: each {fighter (0 the
--- partner, 1 the rival), x, y (the anchor, in percent)}.
+-- The marks over the fighters of a cup match between two of the same species.
 function battle.markers()
-  local values = numbers("battle.markers")
-  local list = {}
-  for base = 0, #values - 3, 3 do
-    list[#list + 1] = {
-      fighter = math.floor(values[base + 1]),
-      x = values[base + 2],
-      y = values[base + 3],
-    }
+  local list = records(numbers("battle.markers"), { "fighter", "x", "y" })
+  for _, mark in ipairs(list) do
+    mark.fighter = math.floor(mark.fighter)
   end
   return list
 end
 
--- The stun signs the field draws over the fighters: each {left, top, width, height} in percent of
--- the window.
+-- The stun signs the field draws over the fighters, in percent of the window.
 function battle.stun_signs()
-  local values = numbers("battle.stun_signs")
-  local list = {}
-  for base = 0, #values - 4, 4 do
-    list[#list + 1] = {
-      left = values[base + 1],
-      top = values[base + 2],
-      width = values[base + 3],
-      height = values[base + 4],
-    }
-  end
-  return list
+  return records(numbers("battle.stun_signs"), { "left", "top", "width", "height" })
 end
 
--- The countdown over the fallen partner, or nil: x, y (the anchor, in percent), digit (1 to 5),
--- digit_scale, badge_scale, turn (degrees) and palette (0 to 2).
+-- The countdown over the fallen partner, or nil (x and y in percent of the window).
 function battle.death_countdown()
   local values = numbers("battle.death_countdown")
   if #values ~= 7 then
     return nil
   end
-  return {
-    x = values[1],
-    y = values[2],
-    digit = values[3],
-    digit_scale = values[4],
-    badge_scale = values[5],
-    turn = values[6],
-    palette = values[7],
-  }
+  local fields = { "x", "y", "digit", "digit_scale", "badge_scale", "turn", "palette" }
+  return records(values, fields)[1]
 end
 
 -- The player's shout over the partner, or nil: text_key, x, y (the anchor, in percent), node_x,
@@ -384,10 +324,8 @@ function battle.shout()
   }
 end
 
--- The end box: outcome_key, lines (each {parts, name_key, subject_key, amount}: parts are text
--- keys, or marks in braces: {color:7}, {color:1}, {br}, {wait}, {name}, {subject}, {amount}),
--- stats (HP, MP, offense, defense, speed and brain: value before, max and gain), bits, money (with
--- the bits in), count_delay_frames and wait_frames (the boxes' pacing, in battle frames).
+-- The end box: its outcome, lines (parts are text keys, or marks in braces), stats, bits, money
+-- and pacing (fields: ui/contract/battle.yaml).
 function battle.result()
   local lines = {}
   for index = 0, whole("battle.end.count") - 1 do
@@ -442,11 +380,8 @@ local function match_flag(name)
   return found == true or (type(found) == "number" and found ~= 0)
 end
 
--- What a cup match shows over the arena (texts already in the player's language): shown, name and
--- name_y (the fighter's name as far as it came in, and its row), stats (the stats box shows),
--- counted (its numbers show), stat (6 rows: label, value, width of the bar), time_up and
--- time_up_label, box (the damage box shows), partner, rival, damage_label, dealt, taken, and wipe
--- (32 columns' heights, 0 to 240). Positions are from the screen's centre.
+-- What a cup match shows over the arena, its texts in the player's language (fields:
+-- ui/contract/battle.yaml).
 function battle.match()
   local stat = {}
   for index = 0, 5 do
@@ -488,6 +423,15 @@ local function whole_number(number)
   return type(number) == "number" and number == math.floor(number)
 end
 
+-- Sends a command when the battle takes it now.
+local function send_if(allowed, command)
+  if not allowed then
+    return false, not_now
+  end
+  ui.send(command)
+  return true
+end
+
 -- A Folder battle's stances (Attack, Moderate, Distance, Defend), which its opening takes too.
 local stance_commands = { [2] = true, [4] = true, [5] = true, [6] = true }
 
@@ -508,57 +452,33 @@ end
 
 -- One press of the finisher's charge, while its aura lasts.
 function battle.charge()
-  if phase() ~= "fight" then
-    return false, not_now
-  end
-  ui.send("battle_charge")
-  return true
+  return send_if(phase() == "fight", "battle_charge")
 end
 
 -- Asks to open the player's bag over the fight (the game shows the partner_menu screen on its items
 -- page) when it can open.
 function battle.open_bag()
-  if phase() ~= "fight" or not value("battle.bag.available", false) then
-    return false, not_now
-  end
-  ui.send("battle_bag_open")
-  return true
+  return send_if(phase() == "fight" and value("battle.bag.available", false), "battle_bag_open")
 end
 
 -- Asks to close the player's bag and go back to the fight.
 function battle.close_bag()
-  if not value("battle.bag.open", false) then
-    return false, not_now
-  end
-  ui.send("battle_bag_close")
-  return true
+  return send_if(value("battle.bag.open", false), "battle_bag_close")
 end
 
 -- The end box is done: the battle closes.
 function battle.close()
-  if phase() ~= "end" then
-    return false, not_now
-  end
-  ui.send("battle_close")
-  return true
+  return send_if(phase() == "end", "battle_close")
 end
 
 -- A point or a bit of the end box counted (its sound), and all the bits in (the sound that ends
 -- the count): the UI paces the count and the game plays its sounds.
 function battle.end_count()
-  if phase() ~= "end" then
-    return false, not_now
-  end
-  ui.send("battle_end_count")
-  return true
+  return send_if(phase() == "end", "battle_end_count")
 end
 
 function battle.end_counted()
-  if phase() ~= "end" then
-    return false, not_now
-  end
-  ui.send("battle_end_counted")
-  return true
+  return send_if(phase() == "end", "battle_end_counted")
 end
 
 -- The battle's events (hooks.on).
