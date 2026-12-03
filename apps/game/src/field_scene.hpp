@@ -32,6 +32,7 @@
 #include <dwe/ruleset/game_clock.hpp>
 #include <dwe/ruleset/random.hpp>
 #include <dwe/scene/world.hpp>
+#include <dwe/screens/name_keys.hpp>
 #include <dwe/signs/map_signs.hpp>
 
 #include <array>
@@ -136,10 +137,7 @@ struct MapChangeTiming {
 // The app feeds it intents once per logic tick and draws its drawers in this order: background,
 // models (opaque), map depth layers, models (translucent). It knows nothing of input devices or of
 // the UI: the app reads its state for those.
-// The key of a map's name among the texts (localization::mapNameKey of the map table, or
-// addedMapNameKey for a map a pack adds), empty when the map has no name. The one place the app
-// looks a map's name up.
-[[nodiscard]] std::string mapNameKeyOf(const assets::MapTable& table, std::string_view mapId);
+using screens::mapNameKeyOf;
 
 // A POLY_FT4 a minigame sorts at a world point's depth: its corners `offsets` original pixels
 // from where the point shows (in the quad's order: 0 1 2 and 2 1 3), textured with one palette of

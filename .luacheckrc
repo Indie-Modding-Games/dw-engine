@@ -18,7 +18,7 @@ files["packages/content/packs/*/ui/**/*.lua"] = {
     "panel_enter", "fit_text", "screen_fit", "title_picture", "touch_input", "hud_digits", "hud",
     "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer", "text_field_prompts",
+    "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands",
   },
 }
 
@@ -29,7 +29,7 @@ files["packages/content/examples/ui-addons/**/*.lua"] = {
   ignore = { "131" },
   read_globals = {
     "ui", "t", "document_name", "hooks", "clock", "field", "partner", "bag", "player", "options",
-    "battle", "versus", "story", "dialog", "naming",
+    "battle", "versus", "story", "dialog", "naming", "commands",
   },
 }
 
@@ -40,7 +40,7 @@ files["packages/content/packs/*/ui/api/*.lua"] = {
   read_globals = { "event_source" },
   globals = {
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer",
+    "naming", "online", "talk_wait", "carer", "commands",
   },
 }
 

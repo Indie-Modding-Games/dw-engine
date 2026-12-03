@@ -2,6 +2,7 @@
 // one reads, suits this UI API, uses only names the UI contract declares and texts the game has,
 // and goes on in the game's UI without a script error, as a player who copies its folder, or a .zip
 // of it, would see it.
+#include <UiContract.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -30,7 +31,6 @@
 #include <vector>
 
 #include "ui_addon_setting.hpp"
-#include "ui_contract.hpp"
 
 namespace dwe::app {
 namespace {
@@ -166,12 +166,6 @@ ui::UiAddon readExample(const Installed& installed, const std::filesystem::path&
   return *found[0].addon;
 }
 
-bool declaredAnywhere(ui::UiContractKind kind, std::string_view name) {
-  return std::ranges::any_of(gameUiContract(), [&](const ui::UiContractEntry& entry) {
-    return entry.kind == kind && ui::matchesContractName(entry.name, name);
-  });
-}
-
 } // namespace
 
 TEST_CASE("there are example addons: a whole UI and a plugin") {
@@ -213,10 +207,11 @@ TEST_CASE("every example addon reads, suits this UI API and uses only what the c
           CHECK_MESSAGE(addonMaySend(name),
                         std::format("{} sends {}, which no addon may", file, name));
         } else {
-          const bool declared = declaredAnywhere(ui::UiContractKind::Option, name) ||
-                                declaredAnywhere(kind == "setting" ? ui::UiContractKind::Setting
-                                                                   : ui::UiContractKind::Report,
-                                                 name);
+          const bool declared =
+              contract::declaresName(ui::UiContractKind::Option, name) ||
+              contract::declaresName(kind == "setting" ? ui::UiContractKind::Setting
+                                                       : ui::UiContractKind::Report,
+                                     name);
           CHECK_MESSAGE(declared, std::format("{} uses ui.{}(\"{}\"), which the contract lacks",
                                               file, kind, name));
         }
@@ -224,8 +219,8 @@ TEST_CASE("every example addon reads, suits this UI API and uses only what the c
       for (std::sregex_iterator found{source.begin(), source.end(), api};
            found != std::sregex_iterator{}; ++found) {
         const std::string name = (*found)[1].str() + "." + (*found)[2].str();
-        const bool declared = declaredAnywhere(ui::UiContractKind::Query, name) ||
-                              declaredAnywhere(ui::UiContractKind::Action, name);
+        const bool declared = contract::declaresName(ui::UiContractKind::Query, name) ||
+                              contract::declaresName(ui::UiContractKind::Action, name);
         CHECK_MESSAGE(declared, std::format("{} calls {}, which the contract lacks", file, name));
       }
       for (std::sregex_iterator found{source.begin(), source.end(), text};

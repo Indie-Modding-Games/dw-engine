@@ -1041,18 +1041,6 @@ core::Result<bool> FieldScene::clearPreview() {
   return true;
 }
 
-std::string mapNameKeyOf(const assets::MapTable& table, std::string_view mapId) {
-  const assets::MapEntry* entry = table.find(mapId);
-  if (auto added = assets::ContentId::parse(mapId);
-      entry != nullptr && added && added->isNamespaced()) {
-    return localization::addedMapNameKey(*added);
-  }
-  if (entry == nullptr || table.displayName(*entry).empty()) {
-    return {};
-  }
-  return localization::mapNameKey(entry->loadingName);
-}
-
 std::string FieldScene::nameKeyOf(std::string_view mapId) const {
   return mapTable_ ? mapNameKeyOf(*mapTable_, mapId) : std::string{};
 }

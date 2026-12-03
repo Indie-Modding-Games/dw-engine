@@ -1,0 +1,131 @@
+# Composición
+
+Cómo se construyen y se unen las features del juego (plan D1). Cada feature es un paquete que se construye con lo que
+necesita; un único archivo escrito a mano, la raíz de composición, las crea en orden y las conecta. No hay grafo de
+módulos con plantillas ni contenedor de inyección: leer `apps/game/src/Composition.cpp` de arriba abajo es leer cómo se
+conecta el juego.
+
+```mermaid
+graph TD
+  Composition[apps/game: Composition] -->|create Deps| Feature[packages/features/*: XFeature]
+  Composition --> Router[routing: CommandRouter]
+  Composition --> Modules[modules: EventBus, TickScheduler, ScreenStack, DynamicRegistry, LoadReport]
+  Feature -->|addRoutes| Router
+  Feature -->|implementa| Port[XPort]
+  Port -.->|ausente| Null[XPort::Null]
+  Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+```
+
+## Features {#features}
+
+Una feature vive en `packages/features/<nombre>/` (capa `features`, objetivo de CMake `<nombre>_feature`), con la
+estructura de paquete de las [reglas de módulos](modules.md#folders): cabeceras públicas en la raíz de `src/`, el resto
+en subcarpetas simples, tests en `tests/`. El transporte en pájaro (`packages/features/bird_transport`) es la
+referencia:
+
+| Pieza | Qué es |
+|---|---|
+| `BirdTransportDeps.hpp` | Lo que la feature necesita: referencias para lo obligatorio, `OptionalPort` para lo demás |
+| `BirdTransportPort.hpp` | Lo que el resto del código le pide, con su objeto `Null` |
+| `BirdTransportFeature.hpp` | `create(Deps)`, `addRoutes(router)`; implementa el puerto |
+| `talk/` | Las reglas de la conversación (el servicio), sin UI |
+| `screen/` | El presentador (ajustes para el documento) y el controlador (su tabla de rutas) |
+
+La convención:
+
+- `static std::unique_ptr<XFeature> create(XDeps deps)` construye la feature; nunca busca un global.
+- La feature es dueña de sus partes y solo expone su puerto y, si recibe comandos de la UI, `addRoutes`.
+- El código de fuera guarda el puerto (`XPort&` u `OptionalPort<XPort>`), nunca la clase concreta de la feature.
+
+## Deps {#deps}
+
+`XDeps` es un struct con inicializadores designados. Una dependencia **obligatoria** es una referencia: la raíz no puede
+construir la feature sin ella. Una **opcional** es `modules::OptionalPort<Port, Null>`: el puerto que da otra feature o
+un objeto nulo que no hace nada (`Port::Null` salvo que se nombre otro). `OptionalPort::of(puntero)` elige uno u otro y
+`present()` dice cuál.
+
+```cpp
+struct BirdTransportDeps {
+  using Sound = modules::OptionalPort<SoundPort, SilentSound>;
+  session::BirdTransport& transport;
+  ui::Ui& ui;
+  const session::GameSession& session;
+  Sound sound{};
+};
+```
+
+Si falta una dependencia obligatoria, la raíz no construye la feature: escribe el motivo en el `LoadReport` y le da al
+resto del juego el objeto nulo del puerto. El test «Composición» (`apps/game/tests/CompositionTests.cpp`) construye la
+raíz con todas las piezas opcionales ausentes y comprueba que el juego arranca igual, cada feature con su objeto nulo.
+
+## Rutas {#routes}
+
+Un documento de UI envía comandos por nombre (`ui.send(commands.BirdAction, "confirm")`). Un controlador declara cuáles
+recibe en una tabla `constexpr` a su lado:
+
+```cpp
+static constexpr auto routes() {
+  return std::tuple{
+      routing::on<CommandId::BirdAction>(&BirdTransportController::act,
+                                         routing::when<&BirdTransportController::talking>,
+                                         routing::as<routing::MenuActions>),
+      routing::hold<CommandId::OpenMenu>(routing::when<&BirdTransportController::talking>)};
+}
+```
+
+- `on<Id>(handler, when<>, as<>)`: el manejador de un comando, el predicado que le deja actuar ahora y la conversión del
+  valor de la UI al argumento del manejador. Un valor que no se convierte es `Invalid` y se consume.
+- `hold<Id>(when<>)`: se traga un comando mientras el predicado se cumple (el pájaro retiene `open_menu` mientras
+  habla). Las retenciones van antes que los manejadores.
+- `CommandRouter::add(controlador)` rechaza un segundo manejador para el mismo comando, así que cada comando tiene como
+  mucho uno. `dispatch` da un `RouteOutcome` (`Unrouted`, `Refused`, `Invalid`, `Held`, `Handled`); `route` dice si el
+  comando quedó atendido.
+- Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
+
+Mientras A1 mueve las pantallas que quedan, `PlaySession::handle` pregunta al router después de los manejadores que aún
+no tienen ruta. El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
+ruta o uno de los nombres que aún atiende la cadena antigua (la lista de ese test se acorta a medida que se mueven
+pantallas).
+
+## Contrato {#contract}
+
+`packages/content/packs/ui/contract.yaml` lista, en orden, un archivo por pantalla (`contract/<pantalla>.yaml`) con lo
+que el juego ofrece a los documentos de la UI: ajustes, opciones, comandos, reportes, argumentos, consultas y acciones.
+Al compilar, `packages/tooling/codegen/ui_contract.py` (solo la biblioteca estándar de Python) genera:
+
+| Salida | Dónde | Qué |
+|---|---|---|
+| `CommandId.hpp` | árbol de build, paquete `ui_contract` | `enum class CommandId`, `CommandNames`, `commandName`, `commandIdOf` |
+| `UiContractTable.cpp` | árbol de build, paquete `ui_contract` | `contract::gameUiContract()`: la API Lua del motor y las entradas del juego |
+| `commands.lua` | `packs/game/ui/api/commands.lua` (en git) | `commands.BirdAction = "bird_action"`, ... para los documentos |
+
+Un test comprueba que el `commands.lua` del repositorio es el que genera el YAML (`ui_contract.py lua --check`); la
+página de la API `modding/ui-api.md` y sus gemelos JSON y Lua se comprueban contra `gameUiContract()`. Para añadir un
+comando: añade la entrada al YAML de la pantalla, ejecuta `python3 -B packages/tooling/codegen/ui_contract.py lua` y
+dale una ruta.
+
+## Tick y eventos {#tick-and-events}
+
+`modules::TickScheduler` ejecuta en cada tick fases fijas en este orden: `Input`, `Network`, `Simulation`, `Events`,
+`Present` (la última en `present()`). Las features que implementan `FeatureLifecycle` reciben `onTick(fase)` en el
+orden en que la raíz las añadió, además de `onNewGame`, `onLoad` y `onShutdown`.
+
+`modules::EventBus` lleva eventos de dominio tipados: `publish<E>(evento)` lo encola y `subscribe<E>(handler)` registra
+`handler.onEvent(const E&)`. El bus los entrega por lotes en la fase `Events`, una cola por tipo y reutilizando sus
+buffers, así que publicar no reserva memoria por evento cuando la cola ya creció. Un evento publicado durante la entrega
+entra en la misma descarga; un tope (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en
+el log.
+
+`SessionLifecycle` (`apps/game`) es el `session::SessionSystem` que pasa la partida nueva y la carga de la sesión al
+scheduler, así las features ven el ciclo de vida de la sesión sin que la sesión las conozca.
+
+## Pantallas y registro en tiempo de ejecución {#screens-and-the-run-time-registry}
+
+`modules::ScreenStack` guarda las `FeatureScreen` abiertas; la de arriba recibe la entrada. `modules::DynamicRegistry`
+es el único registro que se llena en tiempo de ejecución, y solo desde mods de Lua y addons de UI (entradas por tipo e
+id, que se quitan por dueño): las features propias del juego se conectan en `Composition.cpp`, nunca se registran.
+
+## Estado {#status}
+
+El transporte en pájaro es la primera feature sobre este marco. `runGame` y `PlaySession` aún llevan las demás
+pantallas y todavía no ejecutan el scheduler de ticks; la fase A1 las mueve a la raíz de composición.

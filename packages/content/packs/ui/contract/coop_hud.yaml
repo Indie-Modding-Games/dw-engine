@@ -1,0 +1,122 @@
+screen: coop_hud
+entries:
+  - kind: Setting
+    name: "coop_hud.tag.visible"
+    value: Boolean
+    summary: "Whether the other co-op player's name shows over their head (they are in the window and the field runs)."
+  - kind: Setting
+    name: "coop_hud.tag.x"
+    value: Number
+    summary: "Where the point over the other player's head is, in percent of the window's width."
+  - kind: Setting
+    name: "coop_hud.tag.y"
+    value: Number
+    summary: "Where the point over the other player's head is, in percent of the window's height."
+  - kind: Setting
+    name: "coop_hud.tag.name"
+    value: Text
+    summary: "The other player's own name; empty when they are named by a text key."
+  - kind: Setting
+    name: "coop_hud.tag.name_key"
+    value: Text
+    summary: "The text key that names the other player without a name of their own (the host, or a guest by number)."
+  - kind: Setting
+    name: "coop_hud.tag.number"
+    value: Number
+    summary: "The number that fills {number} in the name's text key."
+  - kind: Setting
+    name: "coop_hud.tag.revision"
+    value: Number
+    summary: "Goes up each time the tag's values change: the tag is drawn again."
+  - kind: Setting
+    name: "coop_hud.tag.trade"
+    value: Boolean
+    summary: "Whether the other player can be asked for a trade now (the trade key's hint under the name)."
+  - kind: Setting
+    name: "coop_hud.tag.training"
+    value: Boolean
+    summary: "Whether the other player's partner is training at the gym now (a line under the name)."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.visible"
+    value: Boolean
+    summary: "In a room of more than two, whether the tag over another player shows (n 2 and 3; coop_hud.tag.revision redraws them too)."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.x"
+    value: Number
+    summary: "Where that tag's anchor is across the window, in percent."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.y"
+    value: Number
+    summary: "Where that tag's anchor is down the window, in percent."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.name"
+    value: Text
+    summary: "That player's own name, or empty."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.name_key"
+    value: Text
+    summary: "The text key that names that player when it has no name of its own."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.number"
+    value: Number
+    summary: "The number that fills {number} in that name's text key."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.trade"
+    value: Boolean
+    summary: "Whether that player can be asked for a trade now (the trade key's hint under the name)."
+  - kind: Setting
+    name: "coop_hud.tag.<n>.training"
+    value: Boolean
+    summary: "Whether that player's partner is training at the gym now."
+  - kind: Setting
+    name: "coop_hud.notice.shown"
+    value: Boolean
+    summary: "Whether a co-op notice shows (a few seconds each)."
+  - kind: Setting
+    name: "coop_hud.notice.text"
+    value: Text
+    summary: "The notice's text key; {name} in it stands for the player it is about."
+  - kind: Setting
+    name: "coop_hud.notice.name"
+    value: Text
+    summary: "The own name of the player the notice is about; empty when named by a text key."
+  - kind: Setting
+    name: "coop_hud.notice.name_key"
+    value: Text
+    summary: "The text key that names the player the notice is about, if they have no name."
+  - kind: Setting
+    name: "coop_hud.notice.number"
+    value: Number
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "coop_hud.notice.revision"
+    value: Number
+    summary: "Goes up with each notice and when it goes: the notice is drawn again."
+  - kind: Setting
+    name: "coop_hud.notice.zone_key"
+    value: Text
+    summary: "The text key of the zone that {zone} in the notice stands for, or empty."
+  - kind: Setting
+    name: "coop_hud.away.<n>.visible"
+    value: Boolean
+    summary: "In free roam, whether row n (1 to 3) of the players on other maps shows."
+  - kind: Setting
+    name: "coop_hud.away.<n>.name"
+    value: Text
+    summary: "That player's own name, or empty."
+  - kind: Setting
+    name: "coop_hud.away.<n>.name_key"
+    value: Text
+    summary: "The text key that names that player when it has no name of its own."
+  - kind: Setting
+    name: "coop_hud.away.<n>.number"
+    value: Number
+    summary: "The number that fills {number} in that name's text key."
+  - kind: Setting
+    name: "coop_hud.away.<n>.zone_key"
+    value: Text
+    summary: "The text key of the name of the map that player stands on."
+  - kind: Setting
+    name: "coop_hud.away.revision"
+    value: Number
+    summary: "Goes up each time the list of players on other maps changes."

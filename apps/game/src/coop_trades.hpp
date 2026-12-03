@@ -35,7 +35,7 @@ inline constexpr std::string_view CoopTradeAddCommand = "coop_trade_add";
 inline constexpr std::string_view CoopTradeTakeCommand = "coop_trade_take";
 inline constexpr std::string_view CoopTradeConfirmCommand = "coop_trade_confirm";
 inline constexpr std::string_view CoopTradeCancelCommand = "coop_trade_cancel";
-// Each publish counts it up (ui_contract.cpp lists every setting).
+// Each publish counts it up (packages/content/packs/ui/contract.yaml lists every setting).
 inline constexpr std::string_view CoopTradeRevisionSetting = "coop_trade.revision";
 // How near another player must stand to be asked, in world units (five collision cells).
 inline constexpr float CoopTradeReach = 500.0F;

@@ -1,0 +1,150 @@
+screen: coop_trade
+entries:
+  - kind: Setting
+    name: "coop_trade.shown"
+    value: Boolean
+    summary: "Whether an item trade with another co-op player shows (an ask or the trade itself)."
+  - kind: Setting
+    name: "coop_trade.phase"
+    value: Text
+    summary: "Where the trade is: asking (this player waits for the answer), invited (the other player asks this one), open (both choose) or executing (both are ready: the items change hands)."
+  - kind: Setting
+    name: "coop_trade.other.name"
+    value: Text
+    summary: "The other player's own name; empty when named by a text key."
+  - kind: Setting
+    name: "coop_trade.other.name_key"
+    value: Text
+    summary: "The text key that names the other player without a name of their own."
+  - kind: Setting
+    name: "coop_trade.other.number"
+    value: Number
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "coop_trade.bag_count"
+    value: Number
+    summary: "How many kinds of items this player's bag holds."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.id"
+    value: Text
+    summary: "A bag item's id, sent with coop_trade_add."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.name_key"
+    value: Text
+    summary: "The text key of a bag item's name."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.count"
+    value: Number
+    summary: "How many of a bag item are left out of the offer."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.offered"
+    value: Number
+    summary: "How many of a bag item this player offers."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.tradeable"
+    value: Boolean
+    summary: "Whether a bag item can be given (what can be thrown away)."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.item_color"
+    value: Number
+    summary: "A bag item's use: 0 field, 1 battle, 2 both, 255 none."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.icon"
+    value: Text
+    summary: "A bag item's icon image."
+  - kind: Setting
+    name: "coop_trade.bag.<n>.icon_rect"
+    value: Text
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "coop_trade.own_count"
+    value: Number
+    summary: "How many kinds of items this player offers."
+  - kind: Setting
+    name: "coop_trade.own.<n>.id"
+    value: Text
+    summary: "An offered item's id, sent with coop_trade_take."
+  - kind: Setting
+    name: "coop_trade.own.<n>.name_key"
+    value: Text
+    summary: "The text key of an offered item's name."
+  - kind: Setting
+    name: "coop_trade.own.<n>.count"
+    value: Number
+    summary: "How many of an item this player offers."
+  - kind: Setting
+    name: "coop_trade.own.<n>.item_color"
+    value: Number
+    summary: "An offered item's use: 0 field, 1 battle, 2 both, 255 none."
+  - kind: Setting
+    name: "coop_trade.own.<n>.icon"
+    value: Text
+    summary: "An offered item's icon image."
+  - kind: Setting
+    name: "coop_trade.own.<n>.icon_rect"
+    value: Text
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "coop_trade.their_count"
+    value: Number
+    summary: "How many kinds of items the other player offers."
+  - kind: Setting
+    name: "coop_trade.their.<n>.id"
+    value: Text
+    summary: "An item the other player offers: its id."
+  - kind: Setting
+    name: "coop_trade.their.<n>.name_key"
+    value: Text
+    summary: "The text key of that item's name."
+  - kind: Setting
+    name: "coop_trade.their.<n>.count"
+    value: Number
+    summary: "How many of it the other player offers."
+  - kind: Setting
+    name: "coop_trade.their.<n>.item_color"
+    value: Number
+    summary: "That item's use: 0 field, 1 battle, 2 both, 255 none."
+  - kind: Setting
+    name: "coop_trade.their.<n>.icon"
+    value: Text
+    summary: "That item's icon image."
+  - kind: Setting
+    name: "coop_trade.their.<n>.icon_rect"
+    value: Text
+    summary: "The icon's part of that image."
+  - kind: Setting
+    name: "coop_trade.own_confirmed"
+    value: Boolean
+    summary: "Whether this player is ready to trade what is on the table."
+  - kind: Setting
+    name: "coop_trade.their_confirmed"
+    value: Boolean
+    summary: "Whether the other player is ready; any change of an offer takes both back."
+  - kind: Setting
+    name: "coop_trade.can_confirm"
+    value: Boolean
+    summary: "Whether this player can say ready now (something is on the table and its own last change reached the host)."
+  - kind: Setting
+    name: "coop_trade.revision"
+    value: Number
+    summary: "Goes up each time the values above change: the screen is drawn again."
+  - kind: Command
+    name: "coop_trade_answer"
+    value: Boolean
+    summary: "The answer to a trade ask: true accepts."
+  - kind: Command
+    name: "coop_trade_add"
+    value: Text
+    summary: "Puts one more of a bag item (its id) on the table."
+  - kind: Command
+    name: "coop_trade_take"
+    value: Text
+    summary: "Takes one of an offered item (its id) back."
+  - kind: Command
+    name: "coop_trade_confirm"
+    value: Boolean
+    summary: "Says ready (true) or takes it back (false)."
+  - kind: Command
+    name: "coop_trade_cancel"
+    value: None
+    summary: "Calls the trade (or this player's ask) off."

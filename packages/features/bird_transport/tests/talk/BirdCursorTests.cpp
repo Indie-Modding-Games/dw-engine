@@ -1,8 +1,8 @@
 #include <doctest/doctest.h>
 
-#include "bird_transport_screen.hpp"
+#include "talk/BirdCursor.hpp"
 
-using dwe::app::BirdCursor;
+namespace dwe::features::bird_transport {
 
 TEST_CASE("bird transport: the cursor stops at the first and the last place") {
   constexpr std::int32_t Rows = 3;
@@ -22,3 +22,5 @@ TEST_CASE("bird transport: the cursor stops at the first and the last place") {
   empty.down(0);
   CHECK(empty.row == 0);
 }
+
+} // namespace dwe::features::bird_transport

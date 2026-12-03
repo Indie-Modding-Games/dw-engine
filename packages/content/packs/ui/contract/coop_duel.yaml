@@ -1,0 +1,66 @@
+screen: coop_duel
+entries:
+  - kind: Setting
+    name: "coop_duel.shown"
+    value: Boolean
+    summary: "Whether a friendly duel's box or the duel's banner shows."
+  - kind: Setting
+    name: "coop_duel.phase"
+    value: Text
+    summary: "What shows: menu (the menu next to another player), asking (this player waits for the answer), invited (another player challenges this one) or watching (the host watches two guests duel)."
+  - kind: Setting
+    name: "coop_duel.other.name"
+    value: Text
+    summary: "The other player's own name; empty when named by a text key."
+  - kind: Setting
+    name: "coop_duel.other.name_key"
+    value: Text
+    summary: "The text key that names the other player without a name of their own."
+  - kind: Setting
+    name: "coop_duel.other.number"
+    value: Number
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "coop_duel.seconds"
+    value: Number
+    summary: "The seconds left to answer a challenge before it declines by itself."
+  - kind: Setting
+    name: "coop_duel.first.name"
+    value: Text
+    summary: "While watching: the first duelist's own name; empty when named by a text key."
+  - kind: Setting
+    name: "coop_duel.first.name_key"
+    value: Text
+    summary: "The text key that names the first duelist without a name of their own."
+  - kind: Setting
+    name: "coop_duel.first.number"
+    value: Number
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "coop_duel.second.name"
+    value: Text
+    summary: "While watching: the second duelist's own name; empty when named by a text key."
+  - kind: Setting
+    name: "coop_duel.second.name_key"
+    value: Text
+    summary: "The text key that names the second duelist without a name of their own."
+  - kind: Setting
+    name: "coop_duel.second.number"
+    value: Number
+    summary: "The number that fills {number} in that text key."
+  - kind: Setting
+    name: "coop_duel.revision"
+    value: Number
+    summary: "Goes up each time the values above change: the box is drawn again."
+  - kind: Command
+    name: "coop_duel_challenge"
+    value: None
+    summary: "Challenges the player of the menu to a duel."
+  - kind: Command
+    name: "coop_duel_answer"
+    value: Boolean
+    summary: "The answer to a challenge: true accepts."
+  - kind: Command
+    name: "coop_duel_cancel"
+    value: None
+    summary: "Closes the menu or calls this player's challenge off."

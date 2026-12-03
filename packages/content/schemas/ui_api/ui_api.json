@@ -1,5 +1,5 @@
 {
-  "version": "0.39.0",
+  "version": "0.40.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -442,6 +442,22 @@
       {"name": "money_box.money", "kind": "setting", "value": "number", "summary": "The player's money."},
       {"name": "money_box.bits_key", "kind": "setting", "value": "text", "summary": "The text key of the currency's name."},
       {"name": "money_box.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the values above change: the box is drawn again."}
+    ],
+    "bird_transport": [
+      {"name": "bird.phase", "kind": "setting", "value": "text", "summary": "Where the talk with the carrier is: greeting, list, confirm, choice or farewell."},
+      {"name": "bird.speaker", "kind": "setting", "value": "text", "summary": "The text key of the carrier's name; empty on the yes-or-no."},
+      {"name": "bird.player", "kind": "setting", "value": "text", "summary": "The player's name, on the yes-or-no."},
+      {"name": "bird.line_key", "kind": "setting", "value": "text", "summary": "The text key of what the carrier says, or of the yes-or-no's lines."},
+      {"name": "bird.bits_key", "kind": "setting", "value": "text", "summary": "The text key of the currency's name."},
+      {"name": "bird.money", "kind": "setting", "value": "number", "summary": "The player's money."},
+      {"name": "bird.choice", "kind": "setting", "value": "number", "summary": "The yes-or-no's answer: 0 yes, 1 no."},
+      {"name": "bird.cursor", "kind": "setting", "value": "number", "summary": "The destination row the cursor is on."},
+      {"name": "bird.total", "kind": "setting", "value": "number", "summary": "How many destinations the list has."},
+      {"name": "bird.row.<n>.name", "kind": "setting", "value": "text", "summary": "The text key of a destination's name."},
+      {"name": "bird.row.<n>.cost", "kind": "setting", "value": "number", "summary": "What the trip there costs."},
+      {"name": "bird.row.<n>.affordable", "kind": "setting", "value": "boolean", "summary": "Whether the player can pay for it and the story lets them go (white, not red)."},
+      {"name": "bird.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the values above change: the screen is drawn again."},
+      {"name": "bird_action", "kind": "command", "value": "text", "summary": "A move on the transport: up, down, confirm or cancel."}
     ],
     "lives_box": [
       {"name": "lives_box.outline", "kind": "setting", "value": "boolean", "summary": "Whether the lives box is opening or closing (the border only)."},

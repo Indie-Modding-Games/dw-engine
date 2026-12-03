@@ -33,6 +33,7 @@ namespace dwe::session {
 class InventoryAdapter;
 }
 
+#include "Composition.hpp"
 #include "app_flow.hpp"
 #include "autotest.hpp"
 #include "award_screen.hpp"
@@ -623,6 +624,8 @@ private:
   [[nodiscard]] bool screenStops() const;
   // The screens besides a battle that stop the field.
   [[nodiscard]] bool otherScreenStops() const;
+  // The screens that hold the player while the world's clock runs on.
+  [[nodiscard]] bool heldScreenOpen() const;
   // What keeps the game from being saved as it is now (a battle, a script, a scene), or empty when
   // the field is free.
   [[nodiscard]] std::string_view busyWith() const;
@@ -721,7 +724,8 @@ private:
   TournamentBracketScreen bracketScreen_;
   TournamentMatchScreen matchScreen_;
   TradeScreen tradeScreen_;
-  BirdTransportScreen birdScreen_;
+  // The composition root of the features moved so far (bird transport); A1 grows it.
+  std::unique_ptr<Composition> composition_;
   WorldMapScreen worldMapScreen_;
   std::optional<game::coop::PlayerId> coopGoTo_;
   // The rain's and the wind's sound under the weather (an engine improvement).

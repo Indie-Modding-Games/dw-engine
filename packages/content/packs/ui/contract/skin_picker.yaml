@@ -1,0 +1,15 @@
+# The boot's skin picker (apps/game: title_screen.cpp, ui_skin_setting.cpp).
+screen: skin_picker
+entries:
+  - kind: Option
+    name: "ui_skin"
+    value: Text
+    summary: "The skin shown; on confirming a row, the chosen one, which is saved in the settings."
+  - kind: Command
+    name: "ui_skin_preview"
+    value: Text
+    summary: "Sets the skin of the focused row without saving it."
+  - kind: Command
+    name: "skin_picker_done"
+    value: None
+    summary: "The skin is chosen: the title screen goes on to «Press Start» (the language box already appeared before)."

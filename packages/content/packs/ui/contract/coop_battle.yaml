@@ -1,0 +1,138 @@
+screen: coop_battle
+entries:
+  - kind: Setting
+    name: "coop_battle.shown"
+    value: Boolean
+    summary: "Whether the host's battle shows on this co-op guest's screen."
+  - kind: Setting
+    name: "coop_battle.role"
+    value: Text
+    summary: "This player's part in it: starter (their partner fights and takes their orders), ally (their partner fights beside the starter's and takes their orders) or helper (they help with items and cheers)."
+  - kind: Setting
+    name: "coop_battle.phase"
+    value: Text
+    summary: "Where the battle is: intro, fight, victory, end (the end box) or closing."
+  - kind: Setting
+    name: "coop_battle.command"
+    value: Number
+    summary: "The order this player's partner follows now (the fighting one's for a helper; a command's number)."
+  - kind: Setting
+    name: "coop_battle.bag"
+    value: Boolean
+    summary: "Whether an item can be thrown now."
+  - kind: Setting
+    name: "coop_battle.fighter_count"
+    value: Number
+    summary: "How many fighters there are: the partner first, then the enemies, then the allies."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.name_key"
+    value: Text
+    summary: "The text key of a fighter's species name."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.hp"
+    value: Number
+    summary: "A fighter's HP now."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.max_hp"
+    value: Number
+    summary: "A fighter's most HP."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.down"
+    value: Boolean
+    summary: "Whether a fighter is beaten."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.mp"
+    value: Number
+    summary: "A fighter's MP now."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.max_mp"
+    value: Number
+    summary: "A fighter's most MP."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.side"
+    value: Text
+    summary: "Whose side a fighter is on: partner (a player's partner) or enemy."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.mine"
+    value: Boolean
+    summary: "Whether a fighter is this player's own partner."
+  - kind: Setting
+    name: "coop_battle.fighter.<n>.revive_seconds"
+    value: Number
+    summary: "A fallen partner's revive countdown in seconds; -1 without one."
+  - kind: Setting
+    name: "coop_battle.target"
+    value: Number
+    summary: "The fighter this player's items fly to (a partner's number, picked with coop_battle_target); -1 for its own partner (the fighting one for a helper)."
+  - kind: Setting
+    name: "coop_battle.order_count"
+    value: Number
+    summary: "How many orders this player can give its partner now (none for the helper)."
+  - kind: Setting
+    name: "coop_battle.order.<n>.command"
+    value: Number
+    summary: "An order's command number, sent with coop_battle_order."
+  - kind: Setting
+    name: "coop_battle.order.<n>.label_key"
+    value: Text
+    summary: "The text key of an order's name."
+  - kind: Setting
+    name: "coop_battle.item_count"
+    value: Number
+    summary: "How many kinds of items of this player's bag can be thrown in a battle."
+  - kind: Setting
+    name: "coop_battle.item.<n>.id"
+    value: Text
+    summary: "An item's id, sent with coop_battle_item."
+  - kind: Setting
+    name: "coop_battle.item.<n>.name_key"
+    value: Text
+    summary: "The text key of an item's name."
+  - kind: Setting
+    name: "coop_battle.item.<n>.count"
+    value: Number
+    summary: "How many of an item this player has."
+  - kind: Setting
+    name: "coop_battle.waiting"
+    value: Boolean
+    summary: "Whether the end box is up and this player waits on the starter to close it."
+  - kind: Setting
+    name: "coop_battle.outcome"
+    value: Text
+    summary: "How the battle ended, for the end box: victory, fled or defeat; empty before it ends."
+  - kind: Setting
+    name: "coop_battle.starter.name"
+    value: Text
+    summary: "The name of the player who started the battle; empty when it has none."
+  - kind: Setting
+    name: "coop_battle.starter.name_key"
+    value: Text
+    summary: "Without a name, the text key that names the starter (Host, Guest {number})."
+  - kind: Setting
+    name: "coop_battle.starter.number"
+    value: Number
+    summary: "The number in the starter's name_key text."
+  - kind: Setting
+    name: "coop_battle.revision"
+    value: Number
+    summary: "Goes up each time the values above change: the screen is drawn again."
+  - kind: Command
+    name: "coop_battle_order"
+    value: Number
+    summary: "This player's order for its own partner (a command's number)."
+  - kind: Command
+    name: "coop_battle_cheer"
+    value: None
+    summary: "A cheer: charges the finisher as the battle's charge buttons do."
+  - kind: Command
+    name: "coop_battle_item"
+    value: Text
+    summary: "Throws one of an item (its id) from this player's bag at the partner coop_battle.target names, else at its own partner (the fighting one for a helper)."
+  - kind: Command
+    name: "coop_battle_target"
+    value: Number
+    summary: "Picks the partner this player's items fly to (a fighter's number); the same again picks none."
+  - kind: Command
+    name: "coop_battle_close"
+    value: None
+    summary: "The starter closes the end box."

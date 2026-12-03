@@ -1,0 +1,156 @@
+# The poop cleanup and the carer score (apps/game: field_care.cpp; apps/docs/reference/poop-care.md), read through the
+# carer namespace by care_hud, care_achievements and partner_menu.
+screen: carer
+entries:
+  - kind: Setting
+    name: "poop_care.revision"
+    value: Number
+    summary: "Goes up each time the score, the bag or the achievements change."
+  - kind: Setting
+    name: "poop_care.on"
+    value: Boolean
+    summary: "Whether the poop cleanup is on (the poop_cleanup option)."
+  - kind: Setting
+    name: "poop_care.kit"
+    value: Boolean
+    summary: "Whether the player has the bag and scoop."
+  - kind: Setting
+    name: "poop_care.prompt"
+    value: Text
+    summary: "What the action key does here: scoop next to a pile, throw next to a bin, or empty."
+  - kind: Setting
+    name: "poop_care.prompt_x"
+    value: Number
+    summary: "Where the pile or bin of the prompt is, as a fraction of the window's width, or -1."
+  - kind: Setting
+    name: "poop_care.prompt_y"
+    value: Number
+    summary: "Where the pile or bin of the prompt is, as a fraction of the window's height, or -1."
+  - kind: Setting
+    name: "poop_care.bag"
+    value: Number
+    summary: "How many piles the bag holds now."
+  - kind: Setting
+    name: "poop_care.capacity"
+    value: Number
+    summary: "How many piles the bag holds at most."
+  - kind: Setting
+    name: "poop_care.score"
+    value: Number
+    summary: "The carer score, never below 0."
+  - kind: Setting
+    name: "poop_care.level"
+    value: Text
+    summary: "The text key of the carer level."
+  - kind: Setting
+    name: "poop_care.level_index"
+    value: Number
+    summary: "The carer level, from 0 (novice) to 4 (master carer)."
+  - kind: Setting
+    name: "poop_care.level_from"
+    value: Number
+    summary: "The score the current level starts at."
+  - kind: Setting
+    name: "poop_care.level_next"
+    value: Number
+    summary: "The score the next level starts at, or -1 at the top level."
+  - kind: Setting
+    name: "poop_care.progress"
+    value: Number
+    summary: "How far the score is toward the next level, from 0 to 100."
+  - kind: Setting
+    name: "poop_care.title"
+    value: Boolean
+    summary: "Whether the player holds the master title."
+  - kind: Setting
+    name: "poop_care.popup"
+    value: Number
+    summary: "The last points won (positive) or lost (negative)."
+  - kind: Setting
+    name: "poop_care.popup_revision"
+    value: Number
+    summary: "Goes up each time points are won or lost."
+  - kind: Setting
+    name: "poop_care.achievement.count"
+    value: Number
+    summary: "How many achievements there are."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.id"
+    value: Text
+    summary: "The achievement's id."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.held"
+    value: Boolean
+    summary: "Whether the achievement is unlocked."
+  - kind: Setting
+    name: "poop_care.achievement.<n>.partner"
+    value: Boolean
+    summary: "Whether it is the partner's own, of its current life."
+  - kind: Setting
+    name: "poop_care.legacy.count"
+    value: Number
+    summary: "How many achievements earlier partners kept."
+  - kind: Setting
+    name: "poop_care.legacy.<n>.species"
+    value: Text
+    summary: "The text key of the earlier partner's species."
+  - kind: Setting
+    name: "poop_care.legacy.<n>.life"
+    value: Number
+    summary: "Which life it was, from 1."
+  - kind: Setting
+    name: "poop_care.legacy.<n>.id"
+    value: Text
+    summary: "The achievement's id."
+  - kind: Setting
+    name: "poop_care.toast.shown"
+    value: Boolean
+    summary: "Whether a notice is shown now."
+  - kind: Setting
+    name: "poop_care.toast.key"
+    value: Text
+    summary: "The notice's text key."
+  - kind: Setting
+    name: "poop_care.toast.name"
+    value: Text
+    summary: "The text key the notice's {name} stands for, or empty."
+  - kind: Setting
+    name: "poop_care.toast.thing"
+    value: Text
+    summary: "The text key the notice's {thing} stands for, or empty."
+  - kind: Setting
+    name: "poop_care.toast.number"
+    value: Number
+    summary: "The notice's {number}."
+  - kind: Setting
+    name: "poop_care.toast.revision"
+    value: Number
+    summary: "Goes up each time a new notice is shown."
+  - kind: Query
+    name: "carer.state"
+    value: Table
+    signature: "(): table?"
+    summary: "The score, the level and the bag, or nil while the poop cleanup is off: kit, prompt, prompt_x, prompt_y, bag, capacity, score, level, level_key, level_from, next, progress, title, popup and popup_revision."
+  - kind: Query
+    name: "carer.notice"
+    value: Table
+    signature: "(): table?"
+    summary: "The notice shown now, or nil: key, name_key, thing_key and number."
+  - kind: Query
+    name: "carer.achievements"
+    value: Table
+    signature: "(): table"
+    summary: "The achievements in order: id, name_key, description_key, held and partner."
+  - kind: Query
+    name: "carer.legacy"
+    value: Table
+    signature: "(): table"
+    summary: "The achievements earlier partners kept: species_key, life, id and name_key."
+  - kind: Event
+    name: "carer.changed"
+    source: "poop_care.revision"
+    summary: "The score, the bag or the achievements changed."
+  - kind: Event
+    name: "carer.notice"
+    source: "poop_care.toast.revision"
+    summary: "A new notice is shown."

@@ -482,8 +482,8 @@ with the route `trade` in frzl14 (captures `eng/`).
 The transport of routine 10 (`shop/script_menu.c: tickBirdraTransport`, `createBirdraTransportMenu`,
 `tickBirdraTransportMenu`, `renderBirdraTransportMenu`; `script_common.c: calculateBirdramonMenuStrings`,
 `createShopBitsBox`): greeting, money box and list of destinations, "Are you sure?", the player's yes or no and travel or
-farewell. The session (`session::BirdTransport`) carries the rules; the `bird_transport` screen (`apps/game:
-BirdTransportScreen`) shows them and, after the yes, tells the story which section to continue in. While it is open, the
+farewell. The session (`session::BirdTransport`) carries the rules; the `bird_transport` screen (the bird transport feature
+(`packages/features/bird_transport`)) shows them and, after the yes, tells the story which section to continue in. While it is open, the
 script's text box is hidden. Measured with the original (routine 10 forced through RAM at room02's counter;
 captures `orig/` of `_work/routes-e2/bird-transport/`) and checked in dwe with the room12 route (Enter to talk,
 arrows to move, Enter to confirm, Ctrl to cancel).
@@ -504,7 +504,7 @@ arrows to move, Enter to confirm, Ctrl to cancel).
 | Destination name | The map's `MAP_NAME_PTR`, without the sign's spaces | The key of the map's name (`mapNameKeyOf`), trimmed | Room12 route | Same |
 | Yes or no | `showMapheadSelection(7, 0xfd, 2)`: the player speaks; up and down wrap around; canceling is "no" except with trigger 0x31 (then 0xb plays) | Phase `choice` with those rules | `cancel answers no…` | Same |
 | The yes | State 5: 247 = map, 248 = entrance, the money drops by the price and the script jumps to MAPHEAD 0x4e3 | `travel()` and `screenClosed(jump)` | `the yes writes the place…`, `routine 10 waits…`; room12 route (arrives at koda00 with 300 bits) | Same |
-| Moving and jumping to the ends (Shift held, R1 on the gamepad) | `itemMenuCursorUp/Down`, with R1 to the first or last row; they do not wrap | `BirdCursor` and the `walk` action | `bird_cursor_tests.cpp` | Same |
+| Moving and jumping to the ends (Shift held, R1 on the gamepad) | `itemMenuCursorUp/Down`, with R1 to the first or last row; they do not wrap | `BirdCursor` and the `walk` action | `BirdCursorTests.cpp`, `BirdTransportServiceTests.cpp` | Same |
 | Sounds | Cursor, confirm and cancel; open and close the boxes | The UI's cues and the refusal through `SoundPort` | — | Gap: opening and closing the boxes do not play |
 | Marked row | The text of the cursor's row dims to gray | The gray cursor over the text, which stays white | Room12 route | Gap |
 

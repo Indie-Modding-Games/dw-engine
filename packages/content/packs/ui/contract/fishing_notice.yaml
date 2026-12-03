@@ -1,0 +1,18 @@
+screen: fishing_notice
+entries:
+  - kind: Setting
+    name: "fishing_notice.text"
+    value: Text
+    summary: "The text key of what was caught."
+  - kind: Setting
+    name: "fishing_notice.item"
+    value: Text
+    summary: "The text key of the name of what was caught."
+  - kind: Setting
+    name: "fishing_notice.size"
+    value: Number
+    summary: "The size of what was caught."
+  - kind: Command
+    name: "fishing_notice_ok"
+    value: None
+    summary: "The player confirms the notice."

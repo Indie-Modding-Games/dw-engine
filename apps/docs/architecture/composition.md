@@ -1,0 +1,127 @@
+# Composition
+
+How the game's features are built and joined (plan D1). Each feature is a package that builds itself from what it
+needs; one hand-written file, the composition root, creates them in order and wires them. There is no template module
+graph and no DI container: reading `apps/game/src/Composition.cpp` from top to bottom is reading the game's wiring.
+
+```mermaid
+graph TD
+  Composition[apps/game: Composition] -->|create Deps| Feature[packages/features/*: XFeature]
+  Composition --> Router[routing: CommandRouter]
+  Composition --> Modules[modules: EventBus, TickScheduler, ScreenStack, DynamicRegistry, LoadReport]
+  Feature -->|addRoutes| Router
+  Feature -->|implements| Port[XPort]
+  Port -.->|absent| Null[XPort::Null]
+  Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+```
+
+## Features
+
+A feature lives in `packages/features/<name>/` (layer `features`, CMake target `<name>_feature`), in the package layout
+of the [module rules](modules.md#folders): public headers at the `src/` root, the rest in plain subfolders, tests in
+`tests/`. The bird transport (`packages/features/bird_transport`) is the reference:
+
+| Piece | What it is |
+|---|---|
+| `BirdTransportDeps.hpp` | What the feature needs: references for the mandatory parts, `OptionalPort` for the rest |
+| `BirdTransportPort.hpp` | What other code asks of it, with its `Null` object |
+| `BirdTransportFeature.hpp` | `create(Deps)`, `addRoutes(router)`; implements the port |
+| `talk/` | The rules of the talk (the service), no UI |
+| `screen/` | The presenter (settings for the document) and the controller (its route table) |
+
+The convention:
+
+- `static std::unique_ptr<XFeature> create(XDeps deps)` builds the feature; it never reaches for a global.
+- The feature owns its parts and exposes only its port and, when it takes UI commands, `addRoutes`.
+- Code outside the feature holds the port (`XPort&` or `OptionalPort<XPort>`), never the feature's concrete class.
+
+## Deps
+
+`XDeps` is a struct with designated initializers. A **mandatory** dependency is a reference: the composition root cannot
+build the feature without it. An **optional** one is `modules::OptionalPort<Port, Null>`: the port another feature gives,
+or a null object that does nothing (`Port::Null` unless another is named). `OptionalPort::of(pointer)` picks one or the
+other, and `present()` tells which.
+
+```cpp
+struct BirdTransportDeps {
+  using Sound = modules::OptionalPort<SoundPort, SilentSound>;
+  session::BirdTransport& transport;
+  ui::Ui& ui;
+  const session::GameSession& session;
+  Sound sound{};
+};
+```
+
+When a mandatory dependency is missing, the composition root does not build the feature: it writes why in the
+`LoadReport` and hands the rest of the game the port's null object. The "composition" test
+(`apps/game/tests/CompositionTests.cpp`) builds the root with every optional piece absent and checks that the game still
+starts, every feature with its null object.
+
+## Routes
+
+A UI document sends commands by name (`ui.send(commands.BirdAction, "confirm")`). A controller declares which ones it
+takes in a `constexpr` table next to it:
+
+```cpp
+static constexpr auto routes() {
+  return std::tuple{
+      routing::on<CommandId::BirdAction>(&BirdTransportController::act,
+                                         routing::when<&BirdTransportController::talking>,
+                                         routing::as<routing::MenuActions>),
+      routing::hold<CommandId::OpenMenu>(routing::when<&BirdTransportController::talking>)};
+}
+```
+
+- `on<Id>(handler, when<>, as<>)`: the handler for a command, the predicate that lets it run now and the conversion of
+  the UI value to the handler's argument. A value that does not convert is `Invalid` and consumed.
+- `hold<Id>(when<>)`: swallows a command while the predicate holds (the bird holds `open_menu` while it talks). Holds run
+  before handlers.
+- `CommandRouter::add(controller)` refuses a second handler for the same command, so every command has at most one.
+  `dispatch` gives a `RouteOutcome` (`Unrouted`, `Refused`, `Invalid`, `Held`, `Handled`); `route` says whether the
+  command is done with.
+- A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
+
+While A1 moves the remaining screens, `PlaySession::handle` asks the router after the handlers that have no route yet.
+The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
+names still handled by the old chain (the list in that test shrinks as screens move).
+
+## Contract
+
+`packages/content/packs/ui/contract.yaml` lists, in order, one file per screen (`contract/<screen>.yaml`) with what the
+game offers the UI's documents: settings, options, commands, reports, arguments, queries and actions. At build time
+`packages/tooling/codegen/ui_contract.py` (Python's standard library only) generates:
+
+| Output | Where | What |
+|---|---|---|
+| `CommandId.hpp` | build tree, package `ui_contract` | `enum class CommandId`, `CommandNames`, `commandName`, `commandIdOf` |
+| `UiContractTable.cpp` | build tree, package `ui_contract` | `contract::gameUiContract()`: the engine's Lua API and the game's entries |
+| `commands.lua` | `packs/game/ui/api/commands.lua` (in git) | `commands.BirdAction = "bird_action"`, ... for the documents |
+
+A test checks that the committed `commands.lua` is the one the YAML generates (`ui_contract.py lua --check`); the API
+page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiContract()`. To add a command: add the
+entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
+
+## Tick and events
+
+`modules::TickScheduler` runs fixed phases in this order every tick: `Input`, `Network`, `Simulation`, `Events`,
+`Present` (the last one in `present()`). Features implementing `FeatureLifecycle` get `onTick(phase)` in the order the
+root added them, plus `onNewGame`, `onLoad` and `onShutdown`.
+
+`modules::EventBus` carries typed domain events: `publish<E>(event)` queues it, `subscribe<E>(handler)` registers
+`handler.onEvent(const E&)`. The bus delivers them in batches in the `Events` phase, one queue per type, reusing its
+buffers, so publishing does not allocate per event once the queue has grown. An event published while delivering goes into the
+same drain; a cap (`MaxEventsPerDrain`) stops a loop of events and drops the rest with an error in the log.
+
+`SessionLifecycle` (`apps/game`) is the `session::SessionSystem` that forwards the session's new game and load to the
+scheduler, so features see the session's lifecycle without the session knowing them.
+
+## Screens and the run-time registry
+
+`modules::ScreenStack` keeps the open `FeatureScreen`s; the top one gets the input. `modules::DynamicRegistry` is the
+one registry filled at run time, and only by Lua mods and UI addons (entries by kind and id, removed by owner): the
+game's own features are wired in `Composition.cpp`, never registered.
+
+## Status
+
+The bird transport is the first feature on this framework. `runGame` and `PlaySession` still own the other screens and
+do not run the tick scheduler yet; phase A1 moves them onto the composition root.
