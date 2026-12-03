@@ -123,7 +123,8 @@ files["packages/content/packs/*/ui/common/battle/*.lua"] = {
 files["packages/content/packs/*/ui/pause_menu/**/*.lua"] = {
   globals = {
     "pause_state", "pause_tabs", "pause_options", "pause_chart_layout", "pause_chart_page",
-    "pause_chart_detail", "pause_city", "pause_clock",
+    "pause_chart_detail", "pause_chart_requirements", "pause_player", "pause_city", "pause_clock",
+    "pause_actions",
   },
 }
 

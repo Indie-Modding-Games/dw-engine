@@ -10,7 +10,19 @@
 	<script src="../common/panel_enter.lua"></script>
 	<script src="../common/game_options.lua"></script>
 	<script src="../common/fit_text.lua"></script>
-	<script src="logic.lua"></script>
+	<script src="../common/lists.lua"></script>
+	<script src="state.lua"></script>
+	<script src="options.lua"></script>
+	<script src="tabs.lua"></script>
+	<script src="clock.lua"></script>
+	<script src="chart/layout.lua"></script>
+	<script src="chart/page.lua"></script>
+	<script src="chart/detail.lua"></script>
+	<script src="chart/requirements.lua"></script>
+	<script src="player.lua"></script>
+	<script src="city.lua"></script>
+	<script src="actions.lua"></script>
+	<script src="main.lua"></script>
 </head>
 <body>
 	<div id="scrim">
@@ -551,7 +563,7 @@
 			</div>
 
 			<!-- The options (apps/docs/modules/apps/game.md, «In-game options»): the tabs, the rows of the tab shown, what the
-			     focused row does, and the keys. The rows are one pool the tab shown fills in order (logic.lua: show_tab), each
+			     focused row does, and the keys. The rows are one pool the tab shown fills in order (tabs.lua: show), each
 			     given the id of its option while the tab is shown; the rest stay hidden. -->
 			<div id="page-options" class="page hidden">
 				<!-- The game's own actions lead the page (apps/docs/architecture/save-and-load.md, 3.8): up from the first row

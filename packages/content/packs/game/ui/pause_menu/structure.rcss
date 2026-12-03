@@ -5,10 +5,10 @@
 #quit { nav-down: #continue; }
 #minimap-mode { nav-up: #minimap-back; }
 #minimap-back { nav-down: #minimap-mode; }
-/* The options page (logic.lua: show_tab): its list wraps round as the others, through the nav-up of its first row and
+/* The options page (tabs.lua: show): its list wraps round as the others, through the nav-up of its first row and
    the nav-down of Back, which the tab shown sets. The tabs and the key glyphs beside them answer clicks but are not in the
    keyboard's order, so up and down only walk the rows. Only the parts a row's kind uses show: the arrows of a list or a number,
-   the bar of a number. The reset's question takes the input until it is answered (logic.lua: options_action): the list
+   the bar of a number. The reset's question takes the input until it is answered (tabs.lua: action): the list
    under it takes no pointer. */
 .option-tab, .tab-key { tab-index: none; }
 #page-options .option .arrow, #page-options .option .bar { display: none; }
@@ -24,7 +24,7 @@
 #page-options .option.locked .label, #page-options .option.locked .control { opacity: 0.6; }
 #page-options .option.locked:focus .label, #page-options .option.locked:focus .control { opacity: 0.85; }
 #page-options .option.locked .arrow { visibility: hidden; }
-/* Over the title the game's save and back-to-title actions are hidden (logic.lua: at_title). */
+/* Over the title the game's save and back-to-title actions are hidden (state.lua: at_title). */
 #options-quick button.hidden { display: none; }
 #panel.on-options #prompts { display: none; }
 #panel.reset-open #option-list, #panel.reset-open #menu-tabs, #panel.reset-open #option-actions { pointer-events: none; }
@@ -74,7 +74,7 @@
 /* The options' key hints keep to one line, squeezed into their room when long (common/fit_text.lua). */
 #options-hints-row { display: inline-block; white-space: nowrap; }
 
-/* A partner the chart has no cell for is named under the chart, where the prompts were (logic.lua: refresh_chart). */
+/* A partner the chart has no cell for is named under the chart, where the prompts were (chart/page.lua: refresh). */
 #chart-partner-note { position: absolute; top: 510dp; left: 270dp; right: 12dp; height: 36dp; font-size: 22dp; line-height: 36dp; white-space: nowrap; overflow: hidden; }
 #chart-partner-note.hidden, #player-chart.partner-outside #chart-prompts { display: none; }
 
