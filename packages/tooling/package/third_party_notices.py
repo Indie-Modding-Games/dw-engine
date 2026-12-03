@@ -8,7 +8,7 @@ Usage:
                                     [--extra <name>=<file>]... --out <THIRD_PARTY_NOTICES.txt>
     third_party_notices.py check <package folder>
 
-game: from the licence files a packager gathers (scripts/package_*.sh: vcpkg's
+game: from the licence files a packager gathers (packages/tooling/package_*.sh: vcpkg's
 share/<port>/copyright of each port, the font's, the C++ library's), one per component, named
 <component>.txt; files in subfolders (licenses/lavapipe/) are included too. Every component of the
 top folder under the Apache License must be in APACHE_NOTICES, which says where its NOTICE file is

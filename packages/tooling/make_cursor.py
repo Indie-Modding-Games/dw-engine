@@ -5,7 +5,7 @@ The shape is the arrow the designer gave as an SVG path
 (`M12 7 L12 82 L32 62 L47 88 L59 81 L44 56 L72 56 Z` over a 96x96 viewBox): filled yellow
 (#f1cb20) with a black border. This tool draws it from code (no SVG runtime in the engine's
 image loaders: those read PNG/KTX2 only), supersamples for smooth edges, and writes the PNG
-with only the standard library (zlib), so it runs anywhere `scripts/` Python runs.
+with only the standard library (zlib), so it runs anywhere `packages/tooling/` Python runs.
 
     python packages/tooling/make_cursor.py [out.png] [--height 32] [--border 3.0]
 

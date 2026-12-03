@@ -1,4 +1,4 @@
-# Written by scripts/translation.sh lock; do not edit by hand.
+# Written by packages/tooling/translation.sh lock; do not edit by hand.
 # sources: the hex SHA-1 of the en text each translation was written from.
 sources:
   "btl.battle_effect_messages.0000": "7d12e06478047e0b01c804ad0e934a3d93a597bc"

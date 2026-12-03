@@ -9,7 +9,7 @@ repository, and classifies each function:
   (`partner.c:906`) is not used: the index lacks some functions (static ones), so a line often lands in the wrong
   one. What only the disc reader and the tools name (apps/dwx, packages/formats/...) is missing: they name the
   original's functions to find its tables.
-- doc-only: only docs/ names it.
+- doc-only: only apps/docs/ names it.
 - missing: nothing names it.
 
 Then the config (apps/docs/reference/port-coverage.toml) puts each function in a system and applies the manual calls:

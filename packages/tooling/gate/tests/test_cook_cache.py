@@ -105,11 +105,11 @@ class FolderDigestTests(unittest.TestCase):
 
 class TriggerTests(unittest.TestCase):
     def test_a_change_inside_a_tool_input_needs_a_full_cook(self):
-        reason = cook_cache.full_cook_trigger(["docs/a.md", "apps/dwx/src/cook.cpp"], ["apps/dwx", "cmake"])
+        reason = cook_cache.full_cook_trigger(["apps/docs/a.md", "apps/dwx/src/cook.cpp"], ["apps/dwx", "cmake"])
         self.assertIn("apps/dwx/src/cook.cpp", reason)
 
     def test_other_changes_and_prefix_lookalikes_do_not(self):
-        self.assertIsNone(cook_cache.full_cook_trigger(["docs/a.md", "apps/dwxtra/a.cpp"], ["apps/dwx"]))
+        self.assertIsNone(cook_cache.full_cook_trigger(["apps/docs/a.md", "apps/dwxtra/a.cpp"], ["apps/dwx"]))
 
 
 class CacheTests(unittest.TestCase):

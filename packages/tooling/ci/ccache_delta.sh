@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A pull request's own compiler cache entries, kept apart from main's (docs/ci.md).
+# A pull request's own compiler cache entries, kept apart from main's (apps/docs/contributing.md).
 #
 #   ccache_delta.sh merge <cache> <delta>
 #       lists the entries of <cache> (main's, just restored) and copies the entries of <delta> (the
