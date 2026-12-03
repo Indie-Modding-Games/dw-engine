@@ -72,18 +72,18 @@ bool HostBattles::startDuel(PlaySession& play, const coop::DuelState& duel) {
 void HostBattles::concedeDuel(PlaySession& play, coop::PlayerId player) {
   HostBattleState& s = state_;
   if (s.duel) {
-    static_cast<void>(play.battleScreen().concedeDuel(player));
+    static_cast<void>(play.battleScreen().coop().concedeDuel(player));
   }
 }
 
 // Nothing of a duel is sent back: each player's partner stays as it was before it.
 void endDuel(HostBattleState& s, PlaySession& play, coop::PlayerId starter, coop::PlayerId rival) {
   BattleScreen& screen = play.battleScreen();
-  const std::optional<game::battle::BattleResult> result = screen.takeDuelResult();
-  static_cast<void>(screen.takeCoopOutcome());
-  static_cast<void>(screen.takeLeftMap());
-  static_cast<void>(screen.takeVisitorResult());
-  static_cast<void>(screen.takeAllyResults());
+  const std::optional<game::battle::BattleResult> result = screen.coop().takeDuelResult();
+  static_cast<void>(screen.coop().takeCoopOutcome());
+  static_cast<void>(screen.coop().takeLeftMap());
+  static_cast<void>(screen.coop().takeVisitorResult());
+  static_cast<void>(screen.coop().takeAllyResults());
   const coop::BattleOutcome outcome =
       result ? coopOutcomeOf(result->outcome) : coop::BattleOutcome::Fled;
   for (coop::BattleReferee::Addressed& end : s.referee.end(outcome, {}, 0, {})) {
@@ -108,7 +108,7 @@ bool duelAllows(const BattleScreen& screen, coop::PlayerId from, coop::BattleAct
     return false;
   }
   const game::battle::FinisherState& finisher = battle->state().finisher;
-  return finisher.charging && screen.fighterOf(from) == finisher.fighter;
+  return finisher.charging && screen.coopView().fighterOf(from) == finisher.fighter;
 }
 
 } // namespace dwe::app

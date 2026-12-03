@@ -79,15 +79,15 @@ void receive(HostBattleState& s, PlaySession& play) {
 void followOwnBattle(HostBattleState& s, PlaySession& play) {
   BattleScreen& screen = play.battleScreen();
   if (screen.active() && !s.referee.running()) {
-    static_cast<void>(screen.takeCoopOutcome());
-    static_cast<void>(screen.takeLeftMap());
+    static_cast<void>(screen.coop().takeCoopOutcome());
+    static_cast<void>(screen.coop().takeLeftMap());
     sendAll(s, beginOf(s, play, coop::HostPlayerId, 0));
   }
   if (s.referee.running() && screen.active()) {
     for (const coop::PlayerId guest : s.referee.guests()) {
       if (s.referee.roleOf(guest) == coop::BattleRole::Ally &&
           !std::ranges::contains(s.here, guest)) {
-        screen.withdrawAlly(guest);
+        screen.coop().withdrawAlly(guest);
       }
     }
   }
@@ -108,11 +108,11 @@ void followOwnBattle(HostBattleState& s, PlaySession& play) {
   if (s.referee.running() && !screen.active()) {
     endBattle(s, play);
   }
-  screen.setCoopShared(s.referee.running() &&
-                       std::ranges::any_of(s.referee.guests(), [&](coop::PlayerId guest) {
-                         return s.referee.roleOf(guest) != coop::BattleRole::Helper ||
-                                coopPlayerHere(play.scene().field(), s.here, guest);
-                       }));
+  screen.options().setCoopShared(s.referee.running() &&
+                                 std::ranges::any_of(s.referee.guests(), [&](coop::PlayerId guest) {
+                                   return s.referee.roleOf(guest) != coop::BattleRole::Helper ||
+                                          coopPlayerHere(play.scene().field(), s.here, guest);
+                                 }));
 }
 
 void HostBattles::reset() {
@@ -146,19 +146,19 @@ void endBattle(HostBattleState& s, PlaySession& play) {
     return;
   }
   const game::battle::Outcome outcome =
-      screen.takeCoopOutcome().value_or(game::battle::Outcome::Fled);
+      screen.coop().takeCoopOutcome().value_or(game::battle::Outcome::Fled);
   std::vector<std::int16_t> leftMap;
-  for (const std::int32_t npc : screen.takeLeftMap()) {
+  for (const std::int32_t npc : screen.coop().takeLeftMap()) {
     leftMap.push_back(static_cast<std::int16_t>(npc));
   }
   // Each guest whose partner fought gets its own share back: the starter's as the visitor, the
   // others' as allies.
   std::vector<std::pair<coop::PlayerId, coop::BattleSpoils>> spoils;
-  const auto visitor = screen.takeVisitorResult();
+  const auto visitor = screen.coop().takeVisitorResult();
   if (visitor) {
     spoils.emplace_back(starter, spoilsOf(*visitor));
   }
-  for (const game::battle::AllyResult& ally : screen.takeAllyResults()) {
+  for (const game::battle::AllyResult& ally : screen.coop().takeAllyResults()) {
     if (ally.owner != coop::HostPlayerId) {
       spoils.emplace_back(ally.owner, spoilsOf(ally.result));
     }
@@ -177,7 +177,7 @@ void HostBattles::guestLeft(coop::PlayerId guest, PlaySession* play) {
   HostBattleState& s = state_;
   s.referee.guestLeft(guest);
   if (play != nullptr) {
-    play->battleScreen().withdrawAlly(guest);
+    play->battleScreen().coop().withdrawAlly(guest);
   }
 }
 
@@ -265,8 +265,8 @@ void startAsked(HostBattleState& s, PlaySession& play, coop::PlayerId from,
     return;
   }
   core::logInfo("coop: player {}'s partner fights{}", from,
-                screen.fighterOf(coop::HostPlayerId) ? ", this player's beside it"
-                                                     : "; this player helps");
+                screen.coopView().fighterOf(coop::HostPlayerId) ? ", this player's beside it"
+                                                                : "; this player helps");
   sendAll(s, beginOf(s, play, from, ask.ask));
 }
 
@@ -282,10 +282,10 @@ void apply(HostBattleState& s, PlaySession& play, coop::PlayerId from,
   switch (action.kind) {
   case coop::BattleActionKind::Command:
     static_cast<void>(
-        screen.commandFromPlayer(from, static_cast<game::battle::Command>(action.value)));
+        screen.coop().commandFromPlayer(from, static_cast<game::battle::Command>(action.value)));
     break;
   case coop::BattleActionKind::ThrowItem:
-    static_cast<void>(screen.throwLentItem(
+    static_cast<void>(screen.coop().throwLentItem(
         from, action.item,
         action.value > 0
             ? std::optional<game::battle::FighterId>{static_cast<game::battle::FighterId>(
@@ -293,18 +293,18 @@ void apply(HostBattleState& s, PlaySession& play, coop::PlayerId from,
             : std::nullopt));
     break;
   case coop::BattleActionKind::Cheer:
-    screen.cheer(from);
+    screen.coop().cheer(from);
     break;
   case coop::BattleActionKind::Order:
-    static_cast<void>(screen.orderFromPlayer(from, action.value));
+    static_cast<void>(screen.coop().orderFromPlayer(from, action.value));
     break;
   case coop::BattleActionKind::Stance:
     static_cast<void>(
-        screen.stanceFromPlayer(from, static_cast<game::battle::Stance>(action.value)));
+        screen.coop().stanceFromPlayer(from, static_cast<game::battle::Stance>(action.value)));
     break;
   case coop::BattleActionKind::CloseEnd:
-    if (screen.coopPhase() == coop::BattlePhase::End) {
-      screen.closeEnd();
+    if (screen.coopView().coopPhase() == coop::BattlePhase::End) {
+      screen.coop().closeEnd();
     }
     break;
   }
@@ -346,16 +346,17 @@ coop::BattleFrame frameOf(HostBattleState& s, const PlaySession& play, coop::Pla
   const game::battle::Battle* battle = screen.battle();
   coop::BattleFrame frame =
       battle != nullptr
-          ? coopBattleFrameOf(*battle, screen.fighterOf(to).value_or(game::battle::PartnerId))
+          ? coopBattleFrameOf(*battle,
+                              screen.coopView().fighterOf(to).value_or(game::battle::PartnerId))
           : coop::BattleFrame{};
   frame.battle = s.referee.running()->battle;
   frame.frame = s.frames;
-  frame.phase = screen.coopPhase();
-  if (const auto& outcome = screen.coopOutcome();
+  frame.phase = screen.coopView().coopPhase();
+  if (const auto& outcome = screen.coopView().coopOutcome();
       outcome && frame.phase != coop::BattlePhase::Fight) {
     frame.outcome = coopOutcomeOf(*outcome);
   }
-  frame.throws = screen.coopThrows();
+  frame.throws = screen.coopView().coopThrows();
   s.cues.fill(frame);
   for (const FieldScene::HeldFigure& held : play.scene().heldFigures()) {
     if (frame.figures.size() >= coop::MaxBattleFigures) {

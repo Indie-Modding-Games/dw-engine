@@ -71,7 +71,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   battle->request.predefined = predefined;
   battle->request.visitor = std::move(visitor);
   scene_->setBattlePartner(owner);
-  battleScreen_.setVisitorOwner(owner);
+  battleScreen_.coop().setVisitorOwner(owner);
   auto started =
       battleScreen_.start(std::move(battle->request), std::move(battle->enemyNpcs), fixedFight);
   if (!started) {

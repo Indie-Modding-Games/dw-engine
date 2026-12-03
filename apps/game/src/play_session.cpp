@@ -777,7 +777,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                           context.userSettings->needBubbleStack.value_or(true));
   // Enemy life bars over every enemy still standing, off unless turned on.
   const bool enemyHpBars = context.userSettings->enemyHpBars.value_or(false);
-  battleScreen_.setEnemyHpBars(enemyHpBars);
+  battleScreen_.options().setEnemyHpBars(enemyHpBars);
   context_.ui->setSetting(EnemyHpBarsSetting, enemyHpBars);
   // Batch training: one session a course, the original's, unless more were chosen.
   gymScreen_.setSessions(context.userSettings->gymSessions.value_or(GymSessionsMin));
@@ -1504,7 +1504,7 @@ void PlaySession::applyPlayOptions() {
     game_.systems.scenes->setImprovement(session::StoryImprovement::WhamonInWater,
                                          settings.whamonInWater.value_or(true));
   }
-  battleScreen_.setQuickStart(settings.quickBattleStart.value_or(false));
+  battleScreen_.options().setQuickStart(settings.quickBattleStart.value_or(false));
   const game::battle::Stance startStance = startStanceOf(settings.battleStartStance);
   context_.ui->setSetting(BattleStartStanceSetting, std::string{screens::stanceName(startStance)});
   if (game_.systems.battle != nullptr) {
@@ -1643,7 +1643,7 @@ bool PlaySession::handle(const ui::UiCommand& command) {
   }
   if (command.name == EnemyHpBarsSetting) {
     if (const bool* shown = std::get_if<bool>(&command.value)) {
-      battleScreen_.setEnemyHpBars(*shown);
+      battleScreen_.options().setEnemyHpBars(*shown);
       context_.ui->setSetting(EnemyHpBarsSetting, *shown);
       context_.userSettings->enemyHpBars = *shown;
       if (context_.settingsFile) {
@@ -1996,14 +1996,14 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
       startBattle(battleScreen_, species, *scene_, *npcs);
     }
   }
-  if (std::exchange(commands.battleWin, false) && !battleScreen_.defeatEnemies()) {
+  if (std::exchange(commands.battleWin, false) && !battleScreen_.debug().defeatEnemies()) {
     core::logWarning("{}", core::formatMessage(messages::BattleWinFailed, messages::NoFight));
   }
   if (const auto side = std::exchange(commands.battleTimeUp, std::nullopt);
-      side && !battleScreen_.runOutClock(*side)) {
+      side && !battleScreen_.debug().runOutClock(*side)) {
     core::logWarning("{}", core::formatMessage(messages::BattleTimeUpFailed, messages::NoFight));
   }
-  if (std::exchange(commands.battleLose, false) && !battleScreen_.defeatPartner()) {
+  if (std::exchange(commands.battleLose, false) && !battleScreen_.debug().defeatPartner()) {
     core::logWarning("{}", core::formatMessage(messages::BattleLoseFailed, messages::NoFight));
   }
   if (game_.systems.scenes != nullptr) {

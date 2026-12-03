@@ -55,8 +55,8 @@ BattleOffers::scalingOf(coop::PlayerId starter,
 
 void BattleOffers::seat(BattleScreen& screen, coop::PlayerId starter,
                         std::vector<BattleScreen::CoopAlly> allies) const {
-  screen.setCoopScaling(scalingOf(starter, allies));
-  screen.setCoopAllies(std::move(allies));
+  screen.coop().setCoopScaling(scalingOf(starter, allies));
+  screen.coop().setCoopAllies(std::move(allies));
 }
 
 } // namespace dwe::app

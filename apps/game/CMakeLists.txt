@@ -11,6 +11,12 @@ dwe_add_app_core(game_core
         src/battle/screen/BattleScreenThrow.cpp
         src/battle/screen/BattleScreenCoop.cpp
         src/battle/screen/BattleScreenDuel.cpp
+        src/battle/screen/BattleCommands.cpp
+        src/battle/screen/BattleFightTick.cpp
+        src/battle/screen/BattleNumbers.cpp
+        src/battle/screen/BattleOpening.cpp
+        src/battle/screen/BattleStart.cpp
+        src/battle/screen/BattleVictory.cpp
         src/battle_trigger.cpp
         src/care_commands.cpp
         src/chart_requirements.cpp

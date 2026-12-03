@@ -2777,7 +2777,7 @@ int runGame(const Options& requested) {
         if (const auto fell = std::exchange(coopFell, std::nullopt)) {
           if (!coopLinked || !coop.isHost()) {
             core::logWarning("coop fell: only the host of a co-op game runs its battles");
-          } else if (!play->battleScreen().defeatAlly(*fell)) {
+          } else if (!play->battleScreen().debug().defeatAlly(*fell)) {
             core::logWarning("coop fell: player {} has no partner in a running battle", *fell);
           } else {
             core::logInfo("coop fell: player {}'s partner falls", *fell);
@@ -2790,8 +2790,8 @@ int runGame(const Options& requested) {
         const bool roamShared = coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free &&
                                 coopGuestWorld->sharesMap(play->scene().field().mapId());
         coopBattles.guest().setRoamShared(roamShared);
-        play->battleScreen().setNpcsMirrored(roamShared &&
-                                             !coopGuestWorld->leads(play->scene().field().mapId()));
+        play->battleScreen().options().setNpcsMirrored(
+            roamShared && !coopGuestWorld->leads(play->scene().field().mapId()));
         coopBattles.host().setSessionLevel(coopGuestWorld && coop.coopDifficulty()
                                                ? std::optional{coopLevelOf(*coop.coopDifficulty())}
                                                : std::nullopt);
