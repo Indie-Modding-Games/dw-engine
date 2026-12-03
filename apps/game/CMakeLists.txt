@@ -55,6 +55,10 @@ dwe_add_app_core(game_core
         src/online/rooms/SampleRooms.cpp
         src/coop/lobby/CoopGuestProfile.cpp
         src/coop/lobby/CoopGuestReturn.cpp
+        src/coop/lobby/CoopLobbyCommands.cpp
+        src/coop/lobby/CoopLobbyGuest.cpp
+        src/coop/lobby/CoopLobbyHost.cpp
+        src/coop/lobby/CoopLobbyRoom.cpp
         src/coop/lobby/CoopScreen.cpp
         src/coop/bridge/CoopGameplayBridge.cpp
         src/coop/snapshot/CoopSnapshot.cpp

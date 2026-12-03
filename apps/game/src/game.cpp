@@ -1214,8 +1214,8 @@ int runGame(const Options& requested) {
     auto sampleBackend =
         std::make_unique<SampleRoomBackend>(*sampleDirectory, SampleConnectSeconds);
     return OnlineRooms{OnlineRooms::Desc{
-        .directory = std::make_unique<SignalRoomDirectory>(coopSignalServer(files, options),
-                                                           net::openWebSocket, coop.compat()),
+        .directory = std::make_unique<SignalRoomDirectory>(
+            coopSignalServer(files, options), net::openWebSocket, coop.connection().compat()),
         .backend = std::make_unique<CoopRoomBackend>(coop),
         .sampleDirectory = std::move(sampleDirectory),
         .sampleBackend = std::move(sampleBackend),
@@ -1226,9 +1226,9 @@ int runGame(const Options& requested) {
   }();
   // This player as the online rooms show it, and how they connect (the online profile).
   const auto applyOnlineProfile = [&] {
-    coop.setPlayerName(online.profile().name());
-    coop.setPlayerIcon(online.profile().icon());
-    coop.setRelayOnly(online.profile().relayOnly());
+    coop.connection().setPlayerName(online.profile().name());
+    coop.connection().setPlayerIcon(online.profile().icon());
+    coop.options().setRelayOnly(online.profile().relayOnly());
     versus.setRelayOnly(online.profile().relayOnly());
   };
   applyOnlineProfile();
@@ -1245,14 +1245,14 @@ int runGame(const Options& requested) {
   };
   if (userSettings.coopSeat) {
     if (auto ticket = parseSeatTicket(*userSettings.coopSeat)) {
-      coop.restoreSeatTicket(std::move(*ticket));
+      coop.connection().restoreSeatTicket(std::move(*ticket));
     }
   }
-  coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
-  coop.setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
+  coop.options().setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
+  coop.options().setOpenToJoin(userSettings.coopOpenToJoin.value_or(true));
   (*ui)->setSetting(CoopOpenToJoinSetting, userSettings.coopOpenToJoin.value_or(true));
   const game::coop::CoopRoam savedRoam = coopRoamOf(userSettings.coopRoam.value_or(std::string{}));
-  coop.setCoopRoam(savedRoam);
+  coop.options().setCoopRoam(savedRoam);
   (*ui)->setSetting(CoopRoamSetting, std::string{coopRoamName(savedRoam)});
   if (options.onlineSample) {
     online.setSample(true, platform->nowSeconds());
@@ -1400,7 +1400,7 @@ int runGame(const Options& requested) {
             std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()), seconds);
       }
       if (written) {
-        coop.keepBrought(std::move(*written));
+        coop.guest().keepBrought(std::move(*written));
         if (ending) {
           coopHud.noticeNext(CoopWentHomeText, coopPeerLabel(false, guestHome.host()));
         }
@@ -2196,7 +2196,7 @@ int runGame(const Options& requested) {
         }
       }
       coop.tick(platform->nowSeconds());
-      if (const auto& ticket = coop.seatTicket()) {
+      if (const auto& ticket = coop.connection().seatTicket()) {
         if (std::string text = seatTicketText(*ticket); userSettings.coopSeat != text) {
           userSettings.coopSeat = std::move(text);
           if (settingsFile) {
@@ -2209,7 +2209,7 @@ int runGame(const Options& requested) {
         online.setSampleOffered(options.onlineSample ||
                                 userSettings.devTools.value_or(DevToolsDefault));
         screens::publish(**ui, online.settings(), "online.revision");
-        if (auto networkSave = coop.takeRemoteStartText()) {
+        if (auto networkSave = coop.guest().takeRemoteStartText()) {
           title.hide();
           PlayStart start{.load = std::nullopt,
                           .backup = false,
@@ -2221,9 +2221,9 @@ int runGame(const Options& requested) {
                           .networkSaveText = std::move(*networkSave)};
           startPlaying(start);
           if (flow.playing() != nullptr) {
-            const bool otherVariant = coop.startedInOtherVariant();
-            const game::modes::GameMode* ownMode = modeCatalog.find(coop.ownVariant());
-            const game::modes::GameMode* hostMode = modeCatalog.find(coop.hostVariant());
+            const bool otherVariant = coop.guest().startedInOtherVariant();
+            const game::modes::GameMode* ownMode = modeCatalog.find(coop.guest().ownVariant());
+            const game::modes::GameMode* hostMode = modeCatalog.find(coop.guest().hostVariant());
             flow.playing()->followOwnVariant(ownMode);
             const bool goesHome =
                 !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
@@ -2231,9 +2231,10 @@ int runGame(const Options& requested) {
             fieldNotice = FieldNotice{.key = !otherVariant ? CoopGuestNotSavedText
                                              : goesHome    ? CoopGuestOtherVariantText
                                                            : CoopGuestOtherVariantKeptText,
-                                      .peer = coopPeerLabel(false, coop.remoteName())};
-            if (const auto home = coop.broughtHome(); goesHome && home) {
-              if (auto begun = guestHome.begin(*home, coop.remoteName(), platform->nowSeconds());
+                                      .peer = coopPeerLabel(false, coop.connection().remoteName())};
+            if (const auto home = coop.guest().broughtHome(); goesHome && home) {
+              if (auto begun = guestHome.begin(*home, coop.connection().remoteName(),
+                                               platform->nowSeconds());
                   !begun) {
                 core::logWarning("coop: the partner and the bag will not go home: {}",
                                  begun.error().message);
@@ -2258,13 +2259,14 @@ int runGame(const Options& requested) {
       // (the title screen too) so it never polls a dead link; a new game or link gets a new one
       // below. On the host one guest leaving drops its bridge only: the others play on (#352).
       const std::vector<CoopConnection::Guest> coopGuestsIn =
-          coop.isHost() ? coop.guests() : std::vector<CoopConnection::Guest>{};
+          coop.isHost() ? coop.host().guests() : std::vector<CoopConnection::Guest>{};
       const auto coopPeerGone = [&](const CoopPeer& peer) {
         if (play == nullptr || !coop.connected()) {
           return true;
         }
         if (!coop.isHost()) {
-          return coop.link() == nullptr || coop.linkGeneration() != peer.link;
+          return coop.connection().link() == nullptr ||
+                 coop.connection().linkGeneration() != peer.link;
         }
         return std::ranges::none_of(coopGuestsIn, [&](const CoopConnection::Guest& guest) {
           return guest.generation == peer.link;
@@ -2298,7 +2300,7 @@ int runGame(const Options& requested) {
             }
           }
         }
-        coop.takeLinkBack(peer->link);
+        coop.connection().takeLinkBack(peer->link);
         core::logInfo("coop: player {} went, its gameplay bridge was dropped", peer->id);
         switch (coopLinkLoss(coop.isHost(), play != nullptr)) {
         case CoopLinkLoss::PeerLeft:
@@ -2341,7 +2343,7 @@ int runGame(const Options& requested) {
         if (play != nullptr) {
           play->leaveNpcsBe({});
         }
-        coop.takeLinkBack();
+        coop.connection().takeLinkBack();
         core::logInfo("coop: the link or the game ended, the gameplay bridges were dropped");
         // A co-op game that ended (back to the title) ends its room: the others hear it leave
         // instead of waiting on a game that is gone.
@@ -2368,21 +2370,21 @@ int runGame(const Options& requested) {
       if (play != nullptr && play->coopGame() && coop.connected() && coop.isHost()) {
         if (!coopHostWorld) {
           coopHostWorld.emplace(online.profile().name(), std::string{});
-          coopHostWorld->setRoam(coop.coopRoam().value_or(game::coop::CoopRoam::Free));
+          coopHostWorld->setRoam(coop.options().coopRoam().value_or(game::coop::CoopRoam::Free));
           coopHostWorld->restoreSeats(std::exchange(coopSeatsKept, {}));
           play->gameSession().setRoamsFree(coopHostWorld->roam() == game::coop::CoopRoam::Free);
         }
         coopHostWorld->setGroupMaps([play](std::string_view to) { return play->coopGroupMap(to); });
         // A guest that picked its save while the game is under way gets the host's world as it is
         // now (#356): its game starts there, and it gets its bridge below as the others did.
-        for (const game::coop::PlayerId id : coop.guestsWaitingForWorld()) {
+        for (const game::coop::PlayerId id : coop.host().guestsWaitingForWorld()) {
           ReportSave saved;
           const auto world = play->reportSave(saved);
           if (!world) {
             // Nothing to save at this moment (a scene, a load): the next frame tries again.
             continue;
           }
-          if (auto sent = coop.sendJoinInProgress(id, *world); !sent) {
+          if (auto sent = coop.host().sendJoinInProgress(id, *world); !sent) {
             core::logWarning("coop: player {} could not join the game under way: {}", id,
                              sent.error().message);
           }
@@ -2392,11 +2394,11 @@ int runGame(const Options& requested) {
         for (const CoopConnection::Guest& guest : coopGuestsIn) {
           if (std::ranges::any_of(
                   coopPeers, [&](const CoopPeer& peer) { return peer.link == guest.generation; }) ||
-              !coop.guestStarted(guest.id)) {
+              !coop.host().guestStarted(guest.id)) {
             continue;
           }
           const std::string name = guest.link->remoteName();
-          const std::string partner{coop.partnerSpeciesOf(guest.id)};
+          const std::string partner{coop.host().partnerSpeciesOf(guest.id)};
           coopLeftBodies.erase(guest.id);
           const auto joined = coopHostWorld->join(name, partner, joinedAt, guest.id);
           if (joined != guest.id) {
@@ -2423,11 +2425,11 @@ int runGame(const Options& requested) {
                         .attachFailed = nullptr};
           // From here the bridge alone reads the link; the lobby draining it too starved the
           // bridge of snapshots and guest commands (remote players drew as bare shadows).
-          coop.handLinkToPlay(guest.generation);
-          if (const std::string mode = coop.saveModeOf(guest.id);
+          coop.connection().handLinkToPlay(guest.generation);
+          if (const std::string mode = coop.host().saveModeOf(guest.id);
               !mode.empty() && mode != play->modeId()) {
             coopHud.notice(CoopPlayerOtherVariantText, peer.label);
-          } else if (coop.joinedLate(guest.id)) {
+          } else if (coop.host().joinedLate(guest.id)) {
             // Joined or back after the game began (#356): the host's players hear it.
             coopHud.notice(CoopJoinedText, peer.label);
           }
@@ -2441,22 +2443,23 @@ int runGame(const Options& requested) {
         }
         coopHostWorld->keepSeats(coopSeats);
       } else if (play != nullptr && play->coopGame() && coop.connected() && coopPeers.empty() &&
-                 coop.link() != nullptr) {
+                 coop.connection().link() != nullptr) {
         auto controller = std::make_unique<NetworkFieldController>();
         NetworkFieldController* raw = controller.get();
         CoopPeer peer{.id = game::coop::HostPlayerId,
-                      .link = coop.linkGeneration(),
-                      .name = coop.remoteName(),
-                      .partner = std::string{coop.remotePartnerSpecies()},
+                      .link = coop.connection().linkGeneration(),
+                      .name = coop.connection().remoteName(),
+                      .partner = std::string{coop.guest().remotePartnerSpecies()},
                       .controller = raw,
                       .ownController = std::move(controller),
-                      .bridge = std::make_unique<CoopGameplayBridge>(*coop.link(), *raw),
-                      .label = coopPeerLabel(false, coop.remoteName()),
+                      .bridge =
+                          std::make_unique<CoopGameplayBridge>(*coop.connection().link(), *raw),
+                      .label = coopPeerLabel(false, coop.connection().remoteName()),
                       .attachFailed = nullptr};
-        coopGuestWorld.emplace(coop.link()->localPlayer());
+        coopGuestWorld.emplace(coop.connection().link()->localPlayer());
         // Together the group goes where the host goes: the guest takes no exit of its own. In free
         // roam it goes where it likes, but a group map only while the host is there (#450).
-        const bool freeRoam = coop.coopRoam() == game::coop::CoopRoam::Free;
+        const bool freeRoam = coop.options().coopRoam() == game::coop::CoopRoam::Free;
         play->scene().field().holdExits(!freeRoam);
         if (freeRoam) {
           play->setCoopMapGate([&coopGuestWorld, play](std::string_view to) {
@@ -2464,8 +2467,9 @@ int runGame(const Options& requested) {
             return coopMapOpenToGuest(play->coopGroupMap(to), roster ? &*roster : nullptr, to);
           });
         }
-        core::logInfo("coop: joined the host's session as player {}", coop.link()->localPlayer());
-        coop.handLinkToPlay();
+        core::logInfo("coop: joined the host's session as player {}",
+                      coop.connection().link()->localPlayer());
+        coop.connection().handLinkToPlay();
         coopPeers.push_back(std::move(peer));
       }
       // Each guest and its partner in the host's field, in every game the bridges serve. The field
@@ -2751,7 +2755,7 @@ int runGame(const Options& requested) {
           const bool changing = play->scene().field().mapChangePending();
           leadPart = coopLeadBattles.update(
               {.self = coopGuestWorld->self(),
-               .roamsFree = coop.coopRoam() == game::coop::CoopRoam::Free,
+               .roamsFree = coop.options().coopRoam() == game::coop::CoopRoam::Free,
                .map = changing ? std::string_view{} : std::string_view{coopMap},
                .lead = coopGuestWorld->leadOf(coopMap),
                .hostHere = coopGuestWorld->hostOn(coopMap),
@@ -2787,14 +2791,16 @@ int runGame(const Options& requested) {
                                                                game::coop::CoopRoam::Free
                                               ? &coopHostWorld->engagements()
                                               : nullptr);
-        const bool roamShared = coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free &&
+        const bool roamShared = coopGuestWorld &&
+                                coop.options().coopRoam() == game::coop::CoopRoam::Free &&
                                 coopGuestWorld->sharesMap(play->scene().field().mapId());
         coopBattles.guest().setRoamShared(roamShared);
         play->battleScreen().options().setNpcsMirrored(
             roamShared && !coopGuestWorld->leads(play->scene().field().mapId()));
-        coopBattles.host().setSessionLevel(coopGuestWorld && coop.coopDifficulty()
-                                               ? std::optional{coopLevelOf(*coop.coopDifficulty())}
-                                               : std::nullopt);
+        coopBattles.host().setSessionLevel(
+            coopGuestWorld && coop.options().coopDifficulty()
+                ? std::optional{coopLevelOf(*coop.options().coopDifficulty())}
+                : std::nullopt);
         if (!coopLinked) {
           coopBattles.playAlone(*play, coopHere);
         } else if (coop.isHost() || leadPart == CoopLeadBattles::Part::Lead) {
@@ -2935,7 +2941,7 @@ int runGame(const Options& requested) {
               command.name, text != nullptr ? *text : std::string{},
               std::holds_alternative<bool>(command.value) && std::get<bool>(command.value),
               platform->nowSeconds())) {
-        if (coop.takeGuestProfileRequest() || coop.takeStartRequested()) {
+        if (coop.guest().takeGuestProfileRequest() || coop.host().takeStartRequested()) {
           (*ui)->hide(OnlineRoomDocument);
           static_cast<void>(title.handle(ui::UiCommand{.name = "continue", .value = {}}));
         }
@@ -2946,14 +2952,14 @@ int runGame(const Options& requested) {
           }
           title.show();
         }
-        if (const std::optional<bool> open = coop.takeOpenToJoinChange()) {
+        if (const std::optional<bool> open = coop.options().takeOpenToJoinChange()) {
           userSettings.coopOpenToJoin = *open;
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
           }
           (*ui)->setSetting(CoopOpenToJoinSetting, *open);
         }
-        if (const std::optional<game::coop::CoopRoam> roam = coop.takeRoamChange()) {
+        if (const std::optional<game::coop::CoopRoam> roam = coop.options().takeRoamChange()) {
           userSettings.coopRoam = std::string{coopRoamName(*roam)};
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
@@ -2972,7 +2978,7 @@ int runGame(const Options& requested) {
            command.name == CoopCloseCommand || command.name == CoopReadyCommand ||
            command.name == CoopStartCommand) &&
           coop.handle(command)) {
-        if (coop.takeGuestProfileRequest() || coop.takeStartRequested()) {
+        if (coop.guest().takeGuestProfileRequest() || coop.host().takeStartRequested()) {
           static_cast<void>(title.handle(ui::UiCommand{.name = "continue", .value = {}}));
         }
         continue;
@@ -3104,7 +3110,7 @@ int runGame(const Options& requested) {
       if (command.name == CoopOpenToJoinSetting) {
         if (const bool* open = std::get_if<bool>(&command.value)) {
           userSettings.coopOpenToJoin = *open;
-          coop.setOpenToJoin(*open);
+          coop.options().setOpenToJoin(*open);
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
           }
@@ -3116,7 +3122,7 @@ int runGame(const Options& requested) {
         if (const std::string* name = std::get_if<std::string>(&command.value);
             name != nullptr && (*name == CoopRoamTogether || *name == CoopRoamFree)) {
           userSettings.coopRoam = *name;
-          coop.setCoopRoam(coopRoamOf(*name));
+          coop.options().setCoopRoam(coopRoamOf(*name));
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
           }
@@ -3133,7 +3139,8 @@ int runGame(const Options& requested) {
             level != nullptr && (*level == CoopDifficultyOff || *level == CoopDifficultyStandard ||
                                  *level == CoopDifficultyHard)) {
           userSettings.coopDifficulty = *level;
-          coop.setCoopDifficulty(coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
+          coop.options().setCoopDifficulty(
+              coopDifficultyOf(coopLevelOf(userSettings.coopDifficulty)));
           if (settingsFile) {
             saveUserSettings(*settingsFile, userSettings);
           }
@@ -3237,7 +3244,7 @@ int runGame(const Options& requested) {
         if (const auto start = title.takeStart()) {
           // The host's own save, picked for the room's start: that game is the co-op one.
           bool hostsCoop = false;
-          if (coop.selectingGuestProfile() || coop.selectingHostStart()) {
+          if (coop.guest().selectingGuestProfile() || coop.host().selectingHostStart()) {
             if (!start->load) {
               coop.reportError("choose_saved_game");
               title.show();
@@ -3255,15 +3262,16 @@ int runGame(const Options& requested) {
               title.show();
               continue;
             }
-            if (coop.selectingGuestProfile()) {
-              if (auto provided = coop.provideGuestSave(*saveText, *start->load, start->backup);
+            if (coop.guest().selectingGuestProfile()) {
+              if (auto provided =
+                      coop.guest().provideGuestSave(*saveText, *start->load, start->backup);
                   !provided) {
                 coop.reportError(provided.error().message);
                 title.show();
               }
               continue;
             }
-            if (auto sent = coop.sendHostStart(*saveText); !sent) {
+            if (auto sent = coop.host().sendHostStart(*saveText); !sent) {
               coop.reportError(sent.error().message);
               title.show();
               continue;
@@ -3305,7 +3313,7 @@ int runGame(const Options& requested) {
       // The guest's game was the host's world: with the room gone it ends, and the main menu says
       // why (coop_hud.hpp). A link that only dropped (the host did not end the game) goes back to
       // the room at once: its seat waits for it (#356).
-      const std::string droppedFrom = coop.droppedFrom();
+      const std::string droppedFrom = coop.guest().droppedFrom();
       core::logInfo("coop: {}", droppedFrom.empty()
                                     ? "the host closed the room, back to the title screen"
                                     : "the link to the host dropped, back to the room");
@@ -3373,8 +3381,8 @@ int runGame(const Options& requested) {
         const PresentedCoopWorld* shown = mapPlayers  ? &*mapPlayers
                                           : presented ? &*presented
                                                       : nullptr;
-        presentCoopPlayers(play->scene(), shown, *coopGuestWorld, coop.remotePartnerSpecies(),
-                           coopBattles.guest().fighting());
+        presentCoopPlayers(play->scene(), shown, *coopGuestWorld,
+                           coop.guest().remotePartnerSpecies(), coopBattles.guest().fighting());
         // On a map the host is not on, the NPCs as the map's lead simulates them (none for the
         // lead itself: they are its own).
         std::optional<PresentedCoopWorld> leadNpcs;
@@ -3420,7 +3428,7 @@ int runGame(const Options& requested) {
       std::vector<WorldMapPlayer> coopOnMap;
       const bool coopFreeRoam =
           coopHostWorld ? coopHostWorld->roam() == game::coop::CoopRoam::Free
-                        : coopGuestWorld && coop.coopRoam() == game::coop::CoopRoam::Free;
+                        : coopGuestWorld && coop.options().coopRoam() == game::coop::CoopRoam::Free;
       std::optional<game::coop::Roster> coopRoster;
       // A guest goes into a group map only with the host there; the host goes anywhere.
       std::function<bool(std::string_view)> coopGroupMapOf;
