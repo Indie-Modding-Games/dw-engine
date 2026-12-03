@@ -4,6 +4,20 @@ dwe_add_module(signs
     LAYER systems
     SOURCES
         src/map_signs.cpp
+        src/painter/Blur.cpp
+        src/painter/Canvas.cpp
+        src/painter/Clear.cpp
+        src/painter/Diffuse.cpp
+        src/painter/Grain.cpp
+        src/painter/LineBreaks.cpp
+        src/painter/Paint.cpp
+        src/painter/Patches.cpp
+        src/painter/Quantizer.cpp
+        src/painter/SignGeometry.cpp
+        src/painter/SpriteMirror.cpp
+        src/painter/TextBlock.cpp
+        src/painter/TextLayout.cpp
+        src/painter/Upright.cpp
         src/sign_font.cpp
         src/sign_overlay.cpp
         src/sign_painter.cpp

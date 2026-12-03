@@ -60,7 +60,7 @@ The `clear` modes:
 ## Fitting
 
 One rule sizes every sign, in every language (`layOutSignText` and `layOutSigns` in
-`sign_painter.cpp`):
+`sign_painter.cpp`, the rule itself in `painter/TextLayout.cpp`):
 
 1. **Margins.** Along the text, each side keeps 15% (`SignMarginRatio`) of a line's height free (of
    the box's height divided by its lines; for vertical text, of the box's width). Across the text
