@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Plays the whole story chain: the routes tests/autotest/route-full-NN-*.yaml in order, each one
+# Plays the whole story chain: the routes packages/testing/autotest/route-full-NN-*.yaml in order, each one
 # starting from the save the one before it wrote in slot_01 (the first one starts at the title
 # screen with a new game). It stops at the first chunk that fails and prints one PASS/FAIL line per
 # chunk. A failed chunk is played once more before it counts as failed (the routes are timed and
-# flake on a loaded machine). docs/guides/vertical-slice.md, "La cadena completa".
+# flake on a loaded machine). apps/docs/guides/vertical-slice.md, "La cadena completa".
 #
-# usage: scripts/story-chain.sh --content <dir> --out <dir> [--from NN] [--to NN] [-- <more game
+# usage: packages/tooling/story-chain.sh --content <dir> --out <dir> [--from NN] [--to NN] [-- <more game
 # options>]
 #   --out   where each chunk keeps its log and captures (<out>/NN/) and the saves it starts from and
 #   leaves
@@ -15,7 +15,7 @@
 # (1).
 set -uo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 content=""
 out=""
 from=1
@@ -59,7 +59,7 @@ out="$(cd "$out" && pwd)"
 content="$(cd "$content" && pwd)"
 
 failed=0
-for route in "$root"/tests/autotest/route-full-[0-9][0-9]-*.yaml; do
+for route in "$root"/packages/testing/autotest/route-full-[0-9][0-9]-*.yaml; do
   name="$(basename "$route" .yaml)"
   number="${name#route-full-}"
   number="${number%%-*}"
@@ -82,7 +82,7 @@ for route in "$root"/tests/autotest/route-full-[0-9][0-9]-*.yaml; do
     mkdir -p "$run" "$saves"
     ((chunk > 1)) && cp -a "$previous/." "$saves/"
     start=$(date +%s)
-    (cd "$root" && timeout "${CHUNK_TIMEOUT:-1500}" env PRESET="${PRESET:-ci}" scripts/dev.sh run \
+    (cd "$root" && timeout "${CHUNK_TIMEOUT:-1500}" env PRESET="${PRESET:-ci}" packages/tooling/dev.sh run \
       --content "$content" --lang en --seed "${SEED:-1}" --saves "$saves" "${load[@]}" \
       --autotest "$route" --shots "$run" "${extra[@]}" >"$run/run.log" 2>&1 </dev/null)
     rc=$?

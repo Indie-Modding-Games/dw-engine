@@ -11,7 +11,7 @@ How the apps assemble packages: the content folder, the team's packages and the 
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter content
-scripts/dev.sh test --filter content       # its tests (ctest label content)
-scripts/dev.sh test --filter ...content    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter content
+packages/tooling/dev.sh test --filter content       # its tests (ctest label content)
+packages/tooling/dev.sh test --filter ...content    # and those of everything that depends on it
 ```

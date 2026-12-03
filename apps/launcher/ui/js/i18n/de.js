@@ -267,7 +267,7 @@ export default {
     pickFilter: "Add-ons (.zip, addon.json)",
     safety: "Add-ons laufen abgeschottet: Sie sehen weder deinen Beta-Schlüssel noch deine Disc, deine Spielstände oder andere Dateien, und sie können keine Programme starten.",
     listTitle: "Installiert",
-    empty: "Noch keine Add-ons. Die Anleitung zum Erstellen steht in docs/guides/launcher-addons.md.",
+    empty: "Noch keine Add-ons. Die Anleitung zum Erstellen steht in apps/docs/guides/launcher-addons.md.",
     by: "von {author} · {id}",
     stateOn: "An",
     stateOff: "Aus",

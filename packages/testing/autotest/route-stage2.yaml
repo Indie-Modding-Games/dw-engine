@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, the Drill Tunnel's half: from tunn06 on a seeded game (run with
-# --start tunn06 and the stage-2 lock, docs/guides/vertical-slice.md) the partner, evolved to a Champion, pushes the
+# --start tunn06 and the stage-2 lock, apps/docs/guides/vertical-slice.md) the partner, evolved to a Champion, pushes the
 # boulder for the miner (spawn_boulder, move_boulder, despawn_boulder; trigger 120), the story takes the player on
 # to tunn07 and tunn08, where the lava cave's shake (routine 34) and the fight start, the fight is won with the debug
 # command and the scene ends with trigger 209. The jungle's half is route-stage2-jungle.yaml.

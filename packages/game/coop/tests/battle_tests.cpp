@@ -806,7 +806,7 @@ TEST_CASE("a guest's offer says while its partner dies, and the host holds the b
   CHECK_FALSE(referee.partnerDying(both));
 }
 
-// docs/architecture/coop-combat.md §4.1: every guest there and free fights as an ally.
+// apps/docs/architecture/coop-combat.md §4.1: every guest there and free fights as an ally.
 TEST_CASE("every guest there joins as an ally and gets only its own spoils") {
   BattleReferee referee;
   for (PlayerId guest = GuestPlayerId; validPlayer(guest); ++guest) {

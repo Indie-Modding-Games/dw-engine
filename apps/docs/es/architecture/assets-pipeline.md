@@ -142,14 +142,14 @@ dwx validate [--schemas <carpeta>] [--with <carpeta>]... [--engine] <paquete | c
 Comprueba un paquete, o todos los de una carpeta (`content/base` o `content`; carpetas y archivos `.pak`), tal como los va a usar el motor y antes
 de que los use. Monta la pila con el VFS, igual que el juego, así que un mod se comprueba junto con la base que
 sobrescribe. Los esquemas se leen de `--schemas` o, si no se da, de la carpeta `schemas` junto a los paquetes
-(`content/schemas` en los dos ejemplos); un paquete que no la tiene al lado toma la de una carpeta más arriba, como los
-del propio juego (`content/packs/game` lee `content/schemas`). `--with` monta además los paquetes de otra carpeta (un paquete o una carpeta
+(`packages/content/schemas` en los dos ejemplos); un paquete que no la tiene al lado toma la de una carpeta más arriba, como los
+del propio juego (`packages/content/packs/game` lee `packages/content/schemas`). `--with` monta además los paquetes de otra carpeta (un paquete o una carpeta
 de paquetes), para comprobar un paquete que depende de otro que está en otro sitio; esos paquetes también se
 comprueban. Los paquetes de la carpeta se comprueban como mods, como los carga el juego desde una carpeta de mods:
 solo pueden declarar las capas `mods` o `user` y no tienen los derechos de la base (ids sin espacio de nombres e
 `index` de las tablas). Con `--engine` se comprueban como paquetes del propio juego, y los de `--with` lo son siempre.
 Así se comprueba el paquete `game` del repositorio sobre una extracción de `base`:
-`dwx validate --engine --schemas content/schemas --with <contenido>/base content/packs/game`, y un mod:
+`dwx validate --engine --schemas packages/content/schemas --with <contenido>/base packages/content/packs/game`, y un mod:
 `dwx validate --with <contenido>/base <mod>`. El código está en `apps/dwx/src/validate.cpp`.
 
 Qué comprueba:
@@ -171,7 +171,7 @@ Qué comprueba:
 6. **Contratos:** cada `digimon/<id>/model` necesita su `digimon/<id>/contract`, y el modelo que nombra un contrato
    tiene que tener una piel con un hueso por cada entrada de `joint_parents`, con esos padres y en ese orden, y una
    animación con cada nombre de `animations` (puede tener más). El extractor escribe el contrato con el esqueleto del
-   tipo en el ejecutable y las animaciones del MMD original ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/model_contract.schema.json)),
+   tipo en el ejecutable y las animaciones del MMD original ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/model_contract.schema.json)),
    así que un modelo HD que lo cumple se puede animar como el original. Las animaciones del MMD que el extractor no
    pudo convertir van en `unconverted_animations`, que no se comprueba.
 7. **Lectura:** cada asset se abre con los lectores del motor (`assets::checkContent`), lo mismo que
@@ -199,7 +199,7 @@ un minuto: abrir los assets (`checkContent`, que los reparte entre hilos, como m
 comprobar los documentos contra sus esquemas, en un hilo.
 
 Sin disco, en CI, los tests de los extractores que montan un disco sintético (imágenes, mapas, tablas, sonido,
-scripts y películas) escriben el paquete base de lo extraído y lo pasan por `validatePacks` con los esquemas de `content/schemas`
+scripts y películas) escriben el paquete base de lo extraído y lo pasan por `validatePacks` con los esquemas de `packages/content/schemas`
 (`apps/dwx/tests/written_pack.hpp`): así se comprueba siempre que el motor carga lo que escribe `dwx extract`.
 
 ## Dónde vive cada cosa
@@ -207,6 +207,6 @@ scripts y películas) escriben el paquete base de lo extraído y lo pasan por `v
 | Qué | Dónde |
 |---|---|
 | Base extraída (`content/base/`) y cocinada (`content/cooked/`) | Solo en la máquina de cada usuario; están en `.gitignore` |
-| Datos y Lua creados por el equipo | `content/packs/` en este repositorio |
+| Datos y Lua creados por el equipo | `packages/content/packs/` en este repositorio |
 | Arte fuente del equipo (`.blend`, `.kra`, glTF, audio) | Repositorio de assets con Git LFS |
-| Fixtures para tests y CI | Los `tests/` de cada módulo (discos sintéticos en el código, `tests/fixtures/`) y `tests/mods/`, hechos por el equipo |
+| Fixtures para tests y CI | Los `tests/` de cada módulo (discos sintéticos en el código, `tests/fixtures/`) y `packages/testing/mods/`, hechos por el equipo |

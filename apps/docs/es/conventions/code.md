@@ -70,11 +70,11 @@
 ## Tests
 
 - **Unitarios:** en `tests/` de cada módulo, con doctest. Llevan la etiqueta de ctest de su paquete:
-  `scripts/dev.sh test --filter <paquete>` pasa los de uno y `scripts/dev.sh test --affected` los de lo que cambia
+  `packages/tooling/dev.sh test --filter <paquete>` pasa los de uno y `packages/tooling/dev.sh test --affected` los de lo que cambia
   ([compilar y probar un paquete](../getting-started/setup.md#compilar-y-probar-un-paquete)).
 - El nombre de un test va en **un solo literal**: ctest registra cada caso lento por su nombre, leído al hacer
   `configure`. Una entrada cuyo filtro `--test-case` no encaja en ningún caso (un nombre partido en varios literales, un
-  test renombrado desde el último `configure`) falla con un mensaje de `tests/main.cpp`; un caso que se salta solo
+  test renombrado desde el último `configure`) falla con un mensaje de `packages/testing/main.cpp`; un caso que se salta solo
   (sin `DWE_DISC` o `DWE_CONTENT`) sí encaja y pasa. Un caso se salta **volviendo** (`return`), no con
   `doctest::skip()`: con ese decorador no encaja en ningún filtro y su entrada fallaría. Un `ctest` que no encuentra ningún test también falla
   (`noTestsAction` en `CMakePresets.json`).
@@ -82,8 +82,8 @@
   depende de él (leer un `std::optional` vacío, indexar más allá del final de un vector) choca con una comprobación de
   endurecimiento de libc++, que corta en seco: el caso muere con SIGILL y ctest muestra `ILLEGAL` en vez de la
   comprobación fallida. Donde un `REQUIRE` protege el código siguiente, ponle detrás `if (!valor) { return; }`.
-- **De integración:** las rutas de autotest de `tests/autotest/`, que juegan el juego con entrada simulada
-  ([prueba vertical](../guides/vertical-slice.md)), y los paquetes de ejemplo de `tests/mods/`.
+- **De integración:** las rutas de autotest de `packages/testing/autotest/`, que juegan el juego con entrada simulada
+  ([prueba vertical](../guides/vertical-slice.md)), y los paquetes de ejemplo de `packages/testing/mods/`.
 - **De simulación:** en `apps/sim` (`dwe-sim`), para el balance de los rulesets (por ejemplo, mil crianzas)
   ([simulaciones](../guides/simulations.md)).
 - **De render:** todavía no hay tests contra capturas de referencia; las rutas guardan capturas para revisarlas.

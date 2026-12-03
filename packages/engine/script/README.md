@@ -11,7 +11,7 @@ The Lua virtual machine and the only door from mods into the engine.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter script
-scripts/dev.sh test --filter script       # its tests (ctest label script)
-scripts/dev.sh test --filter ...script    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter script
+packages/tooling/dev.sh test --filter script       # its tests (ctest label script)
+packages/tooling/dev.sh test --filter ...script    # and those of everything that depends on it
 ```

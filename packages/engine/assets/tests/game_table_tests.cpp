@@ -180,7 +180,7 @@ TEST_CASE("a species without rows borrows those of its namesake, then of its lev
                                 [](const DigimonRow&) { return false; }) == nullptr);
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE("the user's disc, extracted: the Digimon, raise, move and evolution tables read") {
   const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
   if (!mountedContent) {

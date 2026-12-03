@@ -12,7 +12,7 @@
 #include <variant>
 #include <vector>
 
-// docs/architecture/coop-training.md, "Robust sessions" (#460).
+// apps/docs/architecture/coop-training.md, "Robust sessions" (#460).
 using namespace dwe::game::coop;
 
 namespace {

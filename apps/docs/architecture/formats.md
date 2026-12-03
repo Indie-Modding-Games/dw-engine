@@ -247,7 +247,7 @@ Output: one PNG of the background per palette, YAML with camera, lights, warps, 
 |---|---|---|
 | `dwx verify <file>` | Image or executable → report | SHA-1 and known version |
 | `dwx extract <image> [--out content/base] [--force]` | Disc → source | Version and tables from the executable; one extractor per file type (images, tables, maps, arena collision, audio, effects); coverage report with duplicates; the engine mounts the result ([details](../formats/extract.md)) |
-| `dwx validate <package>` | Source | Schemas from `content/schemas/`, broken references, each Digimon's contract (skeleton and animations) and that the engine opens each asset, as a mod; `--engine` for the game's own ([details](assets-pipeline.md#dwx-validate)) |
+| `dwx validate <package>` | Source | Schemas from `packages/content/schemas/`, broken references, each Digimon's contract (skeleton and animations) and that the engine opens each asset, as a mod; `--engine` for the game's own ([details](assets-pipeline.md#dwx-validate)) |
 | `dwx cook <package> -o <folder>` | Source → cooked | Package manifest and ids; each PNG decodes, each GLB has a valid header; the cooked package gives the same ids ([details](assets-pipeline.md#cooking)) |
 | `dwx pack <package> -o <file.pak>` | Source or cooked → `.pak` with its manifest | Package manifest and ids; the archive is read back whole and each entry matches its SHA-1 ([format](../formats/pak.md)) |
 

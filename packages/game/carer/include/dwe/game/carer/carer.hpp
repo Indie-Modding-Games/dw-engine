@@ -15,7 +15,7 @@
 #include <vector>
 
 // The poop cleanup and the carer score (an engine improvement, the option poop_cleanup, on by
-// default; docs/modules/game/carer.md): the player scoops the partner's piles into a bag, empties
+// default; apps/docs/modules/game/carer.md): the player scoops the partner's piles into a bag, empties
 // it into trash bins, and earns points, levels, prizes and achievements. Nothing here touches the
 // partner's care: the session applies the prizes and keeps the original's poop rules as they are.
 namespace dwe::game::carer {

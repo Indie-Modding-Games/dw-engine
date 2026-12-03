@@ -23,7 +23,7 @@ namespace dwe::app {
 class CoopBattles;
 class PlaySession;
 
-// The duel document (content/packs/game/ui/coop_duel): the small menu opened by the action key
+// The duel document (packages/content/packs/game/ui/coop_duel): the small menu opened by the action key
 // next to another player («Retar a duelo»), a challenge waiting for its answer, the challenge to
 // answer with its countdown, and the host's banner while two guests duel.
 inline constexpr std::string_view CoopDuelDocument = "coop_duel";
@@ -34,7 +34,7 @@ inline constexpr std::string_view CoopDuelAnswerCommand = "coop_duel_answer";
 inline constexpr std::string_view CoopDuelCancelCommand = "coop_duel_cancel";
 inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision";
 
-// The friendly duels of a played co-op game (#458; docs/architecture/coop-combat.md, "Friendly
+// The friendly duels of a played co-op game (#458; apps/docs/architecture/coop-combat.md, "Friendly
 // duels"). On the host it runs the broker (game::coop::DuelBroker) for the whole session, starts
 // each accepted duel's battle through CoopBattles and tells the broker how it ended; on a guest
 // only the guest's side. A player's own game judges whether that player can duel now: the

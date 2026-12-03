@@ -1,4 +1,4 @@
--- The UI API's dialog (docs/modding/ui-api.md, namespace dialog): the save dialog, at the title
+-- The UI API's dialog (apps/docs/modding/ui-api.md, namespace dialog): the save dialog, at the title
 -- screen and in the game (apps/game: save_flow.cpp, title_screen.cpp, sleep_screen.cpp,
 -- play_session.cpp), a question (yes or no) or a notice (accept) about the save slots, and its
 -- answer.

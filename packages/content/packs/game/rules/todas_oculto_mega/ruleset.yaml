@@ -1,6 +1,6 @@
 # All species as a partner with the hidden content and the Ultra -> Mega step: the rules of oculto_mega and the
 # all_species section of todas (sections_from), whose species with a hidden-content or Mega-step patch keep that one.
-# Design: docs/modules/game/extra-evolutions.md. Format: docs/architecture/rulesets.md.
+# Design: apps/docs/modules/game/extra-evolutions.md. Format: apps/docs/architecture/rulesets.md.
 id: todas_oculto_mega
 name:
   en: "Original + hidden content + Mega step + every species"

@@ -1,4 +1,4 @@
--- The story's textboxes, drawn from the UI API's story namespace (docs/modding/ui-api.md):
+-- The story's textboxes, drawn from the UI API's story namespace (apps/docs/modding/ui-api.md):
 -- story.textbox() is the box as the game publishes it (apps/game: story_textbox.cpp), the page
 -- already in the player's language and split in rows of coloured runs, and story.changed comes once
 -- per change; only then this script redraws. The keys reach the dialogue from the game, not from

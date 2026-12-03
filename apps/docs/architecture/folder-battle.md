@@ -107,7 +107,7 @@ packages/game/battle/src/
   says whether one can run.
 - Folder keeps its own state in `BattleState::folder` (an optional that only a Folder battle has): each fighter's order
   queue, execution phase, stance, defense bar and break. Its numbers are the ruleset's `battle.folder` group
-  (`content/packs/game/rules/original/battle.yaml`), so they can be balanced without code.
+  (`packages/content/packs/game/rules/original/battle.yaml`), so they can be balanced without code.
 - Folder reuses `mechanics/`, never the original partner AI, obedience or damage formula.
 - The tests mirror the tree (`tests/core`, `tests/rules`, `tests/mechanics/...`, `tests/classic`, `tests/folder`).
 

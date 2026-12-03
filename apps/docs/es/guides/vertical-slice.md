@@ -3,20 +3,20 @@
 La prueba vertical es el campo jugable: File City y
 la casa del anciano (`twna01` y `room08`), con el jugador, el compañero que lo sigue, el menú de pausa y el minimapa.
 Todo sale de los paquetes por asset id: el paquete `base` que extrae `dwx extract` del disco del usuario y el
-paquete `game` del repositorio (`content/packs/game`: reglas del campo, warps, modelos de los personajes y UI).
+paquete `game` del repositorio (`packages/content/packs/game`: reglas del campo, warps, modelos de los personajes y UI).
 
 ## Lo que hace falta
 
-- Un build: `scripts/dev.sh build` (preset `linux-clang-debug` por defecto, con la capa de validación de Vulkan) o
-  `PRESET=linux-clang-release scripts/dev.sh build` para medir rendimiento.
+- Un build: `packages/tooling/dev.sh build` (preset `linux-clang-debug` por defecto, con la capa de validación de Vulkan) o
+  `PRESET=linux-clang-release packages/tooling/dev.sh build` para medir rendimiento.
 - El contenido extraído: una carpeta con el paquete `base` (`dwx extract`, ver
   [extract.md](../formats/extract.md)). El juego monta los paquetes de `--content` y los de su carpeta `packs/`; si
-  ninguno es el paquete `game`, añade los del repositorio (`content/packs`), así que basta con la carpeta extraída.
+  ninguno es el paquete `game`, añade los del repositorio (`packages/content/packs`), así que basta con la carpeta extraída.
 
 ## Jugar
 
 ```sh
-scripts/dev.sh run --content <carpeta con el paquete base>
+packages/tooling/dev.sh run --content <carpeta con el paquete base>
 ```
 
 El juego empieza donde dice `field/warps` del paquete `game` (`start`: `twna01`, salida 1). Opciones:
@@ -114,7 +114,7 @@ Un autotest recorre una ruta escrita en YAML con los mismos eventos que un jugad
 como eventos de la plataforma y el mando es un mando virtual de SDL, así que pasan por el mapa de acciones, la UI y
 el campo de verdad. Mientras corre, el juego descarta el ratón y el teclado reales del escritorio (el puntero de quien
 use el ordenador, o el que descansa sobre la ventana, movería el puntero bajo un clic o una pulsación sostenida), así
-que se puede seguir usando el escritorio; un mando real sí llega. Las rutas de la prueba están en `tests/autotest/`:
+que se puede seguir usando el escritorio; un mando real sí llega. Las rutas de la prueba están en `packages/testing/autotest/`:
 
 - `route-keyboard.yaml`, `route-gamepad.yaml` y `route-mouse.yaml`: File City → casa del anciano → File City con
   cada dispositivo; abren el menú con ese dispositivo, apagan el minimapa («No») y lo vuelven a encender («Sí»), se paran detrás de
@@ -148,7 +148,7 @@ que se puede seguir usando el escritorio; un mando real sí llega. Las rutas de 
 
 ```sh
 for lang in en es; do
-    scripts/dev.sh run --content <carpeta> --lang $lang --autotest tests/autotest/route-language.yaml \
+    packages/tooling/dev.sh run --content <carpeta> --lang $lang --autotest packages/testing/autotest/route-language.yaml \
         --shots <capturas>/$lang
 done
 ```
@@ -177,10 +177,10 @@ done
 
 ```sh
 saves=<capturas>/saves
-scripts/dev.sh run --content <carpeta> --lang en --saves $saves --autotest tests/autotest/route-save-load.yaml \
+packages/tooling/dev.sh run --content <carpeta> --lang en --saves $saves --autotest packages/testing/autotest/route-save-load.yaml \
     --shots <capturas>/save-load
-scripts/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
-    --autotest tests/autotest/route-save-load-check.yaml --shots <capturas>/save-load-check
+packages/tooling/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
+    --autotest packages/testing/autotest/route-save-load-check.yaml --shots <capturas>/save-load-check
 ```
 
   Guardar desde el menú del juego lo comprueba `route-save-actions.yaml`, y dormir y guardar, `route-sleep-save.yaml`.
@@ -194,10 +194,10 @@ scripts/dev.sh run --content <carpeta> --lang en --saves $saves --load slot_01 \
   se ve en el menú principal y en el campo. Es la única ruta que necesita `--dev-assets` y un `dev-assets.yaml` en la
   carpeta actual; se corre en los dos idiomas.
 - `route-skins.yaml`: empieza con el aspecto original (el de por defecto), desde las opciones del menú principal cambia en
-  vivo al de prueba (el paquete sintético `tests/mods/ui_skin/test_contrast`), recorre con él el campo, el menú de pausa, el
+  vivo al de prueba (el paquete sintético `packages/testing/mods/ui_skin/test_contrast`), recorre con él el campo, el menú de pausa, el
   del compañero y un combate, y pasa al DevVago y al moderno desde las opciones del menú de pausa, con capturas de cada
   pantalla.
-  Necesita `--mods tests/mods/ui_skin` y se corre en los dos idiomas, como `route-language.yaml`.
+  Necesita `--mods packages/testing/mods/ui_skin` y se corre en los dos idiomas, como `route-language.yaml`.
 - `route-skin-original.yaml`: el aspecto original en cada pantalla que dibuja, con una captura de cada una: el título y
   su menú, la lista de ranuras y la pregunta de jugar sin guardar (necesita `--saves` con una carpeta vacía propia, que
   el gate le da), el reloj y las barras del campo, el menú de pausa, la página del jugador y las opciones de sus
@@ -316,26 +316,26 @@ aspecto original en todas) necesitan contenido extraído con `dwx` de la versió
 trae las imágenes del aspecto original; con uno anterior el juego empieza con el moderno y esas dos rutas fallan en
 su primer paso.
 
-- `route-mod-map.yaml`: con el mod de ejemplo montado ([`tests/mods/example_mod`](../modules/tests/mods.md)),
+- `route-mod-map.yaml`: con el mod de ejemplo montado ([`packages/testing/mods/example_mod`](../modules/tests/mods.md)),
   empieza en el mapa que añade el mod por su id (`example_mod:meadow`), sin código propio, y sale por su salida a
   File City. Se corre en los dos idiomas:
 
 ```sh
 for lang in en es; do
-    scripts/dev.sh run --content <carpeta> --mods tests/mods/example_mod --lang $lang \
-        --autotest tests/autotest/route-mod-map.yaml --shots <capturas>/$lang
+    packages/tooling/dev.sh run --content <carpeta> --mods packages/testing/mods/example_mod --lang $lang \
+        --autotest packages/testing/autotest/route-mod-map.yaml --shots <capturas>/$lang
 done
 ```
 - `route-game-modes.yaml`: la partida nueva pregunta el modo, con un tercero montado
-  ([`tests/mods/game_mode`](../modules/tests/mods.md)); «Modo Folder» sigue a la pantalla de reglas y «Práctica»
+  ([`packages/testing/mods/game_mode`](../modules/tests/mods.md)); «Modo Folder» sigue a la pantalla de reglas y «Práctica»
   empieza sin ella. `route-classic-enhanced.yaml` empieza una partida del Clásico Mejorado, comprueba sus opciones fijas
   en la página de opciones y su variante en la lista de ranuras ([variantes de juego](../architecture/game-variants.md)).
   Necesita una carpeta de partidas vacía. Se corre en los dos idiomas:
 
 ```sh
 for lang in en es; do
-    scripts/dev.sh run --content <carpeta> --mods tests/mods/game_mode --saves <carpeta vacía> --lang $lang \
-        --autotest tests/autotest/route-game-modes.yaml --shots <capturas>/$lang
+    packages/tooling/dev.sh run --content <carpeta> --mods packages/testing/mods/game_mode --saves <carpeta vacía> --lang $lang \
+        --autotest packages/testing/autotest/route-game-modes.yaml --shots <capturas>/$lang
 done
 ```
 - `route-randomizer.yaml`: una partida del Modo Folder por la configuración del
@@ -345,10 +345,10 @@ done
 
 ```sh
 for lang in en es; do
-    scripts/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
-        --autotest tests/autotest/route-randomizer.yaml --shots <capturas>/$lang
-    scripts/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
-        --autotest tests/autotest/route-randomizer-slot.yaml --shots <capturas>/$lang
+    packages/tooling/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
+        --autotest packages/testing/autotest/route-randomizer.yaml --shots <capturas>/$lang
+    packages/tooling/dev.sh run --content <carpeta> --saves <carpeta vacía>/$lang --lang $lang \
+        --autotest packages/testing/autotest/route-randomizer-slot.yaml --shots <capturas>/$lang
 done
 ```
 - `route-stage2.yaml` y `route-stage2-jungle.yaml`: la Etapa 2 de la historia, con el candado tal como sale (la
@@ -360,10 +360,10 @@ done
   no pelear con los salvajes del camino) y entra en el bosque de Amida (alerta, 137) y sube por su camino central:
 
 ```sh
-scripts/dev.sh run --content <carpeta> --start tunn06 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop04 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-jungle.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start tunn06 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop04 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-jungle.yaml --shots <capturas>/stage2
 ```
 
 - Los reclutamientos de la Etapa 2, una ruta cada uno, con el mismo candado y la partida sembrada; cada una comprueba
@@ -401,24 +401,24 @@ scripts/dev.sh run --content <carpeta> --start trop04 --lang en --seed 1 \
   el mapa de la jungla.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --start trop00 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-coelamon.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start tunn09 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-drimogemon.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop01 --lang en --seed 4 \
-    --autotest tests/autotest/route-stage2-piximon.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start tunn04 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-dirt.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop06 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-centarumon.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop06 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-amida-trap.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start twna03 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-vegiemon-rumor.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop03 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-vegiemon.yaml --shots <capturas>/stage2
-scripts/dev.sh run --content <carpeta> --start trop03 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage2-lock.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop00 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-coelamon.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start tunn09 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-drimogemon.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop01 --lang en --seed 4 \
+    --autotest packages/testing/autotest/route-stage2-piximon.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start tunn04 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-dirt.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop06 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-centarumon.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop06 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-amida-trap.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start twna03 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-vegiemon-rumor.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop03 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-vegiemon.yaml --shots <capturas>/stage2
+packages/tooling/dev.sh run --content <carpeta> --start trop03 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage2-lock.yaml --shots <capturas>/stage2
 ```
 
 - Las rutas de la Etapa 4 (el Gran Cañón y la fortaleza), con `--story-stage stage_4` (la etapa activa del ruleset
@@ -456,24 +456,24 @@ scripts/dev.sh run --content <carpeta> --start trop03 --lang en --seed 1 \
   y el jugador sigue en gcan01; luego vuelve a la jungla por trop03.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --start twna03 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-yuramon.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start trop03 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-canyon.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan03 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-birdramon.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan03 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-fortress.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan02 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-shellmon.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan01 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-lock.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan11 --story-stage stage_4 --lang en --seed 1 --saves <capturas>/saves \
-    --autotest tests/autotest/route-stage4-monochromon.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --start gcan11 --story-stage stage_4 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage4-monochromon-improved.yaml --shots <capturas>/stage4
-scripts/dev.sh run --content <carpeta> --load slot_01 --start room06 --story-stage stage_4 --lang en \
-    --saves <capturas>/saves --autotest tests/autotest/route-stage4-monochromon-city.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start twna03 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-yuramon.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start trop03 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-canyon.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan03 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-birdramon.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan03 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-fortress.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan02 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-shellmon.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan01 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-lock.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan11 --story-stage stage_4 --lang en --seed 1 --saves <capturas>/saves \
+    --autotest packages/testing/autotest/route-stage4-monochromon.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --start gcan11 --story-stage stage_4 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage4-monochromon-improved.yaml --shots <capturas>/stage4
+packages/tooling/dev.sh run --content <carpeta> --load slot_01 --start room06 --story-stage stage_4 --lang en \
+    --saves <capturas>/saves --autotest packages/testing/autotest/route-stage4-monochromon-city.yaml --shots <capturas>/stage4
 ```
 
 - Las rutas de la Etapa 3 (Mt. Panorama, Gear Savanna, la cueva de `species_aj`, Trash Mountain y el vestíbulo de la
@@ -501,20 +501,20 @@ scripts/dev.sh run --content <carpeta> --load slot_01 --start room06 --story-sta
   premio en la bolsa.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start mayo02_2 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-panorama.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start gias00 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-savanna.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start leom02 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-leomon-tablet.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start gias07 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-leomon.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start leom02 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-keychain.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start room13 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage3-arena.yaml --shots <capturas>/stage3
-scripts/dev.sh run --content <carpeta> --story-stage stage_3 --start room13 --lang es --seed 1 \
-    --autotest tests/autotest/route-stage3-tournaments.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start mayo02_2 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-panorama.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start gias00 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-savanna.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start leom02 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-leomon-tablet.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start gias07 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-leomon.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start leom02 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-keychain.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start room13 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-arena.yaml --shots <capturas>/stage3
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_3 --start room13 --lang es --seed 1 \
+    --autotest packages/testing/autotest/route-stage3-tournaments.yaml --shots <capturas>/stage3
 ```
 
 - `route-stage5*.yaml`: la Etapa 5 de la historia (Freezeland y `species_am`) con `--story-stage stage_5` y la partida
@@ -549,8 +549,8 @@ for r in "route-stage5 gcan04" "route-stage5-whamon ogre10,0" "route-stage5-ogre
          "route-stage5-angemon icsa01" "route-angemon icsa02" "route-stage5-curling frzl15,2" "route-stage5-lock frzl08,1" \
          "route-stage5-dock-lock twna02"; do
     set -- $r
-    scripts/dev.sh run --content <carpeta> --start $2 --story-stage stage_5 --lang en --seed 1 \
-        --autotest tests/autotest/$1.yaml --shots <capturas>/stage5
+    packages/tooling/dev.sh run --content <carpeta> --start $2 --story-stage stage_5 --lang en --seed 1 \
+        --autotest packages/testing/autotest/$1.yaml --shots <capturas>/stage5
 done
 ```
 
@@ -571,20 +571,20 @@ done
   en twna02, y con el disparador 220 la casilla 52 lleva a room10.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-arrival.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start fact03 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-guard.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start fact06 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-numemon.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start mayo02 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-andromon-city.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start fact06 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-andromon.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start fact02 --lang en --seed 4 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-metalmamemon.yaml --shots <capturas>/stage6
-scripts/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_6 \
-    --autotest tests/autotest/route-stage6-lock.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-arrival.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start fact03 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-guard.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start fact06 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-numemon.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start mayo02 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-andromon-city.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start fact06 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-andromon.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start fact02 --lang en --seed 4 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-metalmamemon.yaml --shots <capturas>/stage6
+packages/tooling/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_6 \
+    --autotest packages/testing/autotest/route-stage6-lock.yaml --shots <capturas>/stage6
 ```
 
 - `route-stage7-*.yaml`: la Etapa 7 (la ruta opcional, en cualquier orden) con `--story-stage stage_7`. No tiene un
@@ -608,19 +608,19 @@ scripts/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story
   recorren las salidas de Beetle Land, Overdell y el bosque de koda, ida y vuelta, ganando los combates del camino.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_7 \
-    --autotest tests/autotest/route-stage7-mountain.yaml --shots <capturas>/stage7
-scripts/dev.sh run --content <carpeta> --start trop02 --lang en --seed 1 --story-stage stage_7 \
-    --autotest tests/autotest/route-stage7-lock.yaml --shots <capturas>/stage7
-scripts/dev.sh run --content <carpeta> --start mist02 --lang en --seed 1 --story-stage stage_7 \
-    --autotest tests/autotest/route-stage7-mist.yaml --shots <capturas>/stage7
-scripts/dev.sh run --content <carpeta> --start omoc01 --lang en --seed 1 --story-stage stage_7 \
-    --autotest tests/autotest/route-stage7-toy-cards.yaml --shots <capturas>/stage7
-scripts/dev.sh run --content <carpeta> --start mayo06 --lang en --seed 1 --story-stage stage_7 \
-    --autotest tests/autotest/route-stage7-fishing.yaml --shots <capturas>/stage7
+packages/tooling/dev.sh run --content <carpeta> --start twna02 --lang en --seed 1 --story-stage stage_7 \
+    --autotest packages/testing/autotest/route-stage7-mountain.yaml --shots <capturas>/stage7
+packages/tooling/dev.sh run --content <carpeta> --start trop02 --lang en --seed 1 --story-stage stage_7 \
+    --autotest packages/testing/autotest/route-stage7-lock.yaml --shots <capturas>/stage7
+packages/tooling/dev.sh run --content <carpeta> --start mist02 --lang en --seed 1 --story-stage stage_7 \
+    --autotest packages/testing/autotest/route-stage7-mist.yaml --shots <capturas>/stage7
+packages/tooling/dev.sh run --content <carpeta> --start omoc01 --lang en --seed 1 --story-stage stage_7 \
+    --autotest packages/testing/autotest/route-stage7-toy-cards.yaml --shots <capturas>/stage7
+packages/tooling/dev.sh run --content <carpeta> --start mayo06 --lang en --seed 1 --story-stage stage_7 \
+    --autotest packages/testing/autotest/route-stage7-fishing.yaml --shots <capturas>/stage7
 for r in betl:betl01 stic:stic01 saib:saib01 koda:koda00; do
-    scripts/dev.sh run --content <carpeta> --start ${r#*:} --lang en --seed 1 --story-stage stage_7 \
-        --autotest tests/autotest/route-stage7-${r%%:*}.yaml --shots <capturas>/stage7
+    packages/tooling/dev.sh run --content <carpeta> --start ${r#*:} --lang en --seed 1 --story-stage stage_7 \
+        --autotest packages/testing/autotest/route-stage7-${r%%:*}.yaml --shots <capturas>/stage7
 done
 ```
 
@@ -649,29 +649,29 @@ done
   hasta que el jugador sale de ella).
 
 ```sh
-scripts/dev.sh run --content <carpeta> --story-stage stage_8 --start room08 --saves <partidas> --lang en --seed 1 \
-    --autotest tests/autotest/route-stage8-jijimon.yaml --shots <capturas>/stage8
-scripts/dev.sh run --content <carpeta> --story-stage stage_8 --saves <partidas> --load slot_01 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage8-climb.yaml --shots <capturas>/stage8
-scripts/dev.sh run --content <carpeta> --story-stage stage_8 --saves <partidas> --load slot_01 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage8-final.yaml --shots <capturas>/stage8
-scripts/dev.sh run --content <carpeta> --story-stage stage_8 --start frzl05 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage8-lock.yaml --shots <capturas>/stage8
-scripts/dev.sh run --content <carpeta> --story-stage stage_9 --saves <copia de partidas> --load slot_01 \
-    --start mgen99 --lang en --seed 1 --autotest tests/autotest/route-stage9-egg.yaml --shots <capturas>/stage9
-scripts/dev.sh run --content <carpeta> --story-stage stage_9 --saves <copia de partidas> --load slot_01 \
-    --start frzl05 --lang en --seed 1 --autotest tests/autotest/route-stage9-back.yaml --shots <capturas>/stage9
-scripts/dev.sh run --content <carpeta> --story-stage stage_9 --start dgha02 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage9-back-mansion.yaml --shots <capturas>/stage9
-scripts/dev.sh run --content <carpeta> --story-stage stage_9 --start gcan06 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage9-back-canyon.yaml --shots <capturas>/stage9
-scripts/dev.sh run --content <carpeta> --story-stage stage_9 --start room08 --lang en --seed 1 \
-    --autotest tests/autotest/route-stage9-back-again.yaml --shots <capturas>/stage9
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_8 --start room08 --saves <partidas> --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage8-jijimon.yaml --shots <capturas>/stage8
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_8 --saves <partidas> --load slot_01 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage8-climb.yaml --shots <capturas>/stage8
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_8 --saves <partidas> --load slot_01 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage8-final.yaml --shots <capturas>/stage8
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_8 --start frzl05 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage8-lock.yaml --shots <capturas>/stage8
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_9 --saves <copia de partidas> --load slot_01 \
+    --start mgen99 --lang en --seed 1 --autotest packages/testing/autotest/route-stage9-egg.yaml --shots <capturas>/stage9
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_9 --saves <copia de partidas> --load slot_01 \
+    --start frzl05 --lang en --seed 1 --autotest packages/testing/autotest/route-stage9-back.yaml --shots <capturas>/stage9
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_9 --start dgha02 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage9-back-mansion.yaml --shots <capturas>/stage9
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_9 --start gcan06 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage9-back-canyon.yaml --shots <capturas>/stage9
+packages/tooling/dev.sh run --content <carpeta> --story-stage stage_9 --start room08 --lang en --seed 1 \
+    --autotest packages/testing/autotest/route-stage9-back-again.yaml --shots <capturas>/stage9
 ```
 
 #### La cadena completa
 
-Las rutas `tests/autotest/route-full-NN-*.yaml` juegan la historia entera en orden, de la portada a los créditos, con
+Las rutas `packages/testing/autotest/route-full-NN-*.yaml` juegan la historia entera en orden, de la portada a los créditos, con
 el candado tal como está (`active_stage`). Cada tramo empieza en la partida que el anterior guardó en `slot_01` (el
 primero, en la portada con una partida nueva) y dura menos de 20 minutos:
 
@@ -690,14 +690,14 @@ primero, en la portada con una partida nueva) y dura menos de 20 minutos:
 El compañero de la cadena muere de viejo hacia el día 12 (los cinco días del túnel y los tres de `species_z`), así
 que el tramo 06 juega la muerte y el renacer de verdad: el anciano rechaza a un compañero de nivel novato o menor.
 
-`scripts/story-chain.sh` las corre en orden, se para en el primer tramo que falla y escribe una línea por tramo
+`packages/tooling/story-chain.sh` las corre en orden, se para en el primer tramo que falla y escribe una línea por tramo
 (`full-NN PASS 4m49s ...` o `full-NN FAIL ...: <motivo>`). Un tramo que falla se repite una vez antes de darlo por
 fallado (`CHAIN_RETRIES`), porque con la máquina cargada las rutas a veces llegan tarde. `--from NN` empieza en el
 tramo NN con la partida que dejó el anterior en `<salida>/saves/<NN-1>/`:
 
 ```sh
 DISPLAY=:23 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
-    scripts/story-chain.sh --content <carpeta> --out <salida> [--from 03] [--to 05]
+    packages/tooling/story-chain.sh --content <carpeta> --out <salida> [--from 03] [--to 05]
 ```
 
 Con la GPU (`nvidia_icd.json` en vez de `lvp_icd.json`) cada tramo va más deprisa, pero el driver deja unos KiB sin
@@ -718,7 +718,7 @@ preguntas y la caja de nombres solo salen si la ruta dice `new_game_scene: true`
 `confirm: true` de `wait` pasa las páginas del cuadro de texto con un clic encima del cuadro en vez de con Intro.
 
 ```sh
-scripts/dev.sh run --content <carpeta> --autotest tests/autotest/route-keyboard.yaml --shots <carpeta de capturas>
+packages/tooling/dev.sh run --content <carpeta> --autotest packages/testing/autotest/route-keyboard.yaml --shots <carpeta de capturas>
 ```
 
 El juego se cierra del todo (escena, UI, renderer y dispositivo) antes de juzgar la ejecución, para que cuente lo
@@ -742,7 +742,7 @@ skipped: the window manager did not apply it`), y `--skip-steps fullscreen` lo s
 
 ```sh
 Xvfb :23 -screen 0 2560x1440x24 -nolisten tcp &
-DISPLAY=:23 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json scripts/dev.sh run ... --autotest ... \
+DISPLAY=:23 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json packages/tooling/dev.sh run ... --autotest ... \
     --skip-steps fullscreen
 ```
 
@@ -757,7 +757,7 @@ Cocina, empaqueta y comprueba dentro del contenedor. Necesita un build del prese
 Linux (`windows-cross`) usa el `dwx` del build `ci`:
 
 ```sh
-DWE_CONTENT=<carpeta extraída> DWE_COOKED_DIR=<salida> PRESET=ci scripts/dev.sh cook-content
+DWE_CONTENT=<carpeta extraída> DWE_COOKED_DIR=<salida> PRESET=ci packages/tooling/dev.sh cook-content
 ```
 
 Lee `DWE_CONTENT/base` y escribe en `DWE_COOKED_DIR` (por defecto `build/cooked-content`; fuera del repositorio se
@@ -786,10 +786,10 @@ idiomas, en el mismo Xvfb que las demás (`<cocinado>` es `build/gate-cooked` tr
 
 ```sh
 for lang in en es; do
-    scripts/dev.sh run --content <cocinado>/archive --mods tests/mods/example_mod --lang $lang \
-        --autotest tests/autotest/route-mod-map.yaml --skip-steps fullscreen
-    scripts/dev.sh run --content <cocinado>/archive --text-font original --lang $lang \
-        --autotest tests/autotest/route-fade.yaml --skip-steps fullscreen
+    packages/tooling/dev.sh run --content <cocinado>/archive --mods packages/testing/mods/example_mod --lang $lang \
+        --autotest packages/testing/autotest/route-mod-map.yaml --skip-steps fullscreen
+    packages/tooling/dev.sh run --content <cocinado>/archive --text-font original --lang $lang \
+        --autotest packages/testing/autotest/route-fade.yaml --skip-steps fullscreen
 done
 ```
 
@@ -813,8 +813,8 @@ En Windows no hay contenedor: los mismos pasos con `dwx` del build de Windows
 
 Un gate corre, sobre el tip exacto, en Xvfb con lavapipe y con `--skip-steps fullscreen`:
 
-- [ ] Todas las rutas de `tests/autotest/route-*.yaml` sobre el contenido extraído, en `en` y en `es`. `route-dev-assets` con `--dev-assets`, `route-mod-map` con `--mods tests/mods/example_mod`, `route-game-modes` con `--mods tests/mods/game_mode`,
-  `route-skins` con `--mods tests/mods/ui_skin` y la pareja `route-save-load` → `route-save-load-check` con una
+- [ ] Todas las rutas de `packages/testing/autotest/route-*.yaml` sobre el contenido extraído, en `en` y en `es`. `route-dev-assets` con `--dev-assets`, `route-mod-map` con `--mods packages/testing/mods/example_mod`, `route-game-modes` con `--mods packages/testing/mods/game_mode`,
+  `route-skins` con `--mods packages/testing/mods/ui_skin` y la pareja `route-save-load` → `route-save-load-check` con una
   carpeta de partidas propia.
 - [ ] `check-full` con `DWE_CONTENT` (paso `cook-content`, desde cero en `build/gate-cooked`) con `0 problems` en
   las dos comprobaciones.
@@ -823,11 +823,11 @@ Un gate corre, sobre el tip exacto, en Xvfb con lavapipe y con `--skip-steps ful
 Cada ejecución acaba en `autotest: PASS`, con la capa de validación en 0 mensajes y
 `autotest: 0 [error] lines in the log`; las del paquete cocinado, además, con la fuente de mapa de bits cargada.
 
-`scripts/gate.sh --tier daily` corre todo esto por ti: el check, el build de Windows y todas las ejecuciones, una
-detrás de otra o en varias pantallas de Xvfb a la vez. El corto (`scripts/gate.sh`) corre las rutas de humo y las que
+`packages/tooling/gate.sh --tier daily` corre todo esto por ti: el check, el build de Windows y todas las ejecuciones, una
+detrás de otra o en varias pantallas de Xvfb a la vez. El corto (`packages/tooling/gate.sh`) corre las rutas de humo y las que
 le pidas. Los dos son opcionales (lo que hace falta para fusionar es la CI del pull request) y están en
 [pasar el gate](gate.md). Si añades una ruta que necesita opciones propias (`--mods`, `--dev-assets`), añádelas
-también en `route_job` de `scripts/gate/route_jobs.sh`.
+también en `route_job` de `packages/tooling/gate/route_jobs.sh`.
 
 ### Formato de una ruta
 

@@ -571,7 +571,7 @@ schemas:
   CHECK_FALSE(text.contains("twna01"));
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: the example mod passes dwx validate over the base and the game pack") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
@@ -1006,7 +1006,7 @@ TEST_CASE(
           " references");
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: a mod with copies of every original map's data passes dwx validate") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();

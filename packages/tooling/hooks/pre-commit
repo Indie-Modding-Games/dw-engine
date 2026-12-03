@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# git's pre-commit hook, which scripts/dev.sh setup-hooks installs. First it checks the publication
-# policy (scripts/hooks/policy.sh) on the staged changes, without Docker: no forbidden path and the
+# git's pre-commit hook, which packages/tooling/dev.sh setup-hooks installs. First it checks the publication
+# policy (packages/tooling/hooks/policy.sh) on the staged changes, without Docker: no forbidden path and the
 # project's author identity, which stop the commit, and the banned words in the added lines, which
 # only warn (internal code and the content API keep the original names). Then it formats the staged
 # C++, Lua and shell files with the image's formatters and stages them again, and lints them. A lint
@@ -16,7 +16,7 @@ set -uo pipefail
 docker_timeout="${DWE_HOOK_DOCKER_TIMEOUT:-5}"
 # Seconds the look for the formatters in the image may take (it starts a container).
 image_timeout="${DWE_HOOK_IMAGE_TIMEOUT:-30}"
-# The formatters and linters that scripts/dev.sh format and lint run in the image.
+# The formatters and linters that packages/tooling/dev.sh format and lint run in the image.
 style_tools=(stylua shfmt shellcheck luacheck)
 
 stop() {
@@ -64,12 +64,12 @@ docker_group_pending() {
 # commit after naming each one. The banned words only warn.
 check_policy() {
   local root="$1" hits author failed=0
-  # shellcheck source=scripts/hooks/policy.sh
-  source "$root/scripts/hooks/policy.sh" || stop "scripts/hooks/policy.sh could not be read"
+  # shellcheck source=packages/tooling/hooks/policy.sh
+  source "$root/packages/tooling/hooks/policy.sh" || stop "packages/tooling/hooks/policy.sh could not be read"
   hits="$(policy_added_lines | policy_scan_words "$policy_allowed")"
   if [[ -n "$hits" ]]; then
     printf 'pre-commit: WARNING: added lines name the franchise, a console or a company' >&2
-    printf ' (the words are in scripts/hooks/policy.sh); the commit goes on:\n%s\n' "$hits" >&2
+    printf ' (the words are in packages/tooling/hooks/policy.sh); the commit goes on:\n%s\n' "$hits" >&2
   fi
   hits="$(policy_forbidden_staged)"
   if [[ -n "$hits" ]]; then
@@ -93,7 +93,7 @@ main() {
     exit 0
   fi
   root="$(git rev-parse --show-toplevel)"
-  dev="$root/scripts/dev.sh"
+  dev="$root/packages/tooling/dev.sh"
   # Under sg the hook runs again from the start: the policy was checked before.
   [[ -n "${DWE_HOOK_IN_SG:-}" ]] || check_policy "$root"
   if [[ "${DWE_HOOK_RUNNER:-}" != "direct" ]]; then
@@ -108,7 +108,7 @@ main() {
     fi
     image="$("$dev" image-name)"
     if ! run_for "$docker_timeout" docker image inspect "$image" </dev/null >/dev/null 2>&1; then
-      echo "pre-commit: there is no image $image (scripts/dev.sh image builds it)," \
+      echo "pre-commit: there is no image $image (packages/tooling/dev.sh image builds it)," \
         "so the staged files are not formatted or linted; the gate checks them" >&2
       exit 0
     fi

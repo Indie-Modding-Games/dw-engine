@@ -274,15 +274,15 @@ if(WIN32)
     target_link_libraries(dwe_game_core PUBLIC ws2_32)
 endif()
 
-# A package's layout (scripts/package_linux.sh): the game in bin/ next to dwx, and the team's packs in packs/, where
+# A package's layout (packages/tooling/package_linux.sh): the game in bin/ next to dwx, and the team's packs in packs/, where
 # content::teamPacksFolder finds them. Installing drops the build tree's runtime path; a Linux package ships its own
 # Vulkan loader in lib/, so the player needs none installed.
 install(TARGETS game RUNTIME DESTINATION bin)
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/content/packs/ DESTINATION packs)
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/packages/content/packs/ DESTINATION packs)
 if(DWE_PACKAGE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_target_properties(game PROPERTIES INSTALL_RPATH "\$ORIGIN/../lib")
 endif()
-# The macOS package's Vulkan loader is in the application bundle's Contents/Frameworks (scripts/package_macos.sh).
+# The macOS package's Vulkan loader is in the application bundle's Contents/Frameworks (packages/tooling/package_macos.sh).
 if(APPLE)
     set_target_properties(game PROPERTIES INSTALL_RPATH "@executable_path/../Frameworks")
 endif()
@@ -336,15 +336,15 @@ if(BUILD_TESTING)
                                                       # "packages/game/<system>/tests/fixture.hpp".
                                                       ${PROJECT_SOURCE_DIR})
     target_compile_definitions(dwe_game_tests PRIVATE
-        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game"
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
         # Every pack and test mod, whose skins the contract test walks.
-        DWE_PACKS_DIR="${PROJECT_SOURCE_DIR}/content/packs"
-        DWE_TEST_MODS_DIR="${PROJECT_SOURCE_DIR}/tests/mods"
-        DWE_UI_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/examples/ui-addons"
-        DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/tests/mods/ui_skin/test_contrast"
+        DWE_PACKS_DIR="${PROJECT_SOURCE_DIR}/packages/content/packs"
+        DWE_TEST_MODS_DIR="${PROJECT_SOURCE_DIR}/packages/testing/mods"
+        DWE_UI_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/packages/content/examples/ui-addons"
+        DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast"
         # The UI API's reference page and its JSON twin, which the contract test checks.
-        DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs"
-        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas")
+        DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/apps/docs"
+        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
     dwe_apply_options(dwe_game_tests)
     dwe_add_to_package(dwe_game_tests)
     _dwe_add_tests(game dwe_game_tests 4 ${game_test_sources})

@@ -140,15 +140,15 @@ no chocar con los del juego.
 ## Ranuras, autoguardado y copias
 
 Cuántas ranuras hay lo dice `save/settings` del paquete `game`
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)), y cuándo guarda el juego solo, la sección `save` del
-ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json), [rulesets](rulesets.md)). Las ranuras son una
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)), y cuándo guarda el juego solo, la sección `save` del
+ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json), [rulesets](rulesets.md)). Las ranuras son una
 preferencia del juego y no cambian las reglas; el autoguardado sí es una regla, así que cada ruleset lo decide.
 
 ```yaml
-# content/packs/game/save/settings.yaml
+# packages/content/packs/game/save/settings.yaml
 manual_slots: 15
 
-# content/packs/game/rules/original/save.yaml (resumido)
+# packages/content/packs/game/rules/original/save.yaml (resumido)
 autosave:
   on_map_change: true
   on_battle_end: true

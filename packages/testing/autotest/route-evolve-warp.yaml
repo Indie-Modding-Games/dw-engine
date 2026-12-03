@@ -1,6 +1,6 @@
 # A scripted warp while the partner evolves (as when leaving the canyon shop): the warp and the new map's fade in go
 # on under the scene, so the evolution is seen on the new map instead of a black screen.
-# How to run: docs/guides/vertical-slice.md.
+# How to run: apps/docs/guides/vertical-slice.md.
 name: evolve-warp
 device: keyboard
 timeout: 120

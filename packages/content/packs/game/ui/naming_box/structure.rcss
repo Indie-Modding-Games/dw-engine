@@ -46,7 +46,7 @@ body .letter.hidden, body .cell.hidden, body .grid-row.hidden { display: none; }
 body .page-arrow { pointer-events: auto; }
 #page-name { margin: 0 6dp; }
 
-/* Touch layout (docs/architecture/controls.md): between the Select/Start pills and the device's keyboard. */
+/* Touch layout (apps/docs/architecture/controls.md): between the Select/Start pills and the device's keyboard. */
 body #panel.touch {
 	top: 124dp;
 	left: 50%;

@@ -48,8 +48,8 @@ function(dwe_add_shaders target)
         add_custom_command(
             OUTPUT "${header}"
             COMMAND "${CMAKE_COMMAND}" "-DINPUT=${spirv}" "-DOUTPUT=${header}" "-DNAME=${name}"
-                    -P "${PROJECT_SOURCE_DIR}/tooling/cmake/embed_spirv.cmake"
-            DEPENDS "${spirv}" "${PROJECT_SOURCE_DIR}/tooling/cmake/embed_spirv.cmake"
+                    -P "${PROJECT_SOURCE_DIR}/packages/tooling/cmake/embed_spirv.cmake"
+            DEPENDS "${spirv}" "${PROJECT_SOURCE_DIR}/packages/tooling/cmake/embed_spirv.cmake"
             COMMENT "Embedding shader ${stem}.spv"
             VERBATIM)
         target_sources(${target} PRIVATE "${header}")

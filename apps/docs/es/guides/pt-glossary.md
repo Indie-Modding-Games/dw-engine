@@ -1,7 +1,7 @@
 # Glosario de la traducción al portugués de Brasil
 
 Los términos que se repiten en la traducción al portugués de Brasil (`pt`) del juego: los textos del motor
-(`content/packs/game/localization/pt/`) y los textos del original (`content/packs/pt-translation/text/pt/`). Cómo se
+(`packages/content/packs/game/localization/pt/`) y los textos del original (`packages/content/packs/pt-translation/text/pt/`). Cómo se
 escribe una traducción y cómo se mantiene al día está en [Traducir los textos del original](translate.md); esta página
 sigue el patrón del [glosario del español](spanish-glossary.md). Un término nuevo que se repite se añade aquí con la
 traducción que lo usa por primera vez.

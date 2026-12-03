@@ -42,7 +42,7 @@ inline void fill(assets::MapDocument& map, assets::CollisionCell from, assets::C
   }
 }
 
-// The original's values, as in content/packs/game/field/rules.yaml, with instant turns.
+// The original's values, as in packages/content/packs/game/field/rules.yaml, with instant turns.
 inline FieldRules originalRules() {
   FieldRules rules;
   rules.player = {.model = "digimon/species_g/model",

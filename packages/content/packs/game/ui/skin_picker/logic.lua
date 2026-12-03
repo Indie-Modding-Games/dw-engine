@@ -1,4 +1,4 @@
--- The UI skin, asked on the boots before the player has chosen one (docs/architecture/ui.md, the
+-- The UI skin, asked on the boots before the player has chosen one (apps/docs/architecture/ui.md, the
 -- title's «Skins» row): right after the language box, before the "Press Start" screen, the title
 -- screen shows this box once a run, the cursor on the skin shown (the packs' default). One row per
 -- skin the packs offer (ui.skins(), the options page's list and order), its name and a one-line

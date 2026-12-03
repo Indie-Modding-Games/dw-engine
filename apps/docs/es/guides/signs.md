@@ -32,7 +32,7 @@ página (el texel del sprite más la distancia desde `at`).
 
 ## 2. Escribir el texto
 
-En `content/packs/game/localization/en/signs.yaml` y `.../es/signs.yaml`, una clave por cartel (o por línea, si las
+En `packages/content/packs/game/localization/en/signs.yaml` y `.../es/signs.yaml`, una clave por cartel (o por línea, si las
 líneas tienen colores distintos):
 
 ```yaml
@@ -43,8 +43,8 @@ gcan09_shop: "TIENDA\nMONOCROMO"
 
 ## 3. Escribir el overlay
 
-`content/packs/game/signs/<mapa>.yaml` para todos los idiomas;
-`content/packs/<código>-translation/signs/<código>/<mapa>.yaml` (`es-translation/signs/es/`,
+`packages/content/packs/game/signs/<mapa>.yaml` para todos los idiomas;
+`packages/content/packs/<código>-translation/signs/<código>/<mapa>.yaml` (`es-translation/signs/es/`,
 `ru-translation/signs/ru/`...) para uno solo (un cartel que en inglés ya se lee bien, o uno que en español se dibuja distinto, con el mismo `id`).
 
 ```yaml
@@ -74,18 +74,18 @@ signs:
   borra con `clear: transparent` en su página (`target`) y `colors: region`.
 
 Todos los campos están en el [módulo signs](../modules/engine/signs.md) y en
-`content/schemas/sign_overlay.schema.json`.
+`packages/content/schemas/sign_overlay.schema.json`.
 
 ## 4. Comprobar
 
 1. Vuelve a lanzar `--dump-signs` y compara `<mapa>-background.png` con `<mapa>-<idioma>-background.png`.
 2. En el juego: `--start <mapa> --lang es` y, en la consola, el `place(...)` de `<mapa>-signs.txt`. La opción
    **Carteles traducidos** del menú de pausa enseña el original para comparar.
-3. La ruta `tests/autotest/route-signs.yaml` hace las dos capturas sola (añade un paso `script: place(...)` en una
+3. La ruta `packages/testing/autotest/route-signs.yaml` hace las dos capturas sola (añade un paso `script: place(...)` en una
    copia si el cartel no se ve al empezar):
 
    ```sh
-   dwe-game --content <carpeta> --lang es --start gcan09 --autotest tests/autotest/route-signs.yaml --shots _work/tmp/carteles/gcan09-es
+   dwe-game --content <carpeta> --lang es --start gcan09 --autotest packages/testing/autotest/route-signs.yaml --shots _work/tmp/carteles/gcan09-es
    ```
 
 4. `dwx validate` comprueba el overlay contra el esquema.

@@ -14,5 +14,5 @@ dwe_add_module(tournament
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_tournament_tests)
-    target_compile_definitions(dwe_tournament_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game")
+    target_compile_definitions(dwe_tournament_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
 endif()

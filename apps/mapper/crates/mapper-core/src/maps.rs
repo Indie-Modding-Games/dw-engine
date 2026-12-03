@@ -1,4 +1,4 @@
-//! The session's side of the world graph and of the maps a pack adds (docs/modules/apps/mapper.md,
+//! The session's side of the world graph and of the maps a pack adds (apps/docs/modules/apps/mapper.md,
 //! "World" and "New map"): building the graph when it is looked at, the places the user gave
 //! maps, connecting exits from the graph, and creating, renaming and deleting a pack's own maps.
 

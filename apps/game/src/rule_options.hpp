@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-// The options of the options page that change the game's rules (docs/modules/apps/game.md,
+// The options of the options page that change the game's rules (apps/docs/modules/apps/game.md,
 // «Difficulty» and «Rule options»), engine improvements off by default: each one changes
 // values of the running game's ruleset, as the tuning panel does, so the systems read them as any
 // other rule.

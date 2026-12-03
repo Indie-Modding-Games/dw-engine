@@ -1,8 +1,8 @@
 # German translation glossary
 
 The terms that repeat in the German translation (code `de`), so that they always say the same thing. It covers both
-the engine's texts (`content/packs/game/localization/de/`) and the original's texts
-(`content/packs/de-translation/text/de/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
+the engine's texts (`packages/content/packs/game/localization/de/`) and the original's texts
+(`packages/content/packs/de-translation/text/de/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
 A new term that repeats is added here with the translation that first uses it. The Spanish decisions are in the
 [Spanish glossary](spanish-glossary.md); German follows them unless this page says otherwise.
 

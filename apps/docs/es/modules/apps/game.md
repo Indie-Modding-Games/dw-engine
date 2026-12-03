@@ -36,7 +36,7 @@ lo avisa.
 
 `evolve("<especie>")`, en la consola y en los pasos `script` de las rutas, hace evolucionar al compañero como un guion
 de mapa (`EvolutionAdapter::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
-`tests/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
+`packages/testing/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
 
 El radio de colisión sí es el de la especie (el de la tabla de especies): `showPartnerSpecies` lo pasa al campo
 (`Field::setPartnerRadius`). Hueco: las velocidades de andar y correr del compañero siguen siendo las de `field/rules`
@@ -111,8 +111,8 @@ llegar a uno desde las partidas guardadas de referencia); sus números salen del
 `packages/session/tests/rules_tests.cpp` ("the original's player crouches with clip 12..."),
 `packages/game/field/tests/field_tests.cpp` ("an item on the ground's notice holds the player while the partner
 follows...", "a chest's notice stands the partner and turns the player to the chest"),
-`apps/game/tests/item_notice_counter_tests.cpp` y las rutas `tests/autotest/route-field-pickup-pose.yaml` y
-`tests/autotest/route-field-chest.yaml`.
+`apps/game/tests/item_notice_counter_tests.cpp` y las rutas `packages/testing/autotest/route-field-pickup-pose.yaml` y
+`packages/testing/autotest/route-field-chest.yaml`.
 
 Diferencias con el original:
 
@@ -207,7 +207,7 @@ del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo n
 - **La caseta dibujada.** `FieldScene::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
   historia: un modelo 3D en la escena del mapa, con profundidad frente a los personajes y a las capas del fondo, y la
   luz del mapa. El modelo es `props/toilet_booth`, nuestro: una caseta de madera de pocos polígonos, abierta por
-  delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `scripts/art/make_toilet_booth.py` (solo biblioteca
+  delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `packages/tooling/art/make_toilet_booth.py` (solo biblioteca
   estándar, siempre igual); está en el espacio del mundo, +Y arriba, sobre 200 × 200 y con el frente hacia +Z.
 - **Las casillas.** Al entrar en el mapa (y al encender la opción), las casillas libres bajo la caseta se vuelven
   sólidas y las de la franja de delante (dos casillas de fondo, tan ancha como la caseta) toman el valor del baño
@@ -221,7 +221,7 @@ La lista trae una caseta: trai00 (el gimnasio verde), en la hierba junto a la va
 (−800, −3400) y abierta hacia la cámara y el camino (3584). Comprobado en vivo: se ve desde la cámara del mapa, el
 jugador choca con ella y el compañero que necesita ir corre delante, entra y queda tapado por la caseta.
 
-**Añadir una caseta.** Basta una línea más en `toilets` de `content/packs/game/field/extra_toilets.yaml` (o en el mismo
+**Añadir una caseta.** Basta una línea más en `toilets` de `packages/content/packs/game/field/extra_toilets.yaml` (o en el mismo
 archivo de un mod):
 
 ```yaml
@@ -543,7 +543,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   entrada del mapa nuevo se congelaban hasta que acababa. Ahora un cambio de mapa pendiente sigue bajo la escena
   (`EvolutionScene::runFieldFade`), una escena que el guion sostiene empieza cuando el cambio ha llegado, y el fundido
   de entrada sigue bajo la escena y bajo los cuidados (`Field::tickCare`). Pruebas: `field_tests.cpp` («a map change's
-  fade in runs on while a care scene holds the player»); `tests/autotest/route-evolve-warp.yaml`.
+  fade in runs on while a care scene holds the player»); `packages/testing/autotest/route-evolve-warp.yaml`.
 
 Suposiciones:
 
@@ -963,7 +963,7 @@ elección pasa la página, como confirmar. En las elecciones del anciano, un cli
 pasa por encima lleva el cursor a ella sin sonido; un clic fuera de las opciones no elige nada. En la caja de nombres,
 un clic en una letra la escribe, en Atrás o en OK los pulsa, y en «Name» o en una fila vacía solo lleva el cursor; el
 puntero que se mueve por la rejilla lleva el cursor con él. Lo mismo vale para los diálogos de la historia
-(`docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
+(`apps/docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
 elección, la caja de nombres) nunca es una orden de andar: `PlaySession::walksByPointer` solo deja que el clic lleve al
 jugador cuando el campo lo mueve, está libre, no cambia de mapa y no corre ningún script ni cuadro de texto, y al
 quitarle el control (un diálogo, un menú, el gimnasio, el combate, una escena, un cambio de mapa) se suelta el destino
@@ -1027,7 +1027,7 @@ y el botón de confirmar de `script_textbox.c: renderUIBox`: 16 x 12 en (239, 43
 dibujos de SYSTEM_W (u 0x4C + dibujo x 16, v 0xB7, paleta 12) que cambian cada 4 cuadros del campo
 (`TEXTBOX_OPEN_TIMER / 4 % 3`; medido en DuckStation: el contador sube 10 en 30 vblanks, 20 por segundo, y la cruz
 del botón cambia de altura cada 12 vblanks): una vuelta cada 0,6 s. El botón es el glifo del dispositivo en uso
-(`set_prompt("confirm", true)`, [docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
+(`set_prompt("confirm", true)`, [apps/docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
 mando de la familia de formas, el propio botón del original (la cruz de SYSTEM_W); con el teclado, la tecla de
 confirmar (Espacio) dibujada al mismo estilo, 17 x 12, que crece a la izquierda desde el borde derecho del botón; con
 otro mando, su botón con su letra o su posición; las tres con la misma animación. El de la caja de la historia mientras
@@ -1092,7 +1092,7 @@ ya terminó, en las escenas de cuidado) puede llegar un tick antes o después se
 Mejora opcional, encendida por defecto: el ajuste `smooth_motion` (fila «Movimiento suave» de las opciones del menú
 de pausa, guardado en los ajustes del usuario) llega a `Field::setSmoothMotion` desde `PlaySession`. Encendido, los
 personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`Field::drawnPose`, ver
-`docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
+`apps/docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
 fotograma como el original. La lógica es la misma en los dos casos.
 
 En combate el original mueve a los luchadores y redibuja los efectos de las técnicas una vez por fotograma (20 por
@@ -1125,7 +1125,7 @@ arena del versus se dibujan igual, con el ajuste del jugador (`VersusScreen::set
 como antes, igual que el original.
 
 Para capturas entre dos ticks, el canal de control acepta `pause {"alpha": 0.5}`: con la lógica parada, cada imagen se
-dibuja esa fracción de tick después del último (ver `docs/guides/remote-control.md`).
+dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-control.md`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -1160,7 +1160,7 @@ the drawing…»), y las publicaciones extra entre fotogramas del combate no cam
 ## Estilo chibi
 
 Mejora opcional y prototipo (el original no la tiene): dibuja un modelo con la cabeza grande, el torso corto y los
-miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `docs/modules/engine/animation.md`, «Estilo
+miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `apps/docs/modules/engine/animation.md`, «Estilo
 chibi»), para que los modelos que no son del juego original (los de un mod o un `.glb` importado) se parezcan a los
 suyos. Los modelos del original ya son chibi: sus proporciones son la referencia (`models/chibi_profile.yaml`) y
 un modelo externo que ya cae dentro de ellas se queda como está. El ajuste `chibi_style` tiene dos valores:
@@ -2117,7 +2117,7 @@ y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`;
   ninguna.
 - Luz mejorada: un tinte según el reloj del juego (dorado por la mañana, neutro a mediodía, naranja al atardecer,
   azul de noche) solo en los mapas con hora, y las luces de cada mapa (`field/lights` del paquete del juego,
-  `content/schemas/field_lights.schema.json`): lámparas, fuegos y cristales pintados en el fondo que iluminan lo que
+  `packages/content/schemas/field_lights.schema.json`): lámparas, fuegos y cristales pintados en el fondo que iluminan lo que
   tienen cerca. Por ahora: twna01 (puertas de noche), leom01 (lámparas, botella y cristales), tunn01 y frzl01 (la
   estufa, con parpadeo).
 - Colores vivos: más saturación en los colores apagados que en los vivos, un poco de contraste y un brillo suave
@@ -2448,7 +2448,7 @@ Los dos porcentajes de combate y el de entrenamiento son valores nuevos del rule
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
 
-Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `docs/reference/hard-difficulty.md`), con su escalón de
+Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `apps/docs/reference/hard-difficulty.md`), con su escalón de
 final de juego solo dentro de Difícil: Normal sigue siendo el original. Los números de los enemigos se aplican donde el
 combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-dificil)), en combates Clásico y Carpeta
 y en copas, no en versus. Los jefes de la historia y los demás combates fijos se quedan como están

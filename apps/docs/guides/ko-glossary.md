@@ -1,8 +1,8 @@
 # Korean translation glossary
 
 The terms that repeat in the Korean translation (code `ko`), so that they always say the same thing. It covers both
-the engine's texts (`content/packs/game/localization/ko/`) and the original's texts
-(`content/packs/ko-translation/text/ko/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
+the engine's texts (`packages/content/packs/game/localization/ko/`) and the original's texts
+(`packages/content/packs/ko-translation/text/ko/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
 A new term that repeats is added here with the translation that first uses it. The Spanish decisions are in the
 [Spanish glossary](spanish-glossary.md); Korean follows them unless this page says otherwise.
 
@@ -20,7 +20,7 @@ A new term that repeats is added here with the translation that first uses it. T
 4. **Digimon and character names are written in Hangul**, by how the English name is read («Agumon» → **아구몬**,
    «Jijimon» → **지지몬**), the coordinator's decision of 2026-11-20 for Korean: Latin letters inside Korean text read
    badly. They are the translation's own `main.digimon_names` (and the curling speakers that are just a name), so
-   `scripts/translation.sh` counts them as translated for Korean while other languages keep them in English. The
+   `packages/tooling/translation.sh` counts them as translated for Korean while other languages keep them in English. The
    spellings are in [Digimon names](#digimon-names). The common noun *Digimon* is **디지몬**. `HP`, `MP` and `Bits`
    stay in Latin letters («300 Bits»); `Overdell` stays as a proper name.
 5. **Particles after names.** Every name ends in a final consonant (…몬, …맨, 왕), so it takes **이, 을, 은, 과,

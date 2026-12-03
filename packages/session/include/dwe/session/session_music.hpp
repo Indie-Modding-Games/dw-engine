@@ -36,7 +36,7 @@ struct BattleMusicFacts {
   std::optional<MusicSong> song;
 };
 
-// The original's background music on the game's audio (docs/architecture/audio.md, "Music
+// The original's background music on the game's audio (apps/docs/architecture/audio.md, "Music
 // (stretch 3)"): the story's set_bgm and stop_bgm pick a font, the music mode and the hour its
 // song, and music/<font>/ holds the SoundFont, the songs and font_meta.yaml. data/music.yaml gives
 // the fixed songs of the music modes and the battle's songs. A font is loaded when its song first

@@ -44,7 +44,7 @@ constexpr std::string_view CoopDuel = "coop_duel";
 constexpr std::string_view MoneyBox = "money_box";
 constexpr std::string_view LivesBox = "lives_box";
 constexpr std::string_view TournamentMatch = "tournament_match";
-// The UI API's namespaces (content/packs/game/ui/api/<namespace>.lua).
+// The UI API's namespaces (packages/content/packs/game/ui/api/<namespace>.lua).
 constexpr std::string_view Clock = "clock";
 constexpr std::string_view Field = "field";
 constexpr std::string_view Partner = "partner";
@@ -318,11 +318,11 @@ constexpr auto Contract = std::to_array<UiContractEntry>({
     entry(SoftwareNotice, Setting, "software_notice.kind", Text,
           "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode)."),
     entry(SoftwareNotice, Setting, "software_notice.reason", Text,
-          "Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown."),
+          "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."),
     entry(SoftwareNotice, Setting, "software_notice.<value>", Text,
           "The reason's values: gpu, adapter, dedicated, driver, minimum and api."),
 
-    // The notices (docs/modding/ui-addons.md): small boxes the game shows over the field.
+    // The notices (apps/docs/modding/ui-addons.md): small boxes the game shows over the field.
     entry(FieldItemNotice, Setting, "field_item_notice.text", Text,
           "The text key of the notice for an item on the ground or in a chest."),
     entry(FieldItemNotice, Setting, "field_item_notice.item", Text,
@@ -1717,7 +1717,7 @@ constexpr auto Contract = std::to_array<UiContractEntry>({
     event(Online, "online.changed", "online.revision",
           "The list, the room or the screens' state changed."),
     // The poop cleanup and the carer score (apps/game: field_care.cpp;
-    // docs/reference/poop-care.md),
+    // apps/docs/reference/poop-care.md),
     // read through the carer namespace by care_hud, care_achievements and partner_menu.
     entry(Carer, Setting, "poop_care.revision", Number,
           "Goes up each time the score, the bag or the achievements change."),

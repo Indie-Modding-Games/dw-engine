@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, Andromon and Giromon join: from fact06 on a seeded game (run with
-# --start fact06 and --story-stage stage_6, docs/guides/vertical-slice.md), with the help found in the city
+# --start fact06 and --story-stage stage_6, apps/docs/guides/vertical-slice.md), with the help found in the city
 # (trigger 329, route-stage6-andromon-city; the earlier links are written). Andromon (script 151) hears the news
 # (trigger 330) and, talked to again, joins (trigger 240, prosperity + 3). With the city's help (329) and one of its
 # Champions (209, Greymon's group), the lift of fact07 (cells 81, script 152 section 0x51) goes to fact08a instead of

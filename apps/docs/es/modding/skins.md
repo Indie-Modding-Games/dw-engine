@@ -35,11 +35,11 @@ del skin** (`parseSkin` les pone `ui/skins/<id>/` delante); también vale la rut
 aspectos escritos antes de esta forma siguen funcionando. Las imágenes de las `sprite_sheets` **no** se relativizan:
 nombran assets de las capas base.
 
-Para no partir de cero, `python scripts/new_skin.py fork <id> --from <skin>` copia un aspecto existente a una carpeta
+Para no partir de cero, `python packages/tooling/new_skin.py fork <id> --from <skin>` copia un aspecto existente a una carpeta
 nueva, reescribe sus rutas y deja **una hoja `style.rcss` vacía por cada pantalla** que el origen no estilice;
 `--flatten` disuelve la cadena `extends:` en un skin autocontenido.
 
-El paquete de los tests [`tests/mods/ui_skin/test_contrast`](../modules/tests/mods.md) es un ejemplo completo.
+El paquete de los tests [`packages/testing/mods/ui_skin/test_contrast`](../modules/tests/mods.md) es un ejemplo completo.
 
 ## Maquetación
 

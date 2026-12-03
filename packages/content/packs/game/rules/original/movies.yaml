@@ -1,4 +1,4 @@
-# The movies (apps/game: MovieScreen, docs/architecture/movies.md): which one plays at each moment and whether Start
+# The movies (apps/game: MovieScreen, apps/docs/architecture/movies.md): which one plays at each moment and whether Start
 # skips it. The original: main.c: main (which movie and when) and mov.c: MOV_playMovie (the skip: all but the 3rd, EDR).
 movies:
   # On boot and every time the title screen goes landing_idle_frames without input.

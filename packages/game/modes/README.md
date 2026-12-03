@@ -11,7 +11,7 @@ The game modes: each mode's `modes/<id>/mode.yaml` manifest and the catalog of t
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter modes
-scripts/dev.sh test --filter modes       # its tests (ctest label modes)
-scripts/dev.sh test --filter ...modes    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter modes
+packages/tooling/dev.sh test --filter modes       # its tests (ctest label modes)
+packages/tooling/dev.sh test --filter ...modes    # and those of everything that depends on it
 ```

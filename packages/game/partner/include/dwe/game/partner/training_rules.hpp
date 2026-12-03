@@ -12,7 +12,7 @@
 
 namespace dwe::game::partner {
 
-// The training section (rules/<id>/training.yaml, docs/reference/care.md "Entrenamiento").
+// The training section (rules/<id>/training.yaml, apps/docs/reference/care.md "Entrenamiento").
 inline constexpr std::string_view TrainingSection = "training";
 
 // The aptitude tiers of the species' training_type (raise.yaml): types 0 to 3, then every other.

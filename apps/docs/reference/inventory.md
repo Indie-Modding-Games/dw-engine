@@ -1,7 +1,7 @@
 # Reference sheet: inventory
 
 How the bag, money, item use and shops worked in the original game, according to the decomp. The constants in this
-sheet seed the `inventory` section of the `original` ruleset (`content/packs/game/rules/original/inventory.yaml`); the
+sheet seed the `inventory` section of the `original` ruleset (`packages/content/packs/game/rules/original/inventory.yaml`); the
 per-item data is extracted by `dwx` from the user's disc.
 
 ## What it does

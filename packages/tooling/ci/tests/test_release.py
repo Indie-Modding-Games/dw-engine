@@ -1,4 +1,4 @@
-"""Tests of the release workflows' decisions (scripts/ci/release.py)."""
+"""Tests of the release workflows' decisions (packages/tooling/ci/release.py)."""
 
 from __future__ import annotations
 

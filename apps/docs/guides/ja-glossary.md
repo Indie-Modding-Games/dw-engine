@@ -1,8 +1,8 @@
 # Japanese translation glossary
 
 The terms that repeat in the Japanese translation (code `ja`), so that they always say the same thing. It covers both
-the engine's texts (`content/packs/game/localization/ja/`) and the original's texts
-(`content/packs/ja-translation/text/ja/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
+the engine's texts (`packages/content/packs/game/localization/ja/`) and the original's texts
+(`packages/content/packs/ja-translation/text/ja/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
 A new term that repeats is added here with the translation that first uses it. The Spanish decisions are in the
 [Spanish glossary](spanish-glossary.md); Japanese follows them unless this page says otherwise.
 
@@ -19,7 +19,7 @@ A new term that repeats is added here with the translation that first uses it. T
    «きみ» when one is needed: the informal "you" the Spanish *tuteo* asks for.
 4. Digimon names and the characters' names are written in katakana, our own reading of the English spelling, not the
    Japanese release's names (decision 2): «アグモン», «ジジモン», «マイオティスモン», «センタルモン». Japanese, like
-   Korean, translates the `digimon_names` block (`own_names` in `scripts/translation.sh`); the speaker lines and every name inside a text use the same katakana. The generic word "Digimon" is «デジモン».
+   Korean, translates the `digimon_names` block (`own_names` in `packages/tooling/translation.sh`); the speaker lines and every name inside a text use the same katakana. The generic word "Digimon" is «デジモン».
 5. `HP` and `MP` stay. The currency is «ビット» everywhere, the menus' label too (`common.bits`; the original's
    `Bits` label stays kept in the lock and is no longer shown). Numbers are half-width digits with the original's
    figures.

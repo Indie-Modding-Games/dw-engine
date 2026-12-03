@@ -511,7 +511,7 @@ fn the_whole_games_graph_classifies_every_exit() {
         eprintln!("DWE_MAPPER_CONTENT is not set: skipped");
         return;
     };
-    let team_packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../content/packs");
+    let team_packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../packages/content/packs");
     let mut mapper = Mapper::new();
     mapper.apply(Action::OpenContent(GameFolders {
         content: folder.into(),

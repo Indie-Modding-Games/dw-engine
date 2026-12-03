@@ -30,8 +30,8 @@ capa `user`; [imágenes personalizadas](../../guides/custom-images.md)), dibuja 
 original, así que rectángulos, sprites y maquetación no cambian y solo gana detalle. Una que no mide la original por
 un entero, igual en los dos ejes, se descarta con un aviso en el log; `imageSize` da también el tamaño dibujado. Los
 tests: `tests/image_replacement_tests.cpp`. Detalles en
-[docs/architecture/ui.md](../../architecture/ui.md); cómo editar menús en
-[docs/guides/edit-menus.md](../../guides/edit-menus.md).
+[apps/docs/architecture/ui.md](../../architecture/ui.md); cómo editar menús en
+[apps/docs/guides/edit-menus.md](../../guides/edit-menus.md).
 
 El HUD enseña el minimapa como un disco alrededor del jugador, con el norte arriba: el decorador `minimap-disc`
 (`src/minimap_disc.*`, registrado como `original-box`) pinta el disco con la imagen de `buildMinimap` y su aro, liso
@@ -84,5 +84,5 @@ confirmar, Ctrl para cancelar) en una tecla dibujada; con un mando, el botón fr
 con las letras de su familia, las cuatro formas del mando del original o, para un mando desconocido, solo su posición.
 Cambian en vivo al tocar otro dispositivo. Los 33 textos del original que nombran un botón con un carácter (○ □ △ ×,
 que la fuente moderna no tiene y salían como cuadros) pasan por el mismo sistema en la caja de la historia, y los
-textos propios escriben `{prompt:<acción>}`. Detalles en [docs/architecture/ui.md](../../architecture/ui.md),
+textos propios escriben `{prompt:<acción>}`. Detalles en [apps/docs/architecture/ui.md](../../architecture/ui.md),
 «Glifos de botones».

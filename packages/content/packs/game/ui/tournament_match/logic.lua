@@ -1,7 +1,7 @@
 -- What a cup match shows over the arena (std/std_main.c: STD_renderIntroStats,
 -- STD_tickBattleResultScreen, STD_renderTimeoutWindow; std_hud.c: STD_renderLoseScene). The game
 -- drives it (apps/game/src/tournament_match_screen.cpp); this script reads it through the UI API
--- (battle.match(), docs/modding/ui-api.md) and redraws on its battle.match event. Positions are the
+-- (battle.match(), apps/docs/modding/ui-api.md) and redraws on its battle.match event. Positions are the
 -- original's pixels from the screen's centre.
 
 local Pixel = 3

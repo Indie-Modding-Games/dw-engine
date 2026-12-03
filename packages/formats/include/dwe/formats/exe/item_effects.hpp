@@ -63,7 +63,7 @@ inline constexpr std::size_t ChipValueCount = 7;
 inline constexpr std::size_t ItemHandlerCount = 10;
 
 // The names of the handlers and values in data/item_effects.yaml
-// (content/schemas/item_effects.schema.json), in enum order.
+// (packages/content/schemas/item_effects.schema.json), in enum order.
 inline constexpr std::array<std::string_view, ItemHandlerCount> ItemHandlerNames{
     "none",   "hp_healing",  "mp_healing", "double_floppy", "status",
     "revive", "battle_disk", "chip",       "food",          "evolution"};

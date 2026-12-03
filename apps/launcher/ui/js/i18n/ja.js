@@ -267,7 +267,7 @@ export default {
     pickFilter: "アドオン（.zip、addon.json）",
     safety: "アドオンは隔離されて動きます。ベータキー、ディスク、セーブデータ、ほかのファイルは見えず、プログラムを起動することもできません。",
     listTitle: "インストール済み",
-    empty: "アドオンはまだありません。作り方のガイドは docs/guides/launcher-addons.md です。",
+    empty: "アドオンはまだありません。作り方のガイドは apps/docs/guides/launcher-addons.md です。",
     by: "作者：{author} · {id}",
     stateOn: "オン",
     stateOff: "オフ",

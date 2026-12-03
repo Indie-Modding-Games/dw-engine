@@ -1,4 +1,4 @@
-// Runs only when DWE_DISC names the user's disc image (scripts/dev.sh mounts it); the CI never has
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
 // one. Nothing read from the disc is printed but counts.
 
 #include <dwe/core/yaml.hpp>
@@ -39,7 +39,7 @@ namespace {
 // What the US disc gives. Triggers: every static trigger operand (set_trigger, unset_trigger,
 // spawn_chest, compare_date and the IF tests); none reaches 800, past the 100 bytes of
 // ScriptState.triggers (script.h), so the runtime treats one as out of range
-// (docs/architecture/story-interpreter.md#storystate).
+// (apps/docs/architecture/story-interpreter.md#storystate).
 constexpr std::size_t ExpectedScripts = 222;
 constexpr std::size_t ExpectedTriggerOperands = 3453;
 constexpr std::int32_t ExpectedHighestTrigger = 716;

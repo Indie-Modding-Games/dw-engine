@@ -1,4 +1,4 @@
--- Original bug fix: docs/architecture/game-variants.md.
+-- Original bug fix: apps/docs/architecture/game-variants.md.
 local story <const> = story
 
 local DigWork <const> = 18

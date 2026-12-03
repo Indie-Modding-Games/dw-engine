@@ -1,6 +1,6 @@
 # Rutas de autotest
 
-`tests/autotest/` guarda las rutas: recorridos del juego escritos en YAML que `dwe-game --autotest <ruta.yaml>` juega
+`packages/testing/autotest/` guarda las rutas: recorridos del juego escritos en YAML que `dwe-game --autotest <ruta.yaml>` juega
 con los mismos eventos que un jugador (teclado, ratón o un mando virtual), así que pasan por el mapa de acciones, la UI
 y el campo de verdad. No es un módulo de CMake: el ejecutor vive en `apps/game` (`autotest.hpp`, `autotest.cpp`) y las
 rutas necesitan el contenido extraído de un disco, así que no corren en la CI.
@@ -45,7 +45,7 @@ Una ruta nueva entra sola en el nivel `daily` del gate (todas las `route-*.yaml`
 ## Correr una
 
 ```sh
-scripts/dev.sh run --content <carpeta extraída> --lang es --autotest tests/autotest/route-keyboard.yaml \
+packages/tooling/dev.sh run --content <carpeta extraída> --lang es --autotest packages/testing/autotest/route-keyboard.yaml \
     --shots <carpeta de capturas>
-scripts/dev.sh training-check --content <carpeta extraída>   # las de training/, sin ventana, con su resumen
+packages/tooling/dev.sh training-check --content <carpeta extraída>   # las de training/, sin ventana, con su resumen
 ```

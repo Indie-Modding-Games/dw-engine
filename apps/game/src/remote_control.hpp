@@ -18,7 +18,7 @@
 
 namespace dwe::app {
 
-// The game's debug control channel (`dwe-game --control <socket>`, docs/guides/remote-control.md):
+// The game's debug control channel (`dwe-game --control <socket>`, apps/docs/guides/remote-control.md):
 // a tool outside the game (an MCP server, a test) sends a JSON request per line and gets a JSON
 // reply per line. It reads the state as the state trace writes it, presses keys tick by tick,
 // pauses the logic and advances it a number of ticks, places characters, starts battles, loads a
@@ -125,7 +125,7 @@ struct ControlStatus {
   std::optional<std::string> preview;
 };
 
-// Where a character stands, in world space (docs/architecture/world-space.md), and its yaw in
+// Where a character stands, in world space (apps/docs/architecture/world-space.md), and its yaw in
 // radians: it faces (sin yaw, 0, cos yaw), world +Z at yaw 0.
 struct ControlPose {
   float x = 0.0F;

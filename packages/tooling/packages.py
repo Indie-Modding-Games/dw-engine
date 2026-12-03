@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The repository's packages and apps, their dependencies and what a change affects (scripts/dev.sh --filter and
+"""The repository's packages and apps, their dependencies and what a change affects (packages/tooling/dev.sh --filter and
 --affected).
 
 A package is a folder of packages/ or apps/ whose CMakeLists.txt declares a module or a program (dwe_add_module,
@@ -34,7 +34,7 @@ from pathlib import Path
 PACKAGE_ROOTS = ("packages", "apps")
 REPO = "repo"
 # A feature's package shares its folder name with the game module it builds on (packages/features/battle on
-# packages/game/battle): its name takes this suffix, as tooling/cmake/DweModule.cmake's package does.
+# packages/game/battle): its name takes this suffix, as packages/tooling/cmake/DweModule.cmake's package does.
 FEATURES_ROOT = "packages/features/"
 FEATURE_SUFFIX = "_feature"
 DECLARATION = re.compile(r"\b(dwe_add_module|dwe_add_app_core|dwe_add_app)\s*\(([^)]*)\)", re.S)
@@ -43,15 +43,20 @@ MODULE_REFERENCE = re.compile(r"\bdwe::(\w+)")
 COMMENT = re.compile(r"#[^\n]*")
 FOLDER_REFERENCE = re.compile(r"\b((?:packages|apps)/[\w./-]+)")
 CARGO_PATH = re.compile(r"\bpath\s*=\s*\"([^\"]+)\"")
+# The data packages/content mounts, kept apart from its C++ library: naming it is no dependency on the library.
+CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "packages/content/enhance/",
+                "packages/content/ui_original/", "packages/content/examples/")
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # content they read.
-GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "tooling/", "packages/vendor/",
-                 "tests/", "content/", "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
+GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",
+                 "packages/tooling/triplets/", "packages/tooling/android/vcpkg.json", "vendors/", "packages/testing/",
+                 *CONTENT_DATA[:-1], "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
                  "packages/game/CMakeLists.txt", "apps/CMakeLists.txt")
-DOCUMENTATION = ("docs/",)
+DOCUMENTATION = ("apps/docs/",)
 # The test sources: the repository's shared ones and each package's tests/ folder. A change only there rebuilds the test
 # programs, not the packages' code (dev.sh build --part code).
 TESTS_FOLDER = "tests/"
+SHARED_TESTS = "packages/testing/"
 PARTS = ("code", "tests")
 
 
@@ -117,6 +122,10 @@ def package_name(folder: str) -> str:
     return name + FEATURE_SUFFIX if folder.startswith(FEATURES_ROOT) else name
 
 
+def is_documentation(folder: Path, root: Path) -> bool:
+    return f"{folder.relative_to(root).as_posix()}/".startswith(DOCUMENTATION)
+
+
 def find_packages(root: Path) -> dict[str, Package]:
     packages: dict[str, Package] = {}
     texts: dict[str, str] = {}
@@ -131,14 +140,14 @@ def find_packages(root: Path) -> dict[str, Package]:
                 packages[name] = Package(name, folder, True, layer=declared_layer(text))
                 texts[name] = text
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
-            if app.is_dir() and not (app / "CMakeLists.txt").exists():
+            if app.is_dir() and not (app / "CMakeLists.txt").exists() and not is_documentation(app, root):
                 packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False,
                                              extra_folders=cargo_path_folders(root, app))
     by_folder = folders_of(packages)
     for name, text in texts.items():
         deps = {dep for dep in declared_deps(text) if dep in packages}
         for reference in FOLDER_REFERENCE.findall(text):
-            owner = owner_of(reference, by_folder)
+            owner = None if f"{reference}/".startswith(CONTENT_DATA) else owner_of(reference, by_folder)
             if owner:
                 deps.add(owner)
         packages[name].deps = deps - {name}
@@ -185,7 +194,7 @@ def select(packages: dict[str, Package], specs: list[str]) -> set[str]:
             continue
         name = spec.removeprefix("...").removesuffix("...")
         if name not in packages:
-            raise SystemExit(f"packages.py: unknown package {name}; scripts/dev.sh packages lists them")
+            raise SystemExit(f"packages.py: unknown package {name}; packages/tooling/dev.sh packages lists them")
         if spec.startswith("..."):
             chosen |= dependents(packages, {name})
         elif spec.endswith("..."):
@@ -202,7 +211,7 @@ def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
 
 
 def is_test_source(path: str, owner: Package | None) -> bool:
-    return path.startswith(TESTS_FOLDER) or (owner is not None and path.startswith(f"{owner.folder}/{TESTS_FOLDER}"))
+    return path.startswith(SHARED_TESTS) or (owner is not None and path.startswith(f"{owner.folder}/{TESTS_FOLDER}"))
 
 
 def affected_by(packages: dict[str, Package], changed: list[str], part: str = "") -> set[str]:
@@ -237,7 +246,7 @@ def kind_of(package: Package) -> str:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
     select_parser = commands.add_parser("select")

@@ -1,7 +1,7 @@
 # French translation glossary
 
 The terms that repeat in the French translation (code `fr`) of the engine's texts
-(`content/packs/game/localization/fr/`) and of the original's texts (`content/packs/fr-translation/`), so that they
+(`packages/content/packs/game/localization/fr/`) and of the original's texts (`packages/content/packs/fr-translation/`), so that they
 always say the same thing. How a translation is written and kept up to date is in
 [Translating the original's texts](translate.md); the Spanish choices this one started from are in the
 [Spanish glossary](spanish-glossary.md). A new term that repeats is added here with the translation that first uses it.
@@ -18,7 +18,7 @@ always say the same thing. How a translation is written and kept up to date is i
 4. **Item names are translated** and fit in about 12 characters, like the original's (abbreviated when
    needed: «S.disque Atq», «Puce Int»; the stat abbreviations take no dot).
 5. **`HP`, `MP` and `Bits` stay as in the original**, like in Spanish: the gauges and the shared tooling
-   (`kept_original_ids` in `scripts/translation.sh`) treat them as symbols, not words. They are masculine:
+   (`kept_original_ids` in `packages/tooling/translation.sh`) treat them as symbols, not words. They are masculine:
    «tout le HP» is avoided, «HP au max» is used.
 6. **Stages:** Bébé, Apprenti, Novice, Champion, Ultime.
 7. **Places are translated** except proper names (`Overdell`, `Coela`, `Geko`, `Centar`, `Amida`, `Birdra`...).

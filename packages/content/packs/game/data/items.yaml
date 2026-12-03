@@ -1,4 +1,4 @@
-# Items the engine adds, after the original's (docs/modules/game/evolution.md, rare evolution items section):
+# Items the engine adds, after the original's (apps/docs/modules/game/evolution.md, rare evolution items section):
 # only the optional `rare_items` improvement gives them. They take the icon of an original item by its ID
 # (`icon`) and their description names the species of `description_species` at run time, so neither the
 # image nor the species name is here. The engine gives them their number (`index`).

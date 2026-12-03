@@ -1,6 +1,6 @@
 name: CI
 
-# The checks of a pull request to main (docs/contributing.md). main's ruleset requires the jobs
+# The checks of a pull request to main (apps/docs/contributing.md). main's ruleset requires the jobs
 # linux, windows and launcher-version. Only a pull request's newest commit is checked: a newer push
 # cancels the run of the older one. Nothing runs on main itself: a squash-merged pull request
 # already passed these checks (release.yml builds main and keeps the compiler caches these jobs
@@ -9,7 +9,7 @@ name: CI
 # A pull request that only touches documentation builds nothing: the workflow still runs (a
 # required check that never reports would hold the pull request forever), and the jobs with
 # nothing to check are skipped, which counts as passed. The linux and windows jobs build and test
-# only the packages the change reaches (scripts/packages.py affected); all of them when a global
+# only the packages the change reaches (packages/tooling/packages.py affected); all of them when a global
 # input, this workflow or its scripts changed, with the full-ci label and when run by hand.
 # release.yml's pr-caches job runs every test on main after the merge.
 #
@@ -23,7 +23,7 @@ name: CI
 #
 # Left out of this path, as too slow for every pull request: clang-tidy, the documentation site,
 # the tests on Windows itself (platform-check.yml, weekly and by hand) and the format and lint of
-# the files the pull request does not touch. scripts/dev.sh check-full runs them all on a
+# the files the pull request does not touch. packages/tooling/dev.sh check-full runs them all on a
 # computer.
 on:
   pull_request:
@@ -78,19 +78,19 @@ jobs:
           launcher=false
           mapper=false
           release=false
-          docs='^(docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
+          docs='^(apps/docs/|docs-site/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|LICENSE)|\.md$'
           # The map editor builds with cargo alone: a change only there builds no C++.
-          mapper_paths='^(apps/mapper/|packages/rust/|scripts/mapper\.sh$)'
+          mapper_paths='^(apps/mapper/|packages/rust/|packages/tooling/mapper\.sh$)'
           grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
-          # The feature map is checked with the code (scripts/ci/feature_map.py).
-          grep -qx 'docs/features.yaml' <<<"$files" && code=true
+          # The feature map is checked with the code (packages/tooling/ci/feature_map.py).
+          grep -qx 'apps/docs/features.yaml' <<<"$files" && code=true
           grep -qE "$mapper_paths" <<<"$files" && mapper=true
-          launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|scripts/launcher\.sh$|scripts/ci/|'
-          launcher_paths+='scripts/package/|scripts/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
+          launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|packages/tooling/launcher\.sh$|packages/tooling/ci/|'
+          launcher_paths+='packages/tooling/package/|packages/tooling/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
           grep -qE "$launcher_paths" <<<"$files" && launcher=true
           # release.yml's paths-ignore, the same list: a merge that touches only these publishes
           # nothing, so it needs no packages.
-          not_released='^(docs/|docs-site/|\.github/|scripts/ci/|apps/versus-signal/)|\.md$|(^|/)tests/'
+          not_released='^(apps/docs/|docs-site/|\.github/|packages/tooling/ci/|packages/testing/|apps/versus-signal/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
           # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
           # tests everything. This workflow and the scripts it runs are checked in full. The
@@ -99,15 +99,15 @@ jobs:
           filters=""
           code_filters=""
           build_code=true
-          full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|scripts/dev\.sh|scripts/packages\.py|scripts/ci/)'
+          full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|packages/tooling/dev\.sh|packages/tooling/packages\.py|packages/tooling/ci/)'
           if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
-            selected="$(python3 scripts/packages.py affected --kinds --base "$base" \
+            selected="$(python3 packages/tooling/packages.py affected --kinds --base "$base" \
               | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
-            every="$(python3 scripts/packages.py list | awk -F'\t' '$3 == "cmake" { print $1 }' | sort)"
+            every="$(python3 packages/tooling/packages.py list | awk -F'\t' '$3 == "cmake" { print $1 }' | sort)"
             if [[ -n "$(comm -13 <(echo "$selected") <(echo "$every") | sed '/^$/d')" ]]; then
               filters="$(sed '/^$/d; s/^/--filter /' <<<"${selected:-repo}" | tr '\n' ' ')"
             fi
-            code_selected="$(python3 scripts/packages.py affected --kinds --part code --base "$base" \
+            code_selected="$(python3 packages/tooling/packages.py affected --kinds --part code --base "$base" \
               | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
             if [[ -z "$code_selected" ]]; then
               build_code=false
@@ -165,7 +165,7 @@ jobs:
           filter: blob:none
 
       - name: Development image
-        run: scripts/ci/image.sh dev
+        run: packages/tooling/ci/image.sh dev
 
       # This preset's Linux dependencies (x64-linux-libcxx-release, without the default features),
       # saved on main by release.yml's pr-caches job.
@@ -173,7 +173,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-ci-linux-x86_64-
 
       # main's newest objects of this preset, saved by release.yml's pr-caches job.
@@ -194,42 +194,42 @@ jobs:
 
       - name: Format of the changed files
         if: env.BASE != ''
-        run: scripts/dev.sh format --since "$BASE"
+        run: packages/tooling/dev.sh format --since "$BASE"
 
       - name: Lint of the changed files
         if: ${{ !cancelled() && env.BASE != '' }}
-        run: scripts/dev.sh lint --since "$BASE"
+        run: packages/tooling/dev.sh lint --since "$BASE"
 
-      # Every character of every language's texts has a glyph in the UI's fonts (scripts/art/make_fonts.py).
+      # Every character of every language's texts has a glyph in the UI's fonts (packages/tooling/art/make_fonts.py).
       - name: Fonts of every text
         if: ${{ !cancelled() }}
         run: |
           python3 -c 'import fontTools' 2>/dev/null \
             || { sudo apt-get update -q && sudo apt-get install -y -q python3-fonttools; }
-          python3 scripts/art/make_fonts.py check
+          python3 packages/tooling/art/make_fonts.py check
 
-      # The limits of docs/architecture/modules.md#limits, as warnings until the code meets them.
+      # The limits of apps/docs/architecture/modules.md#limits, as warnings until the code meets them.
       - name: Architecture limits
         if: ${{ !cancelled() }}
-        run: python3 -B scripts/ci/arch_limits.py
+        run: python3 -B packages/tooling/ci/arch_limits.py
 
       # The build runs even when the format or the lint failed, so one run says everything.
       - name: Configure
         id: configure
         if: ${{ !cancelled() }}
         run: >-
-          scripts/dev.sh configure
+          packages/tooling/dev.sh configure
           -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
-          && scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
+          && packages/tooling/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
       - name: Build the code
         id: build-code
         if: ${{ !cancelled() && steps.configure.outcome == 'success' && env.BUILD_CODE == 'true' }}
         run: |
           read -ra filters <<<"$CODE_FILTERS"
-          scripts/dev.sh build --part code "${filters[@]}"
+          packages/tooling/dev.sh build --part code "${filters[@]}"
 
       # The test programs apart, so a change only to tests links no game.
       - name: Build the tests
@@ -239,11 +239,11 @@ jobs:
           && steps.build-code.outcome != 'failure' }}
         run: |
           read -ra filters <<<"$FILTERS"
-          scripts/dev.sh build --part tests "${filters[@]}"
+          packages/tooling/dev.sh build --part tests "${filters[@]}"
 
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
-        run: scripts/dev.sh shell -c 'ccache --show-stats' || true
+        run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
 
       # Before the tests, and even when the build failed or the run was cancelled: whatever was
       # compiled is kept for the next push.
@@ -262,7 +262,7 @@ jobs:
         run: |
           read -ra filters <<<"$FILTERS"
           [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
-          scripts/dev.sh test "${filters[@]}" -j "$(nproc)"
+          packages/tooling/dev.sh test "${filters[@]}" -j "$(nproc)"
 
   # Required. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
@@ -295,7 +295,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Development image
-        run: scripts/ci/image.sh dev
+        run: packages/tooling/ci/image.sh dev
 
       - name: Restore the MSVC libraries and the Windows SDK
         id: xwin-cache
@@ -306,14 +306,14 @@ jobs:
 
       - name: Fetch the MSVC libraries and the Windows SDK
         if: steps.xwin-cache.outputs.cache-hit != 'true'
-        run: scripts/dev.sh windows-sdk --accept-license
+        run: packages/tooling/dev.sh windows-sdk --accept-license
 
       # The release's Windows dependencies (the same triplet), saved on main by release.yml.
       - name: Restore the vcpkg binary cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-windows-x86_64-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-windows-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-windows-x86_64-
 
       - name: Restore the compiler cache
@@ -333,26 +333,26 @@ jobs:
 
       - name: Configure
         run: |
-          scripts/dev.sh configure
-          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
+          packages/tooling/dev.sh configure
+          packages/tooling/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
       - name: Build the code
         id: build-code
         if: env.BUILD_CODE == 'true'
         run: |
           read -ra filters <<<"$CODE_FILTERS"
-          scripts/dev.sh build --part code "${filters[@]}"
+          packages/tooling/dev.sh build --part code "${filters[@]}"
 
       - name: Build the tests
         id: build
         if: steps.build-code.outcome != 'failure'
         run: |
           read -ra filters <<<"$FILTERS"
-          scripts/dev.sh build --part tests "${filters[@]}"
+          packages/tooling/dev.sh build --part tests "${filters[@]}"
 
       - name: Compiler cache statistics
         if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
-        run: scripts/dev.sh shell -c 'ccache --show-stats' || true
+        run: packages/tooling/dev.sh shell -c 'ccache --show-stats' || true
 
       - name: Save the pull request's compiler cache
         if: >-
@@ -410,7 +410,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-${{ matrix.platform }}-
 
       - name: Restore the compiler cache
@@ -453,7 +453,7 @@ jobs:
           DWE_CCACHE_DIR: ${{ runner.temp }}/ccache
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then ccache --show-stats || true
-          else scripts/dev.sh shell -c 'ccache --show-stats' || true; fi
+          else packages/tooling/dev.sh shell -c 'ccache --show-stats' || true; fi
 
       - name: Save the pull request's compiler cache
         if: always() && steps.pr-ccache.outcome == 'success'
@@ -463,7 +463,7 @@ jobs:
           mode: save
           name: release-${{ matrix.platform }}
 
-      # Named by the tree, which is how release.yml looks for it (scripts/ci/packages.py find).
+      # Named by the tree, which is how release.yml looks for it (packages/tooling/ci/packages.py find).
       # The last step: a package job that uploaded has succeeded.
       - uses: actions/upload-artifact@v4
         with:
@@ -474,7 +474,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Required. The launcher's version can ship (scripts/ci/launcher_version.sh): installed
+  # Required. The launcher's version can ship (packages/tooling/ci/launcher_version.sh): installed
   # launchers update only to a higher version. Seconds, and run on every pull request: the newest
   # release may be newer than the pull request's base.
   launcher-version:
@@ -489,7 +489,7 @@ jobs:
           filter: blob:none
 
       - name: Check the launcher's version
-        run: scripts/ci/launcher_version.sh
+        run: packages/tooling/ci/launcher_version.sh
 
   # The launcher's tests and clippy, the beta gateway's tests and the release scripts' tests, when
   # one of them changed.
@@ -504,7 +504,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Launcher image
-        run: scripts/ci/image.sh launcher
+        run: packages/tooling/ci/image.sh launcher
 
       - name: Restore the launcher's build cache
         uses: actions/cache/restore@v4
@@ -520,7 +520,7 @@ jobs:
       - name: Launcher tests and clippy
         env:
           DWE_LAUNCHER_CARGO_DIR: ${{ runner.temp }}/launcher-cargo
-        run: scripts/launcher.sh test
+        run: packages/tooling/launcher.sh test
 
       - name: Beta gateway tests
         working-directory: apps/beta-gateway
@@ -538,7 +538,7 @@ jobs:
         run: node apps/launcher/tools/i18n_check.mjs
 
       - name: Release scripts tests
-        working-directory: scripts/ci/tests
+        working-directory: packages/tooling/ci/tests
         run: |
           python3 -B -m unittest -v test_release test_packages
           cd ../../package/tests
@@ -559,7 +559,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Launcher image
-        run: scripts/ci/image.sh launcher
+        run: packages/tooling/ci/image.sh launcher
 
       - name: Map editor's build cache
         uses: actions/cache@v4
@@ -573,4 +573,4 @@ jobs:
       - name: Map editor tests and clippy
         env:
           DWE_MAPPER_CARGO_DIR: ${{ runner.temp }}/mapper-cargo
-        run: scripts/mapper.sh test
+        run: packages/tooling/mapper.sh test

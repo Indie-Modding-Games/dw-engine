@@ -18,7 +18,7 @@ npm run build
 npm start
 ```
 
-By default it opens the repository root that contains `apps/studio`. You can select another DWE root with the folder button; it must have `scripts/dev.sh`.
+By default it opens the repository root that contains `apps/studio`. You can select another DWE root with the folder button; it must have `packages/tooling/dev.sh`.
 
 ## Language
 
@@ -28,7 +28,7 @@ The interface and its messages are in English or Spanish. `DWE_STUDIO_LANG=es` o
 
 - The editor opens and saves files of the repository. `Ctrl/Cmd+P` searches for files and `Ctrl/Cmd+S` saves.
 - The explorer watches for changes on disk. Changes saved from another tool, such as Codex or Claude Code, appear in "Recent changes" and update the tabs that have no local changes.
-- The build button runs `scripts/dev.sh build`; "Run" builds `dwe-game` and `dwx`, updates the cache with `disc_image` and creates a run content root with that base and the project's packages. It does not modify `content/base`. Then it starts the game with `--tuning --dev-assets` and opens the debug overlay: FPS, inputs, Lua console and a status panel. `F1` hides it or opens it again. The output of the build and of the game appears in the bottom panel. The disc path is set in `dev-assets.yaml` inside the project or in the user's data folder.
+- The build button runs `packages/tooling/dev.sh build`; "Run" builds `dwe-game` and `dwx`, updates the cache with `disc_image` and creates a run content root with that base and the project's packages. It does not modify `content/base`. Then it starts the game with `--tuning --dev-assets` and opens the debug overlay: FPS, inputs, Lua console and a status panel. `F1` hides it or opens it again. The output of the build and of the game appears in the bottom panel. The disc path is set in `dev-assets.yaml` inside the project or in the user's data folder.
 - The console keeps a `bash` session from the selected root; you can change directory and the commands keep their state.
 - The `DW_DECOMP` explorer opens the local decompiled tree as a read-only reference. It looks for `DWE_DECOMP` or, by default, `~/code/dw_decomp`. DWE Studio does not copy or modify that repository.
 - The "Compare" tab shows two windows side by side: DuckStation with the user's disc and DWE Engine with the project's run. Studio refreshes the windows when it opens and while it starts the game; it recognizes titles such as `dwe`, `dwe-game`, `dw1` and `digimon world`. "Find windows" forces a refresh of the list. On Linux/X11, click a screen to give focus to that game; the keyboard and the controller go to the chosen window while the capture stays visible in Studio.

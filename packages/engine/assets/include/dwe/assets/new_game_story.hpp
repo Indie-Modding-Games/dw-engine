@@ -12,7 +12,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// `data/new_game_story` (content/schemas/new_game_story.schema.json): where the story stands when a
+// `data/new_game_story` (packages/content/schemas/new_game_story.schema.json): where the story stands when a
 // new game gives the player control. All 800 triggers start clear (script_interp.c:
 // initializeScripts); the new-game section of MAPHEAD and the first map's entry section may set
 // some (formats::script::findNewGameTriggers). The map change a new game makes before the player

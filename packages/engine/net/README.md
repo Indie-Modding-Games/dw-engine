@@ -12,7 +12,7 @@ client.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter net
-scripts/dev.sh test --filter net       # its tests (ctest label net)
-scripts/dev.sh test --filter ...net    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter net
+packages/tooling/dev.sh test --filter net       # its tests (ctest label net)
+packages/tooling/dev.sh test --filter ...net    # and those of everything that depends on it
 ```

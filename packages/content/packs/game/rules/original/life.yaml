@@ -1,4 +1,4 @@
-# Partner life, death and rebirth (docs/reference/care.md, "Life and age" and "Death and rebirth"). Read by
+# Partner life, death and rebirth (apps/docs/reference/care.md, "Life and age" and "Death and rebirth"). Read by
 # packages/game/partner. Hours are game hours. Unless stated otherwise, everything is in src/main/partner_impl.c.
 # initializePartner, initializeReincarnatedPartner: life starts at 360 hours (15 days).
 lifetime_hours: 360

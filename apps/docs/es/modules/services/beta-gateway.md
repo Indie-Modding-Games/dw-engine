@@ -72,7 +72,7 @@ repositorio `DWE_BETA_GATEWAY` en `release.yml`, que no compila sin ella. Sin UR
 
 ```bash
 node --test apps/beta-gateway/     # el Worker con fetch simulado (worker.test.js)
-scripts/launcher.sh test               # incluye through_the_beta_gateway, de punta a punta
+packages/tooling/launcher.sh test               # incluye through_the_beta_gateway, de punta a punta
 ```
 
 `through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release.rs`) arranca un servidor que hace de GitHub

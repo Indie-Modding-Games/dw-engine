@@ -1,4 +1,4 @@
-// The hard difficulty's enemies (enemy_difficulty.hpp; docs/modules/game/battle.md, "Hard
+// The hard difficulty's enemies (enemy_difficulty.hpp; apps/docs/modules/game/battle.md, "Hard
 // difficulty"), an engine improvement: their stats, the floor of their hits, fixed fights and
 // the original ruleset's values changing nothing.
 
@@ -189,7 +189,7 @@ TEST_CASE("on hard an enemy's hit on a strong partner does at least 15 % of it a
   }
 }
 
-// Not a check: win rates and frames by difficulty in both systems (docs/modules/game/battle.md,
+// Not a check: win rates and frames by difficulty in both systems (apps/docs/modules/game/battle.md,
 // "Hard difficulty"). Run with -tc='*hard balance probe*' --no-skip.
 TEST_CASE("hard balance probe" * doctest::skip()) {
   struct Matchup {

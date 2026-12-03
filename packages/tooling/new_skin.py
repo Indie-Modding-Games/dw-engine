@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fork and manage DWE UI skins (docs/architecture/ui.md#skins).
+"""Fork and manage DWE UI skins (apps/docs/architecture/ui.md#skins).
 
-A DWE *skin* (aspecto) is one folder `content/packs/game/ui/skins/<id>/` with a `skin.yaml`
+A DWE *skin* (aspecto) is one folder `packages/content/packs/game/ui/skins/<id>/` with a `skin.yaml`
 and per-screen `.rcss` style sheets. The documents (ui/<pantalla>/) never change with a skin:
 only the look does. A mod adds one by dropping a folder; the game starts with the skin named in
 `ui/ui_skin.yaml` (`default`, optional `fallback`).
@@ -28,7 +28,7 @@ Screens come from `ui/<folder>/document.rml`. Any screen the source doesn't styl
 author has one obvious place to edit each. `dev_assets` is skin-neutral by design and is skipped
 unless `--all-screens`.
 
-No third-party deps: Python 3.11+ stdlib only (matches scripts/packages.py).
+No third-party deps: Python 3.11+ stdlib only (matches packages/tooling/packages.py).
 """
 
 from __future__ import annotations
@@ -39,15 +39,15 @@ import shutil
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-GAME_PACK = REPO / "content/packs/game"
+REPO = Path(__file__).resolve().parents[2]
+GAME_PACK = REPO / "packages/content/packs/game"
 UI_ROOT = GAME_PACK / "ui"
 SKINS_DIR = UI_ROOT / "skins"
 SKIN_CHOICE = UI_ROOT / "ui_skin.yaml"
 LOCALIZATION_ROOT = GAME_PACK / "localization"
 SKIN_ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SUPPORT_DIRS = {"common", "flags", "fonts", "skins"}
-NEUTRAL_SCREENS = {"dev_assets"}  # its whole look lives in its structure.rcss (docs/architecture/ui.md)
+NEUTRAL_SCREENS = {"dev_assets"}  # its whole look lives in its structure.rcss (apps/docs/architecture/ui.md)
 
 
 # --------------------------------------------------------------------------- helpers
@@ -310,8 +310,8 @@ def _stub_missing_screens(new_dir: Path, new_id: str, text: str, screens: list[s
         stub.parent.mkdir(parents=True, exist_ok=True)
         write(
             stub,
-            f"/* Style for {s} in the {new_id} skin. Forked from an existing skin by scripts/new_skin.py;"
-            f"\n   add your rules here (docs/architecture/ui.md#skins). */\n\n",
+            f"/* Style for {s} in the {new_id} skin. Forked from an existing skin by packages/tooling/new_skin.py;"
+            f"\n   add your rules here (apps/docs/architecture/ui.md#skins). */\n\n",
         )
     # Append the block after `screens:` if any, or create it before the first top-level key.
     m = re.search(r"^screens:\s*$", text, re.M)
@@ -418,7 +418,7 @@ def cmd_fork(args: argparse.Namespace) -> int:
         print(f"  stubbed {len(stubs)} missing screens: {', '.join(stubs[:8])}{'…' if len(stubs) > 8 else ''}")
     if args.set_default:
         print(f"  set ui/ui_skin.yaml default: {new_id}")
-    print("now edit each .rcss and set ui/ui_skin.yaml; run scripts/dev.sh test --filter ...screens to check.")
+    print("now edit each .rcss and set ui/ui_skin.yaml; run packages/tooling/dev.sh test --filter ...screens to check.")
     return 0
 
 

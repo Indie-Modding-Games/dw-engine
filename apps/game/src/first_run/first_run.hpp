@@ -17,7 +17,7 @@ namespace dwe::app {
 // named with --content and has no base pack yet, or holds an install of another extractor version.
 [[nodiscard]] bool needsFirstRun(const Options& options);
 
-// The game's first start (docs/guides/beta-linux.md#first-start): installs the player's disc and
+// The game's first start (apps/docs/guides/beta-linux.md#first-start): installs the player's disc and
 // gives back the content folder it installed, or nothing when the player quits.
 core::Result<std::optional<std::filesystem::path>>
 runFirstRun(platform::Platform& platform, platform::Window& window, rhi::Device& device,

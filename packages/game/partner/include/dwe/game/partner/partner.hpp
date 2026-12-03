@@ -23,7 +23,7 @@ struct TrainingResult {
 };
 
 // The partner: its state and the care, life and training rules that change it
-// (docs/reference/care.md). Time comes from ruleset::GameClock: tick runs the care rules on every
+// (apps/docs/reference/care.md). Time comes from ruleset::GameClock: tick runs the care rules on every
 // frame the clock crossed, so a fast-forward of days does the same as playing them. Commands come
 // from the player (feed, scold, sleep...) and from the session (battles, time skips, evolution).
 // What happened comes out as events.

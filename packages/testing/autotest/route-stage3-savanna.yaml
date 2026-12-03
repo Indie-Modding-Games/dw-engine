@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, Gear Savanna: from the savanna's edge under the mountain (run with --start
-# gias00 and --story-stage stage_3, docs/guides/vertical-slice.md) the player crosses gias01 to gias02, where
+# gias00 and --story-stage stage_3, apps/docs/guides/vertical-slice.md) the player crosses gias01 to gias02, where
 # Elecmon shocks whoever touches it: the third touch (script 68 section 5, variable 33 counts them) wins it over and
 # it joins (trigger 218). Then on through gias03 to the savanna's crossroads (gias08), whose exit to Geko Swamp
 # (stic01, stage 7) stays closed with the lock's notice, and into Trash Mountain (gomi01, gomi02).

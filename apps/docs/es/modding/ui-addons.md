@@ -67,7 +67,7 @@ motivo sale en el registro; si era la interfaz elegida, vuelve la del juego y el
 ## Hacer una interfaz
 
 Una interfaz es una carpeta con un `addon.yaml` y los documentos de las pantallas que cambia. El ejemplo más pequeño
-está en `examples/ui-addons/minimal/`: cambia solo el recuadro de pausa.
+está en `packages/content/examples/ui-addons/minimal/`: cambia solo el recuadro de pausa.
 
 ```text
 minimal/
@@ -90,7 +90,7 @@ screens:                 # el documento que enseña cada pantalla que cambias
   pause_box: pause_box/document
 ```
 
-Un complemento cambia `type` y, en lugar de `screens`, da la lista de sus documentos (`examples/ui-addons/clock/`):
+Un complemento cambia `type` y, en lugar de `screens`, da la lista de sus documentos (`packages/content/examples/ui-addons/clock/`):
 
 ```yaml
 id: clock
@@ -108,18 +108,18 @@ documents:              # los documentos que enseña encima de la interfaz
   una versión fuera del rango, la interfaz no se usa y el aviso lo dice.
 - `screens` nombra, para cada pantalla que cambias, su documento sin la extensión `.rml`, relativo a la carpeta. Las
   pantallas que no nombras siguen con el documento del juego. La lista de pantallas está en
-  `content/packs/game/ui/addon.yaml` y en la [API de la interfaz](ui-api.md).
+  `packages/content/packs/game/ui/addon.yaml` y en la [API de la interfaz](ui-api.md).
 - `documents` (solo complementos) nombra sus documentos igual. Se enseñan siempre, encima de la interfaz y sin
   quitarle el foco al menú; el propio documento decide cuándo esconder lo suyo (el reloj se esconde cuando el tiempo
   del juego está parado). Su `.rcss` lo coloca: `position: absolute` donde quieras, con `pointer-events: none` para
   que el ratón siga llegando al juego. El minimapa se esconde mientras algo le queda encima, así que deja libres las
   esquinas que usa el HUD de cada aspecto (el reloj de ejemplo va arriba en el centro).
-- El esquema del archivo está en `content/schemas/ui_addon.schema.json`.
+- El esquema del archivo está en `packages/content/schemas/ui_addon.schema.json`.
 
 ### Los documentos
 
 Cada documento es un `.rml` de [RmlUi](https://mikke89.github.io/RmlUiDoc/) con su estilo `.rcss` y su código Lua,
-como los del juego (`content/packs/game/ui/`). Pueden enlazar los estilos comunes del juego (`ui/common/base.rcss`)
+como los del juego (`packages/content/packs/game/ui/`). Pueden enlazar los estilos comunes del juego (`ui/common/base.rcss`)
 con una ruta relativa.
 
 El código Lua de la pantalla lee el juego con la [API de la interfaz](ui-api.md): `ui.setting(...)`, las funciones
@@ -129,7 +129,7 @@ usa las acciones de esos espacios (`bag.use(3)`, `battle.command(2)`, `dialog.an
 `ui.send(nombre, valor)`.
 
 Para que tu editor complete los nombres, apunta el servidor de Lua (LuaLS) a
-`content/schemas/ui_api/ui_api.d.lua`.
+`packages/content/schemas/ui_api/ui_api.d.lua`.
 
 ### Lo que una interfaz puede hacer
 
@@ -177,7 +177,7 @@ Estas pantallas tienen en la [API de la interfaz](ui-api.md) todo lo que leen y 
 | `dialog` | El diálogo de guardar: una pregunta de sí o no, o un aviso, sobre las partidas guardadas |
 | `naming_box` | La caja que pide un nombre, del jugador o del compañero |
 
-El resto de pantallas de `content/packs/game/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
+El resto de pantallas de `packages/content/packs/game/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
 todavía no está en el contrato y puede cambiar entre versiones del juego.
 
 ### El combate
@@ -201,7 +201,7 @@ La interfaz solo las enseña y pide con las acciones:
   **tiene que** llamar a `battle.close()`, o el combate no se cierra.
 - Los eventos llegan también con la pantalla oculta: dibuja solo si `ui.is_visible(document_name)`.
 
-Un complemento puede enseñar algo más durante el combate sin cambiar su pantalla. `examples/ui-addons/battle_hp/`
+Un complemento puede enseñar algo más durante el combate sin cambiar su pantalla. `packages/content/examples/ui-addons/battle_hp/`
 pone abajo en el centro, donde ningún aspecto pone nada del combate, los PV de todos los luchadores mientras dura la
 pelea, y se aparta mientras la bolsa está abierta: lee `battle.state()` y `battle.fighters()` y redibuja con
 `battle.started`, `battle.ended`, `battle.phase` y `battle.changed`. No manda nada al juego.
@@ -244,7 +244,7 @@ dibuja estas cajas no tiene que mandar nada. Si quiere llevarlas ella (con el ra
 las acciones: `story.advance()`, `story.choose(opción)` y `story.cancel()` mientras la caja espera;
 `dialog.answer(opción)` y `dialog.cancel()`; `naming.write(letras)`, `naming.erase()` y `naming.accept()`.
 
-Un complemento puede enseñar algo más junto a la historia sin cambiar sus cajas. `examples/ui-addons/story_log/`
+Un complemento puede enseñar algo más junto a la historia sin cambiar sus cajas. `packages/content/examples/ui-addons/story_log/`
 guarda las últimas páginas que se han dicho, con quién las dijo, y las enseña a la derecha, entre el minimapa y las
 barras del compañero, donde no tapa nada de ningún aspecto, mientras el cuadro de texto está abierto: lee `story.textbox()` y se redibuja con `story.text` y `story.changed`. No manda nada al juego.
 

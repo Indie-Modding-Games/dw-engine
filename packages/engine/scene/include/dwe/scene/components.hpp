@@ -9,7 +9,7 @@
 namespace dwe::scene {
 
 // The components shared by the game systems that move entities and the app that draws them. They
-// hold plain values in world space (docs/architecture/world-space.md); the systems that own an
+// hold plain values in world space (apps/docs/architecture/world-space.md); the systems that own an
 // entity keep their private state in their own components.
 
 // Where an entity stands and the way it faces (yaw in radians about +Y; at 0 it faces +Z). The

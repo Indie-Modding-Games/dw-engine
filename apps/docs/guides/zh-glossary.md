@@ -1,7 +1,7 @@
 # Simplified Chinese translation glossary
 
 The terms that repeat in the Simplified Chinese translation (code `zh`) of the engine's texts
-(`content/packs/game/localization/zh/`) and of the original's texts (`content/packs/zh-translation/`), so that they
+(`packages/content/packs/game/localization/zh/`) and of the original's texts (`packages/content/packs/zh-translation/`), so that they
 always say the same thing. How a translation is written and kept up to date is in
 [Translating the original's texts](translate.md); the Spanish choices this one started from are in the
 [Spanish glossary](spanish-glossary.md). A new term that repeats is added here with the translation that first uses it.
@@ -23,7 +23,7 @@ always say the same thing. How a translation is written and kept up to date is i
 5. **Item names are translated** and fit in 6 characters (12 columns, the original's 11-letter column), without
    abbreviation dots.
 6. **`HP`, `MP` and `Bits` stay as in the original**, like in Spanish: the gauges and the shared tooling
-   (`kept_original_ids` in `scripts/translation.sh`) treat them as symbols. A number goes before them with a space
+   (`kept_original_ids` in `packages/tooling/translation.sh`) treat them as symbols. A number goes before them with a space
    (`500 Bits`, `+500 MP`).
 7. **Stages:** 幼年期I (Fresh), 幼年期II (In-Training), 成长期 (Rookie), 成熟期 (Champion), 完全体 (Ultimate).
 8. **Places are translated**, except proper names that are not words (`Overdell`, `Geko`, `Centar`, `Birdra`,
@@ -33,7 +33,7 @@ always say the same thing. How a translation is written and kept up to date is i
    character (two columns) in the line limits. Before Latin letters, digits or a placeholder the colon is `: `
    (ASCII colon and a space): the original look's font draws `：` as its narrow `:`, which would touch the next letter.
 10. **Line width:** a story line holds 15 Chinese characters (30 columns, two per character, the box's width);
-    `scripts/translation.sh long` measures CJK at two columns. One-line texts (item descriptions, fishing and curling
+    `packages/tooling/translation.sh long` measures CJK at two columns. One-line texts (item descriptions, fishing and curling
     lines) stay within about 14 characters. Strings the original splits into columns by spaces keep each column's
     width in columns (a Chinese character is two).
 11. **Text that does not fit is shortened** the way a Chinese localizer would (a shorter word, a dropped particle),

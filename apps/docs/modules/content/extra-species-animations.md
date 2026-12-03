@@ -37,12 +37,12 @@ No clip is left to the field's idle or walk fallback, and none is a frozen frame
 
 ## Inventory
 
-Made by `scripts/extra_species_animations.py` from the user's extracted content (`--content` or `DWE_CONTENT`): run it
+Made by `packages/tooling/extra_species_animations.py` from the user's extracted content (`--content` or `DWE_CONTENT`): run it
 again after changing a recipe or a patch, and `--check` fails when the page is stale or a clip is left without one.
 *Missing in its model* is what the species had before (its own model, a still pose counted as missing); *Filled* says how each of those clips is played
 now, and *Left* the ones still without a clip. Technique clips are 46 and up, one per slot of the move row.
 
-<!-- generated: scripts/extra_species_animations.py -->
+<!-- generated: packages/tooling/extra_species_animations.py -->
 
 60 species, 1557 clips missing in their own models; 0 left without a clip.
 

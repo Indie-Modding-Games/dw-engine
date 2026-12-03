@@ -1,4 +1,4 @@
-// Co-op and the single-player saves (docs/architecture/multiplayer.md, "Saves in co-op"): the host
+// Co-op and the single-player saves (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the host
 // keeps saving its own game, and nothing of the guest (its body, its partner) ever reaches that
 // save, so the save loads in a single-player game as if the guest had never been there.
 

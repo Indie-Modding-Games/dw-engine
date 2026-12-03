@@ -18,7 +18,7 @@ inline constexpr std::string_view SettingsAssetId = "save/settings";
 inline constexpr std::int32_t MaxSlots = 99;
 
 // How many save slots there are, read from `save/settings` in the game pack
-// (content/schemas/save_settings.schema.json). When the game autosaves is the ruleset's
+// (packages/content/schemas/save_settings.schema.json). When the game autosaves is the ruleset's
 // (AutosaveRules).
 struct SaveSettings {
   // Slots the player saves to from the save menu. The original had up to 15 files per memory card,

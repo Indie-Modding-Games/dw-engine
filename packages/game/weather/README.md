@@ -11,7 +11,7 @@ The field's weather: what the weather is on each map and when it changes.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter weather
-scripts/dev.sh test --filter weather       # its tests (ctest label weather)
-scripts/dev.sh test --filter ...weather    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter weather
+packages/tooling/dev.sh test --filter weather       # its tests (ctest label weather)
+packages/tooling/dev.sh test --filter ...weather    # and those of everything that depends on it
 ```

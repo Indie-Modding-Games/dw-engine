@@ -72,12 +72,12 @@ el `base` de una carpeta extraída) sin copiar ni empaquetar nada.
 | `apps/dwx/disc_cache.hpp` | La caché: `ExtractorVersion`, la clave, la entrada que se escribe aparte y se renombra, las entradas viejas y `dwx extract --cache` ([página del módulo](../modules/apps/dwx.md)) |
 | `packages/engine/platform/process.hpp` | `runProcess` (ejecuta un programa sin shell y recoge su salida), `executableFolder` y `executableFileName` |
 | `packages/content/game_content.hpp` | `GameContent::mount(..., devAssets)` monta y etiqueta los paquetes de desarrollo |
-| `apps/game` | `content_mount` (monta con `openDevAssets`) y `dev_assets_banner` (el aviso, y el ajuste `dev_assets_banner` que comprueba `tests/autotest/route-dev-assets.yaml`) |
-| `tests/support` | El único dueño de `DWE_DISC`, `DWE_CONTENT` y `DWE_DECOMP` en los tests, y la carpeta temporal `TempFolder` ([página del módulo](../modules/tests/support.md)) |
+| `apps/game` | `content_mount` (monta con `openDevAssets`) y `dev_assets_banner` (el aviso, y el ajuste `dev_assets_banner` que comprueba `packages/testing/autotest/route-dev-assets.yaml`) |
+| `packages/testing/support` | El único dueño de `DWE_DISC`, `DWE_CONTENT` y `DWE_DECOMP` en los tests, y la carpeta temporal `TempFolder` ([página del módulo](../modules/tests/support.md)) |
 
-Los tests usan las variables de `scripts/dev.sh`, no `--dev-assets`. En el contenedor solo se ven las rutas que
+Los tests usan las variables de `packages/tooling/dev.sh`, no `--dev-assets`. En el contenedor solo se ven las rutas que
 `dev.sh` monta (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`), así que un `dev-assets.yaml` con otras rutas falla dentro de
-él; `scripts/dev.sh run` corre en el host y no tiene ese límite.
+él; `packages/tooling/dev.sh run` corre en el host y no tiene ese límite.
 
 ## Qué hay en el decomp
 

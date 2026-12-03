@@ -24,13 +24,13 @@ One more test compares the pack's list of courses with the tests' list: a new co
 They run with the rest of the `dwe_session_tests` tests, in the CI of every PR, without a disc:
 
 ```sh
-scripts/dev.sh build && scripts/dev.sh test                                  # all, like the CI
+packages/tooling/dev.sh build && packages/tooling/dev.sh test                                  # all, like the CI
 build/ci/packages/session/dwe_session_tests --test-case='training check*'        # only these
 ```
 
 ## Level 2: the real content (local)
 
-It needs a content folder extracted with `dwx`. Each route in `tests/autotest/training` starts a new game on the gym
+It needs a content folder extracted with `dwx`. Each route in `packages/testing/autotest/training` starts a new game on the gym
 map, opens a course with `gym("<course>")`, plays the entire session and checks with `expect_range` the settings the
 gym screen publishes when it gives the gains:
 
@@ -42,8 +42,8 @@ gym screen publishes when it gives the gains:
 | `gym.session.gain.<stat>` | how much each stat rises: `hp`, `mp`, `offense`, `defense`, `speed`, `brain` |
 
 ```sh
-scripts/dev.sh training-check --content <folder>          # all
-scripts/dev.sh training-check --content <folder> --only 'trai00-*'
+packages/tooling/dev.sh training-check --content <folder>          # all
+packages/tooling/dev.sh training-check --content <folder> --only 'trai00-*'
 ```
 
 Each course runs without a window in its own Xvfb, four at a time (`TRAINING_JOBS`), without the validation layer.

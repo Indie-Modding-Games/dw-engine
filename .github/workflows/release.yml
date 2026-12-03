@@ -11,21 +11,21 @@ name: Release
 # Two ways to the same files, and the run's summary says which one was taken:
 #   - promotion, the usual one (2-4 min): the pull request's CI already built every game package
 #     (ci.yml's package jobs) from the tree main now has, since main only takes pull requests that
-#     are up to date with it. plan finds them (scripts/ci/packages.py) and publish signs them and
+#     are up to date with it. plan finds them (packages/tooling/ci/packages.py) and publish signs them and
 #     publishes them as they are;
 #   - full build, the fallback (~10-12 min): when there are no such packages (a fork's pull
 #     request, one merged before its packages were built, packages expired, a run by hand with
 #     "full build"), the game job builds them here as the package jobs do.
 # The launcher, and apart from it the APKs, are built only when what they are built from changed
-# since the previous release (scripts/ci/launcher_reuse.sh); otherwise that release's files, the
+# since the previous release (packages/tooling/ci/launcher_reuse.sh); otherwise that release's files, the
 # same version and already signed, are published again. The APKs carry the game, so a change to the
 # game rebuilds them too, in parallel with the rest (~20 min with warm caches).
 #
-# The version needs no one (scripts/ci/release.py version): <CMakeLists.txt's version>-beta.<N>, N
+# The version needs no one (packages/tooling/ci/release.py version): <CMakeLists.txt's version>-beta.<N>, N
 # the commits on main, and the tag is v<version>. A newer merge cancels the run of an older one:
 # only the newest commit gets a release, and a cancelled run leaves at most a draft, which the next
 # run deletes. promote.yml later makes a tested prerelease the stable release, with the same files.
-# docs/modules/apps/launcher.md explains the versions and the channels.
+# apps/docs/modules/apps/launcher.md explains the versions and the channels.
 #
 # Every Monday (schedule) the full build of the game and the launcher runs without publishing, so
 # the fallback never rots and the caches the package jobs start from stay warm.
@@ -38,7 +38,7 @@ name: Release
 # launcher never sees a half-uploaded release. Only the publish job holds the signing key and the
 # Android keystore.
 #
-# docs/modules/apps/launcher.md explains the secrets:
+# apps/docs/modules/apps/launcher.md explains the secrets:
 #   secrets.DWE_SIGNING_KEY            the private key of `tauri signer generate` (its text)
 #   secrets.DWE_SIGNING_KEY_PASSWORD   its password
 #   vars.DWE_SIGNING_PUBKEY            the public key (the .pub file's text), built into the launcher
@@ -50,7 +50,7 @@ name: Release
 #                                      the launcher can read it out of the program
 #   vars.DWE_LAUNCHER_LINKS            optional: the main screen's links, a JSON object of https URLs
 #                                      by kind ({"repo", "community", "web"}); unset, none are shown
-# docs/architecture/android.md explains the Android ones:
+# apps/docs/architecture/android.md explains the Android ones:
 #   secrets.DWE_ANDROID_KEYSTORE           the release keystore (.jks), in base64; its key is "dwe"
 #   secrets.DWE_ANDROID_KEYSTORE_PASSWORD  its password, the key's too
 # Changing one of the launcher's values (the public key, the gateway, the beta key or the links)
@@ -58,7 +58,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'docs-site/**', '**/*.md', '**/tests/**', '.github/**', 'scripts/ci/**', 'apps/versus-signal/**']
+    paths-ignore: ['apps/docs/**', 'docs-site/**', '**/*.md', '**/tests/**', 'packages/testing/**', '.github/**', 'packages/tooling/ci/**', 'apps/versus-signal/**']
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
@@ -134,7 +134,7 @@ jobs:
           }
           [ "$HAS_ANDROID_KEYSTORE" = true ] || {
             echo "Set secrets.DWE_ANDROID_KEYSTORE (the .jks in base64) and secrets.DWE_ANDROID_KEYSTORE_PASSWORD" \
-              "first (docs/architecture/android.md)" >&2
+              "first (apps/docs/architecture/android.md)" >&2
             exit 1
           }
 
@@ -159,7 +159,7 @@ jobs:
         id: version
         if: steps.mode.outputs.publish == 'true'
         run: |
-          version="$(python3 scripts/ci/release.py version)"
+          version="$(python3 packages/tooling/ci/release.py version)"
           tag="v$version"
           if is_draft="$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" \
             && [ "$is_draft" != true ]; then
@@ -177,7 +177,7 @@ jobs:
               -O "$RUNNER_TEMP/previous-game.json" --clobber
             previous_version="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
               "$RUNNER_TEMP/previous-game.json")"
-            python3 scripts/ci/release.py newer "$version" "$previous_version" || {
+            python3 packages/tooling/ci/release.py newer "$version" "$previous_version" || {
               echo "The game would be $version, not above $previous_version of $previous: raise the version in CMakeLists.txt" >&2
               exit 1
             }
@@ -193,7 +193,7 @@ jobs:
       # changed must raise it (the same check as CI's launcher-version).
       - name: Check the launcher's version
         if: steps.mode.outputs.publish == 'true'
-        run: scripts/ci/launcher_version.sh
+        run: packages/tooling/ci/launcher_version.sh
 
       # The pull request's packages of this tree, if its CI built them. A package job that is
       # still uploading gets a minute; after that the game job builds them here instead. GitHub's
@@ -204,7 +204,7 @@ jobs:
         env:
           TREE: ${{ steps.mode.outputs.tree }}
         run: |
-          run="$(python3 scripts/ci/packages.py find --repo "$GITHUB_REPOSITORY" --tree "$TREE" --wait 60)" \
+          run="$(python3 packages/tooling/ci/packages.py find --repo "$GITHUB_REPOSITORY" --tree "$TREE" --wait 60)" \
             || run=""
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
@@ -216,8 +216,8 @@ jobs:
         run: |
           if [ "$FULL" = true ]; then launcher=build android=build
           else
-            launcher="$(scripts/ci/launcher_reuse.sh "$PREVIOUS")" || launcher=build
-            android="$(scripts/ci/launcher_reuse.sh --android "$PREVIOUS")" || android=build
+            launcher="$(packages/tooling/ci/launcher_reuse.sh "$PREVIOUS")" || launcher=build
+            android="$(packages/tooling/ci/launcher_reuse.sh --android "$PREVIOUS")" || android=build
           fi
           echo "launcher=$launcher" >> "$GITHUB_OUTPUT"
           echo "android=$android" >> "$GITHUB_OUTPUT"
@@ -288,7 +288,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-${{ matrix.platform }}-
 
       # The game's own objects (ccache, in the development image on Linux): an unchanged file is
@@ -339,7 +339,7 @@ jobs:
       # Only after a whole build: then the installed packages are all the ones it needs.
       - name: Delete the packages this build no longer uses from the vcpkg binary cache
         if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: scripts/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
 
       # One copy per computer: a copy for older dependencies next to the new one would overfill the
       # repository's cache space and evict another computer's.
@@ -349,7 +349,7 @@ jobs:
         uses: ./.github/actions/trim-caches
         with:
           prefix: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}
-          keep: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          keep: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
 
       # Not from a cancelled run: its half-installed dependencies would take the exact key, and no
       # later run would save the whole set again.
@@ -359,7 +359,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-${{ matrix.platform }}-${{ runner.os == 'macOS' && 'llvm22-' || '' }}${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
 
       # Only what this job compiled or hit is saved (as in pr-caches below), then the statistics.
       # Only after a whole build: a cancelled or failed one has used part of the cache, and keeping
@@ -372,7 +372,7 @@ jobs:
         run: |
           keep="--evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s"
           if [[ "$RUNNER_OS" == macOS ]]; then ccache $keep; ccache --show-stats || true
-          else scripts/dev.sh shell -c "ccache $keep; ccache --show-stats" || true; fi
+          else packages/tooling/dev.sh shell -c "ccache $keep; ccache --show-stats" || true; fi
 
       # The older copies go first: saving the new one next to them overfills the repository's
       # cache space for a moment, and the space is freed by evicting the vcpkg caches.
@@ -423,7 +423,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-${{ matrix.platform }}-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-${{ matrix.platform }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-${{ matrix.platform }}-
 
       - name: Restore the compiler cache
@@ -444,7 +444,7 @@ jobs:
           DWE_CCACHE_DIR: ${{ runner.temp }}/ccache
         run: |
           keep="--evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s"
-          scripts/dev.sh shell -c "ccache $keep; ccache --show-stats"
+          packages/tooling/dev.sh shell -c "ccache $keep; ccache --show-stats"
 
       - name: Delete the older compiler caches
         continue-on-error: true
@@ -484,7 +484,7 @@ jobs:
         if: runner.os == 'Linux'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci/image.sh launcher --push
+        run: packages/tooling/ci/image.sh launcher --push
 
       # cargo's downloads and cargo-xwin's Windows files, by Cargo.lock and the image. Not the
       # compiled dependencies (build/launcher, ~600 MB per system): the launcher is built only when it
@@ -507,7 +507,7 @@ jobs:
         env:
           DWE_LAUNCHER_CARGO_DIR: ${{ runner.temp }}/launcher-cargo
         run: |
-          scripts/launcher.sh bundle
+          packages/tooling/launcher.sh bundle
           bundle=build/launcher/release/bundle
           mkdir -p out
           cp "$bundle"/appimage/*.AppImage "$bundle"/deb/*.deb out/
@@ -518,7 +518,7 @@ jobs:
           DWE_LAUNCHER_CARGO_DIR: ${{ runner.temp }}/launcher-cargo
           DWE_LAUNCHER_XWIN_DIR: ${{ runner.temp }}/launcher-xwin
         run: |
-          scripts/launcher.sh bundle-windows
+          packages/tooling/launcher.sh bundle-windows
           mkdir -p out
           cp build/launcher/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe out/
 
@@ -532,13 +532,13 @@ jobs:
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           npm install -g @tauri-apps/cli@2
-          fonts=content/packs/game/ui/fonts
+          fonts=packages/content/packs/game/ui/fonts
           mkdir -p apps/launcher/ui/fonts
           cp "$fonts/noto_sans_regular.ttf" "$fonts/noto_sans_bold.ttf" "$fonts/noto_sans_license.txt" apps/launcher/ui/fonts/
-          # The bundle's LICENSE and THIRD_PARTY_NOTICES.txt, as scripts/launcher.sh writes them.
+          # The bundle's LICENSE and THIRD_PARTY_NOTICES.txt, as packages/tooling/launcher.sh writes them.
           mkdir -p apps/launcher/src-tauri/notices
           cp LICENSE apps/launcher/src-tauri/notices/LICENSE
-          python3 scripts/package/third_party_notices.py launcher \
+          python3 packages/tooling/package/third_party_notices.py launcher \
             --manifest-path apps/launcher/src-tauri/Cargo.toml \
             --target aarch64-apple-darwin --target x86_64-apple-darwin \
             --extra "Noto Sans (the font)=apps/launcher/ui/fonts/noto_sans_license.txt" \
@@ -664,7 +664,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Development image
-        run: scripts/ci/image.sh dev --push
+        run: packages/tooling/ci/image.sh dev --push
 
       - name: Restore the MSVC libraries and the Windows SDK
         id: xwin-cache
@@ -676,14 +676,14 @@ jobs:
 
       - name: Fetch the MSVC libraries and the Windows SDK
         if: matrix.preset == 'windows-cross' && steps.xwin-cache.outputs.cache-hit != 'true'
-        run: scripts/dev.sh windows-sdk --accept-license
+        run: packages/tooling/dev.sh windows-sdk --accept-license
 
       - name: Restore the vcpkg binary cache
         id: vcpkg-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: ${{ matrix.vcpkg }}-
 
       - name: Restore the compiler cache
@@ -694,28 +694,28 @@ jobs:
           key: ${{ matrix.cache }}-${{ github.run_id }}
           restore-keys: ${{ matrix.cache }}-
 
-      # The configure installs the dependencies (vcpkg's manifest), as scripts/package_linux.sh's.
+      # The configure installs the dependencies (vcpkg's manifest), as packages/tooling/package_linux.sh's.
       - name: Dependencies
         if: matrix.deps-only && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: scripts/dev.sh configure
+        run: packages/tooling/dev.sh configure
 
       # The same configure as ci.yml's job of this preset.
       - name: Build
         id: build
         if: ${{ !matrix.deps-only }}
         run: |
-          scripts/dev.sh shell -c 'ccache --zero-stats'
+          packages/tooling/dev.sh shell -c 'ccache --zero-stats'
           if [ "$PRESET" = ci ]; then
-            scripts/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release \
+            packages/tooling/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release \
               -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
           else
-            scripts/dev.sh configure
+            packages/tooling/dev.sh configure
           fi
-          scripts/dev.sh build
+          packages/tooling/dev.sh build
 
       - name: Delete the packages this build no longer uses from the vcpkg binary cache
         if: success() && matrix.preset != 'windows-cross' && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: scripts/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
 
       # One copy per key prefix: a copy for older dependencies next to the new one would overfill the
       # repository's cache space and evict another computer's.
@@ -725,7 +725,7 @@ jobs:
         uses: ./.github/actions/trim-caches
         with:
           prefix: ${{ matrix.vcpkg }}-
-          keep: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          keep: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
 
       # Saved even when the build failed after its dependencies, as in the game job.
       - name: Save the vcpkg binary cache
@@ -734,7 +734,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: ${{ matrix.vcpkg }}-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
 
       # Only what this job compiled or hit is saved: the objects of older commits that the restored copy
       # still holds would fill the size limit and push out other caches. ccache marks an entry used on
@@ -744,7 +744,7 @@ jobs:
         continue-on-error: true
         run: |
           keep="--evict-older-than $(($(date +%s) - DWE_JOB_START + 60))s"
-          scripts/dev.sh shell -c "ccache $keep; ccache --cleanup; ccache --show-stats"
+          packages/tooling/dev.sh shell -c "ccache $keep; ccache --cleanup; ccache --show-stats"
 
       # The older copies go first: saving the new one next to them overfills the repository's
       # cache space for a moment, and the space is freed by evicting the vcpkg caches.
@@ -769,7 +769,7 @@ jobs:
       # the packages it changes (ci.yml), so main runs them all after each merge.
       - name: Test
         if: ${{ !cancelled() && matrix.preset == 'ci' && steps.build.outcome == 'success' }}
-        run: scripts/dev.sh test -j "$(nproc)"
+        run: packages/tooling/dev.sh test -j "$(nproc)"
 
   # Runs even when a computer failed, to say which in the summary; then it publishes nothing. The
   # only job with the signing key and the Android keystore.
@@ -875,7 +875,7 @@ jobs:
         run: |
           platform_args=()
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
-          python3 scripts/ci/packages.py verify --folder artifacts --tree "$(git rev-parse 'HEAD^{tree}')" \
+          python3 packages/tooling/ci/packages.py verify --folder artifacts --tree "$(git rev-parse 'HEAD^{tree}')" \
             "${platform_args[@]}"
 
       # tauri's signer on the runner, instead of building the launcher image only to sign: the
@@ -900,7 +900,7 @@ jobs:
           head -c 4096 /dev/urandom > "$probe/probe"
           printf '%s' "$DWE_LAUNCHER_PUBKEY" > "$probe/key.pub"
           tauri signer sign "$probe/probe" >/dev/null
-          python3 scripts/package/release_manifest.py verify --pubkey "$probe/key.pub" "$probe/probe"
+          python3 packages/tooling/package/release_manifest.py verify --pubkey "$probe/key.pub" "$probe/probe"
           rm -rf "$probe"
 
       # keytool and apksigner (the runner's Android SDK).
@@ -919,7 +919,7 @@ jobs:
         run: |
           [ -n "$DWE_ANDROID_KEYSTORE" ] && [ -n "$DWE_ANDROID_KEYSTORE_PASSWORD" ] || {
             echo "Set secrets.DWE_ANDROID_KEYSTORE and secrets.DWE_ANDROID_KEYSTORE_PASSWORD first" \
-              "(docs/architecture/android.md)" >&2
+              "(apps/docs/architecture/android.md)" >&2
             exit 1
           }
           keystore="$RUNNER_TEMP/android.jks"
@@ -969,19 +969,19 @@ jobs:
           for platform in $PLATFORMS; do
             tarballs=(artifacts/game-"$platform"/dwe-beta-*-"$platform".tar.xz)
             [ "${#tarballs[@]}" -eq 1 ] && [ -f "${tarballs[0]}" ] || { echo "Expected one package for $platform: ${tarballs[*]}" >&2; exit 1; }
-            scripts/package_release.sh --platform "$platform" --tarball "${tarballs[0]}" --version "$VERSION" \
+            packages/tooling/package_release.sh --platform "$platform" --tarball "${tarballs[0]}" --version "$VERSION" \
               --commit "$GITHUB_SHA" --out dist
           done
           # The team's packs for the phone (the engine ships in the APK): the cooked packs of the Linux
           # package (the same bytes on every system), signed and named in the same game-manifest.json.
           linux=(artifacts/game-linux-x86_64/dwe-beta-*-linux-x86_64.tar.xz)
-          scripts/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
+          packages/tooling/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
             --commit "$GITHUB_SHA" --out dist
           cp artifacts/launcher-*/* dist/
           for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.dmg dist/*.app.tar.gz dist/*.apk; do
             [ -f "$file" ] || continue
             [ -f "$file.sig" ] && continue
-            scripts/launcher.sh sign "$file"
+            packages/tooling/launcher.sh sign "$file"
           done
 
       - name: Check the files
@@ -993,11 +993,11 @@ jobs:
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
           # Every file's signature, sizes and game-manifest.json; latest.json is checked once it has
           # the files' URLs, after the upload.
-          python3 scripts/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
+          python3 packages/tooling/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
             "${platform_args[@]}" --packs-only android-aarch64 --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
           # Nothing read from a disc in any package: the packagers' own check, again on what ships.
-          # shellcheck source=scripts/package/no_disc_data.sh
-          source scripts/package/no_disc_data.sh
+          # shellcheck source=packages/tooling/package/no_disc_data.sh
+          source packages/tooling/package/no_disc_data.sh
           for tarball in dist/dwe-game-*.tar.xz; do
             rm -rf "$RUNNER_TEMP/game" && mkdir -p "$RUNNER_TEMP/game"
             tar -C "$RUNNER_TEMP/game" -xJf "$tarball"
@@ -1018,7 +1018,7 @@ jobs:
           args=(-f tag_name="$TAG" -f target_commitish="$GITHUB_SHA")
           [ -n "$PREVIOUS" ] && args+=(-f previous_tag_name="$PREVIOUS")
           gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${args[@]}" --jq .body > "$RUNNER_TEMP/generated.md"
-          python3 scripts/ci/release.py notes --kind testing --version "$VERSION" --commit "$GITHUB_SHA" \
+          python3 packages/tooling/ci/release.py notes --kind testing --version "$VERSION" --commit "$GITHUB_SHA" \
             --generated "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
@@ -1068,11 +1068,11 @@ jobs:
           bundles+=(--platform darwin-aarch64 "$mac.sig" "$(url "$(basename "$mac")")"
             --platform darwin-x86_64 "$mac.sig" "$(url "$(basename "$mac")")")
           version="$(python3 -c 'import json; print(json.load(open("apps/launcher/src-tauri/tauri.conf.json"))["version"])')"
-          python3 scripts/package/release_manifest.py launcher --version "$version" --notes "$TAG" \
+          python3 packages/tooling/package/release_manifest.py launcher --version "$version" --notes "$TAG" \
             "${bundles[@]}" > dist/latest.json
           platform_args=()
           for platform in $PLATFORMS; do platform_args+=(--platform "$platform"); done
-          python3 scripts/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
+          python3 packages/tooling/package/release_manifest.py check --folder dist --pubkey "$RUNNER_TEMP/key.pub" \
             "${platform_args[@]}" --packs-only android-aarch64 --latest dist/latest.json --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA"
           gh release upload "$TAG" dist/latest.json
           gh release edit "$TAG" --draft=false --prerelease

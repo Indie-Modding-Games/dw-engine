@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The limits the CI watches (docs/architecture/modules.md#limits): the size of functions, files, classes, headers and
+"""The limits the CI watches (apps/docs/architecture/modules.md#limits): the size of functions, files, classes, headers and
 folders, the includes that skip a module's exports and the tests that pass without checking anything.
 
     arch_limits.py [--root DIR] [--strict]
@@ -23,10 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import module_lint  # noqa: E402
 
-DOC = "docs/architecture/modules.md#limits"
+DOC = "apps/docs/architecture/modules.md#limits"
 SOURCES = ("*.cpp", "*.hpp", "*.h")
-CHECKED_ROOTS = ("packages/", "apps/", "tests/")
-NOT_CHECKED = ("packages/vendor/",)
+CHECKED_ROOTS = ("packages/", "apps/")
+NOT_CHECKED = ("vendors/",)
 SHOWN = 3
 COMMENT_OR_TEXT = re.compile(r'//[^\n]*|/\*.*?\*/|R"(\w*)\(.*?\)\1"|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
 PREPROCESSOR = re.compile(r"^\s*#[^\n]*", re.M)
@@ -131,7 +131,7 @@ def blank(match: re.Match) -> str:
 
 
 def is_test(file: str) -> bool:
-    return file.startswith("tests/") or "/tests/" in file
+    return file.startswith("packages/testing/") or "/tests/" in file
 
 
 def longest_functions(sources: Sources) -> list[tuple[int, str]]:
@@ -241,7 +241,7 @@ def report(sources: Sources, strict: bool) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args(argv)
     return report(Sources(args.root), args.strict)

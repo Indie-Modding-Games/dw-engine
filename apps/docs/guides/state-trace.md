@@ -6,7 +6,7 @@ place, each writes a trace of its state tick by tick, and a script compares them
 - `dwe-game --trace <file>` writes the engine's trace.
 - The original's trace is written by a tool outside the repository that reads the original game's memory while it
   runs. It writes the same format, at 59.94 frames per second.
-- `scripts/oracle_compare.py` compares the two traces.
+- `packages/tooling/oracle_compare.py` compares the two traces.
 
 To read the same state while the game runs, without writing the whole trace, there is the
 [remote control](remote-control.md).
@@ -18,7 +18,7 @@ with what the tick left. Without the option nothing is written. It is used with 
 always the same:
 
 ```sh
-scripts/dev.sh run --content <content> --start twna01 --seed 1 \
+packages/tooling/dev.sh run --content <content> --start twna01 --seed 1 \
   --autotest route.yaml --trace trace.jsonl
 ```
 
@@ -78,7 +78,7 @@ ones in the scripts: you cannot run away and the enemies do not spend MP.
 ## Comparing
 
 ```sh
-scripts/oracle_compare.py original.jsonl engine.jsonl --align input --json report.json
+packages/tooling/oracle_compare.py original.jsonl engine.jsonl --align input --json report.json
 ```
 
 `--align` chooses instant 0 of each trace:
@@ -129,4 +129,4 @@ It exits with 1 if anything diverges.
   from the state the original had when the fight began (the original's trace keeps it in `rand`, from `0x80009010`).
   With that option the engine also spends the original's rolls for sparks and particles and its effects roll from the
   same generator, so the decisions stay in the same order until the fight diverges for another cause (flight times,
-  movement; `docs/modules/game/battle.md`). `battle.rand` gives the state of the engine's generator after each frame.
+  movement; `apps/docs/modules/game/battle.md`). `battle.rand` gives the state of the engine's generator after each frame.

@@ -10,13 +10,13 @@
 
 // Which assets of the packs are content tables that compose entry by entry, and of which kind, so
 // that every reader of the packs (the game's loaders, checkContent and dwx validate) composes the
-// same ids (docs/architecture/vfs.md#tables-by-entries).
+// same ids (apps/docs/architecture/vfs.md#tables-by-entries).
 namespace dwe::assets {
 
 class VirtualFileSystem;
 
 // Where a pack keeps its rulesets and the key a ruleset's manifest names its tables by role under:
-// the part of the ruleset format (docs/architecture/rulesets.md) that the asset layer reads, since
+// the part of the ruleset format (apps/docs/architecture/rulesets.md) that the asset layer reads, since
 // dwx validate sees no ruleset module. packages/engine/ruleset reads the rest of the format and
 // takes these from here.
 inline constexpr std::string_view RulesetsFolder = "rules";

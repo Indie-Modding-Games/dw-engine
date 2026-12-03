@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lints the given files: luacheck for Lua (.luacheckrc); shellcheck (.shellcheckrc), the column
 # limit (no formatter wraps shell) and quoted array keys for shell; and for C++, where the NOLINT
-# comments go and the module rules of its includes (scripts/ci/module_lint.py; clang-tidy checks
+# comments go and the module rules of its includes (packages/tooling/ci/module_lint.py; clang-tidy checks
 # the rest). Runs inside the development image, from the
 # repository's root.
 # Usage: lint_files.sh [--] FILE...
@@ -24,7 +24,7 @@ for file in "$@"; do
   case "$file" in
     *.cpp | *.hpp) cpp_files+=("$file") ;;
     *.lua) lua_files+=("$file") ;;
-    *.sh | scripts/hooks/*) shell_files+=("$file") ;;
+    *.sh | packages/tooling/hooks/*) shell_files+=("$file") ;;
     *) ;;
   esac
 done
@@ -32,7 +32,7 @@ done
 for tool in luacheck shellcheck; do
   if ! command -v "$tool" >/dev/null; then
     echo "lint_files.sh: the image has no $tool; set DWE_IMAGE to an image that has it," \
-      "or build one with scripts/dev.sh image" >&2
+      "or build one with packages/tooling/dev.sh image" >&2
     exit 1
   fi
 done
@@ -48,7 +48,7 @@ if ((${#cpp_files[@]} > 0)) && grep -nHE "$trailing_nolint" -- "${cpp_files[@]}"
   status=1
 fi
 if ((${#cpp_files[@]} > 0)); then
-  python3 -B scripts/ci/module_lint.py -- "${cpp_files[@]}" || status=1
+  python3 -B packages/tooling/ci/module_lint.py -- "${cpp_files[@]}" || status=1
 fi
 if ((${#lua_files[@]} > 0)); then
   luacheck --no-color --codes --formatter plain -- "${lua_files[@]}" || status=1

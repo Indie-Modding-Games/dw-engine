@@ -35,11 +35,11 @@ skin's folder** (`parseSkin` prefixes them with `ui/skins/<id>/`); the full abso
 before this form keep working. The images of the `sprite_sheets` are **not** made relative: they name assets of the
 base layers.
 
-To avoid starting from scratch, `python scripts/new_skin.py fork <id> --from <skin>` copies an existing skin to a new
+To avoid starting from scratch, `python packages/tooling/new_skin.py fork <id> --from <skin>` copies an existing skin to a new
 folder, rewrites its paths and leaves **an empty `style.rcss` sheet for each screen** that the source does not style;
 `--flatten` dissolves the `extends:` chain into a self-contained skin.
 
-The tests' pack [`tests/mods/ui_skin/test_contrast`](../modules/tests/mods.md) is a complete example.
+The tests' pack [`packages/testing/mods/ui_skin/test_contrast`](../modules/tests/mods.md) is a complete example.
 
 ## Layout
 

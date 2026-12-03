@@ -5,7 +5,7 @@
 # each step checks its effect on the partner's live status. The evolved form depends on the run's seed and on how the
 # stretches of fast clock go (most runs end in the rookie's fallback form): the headless test
 # (apps/sim/tests/loop_tests.cpp) checks the form the original's rules give a well raised partner.
-# How to run it: docs/guides/vertical-slice.md.
+# How to run it: apps/docs/guides/vertical-slice.md.
 name: loop-keyboard
 device: keyboard
 timeout: 600

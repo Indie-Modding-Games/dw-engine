@@ -26,7 +26,7 @@ build/<preset>/apps/dwx/dwx extract --cache <carpeta> <imagen>
 Con la imagen fuera del repositorio, desde el contenedor:
 
 ```sh
-DWE_DISC="/ruta/al/disco.bin" scripts/dev.sh test -R dwx   # incluye la prueba con el disco real
+DWE_DISC="/ruta/al/disco.bin" packages/tooling/dev.sh test -R dwx   # incluye la prueba con el disco real
 ```
 
 ## Qué hace
@@ -46,11 +46,11 @@ DWE_DISC="/ruta/al/disco.bin" scripts/dev.sh test -R dwx   # incluye la prueba c
    si un asset no se abre, lo lista y termina con error. Los esquemas, las referencias y los contratos no se miran
    aquí; para eso está `dwx validate`.
 6. Imprime el resumen: ficheros totales, extraídos, parciales y pendientes, bytes cubiertos y número de salidas.
-7. Ejecuta las **recetas incluidas** (`content/enhance/*.recipe.yaml`, metidas en `dwx` al compilarlo): hoy solo
+7. Ejecuta las **recetas incluidas** (`packages/content/enhance/*.recipe.yaml`, metidas en `dwx` al compilarlo): hoy solo
    `ui_original`, que agranda ×4 con `index_scale` en modo `edge` las imágenes de la UI que dibuja el aspecto
    original (iconos, marcos, reloj, barras). Las dos imágenes de la portada no están: el aspecto las suaviza con el
    reescalador de texturas de los modelos (`upscale: smooth` en `skin.yaml`; desde la versión 14). Escribe el paquete `ui_original`, de capa `remaster`, **al
-   lado** del paquete base (`--out content/base` da `content/ui_original`) e imprime dónde:
+   lado** del paquete base (`--out content/base` da `packages/content/ui_original`) e imprime dónde:
    `Upscaled pack: <carpeta> (5 images grown 4x, 0 not in the base pack)`. Las imágenes guardan su asset id, así que
    tapan las de la base, y su `_meta.yaml` gana `scale: 4`; el aspecto mide sus sprites en píxeles del original y
    los ve más nítidos, del mismo tamaño en pantalla. Una imagen que el disco no trae se salta. Es un escalado de
@@ -249,7 +249,7 @@ content/base/
 
 ### Esquemas
 
-Cada documento YAML que escribe el extractor tiene su JSON Schema en `content/schemas/`, y el `pack.yaml` de la base
+Cada documento YAML que escribe el extractor tiene su JSON Schema en `packages/content/schemas/`, y el `pack.yaml` de la base
 dice cuál sigue cada uno ([reglas `schemas`](../architecture/vfs.md#esquemas-de-los-documentos)):
 
 | Esquema | Documentos |

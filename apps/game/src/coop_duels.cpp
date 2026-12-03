@@ -1,4 +1,4 @@
-// The friendly duels between players of a co-op game (#458; docs/architecture/coop-combat.md,
+// The friendly duels between players of a co-op game (#458; apps/docs/architecture/coop-combat.md,
 // "Friendly duels"): an engine addition, the original has no online play.
 #include "coop_duels.hpp"
 

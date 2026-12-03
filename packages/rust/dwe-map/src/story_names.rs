@@ -1,5 +1,5 @@
 //! The names the tools show for the story's triggers and variables (`story/names` in the game pack,
-//! content/schemas/story_names.schema.json), read with the engine's checks
+//! packages/content/schemas/story_names.schema.json), read with the engine's checks
 //! (packages/game/story/src/story_names.cpp). The story runs on numbers; a name is only a label.
 
 use std::collections::{BTreeMap, BTreeSet};

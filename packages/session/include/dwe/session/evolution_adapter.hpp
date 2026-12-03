@@ -42,7 +42,7 @@ struct EvolutionAdapterDesc {
   StoryAdapter* story = nullptr;
 };
 
-// Glues the evolution system to the partner (docs/reference/evolution.md): fills its inputs from
+// Glues the evolution system to the partner (apps/docs/reference/evolution.md): fills its inputs from
 // the partner, checks it on the clock's hours and on the partner's events, applies what it decides
 // and saves its state.
 class EvolutionAdapter final : public SessionSystem {

@@ -7,7 +7,7 @@
 
 namespace dwe::app {
 
-// The Android launcher's hand-off (docs/architecture/android.md, «Hand-off to the game»): the
+// The Android launcher's hand-off (apps/docs/architecture/android.md, «Hand-off to the game»): the
 // exit code when the game goes back to the launcher instead of playing.
 [[nodiscard]] std::optional<int> takeLauncherHandOff(Options& options,
                                                      const UserSettings& settings);

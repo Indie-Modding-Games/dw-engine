@@ -1,5 +1,5 @@
 # x64-windows-static built from Linux: static libraries and the static CRT, compiled with clang-cl against the MSVC
-# libraries that xwin fetches (scripts/dev.sh windows-sdk). On Windows the presets use vcpkg's own x64-windows-static.
+# libraries that xwin fetches (packages/tooling/dev.sh windows-sdk). On Windows the presets use vcpkg's own x64-windows-static.
 set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE static)
 set(VCPKG_LIBRARY_LINKAGE static)

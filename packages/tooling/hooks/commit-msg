@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# git's commit-msg hook, which scripts/dev.sh setup-hooks installs: checks the message against the
-# publication policy (scripts/hooks/policy.sh): it names no co-author, no generator and no AI
+# git's commit-msg hook, which packages/tooling/dev.sh setup-hooks installs: checks the message against the
+# publication policy (packages/tooling/hooks/policy.sh): it names no co-author, no generator and no AI
 # assistant, nor the franchise, a console or a company. Comment lines and the diff under the
 # scissors line are not part of the message. DWE_SKIP_HOOK=1 skips it for one commit; pre-commit
 # already says so.
@@ -26,8 +26,8 @@ main() {
   local root message hits failed=0
   [[ "${DWE_SKIP_HOOK:-}" != "1" ]] || exit 0
   root="$(git rev-parse --show-toplevel)"
-  # shellcheck source=scripts/hooks/policy.sh
-  source "$root/scripts/hooks/policy.sh" || stop "scripts/hooks/policy.sh could not be read"
+  # shellcheck source=packages/tooling/hooks/policy.sh
+  source "$root/packages/tooling/hooks/policy.sh" || stop "packages/tooling/hooks/policy.sh could not be read"
   message="$(message_text "$1")"
   hits="$(grep -niE "$policy_assistant_text" <<<"$message")"
   if [[ -n "$hits" ]]; then

@@ -267,7 +267,7 @@ export default {
     pickFilter: "애드온(.zip, addon.json)",
     safety: "애드온은 격리되어 실행돼요. 베타 키, 디스크, 저장 데이터, 다른 파일을 볼 수 없고 프로그램을 실행할 수도 없어요.",
     listTitle: "설치됨",
-    empty: "아직 애드온이 없어요. 만드는 방법은 docs/guides/launcher-addons.md를 보세요.",
+    empty: "아직 애드온이 없어요. 만드는 방법은 apps/docs/guides/launcher-addons.md를 보세요.",
     by: "제작: {author} · {id}",
     stateOn: "켜짐",
     stateOff: "꺼짐",

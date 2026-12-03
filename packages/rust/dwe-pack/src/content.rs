@@ -11,7 +11,7 @@ const GAME_PACK_NAME: &str = "game";
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GameFolders {
     pub content: PathBuf,
-    /// The team's packs (the source tree's `content/packs`), mounted when the content folder has
+    /// The team's packs (the source tree's `packages/content/packs`), mounted when the content folder has
     /// no game pack.
     pub team_packs: Option<PathBuf>,
     pub mods: Vec<PathBuf>,

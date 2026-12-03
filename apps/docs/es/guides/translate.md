@@ -6,12 +6,12 @@ se escribe y cómo se mantiene al día cuando cambia el inglés extraído. Los t
 
 ## Dónde vive
 
-En el paquete [`content/packs/es-translation`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/es-translation/pack.yaml) (id `es_translation`),
+En el paquete [`packages/content/packs/es-translation`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/es-translation/pack.yaml) (id `es_translation`),
 que depende de `base`. Es un **delta**: solo lleva el español. El inglés sale del disco de cada usuario
 (`dwx extract`), y ningún texto del original entra en git ([política legal](../legal/assets.md)).
 
 ```text
-content/packs/es-translation/
+packages/content/packs/es-translation/
 ├─ pack.yaml
 └─ text/es/
    ├─ main.yaml       una por fuente de text/en: main, btl, std, vs, kar, fish, trn
@@ -45,7 +45,7 @@ queda así a propósito» de «falta traducir»:
   espacios de los lados, son el nombre de un Digimon (la línea de quien habla en el curling), las letras sueltas, los
   restos en japonés que el US no muestra, las siglas `HP`, `MP` y `Bits` y el nombre propio `Overdell`.
 
-Las reglas están al principio de `scripts/translation.sh` (`kept_english_blocks`, `kept_original_blocks`,
+Las reglas están al principio de `packages/tooling/translation.sh` (`kept_english_blocks`, `kept_original_blocks`,
 `kept_name_block` y `kept_original_ids`). Un idioma con otra escritura puede escribir los nombres a su manera (el
 coreano los escribe en hangul y el japonés en katakana; el chino los deja en inglés): en cuanto su `main.yaml` tiene un nombre de
 `main.digimon_names` que no es un título, esos nombres y las cadenas que son solo un nombre cuentan como traducidos
@@ -54,11 +54,11 @@ para ese idioma y dejan de estar guardados (`own_names`).
 ## Cómo se traduce
 
 1. Extraer el disco (`dwx extract`) y apuntar `DWE_CONTENT` a la carpeta de contenido.
-2. Ver qué falta: `scripts/translation.sh missing main` escribe cada id con su inglés **en la terminal**. Nunca se
+2. Ver qué falta: `packages/tooling/translation.sh missing main` escribe cada id con su inglés **en la terminal**. Nunca se
    pega ese inglés en el repositorio. `missing story_049` da una tabla de la historia y `missing story`, todas.
 3. Escribir el español en `text/es/<fuente>.yaml` siguiendo el [glosario](spanish-glossary.md) y las reglas de abajo.
-4. `scripts/translation.sh lock` apunta en el `.sources.lock` el SHA-1 del inglés de cada id nuevo.
-5. `scripts/translation.sh check` tiene que acabar con `0 problems`.
+4. `packages/tooling/translation.sh lock` apunta en el `.sources.lock` el SHA-1 del inglés de cada id nuevo.
+5. `packages/tooling/translation.sh check` tiene que acabar con `0 problems`.
 
 `status` da la cobertura por fuente (las tablas de la historia suman una fila; `status story` da una por tabla) y
 `long` lista las traducciones más largas que su inglés, para revisar que caben. En la historia, `long` lista en su
@@ -110,9 +110,9 @@ El `.sources.lock` guarda, por cada id traducido, el SHA-1 en hexadecimal del te
 UTF-8 del texto tal como está en `text/en`, con sus etiquetas). Si una extracción nueva cambia ese inglés, el hash ya no coincide y la
 traducción queda **obsoleta**:
 
-1. `scripts/translation.sh stale` lista los ids obsoletos con su inglés nuevo.
+1. `packages/tooling/translation.sh stale` lista los ids obsoletos con su inglés nuevo.
 2. Se revisa el español de cada uno.
-3. `scripts/translation.sh accept <id>...` apunta el hash nuevo.
+3. `packages/tooling/translation.sh accept <id>...` apunta el hash nuevo.
 
 `lock` nunca cambia el hash de un id que ya está en el lock, así que una traducción obsoleta solo deja de serlo con
 `accept`. `dwx validate` lee el mismo lock y avisa de lo obsoleto.
@@ -128,7 +128,7 @@ nombres de los personajes que hablan o se nombran se quedan en inglés, letra po
 Los carteles pintados en los fondos (la arena, los postes, las tiendas...) también se traducen. Sus textos son
 claves de `localization/<idioma>/signs.yaml` del paquete `game`, como el resto de textos del motor; lo que cambia es
 dónde y cómo se dibujan, que va en un overlay por mapa. Un cartel que el original ya tiene en inglés y solo hace falta
-en español va en `content/packs/es-translation/signs/es/<mapa>.yaml`. Cómo encontrar un cartel y escribir su
+en español va en `packages/content/packs/es-translation/signs/es/<mapa>.yaml`. Cómo encontrar un cartel y escribir su
 overlay: [guía de carteles](signs.md).
 
 Al escribir el texto de un cartel:
@@ -156,22 +156,22 @@ términos de cada idioma están en su glosario:
 
 Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las del español.
 
-1. **Los textos del motor**: `content/packs/game/localization/<código>/`, con una copia de cada tabla de
+1. **Los textos del motor**: `packages/content/packs/game/localization/<código>/`, con una copia de cada tabla de
    `localization/en/` (`common.yaml`, `pause_menu.yaml`, `shop.yaml`, `first_run.yaml`...) con las mismas claves y
    los argumentos `{nombre}` tal cual. Una clave que el idioma todavía no tiene se muestra en inglés, clave por clave,
-   así que una tabla se puede llenar de a poco; `scripts/translation.sh --lang <código> check` y
+   así que una tabla se puede llenar de a poco; `packages/tooling/translation.sh --lang <código> check` y
    `dwe_localization_tests` (CI) fallan mientras falte alguna. Las teclas de los avisos clásicos (`prompt.cap.*` en
    `prompt.yaml`) son lo que imprimen los teclados del idioma, en mayúsculas A-Z y 0-9 y como mucho 7 (`STRG`,
    `SUPR`), o una marca dibujada (`@tab`, `@shift`, `@caps_lock`); el test `every language draws every cap whole`
    falla con una letra que las teclas no pueden dibujar.
 2. **El nombre y la bandera del idioma**: `name` en su propio `language.yaml`, y `native.<código>` y `flag.<código>`
    en el `language.yaml` de **todos** los idiomas (la caja de idiomas los lista desde ahí). La imagen de la bandera va
-   en `ui/flags/<código>`, que genera `scripts/art/make_flags.py`.
-3. **Los textos del original**: un paquete delta `content/packs/<código>-translation` con id `<código>_translation`,
+   en `ui/flags/<código>`, que genera `packages/tooling/art/make_flags.py`.
+3. **Los textos del original**: un paquete delta `packages/content/packs/<código>-translation` con id `<código>_translation`,
    como `es-translation`:
 
    ```text
-   content/packs/<código>-translation/
+   packages/content/packs/<código>-translation/
    ├─ pack.yaml
    ├─ text/<código>/     main.yaml ... trn.yaml, story_NNN.yaml y el .sources.lock generado
    └─ signs/<código>/    los overlays de carteles por mapa, cuando un cartel necesita uno
@@ -186,8 +186,8 @@ Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las 
      en: "<Language> translation"
      es: "Traducción al <idioma>"
    description:
-     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See docs/guides/translate.md."
-     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver docs/guides/translate.md."
+     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See apps/docs/guides/translate.md."
+     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver apps/docs/guides/translate.md."
    dependencies:
      - id: base
        min_version: 0.1.0
@@ -196,23 +196,23 @@ Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las 
        - signs/*/*
    ```
 
-   Nada registra el paquete: el juego monta cada carpeta de `content/packs` que tiene un `pack.yaml`, y un paquete de
-   distribución cocina cada una en su propio `.pak` (`scripts/package/cook_team_packs.sh`). Sin el paquete, el diálogo
+   Nada registra el paquete: el juego monta cada carpeta de `packages/content/packs` que tiene un `pack.yaml`, y un paquete de
+   distribución cocina cada una en su propio `.pak` (`packages/tooling/package/cook_team_packs.sh`). Sin el paquete, el diálogo
    del juego sale en inglés.
 4. **El flujo de la traducción**: el mismo que para el español ([Cómo se traduce](#cómo-se-traduce) y
    [Cómo se actualiza](#cómo-se-actualiza)), con el idioma como opción:
-   `scripts/translation.sh --lang <código> missing main`, `--lang <código> lock`, `--lang <código> check`... `--lang`
-   elige `content/packs/<código>-translation` y `text/<código>/` (`DWE_TRANSLATION_LANGUAGE=<código>` hace lo mismo, y
+   `packages/tooling/translation.sh --lang <código> missing main`, `--lang <código> lock`, `--lang <código> check`... `--lang`
+   elige `packages/content/packs/<código>-translation` y `text/<código>/` (`DWE_TRANSLATION_LANGUAGE=<código>` hace lo mismo, y
    `--pack <carpeta>` apunta a otro paquete). `lock` necesita que exista el `pack.yaml` del paquete. Los ids que no se
    traducen ([Qué no se traduce](#qué-no-se-traduce)) son los mismos en todos los idiomas.
-5. **La cobertura**: `scripts/translation.sh coverage` (con `DWE_CONTENT`) imprime, por idioma y por fuente, las
+5. **La cobertura**: `packages/tooling/translation.sh coverage` (con `DWE_CONTENT`) imprime, por idioma y por fuente, las
    cadenas, las traducidas, las que se dejan, las que faltan y las desactualizadas y la parte hecha; después, por
    idioma, su paquete y las claves que tiene de las del inglés en los textos del motor y en los del lanzador. Un idioma
    sin paquete sale con 0%. `coverage fr de` la limita a algunos idiomas.
 6. **Los carteles**: las claves de `localization/<código>/signs.yaml` y, si hace falta, overlays por mapa en
-   `content/packs/<código>-translation/signs/<código>/<mapa>.yaml` ([guía de carteles](signs.md)).
-7. **El glosario**: `docs/guides/<código>-glossary.md`, con su copia en español en
-   `docs/es/guides/<código>-glossary.md`, apunta las decisiones de términos del idioma como lo hace el
+   `packages/content/packs/<código>-translation/signs/<código>/<mapa>.yaml` ([guía de carteles](signs.md)).
+7. **El glosario**: `apps/docs/guides/<código>-glossary.md`, con su copia en español en
+   `apps/docs/es/guides/<código>-glossary.md`, apunta las decisiones de términos del idioma como lo hace el
    [glosario del español](spanish-glossary.md): etapas, objetos, HP y MP, qué se hace con los nombres de los Digimon y
    con las técnicas.
 8. **El lanzador**: `apps/launcher/ui/js/i18n/<código>.js` con las claves de `en.js`.
@@ -237,7 +237,7 @@ espacios: la línea se parte con `\n` donde un lector nativo haría una pausa, n
 La fuente clásica compone las letras con acento agudo, grave o circunflejo, diéresis, cedilla y virgulilla, los
 signos `¡ ¿ « » ‹ › „ ‚ ß º ª … ·` y las ligaduras `æ œ` ([Textos y fuente](../formats/texts.md#fuente)). El cirílico,
 el chino, el japonés y el coreano los dibuja el motor con sus propias fuentes, que quien traduce no tiene que tocar:
-[fuentes de la interfaz](../architecture/ui.md#fuentes). `uv run scripts/art/make_fonts.py check` lista cualquier
+[fuentes de la interfaz](../architecture/ui.md#fuentes). `uv run packages/tooling/art/make_fonts.py check` lista cualquier
 carácter de los textos que ninguna fuente dibuja; un carácter fuera de los juegos de las fuentes pide rehacerlas
 (`make_fonts.py make`).
 

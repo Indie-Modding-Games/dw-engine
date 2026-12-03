@@ -558,7 +558,7 @@ void GameSession::countPlayTime(double realSeconds) {
 void GameSession::advanceGameTime(double realSeconds) {
   // The field stops game time during a map change (tamer.c: stopGameTime); without a field it
   // always runs. In co-op a training course holds its player only: the world's clock runs on
-  // (docs/architecture/coop-training.md). On the co-op host a script of its own holds only its
+  // (apps/docs/architecture/coop-training.md). On the co-op host a script of its own holds only its
   // player: the world's clock runs on for the others while its partner stands (T7); a guest's
   // clock follows the world's through its own talk the same way.
   const bool shared = clockShare_ != ClockShare::Own;
@@ -1137,7 +1137,7 @@ void GameSession::writeRequestedAutosave() {
     return;
   }
   // The playthrough's own slot, so the autosave and the player's saves are one save
-  // (docs/architecture/save.md); the summary written names it.
+  // (apps/docs/architecture/save.md); the summary written names it.
   const std::optional<game::save::SlotId> slot = autosaveSlot();
   if (!slot) {
     ++autosavesSkipped_;

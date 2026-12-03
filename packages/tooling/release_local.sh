@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Builds a beta release on this computer: the same files as .github/workflows/release.yml makes for
 # Linux and Windows (macOS needs a Mac), with the same scripts and Docker images. The game packages
-# (scripts/package_linux.sh, package_windows.sh), signed with scripts/package_release.sh into one
-# game-manifest.json; the launcher's AppImage, .deb and Windows installer (scripts/launcher.sh
+# (packages/tooling/package_linux.sh, package_windows.sh), signed with packages/tooling/package_release.sh into one
+# game-manifest.json; the launcher's AppImage, .deb and Windows installer (packages/tooling/launcher.sh
 # bundle, bundle-windows) with the beta gateway and the public key built in, and their updater
 # signatures; and latest.json. Then it checks them all and, with --upload, puts them in a DRAFT
 # prerelease of the repository that someone reviews and publishes by hand
-# (docs/modules/apps/launcher.md).
+# (apps/docs/modules/apps/launcher.md).
 #
-# Usage: scripts/release_local.sh --tag <vX.Y.Z-...> [options]
+# Usage: packages/tooling/release_local.sh --tag <vX.Y.Z-...> [options]
 #   --tag <tag>          the release's tag and title, for example v0.1.0-beta.1 (required)
 #   --notes-file <md>    the release notes (Markdown; the launcher shows them as its news)
 #   --key <path>         the private signing key (default ~/.dwe-signing/dwe-signing.key)
@@ -16,7 +16,7 @@
 #                        DWE_SIGNING_PUBKEY variable, which the launchers handed out trust
 #   --gateway <url>      the beta gateway built into the launcher (default: the repository's
 #                        DWE_BETA_GATEWAY variable, read with gh)
-#   --links <json>       the launcher's main screen links, as scripts/launcher.sh takes them
+#   --links <json>       the launcher's main screen links, as packages/tooling/launcher.sh takes them
 #                        (default: the repository's DWE_LAUNCHER_LINKS variable if set, else none)
 #   --out <folder>       where everything goes, inside the repository's build/ (default
 #                        build/release-local/<tag>); the files to upload end in <out>/dist
@@ -34,14 +34,14 @@
 # the signing containers only through TAURI_SIGNING_PRIVATE_KEY and
 # TAURI_SIGNING_PRIVATE_KEY_PASSWORD (never on a command line, in a file or in the log) and are
 # dropped when the script ends. The log and the timings go to <out>/logs/. DWE_BUILD_SLOTS is left
-# to scripts/launcher.sh.
+# to packages/tooling/launcher.sh.
 set -euo pipefail
 # Nothing may trace the key: not this shell (bash -x), not its children (SHELLOPTS, BASH_ENV).
 set +x
 export -n SHELLOPTS 2>/dev/null || true
 unset BASH_ENV ENV
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 repo="Indie-Modding-Games/dw-engine"
 platforms=(linux-x86_64 windows-x86_64)
 # The development and launcher images by their own names, as the workflow builds them, and no disc
@@ -256,7 +256,7 @@ if [[ -n "$dry_run_dir" ]]; then
   work="$(mktemp -d "$out/.key-XXXXXX")"
   # tauri signer runs in the launcher image, which sees only the repository: the key is made there
   # and moved out.
-  TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" "$root/scripts/launcher.sh" shell \
+  TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$signing_password" "$root/packages/tooling/launcher.sh" shell \
     "tauri signer generate --ci -p \"\$TAURI_SIGNING_PRIVATE_KEY_PASSWORD\" \
     -w '$work/throwaway.key' >/dev/null"
   mv -f "$work/throwaway.key" "$key"
@@ -293,9 +293,9 @@ if ((build)); then
   # A wrong password or a key that is not the public key's fails here, not after an hour of build.
   work="$(mktemp -d "$out/.probe-XXXXXX")"
   head -c 4096 /dev/urandom >"$work/probe"
-  signed "$root/scripts/launcher.sh" shell "tauri signer sign '$work/probe' >/dev/null" \
+  signed "$root/packages/tooling/launcher.sh" shell "tauri signer sign '$work/probe' >/dev/null" \
     || die "the key does not sign (wrong password?)"
-  python3 "$root/scripts/package/release_manifest.py" verify --pubkey "$pubkey" "$work/probe" \
+  python3 "$root/packages/tooling/package/release_manifest.py" verify --pubkey "$pubkey" "$work/probe" \
     || die "the key's signature does not verify with $pubkey"
   rm -rf "$work"
   work=""
@@ -307,19 +307,19 @@ if ((build)); then
   [[ -z "$links" ]] || export DWE_LAUNCHER_LINKS="$links"
 
   step "images"
-  "$root/scripts/dev.sh" image
-  "$root/scripts/launcher.sh" image
-  "$root/scripts/dev.sh" shell -c 'test -d /opt/xwin/sysroot' </dev/null \
-    || die "no Windows libraries: run scripts/dev.sh windows-sdk once (it asks for the licence)"
+  "$root/packages/tooling/dev.sh" image
+  "$root/packages/tooling/launcher.sh" image
+  "$root/packages/tooling/dev.sh" shell -c 'test -d /opt/xwin/sysroot' </dev/null \
+    || die "no Windows libraries: run packages/tooling/dev.sh windows-sdk once (it asks for the licence)"
 
   rm -rf "$dist" "$out/game"
   mkdir -p "$dist"
 
   step "game package linux-x86_64"
-  "$root/scripts/package_linux.sh" --out "$out/game/linux-x86_64" </dev/null
+  "$root/packages/tooling/package_linux.sh" --out "$out/game/linux-x86_64" </dev/null
 
   step "game package windows-x86_64"
-  "$root/scripts/package_windows.sh" --out "$out/game/windows-x86_64" </dev/null
+  "$root/packages/tooling/package_windows.sh" --out "$out/game/windows-x86_64" </dev/null
 
   # Old bundles of an earlier build would be picked up with the new ones.
   launcher_out="$root/build/launcher"
@@ -328,23 +328,23 @@ if ((build)); then
   rm -rf "$linux_bundle" "$windows_bundle"
 
   step "launcher AppImage and .deb"
-  signed "$root/scripts/launcher.sh" bundle </dev/null
+  signed "$root/packages/tooling/launcher.sh" bundle </dev/null
   cp "$linux_bundle"/appimage/*.AppImage "$linux_bundle"/appimage/*.AppImage.sig \
     "$linux_bundle"/deb/*.deb "$dist/"
 
   step "launcher Windows installer"
-  signed "$root/scripts/launcher.sh" bundle-windows </dev/null
+  signed "$root/packages/tooling/launcher.sh" bundle-windows </dev/null
   cp "$windows_bundle"/nsis/*-setup.exe "$windows_bundle"/nsis/*-setup.exe.sig "$dist/"
 
   step "signatures and game-manifest.json"
   # tauri signs only the updater's files; the .deb gets its signature here, so every file a tester
   # downloads can be checked.
   for deb in "$dist"/*.deb; do
-    signed "$root/scripts/launcher.sh" shell "tauri signer sign '$deb' >/dev/null" </dev/null
+    signed "$root/packages/tooling/launcher.sh" shell "tauri signer sign '$deb' >/dev/null" </dev/null
   done
   for platform in "${platforms[@]}"; do
     tarball="$(only_one "$out/game/$platform"/dwe-beta-*-"$platform".tar.xz)"
-    signed "$root/scripts/package_release.sh" --platform "$platform" --tarball "$tarball" \
+    signed "$root/packages/tooling/package_release.sh" --platform "$platform" --tarball "$tarball" \
       --out "$dist" </dev/null
   done
   signing_key=""
@@ -363,7 +363,7 @@ version="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ver
 # AppImage's own key and the plain one name the AppImage. Arguments: the AppImage's, the setup's
 # and the .deb's URLs.
 manifest_launcher() {
-  python3 "$root/scripts/package/release_manifest.py" launcher --version "$version" --notes "$tag" \
+  python3 "$root/packages/tooling/package/release_manifest.py" launcher --version "$version" --notes "$tag" \
     --platform linux-x86_64 "$appimage.sig" "$1" \
     --platform linux-x86_64-appimage "$appimage.sig" "$1" \
     --platform linux-x86_64-deb "$deb.sig" "$3" --platform windows-x86_64 "$setup.sig" "$2"
@@ -377,13 +377,13 @@ commit_check=(--commit "$target")
 preview="$out/latest.preview.json"
 pending="https://api.github.com/repos/$repo/releases/assets/0"
 manifest_launcher "$pending" "$pending" "$pending" >"$preview"
-python3 "$root/scripts/package/release_manifest.py" check --folder "$dist" --pubkey "$pubkey" \
+python3 "$root/packages/tooling/package/release_manifest.py" check --folder "$dist" --pubkey "$pubkey" \
   --platform linux-x86_64 --platform windows-x86_64 --latest "$preview" --repo "$repo" \
   "${commit_check[@]}"
 
 # Nothing read from a disc in any package: the packagers' own check, again on what ships.
-# shellcheck source=scripts/package/no_disc_data.sh
-source "$root/scripts/package/no_disc_data.sh"
+# shellcheck source=packages/tooling/package/no_disc_data.sh
+source "$root/packages/tooling/package/no_disc_data.sh"
 work="$(mktemp -d "$out/.check-XXXXXX")"
 for tarball in "$dist"/dwe-game-*.tar.xz; do
   mkdir -p "$work/game"
@@ -433,7 +433,7 @@ if ((upload)); then
   manifest_launcher "$(asset_url "$(basename "$appimage")")" "$(asset_url "$(basename "$setup")")" \
     "$(asset_url "$(basename "$deb")")" \
     >"$dist/latest.json"
-  python3 "$root/scripts/package/release_manifest.py" check --folder "$dist" --pubkey "$pubkey" \
+  python3 "$root/packages/tooling/package/release_manifest.py" check --folder "$dist" --pubkey "$pubkey" \
     --platform linux-x86_64 --platform windows-x86_64 --latest "$dist/latest.json" --repo "$repo" \
     "${commit_check[@]}"
   grep -q '/releases/assets/0"' "$dist/latest.json" && die "latest.json has no asset URL"

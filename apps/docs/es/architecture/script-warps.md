@@ -129,7 +129,7 @@ misma que usan la conversión a Lua y el intérprete de historia.
 
 ## Formato: `field/script_warps` (salida de dwx, paquete base)
 
-Esquema `content/schemas/script_warps.schema.json`. Un registro por camino a un cambio de mapa:
+Esquema `packages/content/schemas/script_warps.schema.json`. Un registro por camino a un cambio de mapa:
 
 ```yaml
 warps:
@@ -228,7 +228,7 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
 - **Lo demás que hace falta.** Las secciones de NPC salen de los documentos de mapa (`npcs[].script_id`), los ids de
   mapa de `data/maps` y los destinos del transporte de `rules/<id>/bird_transport` (`destinations`; `--rules`, por
   defecto `original`). Ese ruleset está en el paquete del equipo, así que con el contenido del jugador hace falta
-  `--with content/packs/game`; sin el documento, el transporte queda fuera y una nota lo dice.
+  `--with packages/content/packs/game`; sin el documento, el transporte queda fuera y una nota lo dice.
 - **Comprobar y escribir.** Sin `-o` ni `--spawns` compara con el `field/script_warps` y el `field/npc_spawns` de los
   paquetes (este solo si los paquetes lo tienen) y dice la primera línea que difiere (código 1); con `-o` escribe
   `field/script_warps` y con `--spawns` los NPC que colocan las cabeceras de mapa, `field/npc_spawns`, el mismo

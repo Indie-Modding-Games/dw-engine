@@ -7,7 +7,7 @@ dónde se separan por primera vez.
 - `dwe-game --trace <fichero>` escribe la traza del motor.
 - La traza del original la escribe una herramienta de fuera del repositorio que lee la memoria del juego
   original mientras corre. Escribe el mismo formato, a 59,94 frames por segundo.
-- `scripts/oracle_compare.py` compara las dos trazas.
+- `packages/tooling/oracle_compare.py` compara las dos trazas.
 
 Para leer el mismo estado mientras el juego corre, sin escribir la traza entera, está el
 [control remoto](remote-control.md).
@@ -19,7 +19,7 @@ del tick, con lo que el tick dejó. Sin la opción no se escribe nada. Se usa co
 sea siempre la misma:
 
 ```sh
-scripts/dev.sh run --content <contenido> --start twna01 --seed 1 \
+packages/tooling/dev.sh run --content <contenido> --start twna01 --seed 1 \
   --autotest ruta.yaml --trace traza.jsonl
 ```
 
@@ -79,7 +79,7 @@ el NPC 2 del mapa, como los de los guiones: no se puede huir y los enemigos no g
 ## Comparar
 
 ```sh
-scripts/oracle_compare.py original.jsonl motor.jsonl --align input --json informe.json
+packages/tooling/oracle_compare.py original.jsonl motor.jsonl --align input --json informe.json
 ```
 
 `--align` elige el instante 0 de cada traza:
@@ -130,5 +130,5 @@ Sale con 1 si algo diverge.
   generador del original desde el estado que el original tenía al empezar la pelea (la traza del original lo guarda
   en `rand`, de `0x80009010`). Con esa opción el motor también gasta las tiradas de las chispas y partículas del
   original y sus efectos tiran del mismo generador, así que las decisiones siguen en el mismo orden hasta que la
-  pelea se separa por otra causa (tiempos de vuelo, movimiento; `docs/modules/game/battle.md`). `battle.rand` da el
+  pelea se separa por otra causa (tiempos de vuelo, movimiento; `apps/docs/modules/game/battle.md`). `battle.rand` da el
   estado del generador del motor tras cada fotograma.

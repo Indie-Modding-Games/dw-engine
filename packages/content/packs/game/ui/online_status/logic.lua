@@ -1,5 +1,5 @@
 -- Getting into a room and why it failed (ui/online_status), read and asked through the UI API's
--- online namespace (docs/modding/ui-api.md):
+-- online namespace (apps/docs/modding/ui-api.md):
 -- - While the room connects (creating it, or joining it from the list or by its code): what is
 --   happening, dots that come and go, and Cancel, which leaves the attempt.
 -- - Once it closed (the code was wrong, the server did not answer, the other player left): why,

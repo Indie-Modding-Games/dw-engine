@@ -1,5 +1,5 @@
 -- The room the player is in (apps/game/src/online_rooms.hpp), read and asked only through the UI
--- API's online namespace (docs/modding/ui-api.md), as its host or as a guest:
+-- API's online namespace (apps/docs/modding/ui-api.md), as its host or as a guest:
 -- - The host picks the game mode from the list (the modes the game cannot play in rooms yet are
 --   greyed and say so), and starts once the guests are ready. The host has no ready mark of its
 --   own: it is the one who starts.

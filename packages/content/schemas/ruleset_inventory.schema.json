@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: inventory",
-  "description": "rules/<id>/inventory.yaml: the bag, money, item use and shops (docs/reference/inventory.md). Per-item data is in data/items and data/item_effects; this section has the logic constants of the item functions.",
+  "description": "rules/<id>/inventory.yaml: the bag, money, item use and shops (apps/docs/reference/inventory.md). Per-item data is in data/items and data/item_effects; this section has the logic constants of the item functions.",
   "type": "object",
   "required": [
     "bag",

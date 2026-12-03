@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-// The player-facing texts in the player's language (docs/architecture/localization.md).
+// The player-facing texts in the player's language (apps/docs/architecture/localization.md).
 namespace dwe::localization {
 
 // The language a missing text falls back to.
@@ -110,7 +110,7 @@ void useCatalog(const Catalog* catalog);
 [[nodiscard]] std::string tr(std::string_view key, std::span<const TextArgument> arguments = {});
 
 // The key of a string of the original's text: "<source>.<block>.<slot>", the slot zero-padded
-// (docs/formats/texts.md).
+// (apps/docs/formats/texts.md).
 [[nodiscard]] std::string gameTextKey(std::string_view source, std::string_view block,
                                       std::size_t slot);
 
@@ -120,7 +120,7 @@ void useCatalog(const Catalog* catalog);
 
 // The key of a text of an entry a pack adds, such as the name of `mymod:newmon`:
 // "<pack>.<block>.<name>", in the pack's own table of the original's kind of text,
-// text/<language>/<pack> (docs/architecture/vfs.md).
+// text/<language>/<pack> (apps/docs/architecture/vfs.md).
 [[nodiscard]] std::string addedEntryTextKey(const assets::ContentId& id, std::string_view block);
 
 // The key of the name of a map a pack adds (addedEntryTextKey, block map_names).

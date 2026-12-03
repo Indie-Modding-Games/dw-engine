@@ -2,7 +2,7 @@
 # toward the chest, standing (animation 0), the partner stays still (partnerSetState(0xb)) and the drawer comes out;
 # then the notice appears. The first confirm puts the item in the bag and the notice goes on; the second closes it
 # and sends the partner back to follow the player. A third confirm opens the chest, now empty. Run it with: dwe-game
-# --content <folder> --start mayo10 --new-game --autotest tests/autotest/route-field-chest.yaml --shots <folder>
+# --content <folder> --start mayo10 --new-game --autotest packages/testing/autotest/route-field-chest.yaml --shots <folder>
 name: field-chest
 device: keyboard
 timeout: 60

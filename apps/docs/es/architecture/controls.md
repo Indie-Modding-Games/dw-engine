@@ -121,7 +121,7 @@ En campo:
   directo a la página de opciones, y la cierra si ya estaba abierto en ella.
 - `cancel` (`Ctrl` en teclado, Este en mando) cierra el menú.
 
-En batalla (`content/packs/game/ui/battle/logic.lua:on_action` y `apps/game/src/play_session.cpp:pressBattle`):
+En batalla (`packages/content/packs/game/ui/battle/logic.lua:on_action` y `apps/game/src/play_session.cpp:pressBattle`):
 
 - `confirm` elige el comando enfocado, carga el medidor del remate mientras dura el aura (fase `charging`) y
   avanza las cajas de texto del resultado.

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Smoke test of the Windows package under Wine, on Linux (docs/guides/beta-windows-macos.md):
+# Smoke test of the Windows package under Wine, on Linux (apps/docs/guides/beta-windows-macos.md):
 # dwx.exe identifies the player's disc and dwe-game.exe starts with extracted content; screenshots
 # of the display go to the output folder.
 #
-# Usage: scripts/wine_smoke.sh <package .tar.xz or unpacked folder> --display :<n> --out <folder>
+# Usage: packages/tooling/wine_smoke.sh <package .tar.xz or unpacked folder> --display :<n> --out <folder>
 #                              [--disc <image.cue>] [--content <folder>] [--seconds <n>]
 #   --display   an X display the caller started (Xvfb :<n>); the game's window opens there
 #   --disc      the player's disc image, mounted read only, for dwx.exe identify
@@ -16,7 +16,7 @@
 # own loader), so the test runs with Wine's built-in vulkan-1; on Windows the bundled one is used.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 image="${DWE_WINE_IMAGE:-dwe-wine-smoke}"
 package="" display="" out="" disc="" content="" seconds=90
 

@@ -12,7 +12,7 @@ oculto: el modo elegido define el tipo de guardado y se guarda en la partida nue
 
 ## El manifiesto
 
-Cada modo es una carpeta `modes/<id>/` de un paquete con un `mode.yaml` (esquema `content/schemas/mode.schema.json`,
+Cada modo es una carpeta `modes/<id>/` de un paquete con un `mode.yaml` (esquema `packages/content/schemas/mode.schema.json`,
 que `dwx validate` comprueba):
 
 ```yaml

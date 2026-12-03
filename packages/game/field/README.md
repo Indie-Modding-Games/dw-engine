@@ -11,7 +11,7 @@ The field logic: the player moves around a map, collides, changes screens and ta
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter field
-scripts/dev.sh test --filter field       # its tests (ctest label field)
-scripts/dev.sh test --filter ...field    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter field
+packages/tooling/dev.sh test --filter field       # its tests (ctest label field)
+packages/tooling/dev.sh test --filter ...field    # and those of everything that depends on it
 ```

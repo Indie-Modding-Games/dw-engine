@@ -304,7 +304,7 @@ recetas se pueden compartir; lo que escriben nunca se comparte ([Legal](#legal))
 
 ### La receta incluida
 
-`content/enhance/ui_original.recipe.yaml` va dentro de `dwx` (`bundled_recipes.hpp.in`). `dwx extract` la ejecuta después
+`packages/content/enhance/ui_original.recipe.yaml` va dentro de `dwx` (`bundled_recipes.hpp.in`). `dwx extract` la ejecuta después
 de escribir el paquete base, y escribe el paquete `ui_original` junto al base. Amplía ×4 en modo `edge` las imágenes de
 las que el aspecto de interfaz original dibuja sus iconos; una imagen que el disco no trae se omite. El aspecto mide sus
 sprites en píxeles del original y los ve más nítidos al mismo tamaño en pantalla ([extract](../formats/extract.md),
@@ -335,7 +335,7 @@ Cómo escribe `dwx upscale`:
 - Lee los paquetes de la carpeta que se le da, sin contar el de salida, así que repetirlo parte siempre de la base.
 - Las imágenes conservan sus ids de asset, así que el paquete cubre a la base; el `_meta.yaml` gana `scale: k` (el PNG
   mide `k` veces ancho × alto; `width`, `height` y los rects siguen siendo los del original;
-  `content/schemas/image.schema.json`).
+  `packages/content/schemas/image.schema.json`).
 - Escribe en `<salida>.partial` y lo renombra. Solo reemplaza una carpeta que ya es un paquete `remaster` con el id de la
   receta; cualquier otra se rechaza sin tocarla. Si no hay ninguna imagen que ampliar, no escribe nada.
 - Una imagen que los paquetes no dan es un error en `dwx upscale` y se omite en `dwx extract`.

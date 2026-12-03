@@ -11,7 +11,7 @@ The arena tournaments: each cup's rivals, the bracket and the prizes.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter tournament
-scripts/dev.sh test --filter tournament       # its tests (ctest label tournament)
-scripts/dev.sh test --filter ...tournament    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter tournament
+packages/tooling/dev.sh test --filter tournament       # its tests (ctest label tournament)
+packages/tooling/dev.sh test --filter ...tournament    # and those of everything that depends on it
 ```

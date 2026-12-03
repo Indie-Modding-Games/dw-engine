@@ -1,8 +1,8 @@
-//! A section as a timeline (docs/modules/apps/mapper.md#sequences): what each command of the
+//! A section as a timeline (apps/docs/modules/apps/mapper.md#sequences): what each command of the
 //! section does over time, on a track per character, one for the camera, the texts, the sound,
 //! the waits and the rest of the story, so a scene can be seen and edited as it plays.
 //!
-//! The model runs the section like the interpreter (docs/architecture/story-interpreter.md
+//! The model runs the section like the interpreter (apps/docs/architecture/story-interpreter.md
 //! §Corrutinas, fotogramas y esperas), in frames of the original (20 a second): commands run one
 //! after the other in the same frame until one waits. Moves (walks, slides, turns, the camera's
 //! pans) do not wait: they fill the move slot of their character, or the camera's, and the section
@@ -49,7 +49,7 @@ const TOUCH_DISTANCE: f32 = 100.0;
 const MOST_ROUTINE_DEPTH: usize = 8;
 
 /// How fast characters walk and run under a script, in world units a frame (100 a cell): the
-/// root motion of their walk and run clips (content/packs/game/field/rules.yaml).
+/// root motion of their walk and run clips (packages/content/packs/game/field/rules.yaml).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Speeds {
     pub player: [f32; 2],

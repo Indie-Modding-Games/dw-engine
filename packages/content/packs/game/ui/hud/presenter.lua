@@ -1,5 +1,5 @@
 -- The HUD's presenter: what the field HUD shows, as plain tables, from the UI API only (clock,
--- partner, field, options: docs/modding/ui-api.md). It touches no element and knows no skin:
+-- partner, field, options: apps/docs/modding/ui-api.md). It touches no element and knows no skin:
 -- view.lua draws its tables. The rules (night, the part of the day, a bar's low half) are the
 -- game's; only the need bubble's turns are counted here, as the original's bubble counts its
 -- frames.

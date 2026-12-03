@@ -1,4 +1,4 @@
-// The synthetic example mod of tests/mods/example_mod (docs/modules/tests/mods.md) over a stand-in
+// The synthetic example mod of packages/testing/mods/example_mod (apps/docs/modules/tests/mods.md) over a stand-in
 // base pack: it adds a Digimon and a map by id, and the engine uses them with no code of their own.
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
@@ -258,7 +258,7 @@ TEST_CASE("the example mod's texts name its Digimon and its map in every languag
   }
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: the example mod's Digimon is a partner with every system of the game") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();

@@ -4,7 +4,7 @@ Input by actions ([ADR 0014](../../adr/0014-gamepads-and-input.md)). The game as
 
 `input` is the top of the input family ([Controls, «Input packages»](../../architecture/controls.md#input-packages)): `InputState` hands each platform event to the device package that owns it, [input_keyboard_mouse](input_keyboard_mouse.md) or [input_gamepad](input_gamepad.md), and turns what they report into actions. The action ids of `defaultActionMap` are constants in `dwe/input/action_ids.hpp` (`actions::Confirm`, `actions::Walk`…), and the key codes in `dwe/input/keys.hpp`.
 
-On the field you run by default, as in the original; `walk` (Shift, or on the gamepad the top right button R1) is held to walk. The gamepad's square no longer walks: it is only `extra`, so holding it does not move the player (docs/architecture/controls.md).
+On the field you run by default, as in the original; `walk` (Shift, or on the gamepad the top right button R1) is held to walk. The gamepad's square no longer walks: it is only `extra`, so holding it does not move the player (apps/docs/architecture/controls.md).
 
 `confirm` has two keyboard keys: **Space** (the one the prompts show) and **Enter**, and **F** is added as a modern alias for "use/interact", next to `WASD`; on the gamepad it is South. In the name box `F` types "f" instead of confirming (the text goes before the actions), so there it is confirmed with Enter.
 
@@ -12,7 +12,7 @@ On the field you run by default, as in the original; `walk` (Shift, or on the ga
 
 `defaultActionMap` also brings actions for the development views (`dwe-game --map`): `debug_time_day`, `debug_time_dusk` and `debug_time_night` (keys 1, 2 and 3) change the map's time of day and `debug_next_map` (N) moves to the next map in the list. `report_bug` (F12) saves a [bug report](../../guides/vertical-slice.md#reporting-a-bug-f12) of the game. `debug_map_overlay` (F3) turns the [map debug layer](../../guides/remote-control.md#map-debug-layer) on and off.
 
-`menu` (Tab, or the north button on the gamepad) opens the pause menu on the field. **In battle it directly opens the Tamer's bag** (before, it was launched with `cancel`): the same button, same action, different context (docs/architecture/controls.md).
+`menu` (Tab, or the north button on the gamepad) opens the pause menu on the field. **In battle it directly opens the Tamer's bag** (before, it was launched with `cancel`): the same button, same action, different context (apps/docs/architecture/controls.md).
 
 `settings` (`Esc` or `F10` on the keyboard, Select/Back on the gamepad, which the original did not use on the field) opens the
 pause menu directly on its options page, also from the Start pause, and closes it if it was already open on it

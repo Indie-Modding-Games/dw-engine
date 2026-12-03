@@ -30,8 +30,8 @@ image is loaded with `loadDrawnImage` (`image_reference.hpp`), which gives its p
 so rectangles, sprites and layout do not change and it only gains detail. One that does not measure the original times
 an integer, the same on both axes, is discarded with a warning in the log; `imageSize` also gives the drawn size. The
 tests: `tests/image_replacement_tests.cpp`. Details in
-[docs/architecture/ui.md](../../architecture/ui.md); how to edit menus in
-[docs/guides/edit-menus.md](../../guides/edit-menus.md).
+[apps/docs/architecture/ui.md](../../architecture/ui.md); how to edit menus in
+[apps/docs/guides/edit-menus.md](../../guides/edit-menus.md).
 
 The HUD shows the minimap as a disc around the player, with north up: the `minimap-disc` decorator
 (`src/minimap_disc.*`, registered as `original-box`) paints the disc with the image from `buildMinimap` and its ring, plain
@@ -84,5 +84,5 @@ confirm, Ctrl to cancel) in a drawn key; with a gamepad, the face button in the 
 with the letters of its family, the four shapes of the original gamepad or, for an unknown gamepad, just its position.
 They change live when another device is touched. The 33 texts of the original that name a button with a character (○ □ △ ×,
 which the modern font does not have and which came out as boxes) go through the same system in the story box, and the
-own texts write `{prompt:<action>}`. Details in [docs/architecture/ui.md](../../architecture/ui.md),
+own texts write `{prompt:<action>}`. Details in [apps/docs/architecture/ui.md](../../architecture/ui.md),
 "Button glyphs".

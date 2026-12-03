@@ -1,4 +1,4 @@
--- The UI API's bag (docs/modding/ui-api.md, namespace bag): the bag as the game publishes it while
+-- The UI API's bag (apps/docs/modding/ui-api.md, namespace bag): the bag as the game publishes it while
 -- a screen shows it, and the commands that ask the game to use, drop, move or sort its items. A
 -- command only asks: the game checks it again and answers with bag.changed and bag.result.
 --

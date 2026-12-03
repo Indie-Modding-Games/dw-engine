@@ -10,6 +10,6 @@
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter sim
-scripts/dev.sh test --filter sim       # its tests (ctest label sim)
+packages/tooling/dev.sh build --filter sim
+packages/tooling/dev.sh test --filter sim       # its tests (ctest label sim)
 ```

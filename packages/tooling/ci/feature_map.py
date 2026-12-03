@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The check of the feature map, docs/features.yaml (docs/architecture/modules.md#feature-map).
+"""The check of the feature map, apps/docs/features.yaml (apps/docs/architecture/modules.md#feature-map).
 
     feature_map.py [--root DIR] [--map FILE]
 
@@ -21,8 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import packages as package_map  # noqa: E402
 
-DOC = "docs/architecture/modules.md#feature-map"
-MAP = Path("docs/features.yaml")
+DOC = "apps/docs/architecture/modules.md#feature-map"
+MAP = Path("apps/docs/features.yaml")
 FIELDS = ("id", "module", "reach", "proof", "evidence")
 PROOF_KINDS = ("unit", "e2e")
 TEXT_FIELDS = ("reach", "evidence")
@@ -37,7 +37,7 @@ def problems_of(entry: object, modules: set[str], root: Path) -> list[str]:
     if "id" in entry and not FEATURE_ID.match(str(entry["id"])):
         found.append("its id is not <module>.<feature> in lowercase")
     if "module" in entry and entry["module"] not in modules:
-        found.append(f"its module {entry['module']} is not a package (scripts/dev.sh packages)")
+        found.append(f"its module {entry['module']} is not a package (packages/tooling/dev.sh packages)")
     found += [f"its {name} is empty" for name in TEXT_FIELDS if name in entry and not str(entry[name]).strip()]
     proof = entry.get("proof")
     if "proof" in entry and (not isinstance(proof, dict) or set(proof) != set(PROOF_KINDS)):
@@ -73,7 +73,7 @@ def check(root: Path, path: Path) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--map", type=Path, default=MAP)
     args = parser.parse_args(argv)
     return check(args.root, args.map)

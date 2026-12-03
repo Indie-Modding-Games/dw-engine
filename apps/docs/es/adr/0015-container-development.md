@@ -14,7 +14,7 @@ instalarlas a mano ensucia la máquina de cada desarrollador y da builds que sol
 - La compilación, los tests, el formato y clang-tidy se ejecutan dentro de una **imagen Docker** definida en
   `.devcontainer/Dockerfile`: Ubuntu 24.04, LLVM 22 de apt.llvm.org, vcpkg en un commit fijo y la CMake que fija
   ese commit de vcpkg (la de Ubuntu 24.04 no conoce C++26).
-- Todo se lanza con **`scripts/dev.sh`**. La CI usa los mismos comandos, así que un build que pasa en local pasa en
+- Todo se lanza con **`packages/tooling/dev.sh`**. La CI usa los mismos comandos, así que un build que pasa en local pasa en
   la CI.
 - El contenedor corre con el usuario del host, y el repositorio se monta en la misma ruta: los ficheros generados
   son del desarrollador y las rutas de `compile_commands.json` sirven también fuera.

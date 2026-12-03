@@ -60,21 +60,21 @@ stats, meters with their range (`CareMeter::fill()` from 0 to 1), conditions, th
 
 ## New game
 
-The sections of the session's ruleset (in `content/packs/game/rules/original/`):
+The sections of the session's ruleset (in `packages/content/packs/game/rules/original/`):
 
-- `new_game` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_new_game.schema.json)): the starting partner, its stats and
+- `new_game` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_new_game.schema.json)): the starting partner, its stats and
   the tamer level. The section's stats are the fallback: if the base pack carries `data/new_game_stats`
   (what script 193 sets after the introduction, extracted by `dwx`;
   [scripts](../../formats/scripts.md#new-game-stats)), the partner starts with those of its
   species in that document, or with those of `others`, with the current HP and MP the script gives.
-- `new_game_scene` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_new_game_scene.schema.json)):
+- `new_game_scene` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_new_game_scene.schema.json)):
   the old man's questions before the first map ([apps/game](game.md#opening-of-a-new-game)). What the
   player answers reaches `startNewGame(NewGameChoice)`: the partner the answers choose replaces the one in
   `new_game` and the names typed end up in `GameSession::names()`, which the save keeps in its header
   summary (`tamer`, `nickname`) and which the story's text box uses for `{tamer}` and `{partner}`.
-- `tamer` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_tamer.schema.json)): the tamer level limits and the
+- `tamer` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_tamer.schema.json)): the tamer level limits and the
   levels an evolution gives when its probability comes up (`evolution_level_gain`, `evl.c: EVL_applyEvolution`).
-- `story` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_story.schema.json)): `ticks_per_frame`, the engine ticks per
+- `story` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_story.schema.json)): `ticks_per_frame`, the engine ticks per
   frame of the original's story (3: 60 Hz against 20 frames per second), and `variable_max`, the cap of a
   story variable (255), and the numbers of a script's flow that the runner uses: the variable and value of
   "player still" (0 and 3), the turn-around trigger in a chat (44) and the map name variable with its three
@@ -166,7 +166,7 @@ partner conditions with which the field decides its conditions, and `fieldTrigge
   it all maps are open. `--story-stage` still serves to test a stage's frontier: with
   `stage_2` (the jungle and the Drill Tunnel) its exits to later stages (trop02 to dgha01, trop03 to gcan01, tunn03
   and tunn03_2 to leom02, mayo02_2 to miha00) and the script map changes toward them (the `species_ab` trip from
-  trop06 to koda00, mayo11 and tunn08 to miha04b) do not happen (`tests/autotest/route-stage2-lock.yaml`).
+  trop06 to koda00, mayo11 and tunn08 to miha04b) do not happen (`packages/testing/autotest/route-stage2-lock.yaml`).
   The grown old man's house (room10, cell 52 of twna02-13 with triggers 220 or 214 or prosperity 50) is
   Stage 5, not 8.
 
@@ -236,7 +236,7 @@ It registers the checks of the `inventory` and `item_use` sections and the `inve
 - **Defeat** (`loseOnDefeat(session)`): the stacks lost, with the session's random numbers.
 - What only works in battle (curing statuses, protecting, disks) belongs to the battle adapter.
 
-The `item_use` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_use.schema.json)) belongs to the session: which items
+The `item_use` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_use.schema.json)) belongs to the session: which items
 the partner refuses (`partner_impl.c: partnerWillRefuseItem`), which ones answer hunger
 (`partner_impl.c: partnerHandleFoodFeed`), which levels get the baby discount (`script_common.c: isPartnerBaby`)
 and each stat's bit in the training boost (`trn_reward.c`).
@@ -276,7 +276,7 @@ it owns the partner's techniques (`PartnerMoves`).
   into the rules and the catalog it already gave instead of creating others, so `effectRules()`, `rules()` and `catalog()` keep
   pointing to the same objects with the new values, and a battle in progress and the field do not read freed memory.
 
-The `partner_moves` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_partner_moves.schema.json)) belongs to the session.
+The `partner_moves` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_partner_moves.schema.json)) belongs to the session.
 
 ### Shop (`ShopCounter`)
 
@@ -288,7 +288,7 @@ The shop the story opens (`script_interp.c: CALL_ROUTINE 8` → `script_common.c
 `resolveMapHeadEntry`), read from the `script/maphead` listing. That listing is read once per content
 (`readMapHeadLineTables` keeps the tables of the last one it read) and the game reads it when loading the session: before, each
 shop and service read it on its first visit and that frame stalled (#221). The `shop` section
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_shop.schema.json)) is optional: without it there are no shops. The recycle
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_shop.schema.json)) is optional: without it there are no shops. The recycle
 shop (`script_menu.c: openRecycleShop`, with the `recycle_trigger` trigger or `ShopVisit::recycle`) sells what the
 defeats took (`handleItemLoss`: the items in `recyclable`, up to `recycle_max` of each, which arrive through
 `InventoryAdapter::setLossListener`) and does not buy; its assortment is saved in the session's `shop` section.
@@ -301,7 +301,7 @@ while `visit()` stays open; the game's `item_keeper` screen (`apps/game: ItemKee
 the player says goodbye. `keptRows` and `bagRows` are the lists of `itemKeeperFillItemList` and `move` passes one, ten or the
 stack (`keeperMoveOne`, `keeperMoveTen`, `keeperMoveStack`) between what is kept and the bag. `keep` leaves items with the keeper from outside the bag (the shop job's bonus when the bag is full). What is kept (`SCRIPT_STATE`
 0x54 + item in the original) goes in the session's `item_keeper` section, by item id. The ruleset's
-`item_keeper` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_keeper.schema.json)) gives the MAPHEAD section
+`item_keeper` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_keeper.schema.json)) gives the MAPHEAD section
 with the phrases, each item's maximum and the alternate button's step; without it the visit closes at once.
 
 ### Dropping an item (`DiscardMenu`)
@@ -313,7 +313,7 @@ what has `droppable` can be chosen); if there is nothing, it sets trigger 3 and 
 state 0 of the original. `choose()` writes the item's number in 254 and clears trigger 3 (`tickSingleCardShop`
 with "Yes"); `cancel()` only closes if trigger 3 is set (`tickItemMenu`) and writes 255. The menu takes nothing out
 of the bag: the script does it afterward (routines 12 and 13). The ruleset's `discard_menu` section
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_discard_menu.schema.json)) gives the MAPHEAD section with "Is it OK?" (1240,
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_discard_menu.schema.json)) gives the MAPHEAD section with "Is it OK?" (1240,
 line 0), the trigger, the variable and the "none" value; without it the routine closes at once. The game's
 `discard_menu` screen (`apps/game: DiscardScreen`) shows it.
 
@@ -329,7 +329,7 @@ at the very bottom), `choose` writes the chosen one in 249 and `playChosen` play
 start (`playBGM(ACTIVE_BGM_FONT)`, state 2). Each entry's font and track (`MAIN_D_801303B8`) come from
 `font` and `track` in `bgm_tracks` of `data/music.yaml`; a pack extracted earlier looks for them in `used_by.jukebox` of
 each `music/NNN/font_meta.yaml`. `SessionMusic` provides the music through the `JukeboxMusic` interface. The ruleset's `jukebox` section
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_jukebox.schema.json)) gives the MAPHEAD section with the phrases
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_jukebox.schema.json)) gives the MAPHEAD section with the phrases
 (0x4d6: greeting 3, question 0, answer 2, farewell 1), the trigger, the locked entries, the variable and the "none"
 value; without it the routine closes at once. The game's `jukebox` screen (`apps/game: JukeboxScreen`) shows
 it.
@@ -343,7 +343,7 @@ other gives, whether the bag has it (if not, it goes in red) and whether that tr
 offered item in 249 (the phrase "{item:pstat=249}" asks for it) or fails if the bag does not have it; `trade()` is state
 5: first it gives the new item and, if it fits, removes the offered one and sets the trade's trigger (`setMojyaItemTradedTrigger`:
 5 + 3 × table + row, and 14 when all nine are done); if it does not fit nothing changes ("Too many Items."). The ruleset's
-`item_trader` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_trader.schema.json)) gives the MAPHEAD section
+`item_trader` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_trader.schema.json)) gives the MAPHEAD section
 (1238, lines 8 to 14), the variable, the triggers, the refusal sound and the tables (`MOJYAMON_ITEMS_GIVE` and
 `MOJYAMON_ITEMS_GET`); without it the routine closes at once. The game's `trade_menu` screen
 (`apps/game: TradeScreen`) shows it.
@@ -357,7 +357,7 @@ they go in red). `pick(row)` fails on a row the money does not pay for (the refu
 it writes the destination's map and entrance into variables 247 and 248, charges the price and returns the MAPHEAD section
 (0x4e3, "Hold on tight!" and the `teleport` of those variables) where the script continues: routine 10 ends with `TaskJump`
 (`StoryScenes::screenClosed(jump)`) instead of continuing after its call. The ruleset's `bird_transport` section
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_bird_transport.schema.json)) gives the phrases (MAPHEAD 1238: 4 greeting, 5
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_bird_transport.schema.json)) gives the phrases (MAPHEAD 1238: 4 greeting, 5
 farewell, 6 "Are you sure?", 7 yes or no; the money box's, line 6 of 1220), the variables, the travel section,
 the trigger that prevents canceling the yes or no (49), the refusal sound (0, 11) and the six destinations of
 `BIRDRA_TRANSPORT_TARGETS` (map, entrance, trigger and price); without it the routine closes at once. The game's
@@ -374,7 +374,7 @@ buy cards one, `CardBuy`; if not, a pack: three cards, one per state, each with 
 speaker (`rollCard`, `showCardTextbox`; variable 249 carries the card's species, which the phrase names). The day's six
 cards (`hasAnyCardToBuy`, the sold slot at 0xFF) are drawn in the new game and on each new day, from
 1 to 64 without 4 (they can repeat). `buy` charges the price by rarity (`CARD_PRICES`) and adds a copy; `sell` pays
-half per copy. The ruleset's `card_shop` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_card_shop.schema.json)) gives
+half per copy. The ruleset's `card_shop` section ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_card_shop.schema.json)) gives
 the draw, the sale divisor, the MAPHEAD phrases (1235 and "Is it OK?" of 1240), the fail sound (0, 11) and the
 deal sound (0, 23) only in gias06b (`playShopSoundOnlyInSavannah`); the state (the six cards) goes in the session's
 `card_shop` section. The game's `card_shop` screen (`apps/game: CardShopScreen`) shows the lists.
@@ -385,7 +385,7 @@ The Shogun's exchange in gkyo02 (`script_interp.c: CALL_ROUTINE 1` → `shop/scr
 player gives cards for merit points (the player record's `merit`) and takes the items that have a price in
 merits (`shopFillMeritItemList`). `giveCard` removes a copy and adds its `meritValue` up to 9999; `takeItem` charges the
 price and puts one in the bag, only if it can be taken. The ruleset's `merit_shop` section
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_merit_shop.schema.json)) gives the phrases (MAPHEAD 1236: greeting 0, options 1,
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_merit_shop.schema.json)) gives the phrases (MAPHEAD 1236: greeting 0, options 1,
 yes or no of the card 2 and of the item 3, over the card list 5 and the item list 6, what the card is worth from 7 plus
 the rarity), the points box's line (7 of section 1220), the cap (9999), the trigger that prevents canceling
 the options (49), the fail sound (0, 11) and the deal sound (0, 23) only in gias06b; without it the routine closes

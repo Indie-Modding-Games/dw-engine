@@ -26,20 +26,20 @@ dev-assets.yaml
 # The documentation site's packages live in the development image; a local install never gets versioned
 node_modules/
 
-# Python bytecode of the scripts (scripts/gate)
+# Python bytecode of the scripts (packages/tooling/gate)
 __pycache__/
 
 # The run logs of a local game, redirected from its console (game-out.txt, game-err.txt): never versioned
 /*-err.txt
 /*-out.txt
 
-# The launcher's fonts and notices are written at build time (scripts/launcher.sh)
+# The launcher's fonts and notices are written at build time (packages/tooling/launcher.sh)
 /apps/launcher/ui/fonts/
 /apps/launcher/src-tauri/notices/
 # Tauri's generated schemas
 /apps/launcher/src-tauri/gen/*
-# The Android Gradle project is kept (docs/architecture/android.md)
+# The Android Gradle project is kept (apps/docs/architecture/android.md)
 !/apps/launcher/src-tauri/gen/android/
-# Local Cargo build output when building the launcher directly (launcher.sh uses CARGO_TARGET_DIR; scripts/android.sh
+# Local Cargo build output when building the launcher directly (launcher.sh uses CARGO_TARGET_DIR; packages/tooling/android.sh
 # sends it to build/launcher-android)
 /apps/launcher/src-tauri/target/

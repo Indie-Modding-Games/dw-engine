@@ -17,7 +17,7 @@ namespace dwe::game::save {
 
 // The version of the file layout (the header keys and how sections are stored), written as
 // `format_version`. Each section has its own version on top of this one
-// (docs/architecture/save.md).
+// (apps/docs/architecture/save.md).
 inline constexpr std::int32_t FormatVersion = 5;
 
 // The value of the `format` key, which tells a save apart from any other YAML document.
@@ -26,7 +26,7 @@ inline constexpr std::string_view FormatName = "dwe-save";
 // The longest section name.
 inline constexpr std::size_t MaxNameLength = 64;
 
-// What the slot list shows of a playthrough (docs/architecture/save-and-load.md). The game fills
+// What the slot list shows of a playthrough (apps/docs/architecture/save-and-load.md). The game fills
 // it each time it saves; packages/game/save only keeps it. A text the game does not have yet is
 // empty, and so is every text of a save written before format 3.
 struct SaveSummary {

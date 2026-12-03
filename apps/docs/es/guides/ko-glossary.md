@@ -1,7 +1,7 @@
 # Glosario de la traducción al coreano
 
 Los términos que se repiten en la traducción al coreano (código `ko`), para que digan siempre lo mismo. Cubre los
-textos del motor (`content/packs/game/localization/ko/`) y los del original (`content/packs/ko-translation/text/ko/`,
+textos del motor (`packages/content/packs/game/localization/ko/`) y los del original (`packages/content/packs/ko-translation/text/ko/`,
 con el mismo flujo que el español: [Traducir los textos del original](translate.md)). Un término nuevo que se repite
 se agrega aquí con la traducción que lo usa primero. Las decisiones del español están en el
 [glosario del español](spanish-glossary.md); el coreano las sigue salvo que esta página diga otra cosa.
@@ -20,7 +20,7 @@ se agrega aquí con la traducción que lo usa primero. Las decisiones del españ
 4. **Los nombres de los Digimon y de los personajes se escriben en hangul**, según se lee el nombre inglés
    («Agumon» → **아구몬**, «Jijimon» → **지지몬**), decisión del coordinador del 2026-11-20 para el coreano: las letras
    latinas dentro del texto coreano se leen mal. Son los `main.digimon_names` propios de la traducción (y los
-   hablantes del curling que son solo un nombre), así que `scripts/translation.sh` los cuenta como traducidos para el
+   hablantes del curling que son solo un nombre), así que `packages/tooling/translation.sh` los cuenta como traducidos para el
    coreano, mientras los otros idiomas los dejan en inglés. Las grafías están en
    [Nombres de los Digimon](#nombres-de-los-digimon). El sustantivo común *Digimon* es **디지몬**. `HP`, `MP` y `Bits`
    quedan en letras latinas («300 Bits»); `Overdell` queda como nombre propio.

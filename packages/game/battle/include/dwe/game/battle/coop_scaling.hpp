@@ -7,7 +7,7 @@
 
 namespace dwe::game::battle {
 
-// The co-op difficulty the host chose (docs/architecture/coop-difficulty.md §9): off keeps the
+// The co-op difficulty the host chose (apps/docs/architecture/coop-difficulty.md §9): off keeps the
 // original numbers, standard follows the ruleset's tables, hard adds their HP bonus. An engine
 // addition: the original has no co-op.
 enum class CoopLevel : std::uint8_t { Off, Standard, Hard };

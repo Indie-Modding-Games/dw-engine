@@ -1,4 +1,4 @@
-"""Tests of THIRD_PARTY_NOTICES.txt (scripts/package/third_party_notices.py)."""
+"""Tests of THIRD_PARTY_NOTICES.txt (packages/tooling/package/third_party_notices.py)."""
 
 from __future__ import annotations
 

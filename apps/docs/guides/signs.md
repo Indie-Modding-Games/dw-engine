@@ -32,7 +32,7 @@ coordinates moved to the page (the sprite's texel plus the distance from `at`).
 
 ## 2. Write the text
 
-In `content/packs/game/localization/en/signs.yaml` and `.../es/signs.yaml`, one key per sign (or per line, if the
+In `packages/content/packs/game/localization/en/signs.yaml` and `.../es/signs.yaml`, one key per sign (or per line, if the
 lines have different colors):
 
 ```yaml
@@ -43,7 +43,7 @@ gcan09_shop: "TIENDA\nMONOCROMO"
 
 ## 3. Write the overlay
 
-`content/packs/game/signs/<map>.yaml` for all languages; `content/packs/<code>-translation/signs/<code>/<map>.yaml`
+`packages/content/packs/game/signs/<map>.yaml` for all languages; `packages/content/packs/<code>-translation/signs/<code>/<map>.yaml`
 (`es-translation/signs/es/`, `ru-translation/signs/ru/`...) for a single one (a sign that already reads fine in English, or one that is drawn differently in Spanish, with the same
 `id`).
 
@@ -74,18 +74,18 @@ signs:
   with `clear: transparent` on its page (`target`) and `colors: region`.
 
 All the fields are in the [signs module](../modules/engine/signs.md) and in
-`content/schemas/sign_overlay.schema.json`.
+`packages/content/schemas/sign_overlay.schema.json`.
 
 ## 4. Check
 
 1. Run `--dump-signs` again and compare `<map>-background.png` with `<map>-<language>-background.png`.
 2. In the game: `--start <map> --lang es` and, in the console, the `place(...)` from `<map>-signs.txt`. The
    **Translated signs** option in the pause menu shows the original for comparison.
-3. The route `tests/autotest/route-signs.yaml` takes both captures on its own (add a `script: place(...)` step in a
+3. The route `packages/testing/autotest/route-signs.yaml` takes both captures on its own (add a `script: place(...)` step in a
    copy if the sign is not visible at the start):
 
    ```sh
-   dwe-game --content <folder> --lang es --start gcan09 --autotest tests/autotest/route-signs.yaml --shots _work/tmp/carteles/gcan09-es
+   dwe-game --content <folder> --lang es --start gcan09 --autotest packages/testing/autotest/route-signs.yaml --shots _work/tmp/carteles/gcan09-es
    ```
 
 4. `dwx validate` checks the overlay against the schema.

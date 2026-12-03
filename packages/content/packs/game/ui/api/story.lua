@@ -1,4 +1,4 @@
--- The UI API's story (docs/modding/ui-api.md, namespace story): the story's textbox as the game
+-- The UI API's story (apps/docs/modding/ui-api.md, namespace story): the story's textbox as the game
 -- publishes it (apps/game: story_textbox.cpp, new_game_interview.cpp, story_text_rows.cpp) and the
 -- presses a UI may give it while it waits for the player. The game already put the page in the
 -- player's language, filled its names and numbers and split it in rows of coloured runs; it keeps

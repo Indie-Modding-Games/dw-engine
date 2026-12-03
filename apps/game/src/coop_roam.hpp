@@ -11,7 +11,7 @@
 
 namespace dwe::app {
 
-// Co-op free roam (#450, docs/architecture/coop-free-roam.md): where the other players of the
+// Co-op free roam (#450, apps/docs/architecture/coop-free-roam.md): where the other players of the
 // session stand, for the HUD's list of players on other maps and the zone notices.
 struct CoopWhere {
   game::coop::PlayerId id = game::coop::HostPlayerId;

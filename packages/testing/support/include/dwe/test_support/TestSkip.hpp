@@ -4,7 +4,7 @@
 
 // Test cases that cannot run here, such as those on the user's disc without DWE_DISC: they say so
 // and return, and count as skipped instead of passing without checking anything
-// (docs/architecture/modules.md).
+// (apps/docs/architecture/modules.md).
 namespace dwe::test_support {
 
 // The exit code of a run whose every case skipped, which ctest shows as skipped (SKIP_RETURN_CODE).

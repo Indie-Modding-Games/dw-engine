@@ -50,7 +50,7 @@ element and the focus ring.
     never changed. The texts are one module per language in `ui/js/i18n/` (`en.js` is the reference: the
     others have the same keys and `{placeholders}`); a key a language lacks shows in English, and
     `node apps/launcher/tools/i18n_check.mjs [code]` (run by CI) fails on missing keys, extra keys or changed
-    placeholders. Russian follows `docs/guides/ru-glossary.md` and puts counts after a colon («Карт: {count}»), since the
+    placeholders. Russian follows `apps/docs/guides/ru-glossary.md` and puts counts after a colon («Карт: {count}»), since the
     launcher has no plural forms. The codes are kept in two lists that must match: `LANGUAGES` in `ui/js/i18n.js` (with the
     native names) and in `src-tauri/src/settings/`.
   - **Updates:** the channel, check on open, check now, automatic updates, the installed
@@ -144,11 +144,11 @@ API for that single repository.
 
 | File | What it is |
 |---|---|
-| `dwe-game-<version>-<computer>.tar.xz` | The game package for each computer (`linux-x86_64` from `scripts/package_linux.sh`, `windows-x86_64` from `scripts/package_windows.sh`, `darwin-aarch64` and `darwin-x86_64` from `scripts/package_macos.sh`): game, `dwx`, the team's packs; no disc data. |
-| `dwe-game-<version>-android-aarch64.tar.xz` | The team's packs for the phone, and nothing else (the engine ships inside the APK): one folder with `game.pak` and the translation `.pak` files, taken from the Linux package of the same build (cooked packs are the same bytes on every system) by `scripts/package/android_packs.sh`. The launcher on Android unpacks it (skipping the top folder) and sends each entry into the game's `files/packs`. It has no launcher bundle: `latest.json` does not name it. |
+| `dwe-game-<version>-<computer>.tar.xz` | The game package for each computer (`linux-x86_64` from `packages/tooling/package_linux.sh`, `windows-x86_64` from `packages/tooling/package_windows.sh`, `darwin-aarch64` and `darwin-x86_64` from `packages/tooling/package_macos.sh`): game, `dwx`, the team's packs; no disc data. |
+| `dwe-game-<version>-android-aarch64.tar.xz` | The team's packs for the phone, and nothing else (the engine ships inside the APK): one folder with `game.pak` and the translation `.pak` files, taken from the Linux package of the same build (cooked packs are the same bytes on every system) by `packages/tooling/package/android_packs.sh`. The launcher on Android unpacks it (skipping the top folder) and sends each entry into the game's `files/packs`. It has no launcher bundle: `latest.json` does not name it. |
 | `game-manifest.json` | Semantic version, commit, `extractor_version` and, per computer (and `android-aarch64`), the package's name, size, SHA-256 and signature. |
 | `latest.json`, `*.AppImage`, `*.deb`, `*-setup.exe`, `*.app.tar.gz` and their `.sig` | The launcher itself, for the Tauri updater; plus the `.dmg` to install it by hand. `latest.json` names the AppImage with `linux-x86_64` and `linux-x86_64-appimage`, and the `.deb` with `linux-x86_64-deb`: the updater looks first for the key of its install form, so a launcher installed from the `.deb` updates with another `.deb` (with the AppImage it would fail with "invalid updater binary format"). |
-| `dwe-launcher_<launcher version>_android-arm64.apk`, `..._android-x86_64.apk` and their `.sig` | The Android app, one APK per ABI (`android.yml`), signed with the release keystore so each one installs over the previous one (docs/architecture/android.md). Installed by hand; `latest.json` does not name them. |
+| `dwe-launcher_<launcher version>_android-arm64.apk`, `..._android-x86_64.apk` and their `.sig` | The Android app, one APK per ABI (`android.yml`), signed with the release keystore so each one installs over the previous one (apps/docs/architecture/android.md). Installed by hand; `latest.json` does not name them. |
 
 The launcher asks `GET <server>/repos/<repo>/releases` and takes, according to the **update channel** (below), the
 newest version whose `game-manifest.json` has a package for its computer, using the `<system>-<processor>` key of
@@ -222,7 +222,7 @@ in `settings.json` (`last_check`).
 Tested end to end on Linux (AppImage): a launcher 0.1.0 finds 0.1.1 on the fake server, downloads it,
 checks the signature, replaces its AppImage and, with "Restart now", starts as 0.1.1. To repeat it
 you need a disposable signing key (`tauri signer generate`), two AppImages signed with it
-(`scripts/launcher.sh bundle --bundles appimage` with `DWE_LAUNCHER_PUBKEY` and `TAURI_SIGNING_PRIVATE_KEY`) and, only in
+(`packages/tooling/launcher.sh bundle --bundles appimage` with `DWE_LAUNCHER_PUBKEY` and `TAURI_SIGNING_PRIVATE_KEY`) and, only in
 that test build, `--config '{"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'`, because the
 Tauri updater asks for `https` and the fake server is `http`. The repository's configuration does not carry it.
 
@@ -249,8 +249,8 @@ is distributed: anyone with the launcher can extract it. It is there so the gate
 - **Where it comes from:** `release.yml` builds it in from the repository secret `DWE_BETA_KEY`, which has the
   **same value** as the gateway's `BETA_KEY` secret (24 characters or more, no spaces). The plan's check
   step fails if it is missing or shorter, and each launcher checks that its program carries it; neither
-  writes it to the log. By hand: `DWE_LAUNCHER_BETA_KEY=<key> scripts/launcher.sh build` (the container
-  receives it by name, never on the command line) or `scripts/release_local.sh` with that variable set.
+  writes it to the log. By hand: `DWE_LAUNCHER_BETA_KEY=<key> packages/tooling/launcher.sh build` (the container
+  receives it by name, never on the command line) or `packages/tooling/release_local.sh` with that variable set.
 - **Which one it sends**, the first that exists: `DWE_LAUNCHER_BETA_KEY` in the environment when run (tests, like
   `DWE_LAUNCHER_API`), the one built in and, only in a manual build without a key, the one an old launcher
   saved in the system keyring (service `dwe-launcher`, account `beta-key`). A launcher with the key inside
@@ -271,7 +271,7 @@ key rejects all updates (it says so in the settings). To create the real key, on
 repository:
 
 ```bash
-scripts/launcher.sh shell "tauri signer generate -w /path/outside/the/repo/dwe.key"
+packages/tooling/launcher.sh shell "tauri signer generate -w /path/outside/the/repo/dwe.key"
 ```
 
 It asks for a password. Keep `dwe.key` and the password in a password manager: if they are lost, the launchers already
@@ -279,7 +279,7 @@ distributed will not accept more updates. Then:
 
 - on GitHub, the secret `DWE_SIGNING_KEY` with the text of `dwe.key`, `DWE_SIGNING_KEY_PASSWORD` with the password and the
   variable `DWE_SIGNING_PUBKEY` with the text of `dwe.key.pub`;
-- to build by hand, `DWE_LAUNCHER_PUBKEY="$(cat dwe.key.pub)" scripts/launcher.sh build` and, to sign,
+- to build by hand, `DWE_LAUNCHER_PUBKEY="$(cat dwe.key.pub)" packages/tooling/launcher.sh build` and, to sign,
   `TAURI_SIGNING_PRIVATE_KEY="$(cat dwe.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=...` (the text, not the path: the
   container only sees the repository).
 
@@ -433,22 +433,22 @@ Everything runs in the `dwe-launcher-dev` image (`.devcontainer/launcher.Dockerf
 CLI, WebKitGTK 4.1 and libsoup 3); the host only runs the result.
 
 ```bash
-scripts/launcher.sh image    # the image
-scripts/launcher.sh test     # cargo test (unit and fake server) and clippy
-scripts/launcher.sh build    # build/launcher/release/dwe-launcher
-scripts/launcher.sh bundle   # AppImage, .deb and their signatures (needs the private key)
-scripts/launcher.sh bundle-windows   # the Windows installer (NSIS) and its signature, built from Linux
+packages/tooling/launcher.sh image    # the image
+packages/tooling/launcher.sh test     # cargo test (unit and fake server) and clippy
+packages/tooling/launcher.sh build    # build/launcher/release/dwe-launcher
+packages/tooling/launcher.sh bundle   # AppImage, .deb and their signatures (needs the private key)
+packages/tooling/launcher.sh bundle-windows   # the Windows installer (NSIS) and its signature, built from Linux
 ```
 
 The macOS `.dmg` is only built on a Mac (the release flow).
 
 With `DWE_BUILD_SLOTS=<lock folder>` each build waits for one of the machine's two build slots, shared with the other heavy
-builds. The fonts are copied from the game package (`content/packs/game/ui/fonts`) at build time.
+builds. The fonts are copied from the game package (`packages/content/packs/game/ui/fonts`) at build time.
 
 Each launcher package carries `LICENSE` (the project's MIT license) and `THIRD_PARTY_NOTICES.txt`: the licenses
 of the Rust crates it is built with (those from `cargo metadata` for that system, with their `LICENSE*`,
-`COPYING*` and `NOTICE*` files) and the font's. `scripts/launcher.sh` writes them to `src-tauri/notices/` (outside git)
-before building, with `scripts/package/third_party_notices.py`, and Tauri copies them into the package
+`COPYING*` and `NOTICE*` files) and the font's. `packages/tooling/launcher.sh` writes them to `src-tauri/notices/` (outside git)
+before building, with `packages/tooling/package/third_party_notices.py`, and Tauri copies them into the package
 (`bundle.resources`: next to the program on Windows and Linux, in `Contents/Resources` on macOS). The interface uses no
 npm packages. The release flow fails if a package does not carry them.
 
@@ -477,18 +477,18 @@ request) is built and published on its own as a **prerelease**, the "Testing" ch
 features and fixes, so each test release is a batch
 ([Workflow](../../contributing.md#workflow)). A test release that has been tried becomes the
 **stable** one by hand, without building anything again. The pieces:
-`scripts/package_release.sh --platform <computer> --out <repository folder>` builds the package (or takes one with
+`packages/tooling/package_release.sh --platform <computer> --out <repository folder>` builds the package (or takes one with
 `--tarball`), signs it and adds it to `game-manifest.json` (one per version, with all the computers);
 `--platform android-aarch64 --packs-from <the Linux package>` builds, signs and adds the phone's packs the same way
 (`release_manifest.py check` takes it as `--packs-only android-aarch64`, so it is in the game manifest but not in `latest.json`);
-`scripts/package/release_manifest.py launcher` writes `latest.json`. The repository is public, so the Actions
-minutes (macOS ones too) cost nothing. If Actions is not available, `scripts/release_local.sh` is the
+`packages/tooling/package/release_manifest.py launcher` writes `latest.json`. The repository is public, so the Actions
+minutes (macOS ones too) cost nothing. If Actions is not available, `packages/tooling/release_local.sh` is the
 fallback for Linux and Windows ([Publishing from this PC](#publishing-from-this-pc)).
 
 ### The versions
 
 - The game's version is `<CMakeLists.txt version>-beta.<N>`, with `N` the number of commits on `main`
-  (`scripts/ci/release.py version`). Each merged pull request adds one commit (*squash* merge), so each
+  (`packages/tooling/ci/release.py version`). Each merged pull request adds one commit (*squash* merge), so each
   version from `main` has a greater `N` than the previous one. The tag is `v<version>`, for example `v0.1.0-beta.1031`.
 - The `CMakeLists.txt` version (`project(dwe VERSION 0.1.0 ...)`) only changes by hand, in a pull request, to
   start another series (`0.2.0-beta.<N>` comes after all the `0.1.0-beta.*`).
@@ -510,7 +510,7 @@ on every pull request (the same steps as the `game` job of `release.yml`,
 requests up to date with `main` and merges them with *squash*, so the new commit on `main` has **the same tree**
 (`git rev-parse <commit>^{tree}`) as the pull request's head, though not the same commit. That is why the packages are
 identified by the tree: each artifact is called `package-<computer>-<tree>` and carries a `source.json` with the tree,
-the pull request number, its head commit and the package's SHA-256 (`scripts/ci/packages.py`). They are kept
+the pull request number, its head commit and the package's SHA-256 (`packages/tooling/ci/packages.py`). They are kept
 14 days. Pull requests from a fork do not build them (they have no access to anything in the repository); their merge uses the
 full path.
 
@@ -523,18 +523,18 @@ What `release.yml` does, in order:
    is not greater than the newest release's, or if the **launcher version** is not valid (see below). Then it decides:
    - **Game packages.** It looks in the GitHub API for a `ci.yml` run of a pull request from the same
      repository with the four packages of `main`'s tree and its four `package` jobs finished successfully
-     (`scripts/ci/packages.py find`). If a package is still being uploaded, it asks again for a minute. If
+     (`packages/tooling/ci/packages.py find`). If a package is still being uploaded, it asks again for a minute. If
      it finds them, they are **promoted**; if not (fork, pull request merged before its packages finished,
      expired artifacts, the GitHub API fails), the **full build** is done.
    - **Launcher.** It is built only if something that makes it up changed since the newest published version
-     (`apps/launcher` without its tests, `scripts/launcher.sh`, its image, the fonts, `LICENSE`, the notices script or
+     (`apps/launcher` without its tests, `packages/tooling/launcher.sh`, its image, the fonts, `LICENSE`, the notices script or
      `release.yml`), if that version does not have all its signed files or `latest.json` has another version, or if its
      program does not carry this run's gateway, public key, beta key and links
-     (`scripts/ci/launcher_reuse.sh`; changing one of those variables or secrets rebuilds the launcher on the next
+     (`packages/tooling/ci/launcher_reuse.sh`; changing one of those variables or secrets rebuilds the launcher on the next
      merge). If not, the launcher files of that version are published again, with the same version and the
      signatures they already had, so installed launchers see nothing new.
-   - **Android APKs.** The same with `scripts/ci/launcher_reuse.sh --android`, whose inputs are also `dwx`'s and the
-     Java the APK carries (docs/architecture/android.md, "In the releases").
+   - **Android APKs.** The same with `packages/tooling/ci/launcher_reuse.sh --android`, whose inputs are also `dwx`'s and the
+     Java the APK carries (apps/docs/architecture/android.md, "In the releases").
 
    The run summary says which path it took.
 2. **Full build** (only if needed): one `game` job per computer (Linux, Windows, macOS Apple silicon
@@ -548,7 +548,7 @@ What `release.yml` does, in order:
 3. **Publish**, the only job with the signing key and the Android keystore: it gathers the packages (those from the pull
    request or the freshly built ones), the launcher and the APKs (the new ones or the previous version's). If any computer is missing, the summary marks it
    as `MISSING` and **nothing is published**; *Re-run failed jobs* repeats only what failed. If all are there: it checks
-   that each package is from `main`'s tree and is the file that was built (`scripts/ci/packages.py verify`); it tests
+   that each package is from `main`'s tree and is the file that was built (`packages/tooling/ci/packages.py verify`); it tests
    that the key signs and that the public key verifies that signature; it signs the APKs built in this run again with
    the release keystore and checks every APK's certificate; it signs the game packages and the launcher
    files that have no signature; it writes `game-manifest.json` with `main`'s commit; it checks each signature, the
@@ -591,26 +591,26 @@ urgent fix follows the same path: a pull request to `main`, its test release, an
 
 **Caches.** Each `main` job saves to the Actions cache what the next run can reuse, and
 pull requests read them. A pull request saves only the compiler cache entries it compiled itself, on top of `main`'s
-(`.github/actions/pr-ccache`, `scripts/ci/ccache_delta.sh`): GitHub keeps them in the pull request's scope, where
+(`.github/actions/pr-ccache`, `packages/tooling/ci/ccache_delta.sh`): GitHub keeps them in the pull request's scope, where
 `main` and other pull requests never see them, one copy per job, and `cleanup.yml` deletes them when it closes. The package ones (vcpkg, ccache and xwin for each computer) are saved by the `game` job, which with
 promotion runs in the full builds and every Monday:
 
 | Cache | Key | What it saves |
 |---|---|---|
-| vcpkg dependencies, per computer | `vcpkg.json`, `tooling/vcpkg-ports/`, `tooling/triplets/`, toolchains and the image (on macOS, also the pinned LLVM) | 6–8 min per computer; it is saved even if packaging fails. Before saving it, `scripts/ci/prune_vcpkg_cache.sh` deletes the packages the build no longer uses, so it does not grow with each dependency change. The Windows one is also read by the pull requests' `windows` check |
+| vcpkg dependencies, per computer | `vcpkg.json`, `vendors/vcpkg-ports/`, `packages/tooling/triplets/`, toolchains and the image (on macOS, also the pinned LLVM) | 6–8 min per computer; it is saved even if packaging fails. Before saving it, `packages/tooling/ci/prune_vcpkg_cache.sh` deletes the packages the build no longer uses, so it does not grow with each dependency change. The Windows one is also read by the pull requests' `windows` check |
 | vcpkg dependencies of the Linux package, again after eviction | those of the vcpkg row | `pr-caches (linux-clang-package)` installs them (only the configure, without building the game) and saves them on each merge when its exact key is missing, instead of waiting for the next full build; while they were missing, each pull request built them from source (6–8 min more). Before saving a new vcpkg cache the earlier copies of its prefix are deleted (`.github/actions/trim-caches`), so two copies for one computer do not coexist |
 | vcpkg dependencies of the `linux` check (`vcpkg-ci-linux-x86_64`) | the same | its triplet (`x64-linux-libcxx-release`) is not the package's: `pr-caches` saves it so each pull request does not build the 44 dependencies |
 | Game objects (ccache), per computer | one per run; the earlier ones are deleted before saving it, and it only saves the objects that run built or reused (those from earlier commits filled the limit and evicted the vcpkg ones) | 12–20 min of building, except the files that changed. The package's tree (`DWE_BUILD_COMMIT`) is received only by `bug_reporter.cpp`, so it does not invalidate the rest of the game. The pull requests' `package` jobs start from it |
 | MSVC libraries and Windows SDK (xwin) | the image's Dockerfile | ~1 min of download |
-| libc++ and Intel MoltenVK for the Intel Mac package (`macos-cross-x64`) | the LLVM version and `scripts/package/macos_cross_libs.sh` | building Intel's libc++ on every run; `.github/actions/macos-tools` saves it on `main`, the `package` jobs only read it |
+| libc++ and Intel MoltenVK for the Intel Mac package (`macos-cross-x64`) | the LLVM version and `packages/tooling/package/macos_cross_libs.sh` | building Intel's libc++ on every run; `.github/actions/macos-tools` saves it on `main`, the `package` jobs only read it |
 | Objects of the pull requests' checks (`ccache-ci-linux`, `ccache-ci-windows`) | one per run; the `pr-caches` job saves them, only with the objects that run used. Its size limit (4 GB) leaves room for a whole build: at 1 GB ccache evicted, while building, entries the build still needed | so that `linux` and `windows` build only what the pull request changed |
 | Game objects of a promoted merge (`ccache-release-linux-x86_64`, `-windows-x86_64`) | as the game objects; `release-caches` builds those two packages again when the merge was promoted, as the `game` job does not run | without it the `package` jobs started from the last full build's objects and compiled more of the game with every merge |
 | A pull request's own objects (`ccache-pr-<job>-<number>-`) | one per job; only the entries its build wrote or hit that `main`'s copy lacks | the next push compiles only what changed since the previous one |
 | Cargo downloads and cargo-xwin Windows files of the launcher, per system | `Cargo.lock` and the launcher's Dockerfile | the downloads. The compiled dependencies (`build/launcher`, ~600 MB per system) are not saved: the launcher is only built when it changed, and they took the place of the game's vcpkg caches |
 
 When the vcpkg cache is missing (the 10 GB limit evicts it), the job downloads the dependency sources again from their
-servers. vcpkg downloads them with `scripts/ci/fetch_source.sh` (`X_VCPKG_ASSET_SOURCES`, set by
-`scripts/dev.sh` and by the vcpkg installs on macOS): it retries on any error and, for kernel.org, also tries
+servers. vcpkg downloads them with `packages/tooling/ci/fetch_source.sh` (`X_VCPKG_ASSET_SOURCES`, set by
+`packages/tooling/dev.sh` and by the vcpkg installs on macOS): it retries on any error and, for kernel.org, also tries
 its other servers, because `mirrors.edge.kernel.org` went down twice in November 2026 and the Linux package
 failed because of it. If everything fails, vcpkg still tries the port's addresses.
 
@@ -618,30 +618,30 @@ failed because of it. If everything fails, vcpkg still tries the port's addresse
 image (2–3 min less). The Docker images
 (the development one and the launcher's) are stored in GitHub's container registry
 (`ghcr.io/indie-modding-games/dwe-dev` and `dwe-launcher-dev`, tagged with the hash of `.devcontainer/`):
-`scripts/ci/image.sh` pulls them instead of building them, and builds and pushes them when `.devcontainer/` changes.
+`packages/tooling/ci/image.sh` pulls them instead of building them, and builds and pushes them when `.devcontainer/` changes.
 
 **The launcher version.** An installed launcher only updates to a version **greater** than its own (the one in
 `apps/launcher/src-tauri/tauri.conf.json`, which goes in `latest.json`). That is why, if anything changed in `apps/launcher/ui` or
 `apps/launcher/src-tauri` (not counting `tests/`) since the newest published version, the version must be bumped in
-`tauri.conf.json`, `Cargo.toml` and `Cargo.lock` in the same pull request. `scripts/ci/launcher_version.sh` checks it
+`tauri.conf.json`, `Cargo.toml` and `Cargo.lock` in the same pull request. `packages/tooling/ci/launcher_version.sh` checks it
 on every pull request (the `launcher-version` check) and again before publishing: it fails if the launcher changed and
 its version is the same as the `latest.json` of that release, if it is lower, or if the three files do not match.
-`scripts/release_local.sh` does not check it: it must be looked at by hand.
+`packages/tooling/release_local.sh` does not check it: it must be looked at by hand.
 
 ## Publishing from this PC
 
-The flow's fallback. `scripts/release_local.sh` does on the PC the same as `release.yml` for Linux and Windows (macOS
+The flow's fallback. `packages/tooling/release_local.sh` does on the PC the same as `release.yml` for Linux and Windows (macOS
 needs a Mac), with the same scripts and Docker images: the game packages (`package_linux.sh`,
 `package_windows.sh`) signed with `package_release.sh` into a single `game-manifest.json`; the launcher's AppImage, `.deb` and
 Windows installer (`launcher.sh bundle` and `bundle-windows`) with the gateway and the public key
 inside, and their signatures; and `latest.json`. It needs Docker, `gh` signed in and, once, the Windows
-libraries (`scripts/dev.sh windows-sdk`, which asks to accept their license).
+libraries (`packages/tooling/dev.sh windows-sdk`, which asks to accept their license).
 
 From a clean copy of `origin/main`:
 
 ```bash
 git fetch origin && git switch --detach origin/main
-scripts/release_local.sh --tag v0.1.0-beta.1 --notes-file notas.md --upload
+packages/tooling/release_local.sh --tag v0.1.0-beta.1 --notes-file notas.md --upload
 ```
 
 - It asks **once** for the key's password, in the terminal and without showing it. The private key
@@ -767,8 +767,8 @@ The commands behind a feature a platform does not have keep answering `unsupport
 
 On Android the launcher and the engine are **one app** (package `org.indiemoddinggames.dwe`, decision of 2026-11-30, ADR 0027): the
 launcher is the Activity the home screen opens and the game (`DweActivity`, process `:game`) is a second Activity of the same
-APK (docs/architecture/android-launcher-bridge.md). `scripts/android.sh all` compiles the engine, stages it with the team's packs
-(`scripts/stage_android_game.sh`), builds the arm64 debug APK with this project's Gradle build, installs it over the app on the
+APK (apps/docs/architecture/android-launcher-bridge.md). `packages/tooling/android.sh all` compiles the engine, stages it with the team's packs
+(`packages/tooling/stage_android_game.sh`), builds the arm64 debug APK with this project's Gradle build, installs it over the app on the
 phone (same package and key: `files/content`, saves and packs stay; the package changed with the merge of ADR 0027, so the first install is a new app) and starts it; `package`, `install`, `run`, `log` do each
 step; `doctor` checks the tools. Differences from the desktop:
 
@@ -776,7 +776,7 @@ step; `doctor` checks the tools. Differences from the desktop:
   game itself goes back to the launcher when its content is missing. Leaving the game (or Restart) brings the launcher back.
   `game_running` is the game's real state: a lock file of the game's process, watched by the launcher.
 - Install from disc, reading the disc again, deleting the content, the team's packs and the requirements work on the launcher's
-  own `dwx` (`libdwx.so` in its package) (docs/architecture/android-launcher-bridge.md, "Flows implemented on the launcher
+  own `dwx` (`libdwx.so` in its package) (apps/docs/architecture/android-launcher-bridge.md, "Flows implemented on the launcher
   side"): the disc comes from the system's file picker (`.bin`, `.iso`, `.zip`, `.7z`, or a `.cue` picked together with its `.bin` files: `install_documents`), is copied to the app's folder, extracted and cooked there and then moved into `files/content` and `files/packs` by the storage
   layer (`android_content::ContentStorage`, `DirectStorage`: SHA-256 before and after, atomic renames with a retired folder and a
   write-ahead journal: if the process dies in the middle, the next start of the launcher puts the old content back and removes
@@ -996,8 +996,8 @@ start is a loop over `autostart::Step` that asks the state machine for the next 
 | `android/`, `android_content/` | The Kotlin plugin bridge (only built for Android: environment, picked documents, device, share sheet, starting the game's Activity) and the game's storage (`DirectStorage`, journaled moves, packs rollback). |
 | `graphics_preset/`, `game_settings/`, `autostart/`, `capabilities/` | The phone's preset, the keys of the game's `settings.yaml`, the automatic start's rules and state machine, and the capability table. |
 | `reports/` | The game's bug reports and the launcher's logs zipped for the share sheet (`cache/reports/`, kept 10 minutes). |
-| `addons/`, `addon_commands.rs` | Community add-ons (docs/guides/launcher-addons.md): `addon.json`, safe unpacking, storage, `net.fetch` only to declared hosts, the `dweaddon` scheme with a strict CSP and the versioned bridge. Add-ons never reach a command: their iframes are sandboxed on another origin. |
-| `custom_images/`, `image_commands.rs`, `pak.rs` | The player's own images (docs/guides/custom-images.md) and the one-file `.pak` reader the background uses. |
+| `addons/`, `addon_commands.rs` | Community add-ons (apps/docs/guides/launcher-addons.md): `addon.json`, safe unpacking, storage, `net.fetch` only to declared hosts, the `dweaddon` scheme with a strict CSP and the versioned bridge. Add-ons never reach a command: their iframes are sandboxed on another origin. |
+| `custom_images/`, `image_commands.rs`, `pak.rs` | The player's own images (apps/docs/guides/custom-images.md) and the one-file `.pak` reader the background uses. |
 | `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | The launcher's log (never a token), the built-in links (`DWE_LAUNCHER_LINKS`), the events sent to the page, the folder names and `blocking()`, which runs disk work off the async runtime. |
 
 ## Page modules

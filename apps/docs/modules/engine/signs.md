@@ -24,7 +24,7 @@ How to find a sign and write its overlay: [signs guide](../../guides/signs.md).
 - `signs/<language>/<map>.yaml` of any pack (the Spanish one is `es-translation`): replaces signs with the same
   `id`, adds the ones only that language needs (the doormat, which already reads fine in English) and removes with `remove` the
   ones that that language leaves as in the original.
-- The schema is `content/schemas/sign_overlay.schema.json`.
+- The schema is `packages/content/schemas/sign_overlay.schema.json`.
 
 A sign says:
 
@@ -129,8 +129,8 @@ on by default; when off, the map shows the original textures.
   perspective, effects, patches and `MapSigns`'s language change.
 - `packages/engine/signs/tests/sign_content_tests.cpp`: every shipped sign fits its box at no less than its floor, in
   every language (see Fitting).
-- `tests/autotest/route-signs.yaml`: captures a map in the game's language and another with the option off.
-- `tests/autotest/route-signs-language.yaml`: changes the language in the pause menu of `gcan09` and captures the sign behind
+- `packages/testing/autotest/route-signs.yaml`: captures a map in the game's language and another with the option off.
+- `packages/testing/autotest/route-signs-language.yaml`: changes the language in the pause menu of `gcan09` and captures the sign behind
   the open menu (already in the new language) and then on the field.
 
 ## Signs done

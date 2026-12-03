@@ -11,7 +11,7 @@ The texts the player sees in their language: each package's catalog and its temp
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter localization
-scripts/dev.sh test --filter localization       # its tests (ctest label localization)
-scripts/dev.sh test --filter ...localization    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter localization
+packages/tooling/dev.sh test --filter localization       # its tests (ctest label localization)
+packages/tooling/dev.sh test --filter ...localization    # and those of everything that depends on it
 ```

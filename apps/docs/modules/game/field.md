@@ -295,7 +295,7 @@ decomp is not clear) or **Gap** (missing).
 
 ## Data
 
-- `field/rules` (`content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_rules.schema.json)):
+- `field/rules` (`packages/content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):
   radii, speeds and turning of the player and the partner, the following distances, the trail and the limits for
   unsticking, the stick's dead zone, the map change (frames, fade tones and name frame),
   the times of day, and how NPCs move and how they react to the player (`npc`).
@@ -303,10 +303,10 @@ decomp is not clear) or **Gap** (missing).
 The field has no clock of its own: `gameTimeRan()` says whether the last tick ran game time (it does not run it during
 a map change, `tamer.c: stopGameTime`/`startGameTime`), and whoever runs the loop advances `ruleset::GameClock` with
 it. In the game the session does it ([packages/session](../apps/session.md)).
-- `field/warps` (`content/packs/game/field/warps.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_warps.schema.json)): the
+- `field/warps` (`packages/content/packs/game/field/warps.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_warps.schema.json)): the
   starting map and exit, and the warps that a script did in the original, each with its test.
 
-- `field/triggers` (`content/packs/game/field/triggers.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_triggers.schema.json)):
+- `field/triggers` (`packages/content/packs/game/field/triggers.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_triggers.schema.json)):
   what the player's cell does according to its collision value: step on (51–79), confirm (80–109), exits (110–119),
   bathroom (120) and the blocking bit (0x80, fixed by the map format). `loadFieldRules` reads it into
   `FieldRules::triggers` (`trigger_bands.hpp`); without the file, the original's. `warpViaOf(value, bands)` and

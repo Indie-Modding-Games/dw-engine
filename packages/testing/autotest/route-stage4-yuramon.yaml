@@ -1,5 +1,5 @@
 # Stage 4 of the story with the keyboard, the hint that opens the Great Canyon: from twna03 on a seeded game (run with
-# --start twna03 --story-stage stage_4, docs/guides/vertical-slice.md). Yuramon, by the farm's fence, tells of the
+# --start twna03 --story-stage stage_4, apps/docs/guides/vertical-slice.md). Yuramon, by the farm's fence, tells of the
 # invisible bridge at the canyon's entrance and sets trigger 124 (script 162, section 0x05) once the city has 6
 # prosperity points (variable 1). The seeded game has none, so the route writes them; on the way of the story they come
 # from the recruits of stages 1 and 2. After the bridge he tells of the bandits (197). route-stage4-canyon.yaml crosses it.

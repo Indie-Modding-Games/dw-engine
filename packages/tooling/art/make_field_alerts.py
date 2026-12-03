@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the pixel skin's field alert icons (content/packs/game/ui/skins/pixel/assets/field_alerts.png): the need meters'
+"""Draws the pixel skin's field alert icons (packages/content/packs/game/ui/skins/pixel/assets/field_alerts.png): the need meters'
 meal, toilet and tiredness drops and the danger alert's small devil, our own pixel art in the skin's palette. Each art
 pixel is a 4 x 4 block, so the sheet stays sharp when the UI scales it; skin.yaml cuts it at 0.75 dp per pixel (3 dp
 per art pixel). Standard library only.
 
-Usage: scripts/art/make_field_alerts.py [output file]
+Usage: packages/tooling/art/make_field_alerts.py [output file]
 """
 
 import struct
@@ -116,8 +116,8 @@ def png(width, height, rows):
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / (
-        "content/packs/game/ui/skins/pixel/assets/field_alerts.png")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / (
+        "packages/content/packs/game/ui/skins/pixel/assets/field_alerts.png")
     side = CELL * SCALE
     width, height = side * len(ICONS), side
     pixels = [[0] * (width * 4) for _ in range(height)]

@@ -22,7 +22,7 @@ inline constexpr float MapFarClip = 65536.0F;
 // average screen Z >> 4.
 inline constexpr float OrderingTableStep = 16.0F;
 
-// The fixed camera of a field map, in world space (docs/architecture/world-space.md).
+// The fixed camera of a field map, in world space (apps/docs/architecture/world-space.md).
 struct MapCameraDesc {
   glm::vec3 eye{0.0F};
   glm::vec3 target{0.0F, 0.0F, -1.0F};

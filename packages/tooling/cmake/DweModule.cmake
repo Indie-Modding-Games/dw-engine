@@ -1,10 +1,10 @@
 # Module helpers. Every engine and game module is declared with dwe_add_module, which applies the project options
-# and enforces the layer rules of docs/architecture/dependency-rules.md at configure time.
+# and enforces the layer rules of apps/docs/architecture/dependency-rules.md at configure time.
 
 # The layers, from the bottom up. A module may depend on its own layer or the layers below it.
 set(DWE_LAYERS core base systems services game session presentation features apps)
 # The modules a layer may not use although they are below it, and what to do instead
-# (docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
+# (apps/docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
 set(DWE_LAYER_FORBIDS_game rhi platform modules)
 set(DWE_LAYER_FORBIDS_session rhi platform render)
 set(DWE_LAYER_FORBIDS_presentation rhi platform render)
@@ -16,7 +16,7 @@ set(DWE_LAYER_INSTEAD_features "take a port that the app, the composition root, 
 # The only module that links SDL; the rest reach the window and the devices through it.
 set(DWE_SDL_OWNER platform)
 set(DWE_SDL_LIBRARY "^SDL3::")
-set(DWE_RULES_DOC "docs/architecture/modules.md")
+set(DWE_RULES_DOC "apps/docs/architecture/modules.md")
 # The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's,
 # packages/features the features', the rest of packages/ the libraries above them, and apps/ the programs. A package
 # never depends on something under apps/. Each folder group, by the first prefix that matches.
@@ -25,9 +25,9 @@ set(DWE_FOLDER_GROUPS "packages/engine/=engine" "packages/game/=game" "packages/
     "apps/=app")
 set(DWE_GROUP_LAYER_game game)
 set(DWE_GROUP_LAYER_feature features)
-# A feature's package shares its folder name with its game module, so its name takes this suffix (scripts/packages.py).
+# A feature's package shares its folder name with its game module, so its name takes this suffix (packages/tooling/packages.py).
 set(DWE_FEATURE_PACKAGE_SUFFIX _feature)
-# The exit code of a test run whose every case skipped (tests/support/include/dwe/test_support/TestSkip.hpp).
+# The exit code of a test run whose every case skipped (packages/testing/support/include/dwe/test_support/TestSkip.hpp).
 set(DWE_SKIPPED_TEST_EXIT_CODE 77)
 
 # CMake's default flags for MSVC-style compilers turn exceptions on; the project builds without them (ADR 0007).
@@ -55,7 +55,7 @@ function(dwe_use_utf8 target)
 endfunction()
 
 option(DWE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
-# A package build (scripts/package_*.sh) names no folder of the build machine: the programs find their packs next
+# A package build (packages/tooling/package_*.sh) names no folder of the build machine: the programs find their packs next
 # to the executable instead of in the source tree, and source file names (__FILE__) are relative to it.
 option(DWE_PACKAGE "Build the programs of a package, without the build machine's folders" OFF)
 if(DWE_PACKAGE AND NOT MSVC)
@@ -66,7 +66,7 @@ elseif(DWE_PACKAGE AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 endif()
 if(DWE_PACKAGE AND MSVC)
     # A Windows program names its debug file (.pdb) in its header; the package's names only the file, which is shipped
-    # apart (scripts/package_windows.sh), and not the build folder.
+    # apart (packages/tooling/package_windows.sh), and not the build folder.
     add_link_options("/PDBALTPATH:%_PDB%")
 endif()
 set(DWE_SANITIZERS "" CACHE STRING "Sanitizers to enable, separated by semicolons (address;undefined)")
@@ -188,7 +188,7 @@ endfunction()
 # one is a test of its own, labelled slow, so they run in parallel and the check of every commit can leave them out
 # (ctest -LE slow); without DWE_DISC they pass at once. The cases are found by reading the sources when configuring,
 # and <name>.disc runs any case added since, so none is ever skipped. An entry whose filter matches no case fails
-# (tests/main.cpp). With shards above 1 the other cases run as <name>.1 to <name>.<shards>, side by side, and
+# (packages/testing/main.cpp). With shards above 1 the other cases run as <name>.1 to <name>.<shards>, side by side, and
 # <name>.shards checks that together they run every case once.
 function(_dwe_add_tests name target shards)
     set(disc "the user's disc")
@@ -201,7 +201,7 @@ function(_dwe_add_tests name target shards)
         endforeach()
         add_test(NAME ${name}.shards
             COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:${target}> "-DARGUMENT=${others}" -DSHARDS=${shards}
-                -P ${PROJECT_SOURCE_DIR}/tooling/cmake/check_shards.cmake)
+                -P ${PROJECT_SOURCE_DIR}/packages/tooling/cmake/check_shards.cmake)
         list(APPEND tests ${name}.shards)
     else()
         add_test(NAME ${name} COMMAND ${target} ${others})
@@ -231,7 +231,7 @@ function(_dwe_add_tests name target shards)
         list(JOIN found "," found)
         list(APPEND rest "--test-case-exclude=${found}")
     endif()
-    # The catch-all usually matches nothing: tests/main.cpp lets it pass then.
+    # The catch-all usually matches nothing: packages/testing/main.cpp lets it pass then.
     add_test(NAME ${name}.disc COMMAND ${target} ${rest} --dwe-allow-no-match)
     set_tests_properties(${name}.disc PROPERTIES LABELS slow)
     list(APPEND tests ${name}.disc)
@@ -241,7 +241,7 @@ endfunction()
 
 # The package of the current directory is the name of its folder (packages/engine/core is core, apps/game is game; a
 # feature's takes DWE_FEATURE_PACKAGE_SUFFIX). Its tests carry it as a ctest label and its targets are built by the
-# target pkg_<package>, so scripts/dev.sh can build and test one package (--filter): pkg_<package>_code builds its
+# target pkg_<package>, so packages/tooling/dev.sh can build and test one package (--filter): pkg_<package>_code builds its
 # libraries and programs, pkg_<package>_tests its test programs and what they run (--part).
 function(_dwe_package out)
     cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME package)

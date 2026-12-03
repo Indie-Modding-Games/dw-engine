@@ -2,7 +2,7 @@
 # apps/game/src/battle_screen_throw.cpp): the player's throw clip plays and the item's icon leaves its
 # node 9 towards the partner. An MP Floppy is a battle-usable item (the chips are not in the original
 # ruleset: inventory.yaml's battle_colors are [1, 2] and their item_color is 0). Run with:
-# dwe-game --content <folder> --autotest tests/autotest/route-battle-item-throw.yaml
+# dwe-game --content <folder> --autotest packages/testing/autotest/route-battle-item-throw.yaml
 name: battle-item-throw
 device: keyboard
 timeout: 180

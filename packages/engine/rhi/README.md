@@ -12,7 +12,7 @@ The only module that talks to the graphics API: devices, buffers, textures, pipe
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter rhi
-scripts/dev.sh test --filter rhi       # its tests (ctest label rhi)
-scripts/dev.sh test --filter ...rhi    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter rhi
+packages/tooling/dev.sh test --filter rhi       # its tests (ctest label rhi)
+packages/tooling/dev.sh test --filter ...rhi    # and those of everything that depends on it
 ```

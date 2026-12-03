@@ -188,7 +188,7 @@ tab.sound: "声音"
 tab.interface: "界面"
 tag.improvement: "改进"
 tag.original: "同原版"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "{variant}中固定"
 help.locked: "{variant}在本局游戏中保持原版的这项设置。要更改，请用Folder模式开始新游戏。"
 hint.tabs: "标签"

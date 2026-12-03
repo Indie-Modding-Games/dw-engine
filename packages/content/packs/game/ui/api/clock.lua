@@ -1,4 +1,4 @@
--- The UI API's clock (docs/modding/ui-api.md, namespace clock): the game time as the game publishes
+-- The UI API's clock (apps/docs/modding/ui-api.md, namespace clock): the game time as the game publishes
 -- it with the field's state, rules included (the night and the part of the day are the game's).
 --
 -- Every function returns a fresh table; changing it changes nothing in the game.

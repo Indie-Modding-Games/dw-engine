@@ -2,7 +2,7 @@
 # where an Aruraumon spawn walks up and starts the fight (btl.c: handleBattleStart). The player takes
 # a hit and escapes with Run (command-1). The money is set to 3000 before and checked after the escape.
 # Run with: dwe-game --content <folder> --new-game --new-game-chain seeded --story-stage all \
-#   --autotest tests/autotest/route-file-city-right-escape.yaml
+#   --autotest packages/testing/autotest/route-file-city-right-escape.yaml
 name: file-city-right-escape
 device: keyboard
 timeout: 600

@@ -174,7 +174,7 @@ personaje, la cámara, los textos, el sonido, las esperas y el resto del estado.
 
 La historia trabaja con números (disparadores 0–799, variables 0–255). `story/names.yaml` del paquete `game` da una
 etiqueta a los que el motor usa para algo (medallas, objetos de la página del jugador, música…), para que las
-herramientas los muestren por nombre ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/story_names.schema.json)):
+herramientas los muestren por nombre ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/story_names.schema.json)):
 
 ```yaml
 triggers:

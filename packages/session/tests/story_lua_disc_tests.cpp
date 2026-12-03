@@ -1,4 +1,4 @@
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh mounts it).
 // Plays every section of the event scripts through the StoryRunner and StoryLuaHost and checks its
 // effects against a reference interpreter of the listings. Nothing read from the disc is printed
 // but counts.

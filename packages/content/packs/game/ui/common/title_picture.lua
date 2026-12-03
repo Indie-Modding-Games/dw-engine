@@ -1,4 +1,4 @@
--- The «widescreen pictures» option (the widescreen_pictures setting; docs/modules/apps/game.md,
+-- The «widescreen pictures» option (the widescreen_pictures setting; apps/docs/modules/apps/game.md,
 -- «Widescreen pictures»): in the original look, the title's pictures fill the window instead
 -- of a 4:3 frame on black. A picture is scaled as one until it covers the window's width, and the
 -- rows it then has too many are cut: TITLE2's from the top (only grid there, its logo is at the

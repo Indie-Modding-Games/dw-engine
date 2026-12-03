@@ -18,7 +18,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The move table, `data/moves` (content/schemas/moves.schema.json): the executable's MOVE_DATA and
+// The move table, `data/moves` (packages/content/schemas/moves.schema.json): the executable's MOVE_DATA and
 // MOVE_NAMES, and MOVE_LEARN_CHANCES where the extractor wrote it. Numbers are kept as the
 // extractor wrote them.
 

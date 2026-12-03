@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, the arrival: from twna02 on a seeded game (run with --start twna02 and
-# --story-stage stage_6, docs/guides/vertical-slice.md). Whamon's ride (trigger 224, set in stage 5 by his cave)
+# --story-stage stage_6, apps/docs/guides/vertical-slice.md). Whamon's ride (trigger 224, set in stage 5 by his cave)
 # waits on the city's shore cells (55, script 162 section 0x37): the first time he tells what he does (trigger 83),
 # then the choice "Factorial Town / Secret Beach Cave / Nowhere"; the first one lands on fact01. The player crosses
 # the town (fact02, fact03) down to the sewer (fact11a, fact11b): the first visit plays the partner's sniff (trigger

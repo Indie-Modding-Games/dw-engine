@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, Andromon's help from the city: from mayo02 on a seeded game (run with
-# --start mayo02 and --story-stage stage_6, docs/guides/vertical-slice.md), after Andromon asked to look for help
+# --start mayo02 and --story-stage stage_6, apps/docs/guides/vertical-slice.md), after Andromon asked to look for help
 # in the city (trigger 328, route-stage6-numemon). The bridge (mayo08b, built: trigger 232, written here) and its
 # cells to the city (52, script 11 section 0x34) pick which of the twnb maps to load by the recruits; the one with a Champion each of the four groups and the two
 # helpers (twnb13: triggers 231, 209, 236 and 205, written here) is where the help is found: its MAPHEAD section

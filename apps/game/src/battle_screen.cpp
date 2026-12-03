@@ -212,7 +212,7 @@ core::Result<void> BattleScreen::start(session::BattleRequest request,
   }
   desc_.session->useEnemySounds(enemySpecies);
   // A co-op battle: each ally sounds as its own species, and in a visitor's battle the fighting
-  // partner as the visitor's (an engine addition, docs/architecture/coop-combat.md §4).
+  // partner as the visitor's (an engine addition, apps/docs/architecture/coop-combat.md §4).
   std::vector<std::string> allySpecies;
   for (const game::battle::AllyState& ally : battle_->state().allies) {
     allySpecies.push_back(battle_->state().fighters.at(ally.id).combatant.species);

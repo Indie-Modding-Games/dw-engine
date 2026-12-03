@@ -13,7 +13,7 @@ namespace {
 
 using assets::ItemHandler;
 
-// The handler names, for messages (content/schemas/item_effects.schema.json).
+// The handler names, for messages (packages/content/schemas/item_effects.schema.json).
 constexpr std::array<std::string_view, 10> HandlerNames{
     "none",   "hp_healing",  "mp_healing", "double_floppy", "status",
     "revive", "battle_disk", "chip",       "food",          "evolution"};

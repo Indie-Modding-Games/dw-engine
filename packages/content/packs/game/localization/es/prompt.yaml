@@ -1,4 +1,4 @@
-# Names of the controls in the button prompts (docs/architecture/ui.md). The engine only names the control
+# Names of the controls in the button prompts (apps/docs/architecture/ui.md). The engine only names the control
 # (key:enter is key.enter here, gamepad:south is gamepad.south); family.<family>.<button> is how a controller family
 # calls its own buttons (south is the bottom button, east the right one). Letters, digits and F1 to F12
 # with no name here are shown as they are ("A", "7", "F5").

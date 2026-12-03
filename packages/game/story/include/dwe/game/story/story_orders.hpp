@@ -7,7 +7,7 @@
 #include <cstdint>
 
 // The story orders that change only the story's state (script_interp.c: scriptInstruction10to27 and
-// scriptInstruction28to3F; docs/reference/scripts.md). Operands are plain integers: the original's
+// scriptInstruction28to3F; apps/docs/reference/scripts.md). Operands are plain integers: the original's
 // operand widths are machinery, not rules. What the player can see is kept as a rule of StoryRules:
 // the range of a variable's value.
 namespace dwe::game::story {

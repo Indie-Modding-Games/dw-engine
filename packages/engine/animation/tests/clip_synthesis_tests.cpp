@@ -401,7 +401,7 @@ TEST_CASE("the game pack's partner clip book reads") {
   }
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). Every species of
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Every species of
 // the game pack's book gets, from the user's extracted models, every clip the partner's field and
 // battle code plays that its donor has, and its battle and technique clips last and move as the
 // donor's, so the battle's frames (steps, hits, effect spawns) line up with the donor's.

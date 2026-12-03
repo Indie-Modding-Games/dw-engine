@@ -1,11 +1,11 @@
 # Trash bins for the poop cleanup (an engine improvement, option poop_cleanup: on by default; rules in
-# rules/*/poop_care, player's guide docs/reference/poop-care.md; content/schemas/field_trash_bins.schema.json). Each
+# rules/*/poop_care, player's guide apps/docs/reference/poop-care.md; packages/content/schemas/field_trash_bins.schema.json). Each
 # entry is drawn on its maps while the option is on, its cell is solid, and next to it the action key empties the bag
 # and scoop. A mod can add more entries or change the model.
 # Where they stand: one bin per public toilet, right beside it (the bag goes where the partner goes), against its wall
 # and facing the walkway, never two on one screen. Areas without a toilet have none; File City has only the one by
 # its toilet.
-# model: the bin model (props/trash_bin, ours, made by scripts/art/make_trash_bin.py); an entry can carry its own.
+# model: the bin model (props/trash_bin, ours, made by packages/tooling/art/make_trash_bin.py); an entry can carry its own.
 # id: the bin's name (the poop_care save keeps the File City ones used, for Ciudad limpia). maps: the maps it stands on
 # (File City's growth screens, twna01 to twna13, each list them all). position: the bin's middle (x, z on the original's
 # axes, like the toilet points of the map table), the middle of a free cell. facing: the original's Y rotation

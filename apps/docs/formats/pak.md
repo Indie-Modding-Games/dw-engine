@@ -121,7 +121,7 @@ each entry, and `<file>/<entry>` reads that entry. Each package that is mounted 
 ```cpp
 const assets::DiskFileSystem disk;
 auto base = assets::PakFileSystem::open("content/base.pak");
-const std::array packs{assets::PackLocation{.fileSystem = &disk, .root = "content/packs/hd"},
+const std::array packs{assets::PackLocation{.fileSystem = &disk, .root = "packages/content/packs/hd"},
                        assets::PackLocation{.fileSystem = base->get(), .root = "content/base.pak"}};
 auto vfs = assets::VirtualFileSystem::mount(packs);
 ```

@@ -41,7 +41,7 @@ struct EvolutionResult {
   EvolutionReason reason = EvolutionReason::Normal;
   // How much each base stat changes, uncapped (negative when a scaling lowers it): the session adds
   // it through the partner's stat gains, which cap each gain and each stat
-  // (docs/reference/evolution.md, "Topes").
+  // (apps/docs/reference/evolution.md, "Topes").
   BaseStats statChange{};
   // Leaving the virus form: the base stats rebuilt from the virus backup, unclamped here. The
   // session sets them instead of adding statChange and then clamps each stat to its maximum

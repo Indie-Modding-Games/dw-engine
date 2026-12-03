@@ -65,11 +65,11 @@ if (auto reasons = autosaves.takeRequest()) {
 
 ## Datos
 
-- `save/settings` (`content/packs/game/save/settings.yaml`,
-  [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)): las ranuras manuales (`autosave_slots`, de antes,
+- `save/settings` (`packages/content/packs/game/save/settings.yaml`,
+  [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)): las ranuras manuales (`autosave_slots`, de antes,
   se lee y se ignora).
-- La sección `save` del ruleset (`content/packs/game/rules/original/save.yaml`,
-  [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json)): cuándo autoguarda el juego.
+- La sección `save` del ruleset (`packages/content/packs/game/rules/original/save.yaml`,
+  [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json)): cuándo autoguarda el juego.
 
 ## Tests
 

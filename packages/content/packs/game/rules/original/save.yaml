@@ -1,4 +1,4 @@
-# Saving (packages/game/save, docs/architecture/save.md). The original only saved when the player asked: when sleeping
+# Saving (packages/game/save, apps/docs/architecture/save.md). The original only saved when the player asked: when sleeping
 # (partner.c: partnerTickSleep), at the save machine (main_menu.c: openSaveMachine) and when the game is cleared
 # (main_menu.c: gameClearSave). All the autosaving is new: each reason set to false is the original.
 autosave:

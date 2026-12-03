@@ -32,7 +32,7 @@ core::Result<CookOptions> planTexture(const assets::AssetId& id, std::span<const
                                       const core::YamlNode* sidecar);
 
 // Cooks a PNG into a KTX2 texture with its full mip chain, in the options' colour space: Basis
-// Universal UASTC (level 2, no RDO) supercompressed with zstd, as docs/formats/ktx2.md describes.
+// Universal UASTC (level 2, no RDO) supercompressed with zstd, as apps/docs/formats/ktx2.md describes.
 // The same PNG and options always give the same bytes with the pinned libktx. Safe to call from
 // several threads.
 core::Result<std::vector<std::byte>> cookTexture(std::span<const std::byte> png,

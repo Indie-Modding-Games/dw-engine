@@ -218,7 +218,7 @@ others: {offense: 1, defense: 2, speed: 3, brains: 4, max_hp: 50, max_mp: 60, hp
                   .has_value());
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: the partner starts with the stats the new-game script sets") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();

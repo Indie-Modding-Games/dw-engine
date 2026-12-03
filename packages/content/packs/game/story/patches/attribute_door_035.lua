@@ -1,4 +1,4 @@
--- Original bug fix, after dw1horizon (MIT): docs/architecture/game-variants.md.
+-- Original bug fix, after dw1horizon (MIT): apps/docs/architecture/game-variants.md.
 local story <const> = story
 local PLAYER <const> = story.PLAYER
 local PARTNER <const> = story.PARTNER

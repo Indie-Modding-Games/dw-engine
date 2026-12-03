@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests of the follow-up routes (scripts/gate/route_jobs.sh, as scripts/gate.sh sources it): the
+# Tests of the follow-up routes (packages/tooling/gate/route_jobs.sh, as packages/tooling/gate.sh sources it): the
 # check of the save route never runs alone, runs right after the save route in the same job only
 # when it passed, and its saves folder starts empty. The runs of the game are stubbed: run_game
 # writes the log a route would.
@@ -10,9 +10,9 @@ if ((BASH_VERSINFO[0] < 4)); then
   echo "skipped: route_jobs.sh needs bash 4 or newer, not $BASH_VERSION; the gate runs on Linux"
   exit 0
 fi
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 # shellcheck source=../route_jobs.sh
-source "$root/scripts/gate/route_jobs.sh"
+source "$root/packages/tooling/gate/route_jobs.sh"
 
 failures=0
 check() {
@@ -86,8 +86,8 @@ run_all() {
 
 # shellcheck disable=SC2016 # the line of gate.sh, word for word
 check "gate.sh sources the route jobs this test checks" \
-  grep -q 'source "$root/scripts/gate/route_jobs.sh"' \
-  "$root/scripts/gate.sh"
+  grep -q 'source "$root/packages/tooling/gate/route_jobs.sh"' \
+  "$root/packages/tooling/gate.sh"
 check "the save route is a smoke route" \
   test " ${smoke_routes[*]} " != "${smoke_routes[*]/route-save-load/}"
 check "its follow-up is the check route" \
@@ -203,7 +203,7 @@ mkdir -p "$logs/en/route-save-load/saves" "$scratch/saves-play" "$logs/en/saves-
 check "a pair's saves folder in the logs is emptied" \
   empty_saves_folder "$logs/en/route-save-load/saves"
 check "an empty name is refused" \
-  bash -c "! (logs='$logs'; source '$root/scripts/gate/route_jobs.sh'; empty_saves_folder '')"
+  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; empty_saves_folder '')"
 refused() {
   ! empty_saves_folder "$1" && test -d "$1"
 }
@@ -211,7 +211,7 @@ check "a folder outside the logs is refused and kept" refused "$scratch/saves-pl
 check "a saves-play folder is refused and kept" refused "$logs/en/saves-play/saves"
 check "the logs folder itself is refused and kept" refused "$logs"
 check "a path climbing out with .. is refused" \
-  bash -c "! (logs='$logs'; source '$root/scripts/gate/route_jobs.sh'; \
+  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; \
     empty_saves_folder '$logs/en/../../saves-play')"
 check "  and keeps it" test -d "$scratch/saves-play"
 # Links: a saves folder that is a link, or a link to a folder on the way to it, is refused, wherever
@@ -219,26 +219,26 @@ check "  and keeps it" test -d "$scratch/saves-play"
 mkdir -p "$scratch/elsewhere/route-x/saves" "$logs/es/route-y/saves" "$logs/en/route-z"
 ln -s "$scratch/elsewhere/route-x/saves" "$logs/en/route-z/saves"
 check "a saves folder that is a link is refused" \
-  bash -c "! (logs='$logs'; source '$root/scripts/gate/route_jobs.sh'; \
+  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; \
     empty_saves_folder '$logs/en/route-z/saves')"
 check "  and keeps the folder it leads to" test -d "$scratch/elsewhere/route-x/saves"
 ln -s "$scratch/elsewhere/route-x" "$logs/en/route-out"
 check "a link on the way, out of the logs, is refused" bash -c "! (logs='$logs'; \
-    source '$root/scripts/gate/route_jobs.sh'; empty_saves_folder '$logs/en/route-out/saves')"
+    source '$root/packages/tooling/gate/route_jobs.sh'; empty_saves_folder '$logs/en/route-out/saves')"
 check "  and keeps the folder it leads to" test -d "$scratch/elsewhere/route-x/saves"
 ln -s "$logs/es/route-y" "$logs/en/route-in"
 check "a link on the way, to another route's folder in the logs, is refused" \
-  bash -c "! (logs='$logs'; source '$root/scripts/gate/route_jobs.sh'; \
+  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; \
     empty_saves_folder '$logs/en/route-in/saves')"
 check "  and keeps that folder" test -d "$logs/es/route-y/saves"
 ln -s "$logs" "$scratch/logs-link"
 check "a link above the logs folder, the logs reached through it, is not a link inside them" \
-  bash -c "logs='$scratch/logs-link'; source '$root/scripts/gate/route_jobs.sh'; \
+  bash -c "logs='$scratch/logs-link'; source '$root/packages/tooling/gate/route_jobs.sh'; \
     empty_saves_folder '$scratch/logs-link/es/route-y/saves'"
 check "  and empties the pair's folder" test ! -e "$logs/es/route-y/saves"
 logs=""
 check "no logs folder refuses everything" \
-  bash -c "! (logs=''; source '$root/scripts/gate/route_jobs.sh'; \
+  bash -c "! (logs=''; source '$root/packages/tooling/gate/route_jobs.sh'; \
     empty_saves_folder '$scratch/guard/en/route-save-load/saves')"
 
 ((failures == 0)) || {

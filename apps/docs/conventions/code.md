@@ -68,11 +68,11 @@
 ## Tests
 
 - **Unit:** in each module's `tests/`, with doctest. They carry the ctest label of their package:
-  `scripts/dev.sh test --filter <package>` runs those of one and `scripts/dev.sh test --affected` those of what
+  `packages/tooling/dev.sh test --filter <package>` runs those of one and `packages/tooling/dev.sh test --affected` those of what
   changes ([build and test a package](../getting-started/setup.md#build-and-test-one-package)).
 - A test's name goes in **a single literal**: ctest registers each slow case by its name, read at `configure`. An
   entry whose `--test-case` filter matches no case (a name split into several literals, a test renamed since the last
-  `configure`) fails with a message from `tests/main.cpp`; a case that skips itself (without `DWE_DISC` or
+  `configure`) fails with a message from `packages/testing/main.cpp`; a case that skips itself (without `DWE_DISC` or
   `DWE_CONTENT`) does match and passes. A case is skipped by **returning** (`return`), not with `doctest::skip()`: with
   that decorator it matches no filter and its entry would fail. A `ctest` that finds no test also fails
   (`noTestsAction` in `CMakePresets.json`).
@@ -80,8 +80,8 @@
   that relies on it (dereferencing an empty `std::optional`, indexing past a vector's end) hits a libc++ hardening
   check, which traps: the case dies with SIGILL and ctest reports `ILLEGAL` instead of the failed check. Where a
   `REQUIRE` guards later code, follow it with `if (!value) { return; }`.
-- **Integration:** the autotest routes in `tests/autotest/`, which play the game with simulated input
-  ([vertical slice](../guides/vertical-slice.md)), and the example packs in `tests/mods/`.
+- **Integration:** the autotest routes in `packages/testing/autotest/`, which play the game with simulated input
+  ([vertical slice](../guides/vertical-slice.md)), and the example packs in `packages/testing/mods/`.
 - **Simulation:** in `apps/sim` (`dwe-sim`), for ruleset balance (for example, a thousand raisings)
   ([simulations](../guides/simulations.md)).
 - **Render:** there are no tests against reference screenshots yet; the routes save screenshots for review.

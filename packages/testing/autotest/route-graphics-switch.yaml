@@ -1,4 +1,4 @@
-# Every graphics preset and option changed while a map shows (docs/architecture/render.md, «Checking a frame»): the
+# Every graphics preset and option changed while a map shows (apps/docs/architecture/render.md, «Checking a frame»): the
 # frame after each change must pass for the one remembered just before it (expect_frame), so a change that leaves the
 # scene as coloured noise fails (#462). Run with --start twna01 --new-game --seed 1.
 name: graphics-switch

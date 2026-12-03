@@ -78,7 +78,7 @@ jukebox one already comes out of the executable (`music`); the swap ones do not 
 
 Four overlays have game tables; `overlay_tables.hpp` reads them with `MemoryImage::fromOverlay` and
 `overlay_yaml.hpp` writes them as YAML, with the ids from the executable's tables for items, maps, techniques and
-Digimon. Each document has its schema in `content/schemas`.
+Digimon. Each document has its schema in `packages/content/schemas`.
 
 | Overlay | Document | Tables |
 |---|---|---|

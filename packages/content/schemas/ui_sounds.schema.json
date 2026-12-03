@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Menu sounds",
-  "description": "ui/ui_sounds.yaml of the game pack: the sound effect each menu cue plays (docs/architecture/audio.md). A cue left out stays silent.",
+  "description": "ui/ui_sounds.yaml of the game pack: the sound effect each menu cue plays (apps/docs/architecture/audio.md). A cue left out stays silent.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

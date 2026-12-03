@@ -84,11 +84,11 @@ partner.addStatGains(evolutionGains);                                           
 
 ## Data
 
-- `rules/original/care.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_care.schema.json)): all the numbers of
+- `rules/original/care.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_care.schema.json)): all the numbers of
   care, each with the decomp function it comes from, the names of the strategies and the `quirks`.
-- `rules/original/life.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_life.schema.json)): lifetime, lives, unhappiness and
+- `rules/original/life.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_life.schema.json)): lifetime, lives, unhappiness and
   rebirth (babies, fixed stats and inheritance).
-- `rules/original/training.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_training.schema.json)): aptitudes, levels,
+- `rules/original/training.yaml` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_training.schema.json)): aptitudes, levels,
   bonuses, places and courses.
 - Tables from the user's disc, by ruleset role: `digimon` (level) and `raise` (meal schedule, energy, toilet,
   favorite food, sleep pattern, aptitude and weight), read with `assets::loadDigimonTable` and `loadRaiseTable`.

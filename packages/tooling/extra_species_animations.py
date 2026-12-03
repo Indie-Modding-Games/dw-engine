@@ -9,10 +9,10 @@ species' own model, a clip retargeted from a partner form (recipe in partner_cli
 walk, a gap). It reads the user's extracted content (the models' contracts and the species table), so it runs where the
 disc was extracted.
 
-It writes the generated part of docs/modules/content/extra-species-animations.md and of its Spanish page, between their
+It writes the generated part of apps/docs/modules/content/extra-species-animations.md and of its Spanish page, between their
 two markers, and leaves the hand-written rest as it is. --check exits 1 when a page is not up to date or a gap is left.
 
-Usage: scripts/extra_species_animations.py [--content DIR] [--check]
+Usage: packages/tooling/extra_species_animations.py [--content DIR] [--check]
 """
 
 from __future__ import annotations
@@ -27,13 +27,13 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-PACK = ROOT / "content" / "packs" / "game"
+ROOT = Path(__file__).resolve().parents[2]
+PACK = ROOT / "packages" / "content" / "packs" / "game"
 PAGES = {
-    "en": ROOT / "docs" / "modules" / "content" / "extra-species-animations.md",
-    "es": ROOT / "docs" / "es" / "modules" / "content" / "extra-species-animations.md",
+    "en": ROOT / "apps" / "docs" / "modules" / "content" / "extra-species-animations.md",
+    "es": ROOT / "apps" / "docs" / "es" / "modules" / "content" / "extra-species-animations.md",
 }
-START = "<!-- generated: scripts/extra_species_animations.py -->"
+START = "<!-- generated: packages/tooling/extra_species_animations.py -->"
 END = "<!-- end generated -->"
 # The patch sections in the order a later one wins (a species species_extra or mega_step patches keeps that patch).
 SECTIONS = ["rules/todas/all_species.yaml", "rules/oculto/species_extra.yaml", "rules/oculto_mega/mega_step.yaml"]

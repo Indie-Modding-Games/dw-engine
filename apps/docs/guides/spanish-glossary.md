@@ -47,7 +47,7 @@ Design lead decision, 2026-10-20:
 | Tamer | domador | «nivel de domador» |
 | Digivolve | digievolucionar | «¡Digievoluciona a `species_i`!» |
 | Fresh / In-Training / Rookie / Champion / Ultimate | Bebé / Entrenamiento / Novato / Campeón / Ultra | stages |
-| Digi-Egg / Fresh / In-Training / Rookie / Champion / Ultimate / Mega / Ultra | Digihuevo / Bebé I / Bebé II / Infantil / Maduro / Perfecto / Supremo / Súper Supremo | canonical stages: only with the `canonical_stages` option (off by default; `docs/modules/apps/game.md`, "Canonical stages"); without it, those of decision 4 apply, also in the tree (before it said «Definitivo») |
+| Digi-Egg / Fresh / In-Training / Rookie / Champion / Ultimate / Mega / Ultra | Digihuevo / Bebé I / Bebé II / Infantil / Maduro / Perfecto / Supremo / Súper Supremo | canonical stages: only with the `canonical_stages` option (off by default; `apps/docs/modules/apps/game.md`, "Canonical stages"); without it, those of decision 4 apply, also in the tree (before it said «Definitivo») |
 | Raise | criar, crianza | |
 | Full (hunger) | saciar, lleno | «Sacia un poco al Digimon» |
 | Tiredness | cansancio | |

@@ -11,7 +11,7 @@ The signs painted into the map images, written again in the player's language.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter signs
-scripts/dev.sh test --filter signs       # its tests (ctest label signs)
-scripts/dev.sh test --filter ...signs    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter signs
+packages/tooling/dev.sh test --filter signs       # its tests (ctest label signs)
+packages/tooling/dev.sh test --filter ...signs    # and those of everything that depends on it
 ```

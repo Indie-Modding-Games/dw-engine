@@ -607,7 +607,7 @@ touches mods belongs to phase 5.
 ### Parity against the original (traces)
 
 Parity against the original is checked with traces: `dwe-game --trace <file>` writes the positions, battles and buttons of each
-tick, the original's trace is written in the same format, and `scripts/oracle_compare.py` says where they first diverge
+tick, the original's trace is written in the same format, and `packages/tooling/oracle_compare.py` says where they first diverge
 ([state trace](../guides/state-trace.md)).
 
 ## 7. Risks

@@ -8,7 +8,7 @@ applies the patch on top when it loads the map, the same as the editor
 ## 1. Open the content with your mods
 
 ```sh
-scripts/mapper.sh run --content <content folder> --mods <mods folder>
+packages/tooling/mapper.sh run --content <content folder> --mods <mods folder>
 ```
 
 `--mods` is the same folder (or single pack) given to the game. Without it the editor has nowhere to save until you

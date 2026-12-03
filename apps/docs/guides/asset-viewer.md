@@ -12,8 +12,8 @@ provides each one, what it overrides and, if it is a PNG or KTX2 texture, how it
    for another folder:
 
    ```bash
-   scripts/dev.sh run --content content          # all the packs in content/
-   scripts/dev.sh run --content ~/my-packs/hd # a single pack
+   packages/tooling/dev.sh run --content content          # all the packs in content/
+   packages/tooling/dev.sh run --content ~/my-packs/hd # a single pack
    ```
 
 3. Open the overlay (`º`, `` ` `` or `F1`) and check **asset viewer** in the **Frame** window. The **Assets** window

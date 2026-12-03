@@ -1,7 +1,7 @@
 # The original look: the UI with the layout, colors and proportions of the original game, redrawn sharp
-# at any resolution and adapted to widescreen (docs/architecture/ui.md#original-look). The shapes (boxes,
+# at any resolution and adapted to widescreen (apps/docs/architecture/ui.md#original-look). The shapes (boxes,
 # bars, texts) are RCSS; the icons and sprites come from the images that dwx extract pulls from the user's disc and
-# enlarges x4 with the ui_original recipe (content/enhance/ui_original.recipe.yaml). Without those images this look
+# enlarges x4 with the ui_original recipe (packages/content/enhance/ui_original.recipe.yaml). Without those images this look
 # is left out and the game starts with the fallback one (ui/ui_skin.yaml: fallback).
 #
 # It extends the modern one for what is not look (what is hidden with .hidden, what is flex) and rewrites everything that
@@ -170,7 +170,7 @@ screens:
   online_room:
     styles: [ui/skins/original/online/style, ui/skins/original/online_room/style]
 # The original's layout in the screens that share a document and script with the modern look (ui.layout,
-# docs/architecture/ui.md#skins): each screen's arrangement and its boxes that grow from a gray outline.
+# apps/docs/architecture/ui.md#skins): each screen's arrangement and its boxes that grow from a gray outline.
 layout:
   pause_menu: {menu: original, box: original}
   partner_menu: {menu: original, box: original, pages: original}

@@ -1,4 +1,4 @@
-# The sounds of the menus' cues (docs/architecture/audio.md#64-effects-in-detail): for each cue, the
+# The sounds of the menus' cues (apps/docs/architecture/audio.md#64-effects-in-detail): for each cue, the
 # effects bank in sound/ and the sound number in it, the original's (main_menu.c: tickMenuInput plays
 # playSound(0, 2) when moving the cursor, 3 when confirming and 4 when canceling; slot 0 is the ss bank).
 # The original's animated windows sound when they open (ui.c: createAnimatedUIBox, playSound(0, 0)) and when they start

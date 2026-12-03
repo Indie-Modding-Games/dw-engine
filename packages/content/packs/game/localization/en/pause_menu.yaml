@@ -54,7 +54,7 @@ ui_scale: "Interface scale"
 ui_scale.value: "{percent}%"
 vsync: "Vertical sync"
 ui_skin: "Interface style"
-# The whole interface: the game's own or one under ui/addons (docs/modding/ui-addons.md).
+# The whole interface: the game's own or one under ui/addons (apps/docs/modding/ui-addons.md).
 ui_addon: "Interface"
 ui_addon.default: "The game's own"
 ui_addon.safe: "The game's own (safe mode)"
@@ -190,7 +190,7 @@ card_list: "Card List"
 # The City tab (a dwe addition): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "Prosperity"
 city_residents: "Residents"
-# The field's graphics improvements (engine options; docs/architecture/render.md).
+# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
 shadows: "Shadows"
 shadows.sun: "Sun"
 shadows.round: "Round"
@@ -228,7 +228,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "Enhanced lighting"
 vivid_colors: "Vivid colours"
 
-# The tabbed options page (docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
+# The tabbed options page (apps/docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
 # names.
 tab.game: "Game"
 tab.graphics: "Graphics"
@@ -238,7 +238,7 @@ tab.interface: "Interface"
 # or behaves as it.
 tag.improvement: "Improvement"
 tag.original: "As the original"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "Fixed in {variant}"
 help.locked: "{variant} keeps this option as the original game has it while you play this game. Start a Folder Mode game to change it."
 # The keys at the foot of the options: Q/E switch tabs, left/right change the value.

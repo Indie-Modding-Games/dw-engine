@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, two Arena cups (run with --start room13 and --story-stage stage_3, in en and
-# in es; docs/guides/vertical-slice.md). At the desk (cells 81, script 168 section 0x51 -> script 213) the player
+# in es; apps/docs/guides/vertical-slice.md). At the desk (cells 81, script 168 section 0x51 -> script 213) the player
 # registers for Grade C today (routine 18); at 10:00 the door's step cell (54, section 0x36) starts the cup (routine 6):
 # the grade's card, the bracket before the match, the match's intro (each fighter runs in with its stats), and the
 # partner loses its first match on time (battle_time_up "lose": TIME UP, the damage box, the lost match's letters):

@@ -26,13 +26,13 @@ Una prueba más compara la lista de cursos del paquete con la de las pruebas: un
 ruta. Corren con el resto de pruebas de `dwe_session_tests`, en el CI de cada PR, sin disco:
 
 ```sh
-scripts/dev.sh build && scripts/dev.sh test                                  # todas, como el CI
+packages/tooling/dev.sh build && packages/tooling/dev.sh test                                  # todas, como el CI
 build/ci/packages/session/dwe_session_tests --test-case='training check*'        # solo estas
 ```
 
 ## Nivel 2: el contenido real (local)
 
-Necesita una carpeta de contenido extraída con `dwx`. Cada ruta de `tests/autotest/training` empieza una partida
+Necesita una carpeta de contenido extraída con `dwx`. Cada ruta de `packages/testing/autotest/training` empieza una partida
 nueva en el mapa del gimnasio, abre un curso con `gym("<curso>")`, juega la sesión entera y comprueba con
 `expect_range` los ajustes que publica la pantalla del gimnasio al dar las ganancias:
 
@@ -44,8 +44,8 @@ nueva en el mapa del gimnasio, abre un curso con `gym("<curso>")`, juega la sesi
 | `gym.session.gain.<stat>` | lo que sube cada estadística: `hp`, `mp`, `offense`, `defense`, `speed`, `brain` |
 
 ```sh
-scripts/dev.sh training-check --content <carpeta>          # todas
-scripts/dev.sh training-check --content <carpeta> --only 'trai00-*'
+packages/tooling/dev.sh training-check --content <carpeta>          # todas
+packages/tooling/dev.sh training-check --content <carpeta> --only 'trai00-*'
 ```
 
 Cada curso corre sin ventana en un Xvfb propio, cuatro a la vez (`TRAINING_JOBS`), sin la capa de validación. Al

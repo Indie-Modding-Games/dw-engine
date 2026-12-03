@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, the rumor that starts Vegiemon: from twna03, the city once Palmon lives in it,
-# on a seeded game (run with --start twna03 and the stage-2 lock, docs/guides/vertical-slice.md). Tanemon, in Palmon's
+# on a seeded game (run with --start twna03 and the stage-2 lock, apps/docs/guides/vertical-slice.md). Tanemon, in Palmon's
 # field by the river, tells of a strange plant in the jungle and sets trigger 86 (script 162, section 0x51) when Palmon
 # has joined (246), Vegiemon has not (225), the hour is 7..18 and the city has 10 prosperity points (variable 1). The
 # seeded game has none of them, so the route writes the two story values first; on the way of the story they come from

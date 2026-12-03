@@ -13,7 +13,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// A medal of `data/medals` (content/schemas/medals.schema.json): the executable's MEDAL_NAMES and
+// A medal of `data/medals` (packages/content/schemas/medals.schema.json): the executable's MEDAL_NAMES and
 // MEDAL_DESCRIPTIONS, which the medals chart shows (game_menu.c: renderMedalView).
 struct MedalEntry {
   std::string id;

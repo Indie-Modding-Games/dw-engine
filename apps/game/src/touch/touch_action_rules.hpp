@@ -6,7 +6,7 @@
 
 namespace dwe::app::touch {
 
-// What a confirm would do now, shown on the big touch button (docs/architecture/controls.md).
+// What a confirm would do now, shown on the big touch button (apps/docs/architecture/controls.md).
 [[nodiscard]] input::touch::TouchAction touchActionFor(const TouchActionScene& scene);
 
 } // namespace dwe::app::touch

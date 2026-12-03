@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The duplicate code check: token-level clones in the C++, Lua, Rust and TypeScript sources
-(docs/architecture/modules.md#duplication).
+(apps/docs/architecture/modules.md#duplication).
 
     clone_check.py [--since <commit>] [--top N]
 
@@ -20,10 +20,10 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-DOC = "docs/architecture/modules.md#duplication"
+DOC = "apps/docs/architecture/modules.md#duplication"
 MIN_TOKENS = 50
 SOURCES = ("*.cpp", "*.hpp", "*.h", "*.lua", "*.rs", "*.ts", "*.tsx")
-NOT_CHECKED = ("packages/vendor/", "content/story/", "docs/")
+NOT_CHECKED = ("vendors/", "content/story/", "apps/docs/")
 LINE_COMMENT = {".lua": "--", ".rs": "//", ".ts": "//", ".tsx": "//"}
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|[A-Za-z_]\w*|\d[\w.]*|::|->|=>|==|!=|<=|>=|&&|\|\||\S')
 C_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
@@ -168,7 +168,7 @@ def describe(clone: Clone) -> str:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--since")
     parser.add_argument("--top", type=int, default=0)
     args = parser.parse_args(argv)

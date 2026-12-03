@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, the sewer's fight: from fact06 on a seeded game (run with --start fact06
-# and --story-stage stage_6, docs/guides/vertical-slice.md), with the power back (trigger 344,
+# and --story-stage stage_6, apps/docs/guides/vertical-slice.md), with the power back (trigger 344,
 # route-stage6-guard; the earlier links are written). Andromon (script 151) says the power came back but something
 # is still wrong underground (trigger 341). In the sewer (fact11b, script 180) Numemon picks a fight on entering;
 # after it he leaves for the city and joins (trigger 211). Andromon then tells to look for help in the city (trigger

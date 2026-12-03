@@ -1,7 +1,7 @@
 # The item held out while giving a chip to the partner (game_menu.c: renderFeedingItem; partner.c:
 # partnerTickFeedItem): the player's offer animation plays with the chip's icon at node 9. The route
 # uses a clear place near the map's centre so the hand and the item are in the open. Run with:
-# dwe-game --content <folder> --autotest tests/autotest/route-feed-chip-visible.yaml
+# dwe-game --content <folder> --autotest packages/testing/autotest/route-feed-chip-visible.yaml
 name: feed-chip-visible
 device: keyboard
 timeout: 180

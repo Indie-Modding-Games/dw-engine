@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, the keychain in the cave of leom01. Run on the seeded game with
-# --story-stage stage_3 --start leom02 (docs/guides/vertical-slice.md). The map's head (script 0) spawns the keychain
+# --story-stage stage_3 --start leom02 (apps/docs/guides/vertical-slice.md). The map's head (script 0) spawns the keychain
 # NPC (script id 5) only once the cave's lion has joined the city (trigger 248, set by script 75 in gias09) and until
 # its talk has been had (trigger 333): the seeded game has not recruited him, so the route writes 248 before it goes
 # down into the cave. Its talk (script 109 section 5) is one of the five that grow the bag: on the first one

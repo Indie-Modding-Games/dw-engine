@@ -3,14 +3,14 @@
 # builds dwe-game in the development container, refreshes the game pack in build/studio-content
 # (the copy of the content the game reads) and starts the game with the original look in Spanish.
 #
-# Usage: scripts/dwe-play [--no-pull] [--no-build] [-- <dwe-game options>...]
+# Usage: packages/tooling/dwe-play [--no-pull] [--no-build] [-- <dwe-game options>...]
 #
 # DWE_ROOT is the checkout to play (by default the one this script is in), PRESET the build preset
 # (linux-clang-debug), DWE_PLAY_BRANCH the branch it must be on (main) and DWE_PLAY_CONTENT the
 # content folder (build/studio-content).
 set -euo pipefail
 
-root="${DWE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+root="${DWE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 root="$(cd "$root" && pwd -P)"
 preset="${PRESET:-linux-clang-debug}"
 branch="${DWE_PLAY_BRANCH:-main}"
@@ -87,18 +87,18 @@ fi
 if $build; then
   echo "dwe-play: compilando dwe-game ($preset)..."
   if [[ ! -f "$root/build/$preset/CMakeCache.txt" ]]; then
-    PRESET="$preset" scripts/dev.sh configure
+    PRESET="$preset" packages/tooling/dev.sh configure
   fi
-  PRESET="$preset" scripts/dev.sh build --target game
+  PRESET="$preset" packages/tooling/dev.sh build --target game
 fi
 [[ -x "$game" ]] || fail "no está $game; compila sin --no-build."
 
 # The game reads the packs from a copy: a stale copy of the game pack stops it with "The game
 # could not start".
 [[ -f "$content/base/pack.yaml" ]] \
-  || fail "$content no tiene el paquete base; prepáralo una vez con scripts/studio-run.sh."
+  || fail "$content no tiene el paquete base; prepáralo una vez con packages/tooling/studio-run.sh."
 mkdir -p "$content/packs/game"
-rsync -a --delete-after "$root/content/packs/game/" "$content/packs/game/"
+rsync -a --delete-after "$root/packages/content/packs/game/" "$content/packs/game/"
 
 mkdir -p "$log_dir"
 echo "dwe-play: jugando $(git rev-parse --short HEAD); el log va a $log"

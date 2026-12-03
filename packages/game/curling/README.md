@@ -11,7 +11,7 @@ The stone game on the ice rink.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter curling
-scripts/dev.sh test --filter curling       # its tests (ctest label curling)
-scripts/dev.sh test --filter ...curling    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter curling
+packages/tooling/dev.sh test --filter curling       # its tests (ctest label curling)
+packages/tooling/dev.sh test --filter ...curling    # and those of everything that depends on it
 ```

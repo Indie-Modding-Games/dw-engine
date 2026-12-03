@@ -63,8 +63,8 @@ Se destruyen al revés: `Ui` (suelta sus texturas en el renderer), `UiRenderer`,
 ### Pantallas e interfaz por defecto
 
 El juego pide **pantallas** (`hud`, `pause_menu`, `partner_menu`...) y la interfaz activa decide qué documento las
-enseña. La interfaz por defecto se describe en `content/packs/game/ui/addon.yaml` (esquema
-`content/schemas/ui_addon.schema.json`): nombra el documento de cada pantalla, y el juego lo carga con el nombre de la
+enseña. La interfaz por defecto se describe en `packages/content/packs/game/ui/addon.yaml` (esquema
+`packages/content/schemas/ui_addon.schema.json`): nombra el documento de cada pantalla, y el juego lo carga con el nombre de la
 pantalla (`ui::readUiAddon` + `loadDocument`). Un test comprueba que cada `ui/<carpeta>/document.rml` del paquete está
 ahí, salvo `ui/dev_assets`, que carga `DevAssetsBanner`.
 
@@ -77,7 +77,7 @@ el nombre de la pantalla no cambian.
 
 ### Addons de interfaz
 
-Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`docs/modding/ui-addons.md`). Vienen de
+Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`apps/docs/modding/ui-addons.md`). Vienen de
 dos sitios: de cualquier paquete montado y de la carpeta de datos del usuario,
 `<datos de usuario>/indie-modding-games/dwe/ui/addons/`, que `content::UserUiAddonsFileSystem` monta como un paquete
 sintético de capa `user` (`user_ui_addons`) que solo sirve esa carpeta. Un `.zip` de esa carpeta se lee en su sitio
@@ -146,7 +146,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   `RmlFlingTuning`.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
-  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
+  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (apps/docs/es/architecture/controls.md,
   «Botones táctiles sobre un menú»).
 - **Pérdida del foco de la ventana** (`FocusLost`): los botones del ratón pulsados sobre la UI se sueltan sin hacer
   clic, porque la ventana no verá cuándo se sueltan de verdad.
@@ -198,7 +198,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   textos con `{key}` de nuestros menús (`pause_menu.settings_hint`, «Pulsa …» de la portada, la ayuda de una opción
   con `help_prompt` como `pause_menu.help.world_map`). La pista de la caja de pausa va en su propia fila
   (`#hint-row`), centrada en la caja y tan ancha como lo pidan el idioma y el nombre del botón del mando. Una traducción escribe
-  el marcador donde el inglés nombra un botón con palabras (`scripts/translation.sh` no lo cuenta como etiqueta).
+  el marcador donde el inglés nombra un botón con palabras (`packages/tooling/translation.sh` no lo cuenta como etiqueta).
 - **Mando virtual:** `Platform::attachVirtualGamepad` conecta un mando de software que pasa por el mismo camino que uno
   real. Lo usan los tests de `platform` y la demo (`--virtual-gamepad`).
 
@@ -443,7 +443,7 @@ aspecto lo dibuje a su manera:
 | clase `area-liked` o `area-disliked` en `#field-status` | Pone `area-liked` con `hud.partner.area` a 1, `area-disliked` con 2, y ninguna con 0 | La cara de la felicidad que alterna con otra en una zona que le gusta o le disgusta al compañero (ver arriba); el moderno no la usa |
 | clase `low` en `#field-meter-<i>` | La pone si el valor está por debajo de la mitad de su rango (`(min + max) / 2`) y la quita si no | El icono de la barra: la cara de la felicidad se pone triste por debajo de 0 y el de la disciplina cambia por debajo de 50 (`partner_impl.c: renderStatusBars`); el moderno no la usa |
 | `#field-partner-bubble` | `left` y `top` desde `hud.partner.x` y `hud.partner.y` (redibuja con `hud.partner.revision`); la clase `shown` solo con `hud.partner.visible` y alguna necesidad; y una sola clase de necesidad, `hunger`, `sleep`, `toilet`, `tired`, `injured` o `sick`; una clase de necesidad en cada `#field-partner-bubble-icon-<i>` que la enseña (0 a 4, la más urgente primero por `hud.need.<i>.urgency`; con una sola, el 0); con varias necesidades y `need_bubble_stack`, `stack-2` a `stack-5` en vez de la clase de necesidad de la burbuja, y un `margin-left` que la mete en la ventana si se saldría por un lado; y `frame-<n>` (1 a 60), el frame del original en que va la burbuja; con `hud.partner.evolving`, la clase `evolving` en la burbuja y en `#field-partner-bubble-icon-0`, ninguna necesidad ni `stack-<n>`, y `frame-<n>` con el cuadro que da la partida | La burbuja del original sobre el compañero (`bubble.c`). Cuelga del centro de su borde de abajo (`ui/hud/structure.rcss`), así que el aspecto solo le da tamaño y dibujo; el moderno no la enseña porque ya tiene el panel de necesidades |
-| `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `scripts/art/make_field_alerts.py`) |
+| `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `packages/tooling/art/make_field_alerts.py`) |
 | `#field-danger-<n>` (en `#field-dangers`) | `left` y `top` desde `hud.danger.<n>.x` e `.y`, y la clase `shown` con `.visible` (se redibuja con `field.danger`) | Las marcas de peligro. Cuelgan del centro de su borde inferior y su `.icon` flota (`structure.rcss`); el aspecto pixel dibuja el diablo |
 | `#field-clock-minute-hand` | `transform: rotate(minuto × 6deg)` | La aguja de minutos de `clock.c: renderGameClock`, una vuelta por hora |
 | `#field-clock-hour-dot` | `left` y `top` en porcentaje sobre un círculo, 15° por hora, la hora 0 arriba | El punto de las horas en el anillo de 24 horas |
@@ -638,7 +638,7 @@ igual con todos los aspectos.
 **Un aspecto no cambia cómo se navega.** Es una convención, también para los aspectos de los mods: ni sus RCSS ni
 sus RML de reemplazo escriben propiedades `nav-*` (`nav-up`, `nav-down`, `nav-left`, `nav-right`). La navegación
 de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`skin_switch_tests.cpp`)
-recorre los aspectos del paquete `game` y de `tests/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
+recorre los aspectos del paquete `game` y de `packages/testing/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
 y los ajustes y comandos que leen y envían son el contrato con el juego y no cambian con el aspecto.
 
 La navegación espacial (`nav: auto`) sí lee las cajas del aspecto: RmlUi solo pasa a la derecha a una caja cuyo borde
@@ -690,7 +690,7 @@ layout:                             # opcional: opciones de maquetación que lee
   `cursor` se pueden escribir sin el prefijo `ui/skins/<id>/` (`theme: [theme]`, `styles: [pause_menu/style]`,
   `cursor: cursor`): `parseSkin` se lo pone delante al leerlos. Una id que ya empieza por `ui/skins/` se queda tal
   cual, así que los aspectos escritos con la ruta absoluta siguen valiendo. Las `sprite_sheets` **no** se relativizan:
-  nombran assets de las capas base. Para crear un aspecto sin partir de cero, `python scripts/new_skin.py fork <id>
+  nombran assets de las capas base. Para crear un aspecto sin partir de cero, `python packages/tooling/new_skin.py fork <id>
   --from <skin>` copia uno existente (`.rcss` y `cursor.png`), reescribe sus rutas y deja una hoja vacía por pantalla
   (`--flatten` disuelve `extends:` en un skin autocontenido). Guía para quien moddea:
   [modding/aspectos](../modding/skins.md).
@@ -702,7 +702,7 @@ layout:                             # opcional: opciones de maquetación que lee
   de RmlUi: es el cursor del propio Windows/macOS/Linux, así que queda siempre arriba, también sobre los menús
   modales y el HUD, sin pelear con el apilado. Si un aspecto no declara `cursor`, la flecha del sistema se queda;
   cambiar de aspecto la restaura con `clearColorCursor`. Para redibujar la flecha desde el arte propio del aspecto,
-  usa `scripts/make_cursor.py <skin>/cursor.png`.
+  usa `packages/tooling/make_cursor.py <skin>/cursor.png`.
 
 - **Imágenes suavizadas (`upscale: smooth`).** Una hoja que lo dice se dibuja, con el filtro de texturas
   «reescalado» (`Ui::setSmoothPictures`, que el juego llama al publicar las opciones gráficas), pasada por el mismo
@@ -784,7 +784,7 @@ layout:                             # opcional: opciones de maquetación que lee
   aplica, lo guarda y lo publica. En la consola de depuración, `ui_skin("modern")`.
 - **Un mod que añade un aspecto** trae `ui/skins/<id>/skin.yaml`, sus hojas y el nombre en un archivo de textos
   propio (`localization/<idioma>/<mod>.yaml`): un archivo con el nombre de uno del juego (`ui_skin.yaml`) lo
-  reemplaza entero. El ejemplo mínimo es `tests/mods/ui_skin/test_contrast`, que extiende `modern` y cambia colores
+  reemplaza entero. El ejemplo mínimo es `packages/testing/mods/ui_skin/test_contrast`, que extiende `modern` y cambia colores
   en todas las pantallas.
 - **Un aspecto de un mod no trae scripts:** se cargan su `skin.yaml`, sus RML y sus RCSS, pero sus scripts no. Un
   `<script src>` externo solo se ejecuta si el archivo del script viene de las capas base o remaster, también desde
@@ -1055,7 +1055,7 @@ Decisiones del responsable de diseño sobre el nombre del mapa (ver la [ficha de
 
 ### El aspecto `original`
 
-`content/packs/game/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
+`packages/content/packs/game/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
 y las proporciones del original, nítida a cualquier resolución: un píxel del original son 3dp (sus 240 líneas sobre
 los 720dp de la UI), así que cada medida es un número entero de píxeles por 3. Las primitivas (marcos, barras,
 degradados, rellenos) son RCSS; los iconos y sprites salen de las imágenes que extrae `dwx extract` y agranda su
@@ -1146,7 +1146,7 @@ sigue con su menú de siempre.
 **Banderas.** Cada idioma nombra la suya con `language.flag.<código>`, el asset id de una imagen, igual en los
 textos de todos los idiomas (como `language.native.<código>`); sin clave, la fila va sin bandera. Las de `en` y `es`
 (`ui/flags/en.png`, `ui/flags/es.png`, 144 × 96, a 72 × 48dp) son dibujo propio, formas planas sin escudos, que
-genera `scripts/art/make_flags.py` (solo la biblioteca estándar de Python). Un idioma nuevo trae su imagen y su clave.
+genera `packages/tooling/art/make_flags.py` (solo la biblioteca estándar de Python). Un idioma nuevo trae su imagen y su clave.
 
 Los sonidos son los del original: mover 2, confirmar 3, cancelar 4 (`ui_sounds.yaml`, `main_menu.c: tickMenuInput`).
 El juego publica `title.boot` (la portada empieza en «Press Start»: al arrancar, tras la película y al volver de una
@@ -1212,10 +1212,10 @@ el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas
   que usan los textos del repo. Unos 5,4 MB en total (las fuentes enteras pesan unos 60 MB). Se cargan con la UI como las
   demás; una descarga aparte por idioma ahorraría poco y añadiría una forma de fallar. Un carácter fuera de los
   subconjuntos lo dibuja la siguiente cara de la cadena o, si no hay, ninguna (nunca una caja): la caja de nombres
-  solo acepta caracteres que las fuentes dibujan (`Ui::fontsDraw`). `scripts/art/make_fonts.py` (con `uv run`) las
+  solo acepta caracteres que las fuentes dibujan (`Ui::fontsDraw`). `packages/tooling/art/make_fonts.py` (con `uv run`) las
   rehace desde las fuentes descargadas, y su orden `check`, que corre el trabajo linux de la CI, lista
   cualquier carácter de los textos que ninguna cara cubre.
-- **Cortes de línea.** RmlUi solo corta en los espacios; nuestro port (`tooling/vcpkg-ports/rmlui`, un parche sobre
+- **Cortes de línea.** RmlUi solo corta en los espacios; nuestro port (`vendors/vcpkg-ports/rmlui`, un parche sobre
   6.3) corta también entre caracteres chinos y japoneses, sin dejar la puntuación de cierre (`。` `、` `」`, kana
   pequeños, `ー`) al principio de una línea ni la de apertura (`「` `（`) al final (kinsoku). El coreano sigue cortando
   en los espacios, porque se escribe con ellos. El mismo parche hace que `text-transform: uppercase` y `lowercase`
@@ -1281,7 +1281,7 @@ menú con teclado, con mando y con ratón, comprueba los avisos, el minimapa y s
 prueba (el cambio de fuente en el momento y los caracteres que faltan), la escala (también en
 alta densidad), los entornos de Lua, el presupuesto compartido, los límites, la falta de memoria y la recarga en
 caliente. `skin_tests`, `skin_switch_tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
-catálogo con el paquete de prueba `tests/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
+catálogo con el paquete de prueba `packages/testing/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
 (estilo nuevo, foco y estado intactos), el cambio de RML de una pantalla y la vuelta atrás si no carga, las hojas
 de sprites a lo largo de `extends`, la recarga en caliente de una hoja del aspecto, la entrada de los menús, las
 paletas y la KTX2 que responde a un `.png`. `dwe_game_tests` (`apps/game/tests`, que compila los fuentes de los
@@ -1289,7 +1289,7 @@ ajustes del juego) comprueba el orden de arranque de `ui_skin` y que el ajuste s
 
 Recorrer cada pantalla en cada aspecto e idioma tarda minutos en una compilación de depuración, así que ctest reparte
 los casos en ocho fragmentos que corren a la vez (`ui.1` a `ui.8`, `--dwe-shard=<índice>/<total>` en
-`tests/main.cpp`), y `ui.shards` comprueba que entre todos corren cada caso una vez. Las pruebas leen los paquetes del
+`packages/testing/main.cpp`), y `ui.shards` comprueba que entre todos corren cada caso una vez. Las pruebas leen los paquetes del
 árbol de fuentes una vez por ejecución y cada pantalla trabaja sobre una copia que comparte sus bytes.
 
 La demo registra cada pocos segundos lo que cuesta la UI en la CPU por frame (marcadores, layout y grabación de las

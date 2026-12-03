@@ -18,7 +18,7 @@
 namespace dwe::ruleset {
 
 // Every ruleset lives in a pack under rules/<id>/: the manifest rules/<id>/ruleset.yaml and one
-// rules/<id>/<name>.yaml per section (docs/architecture/rulesets.md).
+// rules/<id>/<name>.yaml per section (apps/docs/architecture/rulesets.md).
 inline constexpr std::string_view RulesFolder = assets::RulesetsFolder;
 inline constexpr std::string_view ManifestLeaf = assets::RulesetManifestLeaf;
 

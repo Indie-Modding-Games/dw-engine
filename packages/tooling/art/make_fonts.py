@@ -2,7 +2,7 @@
 # /// script
 # dependencies = ["fonttools"]
 # ///
-"""Makes the UI's fonts for the languages beyond Latin (docs/architecture/ui.md#fonts) and checks that every text of the
+"""Makes the UI's fonts for the languages beyond Latin (apps/docs/architecture/ui.md#fonts) and checks that every text of the
 packs has its glyphs.
 
 - ui/fonts/pixel_body.ttf and pixel_small.ttf get Latin Extended-A, Greek, Cyrillic and the general punctuation of the
@@ -18,9 +18,9 @@ Only GSUB/GPOS and hinting are dropped: RmlUi draws through FreeType without sha
 character outside these sets is found by `check`, and running the script again adds it.
 
 Usage:
-  uv run scripts/art/make_fonts.py make [--fusion <folder of the Fusion Pixel 12px proportional .otf files>]
+  uv run packages/tooling/art/make_fonts.py make [--fusion <folder of the Fusion Pixel 12px proportional .otf files>]
       [--noto-cjk /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc] [--misc /usr/share/fonts/X11/misc]
-  uv run scripts/art/make_fonts.py check
+  uv run packages/tooling/art/make_fonts.py check
 """
 
 import argparse
@@ -29,10 +29,10 @@ import struct
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-FONTS = ROOT / "content/packs/game/ui/fonts"
-LOCALIZATION = ROOT / "content/packs/game/localization"
-PACKS = ROOT / "content/packs"
+ROOT = Path(__file__).resolve().parents[3]
+FONTS = ROOT / "packages/content/packs/game/ui/fonts"
+LOCALIZATION = ROOT / "packages/content/packs/game/localization"
+PACKS = ROOT / "packages/content/packs"
 
 # The pixel families: their file, the misc-fixed font they were converted from, and its ascent in pixels.
 PIXEL_FONTS = {"pixel_body.ttf": "9x15B.pcf.gz", "pixel_small.ttf": "7x13B.pcf.gz"}
@@ -51,7 +51,7 @@ PIXEL_RANGES = [
 ]
 
 # Glyphs drawn again over misc-fixed's where its bold cells blur two Cyrillic letters together
-# (docs/architecture/ui.md#fonts): (advance, left, ascent, rows) in pixels, as read_pcf gives them;
+# (apps/docs/architecture/ui.md#fonts): (advance, left, ascent, rows) in pixels, as read_pcf gives them;
 # the rows are split on spaces, "#" for ink.
 
 

@@ -313,7 +313,7 @@ decomp no lo deja claro) o **Hueco** (falta).
 
 ## Datos
 
-- `field/rules` (`content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_rules.schema.json)):
+- `field/rules` (`packages/content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):
   radios, velocidades y giro del jugador y del partner, las distancias de seguimiento, el rastro y los límites para
   desatascarlo, la zona muerta del stick, el cambio de mapa (fotogramas, tonos del fundido y fotograma del nombre),
   las horas del día, y cómo se mueven los NPC y cómo reaccionan al jugador (`npc`).
@@ -321,10 +321,10 @@ decomp no lo deja claro) o **Hueco** (falta).
 El campo no tiene reloj propio: `gameTimeRan()` dice si el último tick corrió tiempo de juego (no lo corre durante
 un cambio de mapa, `tamer.c: stopGameTime`/`startGameTime`), y quien lleva el bucle avanza `ruleset::GameClock` con
 él. En el juego lo hace la partida ([packages/session](../apps/session.md)).
-- `field/warps` (`content/packs/game/field/warps.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_warps.schema.json)): el
+- `field/warps` (`packages/content/packs/game/field/warps.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_warps.schema.json)): el
   mapa y la salida de inicio, y los warps que en el original hacía un script, cada uno con su prueba.
 
-- `field/triggers` (`content/packs/game/field/triggers.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/field_triggers.schema.json)):
+- `field/triggers` (`packages/content/packs/game/field/triggers.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_triggers.schema.json)):
   qué hace la casilla del jugador según su valor de colisión: pisar (51–79), confirmar (80–109), salidas (110–119),
   baño (120) y el bit de bloqueo (0x80, fijo por el formato del mapa). `loadFieldRules` lo lee en
   `FieldRules::triggers` (`trigger_bands.hpp`); sin el fichero, los del original. `warpViaOf(valor, tramos)` y

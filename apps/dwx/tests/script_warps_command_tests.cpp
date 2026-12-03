@@ -225,7 +225,7 @@ TEST_CASE("dwx script-warps does not use a line map that the Lua no longer match
   CHECK(hasNote(derived, "story/001: its line map is not used"));
 }
 
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh mounts it).
 // With the game pack's transport destinations alone, the story Lua gives the base pack's
 // field/script_warps and field/npc_spawns byte for byte. The game pack's own story patches (the
 // improved shop job) change the scripts they patch, so with the whole game pack the walk only has

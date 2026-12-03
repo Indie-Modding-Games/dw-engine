@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Font fallback chains",
-  "description": "ui/fonts/fallbacks.yaml of the game pack: for each family, the faces that draw the characters it lacks, tried in order; the faces that name a language come first, among their group, for that language (docs/architecture/ui.md#fonts).",
+  "description": "ui/fonts/fallbacks.yaml of the game pack: for each family, the faces that draw the characters it lacks, tried in order; the faces that name a language come first, among their group, for that language (apps/docs/architecture/ui.md#fonts).",
   "type": "object",
   "required": [
     "chains"

@@ -17,7 +17,7 @@ using namespace dwe;
 // Executables that create a Device link vk-bootstrap, a C++ library from vcpkg built without
 // AddressSanitizer. Its copies of libc++ templates (std::vector<std::string> growth) can replace
 // the project's instrumented ones at link time, and AddressSanitizer then reports container
-// overflows that are not there (docs/architecture/render.md). This grows a vector of strings inside
+// overflows that are not there (apps/docs/architecture/render.md). This grows a vector of strings inside
 // assets, as the game does when it looks for packs, in an executable that links the device.
 TEST_CASE("listing files works in an executable that links the device") {
   // Keeps Device, and with it vk-bootstrap, in the link.

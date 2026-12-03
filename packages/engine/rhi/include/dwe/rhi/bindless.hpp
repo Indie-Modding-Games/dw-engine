@@ -44,7 +44,7 @@ struct TextureId {
 // stages.
 inline constexpr std::uint32_t PushConstantBytes = 128;
 
-// The one descriptor set of the engine (docs/architecture/render.md): binding 0 is an array of
+// The one descriptor set of the engine (apps/docs/architecture/render.md): binding 0 is an array of
 // sampled images that shaders index with a TextureId, binding 1 the fixed samplers. Every pipeline
 // uses its pipeline layout: this set plus PushConstantBytes of push constants. Per-draw data goes
 // in push constants or in buffers read by device address.

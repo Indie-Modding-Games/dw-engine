@@ -67,7 +67,7 @@ comportamiento, no guardan datos.
 
 ---
 
-## `content/packs/game/rules/original/`
+## `packages/content/packs/game/rules/original/`
 
 ### `ruleset.yaml`
 
@@ -779,17 +779,17 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field_scene.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | la energía y el peso que da la carne del original | **b** | Efecto de un objeto concreto copiado en C++ (`handleFood`). Destino: leerlo de `data/item_effects` o usar valores inventados. |
-| `apps/sim/tests/stand-in/*.yaml`, `tests/mods/example_mod/data/*.yaml` | especies y técnicas inventadas, con ids e índices del original | a | Inventados. «Decidido por el coordinador (2026-10-21)»: una prueba con disco comprueba que ningún valor de un fixture coincide con la tabla real de su entidad. |
-| `content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radio y velocidades del partner inicial y del jugador | **b** | D11. «Decidido por el coordinador (2026-10-21)»: radio de `data/digimon`, velocidades del movimiento raíz del modelo. |
-| `content/packs/game/field/rules.yaml` (el resto) | distancias en radios, fundidos, horas del día, luces | a | Mecánica. |
-| `content/packs/game/field/warps.yaml: start` | mapa y salida de inicio | a | Referencia (criterio 2). |
-| ~~`content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 warp de guion (mapa, trigger, destino, flag) | **b** | D10. «Decidido por el coordinador (2026-10-21)». **Borrado** en p4-scripted-warps (2026-10-21): lo sustituye `field/script_warps`, que extrae `dwx` del disco del usuario. |
-| `content/packs/game/models/partner.yaml`, `tamer.yaml` | ids de animación 0 a 4 | a | Estructura. |
-| `content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Tamaño. |
-| `content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 órdenes como máximo, 30 huecos | a | Tamaños; repiten el ruleset. |
-| `content/packs/es-translation/text/es/*.yaml` | traducción propia, por bloque e índice del original, con los SHA-1 del texto fuente | — | Fuera de esta auditoría: texto derivado. «Decidido por el coordinador (2026-10-21)»: pasa a un repositorio de contenido aparte (paquete `p4-translation-split`). No cuenta en el recuento. |
+| `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | especies y técnicas inventadas, con ids e índices del original | a | Inventados. «Decidido por el coordinador (2026-10-21)»: una prueba con disco comprueba que ningún valor de un fixture coincide con la tabla real de su entidad. |
+| `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radio y velocidades del partner inicial y del jugador | **b** | D11. «Decidido por el coordinador (2026-10-21)»: radio de `data/digimon`, velocidades del movimiento raíz del modelo. |
+| `packages/content/packs/game/field/rules.yaml` (el resto) | distancias en radios, fundidos, horas del día, luces | a | Mecánica. |
+| `packages/content/packs/game/field/warps.yaml: start` | mapa y salida de inicio | a | Referencia (criterio 2). |
+| ~~`packages/content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 warp de guion (mapa, trigger, destino, flag) | **b** | D10. «Decidido por el coordinador (2026-10-21)». **Borrado** en p4-scripted-warps (2026-10-21): lo sustituye `field/script_warps`, que extrae `dwx` del disco del usuario. |
+| `packages/content/packs/game/models/partner.yaml`, `tamer.yaml` | ids de animación 0 a 4 | a | Estructura. |
+| `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Tamaño. |
+| `packages/content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 órdenes como máximo, 30 huecos | a | Tamaños; repiten el ruleset. |
+| `packages/content/packs/es-translation/text/es/*.yaml` | traducción propia, por bloque e índice del original, con los SHA-1 del texto fuente | — | Fuera de esta auditoría: texto derivado. «Decidido por el coordinador (2026-10-21)»: pasa a un repositorio de contenido aparte (paquete `p4-translation-split`). No cuenta en el recuento. |
 | Tests que repiten direcciones y recuentos US (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | direcciones, recuentos (44 objetos desde 0x47) | a | Formato (D9). |
-| `content/schemas/*.json` | descripciones que citan funciones del decomp | a | Sin valores. |
+| `packages/content/schemas/*.json` | descripciones que citan funciones del decomp | a | Sin valores. |
 | `packages/game/partner/tests/rules_tests.cpp:51-52, 60-63` | horas de cuatro horarios de `SLEEP_PATTERN` | **b** | Repite valores (b) (D3). |
 | `packages/game/partner/tests/rules_tests.cpp:65` | stats del primer bebé al renacer | **b** | Repite valores (b). |
 | `packages/game/partner/tests/rules_tests.cpp:50, 58` | tamaños (8 horarios, 4 bebés) | a | Solo tamaños. |
@@ -927,9 +927,9 @@ Las tomó el coordinador, en quien el usuario delegó estas decisiones. Cada una
 - **D11. Radio y velocidades de campo** (`field/rules.yaml`, partner inicial y jugador): **(b)**. El radio sale de
   `data/digimon` y las velocidades, del movimiento raíz del modelo. Motivo: son valores de una especie, y así un
   partner nuevo anda a su velocidad.
-- **Fixtures de prueba** (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`): aceptados como inventados, con una
+- **Fixtures de prueba** (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`): aceptados como inventados, con una
   prueba con disco que comprueba que ningún valor de un fixture coincide con la tabla real de su entidad.
-- **Traducción al español** (`content/packs/es-translation/`): pasa a un repositorio de contenido aparte (paquete
+- **Traducción al español** (`packages/content/packs/es-translation/`): pasa a un repositorio de contenido aparte (paquete
   `p4-translation-split`).
 - **Plan de la fase B y orden de la migración**: aceptados.
 
@@ -959,11 +959,11 @@ BTL_REL. Una versión sin localizar falla con un error claro, como hoy.
      `battleStatsGainsAndDrops`;
    - las decisiones D1, D2, D5, D6 y D7.
 
-   Vive en `formats/exe` junto a `constant_switch`, con su página en `docs/modules/` y sus tests.
+   Vive en `formats/exe` junto a `constant_switch`, con su página en `apps/docs/modules/` y sus tests.
 
 ### 2. Formato en el paquete base
 
-Documentos YAML en `data/`, cada uno con su esquema en `content/schemas/` y referencias por id (como hace hoy
+Documentos YAML en `data/`, cada uno con su esquema en `packages/content/schemas/` y referencias por id (como hace hoy
 `tablesToYaml`), nunca por número:
 
 - `data/rebirth` (nuevo): `babies: [{ digimon, hp, mp, offense, defense, speed, brain }]`.
@@ -999,7 +999,7 @@ funcionando ([herramientas externas](../architecture/external-tools.md)).
   entradas y los ids esperados y el ruleset carga sin error.
 - Los asserts de tests que repiten valores (b) (ver «Otras constantes») pasan a valores inventados de los paquetes de
   sustitución o a pruebas con disco que comparan con la tabla extraída; los que solo miran tamaños se quedan.
-- Prueba con disco de los fixtures: ningún valor de un fixture (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`)
+- Prueba con disco de los fixtures: ningún valor de un fixture (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`)
   coincide con el de la tabla real de su entidad.
 
 ### 5. Criterio de aceptación: el juego no cambia
@@ -1055,7 +1055,7 @@ Cómo se construye:
 
    **Cobertura:** el modo `--trace` anota cada entrada (b) que se lee. La prueba falla si una entrada migrada no se lee
    al menos una vez durante los escenarios, así que una tabla nueva sin escenario no pasa.
-2. **Grabar antes, comparar después.** En el commit anterior a la migración, `scripts/dev.sh parity-record` corre los
+2. **Grabar antes, comparar después.** En el commit anterior a la migración, `packages/tooling/dev.sh parity-record` corre los
    escenarios con la extracción actual y guarda la traza fuera de git (`_work/parity/<sha>.trace`; la traza contiene
    valores del juego y nunca se versiona). Tras cada commit de la migración, `parity-check` corre lo mismo y compara
    línea a línea; la primera diferencia hace fallar la prueba con el escenario, la semilla y el evento.

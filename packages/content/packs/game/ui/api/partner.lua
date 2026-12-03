@@ -1,4 +1,4 @@
--- The UI API's partner (docs/modding/ui-api.md, namespace partner): the partner's state as the
+-- The UI API's partner (apps/docs/modding/ui-api.md, namespace partner): the partner's state as the
 -- game publishes it, and the commands that ask the game to act on it. The game decides every rule
 -- (a bar's mood, how urgent a need is); a command only asks, and the game answers with an event.
 --

@@ -1,4 +1,4 @@
-// The example addons (examples/ui-addons/, docs/modding/ui-addons.md): each one reads, suits this
+// The example addons (packages/content/examples/ui-addons/, apps/docs/modding/ui-addons.md): each one reads, suits this
 // UI API, uses only names the UI contract declares and texts the game has, and goes on in the
 // game's UI without a script error, as a player who copies its folder, or a .zip of it, would see
 // it.
@@ -41,7 +41,7 @@ std::string readText(const std::filesystem::path& path) {
   return {std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
 }
 
-// Every example: a folder of examples/ui-addons/, sorted.
+// Every example: a folder of packages/content/examples/ui-addons/, sorted.
 std::vector<std::filesystem::path> examples() {
   std::vector<std::filesystem::path> folders;
   for (const auto& entry : std::filesystem::directory_iterator{DWE_UI_EXAMPLES_DIR}) {

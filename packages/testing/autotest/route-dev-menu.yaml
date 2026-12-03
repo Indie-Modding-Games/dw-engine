@@ -1,4 +1,4 @@
-# The hidden developer menu (docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9 opens it over the
+# The hidden developer menu (apps/docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9 opens it over the
 # field; F2 and F9 alone do nothing. Its first entry is the developer settings page; money and items pages run their
 # console lines; cancel goes back a page and closes the menu from the first. Then the developer tools off from its
 # settings page: the console keys do nothing, and the menu still opens with the combo; the combo over the open menu

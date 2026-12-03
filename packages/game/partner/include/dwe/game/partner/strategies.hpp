@@ -20,7 +20,7 @@
 namespace dwe::game::partner {
 
 // The rules of the partner that are logic rather than numbers; the sections name the implementation
-// to use (docs/architecture/rulesets.md, "Estrategias"). `original` is the original game's
+// to use (apps/docs/architecture/rulesets.md, "Estrategias"). `original` is the original game's
 // behaviour.
 inline constexpr std::string_view OriginalStrategy = "original";
 

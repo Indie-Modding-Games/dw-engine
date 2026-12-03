@@ -12,7 +12,7 @@ types.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter core
-scripts/dev.sh test --filter core       # its tests (ctest label core)
-scripts/dev.sh test --filter ...core    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter core
+packages/tooling/dev.sh test --filter core       # its tests (ctest label core)
+packages/tooling/dev.sh test --filter ...core    # and those of everything that depends on it
 ```

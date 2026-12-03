@@ -8,7 +8,7 @@
 
 namespace dwe::ui {
 
-// The UI API's version (docs/modding/ui-api.md), apart from the gameplay Lua API's: a minor adds,
+// The UI API's version (apps/docs/modding/ui-api.md), apart from the gameplay Lua API's: a minor adds,
 // a major removes or changes a meaning. It stays below 1.0.0 while the contract is today's settings
 // and commands, before the first public release.
 struct UiApiVersion {
@@ -95,15 +95,15 @@ struct UiContractEntry {
 // events.
 [[nodiscard]] std::span<const UiContractEntry> nativeUiContract();
 
-// The contract as content/schemas/ui_api/ui_api.d.lua: LuaLS definitions of every function, with
+// The contract as packages/content/schemas/ui_api/ui_api.d.lua: LuaLS definitions of every function, with
 // its parameters and results, and the names of the events, for completion in an editor.
 [[nodiscard]] std::string contractLuaStubs(std::span<const UiContractEntry> contract);
 
-// The contract as the generated part of docs/modding/ui-api.md: the version, then one table per
+// The contract as the generated part of apps/docs/modding/ui-api.md: the version, then one table per
 // screen.
 [[nodiscard]] std::string contractMarkdown(std::span<const UiContractEntry> contract);
 
-// The contract as content/schemas/ui_api/ui_api.json, for tools and editors.
+// The contract as packages/content/schemas/ui_api/ui_api.json, for tools and editors.
 [[nodiscard]] std::string contractJson(std::span<const UiContractEntry> contract);
 
 } // namespace dwe::ui

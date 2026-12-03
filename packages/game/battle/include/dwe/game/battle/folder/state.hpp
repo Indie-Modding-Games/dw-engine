@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-// The Folder battle's own state (docs/architecture/folder-battle.md): orders, stances and defense
+// The Folder battle's own state (apps/docs/architecture/folder-battle.md): orders, stances and defense
 // bars.
 namespace dwe::game::battle {
 

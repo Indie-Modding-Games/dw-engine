@@ -1,4 +1,4 @@
-# The poop cleanup and the carer score (game/carer, session/poop_care_adapter; docs/reference/poop-care.md): the
+# The poop cleanup and the carer score (game/carer, session/poop_care_adapter; apps/docs/reference/poop-care.md): the
 # field's prompts and notices, the carer levels, the achievements, the File City residents' praise ({name} is the
 # speaker) and the achievements screen. {thing} is a level, item, card or achievement name, {number} a count.
 prompt.scoop: "捡起"

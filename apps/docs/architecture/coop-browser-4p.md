@@ -42,8 +42,8 @@ room. Capacity is confirmed atomically when a seat is reserved and freed on leav
 | Co-op protocol | `packages/game/coop/include/dwe/game/coop/protocol.hpp`, `src/protocol.cpp`, `src/link.cpp` | New versioned protocol; `MaxPlayers=4`, explicit id assignment, identity and sender checked per link, lobby, ready and leave messages. No packet from an id other than the assigned one is taken. |
 | Runtime and app | `apps/game/src/coop_connection.*`, `coop_screen.*`, `coop_gameplay_bridge.*`, `coop_commands.*`, `game.cpp` | Ownership of three guest links, list and refresh, room state messages, reserve and leave, a handshake per guest and the state fanned out. The host starts only when every connected participant is ready with a valid profile. |
 | Simulation | `packages/game/field/include/dwe/game/field/field.hpp`, `src/field*`; `apps/game/src/field_scene.*`, `play_session.*` | Players indexed by `PlayerId`; safe add and remove of ids 1..3, separate commands, local camera and partners tied to their owner. World systems still run once a tick. |
-| UI and text | `content/packs/game/ui/main_menu/{document.rml,logic.lua,structure.rcss}`, `content/packs/game/localization/{es,en}/main_menu.yaml` | Search screen, refresh, room rows, message, seats taken, state and errors, creating a room with a name and message, and the lobby for host and guests. Actions shown by role. |
-| Documentation | `docs/architecture/multiplayer.md`, `apps/versus-signal/README.md`, `docs/modules/services/versus-signal.md` | Topology, directory privacy, limits, coordinated deploy and the manual guide. |
+| UI and text | `packages/content/packs/game/ui/main_menu/{document.rml,logic.lua,structure.rcss}`, `packages/content/packs/game/localization/{es,en}/main_menu.yaml` | Search screen, refresh, room rows, message, seats taken, state and errors, creating a room with a name and message, and the lobby for host and guests. Actions shown by role. |
+| Documentation | `apps/docs/architecture/multiplayer.md`, `apps/versus-signal/README.md`, `apps/docs/modules/services/versus-signal.md` | Topology, directory privacy, limits, coordinated deploy and the manual guide. |
 
 ## Build order
 

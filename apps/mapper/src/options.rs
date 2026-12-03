@@ -11,7 +11,7 @@ Usage: dwe-mapper [options]
        dwe-mapper mcp --content <dir> [--target <pack>] (an MCP server over stdio; mcp --help)
 
   --content <dir>      the content folder: the base pack and the packs next to it, as the game
-  --team-packs <dir>   the team's packs (content/packs of the source tree); found on its own
+  --team-packs <dir>   the team's packs (packages/content/packs of the source tree); found on its own
                        when the program runs inside the repository
   --mods <dir>         a mods folder or a single pack (repeatable); their map patches apply
   --map <id>           the map to show first
@@ -186,7 +186,7 @@ fn parse_section(text: &str) -> Option<(u16, u16)> {
     Some((number(script)?, number(section)?))
 }
 
-/// The source tree's `content/packs`, looked for upwards from the working folder and from the
+/// The source tree's `packages/content/packs`, looked for upwards from the working folder and from the
 /// program's own folder, as the game finds the team's packs when it runs from a build.
 pub fn find_team_packs(content: &Path) -> Option<PathBuf> {
     let starts = [
@@ -199,7 +199,7 @@ pub fn find_team_packs(content: &Path) -> Option<PathBuf> {
     starts.into_iter().flatten().find_map(|start| {
         start
             .ancestors()
-            .map(|folder| folder.join("content/packs"))
+            .map(|folder| folder.join("packages/content/packs"))
             .find(|packs| packs.join("game/pack.yaml").is_file())
     })
 }

@@ -4,7 +4,7 @@
 
 #include <string_view>
 
-// Fixes of the original's effect scripts (docs/architecture/game-variants.md, «Original bugs»),
+// Fixes of the original's effect scripts (apps/docs/architecture/game-variants.md, «Original bugs»),
 // applied as readMoveEffect reads them, each only over the exact instructions it was written for.
 namespace dwe::session {
 

@@ -54,7 +54,7 @@ ui_scale: "Escala de la interfaz"
 ui_scale.value: "{percent} %"
 vsync: "Sincronización vertical"
 ui_skin: "Aspecto de la interfaz"
-# The whole interface: the game's own or one from ui/addons (docs/modding/ui-addons.md).
+# The whole interface: the game's own or one from ui/addons (apps/docs/modding/ui-addons.md).
 ui_addon: "Interfaz"
 ui_addon.default: "La del juego"
 ui_addon.safe: "La del juego (modo seguro)"
@@ -143,7 +143,7 @@ chart_level.3: "Novato"
 chart_level.4: "Campeón"
 chart_level.5: "Ultra"
 # The stages with canonical stages on (chart_stage.<stage>; egg and ultra have no species yet). Glossary:
-# docs/guides/spanish-glossary.md.
+# apps/docs/guides/spanish-glossary.md.
 chart_stage.egg: "Digihuevo"
 chart_stage.fresh: "Bebé I"
 chart_stage.in_training: "Bebé II"
@@ -193,7 +193,7 @@ card_list: "Lista de cartas"
 # The City tab (a dwe improvement): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "Prosperidad"
 city_residents: "Residentes"
-# The field's graphics improvements (engine options; docs/architecture/render.md).
+# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
 shadows: "Sombras"
 shadows.sun: "Del sol"
 shadows.round: "Redondas"
@@ -231,7 +231,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "Luz mejorada"
 vivid_colors: "Colores vivos"
 
-# The options page by tabs (docs/modules/apps/game.md, «Opciones en partida»). The tabs share the top row
+# The options page by tabs (apps/docs/modules/apps/game.md, «Opciones en partida»). The tabs share the top row
 # of the box: short names.
 tab.game: "Juego"
 tab.graphics: "Gráficos"
@@ -241,7 +241,7 @@ tab.interface: "Interfaz"
 # behaves like it.
 tag.improvement: "Mejora"
 tag.original: "Como el original"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "Fija en {variant}"
 help.locked: "{variant} deja esta opción como en el juego original mientras juegas esta partida. Empieza una partida en Modo Folder para cambiarla."
 # The keys at the foot of the options: Q/E switch tab, ←/→ change the value.

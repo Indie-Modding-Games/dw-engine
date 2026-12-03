@@ -65,11 +65,11 @@ if (auto reasons = autosaves.takeRequest()) {
 
 ## Data
 
-- `save/settings` (`content/packs/game/save/settings.yaml`,
-  [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)): the manual slots (`autosave_slots`, from before,
+- `save/settings` (`packages/content/packs/game/save/settings.yaml`,
+  [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)): the manual slots (`autosave_slots`, from before,
   is read and ignored).
-- The ruleset's `save` section (`content/packs/game/rules/original/save.yaml`,
-  [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json)): when the game autosaves.
+- The ruleset's `save` section (`packages/content/packs/game/rules/original/save.yaml`,
+  [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json)): when the game autosaves.
 
 ## Tests
 

@@ -35,7 +35,7 @@ de `packages/features/` en la capa `features`; ningún paquete usa `apps/`; solo
 módulos de `packages/engine/modules` es genérico: no sabe nada del juego, cosa que ya hace cumplir la regla del motor.
 
 El paquete de una feature se llama `<feature>_feature` (`packages/features/battle` es `battle_feature` en
-`scripts/dev.sh --filter` y en las etiquetas de ctest), para distinguirlo de su módulo de juego; su módulo se nombra
+`packages/tooling/dev.sh --filter` y en las etiquetas de ctest), para distinguirlo de su módulo de juego; su módulo se nombra
 igual.
 
 ## Exports {#exports}
@@ -46,7 +46,7 @@ Lo que exporta un módulo son los headers de su carpeta `include/` (`include/dwe
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
   A module only uses what another exports in its include/ folder. Ask field for what you need through a header in
-  its include/dwe/, and list field in the DEPS of battle. See docs/architecture/modules.md#exports
+  its include/dwe/, and list field in the DEPS of battle. See apps/docs/architecture/modules.md#exports
 ```
 
 - Nunca incluyas el `src/` ni los `tests/` de otro módulo desde código de producción.
@@ -82,24 +82,24 @@ resto solo imprime cuántos faltan, como aviso: los archivos existentes reciben 
 ## Duplicación {#duplication}
 
 Reutiliza el código en vez de copiarlo: la lógica compartida va en una función, una tabla o un paquete que se usa en
-todas partes donde hace falta. `scripts/ci/clone_check.py` busca clones por tokens (50 tokens o más, sin contar
+todas partes donde hace falta. `packages/tooling/ci/clone_check.py` busca clones por tokens (50 tokens o más, sin contar
 comentarios ni espacios) en el C++, Lua, Rust y TypeScript. Un clon que toca una línea que el cambio agrega es un
 error; los clones que ya estaban imprimen su cuenta como aviso (`--top N` lista los más grandes).
 
 ## El lint {#the-lint}
 
-`scripts/dev.sh lint` corre `scripts/ci/module_lint.py` sobre los fuentes C++ que revisa, y con `--since <commit>`
+`packages/tooling/dev.sh lint` corre `packages/tooling/ci/module_lint.py` sobre los fuentes C++ que revisa, y con `--since <commit>`
 también la búsqueda de clones; la CI corre ambos sobre los archivos que cambia un pull request.
-`scripts/ci/module_lint_baseline.txt` lista las violaciones que ya estaban antes de una regla. Solo se achica: cuando
+`packages/tooling/ci/module_lint_baseline.txt` lista las violaciones que ya estaban antes de una regla. Solo se achica: cuando
 una violación listada desaparece, el lint falla hasta que se borra su línea. Los tests del lint
-(`scripts/ci/tests/test_module_lint.py`) incluyen un include cruzado que debe fallar con su mensaje.
+(`packages/tooling/ci/tests/test_module_lint.py`) incluyen un include cruzado que debe fallar con su mensaje.
 
-CMake revisa las mismas capas al configurar (`tooling/cmake/DweModule.cmake`), así que una dependencia prohibida falla
+CMake revisa las mismas capas al configurar (`packages/tooling/cmake/DweModule.cmake`), así que una dependencia prohibida falla
 antes de compilar nada.
 
 ## Límites {#limits}
 
-`scripts/ci/arch_limits.py` imprime estas métricas en cada pull request. Empiezan como aviso y pasan a error
+`packages/tooling/ci/arch_limits.py` imprime estas métricas en cada pull request. Empiezan como aviso y pasan a error
 (`--strict`) cuando el código ya las cumple.
 
 | Métrica | Aviso por encima de | Error por encima de |
@@ -123,7 +123,7 @@ cuenta el límite «tests que pasan sin comprobar nada».
 
 ## Mapa de features {#feature-map}
 
-`docs/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
+`apps/docs/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
 la prueban. Un pull request que agrega o cambia una feature actualiza su entrada y muestra la evidencia que nombra.
 
 ```yaml
@@ -132,9 +132,9 @@ la prueban. Un pull request que agrega o cambia una feature actualiza su entrada
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
     unit: [packages/game/coop/tests/rejoin_tests.cpp]
-    e2e: [tests/autotest/coop-rejoin.yaml]
+    e2e: [packages/testing/autotest/coop-rejoin.yaml]
   evidence: "the guest back in their seat"
 ```
 
-`scripts/ci/feature_map.py` revisa que cada entrada tenga todos los campos, un módulo que exista y archivos de prueba
+`packages/tooling/ci/feature_map.py` revisa que cada entrada tenga todos los campos, un módulo que exista y archivos de prueba
 que existan; una feature sin prueba es un hueco que cuenta como aviso.

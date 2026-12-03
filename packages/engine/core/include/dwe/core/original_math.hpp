@@ -19,7 +19,7 @@ namespace dwe::core::original {
 // is the opposite of the table's, not rounded down again.
 [[nodiscard]] std::int32_t sin512(std::int32_t angle);
 [[nodiscard]] std::int32_t cos512(std::int32_t angle);
-// libgte SquareRoot0: a table root, quantized (docs/modules/engine/core.md).
+// libgte SquareRoot0: a table root, quantized (apps/docs/modules/engine/core.md).
 [[nodiscard]] std::int32_t squareRoot0(std::uint32_t value);
 // libgte rsin and rcos (4096 a turn, 4096 for 1).
 [[nodiscard]] std::int32_t rsin(std::int32_t angle);

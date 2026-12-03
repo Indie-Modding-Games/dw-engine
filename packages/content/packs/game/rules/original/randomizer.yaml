@@ -1,4 +1,4 @@
-# The randomizer (packages/game/randomizer, docs/modules/game/randomizer.md): what a randomized run may change. A run
+# The randomizer (packages/game/randomizer, apps/docs/modules/game/randomizer.md): what a randomized run may change. A run
 # only changes what its settings turn on; an inactive one, and every game of Classic Enhanced, plays as the original.
 #
 # The wild enemies: map NPC slots whose talk section only shows a line and starts a free battle (start_battle(0),

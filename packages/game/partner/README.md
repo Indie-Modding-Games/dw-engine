@@ -11,7 +11,7 @@ Partner care: hunger, sleep, toilet, sickness and injuries, happiness and discip
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter partner
-scripts/dev.sh test --filter partner       # its tests (ctest label partner)
-scripts/dev.sh test --filter ...partner    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter partner
+packages/tooling/dev.sh test --filter partner       # its tests (ctest label partner)
+packages/tooling/dev.sh test --filter ...partner    # and those of everything that depends on it
 ```

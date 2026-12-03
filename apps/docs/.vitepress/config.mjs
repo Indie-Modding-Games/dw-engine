@@ -1,4 +1,4 @@
-// The documentation site (scripts/dev.sh docs and docs-dev). It imports no package, only Node's own modules, so it
+// The documentation site (packages/tooling/dev.sh docs and docs-dev). It imports no package, only Node's own modules, so it
 // loads from any folder; VitePress and Mermaid live in the development image.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -173,7 +173,7 @@ function themeOf(locale) {
     ],
     sidebar: sidebarOf(locale),
     outline: { level: [2, 3], label: text.outline },
-    editLink: { pattern: `${repositoryUrl}/edit/main/docs/:path`, text: text.editLink },
+    editLink: { pattern: `${repositoryUrl}/edit/main/apps/docs/:path`, text: text.editLink },
     docFooter: { prev: text.previous, next: text.next },
     footer: { message: text.footer },
     darkModeSwitchLabel: text.theme,
@@ -232,8 +232,8 @@ export default {
   base: sitePath,
   title: "dwe",
   srcExclude: ["adr/template.md", "es/adr/template.md"],
-  outDir: "../build/docs-site",
-  cacheDir: "../build/docs-cache",
+  outDir: "../../build/docs-site",
+  cacheDir: "../../build/docs-cache",
   cleanUrls: true,
   // Mermaid is one large chunk, loaded only by the pages with a diagram.
   vite: { build: { chunkSizeWarningLimit: 4096 } },

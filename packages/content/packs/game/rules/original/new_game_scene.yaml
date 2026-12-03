@@ -64,7 +64,7 @@ naming:
     - "01234"
     - "56789"
     - "     "
-  # An engine addition (docs/modules/apps/game.md#names-in-every-language): the rows above are the Latin page; a
+  # An engine addition (apps/docs/modules/apps/game.md#names-in-every-language): the rows above are the Latin page; a
   # language adds pages of its own alphabet before it, as many rows each, and the page keys turn them. Korean writes
   # its letters alone and the box joins them into syllables. A page with after_rows comes after the Latin page: the
   # accented letters of a language written in it.

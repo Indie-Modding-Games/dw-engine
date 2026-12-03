@@ -24,7 +24,7 @@ Cómo encontrar un cartel y escribir su overlay: [guía de carteles](../../guide
 - `signs/<idioma>/<mapa>.yaml` de cualquier paquete (el de español es `es-translation`): reemplaza carteles del mismo
   `id`, añade los que solo ese idioma necesita (el felpudo, que en inglés ya se lee bien) y quita con `remove` los
   que ese idioma deja como en el original.
-- El esquema es `content/schemas/sign_overlay.schema.json`.
+- El esquema es `packages/content/schemas/sign_overlay.schema.json`.
 
 Un cartel dice:
 
@@ -129,8 +129,8 @@ activada por defecto; desactivada, el mapa muestra las texturas originales.
   perspectiva, efectos, parches y el cambio de idioma de `MapSigns`.
 - `packages/engine/signs/tests/sign_content_tests.cpp`: cada cartel del juego cabe en su caja sin bajar de su suelo,
   en cada idioma (ver Ajuste).
-- `tests/autotest/route-signs.yaml`: captura un mapa en el idioma de la partida y otra con la opción apagada.
-- `tests/autotest/route-signs-language.yaml`: cambia el idioma en el menú de pausa de `gcan09` y captura el cartel detrás
+- `packages/testing/autotest/route-signs.yaml`: captura un mapa en el idioma de la partida y otra con la opción apagada.
+- `packages/testing/autotest/route-signs-language.yaml`: cambia el idioma en el menú de pausa de `gcan09` y captura el cartel detrás
   del menú abierto (ya en el idioma nuevo) y después en el campo.
 
 ## Carteles hechos

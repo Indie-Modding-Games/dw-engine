@@ -11,7 +11,7 @@ The rules of combat as a deterministic simulation with no screen.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter battle
-scripts/dev.sh test --filter battle       # its tests (ctest label battle)
-scripts/dev.sh test --filter ...battle    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter battle
+packages/tooling/dev.sh test --filter battle       # its tests (ctest label battle)
+packages/tooling/dev.sh test --filter ...battle    # and those of everything that depends on it
 ```

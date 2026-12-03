@@ -18,7 +18,7 @@ check_tools() {
   for tool in "${required_tools[@]}"; do
     if ! command -v "$tool" >/dev/null; then
       echo "format_files.sh: the image has no $tool; set DWE_IMAGE to an image that has it," \
-        "or build one with scripts/dev.sh image" >&2
+        "or build one with packages/tooling/dev.sh image" >&2
       return 1
     fi
   done
@@ -82,7 +82,7 @@ main() {
     case "$file" in
       *.cpp | *.hpp) cpp_files+=("$file") ;;
       *.lua) lua_files+=("$file") ;;
-      *.sh | scripts/hooks/*) shell_files+=("$file") ;;
+      *.sh | packages/tooling/hooks/*) shell_files+=("$file") ;;
       *) ;;
     esac
   done

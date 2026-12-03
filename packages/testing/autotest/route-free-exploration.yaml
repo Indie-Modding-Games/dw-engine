@@ -1,8 +1,8 @@
-# Free exploration (docs/architecture/script-warps.md) with the keyboard, from a new game: the hidden developer menu
+# Free exploration (apps/docs/architecture/script-warps.md) with the keyboard, from a new game: the hidden developer menu
 # turns it on, and the scripts' map changes go past the story's gates to two zones a new game does not reach yet (mayo02_2 and
 # mayo08b), through the chooser of the places a cell leads to, with a way back. The chooser starts on the
 # place the story takes, turns its pages and lets the player stay on the cell. Every place it takes is logged as a gate
-# opened. It runs once per language, like route-language.yaml. How to run it: docs/guides/vertical-slice.md.
+# opened. It runs once per language, like route-language.yaml. How to run it: apps/docs/guides/vertical-slice.md.
 name: free-exploration
 device: keyboard
 timeout: 900

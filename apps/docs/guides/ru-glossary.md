@@ -1,8 +1,8 @@
 # Russian translation glossary
 
 The terms that repeat in the Russian translation (code `ru`), so that they always say the same thing. It covers both
-the engine's texts (`content/packs/game/localization/ru/`) and the original's texts
-(`content/packs/ru-translation/text/ru/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
+the engine's texts (`packages/content/packs/game/localization/ru/`) and the original's texts
+(`packages/content/packs/ru-translation/text/ru/`, the same flow as Spanish: [Translating the original's texts](translate.md)).
 A new term that repeats is added here with the translation that first uses it. The Spanish decisions are in the
 [Spanish glossary](spanish-glossary.md); Russian follows them unless this page says otherwise.
 

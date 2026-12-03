@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the publication policy that the pre-commit and commit-msg hooks check
-# (scripts/hooks/policy.sh), in a scratch repository: each rule lets a good commit through and stops
+# (packages/tooling/hooks/policy.sh), in a scratch repository: each rule lets a good commit through and stops
 # a bad one, but the banned words in the files, which only warn. A stub docker stands for a host
 # without Docker, so the formatting is skipped.
 set -uo pipefail
@@ -8,9 +8,9 @@ set -uo pipefail
 # The user's and the system's git configuration stay out of the scratch repository.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
-source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-hook_files=(scripts/dev.sh scripts/hooks/pre-commit scripts/hooks/commit-msg
-  scripts/hooks/policy.sh)
+source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+hook_files=(packages/tooling/dev.sh packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg
+  packages/tooling/hooks/policy.sh)
 identity_name="Rivarux"
 identity_email="2211799+Rivarux@users.noreply.github.com"
 
@@ -38,7 +38,7 @@ git_in() { git -C "$repo" -c user.name="$identity_name" -c user.email="$identity
 git_in init -q
 git_in add -A
 git_in commit -q --no-verify -m "The hooks"
-"$repo/scripts/dev.sh" setup-hooks >/dev/null
+"$repo/packages/tooling/dev.sh" setup-hooks >/dev/null
 
 stubs="$scratch/stubs"
 mkdir -p "$stubs"

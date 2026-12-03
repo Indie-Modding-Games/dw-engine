@@ -1,7 +1,7 @@
 # vcpkg's rmlui port with one patch of ours (dw-engine): cjk-line-breaks-and-unicode-case.patch lets a
 # line break between the characters of Chinese and Japanese text (with their kinsoku rules) and makes
 # text-transform change the case of Latin-1, Latin Extended-A, Greek and Cyrillic letters
-# (docs/architecture/ui.md#fonts).
+# (apps/docs/architecture/ui.md#fonts).
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mikke89/RmlUi

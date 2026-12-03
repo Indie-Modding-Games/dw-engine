@@ -5,7 +5,7 @@
 > pasar en local, con el contenido de tu disco, lo que la CI no puede: las rutas de autotest
 > ([rutas](../modules/tests/autotest.md)), el cocinado y clang-tidy.
 
-`scripts/gate.sh` corre el gate sobre el commit en el que está tu worktree (el árbol tiene que estar limpio). Lo
+`packages/tooling/gate.sh` corre el gate sobre el commit en el que está tu worktree (el árbol tiene que estar limpio). Lo
 corre en uno de dos niveles, bajo el lock del gate de toda la máquina:
 
 | Nivel | Cuándo | Qué corre |
@@ -19,10 +19,10 @@ Solo funciona en un Linux con Docker, Xvfb y lavapipe. En Windows no hay gate: l
 ```sh
 # Gate corto de un paquete que añade route-mi-ruta y toca un extractor
 DWE_CONTENT=<contenido extraído> DWE_DISC=<imagen del disco> DWE_IMAGE=dwe-dev-speed DWE_JOBS=6 \
-    scripts/gate.sh --routes-extra route-mi-ruta --disc-tests "the user's disc, extracted: mapas"
+    packages/tooling/gate.sh --routes-extra route-mi-ruta --disc-tests "the user's disc, extracted: mapas"
 
 # Ejecución diaria sobre main
-DWE_CONTENT=<contenido extraído> DWE_DISC=<imagen del disco> DWE_IMAGE=dwe-dev-speed scripts/gate.sh --tier daily
+DWE_CONTENT=<contenido extraído> DWE_DISC=<imagen del disco> DWE_IMAGE=dwe-dev-speed packages/tooling/gate.sh --tier daily
 ```
 
 Al acabar escribe `summary.txt` en su carpeta de logs y sale con 0 solo si todo pasó. Las opciones son estas:
@@ -32,7 +32,7 @@ Al acabar escribe `summary.txt` en su carpeta de logs y sale con 0 solo si todo 
 | `--tier short\|daily` | El nivel |
 | `--tidy full\|incremental` | `short`: el alcance de clang-tidy (por defecto `incremental`). `daily` siempre lo pasa entero |
 | `--cook full\|incremental` | `daily`: cocinar desde cero (por defecto) o reutilizar la caché |
-| `--routes-extra a,b` | `short`: rutas de `tests/autotest` (sin `.yaml`) que también se corren, en `en` y `es` |
+| `--routes-extra a,b` | `short`: rutas de `packages/testing/autotest` (sin `.yaml`) que también se corren, en `en` y `es` |
 | `--disc-tests <regex>` | `short`: los tests del disco que se corren con el disco, una expresión de ctest; si no coincide con ninguno, falla. Necesita `DWE_DISC`. Los demás tests del disco se saltan |
 | `--routes parallel\|sequential` | Las rutas en varias pantallas a la vez (por defecto `parallel`) o una detrás de otra en una sola. Usa `sequential` para un bisect o si la máquina va muy cargada |
 | `--displays N` | Cuántas pantallas usa el modo paralelo, de 1 a 4 (por defecto 4) |
@@ -124,15 +124,15 @@ marca.
 
 **Las rutas.**
 
-- `short` corre las rutas de humo de `smoke_routes`, al principio de `scripts/gate/route_jobs.sh` (ahora `route-loop-keyboard`,
+- `short` corre las rutas de humo de `smoke_routes`, al principio de `packages/tooling/gate/route_jobs.sh` (ahora `route-loop-keyboard`,
   `route-keyboard` y `route-save-load`), en `en`. Entre las tres cubren el arranque, el menú principal,
   una partida nueva, el primer mapa, el campo, el menú y guardar y cargar una partida. Después corre las de
   `--routes-extra` en `en` y `es`.
-- `daily` corre todas las de `tests/autotest/route-*.yaml` (no hay una cuenta fija: una ruta nueva entra sola), con
+- `daily` corre todas las de `packages/testing/autotest/route-*.yaml` (no hay una cuenta fija: una ruta nueva entra sola), con
   las opciones que necesita cada una:
   - `route-dev-assets` con `--dev-assets`;
   - `route-mod-map` con el mod de ejemplo;
-  - `route-skins` con `tests/mods/ui_skin`;
+  - `route-skins` con `packages/testing/mods/ui_skin`;
   - `route-save-load` con `--saves <carpeta de la ejecución>/saves`, y en el mismo trabajo, solo si pasa,
     `route-save-load-check` con la misma carpeta y `--load slot_01` (ver abajo);
   - las de `saves_routes` (`route-sleep-save`, `route-skin-original`, `route-game-modes` y `route-randomizer`), con `--saves <carpeta de la ejecución>/saves` vacía, porque
@@ -140,7 +140,7 @@ marca.
   - las 4 del `.pak` cocinado, en las que además comprueba que se cargó la fuente de mapa de bits.
 
 **Rutas que siguen a otra.** Algunas rutas comprueban lo que dejó otra y nunca corren solas: están en
-`follow_up_routes`, al principio de `scripts/gate/route_jobs.sh`. Ahora es una: `route-save-load` guarda con el comando de
+`follow_up_routes`, al principio de `packages/tooling/gate/route_jobs.sh`. Ahora es una: `route-save-load` guarda con el comando de
 depuración `save("slot_01")` en una carpeta de partidas nueva dentro de la suya (`<idioma>/route-save-load/saves`), y
 `route-save-load-check` arranca con `--load slot_01` desde esa carpeta y comprueba el mapa, el sitio del jugador, el
 compañero, el reloj y la bolsa. Las dos van en un mismo trabajo, una detrás de otra en la misma pantalla, así que
@@ -149,7 +149,7 @@ segunda sale como `NOT RUN` y cuenta como fallo. `--routes-extra route-save-load
 no se puede pedir. Al escribir la lista de trabajos, el gate vacía esa carpeta de partidas, para que un hueco que dejó
 otra ejecución no pueda pasar la comprobación; solo borra una carpeta `saves` dentro de sus propios logs, nunca otra
 (ni `_work/saves-play`). La cabecera de las rutas en el resumen dice `jobs=` (trabajos) y `runs=` (ejecuciones: una
-más por cada pareja). `scripts/gate/tests/test_follow_up.sh` lo comprueba con ejecuciones simuladas.
+más por cada pareja). `packages/tooling/gate/tests/test_follow_up.sh` lo comprueba con ejecuciones simuladas.
 
 Antes de las rutas escribe `dev-assets.yaml` (en forma de lista) en la raíz del repositorio y después lo borra. Si ya
 hay uno, no lo pisa y se para: muévelo tú.
@@ -165,7 +165,7 @@ Las rutas corren en paralelo por defecto, en todos los niveles. El gate:
    socket existe.
 3. Nunca usa `:71` (la del emulador de referencia) ni `:61` a `:66`. Si hay menos pantallas libres de las pedidas,
    corre con las que hay y lo dice.
-4. Cada pantalla tiene un trabajador (`worker` en `scripts/gate/route_jobs.sh`) que toma el siguiente trabajo que
+4. Cada pantalla tiene un trabajador (`worker` en `packages/tooling/gate/route_jobs.sh`) que toma el siguiente trabajo que
    nadie ha tomado (un `mkdir` atómico por trabajo). Una pareja de rutas que siguen a otra (ver arriba) es una sola
    línea de la lista, un solo trabajo: sus dos ejecuciones corren una detrás de otra en la misma pantalla, nunca
    repartidas. `test_follow_up.sh` lo comprueba con tres trabajadores a la vez. El orden es el de más largo a más
@@ -212,8 +212,8 @@ se pasa entero si ha cambiado alguno de estos:
 
 - una cabecera de una carpeta `include/` pública;
 - un `.clang-tidy`;
-- el build o el toolchain: `.devcontainer/`, `tooling/cmake/`, `tooling/triplets/`, el `CMakeLists.txt` raíz, `CMakePresets.json`,
-  `vcpkg.json` o `scripts/dev.sh` (que es quien corre clang-tidy);
+- el build o el toolchain: `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, el `CMakeLists.txt` raíz, `CMakePresets.json`,
+  `vcpkg.json` o `packages/tooling/dev.sh` (que es quien corre clang-tidy);
 - una plantilla `*.in` de `configure_file` (como `apps/dwx/src/bundled_recipes.hpp.in`). La cabecera que genera vive
   en la carpeta de build, y el grafo de includes no ve quién la incluye.
 
@@ -253,8 +253,8 @@ Con `--cook incremental` (`DWE_GATE_COOK=incremental`), `check-gate` reutiliza u
   módulos salen de `ninja -t inputs apps/dwx/dwx` y de las cabeceras que `ninja -t deps` lista para sus objetos; así
   entra también un módulo que solo tiene cabeceras;
 - el `CMakeLists.txt` de cada carpeta por encima de esos módulos (por ejemplo `packages/engine/CMakeLists.txt`);
-- el árbol de git de `.devcontainer/`, `tooling/cmake/`, `tooling/triplets/`, `content/enhance/` (las recetas que `dwx` lleva
-  dentro), el `CMakeLists.txt` raíz, `CMakePresets.json`, `vcpkg.json` y `scripts/dev.sh`;
+- el árbol de git de `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, `packages/content/enhance/` (las recetas que `dwx` lleva
+  dentro), el `CMakeLists.txt` raíz, `CMakePresets.json`, `vcpkg.json` y `packages/tooling/dev.sh`;
 - la imagen de Docker y el preset.
 
 La clave no usa el hash del binario de `dwx`: lleva dentro la ruta del worktree y nunca coincidiría entre worktrees.
@@ -294,7 +294,7 @@ El log de cada gate dice, con prefijos fijos:
 ## Windows
 
 Todo esto corre en el host Linux o en el contenedor. En Windows no hay `gate.sh`, y los tests de
-`scripts/gate/tests` no se registran (`if(NOT WIN32)` en el `CMakeLists.txt` raíz), así que la CI de Windows no
+`packages/tooling/gate/tests` no se registran (`if(NOT WIN32)` en el `CMakeLists.txt` raíz), así que la CI de Windows no
 cambia.
 
 Lo que sí afecta a varias plataformas:

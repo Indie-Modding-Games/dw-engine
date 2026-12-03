@@ -1,4 +1,4 @@
-# Per-species patches over the disc tables (docs/architecture/rulesets.md, "Per-species patches"). These are our own
+# Per-species patches over the disc tables (apps/docs/architecture/rulesets.md, "Per-species patches"). These are our own
 # design numbers, not game data: requirements in the EVOLUTION_REQS format (minimum stats, care
 # mistakes, weight ± margin and one extra point; passes with 3 of 4), a gate the original does not have (if it is not met,
 # the target does not even score) and the tree cell (tree pixels; icon borrowed from another species with another palette).

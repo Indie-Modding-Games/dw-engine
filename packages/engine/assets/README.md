@@ -12,7 +12,7 @@ layers.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter assets
-scripts/dev.sh test --filter assets       # its tests (ctest label assets)
-scripts/dev.sh test --filter ...assets    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter assets
+packages/tooling/dev.sh test --filter assets       # its tests (ctest label assets)
+packages/tooling/dev.sh test --filter ...assets    # and those of everything that depends on it
 ```

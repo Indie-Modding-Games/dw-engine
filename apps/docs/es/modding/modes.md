@@ -22,7 +22,7 @@ options:                          # opcional: opciones que sus partidas fijan en
   difficulty: normal
 ```
 
-Todas las claves menos `options` son obligatorias y no se admiten otras. El esquema es `content/schemas/mode.schema.json`; el
+Todas las claves menos `options` son obligatorias y no se admiten otras. El esquema es `packages/content/schemas/mode.schema.json`; el
 paquete `game` ya lo declara para `modes/*/mode`, así que `dwx validate` comprueba también los de los mods.
 
 - **Ruleset.** Cada ruleset de `rulesets` tiene que existir en los paquetes montados; si no, el modo se deja fuera con

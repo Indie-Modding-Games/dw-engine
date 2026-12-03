@@ -11,7 +11,7 @@ The game's movies: it reads frame by frame the video that `dwx extract` leaves a
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter video
-scripts/dev.sh test --filter video       # its tests (ctest label video)
-scripts/dev.sh test --filter ...video    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter video
+packages/tooling/dev.sh test --filter video       # its tests (ctest label video)
+packages/tooling/dev.sh test --filter ...video    # and those of everything that depends on it
 ```

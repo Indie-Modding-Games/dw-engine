@@ -12,7 +12,7 @@
 namespace dwe::game::battle {
 
 // The optional `boosted_moves` section of a ruleset (rules/original/boosted_moves.yaml,
-// docs/modules/game/battle.md, «Boosted techniques»): the one technique each species is better at
+// apps/docs/modules/game/battle.md, «Boosted techniques»): the one technique each species is better at
 // as a partner, and how much better.
 inline constexpr std::string_view BoostedMovesSection = "boosted_moves";
 

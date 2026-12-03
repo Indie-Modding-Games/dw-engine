@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <optional>
 
-// The world's clock in co-op (docs/architecture/coop-training.md), an engine addition: the
+// The world's clock in co-op (apps/docs/architecture/coop-training.md), an engine addition: the
 // original has one player and one clock.
 namespace dwe::session {
 

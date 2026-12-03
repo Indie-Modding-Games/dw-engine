@@ -1,4 +1,4 @@
--- The UI API's versus (docs/modding/ui-api.md, namespace versus): the online versus as the game
+-- The UI API's versus (apps/docs/modding/ui-api.md, namespace versus): the online versus as the game
 -- publishes it (apps/game: versus_flow.cpp, versus_arena.cpp), and the steps that ask the game to
 -- move through it. Every rule is the game's: which view shows, where the cursor is, what each side
 -- has, how the score screen moves. A step only asks; the game answers with versus.changed. The

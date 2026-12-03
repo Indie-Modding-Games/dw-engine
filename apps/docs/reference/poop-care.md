@@ -31,7 +31,7 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
   co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
-  `props/trash_bin` (made by `scripts/art/make_trash_bin.py`) and solid. Positions are in the original's axes. The rule
+  `props/trash_bin` (made by `packages/tooling/art/make_trash_bin.py`) and solid. Positions are in the original's axes. The rule
   is one bin per public toilet, right beside it: the bag goes where the partner goes. Each one stands against the
   toilet's wall, on a free cell that blocks no path or door, with its label toward the camera; never two on one screen
   and never out of the camera's reach. Areas without a toilet have no bin, and File City has only the one by its

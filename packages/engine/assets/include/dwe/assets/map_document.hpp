@@ -16,10 +16,10 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The data of a field map, `map/<id>/data` (content/schemas/map.schema.json,
-// docs/formats/maps.md). Every number is kept as the extractor wrote it, in the original's axes
+// The data of a field map, `map/<id>/data` (packages/content/schemas/map.schema.json,
+// apps/docs/formats/maps.md). Every number is kept as the extractor wrote it, in the original's axes
 // and units; the world-space helpers below convert them, in one place
-// (docs/architecture/world-space.md).
+// (apps/docs/architecture/world-space.md).
 
 // The 3D camera of the map (map.c: loadMapSetup). The original doubles each coordinate when it
 // applies them.

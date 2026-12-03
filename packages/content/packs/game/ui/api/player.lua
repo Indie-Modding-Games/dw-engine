@@ -1,4 +1,4 @@
--- The UI API's player (docs/modding/ui-api.md, namespace player): the player's profile as the game
+-- The UI API's player (apps/docs/modding/ui-api.md, namespace player): the player's profile as the game
 -- publishes it while the pause menu shows it.
 --
 -- Every function returns a fresh table; changing it changes nothing in the game.

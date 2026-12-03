@@ -1,4 +1,4 @@
-// The battle screen's part in a co-op battle (docs/architecture/multiplayer.md, §6 decision 3): an
+// The battle screen's part in a co-op battle (apps/docs/architecture/multiplayer.md, §6 decision 3): an
 // engine addition, the original has no online play. The battle runs here, on the host; the other
 // player's commands, cheers and items arrive from its own game.
 #include <dwe/core/log.hpp>
@@ -50,7 +50,7 @@ void BattleScreen::addCoopAllies(session::BattleRequest& request) const {
     return;
   }
   // The enemies scale by the partners that fight and the players who help (an engine addition,
-  // docs/architecture/coop-difficulty.md); one partner without helpers keeps the original's.
+  // apps/docs/architecture/coop-difficulty.md); one partner without helpers keeps the original's.
   request.coopScaling = coopScaling_;
   for (const CoopAlly& ally : coopAllies_) {
     const auto standing = desc_.scene->coopStandingOf(ally.owner);

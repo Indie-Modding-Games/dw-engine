@@ -1,7 +1,7 @@
 # Glosario de la traducción al chino simplificado
 
 Los términos que se repiten en la traducción al chino simplificado (código `zh`) de los textos del motor
-(`content/packs/game/localization/zh/`) y de los textos del original (`content/packs/zh-translation/`), para que
+(`packages/content/packs/game/localization/zh/`) y de los textos del original (`packages/content/packs/zh-translation/`), para que
 digan siempre lo mismo. Cómo se traduce y cómo se mantiene al día está en
 [Traducir los textos del original](translate.md); las decisiones del español de las que parte están en el
 [glosario del español](spanish-glossary.md). Un término nuevo que se repite se añade aquí con la traducción que lo usa
@@ -24,7 +24,7 @@ por primera vez.
 5. **Los nombres de objeto se traducen** y caben en 6 caracteres (12 columnas, la columna de 11 letras del original),
    sin puntos de abreviatura.
 6. **`HP`, `MP` y `Bits` quedan como en el original**, como en español: las barras y las herramientas compartidas
-   (`kept_original_ids` en `scripts/translation.sh`) los tratan como símbolos. El número va delante con un espacio
+   (`kept_original_ids` en `packages/tooling/translation.sh`) los tratan como símbolos. El número va delante con un espacio
    (`500 Bits`, `+500 MP`).
 7. **Etapas:** 幼年期I (Fresh), 幼年期II (In-Training), 成长期 (Rookie), 成熟期 (Champion), 完全体 (Ultimate).
 8. **Los lugares se traducen**, salvo los nombres propios que no son palabras (`Overdell`, `Geko`, `Centar`,
@@ -35,7 +35,7 @@ por primera vez.
    los dos puntos son `: ` (dos puntos ASCII y un espacio): la fuente del aspecto original dibuja `：` como su `:`
    estrecho, que quedaría pegado a la letra siguiente.
 10. **Ancho de línea:** una línea de la historia cabe en 15 caracteres chinos (30 columnas, dos por carácter, el ancho
-    del cuadro); `scripts/translation.sh long` mide el CJK a dos columnas. Los textos de una línea (descripciones de
+    del cuadro); `packages/tooling/translation.sh long` mide el CJK a dos columnas. Los textos de una línea (descripciones de
     objetos, líneas de pesca y de curling) quedan en unos 14 caracteres. Las cadenas que el original parte en columnas
     con espacios conservan el ancho de cada columna en columnas (un carácter chino son dos).
 11. **El texto que no cabe se acorta** como lo haría un localizador chino (una palabra más corta, una partícula

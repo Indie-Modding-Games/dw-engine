@@ -16,10 +16,10 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // The NPCs the MAPHEAD section of each map puts on it as the map is entered (`field/npc_spawns`,
-// which dwx extracts; content/schemas/npc_spawns.schema.json), each with the guard of its path: a
+// which dwx extracts; packages/content/schemas/npc_spawns.schema.json), each with the guard of its path: a
 // recruit's NPC stands on its map while its trigger is clear, a shop's keeper once the shop opened.
 // The map reads them only on its next load; co-op reads them to show at once what another player's
-// story change brings or takes away (docs/architecture/multiplayer.md, «World changes shown at
+// story change brings or takes away (apps/docs/architecture/multiplayer.md, «World changes shown at
 // once»).
 namespace dwe::game::field {
 

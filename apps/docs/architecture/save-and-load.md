@@ -102,9 +102,9 @@ returns to the title screen (`script_interp.c: 516-520`, `main.c: main: 3522-352
 | `AppFlow` | `apps/game` (`app_flow.hpp`, a template over the game so it can be tested without a window) | The app's state machine: `Title` → `Playing` → `Title`. It creates and destroys the game in play; the previous one goes away before the new one is created |
 | `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldScene`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | The **game's slot** (the one chosen when starting or continuing, or none) and the player's saves: sleep, machine, end of the game. It publishes the result for the interface |
-| Documents | `content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
-| Texts | `content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
-| Routes | `tests/autotest/`, `apps/game/src/autotest.cpp` | The save routes ([section 6](#6-routes-and-tests)) |
+| Documents | `packages/content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
+| Texts | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
+| Routes | `packages/testing/autotest/`, `apps/game/src/autotest.cpp` | The save routes ([section 6](#6-routes-and-tests)) |
 
 `packages/game/save` still does not know the systems ([rule 4](dependency-rules.md)): the summary is filled in by the app when saving.
 The interface talks to the app the way it already does, with `ui.send` and published settings (`ui.md`, "Commands and settings").
@@ -403,12 +403,12 @@ second count as the same, so saving one over the other does not ask.
 
 ## 6. Routes and tests
 
-**Routes** (`tests/autotest/`):
+**Routes** (`packages/testing/autotest/`):
 
 - `route-save-load` starts a new game in `slot_01` from the title screen, walks to the elder's house, moves the clock on
   and saves with the debug command; the gate then runs `route-save-load-check`, which loads that slot from the same saves
   folder and checks the map, the position, the partner, the clock and the bag (`follow_up_routes` in
-  `scripts/gate/route_jobs.sh`). Both run in `en` and `es`.
+  `packages/tooling/gate/route_jobs.sh`). Both run in `en` and `es`.
 - `route-sleep-save` ([3.6](#36-sleep)): a new game, the clock run on until the partner is sleepy, "Sleep" and "Save and go to sleep".
 - `route-save-actions` ([3.8](#38-save-return-to-the-title-screen-and-quit-the-game)): quick save, back to title and quit.
 

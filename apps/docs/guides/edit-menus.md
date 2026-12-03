@@ -1,13 +1,13 @@
 # Editing menus
 
-The menus and the HUD are RmlUi documents in the `game` pack (`content/packs/game/ui/`). They are edited as text and,
+The menus and the HUD are RmlUi documents in the `game` pack (`packages/content/packs/game/ui/`). They are edited as text and,
 in a development build, the game reloads them by itself when they are saved. Architecture in
 [ui.md](../architecture/ui.md).
 
 ## Where everything is
 
 ```
-content/packs/game/ui/
+packages/content/packs/game/ui/
   common/base.rcss           the common structure, the same in all looks: display, size, navigation
   common/ui_skin_choice.lua  the "Interface style" row of the options
   skins/modern/skin.yaml     the modern look: which sheets it puts on each screen
@@ -17,7 +17,7 @@ content/packs/game/ui/
                              (images from the disc by asset id and palette) and document_classes
   skins/original/<screen>/style.rcss
   fonts/                     fonts (.ttf/.otf) and their licenses; all are loaded. original_look.yaml
-                             describes the original-look family (see docs/architecture/ui.md)
+                             describes the original-look family (see apps/docs/architecture/ui.md)
   pause_menu/document.rml    the pause menu
   pause_menu/structure.rcss  its behavior in all looks: the lists wrap around
   pause_menu/logic.lua
@@ -27,7 +27,7 @@ content/packs/game/ui/
   hud/presenter.lua          what the HUD shows (from the game's data)
   hud/view.lua               how it draws it
   ui_sounds.yaml             which sound each menu prompt plays (move, confirm, cancel): a bank from
-                             sound/ and a sound from it (see docs/architecture/audio.md)
+                             sound/ and a sound from it (see apps/docs/architecture/audio.md)
 ```
 
 Each document goes in its own folder because files are read by asset id, which is the path without the extension:
@@ -43,7 +43,7 @@ the look changes.
 A look's sprite sheets name images of the base pack by their asset id (`texture/etcdat/system_w`), their palette and
 their size in the original (`original_size`); if a remaster layer pack brings the same image larger (its `_meta.yaml`
 says `scale`), the look uses it without changing anything and it looks sharper. This is how the original look's
-arrive: `dwx extract` enlarges them ×4 with the included recipe `content/enhance/ui_original.recipe.yaml`. A sheet
+arrive: `dwx extract` enlarges them ×4 with the included recipe `packages/content/enhance/ui_original.recipe.yaml`. A sheet
 with `upscale: smooth` (the two of the cover) is drawn smoothed instead by the models' texture upscaler
 (`render::upscaleRgba`, the alpha interpolated like a color, so the cut-out edge does not make steps), from the
 original's pixels up to 2560 wide, when the player's texture filter is "upscaled"; with the other filters it is drawn
@@ -88,7 +88,7 @@ the document's own, in the UI sandbox (no files, no `os`, no loading code). Even
 ```
 
 A document carries no written text: the `text-key` attribute sets the text of that key in the game's language, on
-load and when the language changes. The keys are in `content/packs/game/localization/<language>/` and each one has to
+load and when the language changes. The keys are in `packages/content/packs/game/localization/<language>/` and each one has to
 exist in English and in Spanish ([localization](../architecture/localization.md#adding-a-text)).
 
 The document can define these functions, which the UI calls with the document as the first argument:
@@ -142,9 +142,9 @@ This way its labels always tell the truth (for example, if full screen could not
 
 ## Testing
 
-- `scripts/dev.sh run -- --ui-demo --content <extracted content>` opens the UI demo with the minimap of a map
+- `packages/tooling/dev.sh run -- --ui-demo --content <extracted content>` opens the UI demo with the minimap of a map
   (`--map <id>`) and a player who walks around; the `menu` action (Tab, north button) opens the menu. Editing and
-  saving a `.rml`, `.rcss` or `.lua` in `content/packs/game/ui/` reloads it at once.
+  saving a `.rml`, `.rcss` or `.lua` in `packages/content/packs/game/ui/` reloads it at once.
 - RML, RCSS and Lua errors appear in the log with the file and line.
 - `dwe_ui_tests` walks through the pause menu with keyboard, controller and mouse; if the ids of its elements are
   changed, its tests have to be updated.

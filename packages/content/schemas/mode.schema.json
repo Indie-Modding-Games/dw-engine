@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Game mode",
-  "description": "modes/<id>/mode.yaml: a game mode, a way to play the packs' content, and the options its games fix (packages/game/modes: parseGameMode, docs/modding/modes.md, docs/architecture/game-variants.md).",
+  "description": "modes/<id>/mode.yaml: a game mode, a way to play the packs' content, and the options its games fix (packages/game/modes: parseGameMode, apps/docs/modding/modes.md, apps/docs/architecture/game-variants.md).",
   "type": "object",
   "required": [
     "id",
@@ -44,7 +44,7 @@
       }
     },
     "battle": {
-      "description": "The battle system a new game of the mode plays: classic (the original's) or folder (docs/architecture/folder-battle.md); classic when left out.",
+      "description": "The battle system a new game of the mode plays: classic (the original's) or folder (apps/docs/architecture/folder-battle.md); classic when left out.",
       "enum": ["classic", "folder"]
     },
     "battles": {
@@ -76,7 +76,7 @@
     },
     "randomizer": {
       "type": "boolean",
-      "description": "Whether a new game of the mode may be a randomized run (docs/modules/game/randomizer.md). Off by default."
+      "description": "Whether a new game of the mode may be a randomized run (apps/docs/modules/game/randomizer.md). Off by default."
     }
   }
 }

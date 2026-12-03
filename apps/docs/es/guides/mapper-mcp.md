@@ -8,7 +8,7 @@ guardarlos en un paquete de mod, con las mismas reglas que la ventana. La lista 
 ## Arrancarlo
 
 ```sh
-scripts/mapper.sh build    # build/mapper/release/dwe-mapper
+packages/tooling/mapper.sh build    # build/mapper/release/dwe-mapper
 build/mapper/release/dwe-mapper mcp --content <carpeta de contenido> --mods <carpeta de mods> --target <carpeta de mods>/mi_mod
 ```
 

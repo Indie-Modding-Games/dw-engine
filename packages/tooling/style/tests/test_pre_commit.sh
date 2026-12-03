@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests of the pre-commit hook (scripts/hooks/pre-commit) in a scratch repository: with
+# Tests of the pre-commit hook (packages/tooling/hooks/pre-commit) in a scratch repository: with
 # DWE_HOOK_RUNNER=direct it runs the formatters and linters found in PATH, the image's own when
 # ctest runs in it, or skips the cases that need them where PATH has none (macOS); a stub docker
 # stands for a host without Docker.
@@ -8,13 +8,13 @@ set -uo pipefail
 # The user's and the system's git configuration stay out of the scratch repository.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
-source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc scripts/dev.sh
-  scripts/hooks/pre-commit scripts/hooks/commit-msg scripts/hooks/policy.sh
-  scripts/style/format_files.sh scripts/style/lint_files.sh scripts/style/wrap_comments.py
-  scripts/ci/module_lint.py scripts/ci/module_lint_baseline.txt scripts/packages.py
-  tooling/cmake/DweModule.cmake)
-# The identity the hooks require (scripts/hooks/policy.sh); test_policy_hooks.sh tests the policy.
+source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc packages/tooling/dev.sh
+  packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg packages/tooling/hooks/policy.sh
+  packages/tooling/style/format_files.sh packages/tooling/style/lint_files.sh packages/tooling/style/wrap_comments.py
+  packages/tooling/ci/module_lint.py packages/tooling/ci/module_lint_baseline.txt packages/tooling/packages.py
+  packages/tooling/cmake/DweModule.cmake)
+# The identity the hooks require (packages/tooling/hooks/policy.sh); test_policy_hooks.sh tests the policy.
 identity=(-c user.name=Rivarux -c user.email=2211799+Rivarux@users.noreply.github.com)
 
 failures=0
@@ -41,7 +41,7 @@ git_in() { git -C "$repo" "${identity[@]}" "$@"; }
 git_in init -q
 git_in add -A
 git_in commit -q --no-verify -m "The style tools"
-"$repo/scripts/dev.sh" setup-hooks >/dev/null
+"$repo/packages/tooling/dev.sh" setup-hooks >/dev/null
 export DWE_HOOK_RUNNER=direct
 
 commit() { git_in commit -q -s -m "$1" >"$scratch/commit.log" 2>&1; }
@@ -189,24 +189,24 @@ check "  and the non-ASCII name" \
 
 # The hook formats itself while it runs: bash must not read on in the rewritten file.
 # Rewritten in place, so the hook keeps its mode (macOS's sed has no -i without a suffix).
-sed 's/^  local root dev image$/    local root dev image/' "$repo/scripts/hooks/pre-commit" \
+sed 's/^  local root dev image$/    local root dev image/' "$repo/packages/tooling/hooks/pre-commit" \
   >"$scratch/pre-commit"
-cat "$scratch/pre-commit" >"$repo/scripts/hooks/pre-commit"
-git_in add scripts/hooks/pre-commit
+cat "$scratch/pre-commit" >"$repo/packages/tooling/hooks/pre-commit"
+git_in add packages/tooling/hooks/pre-commit
 check "a commit of the hook itself, unformatted, passes" commit "The hook"
 check "  without errors from the rewritten file" fails log_says "command not found\|syntax error"
 check "  and commits it formatted" \
-  same_text "$(committed scripts/hooks/pre-commit)" "$(cat "$source_root/scripts/hooks/pre-commit")"
+  same_text "$(committed packages/tooling/hooks/pre-commit)" "$(cat "$source_root/packages/tooling/hooks/pre-commit")"
 head_before="$(git_in rev-parse HEAD)"
 
 # A lint error stops the commit, Lua and shell alike.
-mkdir -p "$repo/content/packs/test/ui"
-printf 'undefined_function()\n' >"$repo/content/packs/test/ui/broken.lua"
-git_in add content/packs/test/ui/broken.lua
+mkdir -p "$repo/packages/content/packs/test/ui"
+printf 'undefined_function()\n' >"$repo/packages/content/packs/test/ui/broken.lua"
+git_in add packages/content/packs/test/ui/broken.lua
 check "a luacheck error stops the commit" fails commit "A Lua error"
 check "  with the message" log_says "The commit stops"
 check "  and names the error" log_says "undefined_function"
-git_in rm -q --cached content/packs/test/ui/broken.lua
+git_in rm -q --cached packages/content/packs/test/ui/broken.lua
 # shellcheck disable=SC2016 # the text of a script with an unquoted argument
 printf '#!/usr/bin/env bash\ncd $1\n' >"$repo/scripts/tools/broken.sh"
 git_in add scripts/tools/broken.sh

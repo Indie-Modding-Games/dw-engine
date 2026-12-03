@@ -14,16 +14,16 @@ No page contains game data: only structures, file names and references to the de
 | [Disc](disc.md) | BIN/CUE or ISO image, sectors, ISO9660, executable and file table, `dwx extract --list` | `formats/disc`, `formats/exe` |
 | [TIM and packs](tim.md) | TIM, stacked TIMs, fixed-stride packs and the extractor's PNG | `formats/image` |
 | [Models and animations](models.md) | TMD, MMD, skeletons, animation simulation and glTF writing | `formats/model` |
-| [Tables](tables.md) | Executable data tables per version, overlay addresses, text escaping, YAML with text ids and schemas | `formats/exe`, `content/schemas` |
-| [Overlays](overlays.md) | `*_REL.BIN`: header, parts, embedded files and the fishing, tournament, versus, training and battle tables | `formats/exe/overlay*`, `content/schemas` |
-| [Maps](maps.md) | `MAP_ENTRIES` and map tables, `.MAP`, `.TFS`, background composition by palette, map YAML and collision | `formats/map`, `content/schemas/map.schema.json` |
+| [Tables](tables.md) | Executable data tables per version, overlay addresses, text escaping, YAML with text ids and schemas | `formats/exe`, `packages/content/schemas` |
+| [Overlays](overlays.md) | `*_REL.BIN`: header, parts, embedded files and the fishing, tournament, versus, training and battle tables | `formats/exe/overlay*`, `packages/content/schemas` |
+| [Maps](maps.md) | `MAP_ENTRIES` and map tables, `.MAP`, `.TFS`, background composition by palette, map YAML and collision | `formats/map`, `packages/content/schemas/map.schema.json` |
 | [Effects](effects.md) | `ETCHI/EFEDAT.EFE`: slots per technique, header, scripts and their 97 subopcodes, data area, VRAM textures and models | `formats/effect` |
 | [Audio](audio.md) | VHB, VAB, ADPCM, SEQ, packed banks and writing to SF2, WAV and MIDI | `formats/audio` |
-| [Video](video.md) | STR (`StHEADER` and XA), MDEC v2/v3 bitstream, MDEC IDCT, XA ADPCM, `MOV_MOVIES`, Y4M + WAV output | `formats/video`, `content/schemas/movie.schema.json` |
+| [Video](video.md) | STR (`StHEADER` and XA), MDEC v2/v3 bitstream, MDEC IDCT, XA ADPCM, `MOV_MOVIES`, Y4M + WAV output | `formats/video`, `packages/content/schemas/movie.schema.json` |
 | [`dwx extract`](extract.md) | Base package, asset ids, extractors and coverage report | `apps/dwx` |
 | [Texts and font](texts.md) | Character set, byte strings and script text to UTF-8 with tags, font to PNG atlas and string manifest | `formats/text` |
 | [Event scripts](scripts.md) | `MAPHEAD.SCN`, `DG.SCN`, header, disassembler, sweep, YAML listing and Lua modules | `formats/script` |
-| [Evolution tree](evolution-tree.md) | Overview positions and icons and detail geometry (`dwx ui-chart`, `dwx ui-chart-detail`) | `formats/exe`, `content/schemas/evolution_chart*.schema.json` |
+| [Evolution tree](evolution-tree.md) | Overview positions and icons and detail geometry (`dwx ui-chart`, `dwx ui-chart-detail`) | `formats/exe`, `packages/content/schemas/evolution_chart*.schema.json` |
 
 The engine's own formats, the ones `dwx` writes for the cooked state:
 

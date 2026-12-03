@@ -1,5 +1,5 @@
-# The maps' point lights (an engine improvement: docs/architecture/render.md, «Paso de luz y
-# color»; content/schemas/field_lights.schema.json). Each light sits on a light source painted in
+# The maps' point lights (an engine improvement: apps/docs/architecture/render.md, «Paso de luz y
+# color»; packages/content/schemas/field_lights.schema.json). Each light sits on a light source painted in
 # the map's background, in background pixels, and only brightens what is drawn around it: the
 # painted light stays as it is. kind: fire (always lit, stronger at night, flickers), lamp (from
 # dusk to dawn; always in maps without a time of day) or glow (always lit, pulses slowly).

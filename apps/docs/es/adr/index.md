@@ -14,7 +14,7 @@ Usamos una versión simplificada del formato [MADR](https://adr.github.io/madr/)
 
 ## Cómo se propone uno
 
-1. Copia [`docs/adr/template.md`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/docs/adr/template.md) como `NNNN-titulo-corto.md`, con el siguiente número libre.
+1. Copia [`apps/docs/adr/template.md`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/apps/docs/adr/template.md) como `NNNN-titulo-corto.md`, con el siguiente número libre.
 2. Rellénalo con estado **Propuesta** y ábrelo en un PR.
 3. Se discute en el PR. Cuando hay acuerdo, el estado pasa a **Aceptada** y se hace el merge.
 

@@ -1,5 +1,5 @@
 # Stage 4 of the story with the keyboard, Monochromon's shop job: from gcan11 on a seeded game (run with --start gcan11
-# --story-stage stage_4, docs/guides/vertical-slice.md). The player confirms on the counter's cells (script 49,
+# --story-stage stage_4, apps/docs/guides/vertical-slice.md). The player confirms on the counter's cells (script 49,
 # section 0x51), says he will try and serves the shop's 20 customers (scripts 199 to 202, section 0x33: the price
 # choices, routine 28's mood bubble, routine 31 adds each sale to the tally). After the 20th the shop's section 0x52
 # copies the tally into variables 243 and 244 (routine 56) and pays by variable 243, the tally's high byte.
@@ -19,7 +19,7 @@ timeout: 1500
 steps:
   - resize: [1280, 720]
   - wait: {map: gcan11, seconds: 2, timeout: 60}
-  # The original job, as the disc plays it (the improved one is the default: docs/reference/shop-job.md).
+  # The original job, as the disc plays it (the improved one is the default: apps/docs/reference/shop-job.md).
   - script: shop_job_mode("original")
   - script: story_set("money 1000")
   - script: story_set("var 1 0")

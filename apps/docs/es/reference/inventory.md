@@ -2,7 +2,7 @@
 
 Cómo funcionaban la bolsa, el dinero, el uso de objetos y las tiendas en el juego original, según el decomp. Las
 constantes de esta ficha siembran la sección `inventory` del ruleset `original`
-(`content/packs/game/rules/original/inventory.yaml`); los datos por objeto los extrae `dwx` del disco del usuario.
+(`packages/content/packs/game/rules/original/inventory.yaml`); los datos por objeto los extrae `dwx` del disco del usuario.
 
 ## Qué hace
 

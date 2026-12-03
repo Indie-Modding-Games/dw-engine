@@ -1,4 +1,4 @@
-# The happiness label (docs/modules/apps/game.md, «Happiness label»): the partner's status page in the original look draws
+# The happiness label (apps/docs/modules/apps/game.md, «Happiness label»): the partner's status page in the original look draws
 # the label from the texture's right columns, not the original's cut ones. From a new game with the keyboard; run it with
 # --ui-skin original.
 name: happiness-label

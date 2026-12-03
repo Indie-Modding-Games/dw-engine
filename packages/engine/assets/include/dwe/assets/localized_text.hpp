@@ -9,7 +9,7 @@
 #include <string_view>
 
 // A text for people in a manifest (the name and description of pack.yaml and ruleset.yaml): one
-// text for every language, or one per language (docs/architecture/localization.md).
+// text for every language, or one per language (apps/docs/architecture/localization.md).
 namespace dwe::assets {
 
 struct LocalizedText {

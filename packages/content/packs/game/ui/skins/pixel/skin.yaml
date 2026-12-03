@@ -6,11 +6,11 @@
 # fallback skin (ui/ui_skin.yaml: fallback).
 #
 # Each screen's sheet only changes the look (and a position where the design moves a box); the values come from the
-# concept's design system (docs/architecture/ui.md, «The Pixel art skin (id `pixel`)»).
+# concept's design system (apps/docs/architecture/ui.md, «The Pixel art skin (id `pixel`)»).
 id: pixel
 name: ui_skin.pixel
 extends: original
-# Yellow arrow with a black rim, as the designer drew it (hotspot at the tip); scripts/make_cursor.py redraws it.
+# Yellow arrow with a black rim, as the designer drew it (hotspot at the tip); packages/tooling/make_cursor.py redraws it.
 cursor: cursor
 cursor_hotspot: [1, 1]
 theme: [theme]
@@ -141,7 +141,7 @@ layout:
   save_machine: {heading: always}
 sprite_sheets:
   # Frames, cursor, key caps, tabs, bar fills and hearts of the design system, 2 pixels per dp (made from the
-  # concept's theme.css values; see the skin's page in docs/architecture/ui.md).
+  # concept's theme.css values; see the skin's page in apps/docs/architecture/ui.md).
   - name: nb-frames
     image: ui/skins/pixel/assets/frames
     dp_per_pixel: 0.5
@@ -260,7 +260,7 @@ sprite_sheets:
       nb-on-device: [0, 64, 119, 112]
       nb-on-island: [119, 64, 258, 84]
       nb-on-forest: [377, 64, 196, 160]
-  # The field's need meters and danger alert (scripts/art/make_field_alerts.py: pixel drawings in the skin's
+  # The field's need meters and danger alert (packages/tooling/art/make_field_alerts.py: pixel drawings in the skin's
   # colours, 4 pixels per art pixel): the meal, the toilet, the tiredness's drops and the danger's devil, 32 dp each.
   - name: nb-field-alerts
     image: ui/skins/pixel/assets/field_alerts

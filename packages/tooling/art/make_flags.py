@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draws the language box's flags (content/packs/game/ui/flags/<language>.png): plain geometric flags, our own art,
+"""Draws the language box's flags (packages/content/packs/game/ui/flags/<language>.png): plain geometric flags, our own art,
 3:2 and 144 x 96 pixels, which the original look shows at 72 x 48 dp. Each pixel averages 4 x 4 samples, so the edges
 stay clean at any scale. Standard library only.
 
-Usage: scripts/art/make_flags.py [output folder]
+Usage: packages/tooling/art/make_flags.py [output folder]
 """
 
 import math
@@ -199,7 +199,7 @@ def png(pixels):
 
 
 def main():
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parents[2] / "content/packs/game/ui/flags"
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parents[3] / "packages/content/packs/game/ui/flags"
     folder.mkdir(parents=True, exist_ok=True)
     for language, flag in FLAGS.items():
         (folder / f"{language}.png").write_bytes(png(render(flag)))

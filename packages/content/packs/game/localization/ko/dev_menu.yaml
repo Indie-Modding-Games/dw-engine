@@ -32,7 +32,7 @@ done: "완료: {what}"
 # The developer switches, the first entry: each line names one and says {value}, on or off.
 settings: "개발자 설정"
 dev_tools: "개발자 도구: {value}"
-# Free exploration, a developer switch (docs/architecture/script-warps.md).
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "탐험 바로가기(dev): {value}"
 on: "켜기"
 off: "끄기"

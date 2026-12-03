@@ -1,7 +1,7 @@
 # Partner clips for the models that do not come with them (the character ones: they only have the few clips of their scenes).
 # They are made when the partner model loads, from the models extracted from the user's disc; only the
-# recipes are here. Design: docs/modules/engine/animation.md (partner clips section) and docs/modules/game/extra-evolutions.md.
-# Schema: content/schemas/partner_clips.schema.json.
+# recipes are here. Design: apps/docs/modules/engine/animation.md (partner clips section) and apps/docs/modules/game/extra-evolutions.md.
+# Schema: packages/content/schemas/partner_clips.schema.json.
 
 # The clips the field and the partner's combat ask for (the original's ids): 0 idle, 1 idle tired, 2 walk,
 # 3 walk tired, 4 run, 5 happy, 7 unhappy, 8 eat, 9 lie down to sleep, 10 crouch (poop), 11 cheer,

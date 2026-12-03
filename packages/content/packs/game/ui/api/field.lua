@@ -1,4 +1,4 @@
--- The UI API's field (docs/modding/ui-api.md, namespace field): what the field shows around the
+-- The UI API's field (apps/docs/modding/ui-api.md, namespace field): what the field shows around the
 -- partner and the player, as the game publishes it.
 --
 -- Every function returns a fresh table; changing it changes nothing in the game.

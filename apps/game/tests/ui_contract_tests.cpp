@@ -153,7 +153,7 @@ std::vector<std::filesystem::path> filesUnder(const std::filesystem::path& root,
   return files;
 }
 
-// The UI API's adapters: content/packs/game/ui/api/<namespace>.lua.
+// The UI API's adapters: packages/content/packs/game/ui/api/<namespace>.lua.
 std::vector<std::filesystem::path> apiScripts() {
   return filesUnder(std::filesystem::path{DWE_GAME_PACK} / "ui" / "api", ".lua");
 }
@@ -178,7 +178,7 @@ std::vector<std::filesystem::path> skinFolders() {
 }
 
 // Every file of an interface (under a ui/ folder) with an extension, in every pack and test mod,
-// and every file of the example addons (examples/ui-addons/).
+// and every file of the example addons (packages/content/examples/ui-addons/).
 std::vector<std::filesystem::path> interfaceFiles(std::string_view extension) {
   std::vector<std::filesystem::path> files = filesUnder(DWE_UI_EXAMPLES_DIR, extension);
   for (const std::filesystem::path& root : contentRoots()) {
@@ -228,13 +228,13 @@ TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game'
     return;
   }
   CHECK_MESSAGE(text.substr(from, end - from) == markdown,
-                "docs/modding/ui-api.md is out of date: run the game tests with "
+                "apps/docs/modding/ui-api.md is out of date: run the game tests with "
                 "DWE_WRITE_API_DOC=1");
   CHECK_MESSAGE(readText(json) == generatedJson,
-                "content/schemas/ui_api/ui_api.json is out of date: run the game tests with "
+                "packages/content/schemas/ui_api/ui_api.json is out of date: run the game tests with "
                 "DWE_WRITE_API_DOC=1");
   CHECK_MESSAGE(readText(stubs) == generatedStubs,
-                "content/schemas/ui_api/ui_api.d.lua is out of date: run the game tests with "
+                "packages/content/schemas/ui_api/ui_api.d.lua is out of date: run the game tests with "
                 "DWE_WRITE_API_DOC=1");
 }
 

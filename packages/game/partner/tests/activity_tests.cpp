@@ -7,7 +7,7 @@
 
 #include "partner_fixture.hpp"
 
-// docs/reference/care.md, "Batallas" and "Descanso": what takes the partner's time in one go.
+// apps/docs/reference/care.md, "Batallas" and "Descanso": what takes the partner's time in one go.
 namespace dwe::game::partner {
 
 namespace {

@@ -67,8 +67,8 @@ enemies=<especie>` ([Simulaciones](../../guides/simulations.md)).
 
 ## Datos
 
-- `content/packs/game/rules/original/battle.yaml`: la sección `battle` con cada número citado del decomp, las
-  estrategias y las rarezas (`quirks:`). Su esquema es `content/schemas/ruleset_battle.schema.json`.
+- `packages/content/packs/game/rules/original/battle.yaml`: la sección `battle` con cada número citado del decomp, las
+  estrategias y las rarezas (`quirks:`). Su esquema es `packages/content/schemas/ruleset_battle.schema.json`.
 - La tabla de técnicas (`assets::MoveTable`, del disco del usuario) da potencia, MP, alcance, distancia,
   especialidad, estado y probabilidades de aprendizaje; ninguna tabla de especies, técnicas u objetos va en git.
 - El reloj del combate es propio: fotograma 1 al empezar, 20 por segundo (`FramesPerSecond`); el reloj del juego se
@@ -80,7 +80,7 @@ Una mejora del motor, no está en el original: cada especie tiene una técnica e
 elegida es una técnica que la especie puede aprender en el original, de su propio elemento o temática y nunca su
 técnica final.
 
-- **Reglas.** La sección `boosted_moves` del ruleset (`content/packs/game/rules/original/boosted_moves.yaml`, esquema
+- **Reglas.** La sección `boosted_moves` del ruleset (`packages/content/packs/game/rules/original/boosted_moves.yaml`, esquema
   `ruleset_boosted_moves`) guarda los multiplicadores y la tabla: `power_percent: 125` (poder +25 %, redondeado hacia
   abajo) y `mp_cost_percent: 75` (coste de MP -25 %, redondeado hacia arriba, nunca 0 si la técnica cuesta MP;
   `boostedPower` y `boostedMpCost` en `boosted_moves.hpp`). El coste es el que muestran el combate y el menú (el de la
@@ -227,7 +227,7 @@ técnica final.
 Mejora del motor, no está en el original: el nivel Difícil de la Dificultad de un jugador
 ([juego](../apps/game.md#dificultad)) fija el grupo `enemy_difficulty` de las reglas de combate, neutro en el ruleset
 original (100 %, mínimo 0), así que Normal y Fácil juegan con los números del original. Sigue el nivel difícil del mod
-dw1horizon (MIT, `content/packs/game/field/dw1horizon_license.txt`).
+dw1horizon (MIT, `packages/content/packs/game/field/dw1horizon_license.txt`).
 
 - **Estadísticas:** `difficultyStats` (`enemy_difficulty.hpp`) multiplica los PV, el ataque, la defensa, la velocidad y
   la inteligencia de cada enemigo por su porcentaje (redondeo hacia abajo; PV hasta `hp_cap` 30000, el resto hasta

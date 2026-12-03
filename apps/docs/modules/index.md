@@ -1,7 +1,7 @@
 # Modules
 
 Each module of the repository has its page here: what it does, its public API and how it is used. The page lives at
-`docs/modules/<group>/<module>.md` and is updated in the same PR that changes the module; the README in the module's
+`apps/docs/modules/<group>/<module>.md` and is updated in the same PR that changes the module; the README in the module's
 folder is short and links to it. The pages keep their address even though the code moved to `packages/` and `apps/`
 (those for session, screens and content stay in `modules/apps/` and those for beta-gateway and versus-signal in `modules/services/`). The
 layers and what each one may use are in the [dependency rules](../architecture/dependency-rules.md); the shape of a package, in the
@@ -81,6 +81,6 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 |---|---|
 | [content/extra-species-animations](content/extra-species-animations.md) | Inventory of the partner clips of the species the rulesets add, and how each gap is filled |
 | [shaders](shaders.md) | Slang modules shared by the engine's shaders (`packages/engine/rhi/shaders/`) |
-| [tests/support](tests/support.md) | What the tests of all the modules share |
-| [tests/mods](tests/mods.md) | Synthetic packs the tests use to check the mods |
-| [tests/autotest](tests/autotest.md) | The routes that play the game for real with keyboard, mouse or gamepad |
+| [packages/testing/support](packages/testing/support.md) | What the tests of all the modules share |
+| [packages/testing/mods](packages/testing/mods.md) | Synthetic packs the tests use to check the mods |
+| [packages/testing/autotest](packages/testing/autotest.md) | The routes that play the game for real with keyboard, mouse or gamepad |

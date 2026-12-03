@@ -32,7 +32,7 @@ done: "Erledigt: {what}"
 # The developer switches, the first entry: each line names one and says {value}, on or off.
 settings: "Entwicklereinstellungen"
 dev_tools: "Entwicklerwerkzeuge: {value}"
-# Free exploration, a developer switch (docs/architecture/script-warps.md).
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Erkundungsabkürzungen (dev): {value}"
 on: "An"
 off: "Aus"

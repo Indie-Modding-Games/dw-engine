@@ -2,7 +2,7 @@
 
 #include "activity_method.hpp"
 
-// The methods of DweActivity.java the game calls (docs/architecture/android.md).
+// The methods of DweActivity.java the game calls (apps/docs/architecture/android.md).
 namespace dwe::app::android::activity_methods {
 
 inline constexpr ActivityMethod Tick{.name = "tick", .signature = "()V"};

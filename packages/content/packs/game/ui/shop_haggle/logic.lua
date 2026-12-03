@@ -1,5 +1,5 @@
--- The improved shop job's counter (game/shop_job; docs/reference/shop-job.md): the game
--- publishes the customer at the counter (shop_haggle.*, docs/reference/shop-job.md, Interface) and
+-- The improved shop job's counter (game/shop_job; apps/docs/reference/shop-job.md): the game
+-- publishes the customer at the counter (shop_haggle.*, apps/docs/reference/shop-job.md, Interface) and
 -- shows this document once per turn. A row's button sends shop_haggle_offer with its level (0 the
 -- dearest, 8 the cheapest); Chat sends shop_haggle_talk and Dismiss shop_haggle_dismiss. The game
 -- hides the document as soon as a turn is played; the story plays its lines and opens it again for

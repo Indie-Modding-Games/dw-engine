@@ -10,9 +10,9 @@ format, where the code that reads it is and how each system uses it.
 | What | Where |
 |---|---|
 | Code | [`packages/engine/ruleset`](../modules/engine/ruleset.md) (`dwe::ruleset`), services layer |
-| `original` ruleset | [`content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/content/packs/game/rules/original) |
-| Schemas | `content/schemas/ruleset.schema.json` (manifest) and `ruleset_<section>.schema.json` (one per section) |
-| Schema rules | `schemas:` of [`content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/pack.yaml) |
+| `original` ruleset | [`packages/content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/packages/content/packs/game/rules/original) |
+| Schemas | `packages/content/schemas/ruleset.schema.json` (manifest) and `ruleset_<section>.schema.json` (one per section) |
+| Schema rules | `schemas:` of [`packages/content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/pack.yaml) |
 
 **Why a services module and not `packages/game/ruleset`.** All the game's systems (partner, battle, inventory, saving)
 read their section of the ruleset, and rule 4 of the [dependency rules](dependency-rules.md) forbids the modules in
@@ -308,7 +308,7 @@ changes on the command line (`--set care.hunger.window_minutes=45`) to compare v
 
 - **When loading** (`loadRuleset`): the manifest, that each table, section and script exists, `extends`, the `clock`
   section and the systems' checks. The errors say the file, the line and the column.
-- **`dwx validate --engine --with <content>/base content/packs/game`**: the manifest and each section against its
+- **`dwx validate --engine --with <content>/base packages/content/packs/game`**: the manifest and each section against its
   schema, and the manifest's references (tables, sections, scripts and `extends`) with `assetReference`, so a table
   missing from the base package is a problem.
 - **Disc test** (`packages/engine/ruleset`, with `DWE_CONTENT`): each `original` table is in the extracted base

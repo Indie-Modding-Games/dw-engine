@@ -1,5 +1,5 @@
 # Stage 5 of the story with the keyboard, the critical path's first half: from gcan04 on a seeded game (run with
-# --start gcan04 and --story-stage stage_5, docs/guides/vertical-slice.md) the player leaves the Great Canyon for
+# --start gcan04 and --story-stage stage_5, apps/docs/guides/vertical-slice.md) the player leaves the Great Canyon for
 # Freezeland and crosses it (frzl01, frzl02, frzl03, frzl06, frzl12, frzl13) to the beach of frzl16, where Whamon (script 130, section 0x51)
 # offers the ride into the Secret Beach Cave (ogre10), and the player walks into the cave. The ride needs trigger
 # 175, which the Ogre Fortress (stage 4) sets; the seeded game has not got it, so the route writes it.

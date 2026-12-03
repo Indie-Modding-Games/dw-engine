@@ -71,7 +71,7 @@ publish) and `DWE_LAUNCHER_BETA_KEY` when running, for one run.
 
 ```bash
 node --test apps/beta-gateway/     # the Worker with a simulated fetch (worker.test.js)
-scripts/launcher.sh test               # includes through_the_beta_gateway, end to end
+packages/tooling/launcher.sh test               # includes through_the_beta_gateway, end to end
 ```
 
 `through_the_beta_gateway` (`apps/launcher/src-tauri/tests/fake_release.rs`) starts a server that stands in for

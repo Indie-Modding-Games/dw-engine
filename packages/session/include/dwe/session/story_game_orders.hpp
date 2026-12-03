@@ -89,7 +89,7 @@ struct StoryGameOrdersDesc {
 
 struct StoryGameContext;
 
-// The story orders that change the game besides the story's own state (docs/reference/scripts.md,
+// The story orders that change the game besides the story's own state (apps/docs/reference/scripts.md,
 // "Items, money, techniques, cards and stats" and "Triggers, variables and date"): the
 // bag and the money, the partner's stats, conditions and moves, the date, and the map's objects
 // and collision. It publishes them in the story's script VM the first time it ticks after the

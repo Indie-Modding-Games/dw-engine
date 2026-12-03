@@ -1,8 +1,8 @@
 # Glosario de la traducción al japonés
 
 Los términos que se repiten en la traducción al japonés (código `ja`), para que siempre digan lo mismo. Cubre tanto
-los textos del motor (`content/packs/game/localization/ja/`) como los textos del original
-(`content/packs/ja-translation/text/ja/`, el mismo flujo que el español:
+los textos del motor (`packages/content/packs/game/localization/ja/`) como los textos del original
+(`packages/content/packs/ja-translation/text/ja/`, el mismo flujo que el español:
 [Traducir los textos del original](translate.md)). Un término nuevo que se repite se agrega aquí con la traducción
 que lo usa primero. Las decisiones del español están en el [glosario del español](spanish-glossary.md); el japonés las
 sigue salvo que esta página diga otra cosa.
@@ -21,7 +21,7 @@ sigue salvo que esta página diga otra cosa.
 4. Los nombres de los Digimon y de los personajes se escriben en katakana, con una lectura propia de la grafía
    inglesa, no con los nombres de la versión japonesa (decisión 2): «アグモン», «ジジモン», «マイオティスモン»,
    «センタルモン». El japonés, como el coreano, traduce el bloque `digimon_names` (`own_names` en
-   `scripts/translation.sh`); las líneas del hablante y cada nombre dentro de un texto usan el mismo katakana. La
+   `packages/tooling/translation.sh`); las líneas del hablante y cada nombre dentro de un texto usan el mismo katakana. La
    palabra genérica «Digimon» es «デジモン».
 5. `HP` y `MP` quedan. La moneda es «ビット» en todas partes, también la etiqueta de los menús (`common.bits`; la
    etiqueta `Bits` del original sigue conservada en el lock y ya no se muestra). Los números van en dígitos de ancho

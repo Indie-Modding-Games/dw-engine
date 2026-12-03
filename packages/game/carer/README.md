@@ -10,6 +10,6 @@ File City residents' praise.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter carer
-scripts/dev.sh test --filter carer
+packages/tooling/dev.sh build --filter carer
+packages/tooling/dev.sh test --filter carer
 ```

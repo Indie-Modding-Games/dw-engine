@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-// Where the characters stand against each other (docs/modules/game/field.md, "Posiciones"): the
+// Where the characters stand against each other (apps/docs/modules/game/field.md, "Posiciones"): the
 // overlap watch and the release rule, both the engine's.
 namespace dwe::game::field {
 

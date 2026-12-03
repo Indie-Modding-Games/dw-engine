@@ -121,7 +121,7 @@ inline constexpr std::string_view ContractSchema = "model_contract";
 // The schema of a map's data; dwx validate checks where its warps lead (assets/map_warps.hpp).
 inline constexpr std::string_view MapSchema = "map";
 
-// A schema of content/schemas and the patterns of the ids of the documents that follow it
+// A schema of packages/content/schemas and the patterns of the ids of the documents that follow it
 // (assets::SchemaRule).
 struct DocumentSchema {
   std::string_view schema;

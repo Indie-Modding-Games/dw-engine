@@ -188,7 +188,7 @@ tab.sound: "Son"
 tab.interface: "Interface"
 tag.improvement: "Amélioration"
 tag.original: "Comme l'original"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "Fixe en {variant}"
 help.locked: "{variant} garde cette option comme dans le jeu original pendant cette partie. Commence une partie en Mode Folder pour la changer."
 hint.tabs: "Onglet"

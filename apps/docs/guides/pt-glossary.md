@@ -1,7 +1,7 @@
 # Brazilian Portuguese translation glossary
 
 The terms that repeat in the Brazilian Portuguese (`pt`) translation of the game: the engine's texts
-(`content/packs/game/localization/pt/`) and the original's texts (`content/packs/pt-translation/text/pt/`). How a
+(`packages/content/packs/game/localization/pt/`) and the original's texts (`packages/content/packs/pt-translation/text/pt/`). How a
 translation is written and kept up to date is in [Translating the original's texts](translate.md); this page follows
 the pattern of the [Spanish glossary](spanish-glossary.md). A new term that repeats is added here with the
 translation that first uses it.

@@ -1,6 +1,6 @@
 # Metadatos del árbol de evolución
 
-`data/evolution_chart.yaml` conserva posiciones y referencias de iconos de Chart. El extractor los obtiene de la copia local del ejecutable; el motor no distribuye la tabla original ni imágenes. El esquema es `content/schemas/evolution_chart.schema.json`.
+`data/evolution_chart.yaml` conserva posiciones y referencias de iconos de Chart. El extractor los obtiene de la copia local del ejecutable; el motor no distribuye la tabla original ni imágenes. El esquema es `packages/content/schemas/evolution_chart.schema.json`.
 
 El documento contiene `image` (identificador de la textura local) y `entries`. Cada entrada identifica `digimon` y su `index`, posición `x/y` en el lienzo nativo, origen del icono `u/v` y `palette`. Los iconos ocupan 16×16 píxeles; su segundo fotograma está 16 píxeles a la derecha. Los nombres de especie usan los mismos identificadores que el resto de las tablas.
 

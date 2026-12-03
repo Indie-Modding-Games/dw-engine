@@ -1,4 +1,4 @@
-# The difficulty the player picks in the options (Improvement, normal by default; docs/modules/apps/game.md,
+# The difficulty the player picks in the options (Improvement, normal by default; apps/docs/modules/apps/game.md,
 # "Difficulty"). Normal is the original: it changes nothing. Each other level changes values of this ruleset's other
 # sections while playing on it; apps/game (RuleOptions) applies it with the same changes as the tuning panel.
 # Each change names the section and the value's path (like the panel: "hunger.window_minutes") and gives either the new value

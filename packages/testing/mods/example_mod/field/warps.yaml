@@ -1,4 +1,4 @@
-# A COPY of content/packs/game/field/warps.yaml with another `start`, only for the tests: it replaces that document
+# A COPY of packages/content/packs/game/field/warps.yaml with another `start`, only for the tests: it replaces that document
 # whole, so the field starts on the new map, whose exit 0 leads to File City. If the game pack's one changes, the
 # change has to be copied here.
 start:

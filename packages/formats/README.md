@@ -11,7 +11,7 @@ The readers for the original disc's formats. Only `dwx` uses it: the runtime nev
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter formats
-scripts/dev.sh test --filter formats       # its tests (ctest label formats)
-scripts/dev.sh test --filter ...formats    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter formats
+packages/tooling/dev.sh test --filter formats       # its tests (ctest label formats)
+packages/tooling/dev.sh test --filter ...formats    # and those of everything that depends on it
 ```

@@ -20,7 +20,7 @@ namespace dwe::dwx {
 
 // The Digimon models, CHDAT/MMD<n>/<name>.MMD: the skeleton of their type from the executable,
 // every animation and the type's texture from CHDAT/ALLTIM.TIM. Next to each model goes its
-// contract (content/schemas/ model_contract.schema.json): the skeleton and the animations of the
+// contract (packages/content/schemas/ model_contract.schema.json): the skeleton and the animations of the
 // original the model has, which dwx validate checks the model against, and those that could not be
 // converted.
 bool handlesDigimonModel(std::string_view path);

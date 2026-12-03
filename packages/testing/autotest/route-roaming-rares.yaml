@@ -1,4 +1,4 @@
-# The roaming rares' chance (an engine improvement, docs/modules/apps/game.md, «Roaming rare chance»): the Game tab's row
+# The roaming rares' chance (an engine improvement, apps/docs/modules/apps/game.md, «Roaming rare chance»): the Game tab's row
 # at its default, 10%, with its description, then one step on with the arrow, at 1280x720 with every text fitting. Run
 # it once per language whose texts are longest (--lang de, --lang ru), each with its own capture folder.
 name: roaming-rares

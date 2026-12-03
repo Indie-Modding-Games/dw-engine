@@ -20,7 +20,7 @@ namespace dwe::game::battle {
 
 namespace {
 
-// The combat design's battle (docs/architecture/folder-battle.md): the trainer's orders drive the
+// The combat design's battle (apps/docs/architecture/folder-battle.md): the trainer's orders drive the
 // commanded fighters, the enemies decide as in the original, and the defense bar takes the hits.
 class FolderBattle final : public BattleSystem {
 public:

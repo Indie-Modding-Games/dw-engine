@@ -368,21 +368,21 @@ function registerIpc() {
     const result = await dialog.showOpenDialog(windowRef, { properties: ['openDirectory'] })
     if (result.canceled) return null
     const chosenRoot = result.filePaths[0]
-    try { await fs.access(path.join(chosenRoot, 'scripts/dev.sh')) }
-    catch { throw new Error(t('Select the root of a DWE project with scripts/dev.sh.')) }
+    try { await fs.access(path.join(chosenRoot, 'packages/tooling/dev.sh')) }
+    catch { throw new Error(t('Select the root of a DWE project with packages/tooling/dev.sh.')) }
     projectRoot = chosenRoot
     await watcher?.close()
     startWatcher()
     return { root: projectRoot, name: path.basename(projectRoot) }
   })
-  ipcMain.handle('process:build', () => startProcess('build', 'bash', ['scripts/dev.sh', 'build']))
+  ipcMain.handle('process:build', () => startProcess('build', 'bash', ['packages/tooling/dev.sh', 'build']))
   ipcMain.handle('process:game', async () => {
     if (managedSessions.has('game')) throw new Error(t('DWE Engine is already open; select its window again to attach it.'))
     if (await findExistingGameWindow('game')) {
       emit('process:state', { kind: 'game', running: true, managed: false, attached: true })
       return { kind: 'game', attached: true }
     }
-    return startProcess('game', 'bash', ['scripts/studio-run.sh'])
+    return startProcess('game', 'bash', ['packages/tooling/studio-run.sh'])
   })
   ipcMain.handle('duckstation:choose-disc', async () => {
     const result = await dialog.showOpenDialog(windowRef, {

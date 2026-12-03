@@ -11,7 +11,7 @@ The world's entities and their components (ECS).
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter scene
-scripts/dev.sh test --filter scene       # its tests (ctest label scene)
-scripts/dev.sh test --filter ...scene    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter scene
+packages/tooling/dev.sh test --filter scene       # its tests (ctest label scene)
+packages/tooling/dev.sh test --filter ...scene    # and those of everything that depends on it
 ```

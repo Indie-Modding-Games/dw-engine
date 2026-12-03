@@ -143,15 +143,15 @@ dwx validate [--schemas <carpeta>] [--with <carpeta>]... [--engine] <paquete | c
 Checks a package, or all those in a folder (`content/base` or `content`; folders and `.pak` archives), the way the
 engine is going to use them and before it uses them. It mounts the stack with the VFS, the same as the game, so a mod
 is checked together with the base it overrides. The schemas are read from `--schemas` or, if it is not given, from
-the `schemas` folder next to the packages (`content/schemas` in both examples); a package that does not have it
-alongside takes the one from a folder further up, like the game's own (`content/packs/game` reads `content/schemas`).
+the `schemas` folder next to the packages (`packages/content/schemas` in both examples); a package that does not have it
+alongside takes the one from a folder further up, like the game's own (`packages/content/packs/game` reads `packages/content/schemas`).
 `--with` also mounts the packages of another folder (a package or a folder of packages), to check a package that
 depends on another one located elsewhere; those packages are also checked. The packages in the folder are checked as
 mods, the way the game loads them from a mods folder: they can only declare the `mods` or `user` layers and do not
 have the base's rights (ids without a namespace and the tables' `index`). With `--engine` they are checked as the
 game's own packages, and those from `--with` always are. This is how the repository's `game` package is checked on a
 `base` extraction:
-`dwx validate --engine --schemas content/schemas --with <contenido>/base content/packs/game`, and a mod:
+`dwx validate --engine --schemas packages/content/schemas --with <contenido>/base packages/content/packs/game`, and a mod:
 `dwx validate --with <contenido>/base <mod>`. The code is in `apps/dwx/src/validate.cpp`.
 
 What it checks:
@@ -173,7 +173,7 @@ What it checks:
 6. **Contracts:** each `digimon/<id>/model` needs its `digimon/<id>/contract`, and the model that a contract names
    has to have a skin with one bone for each entry of `joint_parents`, with those parents and in that order, and an
    animation with each name in `animations` (it may have more). The extractor writes the contract with the skeleton
-   of the type in the executable and the animations of the original MMD ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/model_contract.schema.json)),
+   of the type in the executable and the animations of the original MMD ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/model_contract.schema.json)),
    so an HD model that meets it can be animated like the original. The MMD animations that the extractor could not
    convert go in `unconverted_animations`, which is not checked.
 7. **Reading:** each asset is opened with the engine's readers (`assets::checkContent`), the same as
@@ -204,7 +204,7 @@ and the rest is checking the documents against their schemas, on one thread.
 
 Without a disc, in CI, the extractor tests that mount a synthetic disc (images, maps, tables, sound, scripts and
 movies) write the base package of what was extracted and pass it through `validatePacks` with the schemas in
-`content/schemas` (`apps/dwx/tests/written_pack.hpp`): this always checks that the engine loads what `dwx extract`
+`packages/content/schemas` (`apps/dwx/tests/written_pack.hpp`): this always checks that the engine loads what `dwx extract`
 writes.
 
 ## Where each thing lives
@@ -212,6 +212,6 @@ writes.
 | What | Where |
 |---|---|
 | Extracted base (`content/base/`) and cooked (`content/cooked/`) | Only on each user's machine; they are in `.gitignore` |
-| Data and Lua created by the team | `content/packs/` in this repository |
+| Data and Lua created by the team | `packages/content/packs/` in this repository |
 | The team's source art (`.blend`, `.kra`, glTF, audio) | Assets repository with Git LFS |
-| Fixtures for tests and CI | Each module's `tests/` (synthetic discs in the code, `tests/fixtures/`) and `tests/mods/`, made by the team |
+| Fixtures for tests and CI | Each module's `tests/` (synthetic discs in the code, `tests/fixtures/`) and `packages/testing/mods/`, made by the team |

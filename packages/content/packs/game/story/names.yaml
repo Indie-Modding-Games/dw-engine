@@ -1,7 +1,7 @@
 # Names for the tools (mapper, remote control, logs) of the story triggers and variables
 # to which the engine gives a meaning. The story runs on numbers: a name is just
 # a label, an id in snake_case. Whatever is not here is shown by its number.
-# docs/architecture/story-interpreter.md#q3-names-of-triggers-and-variables
+# apps/docs/architecture/story-interpreter.md#q3-names-of-triggers-and-variables
 triggers:
   # The four item slots of the player's page (the basic rod, the best one and two more).
   45: player_item_0

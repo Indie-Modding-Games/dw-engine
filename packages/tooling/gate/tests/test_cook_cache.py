@@ -1,4 +1,4 @@
-"""Tests of the gate's cache of cooked content (scripts/gate/cook_cache.py)."""
+"""Tests of the gate's cache of cooked content (packages/tooling/gate/cook_cache.py)."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ class ToolInputTests(unittest.TestCase):
                          ["apps/CMakeLists.txt", "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt"])
 
     def test_a_file_under_only_the_root_build_file_has_no_module(self):
-        self.assertIsNone(cook_cache.module_dir_of("tests/main.cpp", BUILD_FILES))
+        self.assertIsNone(cook_cache.module_dir_of("loose/main.cpp", BUILD_FILES))
         self.assertEqual(cook_cache.module_dir_of("apps/dwx/src/a/b.cpp", BUILD_FILES), "apps/dwx")
 
 

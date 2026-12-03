@@ -1,4 +1,4 @@
-"""Tests of the module lint (scripts/ci/module_lint.py): each rule fails a made-up include with its advice."""
+"""Tests of the module lint (packages/tooling/ci/module_lint.py): each rule fails a made-up include with its advice."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ set(DWE_LAYER_INSTEAD_game "declare a port in the game module")
 set(DWE_SDL_OWNER platform)
 """
 TREE = {
-    "tooling/cmake/DweModule.cmake": MODULE_CMAKE,
+    "packages/tooling/cmake/DweModule.cmake": MODULE_CMAKE,
     "packages/engine/core/CMakeLists.txt": "dwe_add_module(core LAYER core SOURCES src/a.cpp)\n",
     "packages/engine/core/include/dwe/core/log.hpp": "#pragma once\n",
     "packages/engine/platform/CMakeLists.txt": "dwe_add_module(platform LAYER base DEPS core)\n",
@@ -39,7 +39,7 @@ TREE = {
     "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n",
     "apps/game/src/main.cpp": "#include <dwe/session/session.hpp>\n",
 }
-DOC = "docs/architecture/modules.md"
+DOC = "apps/docs/architecture/modules.md"
 
 
 class ModuleLintTests(unittest.TestCase):
@@ -121,10 +121,10 @@ class ModuleLintTests(unittest.TestCase):
         self.assertIn("warning: 1 of 1 C++ files are not named in PascalCase", output)
 
     def test_files_outside_the_linted_folders_lint_nothing(self):
-        self.write("tests/support/src/Helper.cpp", "#include <SDL3/SDL.h>\n")
+        self.write("packages/testing/support/src/Helper.cpp", "#include <SDL3/SDL.h>\n")
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            status = module_lint.main(["--root", str(self.root), "tests/support/src/Helper.cpp"])
+            status = module_lint.main(["--root", str(self.root), "packages/testing/support/src/Helper.cpp"])
         self.assertEqual(status, 0)
         self.assertEqual(output.getvalue(), "")
 

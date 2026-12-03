@@ -11,7 +11,7 @@ Gamepads: the connected pads, what they hold, and the gamepad family table.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter input_gamepad
-scripts/dev.sh test --filter input_gamepad       # its tests (ctest label input_gamepad)
-scripts/dev.sh test --filter ...input_gamepad    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter input_gamepad
+packages/tooling/dev.sh test --filter input_gamepad       # its tests (ctest label input_gamepad)
+packages/tooling/dev.sh test --filter ...input_gamepad    # and those of everything that depends on it
 ```

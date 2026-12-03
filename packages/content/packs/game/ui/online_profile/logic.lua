@@ -1,5 +1,5 @@
 -- The online profile (ui/online_profile), read and asked through the UI API's online namespace
--- (docs/modding/ui-api.md): the name the other players see, the icon and the online versus record,
+-- (apps/docs/modding/ui-api.md): the name the other players see, the icon and the online versus record,
 -- kept in the game's settings, and how rooms connect (directly, or through the server's relay
 -- only). Up and down go through the name, the icons, the connection and Back; left and right pick
 -- an icon at once, and confirm, left or right switch the connection. Confirm on the name gives the

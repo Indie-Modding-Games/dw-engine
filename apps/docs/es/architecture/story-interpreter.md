@@ -608,7 +608,7 @@ toca a los mods es de la fase 5.
 ### Paridad contra el original (trazas)
 
 La paridad contra el original se comprueba con trazas: `dwe-game --trace <fichero>` escribe las posiciones, los combates y
-los botones de cada tick, la traza del original sale en el mismo formato y `scripts/oracle_compare.py` dice dónde divergen
+los botones de cada tick, la traza del original sale en el mismo formato y `packages/tooling/oracle_compare.py` dice dónde divergen
 por primera vez ([traza de estado](../guides/state-trace.md)).
 
 ## 7. Riesgos

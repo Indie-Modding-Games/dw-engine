@@ -38,7 +38,7 @@ struct NewGameStats {
 // such block.
 core::Result<NewGameStats> findNewGameStats(const Disassembly& disassembly);
 
-// The `data/new_game_stats` document (content/schemas/new_game_stats.schema.json); `partnerId` is
+// The `data/new_game_stats` document (packages/content/schemas/new_game_stats.schema.json); `partnerId` is
 // the Digimon id of the type the IF asks for.
 core::YamlNode newGameStatsToYaml(const NewGameStats& stats, const std::string& partnerId);
 

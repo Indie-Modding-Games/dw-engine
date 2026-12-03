@@ -13,7 +13,7 @@
 #include <vector>
 
 // The player's own content: the game's first start reads the player's disc image with dwx into the
-// user's data folder, and every later start mounts that folder (docs/guides/beta-linux.md).
+// user's data folder, and every later start mounts that folder (apps/docs/guides/beta-linux.md).
 namespace dwe::content {
 
 // The folder of the user's data that holds the content extracted from the player's disc.

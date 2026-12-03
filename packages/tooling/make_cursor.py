@@ -7,7 +7,7 @@ The shape is the arrow the designer gave as an SVG path
 image loaders: those read PNG/KTX2 only), supersamples for smooth edges, and writes the PNG
 with only the standard library (zlib), so it runs anywhere `scripts/` Python runs.
 
-    python scripts/make_cursor.py [out.png] [--height 32] [--border 3.0]
+    python packages/tooling/make_cursor.py [out.png] [--height 32] [--border 3.0]
 
 The tip of the arrow (the point that clicks) is the path's first vertex (12, 7); print its
 scaled position as the cursor hotspot so the caller can set `cursor_hotspot`.

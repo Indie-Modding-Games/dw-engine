@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-// Robust co-op training sessions (#460, docs/architecture/coop-training.md "Robust sessions"): the
+// Robust co-op training sessions (#460, apps/docs/architecture/coop-training.md "Robust sessions"): the
 // host owns one state machine per player, grants the machine spots, watches every phase's bound and
 // tells everyone the table. Each player's game, the host's own included, asks for a course and
 // reports its phases through a TrainingClient.

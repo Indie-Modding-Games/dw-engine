@@ -17,18 +17,18 @@
 
 namespace dwe::game::battle {
 
-// The `battle` section of a ruleset (content/packs/game/rules/original/battle.yaml,
-// content/schemas/ruleset_battle.schema.json). Times are battle frames, 20 a second; distances are
+// The `battle` section of a ruleset (packages/content/packs/game/rules/original/battle.yaml,
+// packages/content/schemas/ruleset_battle.schema.json). Times are battle frames, 20 a second; distances are
 // world units and the ones the original compares squared keep the _squared name; percentages go
 // from 0 to 100. Nothing has a default here: every number comes from the ruleset
-// (docs/reference/battle.md).
+// (apps/docs/reference/battle.md).
 
 inline constexpr std::string_view SectionName = "battle";
 
 // How many specials (elements) there are, and so the size of the affinity table.
 inline constexpr std::size_t SpecialCount = 7;
 
-// The original's oddities, each a flag of `quirks:` (docs/reference/battle.md, "Rarezas").
+// The original's oddities, each a flag of `quirks:` (apps/docs/reference/battle.md, "Rarezas").
 namespace quirk {
 inline constexpr std::string_view CommandDelayDiscarded = "command_delay_discarded";
 inline constexpr std::string_view ScriptedEnemiesFreeMp = "scripted_enemies_free_mp";
@@ -377,7 +377,7 @@ struct VersusRules {
   std::vector<std::int32_t> arenas;
 };
 
-// A co-op battle's enemies by how many partners fight (docs/architecture/coop-difficulty.md §5):
+// A co-op battle's enemies by how many partners fight (apps/docs/architecture/coop-difficulty.md §5):
 // percents of the original value, one per count of partners from 1 to CoopScalingPartners.
 inline constexpr std::size_t CoopScalingPartners = 4;
 struct CoopScalingTable {

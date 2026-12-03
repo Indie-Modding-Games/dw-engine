@@ -41,7 +41,7 @@ struct InventoryAdapterDesc {
   EvolutionAdapter* evolution = nullptr;
 };
 
-// Glues the inventory to the partner and the session (docs/reference/inventory.md): owns the bag,
+// Glues the inventory to the partner and the session (apps/docs/reference/inventory.md): owns the bag,
 // gives the items' effects to the partner, saves the bag and asks for the key item autosave.
 class InventoryAdapter final : public SessionSystem {
 public:

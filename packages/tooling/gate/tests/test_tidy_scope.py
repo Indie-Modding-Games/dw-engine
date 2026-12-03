@@ -1,4 +1,4 @@
-"""Tests of the scope of the gate's incremental clang-tidy (scripts/gate/tidy_scope.py)."""
+"""Tests of the scope of the gate's incremental clang-tidy (packages/tooling/gate/tidy_scope.py)."""
 
 from __future__ import annotations
 
@@ -63,9 +63,9 @@ class FullTriggerTests(unittest.TestCase):
         self.assertIsNotNone(tidy_scope.full_tidy_trigger(["engine/render/.clang-tidy"]))
 
     def test_build_and_toolchain_files_need_a_full_tidy(self):
-        for path in (".devcontainer/Dockerfile", "tooling/cmake/DweModule.cmake", "CMakeLists.txt", "CMakePresets.json",
-                     "vcpkg.json", "tooling/triplets/x64-linux-libcxx.cmake", "tooling/vcpkg-ports/sdl3/portfile.cmake",
-                     "scripts/dev.sh"):
+        for path in (".devcontainer/Dockerfile", "packages/tooling/cmake/DweModule.cmake", "CMakeLists.txt", "CMakePresets.json",
+                     "vcpkg.json", "packages/tooling/triplets/x64-linux-libcxx.cmake", "vendors/vcpkg-ports/sdl3/portfile.cmake",
+                     "packages/tooling/dev.sh"):
             with self.subTest(path=path):
                 self.assertIsNotNone(tidy_scope.full_tidy_trigger([path]))
 
@@ -76,7 +76,7 @@ class FullTriggerTests(unittest.TestCase):
 
     def test_private_sources_headers_and_other_files_do_not(self):
         changed = ["engine/core/src/log.cpp", "engine/core/src/detail.hpp", "engine/core/CMakeLists.txt",
-                   "docs/guides/vertical-slice.md"]
+                   "apps/docs/guides/vertical-slice.md"]
         self.assertIsNone(tidy_scope.full_tidy_trigger(changed))
 
 
@@ -158,10 +158,10 @@ class PlanTests(unittest.TestCase):
                          ["engine/core/src/clock.cpp", "engine/core/src/log.cpp", "engine/core/tests/log_tests.cpp"])
 
     def test_sources_outside_the_compile_commands_and_other_files_are_skipped_with_a_reason(self):
-        plan = self.plan(["apps/game/src/windows_only.cpp", "docs/guides/vertical-slice.md"])
+        plan = self.plan(["apps/game/src/windows_only.cpp", "apps/docs/guides/vertical-slice.md"])
         self.assertEqual(plan.checked, {})
         self.assertEqual(plan.skipped["apps/game/src/windows_only.cpp"], tidy_scope.SKIP_NOT_COMPILED)
-        self.assertEqual(plan.skipped["docs/guides/vertical-slice.md"], tidy_scope.SKIP_NOT_CPP)
+        self.assertEqual(plan.skipped["apps/docs/guides/vertical-slice.md"], tidy_scope.SKIP_NOT_CPP)
 
     def test_unchanged_sources_are_listed_as_skipped(self):
         plan = self.plan(["engine/core/src/clock.cpp"])

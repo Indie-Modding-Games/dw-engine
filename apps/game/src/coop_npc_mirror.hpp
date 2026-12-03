@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-// Guest NPCs follow the host's snapshots (docs/architecture/multiplayer.md «The map's NPCs»).
+// Guest NPCs follow the host's snapshots (apps/docs/architecture/multiplayer.md «The map's NPCs»).
 // One the host no longer lists goes after GoneAfter while this map stands still; without a
 // snapshot of this map they walk on their own, and a battle of this game's own keeps them.
 class CoopNpcMirror {

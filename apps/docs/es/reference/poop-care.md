@@ -32,7 +32,7 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
 - El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
   abre el menú de duelo del cooperativo en el mismo fotograma.
 - **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestro modelo
-  `props/trash_bin` (lo genera `scripts/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original.
+  `props/trash_bin` (lo genera `packages/tooling/art/make_trash_bin.py`) y sólidas. Las posiciones van en los ejes del original.
   La regla es una caneca por baño público, justo a su lado: la bolsita va adonde va el compañero. Cada una está contra
   la pared del baño, en una casilla libre que no tapa camino ni puerta, con la etiqueta hacia la cámara; nunca dos en
   la misma pantalla ni fuera del alcance de la cámara. Las zonas sin baño no tienen caneca, y File City tiene solo la

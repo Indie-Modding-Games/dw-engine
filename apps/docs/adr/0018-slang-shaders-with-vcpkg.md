@@ -18,7 +18,7 @@ other modules (map, models, UI) must be able to add their own shaders without to
   `VCPKG_HOST_TRIPLET=x64-windows` so the static target does not drag the port along. CMake looks for `slangc` only in
   the tools of that triplet (`NO_DEFAULT_PATH`), so a Vulkan SDK on the `PATH` does not sneak in another version, and
   writes the version when configuring.
-- **`dwe_add_shaders(<target> FILES a.slang ...)`** (`tooling/cmake/DweShaders.cmake`) compiles each file, with all its
+- **`dwe_add_shaders(<target> FILES a.slang ...)`** (`packages/tooling/cmake/DweShaders.cmake`) compiles each file, with all its
   entry points marked with `[shader("...")]`, to **a single SPIR-V module** (`-fvk-use-entrypoint-name`,
   `-matrix-layout-column-major` like GLM, warnings as errors, `import` dependencies via depfile and, in case a
   generator ignores that, on all the shared modules in `shaders/`).

@@ -24,7 +24,7 @@ Android la dirección `content://` que da el selector de archivos, con los strea
 `src/android/`, y el del escritorio en `src/desktop/`.
 
 En Windows, cada programa del proyecto (y cada ejecutable de tests) lleva incrustado el manifiesto
-`tooling/cmake/windows/utf8.manifest` (`dwe_use_utf8` en `tooling/cmake/DweModule.cmake`), que pide UTF-8 como página de códigos.
+`packages/tooling/cmake/windows/utf8.manifest` (`dwe_use_utf8` en `packages/tooling/cmake/DweModule.cmake`), que pide UTF-8 como página de códigos.
 Así `argv`, las rutas hechas de `std::string` y las funciones de ficheros del CRT van en UTF-8 como en Linux, y una
 ruta bajo `%APPDATA%` con un nombre de usuario fuera de la página ANSI funciona. **Necesita Windows 10 1903 o
 posterior**; en uno anterior el manifiesto se ignora. El test «on Windows a program's char strings are UTF-8» lo

@@ -1,5 +1,5 @@
 # Stage 4 of the story with the keyboard, Birdramon and the bird transport: from gcan03 on a seeded game (run with
-# --start gcan03 --story-stage stage_4, docs/guides/vertical-slice.md). The elevator at the top of the canyon (script
+# --start gcan03 --story-stage stage_4, apps/docs/guides/vertical-slice.md). The elevator at the top of the canyon (script
 # 38, section 0x52, "Press UP") lifts the player to Birdramon's nest (gcan10); stepping in starts her scene and the
 # fight (script 124, section 0x33), won with the debug command, then she joins (trigger 221) and the story takes the
 # player to the city. The city's cell 53 leads to the carrier's house (room12): the carrier lists the places whose

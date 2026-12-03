@@ -109,7 +109,7 @@ de peticiones desde `--control-paused` con la misma `--seed` deja el mismo estad
 
 ## Edición de mapas en vivo
 
-El editor de mapas escribe en los packs (la capa de mods del usuario, o `content/packs/game` para el equipo) y
+El editor de mapas escribe en los packs (la capa de mods del usuario, o `packages/content/packs/game` para el equipo) y
 pide `reload_map` para ver el cambio en el juego que corre:
 
 1. `rescan`: la lista de ficheros de los packs montados se rehace, así que un fichero nuevo (un `map/<id>/data`

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Builds the game's release files for the launcher: a computer's package (no game data), renamed
-# for the release, its minisign signature and game-manifest.json (docs/modules/apps/launcher.md).
+# for the release, its minisign signature and game-manifest.json (apps/docs/modules/apps/launcher.md).
 # It publishes nothing: uploading the files to a release is a separate, manual step (or
 # .github/workflows/release.yml, started by hand).
 #
-# Usage: scripts/package_release.sh [--platform <key>] [--tarball <dwe-beta-...tar.xz>]
+# Usage: packages/tooling/package_release.sh [--platform <key>] [--tarball <dwe-beta-...tar.xz>]
 #                                   [--version <semver>] [--commit <sha>] [--extractor-version <n>]
 #                                   [--out <folder>]
-#   --platform           linux-x86_64 (default, scripts/package_linux.sh), windows-x86_64
-#                        (scripts/package_windows.sh), darwin-aarch64 or darwin-x86_64 (built on a
-#                        Mac by scripts/package_macos.sh, so --tarball is required)
+#   --platform           linux-x86_64 (default, packages/tooling/package_linux.sh), windows-x86_64
+#                        (packages/tooling/package_windows.sh), darwin-aarch64 or darwin-x86_64 (built on a
+#                        Mac by packages/tooling/package_macos.sh, so --tarball is required)
 #                        android-aarch64 is the team's packs for the phone (the engine ships in the
 #                        APK): built from a desktop package with --packs-from
-#                        (scripts/package/android_packs.sh)
+#                        (packages/tooling/package/android_packs.sh)
 #   --tarball            package this tarball instead of building one
 #   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose cooked
 #   packs
@@ -26,12 +26,12 @@
 #                        package added, so one manifest names every computer's
 # Signing needs TAURI_SIGNING_PRIVATE_KEY (the key itself or its path) and
 # TAURI_SIGNING_PRIVATE_KEY_PASSWORD, the same key the launcher's updater uses; it runs
-# `tauri signer sign` in the launcher image (scripts/launcher.sh sign).
+# `tauri signer sign` in the launcher image (packages/tooling/launcher.sh sign).
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=package/tarball.sh
-source "$root/scripts/package/tarball.sh"
+source "$root/packages/tooling/package/tarball.sh"
 packs_only_platform="android-aarch64"
 out="$root/build/release"
 tarball=""
@@ -86,7 +86,7 @@ done
 
 # Its length, not its text: set -x would print the text.
 if [[ ! -v TAURI_SIGNING_PRIVATE_KEY ]] || ((${#TAURI_SIGNING_PRIVATE_KEY} == 0)); then
-  echo "package_release: TAURI_SIGNING_PRIVATE_KEY is not set (docs/modules/apps/launcher.md)" >&2
+  echo "package_release: TAURI_SIGNING_PRIVATE_KEY is not set (apps/docs/modules/apps/launcher.md)" >&2
   exit 1
 fi
 
@@ -103,7 +103,7 @@ if [[ "$platform" == "$packs_only_platform" ]]; then
     exit 2
   }
   tarball="$out/dwe-android-packs.tar.xz"
-  "$root/scripts/package/android_packs.sh" "$packs_from" "$tarball"
+  "$root/packages/tooling/package/android_packs.sh" "$packs_from" "$tarball"
   record="$packs_from"
 elif [[ -z "$tarball" ]]; then
   case "$platform" in
@@ -136,7 +136,7 @@ if [[ "$platform" != "$packs_only_platform" ]]; then
   members="$(tar -tJf "$tarball")"
   for file in LICENSE THIRD_PARTY_NOTICES.txt; do
     grep -qxF "$top/$file" <<<"$members" || {
-      echo "package_release: the package has no $file (scripts/package/third_party_notices.py)" >&2
+      echo "package_release: the package has no $file (packages/tooling/package/third_party_notices.py)" >&2
       exit 1
     }
   done
@@ -152,7 +152,7 @@ cp "$tarball" "$package"
 [[ "$platform" != "$packs_only_platform" ]] || rm -f "$tarball"
 rm -f "$package.sig"
 # The key goes to the container through the environment only, never on its command line.
-"$root/scripts/launcher.sh" sign "$package"
+"$root/packages/tooling/launcher.sh" sign "$package"
 [[ -s "$package.sig" ]] || {
   echo "package_release: signing failed" >&2
   exit 1
@@ -164,7 +164,7 @@ if [[ -f "$manifest" ]] && python3 -c "$same_version" \
   "$manifest" "$version"; then
   merge=(--merge "$manifest")
 fi
-python3 "$root/scripts/package/release_manifest.py" game --package "$package" \
+python3 "$root/packages/tooling/package/release_manifest.py" game --package "$package" \
   --signature "$package.sig" --version "$version" --commit "$commit" \
   --extractor-version "$extractor" --platform "$platform" "${merge[@]}" >"$manifest.new"
 mv "$manifest.new" "$manifest"

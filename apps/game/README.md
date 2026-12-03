@@ -12,6 +12,6 @@
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter game
-scripts/dev.sh test --filter game       # its tests (ctest label game)
+packages/tooling/dev.sh build --filter game
+packages/tooling/dev.sh test --filter game       # its tests (ctest label game)
 ```

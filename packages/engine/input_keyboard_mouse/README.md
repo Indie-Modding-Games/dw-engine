@@ -11,7 +11,7 @@ The keyboard and the mouse: the keys and mouse buttons held and the pointer.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter input_keyboard_mouse
-scripts/dev.sh test --filter input_keyboard_mouse       # its tests (ctest label input_keyboard_mouse)
-scripts/dev.sh test --filter ...input_keyboard_mouse    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter input_keyboard_mouse
+packages/tooling/dev.sh test --filter input_keyboard_mouse       # its tests (ctest label input_keyboard_mouse)
+packages/tooling/dev.sh test --filter ...input_keyboard_mouse    # and those of everything that depends on it
 ```

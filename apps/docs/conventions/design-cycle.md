@@ -6,10 +6,10 @@ mode…) follows this cycle.
 
 | Step | What | Where | Who |
 |---|---|---|---|
-| 1. Reference sheet | How the original worked, taken from the decomp | [`docs/reference/`](../reference/index.md) | Programming |
+| 1. Reference sheet | How the original worked, taken from the decomp | [`apps/docs/reference/`](../reference/index.md) | Programming |
 | 2. Design | How it will work now, justified against the design pillars | GDD (design repository) | Design |
 | 3. Approval | The person in charge of design approves it | PR in the design repository | Design lead |
-| 4. Implementation | The system in C++; its rules and values, in the ruleset (YAML or Lua), never fixed in the code | `packages/game/` + `content/packs/` | Programming |
+| 4. Implementation | The system in C++; its rules and values, in the ruleset (YAML or Lua), never fixed in the code | `packages/game/` + `packages/content/packs/` | Programming |
 | 5. Tests | That the system does what the GDD says, and balance simulations | `tests/` | Programming |
 | 6. Tuning and playtests | Values changed live from the debug panel and play sessions | Editor and team | Everyone |
 | 7. Iterate | What was learned goes back to step 2 | — | Design |

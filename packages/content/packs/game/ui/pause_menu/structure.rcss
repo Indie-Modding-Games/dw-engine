@@ -1,5 +1,5 @@
 /* How the pause menu behaves whatever the skin: each page's list wraps around, up from the first entry to the last
-   and down from the last to the first. The look is the skin's (docs/architecture/ui.md#skins). */
+   and down from the last to the first. The look is the skin's (apps/docs/architecture/ui.md#skins). */
 
 #continue { nav-up: #quit; }
 #quit { nav-down: #continue; }
@@ -78,7 +78,7 @@
 #chart-partner-note { position: absolute; top: 510dp; left: 270dp; right: 12dp; height: 36dp; font-size: 22dp; line-height: 36dp; white-space: nowrap; overflow: hidden; }
 #chart-partner-note.hidden, #player-chart.partner-outside #chart-prompts { display: none; }
 
-/* Touch layout of the options page (docs/architecture/ui.md, "The options page for a finger"). */
+/* Touch layout of the options page (apps/docs/architecture/ui.md, "The options page for a finger"). */
 #scrim #panel.touch.on-options {
 	left: 20%;
 	top: 13%;

@@ -11,9 +11,9 @@ The project is still in development: the whole story is playable, but there are 
 On Linux you need Git, a working Docker, and a graphics driver compatible with Vulkan 1.3. From the repository root:
 
 ```bash
-scripts/dev.sh image
-scripts/dev.sh configure
-scripts/dev.sh build
+packages/tooling/dev.sh image
+packages/tooling/dev.sh configure
+packages/tooling/dev.sh build
 ```
 
 The first configuration builds the dependencies and can take a while. The details of the environment and the preset are in [Set up the environment](setup.md).
@@ -27,7 +27,7 @@ For a new extraction, use your own image of a recognized version. It is better t
 Open the environment with the disc folder mounted read-only. Replace the path with a real absolute path:
 
 ```bash
-DWE_DISC="/absolute/path/to/my-disc.cue" scripts/dev.sh shell
+DWE_DISC="/absolute/path/to/my-disc.cue" packages/tooling/dev.sh shell
 ```
 
 Inside that container terminal, run:
@@ -56,7 +56,7 @@ Pick a new output for your first extraction; do not use `--force` on a folder th
 Back in your machine's normal terminal, from the repository root:
 
 ```bash
-scripts/dev.sh run --content build/local-content
+packages/tooling/dev.sh run --content build/local-content
 ```
 
 `--content` points to the folder that **contains** the `base` pack, not to `model.glb` or to an individual map. The project's `game` pack provides its rules and menus; its dependencies must be resolvable in the mounted content.
@@ -64,35 +64,35 @@ scripts/dev.sh run --content build/local-content
 If you already have content somewhere else:
 
 ```bash
-scripts/dev.sh run --content /path/to/my-content
+packages/tooling/dev.sh run --content /path/to/my-content
 ```
 
 Useful options:
 
 ```bash
 # Spanish and the classic look with the original font
-scripts/dev.sh run --content build/local-content --lang es --ui-skin original --text-font original
+packages/tooling/dev.sh run --content build/local-content --lang es --ui-skin original --text-font original
 
 # English
-scripts/dev.sh run --content build/local-content --lang en
+packages/tooling/dev.sh run --content build/local-content --lang en
 
 # Window size
-scripts/dev.sh run --content build/local-content --size 1280x720
+packages/tooling/dev.sh run --content build/local-content --size 1280x720
 ```
 
 ### Play the latest version of main with one command
 
 Once you have the content ready in `build/studio-content` (DWE Studio leaves it there with
-`scripts/studio-run.sh`), `scripts/dwe-play` does everything in one go:
+`packages/tooling/studio-run.sh`), `packages/tooling/dwe-play` does everything in one go:
 
 ```bash
-scripts/dwe-play
+packages/tooling/dwe-play
 ```
 
 1. It checks that the checkout is on `main` and has no changes; if not, it refuses and says so.
 2. If a `dwe-game` from that checkout is already open, it says so and exits without launching another one.
 3. `git pull --ff-only`.
-4. It builds `dwe-game` in Docker with `scripts/dev.sh build --target game` on the usual directory
+4. It builds `dwe-game` in Docker with `packages/tooling/dev.sh build --target game` on the usual directory
    (`build/linux-clang-debug`, or the one from `PRESET`).
 5. It copies the repository's `game` pack to `build/studio-content/packs/game` (`rsync --delete-after`). The game reads
    the packs from that copy; an old copy made the game fail to start ("The game could not start").
@@ -100,7 +100,7 @@ scripts/dwe-play
    in `.dwe-studio/user-game-run.log`.
 
 Options: `--no-pull` (does not update), `--no-build` (uses the binary that is already there) and `--` to pass more options to the
-game, for example `scripts/dwe-play --no-pull -- --size 1920x1080`. The variables `DWE_ROOT` (another checkout),
+game, for example `packages/tooling/dwe-play --no-pull -- --size 1920x1080`. The variables `DWE_ROOT` (another checkout),
 `PRESET`, `DWE_PLAY_BRANCH` and `DWE_PLAY_CONTENT` change the checkout, the preset, the required branch and the content
 folder.
 
@@ -137,14 +137,14 @@ was happening, and shows "Bug report saved". Reports go to the `reports` folder 
 To open the isolated UI scene or the player profile:
 
 ```bash
-scripts/dev.sh run --content build/local-content --ui-demo --lang es --ui-skin original --text-font original
-scripts/dev.sh run --content build/local-content --ui-demo-player --lang es --ui-skin original --text-font original
+packages/tooling/dev.sh run --content build/local-content --ui-demo --lang es --ui-skin original --text-font original
+packages/tooling/dev.sh run --content build/local-content --ui-demo-player --lang es --ui-skin original --text-font original
 ```
 
 The demo uses sample values and does not represent a loaded game. To inspect models and their animations:
 
 ```bash
-scripts/dev.sh run --content build/local-content --model-viewer
+packages/tooling/dev.sh run --content build/local-content --model-viewer
 ```
 
 More options in [UI](../architecture/ui.md#demo) and [models](../architecture/models.md#model-viewer). To understand what each file contains, see [Extensions and files](../formats/extensions.md).
@@ -156,14 +156,14 @@ More options in [UI](../architecture/ui.md#demo) and [models](../architecture/mo
 | It cannot find `base` or assets are missing | That `--content` is the parent folder of `base/`, that `base/pack.yaml` exists, and that the extraction finished correctly. |
 | The extractor does not recognize the version | The report and the image's version; renaming the file does not change its contents. |
 | The extracted movies fail | That the image keeps the original audio and video sectors; see [STR](../formats/video.md). |
-| It cannot find the built executable | That `scripts/dev.sh build` finished and that you use the same preset to build and to run. |
+| It cannot find the built executable | That `packages/tooling/dev.sh build` finished and that you use the same preset to build and to run. |
 | Error creating the Vulkan device | Vulkan 1.3 support and the GPU driver. |
 | The requested language is not available | That the mounted content includes its tables; start with `--lang en` or `--lang es`. |
 
 Errors are written to the terminal. To save them to a local file:
 
 ```bash
-scripts/dev.sh run --content build/local-content > build/game-run.log 2>&1
+packages/tooling/dev.sh run --content build/local-content > build/game-run.log 2>&1
 ```
 
 Do not delete saves or content to fix a startup error. The optional [development assets](../architecture/development-assets.md) mode offers another flow for working with local discs and folders, but it is not needed for the startup described here.

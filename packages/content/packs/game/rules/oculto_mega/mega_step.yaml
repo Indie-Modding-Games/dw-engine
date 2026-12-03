@@ -1,4 +1,4 @@
-# The Ultimate → Mega step (docs/architecture/rulesets.md, "Mega step"). Our own design numbers: an Ultimate checks at
+# The Ultimate → Mega step (apps/docs/architecture/rulesets.md, "Mega step"). Our own design numbers: an Ultimate checks at
 # 120 hours with the usual score; reaching Mega gives 72 hours of life and raises the Tamer level. In the
 # other rules a Mega still counts as level 5.
 check_hours: 120

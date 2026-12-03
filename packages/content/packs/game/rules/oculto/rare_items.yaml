@@ -1,5 +1,5 @@
 # Rare items (optional engine improvement, the "Rare items" option, off by default;
-# docs/modules/game/evolution.md, "Rare evolution items"). When a map loads, each spot where its header
+# apps/docs/modules/game/evolution.md, "Rare evolution items"). When a map loads, each spot where its header
 # rolls a random item has chance_percent in 100 of dropping one from the pool instead of its own. An item does not come up
 # while it is in the bag or already on the ground; once used, it can come up again. With the hidden content only the
 # partner form of this pool's item is reachable; the other needs the Mega step (oculto_mega/rare_items.yaml).

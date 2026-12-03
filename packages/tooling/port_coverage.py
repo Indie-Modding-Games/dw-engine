@@ -4,7 +4,7 @@
 It reads the decomp's function index (`function<TAB>src/<dir>/<file>.c:<line>`, generated from the decomp) and the
 repository, and classifies each function:
 
-- ported: the engine's code (packages/, apps/, tests/, content/packs/) names it. When every citation says it is
+- ported: the engine's code (packages/, apps/, tests/, packages/content/packs/) names it. When every citation says it is
   not done yet ("not drawn yet", "not ported", "TODO"...), it is partial instead. A citation by line alone
   (`partner.c:906`) is not used: the index lacks some functions (static ones), so a line often lands in the wrong
   one. What only the disc reader and the tools name (apps/dwx, packages/formats/...) is missing: they name the
@@ -12,16 +12,16 @@ repository, and classifies each function:
 - doc-only: only docs/ names it.
 - missing: nothing names it.
 
-Then the config (docs/reference/port-coverage.toml) puts each function in a system and applies the manual calls:
+Then the config (apps/docs/reference/port-coverage.toml) puts each function in a system and applies the manual calls:
 rules that mark what is tied to the original console (graphics, sound and disc plumbing: left out of every count),
 the copies of the battle code in the tournament and versus overlays, and per-function entries with a status, a
 note, the engine's location and a one-line description. The page counts only the functions to port (ported, partial,
 missing); it gives the number of the ones left out and --list names them.
 
-It writes the generated part of docs/reference/port-coverage.md, between its two markers, and leaves the hand-written
+It writes the generated part of apps/docs/reference/port-coverage.md, between its two markers, and leaves the hand-written
 rest of the page as it is. --check exits 1 when the page is not up to date; --list prints one row per function.
 
-Usage: scripts/port_coverage.py [--index FILE] [--config FILE] [--page FILE] [--check | --list]
+Usage: packages/tooling/port_coverage.py [--index FILE] [--config FILE] [--page FILE] [--check | --list]
 """
 
 from __future__ import annotations
@@ -36,24 +36,24 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INDEX = ROOT.parent / "decomp-index" / "functions.tsv"
-DEFAULT_CONFIG = ROOT / "docs" / "reference" / "port-coverage.toml"
-DEFAULT_PAGE = ROOT / "docs" / "reference" / "port-coverage.md"
-BEGIN_MARK = "<!-- port-coverage:begin (scripts/port_coverage.py writes this part) -->"
+DEFAULT_CONFIG = ROOT / "apps" / "docs" / "reference" / "port-coverage.toml"
+DEFAULT_PAGE = ROOT / "apps" / "docs" / "reference" / "port-coverage.md"
+BEGIN_MARK = "<!-- port-coverage:begin (packages/tooling/port_coverage.py writes this part) -->"
 END_MARK = "<!-- port-coverage:end -->"
 
-CODE_DIRS = ("packages", "apps", "tests", "content")
+CODE_DIRS = ("packages", "apps", ":(exclude)apps/docs")
 # Code that reads the disc or edits content names the original's functions to find its tables: that is not a port.
 TOOL_PREFIXES = ("apps/dwx/", "apps/studio/", "apps/studio-vscode/", "apps/beta-gateway/", "packages/formats/",
-                 "content/schemas/", "content/enhance/", "packages/engine/rhi/shaders/")
-DOC_DIRS = ("docs",)
+                 "packages/content/schemas/", "packages/content/enhance/", "packages/engine/rhi/shaders/")
+DOC_DIRS = ("apps/docs",)
 TEXT_SUFFIXES = {
     ".cpp", ".hpp", ".h", ".c", ".ixx", ".cppm", ".inl", ".lua", ".yaml", ".yml", ".rml", ".rcss", ".json", ".md",
     ".txt", ".cmake", ".glsl", ".hlsl", ".slang", ".js", ".py", ".sh",
 }
 # The config's own page and this script name every function; they are not evidence.
-SELF_FILES = {"docs/reference/port-coverage.md", "docs/reference/port-coverage.toml", "scripts/port_coverage.py"}
+SELF_FILES = {"apps/docs/reference/port-coverage.md", "apps/docs/reference/port-coverage.toml", "packages/tooling/port_coverage.py"}
 
 PORTED, PARTIAL, MISSING, NOT_NEEDED = "portado", "parcial", "falta", "no-aplica"
 STATUSES = (PORTED, PARTIAL, MISSING, NOT_NEEDED)
@@ -309,13 +309,13 @@ def render(functions: list[Function], config: dict) -> str:
     out.append(
         f"{totals[NOT_NEEDED]} decomp functions are tied to the console (drawing, memory, disc reading, hardware "
         "sound, internal tables, debugging, copies of the battle code in other overlays) and do not count in any "
-        "figure. `python3 scripts/port_coverage.py --list` gives them with their reason (state `no-aplica`).\n"
+        "figure. `python3 packages/tooling/port_coverage.py --list` gives them with their reason (state `no-aplica`).\n"
     )
     return "\n".join(out).rstrip() + "\n"
 
 
 def anchor(title: str) -> str:
-    """The heading's id as the docs site makes it (githubSlug in docs/.vitepress/config.mjs, the same as
+    """The heading's id as the docs site makes it (githubSlug in apps/docs/.vitepress/config.mjs, the same as
     GitHub): accents kept, punctuation dropped, each space a dash."""
     kept = "".join(
         ch
@@ -334,7 +334,7 @@ def write_page(page: Path, generated: str, check: bool) -> int:
     updated = text[: start + len(BEGIN_MARK)] + "\n\n" + generated + "\n" + text[end:]
     if check:
         if updated != text:
-            print(f"{page} is not up to date: run scripts/port_coverage.py", file=sys.stderr)
+            print(f"{page} is not up to date: run packages/tooling/port_coverage.py", file=sys.stderr)
             return 1
         return 0
     page.write_text(updated, encoding="utf-8")

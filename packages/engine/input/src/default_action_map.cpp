@@ -12,7 +12,7 @@ ActionMap defaultActionMap() {
   ActionMap map;
 
   // The first key of an action is the one its button prompts show: the space bar confirms. `F` is a
-  // second confirm, the interact key next to `WASD` (docs/architecture/controls.md): it stays
+  // second confirm, the interact key next to `WASD` (apps/docs/architecture/controls.md): it stays
   // after Space so the prompts keep naming the space bar.
   map.bind(actions::Confirm, KeyBinding{keys::Space});
   map.bind(actions::Confirm, KeyBinding{keys::Return});
@@ -39,7 +39,7 @@ ActionMap defaultActionMap() {
   map.bind(actions::Pause, KeyBinding{keys::P});
   map.bind(actions::Pause, GamepadButtonBinding{GamepadButton::Start});
 
-  // The game's options while playing (docs/modules/apps/game.md, «In-game options»): the game
+  // The game's options while playing (apps/docs/modules/apps/game.md, «In-game options»): the game
   // menu opens straight on its options page, also from Start's pause. The original's Select had no
   // use on the field; on the keyboard `Escape` (the classic PC pause key) and `F10` take it: once
   // opens the options page, once more closes it back to the field.
@@ -74,11 +74,11 @@ ActionMap defaultActionMap() {
 
   // Held while moving: walk instead of running. Running is the default, as in the original, where
   // R1 walked. Only the shoulder (and Shift on the keyboard): the west button belongs to `extra`
-  // alone, so holding it no longer walks (docs/architecture/controls.md).
+  // alone, so holding it no longer walks (apps/docs/architecture/controls.md).
   map.bind(actions::Walk, KeyBinding{keys::LeftShift});
   map.bind(actions::Walk, KeyBinding{keys::RightShift});
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::RightShoulder});
-  // The touch stick's gentle push (docs/modules/engine/input.md, «Walking on a touch screen»).
+  // The touch stick's gentle push (apps/docs/modules/engine/input.md, «Walking on a touch screen»).
   map.bind(actions::Walk, GamepadButtonBinding{GamepadButton::LeftStick});
 
   // The original pad's other two face buttons (dw/input.h: ALT_BUTTON, the circle on the American
@@ -86,7 +86,7 @@ ActionMap defaultActionMap() {
   // `cancel` here. On the keyboard they live on `E` and `Q` for one-hand play: in the naming box
   // `takeTyping` runs before the actions (naming_box.cpp), so typing `e` or `q` writes a letter and
   // does not fire the shortcut; the pad keeps the shortcuts because its buttons don't type
-  // (docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
+  // (apps/docs/architecture/controls.md, «Modern keyboard (one or two hands)»).
   map.bind(actions::Alt, KeyBinding{keys::E});
   map.bind(actions::Alt, GamepadButtonBinding{GamepadButton::North});
 
@@ -129,11 +129,11 @@ ActionMap defaultActionMap() {
   map.bind(actions::DevMenuShift, KeyBinding{keys::LeftShift});
   map.bind(actions::DevMenuShift, KeyBinding{keys::RightShift});
 
-  // Writes a bug report of the game being played (docs/guides/vertical-slice.md).
+  // Writes a bug report of the game being played (apps/docs/guides/vertical-slice.md).
   map.bind(actions::ReportBug, KeyBinding{keys::F12});
 
   // The field map's debug overlay: collision, exits and NPC slots over the field
-  // (docs/guides/remote-control.md).
+  // (apps/docs/guides/remote-control.md).
   map.bind(actions::DebugMapOverlay, KeyBinding{keys::F3});
 
   // Development views (dwe-game --map): fade to a time of day, show the next map.

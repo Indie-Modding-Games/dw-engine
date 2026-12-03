@@ -1,4 +1,4 @@
-//! Where the editor may save: the packs of the stack it can write (docs/modules/apps/mapper.md,
+//! Where the editor may save: the packs of the stack it can write (apps/docs/modules/apps/mapper.md,
 //! "Save"), a new mod pack it creates, and the settings it remembers between runs.
 
 use std::collections::BTreeMap;
@@ -17,7 +17,7 @@ const TEAM_PACK: &str = "game";
 pub enum TargetKind {
     /// A mod or user pack (mods folders, `--mods`).
     Mod,
-    /// The team's game pack of a source checkout (`content/packs/game`).
+    /// The team's game pack of a source checkout (`packages/content/packs/game`).
     Team,
 }
 

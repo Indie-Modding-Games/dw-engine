@@ -11,7 +11,7 @@ The inventory: the player's bag, their money, item use and trading.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter inventory
-scripts/dev.sh test --filter inventory       # its tests (ctest label inventory)
-scripts/dev.sh test --filter ...inventory    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter inventory
+packages/tooling/dev.sh test --filter inventory       # its tests (ctest label inventory)
+packages/tooling/dev.sh test --filter ...inventory    # and those of everything that depends on it
 ```

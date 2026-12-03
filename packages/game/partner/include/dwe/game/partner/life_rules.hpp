@@ -12,7 +12,7 @@
 
 namespace dwe::game::partner {
 
-// The life section (rules/<id>/life.yaml, docs/reference/care.md "Vida y edad", "Muerte y
+// The life section (rules/<id>/life.yaml, apps/docs/reference/care.md "Vida y edad", "Muerte y
 // renacer"). Hours are game hours.
 inline constexpr std::string_view LifeSection = "life";
 

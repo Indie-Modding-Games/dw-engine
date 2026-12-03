@@ -188,7 +188,7 @@ tab.sound: "Звук"
 tab.interface: "Интерфейс"
 tag.improvement: "Улучшение"
 tag.original: "Как в оригинале"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "Закреплено: {variant}"
 help.locked: "В режиме «{variant}» эта настройка остаётся как в оригинальной игре, пока идёт эта игра. Начни игру в режиме Folder, чтобы её изменить."
 hint.tabs: "Вкладка"

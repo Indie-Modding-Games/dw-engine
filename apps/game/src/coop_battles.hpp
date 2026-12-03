@@ -36,7 +36,7 @@ namespace dwe::app {
 class CoopGameplayBridge;
 class PlaySession;
 
-// The guest's battle document (content/packs/game/ui/coop_battle): the host's battle as this
+// The guest's battle document (packages/content/packs/game/ui/coop_battle): the host's battle as this
 // player sees it, with the orders of the starter and the help of the other player.
 inline constexpr std::string_view CoopBattleDocument = "coop_battle";
 // Its commands: an order for the partner (a game::battle::Command's number), a cheer, an item of
@@ -75,7 +75,7 @@ struct BattleWatch {
   return at.ownBattle || (at.sameMap && !at.mapChanging && !at.soloBattle && !at.asleep);
 }
 
-// The co-op battles of a played game (docs/architecture/multiplayer.md, §6 decision 3;
+// The co-op battles of a played game (apps/docs/architecture/multiplayer.md, §6 decision 3;
 // coop-combat.md): the shared world runs one battle at a time on the host's game. The partner of
 // the player who started it fights, and every other player's beside it (up to three) when that
 // player stands on the map, free (a guest's offer; the host's own in a guest's battle). Each player

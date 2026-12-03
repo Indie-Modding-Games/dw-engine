@@ -8,7 +8,7 @@ id: devvago
 name: ui_skin.devvago
 extends: modern
 # Yellow arrow with a black border, as the designer defined it (hotspot at the tip). The image
-# lives in this same folder (`cursor.png`); it can be regenerated with `scripts/make_cursor.py`.
+# lives in this same folder (`cursor.png`); it can be regenerated with `packages/tooling/make_cursor.py`.
 cursor: cursor
 cursor_hotspot: [1, 1]
 theme:
@@ -226,7 +226,7 @@ document_classes:
     field-meter-1-bar: [pips]
     field-pool-0-bar: [pips]
     field-pool-1-bar: [pips]
-# The layouts (docs/architecture/ui.md#skins): the cover, its slots, the new game's rules and the
+# The layouts (apps/docs/architecture/ui.md#skins): the cover, its slots, the new game's rules and the
 # pause menu like the original's, with its three-tab player page (tabs: minimal) and the medals in the
 # profile (medals: profile); the modern partner menu, compact (pages: compact) and with the HP and MP bars of what
 # is left (pool: current). The boxes open without the original's animation (box: modern). The rest, like the modern one.

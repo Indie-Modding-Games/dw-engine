@@ -117,7 +117,7 @@ noted in the conversion notes.
 
 `tablesToYaml` converts the tables into thirteen documents (fifteen if the version has the two tables of the
 [evolution tree](evolution-tree.md) located, today only the US), each with its schema in
-`content/schemas/<name>.schema.json` (JSON Schema 2020-12):
+`packages/content/schemas/<name>.schema.json` (JSON Schema 2020-12):
 
 | Document | Content |
 |---|---|

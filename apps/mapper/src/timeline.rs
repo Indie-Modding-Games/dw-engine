@@ -1,4 +1,4 @@
-//! The open section as a timeline (docs/modules/apps/mapper.md#sequences): a panel under the map
+//! The open section as a timeline (apps/docs/modules/apps/mapper.md#sequences): a panel under the map
 //! with a row per character, the camera, the text, the sound, the waits and the rest, a block per
 //! command from its start for its length, and a playhead; over the map, the walks with their
 //! steps, the turns, the camera's points and everyone where the playhead has them. The model is

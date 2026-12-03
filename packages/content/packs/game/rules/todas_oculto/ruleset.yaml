@@ -1,6 +1,6 @@
 # All species as partner with the hidden content: the hidden rules and the all_species section of todas
 # (sections_from), whose species with a hidden patch keep the hidden one. Design:
-# docs/modules/game/extra-evolutions.md. Format: docs/architecture/rulesets.md.
+# apps/docs/modules/game/extra-evolutions.md. Format: apps/docs/architecture/rulesets.md.
 id: todas_oculto
 name:
   en: "Original + hidden content + every species"

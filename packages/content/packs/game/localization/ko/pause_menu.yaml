@@ -54,7 +54,7 @@ ui_scale: "인터페이스 크기"
 ui_scale.value: "{percent}%"
 vsync: "수직 동기화"
 ui_skin: "인터페이스 스타일"
-# The whole interface: the game's own or one under ui/addons (docs/modding/ui-addons.md).
+# The whole interface: the game's own or one under ui/addons (apps/docs/modding/ui-addons.md).
 ui_addon: "인터페이스"
 ui_addon.default: "게임 기본"
 ui_addon.safe: "게임 기본 (안전 모드)"
@@ -188,7 +188,7 @@ card_list: "카드 목록"
 # The City tab (a dwe addition): who already lives in the city and who is missing, with their prosperity points.
 city_prosperity: "번영도"
 city_residents: "주민"
-# The field's graphics improvements (engine options; docs/architecture/render.md).
+# The field's graphics improvements (engine options; apps/docs/architecture/render.md).
 shadows: "그림자"
 shadows.sun: "햇빛"
 shadows.round: "원형"
@@ -226,7 +226,7 @@ frame_limit.30: "30 fps"
 enhanced_lighting: "향상된 조명"
 vivid_colors: "선명한 색감"
 
-# The tabbed options page (docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
+# The tabbed options page (apps/docs/modules/apps/game.md, «In-game options»). The tabs share the box's top row: short
 # names.
 tab.game: "게임"
 tab.graphics: "그래픽"
@@ -236,7 +236,7 @@ tab.interface: "인터페이스"
 # or behaves as it.
 tag.improvement: "개선"
 tag.original: "원작대로"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "{variant}에서 고정"
 help.locked: "{variant}에서는 이 게임을 하는 동안 이 설정이 원작 그대로예요. 바꾸려면 Folder 모드로 새 게임을 시작하세요."
 # The keys at the foot of the options: Q/E switch tabs, left/right change the value.

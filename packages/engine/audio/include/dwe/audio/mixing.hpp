@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// The mixer's fixed format and its limits (docs/architecture/audio.md, "Mezclador y voces").
+// The mixer's fixed format and its limits (apps/docs/architecture/audio.md, "Mezclador y voces").
 namespace dwe::audio {
 
 // The mixer works at the rate of the cooked Opus sounds, in interleaved stereo float.

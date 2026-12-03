@@ -4,7 +4,7 @@
 # older extraction, so it must not win the base pack id for this development run.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 preset="${PRESET:-linux-clang-debug}"
 build="$root/build/$preset"
 user_data="${XDG_DATA_HOME:-$HOME/.local/share}/indie-modding-games/dwe"
@@ -13,7 +13,7 @@ if [[ ! -f "$config" ]]; then
   config="$user_data/dev-assets.yaml"
 fi
 
-scripts/dev.sh build --target dwe-game dwx
+packages/tooling/dev.sh build --target dwe-game dwx
 
 if [[ ! -f "$config" ]]; then
   echo "DWE Studio: configura disc_image en dev-assets.yaml para actualizar la base del juego." >&2
@@ -43,9 +43,9 @@ if ! cp -al "$cache_folder/base" "$runtime_content/base"; then
   rm -rf -- "$runtime_content/base"
   cp -a "$cache_folder/base" "$runtime_content/base"
 fi
-if ! cp -al "$root/content/packs" "$runtime_content/packs"; then
+if ! cp -al "$root/packages/content/packs" "$runtime_content/packs"; then
   rm -rf -- "$runtime_content/packs"
-  cp -a "$root/content/packs" "$runtime_content/packs"
+  cp -a "$root/packages/content/packs" "$runtime_content/packs"
 fi
 
-exec "$root/scripts/dev.sh" run --content "$runtime_content" --tuning --dev-assets "$@"
+exec "$root/packages/tooling/dev.sh" run --content "$runtime_content" --tuning --dev-assets "$@"

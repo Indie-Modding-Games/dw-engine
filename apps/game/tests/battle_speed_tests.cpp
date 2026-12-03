@@ -1,4 +1,4 @@
-// Quick battles: two logic ticks a frame while a fight runs at x2 (docs/modules/apps/game.md,
+// Quick battles: two logic ticks a frame while a fight runs at x2 (apps/docs/modules/apps/game.md,
 // «In-game options»).
 
 #include <doctest/doctest.h>

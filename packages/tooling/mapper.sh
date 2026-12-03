@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds and tests the map editor (apps/mapper, docs/modules/apps/mapper.md) and its crates
+# Builds and tests the map editor (apps/mapper, apps/docs/modules/apps/mapper.md) and its crates
 # (packages/rust) in the launcher's image, so the host needs nothing but Docker. The tests need no
 # GPU and no screen; the program it builds runs on the host.
 #
-# Usage: scripts/mapper.sh <command> [args...]
+# Usage: packages/tooling/mapper.sh <command> [args...]
 #   image           build the image (dwe-launcher-dev, .devcontainer/launcher.Dockerfile)
 #   test            cargo fmt --check, cargo test and clippy (-D warnings) over the workspace
 #   build           the release program, build/mapper/release/dwe-mapper
@@ -18,7 +18,7 @@
 #                         two at a time); without it the build does not wait for a slot
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 image="${DWE_MAPPER_IMAGE:-dwe-launcher-dev}"
 cpp_image="${DWE_DEV_IMAGE:-dwe-dev}"
 app="$root/apps/mapper"

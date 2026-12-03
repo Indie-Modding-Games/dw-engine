@@ -1,4 +1,4 @@
-// Runs only when DWE_CONTENT names a content folder extracted with dwx (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder extracted with dwx (packages/tooling/dev.sh mounts it).
 
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/item_effect_table.hpp>

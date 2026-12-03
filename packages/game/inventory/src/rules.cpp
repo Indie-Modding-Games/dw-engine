@@ -29,7 +29,7 @@ struct HandlerName {
   assets::ItemHandler handler;
 };
 
-// The handler names of data/item_effects (content/schemas/item_effects.schema.json).
+// The handler names of data/item_effects (packages/content/schemas/item_effects.schema.json).
 constexpr std::array<HandlerName, 10> HandlerNames{{
     {.name = "none", .handler = assets::ItemHandler::None},
     {.name = "hp_healing", .handler = assets::ItemHandler::HpHealing},

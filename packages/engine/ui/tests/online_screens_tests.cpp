@@ -1,5 +1,5 @@
-// The online screens (content/packs/game/ui/online_hub, online_profile, online_status,
-// online_rooms, online_room and coop_hud; docs/modules/apps/game.md, «Online rooms»), fed the
+// The online screens (packages/content/packs/game/ui/online_hub, online_profile, online_status,
+// online_rooms, online_room and coop_hud; apps/docs/modules/apps/game.md, «Online rooms»), fed the
 // settings the game publishes: each stays whole inside the window at every UI scale under every
 // skin, a long player name is squeezed into its column and a long room name is cut with "...".
 

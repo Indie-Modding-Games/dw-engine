@@ -494,7 +494,7 @@ std::string GymScreen::courseId() const {
 }
 
 void GymScreen::publishRecord(const game::gym::CourseRun& run) {
-  // docs/guides/check-training.md: a route reads them with expect_range.
+  // apps/docs/guides/check-training.md: a route reads them with expect_range.
   constexpr std::array<std::string_view, 6> StatNames{"hp",      "mp",    "offense",
                                                       "defense", "speed", "brain"};
   const game::gym::SessionRecord& record = run.record();

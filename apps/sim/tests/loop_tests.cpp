@@ -443,7 +443,7 @@ double turnSeconds(const ruleset::ClockRules& clock) {
 
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: raising, training and battling the first partner evolves it as the original") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();

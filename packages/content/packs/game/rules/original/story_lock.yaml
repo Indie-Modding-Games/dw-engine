@@ -1,4 +1,4 @@
-# The story lock (packages/session: StoryLock, docs/modules/apps/session.md): which part of the game
+# The story lock (packages/session: StoryLock, apps/docs/modules/apps/session.md): which part of the game
 # is open while the port arrives stage by stage. It is not a rule of the original: once the whole
 # game is ported, the last stage opens all maps ("*").
 #
@@ -88,7 +88,7 @@ stages:
   # tunn03_2 to leom02. Its frontier: the exit from gias08 to stic01 (stage 7) is closed on its
   # own; the iron door from gias02 to fact05 (stage 6) only opens with trigger 328, and the Arena
   # lobby (room13) only leads to room20 and room19 with triggers 257 and 50, which the stage does
-  # not set. Routes: route-stage3-*.yaml (docs/guides/vertical-slice.md).
+  # not set. Routes: route-stage3-*.yaml (apps/docs/guides/vertical-slice.md).
   - id: stage_3
     maps:
       - miha*

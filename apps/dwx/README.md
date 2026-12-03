@@ -10,6 +10,6 @@ The asset tool: it reads the player's disc image, extracts the `base` package, c
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter dwx
-scripts/dev.sh test --filter dwx       # its tests (ctest label dwx)
+packages/tooling/dev.sh build --filter dwx
+packages/tooling/dev.sh test --filter dwx       # its tests (ctest label dwx)
 ```

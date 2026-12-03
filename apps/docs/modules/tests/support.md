@@ -3,7 +3,7 @@
 What the tests of all modules share, linked with `dwe_test_main`.
 
 `<dwe/test_support/user_assets.hpp>` is the only place that reads the variables holding the user's own assets that
-`scripts/dev.sh` mounts read-only: `userDisc()` (`DWE_DISC`, the disc image), `userContent()`
+`packages/tooling/dev.sh` mounts read-only: `userDisc()` (`DWE_DISC`, the disc image), `userContent()`
 (`DWE_CONTENT`, a folder extracted with `dwx`) and `userDecomp()` (`DWE_DECOMP`, a copy of the decomp). CI has
 none of them: a test that needs them is skipped when they are missing and its name starts with "the user's disc" so it runs as a
 slow test.

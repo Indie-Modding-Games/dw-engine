@@ -1,8 +1,8 @@
-# The randomizer (docs/modules/game/randomizer.md): a new Folder Mode game goes from its rules to the randomizer's
+# The randomizer (apps/docs/modules/game/randomizer.md): a new Folder Mode game goes from its rules to the randomizer's
 # setup, which starts off with a random seed; the Chaos preset turns every option on, and the run starts with a random
 # rookie, shown on the partner's page. The partner sleeps and saves, so the slot keeps the run code
 # (route-randomizer-slot shows it). Run it with --saves <empty folder>, once per language; how to run it:
-# docs/guides/vertical-slice.md.
+# apps/docs/guides/vertical-slice.md.
 name: randomizer
 device: keyboard
 timeout: 300

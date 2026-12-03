@@ -12,7 +12,7 @@ the save type and is stored in the new save.
 
 ## The manifest
 
-Each mode is a `modes/<id>/` folder of a pack with a `mode.yaml` (schema `content/schemas/mode.schema.json`,
+Each mode is a `modes/<id>/` folder of a pack with a `mode.yaml` (schema `packages/content/schemas/mode.schema.json`,
 which `dwx validate` checks):
 
 ```yaml

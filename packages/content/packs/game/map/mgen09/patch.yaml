@@ -1,3 +1,3 @@
-# Original bug fix: the arrival moves clear of record 2's body square (docs/architecture/game-variants.md).
+# Original bug fix: the arrival moves clear of record 2's body square (apps/docs/architecture/game-variants.md).
 warps:
   - {exit: 1, spawn: {x: -2057, y: 0, z: 3090}}

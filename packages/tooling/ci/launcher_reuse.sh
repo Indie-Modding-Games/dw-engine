@@ -11,14 +11,14 @@
 #     Windows program was built in the same run from the same values.
 # With --android it decides the same for the Android APKs (android.yml), which also carry the game,
 # dwx and the team's packs: their inputs are the launcher's and the game's and dwx's packages with
-# what those depend on (scripts/packages.py), their files the two APKs of this launcher version and
-# their programs the launcher libraries inside them.
+# what those depend on (packages/tooling/packages.py), their files the two APKs of this launcher
+# version and their programs the launcher libraries inside them.
 #
-# Usage: scripts/ci/launcher_reuse.sh [--android] <previous release's tag>
+# Usage: packages/tooling/ci/launcher_reuse.sh [--android] <previous release's tag>
 # Needs gh (GH_TOKEN), GITHUB_REPOSITORY, a checkout with the history, DWE_LAUNCHER_GATEWAY,
 # DWE_LAUNCHER_PUBKEY, DWE_LAUNCHER_BETA_KEY and DWE_LAUNCHER_LINKS (empty when there are none).
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 repo="${GITHUB_REPOSITORY:?set GITHUB_REPOSITORY to owner/name}"
 android=false
 [[ "${1:-}" != --android ]] || {
@@ -42,17 +42,18 @@ json_version() {
   python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$1"
 }
 version="$(json_version "$root/apps/launcher/src-tauri/tauri.conf.json")"
-inputs=(apps/launcher ':(exclude)apps/launcher/src-tauri/tests' content/packs/game/ui/fonts LICENSE
-  scripts/package/third_party_notices.py .github/workflows/release.yml)
+inputs=(apps/launcher ':(exclude)apps/launcher/src-tauri/tests' packages/content/packs/game/ui/fonts LICENSE
+  packages/tooling/package/third_party_notices.py .github/workflows/release.yml)
 if $android; then
-  # The game, dwx and what they are built from (scripts/packages.py), without their tests, and what
-  # builds the APK around them.
-  mapfile -t game < <(python3 "$root/scripts/packages.py" inputs 'game...' 'dwx...')
-  ((${#game[@]} > 0)) || build "scripts/packages.py did not list the game's inputs"
-  inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' scripts/android scripts/stage_android_game.sh
-    scripts/package/cook_team_packs.sh .github/workflows/android.yml)
+  # The game, dwx and what they are built from (packages/tooling/packages.py), without their tests,
+  # and what builds the APK around them.
+  mapfile -t game < <(python3 "$root/packages/tooling/packages.py" inputs 'game...' 'dwx...')
+  ((${#game[@]} > 0)) || build "packages/tooling/packages.py did not list the game's inputs"
+  inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' ':(exclude)packages/testing' packages/tooling/android
+    packages/tooling/stage_android_game.sh packages/tooling/package/cook_team_packs.sh
+    .github/workflows/android.yml)
 else
-  inputs+=(scripts/launcher.sh .devcontainer/launcher.Dockerfile)
+  inputs+=(packages/tooling/launcher.sh .devcontainer/launcher.Dockerfile)
 fi
 changed="$(git -C "$root" diff-tree -r --name-only "$previous" HEAD -- "${inputs[@]}")"
 [[ -z "$changed" ]] || build "changed since $previous: $(head -5 <<<"$changed" | tr '\n' ' ')"

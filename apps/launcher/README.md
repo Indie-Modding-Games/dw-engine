@@ -8,9 +8,9 @@ it. It is a desktop app in Rust (`src-tauri/`) with the web interface in `ui/`, 
 - Depends on: no CMake package. Its end-to-end tests use `apps/beta-gateway`.
 - Documentation: [modules/apps/launcher](https://indie-modding-games.github.io/dw-engine/modules/apps/launcher).
 
-Build and test only the launcher (in its own image, `scripts/launcher.sh`):
+Build and test only the launcher (in its own image, `packages/tooling/launcher.sh`):
 
 ```sh
-scripts/dev.sh build --filter launcher
-scripts/dev.sh test --filter launcher
+packages/tooling/dev.sh build --filter launcher
+packages/tooling/dev.sh test --filter launcher
 ```

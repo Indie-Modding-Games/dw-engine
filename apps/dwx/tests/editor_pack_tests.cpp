@@ -27,7 +27,7 @@
 #include "yaml_edits.hpp"
 
 // R4.7: a mods pack with exactly the kinds of file that the map editor and the animation studio
-// write (docs/architecture/external-tools.md), all synthetic, passes dwx validate on top of
+// write (apps/docs/architecture/external-tools.md), all synthetic, passes dwx validate on top of
 // a base pack and wins over it by id.
 
 using namespace dwe::dwx::testing;

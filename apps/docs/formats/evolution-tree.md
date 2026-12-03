@@ -1,6 +1,6 @@
 # Evolution tree metadata
 
-`data/evolution_chart.yaml` keeps the positions and icon references of the Chart. The extractor gets them from the local copy of the executable; the engine does not distribute the original table or images. The schema is `content/schemas/evolution_chart.schema.json`.
+`data/evolution_chart.yaml` keeps the positions and icon references of the Chart. The extractor gets them from the local copy of the executable; the engine does not distribute the original table or images. The schema is `packages/content/schemas/evolution_chart.schema.json`.
 
 The document contains `image` (the identifier of the local texture) and `entries`. Each entry identifies a `digimon` and its `index`, the `x/y` position on the native canvas, the icon origin `u/v` and `palette`. Icons are 16×16 pixels; their second frame is 16 pixels to the right. Species names use the same identifiers as the rest of the tables.
 

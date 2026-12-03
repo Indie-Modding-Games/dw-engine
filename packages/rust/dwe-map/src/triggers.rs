@@ -1,4 +1,4 @@
-//! What a collision trigger value does in the field (docs/formats/maps.md, "Collision";
+//! What a collision trigger value does in the field (apps/docs/formats/maps.md, "Collision";
 //! packages/game/field/src/trigger_bands.cpp): the game pack's `field/triggers` gives the bands,
 //! and without it the original's apply: 51-79 run a script section when stepped on, 80-109 when
 //! confirm is pressed, 110-119 take the map's exit `value - 110`, 120 is the toilet.
@@ -12,7 +12,7 @@ use crate::collision::BLOCKED_BIT;
 use crate::reader::{Checked, expect_keys, field, integer};
 use crate::{Error, Result};
 
-/// The id of the bands' document (content/schemas/field_triggers.schema.json).
+/// The id of the bands' document (packages/content/schemas/field_triggers.schema.json).
 pub const TRIGGERS_ID: &str = "field/triggers";
 
 /// The most exits a map has, so the most values of the exits band.

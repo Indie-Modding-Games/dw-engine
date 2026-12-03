@@ -1,4 +1,4 @@
-# Inventory of the original (docs/reference/inventory.md): the bag, money, item use and shops. The
+# Inventory of the original (apps/docs/reference/inventory.md): the bag, money, item use and shops. The
 # per-item data (price, category, where it is used, what each food, chip or healing item does) is not here: it is the
 # base pack tables, data/items and data/item_effects, which dwx extracts. Here go the logic constants of
 # each function, citing the decomp file and function.

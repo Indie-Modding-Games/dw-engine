@@ -2,7 +2,7 @@ Chinese, Japanese and Korean fonts (ui/fonts/cjk/)
 
 These are subsets of the fonts below: the common character sets of each language (GB 2312, JIS X 0208, the KS X 1001
 Hangul syllables) plus the characters the game's texts use, without their layout tables and hinting. They are
-modified versions under the SIL Open Font License, Version 1.1; scripts/art/make_fonts.py rebuilds them.
+modified versions under the SIL Open Font License, Version 1.1; packages/tooling/art/make_fonts.py rebuilds them.
 
 noto_sans_cjk_sc.otf, noto_sans_cjk_jp.otf, noto_sans_cjk_kr.otf
   Noto Sans CJK, version 2.004 (Regular, from NotoSansCJK-Regular.ttc)

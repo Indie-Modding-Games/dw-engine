@@ -824,7 +824,7 @@ struct ExtractedSession {
   std::unique_ptr<GameSession> session;
 };
 
-// Nothing when DWE_CONTENT is not set (scripts/dev.sh mounts it).
+// Nothing when DWE_CONTENT is not set (packages/tooling/dev.sh mounts it).
 std::unique_ptr<ExtractedSession> extractedSession(std::string_view rulesetId = "original") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();
   if (!mountedFolder) {

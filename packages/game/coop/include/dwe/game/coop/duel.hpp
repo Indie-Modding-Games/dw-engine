@@ -13,7 +13,7 @@
 
 namespace dwe::game::coop {
 
-// Friendly duels between two players of the session (#458; docs/architecture/coop-combat.md,
+// Friendly duels between two players of the session (#458; apps/docs/architecture/coop-combat.md,
 // "Friendly duels"). The host's DuelBroker referees every challenge and knows the one duel that
 // fights; each player's DuelParty (the host's own too) keeps its side. The battle itself is the
 // host's shared co-op battle, which the app starts when the broker says so and reports back.

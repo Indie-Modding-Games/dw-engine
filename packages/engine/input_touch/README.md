@@ -13,7 +13,7 @@ report's Select + Start gesture and the DS format's layout of a foldable.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter input_touch
-scripts/dev.sh test --filter input_touch       # its tests (ctest label input_touch)
-scripts/dev.sh test --filter ...input_touch    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter input_touch
+packages/tooling/dev.sh test --filter input_touch       # its tests (ctest label input_touch)
+packages/tooling/dev.sh test --filter ...input_touch    # and those of everything that depends on it
 ```

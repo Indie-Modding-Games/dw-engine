@@ -78,8 +78,8 @@ evolution->rebirth(inputs, random);                                     // on dy
 ## Rules and strategies
 
 The `evolution` section of the ruleset
-([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/rules/original/evolution.yaml),
-[schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
+([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/rules/original/evolution.yaml),
+[schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
 each level, the babies' targets, scoring, fallback, specials (as data rules: target, roll, source forms and
 requirements), virus, fixed items, stat gains, techniques, the rebirth babies and the oddities in `quirks:`.
 `selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`). `selection` also takes

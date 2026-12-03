@@ -135,7 +135,7 @@ variante: `day`, `dusk`, `night` y después `palette3`, `palette4`...
 
 ## YAML
 
-`mapToYaml` escribe un documento por mapa con el esquema `content/schemas/map.schema.json`:
+`mapToYaml` escribe un documento por mapa con el esquema `packages/content/schemas/map.schema.json`:
 
 | Clave | Contenido |
 |---|---|
@@ -249,7 +249,7 @@ escribe todo esto de una vez ([Nuevo mapa](../modules/apps/mapper.md#nuevo-mapa)
 
 Un paquete no tiene que copiar el `map/<id>/data` entero para cambiar una salida o mover un NPC: puede traer
 `map/<id>/patch.yaml` (`map/<paquete>/<nombre>/patch.yaml` para el mapa de otro paquete) con solo lo que cambia
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/map_patch.schema.json),
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/map_patch.schema.json),
 `packages/engine/assets/include/dwe/assets/map_patch.hpp`):
 
 ```yaml

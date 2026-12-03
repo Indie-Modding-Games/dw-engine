@@ -23,7 +23,7 @@ shipped.
 ## 1. How the original sets difficulty
 
 The original has no difficulty setting and no scaling. Every number below comes from the decomp (function names) or
-from dwe's rulesets (`content/packs/game/rules/original/battle.yaml`), which port it.
+from dwe's rulesets (`packages/content/packs/game/rules/original/battle.yaml`), which port it.
 
 ### 1.1 Enemies and encounters
 
@@ -288,7 +288,7 @@ Tournaments and versus never scale.
 
 **What landed (2026-11-20).** The option is `coop_difficulty` (Game tab: off, standard by default, hard; saved as
 `UserSettings::coopDifficulty`); only the host's counts. The tables live in the battle rules
-(`content/packs/game/rules/original/battle.yaml`, section `coop_scaling`: `normal` and `fixed` with `hp_percent`,
+(`packages/content/packs/game/rules/original/battle.yaml`, section `coop_scaling`: `normal` and `fixed` with `hp_percent`,
 `mp_percent`, `offense_percent` and `finisher_fill_percent` per partner count, plus `helper_hp_percent` and
 `hard_hp_bonus_percent`), not in a new `coop.yaml`, so a mod tunes them with the rest of the battle. The pure function
 is `game::battle::coopScalingFactors`; the host's `CoopBattles` puts the level and the helpers (players on the map whose
@@ -313,8 +313,8 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.2 Data
 
-A new ruleset section `content/packs/game/rules/original/coop.yaml` with schema
-`content/schemas/ruleset_coop.schema.json`:
+A new ruleset section `packages/content/packs/game/rules/original/coop.yaml` with schema
+`packages/content/schemas/ruleset_coop.schema.json`:
 
 ```yaml
 scaling:
@@ -465,7 +465,7 @@ contact reach only decides who starts the fight. Tournaments, the arena and vers
 ### 12.3 A wider reach is not a join bonus
 
 `Field::touchNpcs` builds the player's box from `rules_.player.radius` (100 in
-`content/packs/game/field/rules.yaml`) one frame ahead, and `FieldNpcs::touchFromPlayer`
+`packages/content/packs/game/field/rules.yaml`) one frame ahead, and `FieldNpcs::touchFromPlayer`
 (`packages/game/field/src/npcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
 a guest standing near an enemy on the host's map, starts the battle sooner and can reach an NPC that was previously out
 of range; it does not increase the number of enemies in the battle. Group size comes from `rollJoiningEnemies`
@@ -479,8 +479,8 @@ size.
 
 ### 12.4 Where it hooks in
 
-- **Data:** a third level of `coop_scaling` in `content/packs/game/rules/original/battle.yaml` (for example
-  `linear_20`) with `hp_percent`, `damage_percent` and `join_roll` per player count; `content/packs/game/field/rules.yaml`
+- **Data:** a third level of `coop_scaling` in `packages/content/packs/game/rules/original/battle.yaml` (for example
+  `linear_20`) with `hp_percent`, `damage_percent` and `join_roll` per player count; `packages/content/packs/game/field/rules.yaml`
   gains a `coop_contact_reach_percent` for hostile NPCs only. The current level and solo behaviour are untouched.
 - **Battle:** `game::battle::coopScalingFactors` takes `P` in this mode and returns the damage multiplier alongside the
   HP multiplier; `Battle::start` scales HP as today and the damage multiplier goes to the damage strategy. Stat gains

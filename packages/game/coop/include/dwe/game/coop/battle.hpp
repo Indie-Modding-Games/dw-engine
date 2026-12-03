@@ -56,7 +56,7 @@ struct BattleAskVerdict {
   [[nodiscard]] bool starts() const { return !waits && !refusal; }
 };
 
-// The host's side of the co-op battles (docs/architecture/multiplayer.md, §6 decision 3;
+// The host's side of the co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3;
 // coop-combat.md): the shared world runs one battle at a time, on the host's simulation. It numbers
 // each battle, knows who started the running one and whose partners fight in it, keeps each
 // guest's newest offer and judges the guests' asks and actions. It holds no game state: the app

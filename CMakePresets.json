@@ -9,11 +9,11 @@
       "binaryDir": "${sourceDir}/build/${presetName}",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
-        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/linux-clang-libcxx.cmake",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/packages/tooling/cmake/toolchains/linux-clang-libcxx.cmake",
         "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/packages/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_TARGET_TRIPLET": "x64-linux-libcxx",
         "VCPKG_HOST_TRIPLET": "x64-linux-libcxx",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
@@ -59,12 +59,12 @@
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
       "cacheVariables": {
-        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/windows-cross-clang-cl.cmake",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/packages/tooling/cmake/toolchains/windows-cross-clang-cl.cmake",
         "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT": "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/packages/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_TARGET_TRIPLET": "x64-windows-static-cross",
         "VCPKG_HOST_TRIPLET": "x64-linux-libcxx",
         "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON",
@@ -76,7 +76,7 @@
     },
     {
       "name": "windows-cross-package",
-      "displayName": "Windows from Linux: clang-cl, release for a package (scripts/package_windows.sh)",
+      "displayName": "Windows from Linux: clang-cl, release for a package (packages/tooling/package_windows.sh)",
       "inherits": "windows-cross",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
@@ -93,12 +93,12 @@
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
       "cacheVariables": {
-        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/macos-llvm-libcxx.cmake",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake",
         "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/packages/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
         "VCPKG_INSTALL_OPTIONS": "--x-buildtrees-root=${sourceDir}/build/${presetName}/vcpkg_buildtrees"
@@ -112,7 +112,7 @@
     },
     {
       "name": "macos-arm64-package",
-      "displayName": "macOS on Apple silicon, Homebrew LLVM, release for a package (scripts/package_macos.sh)",
+      "displayName": "macOS on Apple silicon, Homebrew LLVM, release for a package (packages/tooling/package_macos.sh)",
       "inherits": "macos-arm64-release",
       "cacheVariables": { "DWE_PACKAGE": "ON", "BUILD_TESTING": "OFF" }
     },
@@ -128,13 +128,13 @@
     },
     {
       "name": "macos-x64-package",
-      "displayName": "macOS on Intel, Homebrew LLVM, release for a package (scripts/package_macos.sh)",
+      "displayName": "macOS on Intel, Homebrew LLVM, release for a package (packages/tooling/package_macos.sh)",
       "inherits": "macos-x64-release",
       "cacheVariables": { "DWE_PACKAGE": "ON", "BUILD_TESTING": "OFF" }
     },
     {
       "name": "macos-x64-cross-package",
-      "displayName": "macOS on Intel built on Apple silicon, for a package (scripts/package_macos.sh --arch x64)",
+      "displayName": "macOS on Intel built on Apple silicon, for a package (packages/tooling/package_macos.sh --arch x64)",
       "inherits": "macos-x64-package",
       "cacheVariables": { "VCPKG_HOST_TRIPLET": "arm64-osx" }
     },
@@ -155,9 +155,9 @@
         "BUILD_TESTING": "OFF",
         "DWE_DWX_ONLY": "ON",
         "DWE_PACKAGE": "ON",
-        "VCPKG_MANIFEST_DIR": "${sourceDir}/tooling/android",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_MANIFEST_DIR": "${sourceDir}/packages/tooling/android",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/packages/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_HOST_TRIPLET": "x64-linux-libcxx-release",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
         "VCPKG_INSTALL_OPTIONS": "--x-buildtrees-root=${sourceDir}/build/${presetName}/vcpkg_buildtrees"
@@ -183,13 +183,13 @@
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "cacheVariables": {
-        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/windows-clang-cl.cmake",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/packages/tooling/cmake/toolchains/windows-clang-cl.cmake",
         "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT": "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>",
         "VCPKG_TARGET_TRIPLET": "x64-windows-static",
         "VCPKG_HOST_TRIPLET": "x64-windows",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
         "VCPKG_INSTALL_OPTIONS": "--x-buildtrees-root=${sourceDir}/build/${presetName}/vcpkg_buildtrees"
       }
@@ -220,13 +220,13 @@
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": { "type": "inList", "string": "${hostSystemName}", "list": ["Windows", "Linux"] },
       "cacheVariables": {
-        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/tooling/cmake/toolchains/android-ndk-libcxx.cmake",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/packages/tooling/cmake/toolchains/android-ndk-libcxx.cmake",
         "CMAKE_C_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_CXX_COMPILER_LAUNCHER": "$env{DWE_COMPILER_LAUNCHER}",
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
-        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/tooling/triplets",
-        "VCPKG_OVERLAY_PORTS": "${sourceDir}/tooling/vcpkg-ports",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/packages/tooling/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vendors/vcpkg-ports",
         "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
         "VCPKG_INSTALL_OPTIONS": "--x-buildtrees-root=${sourceDir}/build/${presetName}/vcpkg_buildtrees"
@@ -276,7 +276,7 @@
         "BUILD_TESTING": "OFF",
         "DWE_DWX_ONLY": "ON",
         "DWE_PACKAGE": "ON",
-        "VCPKG_MANIFEST_DIR": "${sourceDir}/tooling/android",
+        "VCPKG_MANIFEST_DIR": "${sourceDir}/packages/tooling/android",
         "VCPKG_TARGET_TRIPLET": "x64-linux-libcxx-release",
         "VCPKG_HOST_TRIPLET": "x64-linux-libcxx-release"
       }

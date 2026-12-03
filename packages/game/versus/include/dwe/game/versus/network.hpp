@@ -9,7 +9,7 @@
 
 namespace dwe::game::versus {
 
-// The asset with the online versus' servers (content/packs/game/versus/network.yaml).
+// The asset with the online versus' servers (packages/content/packs/game/versus/network.yaml).
 inline constexpr std::string_view NetworkAssetId = "versus/network";
 
 // Where the online versus finds the other machine: the signaling server that pairs the two by a

@@ -8,7 +8,7 @@ se toca nunca: el juego aplica el parche encima al cargar el mapa, igual que el 
 ## 1. Abrir el contenido con tus mods
 
 ```sh
-scripts/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
+packages/tooling/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
 ```
 
 `--mods` es la misma carpeta (o paquete suelto) que se le da al juego. Sin ella el editor no tiene dónde guardar

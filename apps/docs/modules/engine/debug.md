@@ -34,7 +34,7 @@ The logic without widgets is in `src/tuning_model.hpp` (`TuningModel`, `buildTun
 4. Uncheck `care › quirks › toilet_doubles_poop_interval`: revision 3.
 5. *What would reloading change?*: lists `care.hunger.window_minutes: 45 -> 90` and the quirk. *Reload from files*: the
    values go back to those in the file and the revision goes up.
-6. Change `window_minutes` again and *save to file*: `git diff content/packs/game/rules/original/care.yaml` shows
+6. Change `window_minutes` again and *save to file*: `git diff packages/content/packs/game/rules/original/care.yaml` shows
    only that line changed, with the comments intact. Undo it with `git checkout`.
 7. Clock tab: press `x3600` and watch the hours run; uncheck `running` and see that it stops; jump to 20:00.
 8. Systems tab: the active sections, all from the `original` ruleset, with the current revision.

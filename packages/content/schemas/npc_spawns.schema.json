@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "NPC spawns",
-  "description": "field/npc_spawns.yaml: the NPCs the MAPHEAD section of each map puts on it as the map is entered (set_digimon), with what the path to each takes (dwx, formats::script::findMapHeadSpawns; docs/architecture/script-warps.md). Co-op reads it to show at once the NPCs another player's story change brings or takes away. Mods override the whole document.",
+  "description": "field/npc_spawns.yaml: the NPCs the MAPHEAD section of each map puts on it as the map is entered (set_digimon), with what the path to each takes (dwx, formats::script::findMapHeadSpawns; apps/docs/architecture/script-warps.md). Co-op reads it to show at once the NPCs another player's story change brings or takes away. Mods override the whole document.",
   "type": "object",
   "required": [
     "spawns"

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: story",
-  "description": "rules/<id>/story.yaml: the story's rules (packages/session: StorySectionRules, docs/architecture/story-interpreter.md).",
+  "description": "rules/<id>/story.yaml: the story's rules (packages/session: StorySectionRules, apps/docs/architecture/story-interpreter.md).",
   "type": "object",
   "required": [
     "ticks_per_frame",
@@ -71,7 +71,7 @@
       "maximum": 255
     },
     "capacity": {
-      "description": "What the ruleset adds to the original's 800 triggers and 256 variables, for mods (docs/modding/story.md). Left out, nothing.",
+      "description": "What the ruleset adds to the original's 800 triggers and 256 variables, for mods (apps/docs/modding/story.md). Left out, nothing.",
       "type": "object",
       "required": [
         "extra_triggers",
@@ -122,17 +122,17 @@
       }
     },
     "player_own_variables": {
-      "description": "Story variables each co-op player keeps for itself, never sent between players (docs/architecture/multiplayer.md). Left out, none.",
+      "description": "Story variables each co-op player keeps for itself, never sent between players (apps/docs/architecture/multiplayer.md). Left out, none.",
       "type": "array",
       "items": {"type": "integer", "minimum": 0, "maximum": 255}
     },
     "player_own_triggers": {
-      "description": "Story triggers each co-op player keeps for itself, never sent between players (docs/architecture/multiplayer.md). Left out, none.",
+      "description": "Story triggers each co-op player keeps for itself, never sent between players (apps/docs/architecture/multiplayer.md). Left out, none.",
       "type": "array",
       "items": {"type": "integer", "minimum": 0, "maximum": 799}
     },
     "coop_group_maps": {
-      "description": "Maps a co-op group enters together in free roam: a guest goes in only while the host stands there (docs/architecture/coop-free-roam.md). Map patterns as the story lock's: an id, or a prefix ending in '*'. Left out, none.",
+      "description": "Maps a co-op group enters together in free roam: a guest goes in only while the host stands there (apps/docs/architecture/coop-free-roam.md). Map patterns as the story lock's: an id, or a prefix ending in '*'. Left out, none.",
       "type": "array",
       "items": {"type": "string", "minLength": 1}
     },

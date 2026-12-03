@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, Leomon: from the savanna's lower path (run with --start gias07 and
-# --story-stage stage_3, docs/guides/vertical-slice.md). The path's cells (51, script 73 section 0x33) start the
+# --story-stage stage_3, apps/docs/guides/vertical-slice.md). The path's cells (51, script 73 section 0x33) start the
 # rescue: a Goburimon chases a Patamon and Leomon steps in, then leaves (trigger 196). Leomon waits in gias09; its
 # cells (51, script 75 section 0x33) only talk once 196 is set, and with the Leomonstone in the bag (item 118, the
 # tablet of the cave, route-stage3-leomon-tablet.yaml; the route puts it in the bag) it reads its ancestors' words

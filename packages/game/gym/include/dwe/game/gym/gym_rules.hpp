@@ -15,7 +15,7 @@
 namespace dwe::game::gym {
 
 // The ruleset section with the gym's choreography: rules/<id>/gym.yaml
-// (content/schemas/ruleset_gym.schema.json). Frames are the original's, 20 per second.
+// (packages/content/schemas/ruleset_gym.schema.json). Frames are the original's, 20 per second.
 inline constexpr std::string_view GymSectionName = "gym";
 
 // A point of the field in the original's axes (x and z; world z = -z), as gym.yaml stores it.

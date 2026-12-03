@@ -1,4 +1,4 @@
-# Field weather (engine improvement: the original has no weather; docs/modules/game/weather.md).
+# Field weather (engine improvement: the original has no weather; apps/docs/modules/game/weather.md).
 # The weather of each zone comes from the save's weather seed, the zone and the game time: it does not roll the game's
 # random numbers and never changes a rule (stats, encounters, timings or collisions).
 #

@@ -17,7 +17,7 @@
 namespace dwe::game::battle {
 
 // Fighters are numbered as in the original: the partner is 0 and the enemies 1 to 3. A co-op battle
-// (docs/architecture/coop-combat.md) adds the other players' partners after the enemies, so the
+// (apps/docs/architecture/coop-combat.md) adds the other players' partners after the enemies, so the
 // partner and the enemies keep their numbers.
 using FighterId = std::size_t;
 inline constexpr FighterId PartnerId = 0;
@@ -216,7 +216,7 @@ struct ActiveAttack {
   bool followed = false;
 };
 
-// How a players' side fighter left a co-op battle that goes on (docs/architecture/coop-combat.md
+// How a players' side fighter left a co-op battle that goes on (apps/docs/architecture/coop-combat.md
 // §4.7, §4.8).
 enum class Departure : std::uint8_t { None, Fled, KnockedOut };
 
@@ -376,7 +376,7 @@ struct ThrownItemState {
   FighterId target = PartnerId;
 };
 
-// Another player's partner in a co-op battle (docs/architecture/coop-combat.md §4): fighter `id`,
+// Another player's partner in a co-op battle (apps/docs/architecture/coop-combat.md §4): fighter `id`,
 // commanded by player `owner` as the partner is by this one, with its own menu, counters, thrown
 // item, countdown and flight. What the partner keeps in BattleState, an ally keeps here.
 struct AllyState {

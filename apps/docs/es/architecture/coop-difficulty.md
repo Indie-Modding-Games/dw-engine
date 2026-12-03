@@ -23,7 +23,7 @@ contacto» del ticket #361, que no está implementado. Las tablas de §5 y lo de
 ## 1. Cómo fija la dificultad el original
 
 El original no tiene ajuste de dificultad ni escalado. Cada número de abajo sale del decomp (nombres de funciones) o de
-los rulesets de dwe (`content/packs/game/rules/original/battle.yaml`), que lo portan.
+los rulesets de dwe (`packages/content/packs/game/rules/original/battle.yaml`), que lo portan.
 
 ### 1.1 Enemigos y encuentros
 
@@ -300,7 +300,7 @@ sobrescritura. Los torneos y el versus nunca escalan.
 
 **Lo que entró (2026-11-20).** La opción es `coop_difficulty` (pestaña Juego: desactivada, estándar por defecto,
 difícil; guardada como `UserSettings::coopDifficulty`); solo cuenta la del anfitrión. Las tablas viven en las reglas de
-combate (`content/packs/game/rules/original/battle.yaml`, sección `coop_scaling`: `normal` y `fixed` con `hp_percent`,
+combate (`packages/content/packs/game/rules/original/battle.yaml`, sección `coop_scaling`: `normal` y `fixed` con `hp_percent`,
 `mp_percent`, `offense_percent` y `finisher_fill_percent` por número de compañeros, más `helper_hp_percent` y
 `hard_hp_bonus_percent`), no en un `coop.yaml` nuevo, así que un mod las ajusta con el resto del combate. La función
 pura es `game::battle::coopScalingFactors`; el `CoopBattles` del anfitrión pone el nivel y los ayudantes (jugadores del
@@ -327,8 +327,8 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.2 Datos
 
-Una nueva sección de ruleset `content/packs/game/rules/original/coop.yaml` con el esquema
-`content/schemas/ruleset_coop.schema.json`:
+Una nueva sección de ruleset `packages/content/packs/game/rules/original/coop.yaml` con el esquema
+`packages/content/schemas/ruleset_coop.schema.json`:
 
 ```yaml
 scaling:
@@ -488,7 +488,7 @@ alcance de contacto solo decide quién inicia el combate. Torneos, arena y versu
 ### 12.3 Más alcance no es más enemigos
 
 `Field::touchNpcs` construye la caja del jugador con `rules_.player.radius` (100 en
-`content/packs/game/field/rules.yaml`) un fotograma por delante, y `FieldNpcs::touchFromPlayer`
+`packages/content/packs/game/field/rules.yaml`) un fotograma por delante, y `FieldNpcs::touchFromPlayer`
 (`packages/game/field/src/npcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
 anfitrión, o un invitado cerca de un enemigo en el mapa del anfitrión, inicie antes el combate y pueda alcanzar un NPC
 que antes quedaba fuera de rango; no aumenta el número de enemigos del combate. Ese número sale de
@@ -502,9 +502,9 @@ desplaza el lugar donde empieza el combate, no su tamaño.
 
 ### 12.4 Dónde se engancha
 
-- **Datos:** un tercer nivel de `coop_scaling` en `content/packs/game/rules/original/battle.yaml` (por ejemplo
+- **Datos:** un tercer nivel de `coop_scaling` en `packages/content/packs/game/rules/original/battle.yaml` (por ejemplo
   `linear_20`) con `hp_percent`, `damage_percent` y `join_roll` por número de jugadores;
-  `content/packs/game/field/rules.yaml` añade `coop_contact_reach_percent` solo para NPCs hostiles. El nivel actual y el
+  `packages/content/packs/game/field/rules.yaml` añade `coop_contact_reach_percent` solo para NPCs hostiles. El nivel actual y el
   comportamiento en solitario no se tocan.
 - **Combate:** `game::battle::coopScalingFactors` recibe `P` en este modo y devuelve el multiplicador de daño junto al
   de HP; `Battle::start` escala el HP como hoy y el multiplicador de daño va a la estrategia de daño. Las subidas de

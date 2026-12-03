@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, the Leomonstone: from the cave's mouth past the Drill Tunnel (run with
-# --start leom02 and --story-stage stage_3, docs/guides/vertical-slice.md) the player goes down into Leomon's
+# --start leom02 and --story-stage stage_3, apps/docs/guides/vertical-slice.md) the player goes down into Leomon's
 # ancestors' cave (leom01), past the cells where the player looks up at the cave (51), and walks onto the tablet's cells (52, script 109 section 0x34): the player reads it and
 # takes the Leomonstone (item 118, trigger 135) that Leomon in gias09 asks for (route-stage3-leomon.yaml).
 name: stage3-leomon-tablet

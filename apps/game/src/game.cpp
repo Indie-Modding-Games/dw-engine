@@ -158,7 +158,7 @@ CoopSceneClips sceneClipsOf(PlaySession& play, bool fighting) {
   return {.player = play.scene().playerHeldClip(), .partner = play.scene().partnerSceneClip()};
 }
 
-// The launcher reads this log line (docs/architecture/graphics-diagnosis.md).
+// The launcher reads this log line (apps/docs/architecture/graphics-diagnosis.md).
 void logDiagnosis(std::optional<rhi::StartFailure> failure) {
   const rhi::SystemFacts facts = rhi::gatherSystemFacts(std::move(failure));
   core::logInfo("{}{}", rhi::DiagnosisLogPrefix, rhi::diagnosisJson(facts, rhi::diagnose(facts)));
@@ -711,7 +711,7 @@ int runGame(const Options& requested) {
     core::logError("{}", renderer.error().message);
     return EXIT_FAILURE;
   }
-  // Safe mode (docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps the
+  // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps the
   // game's own UI and leaves the player's addons folder out.
   options.safeUi = options.safeUi || platform::shiftHeld();
   auto content = mountGameContent(options, !options.safeUi);
@@ -899,7 +899,7 @@ int runGame(const Options& requested) {
   DsPanel dsPanel;
   DeviceMotion deviceMotion;
   touch::MinimapTap minimapTap;
-  // The original's movies (docs/architecture/movies.md). None in an autotest, whose routes start
+  // The original's movies (apps/docs/architecture/movies.md). None in an autotest, whose routes start
   // where they say, unless its route asks for them (movies: true).
   std::optional<MovieRules> movieRules;
   std::unique_ptr<MovieScreen> movies;
@@ -1492,7 +1492,7 @@ int runGame(const Options& requested) {
   // Whether the player asked for a bug report this frame (report_bug).
   bool reportAsked = false;
   // Select and Start held together ask for it on a gamepad or the touch controls
-  // (docs/modules/engine/input_touch.md, «The bug report gesture»).
+  // (apps/docs/modules/engine/input_touch.md, «The bug report gesture»).
   ReportChord reportChord;
 
   FrameStats frameStats;
@@ -1961,7 +1961,7 @@ int runGame(const Options& requested) {
                            (flow.playing() == nullptr && versus.takesText()) || coop.takesText() ||
                            online.takesText() || (flow.playing() == nullptr && title.takesText());
     // With a real gamepad the naming box keeps its own letters' grid
-    // (docs/architecture/controls.md).
+    // (apps/docs/architecture/controls.md).
     const bool gamepadPlay = touchHud.available() && !touchHud.visible();
     if (auto switched = textInputFocus.update(*window, **ui, takesText, gamepadPlay); !switched) {
       core::logDebug("game: {}", switched.error().message);
@@ -2092,7 +2092,7 @@ int runGame(const Options& requested) {
       const bool fadeProtected = !menuHeld && flow.playing()->fadeProtected();
       (*ui)->setMenuShut(menuShut);
       // Select/Back on a pad: the game menu's options page, straight away
-      // (docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
+      // (apps/docs/modules/apps/game.md, «In-game options»). From Start's pause it ends the pause
       // first; with the menu open it switches it to the options page (or closes it when Select
       // opened it there); over another menu or where the menu is held it does nothing.
       // Select and Start held together ask for a bug report (ReportChord).

@@ -164,7 +164,7 @@ is cached for a few seconds in the Worker; the paid plan (5 USD a month) raises 
 
 - **Nothing changes by default.** "Online versus" keeps "Host a series" and "Join a series". The "Public rooms" and
   "Find match" rows only appear with the **"Public online rooms"** Improvement turned on (off by default, documented
-  in `docs/modules/apps/game.md` like the other Improvements) and if the server says it can do them (`/v1/info`).
+  in `apps/docs/modules/apps/game.md` like the other Improvements) and if the server says it can do them (`/v1/info`).
 - **Same match protocol.** Public rooms only change how the players find each other: the `join` by code, the version
   and content check, the lockstep and the versus rules (the original's) are not touched.
 - **Compatible signaling protocol.** `/v1/host` and `/v1/join/<code>` stay the same; what is new are routes and
@@ -200,7 +200,7 @@ is cached for a few seconds in the Worker; the paid plan (5 USD a month) raises 
    - Refreshed list of compatible rooms, enter with accept, create a public or private room, "Find match"; the privacy
      notice.
    - Closing: test of the flow over the simulated network (list, enter, search with no rooms and create) and captures
-     of the screen; documented in `docs/modules/apps/game.md` as an Improvement.
+     of the screen; documented in `apps/docs/modules/apps/game.md` as an Improvement.
 4. **Local online profile**
    - Nickname, an icon from a fixed list and a record of wins and losses, in the game's settings (not in the save).
    - It is sent to the other player in the versus welcome and to the directory in public rooms; with no nickname, the

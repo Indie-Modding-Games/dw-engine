@@ -42,13 +42,13 @@ la prueba de contenido de abajo.
 
 ## Inventario
 
-Lo hace `scripts/extra_species_animations.py` a partir del contenido extraído del usuario (`--content` o
+Lo hace `packages/tooling/extra_species_animations.py` a partir del contenido extraído del usuario (`--content` o
 `DWE_CONTENT`): vuelve a lanzarlo tras cambiar una receta o un parche, y `--check` falla si la página está desfasada o
 queda algún clip sin clip. *Faltan en su modelo* es lo que tenía la especie antes (su propio modelo, una pose quieta cuenta como falta); *Rellenados* dice
 cómo se toca ahora cada uno de esos clips, y *Quedan* los que siguen sin clip. Los clips de técnica son del 46 en
 adelante, uno por ranura de la fila de técnicas.
 
-<!-- generated: scripts/extra_species_animations.py -->
+<!-- generated: packages/tooling/extra_species_animations.py -->
 
 60 especies, 1557 clips que faltan en sus propios modelos; 0 sin clip.
 

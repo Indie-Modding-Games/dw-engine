@@ -16,7 +16,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The evolution tables, `data/evolution` (content/schemas/evolution.schema.json): the executable's
+// The evolution tables, `data/evolution` (packages/content/schemas/evolution.schema.json): the executable's
 // EVOLUTION_REQS, EVOLUTION_STATS_GAINS and EVOLUTION_PATHS (evl.h), and, when the extractor writes
 // it, EVOLUTION_ITEM_TARGET. Numbers are kept as the extractor wrote them; -1 is "no requirement".
 

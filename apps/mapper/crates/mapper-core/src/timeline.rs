@@ -1,4 +1,4 @@
-//! The open section as a timeline over the map (docs/modules/apps/mapper.md#sequences): the
+//! The open section as a timeline over the map (apps/docs/modules/apps/mapper.md#sequences): the
 //! model is [`dwe_story::sequence`]; this module places it on the map shown (where the player, the
 //! partner and the NPCs stand when it starts), finds its markers on the canvas and turns the
 //! timeline's gestures into section edits, which go through [`crate::StoryEdit`] like the section

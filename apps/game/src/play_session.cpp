@@ -457,7 +457,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
   play->coopGame_ = start.coop();
   play->coopGuest_ = start.coopGuest();
   play->publishBattleSystem();
-  // Co-op (docs/architecture/coop-training.md): one clock for the world, the host's.
+  // Co-op (apps/docs/architecture/coop-training.md): one clock for the world, the host's.
   session.shareClock(start.coopGuest() ? session::ClockShare::Guest
                      : start.coop()    ? session::ClockShare::Host
                                        : session::ClockShare::Own);
@@ -1899,7 +1899,7 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
   ruleOptions_.keep(session.rules());
   const assets::DigimonTable* species = species_ ? &*species_ : nullptr;
   // What the script warps' guards read (bag, money, stats, conditions) may change only on these
-  // events; the field decides its cells again once after them (docs/reference/field.md), not
+  // events; the field decides its cells again once after them (apps/docs/reference/field.md), not
   // every frame.
   bool guardFactsChanged = std::exchange(guardFactsChanged_, false);
   if (commands.gift || commands.use) {

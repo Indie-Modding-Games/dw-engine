@@ -6,12 +6,12 @@ written and how it is kept up to date when the extracted English changes. The te
 
 ## Where it lives
 
-In the [`content/packs/es-translation`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/es-translation/pack.yaml) pack (id `es_translation`),
+In the [`packages/content/packs/es-translation`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/es-translation/pack.yaml) pack (id `es_translation`),
 which depends on `base`. It is a **delta**: it only carries Spanish. The English comes from each user's disc
 (`dwx extract`), and no text from the original goes into git ([legal policy](../legal/assets.md)).
 
 ```text
-content/packs/es-translation/
+packages/content/packs/es-translation/
 ├─ pack.yaml
 └─ text/es/
    ├─ main.yaml       one per text/en source: main, btl, std, vs, kar, fish, trn
@@ -45,7 +45,7 @@ tells "left this way on purpose" from "still to translate":
   the sides, are the name of a Digimon (the speaker's line in curling), single letters, the Japanese leftovers the US
   version does not show, the abbreviations `HP`, `MP` and `Bits` and the proper name `Overdell`.
 
-The rules are at the top of `scripts/translation.sh` (`kept_english_blocks`, `kept_original_blocks`,
+The rules are at the top of `packages/tooling/translation.sh` (`kept_english_blocks`, `kept_original_blocks`,
 `kept_name_block` and `kept_original_ids`). A language written in another script may spell the names its own way
 (Korean writes them in Hangul, Japanese in katakana; Chinese keeps them in English): as soon as its `main.yaml` has a name of
 `main.digimon_names` that is not a title, those names and the strings that are just a name count as translated for
@@ -54,12 +54,12 @@ that language and are no longer kept (`own_names`).
 ## How to translate
 
 1. Extract the disc (`dwx extract`) and point `DWE_CONTENT` to the content folder.
-2. See what is missing: `scripts/translation.sh missing main` writes each id with its English **in the terminal**.
+2. See what is missing: `packages/tooling/translation.sh missing main` writes each id with its English **in the terminal**.
    That English is never pasted into the repository. `missing story_049` gives a story table and `missing story`,
    all of them.
 3. Write the Spanish in `text/es/<source>.yaml` following the [glossary](spanish-glossary.md) and the rules below.
-4. `scripts/translation.sh lock` records in the `.sources.lock` the SHA-1 of the English of each new id.
-5. `scripts/translation.sh check` has to end with `0 problems`.
+4. `packages/tooling/translation.sh lock` records in the `.sources.lock` the SHA-1 of the English of each new id.
+5. `packages/tooling/translation.sh check` has to end with `0 problems`.
 
 `status` gives the coverage per source (the story tables add up to one row; `status story` gives one per table) and
 `long` lists the translations that are longer than their English, to check that they fit. In the story, `long` lists
@@ -110,9 +110,9 @@ The `.sources.lock` keeps, for each translated id, the hexadecimal SHA-1 of the 
 bytes of the text as it is in `text/en`, with its tags). If a new extraction changes that English, the hash no longer
 matches and the translation becomes **stale**:
 
-1. `scripts/translation.sh stale` lists the stale ids with their new English.
+1. `packages/tooling/translation.sh stale` lists the stale ids with their new English.
 2. The Spanish of each one is reviewed.
-3. `scripts/translation.sh accept <id>...` records the new hash.
+3. `packages/tooling/translation.sh accept <id>...` records the new hash.
 
 `lock` never changes the hash of an id that is already in the lock, so a stale translation stops being stale only with
 `accept`. `dwx validate` reads the same lock and warns about what is stale.
@@ -128,7 +128,7 @@ names of the characters who speak or are named stay in English, letter by letter
 The signs painted on the backgrounds (the arena, the posts, the shops...) are also translated. Their texts are keys
 in `localization/<language>/signs.yaml` of the `game` pack, like the engine's other texts; what changes is where and
 how they are drawn, which goes in an overlay per map. A sign that the original already has in English and is only
-needed in Spanish goes in `content/packs/es-translation/signs/es/<map>.yaml`. How to find a sign and write its
+needed in Spanish goes in `packages/content/packs/es-translation/signs/es/<map>.yaml`. How to find a sign and write its
 overlay: [signs guide](signs.md).
 
 Writing a sign's text:
@@ -156,21 +156,21 @@ term decisions are in its glossary:
 
 Adding a language with code `<code>` takes these pieces, all following the Spanish ones.
 
-1. **The engine's texts**: `content/packs/game/localization/<code>/`, with a copy of each table in `localization/en/`
+1. **The engine's texts**: `packages/content/packs/game/localization/<code>/`, with a copy of each table in `localization/en/`
    (`common.yaml`, `pause_menu.yaml`, `shop.yaml`, `first_run.yaml`...) with the same keys and the `{name}` arguments
    as they are. A key the language does not have yet is shown in English, key by key, so a table can be filled bit by
-   bit; `scripts/translation.sh --lang <code> check` and `dwe_localization_tests` (CI) fail while one is missing.
+   bit; `packages/tooling/translation.sh --lang <code> check` and `dwe_localization_tests` (CI) fail while one is missing.
    The key caps of the classic prompts (`prompt.cap.*` in `prompt.yaml`) are what the language's keyboards print, in
    capitals A-Z and 0-9 with at most 7 of them (`STRG`, `SUPR`), or a drawn mark (`@tab`, `@shift`, `@caps_lock`);
    test `every language draws every cap whole` fails on a letter the caps cannot draw.
 2. **The language name and flag**: `name` in its own `language.yaml`, and `native.<code>` and `flag.<code>` in the
    `language.yaml` of **every** language (the language box lists them from there). The flag image goes in
-   `ui/flags/<code>`, which `scripts/art/make_flags.py` generates.
-3. **The original's texts**: a delta pack `content/packs/<code>-translation` with id `<code>_translation`, like
+   `ui/flags/<code>`, which `packages/tooling/art/make_flags.py` generates.
+3. **The original's texts**: a delta pack `packages/content/packs/<code>-translation` with id `<code>_translation`, like
    `es-translation`:
 
    ```text
-   content/packs/<code>-translation/
+   packages/content/packs/<code>-translation/
    ├─ pack.yaml
    ├─ text/<code>/     main.yaml ... trn.yaml, story_NNN.yaml and the generated .sources.lock
    └─ signs/<code>/    the sign overlays per map, when a sign needs one
@@ -185,8 +185,8 @@ Adding a language with code `<code>` takes these pieces, all following the Spani
      en: "<Language> translation"
      es: "Traducción al <idioma>"
    description:
-     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See docs/guides/translate.md."
-     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver docs/guides/translate.md."
+     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See apps/docs/guides/translate.md."
+     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver apps/docs/guides/translate.md."
    dependencies:
      - id: base
        min_version: 0.1.0
@@ -195,22 +195,22 @@ Adding a language with code `<code>` takes these pieces, all following the Spani
        - signs/*/*
    ```
 
-   Nothing registers the pack: the game mounts every folder of `content/packs` that has a `pack.yaml`, and a package
-   cooks each one into its own `.pak` (`scripts/package/cook_team_packs.sh`). Without the pack, the game's dialogue
+   Nothing registers the pack: the game mounts every folder of `packages/content/packs` that has a `pack.yaml`, and a package
+   cooks each one into its own `.pak` (`packages/tooling/package/cook_team_packs.sh`). Without the pack, the game's dialogue
    appears in English.
 4. **The translation flow**: the same as for Spanish ([How to translate](#how-to-translate) and
    [How it is updated](#how-it-is-updated)), with the language as an option:
-   `scripts/translation.sh --lang <code> missing main`, `--lang <code> lock`, `--lang <code> check`... `--lang` picks
-   `content/packs/<code>-translation` and `text/<code>/` (`DWE_TRANSLATION_LANGUAGE=<code>` does the same, and
+   `packages/tooling/translation.sh --lang <code> missing main`, `--lang <code> lock`, `--lang <code> check`... `--lang` picks
+   `packages/content/packs/<code>-translation` and `text/<code>/` (`DWE_TRANSLATION_LANGUAGE=<code>` does the same, and
    `--pack <folder>` points to another pack). `lock` needs the pack's `pack.yaml` to exist. The ids that are not
    translated ([What is not translated](#what-is-not-translated)) are the same for every language.
-5. **Coverage**: `scripts/translation.sh coverage` (with `DWE_CONTENT`) prints, per language and per source, the
+5. **Coverage**: `packages/tooling/translation.sh coverage` (with `DWE_CONTENT`) prints, per language and per source, the
    strings, the translated ones, the kept ones, the missing and the stale ones and the share done; then, per
    language, its pack and the keys it has of English's in the engine's texts and in the launcher's. A language
    without a pack shows 0%. `coverage fr de` limits it to some languages.
 6. **The signs**: the keys in `localization/<code>/signs.yaml` and, if needed, overlays per map in
-   `content/packs/<code>-translation/signs/<code>/<map>.yaml` ([signs guide](signs.md)).
-7. **The glossary**: `docs/guides/<code>-glossary.md`, with its Spanish copy in `docs/es/guides/<code>-glossary.md`,
+   `packages/content/packs/<code>-translation/signs/<code>/<map>.yaml` ([signs guide](signs.md)).
+7. **The glossary**: `apps/docs/guides/<code>-glossary.md`, with its Spanish copy in `apps/docs/es/guides/<code>-glossary.md`,
    records the language's term decisions as the [Spanish glossary](spanish-glossary.md) does: stages, items, HP and
    MP, what is done with the Digimon names and the techniques.
 8. **The launcher**: `apps/launcher/ui/js/i18n/<code>.js` with the keys of `en.js`.
@@ -235,7 +235,7 @@ where a native reader would pause, never inside a word.
 The classic font composes letters with acute, grave or circumflex accent, diaeresis, cedilla and tilde, the signs
 `¡ ¿ « » ‹ › „ ‚ ß º ª … ·` and the ligatures `æ œ` ([Texts and font](../formats/texts.md#font)). Cyrillic, Chinese,
 Japanese and Korean are drawn by the engine with its own fonts, which a translator does not need to touch:
-[UI fonts](../architecture/ui.md#fonts). `uv run scripts/art/make_fonts.py check` lists any character of the texts
+[UI fonts](../architecture/ui.md#fonts). `uv run packages/tooling/art/make_fonts.py check` lists any character of the texts
 that no font draws; a character outside the fonts' sets needs them rebuilt (`make_fonts.py make`).
 
 ### Plurals and names

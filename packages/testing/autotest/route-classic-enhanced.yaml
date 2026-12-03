@@ -1,9 +1,9 @@
-# Classic Enhanced (docs/architecture/game-variants.md): a new game from the main menu in the first mode of the list
+# Classic Enhanced (apps/docs/architecture/game-variants.md): a new game from the main menu in the first mode of the list
 # starts right away with the original's rules, no rules screen, and its game fixes the options that change the rules.
 # The options page shows them locked and grouped last in the game tab, with their tag and help; a change of one is
 # refused and the value stays. Back at the title the locks are gone, and the slot list names the save's variant. Run
 # it with --saves <empty folder>, once per skin (--ui-skin original, devvago) and per language (--lang en, --lang es),
-# each with its own capture folder (docs/guides/vertical-slice.md).
+# each with its own capture folder (apps/docs/guides/vertical-slice.md).
 name: classic-enhanced
 device: keyboard
 timeout: 300

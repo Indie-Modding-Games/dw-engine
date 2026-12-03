@@ -7,7 +7,7 @@
 
 namespace dwe::game::battle {
 
-// An enemy of the hard difficulty (EnemyDifficultyRules, docs/modules/game/battle.md, "Hard
+// An enemy of the hard difficulty (EnemyDifficultyRules, apps/docs/modules/game/battle.md, "Hard
 // difficulty"): its stats from its own, the late step first. A fixed fight (trigger 1) keeps its
 // own unless the rules take fixed fights. MP never changes.
 [[nodiscard]] CombatStats difficultyStats(const EnemyDifficultyRules& rules,

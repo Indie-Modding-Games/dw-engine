@@ -986,7 +986,7 @@ button:focus .original-look, button.original-look:focus {
 #partner-portrait { position: absolute; left: -33dp; top: -285dp; width: 960dp; height: 720dp; }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   Improvements over the original's stats view (docs/modules/apps/screens.md, "Partner sheet").
+   Improvements over the original's stats view (apps/docs/modules/apps/screens.md, "Partner sheet").
 
    The model has its own area, right of the Condition heading and above the Life row, drawn at half the original's
    size so that no heart, bar or need icon covers it (the original draws them over it). The need icons go under the
@@ -1094,7 +1094,7 @@ button:focus .original-look, button.original-look:focus {
 .tech-columns { text-transform: none; }
 
 /* The page's extras, which the original keeps hidden (the status_extras option, on by default;
-   docs/modules/apps/screens.md). The care mistakes go at the end of the age and weight row, a number in an inset like
+   apps/docs/modules/apps/screens.md). The care mistakes go at the end of the age and weight row, a number in an inset like
    theirs after a label in the cyan of the field labels; the tiredness is a fourth condition bar with the tired need's
    icon and the blue strip, with no number like the others. Life and the bars move up and closer (rows 36dp apart,
    the model's area 6dp shorter) so the four bars fit the page. The modern skin's places for the profile are undone. */
@@ -1136,7 +1136,7 @@ button:focus .original-look, button.original-look:focus {
 #tiredness-label { decorator: image(status-condition-tired scale-none left top); }
 #status-condition #tiredness-fill { background-color: transparent; decorator: image(status-meter-blue scale-none left top); }
 
-/* More extras (docs/modules/apps/screens.md, «Sheet extras»). The battles sit between the weight and the
+/* More extras (apps/docs/modules/apps/screens.md, «Sheet extras»). The battles sit between the weight and the
    mistakes, in an inset like theirs. The Active field writes the hours it is awake today, hour to hour, in place of
    the pattern's word; the modern skin's line for them is not drawn. The care bars are narrower, with their numbers
    after them in white. The hours of life left and the evolution counter (with the hours its level checks from) go in

@@ -1,5 +1,5 @@
 # The partner's moves at the start and on rebirth (packages/session: BattleAdapter, PartnerMoveRules,
-# docs/modules/apps/session.md). A position is the index in the species' move list (data/digimon: moves): the
+# apps/docs/modules/apps/session.md). A position is the index in the species' move list (data/digimon: moves): the
 # original stores the equipped ones that way (stats.base.moves = 0x2E + position), so after an evolution each position
 # names the new species' move. The equipped finisher is the last move in the list that is a finisher.
 

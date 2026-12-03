@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "UI skin",
-  "description": "ui/skins/<id>/skin.yaml of any pack: the look of every screen of the UI, which the player picks with the ui_skin setting. A skin only changes the look: the documents keep their element ids, scripts and commands (docs/architecture/ui.md).",
+  "description": "ui/skins/<id>/skin.yaml of any pack: the look of every screen of the UI, which the player picks with the ui_skin setting. A skin only changes the look: the documents keep their element ids, scripts and commands (apps/docs/architecture/ui.md).",
   "type": "object",
   "required": ["id", "name"],
   "additionalProperties": false,

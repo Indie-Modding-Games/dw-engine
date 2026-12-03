@@ -1,5 +1,5 @@
 -- The battle screen. It reads the battle through the UI API's battle namespace (ui/api/battle.lua,
--- docs/modding/ui-api.md) and redraws on its events; the player's choices go back as its actions.
+-- apps/docs/modding/ui-api.md) and redraws on its events; the player's choices go back as its actions.
 -- No rule of the battle lives here: which commands exist, which are available and what they do is
 -- the game's.
 

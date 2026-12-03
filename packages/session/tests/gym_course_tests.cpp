@@ -27,7 +27,7 @@
 #include "fixture.hpp"
 #include "session_fixture.hpp"
 
-// The training check's unit level (docs/guides/check-training.md): every course of the
+// The training check's unit level (apps/docs/guides/check-training.md): every course of the
 // game pack's gym.yaml runs a whole session on a real field, whose characters' clips all carry them
 // a made-up step a frame, through the field's own root motion (Field::moveByClip) and the gym's
 // ports on it (session::GymFieldPorts). The partner must go no farther than the original lets it:
@@ -389,7 +389,7 @@ TEST_CASE("training check: every course of the game pack has its check here") {
   for (const CourseRules& course : adapter.rules().courses) {
     courses.push_back(course.map + " " + course.id);
   }
-  // A new course needs a test above and a route in tests/autotest/training.
+  // A new course needs a test above and a route in packages/testing/autotest/training.
   CHECK(courses ==
         std::vector<std::string>{"trai00 hp", "trai00 mp", "trai00 offense", "trai00 defense",
                                  "trai00 speed", "trai00 brain", "gias09 offense", "gias09 speed",

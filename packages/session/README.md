@@ -13,7 +13,7 @@ played and saved.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter session
-scripts/dev.sh test --filter session       # its tests (ctest label session)
-scripts/dev.sh test --filter ...session    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter session
+packages/tooling/dev.sh test --filter session       # its tests (ctest label session)
+packages/tooling/dev.sh test --filter ...session    # and those of everything that depends on it
 ```

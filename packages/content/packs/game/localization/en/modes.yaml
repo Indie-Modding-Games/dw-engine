@@ -1,5 +1,5 @@
 # The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
-# are its variants (docs/architecture/game-variants.md).
+# are its variants (apps/docs/architecture/game-variants.md).
 title: "Game mode"
 classic_name: "Classic Enhanced"
 classic_description: "The original game: its story, rules and balance as they were, with better graphics, comfort options and bug fixes."

@@ -30,7 +30,7 @@
 #include "yaml_edits.hpp"
 
 // Synthetic documents of each kind that the org's tools read from the base pack and write into a
-// mods pack (docs/architecture/external-tools.md), made the way dwx extract makes them.
+// mods pack (apps/docs/architecture/external-tools.md), made the way dwx extract makes them.
 namespace dwe::dwx::testing {
 
 // A map as dwx extract writes map/<id>/data.yaml: a synthetic .MAP converted with mapToYaml.

@@ -1,4 +1,4 @@
-//! The story of the map shown (docs/modules/apps/mapper.md, "Events"): its events, the section
+//! The story of the map shown (apps/docs/modules/apps/mapper.md, "Events"): its events, the section
 //! open in the section editor and the edits of its code, its dialogue lines, its doors and toilet
 //! and its NPC slots, kept as drafts beside the map until a save writes them as a story patch of
 //! the target pack ([`dwe_story::save`]).

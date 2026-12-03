@@ -11,7 +11,7 @@ The game's rendering, on top of `rhi`: maps, models, the UI and the scene's grad
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter render
-scripts/dev.sh test --filter render       # its tests (ctest label render)
-scripts/dev.sh test --filter ...render    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter render
+packages/tooling/dev.sh test --filter render       # its tests (ctest label render)
+packages/tooling/dev.sh test --filter ...render    # and those of everything that depends on it
 ```

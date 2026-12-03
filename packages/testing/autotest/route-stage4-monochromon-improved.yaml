@@ -1,6 +1,6 @@
-# Stage 4 of the story, Monochromon's shop job in its improved mode (the default; docs/reference/shop-job.md),
+# Stage 4 of the story, Monochromon's shop job in its improved mode (the default; apps/docs/reference/shop-job.md),
 # from gcan11 on a seeded game (run with --start gcan11 --story-stage stage_4 --seed 1,
-# docs/guides/vertical-slice.md). The player confirms on the counter's cells and says he will try: script 49's
+# apps/docs/guides/vertical-slice.md). The player confirms on the counter's cells and says he will try: script 49's
 # section 0x51 asks the engine for the mode (routine 256) and goes on in the job's own section 0x300. The rules panel
 # opens by itself at the first customer; the counter's haggle screen (routine 259) replaces the price menus. The first
 # customer buys at the regular price (row 6, +90 to the tally; seed 1's first customer accepts it, the level is

@@ -174,7 +174,7 @@ camera, the texts, the sound, the waits and the rest of the state.
 
 The story works with numbers (triggers 0–799, variables 0–255). `story/names.yaml` of the `game` pack gives a label to
 those the engine uses for something (medals, items on the player's page, music…), so that the tools show them by name
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/story_names.schema.json)):
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/story_names.schema.json)):
 
 ```yaml
 triggers:

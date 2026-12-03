@@ -70,7 +70,7 @@ constexpr Words English{
     .intro =
         "# Evolution requirements\n\n"
         "Written by `dwx evolution-guide` from the tables of your own extracted content. It is "
-        "for you only: do not publish it. How to read the columns: docs/guides/evolutions.md.\n\n"
+        "for you only: do not publish it. How to read the columns: apps/docs/guides/evolutions.md.\n\n"
         "A target passes with 3 of the 4 groups (care mistakes, weight, stats and bonus). "
         "\"N+\" is N or more; \"0-N\", N at most. The bonus is met by any one of its "
         "conditions.\n",
@@ -98,7 +98,7 @@ constexpr Words Spanish{
     .intro =
         "# Requisitos de evolución\n\n"
         "Escrito por `dwx evolution-guide` con las tablas de tu propio contenido extraído. Es solo "
-        "para ti: no lo publiques. Cómo se leen las columnas: docs/es/guides/evolutions.md.\n\n"
+        "para ti: no lo publiques. Cómo se leen las columnas: apps/docs/es/guides/evolutions.md.\n\n"
         "Un destino aprueba con 3 de los 4 grupos (errores de cuidado, peso, stats y extra). "
         "«N+» es N o más; «0-N», N como mucho. El extra se cumple con cualquiera de sus "
         "condiciones.\n",

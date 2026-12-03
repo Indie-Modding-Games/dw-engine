@@ -5,7 +5,7 @@
 #include <span>
 
 // How alike two captured frames are, for the autotests that change the graphics options while a
-// map shows (docs/architecture/render.md, «Checking a frame»). A different look (lighting, colours,
+// map shows (apps/docs/architecture/render.md, «Checking a frame»). A different look (lighting, colours,
 // filters, antialiasing, render scale) keeps both measures low; a corrupted frame (coloured noise
 // over the scene) raises its fine detail several times.
 namespace dwe::render {

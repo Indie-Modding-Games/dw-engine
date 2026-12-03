@@ -1,7 +1,7 @@
 # The small recovery thrown to the partner in battle (main.c: startThrowingItem, addThrownItem,
 # renderThrownItem; apps/game/src/battle_screen_throw.cpp): the player's throw clip plays and the
 # item's icon leaves its node 9 towards the partner. Run with:
-# dwe-game --content <folder> --autotest tests/autotest/route-battle-recovery-throw.yaml
+# dwe-game --content <folder> --autotest packages/testing/autotest/route-battle-recovery-throw.yaml
 name: battle-recovery-throw
 device: keyboard
 timeout: 180

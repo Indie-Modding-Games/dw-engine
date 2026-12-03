@@ -28,9 +28,9 @@ npm run dev          # development; npm run build && npm start for the bundle
 
 ## What it does
 
-- **Project:** opens the repository root (or any other with `scripts/dev.sh`), edits and saves files, searches
+- **Project:** opens the repository root (or any other with `packages/tooling/dev.sh`), edits and saves files, searches
   with `Ctrl/Cmd+P` and reflects the changes that another tool saves to disk.
-- **Build and run:** "Build" is `scripts/dev.sh build`. "Run" is `scripts/studio-run.sh`: it builds
+- **Build and run:** "Build" is `packages/tooling/dev.sh build`. "Run" is `packages/tooling/studio-run.sh`: it builds
   `dwe-game` and `dwx`, updates the disc cache named by `disc_image` in `dev-assets.yaml`, mounts a content
   root with that base and the repository packs (without touching `content/base`) and launches the game with
   `--tuning --dev-assets` and the debug overlay ([development assets](../../architecture/development-assets.md)).

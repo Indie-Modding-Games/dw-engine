@@ -10,7 +10,7 @@
 
 namespace dwe::app {
 
-// The device's own keyboard for a box that takes text (docs/architecture/controls.md, «Touch
+// The device's own keyboard for a box that takes text (apps/docs/architecture/controls.md, «Touch
 // controls»): open while the box is, brought back by a touch on the name's box after the player
 // closed it, and kept clear of the field in use.
 class TextInputFocus {

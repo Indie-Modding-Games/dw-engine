@@ -102,9 +102,9 @@ vuelve a la portada (`script_interp.c: 516-520`, `main.c: main: 3522-3524`).
 | `AppFlow` | `apps/game` (`app_flow.hpp`, plantilla sobre la partida para poder probarla sin ventana) | La máquina de estados de la app: `Title` → `Playing` → `Title`. Crea y destruye la partida en juego; la anterior se va antes de crear la nueva |
 | `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldScene`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | La **ranura de la partida** (la que se eligió al empezar o al continuar, o ninguna) y los guardados del jugador: dormir, máquina, fin del juego. Publica el resultado para la interfaz |
-| Documentos | `content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
-| Textos | `content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
-| Rutas | `tests/autotest/`, `apps/game/src/autotest.cpp` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
+| Documentos | `packages/content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
+| Textos | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
+| Rutas | `packages/testing/autotest/`, `apps/game/src/autotest.cpp` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
 
 `packages/game/save` sigue sin conocer los sistemas ([regla 4](dependency-rules.md)): el resumen lo rellena la app al guardar.
 La interfaz habla con la app como ya lo hace, con `ui.send` y ajustes publicados (`ui.md`, «Comandos y ajustes»).
@@ -404,12 +404,12 @@ mismo segundo cuentan como la misma, así que guardar una encima de la otra no p
 
 ## 6. Rutas y tests
 
-**Rutas** (`tests/autotest/`):
+**Rutas** (`packages/testing/autotest/`):
 
 - `route-save-load` empieza una partida nueva en `slot_01` desde la portada, camina hasta la casa del anciano, adelanta el
   reloj y guarda con el comando de depuración; el gate corre después `route-save-load-check`, que carga esa ranura desde la
   misma carpeta de partidas y comprueba el mapa, la posición, el partner, el reloj y la bolsa (`follow_up_routes` en
-  `scripts/gate/route_jobs.sh`). Las dos corren en `en` y `es`.
+  `packages/tooling/gate/route_jobs.sh`). Las dos corren en `en` y `es`.
 - `route-sleep-save` ([3.6](#36-dormir)): una partida nueva, el reloj adelantado hasta que el partner tiene sueño, «Dormir» y «Guardar y dormir».
 - `route-save-actions` ([3.8](#38-guardar-volver-a-la-portada-y-salir-del-juego)): guardado rápido, volver a la portada y salir.
 

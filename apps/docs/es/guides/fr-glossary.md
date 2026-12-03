@@ -1,7 +1,7 @@
 # Glosario de la traducción al francés
 
 Los términos que se repiten en la traducción al francés (código `fr`) de los textos del motor
-(`content/packs/game/localization/fr/`) y de los textos del original (`content/packs/fr-translation/`), para que digan
+(`packages/content/packs/game/localization/fr/`) y de los textos del original (`packages/content/packs/fr-translation/`), para que digan
 siempre lo mismo. Cómo se escribe y se mantiene al día una traducción está en
 [Traducir los textos del original](translate.md); las decisiones del español de las que parte están en el
 [glosario del español](spanish-glossary.md). Un término nuevo que se repite se añade aquí con la traducción que lo usa
@@ -19,7 +19,7 @@ por primera vez.
 4. **Los nombres de objeto se traducen** y caben en unos 12 caracteres, como los del original (abreviados
    cuando hace falta: «S.disque Atq», «Puce Int»; las abreviaturas de atributo van sin punto).
 5. **`HP`, `MP` y `Bits` quedan como en el original**, igual que en español: los indicadores y las herramientas
-   comunes (`kept_original_ids` en `scripts/translation.sh`) los tratan como símbolos, no como palabras. Son
+   comunes (`kept_original_ids` en `packages/tooling/translation.sh`) los tratan como símbolos, no como palabras. Son
    masculinos: se evita «tout le HP» y se usa «HP au max».
 6. **Etapas:** Bébé, Apprenti, Novice, Champion, Ultime.
 7. **Los lugares se traducen** salvo los nombres propios (`Overdell`, `Coela`, `Geko`, `Centar`, `Amida`, `Birdra`...).

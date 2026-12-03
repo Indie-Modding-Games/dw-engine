@@ -168,7 +168,7 @@ reales a 30 fps (pocos repetidos) y un filtro entre frames emborronaría el movi
 |---|---|
 | `movie/<nombre>/video.y4m` | YUV4MPEG2 `C420p10` (10 bits, cada muestra en 2 bytes little-endian), `XCOLORRANGE=FULL`, `Ip`, `A1:1`, a la frecuencia real (`F30:1`): cada frame son los planos Y, Cb y Cr de la decodificación precisa, ya restaurados |
 | `movie/<nombre>/audio.wav` | PCM de 16 bits little-endian, los canales y la frecuencia del XA |
-| `movie/<nombre>/movie.yaml` | `source`, `video` (tamaño, frames, primer frame, fps, versión del bitstream, `chroma: 420p10`, `range: full`), `audio` (frecuencia, canales, muestras, bits del XA) o `null`, `sectors` (total, vídeo, audio, relleno) y `playback` (índice, ruta, `start_frame` y `frame_count` de `MOV_MOVIES`) o `null` si no se conoce la versión. Esquema: `content/schemas/movie.schema.json` |
+| `movie/<nombre>/movie.yaml` | `source`, `video` (tamaño, frames, primer frame, fps, versión del bitstream, `chroma: 420p10`, `range: full`), `audio` (frecuencia, canales, muestras, bits del XA) o `null`, `sectors` (total, vídeo, audio, relleno) y `playback` (índice, ruta, `start_frame` y `frame_count` de `MOV_MOVIES`) o `null` si no se conoce la versión. Esquema: `packages/content/schemas/movie.schema.json` |
 
 - **Croma.** El MDEC usa la misma muestra de croma para los 4 píxeles de su cuadro de 2 × 2 (vecino más cercano), así
   que la muestra está en el centro del cuadro, como en `C420jpeg`. Los planos son de rango completo: el luma de 0 a

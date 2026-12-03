@@ -140,17 +140,17 @@ to clash with the game's.
 ## Slots, autosave and backups
 
 How many slots there are is set by `save/settings` of the `game` package
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)), and
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)), and
 when the game saves by itself, by the `save` section of the ruleset
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json),
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json),
 [rulesets](rulesets.md)). The slots are a game preference and do not change the rules; autosave is a rule, so each
 ruleset decides it.
 
 ```yaml
-# content/packs/game/save/settings.yaml
+# packages/content/packs/game/save/settings.yaml
 manual_slots: 15
 
-# content/packs/game/rules/original/save.yaml (abridged)
+# packages/content/packs/game/rules/original/save.yaml (abridged)
 autosave:
   on_map_change: true
   on_battle_end: true

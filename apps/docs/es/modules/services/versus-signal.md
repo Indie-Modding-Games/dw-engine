@@ -92,7 +92,7 @@ respaldo) está en el README del servidor.
 
 ## Estado
 
-Desplegado en Cloudflare (Workers con Durable Objects) en `wss://dwe-versus-signal.regamelabs.workers.dev`, la dirección que trae `content/packs/game/versus/network.yaml` (`signal_server`). `wrangler.toml` no lleva cuenta, ruta ni
+Desplegado en Cloudflare (Workers con Durable Objects) en `wss://dwe-versus-signal.regamelabs.workers.dev`, la dirección que trae `packages/content/packs/game/versus/network.yaml` (`signal_server`). `wrangler.toml` no lleva cuenta, ruta ni
 secretos: el workflow Signal server (`.github/workflows/signal.yml`) lo despliega cuando un cambio suyo entra en main, o
 a mano desde Actions. Para trabajar en él, `npx wrangler dev` en `apps/versus-signal` y el juego con
 `--versus-server ws://localhost:8787`; versus y co-op usan esa dirección. Los secretos de TURN siguen entre

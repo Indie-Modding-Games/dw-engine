@@ -24,14 +24,14 @@ docker run --rm hello-world
 ## 2. Build
 
 ```bash
-scripts/dev.sh image       # creates the development image (once, or when the Dockerfile changes)
-scripts/dev.sh configure   # the first time vcpkg builds the dependencies: it takes a while
-scripts/dev.sh build
-scripts/dev.sh test
+packages/tooling/dev.sh image       # creates the development image (once, or when the Dockerfile changes)
+packages/tooling/dev.sh configure   # the first time vcpkg builds the dependencies: it takes a while
+packages/tooling/dev.sh build
+packages/tooling/dev.sh test
 ```
 
 The default preset is `linux-clang-debug`, with ASan and UBSan. For another one: `PRESET=linux-clang-release
-scripts/dev.sh configure`.
+packages/tooling/dev.sh configure`.
 
 Compiled objects are stored in a ccache cache (the `dwe-ccache` volume), so rebuilding something that was already
 built, even in another folder or worktree of the repository, comes from the cache. The build, the tests,
@@ -43,26 +43,26 @@ Each folder in `packages/` and `apps/` is a package, named after its folder (`pa
 `apps/game` is `game`; `repo` is the repository's own tests). You do not need to build everything to work on one:
 
 ```bash
-scripts/dev.sh packages                          # the packages: name, folder, type and what they depend on
-scripts/dev.sh build --filter core               # only core (the pkg_core target)
-scripts/dev.sh test --filter core                # its tests (the ctest label core)
-scripts/dev.sh test --filter 'game...'           # game and everything it uses
-scripts/dev.sh test --filter '...core'           # core and everything that uses it
-scripts/dev.sh test --filter 'packages/game/*'   # the packages of a folder
-scripts/dev.sh affected                          # what changed since origin/main and what depends on it
-scripts/dev.sh test --affected                   # only the tests for that
+packages/tooling/dev.sh packages                          # the packages: name, folder, type and what they depend on
+packages/tooling/dev.sh build --filter core               # only core (the pkg_core target)
+packages/tooling/dev.sh test --filter core                # its tests (the ctest label core)
+packages/tooling/dev.sh test --filter 'game...'           # game and everything it uses
+packages/tooling/dev.sh test --filter '...core'           # core and everything that uses it
+packages/tooling/dev.sh test --filter 'packages/game/*'   # the packages of a folder
+packages/tooling/dev.sh affected                          # what changed since origin/main and what depends on it
+packages/tooling/dev.sh test --affected                   # only the tests for that
 ```
 
 `--filter` can be repeated and combines with `--affected`. `affected` compares against the branch base and the working
 tree; use `DWE_AFFECTED_BASE=<branch or commit>` for another base. Dependencies come from the `CMakeLists.txt` files
-(`scripts/packages.py`). The launcher is built and tested with `scripts/launcher.sh` and the beta gateway with
+(`packages/tooling/packages.py`). The launcher is built and tested with `packages/tooling/launcher.sh` and the beta gateway with
 `node --test`; the other packages, with their CMake `pkg_<name>` target.
 
 ### Check before a PR
 
 ```bash
-scripts/dev.sh check-commit   # what each commit needs: a build with warnings as errors and the fast tests
-scripts/dev.sh check-full     # more than a pull request's CI: also formatting and lint of everything, the
+packages/tooling/dev.sh check-commit   # what each commit needs: a build with warnings as errors and the fast tests
+packages/tooling/dev.sh check-full     # more than a pull request's CI: also formatting and lint of everything, the
                               # documentation site, slow tests and clang-tidy
 ```
 
@@ -77,20 +77,20 @@ The container sees nothing outside the repository. For the tools and the disc te
 `DWE_DISC` to the image's path (`.bin` or `.cue`):
 
 ```bash
-DWE_DISC="$HOME/games/My disc (USA).bin" scripts/dev.sh test
+DWE_DISC="$HOME/games/My disc (USA).bin" packages/tooling/dev.sh test
 ```
 
 `dev.sh` mounts the image's folder **read-only** at the same path inside the container and passes `DWE_DISC` to it.
 Put the path in quotes if it has spaces or parentheses. Without `DWE_DISC`, the tests that need the disc are skipped
 (CI never has it). The same goes for `DWE_CONTENT` (a folder extracted with `dwx`) and `DWE_DECOMP` (a copy of the
-decomp, for the tests that compare against it); the tests read them only through `tests/support`
+decomp, for the tests that compare against it); the tests read them only through `packages/testing/support`
 ([module page](../modules/tests/support.md)). To play with your local assets without packaging anything, see
 [development assets](../architecture/development-assets.md).
 
 ## 3. Play
 
 ```bash
-scripts/dev.sh run
+packages/tooling/dev.sh run
 ```
 
 The game runs on your machine, not in the container. In debug it enables the Vulkan validation layers; if they are not
@@ -100,14 +100,14 @@ installed (a build without the `validation` feature), it warns in the log (`vali
 - `º`/`` ` `` or `F1` opens the development console. There you can type Lua: `marker.x = 100`.
 - Edit `apps/game/scripts/main.lua` with the game open: it reloads on save.
 - In the overlay's Frame window, **asset viewer** opens the [asset viewer](../guides/asset-viewer.md). It mounts
-  `content/base`, or the folder you pass with `scripts/dev.sh run --content <folder>`.
-- `scripts/dev.sh run --content <extracted content> --model-viewer` shows, instead of the test scene, the
+  `content/base`, or the folder you pass with `packages/tooling/dev.sh run --content <folder>`.
+- `packages/tooling/dev.sh run --content <extracted content> --model-viewer` shows, instead of the test scene, the
   player and the partner with each of their animations ([models](../architecture/models.md#model-viewer)).
 - If your gamepad is not recognized, leave an SDL `gamecontrollerdb.txt` in the folder you launch the game from.
-- `scripts/dev.sh run --check-content content/base` opens no window: it mounts the packs in the folder (folders and
+- `packages/tooling/dev.sh run --check-content content/base` opens no window: it mounts the packs in the folder (folders and
   `.pak` files), opens each asset with the engine's readers (PNG, KTX2, glTF, YAML, Ogg Opus, WAV, SF2, MIDI,
   Y4M), lists the ones that fail and exits with an error if there are any.
-- `scripts/dev.sh run --content <extracted content> --list-saves` opens no window: it writes each save slot to the log
+- `packages/tooling/dev.sh run --content <extracted content> --list-saves` opens no window: it writes each save slot to the log
   (empty, its header, or why it cannot be read). `--saves <folder>` uses another saves folder instead of the
   user data one ([saved games](../architecture/save.md#where-the-files-are)).
 
@@ -145,9 +145,9 @@ CI. It uses the image's `clang-cl` and `lld-link` against the CRT, the MSVC STL 
 [xwin](https://github.com/Jake-Shadle/xwin) downloads:
 
 ```bash
-scripts/dev.sh windows-sdk                       # once: downloads the libraries to the dwe-xwin volume
-PRESET=windows-cross scripts/dev.sh configure
-PRESET=windows-cross scripts/dev.sh build
+packages/tooling/dev.sh windows-sdk                       # once: downloads the libraries to the dwe-xwin volume
+PRESET=windows-cross packages/tooling/dev.sh configure
+PRESET=windows-cross packages/tooling/dev.sh build
 ```
 
 - **License:** Microsoft's headers and libraries come with the Visual Studio and Windows SDK license.
@@ -165,16 +165,16 @@ PRESET=windows-cross scripts/dev.sh build
 
 | Command | What it does |
 |---|---|
-| `scripts/dev.sh shell` | Opens a terminal inside the container |
-| `scripts/dev.sh format` | Formats the C++ (clang-format), the Lua (StyLua) and the shell (shfmt), and wraps their comments to 100 columns (`--check` only checks) |
-| `scripts/dev.sh lint` | Runs luacheck on the Lua and shellcheck on the shell |
-| `scripts/dev.sh setup-hooks` | Installs the pre-commit and commit-msg hooks: they check the publication policy and format and review what you are about to commit |
-| `scripts/dev.sh tidy` | Runs clang-tidy in parallel (needs a prior `configure`) |
-| `scripts/dev.sh docs` | Builds the documentation site from `docs/` into `build/docs-site`; a broken link makes it fail |
-| `scripts/dev.sh docs-dev` | Serves the site at `http://localhost:5173` (or on the `DWE_DOCS_PORT` port) and reloads it on edit |
-| `scripts/dev.sh training-check --content <folder>` | Plays one session of each gym course on the extracted content and compares it with the original's limits ([checking training](../guides/check-training.md)) |
-| `scripts/dev.sh packages` · `affected` | Lists the packages and what a change affects ([build and test one package](#build-and-test-one-package)) |
-| `scripts/dev.sh test -LE slow` | Runs the tests without the slow ones, the ones that read the disc or the extracted content |
+| `packages/tooling/dev.sh shell` | Opens a terminal inside the container |
+| `packages/tooling/dev.sh format` | Formats the C++ (clang-format), the Lua (StyLua) and the shell (shfmt), and wraps their comments to 100 columns (`--check` only checks) |
+| `packages/tooling/dev.sh lint` | Runs luacheck on the Lua and shellcheck on the shell |
+| `packages/tooling/dev.sh setup-hooks` | Installs the pre-commit and commit-msg hooks: they check the publication policy and format and review what you are about to commit |
+| `packages/tooling/dev.sh tidy` | Runs clang-tidy in parallel (needs a prior `configure`) |
+| `packages/tooling/dev.sh docs` | Builds the documentation site from `apps/docs/` into `build/docs-site`; a broken link makes it fail |
+| `packages/tooling/dev.sh docs-dev` | Serves the site at `http://localhost:5173` (or on the `DWE_DOCS_PORT` port) and reloads it on edit |
+| `packages/tooling/dev.sh training-check --content <folder>` | Plays one session of each gym course on the extracted content and compares it with the original's limits ([checking training](../guides/check-training.md)) |
+| `packages/tooling/dev.sh packages` · `affected` | Lists the packages and what a change affects ([build and test one package](#build-and-test-one-package)) |
+| `packages/tooling/dev.sh test -LE slow` | Runs the tests without the slow ones, the ones that read the disc or the extracted content |
 | `build/<preset>/apps/dwx/dwx verify <file>` | Computes the SHA-1 of an image or an executable and says which version it is |
 | `build/<preset>/apps/dwx/dwx extract --list <image.cue>` | Lists the disc's files with their SHA-1 and checks the executable's file table ([Disc](../formats/disc.md)) |
 | `build/<preset>/apps/dwx/dwx extract --cache <folder> <image.cue>` | Writes the folder with the content extracted from the disc into a cache (it extracts it the first time): what `--dev-assets` uses with `disc_image` ([development assets](../architecture/development-assets.md#reading-the-disc-in-the-game)) |
@@ -195,12 +195,12 @@ The style is the same across the whole repository: 2 spaces, never tabs, 100 col
 - **CLion, Neovim and others.** clangd reads `.clangd`, `.clang-format` and `.clang-tidy`; for Lua and shell, configure
   StyLua and shfmt with no options: StyLua reads `stylua.toml` and shfmt reads `.editorconfig`.
 
-clangd needs the compile commands of a configured preset (`scripts/dev.sh configure`).
+clangd needs the compile commands of a configured preset (`packages/tooling/dev.sh configure`).
 
 **Versions.** Outside the container, a clang-format or shfmt of another version may format something differently. It
 does not matter: the pre-commit hook and the gate use the image's versions and fix it or flag it.
 
-**Pre-commit hook.** `scripts/dev.sh setup-hooks` makes git use `scripts/hooks/` in this clone (and in its
+**Pre-commit hook.** `packages/tooling/dev.sh setup-hooks` makes git use `packages/tooling/hooks/` in this clone (and in its
 worktrees). Before each commit, the hook checks the publication policy (below) and then formats the
 C++, Lua and shell files that are in the commit, adds them again and runs luacheck and shellcheck on them. If a lint
 error remains, the commit stops and says why. A file with unstaged changes, or deleted in the working
@@ -212,7 +212,7 @@ policy or formatting.
 
 **Publication policy.** The hooks check, without Docker and before formatting, the
 [legal policy](../legal/assets.md) and the [commit conventions](../conventions/commits.md). The rules and the
-word list are in `scripts/hooks/policy.sh`:
+word list are in `packages/tooling/hooks/policy.sh`:
 
 - **Forbidden words in files** (pre-commit, only warns): the hook names with a `WARNING` each
   `file:line: word` of the added or changed lines that name the franchise, a console or a company,
@@ -232,7 +232,7 @@ word list are in `scripts/hooks/policy.sh`:
 - **Message** (commit-msg, stops the commit; it is public text): it has no `Co-Authored-By`, no "Generated with" line, no mention of AI assistants, and does not
   use the forbidden words. The template's comment lines do not count.
 
-`scripts/style/tests/test_policy_hooks.sh` tests each rule in a temporary repository.
+`packages/tooling/style/tests/test_policy_hooks.sh` tests each rule in a temporary repository.
 
 With `git commit <paths>`, git commits those paths from a temporary index: the commit comes out formatted, but your index
 keeps the unformatted version. It is better to `git add <paths>` and then `git commit` without paths; if you already did it,

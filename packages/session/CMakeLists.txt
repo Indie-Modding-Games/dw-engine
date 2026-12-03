@@ -1,6 +1,6 @@
 # The game session: the session-layer glue of the game systems (ruleset, clock, field, partner, save, and the systems that
 # plug in as adapters), which the game and dwe-sim play the same way. Game modules never use each other (rule 4 of
-# docs/architecture/dependency-rules.md), so this is the one place that joins them.
+# apps/docs/architecture/dependency-rules.md), so this is the one place that joins them.
 dwe_add_module(session
     LAYER session
     SOURCES
@@ -121,10 +121,10 @@ dwe_add_module(session
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_session_tests)
-    target_compile_definitions(dwe_session_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game"
-                                                         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas"
+    target_compile_definitions(dwe_session_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+                                                         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
                                                          DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs"
-                                                         DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/tests/mods/example_mod"
+                                                         DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
                                                          DWE_SESSION_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
                                                          DWE_WRITTEN_STORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/written_story")
     # The field's test maps and rules.

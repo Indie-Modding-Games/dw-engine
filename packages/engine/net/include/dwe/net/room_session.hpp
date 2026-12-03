@@ -16,7 +16,7 @@ namespace dwe::net {
 // ROOM_REFRESH_MS and STATE_MAX_AGE_MS), so a crashed host's entry leaves the list soon.
 inline constexpr Millis RoomRefreshEvery{60 * 1000};
 
-// A room's phase (docs/plan/online-rooms.md, "Room states"), the same the signaling server's
+// A room's phase (apps/docs/plan/online-rooms.md, "Room states"), the same the signaling server's
 // directory keeps (apps/versus-signal/src/room.ts, RoomPhase):
 // - Connecting: the room is being made or joined (no code yet, or the guest is on its way).
 // - Open: the host has its code and waits for a guest.

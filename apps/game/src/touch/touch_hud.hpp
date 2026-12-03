@@ -22,7 +22,7 @@
 
 namespace dwe::app::touch {
 
-// A phone's or tablet's own buttons, drawn over the UI and read as a gamepad (docs/architecture/
+// A phone's or tablet's own buttons, drawn over the UI and read as a gamepad (apps/docs/architecture/
 // controls.md, «Touch controls»): only on Android, and hidden while a real gamepad is connected.
 class TouchHud {
 public:

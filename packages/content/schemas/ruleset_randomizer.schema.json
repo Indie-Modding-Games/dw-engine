@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: randomizer",
-  "description": "rules/<id>/randomizer.yaml: what a randomized run may change (packages/game/randomizer, docs/modules/game/randomizer.md). A run changes only what its settings turn on.",
+  "description": "rules/<id>/randomizer.yaml: what a randomized run may change (packages/game/randomizer, apps/docs/modules/game/randomizer.md). A run changes only what its settings turn on.",
   "type": "object",
   "required": ["enemies", "kept_items", "excluded_items", "excluded_species"],
   "additionalProperties": false,

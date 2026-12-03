@@ -11,7 +11,7 @@ The online versus protocol: identity, series, line-ups, results and walkouts bet
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter versus
-scripts/dev.sh test --filter versus       # its tests (ctest label versus)
-scripts/dev.sh test --filter ...versus    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter versus
+packages/tooling/dev.sh test --filter versus       # its tests (ctest label versus)
+packages/tooling/dev.sh test --filter ...versus    # and those of everything that depends on it
 ```

@@ -15,11 +15,11 @@
 namespace dwe::game::save {
 
 // The ruleset section with the save rules: rules/<id>/save.yaml
-// (content/schemas/ruleset_save.schema.json).
+// (packages/content/schemas/ruleset_save.schema.json).
 inline constexpr std::string_view SaveSectionName = "save";
 
 // The events the game asks for an autosave on. Which of them save is up to the ruleset
-// (AutosaveRules); the system event behind each one is in docs/architecture/save.md.
+// (AutosaveRules); the system event behind each one is in apps/docs/architecture/save.md.
 enum class AutosaveReason : std::uint8_t {
   MapChange,
   BattleEnd,
@@ -58,7 +58,7 @@ inline constexpr float MinCoalesceSeconds = 1.0F;
 
 // When the game saves by itself. The original never did: every reason off is the original's
 // behaviour, and the `original` ruleset turns them on as an approved deviation
-// (docs/architecture/save.md).
+// (apps/docs/architecture/save.md).
 struct AutosaveRules {
   // Whether each reason saves, indexed by reason.
   std::array<bool, AutosaveReasons.size()> savingReasons{};

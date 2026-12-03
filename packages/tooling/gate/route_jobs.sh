@@ -1,5 +1,5 @@
-# The gate's route jobs (scripts/gate.sh): which routes each tier runs, with what options, and how a
-# job's runs are run and summed up. Sourced; scripts/gate/tests/test_follow_up.sh sources it too. It
+# The gate's route jobs (packages/tooling/gate.sh): which routes each tier runs, with what options, and how a
+# job's runs are run and summed up. Sourced; packages/tooling/gate/tests/test_follow_up.sh sources it too. It
 # needs from its caller: root, logs, DWE_CONTENT, cooked_archive, routes_extra, die, and run_game
 # <display> <log> <arguments separated by tabs>.
 
@@ -11,7 +11,7 @@ caller_variables() {
   : "${root:?}" "${logs:?}" "${DWE_CONTENT:?}" "${cooked_archive:?}" "${routes_extra?}"
 }
 
-route_dir="tests/autotest"
+route_dir="packages/testing/autotest"
 # The smoke routes of the short tier, in en: boot, the main menu, a new game and the first map; the
 # field and the menu; a save and its load.
 smoke_routes=(route-loop-keyboard route-keyboard route-save-load)
@@ -87,15 +87,15 @@ is_follow_up() {
 }
 
 # route_job <route> <lang> <suffix>: a route on the extracted content, with the flags it needs
-# (docs/guides/vertical-slice.md, "Las ejecuciones del gate").
+# (apps/docs/guides/vertical-slice.md, "Las ejecuciones del gate").
 route_job() {
   local route="$1" lang="$2" suffix="$3"
   local flags=(--content "$DWE_CONTENT")
   case "$route" in
     route-dev-assets) flags=(--dev-assets) ;;
-    route-skins) flags+=(--mods tests/mods/ui_skin) ;;
-    route-mod-map) flags+=(--mods tests/mods/example_mod) ;;
-    route-game-modes) flags+=(--mods tests/mods/game_mode) ;;
+    route-skins) flags+=(--mods packages/testing/mods/ui_skin) ;;
+    route-mod-map) flags+=(--mods packages/testing/mods/example_mod) ;;
+    route-game-modes) flags+=(--mods packages/testing/mods/game_mode) ;;
     route-folder-battle-hud) flags+=(--battle folder) ;;
     *) ;;
   esac
@@ -142,7 +142,7 @@ write_daily_jobs() {
   done
   for lang in "${languages[@]}"; do
     job "cooked-route-mod-map-$lang$suffix" "cooked-mod-map-$lang$suffix.log" \
-      --content "$cooked_archive" --mods tests/mods/example_mod --lang "$lang" \
+      --content "$cooked_archive" --mods packages/testing/mods/example_mod --lang "$lang" \
       --autotest "$route_dir/route-mod-map.yaml" --skip-steps fullscreen
     job "cooked-route-fade-$lang$suffix" "cooked-fade-$lang$suffix.log" \
       --content "$cooked_archive" --text-font original --lang "$lang" \

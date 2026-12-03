@@ -28,7 +28,7 @@ class Ruleset;
 
 namespace dwe::game::evolution {
 
-// When and into what the partner evolves (docs/reference/evolution.md). It holds the rules, the
+// When and into what the partner evolves (apps/docs/reference/evolution.md). It holds the rules, the
 // tables and the strategies; every call is a pure question about the inputs it is given, and the
 // session applies the result.
 class Evolution {
@@ -115,7 +115,7 @@ public:
 
   // A new baby after death (dooa.c, evolution.c: reincarnatePartner): the egg is picked at random.
   // Only the form, the equipped moves and the raised mark come from here; the partner applies its
-  // own rebirth rules (docs/reference/care.md), and the other fields repeat the inputs.
+  // own rebirth rules (apps/docs/reference/care.md), and the other fields repeat the inputs.
   [[nodiscard]] std::optional<EvolutionResult> rebirth(const EvolutionInputs& inputs,
                                                        ruleset::Random& random) const;
 

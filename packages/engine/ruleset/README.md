@@ -12,7 +12,7 @@ game's systems read.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter ruleset
-scripts/dev.sh test --filter ruleset       # its tests (ctest label ruleset)
-scripts/dev.sh test --filter ...ruleset    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter ruleset
+packages/tooling/dev.sh test --filter ruleset       # its tests (ctest label ruleset)
+packages/tooling/dev.sh test --filter ...ruleset    # and those of everything that depends on it
 ```

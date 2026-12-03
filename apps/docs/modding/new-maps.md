@@ -8,7 +8,7 @@ adds](../formats/maps.md#maps-a-package-adds).
 ## 1. Open the content and choose the target
 
 ```sh
-scripts/mapper.sh run --content <content folder> --mods <mods folder>
+packages/tooling/mapper.sh run --content <content folder> --mods <mods folder>
 ```
 
 In "File → Target" choose the mod pack where the map will go, or create one with "New mod pack…" (same as in

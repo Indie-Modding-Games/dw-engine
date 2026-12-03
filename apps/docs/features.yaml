@@ -1,33 +1,33 @@
 # The feature map: each feature the player reaches, the module that owns it, how to reach it in the game and the tests
-# that prove it (docs/architecture/modules.md#feature-map). scripts/ci/feature_map.py checks it; a feature without
+# that prove it (apps/docs/architecture/modules.md#feature-map). packages/tooling/ci/feature_map.py checks it; a feature without
 # proof is a gap the CI counts.
 - id: evolution.evolve
   module: evolution
   reach: "Raise the partner until it meets an evolution's requirements; it evolves on the field"
   proof:
     unit: [packages/game/evolution/tests/rules_tests.cpp, packages/game/evolution/tests/selection_tests.cpp]
-    e2e: [tests/autotest/route-evolve.yaml]
+    e2e: [packages/testing/autotest/route-evolve.yaml]
   evidence: "the evolution scene and the new species on the partner page"
 - id: inventory.recycle-shop
   module: inventory
   reach: "Jijimon's house → recycle shop; sell an item from the bag"
   proof:
     unit: [packages/game/inventory/tests/shop_tests.cpp]
-    e2e: [tests/autotest/route-recycle-shop.yaml]
+    e2e: [packages/testing/autotest/route-recycle-shop.yaml]
   evidence: "the shop list and the bits after the sale"
 - id: save.load
   module: save
   reach: "Save at a machine, quit to the title screen and load the slot"
   proof:
     unit: [packages/game/save/tests/save_file_tests.cpp, packages/game/save/tests/slots_tests.cpp]
-    e2e: [tests/autotest/route-save-load.yaml]
+    e2e: [packages/testing/autotest/route-save-load.yaml]
   evidence: "the loaded game on the same map, with the same partner and bag"
 - id: battle.keyboard
   module: screens
   reach: "Start a battle on the field and give the partner orders with the keyboard"
   proof:
     unit: [packages/screens/tests/command_menu_tests.cpp]
-    e2e: [tests/autotest/route-battle-keyboard.yaml]
+    e2e: [packages/testing/autotest/route-battle-keyboard.yaml]
   evidence: "the command menu and the partner attacking"
 - id: coop.rejoin
   module: coop

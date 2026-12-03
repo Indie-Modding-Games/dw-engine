@@ -72,11 +72,11 @@ dependencias que hacen falta para ellos.
   ficheros dan los mismos bytes.
 - **El motor monta `.pak`:** `PakFileSystem` es un `FileSystem` más, y cada paquete se monta con el suyo
   (`PackLocation`), así que una capa puede ser una carpeta o un `.pak`.
-- **Los paquetes del equipo viajan en `.pak`:** los scripts de empaquetado (`scripts/package/cook_team_packs.sh`)
+- **Los paquetes del equipo viajan en `.pak`:** los scripts de empaquetado (`packages/tooling/package/cook_team_packs.sh`)
   cocinan y empaquetan cada carpeta de `packs/` con el `dwx` del propio paquete (`game.pak`, `es-translation.pak`) y
   borran la carpeta. Una compilación de paquete (`DWE_PACKAGE`) solo monta los paquetes del equipo como `.pak` y avisa
   si encuentra una carpeta; la pantalla de primer arranque lee su fuente y sus textos del `.pak`
-  (`content::readTeamPackFile`). En desarrollo se siguen montando las carpetas de `content/packs`. `dwx cook` y
+  (`content::readTeamPackFile`). En desarrollo se siguen montando las carpetas de `packages/content/packs`. `dwx cook` y
   `dwx pack` aceptan `--progress` para que quien los ejecuta pueda mostrar el avance.
 - **El paquete `base` del jugador se instala como `base.pak`** (añadido el 2026-11-09, #268). `dwx cook-pak <carpeta>
   -o <fichero.pak> --progress` cocina, empaqueta y comprueba de una vez: cocina al lado del archivo

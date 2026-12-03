@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-// The field's enhanced light (docs/architecture/render.md, «Light and color pass»): engine
+// The field's enhanced light (apps/docs/architecture/render.md, «Light and color pass»): engine
 // improvements with no counterpart in the original, which only fades its palettes and its three
 // model lights by time of day (map.c: updateTimeOfDay). Nothing here changes a rule of the game.
 namespace dwe::render {
@@ -40,7 +40,7 @@ struct MapLight {
 };
 
 // The lights of each map (`field/lights` in the game pack,
-// content/schemas/field_lights.schema.json).
+// packages/content/schemas/field_lights.schema.json).
 struct MapLightTable {
   std::map<std::string, std::vector<MapLight>, std::less<>> maps;
 

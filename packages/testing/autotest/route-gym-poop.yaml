@@ -2,7 +2,7 @@ name: gym-poop
 # A pile right after a training session: the stats box closes while the partner goes, as the
 # original's boxes grow and shrink on their own (ui.c: renderUIBoxAnimated), instead of its outline
 # staying on screen, like an empty box, until the pile is down. Start with --new-game --start trai00,
-# as the training check (scripts/training-check.sh).
+# as the training check (packages/tooling/training-check.sh).
 device: keyboard
 timeout: 200
 steps:

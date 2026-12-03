@@ -85,7 +85,7 @@ struct PackDependency {
 };
 
 // The YAML documents of a pack whose ids match one of the patterns (see matchesIdPattern) follow
-// the JSON Schema content/schemas/<schema>.schema.json. The rules of every mounted pack apply to
+// the JSON Schema packages/content/schemas/<schema>.schema.json. The rules of every mounted pack apply to
 // every pack, so an asset that overrides another one still follows its schema.
 struct SchemaRule {
   std::string schema;

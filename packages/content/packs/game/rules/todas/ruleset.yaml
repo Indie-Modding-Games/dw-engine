@@ -1,6 +1,6 @@
 # All species as partner (new-game option, on by default): the original's rules, and the species
 # the original never lets you raise come up by evolving, always after the original's destinations.
-# Design: docs/modules/game/extra-evolutions.md. Format: docs/architecture/rulesets.md.
+# Design: apps/docs/modules/game/extra-evolutions.md. Format: apps/docs/architecture/rulesets.md.
 id: todas
 name:
   en: "Original + every species"

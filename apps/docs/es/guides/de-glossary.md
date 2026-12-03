@@ -1,8 +1,8 @@
 # Glosario de la traducción al alemán
 
 Los términos que se repiten en la traducción al alemán (código `de`), para que digan siempre lo mismo. Cubre tanto los
-textos del motor (`content/packs/game/localization/de/`) como los textos del original
-(`content/packs/de-translation/text/de/`, el mismo flujo que el español: [Traducir los textos del original](translate.md)).
+textos del motor (`packages/content/packs/game/localization/de/`) como los textos del original
+(`packages/content/packs/de-translation/text/de/`, el mismo flujo que el español: [Traducir los textos del original](translate.md)).
 Un término nuevo que se repite se añade aquí con la traducción que lo usa por primera vez. Las decisiones del español
 están en el [glosario del español](spanish-glossary.md); el alemán las sigue salvo que esta página diga otra cosa.
 

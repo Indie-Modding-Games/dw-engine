@@ -1,4 +1,4 @@
-"""Tests of the packages, their dependencies and what a change affects (scripts/packages.py)."""
+"""Tests of the packages, their dependencies and what a change affects (packages/tooling/packages.py)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import packages  # noqa: E402
 
-REPOSITORY = Path(__file__).resolve().parents[2]
+REPOSITORY = Path(__file__).resolve().parents[3]
 TREE = {
     "packages/engine/core/CMakeLists.txt": "dwe_add_module(core\n    LAYER core\n    SOURCES src/a.cpp)\n",
     "packages/engine/assets/CMakeLists.txt": "dwe_add_module(assets LAYER systems SOURCES src/a.cpp DEPS core)\n",
@@ -24,7 +24,7 @@ TREE = {
                                 "dwe_add_app(game LAYER apps SOURCES src/main.cpp CORE game_core)\n"
                                 "target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe::assets)\n",
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
-    "packages/vendor/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
+    "vendors/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
     "apps/launcher/package.json": "{}\n",
     "apps/mapper/Cargo.toml": "[workspace]\nmembers = [\".\", \"crates/core\", \"../../packages/rust/maps\"]\n"
                               "[workspace.dependencies]\n# a = { path = \"../../packages/old\" }\n"
@@ -78,14 +78,14 @@ class PackageTests(unittest.TestCase):
         self.assertIn("packages/game/field", inputs)
         self.assertIn("packages/engine/core", inputs)
         self.assertIn("packages/rust/maps", inputs)
-        self.assertIn("tooling", inputs)
+        self.assertIn("packages/tooling/cmake", inputs)
         self.assertNotIn("packages/session", inputs)
 
     def test_a_change_affects_its_package_and_every_dependent(self):
         self.assertEqual(packages.affected_by(self.packages, ["packages/engine/assets/src/a.cpp"]),
                          {"assets", "field", "session", "game"})
         self.assertEqual(packages.affected_by(self.packages, ["apps/launcher/ui/app.js"]), {"launcher"})
-        self.assertEqual(packages.affected_by(self.packages, ["scripts/dev.sh"]), {"repo"})
+        self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/dev.sh"]), {"repo"})
 
     def test_the_crates_an_app_names_by_path_belong_to_it(self):
         self.assertEqual(self.packages["mapper"].extra_folders, ["packages/rust/maps"])
@@ -93,19 +93,19 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.affected_by(self.packages, ["apps/mapper/crates/core/src/lib.rs"]), {"mapper"})
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
-        self.assertEqual(packages.affected_by(self.packages, ["docs/index.md", "packages/session/README.md"]), set())
+        self.assertEqual(packages.affected_by(self.packages, ["apps/docs/index.md", "packages/session/README.md"]), set())
 
     def test_a_change_only_to_tests_affects_no_code(self):
         test_change = ["packages/game/field/tests/a_tests.cpp"]
         self.assertEqual(packages.affected_by(self.packages, test_change), {"field", "session", "game"})
         self.assertEqual(packages.affected_by(self.packages, test_change, "code"), set())
-        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"]), set(self.packages))
-        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"], "code"), set())
+        self.assertEqual(packages.affected_by(self.packages, ["packages/testing/main.cpp"]), set(self.packages))
+        self.assertEqual(packages.affected_by(self.packages, ["packages/testing/main.cpp"], "code"), set())
         self.assertEqual(packages.affected_by(self.packages, ["packages/game/field/src/a.cpp"], "code"),
                          {"field", "session", "game"})
-        self.assertEqual(packages.affected_by(self.packages, ["tooling/cmake/DweModule.cmake"]), set(self.packages))
+        self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/cmake/DweModule.cmake"]), set(self.packages))
         self.assertEqual(packages.affected_by(self.packages, ["packages/CMakeLists.txt"]), set(self.packages))
-        self.assertEqual(packages.affected_by(self.packages, ["packages/vendor/cgltf/cgltf.cpp"]), set(self.packages))
+        self.assertEqual(packages.affected_by(self.packages, ["vendors/cgltf/cgltf.cpp"]), set(self.packages))
 
 
 class RepositoryTests(unittest.TestCase):

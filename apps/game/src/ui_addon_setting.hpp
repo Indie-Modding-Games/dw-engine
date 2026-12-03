@@ -16,7 +16,7 @@
 
 namespace dwe::app {
 
-// The UI addons (docs/modding/ui-addons.md): the whole UIs under ui/addons that the player picks
+// The UI addons (apps/docs/modding/ui-addons.md): the whole UIs under ui/addons that the player picks
 // in Opciones -> Interfaz, over the game's own (ui/addon.yaml).
 //
 // The settings the documents read: the UI on (ui_addon, "default" for the game's own), the ones
@@ -60,7 +60,7 @@ struct BattleWindows {
 [[nodiscard]] BattleWindows battleWindowsOf(const ui::Ui& ui);
 
 // Whether the game takes a command from an addon's documents: the commands and options its UI
-// contract declares (docs/modding/ui-api.md), no more, and a battle's commands only in their
+// contract declares (apps/docs/modding/ui-api.md), no more, and a battle's commands only in their
 // window, as the game's own battle screen sends them.
 [[nodiscard]] bool addonMaySend(std::string_view command, BattleWindows battle = {});
 

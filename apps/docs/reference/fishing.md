@@ -43,7 +43,7 @@ bag.
 
 ## Data
 
-`dwx` extracts the executable's tables to `data/fishing` (`content/schemas/fishing.schema.json`): the species
+`dwx` extracts the executable's tables to `data/fishing` (`packages/content/schemas/fishing.schema.json`): the species
 (`FISH_KIND_INFO`: item, size, pauses, bait that attracts it), the chances per bait and species (`FISH_BITE_CHANCE`),
 the snags (`FISH_BAIT_CHANCES`), the shoreline lines and the maps (`FISHING_MAP_DATA`: zones, serpent hours, cast
 reach, serpent route). The rules' constants are in the `fishing` section of the ruleset

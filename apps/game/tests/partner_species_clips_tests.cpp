@@ -99,10 +99,10 @@ asPartner(const Content& content, std::string_view species, assets::ModelData& m
 
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it). Every species a
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Every species a
 // ruleset lets in as a partner plays, for every clip the partner's field, care, gym, story and
 // battle code asks for and for each technique of its row, a clip that moves and is not its idle
-// (docs/modules/content/extra-species-animations.md).
+// (apps/docs/modules/content/extra-species-animations.md).
 TEST_CASE("the user's disc, extracted: every new partner species plays every partner clip") {
   const std::optional<std::filesystem::path> path = test_support::userContent();
   if (!path) {

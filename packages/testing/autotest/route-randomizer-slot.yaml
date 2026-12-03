@@ -1,5 +1,5 @@
 # The slot list after route-randomizer, with the same --saves folder: the randomized run's slot shows its run code
-# next to the mode (docs/modules/game/randomizer.md, «Saving»).
+# next to the mode (apps/docs/modules/game/randomizer.md, «Saving»).
 name: randomizer-slot
 device: keyboard
 timeout: 120

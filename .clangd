@@ -1,5 +1,5 @@
 # clangd (VS Code, CLion, Neovim and other editors) formats with .clang-format and runs the checks
-# of .clang-tidy by itself; it needs the compile commands of a configured preset (scripts/dev.sh
+# of .clang-tidy by itself; it needs the compile commands of a configured preset (packages/tooling/dev.sh
 # configure).
 CompileFlags:
   CompilationDatabase: build/linux-clang-debug

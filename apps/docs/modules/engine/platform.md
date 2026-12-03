@@ -23,7 +23,7 @@ copies the team's packs. `copyToFile` (`file_copy.hpp`) copies a path, or on And
 file picker gives, through SDL's streams. That glue lives in `src/android/`, and the desktop's in `src/desktop/`.
 
 On Windows, each program of the project (and each test executable) has embedded the manifest
-`tooling/cmake/windows/utf8.manifest` (`dwe_use_utf8` in `tooling/cmake/DweModule.cmake`), which asks for UTF-8 as the code page.
+`packages/tooling/cmake/windows/utf8.manifest` (`dwe_use_utf8` in `packages/tooling/cmake/DweModule.cmake`), which asks for UTF-8 as the code page.
 This way `argv`, paths made of `std::string` and the CRT's file functions work in UTF-8 as on Linux, and a
 path under `%APPDATA%` with a user name outside the ANSI page works. **It needs Windows 10 1903 or
 later**; on an earlier one the manifest is ignored. The test "on Windows a program's char strings are UTF-8" checks it

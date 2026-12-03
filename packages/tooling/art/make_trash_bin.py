@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the poop cleanup's trash bin (content/packs/game/props/trash_bin.glb): our own low-poly model of a green
+"""Builds the poop cleanup's trash bin (packages/content/packs/game/props/trash_bin.glb): our own low-poly model of a green
 octagonal park bin with a domed lid, a pale band and a small bag sign, textured by a small painted atlas. It is in world
 space and units (100 = one collision cell, +Y up) and stands inside one cell around its origin, its sign to +Z, as
 field/trash_bins.yaml places it. Standard library only; the noise is seeded, so the output is the same on every run.
 
-Usage: scripts/art/make_trash_bin.py [output file]
+Usage: packages/tooling/art/make_trash_bin.py [output file]
 """
 
 import math
@@ -113,10 +113,10 @@ def trash_bin():
 
 
 def main():
-    root = Path(__file__).resolve().parents[2]
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "content/packs/game/props/trash_bin.glb"
+    root = Path(__file__).resolve().parents[3]
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "packages/content/packs/game/props/trash_bin.glb"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(glb(trash_bin(), atlas(), "trash_bin", "trash_bin", "scripts/art/make_trash_bin.py"))
+    out.write_bytes(glb(trash_bin(), atlas(), "trash_bin", "trash_bin", "packages/tooling/art/make_trash_bin.py"))
     print(out)
 
 

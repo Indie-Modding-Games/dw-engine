@@ -1,5 +1,5 @@
 # The game modes (modes/<id>/mode.yaml) and the list a mode is chosen from (ui/new_game_mode). The two the game ships
-# are its variants (docs/architecture/game-variants.md).
+# are its variants (apps/docs/architecture/game-variants.md).
 title: "게임 모드"
 classic_name: "클래식 강화판"
 classic_description: "원작 게임: 이야기, 규칙, 밸런스는 그대로에 더 좋은 그래픽, 편의 설정, 버그 수정까지."

@@ -2,12 +2,12 @@
 # The development image (dev) or the launcher's (launcher) for a CI job: pulled from GitHub's
 # container registry when it holds the one built from these .devcontainer files, built otherwise.
 # With --push, an image built here is pushed for the next runs (release.yml, on main; a pull
-# request only pulls). The image gets the local name scripts/dev.sh and scripts/launcher.sh use.
+# request only pulls). The image gets the local name packages/tooling/dev.sh and packages/tooling/launcher.sh use.
 #
-# Usage: scripts/ci/image.sh dev|launcher [--push]
+# Usage: packages/tooling/ci/image.sh dev|launcher [--push]
 # Needs GITHUB_REPOSITORY; GH_TOKEN and GITHUB_ACTOR to log in to the registry.
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 kind="${1:?usage: image.sh dev|launcher [--push]}"
 push=false
 [[ "${2:-}" == "--push" ]] && push=true

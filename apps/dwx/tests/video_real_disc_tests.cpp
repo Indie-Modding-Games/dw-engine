@@ -1,4 +1,4 @@
-// Runs only when DWE_DISC names the user's disc image (scripts/dev.sh mounts it); the CI never has
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
 // one. Every movie is extracted, which checks every frame's bitstream and decodes all the audio;
 // the shortest one is also decoded to the last frame, into a sink that only counts the bytes
 // (decoding all four takes minutes in a sanitizer build).

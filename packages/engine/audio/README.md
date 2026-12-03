@@ -11,7 +11,7 @@ Sound: the output to the device, the mixer, the voices, the music and the volume
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter audio
-scripts/dev.sh test --filter audio       # its tests (ctest label audio)
-scripts/dev.sh test --filter ...audio    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter audio
+packages/tooling/dev.sh test --filter audio       # its tests (ctest label audio)
+packages/tooling/dev.sh test --filter ...audio    # and those of everything that depends on it
 ```

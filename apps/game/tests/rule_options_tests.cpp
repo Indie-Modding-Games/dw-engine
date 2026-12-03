@@ -1,4 +1,4 @@
-// The options that change the game's rules (rule_options.hpp; docs/modules/apps/game.md,
+// The options that change the game's rules (rule_options.hpp; apps/docs/modules/apps/game.md,
 // «Difficulty» and «Rule options»): the game pack's own difficulty levels and quirks,
 // applied to and taken back from a running game's ruleset.
 

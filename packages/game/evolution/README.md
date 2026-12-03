@@ -11,7 +11,7 @@ The partner's evolution: when it changes form, into which, and what it takes alo
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter evolution
-scripts/dev.sh test --filter evolution       # its tests (ctest label evolution)
-scripts/dev.sh test --filter ...evolution    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter evolution
+packages/tooling/dev.sh test --filter evolution       # its tests (ctest label evolution)
+packages/tooling/dev.sh test --filter ...evolution    # and those of everything that depends on it
 ```

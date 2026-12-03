@@ -327,7 +327,7 @@ public:
   [[nodiscard]] bool playerClipPlaying() const;
   // The clip a scene holds the player in (setPlayerClip, playPlayerSceneClip) and the partner's
   // scene clip (playPartnerClip), with how often one started: what the other players of a co-op
-  // game draw on them (docs/architecture/multiplayer.md).
+  // game draw on them (apps/docs/architecture/multiplayer.md).
   [[nodiscard]] std::optional<game::field::PlayedClip> playerHeldClip() const;
   [[nodiscard]] std::optional<game::field::PlayedClip> partnerSceneClip() const;
   // Whether that clip has reached the end of its first pass, one that repeats too (animFrame ==
@@ -360,7 +360,7 @@ public:
   // Moves everything the map draws by `offset` background pixels (render::MapCamera::setShake).
   void setScreenShake(glm::vec2 offset) { mapRenderer_->setShake(offset); }
   // Whether the signs painted in the maps are written in the player's language (the pause menu's
-  // "Translated signs"; docs/modules/engine/signs.md). The map shown follows at the next tick.
+  // "Translated signs"; apps/docs/modules/engine/signs.md). The map shown follows at the next tick.
   void setTranslatedSigns(bool translated) { translatedSigns_ = translated; }
   // The chibi style (chibi_style.hpp): whether the characters whose model comes from elsewhere
   // and is not chibi are drawn with the original's proportions, the drawing only (and the points
@@ -537,7 +537,7 @@ public:
     return mapRenderer_->hdSceneryScene();
   }
 
-  // The field's enhanced graphics (field_scene_graphics.cpp; docs/architecture/render.md, «Paso de
+  // The field's enhanced graphics (field_scene_graphics.cpp; apps/docs/architecture/render.md, «Paso de
   // luz y color»): the options the next updates draw with.
   // The sharpness options (scenery quality, the models' texture filter) apply at once.
   void setGraphics(const GraphicsOptions& options);
@@ -606,7 +606,7 @@ public:
   // Enters the original's map with this index at this exit, keeping the partner (a scene's map
   // change: map.c: changeToDeathMap).
   core::Result<void> enterOriginalMap(std::int32_t index, std::int32_t exit);
-  // A map editor's reload (the control channel's reload_map, docs/guides/remote-control.md): the
+  // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md): the
   // field's rules, the scripts' map changes and the map table read again from the packs, then the
   // current map read again and entered: by `exit` when given, else where the player and the partner
   // stand, without a fade. The story and the session stay as they are; the session sees a map
@@ -695,13 +695,13 @@ public:
   // the scene that follows (game::field::releasedNpcSpot).
   void releaseFighters(bool fixedFight = false);
   // Whose partner a battle's partner (fighter 0, no NPC slot) is drawn on: this game's own (none),
-  // or in co-op another player's (docs/architecture/multiplayer.md, §6 decision 3: the partner of
+  // or in co-op another player's (apps/docs/architecture/multiplayer.md, §6 decision 3: the partner of
   // who started the battle fights), the one the scene draws for that player id.
   void setBattlePartner(std::optional<game::field::PlayerId> owner) { battlePartner_ = owner; }
   [[nodiscard]] std::optional<game::field::PlayerId> battlePartner() const {
     return battlePartner_;
   }
-  // A co-op battle's other partners (docs/architecture/coop-combat.md §4) are held by this slot
+  // A co-op battle's other partners (apps/docs/architecture/coop-combat.md §4) are held by this slot
   // (below the NPCs' and the stage fighters'): player `owner`'s partner, this game's own when the
   // scene draws no other player by that id.
   [[nodiscard]] static constexpr std::int32_t allyFighterSlot(game::field::PlayerId owner) {

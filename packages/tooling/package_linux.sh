@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # Builds the Linux beta package: a tarball a player unpacks and runs. It holds the game and dwx
-# (release build), the team's packs (content/packs), the Vulkan loader and a software Vulkan driver
+# (release build), the team's packs (packages/content/packs), the Vulkan loader and a software Vulkan driver
 # (lib/), the project's LICENSE, the third-party licences (licenses/ and THIRD_PARTY_NOTICES.txt)
 # and the package README, and never anything read from a disc: each player reads their own disc on
-# the first start (docs/guides/beta-linux.md).
+# the first start (apps/docs/guides/beta-linux.md).
 #
-# Usage: scripts/package_linux.sh [--no-build] [--out <folder>]
+# Usage: packages/tooling/package_linux.sh [--no-build] [--out <folder>]
 #   --no-build   package the build as it is (build/linux-clang-package), without building it first
 #   --out        where the tarball goes (default build/package); a folder outside the repository is
 #                fine
-# The build runs in the development container (scripts/dev.sh); packaging needs only bash, tar and
+# The build runs in the development container (packages/tooling/dev.sh); packaging needs only bash, tar and
 # xz on the host.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (scripts/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 preset="linux-clang-package"
 build_dir="$root/build/$preset"
 stage_root="$root/build/package-stage"
@@ -58,8 +58,8 @@ stage="$stage_root/$name"
 
 if ((build)); then
   # The commit goes into the game, so a player's bug report (F12) names it.
-  PRESET="$preset" "$root/scripts/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
-  PRESET="$preset" "$root/scripts/dev.sh" build --target game dwx_cli
+  PRESET="$preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
+  PRESET="$preset" "$root/packages/tooling/dev.sh" build --target game dwx_cli
 fi
 for program in apps/game/dwe-game apps/dwx/dwx; do
   [[ -x "$build_dir/$program" ]] || {
@@ -72,7 +72,7 @@ done
 # leaves out the debug information, which is kept beside the tarball for crash reports.
 rm -rf "$stage_root"
 mkdir -p "$stage"
-"$root/scripts/dev.sh" shell -c "cmake --install '$build_dir' --prefix '$stage' >/dev/null"
+"$root/packages/tooling/dev.sh" shell -c "cmake --install '$build_dir' --prefix '$stage' >/dev/null"
 mkdir -p "$out_dir/$name-debug"
 for program in dwe-game dwx; do
   objcopy --only-keep-debug "$stage/bin/$program" "$out_dir/$name-debug/$program.debug"
@@ -86,11 +86,11 @@ done
 mkdir -p "$stage/lib"
 loader="$build_dir/vcpkg_installed/x64-linux-libcxx-package/lib/libvulkan.so.1"
 cp -L "$loader" "$stage/lib/libvulkan.so.1"
-"$root/scripts/dev.sh" shell -c "scripts/package/software_vulkan_linux.sh '$stage'"
+"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/software_vulkan_linux.sh '$stage'"
 
 # Every library a program needs is shipped in lib/ or part of every Linux (the C library and its
 # runtime); the game finds lib/ through its runtime path.
-dynamic="$("$root/scripts/dev.sh" shell -c "readelf -d '$stage/bin/dwe-game' '$stage/bin/dwx'")"
+dynamic="$("$root/packages/tooling/dev.sh" shell -c "readelf -d '$stage/bin/dwe-game' '$stage/bin/dwx'")"
 while read -r library; do
   case "$library" in
     libc.so.6 | libm.so.6 | libgcc_s.so.1 | ld-linux-x86-64.so.2) ;;
@@ -120,11 +120,11 @@ for program in dwe-game dwx; do
 done
 
 # The team's packs ship cooked into .pak archives, which a package build loads (and only those).
-"$root/scripts/dev.sh" shell -c "scripts/package/cook_team_packs.sh '$stage/packs' '$stage/bin/dwx'"
+"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$stage/bin/dwx'"
 
 # Nothing read from a disc may ship: the team's packs only, no base pack and no file of the
 # original.
-source "$root/scripts/package/no_disc_data.sh"
+source "$root/packages/tooling/package/no_disc_data.sh"
 package_no_disc_data "$stage" package_linux || exit 1
 
 # The launcher a player runs: the game from wherever the package was unpacked.
@@ -147,10 +147,10 @@ exec "$here/bin/dwe-game" "$@"
 EOF
 chmod +x "$stage/dwe"
 
-cp "$root/scripts/package/README.md" "$stage/README.md"
+cp "$root/packages/tooling/package/README.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 # The extractor version of this dwx: the launcher reads the player's disc again when it changes
-# (docs/modules/apps/launcher.md).
+# (apps/docs/modules/apps/launcher.md).
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
   "$root/packages/engine/assets/include/dwe/assets/extractor_version.hpp" \
   >"$stage/EXTRACTOR_VERSION"
@@ -168,17 +168,17 @@ for copyright in "$build_dir"/vcpkg_installed/x64-linux-libcxx-package/share/*/c
   port="$(basename "$(dirname "$copyright")")"
   [[ "$port" == vcpkg-* ]] || cp "$copyright" "$licences/$port.txt"
 done
-cp "$root/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
-cp "$root/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
+cp "$root/packages/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
+cp "$root/packages/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
 libcxx_copyright="/usr/share/doc/libc++-*-dev/copyright"
-"$root/scripts/dev.sh" shell -c "cat $libcxx_copyright" >"$licences/llvm-libcxx.txt"
+"$root/packages/tooling/dev.sh" shell -c "cat $libcxx_copyright" >"$licences/llvm-libcxx.txt"
 
 # The project's licence and THIRD_PARTY_NOTICES.txt: the credits, the Apache-2.0 NOTICE files and
-# every licence text above in one file (scripts/package/third_party_notices.py).
+# every licence text above in one file (packages/tooling/package/third_party_notices.py).
 cp "$root/LICENSE" "$stage/LICENSE"
-python3 "$root/scripts/package/third_party_notices.py" game --licenses "$licences" \
+python3 "$root/packages/tooling/package/third_party_notices.py" game --licenses "$licences" \
   --out "$stage/THIRD_PARTY_NOTICES.txt"
-python3 "$root/scripts/package/third_party_notices.py" check "$stage"
+python3 "$root/packages/tooling/package/third_party_notices.py" check "$stage"
 
 mkdir -p "$out_dir"
 tarball="$out_dir/$name.tar.xz"

@@ -13,7 +13,7 @@ namespace dwe::app {
 class PlaySession;
 
 // The DS format of a foldable half open: the game in the upper half, the panel with the menus and
-// the touch buttons in the lower (docs/architecture/ui.md, «The DS format»).
+// the touch buttons in the lower (apps/docs/architecture/ui.md, «The DS format»).
 class DsPanel {
 public:
   // Before the frame's events: the layout of this window at the hinge's angle.

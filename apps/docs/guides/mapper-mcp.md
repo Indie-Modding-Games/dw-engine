@@ -8,7 +8,7 @@ pack, with the same rules as the window. The list of tools is in
 ## Starting it
 
 ```sh
-scripts/mapper.sh build    # build/mapper/release/dwe-mapper
+packages/tooling/mapper.sh build    # build/mapper/release/dwe-mapper
 build/mapper/release/dwe-mapper mcp --content <content folder> --mods <mods folder> --target <mods folder>/my_mod
 ```
 

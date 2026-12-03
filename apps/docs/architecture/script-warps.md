@@ -129,7 +129,7 @@ same one that the Lua conversion and the story interpreter use.
 
 ## Format: `field/script_warps` (dwx output, base pack)
 
-Schema `content/schemas/script_warps.schema.json`. One record per path to a map change:
+Schema `packages/content/schemas/script_warps.schema.json`. One record per path to a map change:
 
 ```yaml
 warps:
@@ -227,7 +227,7 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
   `recursion` and `forget`; the schema already had it optional and the field only uses it in the log). A note says so.
 - **What else is needed.** The NPC sections come from the map documents (`npcs[].script_id`), the map ids
   from `data/maps` and the transport destinations from `rules/<id>/bird_transport` (`destinations`; `--rules`, by
-  default `original`). That ruleset is in the team's pack, so with the player's content `--with content/packs/game`
+  default `original`). That ruleset is in the team's pack, so with the player's content `--with packages/content/packs/game`
   is needed; without the document, the transport is left out and a note says so.
 - **Check and write.** Without `-o` or `--spawns` it compares with the packs' `field/script_warps` and
   `field/npc_spawns` (the latter only when the packs have it) and says the first line that differs (code 1); with `-o`

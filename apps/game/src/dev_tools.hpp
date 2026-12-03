@@ -6,7 +6,7 @@
 
 namespace dwe::app {
 
-// The developer tools (docs/modules/apps/game.md, «Developer tools»): the debug console
+// The developer tools (apps/docs/modules/apps/game.md, «Developer tools»): the debug console
 // (F1 or the key left of 1) and the map overlay (F3), behind one switch of the hidden developer
 // menu. While it is off their keys do nothing. A package (DWE_PACKAGE) starts with it
 // off and a development build with it on, until the player chooses.

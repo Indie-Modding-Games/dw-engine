@@ -1,5 +1,5 @@
 -- Angemon's event on the Ice Sanctuary's ground floor (icsa01), an engine improvement, on by
--- default (the option angemon_event_zone; docs/modules/apps/game.md, «Angemon's event zone»). The
+-- default (the option angemon_event_zone; apps/docs/modules/apps/game.md, «Angemon's event zone»). The
 -- original plays the event (section 0x05) only as the arrival section of the stairs up from the
 -- trapdoor passage (script 94, section 0x33: warp_to(97, 1, 5) once trigger 322, the light, is
 -- set): a player who comes back to the ground floor by a teleport or through the front door never

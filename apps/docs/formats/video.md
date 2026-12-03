@@ -167,7 +167,7 @@ real at 30 fps (few repeated) and a filter between frames would blur the fast mo
 |---|---|
 | `movie/<name>/video.y4m` | YUV4MPEG2 `C420p10` (10 bits, each sample in 2 little-endian bytes), `XCOLORRANGE=FULL`, `Ip`, `A1:1`, at the real rate (`F30:1`): each frame is the Y, Cb and Cr planes of the precise decoding, already restored |
 | `movie/<name>/audio.wav` | 16-bit little-endian PCM, the XA's channels and rate |
-| `movie/<name>/movie.yaml` | `source`, `video` (size, frames, first frame, fps, bitstream version, `chroma: 420p10`, `range: full`), `audio` (rate, channels, samples, XA bits) or `null`, `sectors` (total, video, audio, padding) and `playback` (index, path, `start_frame` and `frame_count` from `MOV_MOVIES`) or `null` if the version is not known. Schema: `content/schemas/movie.schema.json` |
+| `movie/<name>/movie.yaml` | `source`, `video` (size, frames, first frame, fps, bitstream version, `chroma: 420p10`, `range: full`), `audio` (rate, channels, samples, XA bits) or `null`, `sectors` (total, video, audio, padding) and `playback` (index, path, `start_frame` and `frame_count` from `MOV_MOVIES`) or `null` if the version is not known. Schema: `packages/content/schemas/movie.schema.json` |
 
 - **Chroma.** The MDEC uses the same chroma sample for the 4 pixels of its 2 × 2 square (nearest neighbor), so
   the sample is at the center of the square, as in `C420jpeg`. The planes are full range: luma from 0 to

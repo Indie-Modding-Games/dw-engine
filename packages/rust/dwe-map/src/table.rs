@@ -1,4 +1,4 @@
-//! The table of every field map, `data/maps` (content/schemas/maps.schema.json), composed entry
+//! The table of every field map, `data/maps` (packages/content/schemas/maps.schema.json), composed entry
 //! by entry over the packs (map_table.hpp): the parts the map tools use.
 
 use std::collections::BTreeSet;

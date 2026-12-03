@@ -1,11 +1,11 @@
-# Clang and libc++ of Homebrew's LLVM on macOS (scripts/package_macos.sh). Apple's Clang and the system's libc++ lag
+# Clang and libc++ of Homebrew's LLVM on macOS (packages/tooling/package_macos.sh). Apple's Clang and the system's libc++ lag
 # behind the C++26 the project is written in (std::print, std::ranges::to, std::views::zip, std::jthread without
 # -fexperimental-library, floating-point std::from_chars) and gate parts of the library on the system's version, so
 # the programs link Homebrew's libc++ and libc++abi statically, as libc++ is linked statically on Linux: a player's Mac
 # needs nothing installed. Shared by the engine and by the arm64-osx-libcxx and x64-osx-libcxx triplets.
 
 # The engine's own build has no triplet: its processor is the preset's CMAKE_OSX_ARCHITECTURES (x86_64 on an Apple
-# silicon Mac too, when scripts/package_macos.sh --arch x64 builds an Intel package there), not this Mac's.
+# silicon Mac too, when packages/tooling/package_macos.sh --arch x64 builds an Intel package there), not this Mac's.
 if(NOT DEFINED VCPKG_TARGET_ARCHITECTURE AND CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|arm64)$")
     set(CMAKE_SYSTEM_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}" CACHE STRING "")
 endif()
@@ -52,7 +52,7 @@ endif()
 # every program at start ("typed operator new being invoked before its static initializer").
 #
 # Homebrew's libc++ is built for this Mac's processor only: an Intel package built on Apple silicon links the ones
-# scripts/package/macos_cross_libs.sh builds from the same LLVM release (DWE_LIBCXX_DIR, set by package_macos.sh).
+# packages/tooling/package/macos_cross_libs.sh builds from the same LLVM release (DWE_LIBCXX_DIR, set by package_macos.sh).
 if(DEFINED ENV{DWE_LIBCXX_DIR})
     set(DWE_LIBCXX_DIR "$ENV{DWE_LIBCXX_DIR}")
 else()
@@ -67,7 +67,7 @@ if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|arm64)$")
     list(FIND DWE_LIBCXX_ARCHS "${CMAKE_OSX_ARCHITECTURES}" DWE_LIBCXX_ARCH_INDEX)
     if(DWE_LIPO_RESULT EQUAL 0 AND DWE_LIBCXX_ARCH_INDEX EQUAL -1)
         message(FATAL_ERROR "${DWE_LIBCXX_DIR}/libc++.a is for ${DWE_LIBCXX_ARCHS}, not ${CMAKE_OSX_ARCHITECTURES}: "
-                            "build the package with scripts/package_macos.sh, which builds a libc++ for it")
+                            "build the package with packages/tooling/package_macos.sh, which builds a libc++ for it")
     endif()
 endif()
 string(APPEND CMAKE_CXX_FLAGS_INIT " -stdlib=libc++")

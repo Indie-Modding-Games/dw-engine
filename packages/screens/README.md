@@ -11,7 +11,7 @@ The view models of the game's screens: what combat, the field HUD, the bag and t
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter screens
-scripts/dev.sh test --filter screens       # its tests (ctest label screens)
-scripts/dev.sh test --filter ...screens    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter screens
+packages/tooling/dev.sh test --filter screens       # its tests (ctest label screens)
+packages/tooling/dev.sh test --filter ...screens    # and those of everything that depends on it
 ```

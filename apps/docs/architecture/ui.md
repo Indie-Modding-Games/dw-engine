@@ -63,8 +63,8 @@ They are destroyed in reverse: `Ui` (releases its textures in the renderer), `Ui
 ### Screens and the default interface
 
 The game requests **screens** (`hud`, `pause_menu`, `partner_menu`...) and the active interface decides which document
-shows them. The default interface is described in `content/packs/game/ui/addon.yaml` (schema
-`content/schemas/ui_addon.schema.json`): it names each screen's document, and the game loads it under the
+shows them. The default interface is described in `packages/content/packs/game/ui/addon.yaml` (schema
+`packages/content/schemas/ui_addon.schema.json`): it names each screen's document, and the game loads it under the
 screen's name (`ui::readUiAddon` + `loadDocument`). A test checks that every `ui/<folder>/document.rml` in the pack is
 there, except `ui/dev_assets`, which loads `DevAssetsBanner`.
 
@@ -77,7 +77,7 @@ the screen's name do not change.
 
 ### Interface addons
 
-An interface addon is a folder `ui/addons/<id>/` with its `addon.yaml` (`docs/modding/ui-addons.md`). They come from
+An interface addon is a folder `ui/addons/<id>/` with its `addon.yaml` (`apps/docs/modding/ui-addons.md`). They come from
 two places: from any mounted pack and from the user's data folder,
 `<user data>/indie-modding-games/dwe/ui/addons/`, which `content::UserUiAddonsFileSystem` mounts as a
 synthetic pack of the `user` layer (`user_ui_addons`) that only serves that folder. A `.zip` in that folder is read in place
@@ -144,7 +144,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   `RmlFlingTuning`.
 - **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
   `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
-  asks of a pad. The game feeds it to the touch controls (docs/architecture/controls.md, «Touch buttons over a menu»).
+  asks of a pad. The game feeds it to the touch controls (apps/docs/architecture/controls.md, «Touch buttons over a menu»).
 - **Window focus loss** (`FocusLost`): mouse buttons pressed over the UI are released without
   clicking, because the window will not see when they are really released.
 - **Keyboard and gamepad:** keys are not read, but `InputState`'s actions: `move_up/down/left/right` (keys, D-pad
@@ -194,7 +194,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   texts with `{key}` in our menus (`pause_menu.settings_hint`, the title screen's "Press …", an option's help with a
   `help_prompt` such as `pause_menu.help.world_map`) use it. The pause box's hint sits in its own row
   (`#hint-row`), centred on the box, as wide as the language and the pad's name of the button need. A translation writes
-  the marker where English names a button with words (`scripts/translation.sh` does not count it as a tag).
+  the marker where English names a button with words (`packages/tooling/translation.sh` does not count it as a tag).
 - **Virtual gamepad:** `Platform::attachVirtualGamepad` connects a software gamepad that goes through the same path as a
   real one. The `platform` tests and the demo (`--virtual-gamepad`) use it.
 
@@ -436,7 +436,7 @@ skin to draw its own way:
 | class `area-liked` or `area-disliked` on `#field-status` | Sets `area-liked` with `hud.partner.area` at 1, `area-disliked` with 2, and neither with 0 | The happiness face that alternates with another in a zone the partner likes or dislikes (see above); the modern one does not use it |
 | class `low` on `#field-meter-<i>` | Sets it if the value is below the middle of its range (`(min + max) / 2`) and removes it if not | The bar's icon: the happiness face turns sad below 0 and the discipline one changes below 50 (`partner_impl.c: renderStatusBars`); the modern one does not use it |
 | `#field-partner-bubble` | `left` and `top` from `hud.partner.x` and `hud.partner.y` (redraws with `hud.partner.revision`); the `shown` class only with `hud.partner.visible` and some need; and a single need class, `hunger`, `sleep`, `toilet`, `tired`, `injured` or `sick`; a need class on each `#field-partner-bubble-icon-<i>` that shows it (0 to 4, the most urgent first by `hud.need.<i>.urgency`; with only one, the 0); with several needs and `need_bubble_stack`, `stack-2` to `stack-5` instead of the bubble's need class, and a `margin-left` that tucks it into the window if it would stick out on a side; and `frame-<n>` (1 to 60), the original's frame the bubble is at; with `hud.partner.evolving`, the `evolving` class on the bubble and on `#field-partner-bubble-icon-0`, no need nor `stack-<n>`, and `frame-<n>` with the frame the game gives | The original's bubble over the partner (`bubble.c`). It hangs from the center of its bottom edge (`ui/hud/structure.rcss`), so the skin only gives it size and drawing; the modern one does not show it because it already has the needs panel |
-| `#field-gauge-<i>` (in `#field-gauges`) | The need's id as a class (`hunger`, `toilet`, `tired`), `active` while the partner has the need, and the width of `#field-gauge-<i>-fill` from `hud.gauge.<i>.fill` (in pips with `bars: pips`); `hidden` on `#field-gauges` with `need_meters` off | The need meters. `structure.rcss` hides `#field-gauges`; the pixel look shows them as thin boxes left of the bars with its own icons (`nb-field-alerts` in its `skin.yaml`, drawn by `scripts/art/make_field_alerts.py`) |
+| `#field-gauge-<i>` (in `#field-gauges`) | The need's id as a class (`hunger`, `toilet`, `tired`), `active` while the partner has the need, and the width of `#field-gauge-<i>-fill` from `hud.gauge.<i>.fill` (in pips with `bars: pips`); `hidden` on `#field-gauges` with `need_meters` off | The need meters. `structure.rcss` hides `#field-gauges`; the pixel look shows them as thin boxes left of the bars with its own icons (`nb-field-alerts` in its `skin.yaml`, drawn by `packages/tooling/art/make_field_alerts.py`) |
 | `#field-danger-<n>` (in `#field-dangers`) | `left` and `top` from `hud.danger.<n>.x` and `.y`, and the class `shown` with `.visible` (redraws on `field.danger`) | The danger marks. They hang from the middle of their bottom edge and their `.icon` bobs (`structure.rcss`); the pixel look draws the devil |
 | `#field-clock-minute-hand` | `transform: rotate(minute × 6deg)` | The minute hand of `clock.c: renderGameClock`, one turn per hour |
 | `#field-clock-hour-dot` | `left` and `top` in percent on a circle, 15° per hour, hour 0 at the top | The hour dot on the 24-hour ring |
@@ -630,7 +630,7 @@ the same with all skins.
 **A skin does not change how you navigate.** It is a convention, also for mods' skins: neither their RCSS nor
 their replacement RML write `nav-*` properties (`nav-up`, `nav-down`, `nav-left`, `nav-right`). A screen's
 navigation is in its `structure.rcss`, which is the same with all skins. A test (`skin_switch_tests.cpp`)
-walks through the skins of the `game` pack and of `tests/mods` and fails if any writes `nav-`. The elements' ids, the classes the scripts use, the scripts
+walks through the skins of the `game` pack and of `packages/testing/mods` and fails if any writes `nav-`. The elements' ids, the classes the scripts use, the scripts
 and the settings and commands they read and send are the contract with the game and do not change with the skin.
 
 Spatial navigation (`nav: auto`) still reads the skin's boxes: RmlUi only moves right to a box whose left edge is past
@@ -681,7 +681,7 @@ layout:                             # optional: layout options that scripts read
   `cursor` can be written without the `ui/skins/<id>/` prefix (`theme: [theme]`, `styles: [pause_menu/style]`,
   `cursor: cursor`): `parseSkin` puts it in front when reading them. An id that already starts with `ui/skins/` is left
   as is, so skins written with the absolute path remain valid. The `sprite_sheets` are **not** made relative:
-  they name assets of the base layers. To create a skin without starting from scratch, `python scripts/new_skin.py fork <id>
+  they name assets of the base layers. To create a skin without starting from scratch, `python packages/tooling/new_skin.py fork <id>
   --from <skin>` copies an existing one (`.rcss` and `cursor.png`), rewrites its paths and leaves an empty sheet per screen
   (`--flatten` dissolves `extends:` into a self-contained skin). Guide for modders:
   [modding/skins](../modding/skins.md).
@@ -693,7 +693,7 @@ layout:                             # optional: layout options that scripts read
   sheet: it is Windows/macOS/Linux's own cursor, so it always stays on top, also over modal menus
   and the HUD, without fighting the stacking. If a skin does not declare `cursor`, the system arrow stays;
   changing skin restores it with `clearColorCursor`. To redraw the arrow from the skin's own art,
-  use `scripts/make_cursor.py <skin>/cursor.png`.
+  use `packages/tooling/make_cursor.py <skin>/cursor.png`.
 
 - **Smoothed images (`upscale: smooth`).** A sheet that says so is drawn, with the "upscaled" texture filter
   (`Ui::setSmoothPictures`, which the game calls when publishing the graphics options), passed through the same
@@ -774,7 +774,7 @@ layout:                             # optional: layout options that scripts read
   applies it, stores it and publishes it. In the debug console, `ui_skin("modern")`.
 - **A mod that adds a skin** brings `ui/skins/<id>/skin.yaml`, its sheets and the name in its own texts
   file (`localization/<language>/<mod>.yaml`): a file with the name of one from the game (`ui_skin.yaml`) replaces it
-  entirely. The minimal example is `tests/mods/ui_skin/test_contrast`, which extends `modern` and changes colors
+  entirely. The minimal example is `packages/testing/mods/ui_skin/test_contrast`, which extends `modern` and changes colors
   on all screens.
 - **A mod's skin brings no scripts:** its `skin.yaml`, RML and RCSS are loaded, but its scripts are not. An
   external `<script src>` only runs if the script file comes from the base or remaster layers, also from
@@ -1044,7 +1044,7 @@ Design lead's decisions about the map name (see the [field sheet](../reference/f
 
 ### The `original` skin
 
-`content/packs/game/ui/skins/original/` extends the modern one and redraws each screen with the original's arrangement, colors
+`packages/content/packs/game/ui/skins/original/` extends the modern one and redraws each screen with the original's arrangement, colors
 and proportions, sharp at any resolution: one pixel of the original is 3dp (its 240 lines over
 the UI's 720dp), so each measure is an integer number of pixels times 3. The primitives (frames, bars,
 gradients, fills) are RCSS; icons and sprites come from the images that `dwx extract` extracts and that its included
@@ -1135,7 +1135,7 @@ keeps its usual menu.
 **Flags.** Each language names its own with `language.flag.<code>`, the asset id of an image, the same in the
 texts of all languages (like `language.native.<code>`); without a key, the row goes without a flag. The `en` and `es` ones
 (`ui/flags/en.png`, `ui/flags/es.png`, 144 × 96, at 72 × 48dp) are our own drawing, flat shapes without coats of arms, generated
-by `scripts/art/make_flags.py` (Python standard library only). A new language brings its image and its key.
+by `packages/tooling/art/make_flags.py` (Python standard library only). A new language brings its image and its key.
 
 The sounds are the original's: move 2, confirm 3, cancel 4 (`ui_sounds.yaml`, `main_menu.c: tickMenuInput`).
 The game publishes `title.boot` (the title screen starts at "Press Start": at startup, after the movie and when returning from a
@@ -1199,9 +1199,9 @@ themselves; Chinese, Japanese and Korean come from **fallback chains**.
   texts use. About 5.4 MB in all (the full fonts are about 60 MB). They load with the UI like the other fonts; a
   separate download per language would save little and add a failure mode. A character outside the subsets is drawn
   by the next face of the chain or, with none, not at all (never a box): the naming box only takes characters the
-  fonts draw (`Ui::fontsDraw`). `scripts/art/make_fonts.py` (run with `uv run`) rebuilds them from the downloaded
+  fonts draw (`Ui::fontsDraw`). `packages/tooling/art/make_fonts.py` (run with `uv run`) rebuilds them from the downloaded
   sources, and its `check` command, which CI's linux job runs, lists any character of the texts that no face covers.
-- **Line breaking.** RmlUi breaks lines only at spaces; our port (`tooling/vcpkg-ports/rmlui`, a patch over 6.3) also
+- **Line breaking.** RmlUi breaks lines only at spaces; our port (`vendors/vcpkg-ports/rmlui`, a patch over 6.3) also
   breaks between Chinese and Japanese characters, keeping the closing punctuation (`。` `、` `」` small kana, `ー`)
   off the start of a line and the opening ones (`「` `（`) off its end (kinsoku). Korean keeps breaking at spaces,
   as it is written with them. The same patch makes `text-transform: uppercase` and `lowercase` know the accented
@@ -1266,14 +1266,14 @@ the preview's isolated inventory; Use is still not simulated.
 menu with keyboard, gamepad and mouse, checks the prompts, the minimap and its markers, original-look text with a test bitmap font (the on-the-spot font change and the missing characters), scale (also at
 high density), the Lua environments, the shared budget, the limits, running out of memory and hot
 reload. `skin_tests`, `skin_switch_tests` and `image_reference_tests` check reading `skin.yaml`, the
-catalog with the test pack `tests/mods/ui_skin/test_contrast`, the live change on all documents
+catalog with the test pack `packages/testing/mods/ui_skin/test_contrast`, the live change on all documents
 (new style, focus and state intact), changing a screen's RML and going back if it does not load, sprite
 sheets along `extends`, hot reload of a skin sheet, the menus' entry, palettes
 and the KTX2 that answers to a `.png`. `dwe_game_tests` (`apps/game/tests`, which compiles the game's
 settings sources) checks the startup order of `ui_skin` and that the setting is saved and read back.
 
 Going through every screen in every skin and language takes minutes in a debug build, so ctest runs the cases in
-eight shards side by side (`ui.1` to `ui.8`, `--dwe-shard=<index>/<count>` in `tests/main.cpp`), and `ui.shards`
+eight shards side by side (`ui.1` to `ui.8`, `--dwe-shard=<index>/<count>` in `packages/testing/main.cpp`), and `ui.shards`
 checks that together they run every case once. The tests read the source tree's packs once per run and each screen
 works on a copy that shares their bytes.
 

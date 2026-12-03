@@ -1,4 +1,4 @@
-# Violations of the module lint that were there before the rule (scripts/ci/module_lint.py). Only remove lines.
+# Violations of the module lint that were there before the rule (packages/tooling/ci/module_lint.py). Only remove lines.
 sdl	apps/game/src/android/android_activity.cpp	SDL3/SDL_system.h
 sdl	apps/game/src/common.cpp	SDL3/SDL_gamepad.h
 sdl	apps/game/src/first_run/file_dialog.cpp	SDL3/SDL.h

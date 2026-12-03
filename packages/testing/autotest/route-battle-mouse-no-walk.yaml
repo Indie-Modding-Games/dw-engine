@@ -1,6 +1,6 @@
 # A click made while a battle is up must not become a walk order: the battle document takes it, and the
 # field drops the target once the battle lets the player go. The player must still stand where the
-# battle found him. Run with: dwe-game --autotest tests/autotest/route-battle-mouse-no-walk.yaml --content <folder>.
+# battle found him. Run with: dwe-game --autotest packages/testing/autotest/route-battle-mouse-no-walk.yaml --content <folder>.
 name: battle-mouse-no-walk
 device: mouse
 timeout: 180

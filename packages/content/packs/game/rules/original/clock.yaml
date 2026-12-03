@@ -1,7 +1,7 @@
-# The game clock (docs/reference/care.md, "El reloj"). The original counts time in frames of its loop, and
+# The game clock (apps/docs/reference/care.md, "El reloj"). The original counts time in frames of its loop, and
 # the care rules run every so many frames, so the clock keeps that unit.
 # main.c: gameLoop waits three retraces per frame (VSync(3)): about 20 frames per second in NTSC
-# (docs/reference/field.md, "Ritmo").
+# (apps/docs/reference/field.md, "Ritmo").
 frames_per_second: 20
 # clock.c: tickGameClock adds a minute every 20 frames (CURRENT_FRAME % 20): 1200 are an hour and 28 800 a day.
 frames_per_minute: 20

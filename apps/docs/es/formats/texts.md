@@ -195,7 +195,7 @@ sin SHA-1 en el lock, de una clave de `kept_english` o `kept_original` que tambi
 el inglés no tiene.
 Una traducción sin lock no se comprueba así.
 
-El esquema es `content/schemas/text.schema.json`. El motor todavía lee el formato anterior (`source` y `strings`, un
+El esquema es `packages/content/schemas/text.schema.json`. El motor todavía lee el formato anterior (`source` y `strings`, un
 mapping de bloque a lista de cadenas o `null`) con las mismas claves, para el contenido extraído antes de este cambio;
 `dwx extract` ya no lo escribe.
 

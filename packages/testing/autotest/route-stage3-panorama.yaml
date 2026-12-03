@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, Mt. Panorama: from the forest's crossroads (run with --start mayo02_2
-# and --story-stage stage_3, docs/guides/vertical-slice.md) the player takes the path up the mountain (miha00),
+# and --story-stage stage_3, apps/docs/guides/vertical-slice.md) the player takes the path up the mountain (miha00),
 # crosses its plains (miha05, miha01) and the pass (miha02, miha04a) and comes down into Gear Savanna (gias00), the
 # stage's way in. The mountain's wild ones fight whoever walks into them: the walks win those fights at once
 # (encounters: win), the route's beat is the way, not the fights.

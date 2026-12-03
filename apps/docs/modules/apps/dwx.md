@@ -19,7 +19,7 @@ report writes to the error output a `progress <percentage> <step>` line for each
 With `--progress` at the end, `dwx cook` and `dwx pack` write to the error output a
 `progress <percentage> <step>` line (`cook` or `pack`) each time the percentage of files cooked or copied, or written
 to the `.pak`, changes. What the cache already has does not count, so a second `dwx cook` with no changes writes none.
-The packaging scripts use them for the team packs (`scripts/package/cook_team_packs.sh`). They are tested by
+The packaging scripts use them for the team packs (`packages/tooling/package/cook_team_packs.sh`). They are tested by
 `tests/cook_tests.cpp` and the progress test in `packages/engine/assets/tests/pak_tests.cpp`.
 
 ## Cooking to a `.pak` in one go (`dwx cook-pak`)
@@ -100,7 +100,7 @@ pack covers the base without touching anything else. It reads a small recipe for
   of the recipe; any other is rejected without touching it.
 - If there is no image to enlarge it writes nothing.
 
-**The bundled recipes.** `content/enhance/ui_original.recipe.yaml` goes inside `dwx` when it is built
+**The bundled recipes.** `packages/content/enhance/ui_original.recipe.yaml` goes inside `dwx` when it is built
 (`src/bundled_recipes.hpp.in`) and `dwx extract` runs it after finishing the base pack, also for the development
 cache. It writes `ui_original` next to the base pack and skips the images that the disc does not bring. Changing the
 recipe changes the output of `dwx extract`: bump `ExtractorVersion` in the same commit (the synthetic disc brings one
@@ -145,7 +145,7 @@ that the map changes that a mod moves in the Lua reach the field. Details in
 [script warps](../../architecture/script-warps.md#from-the-lua).
 
 - It mounts the packs of the content and of each `--with`. The transport destinations come from
-  `rules/<id>/bird_transport` (default `original`, from the team pack: `--with content/packs/game`).
+  `rules/<id>/bird_transport` (default `original`, from the team pack: `--with packages/content/packs/game`).
 - Without `-o` or `--spawns` it compares with the packs' `field/script_warps` and, when they have it,
   `field/npc_spawns`: code 0 if they match, 1 if not (it says the first differing line). With `-o` it writes
   `field/script_warps` there, and with `--spawns` the NPCs the map heads place (`field/npc_spawns`, which co-op reads

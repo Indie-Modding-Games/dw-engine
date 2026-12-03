@@ -32,13 +32,13 @@ HASH_CHUNK_BYTES = 1 << 20
 # recipes built into the tool (apps/dwx/CMakeLists.txt).
 FIXED_TOOL_INPUTS = (
     ".devcontainer",
-    "content/enhance",
-    "tooling/cmake",
-    "tooling/triplets",
+    "packages/content/enhance",
+    "packages/tooling/cmake",
+    "packages/tooling/triplets",
     BUILD_FILE,
     "CMakePresets.json",
     "vcpkg.json",
-    "scripts/dev.sh",
+    "packages/tooling/dev.sh",
 )
 
 

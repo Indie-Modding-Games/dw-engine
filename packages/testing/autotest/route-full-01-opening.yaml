@@ -1,7 +1,7 @@
 # The full story chain, chunk 1: from the title screen ("Press Start", the main menu, a new game in slot 1) through
 # the opening (the waking scene and the elder's talk), File City, the gym and the Native Forest's first fight and
 # recruit, up to the broken bridge and the fight its Aruraumon starts. It ends saving in slot_01, where chunk 2
-# starts. The chain and its runner: docs/guides/vertical-slice.md (scripts/story-chain.sh).
+# starts. The chain and its runner: apps/docs/guides/vertical-slice.md (packages/tooling/story-chain.sh).
 name: full-01
 device: keyboard
 timeout: 1200

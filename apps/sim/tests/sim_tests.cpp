@@ -103,7 +103,7 @@ TEST_CASE("the raisings scenario needs a known form") {
   CHECK(errorOf(unknown).contains("unknown form 'nobody'"));
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE("the user's disc, extracted: the raisings scenario raises babies into later forms") {
   const std::optional<std::filesystem::path> mountedFolder = dwe::test_support::userContent();
   if (!mountedFolder) {

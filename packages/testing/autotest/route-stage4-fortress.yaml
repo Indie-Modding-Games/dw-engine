@@ -1,5 +1,5 @@
 # Stage 4 of the story with the keyboard, the Ogre Fortress: from gcan03 on a seeded game (run with --start gcan03
-# --story-stage stage_4, docs/guides/vertical-slice.md), after the bandits' ambush (triggers 197, 198 and 155, written
+# --story-stage stage_4, apps/docs/guides/vertical-slice.md), after the bandits' ambush (triggers 197, 198 and 155, written
 # here; route-stage4-canyon.yaml plays it). The elevator's "Press DOWN" (script 38, section 0x52) takes the player down to
 # gcan06 and on to the fortress gate (gcan05), whose guard, beaten by the ambush, steps aside and opens it (script 40,
 # section 0x05: trigger 200). Through ogre00, ogre01 and ogre02, whose guards run at the player and fight, to ogre03,

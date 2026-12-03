@@ -10,7 +10,7 @@ native.ru: "Русский"
 native.zh: "简体中文"
 native.ko: "한국어"
 native.ja: "日本語"
-# The flag of each language, the asset id of its image (ui/flags, scripts/art/make_flags.py), the same in the texts of
+# The flag of each language, the asset id of its image (ui/flags, packages/tooling/art/make_flags.py), the same in the texts of
 # all languages: the language box shows it next to the name. A new language brings its image and its key here.
 flag.en: "ui/flags/en"
 flag.es: "ui/flags/es"

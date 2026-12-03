@@ -48,13 +48,13 @@ enum class BattleKind : std::uint8_t { Normal, Tournament, Arena, Versus };
 struct VersusSetup {
   // VS_DISCIPLINE[1], from the rival's registered record.
   std::int32_t rivalDiscipline = 0;
-  // A co-op friendly duel (docs/architecture/coop-combat.md, "Friendly duels"): both sides keep
+  // A co-op friendly duel (apps/docs/architecture/coop-combat.md, "Friendly duels"): both sides keep
   // the normal menus with Run (Battle::concede), and the clock judges by the share of HP left.
   bool duel = false;
 };
 
 // Another player's partner fighting beside the partner in a co-op battle
-// (docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`), its
+// (apps/docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`), its
 // care values, where its player stands, which player commands it and the stance it starts a Folder
 // battle in.
 struct AllySetup {
@@ -98,11 +98,11 @@ struct BattleSetup {
   // is commanded as the partner is (Battle::command with its id), throws its own player's items
   // and gets its own result (Battle::allyResults).
   std::vector<AllySetup> allies;
-  // Classic or Folder (docs/architecture/folder-battle.md); a versus match is always Classic.
+  // Classic or Folder (apps/docs/architecture/folder-battle.md); a versus match is always Classic.
   BattleSystemId system = BattleSystemId::Classic;
   // The stance the partner starts a Folder battle in (the player's battle_start_stance option).
   Stance startStance = Stance::Aggressive;
-  // A co-op battle's difficulty (docs/architecture/coop-difficulty.md): the enemies' HP, MP,
+  // A co-op battle's difficulty (apps/docs/architecture/coop-difficulty.md): the enemies' HP, MP,
   // offense and finisher grow with the partners that fight (the starter's and the allies) and the
   // helpers. Off, or one partner and no helper: the original numbers.
   CoopScaling coopScaling;
@@ -168,7 +168,7 @@ struct BattleResult {
   // What the partner did, for the session and the simulator.
   BattleCounters counters;
   // In a co-op battle: how this partner ended it when the team's outcome is not its own
-  // (docs/architecture/coop-combat.md §4.7, §4.8): it ran off, or it was knocked out for good.
+  // (apps/docs/architecture/coop-combat.md §4.7, §4.8): it ran off, or it was knocked out for good.
   Departure departure = Departure::None;
   // The setup's kind, and the resident that joins the city now (only after a victory).
   BattleKind kind = BattleKind::Normal;
@@ -239,7 +239,7 @@ public:
   // partner's finisher: its own player's press.
   void pressFinisherCharge();
   // Co-op: another player's press during a partner's aura (a cheer), at half the owner's rate
-  // (docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that one
+  // (apps/docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that one
   // counts.
   void cheerFinisher();
   // Where the player stands now: it runs back as the battle opens (PlayerRetreat), and a fleeing
@@ -283,7 +283,7 @@ public:
   // The co-op allies' results once the battle finished (empty without allies).
   [[nodiscard]] const std::vector<AllyResult>& allyResults() const { return allyResults_; }
   // The co-op scaling the enemies have now (100 everywhere outside co-op); it changes when a
-  // partner runs off (docs/architecture/coop-difficulty.md §4: a knocked out one still counts).
+  // partner runs off (apps/docs/architecture/coop-difficulty.md §4: a knocked out one still counts).
   [[nodiscard]] const ScalingFactors& scaling() const { return scaling_; }
   // A players' side fighter's revive countdown so far (0 while it stands).
   [[nodiscard]] std::int32_t deathFramesOf(FighterId id) const;
@@ -378,14 +378,14 @@ private:
   void finish(Outcome outcome, bool draw = false);
   // std_main.c: STD_checkEndCondition, for a tournament match: whether it ended this frame.
   bool endMatch();
-  // A co-op battle's end (docs/architecture/coop-combat.md §4.7, §4.8): partners leave as they
+  // A co-op battle's end (apps/docs/architecture/coop-combat.md §4.7, §4.8): partners leave as they
   // finish running off or their countdown ends; it is over when the enemies are down with a
   // partner standing, or no partner is left. Whether it ended this frame.
   bool endCoop();
   // Whether a battle without flee that no fighter can act in ended by HP this frame.
   bool endStalemate(const BattleContext& context);
   // Scales the enemies for the partners that have not run off, keeping the fraction of HP and MP
-  // each has (docs/architecture/coop-difficulty.md §4); their original stats stay in startStats,
+  // each has (apps/docs/architecture/coop-difficulty.md §4); their original stats stay in startStats,
   // which the rewards read.
   void scaleEnemies();
   // The frame's context, with its events going to `events`.

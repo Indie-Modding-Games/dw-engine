@@ -24,7 +24,7 @@ struct TriggerBand {
 };
 
 // What the player's cell does by its collision value (tamer.c: checkMapInteraction), read from
-// `field/triggers` in the game pack (content/schemas/field_triggers.schema.json). The defaults are
+// `field/triggers` in the game pack (packages/content/schemas/field_triggers.schema.json). The defaults are
 // the original's (core/collision_triggers.hpp), which the extraction also reads the disc with.
 struct TriggerBands {
   // Stepping on the cell runs the map script's section of that number, every frame on it.

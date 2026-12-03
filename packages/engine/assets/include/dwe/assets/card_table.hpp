@@ -12,7 +12,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// A card of `data/cards` (content/schemas/cards.schema.json): the executable's CARD_DATA (script.h:
+// A card of `data/cards` (packages/content/schemas/cards.schema.json): the executable's CARD_DATA (script.h:
 // CardData). The card's number is its index.
 struct CardEntry {
   std::int32_t index = 0;

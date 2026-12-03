@@ -1,5 +1,5 @@
 -- Shown once a run, without input, when the game draws on the processor or in the compatible
--- mode (docs/architecture/software-mode.md, docs/architecture/graphics-diagnosis.md).
+-- mode (apps/docs/architecture/software-mode.md, apps/docs/architecture/graphics-diagnosis.md).
 
 local values = { "gpu", "adapter", "dedicated", "driver", "minimum", "api" }
 local cards = { gpu = true, adapter = true, dedicated = true }

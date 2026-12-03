@@ -24,14 +24,14 @@ docker run --rm hello-world
 ## 2. Compilar
 
 ```bash
-scripts/dev.sh image       # crea la imagen de desarrollo (una vez, o cuando cambie el Dockerfile)
-scripts/dev.sh configure   # la primera vez vcpkg compila las dependencias: tarda un rato
-scripts/dev.sh build
-scripts/dev.sh test
+packages/tooling/dev.sh image       # crea la imagen de desarrollo (una vez, o cuando cambie el Dockerfile)
+packages/tooling/dev.sh configure   # la primera vez vcpkg compila las dependencias: tarda un rato
+packages/tooling/dev.sh build
+packages/tooling/dev.sh test
 ```
 
 El preset por defecto es `linux-clang-debug`, con ASan y UBSan. Para otro: `PRESET=linux-clang-release
-scripts/dev.sh configure`.
+packages/tooling/dev.sh configure`.
 
 Los objetos compilados se guardan en una caché de ccache (el volumen `dwe-ccache`), así que volver a compilar algo
 que ya se compiló, aunque sea en otra carpeta o worktree del repositorio, sale de la caché. El build, los tests,
@@ -43,26 +43,26 @@ Cada carpeta de `packages/` y de `apps/` es un paquete, con el nombre de su carp
 `apps/game` es `game`; `repo` son los tests del propio repositorio). No hace falta compilar todo para trabajar en uno:
 
 ```bash
-scripts/dev.sh packages                          # los paquetes: nombre, carpeta, tipo y de qué dependen
-scripts/dev.sh build --filter core               # solo core (el target pkg_core)
-scripts/dev.sh test --filter core                # sus tests (la etiqueta de ctest core)
-scripts/dev.sh test --filter 'game...'           # game y todo lo que usa
-scripts/dev.sh test --filter '...core'           # core y todo lo que lo usa
-scripts/dev.sh test --filter 'packages/game/*'   # los paquetes de una carpeta
-scripts/dev.sh affected                          # lo que cambió desde origin/main y lo que depende de ello
-scripts/dev.sh test --affected                   # solo los tests de eso
+packages/tooling/dev.sh packages                          # los paquetes: nombre, carpeta, tipo y de qué dependen
+packages/tooling/dev.sh build --filter core               # solo core (el target pkg_core)
+packages/tooling/dev.sh test --filter core                # sus tests (la etiqueta de ctest core)
+packages/tooling/dev.sh test --filter 'game...'           # game y todo lo que usa
+packages/tooling/dev.sh test --filter '...core'           # core y todo lo que lo usa
+packages/tooling/dev.sh test --filter 'packages/game/*'   # los paquetes de una carpeta
+packages/tooling/dev.sh affected                          # lo que cambió desde origin/main y lo que depende de ello
+packages/tooling/dev.sh test --affected                   # solo los tests de eso
 ```
 
 `--filter` se puede repetir y se junta con `--affected`. `affected` compara con la base de la rama y el árbol de
 trabajo; otra base con `DWE_AFFECTED_BASE=<rama o commit>`. Las dependencias salen de los `CMakeLists.txt`
-(`scripts/packages.py`). El lanzador se compila y se prueba con `scripts/launcher.sh` y la pasarela de la beta con
+(`packages/tooling/packages.py`). El lanzador se compila y se prueba con `packages/tooling/launcher.sh` y la pasarela de la beta con
 `node --test`; los demás paquetes, con su target `pkg_<nombre>` de CMake.
 
 ### Comprobar antes de un PR
 
 ```bash
-scripts/dev.sh check-commit   # lo de cada commit: build con warnings como errores y los tests rápidos
-scripts/dev.sh check-full     # más que la CI de un pull request: además formato y lint de todo, el sitio de
+packages/tooling/dev.sh check-commit   # lo de cada commit: build con warnings como errores y los tests rápidos
+packages/tooling/dev.sh check-full     # más que la CI de un pull request: además formato y lint de todo, el sitio de
                               # documentación, tests lentos y clang-tidy
 ```
 
@@ -77,20 +77,20 @@ El contenedor no ve nada fuera del repositorio. Para que las herramientas y los 
 `DWE_DISC` la ruta de la imagen (`.bin` o `.cue`):
 
 ```bash
-DWE_DISC="$HOME/juegos/Mi disco (USA).bin" scripts/dev.sh test
+DWE_DISC="$HOME/juegos/Mi disco (USA).bin" packages/tooling/dev.sh test
 ```
 
 `dev.sh` monta la carpeta de la imagen **solo lectura** en la misma ruta dentro del contenedor y le pasa `DWE_DISC`.
 Pon la ruta entre comillas si tiene espacios o paréntesis. Sin `DWE_DISC`, los tests que necesitan el disco se saltan
 (la CI nunca lo tiene). Igual con `DWE_CONTENT` (una carpeta extraída con `dwx`) y `DWE_DECOMP` (una copia del
-decomp, para los tests que comparan con él); los tests los leen solo a través de `tests/support`
+decomp, para los tests que comparan con él); los tests los leen solo a través de `packages/testing/support`
 ([página del módulo](../modules/tests/support.md)). Para jugar con tus assets locales sin empaquetar nada, mira
 [assets de desarrollo](../architecture/development-assets.md).
 
 ## 3. Jugar
 
 ```bash
-scripts/dev.sh run
+packages/tooling/dev.sh run
 ```
 
 El juego se ejecuta en tu máquina, no en el contenedor. En debug activa las validation layers de Vulkan; si no están
@@ -100,14 +100,14 @@ instaladas (un build sin la feature `validation`), avisa en el registro (`valida
 - `º`/`` ` `` o `F1` abre la consola de desarrollo. Ahí puedes escribir Lua: `marker.x = 100`.
 - Edita `apps/game/scripts/main.lua` con el juego abierto: se recarga al guardar.
 - En la ventana Frame del overlay, **asset viewer** abre el [visor de assets](../guides/asset-viewer.md). Monta
-  `content/base`, o la carpeta que pases con `scripts/dev.sh run --content <carpeta>`.
-- `scripts/dev.sh run --content <contenido extraído> --model-viewer` muestra, en vez de la escena de prueba, el
+  `content/base`, o la carpeta que pases con `packages/tooling/dev.sh run --content <carpeta>`.
+- `packages/tooling/dev.sh run --content <contenido extraído> --model-viewer` muestra, en vez de la escena de prueba, el
   jugador y el compañero con cada una de sus animaciones ([modelos](../architecture/models.md#visor-de-modelos)).
 - Si tu mando no se reconoce, deja un `gamecontrollerdb.txt` de SDL en la carpeta desde la que lanzas el juego.
-- `scripts/dev.sh run --check-content content/base` no abre ventana: monta los paquetes de la carpeta (carpetas y
+- `packages/tooling/dev.sh run --check-content content/base` no abre ventana: monta los paquetes de la carpeta (carpetas y
   archivos `.pak`), abre cada asset con los lectores del motor (PNG, KTX2, glTF, YAML, Ogg Opus, WAV, SF2, MIDI,
   Y4M), lista los que fallan y termina con error si hay alguno.
-- `scripts/dev.sh run --content <contenido extraído> --list-saves` no abre ventana: escribe en el log cada ranura de
+- `packages/tooling/dev.sh run --content <contenido extraído> --list-saves` no abre ventana: escribe en el log cada ranura de
   guardado (vacía, su cabecera o por qué no se lee). `--saves <carpeta>` usa otra carpeta de partidas en vez de la
   de los datos del usuario ([partidas guardadas](../architecture/save.md#dónde-están-los-ficheros)).
 
@@ -145,9 +145,9 @@ CI. Usa el `clang-cl` y el `lld-link` de la imagen contra el CRT, la STL de MSVC
 [xwin](https://github.com/Jake-Shadle/xwin):
 
 ```bash
-scripts/dev.sh windows-sdk                       # una vez: descarga las librerías al volumen dwe-xwin
-PRESET=windows-cross scripts/dev.sh configure
-PRESET=windows-cross scripts/dev.sh build
+packages/tooling/dev.sh windows-sdk                       # una vez: descarga las librerías al volumen dwe-xwin
+PRESET=windows-cross packages/tooling/dev.sh configure
+PRESET=windows-cross packages/tooling/dev.sh build
 ```
 
 - **Licencia:** las cabeceras y librerías de Microsoft van con la licencia de Visual Studio y del Windows SDK.
@@ -165,16 +165,16 @@ PRESET=windows-cross scripts/dev.sh build
 
 | Comando | Qué hace |
 |---|---|
-| `scripts/dev.sh shell` | Abre una terminal dentro del contenedor |
-| `scripts/dev.sh format` | Formatea el C++ (clang-format), el Lua (StyLua) y el shell (shfmt), y ajusta sus comentarios a 100 columnas (`--check` solo comprueba) |
-| `scripts/dev.sh lint` | Pasa luacheck al Lua y shellcheck al shell |
-| `scripts/dev.sh setup-hooks` | Instala los hooks de pre-commit y commit-msg: comprueban la política de publicación y formatean y revisan lo que vas a commitear |
-| `scripts/dev.sh tidy` | Pasa clang-tidy en paralelo (necesita un `configure` previo) |
-| `scripts/dev.sh docs` | Construye el sitio de documentación de `docs/` en `build/docs-site`; un enlace roto lo hace fallar |
-| `scripts/dev.sh docs-dev` | Sirve el sitio en `http://localhost:5173` (o en el puerto `DWE_DOCS_PORT`) y lo recarga al editar |
-| `scripts/dev.sh training-check --content <carpeta>` | Juega una sesión de cada curso del gimnasio sobre el contenido extraído y la compara con los límites del original ([comprobar el entrenamiento](../guides/check-training.md)) |
-| `scripts/dev.sh packages` · `affected` | Lista los paquetes y lo que afecta un cambio ([compilar y probar un paquete](#compilar-y-probar-un-paquete)) |
-| `scripts/dev.sh test -LE slow` | Pasa los tests sin los lentos, los que leen el disco o el contenido extraído |
+| `packages/tooling/dev.sh shell` | Abre una terminal dentro del contenedor |
+| `packages/tooling/dev.sh format` | Formatea el C++ (clang-format), el Lua (StyLua) y el shell (shfmt), y ajusta sus comentarios a 100 columnas (`--check` solo comprueba) |
+| `packages/tooling/dev.sh lint` | Pasa luacheck al Lua y shellcheck al shell |
+| `packages/tooling/dev.sh setup-hooks` | Instala los hooks de pre-commit y commit-msg: comprueban la política de publicación y formatean y revisan lo que vas a commitear |
+| `packages/tooling/dev.sh tidy` | Pasa clang-tidy en paralelo (necesita un `configure` previo) |
+| `packages/tooling/dev.sh docs` | Construye el sitio de documentación de `apps/docs/` en `build/docs-site`; un enlace roto lo hace fallar |
+| `packages/tooling/dev.sh docs-dev` | Sirve el sitio en `http://localhost:5173` (o en el puerto `DWE_DOCS_PORT`) y lo recarga al editar |
+| `packages/tooling/dev.sh training-check --content <carpeta>` | Juega una sesión de cada curso del gimnasio sobre el contenido extraído y la compara con los límites del original ([comprobar el entrenamiento](../guides/check-training.md)) |
+| `packages/tooling/dev.sh packages` · `affected` | Lista los paquetes y lo que afecta un cambio ([compilar y probar un paquete](#compilar-y-probar-un-paquete)) |
+| `packages/tooling/dev.sh test -LE slow` | Pasa los tests sin los lentos, los que leen el disco o el contenido extraído |
 | `build/<preset>/apps/dwx/dwx verify <fichero>` | Calcula el SHA-1 de una imagen o un ejecutable y dice de qué versión es |
 | `build/<preset>/apps/dwx/dwx extract --list <imagen.cue>` | Lista los ficheros del disco con su SHA-1 y comprueba la tabla de ficheros del ejecutable ([Disco](../formats/disc.md)) |
 | `build/<preset>/apps/dwx/dwx extract --cache <carpeta> <imagen.cue>` | Escribe la carpeta del contenido extraído del disco en una caché (la extrae la primera vez): lo que usa `--dev-assets` con `disc_image` ([assets de desarrollo](../architecture/development-assets.md#leer-el-disco-en-el-juego)) |
@@ -195,12 +195,12 @@ El estilo es el mismo en todo el repositorio: 2 espacios, nunca tabuladores, 100
 - **CLion, Neovim y otros.** clangd lee `.clangd`, `.clang-format` y `.clang-tidy`; para Lua y shell, configura
   StyLua y shfmt sin opciones: StyLua lee `stylua.toml` y shfmt lee `.editorconfig`.
 
-clangd necesita los comandos de compilación de un preset configurado (`scripts/dev.sh configure`).
+clangd necesita los comandos de compilación de un preset configurado (`packages/tooling/dev.sh configure`).
 
 **Versiones.** Fuera del contenedor, un clang-format o un shfmt de otra versión puede formatear algo distinto. No
 pasa nada: el hook de pre-commit y el gate usan las versiones de la imagen y lo corrigen o lo señalan.
 
-**Hook de pre-commit.** `scripts/dev.sh setup-hooks` hace que git use `scripts/hooks/` en este clon (y en sus
+**Hook de pre-commit.** `packages/tooling/dev.sh setup-hooks` hace que git use `packages/tooling/hooks/` en este clon (y en sus
 worktrees). Antes de cada commit, el hook comprueba la política de publicación (abajo) y después formatea los
 ficheros de C++, Lua y shell que están en el commit, los vuelve a añadir y les pasa luacheck y shellcheck. Si queda
 un error de lint, el commit se para y dice por qué. Un fichero con cambios sin añadir, o borrado en el árbol de
@@ -212,7 +212,7 @@ política ni formatear.
 
 **Política de publicación.** Los hooks comprueban, sin Docker y antes de formatear, la
 [política legal](../legal/assets.md) y las [convenciones de commits](../conventions/commits.md). Las reglas y la
-lista de palabras están en `scripts/hooks/policy.sh`:
+lista de palabras están en `packages/tooling/hooks/policy.sh`:
 
 - **Palabras prohibidas en los ficheros** (pre-commit, solo avisa): el hook nombra con un `WARNING` cada
   `fichero:línea: palabra` de las líneas añadidas o cambiadas que nombran la franquicia, una consola o una empresa,
@@ -232,7 +232,7 @@ lista de palabras están en `scripts/hooks/policy.sh`:
 - **Mensaje** (commit-msg, para el commit; es texto público): no lleva `Co-Authored-By`, ni una línea «Generated with», ni menciona asistentes de IA, ni
   usa las palabras prohibidas. Las líneas de comentario de la plantilla no cuentan.
 
-`scripts/style/tests/test_policy_hooks.sh` prueba cada regla en un repositorio temporal.
+`packages/tooling/style/tests/test_policy_hooks.sh` prueba cada regla en un repositorio temporal.
 
 Con `git commit <rutas>`, git confirma esas rutas desde un índice temporal: el commit sale formateado, pero tu índice
 se queda con la versión sin formatear. Mejor `git add <rutas>` y después `git commit` sin rutas; si ya lo hiciste,

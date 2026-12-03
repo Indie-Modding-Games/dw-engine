@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Original look font",
-  "description": "ui/fonts/original_look.yaml of the game pack: the font family for text with the original's look, drawn with the original's bitmap font or a modern font as the player's text_font setting picks (docs/architecture/ui.md).",
+  "description": "ui/fonts/original_look.yaml of the game pack: the font family for text with the original's look, drawn with the original's bitmap font or a modern font as the player's text_font setting picks (apps/docs/architecture/ui.md).",
   "type": "object",
   "required": ["family", "default", "modern", "original"],
   "additionalProperties": false,

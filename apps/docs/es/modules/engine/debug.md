@@ -34,7 +34,7 @@ La lógica sin widgets está en `src/tuning_model.hpp` (`TuningModel`, `buildTun
 4. Desmarcar `care › quirks › toilet_doubles_poop_interval`: revisión 3.
 5. *What would reloading change?*: lista `care.hunger.window_minutes: 45 -> 90` y la rareza. *Reload from files*: los
    valores vuelven a los del fichero y la revisión sube.
-6. Cambiar `window_minutes` otra vez y *save to file*: `git diff content/packs/game/rules/original/care.yaml` enseña
+6. Cambiar `window_minutes` otra vez y *save to file*: `git diff packages/content/packs/game/rules/original/care.yaml` enseña
    solo esa línea cambiada, con los comentarios intactos. Deshacerlo con `git checkout`.
 7. Pestaña Clock: pulsar `x3600` y ver correr las horas; desmarcar `running` y ver que se para; saltar a las 20:00.
 8. Pestaña Systems: las secciones activas, todas del ruleset `original`, con la revisión actual.

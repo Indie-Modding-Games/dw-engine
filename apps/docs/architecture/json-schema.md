@@ -1,6 +1,6 @@
 # JSON Schema: the subset the engine checks
 
-The schemas in `content/schemas/` describe each type of YAML document (tables, maps, metadata…). They are checked by
+The schemas in `packages/content/schemas/` describe each type of YAML document (tables, maps, metadata…). They are checked by
 `core::JsonSchema` (`packages/engine/core`), with no new dependencies: the schemas are JSON and JSON is YAML, so they
 are read with `core::parseYaml`. It is not a full implementation of JSON Schema 2020-12, but **the subset our schemas
 use**. A keyword that is not in the list is an error when compiling the schema, it is never ignored: this way a schema

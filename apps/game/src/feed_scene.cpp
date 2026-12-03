@@ -68,7 +68,7 @@ core::Result<UseOutcome> FeedScene::start(assets::ItemHandle item) {
 }
 
 // The original plays the eat clip (8) for every item, the Portable Potty too; dwe plays the
-// toilet clip for it (docs/architecture/game-variants.md, «Original bugs»).
+// toilet clip for it (apps/docs/architecture/game-variants.md, «Original bugs»).
 std::uint32_t FeedScene::acceptClip() const {
   const auto& rules = fieldItems_->rules();
   if (relieves_ && rules.has_value() && rules->toiletWalk.has_value()) {

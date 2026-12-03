@@ -13,7 +13,7 @@ Términos del proyecto y su nombre en el código. Si un término no está aquí,
 | Decomp | El proyecto que reconstruyó el código C del juego original. Aquí es la referencia | — |
 | Delta / receta | Lo que se distribuye en lugar de un asset derivado del original; se aplica sobre la base del usuario | — |
 | ECS | Entidades, componentes y sistemas: el modelo del mundo ([ADR 0012](adr/0012-ecs-with-entt.md)) | `dwe::scene` |
-| Ficha de referencia | Resumen de cómo funcionaba un sistema del original ([reference/](reference/index.md)) | `docs/reference/` |
+| Ficha de referencia | Resumen de cómo funcionaba un sistema del original ([reference/](reference/index.md)) | `apps/docs/reference/` |
 | Fuente (estado) | Asset en formato abierto y editable | — |
 | ID de asset | Nombre estable de un asset, como `map/file_city_01/background` | — |
 | Modo de juego | Una forma de jugar elegida al empezar una partida: un preajuste de rulesets y, opcionalmente, opciones fijas ([variantes de juego](architecture/game-variants.md)) | `dwe::game::modes` |
@@ -24,7 +24,7 @@ Términos del proyecto y su nombre en el código. Si un término no está aquí,
 | Pilar de diseño | Frase del GDD que dice qué de la esencia del juego no se toca | — |
 | Alta definición | Cómo el motor afina los fondos del campo y las texturas de los modelos al ejecutar ([alta definición](architecture/high-definition.md)) | `dwe::render` |
 | Remaster | La capa de contenido por encima de la base: imágenes ampliadas por `dwx upscale` y el arte o la música en HD que traiga un paquete | — |
-| Ruleset | Conjunto de reglas y valores del juego, como datos ([ADR 0010](adr/0010-own-rules-with-rulesets.md)) | `content/packs/game/rules/<id>/` |
+| Ruleset | Conjunto de reglas y valores del juego, como datos ([ADR 0010](adr/0010-own-rules-with-rulesets.md)) | `packages/content/packs/game/rules/<id>/` |
 | Tamer | El personaje que controla el jugador | — |
 | VFS | Sistema de ficheros virtual que apila los paquetes | `dwe::assets` |
 | Warp | El punto de un mapa que lleva a otro | `dwe::game::field` |

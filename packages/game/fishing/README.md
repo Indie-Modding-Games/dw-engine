@@ -11,7 +11,7 @@ Fishing: the rod, the float, the line and the fish in a map's water.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter fishing
-scripts/dev.sh test --filter fishing       # its tests (ctest label fishing)
-scripts/dev.sh test --filter ...fishing    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter fishing
+packages/tooling/dev.sh test --filter fishing       # its tests (ctest label fishing)
+packages/tooling/dev.sh test --filter ...fishing    # and those of everything that depends on it
 ```

@@ -1,7 +1,7 @@
 # The item held out while feeding the partner (game_menu.c: renderFeedingItem; partner.c:
 # partnerTickFeedItem): the player's offer animation plays with the item's icon at node 9. The route
 # makes the partner hungry, feeds it meat and captures the offer and eat frames. Run with:
-# dwe-game --content <folder> --autotest tests/autotest/route-feed-item-visible.yaml
+# dwe-game --content <folder> --autotest packages/testing/autotest/route-feed-item-visible.yaml
 name: feed-item-visible
 device: keyboard
 timeout: 180

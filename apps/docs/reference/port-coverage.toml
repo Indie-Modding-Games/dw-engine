@@ -1,4 +1,4 @@
-# Config of scripts/port_coverage.py, which writes port-coverage.md.
+# Config of packages/tooling/port_coverage.py, which writes port-coverage.md.
 #
 # [[system]]: the systems of the page, in its order, each with the decomp files it owns (paths under src/).
 # [[system_by_name]]: a function whose name matches goes to that system instead of its file's one (first match).
@@ -186,9 +186,9 @@ target = "TRN_"
 BTL_appendItemDroppedText = { status = "portado", dwe = "packages/screens/include/dwe/screens/battle_view.hpp:116", what = "Adds the line for the item the opponent dropped to the end box." }
 BTL_appendInjuredText = { status = "portado", dwe = "packages/screens/src/battle_view.cpp:252", what = "Adds the line for the partner's injury to the end box." }
 BTL_appendCommandLearnedText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:101", what = "Adds the battle command the partner learned to the end box.", note = "the text is built by packages/screens/src/battle_view.cpp:239 (originalLines)" }
-BTL_appendMPBonusText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:122", what = "Adds the MP bonus gained to the end box.", note = "in two rows: fix for the original's bug (docs/modules/game/battle.md)" }
+BTL_appendMPBonusText = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp:122", what = "Adds the MP bonus gained to the end box.", note = "in two rows: fix for the original's bug (apps/docs/modules/game/battle.md)" }
 BTL_scrollBattleEndText = { status = "portado", dwe = "packages/screens/include/dwe/screens/battle_view.hpp:116", what = "Scrolls the lines of the battle end box." }
-BTL_tickBattleEndText = { status = "portado", dwe = "content/packs/game/ui/battle/logic.lua:546", what = "Advances the end box text; a button speeds it up." }
+BTL_tickBattleEndText = { status = "portado", dwe = "packages/content/packs/game/ui/battle/logic.lua:546", what = "Advances the end box text; a button speeds it up." }
 BTL_isEndBoxTextFinished = { status = "portado", dwe = "packages/screens/include/dwe/screens/battle_view.hpp:116", what = "Tells whether the end box has finished showing its text." }
 BTL_shuffleBattleStartTextPieces = { status = "portado", dwe = "packages/screens/src/battle_intro.cpp:321", what = "Shuffles the order in which the pieces of the battle start banner arrive." }
 BTL_initializeBattleStartTextBurst = { status = "portado", dwe = "packages/screens/src/battle_intro.cpp:331", what = "Sets up the burst of the battle start banner." }
@@ -396,11 +396,11 @@ isLinearPathBlocked = { status = "portado", dwe = "packages/game/field/src/grid.
 setPartnerWaypoint = { status = "portado", dwe = "packages/game/field/src/field.cpp:858", what = "Puts a point on the partner's trail." }
 tickTamerWaypoints = { status = "portado", dwe = "packages/game/field/src/field.cpp:858", what = "Records where the player passes so the partner follows." }
 tickPartnerWaypoints = { status = "portado", dwe = "packages/game/field/src/field.cpp:858", what = "The partner follows the player's trail when it does not see the player in a straight line." }
-isTileOffScreen = { status = "portado", dwe = "docs/reference/field.md:159", what = "Tells whether a tile is off the screen." }
-entityMoveForward = { status = "portado", dwe = "docs/reference/field.md:49", what = "Takes a step forward with a character." }
+isTileOffScreen = { status = "portado", dwe = "apps/docs/reference/field.md:159", what = "Tells whether a tile is off the screen." }
+entityMoveForward = { status = "portado", dwe = "apps/docs/reference/field.md:49", what = "Takes a step forward with a character." }
 entityIsInEntity = { status = "portado", dwe = "packages/game/field/src/npcs.cpp", note = "squaresOverlap", what = "Tells whether two characters touch." }
 isOffScreen = { status = "no-aplica", note = "screen calculation of the original", what = "Tells whether a point is off the screen." }
-getMapSoundId = { status = "portado", dwe = "docs/formats/audio.md:24", what = "Gives the map's sound bank." }
+getMapSoundId = { status = "portado", dwe = "apps/docs/formats/audio.md:24", what = "Gives the map's sound bank." }
 readMapTFS = { status = "no-aplica", note = "disc read; extraction does it", what = "Reads the map's background images." }
 isInDaytimeTransition = { status = "portado", dwe = "apps/game/src/field_scene.cpp:577", note = "the name is backwards: it returns 1 with no fade; its only use stops the partner's natural evolution during the palette fade (packages/session/src/evolution_adapter.cpp)", what = "Tells whether the map is changing between day and night." }
 handleTileUpdate = { status = "no-aplica", note = "background chunk loading of the original", what = "Loads the parts of the background as the camera moves." }
@@ -427,11 +427,11 @@ partnerGetState = { status = "no-aplica", note = "internal query", what = "Retur
 
 # --- NPCs and map objects
 resetMomentumData = { status = "no-aplica", note = "original's animation; the engine animates its own clips", what = "Resets the animation momentum." }
-animateEntityTexture = { status = "portado", dwe = "apps/game/src/flame_texture.cpp", what = "Animates by code the flames of the fire and bird species (strips of their texture).", note = "docs/formats/models.md; not measured in the original" }
+animateEntityTexture = { status = "portado", dwe = "apps/game/src/flame_texture.cpp", what = "Animates by code the flames of the fire and bird species (strips of their texture).", note = "apps/docs/formats/models.md; not measured in the original" }
 tickMomentum = { status = "portado", dwe = "apps/game/src/field_scene.cpp:485", what = "Moves the character with its animation's displacement." }
 tickAnimation = { status = "portado", note = "Clip sounds (0x4000) in the field, battle and care scenes: FieldScene::playClipSounds; the species' banks are in SessionSound.", what = "Advances a character's animation." }
-animHandleKeyFrameInstruction = { status = "portado", dwe = "docs/formats/models.md:113", what = "Runs an animation keyframe command." }
-initializeConditionBubbles = { status = "portado", dwe = "content/packs/game/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
+animHandleKeyFrameInstruction = { status = "portado", dwe = "apps/docs/formats/models.md:113", what = "Runs an animation keyframe command." }
+initializeConditionBubbles = { status = "portado", dwe = "packages/content/packs/game/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
 initializeButterfly = { status = "portado", dwe = "apps/game/src/field_effects.hpp", note = "no butterfly at the start and after clear()", what = "Sets up the butterfly that distracts the unhappy partner." }
 setButterfly = { status = "portado", dwe = "apps/game/src/play_session.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
 tickButterfly = { status = "portado", dwe = "apps/game/src/field_effects.cpp", what = "Makes the butterfly fly." }
@@ -513,14 +513,14 @@ flipTextboxPage = { status = "no-aplica", note = "dumps the already written text
 calculateItemMenuStrings = { status = "no-aplica", note = "interface text", what = "Builds the texts of the item menu." }
 calculateCardMenuStrings = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "Builds the card menu list." }
 calculateMusicMenuStrings = { status = "portado", dwe = "apps/game/src/jukebox_screen.hpp:58", what = "Builds the jukebox's song list." }
-calculateBirdramonMenuStrings = { status = "portado", dwe = "content/packs/game/ui/bird_transport/logic.lua", what = "Builds the bird transport's destination list: name, price, and red if the money falls short." }
+calculateBirdramonMenuStrings = { status = "portado", dwe = "packages/content/packs/game/ui/bird_transport/logic.lua", what = "Builds the bird transport's destination list: name, price, and red if the money falls short." }
 updateItemMenuLine = { status = "no-aplica", note = "interface text", what = "Rebuilds a menu line." }
 itemMenuCursorMoveToBottom = { status = "no-aplica", note = "interface cursor", what = "Moves the cursor to the end." }
 itemMenuCursorMoveToTop = { status = "no-aplica", note = "interface cursor", what = "Moves the cursor to the start." }
 getTextboxLine = { status = "no-aplica", note = "interface text", what = "Returns a line of the text box." }
 terminateString = { status = "no-aplica", note = "the original's strings", what = "Terminates a string." }
 padWithSpaces = { status = "no-aplica", note = "the original's strings", what = "Pads with spaces." }
-showMapheadSelection = { status = "portado", dwe = "content/packs/game/ui/destination_choice/logic.lua", what = "Shows a choice in the map header." }
+showMapheadSelection = { status = "portado", dwe = "packages/content/packs/game/ui/destination_choice/logic.lua", what = "Shows a choice in the map header." }
 unlockMedal = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Gives the player a medal." }
 hasMedal = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Tells whether the player has a medal.", note = "also StoryAdapter::medalCount and medalsHeld for the player page" }
 createMonochromonMoodBubble = { status = "portado", dwe = "apps/game/src/mood_bubble.hpp", what = "Customer mood bubble in the Monochromon shop (routine 28).", note = "also renderMonochromonMoodBubble; the routine is in packages/session/src/story_routines/routine_mood_bubble.cpp" }
@@ -557,8 +557,8 @@ clearTextArea = { status = "no-aplica", note = "text in video memory", what = "C
 clearTextSubArea = { status = "no-aplica", note = "text in video memory", what = "Clears part of a text area." }
 setTextColor = { status = "no-aplica", note = "the original's text; the engine uses its own styles", what = "Changes the text color." }
 addGameMenu = { status = "portado", dwe = "apps/game/src/partner_menu.cpp", what = "Opens the game menu (triangle)." }
-closeTriangleMenu = { status = "portado", dwe = "content/packs/game/ui/pause_menu/logic.lua", what = "Closes the game menu." }
-tickGameMenu = { status = "portado", dwe = "content/packs/game/ui/pause_menu/logic.lua", what = "Moves the game menu cursor and closes it." }
+closeTriangleMenu = { status = "portado", dwe = "packages/content/packs/game/ui/pause_menu/logic.lua", what = "Closes the game menu." }
+tickGameMenu = { status = "portado", dwe = "packages/content/packs/game/ui/pause_menu/logic.lua", what = "Moves the game menu cursor and closes it." }
 tickDigimonMenu = { status = "portado", dwe = "apps/game/src/partner_tab.cpp", what = "Partner sheet: status, moves and move order." }
 isUIBoxAvailable = { status = "no-aplica", note = "the original's interface boxes", what = "Tells whether a free box is left." }
 tickPlayerMenu = { status = "portado", dwe = "apps/game/src/player_chart.cpp", what = "Player sheet: data, medals, cards and evolution chart." }
@@ -569,25 +569,25 @@ getEquippedSlot = { status = "portado", dwe = "packages/session/src/partner_move
 equipMove = { status = "portado", dwe = "packages/session/src/partner_moves.cpp", what = "Equips a move in the first free slot." }
 sortArray = { status = "no-aplica", note = "utility", what = "Sorts a list." }
 createItemOption = { status = "portado", dwe = "packages/screens/src/bag_view.cpp", what = "Opens the options of a bag item (use, move, throw away)." }
-initializeInventoryUI = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Leaves the bag with no boxes or movement at the start." }
+initializeInventoryUI = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Leaves the bag with no boxes or movement at the start." }
 closeInventoryBoxes = { status = "no-aplica", note = "the original's interface boxes", what = "Closes the bag's boxes." }
 createInventoryView = { status = "portado", dwe = "packages/screens/src/bag_view.cpp", what = "Opens the bag view." }
-tickInventoryTop = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Moves the bag's cursor." }
+tickInventoryTop = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Moves the bag's cursor." }
 closeInventoryBoxes2 = { status = "no-aplica", note = "the original's interface boxes", what = "Closes the bag's boxes." }
-tickItemOption = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor of an item's options." }
-createSortOption = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Opens the bag's sort box." }
-tickSortOption = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Chooses how to sort the bag." }
-createDropItemConfirmBox = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Asks whether to throw an item away, with the cursor on No." }
-tickDropItemConfirmBox = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor between Yes and No." }
-updateItemDescription = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Shows the description of the item under the cursor." }
+tickItemOption = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor of an item's options." }
+createSortOption = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Opens the bag's sort box." }
+tickSortOption = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Chooses how to sort the bag." }
+createDropItemConfirmBox = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Asks whether to throw an item away, with the cursor on No." }
+tickDropItemConfirmBox = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor between Yes and No." }
+updateItemDescription = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Shows the description of the item under the cursor." }
 moveItem = { status = "portado", dwe = "packages/game/inventory/src/inventory.cpp", what = "Moves an item to another slot in the bag." }
-selectSorting = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Sorts the bag and leaves the cursor where it was." }
-selectDropItem = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Throws away the chosen item or returns to the options." }
+selectSorting = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Sorts the bag and leaves the cursor where it was." }
+selectDropItem = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Throws away the chosen item or returns to the options." }
 selectRegularInventory = { status = "portado", dwe = "packages/screens/src/bag_view.cpp", what = "Returns to the normal bag from a submenu." }
 copyItemArray = { status = "no-aplica", note = "utility", what = "Copies the item list." }
 updateInventoryInputRepeatCounter = { status = "no-aplica", note = "pad repeat; the engine does it", what = "Repeats the cursor while the button is held." }
 isInventoryButtonPressed = { status = "no-aplica", note = "the original's input", what = "Tells whether a button was pressed in the bag." }
-tickInventoryOptionSelector = { status = "portado", dwe = "content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor of a bag box without wrapping around." }
+tickInventoryOptionSelector = { status = "portado", dwe = "packages/content/packs/game/ui/partner_menu/logic.lua", what = "Moves the cursor of a bag box without wrapping around." }
 formatInteger = { status = "no-aplica", note = "interface text", what = "Converts a number to text." }
 appendWideDigit = { status = "no-aplica", note = "interface text", what = "Appends a wide digit to a text." }
 tickUIBox = { status = "no-aplica", note = "the original's interface boxes; the engine uses its own interface", what = "Animates the opening of a box." }
@@ -683,7 +683,7 @@ setMemoryCardReadError = { status = "no-aplica", note = "memory card", what = "R
 isMemcardUnformatted = { status = "no-aplica", note = "memory card", what = "Says whether the card is unformatted." }
 getCardUsedBlockCount = { status = "no-aplica", note = "memory card", what = "Counts the used blocks." }
 loadSaveSlotData = { status = "portado", dwe = "packages/game/save/src/slots.cpp", what = "Reads the data of each save slot." }
-tickSelectSlotInput = { status = "portado", dwe = "content/packs/game/ui/save_slots/logic.lua", what = "Picks a save slot." }
+tickSelectSlotInput = { status = "portado", dwe = "packages/content/packs/game/ui/save_slots/logic.lua", what = "Picks a save slot." }
 createByteSum = { status = "no-aplica", note = "card checksum", what = "Sums the bytes of the save." }
 createSavegameChecksum = { status = "no-aplica", note = "card checksum; the engine validates its file", what = "Computes the save's checksum." }
 countRegisteredDigimon = { status = "portado", dwe = "packages/session/src/battle_registry.cpp", what = "Counts the Digimon registered for versus mode.", note = "the versus menu that asks for it arrives with that mode" }
@@ -718,7 +718,7 @@ initializeInventoryModules = { status = "no-aplica", note = "the original's setu
 isInvisible = { status = "portado", dwe = "packages/game/field/src/npcs.cpp", note = "off-screen NPCs are left out of collision", what = "Says whether an entity is hidden." }
 startMovie = { status = "portado", dwe = "apps/game/src/movie_screen.cpp", what = "Starts a video." }
 handlePause = { status = "portado", dwe = "apps/game/src/pause_box.cpp", what = "Pause with Start: freezes the field, battle and menus." }
-createPauseBox = { status = "portado", dwe = "content/packs/game/ui/pause_box/document.rml", what = "Pause box." }
+createPauseBox = { status = "portado", dwe = "packages/content/packs/game/ui/pause_box/document.rml", what = "Pause box." }
 unlearnMove = { status = "portado", dwe = "packages/session/src/partner_moves.cpp", what = "Makes the partner forget a move." }
 isTamerOnScreen = { status = "no-aplica", note = "draw query", what = "Says whether the tamer is on screen." }
 startTournament = { status = "portado", dwe = "packages/session/src/tournament_adapter.cpp:1", what = "Loads and plays a tournament; adds up the wins." }
@@ -730,14 +730,14 @@ FISH_panCameraWithDPad = { status = "portado", dwe = "packages/game/fishing/src/
 FISH_isWithinCastRange = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Checks whether the bobber or fish is within casting range of the tamer." }
 FISH_isBaitMenuVisible = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:526", what = "Says whether the bait menu is still open, waiting for the choice." }
 FISH_closeBaitMenu = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:301", what = "Closes the bait menu." }
-FISH_tickBaitMenu = { status = "portado", dwe = "content/packs/game/ui/fishing_bait/logic.lua:1", what = "Moves the bait menu cursor and chooses or cancels the bait.", note = "Improvement: the menu document does it; the cursor, the repeat while held and the move, confirm and cancel sounds come from the common interface (the original: the same sound for everything)." }
+FISH_tickBaitMenu = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_bait/logic.lua:1", what = "Moves the bait menu cursor and chooses or cancels the bait.", note = "Improvement: the menu document does it; the cursor, the repeat while held and the move, confirm and cancel sounds come from the common interface (the original: the same sound for everything)." }
 FISH_openBaitMenu = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:491", what = "Opens the menu with the bag's food to choose the bait.", note = "Measured: one row per bag slot with food, in the bag's order and with that slot's quantity (Sirloin 3, Meat 5, Sirloin 2, Giant Meat 4). Before, dwe gave one row per item in the table's order. Presentation: a one-column list in pages of eight, like the other dwe menus (the original: two columns, nine rows)." }
 FISH_initBaitMenu = { status = "no-aplica", what = "Resets the bait menu state to zero.", note = "UI box state; the bait menu document replaces it." }
 FISH_closeBaitMenuIfOpen = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:445", what = "Closes the bait menu if it was left open when fishing ended." }
 FISH_scrollViewToTarget = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:479", what = "Moves the camera to the notice's point (the fish or the bobber) while it is read.", note = "16 pixels per frame toward the bobber (notices) or the catch." }
 FISH_isTextBoxVisible = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:206", what = "Says whether a notice is open; fishing is paused meanwhile." }
 FISH_closeTextBox = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:190", what = "Closes the fishing notice." }
-FISH_tickTextBox = { status = "portado", dwe = "content/packs/game/ui/fishing_notice/logic.lua:65", what = "Closes the notice with Confirm after 10 frames or with Cancel.", note = "Confirm counts after half a second open (10 frames at 20 per second), Cancel is immediate; both sound like confirm. The view goes to the notice's point (Fishing::scrollToNotice)." }
+FISH_tickTextBox = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_notice/logic.lua:65", what = "Closes the notice with Confirm after 10 frames or with Cancel.", note = "Confirm counts after half a second open (10 frames at 20 per second), Cancel is immediate; both sound like confirm. The view goes to the notice's point (Fishing::scrollToNotice)." }
 FISH_initTextBox = { status = "no-aplica", what = "Resets the notice state to zero.", note = "UI box state; the notice document replaces it." }
 FISH_shutdownTextBox = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:263", what = "Removes the notice when leaving fishing or the map." }
 FISH_tickMarker = { status = "portado", dwe = "packages/game/fishing/src/effects.cpp:107", what = "Keeps the marker over a fish that pulls the bite for a few frames.", note = "Measured: life 10 when pulled, 9 at the end of that frame; it shows for 9 frames." }
@@ -783,7 +783,7 @@ KAR_setupMatch = { status = "portado", dwe = "packages/game/curling/src/match.cp
 KAR_tickStones = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Moves the stones over the ice with their friction and collisions." }
 KAR_finishMatch = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Closes the match: final poses and saves the result (win, win by a lot or lose)." }
 KAR_tick = { status = "portado", dwe = "apps/game/src/curling_screen.cpp:1", note = "the match runs at 20 frames per second; stones with their models, animations, aiming arrow and the original's HUD (portraits, scoreboards, power indicator, start sign and hand) in the curling_hud document", what = "Main loop of the curling minigame per frame." }
-KAR_renderNamePlates = { status = "portado", dwe = "content/packs/game/ui/curling_hud/structure.rcss:1", note = "the portraits and scoreboard boxes, with the second opponent according to Match::hud (packages/game/curling/src/match.cpp:228)", what = "Draws the player's and opponent's portraits with their scoreboard boxes." }
+KAR_renderNamePlates = { status = "portado", dwe = "packages/content/packs/game/ui/curling_hud/structure.rcss:1", note = "the portraits and scoreboard boxes, with the second opponent according to Match::hud (packages/game/curling/src/match.cpp:228)", what = "Draws the player's and opponent's portraits with their scoreboard boxes." }
 KAR_renderStoneCursor = { status = "portado", dwe = "packages/game/curling/src/match.cpp:228", note = "the hand is placed by ui/curling_hud/logic.lua", what = "Draws the hand over the chosen stone while choosing." }
 KAR_handleAimScroll = { status = "portado", dwe = "packages/game/curling/src/match.cpp:279", note = "the view moves in CurlingScreen::scroll (apps/game/src/curling_screen.cpp:231)", what = "Scrolls the camera with the D-pad while the player aims." }
 KAR_updateRingMarkers = { status = "portado", dwe = "packages/game/curling/src/match.cpp:296", note = "the objects of each ring are in rules/original/curling.yaml; CurlingScreen::showRings shows them", what = "Marks which ring of the target each stone is in." }
@@ -882,8 +882,8 @@ evoSequenceAlwaysTrue = { status = "portado", dwe = "apps/game/src/evolution_sce
 
 # --- Tournaments and versus
 fillEnabledTournamentTable = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Builds the cup table for the next 5 days and marks the ones the partner can enter." }
-buildScheduleLabels = { status = "portado", dwe = "content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the header with the days of the cup calendar on the notice board." }
-buildScheduleEntries = { status = "portado", dwe = "content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the calendar grid with each cup and its rank per day." }
+buildScheduleLabels = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the header with the days of the cup calendar on the notice board." }
+buildScheduleEntries = { status = "portado", dwe = "packages/content/packs/game/ui/tournament_schedule/document.rml", what = "Builds the calendar grid with each cup and its rank per day." }
 initTournamentInfo = { status = "portado", dwe = "apps/game/src/tournament_schedule_screen.cpp:1", what = "Opens the box with the selected cup's information (requirements and prize)." }
 tournamentCheckFair = { status = "portado", dwe = "packages/session/src/tournament_adapter.cpp:1", what = "Tells whether the partner's species is among those the cup admits." }
 isTournamentEnabled = { status = "portado", dwe = "packages/game/tournament/src/schedule.cpp:1", what = "Tells whether a cup is available according to story progress." }
@@ -1092,7 +1092,7 @@ FISH_applySavedCameraScroll = { system = "fishing", status = "portado", dwe = "p
 checkTournamentMedalConditions = { status = "portado", dwe = "packages/game/tournament/src/cup_extras.cpp:1", what = "Checks whether it is time to give the tournaments medal." }
 
 # --- Gaps the module docs list (Gap rows) on functions the code names
-handleBattleEndBox = { status = "portado", dwe = "packages/screens/src/battle_view.cpp:239", note = "the sound of the count is missing (docs/modules/game/battle.md)", what = "End-of-battle box: items, injury, moves, stats and money." }
+handleBattleEndBox = { status = "portado", dwe = "packages/screens/src/battle_view.cpp:239", note = "the sound of the count is missing (apps/docs/modules/game/battle.md)", what = "End-of-battle box: items, injury, moves, stats and money." }
 BTL_tickEnemyAI = { status = "portado", what = "AI of the opponents: chooses a move, approaches and attacks.", note = "an opponent whose body (node 1) is outside the central 200 x 160 box is cautious" }
 BTL_handleBattleIntro = { status = "portado", what = "Battle entrance: who joins, who flees and the start banner.", note = "they join by the flee table; the others on screen flee and the banner waits; those off screen leave the map" }
 tamerTickBattleLostLife = { status = "portado", note = "life and MP are returned by the defeat map's script (dg 212, section 0x48), as in the original", what = "Scene of losing a life in battle." }

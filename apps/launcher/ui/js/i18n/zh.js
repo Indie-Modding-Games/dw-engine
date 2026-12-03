@@ -267,7 +267,7 @@ export default {
     pickFilter: "插件（.zip、addon.json）",
     safety: "插件隔离运行：它们看不到你的测试版密钥、光盘、存档或其他文件，也无法启动程序。",
     listTitle: "已安装",
-    empty: "还没有插件。制作插件的指南在docs/guides/launcher-addons.md。",
+    empty: "还没有插件。制作插件的指南在apps/docs/guides/launcher-addons.md。",
     by: "作者：{author} · {id}",
     stateOn: "已开启",
     stateOff: "已关闭",

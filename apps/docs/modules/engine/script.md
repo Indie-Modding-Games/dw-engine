@@ -82,7 +82,7 @@ to the engine: a versioned and isolated Lua API. No other module gives Lua to mo
 > 250,000 per fired event (before 1 million) and 500,000 per frame (before 2 million). The time ceilings rise
 > to 20 ms per event (before 5 ms) and 40 ms per frame (before 8 ms). A stop's error adds the reason. The
 > calls (`instructionsPerCall`, 10 million; `callDeadline`, 1 s) do not change. Because the default budgets were lowered, the
-> Lua API version (`LuaApiVersion`) goes from 1.0.0 to **1.1.0**. When `docs/modding/` has a
+> Lua API version (`LuaApiVersion`) goes from 1.0.0 to **1.1.0**. When `apps/docs/modding/` has a
 > budgets page, this section moves there.
 
 Each call from the engine to your script has a budget, so that a broken or looping mod does not hang the game:

@@ -1,4 +1,4 @@
-"""Tests of the limits the CI watches (scripts/ci/arch_limits.py)."""
+"""Tests of the limits the CI watches (packages/tooling/ci/arch_limits.py)."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ class ArchLimitsTests(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         root = Path(self.folder.name)
         for path, text in {"packages/box/src/box.cpp": SOURCE, "packages/box/tests/box_tests.cpp": TESTS,
-                           "tooling/cmake/DweModule.cmake": "set(DWE_LAYERS core)\nset(DWE_SDL_OWNER platform)\n"
+                           "packages/tooling/cmake/DweModule.cmake": "set(DWE_LAYERS core)\nset(DWE_SDL_OWNER platform)\n"
                            }.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text(text, encoding="utf-8")

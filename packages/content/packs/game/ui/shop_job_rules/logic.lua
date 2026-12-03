@@ -1,5 +1,5 @@
--- The shop job's rules panel (game/shop_job; docs/reference/shop-job.md): the game publishes
--- the pay tiers and the bonus item (shop_job_rules.*, docs/reference/shop-job.md, Interface) and
+-- The shop job's rules panel (game/shop_job; apps/docs/reference/shop-job.md): the game publishes
+-- the pay tiers and the bonus item (shop_job_rules.*, apps/docs/reference/shop-job.md, Interface) and
 -- shows this document from the HUD bar's "?", the counter's rules button and by itself at each
 -- job's first customer. Confirm, cancel or menu close it (shop_job_rules_close).
 --

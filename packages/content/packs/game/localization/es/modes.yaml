@@ -1,5 +1,5 @@
 # The game modes (modes/<id>/mode.yaml) and the list where one is picked (ui/new_game_mode). The two the game ships are
-# its variants (docs/architecture/game-variants.md). Terms from the glossary (docs/guides/spanish-glossary.md).
+# its variants (apps/docs/architecture/game-variants.md). Terms from the glossary (apps/docs/guides/spanish-glossary.md).
 title: "Modo de juego"
 classic_name: "Clásico Mejorado"
 classic_description: "El juego original: su historia, reglas y equilibrio tal como eran, con mejores gráficos, opciones de comodidad y errores corregidos."

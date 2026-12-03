@@ -11,7 +11,7 @@ The town gym: the choreography of each training course and what it gives.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter gym
-scripts/dev.sh test --filter gym       # its tests (ctest label gym)
-scripts/dev.sh test --filter ...gym    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter gym
+packages/tooling/dev.sh test --filter gym       # its tests (ctest label gym)
+packages/tooling/dev.sh test --filter ...gym    # and those of everything that depends on it
 ```

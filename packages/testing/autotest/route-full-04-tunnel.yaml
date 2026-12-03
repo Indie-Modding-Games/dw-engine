@@ -3,7 +3,7 @@
 # the miner's job in tunn05, loads the cart, dumps it in tunn01 and is paid (variables 17 and 18,
 # route-stage2-dirt.yaml), then lets five days and more go by caring for the partner, as the miners clear the rest on
 # their own (variable 18 to 10). It ends saving in slot_01 in tunn05, with the way on to tunn06 open. The wild ones on
-# the way end won as they start (encounters: win). The chain: docs/guides/vertical-slice.md (scripts/story-chain.sh).
+# the way end won as they start (encounters: win). The chain: apps/docs/guides/vertical-slice.md (packages/tooling/story-chain.sh).
 name: full-04
 device: keyboard
 timeout: 1200

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The decisions of scripts/dev.sh check-gate: the scope of clang-tidy and the reuse of a cached cook.
+"""The decisions of packages/tooling/dev.sh check-gate: the scope of clang-tidy and the reuse of a cached cook.
 
 It runs on the host, next to git, and writes what it decided as `gate:` lines (the gate's log) and as files that
 dev.sh reads. It never runs clang-tidy or dwx itself.

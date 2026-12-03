@@ -11,7 +11,7 @@
 // The music the executable picks with constants in its code, not in a data table: the fixed font
 // and song of the story's music modes (script_interp.c: handleMusicOverride) and which song of the
 // battle font a battle plays (btl.c: loadBattleData). Read from the user's executable where the
-// layout locates them; data/music.yaml carries them (content/schemas/music.schema.json).
+// layout locates them; data/music.yaml carries them (packages/content/schemas/music.schema.json).
 namespace dwe::formats::exe {
 
 // A music mode of variable 245 that plays a fixed font and song, whatever the map asked for.

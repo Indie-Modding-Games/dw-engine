@@ -1,5 +1,5 @@
 # The numbers of the story orders that change the save (packages/session: StoryGameOrders,
-# docs/reference/scripts.md).
+# apps/docs/reference/scripts.md).
 # The cap of each stat after set_stat and add_stat (script_value.c: STATS_LIMIT_ARRAY); current HP
 # and MP stay at their maximum. The original reads the lives outside its table: 255 lets
 # through every value the disc writes.

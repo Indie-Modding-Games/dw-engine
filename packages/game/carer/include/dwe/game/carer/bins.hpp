@@ -12,7 +12,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // The trash bins of the poop cleanup (`field/trash_bins` of the game pack,
-// content/schemas/field_trash_bins.schema.json), so a mod can add its own.
+// packages/content/schemas/field_trash_bins.schema.json), so a mod can add its own.
 namespace dwe::game::carer {
 
 struct TrashBin {

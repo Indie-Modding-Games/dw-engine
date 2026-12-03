@@ -109,8 +109,8 @@ DWE_CONTENT=<extracted content> DWE_CHIBI_PROFILE_OUT=<game pack>/models/chibi_p
 
 Without `DWE_CHIBI_PROFILE_OUT` the same test compares the saved profile with the one that comes from the user's disc. Species
 with `off: true` in `models/chibi.yaml` do not enter the profile. `dwx validate` checks the two documents with
-[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_profile.schema.json)
-and [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_overrides.schema.json).
+[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_profile.schema.json)
+and [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_overrides.schema.json).
 
 `buildChibiRig(model, profile)` is a detector: if all the measured proportions fall within the range of their shape
 (with a tolerance of 0.1% for the file's rounding), the model is already chibi (`ChibiRig::alreadyChibi`) and is

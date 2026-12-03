@@ -24,7 +24,7 @@ struct PartnerClipsMade {
   std::map<std::int32_t, std::int32_t> effectJoints;
 };
 
-// Gives a model the partner clips of a species' recipe (docs/modules/engine/animation.md, "Partner
+// Gives a model the partner clips of a species' recipe (apps/docs/modules/engine/animation.md, "Partner
 // clips"): the book's clip set and the donor's technique clips. A clip the model has is replaced
 // unless the recipe keeps it. A retargeted clip turns each mapped joint as the donor's joint turns
 // from its rest pose, in model space, so skeletons whose joints point other ways in their rest pose

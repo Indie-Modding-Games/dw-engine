@@ -50,10 +50,10 @@ target_include_directories(dwe_ui SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_compile_definitions(dwe_ui PRIVATE SOL_ALL_SAFETIES_ON=1 SOL_NO_EXCEPTIONS=1)
 if(TARGET dwe_ui_tests)
     # The tests load the team pack's real menus and font from the source tree.
-    target_compile_definitions(dwe_ui_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game")
+    target_compile_definitions(dwe_ui_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
     # And the test skin a mod pack adds, which the skin route uses too.
     target_compile_definitions(dwe_ui_tests
-        PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/tests/mods/ui_skin/test_contrast")
+        PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast")
     # The contract test reads which Lua functions the scripts bind and which handlers the UI calls.
     target_compile_definitions(dwe_ui_tests PRIVATE DWE_UI_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src")
 endif()

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the macOS package on a Mac (the CI's macOS runners): a tarball with the game as an
 # application bundle and the same files around it as the Linux package. An Apple silicon Mac builds
-# the Intel package too (--arch x64): scripts/package/macos_cross_libs.sh builds the Intel libc++
+# the Intel package too (--arch x64): packages/tooling/package/macos_cross_libs.sh builds the Intel libc++
 # and fetches an Intel MoltenVK, and Rosetta runs the Intel dwx that cooks the packs.
 #
 #   dwe-beta-<version>-<commit>-darwin-<arch>/
@@ -12,11 +12,11 @@
 #     README.md, VERSION, EXTRACTOR_VERSION, LICENSE, THIRD_PARTY_NOTICES.txt, licenses/
 #
 # The programs link Homebrew LLVM's libc++ statically
-# (tooling/cmake/toolchains/macos-llvm-libcxx.cmake),
+# (packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake),
 # so a player's Mac needs nothing installed. The bundle is signed ad hoc (codesign -s -), which
-# Apple silicon requires to run anything; it is not notarized (docs/guides/beta-windows-macos.md).
+# Apple silicon requires to run anything; it is not notarized (apps/docs/guides/beta-windows-macos.md).
 #
-# Usage: scripts/package_macos.sh [--arch arm64|x64] [--no-build] [--out <folder>]
+# Usage: packages/tooling/package_macos.sh [--arch arm64|x64] [--no-build] [--out <folder>]
 #   --arch       the processor (default: this Mac's)
 #   --no-build   package the build as it is (build/macos-<arch>-package, or
 #                build/macos-x64-cross-package for x64 on Apple silicon)
@@ -25,10 +25,10 @@
 # silicon also needs Rosetta (softwareupdate --install-rosetta --agree-to-license). The Intel
 # libraries go in DWE_MACOS_CROSS_DIR (default build/macos-cross-x64), built once per LLVM.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (scripts/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 arch=""
 out_dir="$root/build/package"
 build=1
@@ -95,9 +95,9 @@ if [[ "$arch" != "$host_arch" ]]; then
   }
   preset="macos-x64-cross-package"
   cross="${DWE_MACOS_CROSS_DIR:-$root/build/macos-cross-$arch}"
-  "$root/scripts/package/macos_cross_libs.sh" --arch "$arch" --minimum-macos "$minimum_macos" \
+  "$root/packages/tooling/package/macos_cross_libs.sh" --arch "$arch" --minimum-macos "$minimum_macos" \
     --out "$cross"
-  # Read by tooling/cmake/toolchains/macos-llvm-libcxx.cmake, in the engine's build and the ports'.
+  # Read by packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake, in the engine's build and the ports'.
   export DWE_LIBCXX_DIR="$cross/libcxx"
   moltenvk="$cross/moltenvk/libMoltenVK.dylib"
   moltenvk_licence="$cross/moltenvk/LICENSE"
@@ -135,7 +135,7 @@ for program in dwe-game dwx; do
 done
 mv "$installed/packs" "$app/Resources/packs"
 # The team's packs ship cooked into .pak archives, which a package build loads (and only those).
-"$root/scripts/package/cook_team_packs.sh" "$app/Resources/packs" "$app/MacOS/dwx"
+"$root/packages/tooling/package/cook_team_packs.sh" "$app/Resources/packs" "$app/MacOS/dwx"
 rm -rf "$installed"
 
 # The Vulkan loader the game links (@rpath/libvulkan.1.dylib), copied as a plain file: the launcher
@@ -188,8 +188,8 @@ for program in "$app"/MacOS/*; do
     exit 1
   fi
 done
-# shellcheck source=scripts/package/pak_manifest.sh
-source "$root/scripts/package/pak_manifest.sh"
+# shellcheck source=packages/tooling/package/pak_manifest.sh
+source "$root/packages/tooling/package/pak_manifest.sh"
 if find "$stage" -name pack.yaml -exec grep -l '^id: base$' {} + | grep -q .; then
   echo "package_macos: a base pack is in the package; it must never ship" >&2
   exit 1
@@ -242,7 +242,7 @@ if grep -qx 'result=no-vulkan' <<<"$check"; then
   exit 1
 fi
 
-cp "$root/scripts/package/README-macos.md" "$stage/README.md"
+cp "$root/packages/tooling/package/README-macos.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
   "$root/packages/engine/assets/include/dwe/assets/extractor_version.hpp" \
@@ -257,19 +257,19 @@ for copyright in "$build_dir"/vcpkg_installed/"$triplet"/share/*/copyright; do
   port="$(basename "$(dirname "$copyright")")"
   [[ "$port" == vcpkg-* ]] || cp "$copyright" "$licences/$port.txt"
 done
-cp "$root/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
-cp "$root/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
+cp "$root/packages/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
+cp "$root/packages/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
 cp "$moltenvk_licence" "$licences/moltenvk.txt" 2>/dev/null \
   || echo "MoltenVK: Apache License 2.0" >"$licences/moltenvk.txt"
 llvm_licence="$(brew --prefix llvm)/LICENSE.TXT"
 [[ -f "$llvm_licence" ]] && cp "$llvm_licence" "$licences/llvm-libcxx.txt"
 
 # The project's licence and THIRD_PARTY_NOTICES.txt: the credits, the Apache-2.0 NOTICE files and
-# every licence text above in one file (scripts/package/third_party_notices.py).
+# every licence text above in one file (packages/tooling/package/third_party_notices.py).
 cp "$root/LICENSE" "$stage/LICENSE"
-python3 "$root/scripts/package/third_party_notices.py" game --licenses "$licences" \
+python3 "$root/packages/tooling/package/third_party_notices.py" game --licenses "$licences" \
   --out "$stage/THIRD_PARTY_NOTICES.txt"
-python3 "$root/scripts/package/third_party_notices.py" check "$stage"
+python3 "$root/packages/tooling/package/third_party_notices.py" check "$stage"
 
 mkdir -p "$out_dir"
 tarball="$out_dir/$name.tar.xz"

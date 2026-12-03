@@ -173,7 +173,7 @@ inline constexpr std::string_view ShopJobModeSetting = "shop_job_mode";
 inline constexpr std::string_view BattleSystemSetting = "battle_system";
 inline constexpr std::string_view ShopJobImproved = "improved";
 inline constexpr std::string_view ShopJobOriginal = "original";
-// Co-op difficulty (an engine improvement; docs/architecture/coop-difficulty.md): how a co-op
+// Co-op difficulty (an engine improvement; apps/docs/architecture/coop-difficulty.md): how a co-op
 // battle scales its enemies by the partners that fight and the players who help. Standard is the
 // default; off keeps the original's numbers. Only the host's counts: its game runs the battles.
 inline constexpr std::string_view CoopDifficultySetting = "coop_difficulty";
@@ -186,7 +186,7 @@ inline constexpr std::string_view CoopDifficultyHard = "hard";
 [[nodiscard]] std::string_view coopLevelName(game::battle::CoopLevel level);
 [[nodiscard]] game::coop::CoopDifficulty coopDifficultyOf(game::battle::CoopLevel level);
 [[nodiscard]] game::battle::CoopLevel coopLevelOf(game::coop::CoopDifficulty difficulty);
-// The stance a Folder battle starts the partner in (docs/architecture/folder-battle.md):
+// The stance a Folder battle starts the partner in (apps/docs/architecture/folder-battle.md):
 // aggressive, the default, hold, distance or guard; the saved one as the battles take it
 // (aggressive when not chosen or unknown).
 inline constexpr std::string_view BattleStartStanceSetting = "battle_start_stance";
@@ -265,7 +265,7 @@ struct SessionCommands {
   void drop(Autotest* autotest);
 };
 
-// What lives as long as one game (docs/architecture/save-and-load.md, 3.1): the session, the
+// What lives as long as one game (apps/docs/architecture/save-and-load.md, 3.1): the session, the
 // field, the battle, the partner's menu and the HUD. It is built whole from a new game or a save
 // and torn down whole.
 class PlaySession {
@@ -425,7 +425,7 @@ public:
     return game_.session->save(slot);
   }
 
-  // Whether the player chose to go back to the title screen, once (docs/architecture/
+  // Whether the player chose to go back to the title screen, once (apps/docs/architecture/
   // save-and-load.md, 3.8).
   [[nodiscard]] bool takeToTitle() { return std::exchange(toTitle_, false); }
 
@@ -513,7 +513,7 @@ public:
   // and initializeMusic around playMovie; session::SessionMusic::holdForMovie).
   void holdMusicForMovie(bool hold);
 
-  // Co-op battles (play_session_coop.cpp, coop_battles.hpp; docs/architecture/multiplayer.md, §6
+  // Co-op battles (play_session_coop.cpp, coop_battles.hpp; apps/docs/architecture/multiplayer.md, §6
   // decision 3): one battle at a time, on the host's game.
   [[nodiscard]] BattleScreen& battleScreen() { return battleScreen_; }
   [[nodiscard]] const BattleScreen& battleScreen() const { return battleScreen_; }
@@ -655,7 +655,7 @@ private:
   // warp("<map> [exit]"): a map change to that map's exit, as a script's.
   void warpTo(std::string_view where);
   void showLockNotice(const std::string& textKey);
-  // The pause menu's quick save (docs/architecture/save-and-load.md, 3.8): writes the game to
+  // The pause menu's quick save (apps/docs/architecture/save-and-load.md, 3.8): writes the game to
   // its home slot, or the first empty manual slot for a playthrough that never saved; a notice
   // when there is no room or the write fails. The save indicator follows the write itself.
   // Whether the game was written.

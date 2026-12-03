@@ -1,5 +1,5 @@
 # Stage 3 of the story with the keyboard, the Arena's lobby: in the lobby (run with --start room13 and --story-stage
-# stage_3, docs/guides/vertical-slice.md) the player confirms at the desk (cells 81, script 168 section 0x51 ->
+# stage_3, apps/docs/guides/vertical-slice.md) the player confirms at the desk (cells 81, script 168 section 0x51 ->
 # script 213): the first time the host welcomes the player (trigger 91); the second time the player says Yes to a
 # tournament, which opens the schedule (routine 18). The tournaments themselves are not this route's beat: it checks
 # that the lobby and the desk let the player go on, free, and back out to the city.

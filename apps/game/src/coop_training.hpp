@@ -44,7 +44,7 @@ struct CoopTrainingNotice {
   CoopPeerLabel label;
 };
 
-// Training in a shared world (#365, docs/architecture/coop-training.md), an engine addition. The
+// Training in a shared world (#365, apps/docs/architecture/coop-training.md), an engine addition. The
 // host tells every guest its clock, the world's, about once a second and at once when it stops,
 // starts or jumps; a guest's session follows it (session::ClockShare::Guest). Every course goes
 // through the host's session table (#460, "Robust sessions"): this player's game asks for it,

@@ -1,4 +1,4 @@
-# Partner care (docs/reference/care.md): hunger, sleep, potty, sickness, mood and tiredness. The effects of
+# Partner care (apps/docs/reference/care.md): hunger, sleep, potty, sickness, mood and tiredness. The effects of
 # battles on care are in the battle section (consequences). Read by packages/game/partner. Units are in the name of
 # each key: _frames are original frames (20 per game minute, see clock.yaml), _minutes game minutes,
 # _hours game hours and _percent percent. Unless stated otherwise, everything is in src/main/partner_impl.c.
@@ -197,7 +197,7 @@ year:
   happy_happiness: 100
   happy_tamer_level_percent: 5
   unhappy_tamer_level_percent: 10
-# The rules that are logic and not numbers (docs/architecture/rulesets.md, "Strategies").
+# The rules that are logic and not numbers (apps/docs/architecture/rulesets.md, "Strategies").
 strategies:
   # What counts as a care mistake: original = the hunger window closed without reaching the energy threshold, the
   # wake-up time without having slept and the poop on the floor.
@@ -206,7 +206,7 @@ strategies:
   sickness_roll: original
   # Whether it refuses an item or a food (partnerWillRefuseItem).
   item_refusal: original
-# Quirks of the original kept by design (docs/reference/care.md, "Quirks"); its bugs are fixed with no flag.
+# Quirks of the original kept by design (apps/docs/reference/care.md, "Quirks"); its bugs are fixed with no flag.
 quirks:
   # partner_impl.c: handleToilet and handleWildPoop: only in the American version the next warning takes twice as long
   # (poopTimer + poopTimer).

@@ -3,7 +3,7 @@
 # saves it. A cache restored from an older key keeps every package it ever held and the new key
 # saves them all again, so without this each change of the dependencies grows it, and the
 # repository's cache space then evicts whole caches. The sources' downloads stay.
-# Usage: scripts/ci/prune_vcpkg_cache.sh <cache folder> <build folder>...
+# Usage: packages/tooling/ci/prune_vcpkg_cache.sh <cache folder> <build folder>...
 #   every vcpkg_installed/vcpkg/status under the build folders names the packages to keep (Abi:)
 set -euo pipefail
 cache="${1:?usage: prune_vcpkg_cache.sh <cache folder> <build folder>...}"

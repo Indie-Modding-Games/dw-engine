@@ -13,7 +13,7 @@ Project terms and their names in the code. If a term is not here, it is added in
 | Decomp | The project that rebuilt the C code of the original game. Here it is the reference | — |
 | Delta / recipe | What is shipped instead of an asset derived from the original; it is applied on top of the user's base | — |
 | ECS | Entities, components and systems: the world model ([ADR 0012](adr/0012-ecs-with-entt.md)) | `dwe::scene` |
-| Reference sheet | A summary of how a system of the original worked ([reference/](reference/index.md)) | `docs/reference/` |
+| Reference sheet | A summary of how a system of the original worked ([reference/](reference/index.md)) | `apps/docs/reference/` |
 | Source (state) | An asset in an open, editable format | — |
 | Asset ID | A stable name for an asset, like `map/file_city_01/background` | — |
 | Game mode | A way of playing chosen for a new game: a preset of rulesets and, optionally, fixed options ([game variants](architecture/game-variants.md)) | `dwe::game::modes` |
@@ -24,7 +24,7 @@ Project terms and their names in the code. If a term is not here, it is added in
 | Design pillar | A GDD sentence that says what part of the game's essence is not touched | — |
 | High definition | How the engine sharpens the field's backgrounds and the models' textures at run time ([high definition](architecture/high-definition.md)) | `dwe::render` |
 | Remaster | The content layer above the base: images enlarged by `dwx upscale`, and any HD art or music a pack brings | — |
-| Ruleset | A set of game rules and values, as data ([ADR 0010](adr/0010-own-rules-with-rulesets.md)) | `content/packs/game/rules/<id>/` |
+| Ruleset | A set of game rules and values, as data ([ADR 0010](adr/0010-own-rules-with-rulesets.md)) | `packages/content/packs/game/rules/<id>/` |
 | Tamer | The character the player controls | — |
 | VFS | Virtual file system that stacks the packs | `dwe::assets` |
 | Warp | The point on a map that leads to another | `dwe::game::field` |

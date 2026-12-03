@@ -24,7 +24,7 @@ struct ConditionFxPoint {
   std::array<std::int32_t, 3> offset{};
 };
 
-// The table of every Digimon, `data/digimon` (content/schemas/digimon.schema.json): the
+// The table of every Digimon, `data/digimon` (packages/content/schemas/digimon.schema.json): the
 // executable's DIGIMON_DATA (params.h: DigimonPara). References to other tables are their ids, or
 // the raw number as text when the extractor found it outside its table.
 struct DigimonRow {
@@ -82,7 +82,7 @@ core::Result<DigimonTable> parseDigimonTable(std::string_view yaml);
 inline constexpr std::string_view SpeciesFolder = "digimon";
 inline constexpr std::string_view SpeciesContractLeaf = "contract";
 
-// The id of a species' model contract (content/schemas/model_contract.schema.json): what a model
+// The id of a species' model contract (packages/content/schemas/model_contract.schema.json): what a model
 // must have to be that species', `digimon/<folder>/contract`.
 std::string speciesContractId(std::string_view species);
 

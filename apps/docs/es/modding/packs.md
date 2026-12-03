@@ -55,7 +55,7 @@ sustituye la tabla entera, sino que cambia las entradas con un id que ya existe 
   clave `<bloque>.<nombre>` (`digimon_names.pebblemon`).
 
 Un ejemplo completo, con una especie y un mapa nuevos, es el paquete de los tests
-[`tests/mods/example_mod`](../modules/tests/mods.md).
+[`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 
 ## Textos
 

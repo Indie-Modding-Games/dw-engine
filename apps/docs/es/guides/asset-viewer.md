@@ -12,8 +12,8 @@ paquete da cada uno, qué sobrescribe y, si es una textura PNG o KTX2, cómo se 
    para otra carpeta:
 
    ```bash
-   scripts/dev.sh run --content content          # todos los paquetes de content/
-   scripts/dev.sh run --content ~/mis-paquetes/hd # un paquete suelto
+   packages/tooling/dev.sh run --content content          # todos los paquetes de content/
+   packages/tooling/dev.sh run --content ~/mis-paquetes/hd # un paquete suelto
    ```
 
 3. Abre el overlay (`º`, `` ` `` o `F1`) y marca **asset viewer** en la ventana **Frame**. Sale la ventana **Assets**.

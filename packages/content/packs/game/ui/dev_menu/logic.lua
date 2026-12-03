@@ -1,4 +1,4 @@
--- The hidden developer menu (docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9
+-- The hidden developer menu (apps/docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9
 -- opens it, over a game or the title; no player menu names it. Its first entry is the developer
 -- switches' page (dev_tools, free_exploration: it sends the setting's name with the new value, as
 -- the options page did, and shows what the game publishes back); over the title

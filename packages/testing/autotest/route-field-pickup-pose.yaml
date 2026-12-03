@@ -3,7 +3,7 @@
 # 12) and stays on its last frame until confirm; meanwhile the partner, placed far away, keeps coming toward the
 # player and the clock keeps running. In the original look the box grows from the player and returns to it on
 # confirm. On confirm the item goes into the bag and the player stands up again. The captures show the gesture and the
-# partner. Run it with: dwe-game --content <folder> --autotest tests/autotest/route-field-pickup-pose.yaml
+# partner. Run it with: dwe-game --content <folder> --autotest packages/testing/autotest/route-field-pickup-pose.yaml
 # --shots <folder>
 name: field-pickup-pose
 device: keyboard

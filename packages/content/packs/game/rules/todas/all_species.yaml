@@ -1,7 +1,7 @@
 # All species as a partner (new-game option, on by default): the species with a
 # model and combat clips that the original never lets you raise come out by evolving in a normal game. The
 # original goes first: a destination from here is only chosen when none of the original's applies. Design:
-# docs/modules/game/extra-evolutions.md. Patch format: docs/architecture/rulesets.md.
+# apps/docs/modules/game/extra-evolutions.md. Patch format: apps/docs/architecture/rulesets.md.
 
 # The Rookies of the fire, ice, ogre and darkness lines: an In-Training that wakes up on its map
 # (like the original's special one in mayo02), after the original's.
@@ -252,7 +252,7 @@ species:
     moves: [super_slap]
     clips: {50: 46}
     chart: {x: 104, y: 0, icon: piyo, palette: 2}
-  # Character models (docs/modules/game/extra-evolutions.md, "Character models"): level gives them
+  # Character models (apps/docs/modules/game/extra-evolutions.md, "Character models"): level gives them
   # their stage, which the table leaves at 0, and moves: {copy} the moves row of the species whose
   # clips they use, so each move plays the clip of its slot.
   puti:

@@ -11,7 +11,7 @@ The story: its state and the runtime that runs the sections of the map scripts.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter story
-scripts/dev.sh test --filter story       # its tests (ctest label story)
-scripts/dev.sh test --filter ...story    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter story
+packages/tooling/dev.sh test --filter story       # its tests (ctest label story)
+packages/tooling/dev.sh test --filter ...story    # and those of everything that depends on it
 ```

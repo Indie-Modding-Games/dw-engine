@@ -68,7 +68,7 @@ struct EvolutionInputs {
   // it.
   bool tamerFree = true;
   // The original's IS_SCRIPT_PAUSED flag, which gates the tamer level chance on evolving. What it
-  // stands for at that moment is a supposition (docs/reference/evolution.md).
+  // stands for at that moment is a supposition (apps/docs/reference/evolution.md).
   bool scriptPaused = false;
   // The form a full virus bar turns the partner into, which the care section owns
   // (care.toilet.virus_form); none when the ruleset names none.

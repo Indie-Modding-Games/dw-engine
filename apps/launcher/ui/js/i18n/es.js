@@ -267,7 +267,7 @@ export default {
     pickFilter: "Complementos (.zip, addon.json)",
     safety: "Los complementos se ejecutan aislados: no pueden ver tu clave de la beta, tu disco, tus partidas ni otros archivos, ni arrancar programas.",
     listTitle: "Instalados",
-    empty: "Todavía no tienes complementos. La guía para crear uno está en docs/guides/launcher-addons.md.",
+    empty: "Todavía no tienes complementos. La guía para crear uno está en apps/docs/guides/launcher-addons.md.",
     by: "de {author} · {id}",
     stateOn: "Activo",
     stateOff: "Apagado",

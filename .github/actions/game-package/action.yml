@@ -1,7 +1,7 @@
 name: Game package
 description: >-
   Builds one computer's unsigned game package into dist/, with dist/source.json saying which tree
-  it is (scripts/ci/packages.py). The same steps for a pull request (ci.yml's package jobs) and for
+  it is (packages/tooling/ci/packages.py). The same steps for a pull request (ci.yml's package jobs) and for
   main's full build (release.yml's game job), so a package promoted from a pull request is the one
   main would have built. The caller restores the caches first (xwin, vcpkg-release-<platform>,
   ccache-release-<platform>) and saves what it may afterwards (release.yml, on main): their
@@ -42,7 +42,7 @@ runs:
       run: |
         tree="$(git rev-parse 'HEAD^{tree}')"
         echo "tree=$tree" >> "$GITHUB_OUTPUT"
-        echo "DWE_PACKAGE_SOURCE=$(python3 scripts/ci/packages.py source)" >> "$GITHUB_ENV"
+        echo "DWE_PACKAGE_SOURCE=$(python3 packages/tooling/ci/packages.py source)" >> "$GITHUB_ENV"
 
     - name: Development image
       if: runner.os == 'Linux'
@@ -51,7 +51,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         PUSH: ${{ inputs.push-image }}
       run: |
-        if [[ "$PUSH" == true ]]; then scripts/ci/image.sh dev --push; else scripts/ci/image.sh dev; fi
+        if [[ "$PUSH" == true ]]; then packages/tooling/ci/image.sh dev --push; else packages/tooling/ci/image.sh dev; fi
 
     # Unless the caller restored them (the xwin cache, by the image's Dockerfile).
     - name: Fetch the MSVC libraries and the Windows SDK
@@ -61,7 +61,7 @@ runs:
         DWE_XWIN_DIR: ${{ runner.temp }}/xwin
       run: |
         if [[ -n "$(ls -A "$DWE_XWIN_DIR" 2>/dev/null)" ]]; then echo "From the cache"
-        else scripts/dev.sh windows-sdk --accept-license; fi
+        else packages/tooling/dev.sh windows-sdk --accept-license; fi
 
     # LLVM, vcpkg and ccache; for darwin-x86_64 also Rosetta and the Intel libc++ and MoltenVK, as
     # the Intel package is cross-compiled on the faster Apple silicon runner. A pull request only
@@ -84,11 +84,11 @@ runs:
         ARCH: ${{ inputs.arch }}
       run: |
         # The statistics the caller shows afterwards are this build's.
-        if [[ "$RUNNER_OS" == macOS ]]; then ccache --zero-stats; else scripts/dev.sh shell -c 'ccache --zero-stats'; fi
+        if [[ "$RUNNER_OS" == macOS ]]; then ccache --zero-stats; else packages/tooling/dev.sh shell -c 'ccache --zero-stats'; fi
         case "$PLATFORM" in
-          linux-x86_64) scripts/package_linux.sh --out dist ;;
-          windows-x86_64) scripts/package_windows.sh --out dist ;;
-          darwin-*) scripts/package_macos.sh --arch "$ARCH" --out dist ;;
+          linux-x86_64) packages/tooling/package_linux.sh --out dist ;;
+          windows-x86_64) packages/tooling/package_windows.sh --out dist ;;
+          darwin-*) packages/tooling/package_macos.sh --arch "$ARCH" --out dist ;;
         esac
 
     - name: Record what the package is
@@ -99,5 +99,5 @@ runs:
       run: |
         tarballs=(dist/dwe-beta-*-"$PLATFORM".tar.xz)
         [ "${#tarballs[@]}" -eq 1 ] && [ -f "${tarballs[0]}" ] || { echo "Expected one package: ${tarballs[*]}" >&2; exit 1; }
-        python3 scripts/ci/packages.py record --platform "$PLATFORM" --tarball "${tarballs[0]}" \
+        python3 packages/tooling/ci/packages.py record --platform "$PLATFORM" --tarball "${tarballs[0]}" \
           ${PR:+--pr "$PR"} --out dist/source.json

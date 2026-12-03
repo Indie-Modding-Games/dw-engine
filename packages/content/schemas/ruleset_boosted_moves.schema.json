@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: boosted_moves",
-  "description": "rules/<id>/boosted_moves.yaml: the one technique each species fights with boosted as a partner, an engine improvement behind the boosted techniques option (packages/game/battle: BoostedMoveRules, docs/modules/game/battle.md). Enemies never use it.",
+  "description": "rules/<id>/boosted_moves.yaml: the one technique each species fights with boosted as a partner, an engine improvement behind the boosted techniques option (packages/game/battle: BoostedMoveRules, apps/docs/modules/game/battle.md). Enemies never use it.",
   "type": "object",
   "required": ["power_percent", "mp_cost_percent", "species"],
   "additionalProperties": false,

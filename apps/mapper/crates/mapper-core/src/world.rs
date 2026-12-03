@@ -1,4 +1,4 @@
-//! The world as a graph (docs/modules/apps/mapper.md, "World"): the maps of the stack, the exits
+//! The world as a graph (apps/docs/modules/apps/mapper.md, "World"): the maps of the stack, the exits
 //! and script warps between them, what is wrong with them, and where to draw each map.
 //!
 //! The graph is built from the maps as the game loads them (with their patches) and the story as

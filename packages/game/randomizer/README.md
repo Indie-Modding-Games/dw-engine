@@ -12,7 +12,7 @@ deterministic picks the systems ask it for (evolutions, starter, technique learn
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter randomizer
-scripts/dev.sh test --filter randomizer       # its tests (ctest label randomizer)
-scripts/dev.sh test --filter ...randomizer    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter randomizer
+packages/tooling/dev.sh test --filter randomizer       # its tests (ctest label randomizer)
+packages/tooling/dev.sh test --filter ...randomizer    # and those of everything that depends on it
 ```

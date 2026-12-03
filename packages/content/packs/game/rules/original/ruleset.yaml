@@ -1,5 +1,5 @@
 # The original game's ruleset (ADR 0022): its rules as they are in the decomp and in the tables dwx extracts.
-# Format: docs/architecture/rulesets.md. Each system adds its section here when it arrives.
+# Format: apps/docs/architecture/rulesets.md. Each system adds its section here when it arrives.
 id: original
 name:
   en: "Original"

@@ -57,7 +57,7 @@ inline constexpr std::string_view CoopCameHereText = "online.coop.came_here";
 inline constexpr std::string_view CoopGroupMapText = "online.coop.group_map";
 // «Go to» refused: that player's map is not open to this one now, or this one is busy.
 inline constexpr std::string_view CoopGoToClosedText = "online.coop.go_to_closed";
-// The notices' texts (content/packs/game/localization/<language>/online.yaml).
+// The notices' texts (packages/content/packs/game/localization/<language>/online.yaml).
 inline constexpr std::string_view CoopDisconnectedText = "online.coop.disconnected";
 inline constexpr std::string_view CoopHostLeftText = "online.coop.host_left";
 // A guest whose link to the host dropped during the game: it goes back to its seat (#356).

@@ -42,7 +42,7 @@ struct PlayStart {
   // into the guest's local save slots.
   std::optional<std::string> networkSaveText = std::nullopt;
   // The host's own save, loaded by the co-op room's start: played with the guest in it and saved as
-  // the single-player game it is (docs/architecture/multiplayer.md, "Saves in co-op").
+  // the single-player game it is (apps/docs/architecture/multiplayer.md, "Saves in co-op").
   bool coopHost = false;
 
   // A co-op guest's game: the host's world, played without saving anything.
@@ -54,7 +54,7 @@ struct PlayStart {
   friend bool operator==(const PlayStart&, const PlayStart&) = default;
 };
 
-// The app's states (docs/architecture/save-and-load.md, 3.2): the title screen, with no game,
+// The app's states (apps/docs/architecture/save-and-load.md, 3.2): the title screen, with no game,
 // and a game being played. A game is built whole and torn down whole, so a second game never sees
 // what the first left behind (queued scripts, a battle, the clock). Play::saveTo(slot) saves a
 // game that started.

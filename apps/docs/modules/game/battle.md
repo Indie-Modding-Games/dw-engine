@@ -66,8 +66,8 @@ enemies=<species>` ([Simulations](../../guides/simulations.md)).
 
 ## Data
 
-- `content/packs/game/rules/original/battle.yaml`: the `battle` section with every number cited from the decomp, the
-  strategies and the quirks (`quirks:`). Its schema is `content/schemas/ruleset_battle.schema.json`.
+- `packages/content/packs/game/rules/original/battle.yaml`: the `battle` section with every number cited from the decomp, the
+  strategies and the quirks (`quirks:`). Its schema is `packages/content/schemas/ruleset_battle.schema.json`.
 - The technique table (`assets::MoveTable`, from the user's disc) gives power, MP, range, distance,
   specialty, status and learning probabilities; no species, technique or item table goes into git.
 - The battle clock is its own: frame 1 at the start, 20 per second (`FramesPerSecond`); the game clock is
@@ -78,7 +78,7 @@ enemies=<species>` ([Simulations](../../guides/simulations.md)).
 An engine improvement, not in the original: every species has one technique it is better at as a partner. The pick
 is a technique the species can learn in the original, of its own element or theme and never its finisher.
 
-- **Rules.** The ruleset's `boosted_moves` section (`content/packs/game/rules/original/boosted_moves.yaml`, schema
+- **Rules.** The ruleset's `boosted_moves` section (`packages/content/packs/game/rules/original/boosted_moves.yaml`, schema
   `ruleset_boosted_moves`) holds the multipliers and the pick table: `power_percent: 125` (power +25%, rounded down)
   and `mp_cost_percent: 75` (MP cost -25%, rounded up, never 0 when the technique costs MP; `boostedPower` and
   `boostedMpCost` in `boosted_moves.hpp`). The cost is the one the battle and the menu show (the table's times 3); the
@@ -221,7 +221,7 @@ is a technique the species can learn in the original, of its own element or them
 An engine improvement, not in the original: the solo Difficulty's Hard level ([game](../apps/game.md#difficulty))
 sets the `enemy_difficulty` group of the battle rules, all neutral in the original ruleset (100 %, floor 0), so Normal
 and Easy play the original's numbers. It follows the hard level of the dw1horizon mod (MIT,
-`content/packs/game/field/dw1horizon_license.txt`).
+`packages/content/packs/game/field/dw1horizon_license.txt`).
 
 - **Stats:** `difficultyStats` (`enemy_difficulty.hpp`) multiplies each enemy's HP, offense, defense, speed and brains
   by their percent (rounded down; HP up to `hp_cap` 30000 and the others up to `stat_cap` 9999, or the enemy's own

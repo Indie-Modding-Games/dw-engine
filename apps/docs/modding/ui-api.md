@@ -30,7 +30,7 @@ covers `hud.meter.0.value`, `hud.meter.1.value`...
   `document_name`, the handlers the document defines (`on_show`, `on_tick`...) and the methods of its elements
   (`Element:set_class`) and events. Without a signature it is a read-only field. A test checks that what is declared
   is exactly what the engine gives.
-- `content/schemas/ui_api/ui_api.d.lua` has those functions and those of the API namespaces with their parameters, for
+- `packages/content/schemas/ui_api/ui_api.d.lua` has those functions and those of the API namespaces with their parameters, for
   the Lua server (LuaLS): add the folder to `workspace.library` in your `.luarc.json` and the editor completes names
   and types. The tests generate it together with this page.
 
@@ -97,7 +97,7 @@ between game versions.
 | 0.12.0 | The notices enter the contract: `pause_box`, `field_item_notice`, `award_notice`, `fishing_notice`, `save_indicator`, `money_box`, `lives_box` and `ui_notice`, with their settings and commands |
 | 0.11.0 | Plugins (addons of type `plugin`, [interfaces](ui-addons.md)): documents on top of any interface. Option `ui_plugins` and setting `ui_plugins.count` |
 | 0.10.0 | Interface addons ([interfaces](ui-addons.md)): `ui_addon`, `ui_addons`, `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem` and `ui_addon_reload`; the `ui_notice` notice. An addon's `ui.send` only lets the contract's commands and options through |
-| 0.9.0 | The engine's own API (`ui`, `hooks`, `t`, `document_name`, the `on_*` handlers and the methods of elements and events) enters the contract as functions. Definitions for the Lua server are generated in `content/schemas/ui_api/ui_api.d.lua` |
+| 0.9.0 | The engine's own API (`ui`, `hooks`, `t`, `document_name`, the `on_*` handlers and the methods of elements and events) enters the contract as functions. Definitions for the Lua server are generated in `packages/content/schemas/ui_api/ui_api.d.lua` |
 | 0.8.0 | Screens: the game asks for a screen and the active interface decides which document shows it. The default interface is described in `ui/addon.yaml` of the game pack |
 | 0.7.0 | States arrive (`ui.report`): the menus tell the game which 3D portrait to draw (`pause_menu.portrait`, `pause_menu.medal`, `partner_menu.portrait`) instead of the game reading their classes |
 | 0.6.0 | The `clock`, `field`, `partner`, `bag`, `player` and `options` namespaces arrive with their queries, actions and events, and `hooks.on`/`hooks.off`. The HUD and the menu options already read through them |
@@ -108,7 +108,7 @@ between game versions.
 | 0.1.0 | The list of what the HUD, the pause menu and the partner menu use today |
 
 The list comes from `apps/game/src/ui_contract.cpp`. A test compares it with this page, with
-`content/schemas/ui_api/ui_api.json` (the same list for tools and editors) and with what each screen's scripts read and
+`packages/content/schemas/ui_api/ui_api.json` (the same list for tools and editors) and with what each screen's scripts read and
 send; `DWE_WRITE_API_DOC=1` when running the game's tests rewrites both. For now it covers the HUD, the pause menu, the
 partner menu, the startup's skin box, the notices, the battle (with what a cup battle shows), online
 versus, the online rooms, the co-op game's tag and notices and the story boxes (the text box, the save dialog and the name box); the rest of the screens comes later.
@@ -421,7 +421,7 @@ UI API version: **0.39.0**.
 |---|---|---|---|
 | `software_mode` | setting | yes/no | Whether the game draws without a graphics card (software mode); the notice shows once a run. |
 | `software_notice.kind` | setting | text | software (no graphics card) or compatible (the card in the Vulkan 1.2 mode). |
-| `software_notice.reason` | setting | text | Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown. |
+| `software_notice.reason` | setting | text | Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown. |
 | `software_notice.<value>` | setting | text | The reason's values: gpu, adapter, dedicated, driver, minimum and api. |
 
 ### `field_item_notice`

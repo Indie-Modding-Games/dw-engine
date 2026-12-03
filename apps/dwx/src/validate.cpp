@@ -792,7 +792,7 @@ std::filesystem::path defaultSchemaFolder(const assets::FileSystem& fileSystem,
   // A pack named by a path without a parent, such as ".", has its parent at "..".
   const std::filesystem::path parent =
       normal.has_parent_path() ? normal.parent_path() : (normal / "..").lexically_normal();
-  // The engine's own packs are one folder deeper, in content/packs/<id> next to content/schemas.
+  // The engine's own packs are one folder deeper, in packages/content/packs/<id> next to packages/content/schemas.
   const std::filesystem::path grandparent = (parent / "..").lexically_normal();
   for (const std::filesystem::path& candidate : {parent / "schemas", grandparent / "schemas"}) {
     if (fileSystem.fileSize(candidate / std::format("{}.schema.json", ManifestSchema))

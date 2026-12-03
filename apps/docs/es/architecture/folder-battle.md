@@ -112,7 +112,7 @@ packages/game/battle/src/
   órdenes y `order_checks.cpp` dice si una puede ejecutarse.
 - Folder guarda su propio estado en `BattleState::folder` (un opcional que solo tiene un combate Folder): la cola de
   órdenes de cada luchador, la fase de ejecución, la postura, la barra de defensa y la ruptura. Sus números son el grupo
-  `battle.folder` del ruleset (`content/packs/game/rules/original/battle.yaml`), así que se pueden balancear sin
+  `battle.folder` del ruleset (`packages/content/packs/game/rules/original/battle.yaml`), así que se pueden balancear sin
   código.
 - Folder reutiliza `mechanics/`, nunca la IA del partner original, la obediencia ni la fórmula de daño original.
 - Los tests siguen el mismo árbol (`tests/core`, `tests/rules`, `tests/mechanics/...`, `tests/classic`, `tests/folder`).

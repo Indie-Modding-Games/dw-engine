@@ -22,9 +22,10 @@ HEADER_SUFFIXES = (".hpp", ".h")
 PUBLIC_INCLUDE_DIR = "include"
 TIDY_CONFIG_FILE = ".clang-tidy"
 BUILD_FILE = "CMakeLists.txt"
-# Changes to these affect the flags or the tools of every translation unit; scripts/dev.sh runs clang-tidy.
-TOOLCHAIN_DIRS = (".devcontainer", "tooling")
-TOOLCHAIN_ROOT_FILES = (BUILD_FILE, "CMakePresets.json", "vcpkg.json", "scripts/dev.sh")
+# Changes to these affect the flags or the tools of every translation unit; packages/tooling/dev.sh runs clang-tidy.
+TOOLCHAIN_DIRS = (".devcontainer/", "packages/tooling/cmake/", "packages/tooling/triplets/", "vendors/vcpkg-ports/")
+TOOLCHAIN_ROOT_FILES = (BUILD_FILE, "CMakePresets.json", "vcpkg.json", "packages/tooling/dev.sh",
+                        "packages/tooling/android/vcpkg.json")
 # A template that CMake's configure_file turns into a generated header in the build folder: the include graph of the
 # sources cannot see what includes the generated file, so a change to one checks everything.
 CONFIGURE_TEMPLATE_SUFFIX = ".in"
@@ -120,7 +121,7 @@ def full_tidy_trigger(changed: Iterable[str]) -> str | None:
             return f"public header {path} changed"
         if parts[-1] == TIDY_CONFIG_FILE:
             return f"clang-tidy configuration {path} changed"
-        if parts[0] in TOOLCHAIN_DIRS or path in TOOLCHAIN_ROOT_FILES:
+        if path.startswith(TOOLCHAIN_DIRS) or path in TOOLCHAIN_ROOT_FILES:
             return f"build or toolchain file {path} changed"
         if path.endswith(CONFIGURE_TEMPLATE_SUFFIX):
             return f"configure template {path} changed (it generates a file the include graph cannot follow)"

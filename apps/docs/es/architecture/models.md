@@ -78,8 +78,8 @@ Las funciones de `clip_sampling.hpp` son puras y el `AnimationPlayer` las usa po
 
 ## Jugador y compañero
 
-Los datos están en el paquete `game` (`content/packs/game/models/`, esquema
-[`character_model.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/character_model.schema.json)):
+Los datos están en el paquete `game` (`packages/content/packs/game/models/`, esquema
+[`character_model.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/character_model.schema.json)):
 
 ```yaml
 model: digimon/boys/model
@@ -114,7 +114,7 @@ el test de `animation` con `DWE_CONTENT`), en unidades por segundo (100 = una ca
 
 El jugador corre por defecto y anda con un botón mantenido: es el comportamiento del original.
 
-**Con el campo.** `packages/game/field` mueve las entidades con sus propias velocidades (`content/packs/game/field/rules.yaml`,
+**Con el campo.** `packages/game/field` mueve las entidades con sus propias velocidades (`packages/content/packs/game/field/rules.yaml`,
 los mismos modelos: `digimon/boys/model` y `digimon/agum/model`) y deja en cada una un `scene::AnimationIntent`.
 `scene::motionName(intent.motion)` da `idle`, `walk` o `run`, los nombres de estos YAML, así que el clip es
 `clipOf(motionName(motion))`: `models/tamer` para la entidad con `PlayerTag` y `models/partner` para la de
@@ -185,7 +185,7 @@ player.advance(seconds);
 
 ## Visor de modelos
 
-`scripts/dev.sh run --content <contenido extraído> --model-viewer [id...]` monta los paquetes del contenido más el
+`packages/tooling/dev.sh run --content <contenido extraído> --model-viewer [id...]` monta los paquetes del contenido más el
 paquete `game` y pone en fila cada personaje (por defecto `models/tamer` y `models/partner`), una vez por animación,
 en el sitio (sin movimiento raíz), con una cámara que gira. Se adapta a cualquier tamaño de ventana. Pone en
 `FrameDesc::scene` el drawer opaco y después el semitransparente, llama a `clear()` antes de enviar cada frame y

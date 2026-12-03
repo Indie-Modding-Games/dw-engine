@@ -267,7 +267,7 @@ export default {
     pickFilter: "Add-ons (.zip, addon.json)",
     safety: "Add-ons run isolated: they cannot see your beta key, your disc, your saves or other files, and cannot start programs.",
     listTitle: "Installed",
-    empty: "No add-ons yet. The guide to making one is docs/guides/launcher-addons.md.",
+    empty: "No add-ons yet. The guide to making one is apps/docs/guides/launcher-addons.md.",
     by: "by {author} · {id}",
     stateOn: "On",
     stateOff: "Off",

@@ -11,7 +11,7 @@ The development tools: the console with the log and a Lua command line, the fram
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter debug
-scripts/dev.sh test --filter debug       # its tests (ctest label debug)
-scripts/dev.sh test --filter ...debug    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter debug
+packages/tooling/dev.sh test --filter debug       # its tests (ctest label debug)
+packages/tooling/dev.sh test --filter ...debug    # and those of everything that depends on it
 ```

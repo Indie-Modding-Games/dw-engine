@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The module lint: the #include lines of the C++ sources against the module rules (docs/architecture/modules.md).
+"""The module lint: the #include lines of the C++ sources against the module rules (apps/docs/architecture/modules.md).
 
     module_lint.py [--root DIR] [FILE...]   lint the files, or every C++ source of packages/ and apps/
     module_lint.py --print-baseline         print every violation in the baseline's format
 
 C++ file names are PascalCase, after their main type (BattleController.hpp, BattleControllerTests.cpp). A file of the
 module framework or of a feature that is not is an error; elsewhere the lint only counts them (as a warning), since
-those files get their names when their module moves (docs/architecture/modules.md#names).
+those files get their names when their module moves (apps/docs/architecture/modules.md#names).
 
 A violation listed in module_lint_baseline.txt is allowed: code that was there before the rule. The baseline only
 shrinks: an entry of a linted file whose violation is gone fails too, so whoever fixes it also removes the line.
@@ -25,12 +25,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import packages as package_map  # noqa: E402
 
-DOC = "docs/architecture/modules.md"
+DOC = "apps/docs/architecture/modules.md"
 BASELINE = Path(__file__).with_name("module_lint_baseline.txt")
-MODULE_CMAKE = Path("tooling/cmake/DweModule.cmake")
+MODULE_CMAKE = Path("packages/tooling/cmake/DweModule.cmake")
 CPP_SUFFIXES = (".cpp", ".hpp", ".h")
 LINTED_ROOTS = ("packages/", "apps/")
-NOT_LINTED = ("packages/vendor/",)
+NOT_LINTED = ("vendors/",)
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]', re.M)
 CMAKE_SET = re.compile(r"^set\((DWE_LAYERS|DWE_LAYER_FORBIDS_\w+|DWE_LAYER_INSTEAD_\w+|DWE_SDL_OWNER)\s+([^)]*)\)",
                        re.M)
@@ -271,7 +271,7 @@ def lint(root: Path, files: list[str], baseline: set[str]) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--baseline", type=Path, default=BASELINE)
     parser.add_argument("--print-baseline", action="store_true")
     parser.add_argument("files", nargs="*")

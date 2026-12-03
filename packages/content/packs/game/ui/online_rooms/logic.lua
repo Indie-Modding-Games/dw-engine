@@ -1,5 +1,5 @@
 -- «Search rooms» (apps/game/src/online_rooms.hpp), read and asked only through the UI API's online
--- namespace (docs/modding/ui-api.md). The public rooms are the main way in: pick one, accept, and
+-- namespace (apps/docs/modding/ui-api.md). The public rooms are the main way in: pick one, accept, and
 -- the player is in its room. Beside the list: the search by name, «Join by code» for private rooms
 -- and friends, «Create room» (public or private, public first) and «Find a game», which joins the
 -- first open room or offers to create one.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Field lights",
-  "description": "field/lights.yaml of the game pack: the maps' point lights of the enhanced lighting (an engine improvement, docs/architecture/render.md). Pixels are the map background's.",
+  "description": "field/lights.yaml of the game pack: the maps' point lights of the enhanced lighting (an engine improvement, apps/docs/architecture/render.md). Pixels are the map background's.",
   "type": "object",
   "required": [
     "maps"

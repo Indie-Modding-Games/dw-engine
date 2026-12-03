@@ -1,4 +1,4 @@
-# The new game (packages/session: NewGameRules, docs/modules/apps/session.md): which partner and which Tamer it starts with.
+# The new game (packages/session: NewGameRules, apps/docs/modules/apps/session.md): which partner and which Tamer it starts with.
 # The stats are the partner's (offense, defense, speed, brain, max HP and MP); the rest of the partner is set by
 # packages/game/partner at the start (care.yaml, life.yaml).
 # main.c: main: a new game raises the starting partner (initializePartner(3)); the intro's answer can

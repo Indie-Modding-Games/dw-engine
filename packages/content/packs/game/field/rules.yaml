@@ -1,4 +1,4 @@
-# Field rules: player movement and partner following (docs/reference/field.md).
+# Field rules: player movement and partner following (apps/docs/reference/field.md).
 # Distances in world units (100 = one collision cell), speeds per second, turns in radians per
 # second. The defaults are those of the original, measured in the decomp at 20 frames per second.
 player:

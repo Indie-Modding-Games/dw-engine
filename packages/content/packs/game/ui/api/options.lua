@@ -1,4 +1,4 @@
--- The UI API's options (docs/modding/ui-api.md, namespace options): the game's own options, one
+-- The UI API's options (apps/docs/modding/ui-api.md, namespace options): the game's own options, one
 -- descriptor each, their values as the game publishes them and the command that asks the game to
 -- change one. The options page of the default UI lists them in this order (ui/common/
 -- game_options.lua); a new option only needs its entry here and the game handling its setting.
@@ -116,7 +116,7 @@ local descriptors = {
     original = false,
   },
   -- Rare items: the field's random item spots may lay a rare evolution item (off by default; the
-  -- ruleset's rare_items section says which, docs/modules/game/evolution.md).
+  -- ruleset's rare_items section says which, apps/docs/modules/game/evolution.md).
   {
     name = "rare_items",
     label = "pause_menu.rare_items",
@@ -181,7 +181,7 @@ local descriptors = {
     help = "pause_menu.help.difficulty",
     original = "normal",
   },
-  -- The battle system of the game being played (docs/architecture/folder-battle.md): the save keeps
+  -- The battle system of the game being played (apps/docs/architecture/folder-battle.md): the save keeps
   -- it and the next battle plays it; fixed unless the game's mode offers both.
   {
     name = "battle_system",
@@ -344,7 +344,7 @@ local descriptors = {
     original = false,
   },
   -- Co-op difficulty: how a co-op battle scales its enemies by the partners that fight and the
-  -- players who help (docs/architecture/coop-difficulty.md). Standard by default; off keeps the
+  -- players who help (apps/docs/architecture/coop-difficulty.md). Standard by default; off keeps the
   -- original's numbers. Only the host's counts: its game runs the battles.
   {
     name = "coop_difficulty",
@@ -365,7 +365,7 @@ local descriptors = {
     original = true,
   },
   -- Where the players of a co-op room this player hosts may go: together (where the host goes) or
-  -- free (each their own map; docs/architecture/coop-free-roam.md). Only the host's counts.
+  -- free (each their own map; apps/docs/architecture/coop-free-roam.md). Only the host's counts.
   {
     name = "coop_roam",
     label = "pause_menu.coop_roam",

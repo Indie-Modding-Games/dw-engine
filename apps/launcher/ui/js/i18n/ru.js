@@ -267,7 +267,7 @@ export default {
     pickFilter: "Дополнения (.zip, addon.json)",
     safety: "Дополнения работают изолированно: они не видят твой бета-ключ, диск, сохранения и другие файлы и не могут запускать программы.",
     listTitle: "Установленные",
-    empty: "Дополнений пока нет. Как сделать своё, написано в docs/guides/launcher-addons.md.",
+    empty: "Дополнений пока нет. Как сделать своё, написано в apps/docs/guides/launcher-addons.md.",
     by: "автор: {author} · {id}",
     stateOn: "Вкл.",
     stateOff: "Выкл.",

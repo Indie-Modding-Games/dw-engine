@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ruleset: battle",
-  "description": "rules/<id>/battle.yaml: the battle rules (packages/game/battle: readBattleRules, docs/reference/battle.md). The original ruleset holds the decomp values with their citations.",
+  "description": "rules/<id>/battle.yaml: the battle rules (packages/game/battle: readBattleRules, apps/docs/reference/battle.md). The original ruleset holds the decomp values with their citations.",
   "type": "object",
   "required": [
     "strategies",
@@ -1371,7 +1371,7 @@
         "hard_hp_bonus_percent"
       ],
       "additionalProperties": false,
-      "description": "Engine addition: co-op battles' enemies by the number of partners that fight (docs/architecture/coop-difficulty.md).",
+      "description": "Engine addition: co-op battles' enemies by the number of partners that fight (apps/docs/architecture/coop-difficulty.md).",
       "properties": {
         "normal": {
           "type": "object",
@@ -1493,7 +1493,7 @@
     },
     "folder": {
       "type": "object",
-      "description": "The Folder battle's numbers (docs/architecture/folder-battle.md).",
+      "description": "The Folder battle's numbers (apps/docs/architecture/folder-battle.md).",
       "required": [
         "stat_scale",
         "processing_frames",

@@ -30,7 +30,7 @@ La carpeta de un módulo también limita lo que puede usar ([estructura del repo
   aplicación de cada feature sobre su módulo de juego ([reglas de módulos](modules.md#layers)).
 - **Ningún paquete depende de `apps/`.** Lo que está en `packages/` no puede usar un módulo declarado en `apps/`;
   las apps sí usan los paquetes. Si dos apps necesitan el mismo código, ese código es un paquete.
-- **`packages/vendor/` no es una capa.** Solo tiene envoltorios de build de librerías externas (la librería
+- **`vendors/` no es una capa.** Solo tiene envoltorios de build de librerías externas (la librería
   `dwe_cgltf`); cualquier módulo puede enlazarlas como enlaza una librería de vcpkg, sin estas reglas.
 
 ## Qué puede usar cada capa
@@ -57,7 +57,7 @@ juego (`platform::runProcess`); el programa `dwx` no lo enlaza.
 
 - `dwe_add_module(<nombre> DEPS ...)` declara las dependencias permitidas. CMake no deja incluir los headers de un
   módulo no declarado.
-- Al configurar, `tooling/cmake/DweModule.cmake` comprueba cada dependencia contra las capas y falla si aparece una flecha
+- Al configurar, `packages/tooling/cmake/DweModule.cmake` comprueba cada dependencia contra las capas y falla si aparece una flecha
   prohibida: hacia arriba (las capas son `core`, `base`, `systems`, `services`, `game`, `session`, `presentation`,
   `features` y `apps`), entre dos módulos de `packages/game/`, hacia un módulo que la capa no puede usar (`rhi` y
   `platform` desde `game`, `session`, `presentation` y `features`, `render` desde `session` y `presentation`, el marco
@@ -65,8 +65,8 @@ juego (`platform::runProcess`); el programa `dwx` no lo enlaza.
   no sea `platform`.
   También comprueba las [reglas de carpeta](#reglas-de-carpeta): sabe en qué grupo está cada módulo (motor, juego,
   paquete o app) por la carpeta donde se declara. La CI configura en cada pull request, así que también falla allí.
-- `scripts/packages.py` lee las mismas dependencias de los `CMakeLists.txt` para que `scripts/dev.sh` sepa qué
+- `packages/tooling/packages.py` lee las mismas dependencias de los `CMakeLists.txt` para que `packages/tooling/dev.sh` sepa qué
   compilar y probar con `--filter` y `--affected`.
-- `scripts/ci/module_lint.py` revisa las mismas reglas en cada `#include` ([reglas de módulos](modules.md#the-lint)),
+- `packages/tooling/ci/module_lint.py` revisa las mismas reglas en cada `#include` ([reglas de módulos](modules.md#the-lint)),
   así que un header al que se llega por las dependencias de otro módulo no se salta.
 - Una excepción a estas reglas necesita un ADR.

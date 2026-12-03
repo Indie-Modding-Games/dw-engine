@@ -1,4 +1,4 @@
-// An engine addition: the original has no co-op (docs/architecture/coop-difficulty.md §5).
+// An engine addition: the original has no co-op (apps/docs/architecture/coop-difficulty.md §5).
 #include <dwe/game/battle/coop_scaling.hpp>
 
 #include <algorithm>

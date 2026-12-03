@@ -277,7 +277,7 @@
     "software_notice": [
       {"name": "software_mode", "kind": "setting", "value": "boolean", "summary": "Whether the game draws without a graphics card (software mode); the notice shows once a run."},
       {"name": "software_notice.kind", "kind": "setting", "value": "text", "summary": "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode)."},
-      {"name": "software_notice.reason", "kind": "setting", "value": "text", "summary": "Why, as a reason code of docs/architecture/graphics-diagnosis.md; empty if unknown."},
+      {"name": "software_notice.reason", "kind": "setting", "value": "text", "summary": "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."},
       {"name": "software_notice.<value>", "kind": "setting", "value": "text", "summary": "The reason's values: gpu, adapter, dedicated, driver, minimum and api."}
     ],
     "field_item_notice": [

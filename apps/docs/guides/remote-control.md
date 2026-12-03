@@ -108,7 +108,7 @@ requests from `--control-paused` with the same `--seed` leaves the same state.
 
 ## Live map editing
 
-The map editor writes to the packs (the user's mod layer, or `content/packs/game` for the team) and asks for
+The map editor writes to the packs (the user's mod layer, or `packages/content/packs/game` for the team) and asks for
 `reload_map` to see the change in the running game:
 
 1. `rescan`: the list of files of the mounted packs is rebuilt, so a new file (a `map/<id>/data` that before only the

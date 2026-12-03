@@ -11,12 +11,12 @@
 
 namespace dwe::content {
 
-// Where the team's packs are looked for, in order (docs/modules/apps/content.md).
+// Where the team's packs are looked for, in order (apps/docs/modules/apps/content.md).
 [[nodiscard]] std::vector<std::filesystem::path>
 teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
 
 // The first candidate that has a game pack; else the last candidate (./packs when there is none).
-// A package ships the team's packs cooked into .pak archives (scripts/package/cook_team_packs.sh)
+// A package ships the team's packs cooked into .pak archives (packages/tooling/package/cook_team_packs.sh)
 // and a package build looks only for those; a development build takes a folder or an archive.
 [[nodiscard]] std::filesystem::path teamPacksFolder();
 

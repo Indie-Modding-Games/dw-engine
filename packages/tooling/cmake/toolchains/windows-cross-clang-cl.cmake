@@ -1,5 +1,5 @@
 # clang-cl with the MSVC standard library, from Linux: the Windows build of windows-ci compiled and linked in the
-# development container. The MSVC CRT and STL and the Windows SDK come from xwin (scripts/dev.sh windows-sdk) in the
+# development container. The MSVC CRT and STL and the Windows SDK come from xwin (packages/tooling/dev.sh windows-sdk) in the
 # layout of a Visual Studio installation, which clang-cl and lld-link read with /winsysroot. Shared by the engine and
 # by the x64-windows-static-cross triplet, like linux-clang-libcxx.cmake.
 

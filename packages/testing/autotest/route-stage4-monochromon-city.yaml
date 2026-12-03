@@ -1,6 +1,6 @@
 # Stage 4 of the story with the keyboard, Monochromon in the city: it loads the game route-stage4-monochromon.yaml
 # saved after he joined (trigger 247; run with --load slot_01 from that run's --saves folder, --start room06 and
-# --story-stage stage_4, docs/guides/vertical-slice.md). The city's item shop (room06) has one shopkeeper at a time:
+# --story-stage stage_4, apps/docs/guides/vertical-slice.md). The city's item shop (room06) has one shopkeeper at a time:
 # its map header (MAPHEAD section 0xd8) spawns him in slot 3 when 247 is set and his first talk (68) is not, and puts
 # 3 in variable 25. Confirmed at the counter (script 176, section 0x51), he says he opened his item shop and sets 68;
 # the box names him, not the map's first record with his script id.

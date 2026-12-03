@@ -14,7 +14,7 @@
 #include <string_view>
 #include <vector>
 
-// The images of a field map as the extraction leaves them (docs/formats/maps.md): the background
+// The images of a field map as the extraction leaves them (apps/docs/formats/maps.md): the background
 // as palette indices with one palette per time of day, and the texture pages of its sprites with
 // the CLUT rows that come with them.
 //
@@ -82,13 +82,13 @@ inline constexpr std::uint8_t SemiTransparentAlpha = 128;
 
 // A colour of the original's 15-bit format as RGBA8: each channel's bits are repeated (v << 3 | v
 // >> 2), 0x0000, the only colour never drawn, is transparent, and a set STP bit gives
-// SemiTransparentAlpha (docs/formats/tim.md).
+// SemiTransparentAlpha (apps/docs/formats/tim.md).
 PaletteColor colorFromOriginal(std::uint16_t value);
 
 // The colours of a palette that came through a PNG, which keeps no STP bits, as colorFromOriginal
 // would give them where that is still known: an opaque black can only have been 0x8000, whose STP
 // bit is set, so it gets SemiTransparentAlpha. The other colours keep alpha 255 (their STP bit is
-// lost; docs/formats/maps.md).
+// lost; apps/docs/formats/maps.md).
 std::vector<PaletteColor> paletteFromPng(std::vector<PaletteColor> palette);
 
 // How a sprite mixes with what is behind it: the four semi-transparency modes, or opaque

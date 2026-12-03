@@ -15,7 +15,7 @@ auto items = dwe::assets::loadItemTable(vfs);
 auto table = dwe::assets::loadItemEffectTable(vfs);
 dwe::game::inventory::ItemEffects effects{*table, inventory->rules().effects, inventory->rules().quirks};
 
-auto item = *items->handleOf("bandage");   // the item's handle in this session (docs/modules/engine/assets.md: ids in the session)
+auto item = *items->handleOf("bandage");   // the item's handle in this session (apps/docs/modules/engine/assets.md: ids in the session)
 inventory->add(item, 1);                    // pick up, prize, chest: AddResult says what went in, what was lost and what did not
 if (!inventory->hasRoomFor(item)) { ... }   // the item stays on the ground or in the chest
 auto used = useItem(*inventory, item, UseContext::Field, *items, effects, partnerTarget);

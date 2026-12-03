@@ -164,7 +164,7 @@ cachea unos segundos en el Worker; el plan de pago (5 USD al mes) sube los lími
 
 - **Nada cambia por defecto.** «Versus en línea» sigue con «Crear sala» y «Unirse con código». Las filas «Salas
   públicas» y «Buscar partida» solo salen con la Mejora **«Salas públicas en línea»** activada (desactivada por defecto,
-  documentada en `docs/modules/apps/game.md` como las otras Mejoras) y si el servidor dice que las sabe hacer
+  documentada en `apps/docs/modules/apps/game.md` como las otras Mejoras) y si el servidor dice que las sabe hacer
   (`/v1/info`).
 - **Mismo protocolo de partida.** Las salas públicas solo cambian cómo se encuentran los jugadores: el `join` por código,
   la comprobación de versión y contenido, el lockstep y las reglas del versus (las del original) no se tocan.
@@ -202,7 +202,7 @@ cachea unos segundos en el Worker; el plan de pago (5 USD al mes) sube los lími
    - Lista refrescada de salas compatibles, entrar con aceptar, crear sala pública o privada, «Buscar partida»; el aviso
      de privacidad.
    - Cierre: test del flujo sobre la red simulada (listar, entrar, buscar sin salas y crear) y capturas de la pantalla;
-     documentado en `docs/modules/apps/game.md` como Mejora.
+     documentado en `apps/docs/modules/apps/game.md` como Mejora.
 4. **Perfil en línea local**
    - Apodo, icono de una lista fija y récord de victorias y derrotas, en la configuración del juego (no en la
      partida).

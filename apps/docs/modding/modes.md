@@ -21,7 +21,7 @@ options:                          # optional: options its games fix at one value
   difficulty: normal
 ```
 
-All keys but `options` are required and no others are accepted. The schema is `content/schemas/mode.schema.json`; the `game` pack
+All keys but `options` are required and no others are accepted. The schema is `packages/content/schemas/mode.schema.json`; the `game` pack
 already declares it for `modes/*/mode`, so `dwx validate` also checks those of mods.
 
 - **Ruleset.** Each ruleset in `rulesets` must exist in the mounted packs; if not, the mode is left out with the

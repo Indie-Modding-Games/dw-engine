@@ -1,8 +1,8 @@
-# The need meters and the danger alert (engine improvements, docs/modules/apps/game.md, «Need meters» and «Danger
+# The need meters and the danger alert (engine improvements, apps/docs/modules/apps/game.md, «Need meters» and «Danger
 # alert»): on the plain below the mountain (run with --start miha01 --story-stage all --ui-skin pixel) the field
 # shows the hunger, toilet and tiredness bars next to the happiness and discipline bars, and a devil over each wild
 # one in view, far stronger than a new game's partner. Then both rows on the options' Interface tab. Run it once
-# per language (--lang es, de) with its own capture folder; how to run it: docs/guides/vertical-slice.md.
+# per language (--lang es, de) with its own capture folder; how to run it: apps/docs/guides/vertical-slice.md.
 name: field-alerts
 device: keyboard
 timeout: 180

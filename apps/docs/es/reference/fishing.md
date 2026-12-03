@@ -43,7 +43,7 @@ a que pique, tira a tiempo y recoge el pez peleando contra la tensión del sedal
 
 ## Datos
 
-`dwx` extrae las tablas del ejecutable a `data/fishing` (`content/schemas/fishing.schema.json`): las especies
+`dwx` extrae las tablas del ejecutable a `data/fishing` (`packages/content/schemas/fishing.schema.json`): las especies
 (`FISH_KIND_INFO`: objeto, tamaño, pausas, cebo que la atrae), las probabilidades por cebo y especie
 (`FISH_BITE_CHANCE`), los enganches (`FISH_BAIT_CHANCES`), las líneas de orilla y los mapas (`FISHING_MAP_DATA`:
 zonas, horas de la serpiente, alcance del lanzamiento, ruta de la serpiente). Las constantes de las reglas están en la

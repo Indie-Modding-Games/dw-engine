@@ -19,7 +19,7 @@
 #include <vector>
 
 // libdatachannel's C API: it reports errors as return codes and never throws, as the project's
-// code is built without exceptions (docs/adr/0007-no-exceptions.md). Its threads call the
+// code is built without exceptions (apps/docs/adr/0007-no-exceptions.md). Its threads call the
 // callbacks with the user pointer of each id; they only fill a mailbox, which poll() empties on
 // the caller's thread.
 
@@ -170,7 +170,7 @@ class WebSocketSignal final : public SignalSocket {
 public:
   WebSocketSignal(const std::string& url, const std::string& trustedRoots) {
     // A wss:// server's certificate must be valid for its host and chain up to one of these
-    // roots, or the socket fails (tooling/vcpkg-ports/libdatachannel/ws-ca-certificates.patch).
+    // roots, or the socket fails (vendors/vcpkg-ports/libdatachannel/ws-ca-certificates.patch).
     rtcWsConfiguration configuration{};
     configuration.caCertificatePemFile = trustedRoots.c_str();
     socket_ = rtcCreateWebSocketEx(url.c_str(), &configuration);

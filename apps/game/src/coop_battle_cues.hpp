@@ -18,7 +18,7 @@
 namespace dwe::app {
 
 // The host: what its battle's frames started that the guests' views play themselves
-// (docs/architecture/coop-combat.md §7.2), read from the battle as often as the game ticks.
+// (apps/docs/architecture/coop-combat.md §7.2), read from the battle as often as the game ticks.
 class CoopCueRecorder {
 public:
   using Sparks = std::span<const std::optional<game::battle::HitParticles::SparkFx>>;

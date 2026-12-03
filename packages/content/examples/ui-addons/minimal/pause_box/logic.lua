@@ -1,5 +1,5 @@
 -- The pause box of the minimal UI: the game's word for the pause, the game clock and the key that
--- opens the options, all from the UI API (docs/modding/ui-api.md).
+-- opens the options, all from the UI API (apps/docs/modding/ui-api.md).
 
 local function refresh(document)
   local now = clock.now()

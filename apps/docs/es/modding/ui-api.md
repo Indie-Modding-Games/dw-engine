@@ -30,7 +30,7 @@ En un nombre, `<n>` es un número desde 0 y `<id>` un identificador (minúsculas
   `document_name`, los manejadores que el documento define (`on_show`, `on_tick`...) y los métodos de sus elementos
   (`Element:set_class`) y eventos. Sin firma es un campo de solo lectura. Un test comprueba que lo declarado es justo
   lo que el motor da.
-- `content/schemas/ui_api/ui_api.d.lua` tiene esas funciones y las de los espacios de la API con sus parámetros, para
+- `packages/content/schemas/ui_api/ui_api.d.lua` tiene esas funciones y las de los espacios de la API con sus parámetros, para
   el servidor de Lua (LuaLS): añade la carpeta a `workspace.library` en tu `.luarc.json` y el editor completa nombres
   y tipos. Los tests lo generan junto con esta página.
 
@@ -97,7 +97,7 @@ puede moverse entre versiones del juego.
 | 0.12.0 | Los avisos entran en el contrato: `pause_box`, `field_item_notice`, `award_notice`, `fishing_notice`, `save_indicator`, `money_box`, `lives_box` y `ui_notice`, con sus ajustes y comandos |
 | 0.11.0 | Complementos (addons de tipo `plugin`, [interfaces](ui-addons.md)): documentos sobre cualquier interfaz. Opción `ui_plugins` y ajuste `ui_plugins.count` |
 | 0.10.0 | Addons de interfaz ([interfaces](ui-addons.md)): `ui_addon`, `ui_addons`, `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem` y `ui_addon_reload`; el aviso `ui_notice`. El `ui.send` de un addon solo deja pasar los comandos y opciones del contrato |
-| 0.9.0 | La API propia del motor (`ui`, `hooks`, `t`, `document_name`, los manejadores `on_*` y los métodos de elementos y eventos) entra en el contrato como funciones. Se generan definiciones para el servidor de Lua en `content/schemas/ui_api/ui_api.d.lua` |
+| 0.9.0 | La API propia del motor (`ui`, `hooks`, `t`, `document_name`, los manejadores `on_*` y los métodos de elementos y eventos) entra en el contrato como funciones. Se generan definiciones para el servidor de Lua en `packages/content/schemas/ui_api/ui_api.d.lua` |
 | 0.8.0 | Pantallas: el juego pide una pantalla y la interfaz activa decide qué documento la enseña. La interfaz por defecto se describe en `ui/addon.yaml` del paquete del juego |
 | 0.7.0 | Llegan los estados (`ui.report`): los menús cuentan al juego qué retrato en 3D dibujar (`pause_menu.portrait`, `pause_menu.medal`, `partner_menu.portrait`) en vez de que el juego lea sus clases |
 | 0.6.0 | Llegan los espacios `clock`, `field`, `partner`, `bag`, `player` y `options` con sus consultas, acciones y eventos, y `hooks.on`/`hooks.off`. El HUD y las opciones de los menús ya leen por ellos |
@@ -108,7 +108,7 @@ puede moverse entre versiones del juego.
 | 0.1.0 | La lista de lo que usan hoy el HUD, el menú de pausa y el menú del compañero |
 
 La lista sale de `apps/game/src/ui_contract.cpp`. Un test la compara con esta página, con
-`content/schemas/ui_api/ui_api.json` (la misma lista para herramientas y editores) y con lo que leen y mandan los
+`packages/content/schemas/ui_api/ui_api.json` (la misma lista para herramientas y editores) y con lo que leen y mandan los
 scripts de cada pantalla; `DWE_WRITE_API_DOC=1` al correr los tests del juego reescribe las dos. De momento cubre el
 HUD, el menú de pausa, el menú del compañero, la caja del aspecto del arranque, los avisos, el combate (con lo
 que enseña un combate de copa), el versus en línea, las salas en línea, la etiqueta y los avisos de la partida cooperativa y las cajas de la historia (el cuadro de texto, el diálogo de

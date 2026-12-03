@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, Vegiemon: from trop03 on a seeded game (run with --start trop03 and the
-# stage-2 lock, docs/guides/vertical-slice.md). The sprout's cells (51, script 15 section 0x33) only run once the
+# stage-2 lock, apps/docs/guides/vertical-slice.md). The sprout's cells (51, script 15 section 0x33) only run once the
 # rumor set trigger 86 (route-stage2-vegiemon-rumor) and give the Rain Plant (item 121) the city's field bears on the
 # fifteenth (script 162, section 0x53); the route writes the trigger and puts the plant in the bag. "Gonna use some
 # Items?" Yes opens routine 0, the item picker (openDiscardItem with trigger 3 set): the pick goes to variable 254,

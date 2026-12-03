@@ -16,7 +16,7 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // The recipes that give a model the partner clips it lacks (the game pack's
-// animations/partner_clips.yaml, content/schemas/partner_clips.schema.json): the character models
+// animations/partner_clips.yaml, packages/content/schemas/partner_clips.schema.json): the character models
 // have only the few clips their scenes play, and as the partner they need every field and battle
 // clip. Nothing of the disc is in the recipes: the clips are made when the model loads, from the
 // user's extracted models (packages/engine/animation: clip_synthesis.hpp).

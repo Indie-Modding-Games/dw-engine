@@ -20,7 +20,7 @@ del informe escribe en la salida de error una línea `progress <porcentaje> <pas
 Con `--progress` al final, `dwx cook` y `dwx pack` escriben en la salida de error una línea
 `progress <porcentaje> <paso>` (`cook` o `pack`) cada vez que cambia el porcentaje de ficheros cocinados o copiados, o escritos en el
 `.pak`. Lo que la caché ya tiene no cuenta, así que un segundo `dwx cook` sin cambios no escribe ninguna. Los scripts
-de empaquetado los usan para los paquetes del equipo (`scripts/package/cook_team_packs.sh`). Lo prueban
+de empaquetado los usan para los paquetes del equipo (`packages/tooling/package/cook_team_packs.sh`). Lo prueban
 `tests/cook_tests.cpp` y el test de avance de `packages/engine/assets/tests/pak_tests.cpp`.
 
 ## Cocinar a un `.pak` de una vez (`dwx cook-pak`)
@@ -101,7 +101,7 @@ paquete tapa a la base sin tocar nada más. Lee un formato pequeño de receta
   de la receta; cualquier otra se rechaza sin tocarla.
 - Si no hay ninguna imagen que agrandar no escribe nada.
 
-**Las recetas incluidas.** `content/enhance/ui_original.recipe.yaml` va dentro de `dwx` al compilarlo
+**Las recetas incluidas.** `packages/content/enhance/ui_original.recipe.yaml` va dentro de `dwx` al compilarlo
 (`src/bundled_recipes.hpp.in`) y `dwx extract` la ejecuta al terminar el paquete base, también para la caché de
 desarrollo. Escribe `ui_original` junto al paquete base y se salta las imágenes que el disco no traiga. Cambiar la
 receta cambia la salida de `dwx extract`: sube `ExtractorVersion` en el mismo commit (el disco sintético trae una
@@ -146,7 +146,7 @@ que los cambios de mapa que un mod mueve en el Lua lleguen al campo. Detalles en
 [warps de script](../../architecture/script-warps.md#desde-el-lua).
 
 - Monta los paquetes del contenido y de cada `--with`. Los destinos del transporte vienen de
-  `rules/<id>/bird_transport` (por defecto `original`, del paquete del equipo: `--with content/packs/game`).
+  `rules/<id>/bird_transport` (por defecto `original`, del paquete del equipo: `--with packages/content/packs/game`).
 - Sin `-o` ni `--spawns` compara con el `field/script_warps` de los paquetes y, si lo tienen, con su
   `field/npc_spawns`: código 0 si coinciden, 1 si no (dice la primera línea distinta). Con `-o` escribe ahí
   `field/script_warps`, y con `--spawns` los NPC que colocan las cabeceras de mapa (`field/npc_spawns`, que el

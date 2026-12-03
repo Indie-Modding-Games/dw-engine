@@ -10,7 +10,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The shops, `data/shops` (content/schemas/shops.schema.json): the maps that load the shop code and
+// The shops, `data/shops` (packages/content/schemas/shops.schema.json): the maps that load the shop code and
 // the Digimon that keep shop. There is no stock table: item i is sold while trigger 0x180 + i is
 // set (script_common.c: shopFillBuyItemList).
 struct ShopTable {

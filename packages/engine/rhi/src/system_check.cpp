@@ -20,7 +20,7 @@ namespace dwe::rhi {
 
 void requireRendererFeatures(vkb::PhysicalDeviceSelector& selector, bool compatibleMode) {
   // Descriptor indexing for the bindless texture table and buffer device addresses for per-frame
-  // data (docs/architecture/render.md).
+  // data (apps/docs/architecture/render.md).
   VkPhysicalDeviceVulkan12Features features12{};
   features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
   features12.descriptorIndexing = VK_TRUE;

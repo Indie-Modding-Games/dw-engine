@@ -8,7 +8,7 @@
 # (354), and out of it Airdramon swoops down, the fight, the elder's scene in room11 and back to the city (twna08).
 # Mt. Infinity's wild ones are the game's strongest: the partner gets the merit shop's chips, as a player who saved
 # merit would have bought them, and the fights end won after a few seconds on screen (win_after). It ends saving
-# in slot_01 on twna08. The chain: docs/guides/vertical-slice.md (scripts/story-chain.sh).
+# in slot_01 on twna08. The chain: apps/docs/guides/vertical-slice.md (packages/tooling/story-chain.sh).
 name: full-07
 device: keyboard
 timeout: 1200

@@ -3,8 +3,8 @@
 # nothing but Docker; the game itself runs on the host, which has the GPU and the display.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-self="$root/scripts/dev.sh"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+self="$root/packages/tooling/dev.sh"
 image="${DWE_IMAGE:-dwe-dev}"
 # The vcpkg binary cache and the compiler cache: named volumes by default, or host folders when
 # DWE_CACHE_DIR and DWE_CCACHE_DIR are set (CI caches them).
@@ -43,10 +43,10 @@ unknown_main_checkout_message="dev.sh: cook-content cannot find the main checkou
 cannot tell which folders are protected"
 missing_dwx_message="dev.sh: cook-content needs a Linux build of dwx; build the preset first"
 # check-gate: the tip's check with the scope of clang-tidy and the reuse of the cook decided by
-# scripts/gate/gate_tool.py (docs/guides/gate.md). Its state (the markers of full clang-tidy runs
+# packages/tooling/gate/gate_tool.py (apps/docs/guides/gate.md). Its state (the markers of full clang-tidy runs
 # and the cache of cooks) is shared by every worktree, in the repository's git folder unless
 # DWE_GATE_STATE_DIR says otherwise.
-gate_tool="$root/scripts/gate/gate_tool.py"
+gate_tool="$root/packages/tooling/gate/gate_tool.py"
 gate_mode_full="full"
 gate_mode_incremental="incremental"
 gate_tidy_mode="${DWE_GATE_TIDY:-$gate_mode_incremental}"
@@ -54,27 +54,27 @@ gate_cook_mode="${DWE_GATE_COOK:-$gate_mode_incremental}"
 gate_state_folder="dwe-gate"
 dwx_target="apps/dwx/dwx"
 bad_gate_mode_message="dev.sh: DWE_GATE_TIDY and DWE_GATE_COOK must be full or incremental"
-# The documentation site (docs/, VitePress): its build fails on a dead link. The preview server
+# The documentation site (apps/docs/, VitePress): its build fails on a dead link. The preview server
 # listens on every interface inside the container, so Docker can forward it, and on the host only
 # on localhost.
-docs_source="docs"
+docs_source="apps/docs"
 docs_container_port="5173"
 docs_port="${DWE_DOCS_PORT:-$docs_container_port}"
 # A site build takes about a minute; a hung one must not hold a gate's lock.
 docs_build_timeout="10m"
-# The formatters and linters of the C++, Lua and shell sources (scripts/style), and the hooks that
+# The formatters and linters of the C++, Lua and shell sources (packages/tooling/style), and the hooks that
 # run them and check the publication policy on a commit.
-style_dir="$root/scripts/style"
-hooks_dir="scripts/hooks"
+style_dir="$root/packages/tooling/style"
+hooks_dir="packages/tooling/hooks"
 style_runner_direct="direct"
 # The packages (packages/ and apps/) and their dependencies, for build and test of only some of
 # them (--filter, --affected), as a monorepo's task runner does.
-packages_tool="$root/scripts/packages.py"
+packages_tool="$root/packages/tooling/packages.py"
 affected_base="${DWE_AFFECTED_BASE:-origin/main}"
 
 usage() {
   cat <<EOF
-Usage: scripts/dev.sh <command> [args]
+Usage: packages/tooling/dev.sh <command> [args]
 
   image               Build the development image
   image-name          Print the name of the image the commands run in (DWE_IMAGE or the default)
@@ -96,10 +96,10 @@ Usage: scripts/dev.sh <command> [args]
                       since the commit (a pull request's check)
   lint [--staged|--since <commit>]
                       Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources, the
-                      NOLINT comments and the module rules of C++ (scripts/ci/module_lint.py), or
+                      NOLINT comments and the module rules of C++ (packages/tooling/ci/module_lint.py), or
                       only the staged ones, or only the ones changed since the commit; except with
                       --staged, it also checks the feature map and the duplicate code, whose new
-                      clones since the commit fail (docs/architecture/modules.md)
+                      clones since the commit fail (apps/docs/architecture/modules.md)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -110,7 +110,7 @@ Usage: scripts/dev.sh <command> [args]
                       args), build, every test and clang-tidy, and cook-content into a fresh
                       build/gate-cooked when DWE_CONTENT is set and the preset builds for Linux
   check-gate [args]   check-full with the scope of clang-tidy (DWE_GATE_TIDY) and the reuse of a
-                      cached cook (DWE_GATE_COOK) decided and logged by scripts/gate/gate_tool.py;
+                      cached cook (DWE_GATE_COOK) decided and logged by packages/tooling/gate/gate_tool.py;
                       with both full it runs the same steps as check-full. It records full
                       clang-tidy passes and validated cooks for later gates
   check-short [args]  The push gate's check: format, lint, the documentation site, configure (with
@@ -126,20 +126,20 @@ Usage: scripts/dev.sh <command> [args]
                       validate (needs a build of the preset, or of $linux_dwx_preset for a preset
                       that does not build for Linux); an earlier cook there is updated in place. The
                       routes on a cooked pack run on the archive
-  docs                Build the documentation site from docs/ into build/docs-site; a dead link
+  docs                Build the documentation site from apps/docs/ into build/docs-site; a dead link
                       fails it
   docs-dev            Serve the documentation site with live reload on http://localhost:$docs_port
                       (DWE_DOCS_PORT)
   run [args]          Run the game on the host
   training-check [args]
                       Play every gym course's session headless on DWE_CONTENT (or --content) and
-                      check it against the original's bounds (scripts/training-check.sh)
+                      check it against the original's bounds (packages/tooling/training-check.sh)
 
 Packages:
-  A package is a folder of packages/ or apps/ (scripts/packages.py): packages/engine/core is core,
+  A package is a folder of packages/ or apps/ (packages/tooling/packages.py): packages/engine/core is core,
   apps/game is game, and repo is the repository's own tests. A CMake package builds with the
   target pkg_<name> and its tests carry the ctest label <name>; the launcher builds and tests with
-  scripts/launcher.sh, the map editor with scripts/mapper.sh, the beta gateway tests with node. A
+  packages/tooling/launcher.sh, the map editor with packages/tooling/mapper.sh, the beta gateway tests with node. A
   spec of --filter is a name (core), a name with its dependencies (game...), a name with its
   dependents (...core) or a folder pattern (packages/game/*). --affected selects what affected
   lists.
@@ -212,7 +212,7 @@ in_container() {
     --user "$(id -u):$(id -g)" \
     -e HOME=/tmp/home \
     -e VCPKG_DOWNLOADS=/cache/vcpkg/downloads \
-    -e X_VCPKG_ASSET_SOURCES="x-script,$root/scripts/ci/fetch_source.sh {url} {sha512} {dst}" \
+    -e X_VCPKG_ASSET_SOURCES="x-script,$root/packages/tooling/ci/fetch_source.sh {url} {sha512} {dst}" \
     -e CTEST_PARALLEL_LEVEL="$jobs" \
     -e CCACHE_DIR=/cache/ccache \
     -e CCACHE_MAXSIZE="${DWE_CCACHE_SIZE:-$default_ccache_size}" \
@@ -325,7 +325,7 @@ if [[ "${1:-}" == "cook-content" ]]; then
     exit 1
   fi
   # shellcheck source=lib/paths.sh
-  source "$root/scripts/lib/paths.sh"
+  source "$root/packages/tooling/lib/paths.sh"
   check_not_protected "$cooked_dir"
   mkdir -p "$cooked_dir"
   cooked_dir="$(resolved_path "$cooked_dir")"
@@ -377,12 +377,13 @@ sources() {
 # is dwx's output, not a source).
 lua_sources() {
   git_paths ls-files --cached --others --exclude-standard -- \
-    ':(glob)apps/**/*.lua' ':(glob)content/packs/**/*.lua' ':(glob)examples/**/*.lua'
+    ':(glob)apps/**/*.lua' ':(glob)packages/content/packs/**/*.lua' \
+    ':(glob)packages/content/examples/**/*.lua'
 }
 
 shell_sources() {
   git_paths ls-files --cached --others --exclude-standard \
-    -- ':(glob)scripts/**/*.sh' "$hooks_dir/*"
+    -- ':(glob)packages/tooling/**/*.sh' "$hooks_dir/*"
 }
 
 style_sources() {
@@ -410,7 +411,7 @@ staged_style_sources() {
     <(style_sources | sort))
 }
 
-# Runs a formatter or linter of scripts/style from the root, in the image or, with
+# Runs a formatter or linter of packages/tooling/style from the root, in the image or, with
 # DWE_HOOK_RUNNER=direct, as is.
 run_style() {
   if [[ "${DWE_HOOK_RUNNER:-}" == "$style_runner_direct" ]]; then
@@ -437,12 +438,12 @@ format_staged() {
   git -C "$root" --literal-pathspecs add -- "${files[@]}"
 }
 
-# The checks of docs/architecture/modules.md that read the whole repository, on the host (they
+# The checks of apps/docs/architecture/modules.md that read the whole repository, on the host (they
 # ask git): the feature map and the duplicate code, whose new clones since the commit given fail.
 architecture_checks() {
   local since="$1" status=0
-  python3 -B "$root/scripts/ci/feature_map.py" || status=1
-  python3 -B "$root/scripts/ci/clone_check.py" ${since:+--since "$since"} || status=1
+  python3 -B "$root/packages/tooling/ci/feature_map.py" || status=1
+  python3 -B "$root/packages/tooling/ci/clone_check.py" ${since:+--since "$since"} || status=1
   return "$status"
 }
 
@@ -501,7 +502,7 @@ print_logs() {
 # the archive, which checks the archive too. Reads dwx, cooked, archive and schemas.
 # shellcheck disable=SC2016 # code for bash -c, which expands it
 validate_cooked_steps='"$dwx" validate --engine --schemas "$schemas" "$(dirname "$cooked")"
-"$dwx" validate --engine --schemas "$schemas" --with "$(dirname "$archive")" content/packs/game'
+"$dwx" validate --engine --schemas "$schemas" --with "$(dirname "$archive")" packages/content/packs/game'
 
 # cook-content inside the container: cooks the extracted base pack, packs the cooked pack into a
 # .pak, and validates both. dwx cook updates an earlier cook in place and refuses a folder it did
@@ -509,7 +510,7 @@ validate_cooked_steps='"$dwx" validate --engine --schemas "$schemas" "$(dirname 
 # Arguments: dwx, the extracted pack, the cooked pack folder, the archive.
 # shellcheck disable=SC2016 # code for bash -c, which expands it
 cook_content='set -euo pipefail
-dwx="$1" source="$2" cooked="$3" archive="$4" schemas=content/schemas
+dwx="$1" source="$2" cooked="$3" archive="$4" schemas=packages/content/schemas
 rm -f "$archive"
 "$dwx" cook "$source" -o "$cooked"
 mkdir -p "$(dirname "$archive")"
@@ -520,7 +521,7 @@ mkdir -p "$(dirname "$archive")"
 # pack folder, the archive.
 # shellcheck disable=SC2016 # code for bash -c, which expands it
 validate_cooked='set -euo pipefail
-dwx="$1" cooked="$2" archive="$3" schemas=content/schemas
+dwx="$1" cooked="$2" archive="$3" schemas=packages/content/schemas
 '"$validate_cooked_steps"
 
 # Whether a preset builds programs that run here, on Linux.
@@ -528,7 +529,7 @@ builds_for_linux() {
   [[ "$1" == "$linux_dwx_preset" || "$1" == linux-* ]]
 }
 
-# The packages that --filter <spec> and --affected select (scripts/packages.py), as name<TAB>kind
+# The packages that --filter <spec> and --affected select (packages/tooling/packages.py), as name<TAB>kind
 # lines in selected_packages; package_selection says whether either was given, and package_args
 # keeps the other arguments. --part picks the code or the tests of the packages (every CMake package
 # when none is selected).
@@ -628,8 +629,8 @@ run_packages() {
 run_other_package() {
   local action="$1" name="$2"
   case "$name" in
-    launcher) "$root/scripts/launcher.sh" "$action" ;;
-    mapper) "$root/scripts/mapper.sh" "$action" ;;
+    launcher) "$root/packages/tooling/launcher.sh" "$action" ;;
+    mapper) "$root/packages/tooling/mapper.sh" "$action" ;;
     beta-gateway)
       if [[ "$action" != test ]]; then
         echo "dev.sh: beta-gateway has nothing to build" >&2
@@ -792,7 +793,7 @@ check_full_tip() {
   step tidy --forbid 'warning:|error:' env DWE_NICE=10 "$self" tidy --warnings-as-errors='*' \
     || status=1
   wait "$test_pid" || status=1
-  # The routes on a cooked pack run on its output (docs/guides/vertical-slice.md), cooked from
+  # The routes on a cooked pack run on its output (apps/docs/guides/vertical-slice.md), cooked from
   # scratch so nothing of an earlier cook can hide a regression.
   if [[ -n "${DWE_CONTENT:-}" ]] && builds_for_linux "$preset"; then
     rm -rf "$gate_cooked_dir"
@@ -995,7 +996,7 @@ case "$command" in
       --strictPort
     ;;
   training-check)
-    exec "$root/scripts/training-check.sh" "$@"
+    exec "$root/packages/tooling/training-check.sh" "$@"
     ;;
   run)
     build_dir="$root/build/$preset"

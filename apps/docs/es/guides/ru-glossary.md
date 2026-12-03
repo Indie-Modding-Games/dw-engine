@@ -1,7 +1,7 @@
 # Glosario de la traducción al ruso
 
 Los términos que se repiten en la traducción al ruso (código `ru`), para que digan siempre lo mismo. Cubre los textos
-del motor (`content/packs/game/localization/ru/`) y los del original (`content/packs/ru-translation/text/ru/`, con el
+del motor (`packages/content/packs/game/localization/ru/`) y los del original (`packages/content/packs/ru-translation/text/ru/`, con el
 mismo flujo que el español: [Traducir los textos del original](translate.md)). Un término nuevo que se repite se
 agrega aquí con la traducción que lo usa primero. Las decisiones del español están en el
 [glosario del español](spanish-glossary.md); el ruso las sigue salvo que esta página diga otra cosa.

@@ -1,6 +1,6 @@
-# The partner and the items the tamer gives it (packages/session: InventoryAdapter, ItemUseRules, docs/modules/apps/session.md).
+# The partner and the items the tamer gives it (packages/session: InventoryAdapter, ItemUseRules, apps/docs/modules/apps/session.md).
 # Each item is named by its id in data/items. The ranges and thresholds count the original's numbers and only cover
-# the original game's items; the items a mod adds go by id (docs/architecture/rulesets.md#ranges-and-ids).
+# the original game's items; the items a mod adds go by id (apps/docs/architecture/rulesets.md#ranges-and-ids).
 
 # partner_impl.c: partnerWillRefuseItem.
 refusal:

@@ -82,7 +82,7 @@ al motor: una API de Lua versionada y aislada. Ningún otro módulo da Lua a los
 > 250 000 por evento lanzado (antes 1 millón) y 500 000 por fotograma (antes 2 millones). Los techos de tiempo suben
 > a 20 ms por evento (antes 5 ms) y 40 ms por fotograma (antes 8 ms). El error de una parada añade el motivo. Las
 > llamadas (`instructionsPerCall`, 10 millones; `callDeadline`, 1 s) no cambian. Por bajar los presupuestos por
-> defecto, la versión de la API de Lua (`LuaApiVersion`) sube de 1.0.0 a **1.1.0**. Cuando `docs/modding/` tenga una
+> defecto, la versión de la API de Lua (`LuaApiVersion`) sube de 1.0.0 a **1.1.0**. Cuando `apps/docs/modding/` tenga una
 > página de presupuestos, esta sección pasa allí.
 
 Cada llamada del motor a tu script tiene un presupuesto, para que un mod roto o en bucle no cuelgue el juego:

@@ -51,5 +51,5 @@ the original`) juega el bucle entero sobre una `HeadlessGame` con el ruleset `or
 Juega seis semillas (en la sexta el partner enferma) y tarda unos 2 s en el build `ci`:
 
 ```sh
-DWE_CONTENT=<contenido> scripts/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
+DWE_CONTENT=<contenido> packages/tooling/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
 ```

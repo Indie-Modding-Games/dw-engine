@@ -69,15 +69,15 @@ Además: `conventions/` (normas del equipo: [código](conventions/code.md), [com
 
 ## Normas
 
-- Toda la documentación vive en `docs/` y forma este sitio (VitePress). Cada módulo tiene su página en
+- Toda la documentación vive en `apps/docs/` y forma este sitio (VitePress). Cada módulo tiene su página en
   [`modules/`](modules/index.md); el README junto a su código es corto y enlaza a ella. Las herramientas que no son
   parte del motor (`apps/studio`, `apps/beta-gateway`, `apps/versus-signal`, `apps/mapper`) guardan un README más largo
   con los pasos para usarlas o desplegarlas.
-- Markdown, una idea por sección y frases cortas, en inglés. `docs/es/` tiene la traducción al español, con los mismos
+- Markdown, una idea por sección y frases cortas, en inglés. `apps/docs/es/` tiene la traducción al español, con los mismos
   nombres de fichero y títulos.
 - Los diagramas van en [Mermaid](https://mermaid.js.org/), como texto: el sitio y GitHub los dibujan y se revisan en
   los PR.
 - Un ADR aceptado no se reescribe: se sustituye con otro nuevo.
-- `scripts/dev.sh docs` construye el sitio y falla con un enlace roto; `scripts/dev.sh check-full` lo pasa, y un pull
-  request que cambia `docs/` lo construye también (sin publicarlo). `scripts/dev.sh docs-dev` lo sirve en local mientras
+- `packages/tooling/dev.sh docs` construye el sitio y falla con un enlace roto; `packages/tooling/dev.sh check-full` lo pasa, y un pull
+  request que cambia `apps/docs/` lo construye también (sin publicarlo). `packages/tooling/dev.sh docs-dev` lo sirve en local mientras
   escribes.

@@ -1,7 +1,7 @@
 // The clock scenario: plays the game clock for --days days at --speed in frames of uneven length,
 // as a game loop does, and checks that it crossed as many minutes, hours, days and years as
 // advancing the same frames at once. The same days at any speed: what the rules that run every hour
-// or every day count on (docs/architecture/rulesets.md, "Reloj de juego").
+// or every day count on (apps/docs/architecture/rulesets.md, "Reloj de juego").
 
 #include <dwe/ruleset/game_clock.hpp>
 #include <dwe/ruleset/random.hpp>

@@ -51,5 +51,5 @@ the original`) plays the whole loop on a `HeadlessGame` with the `original` rule
 It plays six seeds (in the sixth the partner gets sick) and takes about 2 s in the `ci` build:
 
 ```sh
-DWE_CONTENT=<content> scripts/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
+DWE_CONTENT=<content> packages/tooling/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
 ```

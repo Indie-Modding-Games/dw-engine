@@ -408,7 +408,7 @@ TEST_CASE("loadModel reads a model by asset id") {
   CHECK_FALSE(dwe::assets::loadModel(*vfs, *missing).has_value());
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it); the CI has none.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it); the CI has none.
 // Every extracted .glb must load, and the clips as dwx writes them must keep the invariants the
 // animation player relies on.
 TEST_CASE("the user's disc, extracted: every model loads") {

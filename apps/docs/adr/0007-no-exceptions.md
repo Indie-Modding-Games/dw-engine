@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-18
-- **Note (2026-11-06):** accepted because the code already follows it: the code builds with `-fno-exceptions` (`tooling/cmake/DweModule.cmake`) and returns errors with `std::expected`.
+- **Note (2026-11-06):** accepted because the code already follows it: the code builds with `-fno-exceptions` (`packages/tooling/cmake/DweModule.cmake`) and returns errors with `std::expected`.
 
 ## Context
 

@@ -9,7 +9,7 @@
 #include <vector>
 
 // Conversion of the executable's tables to the YAML documents of content/base. Each document has a
-// JSON Schema in content/schemas/<name>.schema.json. Records that other data refers to get a string
+// JSON Schema in packages/content/schemas/<name>.schema.json. Records that other data refers to get a string
 // id; their original index is kept as a field. Same tables, same text.
 namespace dwe::formats::exe {
 

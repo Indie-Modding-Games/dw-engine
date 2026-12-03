@@ -41,12 +41,12 @@ dependencies:
 | `api` | En `mods` y `user` | Versión de la API de Lua que piden sus scripts: `1.x` (cualquier 1.y) o `1.4` (la 1.4 o posterior) ([script](../modules/engine/script.md)). Obligatoria en las capas `mods` y `user`: un mod con ficheros de Lua sin ella se deja fuera, y uno solo de datos se monta con un aviso (los escritos antes de exigirla); los paquetes del motor pueden omitirla |
 
 Una clave desconocida es un error, para que una errata no pase desapercibida. El formato también está como JSON
-Schema en [`content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/pack.schema.json), para editores y herramientas.
+Schema en [`packages/content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/pack.schema.json), para editores y herramientas.
 
 ### Esquemas de los documentos
 
-`schemas` dice qué JSON Schema de `content/schemas/` sigue cada documento YAML. Cada clave es el nombre de un esquema
-(`map` es `content/schemas/map.schema.json`) y su valor, la lista de **patrones de ID** de los documentos que lo
+`schemas` dice qué JSON Schema de `packages/content/schemas/` sigue cada documento YAML. Cada clave es el nombre de un esquema
+(`map` es `packages/content/schemas/map.schema.json`) y su valor, la lista de **patrones de ID** de los documentos que lo
 siguen. En un patrón, `*` es cualquier texto dentro de un segmento y `**`, cualquier texto aunque cruce `/`:
 
 ```yaml
@@ -154,7 +154,7 @@ su fichero sigue estando.
 ### Un Digimon nuevo trae su contrato
 
 Un Digimon que añade un paquete (un id con espacio de nombres) tiene que traer el contrato de su modelo,
-`digimon/<paquete>/<nombre>/contract.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/model_contract.schema.json)): es contra lo
+`digimon/<paquete>/<nombre>/contract.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/model_contract.schema.json)): es contra lo
 que se comprueba su modelo, porque no hay un original con el que compararlo. Sin él, el juego no carga la tabla
 (`loadDigimonTable`) y `dwx validate` da un problema (`requireNewSpeciesContracts`).
 
@@ -177,7 +177,7 @@ Lo que se ve de una entrada nueva sale de la tabla de textos del paquete, `text/
 la clave `<bloque>.<nombre>`: `digimon_names.pebblemon`, `map_names.meadow` (`addedEntryTextKey`,
 `packages/engine/localization/include/dwe/localization/catalog.hpp`). Los originales siguen con sus claves numeradas.
 
-Un ejemplo completo está en [`tests/mods/example_mod`](../modules/tests/mods.md).
+Un ejemplo completo está en [`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 
 ## Dependencias
 

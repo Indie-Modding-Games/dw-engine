@@ -2,7 +2,7 @@ name: Platform check
 
 # Builds the engine and runs its unit tests, and the launcher's tests, on Windows and (when the
 # `macos` input is ticked) on macOS: every Monday on Windows, and by hand (Actions > Platform check
-# > Run workflow; docs/guides/beta-windows-macos.md). A pull request's windows check only
+# > Run workflow; apps/docs/guides/beta-windows-macos.md). A pull request's windows check only
 # cross-compiles them (ci.yml). The tests that need the player's disc or extracted content skip,
 # as on Linux without DWE_DISC and DWE_CONTENT.
 #
@@ -56,7 +56,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-platform-windows-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/cmake/toolchains/**') }}
+          key: vcpkg-platform-windows-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/cmake/toolchains/**') }}
           restore-keys: vcpkg-platform-windows-
 
       - name: Configure
@@ -69,7 +69,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-platform-windows-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/cmake/toolchains/**') }}
+          key: vcpkg-platform-windows-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/cmake/toolchains/**') }}
 
       - name: Build
         run: cmake --build --preset windows-ci
@@ -82,13 +82,13 @@ jobs:
         working-directory: apps/launcher/src-tauri
         shell: pwsh
         run: |
-          $fonts = '../../../content/packs/game/ui/fonts'
+          $fonts = '../../../packages/content/packs/game/ui/fonts'
           New-Item -ItemType Directory -Force ../ui/fonts | Out-Null
           Copy-Item "$fonts/noto_sans_regular.ttf", "$fonts/noto_sans_bold.ttf", "$fonts/noto_sans_license.txt" ../ui/fonts/
-          # The bundle's notices, which the build looks for (scripts/launcher.sh, write_notices).
+          # The bundle's notices, which the build looks for (packages/tooling/launcher.sh, write_notices).
           New-Item -ItemType Directory -Force notices | Out-Null
           Copy-Item ../../../LICENSE notices/LICENSE
-          python ../../../scripts/package/third_party_notices.py launcher --manifest-path Cargo.toml `
+          python ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml `
             --target x86_64-pc-windows-msvc --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" `
             --out notices/THIRD_PARTY_NOTICES.txt
           cargo test --locked
@@ -114,15 +114,15 @@ jobs:
           echo "VCPKG_ROOT=$root" >> "$GITHUB_ENV"
           echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
           echo "VCPKG_DOWNLOADS=$RUNNER_TEMP/vcpkg-cache/downloads" >> "$GITHUB_ENV"
-          # Each download retried and, for kernel.org, from its other hosts (scripts/ci/fetch_source.sh).
-          echo "X_VCPKG_ASSET_SOURCES=x-script,$GITHUB_WORKSPACE/scripts/ci/fetch_source.sh {url} {sha512} {dst}" >> "$GITHUB_ENV"
+          # Each download retried and, for kernel.org, from its other hosts (packages/tooling/ci/fetch_source.sh).
+          echo "X_VCPKG_ASSET_SOURCES=x-script,$GITHUB_WORKSPACE/packages/tooling/ci/fetch_source.sh {url} {sha512} {dst}" >> "$GITHUB_ENV"
 
       - name: Restore the vcpkg binary cache
         id: vcpkg-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-platform-macos-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**') }}
+          key: vcpkg-platform-macos-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**') }}
           restore-keys: vcpkg-platform-macos-
 
       - name: Configure
@@ -135,7 +135,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-platform-macos-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**') }}
+          key: vcpkg-platform-macos-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**') }}
 
       - name: Build
         run: cmake --build --preset macos-arm64-release
@@ -146,13 +146,13 @@ jobs:
       - name: Launcher tests
         working-directory: apps/launcher/src-tauri
         run: |
-          fonts=../../../content/packs/game/ui/fonts
+          fonts=../../../packages/content/packs/game/ui/fonts
           mkdir -p ../ui/fonts
           cp "$fonts/noto_sans_regular.ttf" "$fonts/noto_sans_bold.ttf" "$fonts/noto_sans_license.txt" ../ui/fonts/
-          # The bundle's notices, which the build looks for (scripts/launcher.sh, write_notices).
+          # The bundle's notices, which the build looks for (packages/tooling/launcher.sh, write_notices).
           mkdir -p notices
           cp ../../../LICENSE notices/LICENSE
-          python3 ../../../scripts/package/third_party_notices.py launcher --manifest-path Cargo.toml \
+          python3 ../../../packages/tooling/package/third_party_notices.py launcher --manifest-path Cargo.toml \
             --target aarch64-apple-darwin --extra "Noto Sans (the font)=../ui/fonts/noto_sans_license.txt" \
             --out notices/THIRD_PARTY_NOTICES.txt
           cargo test --locked
@@ -176,11 +176,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
           restore-keys: vcpkg-release-darwin-x86_64-
 
       - name: Game package
-        run: scripts/package_macos.sh --arch x64 --out dist
+        run: packages/tooling/package_macos.sh --arch x64 --out dist
 
       - name: Show the logs of a failed vcpkg step
         if: failure()
@@ -201,7 +201,7 @@ jobs:
 
       - name: Delete the packages this build no longer uses from the vcpkg binary cache
         if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
-        run: scripts/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
+        run: packages/tooling/ci/prune_vcpkg_cache.sh "$RUNNER_TEMP/vcpkg-cache" build
 
       - name: Save the vcpkg binary cache
         if: always() && steps.vcpkg-cache.outcome == 'success' && steps.vcpkg-cache.outputs.cache-hit != 'true'
@@ -209,4 +209,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'tooling/vcpkg-ports/**', 'tooling/triplets/**', 'tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          key: vcpkg-release-darwin-x86_64-llvm22-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}

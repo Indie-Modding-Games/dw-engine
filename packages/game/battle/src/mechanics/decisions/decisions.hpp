@@ -48,7 +48,7 @@ void setTarget(BattleContext& context, FighterId id, std::optional<FighterId> ta
 void selectTarget(BattleContext& context, FighterId id, std::optional<FighterId> toward,
                   bool forced);
 // The partner an enemy goes for when nothing else draws it; in co-op the one it targets while that
-// stands, else the nearest standing one (docs/architecture/coop-combat.md §4.2).
+// stands, else the nearest standing one (apps/docs/architecture/coop-combat.md §4.2).
 [[nodiscard]] FighterId enemyTargetOf(const BattleContext& context, FighterId enemy);
 
 } // namespace dwe::game::battle

@@ -14,7 +14,7 @@ dwe_add_module(net
         src/trusted_roots.cpp
         src/wire.cpp
     DEPS core
-    # WebRTC data channels and the signaling server's WebSocket (MPL-2.0: tooling/vcpkg-ports/
+    # WebRTC data channels and the signaling server's WebSocket (MPL-2.0: vendors/vcpkg-ports/
     # libdatachannel builds it with Mbed TLS and lets its C API take the trusted CA certificates).
     PRIVATE_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json
     TEST_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json)

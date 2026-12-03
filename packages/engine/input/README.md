@@ -11,7 +11,7 @@ Input by actions: the game asks about actions (`confirm`, `move_left`...), never
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter input
-scripts/dev.sh test --filter input       # its tests (ctest label input)
-scripts/dev.sh test --filter ...input    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter input
+packages/tooling/dev.sh test --filter input       # its tests (ctest label input)
+packages/tooling/dev.sh test --filter ...input    # and those of everything that depends on it
 ```

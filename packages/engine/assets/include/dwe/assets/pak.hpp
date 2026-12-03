@@ -17,7 +17,7 @@
 
 namespace dwe::assets {
 
-// The .pak archive: one pack in a single file, laid out in docs/formats/pak.md. Version 2
+// The .pak archive: one pack in a single file, laid out in apps/docs/formats/pak.md. Version 2
 // compresses each entry with zstd when that makes it smaller; version 1 stores every file as is,
 // and is still read.
 inline constexpr std::uint32_t PakVersion = 2;

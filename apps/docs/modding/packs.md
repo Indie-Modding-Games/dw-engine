@@ -53,7 +53,7 @@ whole table, it changes the entries with an id that already exists and adds the 
   `<block>.<name>` (`digimon_names.pebblemon`).
 
 A complete example, with a new species and a new map, is the tests' pack
-[`tests/mods/example_mod`](../modules/tests/mods.md).
+[`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 
 ## Texts
 

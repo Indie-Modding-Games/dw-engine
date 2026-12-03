@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The training check's content level (docs/guides/check-training.md): every route in
-# tests/autotest/training plays one whole session of a gym course on the real content, headless,
+# The training check's content level (apps/docs/guides/check-training.md): every route in
+# packages/testing/autotest/training plays one whole session of a gym course on the real content, headless,
 # and checks the partner's farthest point from its spot, the ground it covered, the session's frames
 # and the stat gains against the original's bounds (the route's expect_range steps). Prints one
 # line per course and a PASS/FAIL total; exit 1 if any failed.
 #
-# usage: scripts/dev.sh training-check --content <dir> [--out <dir>] [--only <pattern>]
+# usage: packages/tooling/dev.sh training-check --content <dir> [--out <dir>] [--only <pattern>]
 #   --content  a content folder extracted with dwx (DWE_CONTENT by default)
 #   --out      where each course keeps its log (default build/training-check)
 #   --only     only the routes whose name matches the shell pattern (trai00-*, *-speed)
@@ -14,7 +14,7 @@
 # (the defense course on icsa03 alone plays about 11 minutes).
 set -uo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 content="${DWE_CONTENT:-}"
 out="$root/build/training-check"
 only="*"
@@ -45,7 +45,7 @@ fi
 content="$(cd "$content" && pwd)"
 game="$root/build/${PRESET:-ci}/apps/game/dwe-game"
 if [[ ! -x "$game" ]]; then
-  echo "training-check: no game at $game (scripts/dev.sh build)" >&2
+  echo "training-check: no game at $game (packages/tooling/dev.sh build)" >&2
   exit 3
 fi
 jobs="${TRAINING_JOBS:-4}"
@@ -60,7 +60,7 @@ while read -r _ route; do
   name="${name#route-training-}"
   # shellcheck disable=SC2053 # the pattern is a glob on purpose
   [[ "$name" == $only ]] && routes+=("$route")
-done < <(for route in "$root"/tests/autotest/training/route-training-*.yaml; do
+done < <(for route in "$root"/packages/testing/autotest/training/route-training-*.yaml; do
   echo "$(sed -n 's/^timeout: *//p' "$route" | head -1) $route"
 done | sort -k1,1nr -k2)
 if ((${#routes[@]} == 0)); then
@@ -87,7 +87,7 @@ run_course() {
   rm -rf "$dir"
   mkdir -p "$dir/saves"
   start=$(date +%s)
-  # The game binary straight, without scripts/dev.sh run and its validation layer: the check judges
+  # The game binary straight, without packages/tooling/dev.sh run and its validation layer: the check judges
   # the courses, and the layer slows every run down and fails it on messages of its own.
   (cd "$root" && DISPLAY=":$display" timeout "$timeout_seconds" \
     "$game" --content "$content" --lang en --size 640x360 \

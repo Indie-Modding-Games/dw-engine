@@ -14,7 +14,7 @@
 
 namespace dwe::game::coop {
 
-// Item trades between two players of the session (#360; docs/architecture/multiplayer.md, "Item
+// Item trades between two players of the session (#360; apps/docs/architecture/multiplayer.md, "Item
 // trades"). The host's TradeBroker referees every trade; each player's TradeParty (the host's own
 // too) keeps its side and checks and swaps the items on its own bag through a TradeBag. A bag is
 // only ever written by its owner's game: the broker asks, it never moves items itself.

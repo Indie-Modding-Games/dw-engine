@@ -13,21 +13,21 @@ playing. Each function in the decomp index is in one of four states:
 
 ## How it is done
 
-`scripts/port_coverage.py` reads the decomp's function index (`functions.tsv`, outside the repository; by default
+`packages/tooling/port_coverage.py` reads the decomp's function index (`functions.tsv`, outside the repository; by default
 `../decomp-index/functions.tsv`, or `--index`) and looks for each name in the engine code (`packages/`, `apps/`,
-`tests/`, `content/packs/`). What only extraction and the tools name (`apps/dwx`, `packages/formats/`) counts as
+`tests/`, `packages/content/packs/`). What only extraction and the tools name (`apps/dwx`, `packages/formats/`) counts as
 missing: they name the original's functions to find their tables. A citation that says something is not yet done
 ("not drawn yet", "not ported", `TODO`) leaves the function as partial. Citations by line only (`partner.c:906`) are
 not used: the index does not have static functions and the line often falls in the neighboring one.
 
-After that it applies `docs/reference/port-coverage.toml`: the system of each decomp file, the "not applicable" rules
+After that it applies `apps/docs/reference/port-coverage.toml`: the system of each decomp file, the "not applicable" rules
 and the manual decisions per function (state, note, place in the engine and what it does). It writes the part of this
 page that goes between the two marks; the rest is edited by hand.
 
 ```sh
-python3 scripts/port_coverage.py            # rewrites the generated part
-python3 scripts/port_coverage.py --check    # exits with 1 if the page is not up to date
-python3 scripts/port_coverage.py --list     # one row per function, for review
+python3 packages/tooling/port_coverage.py            # rewrites the generated part
+python3 packages/tooling/port_coverage.py --check    # exits with 1 if the page is not up to date
+python3 packages/tooling/port_coverage.py --list     # one row per function, for review
 ```
 
 Limits: that the engine names a function does not prove that it does all of it, and a function that it does without
@@ -55,7 +55,7 @@ normal game:
 - **31-day year when training:** the original advances the day with a 31-day year after training; the engine uses the
   clock, with 30. Decided that way ([partner](../modules/game/partner.md#parity-with-the-original)).
 
-<!-- port-coverage:begin (scripts/port_coverage.py writes this part) -->
+<!-- port-coverage:begin (packages/tooling/port_coverage.py writes this part) -->
 
 ## Summary by system
 
@@ -166,7 +166,7 @@ Ported 37, partial 1, missing 0.
 
 | Function | Decomp | Status | What it does | Engine / note |
 |---|---|---|---|---|
-| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | partial | Advances the time and day after a training session. | `content/packs/game/rules/original/care.yaml:229` · the original uses a 31-day year when training; the engine, the clock's (30). Decided this way (partner.md:188) |
+| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | partial | Advances the time and day after a training session. | `packages/content/packs/game/rules/original/care.yaml:229` · the original uses a 31-day year when training; the engine, the clock's (30). Decided this way (partner.md:188) |
 
 ## Fishing
 
@@ -309,6 +309,6 @@ Ported 51, partial 0, missing 0.
 
 ## Outside the counts
 
-979 decomp functions are tied to the console (drawing, memory, disc reading, hardware sound, internal tables, debugging, copies of the battle code in other overlays) and do not count in any figure. `python3 scripts/port_coverage.py --list` gives them with their reason (state `no-aplica`).
+979 decomp functions are tied to the console (drawing, memory, disc reading, hardware sound, internal tables, debugging, copies of the battle code in other overlays) and do not count in any figure. `python3 packages/tooling/port_coverage.py --list` gives them with their reason (state `no-aplica`).
 
 <!-- port-coverage:end -->

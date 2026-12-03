@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the synthetic binary files of tests/mods/example_mod: a background and a one-bone model.
+"""Writes the synthetic binary files of packages/testing/mods/example_mod: a background and a one-bone model.
 
-Usage: python3 tests/mods/make_example_mod.py tests/mods/example_mod
-Everything is made up here; nothing comes from the game (docs/modules/tests/mods.md).
+Usage: python3 packages/testing/mods/make_example_mod.py packages/testing/mods/example_mod
+Everything is made up here; nothing comes from the game (apps/docs/modules/tests/mods.md).
 """
 import json
 import struct
@@ -84,7 +84,7 @@ def model():
     index = accessor(struct.pack("<12H", *indices), 5123, "SCALAR", 12)
     image_view = add(texture)
 
-    # The animations the field plays for a partner (content/packs/game/models/partner.yaml): 0 to 4, a short bob.
+    # The animations the field plays for a partner (packages/content/packs/game/models/partner.yaml): 0 to 4, a short bob.
     times = accessor(struct.pack("<2f", 0.0, 0.05), 5126, "SCALAR", 2, {"min": [0.0], "max": [0.05]})
     moves = accessor(struct.pack("<6f", 0, 0, 0, 0, -10, 0), 5126, "VEC3", 2)
     animations = []
@@ -98,7 +98,7 @@ def model():
         })
 
     document = {
-        "asset": {"version": "2.0", "generator": "dwe tests/mods/example_mod"},
+        "asset": {"version": "2.0", "generator": "dwe packages/testing/mods/example_mod"},
         "scene": 0,
         "scenes": [{"nodes": [0, 1]}],
         "nodes": [{"name": "bone_00"}, {"name": "mesh", "mesh": 0, "skin": 0}],

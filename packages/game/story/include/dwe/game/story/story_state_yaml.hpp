@@ -18,7 +18,7 @@ inline constexpr std::int32_t StoryStateVersion = 2;
 // lives only while the game runs. The ruleset's extra variables are all saved.
 inline constexpr std::int32_t SavedVariableCount = 35;
 
-// The story state as the save's `story` section (docs/architecture/save.md): `triggers`, the
+// The story state as the save's `story` section (apps/docs/architecture/save.md): `triggers`, the
 // trigger bits as hex digits, two per byte (byte k holds triggers 8k to 8k + 7, trigger n in bit
 // n % 8, as the original keeps them: 100 bytes for the base set, then the extra ones); `variables`,
 // the saved base variables in order; and `extra_variables`, the ruleset's extra variables in

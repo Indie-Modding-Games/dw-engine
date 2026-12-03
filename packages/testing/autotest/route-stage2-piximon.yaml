@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, Piximon: from trop01 on a seeded game (run with --start trop01 --seed 4 and
-# the stage-2 lock, docs/guides/vertical-slice.md) the player talks to the Piximon of the jungle (section 5 of script
+# the stage-2 lock, apps/docs/guides/vertical-slice.md) the player talks to the Piximon of the jungle (section 5 of script
 # 13), accepts its challenge (the first answer), wins the fight with the debug command and Piximon flies off to the
 # city (trigger 255, the recruit).
 name: stage2-piximon

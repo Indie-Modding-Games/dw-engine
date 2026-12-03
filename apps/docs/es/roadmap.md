@@ -20,8 +20,8 @@ Este documento es el resumen con el estado del día. Los diseños que se acuerda
   jugable. Lo que no es del original pasa a la fase 5: modos de juego, el modo versus, la API de mods completa, la
   historia reescrita y el formato cocinado de los vídeos.
 - **La historia, por etapas.** El port se entrega etapa a etapa detrás del candado de historia
-  (`content/packs/game/rules/original/story_lock.yaml`, opción `--story-stage`). Las nueve etapas están abiertas
-  (`active_stage: stage_9`) y las rutas `tests/autotest/route-full-01` a `route-full-09` juegan la historia entera
+  (`packages/content/packs/game/rules/original/story_lock.yaml`, opción `--story-stage`). Las nueve etapas están abiertas
+  (`active_stage: stage_9`) y las rutas `packages/testing/autotest/route-full-01` a `route-full-09` juegan la historia entera
   encadenadas ([prueba vertical](guides/vertical-slice.md)).
 - **Cobertura del port:** 1391 de las 1456 funciones del original que hay que portar están portadas y 5 a medias.
   Las 60 que faltan son del versus y la demo del título, de la fase 5 ([cobertura](reference/port-coverage.md)).

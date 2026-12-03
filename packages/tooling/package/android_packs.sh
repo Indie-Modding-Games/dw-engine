@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: scripts/package/android_packs.sh <desktop dwe-beta-*.tar.xz> <output .tar.xz>
+# Usage: packages/tooling/package/android_packs.sh <desktop dwe-beta-*.tar.xz> <output .tar.xz>
 set -euo pipefail
 
 [[ $# -eq 2 ]] || {
@@ -12,7 +12,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/dwe-android-packs.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
-# shellcheck source=scripts/package/tarball.sh
+# shellcheck source=packages/tooling/package/tarball.sh
 source "$here/tarball.sh"
 top="$(tarball_top "$source_tarball")"
 mkdir -p "$work/in" "$work/dwe-android-packs"
@@ -26,7 +26,7 @@ paks=("$work/in/$top"/packs/*.pak)
 cp "${paks[@]}" "$work/dwe-android-packs/"
 
 # Nothing read from a disc: the same check every package passes.
-# shellcheck source=scripts/package/no_disc_data.sh
+# shellcheck source=packages/tooling/package/no_disc_data.sh
 source "$here/no_disc_data.sh"
 package_no_disc_data "$work/dwe-android-packs" android_packs || exit 1
 

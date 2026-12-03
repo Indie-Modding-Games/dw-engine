@@ -197,7 +197,7 @@ TEST_CASE("a script's step warp is a way out of an arrival's room") {
   CHECK(auditReach(map, PlayerRadius).empty());
 }
 
-// Runs only when DWE_CONTENT names a content folder (scripts/dev.sh mounts it).
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it).
 TEST_CASE(
     "the user's disc, extracted: every map of the base and game packs passes the reach audit") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();

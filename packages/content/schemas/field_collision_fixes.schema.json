@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Field collision fixes",
-  "description": "field/collision_fixes.yaml of the game pack: cells of the original maps' collision grids that trap a character, hide part of an exit's trigger or let one walk into a solid prop (docs/architecture/game-variants.md, Original bugs). The field applies each one on every entry of its map, only where the cell still holds `original`.",
+  "description": "field/collision_fixes.yaml of the game pack: cells of the original maps' collision grids that trap a character, hide part of an exit's trigger or let one walk into a solid prop (apps/docs/architecture/game-variants.md, Original bugs). The field applies each one on every entry of its map, only where the cell still holds `original`.",
   "type": "object",
   "required": [
     "fixes"

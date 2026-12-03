@@ -60,21 +60,21 @@ pestaña "Partner" del panel de ajuste (`apps/game/src/partner_tab.cpp`) la ense
 
 ## Partida nueva
 
-Las secciones del ruleset de la partida (en `content/packs/game/rules/original/`):
+Las secciones del ruleset de la partida (en `packages/content/packs/game/rules/original/`):
 
-- `new_game` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_new_game.schema.json)): el partner de inicio, sus estadísticas y
+- `new_game` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_new_game.schema.json)): el partner de inicio, sus estadísticas y
   el nivel de domador. Las estadísticas de la sección son la reserva: si el paquete base trae `data/new_game_stats`
   (lo que pone el guion 193 tras la introducción, extraído por `dwx`;
   [scripts](../../formats/scripts.md#estadísticas-de-la-partida-nueva)), el partner empieza con las de su
   especie en ese documento, o con las de `others`, con el HP y el MP actuales que da el guion.
-- `new_game_scene` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_new_game_scene.schema.json)):
+- `new_game_scene` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_new_game_scene.schema.json)):
   las preguntas del anciano antes del primer mapa ([apps/game](game.md#apertura-de-la-partida-nueva)). Lo que
   responde el jugador llega a `startNewGame(NewGameChoice)`: el partner que eligen las respuestas sustituye al de
   `new_game` y los nombres que escribe quedan en `GameSession::names()`, que la partida guarda en el resumen de su
   cabecera (`tamer`, `nickname`) y que el cuadro de texto de la historia usa para `{tamer}` y `{partner}`.
-- `tamer` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_tamer.schema.json)): los límites del nivel de domador y los
+- `tamer` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_tamer.schema.json)): los límites del nivel de domador y los
   niveles que da una evolución cuando sale su probabilidad (`evolution_level_gain`, `evl.c: EVL_applyEvolution`).
-- `story` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_story.schema.json)): `ticks_per_frame`, los ticks del motor por
+- `story` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_story.schema.json)): `ticks_per_frame`, los ticks del motor por
   fotograma de la historia del original (3: 60 Hz contra 20 fotogramas por segundo), y `variable_max`, el tope de una
   variable de la historia (255), y los números del flujo de un script que usa el runner: la variable y el valor de
   «jugador quieto» (0 y 3), el disparador de girarse en una charla (44) y la variable del nombre del mapa con sus tres
@@ -166,7 +166,7 @@ historia los `sets_flags` del warp tomado.
   ella están abiertos todos los mapas. `--story-stage` sigue sirviendo para probar la frontera de una etapa: con
   `stage_2` (la jungla y el Drill Tunnel) sus salidas a etapas posteriores (trop02 a dgha01, trop03 a gcan01, tunn03
   y tunn03_2 a leom02, mayo02_2 a miha00) y los cambios de mapa de script hacia ellas (el viaje de `species_ab` de
-  trop06 a koda00, mayo11 y tunn08 a miha04b) no ocurren (`tests/autotest/route-stage2-lock.yaml`).
+  trop06 a koda00, mayo11 y tunn08 a miha04b) no ocurren (`packages/testing/autotest/route-stage2-lock.yaml`).
   La casa del anciano crecida (room10, la casilla 52 de twna02-13 con los disparadores 220 o 214 o prosperidad 50) es
   de la Etapa 5, no de la 8.
 
@@ -236,7 +236,7 @@ rangos de `item_use` solo nombran objetos del original (`checkItemIds`, `checkIt
 - **Derrota** (`loseOnDefeat(session)`): las pilas perdidas, con los números aleatorios de la partida.
 - Lo que solo vale en combate (curar estados, proteger, discos) es del adaptador de batalla.
 
-La sección `item_use` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_use.schema.json)) es de la partida: qué objetos
+La sección `item_use` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_use.schema.json)) es de la partida: qué objetos
 rechaza el partner (`partner_impl.c: partnerWillRefuseItem`), cuáles responden al hambre
 (`partner_impl.c: partnerHandleFoodFeed`), qué niveles tienen el descuento de bebé (`script_common.c: isPartnerBaby`)
 y el bit de cada stat en el refuerzo de entrenamiento (`trn_reward.c`).
@@ -276,7 +276,7 @@ una vez (los tests le dan las suyas). Registra las comprobaciones de las dos sec
   en las reglas y el catálogo que ya dio en vez de crear otros, así que `effectRules()`, `rules()` y `catalog()` siguen
   apuntando a los mismos objetos con los valores nuevos, y un combate en marcha y el campo no leen memoria liberada.
 
-La sección `partner_moves` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_partner_moves.schema.json)) es de la partida.
+La sección `partner_moves` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_partner_moves.schema.json)) es de la partida.
 
 ### Tienda (`ShopCounter`)
 
@@ -288,7 +288,7 @@ La tienda que abre la historia (`script_interp.c: CALL_ROUTINE 8` → `script_co
 `resolveMapHeadEntry`), leídas del listado `script/maphead`. Ese listado se lee una vez por contenido
 (`readMapHeadLineTables` guarda las tablas del último que leyó) y el juego lo lee al cargar la partida: antes cada
 tienda y servicio lo leía en su primera visita y ese fotograma se paraba (#221). La sección `shop`
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_shop.schema.json)) es opcional: sin ella no hay tiendas. La tienda de
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_shop.schema.json)) es opcional: sin ella no hay tiendas. La tienda de
 reciclaje (`script_menu.c: openRecycleShop`, con el trigger `recycle_trigger` o `ShopVisit::recycle`) vende lo que
 quitaron las derrotas (`handleItemLoss`: los objetos de `recyclable`, hasta `recycle_max` de cada uno, que llegan por
 `InventoryAdapter::setLossListener`) y no compra; su surtido se guarda en la sección `shop` de la partida.
@@ -301,7 +301,7 @@ mientras `visit()` siga abierta; la pantalla `item_keeper` del juego (`apps/game
 el jugador se despide. `keptRows` y `bagRows` son las listas de `itemKeeperFillItemList` y `move` pasa uno, diez o la
 pila (`keeperMoveOne`, `keeperMoveTen`, `keeperMoveStack`) entre lo guardado y la bolsa. `keep` deja objetos con el guardián desde fuera de la bolsa (el premio del trabajo en la tienda cuando la bolsa está llena). Lo guardado (`SCRIPT_STATE`
 0x54 + objeto en el original) va en la sección `item_keeper` de la partida, por id de objeto. La sección
-`item_keeper` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_keeper.schema.json)) da la sección de MAPHEAD
+`item_keeper` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_keeper.schema.json)) da la sección de MAPHEAD
 con las frases, el máximo de cada objeto y el paso del botón alternativo; sin ella la visita se cierra al instante.
 
 ### Tirar un objeto (`DiscardMenu`)
@@ -313,7 +313,7 @@ se elige lo que tiene `droppable`); si no hay nada, pone el disparador 3 y 255 e
 estado 0 del original. `choose()` escribe el número del objeto en la 254 y quita el disparador 3 (`tickSingleCardShop`
 con «Yes»); `cancel()` solo cierra si el disparador 3 está puesto (`tickItemMenu`) y escribe 255. El menú no saca nada
 de la bolsa: lo hace el guion después (rutinas 12 y 13). La sección `discard_menu` del ruleset
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_discard_menu.schema.json)) da la sección de MAPHEAD con «Is it OK?» (1240,
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_discard_menu.schema.json)) da la sección de MAPHEAD con «Is it OK?» (1240,
 línea 0), el disparador, la variable y el valor de «ninguno»; sin ella la rutina se cierra al momento. La pantalla
 `discard_menu` del juego (`apps/game: DiscardScreen`) lo enseña.
 
@@ -329,7 +329,7 @@ abajo del todo), `choose` escribe la elegida en la 249 y `playChosen` la toca si
 principio (`playBGM(ACTIVE_BGM_FONT)`, estado 2). La fuente y la pista de cada entrada (`MAIN_D_801303B8`) vienen de
 `font` y `track` en `bgm_tracks` de `data/music.yaml`; un paquete extraído antes las busca en `used_by.jukebox` de
 cada `music/NNN/font_meta.yaml`. La música la da `SessionMusic` por la interfaz `JukeboxMusic`. La sección `jukebox`
-del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_jukebox.schema.json)) da la sección de MAPHEAD con las frases
+del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_jukebox.schema.json)) da la sección de MAPHEAD con las frases
 (0x4d6: saludo 3, pregunta 0, respuesta 2, despedida 1), el disparador, las entradas bloqueadas, la variable y el valor
 de «ninguna»; sin ella la rutina se cierra al momento. La pantalla `jukebox` del juego (`apps/game: JukeboxScreen`) lo
 enseña.
@@ -343,7 +343,7 @@ el otro, si la bolsa lo tiene (si no, va en rojo) y si ese cambio ya se hizo (la
 objeto ofrecido en la 249 (lo pide la frase «{item:pstat=249}») o falla si la bolsa no lo tiene; `trade()` es el estado
 5: primero da el objeto nuevo y, si cabe, quita el ofrecido y pone el disparador del cambio (`setMojyaItemTradedTrigger`:
 5 + 3 × tabla + fila, y el 14 cuando están los nueve); si no cabe no cambia nada («Too many Items.»). La sección
-`item_trader` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_item_trader.schema.json)) da la sección de MAPHEAD
+`item_trader` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_item_trader.schema.json)) da la sección de MAPHEAD
 (1238, líneas 8 a 14), la variable, los disparadores, el sonido de rechazo y las tablas (`MOJYAMON_ITEMS_GIVE` y
 `MOJYAMON_ITEMS_GET`); sin ella la rutina se cierra al momento. La pantalla `trade_menu` del juego
 (`apps/game: TradeScreen`) lo enseña.
@@ -357,7 +357,7 @@ van en rojo). `pick(fila)` falla en una fila que el dinero no paga (suena el rec
 escribe el mapa y la entrada del destino en las variables 247 y 248, cobra el precio y devuelve la sección de MAPHEAD
 (0x4e3, «Hold on tight!» y el `teleport` de esas variables) donde sigue el guion: la rutina 10 acaba con `TaskJump`
 (`StoryScenes::screenClosed(salto)`) en vez de seguir tras su llamada. La sección `bird_transport` del ruleset
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_bird_transport.schema.json)) da las frases (MAPHEAD 1238: 4 saludo, 5
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_bird_transport.schema.json)) da las frases (MAPHEAD 1238: 4 saludo, 5
 despedida, 6 «Are you sure?», 7 sí o no; la del cuadro de dinero, la 6 de 1220), las variables, la sección del viaje,
 el disparador que impide cancelar el sí o no (49), el sonido de rechazo (0, 11) y los seis destinos de
 `BIRDRA_TRANSPORT_TARGETS` (mapa, entrada, disparador y precio); sin ella la rutina se cierra al momento. La pantalla
@@ -374,7 +374,7 @@ comprar cartas, `CardBuy`; si no, un sobre: tres cartas, una por estado, cada un
 hablante (`rollCard`, `showCardTextbox`; la variable 249 lleva la especie de la carta, que la frase nombra). Las seis
 cartas del día (`hasAnyCardToBuy`, la ranura vendida a 0xFF) se sortean en la partida nueva y en cada día nuevo, de la
 1 a la 64 sin la 4 (pueden repetirse). `buy` cobra el precio por rareza (`CARD_PRICES`) y suma una copia; `sell` paga la
-mitad por copia. La sección `card_shop` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_card_shop.schema.json)) da
+mitad por copia. La sección `card_shop` del ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_card_shop.schema.json)) da
 el sorteo, el divisor de venta, las frases de MAPHEAD (1235 y «Is it OK?» de 1240), el sonido de fallo (0, 11) y el del
 trato (0, 23) solo en gias06b (`playShopSoundOnlyInSavannah`); el estado (las seis cartas) va en la sección `card_shop`
 de la partida. La pantalla `card_shop` del juego (`apps/game: CardShopScreen`) enseña las listas.
@@ -385,7 +385,7 @@ El intercambio del Shogun de gkyo02 (`script_interp.c: CALL_ROUTINE 1` → `shop
 jugador da cartas por puntos de mérito (el `merit` del registro del jugador) y toma los objetos que tienen precio en
 méritos (`shopFillMeritItemList`). `giveCard` quita una copia y suma su `meritValue` hasta 9999; `takeItem` cobra el
 precio y mete uno en la bolsa, solo si se puede tomar. La sección `merit_shop` del ruleset
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_merit_shop.schema.json)) da las frases (MAPHEAD 1236: saludo 0, opciones 1,
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_merit_shop.schema.json)) da las frases (MAPHEAD 1236: saludo 0, opciones 1,
 sí o no de la carta 2 y del objeto 3, sobre la lista de cartas 5 y de objetos 6, lo que vale la carta desde la 7 más
 la rareza), la línea de la caja de puntos (7 de la sección 1220), el tope (9999), el disparador que impide cancelar
 las opciones (49), el sonido de fallo (0, 11) y el del trato (0, 23) solo en gias06b; sin ella la rutina se cierra al

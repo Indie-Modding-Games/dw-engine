@@ -64,7 +64,7 @@ constexpr std::string_view ProfileHeader =
     "# how many distinct models and, per proportion, its range (from the smallest to the largest of the originals), the median and\n"
     "# how many models have it. head and torso: head size and torso length / height; head_size: head size\n"
     "# / torso length; head_width: head width / trunk width; arm, leg, neck, tail,\n"
-    "# wing: reach / torso length; hand, foot: size / torso length (docs/modules/engine/animation.md).\n";
+    "# wing: reach / torso length; hand, foot: size / torso length (apps/docs/modules/engine/animation.md).\n";
 
 // Builds a made-up model, Y up and facing +Z, its bones in the order they are added, each with a
 // box (or none) of mesh in model space; the feet's lowest point is on the ground (0).

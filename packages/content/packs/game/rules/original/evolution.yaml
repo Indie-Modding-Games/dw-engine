@@ -1,8 +1,8 @@
-# Partner evolution (docs/reference/evolution.md). Hours are those of the evolution counter (evoTimer), which
+# Partner evolution (apps/docs/reference/evolution.md). Hours are those of the evolution counter (evoTimer), which
 # goes up by one per hour of play. Forms are ids from the Digimon table (data/digimon); items, from data/items.
 # The requirement, path and gain tables are the ones the manifest names (tables: evolution).
 
-# Strategies (docs/architecture/rulesets.md): how the target is picked and how a candidate is scored.
+# Strategies (apps/docs/architecture/rulesets.md): how the target is picked and how a candidate is scored.
 selection: original
 scoring: original
 
@@ -179,7 +179,7 @@ scene:
   # The partner's animations by their original id: idle, ready, the burst and the finish (0xb).
   clips: { idle: 0, ready: 1, burst: 12, finish: 11 }
 
-# The quirk of the original kept by design (docs/reference/evolution.md, "Rarezas"); its bugs are fixed with no flag.
+# The quirk of the original kept by design (apps/docs/reference/evolution.md, "Rarezas"); its bugs are fixed with no flag.
 quirks:
   # evolution.c: calculateRequirementScore: with tied stats, the highest is the last in the order HP, MP, attack,
   # defense, speed, intelligence.

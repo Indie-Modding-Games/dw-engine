@@ -11,7 +11,7 @@ The saved games: the versioned YAML file, each system's sections and their migra
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter save
-scripts/dev.sh test --filter save       # its tests (ctest label save)
-scripts/dev.sh test --filter ...save    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter save
+packages/tooling/dev.sh test --filter save       # its tests (ctest label save)
+packages/tooling/dev.sh test --filter ...save    # and those of everything that depends on it
 ```

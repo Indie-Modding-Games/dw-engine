@@ -1,4 +1,4 @@
-// The field's light and color pass (render::SceneGrade, docs/architecture/render.md, «Paso de luz y color»): draws
+// The field's light and color pass (render::SceneGrade, apps/docs/architecture/render.md, «Paso de luz y color»): draws
 // the scene the scene pass left in a texture into the window, with the time of day's tint, the map's point lights,
 // vibrance, a gentle contrast curve and a soft bloom on the brightest areas. One full-screen triangle; every value is
 // in the 0-1 sRGB-encoded space the scene was drawn in.

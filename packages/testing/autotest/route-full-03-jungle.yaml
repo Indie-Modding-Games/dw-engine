@@ -5,7 +5,7 @@
 # as the bridge (249, route-stage2-coelamon.yaml); and over it again to the ladder lottery of trop06 and Centarumon
 # (236, route-stage2-centarumon.yaml). The wild ones on the way end won as they start (encounters: win): the chain's
 # partner may still be a Rookie. Centarumon's scene ends in the forest past the lottery (koda00), where it saves in
-# slot_01. The chain: docs/guides/vertical-slice.md (scripts/story-chain.sh).
+# slot_01. The chain: apps/docs/guides/vertical-slice.md (packages/tooling/story-chain.sh).
 name: full-03
 device: keyboard
 timeout: 1200

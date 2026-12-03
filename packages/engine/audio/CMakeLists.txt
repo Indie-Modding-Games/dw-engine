@@ -1,4 +1,4 @@
-# The music synthesizer is one header from the repository's overlay port (tooling/vcpkg-ports/tinysoundfont).
+# The music synthesizer is one header from the repository's overlay port (vendors/vcpkg-ports/tinysoundfont).
 find_path(TSF_INCLUDE_DIR tsf.h REQUIRED)
 
 dwe_add_module(audio

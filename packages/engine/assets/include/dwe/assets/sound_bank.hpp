@@ -8,7 +8,7 @@
 #include <vector>
 
 // A bank of sound effects as dwx describes it in sound/<bank>/bank_meta.yaml: the programs, their
-// tones, the sample files and which tones each effect plays (docs/formats/audio.md).
+// tones, the sample files and which tones each effect plays (apps/docs/formats/audio.md).
 namespace dwe::assets {
 
 // A layer of a program: which sample it plays, at what root key, how loud, where and with which

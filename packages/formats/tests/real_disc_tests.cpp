@@ -1,4 +1,4 @@
-// Runs only when DWE_DISC names the user's disc image (scripts/dev.sh mounts it); the CI never has
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
 // one.
 
 #include <dwe/core/sha1.hpp>

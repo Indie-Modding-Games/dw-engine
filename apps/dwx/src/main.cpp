@@ -152,7 +152,7 @@ void printUsage() {
       "      writes them, with their metadata, as a remaster pack named after the recipe, such as");
   std::println(
       stderr,
-      "      dwx upscale content/enhance/ui_original.recipe.yaml <content> -o <content>/ui_original");
+      "      dwx upscale packages/content/enhance/ui_original.recipe.yaml <content> -o <content>/ui_original");
   std::println(
       stderr,
       "  dwx validate [--schemas <folder>] [--with <folder>]... [--engine] <pack folder|content folder>");
@@ -178,7 +178,7 @@ void printUsage() {
   std::println(
       stderr,
       "      of the base's rights. --engine checks them as the game's own packs instead, such as");
-  std::println(stderr, "      dwx validate --engine --with <content>/base content/packs/game.");
+  std::println(stderr, "      dwx validate --engine --with <content>/base packages/content/packs/game.");
   std::println(
       stderr,
       "Exit codes: 0 known and consistent (or written), 1 unknown or inconsistent, 2 error, 3 another "

@@ -1,4 +1,4 @@
-# Training at the gym (docs/reference/care.md, "Training"). Read by packages/game/partner. Each stat's gain
+# Training at the gym (apps/docs/reference/care.md, "Training"). Read by packages/game/partner. Each stat's gain
 # is base x multiplier; the multiplier is counted in tenths as in the original (10 = x 1).
 # src/trn/trn_reward.c: TRN_calculateTrainingMultiplier and src/trn2/trn2_hud.c: TRN2_calculateTrainingMultiplier:
 # the species' aptitude (training_type of RAISE_DATA) for each stat, in tenths: types 0, 1, 2 and 3, and the rest.

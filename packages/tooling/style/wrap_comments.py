@@ -135,7 +135,7 @@ def main(arguments):
     changed = [name for name in arguments if wrap_file(Path(name), check)]
     if check and changed:
         for name in changed:
-            print(f"{name}: comments past {MAX_COLUMNS} columns (scripts/dev.sh format wraps them)")
+            print(f"{name}: comments past {MAX_COLUMNS} columns (packages/tooling/dev.sh format wraps them)")
         return 1
     return 0
 

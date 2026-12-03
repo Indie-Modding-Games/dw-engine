@@ -79,7 +79,7 @@ struct TechniqueView {
   std::int32_t mpCost = 0;
   std::int32_t range = 0;
   std::int32_t effect = 0;
-  // The partner's boosted technique (docs/modules/game/battle.md, «Boosted techniques»).
+  // The partner's boosted technique (apps/docs/modules/game/battle.md, «Boosted techniques»).
   bool boosted = false;
 };
 

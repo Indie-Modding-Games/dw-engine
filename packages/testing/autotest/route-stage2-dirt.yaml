@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, the dirt of the drill tunnel: from tunn04 on a seeded game (run with
-# --start tunn04 and the stage-2 lock, docs/guides/vertical-slice.md) the player beats the digger of tunn04 (section 5
+# --start tunn04 and the stage-2 lock, apps/docs/guides/vertical-slice.md) the player beats the digger of tunn04 (section 5
 # of script 28, trigger 140), then takes the miner's job in tunn05 (the cells of section 0x33 of script 29: variable
 # 17 from 0 to 2), loads the cart at the pile (section 0x51, variable 17 to 3), carries it to the dump of tunn01
 # (section 0x33 of script 25, variable 17 to 4) and is paid back in tunn05 (variable 18, the loads, to 1). Five days

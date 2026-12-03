@@ -117,7 +117,7 @@ escapado se anota en las notas de la conversión.
 
 `tablesToYaml` convierte las tablas en trece documentos (quince si la versión tiene localizadas las dos tablas del
 [árbol de evolución](evolution-tree.md), hoy solo la US), cada uno con su esquema en
-`content/schemas/<nombre>.schema.json` (JSON Schema 2020-12):
+`packages/content/schemas/<nombre>.schema.json` (JSON Schema 2020-12):
 
 | Documento | Contenido |
 |---|---|

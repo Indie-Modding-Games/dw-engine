@@ -13,7 +13,7 @@ namespace dwe::game::save {
 
 // How a system (partner, inventory, battle...) puts its state in a save and takes it back. The
 // system implements it in its own module, so save never knows the system's types
-// (docs/architecture/dependency-rules.md, rule 4).
+// (apps/docs/architecture/dependency-rules.md, rule 4).
 class SectionSerializer {
 public:
   SectionSerializer() = default;

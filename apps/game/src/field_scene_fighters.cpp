@@ -336,7 +336,7 @@ void FieldScene::releaseFighters(bool fixedFight) {
   // wall it crossed thin, behind a counter, past the map's edge. NPCs never move on their own, so
   // there the player cannot reach them again (the off-map fighters of #163): put the NPC back at
   // its record's spot, where the map loaded it (an engine improvement,
-  // docs/modules/game/battle.md). A fixed fight's enemies stay for the scene that follows.
+  // apps/docs/modules/game/battle.md). A fixed fight's enemies stay for the scene that follows.
   const auto standOnFreeGround = [this, fixedFight](std::size_t slot, scene::Entity entity) {
     const assets::MapNpc* record = field_->npcs().record(slot);
     if (record == nullptr || !record->digimon || !speciesRadius_) {

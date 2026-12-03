@@ -1,6 +1,6 @@
 # The poop cleanup and the carer score (an engine improvement, option poop_cleanup: on by default; off plays the
 # original, where nobody picks up the partner's poop). Model: packages/game/carer; rules for the player:
-# docs/reference/poop-care.md. The original's poop timers, toilet, care mistakes, virus bar and the piles Numemon and
+# apps/docs/reference/poop-care.md. The original's poop timers, toilet, care mistakes, virus bar and the piles Numemon and
 # Sukamon eat stay as they are; a pile scooped only leaves the ground. Units: points, game minutes, percent.
 
 # The key item Jijimon hands over on the first pile left on the ground (also sold cheap in the item shop), and how many

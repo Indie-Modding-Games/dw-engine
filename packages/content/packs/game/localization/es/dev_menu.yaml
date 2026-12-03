@@ -32,7 +32,7 @@ done: "Hecho: {what}"
 # The developer switches, the first entry: each line names one and says {value}, on or off.
 settings: "Ajustes de desarrollo"
 dev_tools: "Herramientas de desarrollo: {value}"
-# Free exploration, a developer switch (docs/architecture/script-warps.md).
+# Free exploration, a developer switch (apps/docs/architecture/script-warps.md).
 exploration: "Atajos de exploración (dev): {value}"
 on: "Sí"
 off: "No"

@@ -12,7 +12,7 @@
 
 #include "partner_fixture.hpp"
 
-// docs/reference/care.md, "Vida, muerte y renacimiento": one test per rule.
+// apps/docs/reference/care.md, "Vida, muerte y renacimiento": one test per rule.
 namespace dwe::game::partner {
 
 namespace {

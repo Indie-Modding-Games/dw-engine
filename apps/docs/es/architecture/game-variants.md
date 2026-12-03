@@ -25,7 +25,7 @@ variante solo decide qué rulesets ofrece la partida nueva y qué opciones se qu
 juega una de sus partidas.
 
 ```yaml
-# content/packs/game/modes/classic/mode.yaml
+# packages/content/packs/game/modes/classic/mode.yaml
 id: classic
 name: modes.classic_name
 description: modes.classic_description
@@ -86,8 +86,8 @@ colisión vienen del mod dw1horizon (MIT, con crédito en [recursos](../legal/as
 | Fallo del original | Qué hace dwe | Dónde |
 |---|---|---|
 | 268 celdas de colisión en 73 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está; la auditoría de alcance de `dwx validate` encuentra las demás y prueba que toda llegada y salida sigue alcanzable | [juego](../modules/apps/game.md#arreglos-de-colision), `packages/game/field`, `apps/dwx` |
-| Cinco llegadas (ogre02, koda00, mgen01, mgen04, mgen09, salida 1) caen dentro del cuadrado del cuerpo de un personaje que habla al tocarlo, así que su sección empieza al llegar | La llegada se aparta justo fuera del cuadrado en el `patch.yaml` de cada mapa | `content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
-| El mostrador del restaurante (ROOM05A y ROOM05B) se dibuja delante de las celdas de pedido que tiene detrás: su profundidad es 10657, más cercana que la de ellas | La `z` del sprite del mostrador pasa a 1255 en el `patch.yaml` de cada mapa, así queda detrás | `content/packs/game/map/room05a`, `room05b` |
+| Cinco llegadas (ogre02, koda00, mgen01, mgen04, mgen09, salida 1) caen dentro del cuadrado del cuerpo de un personaje que habla al tocarlo, así que su sección empieza al llegar | La llegada se aparta justo fuera del cuadrado en el `patch.yaml` de cada mapa | `packages/content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
+| El mostrador del restaurante (ROOM05A y ROOM05B) se dibuja delante de las celdas de pedido que tiene detrás: su profundidad es 10657, más cercana que la de ellas | La `z` del sprite del mostrador pasa a 1255 en el `patch.yaml` de cada mapa, así queda detrás | `packages/content/packs/game/map/room05a`, `room05b` |
 | Curling: dos piedras que se solapan mientras se separan no reciben empuje, así que el último subpaso se repite para siempre y el juego se cuelga | Los bucles de separación y las repeticiones tienen tope, y un choque intercambia el movimiento de las piedras a lo largo de la línea entre sus centros | [curling](../modules/game/curling.md) |
 | Una caminata del guion termina solo en la celda de su punto; un punto a pocas unidades del borde de la celda, como el del transporte de las escaleras de File City, puede hacer que cada paso se pase de la celda y el jugador gire en el sitio para siempre | Una caminata que pasaría su punto sin entrar en la celda se detiene en el punto, lo que también acaba los otros seis atascos que encontró dw1horizon (Freezeland, Lava Cave, cueva de Leomon, Native Forest, Toy Mansion, File City) y cualquier punto de una celda; `dwx validate` avisa de una caminata del jugador en un mod hacia un punto a menos de medio paso del borde de su celda | `packages/game/story`, `apps/dwx` |
 | El botín de un combate puede caer dentro de un muro o de un hueco al que el jugador no llega | El objeto pasa a la celda más cercana hacia el jugador con sitio para estar de pie | `packages/game/field` (`dropCell`) |
@@ -215,7 +215,7 @@ La lógica de las variantes es deliberadamente delgada: está en los bordes del 
 
 | Capa | Dónde | Qué contiene |
 |---|---|---|
-| Reglas y datos | `content/packs/game/modes/<id>/mode.yaml`, `content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista y sus opciones fijas. Sin código por modo |
+| Reglas y datos | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista y sus opciones fijas. Sin código por modo |
 | Catálogo de modos | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Lee y valida los manifiestos, comprueba que existen los rulesets y ordena la lista. Un modo roto se omite y se registra |
 | Partida nueva | `apps/game` (`title_screen`, `NewGameModes`) | Pregunta el modo al crear la partida nueva: esa elección define el tipo de guardado y reemplaza la activación de contenido oculto; la pantalla de reglas heredada aún debe integrarse en ella (tarea 10) |
 | Sesión de juego | `apps/game` (`PlaySession`, `ModeOptions`) | Aplica las fijaciones del modo sobre la configuración del jugador, las publica como bloqueadas, rechaza cambios y restaura los valores del jugador al salir |
@@ -226,7 +226,7 @@ La lógica de las variantes es deliberadamente delgada: está en los bordes del 
 El contenido se organiza por lo que es, no por variante:
 
 ```text
-content/packs/game/
+packages/content/packs/game/
 ├─ modes/classic/mode.yaml      # solo original, cinco opciones fijadas
 ├─ modes/folder/mode.yaml       # seis rulesets, sin fijaciones
 ├─ rules/original/...           # reglas compartidas, con las desviaciones aprobadas
@@ -271,7 +271,7 @@ variante o una expansión; están ordenados por dependencia.
 | # | Sistema actual | Límite | Refactorización |
 |---|---|---|---|
 | 1 | `FixableOptions` y `ModeOptions::withPins` (`apps/game/src/mode_options.hpp`) | Las opciones que un modo puede fijar son un array de C++ y sus valores se comprueban con una ida y vuelta por YAML en el lector de la configuración; añadir una opción fijable requiere código | Dar a cada ajuste sus propios metadatos de fijabilidad y dominio de valores (esquema o declaración) y validar las fijaciones una sola vez contra ellos. El manifiesto del modo sigue siendo la única descripción de una variante |
-| 2 | Manifiesto de pack (`content/schemas/pack.schema.json`) | Un pack no puede declarar en qué modos se juega, así que una expansión del Modo Folder se monta también en una partida del Clásico Mejorado | Añadir una lista opcional de modos compatibles a `pack.yaml`, resolverla con las `dependencies` del pack y ocultar un pack cuyos modos no incluyan la variante de la partida |
+| 2 | Manifiesto de pack (`packages/content/schemas/pack.schema.json`) | Un pack no puede declarar en qué modos se juega, así que una expansión del Modo Folder se monta también en una partida del Clásico Mejorado | Añadir una lista opcional de modos compatibles a `pack.yaml`, resolverla con las `dependencies` del pack y ocultar un pack cuyos modos no incluyan la variante de la partida |
 | 3 | Directorio de salas y sala del cooperativo (`apps/game/src/online_rooms.cpp`) | La variante del host solo se conoce por la partida después de unirse, así que la lista de salas no puede mostrarla | Llevar el id del modo en la entrada del directorio y en la petición de unión, y comprobar la compatibilidad antes de entrar. Es un cambio de protocolo ([cooperativo](multiplayer.md)) |
 | 4 | `currentModeId` y `ModeNotMounted` (`packages/game/modes`, `apps/game/src/play_session.cpp`) | Un modo ausente, heredado o que ya no está montado pasa silenciosamente a Modo Folder sin opciones fijadas: correcto para partidas antiguas, indistinguible de una errata o de un mod retirado | Registrar el motivo de la vuelta atrás y ofrecer en la lista de ranuras la conversión en un sentido Clásico Mejorado → Modo Folder; la carga sigue siendo permisiva |
 | 5 | `ShownModes` (`apps/game/src/new_game_mode.hpp`) y la línea de comandos | La lista muestra solo los seis primeros modos y no hay opción `--mode`: suficiente para dos, no para un catálogo de variantes | Paginar la lista y añadir `--mode` para rutas y pruebas, manteniendo el Modo Folder por defecto cuando se salta el título |

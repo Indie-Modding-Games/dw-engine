@@ -32,7 +32,7 @@ struct PartnerStartingStats {
   StartingStats stats;
 };
 
-// `data/new_game_stats` (content/schemas/new_game_stats.schema.json): the stats the new-game script
+// `data/new_game_stats` (packages/content/schemas/new_game_stats.schema.json): the stats the new-game script
 // sets (formats::script::findNewGameStats), per partner it asks about and for any other.
 struct NewGameStatsTable {
   // The DG.SCN script and the offset of its IF, for the citations.

@@ -78,7 +78,7 @@ de la gramola ya sale del ejecutable (`music`); las del trueque, no (ver abajo).
 
 Cuatro overlays tienen tablas de juego; `overlay_tables.hpp` las lee con `MemoryImage::fromOverlay` y
 `overlay_yaml.hpp` las escribe en YAML, con los ids de las tablas del ejecutable para objetos, mapas, técnicas y
-Digimon. Cada documento tiene su esquema en `content/schemas`.
+Digimon. Cada documento tiene su esquema en `packages/content/schemas`.
 
 | Overlay | Documento | Tablas |
 |---|---|---|

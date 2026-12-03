@@ -1,4 +1,4 @@
-# The ruleset format: what every game system reads its rules from (docs/architecture/rulesets.md). A service, so the
+# The ruleset format: what every game system reads its rules from (apps/docs/architecture/rulesets.md). A service, so the
 # game modules can all use it without using each other.
 dwe_add_module(ruleset
     LAYER services
@@ -14,6 +14,6 @@ dwe_add_module(ruleset
 # The tests read the game pack and the schemas from the source tree.
 if(TARGET dwe_ruleset_tests)
     target_compile_definitions(dwe_ruleset_tests PRIVATE
-        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game"
-        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas")
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
 endif()

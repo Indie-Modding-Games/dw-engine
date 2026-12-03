@@ -1,4 +1,4 @@
-// An engine addition: the original has no online play (docs/architecture/multiplayer.md, §6
+// An engine addition: the original has no online play (apps/docs/architecture/multiplayer.md, §6
 // decision 3).
 #include "coop_battles.hpp"
 
@@ -468,7 +468,7 @@ bool CoopBattles::partnersDying(const PlaySession& play) const {
   return play.partnerDeathHoldsBattles() || referee_.partnerDying(here);
 }
 
-// The guests whose partners join a battle `starter` begins (docs/architecture/coop-combat.md §3):
+// The guests whose partners join a battle `starter` begins (apps/docs/architecture/coop-combat.md §3):
 // every other guest standing on this map and offering it (free of menus, scenes and battles).
 std::vector<BattleScreen::CoopAlly> CoopBattles::freeAllies(const PlaySession& play,
                                                             coop::PlayerId starter) const {
@@ -482,7 +482,7 @@ std::vector<BattleScreen::CoopAlly> CoopBattles::freeAllies(const PlaySession& p
   return allies;
 }
 
-// How the battle scales its enemies (docs/architecture/coop-difficulty.md): the host's
+// How the battle scales its enemies (apps/docs/architecture/coop-difficulty.md): the host's
 // coop_difficulty, and each guest on this map whose partner does not fight helps.
 game::battle::CoopScaling
 CoopBattles::scalingOf(const PlaySession& play, coop::PlayerId starter,
@@ -778,7 +778,7 @@ void CoopBattles::followPurse(PlaySession& play) {
 }
 
 // The guest offers its partner for the host's battles while it stands on the host's map, free of
-// menus, scenes and battles (docs/architecture/coop-combat.md §3); checked a few times a second,
+// menus, scenes and battles (apps/docs/architecture/coop-combat.md §3); checked a few times a second,
 // sent when it changes.
 void CoopBattles::sendOffer(PlaySession& play, CoopBattleLink& bridge) {
   if (ticks_ % OfferTicks != 0) {

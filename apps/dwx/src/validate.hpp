@@ -17,14 +17,14 @@
 // dwx validate: checks a stack of packs the way the engine will use it, before it does.
 namespace dwe::dwx {
 
-// The annotation keyword of content/schemas that makes a string a reference to an asset. Its value
+// The annotation keyword of packages/content/schemas that makes a string a reference to an asset. Its value
 // is a template where {} stands for the string. A result whose last segment has an extension is a
 // file of the pack, relative to the document's folder when the template starts with "./" ("./{}"
 // for "bank.sf2") and to the pack's root otherwise; any other result is an asset id
 // ("digimon/{}/model").
 inline constexpr std::string_view AssetReferenceKeyword = "assetReference";
 
-// The annotation keyword of content/schemas that makes a string the id of an entry of a content
+// The annotation keyword of packages/content/schemas that makes a string the id of an entry of a content
 // table: its value is the table's asset id ("data/items"). The id must be an entry of the table as
 // the packs compose it.
 inline constexpr std::string_view EntryReferenceKeyword = "entryReference";
@@ -97,7 +97,7 @@ validatePacks(const assets::FileSystem& fileSystem, const std::filesystem::path&
 // Where the schemas of the packs at a folder are by default: a schemas folder next to the pack, or
 // inside the folder of packs ("content/base" and "content" both give "content/schemas"). A pack
 // with no schemas next to it takes the ones a folder up, as the engine's own packs do
-// ("content/packs/game" gives "content/schemas").
+// ("packages/content/packs/game" gives "packages/content/schemas").
 std::filesystem::path defaultSchemaFolder(const assets::FileSystem& fileSystem,
                                           const std::filesystem::path& folder);
 

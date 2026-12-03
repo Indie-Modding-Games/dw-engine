@@ -299,7 +299,7 @@ share; what they write is never shared ([Legal](#legal)).
 
 ### The bundled recipe
 
-`content/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
+`packages/content/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
 it writes the base pack, and writes the `ui_original` pack next to the base one. It grows ×4 in `edge` mode the images
 the original-look interface skin draws its icons from; an image the disc does not carry is skipped. The skin measures
 its sprites in the original's pixels and sees them sharper at the same size on screen ([extract](../formats/extract.md),
@@ -329,7 +329,7 @@ How `dwx upscale` writes:
 - It reads the packs in the folder it is given, not counting the output one, so repeating it always starts from the
   base.
 - The images keep their asset ids, so the pack covers the base; the `_meta.yaml` gains `scale: k` (the PNG is `k`
-  times width × height; `width`, `height` and the rects stay the original's; `content/schemas/image.schema.json`).
+  times width × height; `width`, `height` and the rects stay the original's; `packages/content/schemas/image.schema.json`).
 - It writes to `<output>.partial` and renames it. It only replaces a folder that is already a `remaster` pack with the
   recipe's id; any other is rejected without touching it. With no image to grow it writes nothing.
 - An image the packs do not provide is an error in `dwx upscale` and is skipped in `dwx extract`.

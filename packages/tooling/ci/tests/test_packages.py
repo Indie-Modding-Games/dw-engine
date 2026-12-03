@@ -1,4 +1,4 @@
-"""Tests of the promotion of a pull request's packages (scripts/ci/packages.py)."""
+"""Tests of the promotion of a pull request's packages (packages/tooling/ci/packages.py)."""
 
 from __future__ import annotations
 

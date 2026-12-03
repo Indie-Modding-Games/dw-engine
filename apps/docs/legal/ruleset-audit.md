@@ -67,7 +67,7 @@ do not store data.
 
 ---
 
-## `content/packs/game/rules/original/`
+## `packages/content/packs/game/rules/original/`
 
 ### `ruleset.yaml`
 
@@ -779,17 +779,17 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field_scene.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
 | `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | the energy and weight the original's meat gives | **b** | Effect of a specific item copied into C++ (`handleFood`). Target: read it from `data/item_effects` or use invented values. |
-| `apps/sim/tests/stand-in/*.yaml`, `tests/mods/example_mod/data/*.yaml` | invented species and techniques, with the original's ids and indices | a | Invented. "Decided by the coordinator (2026-10-21)": a test with a disc checks that no value of a fixture matches its entity's real table. |
-| `content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radius and speeds of the initial partner and the player | **b** | D11. "Decided by the coordinator (2026-10-21)": radius from `data/digimon`, speeds from the model's root motion. |
-| `content/packs/game/field/rules.yaml` (the rest) | distances in radii, fades, hours of the day, lights | a | Mechanic. |
-| `content/packs/game/field/warps.yaml: start` | start map and exit | a | Reference (criterion 2). |
-| ~~`content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 script warp (map, trigger, destination, flag) | **b** | D10. "Decided by the coordinator (2026-10-21)". **Deleted** in p4-scripted-warps (2026-10-21): replaced by `field/script_warps`, which `dwx` extracts from the user's disc. |
-| `content/packs/game/models/partner.yaml`, `tamer.yaml` | animation ids 0 to 4 | a | Structure. |
-| `content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
-| `content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
-| `content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
+| `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | invented species and techniques, with the original's ids and indices | a | Invented. "Decided by the coordinator (2026-10-21)": a test with a disc checks that no value of a fixture matches its entity's real table. |
+| `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radius and speeds of the initial partner and the player | **b** | D11. "Decided by the coordinator (2026-10-21)": radius from `data/digimon`, speeds from the model's root motion. |
+| `packages/content/packs/game/field/rules.yaml` (the rest) | distances in radii, fades, hours of the day, lights | a | Mechanic. |
+| `packages/content/packs/game/field/warps.yaml: start` | start map and exit | a | Reference (criterion 2). |
+| ~~`packages/content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 script warp (map, trigger, destination, flag) | **b** | D10. "Decided by the coordinator (2026-10-21)". **Deleted** in p4-scripted-warps (2026-10-21): replaced by `field/script_warps`, which `dwx` extracts from the user's disc. |
+| `packages/content/packs/game/models/partner.yaml`, `tamer.yaml` | animation ids 0 to 4 | a | Structure. |
+| `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
+| `packages/content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
+| `packages/content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
 | Tests that repeat US addresses and counts (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | addresses, counts (44 items from 0x47) | a | Format (D9). |
-| `content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |
+| `packages/content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |
 | `packages/game/partner/tests/rules_tests.cpp:51-52, 60-63` | hours of four schedules of `SLEEP_PATTERN` | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/rules_tests.cpp:65` | stats of the first baby on rebirth | **b** | Repeats (b) values. |
 | `packages/game/partner/tests/rules_tests.cpp:50, 58` | sizes (8 schedules, 4 babies) | a | Sizes only. |
@@ -925,9 +925,9 @@ They were made by the coordinator, to whom the user delegated these decisions. E
 - **D11. Field radius and speeds** (`field/rules.yaml`, initial partner and player): **(b)**. The radius comes from
   `data/digimon` and the speeds from the model's root motion. Reason: they are values of a species, and that way a new
   partner walks at its own speed.
-- **Test fixtures** (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`): accepted as invented, with a test with a
+- **Test fixtures** (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`): accepted as invented, with a test with a
   disc that checks that no value of a fixture matches its entity's real table.
-- **Spanish translation** (`content/packs/es-translation/`): moves to a separate content repository (package
+- **Spanish translation** (`packages/content/packs/es-translation/`): moves to a separate content repository (package
   `p4-translation-split`).
 - **Phase B plan and migration order**: accepted.
 
@@ -957,11 +957,11 @@ EVL_REL and BTL_REL. A version that is not located fails with a clear error, as 
      `battleStatsGainsAndDrops`;
    - decisions D1, D2, D5, D6 and D7.
 
-   It lives in `formats/exe` next to `constant_switch`, with its page in `docs/modules/` and its tests.
+   It lives in `formats/exe` next to `constant_switch`, with its page in `apps/docs/modules/` and its tests.
 
 ### 2. Format in the base pack
 
-YAML documents in `data/`, each with its schema in `content/schemas/` and references by id (as `tablesToYaml` does
+YAML documents in `data/`, each with its schema in `packages/content/schemas/` and references by id (as `tablesToYaml` does
 today), never by number:
 
 - `data/rebirth` (new): `babies: [{ digimon, hp, mp, offense, defense, speed, brain }]`.
@@ -998,7 +998,7 @@ Each new field is optional in the schema (additive change): dw1fe and the tools 
   expected entries and ids and the ruleset loads without error.
 - The test asserts that repeat (b) values (see "Other constants") move to invented values of the stand-in packs or to
   tests with a disc that compare with the extracted table; those that only look at sizes stay.
-- A test with a disc of the fixtures: no value of a fixture (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`)
+- A test with a disc of the fixtures: no value of a fixture (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`)
   matches that of its entity's real table.
 
 ### 5. Acceptance criterion: the game does not change
@@ -1054,7 +1054,7 @@ How it is built:
 
    **Coverage:** the `--trace` mode notes each (b) entry that is read. The test fails if a migrated entry is not read
    at least once during the scenarios, so a new table without a scenario does not pass.
-2. **Record before, compare after.** In the commit before the migration, `scripts/dev.sh parity-record` runs the
+2. **Record before, compare after.** In the commit before the migration, `packages/tooling/dev.sh parity-record` runs the
    scenarios with the current extraction and stores the trace outside git (`_work/parity/<sha>.trace`; the trace
    contains game values and is never versioned). After each migration commit, `parity-check` runs the same and
    compares line by line; the first difference fails the test with the scenario, the seed and the event.

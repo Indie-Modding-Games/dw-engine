@@ -14,12 +14,12 @@ apart from CMake.
 - Depends on: no CMake package.
 - Documentation: [modules/apps/mapper](https://indie-modding-games.github.io/dw-engine/modules/apps/mapper).
 
-Build, test and open it (in the launcher's image, `scripts/mapper.sh`):
+Build, test and open it (in the launcher's image, `packages/tooling/mapper.sh`):
 
 ```sh
-scripts/dev.sh test --filter mapper
-scripts/mapper.sh run --content <content folder>
-scripts/mapper.sh run --content <content folder> --mods <carpeta de mods> --map <id>
+packages/tooling/dev.sh test --filter mapper
+packages/tooling/mapper.sh run --content <content folder>
+packages/tooling/mapper.sh run --content <content folder> --mods <carpeta de mods> --map <id>
 ```
 
 For modders: [Editing a map with the mapper](https://indie-modding-games.github.io/dw-engine/modding/maps).

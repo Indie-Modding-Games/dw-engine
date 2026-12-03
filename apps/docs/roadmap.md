@@ -20,8 +20,8 @@ This document is the summary with the status of the day. The designs that are ag
   What is not from the original moves to phase 5: game modes, the versus mode, the complete mod API, the rewritten
   story and the cooked format of the videos.
 - **The story, by stages.** The port is delivered stage by stage behind the story lock
-  (`content/packs/game/rules/original/story_lock.yaml`, option `--story-stage`). All nine stages are open
-  (`active_stage: stage_9`) and the routes `tests/autotest/route-full-01` to `route-full-09` play the whole story
+  (`packages/content/packs/game/rules/original/story_lock.yaml`, option `--story-stage`). All nine stages are open
+  (`active_stage: stage_9`) and the routes `packages/testing/autotest/route-full-01` to `route-full-09` play the whole story
   chained together ([vertical slice](guides/vertical-slice.md)).
 - **Port coverage:** 1391 of the 1456 original functions that have to be ported are ported and 5 are half done.
   The 60 that are missing belong to versus and the title demo, of phase 5 ([coverage](reference/port-coverage.md)).

@@ -76,7 +76,7 @@ struct MaterialBlend {
 MaterialBlend materialBlend(const assets::ModelMaterial& material);
 
 // How the models' textures are sampled (an engine improvement, the setting texture_filter;
-// docs/architecture/render.md). None changes a model's shape, size or animation.
+// apps/docs/architecture/render.md). None changes a model's shape, size or animation.
 enum class TextureFilter : std::uint8_t {
   // The original's texels, each a sharp square.
   Nearest,

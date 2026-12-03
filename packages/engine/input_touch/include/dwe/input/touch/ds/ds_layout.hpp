@@ -2,7 +2,7 @@
 
 namespace dwe::input::touch {
 
-// In pixels, from the window's top (docs/modules/engine/input_touch.md, «The DS format»).
+// In pixels, from the window's top (apps/docs/modules/engine/input_touch.md, «The DS format»).
 struct DsLayout {
   bool active = false;
   // 1 in the DS format proper, less while the hinge is on its way to flat.

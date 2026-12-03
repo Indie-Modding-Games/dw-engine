@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Builds the Windows package from Linux: the same layout as scripts/package_linux.sh (bin/ with
+# Builds the Windows package from Linux: the same layout as packages/tooling/package_linux.sh (bin/ with
 # dwe-game.exe and dwx.exe, packs/, licenses/, LICENSE, THIRD_PARTY_NOTICES.txt, VERSION,
 # EXTRACTOR_VERSION), cross-compiled with the windows-cross-package preset in the development
 # container. The programs link the C and C++ runtime statically, so the only library next to them
 # is the Vulkan loader (vulkan-1.dll); every other DLL they import is part of Windows, which the
 # script checks. Never anything read from a disc.
 #
-# Usage: scripts/package_windows.sh [--no-build] [--out <folder>]
+# Usage: packages/tooling/package_windows.sh [--no-build] [--out <folder>]
 #   --no-build   package the build as it is (build/windows-cross-package), without building it first
 #   --out        where the tarball goes (default build/package)
-# Needs the MSVC libraries and the Windows SDK once (scripts/dev.sh windows-sdk). The tarball is a
+# Needs the MSVC libraries and the Windows SDK once (packages/tooling/dev.sh windows-sdk). The tarball is a
 # .tar.xz like the Linux one, since the launcher installs both the same way.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (scripts/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 preset="windows-cross-package"
 build_dir="$root/build/$preset"
 stage_root="$root/build/package-stage-windows"
@@ -68,10 +68,10 @@ stage="$stage_root/$name"
 host_preset="linux-clang-package"
 host_dwx="$root/build/$host_preset/apps/dwx/dwx"
 if ((build)); then
-  PRESET="$preset" "$root/scripts/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
-  PRESET="$preset" "$root/scripts/dev.sh" build --target game dwx_cli
-  PRESET="$host_preset" "$root/scripts/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
-  PRESET="$host_preset" "$root/scripts/dev.sh" build --target dwx_cli
+  PRESET="$preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
+  PRESET="$preset" "$root/packages/tooling/dev.sh" build --target game dwx_cli
+  PRESET="$host_preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
+  PRESET="$host_preset" "$root/packages/tooling/dev.sh" build --target dwx_cli
 fi
 [[ -x "$host_dwx" ]] || {
   echo "package_windows: $host_dwx is missing; run without --no-build" >&2
@@ -86,7 +86,7 @@ done
 
 rm -rf "$stage_root"
 mkdir -p "$stage" "$out_dir/$name-debug"
-"$root/scripts/dev.sh" shell -c "cmake --install '$build_dir' --prefix '$stage' >/dev/null"
+"$root/packages/tooling/dev.sh" shell -c "cmake --install '$build_dir' --prefix '$stage' >/dev/null"
 # The debug information stays beside the tarball, for crash reports.
 for program in dwe-game dwx; do
   pdb="$(find "$build_dir/apps" -name "$program.pdb" -print -quit)"
@@ -98,14 +98,14 @@ cp "$build_dir/vcpkg_installed/$triplet/bin/vulkan-1.dll" "$stage/bin/"
 # As on Linux, the package carries a software Vulkan driver for a computer whose GPU cannot run the
 # game (the launcher turns it on only then). A fixed, checksummed build is unpacked here; 7z comes
 # from the development image (p7zip-full).
-"$root/scripts/dev.sh" shell -c "scripts/package/software_vulkan_windows.sh '$stage'"
+"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/software_vulkan_windows.sh '$stage'"
 
 # Every DLL a program or a shipped DLL imports is either shipped in bin/ or part of Windows.
 # The image has llvm-readobj under its LLVM version's folder only.
 # shellcheck disable=SC2016 # it expands in the container
 readobj='$(ls /usr/lib/llvm-*/bin/llvm-readobj | sort -V | tail -1)'
 programs="'$stage'/bin/*.exe '$stage'/bin/*.dll"
-imports="$("$root/scripts/dev.sh" shell -c "$readobj --coff-imports $programs" \
+imports="$("$root/packages/tooling/dev.sh" shell -c "$readobj --coff-imports $programs" \
   | sed -n 's/^ *Name: \(.*\.dll\)$/\1/Ip' | tr '[:upper:]' '[:lower:]' | sort -u)"
 missing=0
 for dll in $imports; do
@@ -128,11 +128,11 @@ for program in "$stage"/bin/*.exe; do
 done
 
 # The team's packs ship cooked into .pak archives, which a package build loads (and only those).
-"$root/scripts/dev.sh" shell -c "scripts/package/cook_team_packs.sh '$stage/packs' '$host_dwx'"
+"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$host_dwx'"
 
 # Nothing read from a disc may ship: the team's packs only, no base pack and no file of the
 # original.
-source "$root/scripts/package/no_disc_data.sh"
+source "$root/packages/tooling/package/no_disc_data.sh"
 package_no_disc_data "$stage" package_windows || exit 1
 
 # The player's way in without the launcher. Like the Linux `dwe` script, it tries the package's
@@ -150,7 +150,7 @@ package_no_disc_data "$stage" package_windows || exit 1
   printf ')\r\n'
   printf 'start "" "%%~dp0bin\\dwe-game.exe" %%*\r\n'
 } >"$stage/dwe.cmd"
-cp "$root/scripts/package/README-windows.md" "$stage/README.md"
+cp "$root/packages/tooling/package/README-windows.md" "$stage/README.md"
 printf '%s\n' "$commit" >"$stage/VERSION"
 sed -n 's/^inline constexpr int ExtractorVersion = \([0-9]*\);.*/\1/p' \
   "$root/packages/engine/assets/include/dwe/assets/extractor_version.hpp" \
@@ -166,15 +166,15 @@ for copyright in "$build_dir"/vcpkg_installed/"$triplet"/share/*/copyright; do
   port="$(basename "$(dirname "$copyright")")"
   [[ "$port" == vcpkg-* ]] || cp "$copyright" "$licences/$port.txt"
 done
-cp "$root/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
-cp "$root/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
+cp "$root/packages/content/packs/game/ui/fonts/noto_sans_license.txt" "$licences/noto-sans.txt"
+cp "$root/packages/content/packs/game/field/dw1horizon_license.txt" "$licences/dw1horizon.txt"
 
 # The project's licence and THIRD_PARTY_NOTICES.txt: the credits, the Apache-2.0 NOTICE files and
-# every licence text above in one file (scripts/package/third_party_notices.py).
+# every licence text above in one file (packages/tooling/package/third_party_notices.py).
 cp "$root/LICENSE" "$stage/LICENSE"
-python3 "$root/scripts/package/third_party_notices.py" game --licenses "$licences" \
+python3 "$root/packages/tooling/package/third_party_notices.py" game --licenses "$licences" \
   --out "$stage/THIRD_PARTY_NOTICES.txt"
-python3 "$root/scripts/package/third_party_notices.py" check "$stage"
+python3 "$root/packages/tooling/package/third_party_notices.py" check "$stage"
 
 mkdir -p "$out_dir"
 tarball="$out_dir/$name.tar.xz"

@@ -11,7 +11,7 @@ The canyon shop job, improved version (option `shop_job.mode`).
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter shop_job
-scripts/dev.sh test --filter shop_job       # its tests (ctest label shop_job)
-scripts/dev.sh test --filter ...shop_job    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter shop_job
+packages/tooling/dev.sh test --filter shop_job       # its tests (ctest label shop_job)
+packages/tooling/dev.sh test --filter ...shop_job    # and those of everything that depends on it
 ```

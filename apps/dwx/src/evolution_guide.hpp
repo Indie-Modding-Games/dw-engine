@@ -13,7 +13,7 @@ namespace dwe::dwx {
 // The language code of the guide when none is asked for.
 inline constexpr std::string_view DefaultGuideLanguage = "en";
 
-// The evolution requirements of every species in Markdown (docs/guides/evolutions.md, "Per-species
+// The evolution requirements of every species in Markdown (apps/docs/guides/evolutions.md, "Per-species
 // table on your machine"): one section per level, one table per species that evolves, one row per
 // target of its chart with the four scored groups (care mistakes, weight, stats, bonus) as the
 // original's calculateRequirementScore reads them. Names come from the species table (its id when

@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, the guard and the power room: from fact03 on a seeded game (run with
-# --start fact03 and --story-stage stage_6, docs/guides/vertical-slice.md), after the sewer's Numemon told about the
+# --start fact03 and --story-stage stage_6, apps/docs/guides/vertical-slice.md), after the sewer's Numemon told about the
 # guard (trigger 342, route-stage6-arrival). The guard who blocks fact04's way on (script 149, NPC 11) says he is on
 # duty (trigger 347); Andromon in fact06 (script 151) asks for help (trigger 343); the guard, asked about his shift,
 # tells it changes at twelve (trigger 331). Between 11:55 and 12:05 (and 23:55 to 00:05) fact04 has no guards (MAPHEAD

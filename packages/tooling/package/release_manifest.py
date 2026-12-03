@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the manifests a release carries for the launcher (docs/modules/apps/launcher.md).
+"""Writes the manifests a release carries for the launcher (apps/docs/modules/apps/launcher.md).
 
     release_manifest.py game --package <file> --signature <file.sig> --version <v> --commit <c>
                              --extractor-version <n> [--platform linux-x86_64] [--merge <manifest>]
@@ -17,7 +17,7 @@ launcher: latest.json for the launcher's own updater (the Tauri updater format),
 (apps/beta-gateway) rewrites to its own address before a launcher sees it. Unlike the API URL
 (.../releases/assets/<id>, still accepted), it stays right when a file is uploaded again.
 The manifest goes to the standard output.
-check: the checks before a release is uploaded (scripts/release_local.sh): every file of the folder
+check: the checks before a release is uploaded (packages/tooling/release_local.sh): every file of the folder
 but the manifests has its .sig, which the public key verifies (minisign, as the launcher checks
 it), and a sane size; game-manifest.json and latest.json parse, name exactly the --platform keys and
 match the files (size, SHA-256, signature); latest.json's URLs name a file of the folder by its

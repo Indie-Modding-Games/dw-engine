@@ -3,7 +3,7 @@
 # one with retries on any error, and for kernel.org from its other hosts too, so a slow or refused
 # mirror (mirrors.edge.kernel.org timed out and refused TLS in 2026-11) no longer fails a build
 # whose binary cache was evicted. When every try fails, vcpkg still tries the port's own addresses.
-# Usage: scripts/ci/fetch_source.sh <url> <sha512> <destination>
+# Usage: packages/tooling/ci/fetch_source.sh <url> <sha512> <destination>
 #   sha512 may be empty (a download vcpkg does not check); vcpkg checks the file again after.
 set -euo pipefail
 url="${1:?usage: fetch_source.sh <url> <sha512> <destination>}"

@@ -22,12 +22,12 @@
 namespace dwe::session {
 
 // An engine addition: the slots of a co-op battle's other partners (game::battle::AllyState), one
-// per ally in the battle's order, past the original's (docs/architecture/coop-combat.md §4).
+// per ally in the battle's order, past the original's (apps/docs/architecture/coop-combat.md §4).
 inline constexpr std::int64_t FirstAllySoundSlot = 16;
 inline constexpr std::size_t AllySoundSlots = 3;
 
 // The original's sound slots on the game's audio
-// (docs/architecture/audio.md#64-effects-in-detail): slot 0 plays sound/ss, slot 1 sound/sl,
+// (apps/docs/architecture/audio.md#64-effects-in-detail): slot 0 plays sound/ss, slot 1 sound/sl,
 // slots 3 and 4 the partner's banks (sound/vlall and sound/vball of its species), slots 5 to 7 the
 // banks of the last battle's enemies (sound/vball of their species) and slot 8 the bank of the map,
 // sound/esall/<sound_id of data/maps>. Which vlall or vball entry a species uses comes from the

@@ -916,7 +916,7 @@ void Scripting::bindHooks(sol::environment& environment, ScriptedDocument& docum
   sol::table hooks = lua.create_table();
   const Rml::ObserverPtr<Rml::Element> owner = document.GetObserverPtr();
   // hooks.on(event, handler): handler(event_table, document) runs each time the UI API fires the
-  // event (docs/modding/ui-api.md). The table holds `version`, the version of the event's table,
+  // event (apps/docs/modding/ui-api.md). The table holds `version`, the version of the event's table,
   // and the event's fields.
   hooks["on"] = [owner](std::string_view event, sol::stack_object handler, sol::this_state lua) {
     checkName(lua, event);

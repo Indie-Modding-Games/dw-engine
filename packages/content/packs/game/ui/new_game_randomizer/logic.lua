@@ -1,4 +1,4 @@
--- The randomizer's setup (docs/modules/game/randomizer.md): after a new game's mode and rules, for
+-- The randomizer's setup (apps/docs/modules/game/randomizer.md): after a new game's mode and rules, for
 -- a mode that offers it. The game publishes new_game_randomizer.evolutions, learn (original, 25,
 -- 50, 75 or 100), starter, enemies, items, drops, seed, code, active, editing, draft and invalid,
 -- and counts up new_game_randomizer.revision on each change; this document sends

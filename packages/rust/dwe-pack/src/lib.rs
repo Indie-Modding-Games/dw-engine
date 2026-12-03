@@ -1,4 +1,4 @@
-//! dwe's content packs as the engine mounts them (docs/architecture/vfs.md): a pack's manifest,
+//! dwe's content packs as the engine mounts them (apps/docs/architecture/vfs.md): a pack's manifest,
 //! asset ids, the stack of packs by layer and priority, the files that win, and the content tables
 //! composed entry by entry. It mirrors `packages/engine/assets` (virtual_file_system.cpp,
 //! table_composition.cpp, content_id.cpp) so the tools read exactly what the game reads.

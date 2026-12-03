@@ -1,4 +1,4 @@
-"""Tests of the release manifests' checks (scripts/package/release_manifest.py)."""
+"""Tests of the release manifests' checks (packages/tooling/package/release_manifest.py)."""
 
 from __future__ import annotations
 

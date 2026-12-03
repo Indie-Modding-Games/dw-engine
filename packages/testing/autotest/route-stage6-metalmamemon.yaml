@@ -1,5 +1,5 @@
 # Stage 6 of the story with the keyboard, MetalMamemon: from fact02 on a seeded game (run with --start fact02
-# --seed 4 and --story-stage stage_6, docs/guides/vertical-slice.md). MetalMamemon only shows up in fact02 on a roll
+# --seed 4 and --story-stage stage_6, apps/docs/guides/vertical-slice.md). MetalMamemon only shows up in fact02 on a roll
 # of 0-2 out of 100 when the map loads (MAPHEAD section 0x99, variable 110); seed 4 rolls it. He talks when the player comes
 # near (script 147 section 0x09); "Yes" to his challenge starts the fight, and after it he joins whatever its end (trigger
 # 227, prosperity + 3).

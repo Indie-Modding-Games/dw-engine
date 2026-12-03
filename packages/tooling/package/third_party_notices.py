@@ -54,7 +54,7 @@ APACHE_NOTICES = {
 # patches of their port in the repository where it has any.
 MPL_SOURCES = {
     "libdatachannel": "https://github.com/paullouisageneau/libdatachannel, with the patches in "
-                      "https://github.com/Indie-Modding-Games/dw-engine/tree/main/tooling/vcpkg-ports/libdatachannel",
+                      "https://github.com/Indie-Modding-Games/dw-engine/tree/main/vendors/vcpkg-ports/libdatachannel",
     "libjuice": "https://github.com/paullouisageneau/libjuice",
 }
 
@@ -62,7 +62,7 @@ MPL_SOURCES = {
 # Projects whose code or data the game adapts, with their licence text in the game pack: credited in
 # every game package, and their text included once (the packager also copies it as
 # licenses/<name>.txt).
-GAME_PACK = Path(__file__).resolve().parents[2] / "content" / "packs" / "game"
+GAME_PACK = Path(__file__).resolve().parents[3] / "packages" / "content" / "packs" / "game"
 ADAPTED_CODE = {
     "dw1horizon": ("https://github.com/felixcarmona/dw1horizon (the collision and original-bug fixes, the evolution "
                    "improvements and the hard difficulty)", GAME_PACK / "field" / "dw1horizon_license.txt"),
@@ -148,7 +148,7 @@ def game(args) -> int:
                 notices.append((name, APACHE_NOTICES[name]))
             else:
                 problems.append(f"{name} is under the Apache License: add its NOTICE file, or say it has "
-                                "none, in APACHE_NOTICES (scripts/package/third_party_notices.py)")
+                                "none, in APACHE_NOTICES (packages/tooling/package/third_party_notices.py)")
     if problems:
         for problem in problems:
             print(f"third_party_notices: {problem}", file=sys.stderr)

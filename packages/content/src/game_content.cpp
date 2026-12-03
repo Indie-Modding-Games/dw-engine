@@ -80,7 +80,7 @@ core::Result<std::vector<assets::FoundPack>> findGamePacks(const assets::FileSys
     }
   }
   // The game pack lives in the team's packs (a package's packs/ folder, or the source tree's
-  // content/packs); a content folder made by extraction alone has only the base pack.
+  // packages/content/packs); a content folder made by extraction alone has only the base pack.
   const bool hasGamePack = std::ranges::any_of(
       found, [](const assets::FoundPack& pack) { return pack.path.stem() == GamePackName; });
   if (!hasGamePack) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The gate of a tip (docs/guides/gate.md), under the machine-wide gate lock, in one of two tiers:
+# The gate of a tip (apps/docs/guides/gate.md), under the machine-wide gate lock, in one of two tiers:
 #   short  the push gate: dev.sh check-short (format, build, every test with DWE_DISC and
 #   DWE_CONTENT unset so those
 #          on the disc and the content skip, clang-tidy of what changed, the disc tests named with
@@ -16,12 +16,12 @@
 # the containers by this gate's prefix.
 set -uo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-dev="$root/scripts/dev.sh"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+dev="$root/packages/tooling/dev.sh"
 # shellcheck source=gate/build_dirs.sh
-source "$root/scripts/gate/build_dirs.sh"
+source "$root/packages/tooling/gate/build_dirs.sh"
 # shellcheck source=gate/route_jobs.sh
-source "$root/scripts/gate/route_jobs.sh"
+source "$root/packages/tooling/gate/route_jobs.sh"
 
 default_tier="short"
 # The short tier's clang-tidy is incremental and the daily one's full; the daily cook is from
@@ -32,7 +32,7 @@ default_daily_cook="full"
 short_cook="none"
 all_steps=(check windows routes)
 # Parallel since two sequential and parallel pairs of one tip agreed, 2.9 to 3 times faster
-# (docs/guides/gate.md); sequential stays for a bisect or a busy host.
+# (apps/docs/guides/gate.md); sequential stays for a bisect or a busy host.
 default_routes="parallel"
 default_displays=4
 max_displays=4
@@ -45,7 +45,7 @@ xvfb_screen="2560x1440x24"
 xvfb_start_seconds=10
 route_timeout_seconds=900
 lock_poll_seconds=20
-# The free space each step needs, in GB, added up over the chosen steps (docs/guides/gate.md has the
+# The free space each step needs, in GB, added up over the chosen steps (apps/docs/guides/gate.md has the
 # measurements): the check a fresh build/ci (7.3) with the cook (2.0) and its cache entry (2.0);
 # Windows little more than its folder holds already, as the short tier reuses it and the daily one
 # deletes it before building again (4.4); the routes their logs and saves (under 0.1).
@@ -81,7 +81,7 @@ pack_folders=(base ui_original)
 
 usage() {
   cat <<USAGE
-Usage: scripts/gate.sh [options]
+Usage: packages/tooling/gate.sh [options]
 
   --tier short|daily        The push gate (default) or the daily full run
   --tidy full|incremental   short: the scope of clang-tidy (default $default_short_tidy); daily is

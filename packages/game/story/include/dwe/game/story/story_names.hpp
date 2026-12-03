@@ -12,7 +12,7 @@ class VirtualFileSystem;
 } // namespace dwe::assets
 
 // The names the tools show for the story's triggers and variables (`story/names` in the game pack,
-// content/schemas/story_names.schema.json). The story runs on numbers; a name is only a label, an
+// packages/content/schemas/story_names.schema.json). The story runs on numbers; a name is only a label, an
 // id in snake_case, for the mapper, the remote control's dumps and the logs.
 namespace dwe::game::story {
 

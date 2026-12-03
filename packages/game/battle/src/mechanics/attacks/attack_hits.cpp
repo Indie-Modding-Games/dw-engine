@@ -46,7 +46,7 @@ std::vector<FighterId> reachedBy(const BattleContext& context, FighterId id, con
       if (state.allies.empty()) {
         return {PartnerId};
       }
-      // In co-op every partner still standing (docs/architecture/coop-combat.md §4.2).
+      // In co-op every partner still standing (apps/docs/architecture/coop-combat.md §4.2).
       std::vector<FighterId> partners;
       for (const FighterId partner : state.partnersIn()) {
         if (!state.fighters[partner].fainted) {

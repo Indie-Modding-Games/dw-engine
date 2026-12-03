@@ -15,7 +15,7 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The care parameters of each partner Digimon, `data/raise` (content/schemas/raise.schema.json):
+// The care parameters of each partner Digimon, `data/raise` (packages/content/schemas/raise.schema.json):
 // the executable's RAISE_DATA (partner.h: RaiseData). Numbers are kept as the extractor wrote them.
 struct RaiseRow {
   // The Digimon id (digimon.yaml), or the raw number as text.

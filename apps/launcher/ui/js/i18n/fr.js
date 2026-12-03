@@ -267,7 +267,7 @@ export default {
     pickFilter: "Extensions (.zip, addon.json)",
     safety: "Les extensions tournent isolées : elles ne peuvent voir ni ta clé bêta, ni ton disque, ni tes sauvegardes, ni d'autres fichiers, et ne peuvent pas lancer de programmes.",
     listTitle: "Installées",
-    empty: "Pas encore d'extensions. Le guide pour en créer une est docs/guides/launcher-addons.md.",
+    empty: "Pas encore d'extensions. Le guide pour en créer une est apps/docs/guides/launcher-addons.md.",
     by: "par {author} · {id}",
     stateOn: "Activée",
     stateOff: "Désactivée",

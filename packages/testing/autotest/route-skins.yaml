@@ -3,8 +3,8 @@
 # pause menu and its options, the partner's menu, the battle screen) in it, and on to the next offered look from the
 # pause menu's options. The modern look is the base the others extend and the start's fallback, but it is hidden: it is
 # no longer among the skins the picker and the options row cycle through. It needs content extracted with the original
-# look's sprites (dwx 2 or later) and the synthetic test skin's mod pack: --mods tests/mods/ui_skin. It runs once per
-# language, with --lang en and --lang es. How to run it: docs/guides/vertical-slice.md.
+# look's sprites (dwx 2 or later) and the synthetic test skin's mod pack: --mods packages/testing/mods/ui_skin. It runs once per
+# language, with --lang en and --lang es. How to run it: apps/docs/guides/vertical-slice.md.
 name: skins
 device: keyboard
 main_menu: true

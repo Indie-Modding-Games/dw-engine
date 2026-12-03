@@ -1,7 +1,7 @@
 # Módulos
 
 Cada módulo del repositorio tiene aquí su página: qué hace, su API pública y cómo se usa. La página vive en
-`docs/modules/<grupo>/<módulo>.md` y se actualiza en el mismo PR que cambia el módulo; el README de la carpeta del
+`apps/docs/modules/<grupo>/<módulo>.md` y se actualiza en el mismo PR que cambia el módulo; el README de la carpeta del
 módulo es corto y enlaza a ella. Las páginas conservan su dirección aunque el código se movió a `packages/` y `apps/`
 (las de session, screens y content siguen en `modules/apps/` y las de beta-gateway y versus-signal en `modules/services/`). Las
 capas y lo que puede usar cada una están en las [reglas de dependencias](../architecture/dependency-rules.md); la forma de un paquete, en la
@@ -81,6 +81,6 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 |---|---|
 | [content/extra-species-animations](content/extra-species-animations.md) | Inventario de los clips de compañero de las especies que añaden los conjuntos de reglas, y cómo se rellena cada hueco |
 | [shaders](shaders.md) | Módulos de Slang compartidos por los shaders del motor (`packages/engine/rhi/shaders/`) |
-| [tests/support](tests/support.md) | Lo que comparten los tests de todos los módulos |
-| [tests/mods](tests/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |
-| [tests/autotest](tests/autotest.md) | Las rutas que juegan el juego de verdad con teclado, ratón o mando |
+| [packages/testing/support](packages/testing/support.md) | Lo que comparten los tests de todos los módulos |
+| [packages/testing/mods](packages/testing/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |
+| [packages/testing/autotest](packages/testing/autotest.md) | Las rutas que juegan el juego de verdad con teclado, ratón o mando |

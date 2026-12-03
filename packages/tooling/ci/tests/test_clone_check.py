@@ -1,4 +1,4 @@
-"""Tests of the duplicate code check (scripts/ci/clone_check.py)."""
+"""Tests of the duplicate code check (packages/tooling/ci/clone_check.py)."""
 
 from __future__ import annotations
 

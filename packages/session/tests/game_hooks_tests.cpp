@@ -199,7 +199,7 @@ TEST_CASE("every game event is declared once and named as hooks.on wants") {
 
 namespace {
 
-// The part of docs/modding/lua-api.md this test writes: between these markers, the API the game
+// The part of apps/docs/modding/lua-api.md this test writes: between these markers, the API the game
 // gives mods as the code publishes it.
 constexpr std::string_view GeneratedStart = "<!-- api-lua:generated -->";
 constexpr std::string_view GeneratedEnd = "<!-- /api-lua:generated -->";
@@ -271,6 +271,6 @@ TEST_CASE("the Lua API page lists every game event and story function the game p
     return;
   }
   CHECK_MESSAGE(text.substr(from, end - from) == generated,
-                "docs/modding/lua-api.md is out of date: run the session tests with "
+                "apps/docs/modding/lua-api.md is out of date: run the session tests with "
                 "DWE_WRITE_API_DOC=1");
 }

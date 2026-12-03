@@ -11,7 +11,7 @@ Plays the animations of the models `assets` loads: it samples the clips and blen
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter animation
-scripts/dev.sh test --filter animation       # its tests (ctest label animation)
-scripts/dev.sh test --filter ...animation    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter animation
+packages/tooling/dev.sh test --filter animation       # its tests (ctest label animation)
+packages/tooling/dev.sh test --filter ...animation    # and those of everything that depends on it
 ```

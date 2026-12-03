@@ -94,7 +94,7 @@ endif()
 # sanitizers.
 set_source_files_properties(src/video/mdec.cpp src/video/restore.cpp PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-O2>")
 
-# The tests check the YAML documents against the JSON Schemas of content/schemas.
+# The tests check the YAML documents against the JSON Schemas of packages/content/schemas.
 if(TARGET dwe_formats_tests)
-    target_compile_definitions(dwe_formats_tests PRIVATE DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/content/schemas")
+    target_compile_definitions(dwe_formats_tests PRIVATE DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
 endif()

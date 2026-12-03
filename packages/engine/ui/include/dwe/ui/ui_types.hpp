@@ -11,7 +11,7 @@ struct ScreenArea {
   [[nodiscard]] bool operator==(const ScreenArea&) const = default;
 };
 
-// The DS format's halves in pixels from the window's top (docs/architecture/ui.md, «The DS
+// The DS format's halves in pixels from the window's top (apps/docs/architecture/ui.md, «The DS
 // format»); all zero when every screen fills the window.
 struct ScreenSplit {
   int gameHeight = 0;

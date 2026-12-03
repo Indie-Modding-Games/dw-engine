@@ -14,7 +14,7 @@ namespace dwe::assets {
 inline constexpr std::string_view ImageMetaSuffix = "_meta";
 
 // One palette as the metadata writes it: colours of the original's 16-bit format in 4 hexadecimal
-// digits, separated by spaces ("0421 2129 4e73"), STP bit included (docs/formats/extract.md).
+// digits, separated by spaces ("0421 2129 4e73"), STP bit included (apps/docs/formats/extract.md).
 core::Result<std::vector<std::uint16_t>> parseOriginalPalette(std::string_view colors);
 
 // The palettes the metadata of an extracted indexed image lists (`palettes`, one per CLUT row of
@@ -23,7 +23,7 @@ core::Result<std::vector<std::vector<std::uint16_t>>> parseImagePalettes(std::st
 
 // A colour of the original's format as the extracted PNGs hold it: 0x0000 is transparent,
 // everything else opaque, because the STP bit only matters to whoever draws semi-transparent
-// primitives (docs/formats/tim.md).
+// primitives (apps/docs/formats/tim.md).
 PaletteColor imageColorFromOriginal(std::uint16_t value);
 
 } // namespace dwe::assets

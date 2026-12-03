@@ -71,11 +71,11 @@ needed for them.
   deterministic: the same files give the same bytes.
 - **The engine mounts `.pak`:** `PakFileSystem` is one more `FileSystem`, and each pack is mounted with its own
   (`PackLocation`), so a layer can be a folder or a `.pak`.
-- **The team's packs travel as `.pak`:** the packaging scripts (`scripts/package/cook_team_packs.sh`) cook and pack
+- **The team's packs travel as `.pak`:** the packaging scripts (`packages/tooling/package/cook_team_packs.sh`) cook and pack
   each folder in `packs/` with the package's own `dwx` (`game.pak`, `es-translation.pak`) and delete the folder. A
   package build (`DWE_PACKAGE`) only mounts the team's packs as `.pak` and warns if it finds a folder; the first-run
   screen reads its font and its texts from the `.pak` (`content::readTeamPackFile`). In development the
-  `content/packs` folders are still mounted. `dwx cook` and `dwx pack` accept `--progress` so that whoever runs them
+  `packages/content/packs` folders are still mounted. `dwx cook` and `dwx pack` accept `--progress` so that whoever runs them
   can show progress.
 - **The player's `base` pack is installed as `base.pak`** (added on 2026-11-09, #268). `dwx cook-pak <folder>
   -o <file.pak> --progress` cooks, packs and checks in one go: it cooks next to the file (`<file.pak>.cook`), writes

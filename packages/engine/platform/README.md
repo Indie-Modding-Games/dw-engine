@@ -12,7 +12,7 @@ does not see the platform library.
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter platform
-scripts/dev.sh test --filter platform       # its tests (ctest label platform)
-scripts/dev.sh test --filter ...platform    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter platform
+packages/tooling/dev.sh test --filter platform       # its tests (ctest label platform)
+packages/tooling/dev.sh test --filter ...platform    # and those of everything that depends on it
 ```

@@ -1,10 +1,10 @@
-# Collision fixes (docs/architecture/game-variants.md, «Original bugs»; content/schemas/field_collision_fixes.schema.json):
+# Collision fixes (apps/docs/architecture/game-variants.md, «Original bugs»; packages/content/schemas/field_collision_fixes.schema.json):
 # cells of the original maps' collision grids that trap the player or the partner, hide an exit's trigger or let a
 # character walk into a solid prop. The field applies each one on top of the map's collision when the map loads, only
 # where the cell still holds `original` (data from another disc or a mod's map is left alone).
 # map: the map id. cell: [column, row] of the 100 x 100 grid (column along x, row along the original's z, as
 # MAP_COLLISION_DATA). original, fixed: the raw values (0 free, 128 blocked, another a trigger). reason: why.
-# Coordinates come from the MIT-licensed dw1horizon project (docs/legal/third-party.md) and from `dwx validate`'s reach
+# Coordinates come from the MIT-licensed dw1horizon project (apps/docs/legal/third-party.md) and from `dwx validate`'s reach
 # audit, which also proves that every arrival and exit stays reachable with them.
 fixes:
   # betl02

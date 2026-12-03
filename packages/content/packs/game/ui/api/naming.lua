@@ -1,4 +1,4 @@
--- The UI API's naming (docs/modding/ui-api.md, namespace naming): the naming box the story opens to
+-- The UI API's naming (apps/docs/modding/ui-api.md, namespace naming): the naming box the story opens to
 -- ask the player's or the partner's name (apps/game: naming_box.cpp), and what a UI may ask of it.
 -- The game takes the player's buttons and typing itself; these commands let a UI that draws the box
 -- its own way write and accept a name too. The game keeps every rule: which letters the grid has,

@@ -1,6 +1,6 @@
 # The canyon's Monochromon shop job, improved version (an engine improvement, option shop_job.mode:
 # improved by default; original plays scripts 49 and 199 to 202 as they are). Model: packages/game/shop_job
-# (shop_job.hpp); rules for the player: docs/reference/shop-job.md. What the script reads (map, variables, the
+# (shop_job.hpp); rules for the player: apps/docs/reference/shop-job.md. What the script reads (map, variables, the
 # original's pay) stays in story_scenes.yaml (shop_job).
 #
 # When the job starts the customer line is made with the playthrough's seed: each item's copies spread over the

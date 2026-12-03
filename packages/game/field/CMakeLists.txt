@@ -25,5 +25,5 @@ dwe_add_module(field
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_field_tests)
-    target_compile_definitions(dwe_field_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/content/packs/game")
+    target_compile_definitions(dwe_field_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
 endif()

@@ -1,7 +1,7 @@
 # Versus signaling server
 
 A Cloudflare Worker with one Durable Object per room that introduces the two players of the online versus
-(`docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
+(`apps/docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
 a four-character code, the guest types it in, and the server relays the WebRTC offer, answer and candidates between
 the two until they open their direct connection. Then it closes the room; the match does not go through the server.
 Public rooms are also listed in a directory (one more Durable Object) that games read to find a room, and with TURN
@@ -186,7 +186,7 @@ npx wrangler dev            # local: ws://localhost:8787
 npx wrangler deploy         # with the account and route that apply
 ```
 
-and put the address (`wss://…`) in `content/packs/game/versus/network.yaml` (`signal_server`), or give it to the game
+and put the address (`wss://…`) in `packages/content/packs/game/versus/network.yaml` (`signal_server`), or give it to the game
 with `--versus-server wss://…` to try it. With no address the game says no server is set up.
 
 Deploying adds the two rate limit bindings and the `TURN_MONTHLY_CAP_GB` var of `wrangler.toml` (no cost). TURN stays

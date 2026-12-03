@@ -14,7 +14,7 @@ them by hand clutters each developer's machine and produces builds that only wor
 - The build, tests, formatting and clang-tidy run inside a **Docker image** defined in `.devcontainer/Dockerfile`:
   Ubuntu 24.04, LLVM 22 from apt.llvm.org, vcpkg at a pinned commit and the CMake that pinned vcpkg commit sets (the
   one in Ubuntu 24.04 does not know C++26).
-- Everything is launched with **`scripts/dev.sh`**. CI uses the same commands, so a build that passes locally passes
+- Everything is launched with **`packages/tooling/dev.sh`**. CI uses the same commands, so a build that passes locally passes
   in CI.
 - The container runs as the host user, and the repository is mounted at the same path: the generated files belong to
   the developer and the paths in `compile_commands.json` also work outside.

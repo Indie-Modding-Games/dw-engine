@@ -21,8 +21,8 @@ your disc. The launcher installs and updates the game for Linux, Windows and mac
 On Linux with Git, Docker and a Vulkan 1.3 driver:
 
 ```bash
-scripts/dev.sh image && scripts/dev.sh configure && scripts/dev.sh build
-scripts/dev.sh run --content /path/to/extracted-content
+packages/tooling/dev.sh image && packages/tooling/dev.sh configure && packages/tooling/dev.sh build
+packages/tooling/dev.sh run --content /path/to/extracted-content
 ```
 
 [Setup](https://indie-modding-games.github.io/dw-engine/getting-started/setup) and

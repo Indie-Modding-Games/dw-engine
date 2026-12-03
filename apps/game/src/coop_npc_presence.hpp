@@ -17,7 +17,7 @@
 namespace dwe::app {
 
 // What story changes do to the NPCs this game's map head put on its map, shown at once in co-op
-// (#357, docs/architecture/multiplayer.md «World changes shown at once»). The original shows a
+// (#357, apps/docs/architecture/multiplayer.md «World changes shown at once»). The original shows a
 // recruit leaving its map in the recruit's own scene (unload_entity) and a shop's keeper or a
 // recruit's helper only on the next load of its map, as the MAPHEAD section decides on entering
 // (set_digimon under its guards). Here, once a shared fact changed, the slots whose spawn decision

@@ -11,7 +11,7 @@ The game's UI: documents and styles read by asset id, their scripts and their sk
 Build and test only this package:
 
 ```sh
-scripts/dev.sh build --filter ui
-scripts/dev.sh test --filter ui       # its tests (ctest label ui)
-scripts/dev.sh test --filter ...ui    # and those of everything that depends on it
+packages/tooling/dev.sh build --filter ui
+packages/tooling/dev.sh test --filter ui       # its tests (ctest label ui)
+packages/tooling/dev.sh test --filter ...ui    # and those of everything that depends on it
 ```

@@ -28,7 +28,7 @@ constexpr std::uint8_t NoneU8 = 0xFF;
 constexpr std::uint16_t AlwaysTrigger = 0xFFFF;
 constexpr std::size_t MedalDescriptionLines = 3;
 
-// The keys of data/item_effects (content/schemas/item_effects.schema.json).
+// The keys of data/item_effects (packages/content/schemas/item_effects.schema.json).
 constexpr std::string_view ItemEffectsKey = "item_effects";
 constexpr std::string_view ItemKey = "item";
 constexpr std::string_view IndexKey = "index";

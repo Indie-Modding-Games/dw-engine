@@ -182,7 +182,7 @@ tab.sound: "Som"
 tab.interface: "Interface"
 tag.improvement: "Melhoria"
 tag.original: "Como o original"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "Fixa em {variant}"
 help.locked: "{variant} deixa esta opção como no jogo original enquanto você joga este jogo. Comece um jogo no Modo Folder para mudá-la."
 hint.tabs: "Aba"

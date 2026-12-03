@@ -1,6 +1,6 @@
 # The pad's Select (Back) opens the options after the player page was minimized with North in the
 # original look. `settings` has no keyboard key, so this runs on a gamepad. Run with:
-# dwe-game --content <folder> --autotest tests/autotest/route-settings-after-player-tab.yaml
+# dwe-game --content <folder> --autotest packages/testing/autotest/route-settings-after-player-tab.yaml
 name: settings-after-player-tab
 device: gamepad
 gamepad: generic

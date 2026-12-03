@@ -62,7 +62,7 @@ voz por tono) y `src/envelope.{hpp,cpp}` (la envolvente ADSR del chip). En `asse
 
 Música: `include/dwe/audio/sound_font.hpp` (`SoundFont`: un SF2 cargado en el sintetizador, que el hilo del juego
 mantiene vivo), `src/music_player.{hpp,cpp}` (el secuenciador y el sintetizador en el hilo de audio) y `src/tsf.cpp`
-(la única unidad que compila TinySoundFont, que entra como port propio en `tooling/vcpkg-ports/tinysoundfont`).
+(la única unidad que compila TinySoundFont, que entra como port propio en `vendors/vcpkg-ports/tinysoundfont`).
 
 `apps/game/src/game_audio.cpp` abre el dispositivo o, si no hay, la salida nula con un aviso, y el bucle llama a
 `Audio::update` con el tiempo de los ticks que avanzó. La sesión recibe el `audio::Audio` para sus
@@ -117,7 +117,7 @@ cuando las necesita, cada pocos milisegundos).
   siguiente arranque. Para comprobarlo sin un PipeWire roto basta un socket que acepte y no conteste:
   `PIPEWIRE_REMOTE=<socket> dwe-game ...` llega igual al campo.
 - **Backends de Linux.** El SDL3 estático de vcpkg trae de serie sin ningún backend de audio de Linux, y el juego no
-  encontraba dispositivo en el escritorio. El port superpuesto `tooling/vcpkg-ports/sdl3` añade la característica
+  encontraba dispositivo en el escritorio. El port superpuesto `vendors/vcpkg-ports/sdl3` añade la característica
   `system-audio`, que `vcpkg.json` activa en Linux: compila los backends de ALSA, PulseAudio y PipeWire contra las
   cabeceras del sistema (`libasound2-dev`, `libpulse-dev`, `libpipewire-0.3-dev`, ya en `.devcontainer/Dockerfile` y en
   las imágenes de desarrollo) y carga sus bibliotecas al arrancar (`SDL_*_SHARED`). Un equipo con PipeWire o PulseAudio
@@ -313,7 +313,7 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 - **Hilos:** el SoundFont se carga en el hilo del juego (`audio::SoundFont`, con las voces y los 16 canales ya
   reservados, para que el hilo de audio no reserve memoria); la orden de música lleva el puntero, y `Audio` guarda la
   fuente y la canción hasta que el mezclador acepta una orden de música posterior (`musicTaken`).
-- `TinySoundFont` entra como port de overlay (`tooling/vcpkg-ports/tinysoundfont`, commit `853a0a17`, MIT) con
+- `TinySoundFont` entra como port de overlay (`vendors/vcpkg-ports/tinysoundfont`, commit `853a0a17`, MIT) con
   `VCPKG_OVERLAY_PORTS` en los presets. `SoundFont::load` le da los bytes con su propio `tsf_stream` y `tsf_load`, no
   con `tsf_load_memory`: esta convierte funciones de otro tipo al de las del stream, y la comprobación `function` de
   UBSan lo avisa en cada lectura (preset `ci`).
@@ -473,7 +473,7 @@ Decididas el 2026-10-22, la opción recomendada cada vez salvo que se diga otra;
 historial de git.
 
 - **Q1, sintetizador SF2:** TinySoundFont (MIT) como port overlay de vcpkg en el repositorio
-  (`tooling/vcpkg-ports/tinysoundfont`), fijado a un commit con su SHA‑512 y su licencia instalada. FluidSynth (LGPL‑2.1)
+  (`vendors/vcpkg-ports/tinysoundfont`), fijado a un commit con su SHA‑512 y su licencia instalada. FluidSynth (LGPL‑2.1)
   queda fuera por la licencia.
 - **Q2, efectos:** cada tono es una voz con su muestra WAV/Opus, volumen, panorama, tono y envolvente `adsr`, no una nota
   del `bank.sf2` por el sintetizador.

@@ -71,12 +71,12 @@ This way a developer can play with `--content content --dev-assets` (the team's 
 | `apps/dwx/disc_cache.hpp` | The cache: `ExtractorVersion`, the key, the entry that is written separately and renamed, the old entries and `dwx extract --cache` ([module page](../modules/apps/dwx.md)) |
 | `packages/engine/platform/process.hpp` | `runProcess` (runs a program without a shell and collects its output), `executableFolder` and `executableFileName` |
 | `packages/content/game_content.hpp` | `GameContent::mount(..., devAssets)` mounts and labels the development packages |
-| `apps/game` | `content_mount` (mounts with `openDevAssets`) and `dev_assets_banner` (the notice, and the `dev_assets_banner` setting that `tests/autotest/route-dev-assets.yaml` checks) |
-| `tests/support` | The only owner of `DWE_DISC`, `DWE_CONTENT` and `DWE_DECOMP` in the tests, and the `TempFolder` temporary folder ([module page](../modules/tests/support.md)) |
+| `apps/game` | `content_mount` (mounts with `openDevAssets`) and `dev_assets_banner` (the notice, and the `dev_assets_banner` setting that `packages/testing/autotest/route-dev-assets.yaml` checks) |
+| `packages/testing/support` | The only owner of `DWE_DISC`, `DWE_CONTENT` and `DWE_DECOMP` in the tests, and the `TempFolder` temporary folder ([module page](../modules/tests/support.md)) |
 
-The tests use the variables from `scripts/dev.sh`, not `--dev-assets`. In the container only the paths that `dev.sh`
+The tests use the variables from `packages/tooling/dev.sh`, not `--dev-assets`. In the container only the paths that `dev.sh`
 mounts are visible (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`), so a `dev-assets.yaml` with other paths fails inside it;
-`scripts/dev.sh run` runs on the host and does not have that limit.
+`packages/tooling/dev.sh run` runs on the host and does not have that limit.
 
 ## What is in the decomp
 

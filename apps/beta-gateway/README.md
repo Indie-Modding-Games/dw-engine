@@ -135,14 +135,14 @@ the gateway could read the releases without it, but the token raises the API req
 
 The launcher uses as its release server the URL it was compiled with:
 
-- `DWE_LAUNCHER_GATEWAY=https://dwe-beta-gateway.<subdominio>.workers.dev scripts/launcher.sh build` (or `bundle`).
+- `DWE_LAUNCHER_GATEWAY=https://dwe-beta-gateway.<subdominio>.workers.dev packages/tooling/launcher.sh build` (or `bundle`).
 - In `.github/workflows/release.yml`, the repository variable `DWE_BETA_GATEWAY` (Settings → Secrets and
   variables → Actions → Variables); the workflow refuses to build without it.
 - Without that variable, the build points at `https://beta-gateway.invalid`, which does not exist: a development build
   never talks to a real server.
 - `DWE_LAUNCHER_API=<url>` changes it for one run (tests). The server is not saved in `settings.json`.
 
-The key is compiled in the same way: `DWE_LAUNCHER_BETA_KEY=<clave> scripts/launcher.sh build`, and in `release.yml`
+The key is compiled in the same way: `DWE_LAUNCHER_BETA_KEY=<clave> packages/tooling/launcher.sh build`, and in `release.yml`
 from the `DWE_BETA_KEY` secret. `DWE_LAUNCHER_BETA_KEY=<clave>` when running the launcher changes it for that run
 (tests). A hand-made build without a key sends the one an old launcher saved in the keyring, if there is one.
 
@@ -152,7 +152,7 @@ Without installing anything (node comes with the host or with the `dwe-launcher-
 
 ```bash
 node --test apps/beta-gateway/          # the Worker with a mocked fetch
-scripts/launcher.sh test                    # includes the end-to-end test (below)
+packages/tooling/launcher.sh test                    # includes the end-to-end test (below)
 ```
 
 The `through_the_beta_gateway` test in `apps/launcher/src-tauri/tests/fake_release.rs` starts

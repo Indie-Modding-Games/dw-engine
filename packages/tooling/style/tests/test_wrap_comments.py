@@ -1,4 +1,4 @@
-"""Tests of scripts/style/wrap_comments.py."""
+"""Tests of packages/tooling/style/wrap_comments.py."""
 
 import sys
 import unittest

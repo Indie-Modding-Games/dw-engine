@@ -188,7 +188,7 @@ tab.sound: "サウンド"
 tab.interface: "表示"
 tag.improvement: "改良"
 tag.original: "オリジナルどおり"
-# The tag and help of an option the game's variant fixes (docs/architecture/game-variants.md).
+# The tag and help of an option the game's variant fixes (apps/docs/architecture/game-variants.md).
 tag.locked: "{variant}では固定"
 help.locked: "{variant}では、このゲームの間この設定はオリジナルのままです。変更するにはFolderモードで新しいゲームを始めてください。"
 hint.tabs: "タブ"

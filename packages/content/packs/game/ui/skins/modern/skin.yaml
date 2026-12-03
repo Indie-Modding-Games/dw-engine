@@ -1,5 +1,5 @@
 # The modern look, the default one, for every screen. A look only changes how the UI looks: the documents
-# (ui/<screen>/document.rml) and their logic are the same with any of them (docs/architecture/ui.md#skins).
+# (ui/<screen>/document.rml) and their logic are the same with any of them (apps/docs/architecture/ui.md#skins).
 # hidden: the modern look is the base every other look extends and the start's fallback, but it is no
 # longer offered to the player: the picker, the options page's row and the ui.skins() cycle leave it out.
 id: modern
@@ -122,7 +122,7 @@ screens:
   online_room:
     styles: [ui/skins/modern/online_room/style]
 # How the screens that share a document and script with the original look are laid out: the scripts read these
-# options with ui.layout (docs/architecture/ui.md#skins). menu: the screen's layout; box: how
+# options with ui.layout (apps/docs/architecture/ui.md#skins). menu: the screen's layout; box: how
 # its boxes open (the original's grow from a gray outline).
 layout:
   pause_menu: {menu: modern, box: modern}
@@ -134,7 +134,7 @@ layout:
   egg_box: {box: modern}
   field_item_notice: {box: modern}
 sprite_sheets:
-  # The boosted technique's marks (docs/modules/game/battle.md, «Boosted techniques»): the red arrow up over its
+  # The boosted technique's marks (apps/docs/modules/game/battle.md, «Boosted techniques»): the red arrow up over its
   # power and its cell, the light blue one down over its MP. Pixel art, 2 pixels per dp; every look extends this one.
   - name: boost-arrows
     image: ui/skins/modern/assets/boost_arrows

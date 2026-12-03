@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The game packages a pull request's CI builds and release.yml promotes (docs/modules/apps/launcher.md).
+"""The game packages a pull request's CI builds and release.yml promotes (apps/docs/modules/apps/launcher.md).
 
   source                    the name a package built from HEAD carries (VERSION, bug reports):
                             tree-<12 hex digits of HEAD's tree>
@@ -30,7 +30,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PLATFORMS = ("linux-x86_64", "windows-x86_64", "darwin-aarch64", "darwin-x86_64")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 SOURCE_FILE = "source.json"

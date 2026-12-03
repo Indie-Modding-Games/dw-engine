@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the extra toilets' booth (content/packs/game/props/toilet_booth.glb): our own low-poly model of an outdoor
+"""Builds the extra toilets' booth (packages/content/packs/game/props/toilet_booth.glb): our own low-poly model of an outdoor
 wooden booth with an open front, a seat inside and a roof sloping to the back, textured by a small painted atlas. It is
 in world space and units (100 = one collision cell, +Y up) and stands on 200 x 200 around its origin, its open front
 to +Z, as field/extra_toilets.yaml places it. Standard library only; the noise is seeded, so the output is the same on
 every run.
 
-Usage: scripts/art/make_toilet_booth.py [output file]
+Usage: packages/tooling/art/make_toilet_booth.py [output file]
 """
 
 import json
@@ -162,7 +162,7 @@ def booth():
     return mesh
 
 
-def glb(mesh, texture, name="toilet_booth", material="booth", generator="scripts/art/make_toilet_booth.py"):
+def glb(mesh, texture, name="toilet_booth", material="booth", generator="packages/tooling/art/make_toilet_booth.py"):
     blobs, views, accessors = [], [], []
 
     def add(data, target=None):
@@ -218,8 +218,8 @@ def glb(mesh, texture, name="toilet_booth", material="booth", generator="scripts
 
 
 def main():
-    root = Path(__file__).resolve().parents[2]
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "content/packs/game/props/toilet_booth.glb"
+    root = Path(__file__).resolve().parents[3]
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "packages/content/packs/game/props/toilet_booth.glb"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(glb(booth(), atlas()))
     print(out)

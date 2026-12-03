@@ -36,7 +36,7 @@ framework in `packages/engine/modules` is generic: it knows nothing about the ga
 enforces.
 
 A feature's package is named `<feature>_feature` (`packages/features/battle` is `battle_feature` in
-`scripts/dev.sh --filter` and in the ctest labels), so it differs from its game module; name its module the same way.
+`packages/tooling/dev.sh --filter` and in the ctest labels), so it differs from its game module; name its module the same way.
 
 ## Exports
 
@@ -46,7 +46,7 @@ A module's exports are the headers under its `include/` folder (`include/dwe/<mo
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
   A module only uses what another exports in its include/ folder. Ask field for what you need through a header in
-  its include/dwe/, and list field in the DEPS of battle. See docs/architecture/modules.md#exports
+  its include/dwe/, and list field in the DEPS of battle. See apps/docs/architecture/modules.md#exports
 ```
 
 - Never include another module's `src/` or `tests/` from production code.
@@ -81,24 +81,24 @@ only prints how many are left, as a warning: the existing files get their names 
 ## Duplication
 
 Reuse code instead of copying it: shared logic goes into a function, a table or a package used everywhere it is
-needed. `scripts/ci/clone_check.py` finds token-level clones (50 tokens or more, comments and spaces aside) in the C++,
+needed. `packages/tooling/ci/clone_check.py` finds token-level clones (50 tokens or more, comments and spaces aside) in the C++,
 Lua, Rust and TypeScript sources. A clone that touches a line the change adds is an error; the clones that were there
 before print their count as a warning (`--top N` lists the biggest).
 
 ## The lint
 
-`scripts/dev.sh lint` runs `scripts/ci/module_lint.py` on the C++ sources it lints, and with `--since <commit>` also
-the duplicate check; the CI runs both on the files a pull request changes. `scripts/ci/module_lint_baseline.txt` lists
+`packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints, and with `--since <commit>` also
+the duplicate check; the CI runs both on the files a pull request changes. `packages/tooling/ci/module_lint_baseline.txt` lists
 the violations that were there before a rule. It only shrinks: when a listed violation is gone, the lint fails until
-its line is removed. The lint's own tests (`scripts/ci/tests/test_module_lint.py`) include a cross-include that must
+its line is removed. The lint's own tests (`packages/tooling/ci/tests/test_module_lint.py`) include a cross-include that must
 fail with its message.
 
-CMake checks the same layers when configuring (`tooling/cmake/DweModule.cmake`), so a forbidden dependency fails
+CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency fails
 before anything compiles.
 
 ## Limits
 
-`scripts/ci/arch_limits.py` prints these metrics on every pull request. They start as warnings and become errors
+`packages/tooling/ci/arch_limits.py` prints these metrics on every pull request. They start as warnings and become errors
 (`--strict`) once the code meets them.
 
 | Metric | Warning above | Error above |
@@ -122,7 +122,7 @@ anything" counts.
 
 ## Feature map
 
-`docs/features.yaml` lists each feature the player reaches, the module that owns it, how to reach it and the tests that
+`apps/docs/features.yaml` lists each feature the player reaches, the module that owns it, how to reach it and the tests that
 prove it. A pull request that adds or changes a feature updates its entry and shows the evidence it names.
 
 ```yaml
@@ -131,9 +131,9 @@ prove it. A pull request that adds or changes a feature updates its entry and sh
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
     unit: [packages/game/coop/tests/rejoin_tests.cpp]
-    e2e: [tests/autotest/coop-rejoin.yaml]
+    e2e: [packages/testing/autotest/coop-rejoin.yaml]
   evidence: "the guest back in their seat"
 ```
 
-`scripts/ci/feature_map.py` checks that each entry has every field, a module that exists and proof files that exist; a
+`packages/tooling/ci/feature_map.py` checks that each entry has every field, a module that exists and proof files that exist; a
 feature without proof is a gap it counts as a warning.

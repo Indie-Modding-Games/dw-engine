@@ -6,7 +6,7 @@
 #include <optional>
 
 // What the story orders read and change outside the runner
-// (docs/architecture/story-interpreter.md, "Where it lives"). The session implements them; the
+// (apps/docs/architecture/story-interpreter.md, "Where it lives"). The session implements them; the
 // tests use fakes.
 namespace dwe::game::story {
 

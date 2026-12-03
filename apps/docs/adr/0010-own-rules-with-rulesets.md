@@ -20,7 +20,7 @@ The goal is to reinvent the game, not to reproduce it. We had to choose between 
 - **The first ruleset starts from the original's values**, taken from the disc tables and the reference sheets. It is
   not verified to be faithful: it only serves as the starting point for balance.
 - **The mod ruleset** is the reinvention, and each game mode can bring its own.
-- **Every system has a reference sheet** in [`docs/reference/`](../reference/index.md) that summarizes how the
+- **Every system has a reference sheet** in [`apps/docs/reference/`](../reference/index.md) that summarizes how the
   original worked, so design can decide knowingly what to keep and what to change.
 - **The specification is the GDD.** Every system follows the [design cycle](../conventions/design-cycle.md).
 

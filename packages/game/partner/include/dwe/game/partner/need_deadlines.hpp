@@ -12,7 +12,7 @@ namespace dwe::game::partner {
 
 // How soon each of the partner's needs does lasting harm if nobody answers it, in frames of the
 // clock from now: what an engine improvement ranks the needs by (the stacked need bubble), read
-// from the same timers the care rules run (partner_tick.cpp, docs/reference/care.md). No rule reads
+// from the same timers the care rules run (partner_tick.cpp, apps/docs/reference/care.md). No rule reads
 // it. The harm is the first lasting one each need brings:
 //   - hunger: the window closes, a care mistake (tickHunger: windowSteps, one every
 //     hunger.window_step_frames);

@@ -1,7 +1,7 @@
 # x64-osx built with Homebrew's Clang and libc++ (cmake/toolchains/macos-llvm-libcxx.cmake), like the engine: static
 # libraries, release only (a package build). The Vulkan loader is a shared library inside the application bundle
 # (Contents/Frameworks), next to MoltenVK, so it finds MoltenVK through the bundle's ICD file
-# (scripts/package_macos.sh).
+# (packages/tooling/package_macos.sh).
 set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE static)

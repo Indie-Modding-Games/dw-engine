@@ -50,15 +50,15 @@ librería pequeña en C++ con API en C, sin la pila de medios de un navegador, y
 la señalización. Se usa su API en C (`rtc.h`) porque el proyecto compila sin excepciones.
 
 - **TLS con Mbed TLS.** El port de vcpkg usa OpenSSL, que no compila en la imagen de Linux (le faltan las cabeceras
-  del kernel) ni en la compilación cruzada a Windows. `tooling/vcpkg-ports/libdatachannel` es el port de vcpkg con
-  `USE_MBEDTLS=ON`, y `tooling/vcpkg-ports/mbedtls` el de Mbed TLS con DTLS-SRTP activado (lo pide libdatachannel).
+  del kernel) ni en la compilación cruzada a Windows. `vendors/vcpkg-ports/libdatachannel` es el port de vcpkg con
+  `USE_MBEDTLS=ON`, y `vendors/vcpkg-ports/mbedtls` el de Mbed TLS con DTLS-SRTP activado (lo pide libdatachannel).
   Del código de libdatachannel solo cambian dos cosas pequeñas, en parches del port: unos `#include <algorithm>` que
   pide la libc++ de macOS y `ws-ca-certificates.patch` (abajo).
 - **Licencias.** libdatachannel y libjuice son MPL-2.0: se pueden enlazar sin cambiar la licencia del proyecto, y los
   ficheros suyos que cambian siguen siendo MPL-2.0 y públicos (los parches del port). El aviso de terceros dice dónde
   está su código y dónde los cambios. usrsctp (BSD-3), plog (MIT), nlohmann-json (MIT) y Mbed TLS (Apache-2.0) entran
-  en el mismo aviso. Los textos están en `scripts/package/licenses/` y los junta
-  `scripts/package/third_party_notices.py`.
+  en el mismo aviso. Los textos están en `packages/tooling/package/licenses/` y los junta
+  `packages/tooling/package/third_party_notices.py`.
 
 ## El certificado del servidor de señalización
 

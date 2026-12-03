@@ -75,7 +75,7 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
   - 110–119: warp through exit `value - 110` of the map: goes to map `targetMap` and appears at exit `targetExit`;
   - 120: a script (section 0x4E2) if the partner has bit 8 of its condition (the bathroom, **assumption**).
   - In the engine these ranges (and bit 0x80 of the cells that block the way) are data:
-    `content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). The `game` pack's file carries
+    `packages/content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). The `game` pack's file carries
     the original's and a test checks that every value 0–127 means the same; `dwx`, the minimap and the world map still
     read the original's (`core/collision_triggers.hpp`).
   - With `TAMER_STATE` other than 0 the function returns before looking at any cell (`tamer.c:685`; only
@@ -230,8 +230,8 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
 - `data/maps`: loading names. File City is name 43 and the old man's house is 48 **(verified)**.
 - `field/script_warps` and `data/new_game_story` of the base pack, which `dwx` extracts (schemas `script_warps` and
   `new_game_story`).
-- `content/packs/game/field/rules.yaml`, `warps.yaml` (only `start`) and `triggers.yaml` (the ranges of collision
-  values; schemas `field_rules`, `field_warps` and `field_triggers` in `content/schemas/`).
+- `packages/content/packs/game/field/rules.yaml`, `warps.yaml` (only `start`) and `triggers.yaml` (the ranges of collision
+  values; schemas `field_rules`, `field_warps` and `field_triggers` in `packages/content/schemas/`).
 
 ## The phase 2 walkthrough
 

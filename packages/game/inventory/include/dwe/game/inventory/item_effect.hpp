@@ -66,7 +66,7 @@ struct TrainingBoost {
   std::int32_t hours = 0;
 };
 
-// The care changes of food and chips; the partner's care caps them (docs/reference/care.md).
+// The care changes of food and chips; the partner's care caps them (apps/docs/reference/care.md).
 struct CareChange {
   std::int32_t energy = 0;
   std::int32_t tirednessRelief = 0;

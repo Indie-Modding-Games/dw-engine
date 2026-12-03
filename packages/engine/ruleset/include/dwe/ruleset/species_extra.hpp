@@ -20,7 +20,7 @@ namespace dwe::assets {
 class VirtualFileSystem;
 } // namespace dwe::assets
 
-// Patches by species id over the disc's tables (docs/architecture/rulesets.md, «Parches por
+// Patches by species id over the disc's tables (apps/docs/architecture/rulesets.md, «Parches por
 // especie»): `extends` replaces whole sections and tables, and a whole evolution or raise table is
 // disc data that cannot be committed, so a ruleset that adds partners (the hidden content) says
 // only what it adds: new requirement and stat rows, targets in the free slots of existing paths,
@@ -29,7 +29,7 @@ class VirtualFileSystem;
 namespace dwe::ruleset {
 
 // The sections: the species patches, the Ultimate to Mega step, which patches the same way, and
-// every species as a partner (docs/modules/game/extra-evolutions.md), whose patches are fallback
+// every species as a partner (apps/docs/modules/game/extra-evolutions.md), whose patches are fallback
 // targets and which adds wake-up specials.
 inline constexpr std::string_view SpeciesExtraSection = "species_extra";
 inline constexpr std::string_view MegaStepSection = "mega_step";

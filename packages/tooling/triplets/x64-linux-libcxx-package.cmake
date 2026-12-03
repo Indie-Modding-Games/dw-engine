@@ -1,4 +1,4 @@
-# x64-linux-libcxx for a package (scripts/package_linux.sh): release libraries only, built with their source file
+# x64-linux-libcxx for a package (packages/tooling/package_linux.sh): release libraries only, built with their source file
 # names relative to their build folder, since some libraries keep __FILE__ in their assertion messages and no folder of
 # the build machine may ship.
 include("${CMAKE_CURRENT_LIST_DIR}/x64-linux-libcxx.cmake")

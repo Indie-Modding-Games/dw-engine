@@ -24,8 +24,8 @@
 
   A pull request that only touches documentation builds nothing: `linux` and `windows` show as skipped, which counts
   as passed. `linux` and `windows` build and test only the packages the pull request changes and the ones that depend
-  on them (`scripts/dev.sh affected`); everything when it touches a global input (the build, the toolchain, `content/`,
-  `tests/`), `ci.yml` or its scripts, or carries the `full-ci` label. `main` runs every test after each merge
+  on them (`packages/tooling/dev.sh affected`); everything when it touches a global input (the build, the toolchain, the
+  content packs in `packages/content/`, `packages/testing/`), `ci.yml` or its scripts, or carries the `full-ci` label. `main` runs every test after each merge
   (`release.yml`, `pr-caches (ci)`). Each run keeps the compiler cache entries it compiled, so the next push of the
   same pull request compiles only what changed since; they are deleted when the pull request closes. When the launcher, the gateway or the release scripts change, `launcher` also runs its tests.
   If the merge is going to publish a release, the `package (<computer>)` jobs also build the game packages for the
@@ -34,7 +34,7 @@
   it once its `package` jobs have finished: otherwise the merge builds everything again (~10–12 min)
   ([Test release](modules/apps/launcher.md#test-release-every-merge-into-main)).
   Outside of pull requests are clang-tidy, the documentation site and the tests on a real Windows
-  (`platform-check.yml`, every Monday): `scripts/dev.sh check-full` runs them locally.
+  (`platform-check.yml`, every Monday): `packages/tooling/dev.sh check-full` runs them locally.
 - **Releases:** every merge into `main` publishes a test release on its own (the launcher's "Testing" channel); one that
   has already been tested is promoted to stable by hand, with the same files. An urgent fix follows the same path.
   Details in [Publishing a release](modules/apps/launcher.md#publishing-a-release).
@@ -43,22 +43,22 @@
 
 ## A PR is done when
 
-- it passes the required checks; locally, `scripts/dev.sh check-commit` builds and runs the tests and
-  `scripts/dev.sh check-full` adds format, lint, clang-tidy and the documentation site
+- it passes the required checks; locally, `packages/tooling/dev.sh check-commit` builds and runs the tests and
+  `packages/tooling/dev.sh check-full` adds format, lint, clang-tidy and the documentation site
   ([Setting up the environment](getting-started/setup.md#check-before-a-pr)); while you work,
-  `scripts/dev.sh test --affected` runs only the tests of the packages you touched and of those that depend on them,
-  and `scripts/dev.sh test --filter <package>` those of one package ([build and test a package](getting-started/setup.md#build-and-test-one-package));
+  `packages/tooling/dev.sh test --affected` runs only the tests of the packages you touched and of those that depend on them,
+  and `packages/tooling/dev.sh test --filter <package>` those of one package ([build and test a package](getting-started/setup.md#build-and-test-one-package));
 - if the launcher changes (`apps/launcher/ui` or `apps/launcher/src-tauri`), its version goes up in `tauri.conf.json`,
   `Cargo.toml` and `Cargo.lock`;
 - it brings tests for the behavior it changes;
-- it **updates `docs/`** if an architecture, an API, a format or a rule changes;
+- it **updates `apps/docs/`** if an architecture, an API, a format or a rule changes;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));
 - it adds no original asset ([legal policy](legal/assets.md)).
 
 ## Language
 
 - Code, identifiers, comments and commit messages: **English**.
-- Documentation: **English**, with the Spanish translation in `docs/es/` (same file names and headings).
+- Documentation: **English**, with the Spanish translation in `apps/docs/es/` (same file names and headings).
 
 ## Code comments
 

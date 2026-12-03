@@ -13,21 +13,21 @@ encuentre jugando. Cada función del índice del decomp está en uno de cuatro e
 
 ## Cómo se hace
 
-`scripts/port_coverage.py` lee el índice de funciones del decomp (`functions.tsv`, fuera del repositorio; por
+`packages/tooling/port_coverage.py` lee el índice de funciones del decomp (`functions.tsv`, fuera del repositorio; por
 defecto `../decomp-index/functions.tsv`, o `--index`) y busca cada nombre en el código del motor (`packages/`, `apps/`,
-`tests/`, `content/packs/`). Lo que solo nombran la extracción y las herramientas (`apps/dwx`, `packages/formats/`)
+`tests/`, `packages/content/packs/`). Lo que solo nombran la extracción y las herramientas (`apps/dwx`, `packages/formats/`)
 cuenta como falta: nombran las funciones del original para encontrar sus tablas. Una cita que dice que algo aún no se
 hace («not drawn yet», «not ported», `TODO`) deja la función en parcial. Las citas solo por línea (`partner.c:906`) no
 se usan: el índice no tiene las funciones estáticas y la línea cae a menudo en la vecina.
 
-Después aplica `docs/reference/port-coverage.toml`: el sistema de cada fichero del decomp, las reglas de «no
+Después aplica `apps/docs/reference/port-coverage.toml`: el sistema de cada fichero del decomp, las reglas de «no
 aplica» y las decisiones a mano por función (estado, nota, sitio en el motor y qué hace). Escribe la parte de esta
 página que va entre las dos marcas; el resto se edita a mano.
 
 ```sh
-python3 scripts/port_coverage.py            # reescribe la parte generada
-python3 scripts/port_coverage.py --check    # sale con 1 si la página no está al día
-python3 scripts/port_coverage.py --list     # una fila por función, para revisar
+python3 packages/tooling/port_coverage.py            # reescribe la parte generada
+python3 packages/tooling/port_coverage.py --check    # sale con 1 si la página no está al día
+python3 packages/tooling/port_coverage.py --list     # una fila por función, para revisar
 ```
 
 Límites: que el motor nombre una función no prueba que la haga entera, y una función que hace sin nombrarla sale como
@@ -54,7 +54,7 @@ una partida normal:
 - **Año de 31 días al entrenar:** el original avanza el día con un año de 31 días tras entrenar; el motor usa el
   reloj, de 30. Decidido así ([partner](../modules/game/partner.md#paridad-con-el-original)).
 
-<!-- port-coverage:begin (scripts/port_coverage.py writes this part) -->
+<!-- port-coverage:begin (packages/tooling/port_coverage.py writes this part) -->
 
 ## Resumen por sistema
 
@@ -165,7 +165,7 @@ Portado 37, parcial 1, falta 0.
 
 | Función | Decomp | Estado | Qué hace | Motor / nota |
 |---|---|---|---|---|
-| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | parcial | Avanza la hora y el día tras una sesión de entrenamiento. | `content/packs/game/rules/original/care.yaml:229` · el original usa un año de 31 días al entrenar; el motor, el del reloj (30). Decidido así (partner.md:188) |
+| `TRN_advanceTrainingTime` | `trn/trn_reward.c:721` | parcial | Avanza la hora y el día tras una sesión de entrenamiento. | `packages/content/packs/game/rules/original/care.yaml:229` · el original usa un año de 31 días al entrenar; el motor, el del reloj (30). Decidido así (partner.md:188) |
 
 ## Pesca
 
@@ -308,6 +308,6 @@ Portado 51, parcial 0, falta 0.
 
 ## Fuera de las cuentas
 
-979 funciones del decomp están atadas a la consola (dibujo, memoria, lectura del disco, sonido del hardware, tablas internas, depuración, copias del código de batalla en otros overlays) y no cuentan en ninguna cifra. `python3 scripts/port_coverage.py --list` las da con su motivo (estado `no-aplica`).
+979 funciones del decomp están atadas a la consola (dibujo, memoria, lectura del disco, sonido del hardware, tablas internas, depuración, copias del código de batalla en otros overlays) y no cuentan en ninguna cifra. `python3 packages/tooling/port_coverage.py --list` las da con su motivo (estado `no-aplica`).
 
 <!-- port-coverage:end -->

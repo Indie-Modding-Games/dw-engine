@@ -209,7 +209,7 @@ void SlotMachine::chooseReelStop(std::size_t reel) {
     break;
   default:
     // The last reel stops where the player pressed, or the assist completes a pair it aimed at.
-    // The original pushed a near miss one or two cells past the match (docs/architecture/
+    // The original pushed a near miss one or two cells past the match (apps/docs/architecture/
     // game-variants.md, «Original bugs»).
     switch (assist_) {
     case Assist::None:

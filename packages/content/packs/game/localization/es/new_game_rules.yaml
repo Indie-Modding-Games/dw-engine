@@ -1,5 +1,5 @@
 # The new game rules (ui/new_game_rules): all species as partner, the original's or with their
-# hidden content, and the Ultimate → Mega step. Glossary terms (docs/guides/spanish-glossary.md).
+# hidden content, and the Ultimate → Mega step. Glossary terms (apps/docs/guides/spanish-glossary.md).
 title: "Reglas de la partida"
 all: "Todas las especies como compañero: {value}"
 all_on: "Las especies que el original no deja criar también salen evolucionando."

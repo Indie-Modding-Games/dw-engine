@@ -1,5 +1,5 @@
 # Stage 2 of the story with the keyboard, Centarumon: from trop06, the forest of the ladder lottery, on a seeded game
-# (run with --start trop06 and the stage-2 lock, docs/guides/vertical-slice.md). The entry cell (section 0x33 of
+# (run with --start trop06 and the stage-2 lock, apps/docs/guides/vertical-slice.md). The entry cell (section 0x33 of
 # script 18) picks the right one of the three ends at random (variable 116) each time it runs, which is every frame the
 # player stands on it, and shows it on the signs. The three lanes go north and the walk takes every crossing it meets,
 # as the lottery asks: each lane's stretch marks a trigger (158..173) and a stretch reached without the crossing before

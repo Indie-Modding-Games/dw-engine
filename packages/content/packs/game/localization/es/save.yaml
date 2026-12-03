@@ -1,4 +1,4 @@
-# Save messages shown to the player (docs/architecture/save.md).
+# Save messages shown to the player (apps/docs/architecture/save.md).
 autosaved: "Guardado automático"
 autosave_failed: "Falló el guardado automático"
 autosave_reason.map_change: "Cambio de mapa"
@@ -12,7 +12,7 @@ autosave_reason.key_item: "Objeto clave"
 autosave_reason.dangerous_area: "Antes de una zona peligrosa"
 autosave_reason.story_progress: "Avance de la historia"
 autosave_reason.partner_reborn: "Tu compañero renació"
-# The slot lists and the title screen dialogs (docs/architecture/save-and-load.md). {number} counts from 1.
+# The slot lists and the title screen dialogs (apps/docs/architecture/save-and-load.md). {number} counts from 1.
 slots.title_new: "Elige una ranura para tu nueva aventura"
 slots.title_continue: "Elige la aventura que quieres continuar"
 slots.slot: "Ranura {number}"
@@ -34,30 +34,30 @@ start_failed: "No se ha podido empezar la partida."
 damaged_use_backup: "Esta partida está dañada. ¿Cargar la copia anterior?"
 damaged_no_backup: "Esta partida está dañada y no tiene copia."
 too_new: "Esta partida es de una versión más nueva del juego."
-# An in-game save whose slot changed outside the game (docs/architecture/save-and-load.md, 4).
+# An in-game save whose slot changed outside the game (apps/docs/architecture/save-and-load.md, 4).
 home_damaged: "La partida de esta aventura está dañada. ¿Guardar encima?"
 home_other: "Esta ranura tiene otra aventura. ¿Guardar encima?"
 home_newer: "Esta ranura tiene una partida de una versión más nueva del juego. No se puede guardar encima."
-# The sleep menu, when the partner has already slept (docs/architecture/save-and-load.md, 3.6).
+# The sleep menu, when the partner has already slept (apps/docs/architecture/save-and-load.md, 3.6).
 sleep: "Dormir"
 sleep_and_save: "Guardar y dormir"
-# The save machine (docs/architecture/save-and-load.md, 3.7).
+# The save machine (apps/docs/architecture/save-and-load.md, 3.7).
 # The first line of the notice for a partner below Rookie (main_menu.c: drawMainMenuStrings,
 # view 19): its name, its species and the start of the original's next line; the rest is the original's text.
 machine_in_training: "{name} {species} está en"
 # An empty slot of the battle record list (main_menu.c: the record's rows).
 machine_empty_slot: "."
-# Going back to the title screen from the pause menu (docs/architecture/save-and-load.md, 3.8).
+# Going back to the title screen from the pause menu (apps/docs/architecture/save-and-load.md, 3.8).
 to_title_confirm: "Se perderá lo que no hayas guardado. ¿Volver a la portada?"
 # Quitting the game from the pause menu (3.8): «Sí» saves the game and closes it; «No» keeps playing.
 quit_confirm: "¿Guardar la partida antes de salir del juego?"
 # A co-op guest's game, which saves nothing but its partner and bag, taken home to its own slot
-# (docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose «Sí» takes them
+# (apps/docs/architecture/multiplayer.md, "Saves in co-op"): the pause menu's save, and its quit, whose «Sí» takes them
 # home and closes the game, and its return to the title screen, whose yes takes them home first.
 coop_guest: "El invitado no guarda aquí: este es el mundo del anfitrión. Tu compañero y tu bolsa vuelven solos a tu partida."
 coop_guest_quit_confirm: "Tu compañero y tu bolsa vuelven a tu partida. ¿Salir del juego?"
 coop_guest_to_title_confirm: "Tu compañero y tu bolsa vuelven a tu partida. ¿Dejar el mundo del anfitrión y volver a la portada?"
-# Erasing a save from the title screen (docs/architecture/save-and-load.md). The dialog shows the save file's
+# Erasing a save from the title screen (apps/docs/architecture/save-and-load.md). The dialog shows the save file's
 # name below.
 confirm_erase: "¿Borrar esta aventura?"
 erase_failed: "No se ha podido borrar la partida."

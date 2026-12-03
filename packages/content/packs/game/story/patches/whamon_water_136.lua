@@ -1,5 +1,5 @@
 -- Whamon in the water at the Secret Beach Cave (ogre10) before the Ogremon event, an engine
--- improvement, on by default (the option whamon_in_water; docs/modules/apps/game.md, «Whamon in
+-- improvement, on by default (the option whamon_in_water; apps/docs/modules/apps/game.md, «Whamon in
 -- the water»). The original leaves Whamon (entity 5) where the map spawns it, far back at
 -- (752, 4022) and out of sight, until trigger 224 (the Ogremon event) is set: only then does the
 -- map entry (section 0xFE) slide it into the water at (1457, 2916), and the ride's arrival sections

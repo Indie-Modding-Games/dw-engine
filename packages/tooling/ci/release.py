@@ -9,7 +9,7 @@
                             higher when the launcher changed since that release
   notes                     the release notes in Spanish, from GitHub's generated notes
 
-docs/modules/apps/launcher.md explains the versions and the channels.
+apps/docs/modules/apps/launcher.md explains the versions and the channels.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 PROJECT_VERSION = re.compile(r"project\(\s*dwe\s+VERSION\s+(\d+\.\d+\.\d+)", re.IGNORECASE)
 

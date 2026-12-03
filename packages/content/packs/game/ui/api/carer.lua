@@ -1,5 +1,5 @@
--- The UI API's carer (docs/modding/ui-api.md, namespace carer): the poop cleanup and the carer
--- score as the game publishes them (docs/reference/poop-care.md). The game decides every rule;
+-- The UI API's carer (apps/docs/modding/ui-api.md, namespace carer): the poop cleanup and the carer
+-- score as the game publishes them (apps/docs/reference/poop-care.md). The game decides every rule;
 -- these only read. Every function returns a fresh table; changing it changes nothing in the game.
 
 carer = {}

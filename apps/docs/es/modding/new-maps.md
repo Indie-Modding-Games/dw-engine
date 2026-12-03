@@ -8,7 +8,7 @@ paquete](../formats/maps.md#mapas-que-añade-un-paquete).
 ## 1. Abrir el contenido y elegir el destino
 
 ```sh
-scripts/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
+packages/tooling/mapper.sh run --content <carpeta de contenido> --mods <carpeta de mods>
 ```
 
 En «Archivo → Destino» elige el paquete de mod donde irá el mapa, o crea uno con «Nuevo paquete de mod…» (igual que
