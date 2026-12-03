@@ -204,9 +204,10 @@ private:
   [[nodiscard]] core::Result<void> sendGuestSave(std::string_view saveText);
   // Sends one guest the host's world: the save's chunks, then where it starts.
   [[nodiscard]] core::Result<void> sendWorld(game::coop::CoopLink& link, std::string_view saveText);
-  [[nodiscard]] core::Result<void> sendProfile(game::coop::CoopLink& link,
-                                               game::coop::ProfilePayloadKind kind,
-                                               std::uint32_t transferId, std::string_view saveText);
+  [[nodiscard]] static core::Result<void> sendProfile(game::coop::CoopLink& link,
+                                                      game::coop::ProfilePayloadKind kind,
+                                                      std::uint32_t transferId,
+                                                      std::string_view saveText);
   // A fresh save transfer's id, never 0 (the protocol's "none").
   [[nodiscard]] std::uint32_t nextTransferId();
 
