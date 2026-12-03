@@ -29,6 +29,13 @@ if(BUILD_TESTING)
     target_compile_definitions(dwe_test_main PUBLIC
         DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS DOCTEST_CONFIG_USE_STD_HEADERS)
     dwe_apply_options(dwe_test_main)
+    # The signaling server's recorded transcripts and their replay (packages/testing/support/src/SignalReplay.hpp),
+    # for the tests that hold the game's client to what the server says.
+    find_package(nlohmann_json CONFIG REQUIRED)
+    add_library(dwe_signal_replay INTERFACE)
+    target_link_libraries(dwe_signal_replay INTERFACE dwe_test_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(dwe_signal_replay INTERFACE
+        DWE_SIGNAL_TRANSCRIPTS="${PROJECT_SOURCE_DIR}/packages/testing/support/signal")
 
     # The guard of packages/testing/main.cpp: an entry whose --test-case filter matches nothing fails, here a truncated name.
     add_executable(dwe_filter_guard_tests packages/testing/filter_guard_tests.cpp)
@@ -110,6 +117,18 @@ if(BUILD_TESTING)
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)
         endforeach()
+        # The signaling server's co-op lobby against the transcript the game's client replays, where Node runs
+        # TypeScript (22.18 or later); the launcher job runs the rest of the server's tests.
+        find_program(DWE_NODE node)
+        if(DWE_NODE)
+            execute_process(COMMAND ${DWE_NODE} --version OUTPUT_VARIABLE node_version OUTPUT_STRIP_TRAILING_WHITESPACE)
+            string(REGEX REPLACE "^v" "" node_version "${node_version}")
+            if(node_version VERSION_GREATER_EQUAL 22.18)
+                add_test(NAME "signaling server: the co-op lobby the game's client replays"
+                    COMMAND ${DWE_NODE} --test test/lobby.test.ts
+                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/apps/versus-signal)
+            endif()
+        endif()
     endif()
     # The repository's own tests, outside every package: packages/tooling/dev.sh runs them as the package repo.
     get_property(repo_tests DIRECTORY PROPERTY TESTS)

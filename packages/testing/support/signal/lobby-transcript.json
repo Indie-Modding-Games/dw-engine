@@ -1,0 +1,612 @@
+{
+ "server": "wss://signal.test",
+ "compat": "coop-1.2.0-0123456789abcdef",
+ "steps": [
+  {
+   "socket": "info",
+   "open": "/v1/info"
+  },
+  {
+   "socket": "info",
+   "hears": {
+    "protocol": "v1",
+    "features": [
+     "public-rooms",
+     "room-state",
+     "seats"
+    ]
+   }
+  },
+  {
+   "socket": "info",
+   "closed": "info"
+  },
+  {
+   "socket": "host",
+   "open": "/v1/host?public=1&seats=4&name=Mika&icon=egg&compat=coop-1.2.0-0123456789abcdef&mode=campaign"
+  },
+  {
+   "socket": "host",
+   "hears": {
+    "type": "room",
+    "code": "<code>",
+    "token": "<token>",
+    "seats": 4
+   }
+  },
+  {
+   "socket": "list-open",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-open",
+   "hears": {
+    "rooms": [
+     {
+      "roomId": "<code>",
+      "joinCode": "<code>",
+      "name": "Cooperative room",
+      "message": "Waiting for players",
+      "players": 1,
+      "capacity": 4,
+      "createdAt": 1700000000000,
+      "state": "waiting",
+      "phase": "open",
+      "hostName": "Mika",
+      "icon": "egg",
+      "compat": "coop-1.2.0-0123456789abcdef",
+      "mode": "campaign",
+      "updatedAt": 1700000000000
+     }
+    ]
+   }
+  },
+  {
+   "socket": "list-open",
+   "closed": "snapshot"
+  },
+  {
+   "socket": "guest-a",
+   "open": "/v1/join/<code>"
+  },
+  {
+   "socket": "guest-a",
+   "hears": {
+    "type": "joined"
+   }
+  },
+  {
+   "socket": "host",
+   "hears": {
+    "type": "peer"
+   }
+  },
+  {
+   "socket": "host",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-a",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-a",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "host",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "guest-a",
+   "says": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "host",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "guest-a",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "host",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "host",
+   "closed": "done"
+  },
+  {
+   "socket": "guest-a",
+   "closed": "done"
+  },
+  {
+   "socket": "host",
+   "gone": true
+  },
+  {
+   "socket": "guest-a",
+   "gone": true
+  },
+  {
+   "socket": "notice-connected",
+   "open": "/v1/rooms/<code>/state?token=<token>&state=connected"
+  },
+  {
+   "socket": "notice-connected",
+   "hears": {
+    "type": "state"
+   }
+  },
+  {
+   "socket": "notice-connected",
+   "closed": "state"
+  },
+  {
+   "socket": "seat-1",
+   "open": "/v1/host/<code>?token=<token>&taken=1"
+  },
+  {
+   "socket": "seat-1",
+   "hears": {
+    "type": "room",
+    "code": "<code>",
+    "token": "<token>",
+    "seats": 4
+   }
+  },
+  {
+   "socket": "guest-b",
+   "open": "/v1/join/<code>"
+  },
+  {
+   "socket": "guest-b",
+   "hears": {
+    "type": "joined"
+   }
+  },
+  {
+   "socket": "seat-1",
+   "hears": {
+    "type": "peer"
+   }
+  },
+  {
+   "socket": "seat-1",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-b",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-b",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "seat-1",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "guest-b",
+   "says": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "seat-1",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "guest-b",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "seat-1",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "seat-1",
+   "closed": "done"
+  },
+  {
+   "socket": "guest-b",
+   "closed": "done"
+  },
+  {
+   "socket": "seat-1",
+   "gone": true
+  },
+  {
+   "socket": "guest-b",
+   "gone": true
+  },
+  {
+   "socket": "seat-2",
+   "open": "/v1/host/<code>?token=<token>&taken=2"
+  },
+  {
+   "socket": "seat-2",
+   "hears": {
+    "type": "room",
+    "code": "<code>",
+    "token": "<token>",
+    "seats": 4
+   }
+  },
+  {
+   "socket": "list-two-guests",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-two-guests",
+   "hears": {
+    "rooms": [
+     {
+      "roomId": "<code>",
+      "joinCode": "<code>",
+      "name": "Cooperative room",
+      "message": "Waiting for players",
+      "players": 3,
+      "capacity": 4,
+      "createdAt": 1700000000000,
+      "state": "waiting",
+      "phase": "open",
+      "hostName": "Mika",
+      "icon": "egg",
+      "compat": "coop-1.2.0-0123456789abcdef",
+      "mode": "campaign",
+      "updatedAt": 1700000000000
+     }
+    ]
+   }
+  },
+  {
+   "socket": "list-two-guests",
+   "closed": "snapshot"
+  },
+  {
+   "socket": "seat-2",
+   "says": {
+    "type": "seats",
+    "taken": 1
+   }
+  },
+  {
+   "socket": "list-guest-left",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-guest-left",
+   "hears": {
+    "rooms": [
+     {
+      "roomId": "<code>",
+      "joinCode": "<code>",
+      "name": "Cooperative room",
+      "message": "Waiting for players",
+      "players": 2,
+      "capacity": 4,
+      "createdAt": 1700000000000,
+      "state": "waiting",
+      "phase": "open",
+      "hostName": "Mika",
+      "icon": "egg",
+      "compat": "coop-1.2.0-0123456789abcdef",
+      "mode": "campaign",
+      "updatedAt": 1700000000000
+     }
+    ]
+   }
+  },
+  {
+   "socket": "list-guest-left",
+   "closed": "snapshot"
+  },
+  {
+   "socket": "notice-playing",
+   "open": "/v1/rooms/<code>/state?token=<token>&state=playing"
+  },
+  {
+   "socket": "notice-playing",
+   "hears": {
+    "type": "state"
+   }
+  },
+  {
+   "socket": "notice-playing",
+   "closed": "state"
+  },
+  {
+   "socket": "seat-2",
+   "says": {
+    "type": "seats",
+    "taken": 1,
+    "playing": true,
+    "open": true
+   }
+  },
+  {
+   "socket": "list-in-progress",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-in-progress",
+   "hears": {
+    "rooms": [
+     {
+      "roomId": "<code>",
+      "joinCode": "<code>",
+      "name": "Cooperative room",
+      "message": "Game in progress",
+      "players": 2,
+      "capacity": 4,
+      "createdAt": 1700000000000,
+      "state": "waiting",
+      "phase": "playing",
+      "hostName": "Mika",
+      "icon": "egg",
+      "compat": "coop-1.2.0-0123456789abcdef",
+      "mode": "campaign",
+      "updatedAt": 1700000000000
+     }
+    ]
+   }
+  },
+  {
+   "socket": "list-in-progress",
+   "closed": "snapshot"
+  },
+  {
+   "socket": "guest-c",
+   "open": "/v1/join/<code>"
+  },
+  {
+   "socket": "guest-c",
+   "hears": {
+    "type": "joined"
+   }
+  },
+  {
+   "socket": "seat-2",
+   "hears": {
+    "type": "peer"
+   }
+  },
+  {
+   "socket": "seat-2",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-c",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "offer",
+     "type": "offer"
+    }
+   }
+  },
+  {
+   "socket": "guest-c",
+   "says": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "seat-2",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "description": "answer",
+     "type": "answer"
+    }
+   }
+  },
+  {
+   "socket": "guest-c",
+   "says": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "seat-2",
+   "hears": {
+    "type": "signal",
+    "data": {
+     "candidate": "candidate:1",
+     "mid": "0"
+    }
+   }
+  },
+  {
+   "socket": "guest-c",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "seat-2",
+   "says": {
+    "type": "done"
+   }
+  },
+  {
+   "socket": "seat-2",
+   "closed": "done"
+  },
+  {
+   "socket": "guest-c",
+   "closed": "done"
+  },
+  {
+   "socket": "seat-2",
+   "gone": true
+  },
+  {
+   "socket": "guest-c",
+   "gone": true
+  },
+  {
+   "socket": "seat-3",
+   "open": "/v1/host/<code>?token=<token>&taken=2"
+  },
+  {
+   "socket": "seat-3",
+   "hears": {
+    "type": "room",
+    "code": "<code>",
+    "token": "<token>",
+    "seats": 4
+   }
+  },
+  {
+   "socket": "seat-3",
+   "says": {
+    "type": "seats",
+    "taken": 2,
+    "playing": true,
+    "open": false
+   }
+  },
+  {
+   "socket": "list-closed-to-new",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-closed-to-new",
+   "hears": {
+    "rooms": []
+   }
+  },
+  {
+   "socket": "list-closed-to-new",
+   "closed": "snapshot"
+  },
+  {
+   "socket": "notice-closed",
+   "open": "/v1/rooms/<code>/state?token=<token>&state=closed"
+  },
+  {
+   "socket": "notice-closed",
+   "hears": {
+    "type": "state"
+   }
+  },
+  {
+   "socket": "notice-closed",
+   "closed": "state"
+  },
+  {
+   "socket": "seat-3",
+   "gone": true
+  },
+  {
+   "socket": "list-after-close",
+   "open": "/v1/rooms?compat=coop-1.2.0-0123456789abcdef"
+  },
+  {
+   "socket": "list-after-close",
+   "hears": {
+    "rooms": []
+   }
+  },
+  {
+   "socket": "list-after-close",
+   "closed": "snapshot"
+  }
+ ]
+}

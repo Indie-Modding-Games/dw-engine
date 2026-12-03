@@ -19,6 +19,11 @@ dwe_add_module(net
     PRIVATE_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json
     TEST_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json)
 
+# The signaling server's transcripts the client replays (SignalLobbyContractTests.cpp).
+if(TARGET dwe_net_tests)
+    target_link_libraries(dwe_net_tests PRIVATE dwe_signal_replay)
+endif()
+
 # The system's root certificates (src/trusted_roots.cpp).
 if(WIN32)
     target_link_libraries(dwe_net PRIVATE crypt32)

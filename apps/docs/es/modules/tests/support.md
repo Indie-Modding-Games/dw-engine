@@ -19,3 +19,14 @@ probar los rechazos del lector de `content`.
 `<dwe/test_support/script_warp_fixtures.hpp>` es el `field/script_warps` de un script sintético con una recursión: los
 tests de `formats` comprueban que la extracción lo da y los de `field`, que el campo toma ese warp y lo registra una
 vez.
+
+`SignalReplay.hpp` (target `dwe_signal_replay`) reproduce ante el cliente del juego una transcripción del servidor de
+señalización. `apps/versus-signal/test/lobby.test.ts` graba la transcripción
+(`packages/testing/support/signal/lobby-transcript.json`: un lobby co-op de cuatro, la apertura, los mensajes y el cierre
+de cada socket, con el código y el token de la sala como marcadores) desde el código real del servidor y falla cuando el
+servidor ya no dice eso; `DWE_UPDATE_TRANSCRIPT=1` la vuelve a escribir tras un cambio de protocolo a propósito. El lado
+del juego la reproduce: cada socket que abre el cliente toma el siguiente de la transcripción, y tiene que abrir su URL y
+decir lo que dijo el cliente de la transcripción (`packages/engine/net/tests/SignalLobbyContractTests.cpp` para el
+cliente de señalización, la lista pública, `/v1/info` y los avisos de la sala; `apps/game/tests/OnlineLobbyContractTests.cpp`
+para la lista de salas tal como la muestran las pantallas). ctest corre también el lado de Node cuando hay Node 22.18 o
+posterior.

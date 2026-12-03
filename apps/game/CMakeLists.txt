@@ -329,7 +329,7 @@ endif()
 if(BUILD_TESTING)
     file(GLOB game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources})
-    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main)
+    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     target_include_directories(dwe_game_tests PRIVATE ${PROJECT_SOURCE_DIR}/packages/session/tests
                                                       # The systems' made-up tables, as
