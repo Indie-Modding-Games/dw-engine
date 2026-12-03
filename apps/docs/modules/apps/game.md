@@ -1356,7 +1356,7 @@ All of it comes from `Evolution::outlook` and `Evolution::report` ([evolution.md
 decide evolution: `ChartRequirements` (`chart_requirements.cpp`), while the pause menu is shown, publishes once
 the requirements of each form (`evoreq.req.<species>`, "key:range|…") and the hours per level (`evoreq.hours`), and on
 every frame in which something changes the partner's values (`evoreq.partner`, `evoreq.partner.<species>`) and raises
-`evoreq.version`; the menu's logic (`pause_menu/logic.lua`) draws the panel and the cursor. The setting
+`evoreq.version`; the menu's logic (`pause_menu/`) draws the panel and the cursor. The setting
 `evolution_requirements` (row "Evolution requirements" of the pause menu's options, saved in the user's
 settings) turned off leaves the original chart. The chart only exists in the original skin; the option's row is in
 both.
@@ -2042,7 +2042,7 @@ yes/no, their values (`values`) and the prefix of their texts (`texts`), or, for
 integer shown as is). Each entry also gives its tab (`tab`: `game`, `graphics`, `sound` or
 `interface`; without it, Game), the text of its description (`help`) and the value seen in the original (`original`;
 without it, the option is always an improvement). `default` is also what "Reset to defaults" sends. The rows for
-display, skin, scale, language and font are in `pause_menu/logic.lua` (`display_entries`), with the same fields.
+display, skin, scale, language and font are in `pause_menu/options.lua` (`pause_options.display_entries`), with the same fields.
 
 The document has 16 rows (`row-1`…`row-16`) that the page distributes on showing each tab: it gives them the option's
 id (`<id>`, `<id>-label`, `<id>-value`, `<id>-less`, `<id>-more`, `<id>-bar`) and hides the extra ones. A new
@@ -2215,7 +2215,7 @@ Egg and Ultra are defined (`pause_menu.chart_stage.*`) but have no species. On, 
 says its canonical stage ("Mega" for a Mega).
 
 The red Mega box (`.stage-5`) appears when the tree has some Mega species: with the option on, those the
-series calls Mega (`MEGA_ORDER` in `ui/pause_menu/logic.lua`: `species_v`, `species_bd`, and `species_o` and
+series calls Mega (`mega_order` in `ui/pause_menu/chart/layout.lua`: `species_v`, `species_bd`, and `species_o` and
 `species_t` when the ruleset brings them), and with the Mega step, even if the option is off, the ruleset's Megas
 (`player.chart.mega`). It goes on the same page, to the right of the Ultimate one and at its same height: the six boxes (Fresh,
 In-Training, Rookie, Champion, Ultimate and Mega) in a 960dp panel. To make them fit inside the frame, with 30dp
@@ -2238,7 +2238,7 @@ Distribution rule (`chart_places`): a cell's box is that of its column in the or
 that starts at its x or before; the Megas, the Mega box). A cell in a free slot of its box's grid stays
 in it on page 1, so the original's end up where the original puts them. The others (a Mega, a ruleset one
 outside the grid or in an already occupied slot) take the free slots of their box in order, column by column from top
-to bottom, first on page 1 and then on 2, 3...; the Megas in the order of `MEGA_ORDER` and then by cell. Thus,
+to bottom, first on page 1 and then on 2, 3...; the Megas in the order of `mega_order` and then by cell. Thus,
 with the option on `species_v` and `species_bd` leave their Ultimate slots and hidden content's `species_q`
 takes one. With hidden content and everything off the Ultimate box (15 of the original and `species_m`) is full and
 `species_o` and `species_q` go to page 2; with the Mega step and the option off `species_o` and `species_t` go to the

@@ -74,7 +74,7 @@ function naming.write(letters)
   if type(letters) ~= "string" or letters == "" then
     return false, "letters must be a text"
   end
-  ui.send("naming_write", letters)
+  ui.send(commands.NamingWrite, letters)
   return true
 end
 
@@ -83,7 +83,7 @@ function naming.erase()
   if not naming.is_open() then
     return false, not_open
   end
-  ui.send("naming_erase")
+  ui.send(commands.NamingErase)
   return true
 end
 
@@ -92,7 +92,7 @@ function naming.accept()
   if not naming.is_open() then
     return false, not_open
   end
-  ui.send("naming_accept")
+  ui.send(commands.NamingAccept)
   return true
 end
 

@@ -9,8 +9,10 @@ style of each screen, in [skins](skins.md).
 
 - A **setting** is a value that the game publishes and the document reads with `ui.setting("name")`. When it changes,
   the document receives `on_setting(document, name)`.
-- A **command** is what the document sends with `ui.send("name", value)` and the game handles: open a menu, use an
-  item, save. A command the game does not know is left in the log as a warning, not lost silently.
+- A **command** is what the document sends with `ui.send(commands.Name, value)` and the game handles: open a menu, use
+  an item, save; an option it changes goes as `ui.send(option_ids.Name, value)`. Both tables come from the contract
+  (`ui/api/commands.lua`), and the game's own documents never send a name written as a string. A command the game does
+  not know is left in the log as a warning, not lost silently.
 - A **state** is what the document reports with `ui.report("name", value)` and the game reads when it needs it: for
   example whether a page is showing a 3D model right now. The last value holds; it is not a request that the game
   handles once like a command.

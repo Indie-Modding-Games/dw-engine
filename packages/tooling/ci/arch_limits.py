@@ -8,7 +8,7 @@ functions and classes, the includes of headers, the folder and name rules and th
 
 Over a warning limit is a warning. Over an error limit is an error in new or moved code (changed_files.py), in
 packages/features/, packages/engine/modules/ and packages/engine/routing/, and anywhere with --strict; elsewhere it is
-a warning, counted until the code meets it. Some rules hold everywhere: only apps/, packages/ and vendors/ at the root,
+a warning, counted until the code meets it. The packs' Lua is held to the file and function lengths everywhere. Some rules hold everywhere: only apps/, packages/ and vendors/ at the root,
 no dependency cycles, no flat public header name twice, no take*() into another feature, no test that checks nothing.
 """
 
@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import changed_files  # noqa: E402
 import cpp_shape  # noqa: E402
 import empty_tests  # noqa: E402
+import lua_shape  # noqa: E402
 import layout_rules  # noqa: E402
 import module_lint  # noqa: E402
 import python_shape  # noqa: E402
@@ -37,6 +38,8 @@ CPP_SUFFIXES = (".cpp", ".hpp", ".h")
 CHECKED_ROOTS = ("packages/", "apps/")
 NOT_CHECKED = ("vendors/", "apps/docs/")
 STRICT_ROOTS = ("packages/features/", "packages/engine/modules/", "packages/engine/routing/")
+STRICT_LUA_ROOT = "packages/content/packs/"
+STRICT_LUA_CHECKS = ("file", "function")
 GENERATED = re.compile(r"generated|do not edit", re.I)
 LOCAL_INCLUDE = re.compile(r'^\s*#\s*include\s*(?:"[^"]+"|<dwe/[^>]+>|<[A-Z]\w*\.hpp>)', re.M)
 PLATFORM = "/platform/"
@@ -129,6 +132,15 @@ def shape_places(file: str, text: str, shape: cpp_shape.Shape) -> list[Place]:
     return places
 
 
+def lua_places(file: str, shape: cpp_shape.Shape) -> list[Place]:
+    """A Lua function's length and nesting; its cognitive complexity is not measured."""
+    places = []
+    for function in shape.functions:
+        where = f"{file}:{function.line} {function.name}"
+        places += [Place("function", function.length, where, file), Place("nesting", function.nesting, where, file)]
+    return places
+
+
 def file_places(file: str, text: str) -> list[Place]:
     lines = text.count("\n") + (not text.endswith("\n"))
     places = [Place("file", lines, file, file)]
@@ -138,6 +150,8 @@ def file_places(file: str, text: str) -> list[Place]:
         places += shape_places(file, text, cpp_shape.shape_of(text))
     elif file.endswith(".py"):
         places += shape_places(file, text, python_shape.shape_of(text))
+    elif file.endswith(".lua"):
+        places += lua_places(file, lua_shape.shape_of(text))
     if file.endswith((".hpp", ".h")):
         places.append(Place("includes", len(LOCAL_INCLUDE.findall(text)), file, file))
     return places
@@ -179,12 +193,20 @@ def tree_places(root: Path, texts: dict[str, str]) -> list[Place]:
     return places
 
 
+def is_strict_lua(file: str) -> bool:
+    return file.startswith(STRICT_LUA_ROOT) and file.endswith(".lua")
+
+
+def strict_for(place: Place, strict: Callable[[str], bool]) -> bool:
+    return strict(place.file) or (place.check in STRICT_LUA_CHECKS and is_strict_lua(place.file))
+
+
 def level_of(place: Place, strict: Callable[[str], bool]) -> str | None:
     limit = LIMITS[place.check]
     if limit.warn is None or place.value <= limit.warn:
         return None
     over_error = limit.error is not None and place.value > limit.error
-    return "error" if over_error and (limit.everywhere or strict(place.file)) else "warning"
+    return "error" if over_error and (limit.everywhere or strict_for(place, strict)) else "warning"
 
 
 def worst_level(limit: Limit, levels: list[str | None]) -> str:
@@ -238,7 +260,8 @@ def changed(root: Path, since: str | None) -> int:
     fresh = changed_files.new_or_moved(root, since)
     folders = [package.folder for package in layout_rules.package_map.find_packages(root).values()]
     new_packages = changed_files.new_packages(root, since, folders)
-    files = [file for file in code_files(root) if file in fresh or file.startswith(STRICT_ROOTS)]
+    files = [file for file in code_files(root)
+             if file in fresh or file.startswith(STRICT_ROOTS) or is_strict_lua(file)]
     texts = read_code(root, files)
     places = [place for file, text in texts.items() for place in file_places(file, text)]
     places += [place for place in layout_places(root, texts, new_packages | set(filter(is_strict, folders)))]
@@ -249,7 +272,7 @@ def changed(root: Path, since: str | None) -> int:
         return file in fresh or is_strict(file) or file.rsplit("/", 1)[0] in new_packages
 
     shown = [place for place in places
-             if level_of(place, strict) and (LIMITS[place.check].everywhere or strict(place.file))]
+             if level_of(place, strict) and (LIMITS[place.check].everywhere or strict_for(place, strict))]
     for place in shown:
         limit = LIMITS[place.check]
         print(f"{level_of(place, strict)}: {place.where}: {limit.label} {place.value} ({limits_text(limit)})")

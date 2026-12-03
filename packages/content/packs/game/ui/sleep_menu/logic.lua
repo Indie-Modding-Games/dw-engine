@@ -55,7 +55,7 @@ end
 function on_action(_document, action)
   if waiting() then
     if action == "cancel" or action == "menu" then
-      ui.send("sleep_wake")
+      ui.send(commands.SleepWake)
     end
     return true
   end

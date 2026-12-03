@@ -82,11 +82,11 @@ function toggle(document, which)
 end
 
 function start()
-  ui.send("new_game_rules", ruleset())
+  ui.send(commands.NewGameRules, ruleset())
 end
 
 function back()
-  ui.send("new_game_rules_back", true)
+  ui.send(commands.NewGameRulesBack, true)
 end
 
 local function prompts(document)

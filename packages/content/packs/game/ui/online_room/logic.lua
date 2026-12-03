@@ -160,26 +160,15 @@ local function can_switch_roam(room)
     and room.phase ~= "playing"
 end
 
-local function refresh(document)
-  local room = online.room()
-  if room == nil then
-    -- Left (or never in one): back to the search.
-    ui.hide(document_name)
-    ui.show("online_rooms", true)
-    return
-  end
-  if room.phase == "connecting" or room.phase == "closed" then
-    -- Not open (yet), or closed: the waiting and error screen says what happens and why.
-    ui.hide(document_name)
-    ui.show("online_status", true)
-    return
-  end
-  local state = online.state()
-  show(document, "sample-badge", state.sample)
-  document
-    :get("title")
-    :set_text(t(room.host and "online.room_title.host" or "online.room_title.guest"))
-  local code = room.code ~= "" and room.code or "----"
+-- Writes an info row's text and fits it to its column: info-<row>-text in info-<row>.
+local function fill_info(document, row, text)
+  local element = document:get("info-" .. row .. "-text")
+  element:set_text(text)
+  fit_text.fit(element, nil, column_width(document:get("info-" .. row)))
+end
+
+-- The room's name: a long one is cut, a short one squeezed into its column.
+local function fill_room_name(document, room)
   local room_text, room_column = document:get("info-room-text"), document:get("info-room")
   if ((utf8 and utf8.len(room.name)) or #room.name) > squeezed_name_letters then
     room_text:set_property("transform", "none")
@@ -188,32 +177,14 @@ local function refresh(document)
     room_text:set_text(room.name)
     fit_text.fit(room_text, nil, column_width(room_column))
   end
-  document:get("info-code"):set_text(code)
-  document:get("info-host-text"):set_text(host_name(room))
-  fit_text.fit(document:get("info-host-text"), nil, column_width(document:get("info-host")))
-  document:get("info-mode-text"):set_text(t(room.mode_key))
-  fit_text.fit(document:get("info-mode-text"), nil, column_width(document:get("info-mode")))
-  document:get("info-state-text"):set_text(t(room.phase_key))
-  fit_text.fit(document:get("info-state-text"), nil, column_width(document:get("info-state")))
-  document:get("info-players-text"):set_text(say("online.players", {
-    players = #room.members,
-    capacity = room.capacity,
-  }))
-  fit_text.fit(document:get("info-players-text"), nil, column_width(document:get("info-players")))
-  -- Public or private, and whether the game takes new players once under way (#356).
-  document:get("info-visibility-text"):set_text(say("online.visibility.joining", {
-    visibility = t(room.listed and "online.visibility.public" or "online.visibility.private"),
-    joining = t(room.open_to_join and "online.join_open" or "online.join_closed"),
-  }))
-  fit_text.fit(
-    document:get("info-visibility-text"),
-    nil,
-    column_width(document:get("info-visibility"))
-  )
+end
+
+-- The campaign's rows: the host's difficulty (only the host's counts: a guest whose own option
+-- differs sees both) and where the players may go.
+local function fill_campaign_rows(document, room)
   local difficulty_key = room.mode == "campaign" and room.coop_difficulty_key or nil
   show(document, "info-difficulty-row", difficulty_key ~= nil)
   if difficulty_key ~= nil then
-    -- Only the host's counts: a guest whose own option differs sees both.
     local own = options.get("coop_difficulty")
     local difficulty = t(difficulty_key)
     if not room.host and own ~= nil and own ~= room.coop_difficulty then
@@ -222,19 +193,39 @@ local function refresh(document)
         own = t("pause_menu.coop_difficulty." .. own),
       })
     end
-    document:get("info-difficulty-text"):set_text(difficulty)
-    fit_text.fit(
-      document:get("info-difficulty-text"),
-      nil,
-      column_width(document:get("info-difficulty"))
-    )
+    fill_info(document, "difficulty", difficulty)
   end
   local roam_key = room.mode == "campaign" and room.coop_roam_key or nil
   show(document, "info-roam-row", roam_key ~= nil)
   if roam_key ~= nil then
-    document:get("info-roam-text"):set_text(t(roam_key))
-    fit_text.fit(document:get("info-roam-text"), nil, column_width(document:get("info-roam")))
+    fill_info(document, "roam", t(roam_key))
   end
+end
+
+local function fill_info_rows(document, room, code)
+  fill_room_name(document, room)
+  document:get("info-code"):set_text(code)
+  fill_info(document, "host", host_name(room))
+  fill_info(document, "mode", t(room.mode_key))
+  fill_info(document, "state", t(room.phase_key))
+  fill_info(
+    document,
+    "players",
+    say("online.players", { players = #room.members, capacity = room.capacity })
+  )
+  -- Public or private, and whether the game takes new players once under way (#356).
+  fill_info(
+    document,
+    "visibility",
+    say("online.visibility.joining", {
+      visibility = t(room.listed and "online.visibility.public" or "online.visibility.private"),
+      joining = t(room.open_to_join and "online.join_open" or "online.join_closed"),
+    })
+  )
+  fill_campaign_rows(document, room)
+end
+
+local function fill_prompts(document, room, code)
   show(document, "prompt-roam-box", can_switch_roam(room))
   document
     :get("prompt-roam-text")
@@ -247,12 +238,10 @@ local function refresh(document)
   for _, id in ipairs({ "campaign", "versus", "training", "free" }) do
     document:get("scene"):set_class("mode-" .. id, room.mode == id)
   end
+end
 
-  show(document, "modes-box", room.host)
-  show(document, "mode-card", not room.host)
-  fill_modes(document, room)
-  fill_members(document, room)
-
+-- The start button: back once closed, start for the host, ready or unready for a guest.
+local function fill_start(document, room)
   local closed = room.phase == "closed"
   local start = document:get("start")
   local start_text
@@ -279,6 +268,41 @@ local function refresh(document)
     "unavailable",
     not closed and (room.host and not room.can_start or not room.host and not room.can_ready)
   )
+end
+
+-- The screen to go to instead of this one: the search when the player left (or was never in a
+-- room), the waiting and error screen while it is not open (yet) or closed; nil to stay.
+local function elsewhere(room)
+  if room == nil then
+    return "online_rooms"
+  end
+  if room.phase == "connecting" or room.phase == "closed" then
+    return "online_status"
+  end
+  return nil
+end
+
+local function refresh(document)
+  local room = online.room()
+  local other = elsewhere(room)
+  if other ~= nil then
+    ui.hide(document_name)
+    ui.show(other, true)
+    return
+  end
+  show(document, "sample-badge", online.state().sample)
+  document
+    :get("title")
+    :set_text(t(room.host and "online.room_title.host" or "online.room_title.guest"))
+  local code = room.code ~= "" and room.code or "----"
+  fill_info_rows(document, room, code)
+  fill_prompts(document, room, code)
+
+  show(document, "modes-box", room.host)
+  show(document, "mode-card", not room.host)
+  fill_modes(document, room)
+  fill_members(document, room)
+  fill_start(document, room)
   fill_toast(document, room)
   if focus == "mode" and not room.host then
     focus = "start"

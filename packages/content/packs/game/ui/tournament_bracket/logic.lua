@@ -55,20 +55,8 @@ local function opacity(element, value)
   element:set_property("opacity", string.format("%.3f", math.max(0, math.min(1, value))))
 end
 
-local function refresh(document)
-  local phase = text("tournament_bracket.phase")
-  local hidden = phase == "hidden" or phase == ""
-  for _, id in ipairs({ "frame", "shade", "card-frame", "blackout" }) do
-    document:get(id):set_class("hidden", hidden)
-  end
-  if hidden then
-    return
-  end
-  local lit = (128 - number("tournament_bracket.fade", 0)) / 128
-  local board = document:get("board")
-  picture(board, text("tournament_bracket.board"), nil)
-  opacity(board, lit)
-  opacity(document:get("board-art"), lit)
+-- The eight fighters and their names under the first row.
+local function draw_slots(document, lit)
   local first_row = nil
   for i = 0, Slots - 1 do
     local prefix = "tournament_bracket.slot." .. i .. "."
@@ -90,24 +78,31 @@ local function refresh(document)
     place(name, number(prefix .. "x", 0), (first_row or 0) + NameDrop)
     opacity(name, lit)
   end
+end
+
+local function draw_shot(document, i, shown)
+  local prefix = "tournament_bracket.shot." .. i .. "."
+  local shot = document:get("shot-" .. i)
+  local second = document:get("shot-" .. i .. "-b")
+  shot:set_class("hidden", not shown)
+  second:set_class("hidden", not (shown and flag(prefix .. "doubled")))
+  if not shown then
+    return
+  end
+  local x = number(prefix .. "x", 0)
+  local y = number(prefix .. "y", 0)
+  for _, element in ipairs({ shot, second }) do
+    picture(element, text(prefix .. "src"), text(prefix .. "rect"))
+    element:set_class("flipped", flag(prefix .. "flip"))
+  end
+  place(shot, x, y)
+  place(second, x, y + 8)
+end
+
+local function draw_shots_and_flashes(document)
   local shots = number("tournament_bracket.shots", 0)
   for i = 0, MaxShots - 1 do
-    local prefix = "tournament_bracket.shot." .. i .. "."
-    local shot = document:get("shot-" .. i)
-    local second = document:get("shot-" .. i .. "-b")
-    local shown = i < shots
-    shot:set_class("hidden", not shown)
-    second:set_class("hidden", not (shown and flag(prefix .. "doubled")))
-    if shown then
-      local x = number(prefix .. "x", 0)
-      local y = number(prefix .. "y", 0)
-      for _, element in ipairs({ shot, second }) do
-        picture(element, text(prefix .. "src"), text(prefix .. "rect"))
-        element:set_class("flipped", flag(prefix .. "flip"))
-      end
-      place(shot, x, y)
-      place(second, x, y + 8)
-    end
+    draw_shot(document, i, i < shots)
   end
   local flashes = number("tournament_bracket.flashes", 0)
   for i = 0, Slots - 1 do
@@ -123,6 +118,10 @@ local function refresh(document)
       )
     end
   end
+end
+
+-- The intro's card with the cup's name, its shade, the round's label and the blackout.
+local function draw_intro(document)
   local intro = flag("tournament_bracket.intro")
   local card = document:get("card")
   local card_src = text("tournament_bracket.card_src")
@@ -140,6 +139,25 @@ local function refresh(document)
   opacity(shade, number("tournament_bracket.shade", 0) / 256)
   document:get("label"):set_text(text("tournament_bracket.label"))
   opacity(document:get("blackout"), number("tournament_bracket.blackout", 0))
+end
+
+local function refresh(document)
+  local phase = text("tournament_bracket.phase")
+  local hidden = phase == "hidden" or phase == ""
+  for _, id in ipairs({ "frame", "shade", "card-frame", "blackout" }) do
+    document:get(id):set_class("hidden", hidden)
+  end
+  if hidden then
+    return
+  end
+  local lit = (128 - number("tournament_bracket.fade", 0)) / 128
+  local board = document:get("board")
+  picture(board, text("tournament_bracket.board"), nil)
+  opacity(board, lit)
+  opacity(document:get("board-art"), lit)
+  draw_slots(document, lit)
+  draw_shots_and_flashes(document)
+  draw_intro(document)
 end
 
 function on_show(document)

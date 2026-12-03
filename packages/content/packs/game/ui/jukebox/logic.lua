@@ -107,6 +107,6 @@ end
 
 -- Every button is the game's: the document neither moves a focus nor closes by itself.
 function on_action(_document, action)
-  ui.send("jukebox_action", action)
+  ui.send(commands.JukeboxAction, action)
   return true
 end

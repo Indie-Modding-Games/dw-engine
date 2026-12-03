@@ -87,7 +87,7 @@ function bag.use(index)
   if not filled(index) then
     return false, "no item in that slot"
   end
-  ui.send("bag_use", index)
+  ui.send(commands.BagUse, index)
   return true
 end
 
@@ -95,7 +95,7 @@ function bag.drop(index)
   if not filled(index) then
     return false, "no item in that slot"
   end
-  ui.send("bag_drop", index)
+  ui.send(commands.BagDrop, index)
   return true
 end
 
@@ -104,7 +104,7 @@ function bag.move(from, to)
   if not slot_index(from) or not slot_index(to) then
     return false, "both slots must be in the bag"
   end
-  ui.send("bag_move", string.format("%d %d", from, to))
+  ui.send(commands.BagMove, string.format("%d %d", from, to))
   return true
 end
 
@@ -113,7 +113,7 @@ function bag.sort(order)
   if type(order) ~= "number" or order ~= math.floor(order) or order < 0 or order > 15 then
     return false, "order must be a whole number from 0 to 15"
   end
-  ui.send("bag_sort", order)
+  ui.send(commands.BagSort, order)
   return true
 end
 

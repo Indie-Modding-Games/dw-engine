@@ -456,7 +456,7 @@ TEST_CASE("a guest's item used after its bag closed still flies to the ally it p
   REQUIRE(host == std::optional<std::size_t>{dwe::game::battle::PartnerId});
   target.pick(host);
 
-  // partner_menu/logic.lua closes the bag and only then sends its Use.
+  // partner_menu/slots.lua closes the bag and only then sends its Use.
   dwe::app::closeCoopHudBag(*screen.ui, target);
   CHECK_FALSE(target.lit().has_value());
   const auto thrown = guest.mirror.action(coop::BattleActionKind::ThrowItem, target.take(), "meat");

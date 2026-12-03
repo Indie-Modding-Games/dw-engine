@@ -46,63 +46,9 @@ end
 
 -- Elements looked up once, and the properties and classes last set on each: the arena's HUD and
 -- the banner's pieces change every frame, and a lookup walks the whole document.
-local elements = {}
-local applied = {}
-local shown_pieces, piece_size, piece_texture, piece_trail = {}, {}, {}, {}
-
-local function lookup(document, id)
-  local found = elements[id]
-  if found == nil or not found:valid() then
-    if found ~= nil then
-      -- The document was loaded again (hot reload): none of what was set holds.
-      applied = {}
-      shown_pieces, piece_size, piece_texture, piece_trail = {}, {}, {}, {}
-    end
-    found = document:get(id)
-    elements[id] = found
-  end
-  return found
-end
-
-local function set_property(document, id, property, value)
-  local key = id .. " " .. property
-  if applied[key] ~= value then
-    applied[key] = value
-    lookup(document, id):set_property(property, value)
-  end
-end
-
-local function set_class(document, id, class, on)
-  local key = id .. " ." .. class
-  if applied[key] ~= on then
-    applied[key] = on
-    lookup(document, id):set_class(class, on)
-  end
-end
-
-local function set_text(document, id, value)
-  local key = id .. " text"
-  if applied[key] ~= value then
-    applied[key] = value
-    lookup(document, id):set_text(value)
-  end
-end
-
--- Puts one class of a set on an element and takes the set's others off.
-local function swap_class(document, id, set, class)
-  local key = id .. " set " .. set
-  local old = applied[key]
-  if old == class then
-    return
-  end
-  if old ~= nil then
-    lookup(document, id):set_class(old, false)
-  end
-  if class ~= nil then
-    lookup(document, id):set_class(class, true)
-  end
-  applied[key] = class
-end
+local painter = battle_widgets.painter()
+local lookup, set_property, set_class = painter.lookup, painter.set_property, painter.set_class
+local set_text, swap_class = painter.set_text, painter.swap_class
 
 local function show(document, id, visible)
   document:get(id):set_class("hidden", not visible)
@@ -307,11 +253,7 @@ local function draw_finisher(document, side, fighter)
   for mark = 0, FinisherMarks - 1 do
     set_class(document, "f" .. side .. "-seg-" .. mark, "filled", mark < lit)
   end
-  local word = t("battle.finisher_word")
-  local letters = utf8.len(word) or #word
-  local shown = math.floor(letters * lit / FinisherMarks)
-  local stop = utf8.offset(word, shown + 1) or (#word + 1)
-  set_text(document, "f" .. side .. "-word", string.sub(word, 1, stop - 1))
+  set_text(document, "f" .. side .. "-word", (battle_widgets.finisher_word(lit, FinisherMarks)))
   set_class(document, "f" .. side .. "-push", "hidden", not ready)
 end
 
@@ -327,15 +269,7 @@ local function draw_strip(document, side, fighter, fighting, blink)
     local icon = index < count and fighter.icons[index + 1] or ""
     set_class(document, icon_id, "hidden", icon == "")
     if index < count then
-      local kind = "frame-even"
-      if index == 0 then
-        kind = "frame-left"
-      elseif index == count - 1 then
-        kind = count % 2 == 1 and "frame-right-odd" or "frame-right-even"
-      elseif index % 2 == 1 then
-        kind = "frame-odd"
-      end
-      swap_class(document, frame, "kind", kind)
+      swap_class(document, frame, "kind", battle_widgets.frame_kind(index, count))
       swap_class(document, frame, "frame-place", "piece-" .. index)
     end
     if icon ~= "" then
@@ -377,10 +311,9 @@ end
 -- again when the local side or the input device changes.
 local function draw_push_keys(document, state)
   local own = state.side
-  if applied["push keys"] == own then
+  if not painter.changed("push keys", own) then
     return
   end
-  applied["push keys"] = own
   for side = 0, 1 do
     local key = lookup(document, "f" .. side .. "-push-key")
     key:set_class("hidden", side ~= own)
@@ -406,84 +339,10 @@ local function draw_hud(document, state, show_name)
   set_class(document, "hud-leave", "hidden", not state.leave_asked)
 end
 
--- The banner's pieces (battle.intro().pieces, as the story battle's banner) are in the original's
--- pixels, 3dp each: x, y, width, height, texture, trail and 1 for a trail on the left.
-
-local function hide_piece(document, index)
-  if shown_pieces[index] == false then
-    return
-  end
-  shown_pieces[index] = false
-  set_class(document, "bp-" .. index, "hidden", true)
-  set_class(document, "bs-" .. index, "hidden", true)
-end
-
--- A piece moves by its transform: over a hundred pieces fly in each frame and a transform leaves
--- the document's layout as it was.
-local function draw_piece(document, index, x, y, width, height, texture, trail, left)
-  local block, shadow = lookup(document, "bp-" .. index), lookup(document, "bs-" .. index)
-  if not shown_pieces[index] then
-    set_class(document, "bp-" .. index, "hidden", false)
-    set_class(document, "bs-" .. index, "hidden", false)
-  end
-  local size = width .. " " .. height
-  if piece_size[index] ~= size then
-    piece_size[index] = size
-    for _, element in ipairs({ block, shadow }) do
-      element:set_property("width", (width * 3) .. "dp")
-      element:set_property("height", (height * 3) .. "dp")
-    end
-  end
-  x, y = x * 3, y * 3
-  block:set_property("transform", "translate(" .. x .. "dp, " .. y .. "dp)")
-  -- The shadow lies 2 pixels down and right (battle_hud.c: BTL_renderBattleStartText).
-  shadow:set_property("transform", "translate(" .. (x + 6) .. "dp, " .. (y + 6) .. "dp)")
-  if piece_texture[index] ~= texture then
-    piece_texture[index] = texture
-    for shown = 0, 2 do
-      block:set_class("texture-" .. shown, texture == shown)
-    end
-  end
-  local trail_key = trail .. " " .. left .. " " .. width
-  if piece_trail[index] ~= trail_key then
-    piece_trail[index] = trail_key
-    local trail_element = lookup(document, "bt-" .. index)
-    local length = trail * 3
-    trail_element:set_class("hidden", length <= 0)
-    trail_element:set_class("left", left == 1)
-    if length > 0 then
-      trail_element:set_property("width", length .. "dp")
-      trail_element:set_property("left", (left == 1 and -length or width * 3) .. "dp")
-    end
-  end
-end
-
+-- The arena's opening banner, as the story battle's (battle.intro().pieces).
 local function draw_banner(document)
   local intro = battle.intro()
-  local index = 0
-  for _, piece in ipairs(intro.pieces) do
-    if index >= BannerPieces then
-      break
-    end
-    if shown_pieces[index] ~= piece.key then
-      draw_piece(
-        document,
-        index,
-        piece.x,
-        piece.y,
-        piece.width,
-        piece.height,
-        piece.texture,
-        piece.trail,
-        piece.left
-      )
-      shown_pieces[index] = piece.key
-    end
-    index = index + 1
-  end
-  for rest = index, BannerPieces - 1 do
-    hide_piece(document, rest)
-  end
+  battle_widgets.draw_banner(painter, document, intro.pieces, BannerPieces)
   for flash = 0, 2 do
     set_class(document, "banner", "flash-" .. flash, intro.flash == flash)
   end
@@ -583,7 +442,7 @@ end
 local function refresh_prompts(document)
   document:get("prompt-confirm"):set_prompt("confirm")
   document:get("prompt-cancel"):set_prompt("cancel")
-  applied["push keys"] = nil
+  painter.forget("push keys")
 end
 
 function act(action)

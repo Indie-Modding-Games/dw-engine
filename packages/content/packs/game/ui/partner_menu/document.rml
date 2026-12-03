@@ -7,7 +7,13 @@
 	<script src="../common/bag_slot.lua"></script>
 	<script src="../common/screen_fit.lua"></script>
 	<script src="../common/fit_text.lua"></script>
-	<script src="logic.lua"></script>
+	<script src="state.lua"></script>
+	<script src="meters.lua"></script>
+	<script src="extras.lua"></script>
+	<script src="status.lua"></script>
+	<script src="tech.lua"></script>
+	<script src="slots.lua"></script>
+	<script src="main.lua"></script>
 </head>
 <body>
 	<div id="scrim">
@@ -200,8 +206,8 @@
 			</div>
 
 			<div id="page-care" class="page hidden">
-				<button id="care-praise" onclick="ui.send('partner_praise')" text-key="partner_menu.care.praise"></button>
-				<button id="care-scold" onclick="ui.send('partner_scold')" text-key="partner_menu.care.scold"></button>
+				<button id="care-praise" onclick="ui.send(commands.PartnerPraise)" text-key="partner_menu.care.praise"></button>
+				<button id="care-scold" onclick="ui.send(commands.PartnerScold)" text-key="partner_menu.care.scold"></button>
 				<p class="care-hint" text-key="partner_menu.care.feed_hint"></p>
 				<p class="care-hint" text-key="partner_menu.care.training_hint"></p>
 				<p id="care-result" class="original-look"></p>

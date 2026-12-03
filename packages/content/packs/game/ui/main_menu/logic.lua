@@ -49,9 +49,6 @@ local FocusContinueWhenSaved = true
 local Frame = 1 / 60
 -- runLandingScreen and runMainMenu fade 40 frames (0x28) from and to black.
 local FadeSeconds = 40 * Frame
--- renderPressStartToContinue: the line shows for 30 of every 60 frames; after Start, every other
--- frame.
-local BlinkSeconds = 60 * Frame
 -- runLandingScreen goes back to the boot movie after 600 frames (0x258) without Start; the game
 -- counts that itself, only while this says the screen waits for Start (title_landing). The menu and
 -- the language box never go back to the movie, as the original's main menu.
@@ -60,32 +57,20 @@ local landing = false
 local function set_landing(now)
   if now ~= landing then
     landing = now
-    ui.send("title_landing", now)
+    ui.send(commands.TitleLanding, now)
   end
 end
 
 -- The fade: how dark the screen is (1 black), and where it goes.
 local darkness = 0.0
 local fade_target = 0.0
-local blink = 0.0
 local leaving = false
 local pending_view = nil
 
 local entries = {
   menu = { "play", "continue", "erase", "versus", "multiplayer", "battle", "options", "quit" },
   battle = { "battle-yes", "battle-no" },
-  language = {
-    "language-1",
-    "language-2",
-    "language-3",
-    "language-4",
-    "language-5",
-    "language-6",
-    "language-7",
-    "language-8",
-    "language-9",
-    "language-done",
-  },
+  language = main_menu_language.entries,
 }
 
 -- The skin's layout of the title (skin.yaml layout: main_menu: menu): "original" lays it out as
@@ -105,29 +90,6 @@ local PictureBoxes = {
   { { id = "press-start-text", x = 0, row = 162, width = 320 } },
 }
 
-local function index_of(list, value)
-  for index, item in ipairs(list) do
-    if item == value then
-      return index
-    end
-  end
-  return nil
-end
-
--- A language's name in that language (language.native.<code>, the same in every language's
--- texts), else its code.
-local function native_name(code)
-  local key = "language.native." .. code
-  local name = t(key)
-  return (name ~= "" and name ~= key) and name or string.upper(code)
-end
-
-local function upper(text)
-  return ui.upper(text)
-end
-
-local CompactLanguageRows = 6
-
 local function refresh(document)
   local orig = original()
   local saved = ui.setting("save.can_continue") == true
@@ -140,56 +102,17 @@ local function refresh(document)
   document:get("continue"):set_class("dimmed", not saved and orig)
   document:get("erase"):set_class("dimmed", not saved)
   document:get("options"):set_text(t(own .. "options"))
-  local languages = ui.languages()
-  for row = 1, #entries.language - 1 do
-    local button = document:get("language-" .. row)
-    local code = languages[row]
-    button:set_class("hidden", code == nil or view ~= "language")
-    document:get("language-name-" .. row):set_text(code ~= nil and upper(native_name(code)) or "")
-    -- The language's flag (language.flag.<code>, an image's asset id), when it has one.
-    local flag = code ~= nil and t("language.flag." .. code) or ""
-    local has_flag = flag ~= "" and flag ~= "language.flag." .. code
-    local image = document:get("language-flag-" .. row)
-    image:set_class("hidden", not has_flag)
-    if has_flag then
-      image:set_attribute("src", "/" .. flag)
-    end
-  end
-end
-
--- Whether the pointer moved last (the UI tells the keyboard and the mouse apart only as one
--- device).
-local pointer = false
-
--- The "Press Start" line names what goes on with the device in use, in the prompts' names: the
--- confirm key on a keyboard, Start on a gamepad, a click with the mouse. The original names its
--- Start button; this is the PC's.
-local function refresh_press(document)
-  -- The key or button is its glyph: the line is written in capitals around it.
-  local text
-  if touch_input.active() then
-    text = upper(t("main_menu.press_touch"))
-  elseif ui.device() == "gamepad" then
-    text = upper(t("main_menu.press_key", { key = "@@" })):gsub("@@", "{prompt:pause}")
-  elseif pointer then
-    text = upper(t("main_menu.press_click"))
-  else
-    text = upper(t("main_menu.press_key", { key = "@@" })):gsub("@@", "{prompt:confirm}")
-  end
-  document:get("press-start-text"):set_prompt_text(text)
+  main_menu_language.refresh(document, view == "language")
 end
 
 local function refresh_prompts(document)
   document:get("prompt-confirm"):set_prompt("confirm")
-  refresh_press(document)
+  main_menu_press.refresh(document)
 end
 
 -- The pointer moved over the title screen: the "Press Start" line asks for a click.
 function pointer_moved(document)
-  if not pointer then
-    pointer = true
-    refresh_press(document)
-  end
+  main_menu_press.use_pointer(document, true)
 end
 
 -- Shows what the layout and the view show, and hides the rest. The modern layout has only the
@@ -212,15 +135,7 @@ local function lay_out(document)
   show("quit", shown == "menu" and not orig)
   show("language-box", shown == "language")
   if shown == "language" then
-    -- The box in the middle of the screen: its heading and START (180dp with its padding) and a
-    -- row of 60dp per language, 420dp at least (the skin's min-height). More than six languages
-    -- take compact rows of 42dp (structure.rcss), so that nine still fit the screen.
-    local rows = math.min(#ui.languages(), #entries.language - 1)
-    local compact = rows > CompactLanguageRows
-    local height = math.max(420, 180 + (compact and 42 or 60) * rows)
-    local box = document:get("language-box")
-    box:set_class("compact", compact)
-    box:set_property("top", string.format("%ddp", math.floor((720 - height) / 2)))
+    main_menu_language.lay_out(document)
   end
   show("battle-box", shown == "battle")
   document:get("scrim"):set_class("boot", shown == "boot")
@@ -264,7 +179,7 @@ local function set_view(document, name, focus)
   view = name
   leaving = false
   set_landing(name == "boot")
-  blink = 0.0
+  main_menu_press.blink = 0.0
   lay_out(document)
   if focus ~= nil then
     document:get(focus):focus()
@@ -282,8 +197,7 @@ local function enter(document, name)
     -- The question starts on no each time, as the original's.
     set_view(document, "battle", "battle-no")
   elseif name == "language" then
-    local current = index_of(ui.languages(), ui.setting("language")) or 1
-    set_view(document, "language", "language-" .. current)
+    set_view(document, "language", main_menu_language.current_row())
   end
 end
 
@@ -295,7 +209,7 @@ local function ask_skin(document)
   leaving = false
   pending_view = nil
   set_landing(false)
-  ui.send("title_skin_picker")
+  ui.send(commands.TitleSkinPicker)
 end
 
 -- The menu after a fade from black, as runMainMenu starts.
@@ -329,20 +243,20 @@ end
 function open_options(document)
   remembered.menu = "options"
   set_view(document, "options", nil)
-  ui.send("title_options")
+  ui.send(commands.TitleOptions)
 end
 
 function play()
   remembered.menu = "play"
   ui.hide(document_name)
-  ui.send("play")
+  ui.send(commands.Play)
 end
 
 function continue_game()
   remembered.menu = "continue"
   if ui.setting("save.can_continue") == true then
     ui.hide(document_name)
-    ui.send("continue")
+    ui.send(commands.Continue)
   end
 end
 
@@ -350,7 +264,7 @@ end
 -- and shows it again, on this entry, when the player leaves it.
 function open_versus()
   remembered.menu = was_original and "battle" or "versus"
-  ui.send("versus")
+  ui.send(commands.Versus)
 end
 
 -- The «Multiplayer» hub (ui/online_hub: the online versus, the co-op rooms, the online profile):
@@ -366,16 +280,16 @@ function erase_game()
   remembered.menu = "erase"
   if ui.setting("save.can_continue") == true then
     ui.hide(document_name)
-    ui.send("erase")
+    ui.send(commands.Erase)
   end
 end
 
 -- A row of the language box: the language at once, then out to black and into the "Press Start"
 -- screen; a second confirm in the fade does nothing.
 function pick_language(document, row)
-  local code = ui.languages()[tonumber(row)]
+  local code = main_menu_language.at(row)
   if code ~= nil and not leaving then
-    ui.send("language", code)
+    ui.send(option_ids.Language, code)
     close_language(document)
   end
 end
@@ -439,7 +353,7 @@ function on_language(document)
 end
 
 function on_device(document)
-  pointer = false
+  main_menu_press.pointer = false
   refresh_prompts(document)
 end
 
@@ -482,13 +396,7 @@ function on_tick(document, seconds)
     end
   end
   if view == "boot" then
-    local text = document:get("press-start-text")
-    if leaving then
-      text:set_class("blink-off", not text:has_class("blink-off"))
-    else
-      blink = (blink + seconds) % BlinkSeconds
-      text:set_class("blink-off", blink >= BlinkSeconds / 2)
-    end
+    main_menu_press.tick(document, seconds, leaving)
   end
 end
 
@@ -521,10 +429,7 @@ end
 -- cancel and menu do nothing (the player leaves with play or quit) and up and down are the
 -- structure's; in the original one cancel goes back a view, and up and down are here.
 function on_action(document, action)
-  if pointer then
-    pointer = false
-    refresh_press(document)
-  end
+  main_menu_press.use_pointer(document, false)
   if view == "options" then
     -- The options page takes the input while it is open; should this menu get it, it shows again.
     enter(document, "menu")

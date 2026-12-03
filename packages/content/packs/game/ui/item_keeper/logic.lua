@@ -141,6 +141,6 @@ end
 
 -- Every button is the game's: the document neither moves a focus nor closes by itself.
 function on_action(_document, action)
-  ui.send("item_keeper_action", action)
+  ui.send(commands.ItemKeeperAction, action)
   return true
 end

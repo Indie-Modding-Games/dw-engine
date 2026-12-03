@@ -180,9 +180,9 @@ end
 
 function choose_row(_document, row)
   if view == "slots" then
-    ui.send("save_machine_choose", top + row)
+    ui.send(commands.SaveMachineChoose, top + row)
   else
-    ui.send("save_machine_choose", row)
+    ui.send(commands.SaveMachineChoose, row)
   end
 end
 
@@ -245,16 +245,16 @@ function on_action(document, action)
   end
   if action == "confirm" then
     if view == "slots" then
-      ui.send("save_machine_choose", slot)
+      ui.send(commands.SaveMachineChoose, slot)
     elseif notice() then
-      ui.send("save_machine_choose", 0)
+      ui.send(commands.SaveMachineChoose, 0)
     else
-      ui.send("save_machine_choose", answer)
+      ui.send(commands.SaveMachineChoose, answer)
     end
     return true
   end
   if action == "cancel" or action == "menu" then
-    ui.send("save_machine_cancel", true)
+    ui.send(commands.SaveMachineCancel, true)
     return true
   end
   return false

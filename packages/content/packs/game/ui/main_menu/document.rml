@@ -5,6 +5,8 @@
 	<link type="text/rcss" href="structure.rcss"/>
 	<script src="../common/title_picture.lua"></script>
 	<script src="../common/touch_input.lua"></script>
+	<script src="language.lua"></script>
+	<script src="press.lua"></script>
 	<script src="logic.lua"></script>
 </head>
 <body>
@@ -27,7 +29,7 @@
 			<button id="battle" class="hidden" onclick="open_view(document, 'battle')" text-key="main_menu.original.battle_mode"></button>
 			<!-- The pause menu's options page over the title (logic.lua: open_options). -->
 			<button id="options" onclick="open_options(document)"></button>
-			<button id="quit" onclick="ui.send('quit')" text-key="main_menu.quit"></button>
+			<button id="quit" onclick="ui.send(commands.Quit)" text-key="main_menu.quit"></button>
 			<div id="prompts">
 				<span class="prompt"><span class="key" id="prompt-confirm"></span><span text-key="common.accept"></span></span>
 			</div>

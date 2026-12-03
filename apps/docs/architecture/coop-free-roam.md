@@ -388,8 +388,8 @@ back, the relay only in free roam, a lost lead, refusal of an ask, guests that l
 - **Slow frames.** The host hands a map over only when its lead has been unheard for `LeadQuiet` (3 seconds) and for
   `LeadQuietPaces` (40) of its own snapshot paces: a long frame of the lead's game, or of the host's own, no longer
   drops a lead. A follower counts any message of its lead as word before it looks at the lead's silence.
-- **Default.** The rooms' «Exploration» option starts at free roam (`options.lua`, `coop_roam`); the original-like
-  preset keeps «Together».
+- **Default.** The rooms' «Exploration» option starts at free roam (`ui/api/option_list/game.lua`,
+  `coop_roam`); the original-like preset keeps «Together».
 
 Live check (four games: the host and three guests, debug builds, about 35 minutes): the guests split from the host,
 two of them on one map and one on another, each map with its own lead; the two together fought a wild battle run by

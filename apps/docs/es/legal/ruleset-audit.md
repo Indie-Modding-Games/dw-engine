@@ -786,7 +786,7 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | ~~`packages/content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 warp de guion (mapa, trigger, destino, flag) | **b** | D10. «Decidido por el coordinador (2026-10-21)». **Borrado** en p4-scripted-warps (2026-10-21): lo sustituye `field/script_warps`, que extrae `dwx` del disco del usuario. |
 | `packages/content/packs/game/models/partner.yaml`, `tamer.yaml` | ids de animación 0 a 4 | a | Estructura. |
 | `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Tamaño. |
-| `packages/content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 órdenes como máximo, 30 huecos | a | Tamaños; repiten el ruleset. |
+| `packages/content/packs/game/ui/battle/`, `ui/partner_menu/` | 11 órdenes como máximo, 30 huecos | a | Tamaños; repiten el ruleset. |
 | `packages/content/packs/es-translation/text/es/*.yaml` | traducción propia, por bloque e índice del original, con los SHA-1 del texto fuente | — | Fuera de esta auditoría: texto derivado. «Decidido por el coordinador (2026-10-21)»: pasa a un repositorio de contenido aparte (paquete `p4-translation-split`). No cuenta en el recuento. |
 | Tests que repiten direcciones y recuentos US (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | direcciones, recuentos (44 objetos desde 0x47) | a | Formato (D9). |
 | `packages/content/schemas/*.json` | descripciones que citan funciones del decomp | a | Sin valores. |

@@ -18,7 +18,7 @@ local function editing()
 end
 
 function act(action)
-  ui.send("new_game_randomizer", action)
+  ui.send(commands.NewGameRandomizer, action)
 end
 
 -- A preset chosen with the mouse takes the focus too, so its line shows what it turned on.
