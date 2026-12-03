@@ -97,7 +97,7 @@ void closeCoopHudBag(ui::Ui& ui, CoopThrowPick& throwTarget);
 // Empty while the battle has not ended.
 [[nodiscard]] std::string_view coopOutcomeName(std::optional<game::coop::BattleOutcome> outcome);
 
-// The bag's Use (sent once the bag closed, partner_menu/logic.lua) or the battle throw.
+// The bag's Use (sent once the bag closed, partner_menu/slots.lua) or the battle throw.
 [[nodiscard]] std::optional<std::size_t> coopHudThrownSlot(const ui::UiCommand& command);
 
 // A guest's camera follows the host's fight: the middle of the fighters shown (world x and z),
@@ -114,7 +114,7 @@ void closeFieldBag(ui::Ui& ui);
 void withdrawCoopAlly(game::battle::Battle& battle, game::battle::FighterId ally);
 
 // The partner the guest's items fly to (a fighter's number; nullopt: its own, or the fighting
-// one). The bag's Use comes once the bag closed (partner_menu/logic.lua): closing darkens the card
+// one). The bag's Use comes once the bag closed (partner_menu/slots.lua): closing darkens the card
 // and keeps the pick for that Use.
 class CoopThrowPick {
 public:
