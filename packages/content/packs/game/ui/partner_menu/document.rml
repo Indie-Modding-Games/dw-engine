@@ -7,7 +7,13 @@
 	<script src="../common/bag_slot.lua"></script>
 	<script src="../common/screen_fit.lua"></script>
 	<script src="../common/fit_text.lua"></script>
-	<script src="logic.lua"></script>
+	<script src="state.lua"></script>
+	<script src="meters.lua"></script>
+	<script src="extras.lua"></script>
+	<script src="status.lua"></script>
+	<script src="tech.lua"></script>
+	<script src="slots.lua"></script>
+	<script src="main.lua"></script>
 </head>
 <body>
 	<div id="scrim">
