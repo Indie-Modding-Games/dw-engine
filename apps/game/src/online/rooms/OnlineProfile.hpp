@@ -34,8 +34,8 @@ public:
 
   [[nodiscard]] const std::string& name() const { return name_; }
   [[nodiscard]] const std::string& icon() const { return icon_; }
-  [[nodiscard]] int wins() const { return wins_; }
-  [[nodiscard]] int losses() const { return losses_; }
+  [[nodiscard]] int wins() const { return record_.wins; }
+  [[nodiscard]] int losses() const { return record_.losses; }
   // Whether the player chose a name (else the default one shows).
   [[nodiscard]] bool named() const { return named_; }
   // Online rooms connect through the server's relay only (UserSettings::onlineRelayOnly).
@@ -51,8 +51,12 @@ public:
 private:
   std::string name_;
   std::string icon_{Icons.front()};
-  int wins_ = 0;
-  int losses_ = 0;
+  struct Record {
+    int wins = 0;
+    int losses = 0;
+  };
+
+  Record record_;
   bool named_ = false;
   bool relayOnly_ = false;
 };

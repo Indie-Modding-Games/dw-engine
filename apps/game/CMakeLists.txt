@@ -49,7 +49,10 @@ dwe_add_app_core(game_core
         src/online/rooms/OnlineCoopRoom.cpp
         src/online/rooms/OnlineProfile.cpp
         src/online/rooms/OnlineSignalDirectory.cpp
+        src/online/rooms/OnlineRoomCommands.cpp
         src/online/rooms/OnlineRooms.cpp
+        src/online/rooms/OnlineRoomsSettings.cpp
+        src/online/rooms/SampleRooms.cpp
         src/coop/lobby/CoopGuestProfile.cpp
         src/coop/lobby/CoopGuestReturn.cpp
         src/coop/lobby/CoopScreen.cpp

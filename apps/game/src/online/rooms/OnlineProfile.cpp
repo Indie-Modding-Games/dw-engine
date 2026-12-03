@@ -68,8 +68,8 @@ OnlineProfile OnlineProfile::fromSettings(const UserSettings& settings,
   if (settings.onlineIcon && knownIcon(*settings.onlineIcon)) {
     profile.icon_ = *settings.onlineIcon;
   }
-  profile.wins_ = std::max(0, settings.onlineWins.value_or(0));
-  profile.losses_ = std::max(0, settings.onlineLosses.value_or(0));
+  profile.record_.wins = std::max(0, settings.onlineWins.value_or(0));
+  profile.record_.losses = std::max(0, settings.onlineLosses.value_or(0));
   profile.relayOnly_ = settings.onlineRelayOnly.value_or(false);
   return profile;
 }
@@ -79,8 +79,8 @@ void OnlineProfile::store(UserSettings& settings) const {
     settings.onlineName = name_;
   }
   settings.onlineIcon = icon_;
-  settings.onlineWins = wins_;
-  settings.onlineLosses = losses_;
+  settings.onlineWins = record_.wins;
+  settings.onlineLosses = record_.losses;
   // Written only once chosen, so a settings file that never chose it keeps not naming it.
   if (relayOnly_ || settings.onlineRelayOnly) {
     settings.onlineRelayOnly = relayOnly_;
@@ -106,7 +106,7 @@ bool OnlineProfile::setIcon(std::string_view icon) {
 }
 
 void OnlineProfile::recordVersus(bool won) {
-  (won ? wins_ : losses_) += 1;
+  (won ? record_.wins : record_.losses) += 1;
 }
 
 } // namespace dwe::app
