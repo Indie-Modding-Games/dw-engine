@@ -128,7 +128,7 @@ function choose_sort(document, mode)
   local slot = state.picked or 0
   partner_slots.close_box(document)
   partner_slots.focus(document, slot)
-  ui.send("bag_sort", mode)
+  ui.send(commands.BagSort, mode)
 end
 
 -- inventory.c: selectDropItem: Yes throws the item away (tickInventoryUI, case 7: removeItem with
@@ -139,7 +139,7 @@ function confirm_drop(document, yes)
     return
   end
   partner_slots.close_box(document, "slot-" .. state.picked)
-  ui.send("bag_drop", state.picked)
+  ui.send(commands.BagDrop, state.picked)
 end
 
 -- The original's boxes (ui/common/original_box.lua): the bag and the partner's page grow from the

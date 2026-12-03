@@ -114,7 +114,7 @@ function story.advance()
   if story.input() == "" then
     return false, "the story waits for no press now"
   end
-  ui.send("story_advance")
+  ui.send(commands.StoryAdvance)
   return true
 end
 
@@ -127,7 +127,7 @@ function story.choose(option)
   if type(option) ~= "number" or option ~= math.floor(option) or option < 0 or option >= count then
     return false, string.format("option must be a whole number from 0 to %d", count - 1)
   end
-  ui.send("story_choose", option)
+  ui.send(commands.StoryChoose, option)
   return true
 end
 
@@ -137,7 +137,7 @@ function story.cancel()
   if story.input() == "" then
     return false, "the story waits for no press now"
   end
-  ui.send("story_cancel")
+  ui.send(commands.StoryCancel)
   return true
 end
 

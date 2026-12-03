@@ -241,7 +241,7 @@ function partner_slots.pick(document, index)
     local from = state.moving
     state.moving = nil
     if from ~= index then
-      ui.send("bag_move", from .. " " .. index)
+      ui.send(commands.BagMove, from .. " " .. index)
     end
     partner_slots.draw(document)
     return
@@ -277,7 +277,7 @@ local function throw_item(document, slot, close_menu)
   original_box.close(document, "options", original_box.rect(document, slot), function()
     partner_slots.close_box(document, slot)
     close_menu(document, function()
-      ui.send("bag_use", thrown)
+      ui.send(commands.BagUse, thrown)
     end)
   end)
 end
@@ -291,7 +291,7 @@ function partner_slots.choose(document, name, close_menu)
     throw_item(document, slot, close_menu)
   elseif name == "use" then
     partner_slots.close_box(document, slot)
-    ui.send("bag_use", state.picked)
+    ui.send(commands.BagUse, state.picked)
   elseif name == "move" then
     state.moving = state.picked
     partner_slots.close_box(document, slot)

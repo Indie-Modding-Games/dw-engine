@@ -214,7 +214,7 @@ function partner_tech.assign(document, slot)
     return
   end
   document:get("tech-message"):set_text("")
-  ui.send("partner_toggle_technique", number(choice_setting(slot, "slot")))
+  ui.send(commands.PartnerToggleTechnique, number(choice_setting(slot, "slot")))
 end
 
 local function is_arrow(action)

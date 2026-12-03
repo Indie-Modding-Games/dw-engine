@@ -127,29 +127,29 @@ end
 
 -- Replaces the name being typed (an erased letter); online.save_name keeps it.
 function online.set_name_draft(value)
-  return send_checked("online_profile_name", value, "string", "value must be a string")
+  return send_checked(commands.OnlineProfileName, value, "string", "value must be a string")
 end
 
 -- Keeps the typed name as the profile's (notice name_empty when nothing is left of it).
 function online.save_name()
-  ui.send("online_profile_save")
+  ui.send(commands.OnlineProfileSave)
   return true
 end
 
 -- Changes the profile's icon.
 function online.set_icon(id)
-  return send_checked("online_profile_icon", id, "string", "id must be a string")
+  return send_checked(commands.OnlineProfileIcon, id, "string", "id must be a string")
 end
 
 -- Connects the next rooms through the server's relay only (true) or directly when possible (false).
 function online.set_relay_only(on)
-  return send_checked("online_profile_relay", on, "boolean", "on must be a boolean")
+  return send_checked(commands.OnlineProfileRelay, on, "boolean", "on must be a boolean")
 end
 
 -- Asks again for the room the player last asked for (hosting it, or joining it from the list or
 -- by its code), after a failure.
 function online.retry()
-  ui.send("online_retry")
+  ui.send(commands.OnlineRetry)
   return true
 end
 
@@ -358,18 +358,18 @@ end
 
 -- The rooms screens opened and closed: the game asks for the list on opening.
 function online.open()
-  ui.send("online_open")
+  ui.send(commands.OnlineOpen)
   return true
 end
 
 function online.close()
-  ui.send("online_close")
+  ui.send(commands.OnlineClose)
   return true
 end
 
 -- Asks for the room list again.
 function online.refresh()
-  ui.send("online_refresh")
+  ui.send(commands.OnlineRefresh)
   return true
 end
 
@@ -379,17 +379,17 @@ function online.edit(field)
   if field ~= nil and field ~= "filter" and field ~= "code" and field ~= "name" then
     return false, "field must be filter, code, name or nil"
   end
-  ui.send("online_field", field or "")
+  ui.send(commands.OnlineField, field or "")
   return true
 end
 
 -- Replaces what the filter or the code field holds (a pad's letters, an erased one).
 function online.set_filter(value)
-  return send_checked("online_filter", value, "string", "value must be a string")
+  return send_checked(commands.OnlineFilter, value, "string", "value must be a string")
 end
 
 function online.set_code(value)
-  return send_checked("online_code", value, "string", "value must be a string")
+  return send_checked(commands.OnlineCode, value, "string", "value must be a string")
 end
 
 -- The room steps are the co-op lobby's own commands (apps/game: CoopScreen), which the game hands
@@ -398,7 +398,7 @@ end
 -- Opens a room this player hosts: public (listed, anyone can join from the list) or private (only
 -- by its code).
 function online.host(public)
-  return send_checked("coop_host", public, "boolean", "public must be true or false")
+  return send_checked(commands.CoopHost, public, "boolean", "public must be true or false")
 end
 
 -- Joins a room of the list by its id.
@@ -406,7 +406,7 @@ function online.join(room_id)
   if type(room_id) ~= "string" or room_id == "" then
     return false, "room_id must be a room's id"
   end
-  ui.send("online_join", room_id)
+  ui.send(commands.OnlineJoin, room_id)
   return true
 end
 
@@ -416,22 +416,22 @@ function online.join_by_code(code)
     return false, "code must be a string or nil"
   end
   if code ~= nil and code ~= "" then
-    ui.send("coop_join", code)
+    ui.send(commands.CoopJoin, code)
   else
-    ui.send("online_join_code")
+    ui.send(commands.OnlineJoinCode)
   end
   return true
 end
 
 -- Joins the first open room of a mode that can be played, or answers quick = "none".
 function online.quick_match()
-  ui.send("online_quick")
+  ui.send(commands.OnlineQuick)
   return true
 end
 
 -- The host picks the room's mode (one of online.modes() that is available).
 function online.set_mode(id)
-  return send_checked("online_mode", id, "string", "id must be a mode's id")
+  return send_checked(commands.OnlineMode, id, "string", "id must be a mode's id")
 end
 
 -- A guest marks itself ready or not. Readying over the co-op link first asks which save it brings.
@@ -441,7 +441,7 @@ function online.set_ready(ready)
   end
   -- The lobby's coop_ready toggles.
   if ready ~= flag("online.current.ready") then
-    ui.send("coop_ready")
+    ui.send(commands.CoopReady)
   end
   return true
 end
@@ -449,7 +449,7 @@ end
 -- The host says whether its game, once under way, takes new players (true, the default) or only
 -- the guests coming back to their seat.
 function online.set_open_to_join(open)
-  return send_checked("online_open_to_join", open, "boolean", "open must be true or false")
+  return send_checked(commands.OnlineOpenToJoin, open, "boolean", "open must be true or false")
 end
 
 -- The host sets where the room's players may go before its game starts: "together" (the host's
@@ -458,31 +458,31 @@ function online.set_coop_roam(roam)
   if roam ~= "together" and roam ~= "free" then
     return false, "roam must be together or free"
   end
-  ui.send("online_coop_roam", roam)
+  ui.send(commands.OnlineCoopRoam, roam)
   return true
 end
 
 -- The host starts the room's game (it picks its save first).
 function online.start()
-  ui.send("coop_start")
+  ui.send(commands.CoopStart)
   return true
 end
 
 -- Leaves the room (the host closes it).
 function online.leave()
-  ui.send("online_leave")
+  ui.send(commands.OnlineLeave)
   return true
 end
 
 -- Clears the notice, the quick match's answer and a room that closed.
 function online.dismiss()
-  ui.send("online_dismiss")
+  ui.send(commands.OnlineDismiss)
   return true
 end
 
 -- Switches to the sample rooms and back, when online.state().sample_offered.
 function online.set_sample(on)
-  return send_checked("online_sample", on, "boolean", "on must be true or false")
+  return send_checked(commands.OnlineSample, on, "boolean", "on must be true or false")
 end
 
 -- online.changed: the list, the room or the screens' state changed.

@@ -36,7 +36,7 @@ end
 -- FISH_closeTextBox and its playSound(0, 3).
 function close_notice()
   ui.cue("confirm")
-  ui.send("fishing_notice_ok")
+  ui.send(commands.FishingNoticeOk)
 end
 
 function on_show(document)

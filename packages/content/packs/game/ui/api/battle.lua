@@ -446,39 +446,42 @@ function battle.command(command)
   if phase() ~= "fight" and not opening_stance then
     return false, not_now
   end
-  ui.send("battle_command", command)
+  ui.send(commands.BattleCommand, command)
   return true
 end
 
 -- One press of the finisher's charge, while its aura lasts.
 function battle.charge()
-  return send_if(phase() == "fight", "battle_charge")
+  return send_if(phase() == "fight", commands.BattleCharge)
 end
 
 -- Asks to open the player's bag over the fight (the game shows the partner_menu screen on its items
 -- page) when it can open.
 function battle.open_bag()
-  return send_if(phase() == "fight" and value("battle.bag.available", false), "battle_bag_open")
+  return send_if(
+    phase() == "fight" and value("battle.bag.available", false),
+    commands.BattleBagOpen
+  )
 end
 
 -- Asks to close the player's bag and go back to the fight.
 function battle.close_bag()
-  return send_if(value("battle.bag.open", false), "battle_bag_close")
+  return send_if(value("battle.bag.open", false), commands.BattleBagClose)
 end
 
 -- The end box is done: the battle closes.
 function battle.close()
-  return send_if(phase() == "end", "battle_close")
+  return send_if(phase() == "end", commands.BattleClose)
 end
 
 -- A point or a bit of the end box counted (its sound), and all the bits in (the sound that ends
 -- the count): the UI paces the count and the game plays its sounds.
 function battle.end_count()
-  return send_if(phase() == "end", "battle_end_count")
+  return send_if(phase() == "end", commands.BattleEndCount)
 end
 
 function battle.end_counted()
-  return send_if(phase() == "end", "battle_end_counted")
+  return send_if(phase() == "end", commands.BattleEndCounted)
 end
 
 -- The battle's events (hooks.on).

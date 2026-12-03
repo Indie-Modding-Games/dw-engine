@@ -141,7 +141,7 @@ end
 local function leave()
   ui.hide(document_name)
   if state.at_title then
-    ui.send("title_options_back")
+    ui.send(commands.TitleOptionsBack)
   end
 end
 
@@ -206,7 +206,7 @@ end
 
 function open_partner(page)
   close_menu_box(state.shown_document, function()
-    ui.send("open_partner_menu", page)
+    ui.send(commands.OpenPartnerMenu, page)
   end)
 end
 
@@ -214,14 +214,14 @@ end
 -- 3.6).
 function sleep()
   if state.can_sleep() then
-    ui.send("sleep")
+    ui.send(commands.Sleep)
   end
 end
 
 -- The game closes the menu and the player takes out the rod (game_menu.c: initializeFishing).
 function fish()
   if state.fishing() == 2 then
-    ui.send("fish")
+    ui.send(commands.Fish)
   end
 end
 
