@@ -40,35 +40,25 @@ public:
   ~CoopFeature();
   CoopFeature(const CoopFeature&) = delete;
   CoopFeature& operator=(const CoopFeature&) = delete;
-  CoopFeature(CoopFeature&&) = delete;
-  CoopFeature& operator=(CoopFeature&&) = delete;
 
   core::Result<void> addRoutes(routing::CommandRouter& router);
 
-  [[nodiscard]] CoopScreen& lobby() { return *lobby_; }
-  [[nodiscard]] CoopHud& hud() { return *hud_; }
-  [[nodiscard]] CoopWhereabouts& whereabouts() { return *whereabouts_; }
-  [[nodiscard]] CoopBattlesGateway& battles() { return *battles_; }
-  [[nodiscard]] CoopLeadBattles& leadBattles() { return *leadBattles_; }
-  [[nodiscard]] CoopTrades& trades() { return *trades_; }
-  [[nodiscard]] CoopDuels& duels() { return *duels_; }
-  [[nodiscard]] CoopTraining& training() { return *training_; }
-  [[nodiscard]] CoopEvents& events() { return *events_; }
-  [[nodiscard]] CoopSync& sync() { return *sync_; }
+  [[nodiscard]] CoopScreen& lobby();
+  [[nodiscard]] CoopHud& hud();
+  [[nodiscard]] CoopWhereabouts& whereabouts();
+  [[nodiscard]] CoopBattlesGateway& battles();
+  [[nodiscard]] CoopLeadBattles& leadBattles();
+  [[nodiscard]] CoopTrades& trades();
+  [[nodiscard]] CoopDuels& duels();
+  [[nodiscard]] CoopTraining& training();
+  [[nodiscard]] CoopEvents& events();
+  [[nodiscard]] CoopSync& sync();
 
 private:
   explicit CoopFeature(CoopDeps deps);
 
-  std::unique_ptr<CoopScreen> lobby_;
-  std::unique_ptr<CoopHud> hud_;
-  std::unique_ptr<CoopWhereabouts> whereabouts_;
-  std::unique_ptr<CoopBattlesGateway> battles_;
-  std::unique_ptr<CoopLeadBattles> leadBattles_;
-  std::unique_ptr<CoopTrades> trades_;
-  std::unique_ptr<CoopDuels> duels_;
-  std::unique_ptr<CoopTraining> training_;
-  std::unique_ptr<CoopEvents> events_;
-  std::unique_ptr<CoopSync> sync_;
+  struct Parts;
+  std::unique_ptr<Parts> parts_;
 };
 
 } // namespace dwe::app
