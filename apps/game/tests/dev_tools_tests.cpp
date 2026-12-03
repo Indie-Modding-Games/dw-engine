@@ -16,7 +16,7 @@
 #include <variant>
 #include <vector>
 
-#include "dev_menu_screen.hpp"
+#include "dev/tools/DevMenuScreen.hpp"
 #include "dev_tools.hpp"
 
 namespace {

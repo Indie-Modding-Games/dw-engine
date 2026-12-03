@@ -58,7 +58,7 @@
 #include "field_effects.hpp"
 #include "field_mist.hpp"
 #include "fighter_figure.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "place_command.hpp"
 #include "scene_effect.hpp"
 #include "scene_prims.hpp"

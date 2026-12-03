@@ -16,7 +16,7 @@
 
 #include "coop_gameplay_bridge.hpp"
 #include "coop_hud.hpp"
-#include "gym_screen.hpp"
+#include "gym/training/GymScreen.hpp"
 
 namespace dwe::app {
 

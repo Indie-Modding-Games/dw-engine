@@ -20,7 +20,7 @@
 #include <vector>
 
 #include "save_indicator.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {

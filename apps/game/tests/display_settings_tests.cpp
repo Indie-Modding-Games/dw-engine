@@ -15,7 +15,7 @@
 
 #include "display_settings.hpp"
 #include "pause_menu_ui.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

@@ -29,7 +29,7 @@
 #include "battle_scene_view.hpp"
 #include "field_scene.hpp"
 #include "fighter_figure.hpp"
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "tournament_match_screen.hpp"
 #include "versus_flow.hpp"
 

@@ -413,12 +413,12 @@ loadMapCollisionData = { status = "no-aplica", note = "disc read; dwx extracts t
 setupTamerOnWarp = { status = "portado", dwe = "packages/game/field/src/field.cpp", what = "Places the player on arriving through a warp." }
 tamerTick = { status = "portado", dwe = "apps/game/src/play_session.cpp", what = "Moves the player every frame according to its state." }
 checkMedalConditions = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Awards the field medals (moves, stats, money, year, raised, fish, cards) and announces them." }
-checkPendingAwards = { status = "portado", dwe = "apps/game/src/award_screen.cpp", what = "Starts the pending announcement of an award (medal or player level)." }
+checkPendingAwards = { status = "portado", dwe = "apps/game/src/tournament/medals/AwardScreen.cpp", what = "Starts the pending announcement of an award (medal or player level)." }
 getEntityFromScriptId = { status = "portado", dwe = "apps/game/src/story_stage.cpp", what = "Gives the character for a script id." }
 tamerTickIdle = { status = "portado", dwe = "packages/game/field/src/field.cpp", what = "The player standing still." }
 tamerTickTraining = { status = "portado", dwe = "packages/game/gym/src/course_flow.cpp", what = "The player plays its clip 10 and looks at the partner every frame while training (gym.yaml: watch_animation)." }
 tamerTickMachinedramonSpawn = { status = "portado", dwe = "apps/game/src/story_scene_glue.cpp", what = "The player watches the final boss appear.", note = "partner routine 8: BossArrivalScene; the story continues when the arrival ends" }
-tamerTickAwardSomething = { status = "portado", dwe = "apps/game/src/award_screen.cpp", what = "Award scene: stops the clock, shows the medal or level earned and waits." }
+tamerTickAwardSomething = { status = "portado", dwe = "apps/game/src/tournament/medals/AwardScreen.cpp", what = "Award scene: stops the clock, shows the medal or level earned and waits." }
 calculatePosition = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/bone_matrix.cpp", what = "Calculates a position with a matrix.", note = "for the effects bone, in 4.12 fixed point like the original" }
 
 # --- Partner
@@ -483,11 +483,11 @@ initializeWorldObjects = { status = "no-aplica", note = "the original's object t
 tickObjects = { status = "no-aplica", note = "the original's object loop; the engine has its own loop", what = "Advances all the world objects." }
 
 # --- Script
-tickItemMenu = { status = "portado", dwe = "apps/game/src/shop_screen.cpp", what = "Script item menu (shops): cursor, amount and purchase." }
-readSelectedItemMerit = { status = "portado", dwe = "apps/game/src/merit_shop_screen.cpp", what = "Reads the merits of the chosen item.", note = "an item that can't be taken gives (0, 0xb)" }
-tickItemMenuDescriptionBox = { status = "portado", dwe = "apps/game/src/shop_screen.cpp", what = "Shows the description of the chosen item in the shop." }
-updateItemMenuAmountBoxString = { status = "portado", dwe = "apps/game/src/shop_screen.cpp:26", what = "Sets the number of the amount to buy." }
-tickSingleCardShop = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "The \"Is it OK?\" box with yes and no: buying a card or the item being thrown away.", note = "buying cards (CardShopScreen) and the discard menu (DiscardScreen)" }
+tickItemMenu = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Script item menu (shops): cursor, amount and purchase." }
+readSelectedItemMerit = { status = "portado", dwe = "apps/game/src/shop/shops/MeritShopScreen.cpp", what = "Reads the merits of the chosen item.", note = "an item that can't be taken gives (0, 0xb)" }
+tickItemMenuDescriptionBox = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Shows the description of the chosen item in the shop." }
+updateItemMenuAmountBoxString = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp:26", what = "Sets the number of the amount to buy." }
+tickSingleCardShop = { status = "portado", dwe = "apps/game/src/shop/shops/CardShopScreen.cpp", what = "The \"Is it OK?\" box with yes and no: buying a card or the item being thrown away.", note = "buying cards (CardShopScreen) and the discard menu (DiscardScreen)" }
 tickShopBitsBox = { status = "portado", dwe = "apps/game/src/money_box_screen.cpp", what = "Box with the player's money that the script opens.", note = "in the shop it appears and updates on buying or selling; routine 15 shows it over the chat and 16 closes it" }
 inputInit = { status = "no-aplica", note = "the original's input", what = "Sets up the pad reading." }
 processInput = { status = "no-aplica", note = "the original's input; the engine has its own", what = "Reads the pad every frame." }
@@ -496,23 +496,23 @@ setFreshDialogue = { status = "portado", dwe = "packages/game/story/include/dwe/
 getRecycleId = { status = "portado", dwe = "packages/session/src/shop_counter.cpp", what = "Returns the item the recycle shop sells." }
 calculateItemListStrings = { status = "no-aplica", note = "interface text; the screen builds it", what = "Builds the texts of the item list." }
 allocateItemMenuBox = { status = "no-aplica", note = "the original's interface boxes", what = "Reserves a menu box." }
-createItemMenu = { status = "portado", dwe = "apps/game/src/shop_screen.cpp", what = "Opens an item menu (shop, item keeper, jukebox)." }
+createItemMenu = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Opens an item menu (shop, item keeper, jukebox)." }
 getItemMenuFromType = { status = "no-aplica", note = "internal query", what = "Returns the menu of a type." }
 updateItemMenuStrings = { status = "no-aplica", note = "interface text", what = "Rebuilds the menu texts." }
 isItemMenuBoxBusy = { status = "no-aplica", note = "the original's interface boxes", what = "Tells whether the menu box is busy." }
-createSingleCardShopMenu = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "Opens the \"Is it OK?\" box over the chosen row (card or item being thrown away).", note = "buying cards and the discard menu; the failure (0, 0xB) on a row that can't be chosen" }
+createSingleCardShopMenu = { status = "portado", dwe = "apps/game/src/shop/shops/CardShopScreen.cpp", what = "Opens the \"Is it OK?\" box over the chosen row (card or item being thrown away).", note = "buying cards and the discard menu; the failure (0, 0xB) on a row that can't be chosen" }
 itemMenuCursorTop = { status = "no-aplica", note = "interface cursor; the screen does it", what = "Moves the cursor to the top." }
 itemMenuCursorUp = { status = "no-aplica", note = "interface cursor; the screen does it", what = "Moves the cursor up." }
 itemMenuCursorBottom = { status = "no-aplica", note = "interface cursor; the screen does it", what = "Moves the cursor to the bottom." }
 itemMenuCursorDown = { status = "no-aplica", note = "interface cursor; the screen does it", what = "Moves the cursor down." }
-createItemMenuDescriptionBox = { status = "portado", dwe = "apps/game/src/shop_screen.cpp", what = "Opens the item description box." }
+createItemMenuDescriptionBox = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Opens the item description box." }
 updateItemMenuSubTextboxLine = { status = "no-aplica", note = "interface text", what = "Rebuilds a line of the auxiliary box." }
 playShopSoundOnlyInSavannah = { status = "portado", dwe = "packages/session/src/card_shop.cpp", what = "Plays the shop sound, only on the savannah map.", note = "the card shop and the merit trade play it (trade_sound: (0, 0x17) only in gias06b); the item trade is in gcan08_2 and gcan10, so in the original it doesn't sound either" }
 showMapHeadTextbox = { status = "portado", dwe = "packages/session/src/map_head_lines.cpp", what = "Shows the map's header text." }
 flipTextboxPage = { status = "no-aplica", note = "dumps the already written text page to VRAM; the engine draws the text directly", what = "Turns the page of the text box." }
 calculateItemMenuStrings = { status = "no-aplica", note = "interface text", what = "Builds the texts of the item menu." }
-calculateCardMenuStrings = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "Builds the card menu list." }
-calculateMusicMenuStrings = { status = "portado", dwe = "apps/game/src/jukebox_screen.hpp:58", what = "Builds the jukebox's song list." }
+calculateCardMenuStrings = { status = "portado", dwe = "apps/game/src/shop/shops/CardShopScreen.cpp", what = "Builds the card menu list." }
+calculateMusicMenuStrings = { status = "portado", dwe = "apps/game/src/jukebox/music/JukeboxScreen.hpp:58", what = "Builds the jukebox's song list." }
 calculateBirdramonMenuStrings = { status = "portado", dwe = "packages/content/packs/game/ui/bird_transport/logic.lua", what = "Builds the bird transport's destination list: name, price, and red if the money falls short." }
 updateItemMenuLine = { status = "no-aplica", note = "interface text", what = "Rebuilds a menu line." }
 itemMenuCursorMoveToBottom = { status = "no-aplica", note = "interface cursor", what = "Moves the cursor to the end." }
@@ -524,7 +524,7 @@ showMapheadSelection = { status = "portado", dwe = "packages/content/packs/game/
 unlockMedal = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Gives the player a medal." }
 hasMedal = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Tells whether the player has a medal.", note = "also StoryAdapter::medalCount and medalsHeld for the player page" }
 createMonochromonMoodBubble = { status = "portado", dwe = "apps/game/src/mood_bubble.hpp", what = "Customer mood bubble in the Monochromon shop (routine 28).", note = "also renderMonochromonMoodBubble; the routine is in packages/session/src/story_routines/routine_mood_bubble.cpp" }
-triggerSeadramonCutscene = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:335", what = "Triggers the sea serpent cutscene when it is caught.", note = "Requests section 0x4e4 of the map header script (rule sea_serpent.scene_section); the lake guardian's scene shows, as in the original." }
+triggerSeadramonCutscene = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:335", what = "Triggers the sea serpent cutscene when it is caught.", note = "Requests section 0x4e4 of the map header script (rule sea_serpent.scene_section); the lake guardian's scene shows, as in the original." }
 initializeLoadedNPCModels = { status = "no-aplica", note = "the original's model table", what = "Empties the table of loaded models." }
 popScriptStack = { status = "portado", dwe = "packages/game/story/src/story_runner.cpp", note = "StoryRunner::returnFromTop, without the 8-frame stack cap", what = "Returns from a script subroutine." }
 skipOneReadOneUShort = { status = "no-aplica", note = "operand reading; the scripts are moved to Lua", what = "Reads a script operand." }
@@ -542,7 +542,7 @@ pollNextTwoScriptShorts = { status = "no-aplica", note = "operand reading; the s
 forceUpdateBGM = { status = "portado", dwe = "packages/session/src/session_music.cpp", what = "Forces a check of the map's music (day or night)." }
 scriptUnloadModel = { status = "portado", dwe = "packages/game/story/src/orders_npc.cpp", what = "Script command: removes a model." }
 initializeTextbox = { status = "portado", dwe = "packages/game/story/src/dialogue.cpp", note = "Dialogue::scriptStarted: confirm mode and no frames of the timed mode", what = "Sets up the text box." }
-tickBackgroundDialogue = { status = "portado", dwe = "apps/game/src/shop_screen.cpp", what = "Dialogue that runs without stopping the game (background comments).", note = "text box mode 3: the shopkeeper's line shows with the list without waiting for a button" }
+tickBackgroundDialogue = { status = "portado", dwe = "apps/game/src/shop/shops/ShopScreen.cpp", what = "Dialogue that runs without stopping the game (background comments).", note = "text box mode 3: the shopkeeper's line shows with the list without waiting for a button" }
 tickScriptDialogueBox = { status = "portado", dwe = "apps/game/src/story_textbox.cpp", what = "Advances the script's dialogue box." }
 showTextboxReady = { status = "portado", dwe = "packages/session/src/map_head_lines.cpp", note = "the MAPHEAD lines show whole on one page", what = "Shows the text box's continue mark." }
 intToStringSJIS = { status = "no-aplica", note = "the original's text encoding", what = "Converts a number to text." }
@@ -603,29 +603,29 @@ addHappiness = { status = "portado", dwe = "packages/game/inventory/src/item_eff
 addDiscipline = { status = "portado", dwe = "packages/game/inventory/src/item_effects.cpp", what = "Adds discipline to the partner." }
 addWeight = { status = "portado", dwe = "packages/game/inventory/src/item_effects.cpp", what = "Adds weight to the partner." }
 hasAnyCardToBuy = { status = "portado", dwe = "packages/game/inventory/src/card_shop.cpp", what = "Tells whether any card is left to buy." }
-createCardMenu = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "Opens the card buying or selling menu.", note = "the boxes appear without the opening animation" }
+createCardMenu = { status = "portado", dwe = "apps/game/src/shop/shops/CardShopScreen.cpp", what = "Opens the card buying or selling menu.", note = "the boxes appear without the opening animation" }
 shopFillMeritItemList = { status = "portado", dwe = "packages/game/inventory/include/dwe/game/inventory/merit_shop.hpp:27", what = "Fills the merit trade list." }
 itemKeeperFillItemList = { status = "portado", dwe = "packages/session/include/dwe/session/item_keeper.hpp:106", what = "Fills the item keeper's lists (what is stored and the bag) and marks the rows that can't be moved." }
-createItemKeepWindow = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:48", what = "Opens the item keeper's windows." }
+createItemKeepWindow = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:48", what = "Opens the item keeper's windows." }
 jukeboxFillTitleList = { status = "portado", dwe = "packages/session/include/dwe/session/jukebox.hpp:120", what = "Fills the jukebox list." }
 createJukeboxMenu = { status = "portado", dwe = "packages/session/include/dwe/session/jukebox.hpp:130", what = "Opens the jukebox." }
 birdraFillTargetList = { status = "portado", dwe = "packages/session/src/bird_transport.cpp", what = "Fills the bird transport's destinations: those with the trigger set, marked if the money is enough." }
 createBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Opens the bird transport's destination choice (routine 10)." }
 mojyaTradeFillItemList = { status = "portado", dwe = "packages/session/include/dwe/session/item_trader.hpp:100", what = "Fills the item trade list: what the bag holds and what is already traded." }
-createMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/trade_screen.hpp:44", what = "Opens the item trade." }
+createMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Opens the item trade." }
 setMojyaItemTradedTrigger = { status = "portado", dwe = "packages/session/include/dwe/session/item_trader.hpp:107", what = "Marks the item as already traded in the trade." }
-tickCardMenu = { status = "portado", dwe = "apps/game/src/card_shop_screen.cpp", what = "Buying or selling cards: cursor, price and confirmation." }
-tickItemKeeperWindow = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:48", what = "Item keeper: moves the cursor and passes items between the bag and what is stored." }
-updateKeeperTextbox = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:48", what = "Item keeper help, with the keys of the device in use." }
+tickCardMenu = { status = "portado", dwe = "apps/game/src/shop/shops/CardShopScreen.cpp", what = "Buying or selling cards: cursor, price and confirmation." }
+tickItemKeeperWindow = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:48", what = "Item keeper: moves the cursor and passes items between the bag and what is stored." }
+updateKeeperTextbox = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:48", what = "Item keeper help, with the keys of the device in use." }
 keeperMoveOne = { status = "portado", dwe = "packages/session/include/dwe/session/item_keeper.hpp:112", what = "Item keeper: moves one item." }
 keeperMoveTen = { status = "portado", dwe = "packages/session/include/dwe/session/item_keeper.hpp:112", what = "Item keeper: moves ten items." }
 keeperMoveStack = { status = "portado", dwe = "packages/session/include/dwe/session/item_keeper.hpp:112", what = "Item keeper: moves the whole stack." }
-keeperScrollLeftToItem = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:33", what = "Item keeper: the stored items window shows the moved item." }
-keeperScrollRightToItem = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:33", what = "Item keeper: the bag window shows the moved item." }
+keeperScrollLeftToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the stored items window shows the moved item." }
+keeperScrollRightToItem = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:33", what = "Item keeper: the bag window shows the moved item." }
 tickJukeboxMenu = { status = "portado", dwe = "packages/session/include/dwe/session/jukebox.hpp:136", what = "Jukebox: chooses and plays a song." }
 tickBirdraTransportMenu = { status = "portado", dwe = "apps/game/src/bird_transport_screen.cpp", what = "Chooses the bird transport's destination and travels." }
-tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/trade_screen.hpp:44", what = "Trade: chooses the item to trade." }
-updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/trade_screen.hpp:44", what = "Trade texts." }
+tickMojyaTradeMenu = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade: chooses the item to trade." }
+updateMojyaTradeStrings = { status = "portado", dwe = "apps/game/src/coop/trades/TradeScreen.hpp:44", what = "Trade texts." }
 showNewGameDialogue = { status = "portado", dwe = "apps/game/src/new_game_interview.cpp", what = "New game dialogue." }
 showNewGameSelection = { status = "portado", dwe = "apps/game/src/new_game_interview.cpp", what = "New game choice." }
 fillNamingMenuStrings = { status = "portado", dwe = "apps/game/src/naming_box.cpp", what = "Texts of the naming box." }
@@ -636,10 +636,10 @@ namingSelectionDown = { status = "portado", dwe = "apps/game/src/naming_box.cpp"
 
 # Routine screens the story asks for and the app closes at once (story_scene_glue.cpp:48)
 openDiscardItem = { status = "portado", dwe = "packages/session/src/discard_menu.cpp", what = "Chooses an item from the bag: the one thrown away when the bag is full or, with trigger 3, the one given (Vegiemon's Rain Plant, gifts)." }
-openMeritShop = { status = "portado", dwe = "apps/game/src/merit_shop_screen.hpp:37", what = "Opens the item trade for merit points.", note = "the boxes appear without the opening animation" }
+openMeritShop = { status = "portado", dwe = "apps/game/src/shop/shops/MeritShopScreen.hpp:37", what = "Opens the item trade for merit points.", note = "the boxes appear without the opening animation" }
 openMojyamonShop = { status = "portado", dwe = "packages/session/include/dwe/session/item_trader.hpp:128", what = "Item trade: greeting, list, question, yes or no, trade and farewell." }
-openJukebox = { status = "portado", dwe = "apps/game/src/jukebox_screen.hpp:44", what = "Opens the jukebox." }
-tickItemKeeper = { status = "portado", dwe = "apps/game/src/item_keeper_screen.hpp:48", what = "Item keeper: question, yes or no, the windows and the farewell." }
+openJukebox = { status = "portado", dwe = "apps/game/src/jukebox/music/JukeboxScreen.hpp:44", what = "Opens the jukebox." }
+tickItemKeeper = { status = "portado", dwe = "apps/game/src/inventory/field_items/ItemKeeperScreen.hpp:48", what = "Item keeper: question, yes or no, the windows and the farewell." }
 rollCardPack = { status = "portado", dwe = "packages/session/src/story_routines/routine_card_shop.cpp", what = "Draws the cards of a pack." }
 openBuyCardMenu = { status = "portado", dwe = "packages/session/src/story_routines/routine_card_shop.cpp", what = "Opens card buying." }
 openSellCardMenu = { status = "portado", dwe = "packages/session/src/story_routines/routine_card_shop.cpp", what = "Opens card selling." }
@@ -658,7 +658,7 @@ tickPartnerToilet = { status = "portado", dwe = "apps/game/src/field_toilet.cpp"
 
 # --- Training
 TRN_tickSlotSession = { status = "portado", dwe = "packages/game/gym/src/slot_machine.cpp", what = "A round of the gym slot machine." }
-TRN_getTrainingSpotScreenPos = { status = "portado", dwe = "apps/game/src/gym_screen.cpp", note = "the roulette grows from the course's machine (gym.yaml: machine)", what = "Gives where to draw the gym box." }
+TRN_getTrainingSpotScreenPos = { status = "portado", dwe = "apps/game/src/gym/training/GymScreen.cpp", note = "the roulette grows from the course's machine (gym.yaml: machine)", what = "Gives where to draw the gym box." }
 TRN_func_800888A0 = { status = "no-aplica", what = "Unnamed function of the gym reward calculation.", note = "only with roulette result -2, which nothing produces: unreachable" }
 TRN_startSlotSession = { status = "portado", dwe = "packages/game/gym/src/course_flow.cpp", what = "Starts the slot machine." }
 TRN_getSlotMachineResult = { status = "portado", dwe = "packages/game/gym/include/dwe/game/gym/slot_machine.hpp", what = "Gives the slot machine result." }
@@ -729,17 +729,17 @@ FISH_panCameraToTamer = { status = "portado", dwe = "packages/game/fishing/src/r
 FISH_panCameraWithDPad = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:467", what = "Lets the player move the view with the D-pad while fishing.", note = "With E (pad: North) held, 5 pixels per frame; measured the same in the original (45 in 9 frames)." }
 FISH_isWithinCastRange = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Checks whether the bobber or fish is within casting range of the tamer." }
 FISH_isBaitMenuVisible = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:526", what = "Says whether the bait menu is still open, waiting for the choice." }
-FISH_closeBaitMenu = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:301", what = "Closes the bait menu." }
+FISH_closeBaitMenu = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:301", what = "Closes the bait menu." }
 FISH_tickBaitMenu = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_bait/logic.lua:1", what = "Moves the bait menu cursor and chooses or cancels the bait.", note = "Improvement: the menu document does it; the cursor, the repeat while held and the move, confirm and cancel sounds come from the common interface (the original: the same sound for everything)." }
-FISH_openBaitMenu = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:491", what = "Opens the menu with the bag's food to choose the bait.", note = "Measured: one row per bag slot with food, in the bag's order and with that slot's quantity (Sirloin 3, Meat 5, Sirloin 2, Giant Meat 4). Before, dwe gave one row per item in the table's order. Presentation: a one-column list in pages of eight, like the other dwe menus (the original: two columns, nine rows)." }
+FISH_openBaitMenu = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:491", what = "Opens the menu with the bag's food to choose the bait.", note = "Measured: one row per bag slot with food, in the bag's order and with that slot's quantity (Sirloin 3, Meat 5, Sirloin 2, Giant Meat 4). Before, dwe gave one row per item in the table's order. Presentation: a one-column list in pages of eight, like the other dwe menus (the original: two columns, nine rows)." }
 FISH_initBaitMenu = { status = "no-aplica", what = "Resets the bait menu state to zero.", note = "UI box state; the bait menu document replaces it." }
 FISH_closeBaitMenuIfOpen = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:445", what = "Closes the bait menu if it was left open when fishing ended." }
 FISH_scrollViewToTarget = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:479", what = "Moves the camera to the notice's point (the fish or the bobber) while it is read.", note = "16 pixels per frame toward the bobber (notices) or the catch." }
-FISH_isTextBoxVisible = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:206", what = "Says whether a notice is open; fishing is paused meanwhile." }
-FISH_closeTextBox = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:190", what = "Closes the fishing notice." }
+FISH_isTextBoxVisible = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:206", what = "Says whether a notice is open; fishing is paused meanwhile." }
+FISH_closeTextBox = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:190", what = "Closes the fishing notice." }
 FISH_tickTextBox = { status = "portado", dwe = "packages/content/packs/game/ui/fishing_notice/logic.lua:65", what = "Closes the notice with Confirm after 10 frames or with Cancel.", note = "Confirm counts after half a second open (10 frames at 20 per second), Cancel is immediate; both sound like confirm. The view goes to the notice's point (Fishing::scrollToNotice)." }
 FISH_initTextBox = { status = "no-aplica", what = "Resets the notice state to zero.", note = "UI box state; the notice document replaces it." }
-FISH_shutdownTextBox = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:263", what = "Removes the notice when leaving fishing or the map." }
+FISH_shutdownTextBox = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:263", what = "Removes the notice when leaving fishing or the map." }
 FISH_tickMarker = { status = "portado", dwe = "packages/game/fishing/src/effects.cpp:107", what = "Keeps the marker over a fish that pulls the bite for a few frames.", note = "Measured: life 10 when pulled, 9 at the end of that frame; it shows for 9 frames." }
 FISH_initMarkerPool = { status = "no-aplica", what = "Empties the marker pool.", note = "The pool starts empty with each map's water (Fishing)." }
 FISH_allocMarker = { status = "portado", dwe = "packages/game/fishing/src/effects.cpp:84", what = "Finds a free slot for a marker.", note = "16 slots, searching from the last one used." }
@@ -754,7 +754,7 @@ FISH_onRodModelLoaded = { status = "no-aplica", what = "Empty notice after the r
 FISH_resetTension = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:302", what = "Hides and zeroes the line tension." }
 FISH_hideBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:183", what = "Hides the bait or the catch." }
 FISH_clearBaitSprite = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:183", what = "Removes the bait from the screen when the rod is taken out or stored." }
-FISH_showBaitSprite = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:177", what = "Shows the bait or the catch with the item's icon.", note = "The ETCDAT/ITEM icon with its palette, a screen-facing square of 2 x 35 units on the lake (the map's unknown_8), only over water (fishing_screen.cpp: addBait)." }
+FISH_showBaitSprite = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:177", what = "Shows the bait or the catch with the item's icon.", note = "The ETCDAT/ITEM icon with its palette, a screen-facing square of 2 x 35 units on the lake (the map's unknown_8), only over water (fishing_screen.cpp: addBait)." }
 FISH_resetBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Leaves the bobber at rest and its animation at zero." }
 FISH_initBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Resets the bobber when fishing starts or ends." }
 FISH_clearBobberAnim = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:114", what = "Resets the bobber when the rod is taken out." }
@@ -767,7 +767,7 @@ FISH_clipLineToRect = { status = "portado", dwe = "packages/game/fishing/src/vie
 FISH_resetRodState = { status = "no-aplica", what = "Leaves the rod stored, with no line or bobber.", note = "Reset on entering the map; each Fishing's rod starts stored, with no line or bobber." }
 FISH_waterTestStub1 = { status = "no-aplica", what = "Empty water test of the first map.", note = "Empty in the original." }
 FISH_waterTestStub2 = { status = "no-aplica", what = "Empty water test of the second map.", note = "Empty in the original." }
-FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing_screen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
+FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
 FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:403", what = "Stores the rod, returns the camera and leaves the tamer still." }
 FISH_init = { status = "portado", dwe = "packages/session/src/fishing_adapter.cpp:153", what = "Prepares the map's fishing on entering a map with water." }
 FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play_session.cpp:758", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
@@ -782,10 +782,10 @@ setFishingEnabled = { status = "portado", dwe = "packages/session/src/fishing_ad
 KAR_setupMatch = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Sets up the curling match: each team's stones, obstacles and opponent." }
 KAR_tickStones = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Moves the stones over the ice with their friction and collisions." }
 KAR_finishMatch = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Closes the match: final poses and saves the result (win, win by a lot or lose)." }
-KAR_tick = { status = "portado", dwe = "apps/game/src/curling_screen.cpp:1", note = "the match runs at 20 frames per second; stones with their models, animations, aiming arrow and the original's HUD (portraits, scoreboards, power indicator, start sign and hand) in the curling_hud document", what = "Main loop of the curling minigame per frame." }
+KAR_tick = { status = "portado", dwe = "apps/game/src/curling/match/CurlingScreen.cpp:1", note = "the match runs at 20 frames per second; stones with their models, animations, aiming arrow and the original's HUD (portraits, scoreboards, power indicator, start sign and hand) in the curling_hud document", what = "Main loop of the curling minigame per frame." }
 KAR_renderNamePlates = { status = "portado", dwe = "packages/content/packs/game/ui/curling_hud/structure.rcss:1", note = "the portraits and scoreboard boxes, with the second opponent according to Match::hud (packages/game/curling/src/match.cpp:228)", what = "Draws the player's and opponent's portraits with their scoreboard boxes." }
 KAR_renderStoneCursor = { status = "portado", dwe = "packages/game/curling/src/match.cpp:228", note = "the hand is placed by ui/curling_hud/logic.lua", what = "Draws the hand over the chosen stone while choosing." }
-KAR_handleAimScroll = { status = "portado", dwe = "packages/game/curling/src/match.cpp:279", note = "the view moves in CurlingScreen::scroll (apps/game/src/curling_screen.cpp:231)", what = "Scrolls the camera with the D-pad while the player aims." }
+KAR_handleAimScroll = { status = "portado", dwe = "packages/game/curling/src/match.cpp:279", note = "the view moves in CurlingScreen::scroll (apps/game/src/curling/match/CurlingScreen.cpp:231)", what = "Scrolls the camera with the D-pad while the player aims." }
 KAR_updateRingMarkers = { status = "portado", dwe = "packages/game/curling/src/match.cpp:296", note = "the objects of each ring are in rules/original/curling.yaml; CurlingScreen::showRings shows them", what = "Marks which ring of the target each stone is in." }
 KAR_checkStonesStopped = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Checks whether all stones have stopped to pass the turn." }
 KAR_updateCollisions = { status = "portado", dwe = "packages/game/curling/src/physics.cpp:1", what = "Detects collisions between stones and against the lane walls." }
@@ -806,7 +806,7 @@ KAR_selectPreviousStone = { status = "portado", dwe = "packages/game/curling/src
 KAR_selectNextStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:513", what = "Chooses the next stone to throw." }
 KAR_beginThrow = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Throws the chosen stone toward the aimed point." }
 KAR_tickYesNoPrompt = { status = "portado", dwe = "packages/game/curling/src/match.cpp:358", note = "the options are shown in the curling_hud document", what = "Yes/no prompt of the minigame (confirm the shot or play again)." }
-KAR_tickHintBox = { status = "portado", dwe = "packages/game/curling/src/match.cpp:384", note = "the text of each page comes from kar.yaml (apps/game/src/curling_screen.cpp:123); in the story's dialog box; the four lines appear at once", what = "Animates the help box with the curling instructions." }
+KAR_tickHintBox = { status = "portado", dwe = "packages/game/curling/src/match.cpp:384", note = "the text of each page comes from kar.yaml (apps/game/src/curling/match/CurlingScreen.cpp:123); in the story's dialog box; the four lines appear at once", what = "Animates the help box with the curling instructions." }
 KAR_classifyStoneRings = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Classifies the stones by ring for scoring." }
 KAR_tickScoreTally = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Counts and shows each team's points at the end of the round." }
 KAR_chooseOpponentShot = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "Decides the opponent's shot according to the stones on the lane." }
@@ -814,7 +814,7 @@ KAR_findClearShotAngle = { status = "portado", dwe = "packages/game/curling/src/
 KAR_setOpponentShot = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1060", what = "Sets the opponent's shot target and force." }
 KAR_aimAtRandomStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "The opponent aims at a random stone." }
 KAR_registerThrownStone = { status = "portado", dwe = "packages/game/curling/src/match.cpp:637", what = "Records the just-thrown stone in the thrown list." }
-KAR_rotatePoint = { status = "portado", dwe = "apps/game/src/curling_screen.cpp", note = "rotates the aiming arrow's tip on the screen", what = "Rotates a point on the lane to position stones and marks." }
+KAR_rotatePoint = { status = "portado", dwe = "apps/game/src/curling/match/CurlingScreen.cpp", note = "rotates the aiming arrow's tip on the screen", what = "Rotates a point on the lane to position stones and marks." }
 KAR_tickMatchState = { status = "portado", dwe = "packages/game/curling/src/match.cpp:1", what = "State machine of the match: turns, shots, rounds and end." }
 checkCurlingMap = { status = "no-aplica", what = "When entering the curling map it loads the minigame.", note = "only loads the minigame module from the disc on entering map 136; the engine always has it built in" }
 EAB_setModelColor = { status = "portado", dwe = "apps/game/src/boss_arrival_scene.cpp", what = "Tints the final boss's arrival effect model.", note = "0x3c/0x80 tint of the rings when drawing them" }

@@ -30,7 +30,7 @@
 #include <utility>
 #include <vector>
 
-#include "ui_addon_setting.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
 namespace {

@@ -15,7 +15,7 @@
 #include "mode_options.hpp"
 #include "new_game_mode.hpp"
 #include "rule_options.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 using dwe::app::ModeOptions;
 using dwe::app::NewGameModes;

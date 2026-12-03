@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 
 namespace dwe::app {
 

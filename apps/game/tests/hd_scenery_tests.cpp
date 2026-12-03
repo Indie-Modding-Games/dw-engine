@@ -20,7 +20,7 @@
 
 #include "hd_scenery_setting.hpp"
 #include "packages/game/field/tests/fixture.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {

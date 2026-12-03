@@ -8,10 +8,10 @@
 #include <tuple>
 #include <vector>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "pause_menu_ui.hpp"
 #include "software_mode.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 using dwe::app::decideQuality;
 using dwe::app::FrameLimiter;
