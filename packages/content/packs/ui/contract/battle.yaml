@@ -670,3 +670,7 @@ entries:
     name: "battle.match"
     source: "tournament_match.revision"
     summary: "What a cup battle shows on top changed."
+  - kind: Command
+    name: "battle_throw"
+    value: Number
+    summary: "Throws the item of a bag slot at the partner (for the console and tests)."

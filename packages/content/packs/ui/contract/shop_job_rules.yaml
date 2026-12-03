@@ -1,0 +1,7 @@
+# The shop job's rules panel (apps/game: shop_job_rules_panel.cpp).
+screen: shop_job_rules
+entries:
+  - kind: Command
+    name: "shop_job_rules_close"
+    value: None
+    summary: "Closes the rules panel."

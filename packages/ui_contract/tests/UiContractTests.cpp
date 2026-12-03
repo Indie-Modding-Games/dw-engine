@@ -1,4 +1,5 @@
 #include <CommandId.hpp>
+#include <OptionId.hpp>
 #include <UiContract.hpp>
 
 #include <doctest/doctest.h>
@@ -24,6 +25,25 @@ TEST_CASE("every command of the contract has one CommandId, sorted by name") {
     REQUIRE_MESSAGE(id.has_value(), std::string{name});
     CHECK(commandName(*id) == name);
   }
+}
+
+TEST_CASE("every option of the contract has one OptionId, sorted by name, and no CommandId") {
+  std::set<std::string_view> options;
+  for (const ui::UiContractEntry& entry : gameUiContract()) {
+    if (entry.kind == ui::UiContractKind::Option) {
+      options.insert(entry.name);
+    }
+  }
+  CHECK(options.size() == OptionNames.size());
+  CHECK(std::ranges::is_sorted(OptionNames));
+  for (const std::string_view name : options) {
+    const auto id = optionIdOf(name);
+    REQUIRE_MESSAGE(id.has_value(), std::string{name});
+    CHECK(optionName(*id) == name);
+    CHECK_FALSE_MESSAGE(commandIdOf(name).has_value(), std::string{name});
+  }
+  CHECK(optionIdOf("vsync") == OptionId::Vsync);
+  CHECK_FALSE(optionIdOf("bird_action").has_value());
 }
 
 TEST_CASE("a name outside the contract has no CommandId") {

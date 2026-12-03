@@ -1,0 +1,35 @@
+# The shops (apps/game: shop_screen.cpp).
+screen: shop_menu
+entries:
+  - kind: Command
+    name: "shop_next"
+    value: Boolean
+    summary: "Goes on with the shopkeeper's talk."
+  - kind: Command
+    name: "shop_choice"
+    value: Number
+    summary: "The answer the player chose on the shopkeeper's question (from 0)."
+  - kind: Command
+    name: "shop_cursor"
+    value: Number
+    summary: "The row of the list the cursor is on; -1 on none."
+  - kind: Command
+    name: "shop_pick"
+    value: Number
+    summary: "The row of the list the player picked."
+  - kind: Command
+    name: "shop_amount"
+    value: Number
+    summary: "Changes the amount by this many (-1 or 1)."
+  - kind: Command
+    name: "shop_amount_max"
+    value: Boolean
+    summary: "Sets the largest amount."
+  - kind: Command
+    name: "shop_confirm"
+    value: Boolean
+    summary: "Buys or sells the amount."
+  - kind: Command
+    name: "shop_back"
+    value: Boolean
+    summary: "Goes back a step: the amount to the list, the list to the talk."
