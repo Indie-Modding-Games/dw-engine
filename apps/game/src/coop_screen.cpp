@@ -72,6 +72,9 @@ CoopScreen::CoopScreen(const assets::VirtualFileSystem& files, const Options& op
     : ui_{&ui}, rtc_{std::make_shared<net::RtcSettings>()},
       connection_{connectionDesc(files, options, rtc_)} {}
 
+CoopScreen::CoopScreen(CoopConnectionDesc connection, ui::Ui& ui)
+    : ui_{&ui}, rtc_{std::make_shared<net::RtcSettings>()}, connection_{std::move(connection)} {}
+
 void CoopScreen::setRelayOnly(bool relayOnly) {
   rtc_->relayOnly = relayOnly;
 }

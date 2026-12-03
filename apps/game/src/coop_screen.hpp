@@ -66,6 +66,8 @@ inline constexpr std::string_view CoopRoamFree = "free";
 class CoopScreen {
 public:
   CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui);
+  // The lobby over the rooms `connection` makes (the tests' simulated links) instead of WebRTC.
+  CoopScreen(CoopConnectionDesc connection, ui::Ui& ui);
   bool handle(const ui::UiCommand& command);
   [[nodiscard]] bool takesText() const { return active_ && connection_.takesText(); }
   void type(std::string_view text, bool enter);

@@ -11,67 +11,14 @@
 #include <set>
 #include <utility>
 
+#include "CoopLoopbackRoom.hpp"
 #include "coop_connection.hpp"
 #include "coop_gameplay_bridge.hpp"
 
 using namespace dwe::app;
+using namespace dwe::app::test;
 
 namespace {
-class BorrowedPeer final : public dwe::net::PeerLink {
-public:
-  explicit BorrowedPeer(dwe::net::PeerLink& peer) : peer_{&peer} {}
-  void send(dwe::net::Lane lane, std::span<const std::uint8_t> bytes) override {
-    peer_->send(lane, bytes);
-  }
-  std::optional<dwe::net::Bytes> receive(dwe::net::Lane lane) override {
-    return peer_->receive(lane);
-  }
-  void poll(dwe::net::Millis now) override { peer_->poll(now); }
-  dwe::net::PeerState state() const override { return peer_->state(); }
-  dwe::net::PeerFailure failure() const override { return peer_->failure(); }
-  std::optional<dwe::net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  std::string roomCode() const override { return peer_->roomCode(); }
-
-private:
-  dwe::net::PeerLink* peer_;
-};
-
-// A host's link in a room of more seats: it carries the room's token, as the signaling server's
-// room message does.
-class SeatedPeer final : public dwe::net::PeerLink {
-public:
-  // `waits`: a seat no guest reaches, as the server keeps one waiting in a full room.
-  // `found`, when given: whether a guest reached the seat yet.
-  explicit SeatedPeer(dwe::net::PeerLink& peer,
-                      std::vector<dwe::net::SeatsNotice>* notices = nullptr, bool waits = false,
-                      std::function<bool()> found = {})
-      : peer_{&peer}, notices_{notices}, waits_{waits}, found_{std::move(found)} {}
-  void send(dwe::net::Lane lane, std::span<const std::uint8_t> bytes) override {
-    peer_->send(lane, bytes);
-  }
-  std::optional<dwe::net::Bytes> receive(dwe::net::Lane lane) override {
-    return peer_->receive(lane);
-  }
-  void poll(dwe::net::Millis now) override { peer_->poll(now); }
-  dwe::net::PeerState state() const override { return peer_->state(); }
-  dwe::net::PeerFailure failure() const override { return peer_->failure(); }
-  std::optional<dwe::net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  std::string roomCode() const override { return peer_->roomCode(); }
-  std::string roomToken() const override { return "token"; }
-  bool peerFound() const override { return found_ ? found_() : !waits_ && peer_->peerFound(); }
-  void announceSeats(const dwe::net::SeatsNotice& notice) override {
-    if (notices_ != nullptr) {
-      notices_->push_back(notice);
-    }
-  }
-
-private:
-  dwe::net::PeerLink* peer_;
-  std::vector<dwe::net::SeatsNotice>* notices_;
-  bool waits_;
-  std::function<bool()> found_;
-};
-
 // Closes its route when it goes, as a WebRTC link does.
 class ClosingPeer final : public dwe::net::PeerLink {
 public:
@@ -99,26 +46,6 @@ private:
   dwe::net::PeerLink* peer_;
 };
 
-dwe::game::coop::Identity identity() {
-  return {.protocol = dwe::game::coop::ProtocolVersion,
-          .gameVersion = "test",
-          .contentHash = "content"};
-}
-
-CoopConnectionDesc roomDesc(
-    std::function<std::unique_ptr<dwe::net::PeerLink>(const std::optional<dwe::net::PublicHost>&)>
-        host,
-    std::function<std::unique_ptr<dwe::net::PeerLink>(std::string_view)> join) {
-  return {.identity = identity(),
-          .configurationError = {},
-          .host = std::move(host),
-          .join = std::move(join),
-          .seat = {},
-          .seats = 2,
-          .compat = "coop-test-content",
-          .signalServer = {},
-          .open = {}};
-}
 } // namespace
 
 TEST_CASE("cooperative connection host and guest complete the room handshake") {
@@ -516,65 +443,28 @@ namespace {
 // is a loopback network of its own, and a guest joining takes the newest one no guest took yet
 // (the signaling server pairs it with the host's waiting link).
 struct PlayRoom {
-  std::vector<std::unique_ptr<dwe::net::LoopbackNetwork>> networks;
-  std::vector<bool> taken;
+  LoopbackSeats seats;
   std::unique_ptr<CoopConnection> host;
   std::vector<std::unique_ptr<CoopConnection>> guests;
-  std::vector<dwe::net::SeatsNotice> notices;
-  dwe::net::Millis now{0};
-  // Its seats wait for a guest one at a time, as the server's do.
-  bool oneSeatWaits = false;
 
-  explicit PlayRoom(std::size_t players, bool oneSeatWaits = false) : oneSeatWaits{oneSeatWaits} {
-    CoopConnectionDesc desc =
-        roomDesc([this](const std::optional<dwe::net::PublicHost>&) { return seat(); }, {});
-    desc.seat = [this](std::string_view, std::string_view, int) { return seat(); };
-    desc.seats = 4;
-    host = std::make_unique<CoopConnection>(std::move(desc));
+  explicit PlayRoom(std::size_t players, bool oneSeatWaits = false) {
+    seats.oneSeatWaits = oneSeatWaits;
+    host = std::make_unique<CoopConnection>(seats.hostDesc());
     host->setPlayerName("Mika");
     for (std::size_t index = 0; index < players; ++index) {
       add(std::format("Guest{}", index + 1));
     }
   }
 
-  std::unique_ptr<dwe::net::PeerLink> seat() {
-    networks.push_back(std::make_unique<dwe::net::LoopbackNetwork>(dwe::net::LinkConditions{}));
-    taken.push_back(false);
-    // The new network's clock catches up with the room's (the links read their time from it).
-    if (now.count() > 0) {
-      networks.back()->advance(now);
-    }
-    if (!oneSeatWaits) {
-      return std::make_unique<SeatedPeer>(networks.back()->link(0), &notices);
-    }
-    return std::make_unique<SeatedPeer>(
-        networks.back()->link(0), &notices, false,
-        [this, index = taken.size() - 1] { return static_cast<bool>(taken[index]); });
-  }
-
   // The far end of the host's waiting seat, for a guest link a test drives by hand.
   dwe::net::PeerLink& freeSeat() {
-    for (std::size_t index = taken.size(); index-- > 0;) {
-      if (!taken[index]) {
-        taken[index] = true;
-        return networks[index]->link(1);
-      }
-    }
-    FAIL("no waiting seat");
-    return networks.front()->link(1);
+    const auto index = seats.takeSeat();
+    REQUIRE(index.has_value());
+    return seats.networks[index.value_or(0)]->link(1);
   }
 
   CoopConnection& add(std::string name) {
-    guests.push_back(std::make_unique<CoopConnection>(roomDesc({}, [this](std::string_view) {
-      for (std::size_t index = taken.size(); index-- > 0;) {
-        if (!taken[index]) {
-          taken[index] = true;
-          return std::unique_ptr<dwe::net::PeerLink>{
-              std::make_unique<BorrowedPeer>(networks[index]->link(1))};
-        }
-      }
-      return std::unique_ptr<dwe::net::PeerLink>{};
-    })));
+    guests.push_back(std::make_unique<CoopConnection>(seats.guestDesc()));
     guests.back()->setPlayerName(std::move(name));
     guests.back()->open();
     return *guests.back();
@@ -582,13 +472,10 @@ struct PlayRoom {
 
   void run(std::uint32_t ticks, dwe::net::Millis step = dwe::net::Millis{10}) {
     for (std::uint32_t tick = 0; tick < ticks; ++tick) {
-      now += step;
-      for (auto& network : networks) {
-        network->advance(step);
-      }
-      host->tick(now);
+      seats.advance(step);
+      host->tick(seats.now);
       for (auto& guest : guests) {
-        guest->tick(now);
+        guest->tick(seats.now);
       }
     }
   }
@@ -719,10 +606,11 @@ TEST_CASE("a guest back with its seat key before the host saw it drop takes its 
   const auto key = ana.link()->seatKey();
   REQUIRE(key != 0);
   // Its old link still looks alive to the host when the new one says hello with the key.
-  auto back = dwe::game::coop::CoopLink::guest(room.freeSeat(), identity(), "Guest1", {}, key);
+  auto back =
+      dwe::game::coop::CoopLink::guest(room.freeSeat(), coopTestIdentity(), "Guest1", {}, key);
   for (int tick = 0; tick < 20; ++tick) {
     room.run(1);
-    back.poll(room.now);
+    back.poll(room.seats.now);
   }
   REQUIRE(back.phase() == dwe::game::coop::LinkPhase::Ready);
   CHECK(back.localPlayer() == 1);
@@ -763,18 +651,18 @@ TEST_CASE("a host tells the server its guests again once a seat ends without a g
   REQUIRE(stranger.join("TEST"));
   // The host's next seat opens while the stranger's link still connects (the server counts that
   // pair as a guest once both said done).
-  const std::size_t seats = room.networks.size();
-  for (int tick = 0; tick < 20 && room.networks.size() == seats; ++tick) {
+  const std::size_t seats = room.seats.networks.size();
+  for (int tick = 0; tick < 20 && room.seats.networks.size() == seats; ++tick) {
     room.run(1);
   }
-  REQUIRE(room.networks.size() == seats + 1);
+  REQUIRE(room.seats.networks.size() == seats + 1);
   REQUIRE(stranger.view() != CoopConnection::View::Error);
-  const std::size_t told = room.notices.size();
+  const std::size_t told = room.seats.notices.size();
   room.run(20);
   REQUIRE(stranger.view() == CoopConnection::View::Error);
-  REQUIRE(room.notices.size() > told);
-  CHECK(room.notices.back().taken == 1);
-  CHECK(room.notices.back().playing);
+  REQUIRE(room.seats.notices.size() > told);
+  CHECK(room.seats.notices.back().taken == 1);
+  CHECK(room.seats.notices.back().playing);
 }
 
 TEST_CASE("a seat held past the grace is free again, and a room of two still closes its seats") {
