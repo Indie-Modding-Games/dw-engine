@@ -1,5 +1,5 @@
-// The item trades between players of a co-op game (#360; apps/docs/architecture/multiplayer.md, "Item
-// trades"): an engine addition, the original has no online play.
+// The item trades between players of a co-op game (#360; apps/docs/architecture/multiplayer.md,
+// "Item trades"): an engine addition, the original has no online play.
 #include "coop_trades.hpp"
 
 #include <dwe/core/log.hpp>

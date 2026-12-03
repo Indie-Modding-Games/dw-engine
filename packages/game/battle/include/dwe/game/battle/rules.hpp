@@ -18,9 +18,9 @@
 namespace dwe::game::battle {
 
 // The `battle` section of a ruleset (packages/content/packs/game/rules/original/battle.yaml,
-// packages/content/schemas/ruleset_battle.schema.json). Times are battle frames, 20 a second; distances are
-// world units and the ones the original compares squared keep the _squared name; percentages go
-// from 0 to 100. Nothing has a default here: every number comes from the ruleset
+// packages/content/schemas/ruleset_battle.schema.json). Times are battle frames, 20 a second;
+// distances are world units and the ones the original compares squared keep the _squared name;
+// percentages go from 0 to 100. Nothing has a default here: every number comes from the ruleset
 // (apps/docs/reference/battle.md).
 
 inline constexpr std::string_view SectionName = "battle";
@@ -377,8 +377,8 @@ struct VersusRules {
   std::vector<std::int32_t> arenas;
 };
 
-// A co-op battle's enemies by how many partners fight (apps/docs/architecture/coop-difficulty.md §5):
-// percents of the original value, one per count of partners from 1 to CoopScalingPartners.
+// A co-op battle's enemies by how many partners fight (apps/docs/architecture/coop-difficulty.md
+// §5): percents of the original value, one per count of partners from 1 to CoopScalingPartners.
 inline constexpr std::size_t CoopScalingPartners = 4;
 struct CoopScalingTable {
   std::array<std::int32_t, CoopScalingPartners> hpPercent{};

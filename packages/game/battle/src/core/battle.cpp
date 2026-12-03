@@ -370,8 +370,8 @@ core::Result<Battle> Battle::start(BattleSetup setup, const BattleRules& rules,
   for (FighterId id = 1; id <= state.enemyCount(); ++id) {
     lookAt(state.fighters[id], state.partner().position);
   }
-  // apps/docs/architecture/coop-combat.md §4.2: the touched enemy goes for the starter's partner, the
-  // others for the partner nearest to them.
+  // apps/docs/architecture/coop-combat.md §4.2: the touched enemy goes for the starter's partner,
+  // the others for the partner nearest to them.
   for (const AllyState& ally : state.allies) {
     lookAt(state.fighters[ally.id], state.fighters.at(1).position);
   }
@@ -469,7 +469,8 @@ core::Result<void> Battle::commandable(FighterId side) const {
   if (ally != nullptr && ally->released) {
     return core::fail(std::string{messages::NotCommanded});
   }
-  // In co-op a player's bag holds only their own partner (apps/docs/architecture/multiplayer.md §6).
+  // In co-op a player's bag holds only their own partner (apps/docs/architecture/multiplayer.md
+  // §6).
   if (ally != nullptr ? ally->bagOpen : state_.bagOpen) {
     return core::fail(std::string{messages::BagOpen});
   }
@@ -998,9 +999,9 @@ bool Battle::endMatch() {
   return true;
 }
 
-// An engine fix (apps/docs/modules/game/battle.md): a battle without flee where no standing fighter can
-// pay for a move would never end; after ending.stalemate_seconds of that, the side with the larger
-// share of its HP left wins, the partners on a tie.
+// An engine fix (apps/docs/modules/game/battle.md): a battle without flee where no standing fighter
+// can pay for a move would never end; after ending.stalemate_seconds of that, the side with the
+// larger share of its HP left wins, the partners on a tie.
 bool Battle::endStalemate(const BattleContext& context) {
   if (std::ranges::contains(state_.commands.menu, Command::Flee)) {
     state_.stalemateFrames = 0;

@@ -16,10 +16,10 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // The recipes that give a model the partner clips it lacks (the game pack's
-// animations/partner_clips.yaml, packages/content/schemas/partner_clips.schema.json): the character models
-// have only the few clips their scenes play, and as the partner they need every field and battle
-// clip. Nothing of the disc is in the recipes: the clips are made when the model loads, from the
-// user's extracted models (packages/engine/animation: clip_synthesis.hpp).
+// animations/partner_clips.yaml, packages/content/schemas/partner_clips.schema.json): the character
+// models have only the few clips their scenes play, and as the partner they need every field and
+// battle clip. Nothing of the disc is in the recipes: the clips are made when the model loads, from
+// the user's extracted models (packages/engine/animation: clip_synthesis.hpp).
 
 // The shape of a made clip: where it moves the body, the head and the limbs over its length.
 enum class MotionKind : std::uint8_t {

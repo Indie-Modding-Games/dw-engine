@@ -19,9 +19,10 @@ namespace dwe::app {
 
 inline constexpr std::string_view NamingBoxDocument = "naming_box";
 
-// The longest name with the "Long names" option (an engine improvement, apps/docs/modules/apps/game.md):
-// twelve letters, as many as the original's name box holds at its 12-pixel spacing (149 pixels
-// wide); without the option the ruleset's length, six letters in the original.
+// The longest name with the "Long names" option (an engine improvement,
+// apps/docs/modules/apps/game.md): twelve letters, as many as the original's name box holds at its
+// 12-pixel spacing (149 pixels wide); without the option the ruleset's length, six letters in the
+// original.
 inline constexpr std::size_t LongNameLength = 12;
 
 // The letters a name may have under `rules`, with or without the "Long names" option.
@@ -44,9 +45,9 @@ enum class NameTarget : std::uint8_t { Tamer, Partner };
 // It publishes naming_box.* settings and takes the field's buttons, not the UI's focus.
 //
 // An engine addition for the languages with other alphabets
-// (apps/docs/modules/apps/game.md#names-in-every-language): the language's pages of letters come before
-// the ruleset's rows, and the page keys (tab_previous, tab_next) or a click on the page arrows turn
-// them; any page's letters may be written or typed, Korean letters join into syllables
+// (apps/docs/modules/apps/game.md#names-in-every-language): the language's pages of letters come
+// before the ruleset's rows, and the page keys (tab_previous, tab_next) or a click on the page
+// arrows turn them; any page's letters may be written or typed, Korean letters join into syllables
 // (hangul_input.hpp), and in the languages that type through an input method any Chinese, Japanese
 // or Korean character the fonts draw is taken too.
 class NamingBox {

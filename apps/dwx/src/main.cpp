@@ -178,7 +178,8 @@ void printUsage() {
   std::println(
       stderr,
       "      of the base's rights. --engine checks them as the game's own packs instead, such as");
-  std::println(stderr, "      dwx validate --engine --with <content>/base packages/content/packs/game.");
+  std::println(stderr,
+               "      dwx validate --engine --with <content>/base packages/content/packs/game.");
   std::println(
       stderr,
       "Exit codes: 0 known and consistent (or written), 1 unknown or inconsistent, 2 error, 3 another "

@@ -82,8 +82,8 @@ core::Result<DigimonTable> parseDigimonTable(std::string_view yaml);
 inline constexpr std::string_view SpeciesFolder = "digimon";
 inline constexpr std::string_view SpeciesContractLeaf = "contract";
 
-// The id of a species' model contract (packages/content/schemas/model_contract.schema.json): what a model
-// must have to be that species', `digimon/<folder>/contract`.
+// The id of a species' model contract (packages/content/schemas/model_contract.schema.json): what a
+// model must have to be that species', `digimon/<folder>/contract`.
 std::string speciesContractId(std::string_view species);
 
 // Checks that every Digimon a pack adds (a namespaced id) has its model contract in the packs, so

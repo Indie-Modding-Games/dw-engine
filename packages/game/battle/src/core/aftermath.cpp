@@ -16,8 +16,8 @@ constexpr std::int32_t MinutesPerHour = 60;
 // Crossing an hour costs the partner an hour of its lifetime (tamer.c: advanceBattleTime).
 constexpr std::int32_t LifetimeHoursPerHour = 1;
 
-// apps/docs/architecture/coop-combat.md §4.8: a co-op partner knocked out for good while its team won
-// gets up with 1 HP and loses some happiness, with no stat gains (an engine addition).
+// apps/docs/architecture/coop-combat.md §4.8: a co-op partner knocked out for good while its team
+// won gets up with 1 HP and loses some happiness, with no stat gains (an engine addition).
 constexpr std::int32_t KnockedOutHp = 1;
 constexpr std::int32_t KnockedOutHappiness = -10;
 

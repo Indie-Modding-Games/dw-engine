@@ -10,8 +10,8 @@
 #include <string_view>
 #include <vector>
 
-// Where the warps of a map lead (apps/docs/formats/maps.md#destination-of-an-exit). A warp names its
-// target twice: by the original's raw map index (`target_map`) and by the id of data/maps
+// Where the warps of a map lead (apps/docs/formats/maps.md#destination-of-an-exit). A warp names
+// its target twice: by the original's raw map index (`target_map`) and by the id of data/maps
 // (`target_map_id`). The base pack writes both and they agree; a pack's map may name a target by id
 // alone, and an editor that only knows the original's numbers may leave the id out. So a known id
 // wins, and otherwise a raw index of 0 or more names the original's map of that index. The base

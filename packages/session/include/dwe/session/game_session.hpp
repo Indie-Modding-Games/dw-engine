@@ -131,8 +131,8 @@ struct SessionDesc {
   std::optional<ruleset::Ruleset> rules;
   // The game mode a new game plays (packages/game/modes); a loaded game plays its save's.
   std::string modeId{game::modes::DefaultMode};
-  // The randomizer a new game plays with (apps/docs/modules/game/randomizer.md); a loaded game plays its
-  // save's.
+  // The randomizer a new game plays with (apps/docs/modules/game/randomizer.md); a loaded game
+  // plays its save's.
   game::randomizer::RunSettings randomizer{};
   // The battle system a new game plays (its mode's `battle`); a loaded game plays its save's.
   std::string battle{game::modes::DefaultBattle};
@@ -161,12 +161,12 @@ namespace sections {
 struct SessionSerializers;
 } // namespace sections
 
-// One game session (apps/docs/modules/apps/session.md): the ruleset store, the game clock, the partner,
-// the save and the systems that plug in, glued together, as the game and dwe-sim play it. Each tick
-// it advances the clock (only while the field runs game time, at the clock's fast-forward speed),
-// runs the partner's care and the systems, routes their events (autosaves, the tamer's level,
-// rebirth, map changes) and writes a requested autosave. The field is the scene's: the session
-// drives it through attachField.
+// One game session (apps/docs/modules/apps/session.md): the ruleset store, the game clock, the
+// partner, the save and the systems that plug in, glued together, as the game and dwe-sim play it.
+// Each tick it advances the clock (only while the field runs game time, at the clock's fast-forward
+// speed), runs the partner's care and the systems, routes their events (autosaves, the tamer's
+// level, rebirth, map changes) and writes a requested autosave. The field is the scene's: the
+// session drives it through attachField.
 class GameSession {
 public:
   // Loads the ruleset with the checks of every system, the species and the save settings.
@@ -198,22 +198,22 @@ public:
   // the sleep's own save writes during its care scene; every other save asks savesWait() first.
   core::Result<void> save(game::save::SlotId slot);
 
-  // Whether a save must wait (a dwe safety rule, apps/docs/modules/apps/session.md): the field holds
-  // the player for a care scene (a pile, the toilet, a praise or scold, feeding, the sleep), whose
-  // state no save keeps, so a save written now would load with the scene gone and the partner's
-  // care running at once; or the living partner has 0 HP, as a lost battle leaves it until the
-  // death map's script gives the HP back (dg 212, section 0x48), so a save written now would load
-  // a fainted partner with no script left to revive it. The original never saves there: its save
-  // machine is a talk, which only the free player starts (tamer.c: checkMapInteraction in
+  // Whether a save must wait (a dwe safety rule, apps/docs/modules/apps/session.md): the field
+  // holds the player for a care scene (a pile, the toilet, a praise or scold, feeding, the sleep),
+  // whose state no save keeps, so a save written now would load with the scene gone and the
+  // partner's care running at once; or the living partner has 0 HP, as a lost battle leaves it
+  // until the death map's script gives the HP back (dg 212, section 0x48), so a save written now
+  // would load a fainted partner with no script left to revive it. The original never saves there:
+  // its save machine is a talk, which only the free player starts (tamer.c: checkMapInteraction in
   // tamerTickWalkingState), and it has no autosave. A requested autosave, the save command and the
   // save machine wait for the scene's end; after SaveWaitLimitSeconds of one wait they save anyway,
   // so no save waits forever.
   [[nodiscard]] bool savesWait() const;
 
-  // The manual slot the playthrough saves and autosaves to (apps/docs/architecture/save-and-load.md):
-  // the one it was loaded from or last saved to; loaded from an old autosave, the one the autosave
-  // names; for a new game, nothing until it is saved or autosaved (the first empty slot). Each
-  // save's summary keeps it.
+  // The manual slot the playthrough saves and autosaves to
+  // (apps/docs/architecture/save-and-load.md): the one it was loaded from or last saved to; loaded
+  // from an old autosave, the one the autosave names; for a new game, nothing until it is saved or
+  // autosaved (the first empty slot). Each save's summary keeps it.
   [[nodiscard]] const std::optional<game::save::SlotId>& homeSlot() const { return homeSlot_; }
   // When the playthrough started, which its every save keeps: it tells this playthrough's saves
   // from another's.
@@ -336,8 +336,8 @@ public:
   // (TrainingRequest::sharedClock).
   core::Result<game::partner::TrainingResult> train(const game::partner::TrainingRequest& request);
 
-  // Co-op (apps/docs/architecture/coop-training.md), an engine addition: who keeps this game's clock;
-  // Own outside co-op, where nothing below changes anything.
+  // Co-op (apps/docs/architecture/coop-training.md), an engine addition: who keeps this game's
+  // clock; Own outside co-op, where nothing below changes anything.
   void shareClock(ClockShare share);
   [[nodiscard]] ClockShare clockShare() const { return clockShare_; }
   // Co-op free roam (#450): the host's own map change takes only its player, so the world's clock

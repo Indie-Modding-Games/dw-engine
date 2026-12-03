@@ -17,9 +17,9 @@ class VirtualFileSystem;
 struct ModelData;
 
 // Which model a character draws and which of its clips each animation the engine asks for is: the
-// game pack's models/<name>.yaml (packages/content/schemas/character_model.schema.json). The field asks for
-// "idle", "walk" or "run"; the clip ids are the original's animation ids, as the extracted models
-// name their clips.
+// game pack's models/<name>.yaml (packages/content/schemas/character_model.schema.json). The field
+// asks for "idle", "walk" or "run"; the clip ids are the original's animation ids, as the extracted
+// models name their clips.
 struct CharacterModel {
   AssetId model;
   std::map<std::string, std::uint32_t, std::less<>> animations;

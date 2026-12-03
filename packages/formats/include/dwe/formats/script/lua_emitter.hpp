@@ -13,7 +13,8 @@
 #include <vector>
 
 // The Lua module of an event script: its structured routines written out as Lua functions that call
-// the `story` API, one call per instruction, with no jump statement (apps/docs/formats/scripts.md#lua).
+// the `story` API, one call per instruction, with no jump statement
+// (apps/docs/formats/scripts.md#lua).
 //
 // The module returns { script = <id>, sections = { [<section id>] = <function>, ... } }. Each
 // routine is a function of the table `routines`, named by the offset of its entry

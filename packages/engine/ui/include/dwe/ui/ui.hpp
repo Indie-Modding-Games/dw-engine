@@ -204,20 +204,20 @@ public:
   void closeScreen(std::string_view screen);
   [[nodiscard]] bool isScreenOpen(std::string_view screen) const;
 
-  // UI addons (apps/docs/modding/ui-addons.md). A whole UI: its documents load, named "<id>.<screen>",
-  // and show the screens it covers; the others keep the default UI's. Its code runs sandboxed: it
-  // reads the UI API, and the game takes from it only the commands setAddonCommandFilter lets
-  // through. The screens shown as it switches show again in it. If the addon does not suit (a
-  // plugin, another UI API, a screen the game does not have) or a document cannot load, nothing
-  // changes and the error says why.
+  // UI addons (apps/docs/modding/ui-addons.md). A whole UI: its documents load, named
+  // "<id>.<screen>", and show the screens it covers; the others keep the default UI's. Its code
+  // runs sandboxed: it reads the UI API, and the game takes from it only the commands
+  // setAddonCommandFilter lets through. The screens shown as it switches show again in it. If the
+  // addon does not suit (a plugin, another UI API, a screen the game does not have) or a document
+  // cannot load, nothing changes and the error says why.
   core::Result<void> useUiAddon(const UiAddon& addon);
   // Back to the default UI: the addon's documents are unloaded.
   void useDefaultUi();
   // The id of the UI addon on, empty for the default UI.
   [[nodiscard]] std::string_view uiAddon() const;
-  // A plugin (apps/docs/modding/ui-addons.md): its documents load, named "<id>.<path>", and show over
-  // whichever UI is on, without the focus, until removeUiPlugins. Its code runs sandboxed as a UI
-  // addon's. If it does not suit (a whole UI, another UI API, already on) or a document cannot
+  // A plugin (apps/docs/modding/ui-addons.md): its documents load, named "<id>.<path>", and show
+  // over whichever UI is on, without the focus, until removeUiPlugins. Its code runs sandboxed as a
+  // UI addon's. If it does not suit (a whole UI, another UI API, already on) or a document cannot
   // load, nothing changes and the error says why.
   core::Result<void> addUiPlugin(const UiAddon& plugin);
   void removeUiPlugins();

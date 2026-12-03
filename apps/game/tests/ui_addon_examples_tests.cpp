@@ -1,7 +1,7 @@
-// The example addons (packages/content/examples/ui-addons/, apps/docs/modding/ui-addons.md): each one reads, suits this
-// UI API, uses only names the UI contract declares and texts the game has, and goes on in the
-// game's UI without a script error, as a player who copies its folder, or a .zip of it, would see
-// it.
+// The example addons (packages/content/examples/ui-addons/, apps/docs/modding/ui-addons.md): each
+// one reads, suits this UI API, uses only names the UI contract declares and texts the game has,
+// and goes on in the game's UI without a script error, as a player who copies its folder, or a .zip
+// of it, would see it.
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>

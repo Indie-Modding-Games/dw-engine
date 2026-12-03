@@ -20,12 +20,12 @@ class MapDepthLayers;
 
 namespace dwe::app {
 
-// 3D characters (an engine improvement; apps/docs/modules/apps/game.md, «3D characters»): a few maps
-// draw characters as prerendered sprites of their depth layers (overworld.c: renderMapOverlays),
-// the opening and the ending around the elder's house, the farm, the elder's house and the market
-// stall. With the setting on, the field leaves those sprites out and draws the species' model in
-// their place with its idle clip. It changes no rule: the sprites keep the flags the scripts set,
-// and a model shows exactly while its sprite would.
+// 3D characters (an engine improvement; apps/docs/modules/apps/game.md, «3D characters»): a few
+// maps draw characters as prerendered sprites of their depth layers (overworld.c:
+// renderMapOverlays), the opening and the ending around the elder's house, the farm, the elder's
+// house and the market stall. With the setting on, the field leaves those sprites out and draws the
+// species' model in their place with its idle clip. It changes no rule: the sprites keep the flags
+// the scripts set, and a model shows exactly while its sprite would.
 inline constexpr std::string_view ModelCharactersSetting = "model_characters";
 
 // A character a map draws with sprites (field/sprite_characters.yaml of the game pack).

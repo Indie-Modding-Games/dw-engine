@@ -39,8 +39,8 @@ std::uint64_t randomSeed() {
 // The game pack's ruleset with the Ultimate to Mega step, which the new game's rules offer when the
 // packs have it.
 constexpr std::string_view MegaRuleset = "oculto_mega";
-// The ruleset of every species as a partner (apps/docs/modules/game/extra-evolutions.md), which the new
-// game's rules offer, on, when the packs have it.
+// The ruleset of every species as a partner (apps/docs/modules/game/extra-evolutions.md), which the
+// new game's rules offer, on, when the packs have it.
 constexpr std::string_view AllSpeciesRuleset = "todas";
 
 bool hasRuleset(const assets::VirtualFileSystem& files, std::string_view id) {

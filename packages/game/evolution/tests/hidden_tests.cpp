@@ -9,8 +9,8 @@
 
 #include "fixture.hpp"
 
-// The species patches' rules (apps/docs/modules/game/evolution.md, «Hidden content»): gates before a
-// target scores, and the optional Ultimate to Mega step.
+// The species patches' rules (apps/docs/modules/game/evolution.md, «Hidden content»): gates before
+// a target scores, and the optional Ultimate to Mega step.
 namespace dwe::game::evolution {
 
 namespace {

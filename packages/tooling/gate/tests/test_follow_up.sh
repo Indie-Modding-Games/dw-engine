@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests of the follow-up routes (packages/tooling/gate/route_jobs.sh, as packages/tooling/gate.sh sources it): the
-# check of the save route never runs alone, runs right after the save route in the same job only
-# when it passed, and its saves folder starts empty. The runs of the game are stubbed: run_game
-# writes the log a route would.
+# Tests of the follow-up routes (packages/tooling/gate/route_jobs.sh, as packages/tooling/gate.sh
+# sources it): the check of the save route never runs alone, runs right after the save route in the
+# same job only when it passed, and its saves folder starts empty. The runs of the game are stubbed:
+# run_game writes the log a route would.
 set -uo pipefail
 # route_jobs.sh keeps its routes in associative arrays, which bash 3.2 (macOS's) lacks: the gate
 # runs only on Linux.
@@ -203,7 +203,8 @@ mkdir -p "$logs/en/route-save-load/saves" "$scratch/saves-play" "$logs/en/saves-
 check "a pair's saves folder in the logs is emptied" \
   empty_saves_folder "$logs/en/route-save-load/saves"
 check "an empty name is refused" \
-  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; empty_saves_folder '')"
+  bash -c "! (logs='$logs'; source '$root/packages/tooling/gate/route_jobs.sh'; \
+    empty_saves_folder '')"
 refused() {
   ! empty_saves_folder "$1" && test -d "$1"
 }
@@ -224,7 +225,8 @@ check "a saves folder that is a link is refused" \
 check "  and keeps the folder it leads to" test -d "$scratch/elsewhere/route-x/saves"
 ln -s "$scratch/elsewhere/route-x" "$logs/en/route-out"
 check "a link on the way, out of the logs, is refused" bash -c "! (logs='$logs'; \
-    source '$root/packages/tooling/gate/route_jobs.sh'; empty_saves_folder '$logs/en/route-out/saves')"
+    source '$root/packages/tooling/gate/route_jobs.sh'; \
+    empty_saves_folder '$logs/en/route-out/saves')"
 check "  and keeps the folder it leads to" test -d "$scratch/elsewhere/route-x/saves"
 ln -s "$logs/es/route-y" "$logs/en/route-in"
 check "a link on the way, to another route's folder in the logs, is refused" \

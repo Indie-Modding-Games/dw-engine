@@ -1,7 +1,7 @@
 -- The online versus (apps/game/src/versus_flow.cpp), read only through the UI API's versus
--- namespace (apps/docs/modding/ui-api.md): the game drives every view and fires versus.changed once per
--- change; versus.state() says which view shows and each view has its own query. Every button and
--- navigation step goes to the game as versus.step(); a click on a row is versus.pick(row). The
+-- namespace (apps/docs/modding/ui-api.md): the game drives every view and fires versus.changed once
+-- per change; versus.state() says which view shows and each view has its own query. Every button
+-- and navigation step goes to the game as versus.step(); a click on a row is versus.pick(row). The
 -- arena's opening banner is the battle's (battle.intro()).
 
 local Views = {

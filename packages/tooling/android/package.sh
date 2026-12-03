@@ -93,8 +93,9 @@ package_apk() {
   say "package (arm64, debug; NDK $(basename "$ndk"); dwx: $dwx)"
   warn_foreign_dwx "$dwx"
   stage_launcher_fonts
-  DWE_ANDROID_NDK="$ndk" DWE_DWX="$dwx" bash "$ANDROID_ROOT/packages/tooling/stage_android_game.sh" \
-    "$ANDROID_BUILD" || fail "staging the engine failed (the APK was NOT touched)"
+  DWE_ANDROID_NDK="$ndk" DWE_DWX="$dwx" \
+    bash "$ANDROID_ROOT/packages/tooling/stage_android_game.sh" "$ANDROID_BUILD" \
+    || fail "staging the engine failed (the APK was NOT touched)"
   apk="$(launcher_apk)"
   [[ -z "$apk" ]] || built_before="$(date -r "$apk" +%s)"
   build_apk "$tauri" "$sdk" "$ndk"

@@ -1,7 +1,7 @@
 -- The «Multiplayer» hub (ui/online_hub), read and asked through the UI API's online namespace
--- (apps/docs/modding/ui-api.md): the online versus, the co-op rooms and the online profile, with the
--- profile's icon, name and versus record on top. Up and down pick an entry; cancel goes back to the
--- title menu (online_close, which shows it again on its multiplayer entry).
+-- (apps/docs/modding/ui-api.md): the online versus, the co-op rooms and the online profile, with
+-- the profile's icon, name and versus record on top. Up and down pick an entry; cancel goes back to
+-- the title menu (online_close, which shows it again on its multiplayer entry).
 
 local Entries = { "versus", "rooms", "profile", "back" }
 

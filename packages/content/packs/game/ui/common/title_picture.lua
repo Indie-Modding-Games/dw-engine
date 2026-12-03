@@ -1,13 +1,13 @@
--- The «widescreen pictures» option (the widescreen_pictures setting; apps/docs/modules/apps/game.md,
--- «Widescreen pictures»): in the original look, the title's pictures fill the window instead
--- of a 4:3 frame on black. A picture is scaled as one until it covers the window's width, and the
--- rows it then has too many are cut: TITLE2's from the top (only grid there, its logo is at the
--- bottom), TITLE256's from the bottom (black under its logo). It is never scaled past showing
--- MinRows rows (a 16:9 window's cut): a wider window sees each side of the picture carry on as a
--- mirror image of its edge (the skin's wide sheets, skin.yaml mirror_sides), the mirror fading
--- darker towards the window's edge. The boxes over it keep the original's places in the picture
--- across, their own heights, and move left (and up, the ones that may) off the logo when they
--- would cover it.
+-- The «widescreen pictures» option (the widescreen_pictures setting;
+-- apps/docs/modules/apps/game.md, «Widescreen pictures»): in the original look, the title's
+-- pictures fill the window instead of a 4:3 frame on black. A picture is scaled as one until it
+-- covers the window's width, and the rows it then has too many are cut: TITLE2's from the top (only
+-- grid there, its logo is at the bottom), TITLE256's from the bottom (black under its logo). It is
+-- never scaled past showing MinRows rows (a 16:9 window's cut): a wider window sees each side of
+-- the picture carry on as a mirror image of its edge (the skin's wide sheets, skin.yaml
+-- mirror_sides), the mirror fading darker towards the window's edge. The boxes over it keep the
+-- original's places in the picture across, their own heights, and move left (and up, the ones that
+-- may) off the logo when they would cover it.
 --
 -- A document whose skin draws such a picture has, first in #scrim, the elements #picture,
 -- #picture-fade-left and #picture-fade-right; it links this script and calls

@@ -230,12 +230,14 @@ TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game'
   CHECK_MESSAGE(text.substr(from, end - from) == markdown,
                 "apps/docs/modding/ui-api.md is out of date: run the game tests with "
                 "DWE_WRITE_API_DOC=1");
-  CHECK_MESSAGE(readText(json) == generatedJson,
-                "packages/content/schemas/ui_api/ui_api.json is out of date: run the game tests with "
-                "DWE_WRITE_API_DOC=1");
-  CHECK_MESSAGE(readText(stubs) == generatedStubs,
-                "packages/content/schemas/ui_api/ui_api.d.lua is out of date: run the game tests with "
-                "DWE_WRITE_API_DOC=1");
+  CHECK_MESSAGE(
+      readText(json) == generatedJson,
+      "packages/content/schemas/ui_api/ui_api.json is out of date: run the game tests with "
+      "DWE_WRITE_API_DOC=1");
+  CHECK_MESSAGE(
+      readText(stubs) == generatedStubs,
+      "packages/content/schemas/ui_api/ui_api.d.lua is out of date: run the game tests with "
+      "DWE_WRITE_API_DOC=1");
 }
 
 TEST_CASE("every setting a screen's scripts read and every name they send is in the contract") {

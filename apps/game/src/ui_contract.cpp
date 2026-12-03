@@ -317,8 +317,9 @@ constexpr auto Contract = std::to_array<UiContractEntry>({
           "once a run."),
     entry(SoftwareNotice, Setting, "software_notice.kind", Text,
           "software (no graphics card) or compatible (the card in the Vulkan 1.2 mode)."),
-    entry(SoftwareNotice, Setting, "software_notice.reason", Text,
-          "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."),
+    entry(
+        SoftwareNotice, Setting, "software_notice.reason", Text,
+        "Why, as a reason code of apps/docs/architecture/graphics-diagnosis.md; empty if unknown."),
     entry(SoftwareNotice, Setting, "software_notice.<value>", Text,
           "The reason's values: gpu, adapter, dedicated, driver, minimum and api."),
 

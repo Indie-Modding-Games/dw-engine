@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the macOS package on a Mac (the CI's macOS runners): a tarball with the game as an
 # application bundle and the same files around it as the Linux package. An Apple silicon Mac builds
-# the Intel package too (--arch x64): packages/tooling/package/macos_cross_libs.sh builds the Intel libc++
-# and fetches an Intel MoltenVK, and Rosetta runs the Intel dwx that cooks the packs.
+# the Intel package too (--arch x64): packages/tooling/package/macos_cross_libs.sh builds the Intel
+# libc++ and fetches an Intel MoltenVK, and Rosetta runs the Intel dwx that cooks the packs.
 #
 #   dwe-beta-<version>-<commit>-darwin-<arch>/
 #     dwe-game.app/Contents/MacOS/        dwe-game and dwx
@@ -14,7 +14,8 @@
 # The programs link Homebrew LLVM's libc++ statically
 # (packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake),
 # so a player's Mac needs nothing installed. The bundle is signed ad hoc (codesign -s -), which
-# Apple silicon requires to run anything; it is not notarized (apps/docs/guides/beta-windows-macos.md).
+# Apple silicon requires to run anything; it is not notarized
+# (apps/docs/guides/beta-windows-macos.md).
 #
 # Usage: packages/tooling/package_macos.sh [--arch arm64|x64] [--no-build] [--out <folder>]
 #   --arch       the processor (default: this Mac's)
@@ -25,7 +26,8 @@
 # silicon also needs Rosetta (softwareupdate --install-rosetta --agree-to-license). The Intel
 # libraries go in DWE_MACOS_CROSS_DIR (default build/macos-cross-x64), built once per LLVM.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds
+# (packages/tooling/ci/packages.py).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -95,9 +97,10 @@ if [[ "$arch" != "$host_arch" ]]; then
   }
   preset="macos-x64-cross-package"
   cross="${DWE_MACOS_CROSS_DIR:-$root/build/macos-cross-$arch}"
-  "$root/packages/tooling/package/macos_cross_libs.sh" --arch "$arch" --minimum-macos "$minimum_macos" \
-    --out "$cross"
-  # Read by packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake, in the engine's build and the ports'.
+  "$root/packages/tooling/package/macos_cross_libs.sh" --arch "$arch" \
+    --minimum-macos "$minimum_macos" --out "$cross"
+  # Read by packages/tooling/cmake/toolchains/macos-llvm-libcxx.cmake, in the engine's build and the
+  # ports'.
   export DWE_LIBCXX_DIR="$cross/libcxx"
   moltenvk="$cross/moltenvk/libMoltenVK.dylib"
   moltenvk_licence="$cross/moltenvk/LICENSE"

@@ -9,8 +9,8 @@
 
 #include "partner_fixture.hpp"
 
-// apps/docs/reference/care.md, "Entrenamiento": one test per rule. The test rookie has aptitude 1 (×1
-// for HP) and the rookie level (×1), so the HP course gives its bases: HP 80, offense 2.
+// apps/docs/reference/care.md, "Entrenamiento": one test per rule. The test rookie has aptitude 1
+// (×1 for HP) and the rookie level (×1), so the HP course gives its bases: HP 80, offense 2.
 namespace dwe::game::partner {
 
 namespace {

@@ -1,8 +1,8 @@
 -- «Search rooms» (apps/game/src/online_rooms.hpp), read and asked only through the UI API's online
--- namespace (apps/docs/modding/ui-api.md). The public rooms are the main way in: pick one, accept, and
--- the player is in its room. Beside the list: the search by name, «Join by code» for private rooms
--- and friends, «Create room» (public or private, public first) and «Find a game», which joins the
--- first open room or offers to create one.
+-- namespace (apps/docs/modding/ui-api.md). The public rooms are the main way in: pick one, accept,
+-- and the player is in its room. Beside the list: the search by name, «Join by code» for private
+-- rooms and friends, «Create room» (public or private, public first) and «Find a game», which joins
+-- the first open room or offers to create one.
 --
 -- The cursor is this script's: up and down move through the list, which scrolls five rows at a
 -- time, and left and right go between the list and the right column. The text fields take the

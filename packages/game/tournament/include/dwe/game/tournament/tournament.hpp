@@ -16,8 +16,8 @@
 #include <utility>
 #include <vector>
 
-// The arena's tournaments (apps/docs/modules/game/tournament.md): the rivals a cup draws, the bracket
-// of eight with the matches the player does not play rolled by level, the rivals' stats and
+// The arena's tournaments (apps/docs/modules/game/tournament.md): the rivals a cup draws, the
+// bracket of eight with the matches the player does not play rolled by level, the rivals' stats and
 // moves, and how many wins take the cup (main/utils2.c: startTournament, std/std_setup.c:
 // STD_tournamentMain and STD_initializeOpponent, std/std_main.c: STD_setupParticipants). Species
 // are the original's numbers (DIGIMON_DATA index); the session turns them into rows.

@@ -100,8 +100,8 @@ TEST_CASE("the menus' prompts and hints name the device's control as glyphs") {
   Screen screen{"pause_box"};
   screen.ui->show("pause_box");
   screen.frames();
-  // On the keyboard `settings` is the `Escape` key (apps/docs/architecture/controls.md): the hint names
-  // its key.
+  // On the keyboard `settings` is the `Escape` key (apps/docs/architecture/controls.md): the hint
+  // names its key.
   CHECK(screen.ui->elementText("pause_box", "hint").contains(">Esc<"));
   touchPad(screen, platform::GamepadFamily::Generic);
   // A gamepad the game does not know: its Back button by name.

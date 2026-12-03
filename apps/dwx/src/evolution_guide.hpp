@@ -13,11 +13,11 @@ namespace dwe::dwx {
 // The language code of the guide when none is asked for.
 inline constexpr std::string_view DefaultGuideLanguage = "en";
 
-// The evolution requirements of every species in Markdown (apps/docs/guides/evolutions.md, "Per-species
-// table on your machine"): one section per level, one table per species that evolves, one row per
-// target of its chart with the four scored groups (care mistakes, weight, stats, bonus) as the
-// original's calculateRequirementScore reads them. Names come from the species table (its id when
-// it has no name). The text is in `language`: "en" or "es" (anything else is a precondition
+// The evolution requirements of every species in Markdown (apps/docs/guides/evolutions.md,
+// "Per-species table on your machine"): one section per level, one table per species that evolves,
+// one row per target of its chart with the four scored groups (care mistakes, weight, stats, bonus)
+// as the original's calculateRequirementScore reads them. Names come from the species table (its id
+// when it has no name). The text is in `language`: "en" or "es" (anything else is a precondition
 // failure; writeEvolutionGuide rejects it first).
 std::string evolutionGuide(const assets::EvolutionTable& evolution,
                            const assets::DigimonTable& species,

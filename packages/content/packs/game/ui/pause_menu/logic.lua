@@ -67,9 +67,9 @@ local chart_cells = {}
 local chart_partner = nil
 local chart_signature = ""
 local chart_flash = false
--- The chart's pages (apps/docs/modules/apps/game.md, «Canonical stages»): more than one when a box has
--- more cells than its grid holds; the page shown, the slide between two and the cell a page turn
--- left (chart_turn).
+-- The chart's pages (apps/docs/modules/apps/game.md, «Canonical stages»): more than one when a box
+-- has more cells than its grid holds; the page shown, the slide between two and the cell a page
+-- turn left (chart_turn).
 local chart_pages = 1
 local chart_page = 1
 local chart_slide = nil
@@ -403,10 +403,10 @@ local function chart_rows(first, count, step)
   return rows
 end
 
--- The chart's stage boxes (apps/docs/modules/apps/game.md, «Canonical stages»), the columns and rows of
--- their cells (the chart's pixels): the original's grid, Fresh and In-Training four cells 38 apart,
--- Rookie nine 19 apart, Champion four columns and Ultimate two of eight. A page holds a box's grid
--- at most; the cells past it go on to the next page, in the same box.
+-- The chart's stage boxes (apps/docs/modules/apps/game.md, «Canonical stages»), the columns and
+-- rows of their cells (the chart's pixels): the original's grid, Fresh and In-Training four cells
+-- 38 apart, Rookie nine 19 apart, Champion four columns and Ultimate two of eight. A page holds a
+-- box's grid at most; the cells past it go on to the next page, in the same box.
 local BOX_ROWS = chart_rows(43, 8, 19)
 local CHART_BOXES = {
   { columns = { 30 }, rows = chart_rows(43, 4, 38) },
@@ -420,10 +420,10 @@ local MEGA_BOX = 6
 -- With the Mega box, a sixth box right of the Ultimate one as tall, the Champion and Ultimate
 -- columns stand 22 pixels apart instead of 24, so the six fit the panel's frame.
 local MEGA_COLUMNS = { [4] = { 140, 162, 184, 206 }, [5] = { 241, 263 } }
--- The canonical stages (an engine improvement, apps/docs/modules/apps/game.md, «Canonical stages»; the
--- option canonical_stages, off by default): the species the series calls Mega leave the Ultimate
--- box for the Mega box, in this order, as the Mega step's Megas (player.chart.mega). The rules
--- still count them as Ultimates.
+-- The canonical stages (an engine improvement, apps/docs/modules/apps/game.md, «Canonical stages»;
+-- the option canonical_stages, off by default): the species the series calls Mega leave the
+-- Ultimate box for the Mega box, in this order, as the Mega step's Megas (player.chart.mega). The
+-- rules still count them as Ultimates.
 local MEGA_ORDER = { houo = 1, hkab = 2, mtet = 3, muge = 4 }
 local STAGE_KEYS = { "fresh", "in_training", "rookie", "champion", "ultimate" }
 

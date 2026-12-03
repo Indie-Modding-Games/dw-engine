@@ -13,8 +13,8 @@
 #include <vector>
 
 // The numbers of the inventory: the `inventory` section of a ruleset (rules/<id>/inventory.yaml,
-// packages/content/schemas/ruleset_inventory.schema.json, apps/docs/reference/inventory.md). Per-item data is not
-// here: it comes from data/items and data/item_effects.
+// packages/content/schemas/ruleset_inventory.schema.json, apps/docs/reference/inventory.md).
+// Per-item data is not here: it comes from data/items and data/item_effects.
 namespace dwe::game::inventory {
 
 // The section's name in a ruleset.

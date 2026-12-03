@@ -1,7 +1,7 @@
-// Training in a shared world (#365, apps/docs/architecture/coop-training.md): a host and three guests,
-// headless, each guest on a loopback link of its own and with a game session of its own. Everyone
-// trains at once; the world's clock is the host's, runs only with real time, and every guest's
-// follows it; each player sees who trains.
+// Training in a shared world (#365, apps/docs/architecture/coop-training.md): a host and three
+// guests, headless, each guest on a loopback link of its own and with a game session of its own.
+// Everyone trains at once; the world's clock is the host's, runs only with real time, and every
+// guest's follows it; each player sees who trains.
 #include <dwe/game/save/storage.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/net/loopback.hpp>

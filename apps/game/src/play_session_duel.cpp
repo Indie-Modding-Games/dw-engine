@@ -1,6 +1,6 @@
-// The host's part in a friendly duel between two players (#458; apps/docs/architecture/coop-combat.md,
-// "Friendly duels"): an engine addition, the original has no online play. coop_duels.hpp asks
-// for it, coop_battles.hpp shares it with the guests.
+// The host's part in a friendly duel between two players (#458;
+// apps/docs/architecture/coop-combat.md, "Friendly duels"): an engine addition, the original has no
+// online play. coop_duels.hpp asks for it, coop_battles.hpp shares it with the guests.
 #include <dwe/core/error.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field.hpp>

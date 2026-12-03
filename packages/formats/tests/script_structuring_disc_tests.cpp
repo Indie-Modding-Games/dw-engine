@@ -155,9 +155,9 @@ std::string_view reasonName(script::FallbackReason reason) {
 
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh mounts it).
-// Structures every routine of every event script, checks that it runs like its graph, and reports
-// the shape of the converted code.
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh
+// mounts it). Structures every routine of every event script, checks that it runs like its graph,
+// and reports the shape of the converted code.
 TEST_CASE(
     "the user's disc, extracted: every event script routine structures and runs like its graph") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();

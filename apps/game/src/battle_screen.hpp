@@ -178,14 +178,14 @@ public:
   // player only helps: the strip's commands and the finisher's button do nothing.
   bool handle(const ui::UiCommand& command);
 
-  // Co-op battles (battle_screen_coop.cpp; apps/docs/architecture/multiplayer.md, §6 decision 3). The
-  // running battle's partner is a visitor's (a co-op guest's, session::BattleRequest::visitor):
+  // Co-op battles (battle_screen_coop.cpp; apps/docs/architecture/multiplayer.md, §6 decision 3).
+  // The running battle's partner is a visitor's (a co-op guest's, session::BattleRequest::visitor):
   // that player commands it from its own game, and this one watches and helps.
   [[nodiscard]] bool visiting() const { return visiting_; }
   // Co-op: the other players' partners that join the next field battle beside the fighting one
-  // (apps/docs/architecture/coop-combat.md §4): a guest's (its visitor) or this game's own (no visitor,
-  // in a guest's battle). CoopBattles keeps it current; none in the original's battles, the cups'
-  // and versus matches, nor a battle without the tamer.
+  // (apps/docs/architecture/coop-combat.md §4): a guest's (its visitor) or this game's own (no
+  // visitor, in a guest's battle). CoopBattles keeps it current; none in the original's battles,
+  // the cups' and versus matches, nor a battle without the tamer.
   struct CoopAlly {
     game::coop::PlayerId owner = game::coop::HostPlayerId;
     std::optional<session::VisitingPartner> visitor;

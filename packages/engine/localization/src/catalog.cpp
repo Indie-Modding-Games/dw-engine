@@ -96,9 +96,10 @@ struct UntranslatedTables {
 };
 
 // The full keys a language's translations of the original's text keep from the fallback on
-// purpose: the kept_english and kept_original lists of each pack's lock (apps/docs/formats/texts.md).
-// Dot files are not assets, so the lock is read from the pack's own files; a pack without one, or
-// with one that does not parse, keeps nothing (dwx validate reports the bad lock).
+// purpose: the kept_english and kept_original lists of each pack's lock
+// (apps/docs/formats/texts.md). Dot files are not assets, so the lock is read from the pack's own
+// files; a pack without one, or with one that does not parse, keeps nothing (dwx validate reports
+// the bad lock).
 using KeptKeys = std::set<std::string, std::less<>>;
 
 KeptKeys keptKeys(const assets::VirtualFileSystem& files, std::string_view language) {
@@ -172,8 +173,8 @@ std::vector<std::string> missingTexts(const LanguageTables& fallback,
   return warnings;
 }
 
-// The tags of the original's text that plain text shows (apps/docs/formats/texts.md): a new line, also
-// after a wait, and a colour, which plain text has no way to show.
+// The tags of the original's text that plain text shows (apps/docs/formats/texts.md): a new line,
+// also after a wait, and a colour, which plain text has no way to show.
 constexpr std::string_view NewLineTag = "br";
 constexpr std::string_view WaitTag = "wait";
 constexpr std::string_view ColorTagPrefix = "color:";

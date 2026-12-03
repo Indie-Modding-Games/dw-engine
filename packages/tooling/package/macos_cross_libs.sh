@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The libraries an Intel (x86_64) macOS package needs when it is built on Apple silicon
-# (packages/tooling/package_macos.sh --arch x64): Homebrew installs LLVM's libc++ and MoltenVK for this Mac's
-# processor only.
+# (packages/tooling/package_macos.sh --arch x64): Homebrew installs LLVM's libc++ and MoltenVK for
+# this Mac's processor only.
 #
 #   <out>/libcxx/libc++.a, libc++abi.a   built from the sources of the LLVM release in DWE_LLVM_ROOT
 #                                         with the options of Homebrew's build, so they match the
@@ -13,8 +13,9 @@
 # A folder already built for the same LLVM, MoltenVK and minimum macOS is kept as it is (the CI
 # caches it, .github/actions/macos-tools).
 #
-# Usage: packages/tooling/package/macos_cross_libs.sh --arch x64|arm64 --out <folder> [--minimum-macos <x.y>]
-# Needs Homebrew's LLVM (DWE_LLVM_ROOT, or `brew --prefix llvm`), CMake, Ninja and Xcode's SDK.
+# Usage: packages/tooling/package/macos_cross_libs.sh --arch x64|arm64 --out <folder>
+# [--minimum-macos <x.y>] Needs Homebrew's LLVM (DWE_LLVM_ROOT, or `brew --prefix llvm`), CMake,
+# Ninja and Xcode's SDK.
 set -euo pipefail
 
 arch=""

@@ -16,8 +16,8 @@ class VirtualFileSystem;
 // Collision fixes (apps/docs/architecture/game-variants.md, «Original bugs»): cells of the original
 // maps' collision that trap a character, hide part of an exit's trigger or let one walk into a
 // solid prop, listed in `field/collision_fixes` of the game pack
-// (packages/content/schemas/field_collision_fixes.schema.json). Each map entry gets them on top of its
-// collision, only where the cell still holds the value the fix was written for.
+// (packages/content/schemas/field_collision_fixes.schema.json). Each map entry gets them on top of
+// its collision, only where the cell still holds the value the fix was written for.
 namespace dwe::game::field {
 
 struct CollisionFix {

@@ -4,8 +4,9 @@
 
 #include <string_view>
 
-// Fixes of the original's effect scripts (apps/docs/architecture/game-variants.md, «Original bugs»),
-// applied as readMoveEffect reads them, each only over the exact instructions it was written for.
+// Fixes of the original's effect scripts (apps/docs/architecture/game-variants.md, «Original
+// bugs»), applied as readMoveEffect reads them, each only over the exact instructions it was
+// written for.
 namespace dwe::session {
 
 // The technique whose bomb the original throws a fixed distance ahead.

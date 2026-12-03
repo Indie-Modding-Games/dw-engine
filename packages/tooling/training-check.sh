@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The training check's content level (apps/docs/guides/check-training.md): every route in
-# packages/testing/autotest/training plays one whole session of a gym course on the real content, headless,
-# and checks the partner's farthest point from its spot, the ground it covered, the session's frames
-# and the stat gains against the original's bounds (the route's expect_range steps). Prints one
-# line per course and a PASS/FAIL total; exit 1 if any failed.
+# packages/testing/autotest/training plays one whole session of a gym course on the real content,
+# headless, and checks the partner's farthest point from its spot, the ground it covered, the
+# session's frames and the stat gains against the original's bounds (the route's expect_range
+# steps). Prints one line per course and a PASS/FAIL total; exit 1 if any failed.
 #
 # usage: packages/tooling/dev.sh training-check --content <dir> [--out <dir>] [--only <pattern>]
 #   --content  a content folder extracted with dwx (DWE_CONTENT by default)
@@ -87,8 +87,9 @@ run_course() {
   rm -rf "$dir"
   mkdir -p "$dir/saves"
   start=$(date +%s)
-  # The game binary straight, without packages/tooling/dev.sh run and its validation layer: the check judges
-  # the courses, and the layer slows every run down and fails it on messages of its own.
+  # The game binary straight, without packages/tooling/dev.sh run and its validation layer: the
+  # check judges the courses, and the layer slows every run down and fails it on messages of its
+  # own.
   (cd "$root" && DISPLAY=":$display" timeout "$timeout_seconds" \
     "$game" --content "$content" --lang en --size 640x360 \
     --new-game --new-game-chain seeded --seed 1 --start "$map" --saves "$dir/saves" \

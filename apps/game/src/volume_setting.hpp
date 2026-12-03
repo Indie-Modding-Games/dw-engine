@@ -11,11 +11,11 @@
 
 namespace dwe::app {
 
-// The music's and the effects' volumes (an engine addition; apps/docs/modules/apps/game.md, «Volume»):
-// the original has no sound option and plays everything at the sound library's full level
-// (sound.c: initializeMusic, SsSetMVol(127, 127)). Each is a UI setting and the command, with the
-// same name, that the options page sends: a step from 0 (silent) to VolumeSteps (the full level,
-// the default), saved with the user's settings and applied to the audio's Music and Effects
+// The music's and the effects' volumes (an engine addition; apps/docs/modules/apps/game.md,
+// «Volume»): the original has no sound option and plays everything at the sound library's full
+// level (sound.c: initializeMusic, SsSetMVol(127, 127)). Each is a UI setting and the command, with
+// the same name, that the options page sends: a step from 0 (silent) to VolumeSteps (the full
+// level, the default), saved with the user's settings and applied to the audio's Music and Effects
 // controls at once. The movies' sound plays on the Music bus, so it follows the music's volume.
 inline constexpr std::string_view MusicVolumeSetting = "music_volume";
 inline constexpr std::string_view EffectsVolumeSetting = "effects_volume";

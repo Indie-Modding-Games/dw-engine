@@ -13,10 +13,10 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The tables of the fishing overlay, `data/fishing` (packages/content/schemas/fishing.schema.json): fish.c's
-// FISH_BAIT_CHANCES, FISH_BITE_CHANCE, FISH_KIND_INFO, the shorelines of the water tests and
-// FISHING_MAP_DATA. References are an id, a raw number as text, or empty for none. Points are the
-// original's screen pixels from the background's optical centre, y down.
+// The tables of the fishing overlay, `data/fishing` (packages/content/schemas/fishing.schema.json):
+// fish.c's FISH_BAIT_CHANCES, FISH_BITE_CHANCE, FISH_KIND_INFO, the shorelines of the water tests
+// and FISHING_MAP_DATA. References are an id, a raw number as text, or empty for none. Points are
+// the original's screen pixels from the background's optical centre, y down.
 
 // What may get stuck on the hook (FISH_BAIT_CHANCES): the first entry whose threshold is not
 // below the roll.

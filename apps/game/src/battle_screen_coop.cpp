@@ -1,6 +1,6 @@
-// The battle screen's part in a co-op battle (apps/docs/architecture/multiplayer.md, §6 decision 3): an
-// engine addition, the original has no online play. The battle runs here, on the host; the other
-// player's commands, cheers and items arrive from its own game.
+// The battle screen's part in a co-op battle (apps/docs/architecture/multiplayer.md, §6 decision
+// 3): an engine addition, the original has no online play. The battle runs here, on the host; the
+// other player's commands, cheers and items arrive from its own game.
 #include <dwe/core/log.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/session/battle_adapter.hpp>

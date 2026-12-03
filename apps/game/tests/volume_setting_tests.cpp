@@ -1,5 +1,5 @@
-// The music's and the effects' volumes (apps/docs/modules/apps/game.md, «Volume»): the options page's
-// rows reach the audio's Music and Effects controls and the user's settings.
+// The music's and the effects' volumes (apps/docs/modules/apps/game.md, «Volume»): the options
+// page's rows reach the audio's Music and Effects controls and the user's settings.
 
 #include <dwe/audio/audio.hpp>
 #include <dwe/audio/output.hpp>

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# git's pre-commit hook, which packages/tooling/dev.sh setup-hooks installs. First it checks the publication
-# policy (packages/tooling/hooks/policy.sh) on the staged changes, without Docker: no forbidden path and the
-# project's author identity, which stop the commit, and the banned words in the added lines, which
-# only warn (internal code and the content API keep the original names). Then it formats the staged
-# C++, Lua and shell files with the image's formatters and stages them again, and lints them. A lint
-# error stops the commit. A file with changes not staged, or deleted in the working tree, is not
-# formatted. Without Docker, or with an image that lacks the formatters, the formatting only warns:
-# the gate checks the same. DWE_SKIP_HOOK=1 skips this hook and commit-msg for one commit.
+# git's pre-commit hook, which packages/tooling/dev.sh setup-hooks installs. First it checks the
+# publication policy (packages/tooling/hooks/policy.sh) on the staged changes, without Docker: no
+# forbidden path and the project's author identity, which stop the commit, and the banned words in
+# the added lines, which only warn (internal code and the content API keep the original names). Then
+# it formats the staged C++, Lua and shell files with the image's formatters and stages them again,
+# and lints them. A lint error stops the commit. A file with changes not staged, or deleted in the
+# working tree, is not formatted. Without Docker, or with an image that lacks the formatters, the
+# formatting only warns: the gate checks the same. DWE_SKIP_HOOK=1 skips this hook and commit-msg
+# for one commit.
 #
 # The formatters may rewrite this file while it runs, and bash reads a script as it goes: all of it
 # is in main, which the block at the end reads whole before it runs anything.
@@ -65,11 +66,13 @@ docker_group_pending() {
 check_policy() {
   local root="$1" hits author failed=0
   # shellcheck source=packages/tooling/hooks/policy.sh
-  source "$root/packages/tooling/hooks/policy.sh" || stop "packages/tooling/hooks/policy.sh could not be read"
+  source "$root/packages/tooling/hooks/policy.sh" \
+    || stop "packages/tooling/hooks/policy.sh could not be read"
   hits="$(policy_added_lines | policy_scan_words "$policy_allowed")"
   if [[ -n "$hits" ]]; then
     printf 'pre-commit: WARNING: added lines name the franchise, a console or a company' >&2
-    printf ' (the words are in packages/tooling/hooks/policy.sh); the commit goes on:\n%s\n' "$hits" >&2
+    printf ' (the words are in packages/tooling/hooks/policy.sh)' >&2
+    printf '; the commit goes on:\n%s\n' "$hits" >&2
   fi
   hits="$(policy_forbidden_staged)"
   if [[ -n "$hits" ]]; then

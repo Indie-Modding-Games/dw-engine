@@ -126,8 +126,8 @@ struct DepthState {
 };
 
 // Everything a graphics pipeline fixes. The shaders come from one SPIR-V module holding both entry
-// points, as dwe_add_shaders builds them (apps/docs/architecture/render.md). Every pipeline uses the
-// bindless table's layout, and draws with dynamic rendering into targets of colorFormat and
+// points, as dwe_add_shaders builds them (apps/docs/architecture/render.md). Every pipeline uses
+// the bindless table's layout, and draws with dynamic rendering into targets of colorFormat and
 // depthFormat (Undefined: no depth target).
 struct GraphicsPipelineDesc {
   std::span<const std::uint32_t> spirv;

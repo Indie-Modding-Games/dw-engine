@@ -1,10 +1,10 @@
--- The rules of a new game (apps/docs/modules/game/evolution.md, «Hidden content»): the original's, or
--- the original's with its hidden content (Panjyamon, Gigadramon, MetalEtemon and Myotismon by
+-- The rules of a new game (apps/docs/modules/game/evolution.md, «Hidden content»): the original's,
+-- or the original's with its hidden content (Panjyamon, Gigadramon, MetalEtemon and Myotismon by
 -- evolution), and with it the Ultimate to Mega step. Both start off. Every species as a partner
--- (apps/docs/modules/game/extra-evolutions.md) starts on and goes with any of them. The title screen
--- shows this document before the new game starts; it sends new_game_rules with the ruleset id the
--- choice names (original, oculto, oculto_mega, or todas, todas_oculto, todas_oculto_mega), or
--- new_game_rules_back. The save records the ruleset.
+-- (apps/docs/modules/game/extra-evolutions.md) starts on and goes with any of them. The title
+-- screen shows this document before the new game starts; it sends new_game_rules with the ruleset
+-- id the choice names (original, oculto, oculto_mega, or todas, todas_oculto, todas_oculto_mega),
+-- or new_game_rules_back. The save records the ruleset.
 -- A test route reaches it only when it asks (new_game_rules: true); the others start with the
 -- original's rules.
 

@@ -16,9 +16,9 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // What using each item does as far as the executable says it, `data/item_effects`
-// (packages/content/schemas/item_effects.schema.json, packages/formats/exe/item_effects.hpp): the function
-// ITEM_FUNCTIONS names for it and the numbers of the data tables and of the food and chip cases.
-// The logic of the other handlers is the ruleset's.
+// (packages/content/schemas/item_effects.schema.json, packages/formats/exe/item_effects.hpp): the
+// function ITEM_FUNCTIONS names for it and the numbers of the data tables and of the food and chip
+// cases. The logic of the other handlers is the ruleset's.
 
 // The function an item runs (item.c: ITEM_FUNCTIONS; main.c: handleBuffDisks).
 enum class ItemHandler : std::uint8_t {

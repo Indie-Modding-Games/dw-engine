@@ -10,8 +10,8 @@
 #include <span>
 #include <string_view>
 
-// The VAB as a SoundFont. What maps and how is in apps/docs/formats/audio.md; it is an approximation of
-// the sound library and the sound chip, not a copy of them.
+// The VAB as a SoundFont. What maps and how is in apps/docs/formats/audio.md; it is an
+// approximation of the sound library and the sound chip, not a copy of them.
 namespace dwe::formats::audio {
 
 struct VabSoundFont {

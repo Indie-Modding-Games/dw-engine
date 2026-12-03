@@ -19,9 +19,9 @@ struct NewGameStory;
 } // namespace dwe::assets
 
 // The map changes the event scripts of each map make (`field/script_warps`, which dwx extracts;
-// packages/content/schemas/script_warps.schema.json, apps/docs/architecture/script-warps.md), each with the
-// decisions its path takes. The field takes the ones it can decide: those whose decisions are all
-// about triggers.
+// packages/content/schemas/script_warps.schema.json, apps/docs/architecture/script-warps.md), each
+// with the decisions its path takes. The field takes the ones it can decide: those whose decisions
+// are all about triggers.
 namespace dwe::game::field {
 
 // What runs the section (tamer.c: checkMapInteraction): stepping on a cell of value 51-79, pressing

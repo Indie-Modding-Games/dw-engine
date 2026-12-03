@@ -1,5 +1,5 @@
-// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
-// one.
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
+// never has one.
 
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/text_table.hpp>

@@ -28,9 +28,9 @@ class Ruleset;
 
 namespace dwe::game::evolution {
 
-// When and into what the partner evolves (apps/docs/reference/evolution.md). It holds the rules, the
-// tables and the strategies; every call is a pure question about the inputs it is given, and the
-// session applies the result.
+// When and into what the partner evolves (apps/docs/reference/evolution.md). It holds the rules,
+// the tables and the strategies; every call is a pure question about the inputs it is given, and
+// the session applies the result.
 class Evolution {
 public:
   // Builds it from rules and tables with the given strategies; every form and item the rules name

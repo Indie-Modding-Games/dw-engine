@@ -17,16 +17,16 @@
 // dwx validate: checks a stack of packs the way the engine will use it, before it does.
 namespace dwe::dwx {
 
-// The annotation keyword of packages/content/schemas that makes a string a reference to an asset. Its value
-// is a template where {} stands for the string. A result whose last segment has an extension is a
-// file of the pack, relative to the document's folder when the template starts with "./" ("./{}"
-// for "bank.sf2") and to the pack's root otherwise; any other result is an asset id
+// The annotation keyword of packages/content/schemas that makes a string a reference to an asset.
+// Its value is a template where {} stands for the string. A result whose last segment has an
+// extension is a file of the pack, relative to the document's folder when the template starts with
+// "./" ("./{}" for "bank.sf2") and to the pack's root otherwise; any other result is an asset id
 // ("digimon/{}/model").
 inline constexpr std::string_view AssetReferenceKeyword = "assetReference";
 
-// The annotation keyword of packages/content/schemas that makes a string the id of an entry of a content
-// table: its value is the table's asset id ("data/items"). The id must be an entry of the table as
-// the packs compose it.
+// The annotation keyword of packages/content/schemas that makes a string the id of an entry of a
+// content table: its value is the table's asset id ("data/items"). The id must be an entry of the
+// table as the packs compose it.
 inline constexpr std::string_view EntryReferenceKeyword = "entryReference";
 
 // A scripted walk of the player to (x, z) in script units ends on the first frame the player stands

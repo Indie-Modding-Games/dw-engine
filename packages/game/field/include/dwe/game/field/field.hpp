@@ -187,11 +187,11 @@ enum class CareClock : std::uint8_t { Runs, Stops };
 // for an item on the ground; tamerTickTakeChest, state 14, for a chest).
 enum class ItemHold : std::uint8_t { None, Ground, Chest };
 
-// The field's logic for one map at a time (apps/docs/reference/field.md): the player moves by intents
-// with the original's grid collision, steps on triggers and warps, and the partner follows. Player
-// and partner are entities of the scene world, with the shared components the app draws (Transform,
-// ModelRef, AnimationIntent, PlayerTag, PartnerTag). No rendering, input devices or file access:
-// the app feeds input and map documents, and reads state and changes.
+// The field's logic for one map at a time (apps/docs/reference/field.md): the player moves by
+// intents with the original's grid collision, steps on triggers and warps, and the partner follows.
+// Player and partner are entities of the scene world, with the shared components the app draws
+// (Transform, ModelRef, AnimationIntent, PlayerTag, PartnerTag). No rendering, input devices or
+// file access: the app feeds input and map documents, and reads state and changes.
 class Field {
 public:
   // Creates the player and the partner in the world. The world must outlive the field. The cells of

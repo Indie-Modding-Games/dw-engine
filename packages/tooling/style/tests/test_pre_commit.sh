@@ -9,12 +9,15 @@ set -uo pipefail
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
-style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc packages/tooling/dev.sh
-  packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg packages/tooling/hooks/policy.sh
-  packages/tooling/style/format_files.sh packages/tooling/style/lint_files.sh packages/tooling/style/wrap_comments.py
-  packages/tooling/ci/module_lint.py packages/tooling/ci/module_lint_baseline.txt packages/tooling/packages.py
+style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc
+  packages/tooling/dev.sh packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg
+  packages/tooling/hooks/policy.sh packages/tooling/style/format_files.sh
+  packages/tooling/style/lint_files.sh packages/tooling/style/wrap_comments.py
+  packages/tooling/ci/module_lint.py packages/tooling/ci/module_lint_baseline.txt
+  packages/tooling/packages.py
   packages/tooling/cmake/DweModule.cmake)
-# The identity the hooks require (packages/tooling/hooks/policy.sh); test_policy_hooks.sh tests the policy.
+# The identity the hooks require (packages/tooling/hooks/policy.sh); test_policy_hooks.sh tests the
+# policy.
 identity=(-c user.name=Rivarux -c user.email=2211799+Rivarux@users.noreply.github.com)
 
 failures=0
@@ -123,17 +126,18 @@ if [[ -n "$missing_tools" ]]; then
 fi
 
 # Only the staged C++, Lua and shell files are formatted, and they are committed formatted.
-mkdir -p "$repo/engine" "$repo/apps/game/scripts" "$repo/scripts/tools" "$repo/docs"
+mkdir -p "$repo/engine" "$repo/apps/game/scripts" "$repo/packages/tooling/tools" "$repo/apps/docs"
 printf 'int answer() {\n        return 42;\n}\n' >"$repo/engine/answer.cpp"
 printf 'local value = 1\nif value then\n        print(value)\nend\n' \
   >"$repo/apps/game/scripts/sample.lua"
 printf '#!/usr/bin/env bash\nif true; then\n        echo staged\nfi\n' \
-  >"$repo/scripts/tools/staged.sh"
+  >"$repo/packages/tooling/tools/staged.sh"
 printf '#!/usr/bin/env bash\nif true; then\n        echo unstaged\nfi\n' \
-  >"$repo/scripts/tools/unstaged.sh"
-printf 'keep\n        as is\n' >"$repo/docs/notes.txt"
-unstaged_before="$(cat "$repo/scripts/tools/unstaged.sh")"
-git_in add engine/answer.cpp apps/game/scripts/sample.lua scripts/tools/staged.sh docs/notes.txt
+  >"$repo/packages/tooling/tools/unstaged.sh"
+printf 'keep\n        as is\n' >"$repo/apps/docs/notes.txt"
+unstaged_before="$(cat "$repo/packages/tooling/tools/unstaged.sh")"
+git_in add engine/answer.cpp apps/game/scripts/sample.lua packages/tooling/tools/staged.sh \
+  apps/docs/notes.txt
 check "a commit of unformatted staged files passes" commit "Unformatted files"
 check "  the C++ file is committed formatted" \
   same_text "$(committed engine/answer.cpp)" $'int answer() {\n  return 42;\n}'
@@ -141,13 +145,13 @@ check "  the Lua file is committed formatted" \
   same_text "$(committed apps/game/scripts/sample.lua)" \
   $'local value = 1\nif value then\n  print(value)\nend'
 check "  the shell file is committed formatted" \
-  same_text "$(committed scripts/tools/staged.sh)" \
+  same_text "$(committed packages/tooling/tools/staged.sh)" \
   $'#!/usr/bin/env bash\nif true; then\n  echo staged\nfi'
 check "  and nothing is left to stage" git_in diff --quiet
 check "  a file that is not staged is not touched" \
-  same_text "$(cat "$repo/scripts/tools/unstaged.sh")" "$unstaged_before"
+  same_text "$(cat "$repo/packages/tooling/tools/unstaged.sh")" "$unstaged_before"
 check "  a staged file of another kind is not touched" \
-  same_text "$(committed docs/notes.txt)" $'keep\n        as is'
+  same_text "$(committed apps/docs/notes.txt)" $'keep\n        as is'
 
 # A file with changes both staged and not is left as it is, in the index and in the working tree.
 printf 'int answer() {\n        return 43;\n}\n' >"$repo/engine/answer.cpp"
@@ -189,14 +193,15 @@ check "  and the non-ASCII name" \
 
 # The hook formats itself while it runs: bash must not read on in the rewritten file.
 # Rewritten in place, so the hook keeps its mode (macOS's sed has no -i without a suffix).
-sed 's/^  local root dev image$/    local root dev image/' "$repo/packages/tooling/hooks/pre-commit" \
-  >"$scratch/pre-commit"
+sed 's/^  local root dev image$/    local root dev image/' \
+  "$repo/packages/tooling/hooks/pre-commit" >"$scratch/pre-commit"
 cat "$scratch/pre-commit" >"$repo/packages/tooling/hooks/pre-commit"
 git_in add packages/tooling/hooks/pre-commit
 check "a commit of the hook itself, unformatted, passes" commit "The hook"
 check "  without errors from the rewritten file" fails log_says "command not found\|syntax error"
 check "  and commits it formatted" \
-  same_text "$(committed packages/tooling/hooks/pre-commit)" "$(cat "$source_root/packages/tooling/hooks/pre-commit")"
+  same_text "$(committed packages/tooling/hooks/pre-commit)" \
+  "$(cat "$source_root/packages/tooling/hooks/pre-commit")"
 head_before="$(git_in rev-parse HEAD)"
 
 # A lint error stops the commit, Lua and shell alike.
@@ -208,20 +213,20 @@ check "  with the message" log_says "The commit stops"
 check "  and names the error" log_says "undefined_function"
 git_in rm -q --cached packages/content/packs/test/ui/broken.lua
 # shellcheck disable=SC2016 # the text of a script with an unquoted argument
-printf '#!/usr/bin/env bash\ncd $1\n' >"$repo/scripts/tools/broken.sh"
-git_in add scripts/tools/broken.sh
+printf '#!/usr/bin/env bash\ncd $1\n' >"$repo/packages/tooling/tools/broken.sh"
+git_in add packages/tooling/tools/broken.sh
 check "a shellcheck error stops the commit" fails commit "A shell error"
 check "  with the message" log_says "The commit stops"
 check "  and names the error" log_says "SC2086"
-git_in rm -q --cached scripts/tools/broken.sh
+git_in rm -q --cached packages/tooling/tools/broken.sh
 unquoted_key="first-route"
 # shellcheck disable=SC2016 # the text of a script that keeps a key without quotes
 printf '#!/usr/bin/env bash\ndeclare -A routes=([%s]=second)\necho "${routes[@]}"\n' \
-  "$unquoted_key" >"$repo/scripts/tools/keys.sh"
-git_in add scripts/tools/keys.sh
+  "$unquoted_key" >"$repo/packages/tooling/tools/keys.sh"
+git_in add packages/tooling/tools/keys.sh
 check "an array key with hyphens and no quotes stops the commit" fails commit "An unquoted key"
 check "  with the message" log_says "quote the array keys"
-git_in rm -q --cached scripts/tools/keys.sh
+git_in rm -q --cached packages/tooling/tools/keys.sh
 printf 'int* leak() {\n  return new int{1}; // NOLINT(cppcoreguidelines-owning-memory)\n}\n' \
   >"$repo/engine/leak.cpp"
 git_in add engine/leak.cpp

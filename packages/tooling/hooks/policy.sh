@@ -1,8 +1,8 @@
 # shellcheck shell=bash
-# The publication policy (apps/docs/legal/assets.md) that git's hooks check, sourced by pre-commit and
-# commit-msg: the words no added line or commit message may use, the paths no commit may add, the
-# identity every commit is authored by, and what a commit message must and must not say. Fast and
-# without Docker: only git, grep and awk.
+# The publication policy (apps/docs/legal/assets.md) that git's hooks check, sourced by pre-commit
+# and commit-msg: the words no added line or commit message may use, the paths no commit may add,
+# the identity every commit is authored by, and what a commit message must and must not say. Fast
+# and without Docker: only git, grep and awk.
 
 # The identity every commit is authored by.
 # shellcheck disable=SC2034 # read by pre-commit
@@ -41,7 +41,8 @@ allow() {
 }
 
 # The hooks' own list and its test: they spell the words to check them.
-allow "$policy_banned_words" packages/tooling/hooks/policy.sh packages/tooling/style/tests/test_policy_hooks.sh
+allow "$policy_banned_words" packages/tooling/hooks/policy.sh \
+  packages/tooling/style/tests/test_policy_hooks.sh
 # The story API's list of the words no generated name may contain (the same words, which the Lua
 # emitter reads from there), and the tests that feed that list.
 allow "$policy_banned_words" packages/formats/include/dwe/formats/script/story_api_names.hpp

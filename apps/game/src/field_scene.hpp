@@ -537,9 +537,9 @@ public:
     return mapRenderer_->hdSceneryScene();
   }
 
-  // The field's enhanced graphics (field_scene_graphics.cpp; apps/docs/architecture/render.md, «Paso de
-  // luz y color»): the options the next updates draw with.
-  // The sharpness options (scenery quality, the models' texture filter) apply at once.
+  // The field's enhanced graphics (field_scene_graphics.cpp; apps/docs/architecture/render.md,
+  // «Paso de luz y color»): the options the next updates draw with. The sharpness options (scenery
+  // quality, the models' texture filter) apply at once.
   void setGraphics(const GraphicsOptions& options);
   [[nodiscard]] const GraphicsOptions& graphics() const { return graphics_; }
   // The light and colour pass for FrameDesc::post: while the map is shown and an option wants it,
@@ -606,11 +606,11 @@ public:
   // Enters the original's map with this index at this exit, keeping the partner (a scene's map
   // change: map.c: changeToDeathMap).
   core::Result<void> enterOriginalMap(std::int32_t index, std::int32_t exit);
-  // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md): the
-  // field's rules, the scripts' map changes and the map table read again from the packs, then the
-  // current map read again and entered: by `exit` when given, else where the player and the partner
-  // stand, without a fade. The story and the session stay as they are; the session sees a map
-  // entered (mapSerial) and runs what a map's entry runs. Refused while a map change is under
+  // A map editor's reload (the control channel's reload_map, apps/docs/guides/remote-control.md):
+  // the field's rules, the scripts' map changes and the map table read again from the packs, then
+  // the current map read again and entered: by `exit` when given, else where the player and the
+  // partner stand, without a fade. The story and the session stay as they are; the session sees a
+  // map entered (mapSerial) and runs what a map's entry runs. Refused while a map change is under
   // way; on an error the map stays as it was, though the rules may already be the new ones.
   core::Result<void> reloadMap(std::optional<std::int32_t> exit);
   // A map editor's preview (the control channel's preview_map): a patch put over the packs' data
@@ -695,15 +695,15 @@ public:
   // the scene that follows (game::field::releasedNpcSpot).
   void releaseFighters(bool fixedFight = false);
   // Whose partner a battle's partner (fighter 0, no NPC slot) is drawn on: this game's own (none),
-  // or in co-op another player's (apps/docs/architecture/multiplayer.md, §6 decision 3: the partner of
-  // who started the battle fights), the one the scene draws for that player id.
+  // or in co-op another player's (apps/docs/architecture/multiplayer.md, §6 decision 3: the partner
+  // of who started the battle fights), the one the scene draws for that player id.
   void setBattlePartner(std::optional<game::field::PlayerId> owner) { battlePartner_ = owner; }
   [[nodiscard]] std::optional<game::field::PlayerId> battlePartner() const {
     return battlePartner_;
   }
-  // A co-op battle's other partners (apps/docs/architecture/coop-combat.md §4) are held by this slot
-  // (below the NPCs' and the stage fighters'): player `owner`'s partner, this game's own when the
-  // scene draws no other player by that id.
+  // A co-op battle's other partners (apps/docs/architecture/coop-combat.md §4) are held by this
+  // slot (below the NPCs' and the stage fighters'): player `owner`'s partner, this game's own when
+  // the scene draws no other player by that id.
   [[nodiscard]] static constexpr std::int32_t allyFighterSlot(game::field::PlayerId owner) {
     return -2 - static_cast<std::int32_t>(owner);
   }

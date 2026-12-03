@@ -1,6 +1,6 @@
 // The boxes placed as on the original's screen stay whole inside the window at every UI scale
-// (packages/content/packs/game/ui/common/screen_fit.lua): a scale larger than the window allows drew the
-// speech box past the window's bottom edge and cut its last rows.
+// (packages/content/packs/game/ui/common/screen_fit.lua): a scale larger than the window allows
+// drew the speech box past the window's bottom edge and cut its last rows.
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,5 @@
-// The game's part in the co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3): an engine
-// addition, the original has no online play. coop_battles.hpp drives these from the link.
+// The game's part in the co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3): an
+// engine addition, the original has no online play. coop_battles.hpp drives these from the link.
 #include <dwe/core/error.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/session/battle_adapter.hpp>

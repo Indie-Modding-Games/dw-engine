@@ -220,9 +220,9 @@ struct ProfileChunk {
   friend bool operator==(const ProfileChunk&, const ProfileChunk&) = default;
 };
 
-// Co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3; coop-combat.md): one battle at a
-// time runs in the shared world, on the host's simulation, and the partner of whoever started it
-// fights, with the partners of the players there who are free to join (its allies). A player
+// Co-op battles (apps/docs/architecture/multiplayer.md, §6 decision 3; coop-combat.md): one battle
+// at a time runs in the shared world, on the host's simulation, and the partner of whoever started
+// it fights, with the partners of the players there who are free to join (its allies). A player
 // without a partner in it watches and helps with items from their own bag and cheers for the
 // finisher.
 
@@ -433,8 +433,8 @@ struct BattleFolderPlate {
 };
 
 // What a battle frame of the host started that the guests' views play themselves
-// (apps/docs/architecture/coop-combat.md §7.2): an attack of `fighter` with move `move` (its number in
-// the move table) at `other`; an attack of `fighter` that touched `other` (its effect learns the
+// (apps/docs/architecture/coop-combat.md §7.2): an attack of `fighter` with move `move` (its number
+// in the move table) at `other`; an attack of `fighter` that touched `other` (its effect learns the
 // hit); `fighter` hit or blocking (it loses its own effect). `tick` is the battle frame it
 // happened on.
 enum class BattleCueKind : std::uint8_t { Attack, Landed, Struck };
@@ -499,8 +499,9 @@ struct BattleFrame {
 // (`value`, the battle's command number); as its starter the end box's close; in any role an item
 // of its own bag thrown (`item`, an item id; `value` the fighter it flies to plus one, 0 for the
 // thrower's own partner or the fighting one) and a cheer (a press of the finisher's charge). In a
-// Folder battle (apps/docs/architecture/folder-battle.md) its partner takes orders instead of commands:
-// an order (`value`, battleOrderValue's slot and target) and a stance (`value`, the Stance).
+// Folder battle (apps/docs/architecture/folder-battle.md) its partner takes orders instead of
+// commands: an order (`value`, battleOrderValue's slot and target) and a stance (`value`, the
+// Stance).
 enum class BattleActionKind : std::uint8_t { Command, ThrowItem, Cheer, CloseEnd, Order, Stance };
 
 // An order's slot and target in one value: (target + 1) x OrderSlots + slot, target 0 for none.
@@ -902,8 +903,8 @@ struct PileAnswer {
   friend bool operator==(const PileAnswer&, const PileAnswer&) = default;
 };
 
-// Item trades between two players of the session (#360; apps/docs/architecture/multiplayer.md, "Item
-// trades"). A player asks another on its map, the other accepts or refuses, both put items of
+// Item trades between two players of the session (#360; apps/docs/architecture/multiplayer.md,
+// "Item trades"). A player asks another on its map, the other accepts or refuses, both put items of
 // their own bag on the table and confirm; the host referees it (trade.hpp) and has each side swap
 // the items at once. Each bag stays its owner's: the host never writes another player's bag, it
 // only asks each side to check and then to apply the swap.
@@ -1190,11 +1191,11 @@ struct SyncReport {
   friend bool operator==(const SyncReport&, const SyncReport&) = default;
 };
 
-// The world's clock, the host's (apps/docs/architecture/coop-training.md): its time in frames since year
-// 0, whether it runs now and at what speed (the tuning panel's multiplier, in thousandths). The
-// host tells every guest about once a second and at once when it stops, starts or jumps; a guest's
-// clock follows it. With it the host's weather (#455): its playthrough's weather seed and whether
-// the seasons weigh its rolls, so a guest's field rolls the host's weather on every map.
+// The world's clock, the host's (apps/docs/architecture/coop-training.md): its time in frames since
+// year 0, whether it runs now and at what speed (the tuning panel's multiplier, in thousandths).
+// The host tells every guest about once a second and at once when it stops, starts or jumps; a
+// guest's clock follows it. With it the host's weather (#455): its playthrough's weather seed and
+// whether the seasons weigh its rolls, so a guest's field rolls the host's weather on every map.
 struct WorldClock {
   std::int64_t elapsedFrames = 0;
   bool running = false;

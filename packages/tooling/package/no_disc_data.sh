@@ -1,9 +1,10 @@
 # shellcheck shell=bash
 # The check the Linux-built packages pass before they ship (packages/tooling/package_linux.sh,
-# package_windows.sh and, on the finished tarballs, packages/tooling/release_local.sh): nothing read from a
-# disc. No base pack (the one dwx extracts from the player's disc) and no file the publication
-# policy forbids in a commit (disc images, files of the original, savestates, traces;
-# packages/tooling/hooks/policy.sh). GNU find and bash 4: packages/tooling/package_macos.sh keeps its own check.
+# package_windows.sh and, on the finished tarballs, packages/tooling/release_local.sh): nothing read
+# from a disc. No base pack (the one dwx extracts from the player's disc) and no file the
+# publication policy forbids in a commit (disc images, files of the original, savestates, traces;
+# packages/tooling/hooks/policy.sh). GNU find and bash 4: packages/tooling/package_macos.sh keeps
+# its own check.
 #
 # Usage: source it, then `package_no_disc_data <folder> <who>`: it says why on the standard error
 # and fails when the folder holds any.

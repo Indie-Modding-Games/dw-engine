@@ -14,8 +14,8 @@ class Element;
 
 namespace dwe::ui {
 
-// The DS format's halves (apps/docs/architecture/ui.md, «The DS format»): the menus (the modal screens
-// and the panel's home) go to the lower one, the rest to the upper.
+// The DS format's halves (apps/docs/architecture/ui.md, «The DS format»): the menus (the modal
+// screens and the panel's home) go to the lower one, the rest to the upper.
 class SplitLayout {
 public:
   void setSplit(const ScreenSplit& split) { split_ = split; }

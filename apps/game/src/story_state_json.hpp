@@ -15,8 +15,8 @@
 namespace dwe::app {
 
 // The field map's camera as the control channel's story_state shows it, in world space
-// (apps/docs/architecture/world-space.md): the fixed eye and target, the projection's focal length in
-// background pixels, the whole background's size, and the window of it the viewport shows.
+// (apps/docs/architecture/world-space.md): the fixed eye and target, the projection's focal length
+// in background pixels, the whole background's size, and the window of it the viewport shows.
 struct StoryCameraView {
   glm::vec3 eye{0.0F};
   glm::vec3 target{0.0F};

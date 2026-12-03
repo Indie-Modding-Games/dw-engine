@@ -18,8 +18,8 @@ namespace dwe::assets {
 class VirtualFileSystem;
 
 // The table of every field map, `data/maps` (packages/content/schemas/maps.schema.json,
-// apps/docs/formats/maps.md): the executable's MAP_ENTRIES and the tables it points into. Numbers are
-// kept as the extractor wrote them.
+// apps/docs/formats/maps.md): the executable's MAP_ENTRIES and the tables it points into. Numbers
+// are kept as the extractor wrote them.
 
 // A map of the table (MapEntry).
 struct MapEntry {

@@ -38,9 +38,10 @@ case "$preset" in
     ;;
 esac
 
+fetch_source="$root/packages/tooling/ci/fetch_source.sh"
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/home "${ndk_args[@]}" \
   -e VCPKG_DOWNLOADS=/cache/vcpkg/downloads \
-  -e X_VCPKG_ASSET_SOURCES="x-script,$root/packages/tooling/ci/fetch_source.sh {url} {sha512} {dst}" \
+  -e X_VCPKG_ASSET_SOURCES="x-script,$fetch_source {url} {sha512} {dst}" \
   -e CCACHE_DIR=/cache/ccache -e CCACHE_MAXSIZE="${DWE_CCACHE_SIZE:-1G}" \
   -e CCACHE_BASEDIR="$root" -e CCACHE_NOHASHDIR=true \
   -v "$root:$root" -w "$root" -v "$out:$out" -v "$cache:/cache/vcpkg" -v "$ccache:/cache/ccache" \

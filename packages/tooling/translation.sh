@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keeps the team's translation of the original's text in step with the user's extracted English
-# (apps/docs/guides/translate.md). It reads the extracted text/en and the translation pack, prints what
-# is missing, stale or broken, and writes the pack's .sources.lock. It never writes the English
+# (apps/docs/guides/translate.md). It reads the extracted text/en and the translation pack, prints
+# what is missing, stale or broken, and writes the pack's .sources.lock. It never writes the English
 # anywhere: what it prints is for the translator's terminal only.
 set -euo pipefail
 # awk reads the texts as bytes in every implementation (mawk, gawk, busybox): the widths below
@@ -20,7 +20,8 @@ launcher_check="$root/apps/launcher/tools/i18n_check.mjs"
 launcher_texts="$root/apps/launcher/ui/js/i18n"
 reference_language="en"
 
-# The translation pack of a language: packages/content/packs/<code>-translation (id <code>_translation).
+# The translation pack of a language: packages/content/packs/<code>-translation (id
+# <code>_translation).
 pack_of() {
   echo "$packs_dir/$1-translation"
 }
@@ -61,8 +62,8 @@ pack="${pack:-$(pack_of "$language")}"
 translation_dir="$pack/text/$language"
 lock_file="$translation_dir/.sources.lock"
 # The tables of the executable and the overlays (block.slot keys, decimal slots) and the prefix of
-# the story tables (story_NNN, one per event script, apps/docs/formats/scripts.md#lua): text.<hex offset>
-# keys, found in the English and in the translation.
+# the story tables (story_NNN, one per event script, apps/docs/formats/scripts.md#lua): text.<hex
+# offset> keys, found in the English and in the translation.
 fixed_sources=(main btl std vs kar fish trn)
 story_prefix=story_
 # The slot of a key, zero-padded: main.move_names.0012. A story key keeps its slot as extracted, the
@@ -75,11 +76,12 @@ slot_digits=4
 story_line_width=30
 story_box_rows=4
 
-# What is never written to the translation (apps/docs/guides/translate.md); the lock lists these ids so
-# coverage tells them from what is not translated yet. kept_english: the names that stay in English,
-# whole blocks (source.block). kept_original: what is not English words and stays as extracted:
-# whole blocks, single ids (source.block.slot), every blank string and every string that is, but for
-# its surrounding spaces, a name of kept_name_block (the speaker lines of the curling hints).
+# What is never written to the translation (apps/docs/guides/translate.md); the lock lists these ids
+# so coverage tells them from what is not translated yet. kept_english: the names that stay in
+# English, whole blocks (source.block). kept_original: what is not English words and stays as
+# extracted: whole blocks, single ids (source.block.slot), every blank string and every string that
+# is, but for its surrounding spaces, a name of kept_name_block (the speaker lines of the curling
+# hints).
 kept_english_blocks=(main.digimon_names)
 # The ids of kept_english_blocks that are a title in English words, not a name: they are translated.
 # Slot 0 is the player's placeholder until the opening names the player (getSpeakerName, 0xFD).
@@ -299,8 +301,8 @@ kept_ids() {
 }
 
 # Prints the ids of id<TAB>translation<TAB>English rows whose sets of {tags} and placeholders
-# differ. A {prompt:<action>} marker (the device's key or button, apps/docs/architecture/ui.md) is the
-# translation's own: it names in a marker what the English names in words ("X button").
+# differ. A {prompt:<action>} marker (the device's key or button, apps/docs/architecture/ui.md) is
+# the translation's own: it names in a marker what the English names in words ("X button").
 ids_with_other_codes() {
   awk -F '\t' "$awk_unquote"'
         function codes(text,    list, code, sorted, i, j, n) {
@@ -659,8 +661,8 @@ command_coverage() {
   cut -f1 "$scratch/english" | sort -u >"$scratch/strings"
   local columns=(strings translated kept missing stale)
   local rows=("${fixed_sources[@]}" "${story_prefix%_}" all) pattern counts
-  echo "The original's texts (text/<code> of packages/content/packs/<code>-translation); done is the"
-  echo "translated share of the strings that are not kept"
+  echo "The original's texts (text/<code> of packages/content/packs/<code>-translation); done is"
+  echo "the translated share of the strings that are not kept"
   printf '%-8s %-9s' language source
   printf ' %10s' "${columns[@]}" "done"
   echo

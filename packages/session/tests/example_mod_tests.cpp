@@ -1,5 +1,6 @@
-// The synthetic example mod of packages/testing/mods/example_mod (apps/docs/modules/tests/mods.md) over a stand-in
-// base pack: it adds a Digimon and a map by id, and the engine uses them with no code of their own.
+// The synthetic example mod of packages/testing/mods/example_mod (apps/docs/modules/tests/mods.md)
+// over a stand-in base pack: it adds a Digimon and a map by id, and the engine uses them with no
+// code of their own.
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/map_document.hpp>

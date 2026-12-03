@@ -1,8 +1,8 @@
 -- The save dialog, at the title screen and in the game, drawn from the UI API's dialog namespace
--- (apps/docs/modding/ui-api.md): dialog.state() is a question (yes or no) or a notice (accept) about the
--- save slots, with the save file it is about and whether the title screen shows it (which a skin
--- can style apart: the scrim's at-title class); dialog.answer(option) answers it. Cancel answers
--- no.
+-- (apps/docs/modding/ui-api.md): dialog.state() is a question (yes or no) or a notice (accept)
+-- about the save slots, with the save file it is about and whether the title screen shows it (which
+-- a skin can style apart: the scrim's at-title class); dialog.answer(option) answers it. Cancel
+-- answers no.
 
 local function refresh(document)
   local state = dialog.state()

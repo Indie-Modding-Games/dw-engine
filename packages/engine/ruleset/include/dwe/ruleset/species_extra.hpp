@@ -29,8 +29,8 @@ class VirtualFileSystem;
 namespace dwe::ruleset {
 
 // The sections: the species patches, the Ultimate to Mega step, which patches the same way, and
-// every species as a partner (apps/docs/modules/game/extra-evolutions.md), whose patches are fallback
-// targets and which adds wake-up specials.
+// every species as a partner (apps/docs/modules/game/extra-evolutions.md), whose patches are
+// fallback targets and which adds wake-up specials.
 inline constexpr std::string_view SpeciesExtraSection = "species_extra";
 inline constexpr std::string_view MegaStepSection = "mega_step";
 inline constexpr std::string_view AllSpeciesSection = "all_species";

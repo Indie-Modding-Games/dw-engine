@@ -31,9 +31,9 @@ class FieldScene;
 inline constexpr std::string_view CareHudDocument = "care_hud";
 inline constexpr std::string_view CareAchievementsDocument = "care_achievements";
 
-// The poop cleanup on the field (session::PoopCareAdapter, apps/docs/reference/poop-care.md): next to
-// a pile the action key scoops it into the bag (the player crouches on the ruleset's pickup clip),
-// next to a bin it empties the bag; the bins of field/trash_bins are drawn and solid. The
+// The poop cleanup on the field (session::PoopCareAdapter, apps/docs/reference/poop-care.md): next
+// to a pile the action key scoops it into the bag (the player crouches on the ruleset's pickup
+// clip), next to a bin it empties the bag; the bins of field/trash_bins are drawn and solid. The
 // care_hud document shows the prompt, the bag, the points and the notices; recruited File City
 // residents met on the way may praise the player. Off, it draws, holds and says nothing.
 class FieldCare {

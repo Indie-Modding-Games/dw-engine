@@ -158,8 +158,8 @@ inline constexpr std::array<std::uint16_t, 2> StartingPartnerRaisedTriggers = {0
 // The id of a map in data/maps, by its number; nothing for a number no map has.
 using MapName = std::function<std::optional<std::string>(std::uint16_t map)>;
 
-// field/script_warps (packages/content/schemas/script_warps.schema.json): one entry per warp with the map,
-// what runs it
+// field/script_warps (packages/content/schemas/script_warps.schema.json): one entry per warp with
+// the map, what runs it
 // (`via`), the section, where it goes (`to`: a map and exit, or `screen` for a number no map has;
 // `teleport`: the variable that holds it), the guards (`script_guard`, `guard`: IF terms with the
 // listing's conditions and the result they must give, choice terms with the arm), the triggers it
@@ -192,14 +192,15 @@ struct MapHeadSpawn {
 // the walk finds them.
 std::vector<MapHeadSpawn> findMapHeadSpawns(const ScriptLookup& lookup);
 
-// field/npc_spawns (packages/content/schemas/npc_spawns.schema.json): one entry per spawn with the map, the
-// NPC record's slot, the species, autotalk, the guard (as script_warps writes it) and where it is
+// field/npc_spawns (packages/content/schemas/npc_spawns.schema.json): one entry per spawn with the
+// map, the NPC record's slot, the species, autotalk, the guard (as script_warps writes it) and
+// where it is
 // (`source`).
 core::YamlNode mapHeadSpawnsToYaml(const std::vector<MapHeadSpawn>& spawns,
                                    const ScriptLookup& lookup, const MapName& mapName);
 
-// data/new_game_story (packages/content/schemas/new_game_story.schema.json): the map, its script, the
-// triggers set and the opening, when there is one.
+// data/new_game_story (packages/content/schemas/new_game_story.schema.json): the map, its script,
+// the triggers set and the opening, when there is one.
 core::YamlNode newGameTriggersToYaml(const NewGameTriggers& triggers, const MapName& mapName);
 
 } // namespace dwe::formats::script

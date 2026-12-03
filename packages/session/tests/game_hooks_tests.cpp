@@ -199,8 +199,8 @@ TEST_CASE("every game event is declared once and named as hooks.on wants") {
 
 namespace {
 
-// The part of apps/docs/modding/lua-api.md this test writes: between these markers, the API the game
-// gives mods as the code publishes it.
+// The part of apps/docs/modding/lua-api.md this test writes: between these markers, the API the
+// game gives mods as the code publishes it.
 constexpr std::string_view GeneratedStart = "<!-- api-lua:generated -->";
 constexpr std::string_view GeneratedEnd = "<!-- /api-lua:generated -->";
 

@@ -12,8 +12,8 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// A card of `data/cards` (packages/content/schemas/cards.schema.json): the executable's CARD_DATA (script.h:
-// CardData). The card's number is its index.
+// A card of `data/cards` (packages/content/schemas/cards.schema.json): the executable's CARD_DATA
+// (script.h: CardData). The card's number is its index.
 struct CardEntry {
   std::int32_t index = 0;
   // The Digimon on the card (digimon.yaml id, or a raw number as text); empty for none.

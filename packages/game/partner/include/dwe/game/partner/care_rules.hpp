@@ -10,8 +10,8 @@
 
 namespace dwe::game::partner {
 
-// The care section (rules/<id>/care.yaml, apps/docs/reference/care.md). The units are in the names, as
-// in the YAML: frames of the original's loop, game minutes and hours, percents.
+// The care section (rules/<id>/care.yaml, apps/docs/reference/care.md). The units are in the names,
+// as in the YAML: frames of the original's loop, game minutes and hours, percents.
 inline constexpr std::string_view CareSection = "care";
 
 struct CareLimits {
@@ -201,8 +201,8 @@ struct YearRules {
   std::int32_t unhappyTamerLevelPercent = 0;
 };
 
-// The original's oddities of the care section (apps/docs/reference/care.md, "Rarezas"); true reproduces
-// the original.
+// The original's oddities of the care section (apps/docs/reference/care.md, "Rarezas"); true
+// reproduces the original.
 struct CareQuirks {
   bool toiletDoublesPoopInterval = true;
 };

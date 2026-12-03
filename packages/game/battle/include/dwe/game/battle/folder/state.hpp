@@ -6,8 +6,8 @@
 #include <string_view>
 #include <vector>
 
-// The Folder battle's own state (apps/docs/architecture/folder-battle.md): orders, stances and defense
-// bars.
+// The Folder battle's own state (apps/docs/architecture/folder-battle.md): orders, stances and
+// defense bars.
 namespace dwe::game::battle {
 
 using FighterId = std::size_t;

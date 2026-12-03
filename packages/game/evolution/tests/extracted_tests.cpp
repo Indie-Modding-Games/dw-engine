@@ -33,8 +33,8 @@ namespace {
 using testing::errorOf;
 using testing::valueOf;
 
-// The extracted content with the game pack, or nothing when DWE_CONTENT is not set (packages/tooling/dev.sh
-// mounts it).
+// The extracted content with the game pack, or nothing when DWE_CONTENT is not set
+// (packages/tooling/dev.sh mounts it).
 std::optional<assets::VirtualFileSystem> mountContent(const assets::DiskFileSystem& disk) {
   const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();
   if (!mountedContent) {

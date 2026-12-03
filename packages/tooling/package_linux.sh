@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Builds the Linux beta package: a tarball a player unpacks and runs. It holds the game and dwx
-# (release build), the team's packs (packages/content/packs), the Vulkan loader and a software Vulkan driver
-# (lib/), the project's LICENSE, the third-party licences (licenses/ and THIRD_PARTY_NOTICES.txt)
-# and the package README, and never anything read from a disc: each player reads their own disc on
-# the first start (apps/docs/guides/beta-linux.md).
+# (release build), the team's packs (packages/content/packs), the Vulkan loader and a software
+# Vulkan driver (lib/), the project's LICENSE, the third-party licences (licenses/ and
+# THIRD_PARTY_NOTICES.txt) and the package README, and never anything read from a disc: each player
+# reads their own disc on the first start (apps/docs/guides/beta-linux.md).
 #
 # Usage: packages/tooling/package_linux.sh [--no-build] [--out <folder>]
 #   --no-build   package the build as it is (build/linux-clang-package), without building it first
 #   --out        where the tarball goes (default build/package); a folder outside the repository is
 #                fine
-# The build runs in the development container (packages/tooling/dev.sh); packaging needs only bash, tar and
-# xz on the host.
+# The build runs in the development container (packages/tooling/dev.sh); packaging needs only bash,
+# tar and xz on the host.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds
+# (packages/tooling/ci/packages.py).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -86,11 +87,13 @@ done
 mkdir -p "$stage/lib"
 loader="$build_dir/vcpkg_installed/x64-linux-libcxx-package/lib/libvulkan.so.1"
 cp -L "$loader" "$stage/lib/libvulkan.so.1"
-"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/software_vulkan_linux.sh '$stage'"
+"$root/packages/tooling/dev.sh" shell -c \
+  "packages/tooling/package/software_vulkan_linux.sh '$stage'"
 
 # Every library a program needs is shipped in lib/ or part of every Linux (the C library and its
 # runtime); the game finds lib/ through its runtime path.
-dynamic="$("$root/packages/tooling/dev.sh" shell -c "readelf -d '$stage/bin/dwe-game' '$stage/bin/dwx'")"
+dynamic="$("$root/packages/tooling/dev.sh" shell -c \
+  "readelf -d '$stage/bin/dwe-game' '$stage/bin/dwx'")"
 while read -r library; do
   case "$library" in
     libc.so.6 | libm.so.6 | libgcc_s.so.1 | ld-linux-x86-64.so.2) ;;
@@ -120,7 +123,8 @@ for program in dwe-game dwx; do
 done
 
 # The team's packs ship cooked into .pak archives, which a package build loads (and only those).
-"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$stage/bin/dwx'"
+"$root/packages/tooling/dev.sh" shell -c \
+  "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$stage/bin/dwx'"
 
 # Nothing read from a disc may ship: the team's packs only, no base pack and no file of the
 # original.

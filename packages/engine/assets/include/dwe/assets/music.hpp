@@ -9,8 +9,8 @@
 #include <string_view>
 #include <vector>
 
-// The music as dwx extracts it (apps/docs/formats/audio.md): music/<font>/font.sf2, one track_<nn>.mid
-// per song of the font and font_meta.yaml, which says how each song plays.
+// The music as dwx extracts it (apps/docs/formats/audio.md): music/<font>/font.sf2, one
+// track_<nn>.mid per song of the font and font_meta.yaml, which says how each song plays.
 namespace dwe::assets {
 
 // A channel event or a tempo change of a song, at its tick.
@@ -103,8 +103,8 @@ struct BgmTrack {
   std::optional<std::int64_t> track;
 };
 
-// What the game reads of data/music.yaml (packages/content/schemas/music.schema.json). A pack extracted
-// before the music modes and the battle music were written has none of them.
+// What the game reads of data/music.yaml (packages/content/schemas/music.schema.json). A pack
+// extracted before the music modes and the battle music were written has none of them.
 struct MusicTable {
   // In the order of their index.
   std::vector<BgmTrack> bgmTracks;

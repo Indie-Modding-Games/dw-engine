@@ -1388,11 +1388,11 @@ void publishSmallChart(Ui& ui, std::size_t count) {
   ui.setSetting("player.chart.count", static_cast<double>(count));
 }
 
-// The chart's pages and Mega box (apps/docs/modules/apps/game.md, «Canonical stages»): the original's
-// one page while every box's cells fit its grid; the Mega box (the canonical stages or the Mega
-// step's Megas) as a sixth box on the same page; and the cells past a box's grid on a next page
-// with the same boxes, reached with Down past a column's last cell, Down on the tab, the wheel or
-// the arrow, and left with Up, the cursor in its column.
+// The chart's pages and Mega box (apps/docs/modules/apps/game.md, «Canonical stages»): the
+// original's one page while every box's cells fit its grid; the Mega box (the canonical stages or
+// the Mega step's Megas) as a sixth box on the same page; and the cells past a box's grid on a next
+// page with the same boxes, reached with Down past a column's last cell, Down on the tab, the wheel
+// or the arrow, and left with Up, the cursor in its column.
 TEST_CASE("the original skin's chart draws the Mega box and pages past a full box") {
   Content content;
   addOriginalArt(content);

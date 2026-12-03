@@ -1,6 +1,6 @@
 // The field behind the game menu: the player and the partner rest on their idle clips while the
-// map's characters stand still (tamer.c:520, overworld.c:1909 setPartnerIdling; apps/docs/modules/apps/
-// game.md).
+// map's characters stand still (tamer.c:520, overworld.c:1909 setPartnerIdling;
+// apps/docs/modules/apps/ game.md).
 
 #include <doctest/doctest.h>
 

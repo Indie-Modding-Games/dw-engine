@@ -23,8 +23,8 @@ namespace dwe::app {
 class CoopGameplayBridge;
 class PlaySession;
 
-// The trade document (packages/content/packs/game/ui/coop_trade): an ask waiting for its answer, an ask to
-// answer, and the table with this player's bag, both offers and both confirmations.
+// The trade document (packages/content/packs/game/ui/coop_trade): an ask waiting for its answer, an
+// ask to answer, and the table with this player's bag, both offers and both confirmations.
 inline constexpr std::string_view CoopTradeDocument = "coop_trade";
 // The action that asks the nearest player in reach for a trade (T, the pad's right stick press).
 inline constexpr std::string_view CoopTradeAction = "trade";
@@ -46,10 +46,10 @@ struct CoopTradeLink {
   CoopGameplayBridge* bridge = nullptr;
 };
 
-// The item trades of a played co-op game (#360; apps/docs/architecture/multiplayer.md, "Item trades").
-// On the host it runs the broker (game::coop::TradeBroker) for the whole session and the host's
-// own side of its trades; on a guest only the guest's side, whose messages go to the host. Either
-// way each player's bag is changed by its own game only.
+// The item trades of a played co-op game (#360; apps/docs/architecture/multiplayer.md, "Item
+// trades"). On the host it runs the broker (game::coop::TradeBroker) for the whole session and the
+// host's own side of its trades; on a guest only the guest's side, whose messages go to the host.
+// Either way each player's bag is changed by its own game only.
 class CoopTrades {
 public:
   enum class Role : std::uint8_t { None, Host, Guest };

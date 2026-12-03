@@ -1,7 +1,7 @@
 -- The naming box (script_menu.c: setupNameSelectorBox, setupNameDisplayBox, tickNamingBox): the
 -- letters' box and, apart, the name's box, drawn from the UI API's naming namespace
--- (apps/docs/modding/ui-api.md): naming.state() is whose name it asks (a text key; the original's box
--- only says "Name", so the original look hides it), the longest name, the letters so far, the
+-- (apps/docs/modding/ui-api.md): naming.state() is whose name it asks (a text key; the original's
+-- box only says "Name", so the original look hides it), the longest name, the letters so far, the
 -- grid's size and the cursor, naming.cell(row, column) a letter of the grid (a space for an empty
 -- cell), and naming.changed comes with each change. The game takes the buttons and the keyboard's
 -- typing; the document never takes focus. A language with an alphabet of its own has pages of

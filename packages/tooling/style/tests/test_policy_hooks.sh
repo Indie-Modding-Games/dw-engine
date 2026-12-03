@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Tests of the publication policy that the pre-commit and commit-msg hooks check
-# (packages/tooling/hooks/policy.sh), in a scratch repository: each rule lets a good commit through and stops
-# a bad one, but the banned words in the files, which only warn. A stub docker stands for a host
-# without Docker, so the formatting is skipped.
+# (packages/tooling/hooks/policy.sh), in a scratch repository: each rule lets a good commit through
+# and stops a bad one, but the banned words in the files, which only warn. A stub docker stands for
+# a host without Docker, so the formatting is skipped.
 set -uo pipefail
 
 # The user's and the system's git configuration stay out of the scratch repository.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
-hook_files=(packages/tooling/dev.sh packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg
+hook_files=(packages/tooling/dev.sh packages/tooling/hooks/pre-commit
+  packages/tooling/hooks/commit-msg
   packages/tooling/hooks/policy.sh)
 identity_name="Rivarux"
 identity_email="2211799+Rivarux@users.noreply.github.com"

@@ -10,15 +10,15 @@
 
 namespace dwe::render {
 
-// The CPU half of HD scenery's best quality (apps/docs/architecture/high-definition.md, «Sharpness»):
-// the field's prerendered background, and the models' textures, doubled
-// in size by an edge-directed interpolation written for this engine. Each new pixel is a cubic
-// interpolation along the direction in which the image changes least (the two diagonals first,
-// then the rows and the columns, as in directional cubic convolution), or a blend of both
-// directions where neither dominates, so edges come out as clean lines instead of stairs and soft
-// shading stays soft. Before that, an optional pass melts the original's low-contrast dithering
-// (2-colour checkerboards, single-pixel speckle) into the shade it stands for, leaving every change
-// above a small contrast as it is, and after it a light contrast-adaptive sharpen.
+// The CPU half of HD scenery's best quality (apps/docs/architecture/high-definition.md,
+// «Sharpness»): the field's prerendered background, and the models' textures, doubled in size by an
+// edge-directed interpolation written for this engine. Each new pixel is a cubic interpolation
+// along the direction in which the image changes least (the two diagonals first, then the rows and
+// the columns, as in directional cubic convolution), or a blend of both directions where neither
+// dominates, so edges come out as clean lines instead of stairs and soft shading stays soft. Before
+// that, an optional pass melts the original's low-contrast dithering (2-colour checkerboards,
+// single-pixel speckle) into the shade it stands for, leaving every change above a small contrast
+// as it is, and after it a light contrast-adaptive sharpen.
 //
 // The decisions (which direction, how much each texel weighs) are taken once, on a guidance image,
 // and applied in the same way to every channel, so an upscaled background is a fixed linear mix of

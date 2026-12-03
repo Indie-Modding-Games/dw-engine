@@ -18,15 +18,15 @@
 
 namespace dwe::app {
 
-// The game's debug control channel (`dwe-game --control <socket>`, apps/docs/guides/remote-control.md):
-// a tool outside the game (an MCP server, a test) sends a JSON request per line and gets a JSON
-// reply per line. It reads the state as the state trace writes it, presses keys tick by tick,
-// pauses the logic and advances it a number of ticks, places characters, starts battles, loads a
-// save or a map and takes screenshots. For a map editor it also lists the packs' files again,
-// reloads the current map from them, dumps the story's state and shows the map's debug overlay,
-// polls where everyone stands (live), previews a map patch without saving it, writes the story's
-// triggers and variables and reads the log's warnings. Off unless asked for; the game then does
-// nothing for it.
+// The game's debug control channel (`dwe-game --control <socket>`,
+// apps/docs/guides/remote-control.md): a tool outside the game (an MCP server, a test) sends a JSON
+// request per line and gets a JSON reply per line. It reads the state as the state trace writes it,
+// presses keys tick by tick, pauses the logic and advances it a number of ticks, places characters,
+// starts battles, loads a save or a map and takes screenshots. For a map editor it also lists the
+// packs' files again, reloads the current map from them, dumps the story's state and shows the
+// map's debug overlay, polls where everyone stands (live), previews a map patch without saving it,
+// writes the story's triggers and variables and reads the log's warnings. Off unless asked for; the
+// game then does nothing for it.
 //
 // A request is {"id": <any>, "cmd": "<command>", ...}; the reply echoes the id with "ok": true and
 // what was asked, or "ok": false and an "error". Replies to press, advance and screenshot come

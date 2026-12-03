@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the Windows package from Linux: the same layout as packages/tooling/package_linux.sh (bin/ with
-# dwe-game.exe and dwx.exe, packs/, licenses/, LICENSE, THIRD_PARTY_NOTICES.txt, VERSION,
+# Builds the Windows package from Linux: the same layout as packages/tooling/package_linux.sh (bin/
+# with dwe-game.exe and dwx.exe, packs/, licenses/, LICENSE, THIRD_PARTY_NOTICES.txt, VERSION,
 # EXTRACTOR_VERSION), cross-compiled with the windows-cross-package preset in the development
 # container. The programs link the C and C++ runtime statically, so the only library next to them
 # is the Vulkan loader (vulkan-1.dll); every other DLL they import is part of Windows, which the
@@ -9,10 +9,11 @@
 # Usage: packages/tooling/package_windows.sh [--no-build] [--out <folder>]
 #   --no-build   package the build as it is (build/windows-cross-package), without building it first
 #   --out        where the tarball goes (default build/package)
-# Needs the MSVC libraries and the Windows SDK once (packages/tooling/dev.sh windows-sdk). The tarball is a
-# .tar.xz like the Linux one, since the launcher installs both the same way.
+# Needs the MSVC libraries and the Windows SDK once (packages/tooling/dev.sh windows-sdk). The
+# tarball is a .tar.xz like the Linux one, since the launcher installs both the same way.
 # DWE_PACKAGE_SOURCE, when set, is what the package names as its source (VERSION, its folder and
-# bug reports) instead of git describe: CI passes the tree it builds (packages/tooling/ci/packages.py).
+# bug reports) instead of git describe: CI passes the tree it builds
+# (packages/tooling/ci/packages.py).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -98,7 +99,8 @@ cp "$build_dir/vcpkg_installed/$triplet/bin/vulkan-1.dll" "$stage/bin/"
 # As on Linux, the package carries a software Vulkan driver for a computer whose GPU cannot run the
 # game (the launcher turns it on only then). A fixed, checksummed build is unpacked here; 7z comes
 # from the development image (p7zip-full).
-"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/software_vulkan_windows.sh '$stage'"
+"$root/packages/tooling/dev.sh" shell -c \
+  "packages/tooling/package/software_vulkan_windows.sh '$stage'"
 
 # Every DLL a program or a shipped DLL imports is either shipped in bin/ or part of Windows.
 # The image has llvm-readobj under its LLVM version's folder only.
@@ -128,7 +130,8 @@ for program in "$stage"/bin/*.exe; do
 done
 
 # The team's packs ship cooked into .pak archives, which a package build loads (and only those).
-"$root/packages/tooling/dev.sh" shell -c "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$host_dwx'"
+"$root/packages/tooling/dev.sh" shell -c \
+  "packages/tooling/package/cook_team_packs.sh '$stage/packs' '$host_dwx'"
 
 # Nothing read from a disc may ship: the team's packs only, no base pack and no file of the
 # original.

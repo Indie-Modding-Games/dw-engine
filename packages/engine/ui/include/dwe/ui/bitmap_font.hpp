@@ -38,8 +38,8 @@ inline constexpr int MaxBlankAfterInk = 3;
 [[nodiscard]] int glyphAdvance(const BitmapGlyph& glyph, char32_t character, bool dialogue,
                                int& previousAdvance);
 
-// A bitmap font as dwx extracts the original's (apps/docs/formats/texts.md): an atlas of equal cells,
-// where ink is any pixel that is not transparent, and its glyphs by Unicode character.
+// A bitmap font as dwx extracts the original's (apps/docs/formats/texts.md): an atlas of equal
+// cells, where ink is any pixel that is not transparent, and its glyphs by Unicode character.
 class BitmapFont {
 public:
   // Reads the font from its meta (font/main_meta.yaml) and atlas (font/main.png, decoded). A glyph

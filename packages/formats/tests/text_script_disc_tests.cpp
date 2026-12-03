@@ -1,5 +1,5 @@
-// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
-// one. Nothing read from the disc is printed but counts.
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
+// never has one. Nothing read from the disc is printed but counts.
 
 #include <dwe/core/sha1.hpp>
 #include <dwe/core/yaml.hpp>

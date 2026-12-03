@@ -513,8 +513,8 @@ public:
   // and initializeMusic around playMovie; session::SessionMusic::holdForMovie).
   void holdMusicForMovie(bool hold);
 
-  // Co-op battles (play_session_coop.cpp, coop_battles.hpp; apps/docs/architecture/multiplayer.md, §6
-  // decision 3): one battle at a time, on the host's game.
+  // Co-op battles (play_session_coop.cpp, coop_battles.hpp; apps/docs/architecture/multiplayer.md,
+  // §6 decision 3): one battle at a time, on the host's game.
   [[nodiscard]] BattleScreen& battleScreen() { return battleScreen_; }
   [[nodiscard]] const BattleScreen& battleScreen() const { return battleScreen_; }
   // The host: whether a battle cannot start now (one runs, or a screen, a scene or a script holds

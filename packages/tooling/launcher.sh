@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds and tests the desktop launcher (apps/launcher, apps/docs/modules/apps/launcher.md) in its own
-# image, so the host needs nothing but Docker. The launcher it builds runs on the host.
+# Builds and tests the desktop launcher (apps/launcher, apps/docs/modules/apps/launcher.md) in its
+# own image, so the host needs nothing but Docker. The launcher it builds runs on the host.
 #
 # Usage: packages/tooling/launcher.sh <command> [args...]
 #   image          build the image (dwe-launcher-dev, .devcontainer/launcher.Dockerfile)
@@ -78,7 +78,8 @@ write_notices() {
   local notices="$app/src-tauri/notices"
   mkdir -p "$notices"
   cp "$root/LICENSE" "$notices/LICENSE"
-  run python3 "$root/packages/tooling/package/third_party_notices.py" launcher --manifest-path Cargo.toml \
+  run python3 "$root/packages/tooling/package/third_party_notices.py" launcher \
+    --manifest-path Cargo.toml \
     --target "$1" --extra "Noto Sans (the font)=$app/ui/fonts/noto_sans_license.txt" \
     --out "$notices/THIRD_PARTY_NOTICES.txt"
 }

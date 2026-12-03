@@ -1,7 +1,7 @@
-// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh mounts it).
-// Plays every section of the event scripts through the StoryRunner and StoryLuaHost and checks its
-// effects against a reference interpreter of the listings. Nothing read from the disc is printed
-// but counts.
+// Runs only when DWE_CONTENT names a content folder that dwx extracted (packages/tooling/dev.sh
+// mounts it). Plays every section of the event scripts through the StoryRunner and StoryLuaHost and
+// checks its effects against a reference interpreter of the listings. Nothing read from the disc is
+// printed but counts.
 //
 // The ops the story API does not publish yet are recorded stubs of this test only: each records
 // its call and gives back nil, except the reads of the IF tests and set_selection, which answer

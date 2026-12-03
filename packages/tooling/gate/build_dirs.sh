@@ -1,5 +1,5 @@
-# The one way packages/tooling/gate.sh deletes a folder: a build folder of this worktree, never anything
-# else. Sourced.
+# The one way packages/tooling/gate.sh deletes a folder: a build folder of this worktree, never
+# anything else. Sourced.
 
 # shellcheck source=../lib/paths.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/paths.sh"

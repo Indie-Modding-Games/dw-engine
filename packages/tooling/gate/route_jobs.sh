@@ -1,7 +1,7 @@
-# The gate's route jobs (packages/tooling/gate.sh): which routes each tier runs, with what options, and how a
-# job's runs are run and summed up. Sourced; packages/tooling/gate/tests/test_follow_up.sh sources it too. It
-# needs from its caller: root, logs, DWE_CONTENT, cooked_archive, routes_extra, die, and run_game
-# <display> <log> <arguments separated by tabs>.
+# The gate's route jobs (packages/tooling/gate.sh): which routes each tier runs, with what options,
+# and how a job's runs are run and summed up. Sourced; packages/tooling/gate/tests/test_follow_up.sh
+# sources it too. It needs from its caller: root, logs, DWE_CONTENT, cooked_archive, routes_extra,
+# die, and run_game <display> <log> <arguments separated by tabs>.
 
 # shellcheck source=../lib/paths.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/paths.sh"

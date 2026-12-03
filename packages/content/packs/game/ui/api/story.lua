@@ -1,6 +1,6 @@
--- The UI API's story (apps/docs/modding/ui-api.md, namespace story): the story's textbox as the game
--- publishes it (apps/game: story_textbox.cpp, new_game_interview.cpp, story_text_rows.cpp) and the
--- presses a UI may give it while it waits for the player. The game already put the page in the
+-- The UI API's story (apps/docs/modding/ui-api.md, namespace story): the story's textbox as the
+-- game publishes it (apps/game: story_textbox.cpp, new_game_interview.cpp, story_text_rows.cpp) and
+-- the presses a UI may give it while it waits for the player. The game already put the page in the
 -- player's language, filled its names and numbers and split it in rows of coloured runs; it keeps
 -- every rule: when a page waits, how long the box takes to open, which options a selection has. The
 -- game also reads the player's own buttons, so a UI that only draws the box needs no command.

@@ -48,15 +48,15 @@ enum class BattleKind : std::uint8_t { Normal, Tournament, Arena, Versus };
 struct VersusSetup {
   // VS_DISCIPLINE[1], from the rival's registered record.
   std::int32_t rivalDiscipline = 0;
-  // A co-op friendly duel (apps/docs/architecture/coop-combat.md, "Friendly duels"): both sides keep
-  // the normal menus with Run (Battle::concede), and the clock judges by the share of HP left.
+  // A co-op friendly duel (apps/docs/architecture/coop-combat.md, "Friendly duels"): both sides
+  // keep the normal menus with Run (Battle::concede), and the clock judges by the share of HP left.
   bool duel = false;
 };
 
 // Another player's partner fighting beside the partner in a co-op battle
-// (apps/docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`), its
-// care values, where its player stands, which player commands it and the stance it starts a Folder
-// battle in.
+// (apps/docs/architecture/coop-combat.md §4): its fighter (where it stands in `partner.position`),
+// its care values, where its player stands, which player commands it and the stance it starts a
+// Folder battle in.
 struct AllySetup {
   Combatant partner;
   PartnerCondition condition;
@@ -239,8 +239,8 @@ public:
   // partner's finisher: its own player's press.
   void pressFinisherCharge();
   // Co-op: another player's press during a partner's aura (a cheer), at half the owner's rate
-  // (apps/docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that one
-  // counts.
+  // (apps/docs/architecture/coop-combat.md §4.5); with the owner's press the same frame only that
+  // one counts.
   void cheerFinisher();
   // Where the player stands now: it runs back as the battle opens (PlayerRetreat), and a fleeing
   // partner runs there.
@@ -283,7 +283,8 @@ public:
   // The co-op allies' results once the battle finished (empty without allies).
   [[nodiscard]] const std::vector<AllyResult>& allyResults() const { return allyResults_; }
   // The co-op scaling the enemies have now (100 everywhere outside co-op); it changes when a
-  // partner runs off (apps/docs/architecture/coop-difficulty.md §4: a knocked out one still counts).
+  // partner runs off (apps/docs/architecture/coop-difficulty.md §4: a knocked out one still
+  // counts).
   [[nodiscard]] const ScalingFactors& scaling() const { return scaling_; }
   // A players' side fighter's revive countdown so far (0 while it stands).
   [[nodiscard]] std::int32_t deathFramesOf(FighterId id) const;
@@ -385,8 +386,8 @@ private:
   // Whether a battle without flee that no fighter can act in ended by HP this frame.
   bool endStalemate(const BattleContext& context);
   // Scales the enemies for the partners that have not run off, keeping the fraction of HP and MP
-  // each has (apps/docs/architecture/coop-difficulty.md §4); their original stats stay in startStats,
-  // which the rewards read.
+  // each has (apps/docs/architecture/coop-difficulty.md §4); their original stats stay in
+  // startStats, which the rewards read.
   void scaleEnemies();
   // The frame's context, with its events going to `events`.
   BattleContext contextOf(BattleEvents& events);

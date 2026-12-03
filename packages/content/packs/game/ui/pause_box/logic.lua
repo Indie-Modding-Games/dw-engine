@@ -1,6 +1,6 @@
 -- The pause box (utils2.c: handlePause): the box itself is the document's. Under it the engine
--- names the key that opens the game's options from the pause (apps/docs/modules/apps/game.md, «Opciones
--- en partida»), on the device in use: the keyboard's Escape, the pad's Select.
+-- names the key that opens the game's options from the pause (apps/docs/modules/apps/game.md,
+-- «Opciones en partida»), on the device in use: the keyboard's Escape, the pad's Select.
 
 local function refresh_hint(document)
   local hint = document:get("hint-row")

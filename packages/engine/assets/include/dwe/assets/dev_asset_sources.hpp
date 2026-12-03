@@ -10,8 +10,9 @@
 
 namespace dwe::assets {
 
-// The kinds of local assets a developer may opt into (apps/docs/architecture/development-assets.md).
-// They are never the default for players, and every root is only ever read.
+// The kinds of local assets a developer may opt into
+// (apps/docs/architecture/development-assets.md). They are never the default for players, and every
+// root is only ever read.
 enum class DevSourceKind : std::uint8_t {
   DiscImage,        // the user's disc image (.cue or .bin), which only dwx reads
   ExtractedContent, // a content folder dwx extracted, whose packs are mounted under every normal

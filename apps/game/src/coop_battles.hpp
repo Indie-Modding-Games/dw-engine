@@ -36,8 +36,8 @@ namespace dwe::app {
 class CoopGameplayBridge;
 class PlaySession;
 
-// The guest's battle document (packages/content/packs/game/ui/coop_battle): the host's battle as this
-// player sees it, with the orders of the starter and the help of the other player.
+// The guest's battle document (packages/content/packs/game/ui/coop_battle): the host's battle as
+// this player sees it, with the orders of the starter and the help of the other player.
 inline constexpr std::string_view CoopBattleDocument = "coop_battle";
 // Its commands: an order for the partner (a game::battle::Command's number), a cheer, an item of
 // the bag thrown (its id) and the end box closed.

@@ -17,9 +17,9 @@
 
 namespace dwe::app {
 
-// The field's enhanced graphics (apps/docs/architecture/render.md, «Light and color pass»): three engine
-// options that change how the field looks and no rule of the game, so all are on by default. Each
-// is a UI setting and the command, with the same name, that the pause menu's and the title's
+// The field's enhanced graphics (apps/docs/architecture/render.md, «Light and color pass»): three
+// engine options that change how the field looks and no rule of the game, so all are on by default.
+// Each is a UI setting and the command, with the same name, that the pause menu's and the title's
 // options send; the game applies it at once and saves it (settings.yaml).
 //
 // Shadows: off (none), round (the original's round shadow under every character:
@@ -31,10 +31,10 @@ inline constexpr std::string_view EnhancedLightingSetting = "enhanced_lighting";
 // Vivid colours (true or false): vibrance, a gentle contrast and a soft bloom.
 inline constexpr std::string_view VividColorsSetting = "vivid_colors";
 //
-// Sharpness (apps/docs/architecture/high-definition.md, «Sharpness»): three more, also on their best
-// by default, that only change how sharp the picture is. HD scenery's quality (smooth or upscaled):
-// with «HD scenery» on, the background filtered at the window's resolution, or doubled once per map
-// by the engine's upscaler and resampled (render::MapRenderer::SceneryQuality).
+// Sharpness (apps/docs/architecture/high-definition.md, «Sharpness»): three more, also on their
+// best by default, that only change how sharp the picture is. HD scenery's quality (smooth or
+// upscaled): with «HD scenery» on, the background filtered at the window's resolution, or doubled
+// once per map by the engine's upscaler and resampled (render::MapRenderer::SceneryQuality).
 inline constexpr std::string_view SceneryQualitySetting = "scenery_quality";
 // Antialiasing (true or false): the scene drawn with 4x multisampling, smooth model outlines.
 inline constexpr std::string_view AntialiasingSetting = "antialiasing";
@@ -129,9 +129,9 @@ struct GraphicsOptions {
                                          GraphicsKnobs knobs);
 [[nodiscard]] std::optional<GraphicsPreset> presetOf(const GraphicsOptions& options);
 
-// The low-performance preset (--low-performance, apps/docs/architecture/render.md): every heavy option
-// off, for weak GPUs and old iGPUs that drop frames or crash on the enhanced look. The player can
-// still turn each one back on in the menus; this only changes what a run starts with.
+// The low-performance preset (--low-performance, apps/docs/architecture/render.md): every heavy
+// option off, for weak GPUs and old iGPUs that drop frames or crash on the enhanced look. The
+// player can still turn each one back on in the menus; this only changes what a run starts with.
 [[nodiscard]] GraphicsOptions potatoGraphicsOptions();
 
 // The options with a command line's --graphics on top: a comma-separated list of

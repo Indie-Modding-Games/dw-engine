@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests of remove_build_dir (packages/tooling/gate/build_dirs.sh): it deletes only folders inside the
-# worktree's build/.
+# Tests of remove_build_dir (packages/tooling/gate/build_dirs.sh): it deletes only folders inside
+# the worktree's build/.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../build_dirs.sh"
 

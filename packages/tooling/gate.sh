@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The gate of a tip (apps/docs/guides/gate.md), under the machine-wide gate lock, in one of two tiers:
+# The gate of a tip (apps/docs/guides/gate.md), under the machine-wide gate lock, in one of two
+# tiers:
 #   short  the push gate: dev.sh check-short (format, build, every test with DWE_DISC and
 #   DWE_CONTENT unset so those
 #          on the disc and the content skip, clang-tidy of what changed, the disc tests named with
@@ -45,10 +46,10 @@ xvfb_screen="2560x1440x24"
 xvfb_start_seconds=10
 route_timeout_seconds=900
 lock_poll_seconds=20
-# The free space each step needs, in GB, added up over the chosen steps (apps/docs/guides/gate.md has the
-# measurements): the check a fresh build/ci (7.3) with the cook (2.0) and its cache entry (2.0);
-# Windows little more than its folder holds already, as the short tier reuses it and the daily one
-# deletes it before building again (4.4); the routes their logs and saves (under 0.1).
+# The free space each step needs, in GB, added up over the chosen steps (apps/docs/guides/gate.md
+# has the measurements): the check a fresh build/ci (7.3) with the cook (2.0) and its cache entry
+# (2.0); Windows little more than its folder holds already, as the short tier reuses it and the
+# daily one deletes it before building again (4.4); the routes their logs and saves (under 0.1).
 # The free space and the tools of each step are read by name, from the step's name.
 # shellcheck disable=SC2034
 check_free_gb=12

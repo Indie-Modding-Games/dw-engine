@@ -18,9 +18,9 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The move table, `data/moves` (packages/content/schemas/moves.schema.json): the executable's MOVE_DATA and
-// MOVE_NAMES, and MOVE_LEARN_CHANCES where the extractor wrote it. Numbers are kept as the
-// extractor wrote them.
+// The move table, `data/moves` (packages/content/schemas/moves.schema.json): the executable's
+// MOVE_DATA and MOVE_NAMES, and MOVE_LEARN_CHANCES where the extractor wrote it. Numbers are kept
+// as the extractor wrote them.
 
 // The chance (%) of learning a move in battle, by the special slot of the learner that matches the
 // move's special (battle_ui.c: battleMoveLearning).

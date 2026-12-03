@@ -18,8 +18,8 @@
 namespace dwe::dwx::testing {
 
 // Writes the base pack of a run as dwx extract does and checks it as dwx validate does, with the
-// schemas of packages/content/schemas: what the engine cannot load or what breaks a schema, a reference or a
-// contract. Returns a line
+// schemas of packages/content/schemas: what the engine cannot load or what breaks a schema, a
+// reference or a contract. Returns a line
 // "<file in the pack>: <message>" per problem. This is how CI checks, without the disc, that the
 // engine loads what dwx extract writes.
 inline std::string problemsOfWrittenPack(const ExtractionRun& run, const DiscInfo& info) {

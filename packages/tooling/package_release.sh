@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Builds the game's release files for the launcher: a computer's package (no game data), renamed
-# for the release, its minisign signature and game-manifest.json (apps/docs/modules/apps/launcher.md).
-# It publishes nothing: uploading the files to a release is a separate, manual step (or
-# .github/workflows/release.yml, started by hand).
+# for the release, its minisign signature and game-manifest.json
+# (apps/docs/modules/apps/launcher.md). It publishes nothing: uploading the files to a release is a
+# separate, manual step (or .github/workflows/release.yml, started by hand).
 #
 # Usage: packages/tooling/package_release.sh [--platform <key>] [--tarball <dwe-beta-...tar.xz>]
 #                                   [--version <semver>] [--commit <sha>] [--extractor-version <n>]
 #                                   [--out <folder>]
 #   --platform           linux-x86_64 (default, packages/tooling/package_linux.sh), windows-x86_64
-#                        (packages/tooling/package_windows.sh), darwin-aarch64 or darwin-x86_64 (built on a
-#                        Mac by packages/tooling/package_macos.sh, so --tarball is required)
-#                        android-aarch64 is the team's packs for the phone (the engine ships in the
-#                        APK): built from a desktop package with --packs-from
+#                        (packages/tooling/package_windows.sh), darwin-aarch64 or darwin-x86_64
+#                        (built on a Mac by packages/tooling/package_macos.sh, so --tarball is
+#                        required) android-aarch64 is the team's packs for the phone (the engine
+#                        ships in the APK): built from a desktop package with --packs-from
 #                        (packages/tooling/package/android_packs.sh)
 #   --tarball            package this tarball instead of building one
 #   --packs-from         android-aarch64 only: the desktop package (dwe-beta-*.tar.xz) whose cooked
@@ -86,7 +86,8 @@ done
 
 # Its length, not its text: set -x would print the text.
 if [[ ! -v TAURI_SIGNING_PRIVATE_KEY ]] || ((${#TAURI_SIGNING_PRIVATE_KEY} == 0)); then
-  echo "package_release: TAURI_SIGNING_PRIVATE_KEY is not set (apps/docs/modules/apps/launcher.md)" >&2
+  echo "package_release: TAURI_SIGNING_PRIVATE_KEY is not set" \
+    "(apps/docs/modules/apps/launcher.md)" >&2
   exit 1
 fi
 
@@ -136,7 +137,8 @@ if [[ "$platform" != "$packs_only_platform" ]]; then
   members="$(tar -tJf "$tarball")"
   for file in LICENSE THIRD_PARTY_NOTICES.txt; do
     grep -qxF "$top/$file" <<<"$members" || {
-      echo "package_release: the package has no $file (packages/tooling/package/third_party_notices.py)" >&2
+      echo "package_release: the package has no $file" \
+        "(packages/tooling/package/third_party_notices.py)" >&2
       exit 1
     }
   done

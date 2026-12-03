@@ -17,9 +17,9 @@ class VirtualFileSystem;
 namespace dwe::game::field {
 
 // The tunables of the field, read from `field/rules` in the game pack
-// (packages/content/schemas/field_rules.schema.json). Distances are in world units (100 = one collision
-// cell), speeds per second and angles in radians, whatever the tick rate. The defaults are the
-// original's values (apps/docs/reference/field.md).
+// (packages/content/schemas/field_rules.schema.json). Distances are in world units (100 = one
+// collision cell), speeds per second and angles in radians, whatever the tick rate. The defaults
+// are the original's values (apps/docs/reference/field.md).
 
 // How a character moves.
 struct MoverRules {
@@ -211,8 +211,8 @@ struct FieldRules {
 };
 
 // Where a new field session starts (`field/warps` in the game pack,
-// packages/content/schemas/field_warps.schema.json). The warps the scripts make are in `field/script_warps`
-// (script_warps.hpp).
+// packages/content/schemas/field_warps.schema.json). The warps the scripts make are in
+// `field/script_warps` (script_warps.hpp).
 struct FieldWarps {
   std::string startMap;
   std::int32_t startExit = 0;

@@ -1,6 +1,6 @@
-// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI never has
-// one. It decodes the first frames and audio sectors of each movie and checks that they look like
-// pictures and sound; nothing it decodes is written anywhere.
+// Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
+// never has one. It decodes the first frames and audio sectors of each movie and checks that they
+// look like pictures and sound; nothing it decodes is written anywhere.
 
 #include <dwe/formats/disc/disc_image.hpp>
 #include <dwe/formats/disc/iso9660.hpp>

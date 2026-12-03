@@ -23,8 +23,8 @@ namespace dwe::app {
 class FieldScene;
 
 // The guest's view of the host's battle runs the techniques' effects and the hit sparks itself
-// from the cues of the host's frames (apps/docs/architecture/coop-combat.md §7.2), on the bodies its
-// scene holds for the battle: the starter's partner (fighter 0), the enemies' NPCs, the allies.
+// from the cues of the host's frames (apps/docs/architecture/coop-combat.md §7.2), on the bodies
+// its scene holds for the battle: the starter's partner (fighter 0), the enemies' NPCs, the allies.
 class CoopBattleEffects {
 public:
   struct Sources {

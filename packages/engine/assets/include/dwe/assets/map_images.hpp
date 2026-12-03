@@ -14,9 +14,9 @@
 #include <string_view>
 #include <vector>
 
-// The images of a field map as the extraction leaves them (apps/docs/formats/maps.md): the background
-// as palette indices with one palette per time of day, and the texture pages of its sprites with
-// the CLUT rows that come with them.
+// The images of a field map as the extraction leaves them (apps/docs/formats/maps.md): the
+// background as palette indices with one palette per time of day, and the texture pages of its
+// sprites with the CLUT rows that come with them.
 //
 // The extracted files still refer to each other the way the original's map files do: a sprite names
 // its page by a texture X and its palette by a VRAM CLUT row, and its depth point maps to an

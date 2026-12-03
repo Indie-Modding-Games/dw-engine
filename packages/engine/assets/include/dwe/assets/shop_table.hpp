@@ -10,9 +10,9 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The shops, `data/shops` (packages/content/schemas/shops.schema.json): the maps that load the shop code and
-// the Digimon that keep shop. There is no stock table: item i is sold while trigger 0x180 + i is
-// set (script_common.c: shopFillBuyItemList).
+// The shops, `data/shops` (packages/content/schemas/shops.schema.json): the maps that load the shop
+// code and the Digimon that keep shop. There is no stock table: item i is sold while trigger 0x180
+// + i is set (script_common.c: shopFillBuyItemList).
 struct ShopTable {
   // Map ids, or raw numbers as text the extractor could not name.
   std::vector<std::string> shopMaps;

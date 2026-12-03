@@ -48,10 +48,10 @@ struct WindowLight {
 std::vector<WindowLight> windowLights(std::span<const BackgroundLight> lights,
                                       const MapCamera& camera);
 
-// The field's light and colour pass (apps/docs/architecture/render.md, «Light and color pass»; an engine
-// improvement): FrameDesc::post, drawing the scene's texture into the window with the time of
-// day's tint, point lights, vibrance, contrast and bloom (shaders/scene_grade.slang). The UI comes
-// after it and is never touched.
+// The field's light and colour pass (apps/docs/architecture/render.md, «Light and color pass»; an
+// engine improvement): FrameDesc::post, drawing the scene's texture into the window with the time
+// of day's tint, point lights, vibrance, contrast and bloom (shaders/scene_grade.slang). The UI
+// comes after it and is never touched.
 class SceneGrade final : public Drawer {
 public:
   // At most this many lights a frame; the strongest are kept.

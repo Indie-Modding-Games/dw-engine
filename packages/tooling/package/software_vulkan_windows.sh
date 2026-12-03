@@ -2,7 +2,8 @@
 # Puts Mesa's software Vulkan driver (lavapipe) in a Windows package's lib/lavapipe/: the DLL, its
 # manifest and its licence. The build is fixed by version and SHA256 so every package carries the
 # same bytes; nothing is installed on the player's computer. The launcher turns the driver on only
-# when `dwe-game --check-system` finds no GPU that can run the game (apps/docs/modules/apps/launcher.md).
+# when `dwe-game --check-system` finds no GPU that can run the game
+# (apps/docs/modules/apps/launcher.md).
 #
 # lavapipe draws on the processor, so it is slow, but it starts on an old GPU, a virtual machine or
 # a computer with no driver. Unlike Dozen (dzn), it needs no D3D12 and has the bindless features the

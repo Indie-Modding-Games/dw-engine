@@ -1,5 +1,5 @@
--- The UI API's battle (apps/docs/modding/ui-api.md, namespace battle): what a battle shows, as the game
--- publishes it (packages/screens: battle_view.hpp, battle_intro.hpp, command_menu.hpp,
+-- The UI API's battle (apps/docs/modding/ui-api.md, namespace battle): what a battle shows, as the
+-- game publishes it (packages/screens: battle_view.hpp, battle_intro.hpp, command_menu.hpp,
 -- damage_numbers.hpp, enemy_hp_bars.hpp, death_countdown.hpp, command_shout.hpp; apps/game:
 -- tournament_match_screen.cpp), and the commands that ask the game to act in it. Every rule is the
 -- game's: which commands exist and are available, what they cost, when the finisher is ready, how
@@ -145,9 +145,9 @@ function battle.commands()
   return list
 end
 
--- The Folder battle's HUD (apps/docs/architecture/folder-battle.md): active (the battle is a Folder one:
--- its strip gives orders and stances, battle.commands()), move_key (the active order's move, or
--- ""), phase ("processing", "positioning", "preparing", "executing", "recovering", or ""),
+-- The Folder battle's HUD (apps/docs/architecture/folder-battle.md): active (the battle is a Folder
+-- one: its strip gives orders and stances, battle.commands()), move_key (the active order's move,
+-- or ""), phase ("processing", "positioning", "preparing", "executing", "recovering", or ""),
 -- phase_percent (how far a timed phase is), queue (the waiting orders' move keys, the next first),
 -- queue_targets (the name key of each waiting order's foe, or "") and queue_tags (their letters),
 -- active_target_key and active_tag (the active order's foe), committed (its technique has thrown

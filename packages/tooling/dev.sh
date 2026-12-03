@@ -43,9 +43,9 @@ unknown_main_checkout_message="dev.sh: cook-content cannot find the main checkou
 cannot tell which folders are protected"
 missing_dwx_message="dev.sh: cook-content needs a Linux build of dwx; build the preset first"
 # check-gate: the tip's check with the scope of clang-tidy and the reuse of the cook decided by
-# packages/tooling/gate/gate_tool.py (apps/docs/guides/gate.md). Its state (the markers of full clang-tidy runs
-# and the cache of cooks) is shared by every worktree, in the repository's git folder unless
-# DWE_GATE_STATE_DIR says otherwise.
+# packages/tooling/gate/gate_tool.py (apps/docs/guides/gate.md). Its state (the markers of full
+# clang-tidy runs and the cache of cooks) is shared by every worktree, in the repository's git
+# folder unless DWE_GATE_STATE_DIR says otherwise.
 gate_tool="$root/packages/tooling/gate/gate_tool.py"
 gate_mode_full="full"
 gate_mode_incremental="incremental"
@@ -62,8 +62,8 @@ docs_container_port="5173"
 docs_port="${DWE_DOCS_PORT:-$docs_container_port}"
 # A site build takes about a minute; a hung one must not hold a gate's lock.
 docs_build_timeout="10m"
-# The formatters and linters of the C++, Lua and shell sources (packages/tooling/style), and the hooks that
-# run them and check the publication policy on a commit.
+# The formatters and linters of the C++, Lua and shell sources (packages/tooling/style), and the
+# hooks that run them and check the publication policy on a commit.
 style_dir="$root/packages/tooling/style"
 hooks_dir="packages/tooling/hooks"
 style_runner_direct="direct"
@@ -96,10 +96,11 @@ Usage: packages/tooling/dev.sh <command> [args]
                       since the commit (a pull request's check)
   lint [--staged|--since <commit>]
                       Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources, the
-                      NOLINT comments and the module rules of C++ (packages/tooling/ci/module_lint.py), or
-                      only the staged ones, or only the ones changed since the commit; except with
-                      --staged, it also checks the feature map and the duplicate code, whose new
-                      clones since the commit fail (apps/docs/architecture/modules.md)
+                      NOLINT comments and the module rules of C++
+                      (packages/tooling/ci/module_lint.py), or only the staged ones, or only the
+                      ones changed since the commit; except with --staged, it also checks the
+                      feature map and the duplicate code, whose new clones since the commit fail
+                      (apps/docs/architecture/modules.md)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -110,9 +111,10 @@ Usage: packages/tooling/dev.sh <command> [args]
                       args), build, every test and clang-tidy, and cook-content into a fresh
                       build/gate-cooked when DWE_CONTENT is set and the preset builds for Linux
   check-gate [args]   check-full with the scope of clang-tidy (DWE_GATE_TIDY) and the reuse of a
-                      cached cook (DWE_GATE_COOK) decided and logged by packages/tooling/gate/gate_tool.py;
-                      with both full it runs the same steps as check-full. It records full
-                      clang-tidy passes and validated cooks for later gates
+                      cached cook (DWE_GATE_COOK) decided and logged by
+                      packages/tooling/gate/gate_tool.py; with both full it runs the same steps as
+                      check-full. It records full clang-tidy passes and validated cooks for later
+                      gates
   check-short [args]  The push gate's check: format, lint, the documentation site, configure (with
                       args), build, every test with DWE_DISC and DWE_CONTENT unset (those on the
                       disc and the content skip) beside clang-tidy scoped as check-gate's
@@ -136,13 +138,13 @@ Usage: packages/tooling/dev.sh <command> [args]
                       check it against the original's bounds (packages/tooling/training-check.sh)
 
 Packages:
-  A package is a folder of packages/ or apps/ (packages/tooling/packages.py): packages/engine/core is core,
-  apps/game is game, and repo is the repository's own tests. A CMake package builds with the
-  target pkg_<name> and its tests carry the ctest label <name>; the launcher builds and tests with
-  packages/tooling/launcher.sh, the map editor with packages/tooling/mapper.sh, the beta gateway tests with node. A
-  spec of --filter is a name (core), a name with its dependencies (game...), a name with its
-  dependents (...core) or a folder pattern (packages/game/*). --affected selects what affected
-  lists.
+  A package is a folder of packages/ or apps/ (packages/tooling/packages.py): packages/engine/core
+  is core, apps/game is game, and repo is the repository's own tests. A CMake package builds with
+  the target pkg_<name> and its tests carry the ctest label <name>; the launcher builds and tests
+  with packages/tooling/launcher.sh, the map editor with packages/tooling/mapper.sh, the beta
+  gateway tests with node. A spec of --filter is a name (core), a name with its dependencies
+  (game...), a name with its dependents (...core) or a folder pattern (packages/game/*). --affected
+  selects what affected lists.
 
 Environment:
   PRESET              CMake preset (default linux-clang-debug; ci for the checks)
@@ -207,12 +209,13 @@ in_container() {
   local tty_flags=(-i)
   if [[ -t 0 && -t 1 ]]; then tty_flags=(-it); fi
   next_container_name
+  local fetch_source="$root/packages/tooling/ci/fetch_source.sh"
   # The ${name[@]+...} forms: bash 3.2 (macOS's) counts an empty array as unset.
   docker run --rm --name "$container_name" "${tty_flags[@]}" \
     --user "$(id -u):$(id -g)" \
     -e HOME=/tmp/home \
     -e VCPKG_DOWNLOADS=/cache/vcpkg/downloads \
-    -e X_VCPKG_ASSET_SOURCES="x-script,$root/packages/tooling/ci/fetch_source.sh {url} {sha512} {dst}" \
+    -e X_VCPKG_ASSET_SOURCES="x-script,$fetch_source {url} {sha512} {dst}" \
     -e CTEST_PARALLEL_LEVEL="$jobs" \
     -e CCACHE_DIR=/cache/ccache \
     -e CCACHE_MAXSIZE="${DWE_CCACHE_SIZE:-$default_ccache_size}" \
@@ -502,7 +505,8 @@ print_logs() {
 # the archive, which checks the archive too. Reads dwx, cooked, archive and schemas.
 # shellcheck disable=SC2016 # code for bash -c, which expands it
 validate_cooked_steps='"$dwx" validate --engine --schemas "$schemas" "$(dirname "$cooked")"
-"$dwx" validate --engine --schemas "$schemas" --with "$(dirname "$archive")" packages/content/packs/game'
+"$dwx" validate --engine --schemas "$schemas" --with "$(dirname "$archive")" \
+  packages/content/packs/game'
 
 # cook-content inside the container: cooks the extracted base pack, packs the cooked pack into a
 # .pak, and validates both. dwx cook updates an earlier cook in place and refuses a folder it did
@@ -529,10 +533,10 @@ builds_for_linux() {
   [[ "$1" == "$linux_dwx_preset" || "$1" == linux-* ]]
 }
 
-# The packages that --filter <spec> and --affected select (packages/tooling/packages.py), as name<TAB>kind
-# lines in selected_packages; package_selection says whether either was given, and package_args
-# keeps the other arguments. --part picks the code or the tests of the packages (every CMake package
-# when none is selected).
+# The packages that --filter <spec> and --affected select (packages/tooling/packages.py), as
+# name<TAB>kind lines in selected_packages; package_selection says whether either was given, and
+# package_args keeps the other arguments. --part picks the code or the tests of the packages (every
+# CMake package when none is selected).
 package_selection=false
 selected_packages=()
 package_args=()

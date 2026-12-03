@@ -17,9 +17,9 @@ namespace dwe::assets {
 
 class VirtualFileSystem;
 
-// The table of every item, `data/items` (packages/content/schemas/items.schema.json): the executable's
-// ITEM_PARA (item.h: Item). Numbers are kept as the extractor wrote them; the name and description
-// are text for the UI and are not read here.
+// The table of every item, `data/items` (packages/content/schemas/items.schema.json): the
+// executable's ITEM_PARA (item.h: Item). Numbers are kept as the extractor wrote them; the name and
+// description are text for the UI and are not read here.
 struct ItemEntry {
   std::string id;
   // The item's number: in the original, its index in ITEM_PARA and in every per-item table. The

@@ -1,13 +1,13 @@
 -- The online profile (ui/online_profile), read and asked through the UI API's online namespace
--- (apps/docs/modding/ui-api.md): the name the other players see, the icon and the online versus record,
--- kept in the game's settings, and how rooms connect (directly, or through the server's relay
--- only). Up and down go through the name, the icons, the connection and Back; left and right pick
--- an icon at once, and confirm, left or right switch the connection. Confirm on the name gives the
--- keyboard's letters to it (the game types them, online.edit): Enter keeps the name, cancel erases
--- the last letter or, with none left, leaves the field keeping the old name. A gamepad's confirm
--- keeps what is typed, and so does leaving the field with the mouse (another row, Back). While the
--- field takes letters the prompts name Enter and Backspace on the keyboard, and the highlight stays
--- on the field.
+-- (apps/docs/modding/ui-api.md): the name the other players see, the icon and the online versus
+-- record, kept in the game's settings, and how rooms connect (directly, or through the server's
+-- relay only). Up and down go through the name, the icons, the connection and Back; left and right
+-- pick an icon at once, and confirm, left or right switch the connection. Confirm on the name gives
+-- the keyboard's letters to it (the game types them, online.edit): Enter keeps the name, cancel
+-- erases the last letter or, with none left, leaves the field keeping the old name. A gamepad's
+-- confirm keeps what is typed, and so does leaving the field with the mouse (another row, Back).
+-- While the field takes letters the prompts name Enter and Backspace on the keyboard, and the
+-- highlight stays on the field.
 
 local Rows = { "name", "icon", "relay", "back" }
 local EditSettleSeconds = 0.25

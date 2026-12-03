@@ -13,9 +13,9 @@
 
 #include "session_fixture.hpp"
 
-// apps/docs/architecture/coop-training.md, "Robust sessions" (#460): a partner's lead over the world's
-// clock. A course takes the partner's next hour; the partner does not live that hour again on the
-// world's clock, and the world's midnights still start its days once.
+// apps/docs/architecture/coop-training.md, "Robust sessions" (#460): a partner's lead over the
+// world's clock. A course takes the partner's next hour; the partner does not live that hour again
+// on the world's clock, and the world's midnights still start its days once.
 using dwe::game::save::MemorySaveStorage;
 using dwe::session::ClockShare;
 using dwe::session::GameSession;

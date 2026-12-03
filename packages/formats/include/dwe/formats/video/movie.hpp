@@ -63,8 +63,8 @@ struct MovieInfo {
   std::optional<MovieEntry> tableEntry;
 };
 
-// Converts the info to the document of packages/content/schemas/movie.schema.json: the source file, the
-// video stream (size, frames, rate, how video.y4m stores it), the audio stream (or null), the
+// Converts the info to the document of packages/content/schemas/movie.schema.json: the source file,
+// the video stream (size, frames, rate, how video.y4m stores it), the audio stream (or null), the
 // sector counts and the MOV_MOVIES entry (or null).
 core::YamlNode movieToYaml(const MovieInfo& info);
 

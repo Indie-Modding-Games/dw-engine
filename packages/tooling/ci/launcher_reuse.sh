@@ -42,16 +42,16 @@ json_version() {
   python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$1"
 }
 version="$(json_version "$root/apps/launcher/src-tauri/tauri.conf.json")"
-inputs=(apps/launcher ':(exclude)apps/launcher/src-tauri/tests' packages/content/packs/game/ui/fonts LICENSE
-  packages/tooling/package/third_party_notices.py .github/workflows/release.yml)
+inputs=(apps/launcher ':(exclude)apps/launcher/src-tauri/tests' packages/content/packs/game/ui/fonts
+  LICENSE packages/tooling/package/third_party_notices.py .github/workflows/release.yml)
 if $android; then
   # The game, dwx and what they are built from (packages/tooling/packages.py), without their tests,
   # and what builds the APK around them.
   mapfile -t game < <(python3 "$root/packages/tooling/packages.py" inputs 'game...' 'dwx...')
   ((${#game[@]} > 0)) || build "packages/tooling/packages.py did not list the game's inputs"
-  inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' ':(exclude)packages/testing' packages/tooling/android
-    packages/tooling/stage_android_game.sh packages/tooling/package/cook_team_packs.sh
-    .github/workflows/android.yml)
+  inputs+=("${game[@]}" ':(exclude,glob)**/tests/**' ':(exclude)packages/testing'
+    packages/tooling/android packages/tooling/stage_android_game.sh
+    packages/tooling/package/cook_team_packs.sh .github/workflows/android.yml)
 else
   inputs+=(packages/tooling/launcher.sh .devcontainer/launcher.Dockerfile)
 fi

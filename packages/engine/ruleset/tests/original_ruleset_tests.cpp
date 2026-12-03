@@ -113,9 +113,9 @@ TEST_CASE(
   }
 }
 
-// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). R3.2: the tables of
-// the original ruleset are the ones dwx extracts from the disc: each is in the base pack and
-// follows the schema the base pack gives it.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). R3.2: the
+// tables of the original ruleset are the ones dwx extracts from the disc: each is in the base pack
+// and follows the schema the base pack gives it.
 TEST_CASE(
     "the user's disc, extracted: every table of the original ruleset is in the base pack and follows its schema") {
   const std::optional<std::filesystem::path> mountedContent = dwe::test_support::userContent();

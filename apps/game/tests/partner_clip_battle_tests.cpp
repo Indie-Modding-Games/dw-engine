@@ -105,10 +105,10 @@ Fought fight(const assets::DigimonRow& partner, FighterClips clips, const assets
 
 } // namespace
 
-// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Each character
-// model of the partner clip book, with the ruleset's patches (its level, its donor's move row) and
-// its made clips, fights to an end; its battle clips move as its donor's, and every technique both
-// use leaves it on the same frame as the donor's does.
+// Runs only when DWE_CONTENT names a content folder (packages/tooling/dev.sh mounts it). Each
+// character model of the partner clip book, with the ruleset's patches (its level, its donor's move
+// row) and its made clips, fights to an end; its battle clips move as its donor's, and every
+// technique both use leaves it on the same frame as the donor's does.
 TEST_CASE("the user's disc, extracted: each character model fights with its partner clips") {
   const std::optional<std::filesystem::path> content = test_support::userContent();
   if (!content) {

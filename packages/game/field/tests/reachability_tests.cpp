@@ -29,8 +29,8 @@
 
 // Which maps a player can get to from the start of a new game, and back, through the warps the
 // field takes: the maps' warp tables and the scripts' map changes on stepping on a cell and on
-// confirming on one (field/script_warps). apps/docs/reference/field.md, "Alcance de los mapas", has the
-// counts and the exceptions.
+// confirming on one (field/script_warps). apps/docs/reference/field.md, "Alcance de los mapas", has
+// the counts and the exceptions.
 
 using dwe::game::field::testing::mountContent;
 
@@ -41,8 +41,8 @@ std::string errorOf(const dwe::core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-// Measured on the US disc with dwx's field/script_warps (apps/docs/reference/field.md, "Alcance de los
-// mapas"). A new game reaches few maps, all with a way back: the way on from mayo00 waits for
+// Measured on the US disc with dwx's field/script_warps (apps/docs/reference/field.md, "Alcance de
+// los mapas"). A new game reaches few maps, all with a way back: the way on from mayo00 waits for
 // trigger 203, which an NPC there sets. The opening's map is not among them: the field starts after
 // the opening, with the triggers it sets.
 constexpr std::array<std::string_view, 5> ExpectedNewGameMaps{"mayo00", "room08", "trai00",

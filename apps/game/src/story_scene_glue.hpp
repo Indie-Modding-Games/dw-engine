@@ -110,9 +110,9 @@ public:
   // One engine tick of the player's buttons for the story's naming box; true when it took them.
   bool pressNaming(const input::InputState& input) { return naming_.press(input); }
 
-  // A co-op guest's battles run on the host (apps/docs/architecture/multiplayer.md, §6 decision 3): with
-  // this on, a battle the story asks for is handed over (takeHandedBattle) instead of started, and
-  // the story waits until finishHandedBattle gives its outcome.
+  // A co-op guest's battles run on the host (apps/docs/architecture/multiplayer.md, §6 decision 3):
+  // with this on, a battle the story asks for is handed over (takeHandedBattle) instead of started,
+  // and the story waits until finishHandedBattle gives its outcome.
   struct HandedBattle {
     // The map NPC slots the enemies are, joiners included.
     std::vector<std::int32_t> npcs;

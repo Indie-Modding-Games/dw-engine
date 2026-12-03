@@ -711,8 +711,8 @@ int runGame(const Options& requested) {
     core::logError("{}", renderer.error().message);
     return EXIT_FAILURE;
   }
-  // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps the
-  // game's own UI and leaves the player's addons folder out.
+  // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps
+  // the game's own UI and leaves the player's addons folder out.
   options.safeUi = options.safeUi || platform::shiftHeld();
   auto content = mountGameContent(options, !options.safeUi);
   if (!content) {
@@ -899,8 +899,8 @@ int runGame(const Options& requested) {
   DsPanel dsPanel;
   DeviceMotion deviceMotion;
   touch::MinimapTap minimapTap;
-  // The original's movies (apps/docs/architecture/movies.md). None in an autotest, whose routes start
-  // where they say, unless its route asks for them (movies: true).
+  // The original's movies (apps/docs/architecture/movies.md). None in an autotest, whose routes
+  // start where they say, unless its route asks for them (movies: true).
   std::optional<MovieRules> movieRules;
   std::unique_ptr<MovieScreen> movies;
   if (!autotest || autotest->playsMovies()) {

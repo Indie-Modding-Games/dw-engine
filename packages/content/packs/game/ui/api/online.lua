@@ -1,5 +1,5 @@
--- The UI API's online (apps/docs/modding/ui-api.md, namespace online): the public room list, the room
--- the player is in and the steps between them, as the game publishes them (apps/game:
+-- The UI API's online (apps/docs/modding/ui-api.md, namespace online): the public room list, the
+-- room the player is in and the steps between them, as the game publishes them (apps/game:
 -- online_rooms.cpp over the co-op connection, online_coop_room.cpp). Where the list and the room
 -- come from is the game's: today rooms open and join by code over the co-op link and the list is
 -- unavailable until the network lists public rooms; the developer tools' sample source fills both

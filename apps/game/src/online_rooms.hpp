@@ -25,9 +25,9 @@ namespace dwe::app {
 // The development source (SampleDirectory, SampleRoomBackend) fills both with sample data, marked
 // as such on screen, to look at the screens without a second machine.
 
-// Most players a room holds: its host and up to three guests (apps/docs/architecture/coop-browser-4p.md
-// in #339). The co-op link plays one guest today, so its rooms say capacity 2 until the protocol,
-// runtime and simulation take four.
+// Most players a room holds: its host and up to three guests
+// (apps/docs/architecture/coop-browser-4p.md in #339). The co-op link plays one guest today, so its
+// rooms say capacity 2 until the protocol, runtime and simulation take four.
 inline constexpr int MaxRoomPlayers = 4;
 
 // A public room's state in the directory: waiting for players, full (shown, but disabled), or

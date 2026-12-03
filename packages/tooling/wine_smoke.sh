@@ -3,7 +3,8 @@
 # dwx.exe identifies the player's disc and dwe-game.exe starts with extracted content; screenshots
 # of the display go to the output folder.
 #
-# Usage: packages/tooling/wine_smoke.sh <package .tar.xz or unpacked folder> --display :<n> --out <folder>
+# Usage: packages/tooling/wine_smoke.sh <package .tar.xz or unpacked folder> --display :<n> --out
+# <folder>
 #                              [--disc <image.cue>] [--content <folder>] [--seconds <n>]
 #   --display   an X display the caller started (Xvfb :<n>); the game's window opens there
 #   --disc      the player's disc image, mounted read only, for dwx.exe identify

@@ -5,9 +5,9 @@
 #include <span>
 
 // How alike two captured frames are, for the autotests that change the graphics options while a
-// map shows (apps/docs/architecture/render.md, «Checking a frame»). A different look (lighting, colours,
-// filters, antialiasing, render scale) keeps both measures low; a corrupted frame (coloured noise
-// over the scene) raises its fine detail several times.
+// map shows (apps/docs/architecture/render.md, «Checking a frame»). A different look (lighting,
+// colours, filters, antialiasing, render scale) keeps both measures low; a corrupted frame
+// (coloured noise over the scene) raises its fine detail several times.
 namespace dwe::render {
 
 // An 8-bit RGBA frame, row by row from the top left (rhi::CapturedImage).

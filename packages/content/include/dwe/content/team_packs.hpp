@@ -16,8 +16,9 @@ namespace dwe::content {
 teamPacksCandidates(const std::optional<std::filesystem::path>& executableFolder);
 
 // The first candidate that has a game pack; else the last candidate (./packs when there is none).
-// A package ships the team's packs cooked into .pak archives (packages/tooling/package/cook_team_packs.sh)
-// and a package build looks only for those; a development build takes a folder or an archive.
+// A package ships the team's packs cooked into .pak archives
+// (packages/tooling/package/cook_team_packs.sh) and a package build looks only for those; a
+// development build takes a folder or an archive.
 [[nodiscard]] std::filesystem::path teamPacksFolder();
 
 // Whether a folder holds the team's game pack, as teamPacksFolder looks for it.

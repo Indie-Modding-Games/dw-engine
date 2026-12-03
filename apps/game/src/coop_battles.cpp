@@ -468,8 +468,8 @@ bool CoopBattles::partnersDying(const PlaySession& play) const {
   return play.partnerDeathHoldsBattles() || referee_.partnerDying(here);
 }
 
-// The guests whose partners join a battle `starter` begins (apps/docs/architecture/coop-combat.md §3):
-// every other guest standing on this map and offering it (free of menus, scenes and battles).
+// The guests whose partners join a battle `starter` begins (apps/docs/architecture/coop-combat.md
+// §3): every other guest standing on this map and offering it (free of menus, scenes and battles).
 std::vector<BattleScreen::CoopAlly> CoopBattles::freeAllies(const PlaySession& play,
                                                             coop::PlayerId starter) const {
   std::vector<BattleScreen::CoopAlly> allies;
@@ -778,8 +778,8 @@ void CoopBattles::followPurse(PlaySession& play) {
 }
 
 // The guest offers its partner for the host's battles while it stands on the host's map, free of
-// menus, scenes and battles (apps/docs/architecture/coop-combat.md §3); checked a few times a second,
-// sent when it changes.
+// menus, scenes and battles (apps/docs/architecture/coop-combat.md §3); checked a few times a
+// second, sent when it changes.
 void CoopBattles::sendOffer(PlaySession& play, CoopBattleLink& bridge) {
   if (ticks_ % OfferTicks != 0) {
     return;

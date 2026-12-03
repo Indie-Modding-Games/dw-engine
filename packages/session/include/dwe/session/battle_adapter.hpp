@@ -68,8 +68,8 @@ struct MatchMusic {
 };
 
 // A partner from another game that fights in this one's world: a co-op guest's
-// (apps/docs/architecture/multiplayer.md, §6 decision 3), as its own game has it. The adapter builds its
-// fighter from this game's tables, as it builds the partner's.
+// (apps/docs/architecture/multiplayer.md, §6 decision 3), as its own game has it. The adapter
+// builds its fighter from this game's tables, as it builds the partner's.
 struct VisitingPartner {
   std::string species;
   // The stats in the original's order (StatBlock), and HP and MP now.
@@ -84,9 +84,9 @@ struct VisitingPartner {
 };
 
 // Another player's partner fighting beside the partner in a co-op battle
-// (apps/docs/architecture/coop-combat.md §4.1): a guest's visiting partner, or none for this session's
-// own (the host's partner joining a guest's battle); where it and its player stand, and that
-// player's id.
+// (apps/docs/architecture/coop-combat.md §4.1): a guest's visiting partner, or none for this
+// session's own (the host's partner joining a guest's battle); where it and its player stand, and
+// that player's id.
 struct BattleAlly {
   std::optional<VisitingPartner> visitor;
   game::battle::Point partner;
@@ -94,8 +94,8 @@ struct BattleAlly {
   std::uint8_t owner = 0;
 };
 
-// A co-op friendly duel's other side (apps/docs/architecture/coop-combat.md, "Friendly duels"): another
-// player's partner as the battle's commanded rival, where it stands, and its player.
+// A co-op friendly duel's other side (apps/docs/architecture/coop-combat.md, "Friendly duels"):
+// another player's partner as the battle's commanded rival, where it stands, and its player.
 struct BattleDuel {
   VisitingPartner rival;
   game::battle::Point position;
@@ -163,10 +163,10 @@ struct BattleAftermath {
   std::optional<std::string> recruitJoined;
 };
 
-// Glues the battle system to the partner (apps/docs/reference/battle.md): builds the partner's fighter
-// and condition from the session, starts the battle with the session's random numbers, and gives
-// the result back: stats, care, time, lives, bits, drops and learned moves. It owns the partner's
-// moves and saves them.
+// Glues the battle system to the partner (apps/docs/reference/battle.md): builds the partner's
+// fighter and condition from the session, starts the battle with the session's random numbers, and
+// gives the result back: stats, care, time, lives, bits, drops and learned moves. It owns the
+// partner's moves and saves them.
 class BattleAdapter final : public SessionSystem {
 public:
   explicit BattleAdapter(BattleAdapterDesc desc);
@@ -292,9 +292,9 @@ public:
     return desc_.moves ? &*desc_.moves : nullptr;
   }
   [[nodiscard]] const game::battle::MoveCatalog& catalog() const;
-  // The boosted techniques (the option boosted_techniques; apps/docs/modules/game/battle.md, «Boosted
-  // techniques»): with them on, a partner that knows its species' boosted technique fights with
-  // the catalog's boosted copy of it. Off until the game turns them on.
+  // The boosted techniques (the option boosted_techniques; apps/docs/modules/game/battle.md,
+  // «Boosted techniques»): with them on, a partner that knows its species' boosted technique fights
+  // with the catalog's boosted copy of it. Off until the game turns them on.
   void setBoostedMoves(bool on) { boostedOn_ = on; }
   [[nodiscard]] bool boostedMoves() const { return boostedOn_; }
   // The stance the partner starts a Folder battle in (the option battle_start_stance).

@@ -12,10 +12,10 @@
 #include <vector>
 
 // A class of entries of a table that a ruleset names, such as the meals among the items or the
-// finishers among the moves (apps/docs/architecture/rulesets.md#ranges-and-ids). Ranges and thresholds
-// count the original's numbers, so they cover only the entries whose number the base pack gave
-// (originalIndex): never one a pack added, whatever number the engine gave it. A pack's new entry
-// joins a class by its id.
+// finishers among the moves (apps/docs/architecture/rulesets.md#ranges-and-ids). Ranges and
+// thresholds count the original's numbers, so they cover only the entries whose number the base
+// pack gave (originalIndex): never one a pack added, whatever number the engine gave it. A pack's
+// new entry joins a class by its id.
 namespace dwe::assets {
 
 // Entries from `from` to `to`, both included, by their original number.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Lints the given files: luacheck for Lua (.luacheckrc); shellcheck (.shellcheckrc), the column
 # limit (no formatter wraps shell) and quoted array keys for shell; and for C++, where the NOLINT
-# comments go and the module rules of its includes (packages/tooling/ci/module_lint.py; clang-tidy checks
-# the rest). Runs inside the development image, from the
+# comments go and the module rules of its includes (packages/tooling/ci/module_lint.py; clang-tidy
+# checks the rest). Runs inside the development image, from the
 # repository's root.
 # Usage: lint_files.sh [--] FILE...
 set -euo pipefail

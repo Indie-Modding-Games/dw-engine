@@ -4,9 +4,9 @@
 // packages/engine/core/CMakeLists.txt (radians, Vulkan's 0..1 depth range). Include this header
 // instead of GLM's own.
 //
-// World space (apps/docs/architecture/world-space.md): right-handed, +Y up, in the original's units (100
-// units = one cell of a map's collision grid). The original's (x, y, z), with Y down, becomes (x,
-// -y, -z), as in the extracted glTF models.
+// World space (apps/docs/architecture/world-space.md): right-handed, +Y up, in the original's units
+// (100 units = one cell of a map's collision grid). The original's (x, y, z), with Y down, becomes
+// (x, -y, -z), as in the extracted glTF models.
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>

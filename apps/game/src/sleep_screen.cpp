@@ -307,7 +307,8 @@ void SleepScreen::setPhase(Phase phase) {
 }
 
 void SleepScreen::startFadeIn() {
-  // A guest's partner sleeps until the world's morning (apps/docs/architecture/coop-training.md §5).
+  // A guest's partner sleeps until the world's morning (apps/docs/architecture/coop-training.md
+  // §5).
   if (asleep_ && phase_ != Phase::WaitingWorld && session_->aheadOfWorld()) {
     setPhase(Phase::WaitingWorld);
     return;

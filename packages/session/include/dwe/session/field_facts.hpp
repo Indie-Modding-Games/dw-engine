@@ -8,8 +8,8 @@ class GameSession;
 class InventoryAdapter;
 class StoryAdapter;
 
-// What the field's script warps read of the game (apps/docs/architecture/script-warps.md), live: the
-// story's triggers, the bag's item counts and the money (none without an inventory), and the
+// What the field's script warps read of the game (apps/docs/architecture/script-warps.md), live:
+// the story's triggers, the bag's item counts and the money (none without an inventory), and the
 // partner's stats and conditions while a game is played. The session and the adapters must outlive
 // the field.
 game::field::GuardFacts fieldGuardFacts(const GameSession& session,
