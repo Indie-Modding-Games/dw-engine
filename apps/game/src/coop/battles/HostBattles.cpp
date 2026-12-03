@@ -212,7 +212,8 @@ bool refuses(HostBattleState& s, PlaySession& play, coop::PlayerId from,
             .guestHere = coopPlayerHere(field, s.here, from),
             .battling = play.battleScreen().active(),
             .held = play.coopBattleBlocked(),
-            .partnerDying = partnersDying(play, s.here) || s.referee.partnerDying(std::array{from}),
+            .partnerDying = BattleOffers{s.referee, play, s.here, s.sessionLevel}.partnersDying() ||
+                            s.referee.partnerDying(std::array{from}),
             .roamsFree = s.engagements != nullptr,
             .enemiesTaken = elsewhere && s.engagements->taken(from, ask.mapId, ask.enemyNpcs)});
   if (elsewhere && verdict.refusal == coop::BattleRefusal::NotHere && !ask.enemyNpcs.empty()) {
