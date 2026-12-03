@@ -243,6 +243,24 @@ ui::Skin readSkin(const std::filesystem::path& folder) {
   return std::move(*skin);
 }
 
+// The generated names a document sends with: `commands.BagUse`, `option_ids.Vsync` (the tables of
+// api/commands.lua, which contract.yaml generates).
+std::set<std::string> generatedSendNames(const std::filesystem::path& generated) {
+  const std::regex tableStart{R"(^(\w+) = \{)"};
+  const std::regex row{R"(^\s+(\w+) = ")"};
+  std::set<std::string> names;
+  std::string table;
+  std::istringstream lines{readText(generated)};
+  for (std::string line; std::getline(lines, line);) {
+    if (std::smatch found; std::regex_search(line, found, tableStart)) {
+      table = found[1].str();
+    } else if (std::regex_search(line, found, row)) {
+      names.insert(table + "." + found[1].str());
+    }
+  }
+  return names;
+}
+
 } // namespace
 
 TEST_CASE("the UI API page, its JSON twin and its Lua definitions list the game's UI contract") {
@@ -476,6 +494,28 @@ TEST_CASE("a skin only restyles: no markup, no Lua, and layout options the docum
                       std::format("skin {}: layout {}: {} is read by no script and styled by no "
                                   "sheet",
                                   skin.id, screen, option));
+      }
+    }
+  }
+}
+
+TEST_CASE("every interface sends commands by their generated names, never by a literal string") {
+  const std::filesystem::path generated =
+      std::filesystem::path{DWE_GAME_PACK} / "ui" / "api" / "commands.lua";
+  const std::set<std::string> names = generatedSendNames(generated);
+  REQUIRE_FALSE(names.empty());
+  const std::regex literal{R"(ui\.send\(\s*["'])"};
+  const std::regex constant{R"(\b(?:commands|option_ids)\.\w+)"};
+  for (const std::string_view extension : {".lua", ".rml"}) {
+    for (const std::filesystem::path& file : interfaceFiles(extension)) {
+      const std::string text = file == generated ? std::string{} : readText(file);
+      CHECK_MESSAGE(!std::regex_search(text, literal),
+                    std::format("{} sends a command by a literal name", file.string()));
+      for (std::sregex_iterator found{text.begin(), text.end(), constant};
+           found != std::sregex_iterator{}; ++found) {
+        CHECK_MESSAGE(
+            names.contains(found->str()),
+            std::format("{} sends {}, which contract.yaml lacks", file.string(), found->str()));
       }
     }
   }
