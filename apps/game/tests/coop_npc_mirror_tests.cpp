@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <numbers>
 
+#include "CoopRoamGame.hpp"
 #include "coop_npc_mirror.hpp"
 #include "coop_snapshot.hpp"
 #include "packages/game/field/tests/fixture.hpp"
@@ -23,32 +24,14 @@ namespace {
 
 constexpr float Tick = 1.0F / 60.0F;
 
-dwe::assets::MapDocument wanderers() {
-  dwe::assets::MapDocument map = roomMap("room");
-  for (const float x : {800.0F, -800.0F}) {
-    dwe::assets::MapNpc npc;
-    npc.typeId = 1;
-    npc.position = {static_cast<std::int32_t>(x), 0, 0};
-    npc.scriptId = static_cast<std::int32_t>(map.npcs.size()) + 5;
-    npc.hp = 10;
-    npc.currentHp = 10;
-    npc.aiSections = {1, 0, 1, 1, -1, -1, -1, -1};
-    npc.waypoints = {{static_cast<std::int32_t>(x), 0, -1500}, {0, 0, 0}};
-    map.npcs.push_back(npc);
-  }
-  return map;
-}
-
 struct Side {
   dwe::scene::World world;
   Field field{world, originalRules()};
 
   Side() {
-    field.enterMapAt(wanderers(), {.position = {0.0F, 0.0F, 1500.0F}, .yaw = 0.0F});
-    for (std::size_t slot = 0; slot < 2; ++slot) {
-      REQUIRE(field.npcs().spawn(
-          {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 100.0F}));
-    }
+    field.enterMapAt(dwe::app::test::roamMap("room"),
+                     {.position = {0.0F, 0.0F, 1500.0F}, .yaw = 0.0F});
+    dwe::app::test::spawnRoamNpcs(field);
   }
 
   void run(float seconds) {
