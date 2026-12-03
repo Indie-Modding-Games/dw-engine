@@ -630,7 +630,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   if (auto added =
           addScreenRoutes(composition_->router(), devMenu_, shopJobRules_, shopHaggleScreen_,
                           shopScreen_, itemKeeperScreen_, jukeboxScreen_, tradeScreen_,
-                          cardShopScreen_, meritShopScreen_, awardScreen_);
+                          cardShopScreen_, meritShopScreen_, awardScreen_, fishingScreen_);
       !added) {
     core::logError("play: {}", added.error().message);
   }
@@ -1570,8 +1570,7 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       sleepScreen_.handle(command) || saveMachine_.handle(command) ||
       praiseScold_.handle(command) || feedScene_.handle(command) || fieldToilet_.handle(command) ||
       fieldPoop_.handle(command) || fieldItemsScreen_.handle(command) ||
-      fishingScreen_.handle(command) || battleScreen_.handle(command) ||
-      freeExploration_.handle(command)) {
+      battleScreen_.handle(command) || freeExploration_.handle(command)) {
     return true;
   }
   // The HUD's menu button follows Tab's gate (the walking state's tick, tamer.c:520).

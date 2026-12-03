@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandRouter.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/game/fishing/fishing.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/fishing_adapter.hpp>
@@ -9,20 +11,17 @@
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
-#include <deque>
 #include <optional>
-#include <string>
 #include <string_view>
-#include <vector>
 
-#include "player_commands.hpp"
+#include "FishingController.hpp"
+#include "FishingNotices.hpp"
+#include "FishingPresses.hpp"
 
 namespace dwe::app {
 
 class FieldScene;
 
-inline constexpr std::string_view FishingBaitDocument = "fishing_bait";
-inline constexpr std::string_view FishingNoticeDocument = "fishing_notice";
 inline constexpr std::string_view FishingHudDocument = "fishing_hud";
 
 // The pause menu's Fish (game_menu.c: initializeFishing; main/fish.c, the FISH overlay): the player
@@ -39,7 +38,7 @@ public:
                 session::StoryAdapter* story);
 
   // Whether the player fishes or reads a fishing notice: the field waits meanwhile.
-  [[nodiscard]] bool active() const;
+  [[nodiscard]] bool active() const { return controller_.active(); }
   // The player entered a map (checkFishingMap).
   void enterMap(FieldScene& scene, std::string_view mapId);
   // Once per frame: tells the pause menu whether to offer fishing (getFishingAvailability).
@@ -55,48 +54,29 @@ public:
   // The partner evolves (FISH_tickFishingWorld and its drawing skip PARTNER_STATE 13): the water
   // neither moves nor shows.
   void hideWater(FieldScene& scene);
-  // Takes the pause menu's fish, the bait menu's choice and the notices' answers; false for any
-  // other command.
-  bool handle(const ui::UiCommand& command);
+  // The pause menu's fish, the bait menu's choice and the notices' answers.
+  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(controller_); }
 
 private:
-  struct Notice {
-    std::string text;
-    std::string item;
-    std::int32_t size = 0;
-    // Where the view scrolls while it shows (FISH_showTextBox's point).
-    glm::vec3 target{0.0F};
+  struct Deps {
+    session::FishingAdapter* fishing;
+    const session::InventoryAdapter* inventory;
+    session::GameSession* session;
+    ui::Ui* ui;
+    game::story::SoundPort* sound;
+    session::StoryAdapter* story;
   };
 
   void frame(FieldScene& scene);
   [[nodiscard]] game::fishing::FishingInput inputOf(const FieldScene& scene) const;
   void follow(FieldScene& scene, const game::fishing::FishingOutput& out);
-  void openBaitMenu();
-  void showNextNotice();
-  void showMarkers(FieldScene& scene) const;
-  void showPrims(FieldScene& scene) const;
-  void showCamera(FieldScene& scene) const;
+  void noteCatches(const game::fishing::FishingOutput& out, glm::vec3 target);
   void showGauge();
 
-  session::FishingAdapter* fishing_;
-  const session::InventoryAdapter* inventory_;
-  session::GameSession* session_;
-  ui::Ui* ui_;
-  game::story::SoundPort* sound_;
-  session::StoryAdapter* story_;
+  Deps deps_;
   double frameSeconds_ = 0.0;
-  // What the buttons did since the last fishing frame.
-  bool confirmPressed_ = false;
-  bool confirmReleased_ = false;
-  bool cancelPressed_ = false;
-  bool confirmDown_ = false;
-  bool cameraPressed_ = false;
-  bool cameraDown_ = false;
-  FishingButtons buttons_;
-  std::vector<game::inventory::Stack> baits_;
-  std::deque<Notice> notices_;
-  bool noticeShown_ = false;
-  glm::vec3 noticeTarget_{0.0F};
+  FishingPresses presses_;
+  FishingController controller_;
   bool gaugeShown_ = false;
   // Whether the scene draws this water's prims.
   bool waterShown_ = false;

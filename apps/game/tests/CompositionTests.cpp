@@ -2,6 +2,7 @@
 #include <FeatureLifecycle.hpp>
 #include <dwe/session/bird_transport.hpp>
 #include <dwe/session/game_session.hpp>
+#include <dwe/session/game_systems.hpp>
 
 #include <doctest/doctest.h>
 
@@ -18,6 +19,7 @@
 #include "coop/trades/TradeScreen.hpp"
 #include "core/ui/ScreenRoutes.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
 #include "inventory/field_items/ItemKeeperScreen.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "pause_menu_ui.hpp"
@@ -65,8 +67,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "dialog_answer",
     "field_item_notice_closed",
     "field_item_notice_ok",
-    "fish",
-    "fishing_notice_ok",
     "naming_accept",
     "naming_erase",
     "naming_write",
@@ -138,13 +138,15 @@ struct SessionScreens {
   CardShopScreen cardShop{{}};
   MeritShopScreen meritShop{{}};
   AwardScreen award;
+  FishingScreen fishing;
 
-  SessionScreens(ui::Ui& ui, session::GameSession& session)
-      : devMenu(ui), award(nullptr, session, ui, nullptr) {}
+  SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
+      : devMenu(ui), award(nullptr, session, ui, nullptr),
+        fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
     return addScreenRoutes(router, devMenu, shopJobRules, shopHaggle, shop, itemKeeper, jukebox,
-                           trade, cardShop, meritShop, award);
+                           trade, cardShop, meritShop, award, fishing);
   }
 };
 
@@ -177,7 +179,10 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   const auto composition =
       Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
-  SessionScreens screens{*menu.ui, *session};
+  session::GameSystems systems = session::createGameSystems(packs.files());
+  REQUIRE(systems.fishing != nullptr);
+  REQUIRE(systems.inventory != nullptr);
+  SessionScreens screens{*menu.ui, *session, systems};
   REQUIRE(screens.addRoutes(composition->router()).has_value());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {

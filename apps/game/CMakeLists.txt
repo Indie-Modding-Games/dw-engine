@@ -238,7 +238,11 @@ dwe_add_app_core(game_core
         src/field_items_screen.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
+        src/fishing/fishing/FishingCameraView.cpp
+        src/fishing/fishing/FishingController.cpp
+        src/fishing/fishing/FishingNotices.cpp
         src/fishing/fishing/FishingScreen.cpp
+        src/fishing/fishing/FishingWaterPrims.cpp
         src/fishing_look.cpp
         src/field_toilet.cpp
         src/field_poop.cpp
