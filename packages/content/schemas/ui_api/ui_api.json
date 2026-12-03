@@ -1,5 +1,5 @@
 {
-  "version": "0.40.0",
+  "version": "0.41.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -120,7 +120,8 @@
       {"name": "need_meters", "kind": "option", "value": "boolean", "summary": "The need meters on the field."},
       {"name": "danger_alert", "kind": "option", "value": "boolean", "summary": "The mark over the wild monsters that would crush the partner."},
       {"name": "open_menu", "kind": "command", "value": "none", "summary": "Opens the pause menu (the HUD's menu button)."},
-      {"name": "shop_job_rules", "kind": "command", "value": "none", "summary": "Opens the shop job's rules panel (the ? button on its bar)."}
+      {"name": "shop_job_rules", "kind": "command", "value": "none", "summary": "Opens the shop job's rules panel (the ? button on its bar)."},
+      {"name": "minimap_visible", "kind": "option", "value": "boolean", "summary": "The old switch minimap replaces: true is on, false off."}
     ],
     "pause_menu": [
       {"name": "pause_menu.at_title", "kind": "setting", "value": "boolean", "summary": "The menu opens over the title screen: only the options."},
@@ -828,7 +829,8 @@
       {"name": "battle.numbers", "kind": "event", "value": "table", "summary": "The numbers over the fighters changed.", "source": "battle.damage.revision"},
       {"name": "battle.overlays", "kind": "event", "value": "table", "summary": "The enemies' health bars, the 1P and COM markers or the fainted partner's countdown changed.", "source": "battle.hp_bars.revision battle.hp_bars.always"},
       {"name": "battle.shout", "kind": "event", "value": "table", "summary": "The player's shout changed.", "source": "battle.shout.revision"},
-      {"name": "battle.match", "kind": "event", "value": "table", "summary": "What a cup battle shows on top changed.", "source": "tournament_match.revision"}
+      {"name": "battle.match", "kind": "event", "value": "table", "summary": "What a cup battle shows on top changed.", "source": "tournament_match.revision"},
+      {"name": "battle_throw", "kind": "command", "value": "number", "summary": "Throws the item of a bag slot at the partner (for the console and tests)."}
     ],
     "tournament_match": [
       {"name": "tournament_match.revision", "kind": "setting", "value": "number", "summary": "Goes up each time what is below changes."},
@@ -1048,7 +1050,10 @@
       {"name": "online.retry", "kind": "action", "value": "boolean", "summary": "Asks again for the room last asked for, after a failure.", "signature": "(): boolean"},
       {"name": "online.dismiss", "kind": "action", "value": "boolean", "summary": "Clears the notice, the quick match's answer and a closed room.", "signature": "(): boolean"},
       {"name": "online.set_sample", "kind": "action", "value": "boolean", "summary": "Switches to the sample rooms and back.", "signature": "(on: boolean): boolean, string?"},
-      {"name": "online.changed", "kind": "event", "value": "table", "summary": "The list, the room or the screens' state changed.", "source": "online.revision"}
+      {"name": "online.changed", "kind": "event", "value": "table", "summary": "The list, the room or the screens' state changed.", "source": "online.revision"},
+      {"name": "coop_open", "kind": "command", "value": "none", "summary": "The co-op lobby's: opens it on a fresh page, not hosting yet."},
+      {"name": "coop_connect", "kind": "command", "value": "none", "summary": "The co-op lobby's: joins the room whose code the join page holds."},
+      {"name": "coop_close", "kind": "command", "value": "none", "summary": "The co-op lobby's: leaves it; a connected peer stays for the save step."}
     ],
     "carer": [
       {"name": "poop_care.revision", "kind": "setting", "value": "number", "summary": "Goes up each time the score, the bag or the achievements change."},
@@ -1088,6 +1093,106 @@
       {"name": "carer.legacy", "kind": "query", "value": "table", "summary": "The achievements earlier partners kept: species_key, life, id and name_key.", "signature": "(): table"},
       {"name": "carer.changed", "kind": "event", "value": "table", "summary": "The score, the bag or the achievements changed.", "source": "poop_care.revision"},
       {"name": "carer.notice", "kind": "event", "value": "table", "summary": "A new notice is shown.", "source": "poop_care.toast.revision"}
+    ],
+    "main_menu": [
+      {"name": "title_landing", "kind": "command", "value": "boolean", "summary": "Whether the menu shows its landing (the press-start view); sent each time it is entered or left."},
+      {"name": "play", "kind": "command", "value": "none", "summary": "Starts a new game: the slots or the game modes come next."},
+      {"name": "continue", "kind": "command", "value": "none", "summary": "Loads the last save."},
+      {"name": "erase", "kind": "command", "value": "none", "summary": "Opens the save slots to erase one."},
+      {"name": "versus", "kind": "command", "value": "none", "summary": "Opens online versus (from the main menu or the online hub)."},
+      {"name": "title_options", "kind": "command", "value": "none", "summary": "Opens the options over the title."},
+      {"name": "title_skin_picker", "kind": "command", "value": "none", "summary": "Asks for the skin picker over the title once the language box closes."}
+    ],
+    "save_slots": [
+      {"name": "choose_slot", "kind": "command", "value": "text", "summary": "The save entry the player chose, to start, load or erase there."},
+      {"name": "play_without_saving", "kind": "command", "value": "boolean", "summary": "Starts the new game without a save slot."},
+      {"name": "slots_back", "kind": "command", "value": "boolean", "summary": "Leaves the slots for the main menu."}
+    ],
+    "new_game_mode": [
+      {"name": "new_game_mode", "kind": "command", "value": "text", "summary": "The id of the game mode the player chose."},
+      {"name": "new_game_mode_back", "kind": "command", "value": "boolean", "summary": "Leaves the mode list."}
+    ],
+    "new_game_rules": [
+      {"name": "new_game_rules", "kind": "command", "value": "table", "summary": "Starts with the ruleset the page built."},
+      {"name": "new_game_rules_back", "kind": "command", "value": "boolean", "summary": "Leaves the ruleset page."}
+    ],
+    "new_game_randomizer": [
+      {"name": "new_game_randomizer", "kind": "command", "value": "text", "summary": "A step on the page: toggle:<rule>, learn, paste, reseed and the rest of its buttons."}
+    ],
+    "sleep_menu": [
+      {"name": "sleep_only", "kind": "command", "value": "none", "summary": "Sleeps without saving."},
+      {"name": "sleep_and_save", "kind": "command", "value": "none", "summary": "Saves, then sleeps."},
+      {"name": "sleep_wake", "kind": "command", "value": "none", "summary": "Wakes the partner while the box waits for the night to pass."}
+    ],
+    "save_machine": [
+      {"name": "save_machine_choose", "kind": "command", "value": "number", "summary": "The row the player confirmed: a save slot, or an answer of the question."},
+      {"name": "save_machine_cancel", "kind": "command", "value": "boolean", "summary": "Leaves the save machine."}
+    ],
+    "egg_box": [
+      {"name": "egg_box_move", "kind": "command", "value": "number", "summary": "The egg the cursor moved to (from 0)."},
+      {"name": "egg_box_choose", "kind": "command", "value": "number", "summary": "The egg the player chose (from 0)."},
+      {"name": "egg_box_closed", "kind": "command", "value": "number", "summary": "The box finished closing on the chosen egg (from 0)."}
+    ],
+    "destination_choice": [
+      {"name": "choose_destination", "kind": "command", "value": "any", "summary": "The place the player chose to go to."},
+      {"name": "stay_here", "kind": "command", "value": "boolean", "summary": "Closes the list and stays."}
+    ],
+    "fishing_bait": [
+      {"name": "choose_bait", "kind": "command", "value": "any", "summary": "The bait the player chose."},
+      {"name": "no_bait", "kind": "command", "value": "boolean", "summary": "Fishes without bait."}
+    ],
+    "world_map": [
+      {"name": "world_map_go_to", "kind": "command", "value": "number", "summary": "The id of the place the player goes to."},
+      {"name": "world_map_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "shop_menu": [
+      {"name": "shop_next", "kind": "command", "value": "boolean", "summary": "Goes on with the shopkeeper's talk."},
+      {"name": "shop_choice", "kind": "command", "value": "number", "summary": "The answer the player chose on the shopkeeper's question (from 0)."},
+      {"name": "shop_cursor", "kind": "command", "value": "number", "summary": "The row of the list the cursor is on; -1 on none."},
+      {"name": "shop_pick", "kind": "command", "value": "number", "summary": "The row of the list the player picked."},
+      {"name": "shop_amount", "kind": "command", "value": "number", "summary": "Changes the amount by this many (-1 or 1)."},
+      {"name": "shop_amount_max", "kind": "command", "value": "boolean", "summary": "Sets the largest amount."},
+      {"name": "shop_confirm", "kind": "command", "value": "boolean", "summary": "Buys or sells the amount."},
+      {"name": "shop_back", "kind": "command", "value": "boolean", "summary": "Goes back a step: the amount to the list, the list to the talk."}
+    ],
+    "shop_haggle": [
+      {"name": "shop_haggle_offer", "kind": "command", "value": "number", "summary": "The price level the player offers."},
+      {"name": "shop_haggle_talk", "kind": "command", "value": "none", "summary": "Talks the customer round."},
+      {"name": "shop_haggle_dismiss", "kind": "command", "value": "none", "summary": "Sends the customer away."}
+    ],
+    "shop_job_rules": [
+      {"name": "shop_job_rules_close", "kind": "command", "value": "none", "summary": "Closes the rules panel."}
+    ],
+    "card_shop": [
+      {"name": "card_shop_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "merit_shop": [
+      {"name": "merit_shop_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "item_keeper": [
+      {"name": "item_keeper_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "jukebox": [
+      {"name": "jukebox_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "trade_menu": [
+      {"name": "trade_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "discard_menu": [
+      {"name": "discard_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "tournament_schedule": [
+      {"name": "tournament_schedule_action", "kind": "command", "value": "text", "summary": "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."}
+    ],
+    "ds_settings": [
+      {"name": "ds_select", "kind": "command", "value": "none", "summary": "Closes the panel and presses the pad's Select."},
+      {"name": "open_dev_menu", "kind": "command", "value": "none", "summary": "Closes the panel and opens the developer menu over the game."}
+    ],
+    "dev_menu": [
+      {"name": "dev_menu_run", "kind": "command", "value": "text", "summary": "A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game."},
+      {"name": "dev_menu_close", "kind": "command", "value": "boolean", "summary": "Closes the developer menu."},
+      {"name": "dev_tools", "kind": "option", "value": "boolean", "summary": "The developer tools: the hidden menu's switch."},
+      {"name": "free_exploration", "kind": "option", "value": "boolean", "summary": "Free exploration: the hidden menu's switch."}
     ]
   }
 }

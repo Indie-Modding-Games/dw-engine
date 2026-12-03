@@ -1,0 +1,11 @@
+# The new game's mode list (apps/game: title_screen.cpp).
+screen: new_game_mode
+entries:
+  - kind: Command
+    name: "new_game_mode"
+    value: Text
+    summary: "The id of the game mode the player chose."
+  - kind: Command
+    name: "new_game_mode_back"
+    value: Boolean
+    summary: "Leaves the mode list."

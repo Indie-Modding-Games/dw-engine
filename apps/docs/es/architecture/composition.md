@@ -84,8 +84,9 @@ static constexpr auto routes() {
 
 Mientras A1 mueve las pantallas que quedan, `PlaySession::handle` pregunta al router después de los manejadores que aún
 no tienen ruta. El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
-ruta o uno de los nombres que aún atiende la cadena antigua (la lista de ese test se acorta a medida que se mueven
-pantallas).
+ruta o uno de los nombres que aún atiende la cadena antigua. Esa lista pendiente (`ChainCommands` en
+`apps/game/tests/CompositionTests.cpp`) hace fallar el test en cuanto uno de sus nombres recibe una ruta, así que solo se
+acorta a medida que se mueven pantallas; queda vacía al terminar A1.
 
 ## Contrato {#contract}
 
@@ -96,13 +97,15 @@ Al compilar, `packages/tooling/codegen/ui_contract.py` (solo la biblioteca está
 | Salida | Dónde | Qué |
 |---|---|---|
 | `CommandId.hpp` | árbol de build, paquete `ui_contract` | `enum class CommandId`, `CommandNames`, `commandName`, `commandIdOf` |
+| `OptionId.hpp` | árbol de build, paquete `ui_contract` | `enum class OptionId`, `OptionNames`, `optionName`, `optionIdOf` |
 | `UiContractTable.cpp` | árbol de build, paquete `ui_contract` | `contract::gameUiContract()`: la API Lua del motor y las entradas del juego |
-| `commands.lua` | `packs/game/ui/api/commands.lua` (en git) | `commands.BirdAction = "bird_action"`, ... para los documentos |
+| `commands.lua` | `packs/game/ui/api/commands.lua` (en git) | `commands.BirdAction = "bird_action"` y `option_ids.Vsync = "vsync"`, ... para los documentos |
 
 Un test comprueba que el `commands.lua` del repositorio es el que genera el YAML (`ui_contract.py lua --check`); la
 página de la API `modding/ui-api.md` y sus gemelos JSON y Lua se comprueban contra `gameUiContract()`. Para añadir un
-comando: añade la entrada al YAML de la pantalla, ejecuta `python3 -B packages/tooling/codegen/ui_contract.py lua` y
-dale una ruta.
+comando o una opción: añade la entrada al YAML de la pantalla, ejecuta
+`python3 -B packages/tooling/codegen/ui_contract.py lua` y dale una ruta. `CommandId` lleva solo los comandos; una
+opción conserva su nombre también como ajuste, así que el juego la compara mediante `OptionId`.
 
 ## Tick y eventos {#tick-and-events}
 
