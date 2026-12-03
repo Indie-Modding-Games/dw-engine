@@ -189,6 +189,8 @@ dwe_add_app_core(game_core
         src/save_machine_flow.cpp
         src/gym/training/GymScreen.cpp
         src/shop/shops/CardShopScreen.cpp
+        src/shop/shops/CardShopPresenter.cpp
+        src/shop/shops/MeritShopPresenter.cpp
         src/shop/shops/MeritShopScreen.cpp
         src/money_box_screen.cpp
         src/discard_screen.cpp
