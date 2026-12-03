@@ -291,7 +291,8 @@ endfunction()
 # dwe_add_module(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [PUBLIC_LIBS <libs...>]
 #                [PRIVATE_LIBS <libs...>] [TEST_LIBS <libs...>] [NESTED_TESTS] [TEST_SHARDS <count>])
 # Declares the static library dwe::<name> from the current directory: include/ is public, src/ is private, and every
-# tests/*.cpp file becomes part of the module's test executable. NESTED_TESTS takes the tests/ subfolders too, for a
+# tests/*.cpp file becomes part of the module's test executable. A flat package (D14, no include/ folder) exports its
+# src/ instead: its public headers sit at the root of src/ and are included by name. NESTED_TESTS takes the tests/ subfolders too, for a
 # module whose tests mirror its feature folders. TEST_SHARDS splits its cases in that many ctest entries, for a module
 # whose tests take minutes.
 function(dwe_add_module name)
@@ -317,9 +318,13 @@ function(dwe_add_module name)
         set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
         set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
     endif()
-    target_include_directories(dwe_${name}
-        PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
-        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    if(IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(dwe_${name}
+            PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+            PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    else()
+        target_include_directories(dwe_${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    endif()
     list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
     target_link_libraries(dwe_${name} PUBLIC ${dep_targets} ${arg_PUBLIC_LIBS} PRIVATE ${arg_PRIVATE_LIBS})
     dwe_apply_options(dwe_${name})
