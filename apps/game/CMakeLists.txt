@@ -265,7 +265,13 @@ dwe_add_app_core(game_core
         src/ui_skin_setting.cpp
         src/user_settings.cpp
         src/versus/match/VersusArena.cpp
+        src/versus/match/VersusArenaEnd.cpp
+        src/versus/match/VersusArenaFight.cpp
+        src/versus/match/VersusArenaIntro.cpp
         src/versus/match/VersusFlow.cpp
+        src/versus/match/VersusFlowInput.cpp
+        src/versus/match/VersusFlowSettings.cpp
+        src/versus/match/VersusFlowTick.cpp
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/field_scene_weather.cpp

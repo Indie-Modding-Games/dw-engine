@@ -165,197 +165,124 @@ bool linked(VersusFlow::View view) {
          view != View::Result && view != View::Error;
 }
 
-} // namespace
-
-VersusScreen::VersusScreen(const assets::VirtualFileSystem& files, const Options& options,
-                           bool keepsSaves, ui::Ui& ui, render::Renderer* renderer,
-                           audio::Audio* audio)
-    : files_{&files}, options_{&options}, keepsSaves_{keepsSaves}, ui_{&ui}, renderer_{renderer},
-      audio_{audio} {}
-
-VersusScreen::~VersusScreen() = default;
-
-bool VersusScreen::open() {
-  if (!flow_) {
-    auto rules = ruleset::loadRuleset(*files_, options_->ruleset);
-    if (!rules) {
-      core::logError("versus: {}", rules.error().message);
-      return false;
-    }
-    auto battles = std::make_unique<session::BattleAdapter>(
-        session::BattleAdapterDesc{files_, {}, {}, nullptr});
-    if (auto read = battles->readRules(*rules); !read) {
-      core::logError("versus: {}", read.error().message);
-      return false;
-    }
-    auto identity = session::versusIdentity(DWE_GAME_VERSION, *rules, *files_);
-    if (!identity) {
-      core::logError("versus: {}", identity.error().message);
-      return false;
-    }
-    battles_ = std::move(battles);
-    rules_ = std::make_unique<ruleset::Ruleset>(std::move(*rules));
-    // The servers: the game pack's, and the command line's signaling server over it. Without a
-    // signaling server the links fail at once and the screen says that none is set up.
-    net::RtcSettings settings;
-    if (auto network = game::versus::loadNetworkConfig(*files_); network) {
-      settings.signalServer = std::move(network->signalServer);
-      settings.iceServers = std::move(network->iceServers);
-    } else {
-      core::logWarning("versus: {}", network.error().message);
-    }
-    if (!options_->versusServer.empty()) {
-      settings.signalServer = options_->versusServer;
-    }
-    const assets::VirtualFileSystem* files = files_;
-    const Options* options = options_;
-    const bool keepsSaves = keepsSaves_;
-    VersusFlowDesc desc{
-        .battles = battles_.get(),
-        .identity = std::move(*identity),
-        .saves = [files, options, keepsSaves] { return savesIn(*files, *options, keepsSaves); },
-        // The online profile's «relay only» as it is when the link is made.
-        .host =
-            [this, settings] {
-              net::RtcSettings link = settings;
-              link.relayOnly = relayOnly_;
-              return net::RtcPeerLink::host(std::move(link), net::openWebSocket);
-            },
-        .join =
-            [this, settings](std::string_view code) {
-              net::RtcSettings link = settings;
-              link.relayOnly = relayOnly_;
-              return net::RtcPeerLink::join(std::move(link), code, net::openWebSocket);
-            },
-        .seed =
-            [] {
-              std::random_device device;
-              return (static_cast<std::uint64_t>(device()) << 32U) | device();
-            },
-        .boostedMoves = [this] { return boostedMoves_; },
-        .view = nullptr,
-        .placement = [this](std::int32_t arena) -> std::optional<session::VersusPlacement> {
-          if (arena < 0 || static_cast<std::size_t>(arena) >= placements_.size()) {
-            return std::nullopt;
-          }
-          return placements_.at(static_cast<std::size_t>(arena));
-        }};
-    if (options_->versusLoopback) {
-      rivalDesc_ = desc;
-      desc.host = [this] { return loopback_->host(); };
-      desc.join = &VersusLoopback::join;
-      core::logInfo("versus: --versus-loopback: the other player is this process' own");
-    }
-    flow_.emplace(std::move(desc));
+// The rules, the battles and the servers, read the first time the screen opens; false, logged,
+// when they cannot be.
+std::optional<game::versus::Identity> readRules(VersusScreenState& s) {
+  auto rules = ruleset::loadRuleset(*s.desc.files, s.desc.options->ruleset);
+  if (!rules) {
+    core::logError("versus: {}", rules.error().message);
+    return std::nullopt;
   }
-  flow_->open();
-  // A new opening, a new other player (once the flow let go of the last one's link): the last one
-  // may have left its series.
-  if (rivalDesc_) {
-    loopback_ = std::make_unique<VersusLoopback>(*rivalDesc_);
+  auto battles = std::make_unique<session::BattleAdapter>(
+      session::BattleAdapterDesc{s.desc.files, {}, {}, nullptr});
+  if (auto read = battles->readRules(*rules); !read) {
+    core::logError("versus: {}", read.error().message);
+    return std::nullopt;
   }
-  lastSeconds_.reset();
-  active_ = true;
-  closed_ = false;
-  screens::publish(*ui_, flow_->settings(), Revision);
-  ui_->show(VersusDocument, true);
-  return true;
+  auto identity = session::versusIdentity(DWE_GAME_VERSION, *rules, *s.desc.files);
+  if (!identity) {
+    core::logError("versus: {}", identity.error().message);
+    return std::nullopt;
+  }
+  s.battles = std::move(battles);
+  s.rules = std::make_unique<ruleset::Ruleset>(std::move(*rules));
+  return std::move(*identity);
 }
 
-void VersusScreen::shutDown() {
-  // The flows first: they call the views and the arena.
-  flow_.reset();
-  loopback_.reset();
-  rivalDesc_.reset();
-  rivalView_.reset();
-  arena_.reset();
-  arenaBuilt_ = false;
-  active_ = false;
+// The servers: the game pack's, and the command line's signaling server over it. Without a
+// signaling server the links fail at once and the screen says that none is set up.
+net::RtcSettings serversOf(const VersusScreenDesc& desc) {
+  net::RtcSettings settings;
+  if (auto network = game::versus::loadNetworkConfig(*desc.files); network) {
+    settings.signalServer = std::move(network->signalServer);
+    settings.iceServers = std::move(network->iceServers);
+  } else {
+    core::logWarning("versus: {}", network.error().message);
+  }
+  if (!desc.options->versusServer.empty()) {
+    settings.signalServer = desc.options->versusServer;
+  }
+  return settings;
 }
 
-void VersusScreen::close() {
-  active_ = false;
-  closed_ = true;
-  ui_->hide(VersusDocument);
+VersusFlowDesc flowDescOf(VersusScreenState& s, game::versus::Identity identity,
+                          const net::RtcSettings& settings) {
+  const assets::VirtualFileSystem* files = s.desc.files;
+  const Options* options = s.desc.options;
+  const bool keepsSaves = s.desc.keepsSaves;
+  return VersusFlowDesc{
+      .battles = s.battles.get(),
+      .identity = std::move(identity),
+      .saves = [files, options, keepsSaves] { return savesIn(*files, *options, keepsSaves); },
+      // The online profile's «relay only» as it is when the link is made.
+      .host =
+          [&s, settings] {
+            net::RtcSettings link = settings;
+            link.relayOnly = s.relayOnly;
+            return net::RtcPeerLink::host(std::move(link), net::openWebSocket);
+          },
+      .join =
+          [&s, settings](std::string_view code) {
+            net::RtcSettings link = settings;
+            link.relayOnly = s.relayOnly;
+            return net::RtcPeerLink::join(std::move(link), code, net::openWebSocket);
+          },
+      .seed =
+          [] {
+            std::random_device device;
+            return (static_cast<std::uint64_t>(device()) << 32U) | device();
+          },
+      .boostedMoves = [&s] { return s.boostedMoves; },
+      .view = nullptr,
+      .placement = [&s](std::int32_t arena) -> std::optional<session::VersusPlacement> {
+        if (arena < 0 || static_cast<std::size_t>(arena) >= s.placements.size()) {
+          return std::nullopt;
+        }
+        return s.placements.at(static_cast<std::size_t>(arena));
+      }};
 }
 
-bool VersusScreen::handle(const ui::UiCommand& command) {
-  if (!active_) {
+// The versus flow, the first time the screen opens; false when the rules cannot be read.
+bool makeFlow(VersusScreenState& s) {
+  std::optional<game::versus::Identity> identity = readRules(s);
+  if (!identity) {
     return false;
   }
-  if (command.name != VersusActionCommand) {
-    return command.name.starts_with("versus_");
+  VersusFlowDesc desc = flowDescOf(s, std::move(*identity), serversOf(s.desc));
+  if (s.desc.options->versusLoopback) {
+    s.rivalDesc = desc;
+    desc.host = [&s] { return s.loopback->host(); };
+    desc.join = &VersusLoopback::join;
+    core::logInfo("versus: --versus-loopback: the other player is this process' own");
   }
-  if (const auto* action = std::get_if<std::string>(&command.value)) {
-    flow_->act(*action);
-  }
+  s.flow.emplace(std::move(desc));
   return true;
 }
 
-void VersusScreen::type(std::string_view text, bool enter) {
-  if (active_) {
-    flow_->type(text, enter);
-  }
+void close(VersusScreenState& s) {
+  s.active = false;
+  s.closed = true;
+  s.desc.ui->hide(VersusDocument);
 }
 
-void VersusScreen::tick(double nowSeconds) {
-  if (!active_) {
-    return;
-  }
-  constexpr double MillisPerSecond = 1000.0;
-  readyArena();
-  if (loopback_) {
-    // A tick's time at most a quarter second: a paused or stalled game (a debugger, a slow load)
-    // does not make the two flows of this one process miss each other for longer.
-    constexpr double LongestTick = 0.25;
-    const double elapsed =
-        lastSeconds_ ? std::clamp(nowSeconds - *lastSeconds_, 0.0, LongestTick) : 0.0;
-    flow_->tick(loopback_->now());
-    loopback_->tick(net::Millis{static_cast<std::int64_t>(elapsed * MillisPerSecond)});
-  } else {
-    flow_->tick(net::Millis{static_cast<std::int64_t>(nowSeconds * MillisPerSecond)});
-  }
-  lastSeconds_ = nowSeconds;
-  if (const auto won = flow_->takeOutcome(); won && !loopback_) {
-    outcome_ = won;
-  }
-  if (arena_) {
-    arena_->tick(TickSeconds);
-  }
-  if (flow_->closed()) {
-    close();
-    return;
-  }
-  screens::publish(*ui_, flow_->settings(), Revision);
-}
-
-void VersusScreen::readyArena() {
-  const VersusFlow::View view = flow_->view();
-  if (!arenaBuilt_ && linked(view) && (linking_ || !waitsOnLink(view))) {
-    buildArena();
-  } else if (arenaBuilt_ && arena_ && preloading_ && linking_ && waitsOnLink(view)) {
-    preloading_ = arena_->preloadArena();
-  }
-  linking_ = waitsOnLink(view);
-}
-
-void VersusScreen::buildArena() {
-  arenaBuilt_ = true;
+void buildArena(VersusScreenState& s) {
+  s.arenaBuilt = true;
   const auto started = std::chrono::steady_clock::now();
   std::vector<session::TournamentAdapter::ArenaStage> stages =
-      arenasFor(*files_, *rules_, *battles_);
-  placements_ = placementsOf(stages);
-  arena_ = arenaFor(*files_, std::move(stages), *battles_, renderer_, audio_, *ui_);
-  if (!arena_) {
+      arenasFor(*s.desc.files, *s.rules, *s.battles);
+  s.placements = placementsOf(stages);
+  s.arena = arenaFor(*s.desc.files, std::move(stages), *s.battles, s.desc.renderer, s.desc.audio,
+                     *s.desc.ui);
+  if (!s.arena) {
     return;
   }
-  arena_->scene().field().setSmoothMotion(smoothMotion_);
-  flow_->attachView(arena_.get());
-  if (rivalDesc_) {
-    rivalView_ = std::make_unique<ReadiedOnly>(*arena_);
-    rivalDesc_->view = rivalView_.get();
-    if (loopback_) {
-      loopback_->attachView(rivalView_.get());
+  s.arena->scene().field().setSmoothMotion(s.smoothMotion);
+  s.flow->attachView(s.arena.get());
+  if (s.rivalDesc) {
+    s.rivalView = std::make_unique<ReadiedOnly>(*s.arena);
+    s.rivalDesc->view = s.rivalView.get();
+    if (s.loopback) {
+      s.loopback->attachView(s.rivalView.get());
     }
   }
   core::logInfo("versus: the arena is built in {} ms",
@@ -364,30 +291,137 @@ void VersusScreen::buildArena() {
                     .count());
 }
 
+// Builds the arena ahead of the battles: once the players link, on the tick after the wait
+// shows (it takes a second or two), then one more arena's model a tick.
+void readyArena(VersusScreenState& s) {
+  const VersusFlow::View view = s.flow->view();
+  if (!s.arenaBuilt && linked(view) && (s.linking || !waitsOnLink(view))) {
+    buildArena(s);
+  } else if (s.arenaBuilt && s.arena && s.preloading && s.linking && waitsOnLink(view)) {
+    s.preloading = s.arena->preloadArena();
+  }
+  s.linking = waitsOnLink(view);
+}
+
+} // namespace
+
+VersusScreen::VersusScreen(const assets::VirtualFileSystem& files, const Options& options,
+                           bool keepsSaves, ui::Ui& ui, render::Renderer* renderer,
+                           audio::Audio* audio) {
+  state_.desc = VersusScreenDesc{.files = &files,
+                                 .options = &options,
+                                 .keepsSaves = keepsSaves,
+                                 .ui = &ui,
+                                 .renderer = renderer,
+                                 .audio = audio};
+}
+
+VersusScreen::~VersusScreen() = default;
+
+bool VersusScreen::open() {
+  if (!state_.flow && !makeFlow(state_)) {
+    return false;
+  }
+  state_.flow->open();
+  // A new opening, a new other player (once the flow let go of the last one's link): the last one
+  // may have left its series.
+  if (state_.rivalDesc) {
+    state_.loopback = std::make_unique<VersusLoopback>(*state_.rivalDesc);
+  }
+  state_.lastSeconds.reset();
+  state_.active = true;
+  state_.closed = false;
+  screens::publish(*state_.desc.ui, state_.flow->settings(), Revision);
+  state_.desc.ui->show(VersusDocument, true);
+  return true;
+}
+
+void VersusScreen::shutDown() {
+  // The flows first: they call the views and the arena.
+  state_.flow.reset();
+  state_.loopback.reset();
+  state_.rivalDesc.reset();
+  state_.rivalView.reset();
+  state_.arena.reset();
+  state_.arenaBuilt = false;
+  state_.active = false;
+}
+
+bool VersusScreen::handle(const ui::UiCommand& command) {
+  if (!state_.active) {
+    return false;
+  }
+  if (command.name != VersusActionCommand) {
+    return command.name.starts_with("versus_");
+  }
+  if (const auto* action = std::get_if<std::string>(&command.value)) {
+    state_.flow->act(*action);
+  }
+  return true;
+}
+
+void VersusScreen::type(std::string_view text, bool enter) {
+  if (state_.active) {
+    state_.flow->type(text, enter);
+  }
+}
+
+void VersusScreen::tick(double nowSeconds) {
+  if (!state_.active) {
+    return;
+  }
+  constexpr double MillisPerSecond = 1000.0;
+  readyArena(state_);
+  if (state_.loopback) {
+    // A tick's time at most a quarter second: a paused or stalled game (a debugger, a slow load)
+    // does not make the two flows of this one process miss each other for longer.
+    constexpr double LongestTick = 0.25;
+    const double elapsed =
+        state_.lastSeconds ? std::clamp(nowSeconds - *state_.lastSeconds, 0.0, LongestTick) : 0.0;
+    state_.flow->tick(state_.loopback->now());
+    state_.loopback->tick(net::Millis{static_cast<std::int64_t>(elapsed * MillisPerSecond)});
+  } else {
+    state_.flow->tick(net::Millis{static_cast<std::int64_t>(nowSeconds * MillisPerSecond)});
+  }
+  state_.lastSeconds = nowSeconds;
+  if (const auto won = state_.flow->takeOutcome(); won && !state_.loopback) {
+    state_.outcome = won;
+  }
+  if (state_.arena) {
+    state_.arena->tick(TickSeconds);
+  }
+  if (state_.flow->closed()) {
+    close(state_);
+    return;
+  }
+  screens::publish(*state_.desc.ui, state_.flow->settings(), Revision);
+}
+
 bool VersusScreen::takeClosed() {
-  return std::exchange(closed_, false);
+  return std::exchange(state_.closed, false);
 }
 
 void VersusScreen::pressFinisher() {
-  if (active_) {
-    flow_->act("finisher");
+  if (state_.active) {
+    state_.flow->act("finisher");
   }
 }
 
 FieldScene* VersusScreen::arenaScene() {
-  return active_ && arena_ && arena_->showing() ? &arena_->scene() : nullptr;
+  return state_.active && state_.arena && state_.arena->showing() ? &state_.arena->scene()
+                                                                  : nullptr;
 }
 
 void VersusScreen::update(double frameSeconds, float alpha, const GraphicsOptions& graphics) {
   if (arenaScene() != nullptr) {
-    arena_->update(frameSeconds, alpha, graphics);
+    state_.arena->update(frameSeconds, alpha, graphics);
   }
 }
 
 void VersusScreen::setSmoothMotion(bool on) {
-  smoothMotion_ = on;
-  if (arena_) {
-    arena_->scene().field().setSmoothMotion(on);
+  state_.smoothMotion = on;
+  if (state_.arena) {
+    state_.arena->scene().field().setSmoothMotion(on);
   }
 }
 
