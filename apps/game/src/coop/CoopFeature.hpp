@@ -7,7 +7,7 @@
 
 #include <memory>
 
-#include "coop_roam.hpp"
+#include "coop/roam/CoopRoam.hpp"
 #include "options.hpp"
 
 namespace dwe::app {

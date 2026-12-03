@@ -17,10 +17,10 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_npc_presence.hpp"
-#include "coop_world.hpp"
-#include "coop_world_state.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/roam/CoopNpcPresence.hpp"
+#include "coop/world/CoopWorld.hpp"
+#include "coop/world/CoopWorldState.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

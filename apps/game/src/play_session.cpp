@@ -57,7 +57,7 @@
 #include "bulk_amount.hpp"
 #include "common.hpp"
 #include "condition_point.hpp"
-#include "coop_battle_view.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
 #include "evolving_bubble.hpp"
 #include "gym_box_close.hpp"
 #include "hd_scenery_setting.hpp"

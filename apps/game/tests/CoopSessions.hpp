@@ -15,9 +15,9 @@
 #include <string_view>
 
 #include "CoopLoopbackRoom.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_guest_return.hpp"
-#include "coop_screen.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
+#include "coop/lobby/CoopScreen.hpp"
 #include "session_fixture.hpp"
 
 // A co-op room of two windowless games in one process (no window, no disc): each game is a

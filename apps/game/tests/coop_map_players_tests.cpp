@@ -4,7 +4,7 @@
 
 #include <vector>
 
-#include "coop_map_players.hpp"
+#include "coop/roam/CoopMapPlayers.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;

@@ -2,7 +2,7 @@
 
 #include <limits>
 
-#include "coop_snapshot.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
 
 using namespace dwe::app;
 

@@ -18,11 +18,11 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
-#include "coop_snapshot_interpolation.hpp"
-#include "coop_sync.hpp"
-#include "coop_world.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/snapshot/CoopSnapshotInterpolation.hpp"
+#include "coop/world/CoopSync.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

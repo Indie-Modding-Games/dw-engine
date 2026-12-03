@@ -29,7 +29,7 @@
 #include <utility>
 #include <variant>
 
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "common.hpp"
 #include "device_names.hpp"
 #include "field_items_screen.hpp"

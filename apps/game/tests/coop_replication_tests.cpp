@@ -9,8 +9,8 @@
 #include <cmath>
 #include <vector>
 
-#include "coop_snapshot.hpp"
-#include "coop_world.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 

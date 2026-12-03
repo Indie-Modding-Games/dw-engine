@@ -12,8 +12,8 @@
 #include <utility>
 
 #include "CoopLoopbackRoom.hpp"
-#include "coop_connection.hpp"
-#include "coop_gameplay_bridge.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/lobby/CoopConnection.hpp"
 
 using namespace dwe::app;
 using namespace dwe::app::test;

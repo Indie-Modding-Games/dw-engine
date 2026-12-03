@@ -3,15 +3,15 @@
 #include <memory>
 #include <utility>
 
-#include "coop_battles.hpp"
-#include "coop_duels.hpp"
-#include "coop_events.hpp"
-#include "coop_hud.hpp"
-#include "coop_lead_battles.hpp"
-#include "coop_screen.hpp"
-#include "coop_sync.hpp"
-#include "coop_trades.hpp"
-#include "coop_training.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
+#include "coop/battles/CoopBattles.hpp"
+#include "coop/duels/CoopDuels.hpp"
+#include "coop/events/CoopEvents.hpp"
+#include "coop/hud/CoopHud.hpp"
+#include "coop/lobby/CoopScreen.hpp"
+#include "coop/trades/CoopTrades.hpp"
+#include "coop/training/CoopTraining.hpp"
+#include "coop/world/CoopSync.hpp"
 
 namespace dwe::app {
 

@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_roam.hpp"
+#include "coop/roam/CoopRoam.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;

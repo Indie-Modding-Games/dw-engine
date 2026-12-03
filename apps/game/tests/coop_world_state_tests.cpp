@@ -12,8 +12,8 @@
 #include <algorithm>
 #include <vector>
 
-#include "coop_world.hpp"
-#include "coop_world_state.hpp"
+#include "coop/world/CoopWorld.hpp"
+#include "coop/world/CoopWorldState.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

@@ -14,9 +14,9 @@
 
 #include "CoopSessions.hpp"
 #include "CoopSharedBattle.hpp"
-#include "coop_battle_view.hpp"
-#include "coop_guest_profile.hpp"
-#include "coop_guest_return.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
+#include "coop/lobby/CoopGuestProfile.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 
 using namespace dwe::app::test;

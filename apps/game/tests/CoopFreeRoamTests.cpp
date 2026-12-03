@@ -14,7 +14,7 @@
 #include <vector>
 
 #include "CoopFreeRoamRoom.hpp"
-#include "coop_roam.hpp"
+#include "coop/roam/CoopRoam.hpp"
 
 using namespace dwe::app;
 using dwe::app::test::CoopRoamGame;

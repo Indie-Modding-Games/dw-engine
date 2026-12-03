@@ -7,12 +7,12 @@
 #include <memory>
 #include <utility>
 
-#include "coop_screen.hpp"
+#include "coop/lobby/CoopScreen.hpp"
 #include "dev_tools.hpp"
-#include "online_coop_room.hpp"
-#include "online_profile.hpp"
-#include "online_rooms.hpp"
-#include "online_signal_directory.hpp"
+#include "online/rooms/OnlineCoopRoom.hpp"
+#include "online/rooms/OnlineProfile.hpp"
+#include "online/rooms/OnlineRooms.hpp"
+#include "online/rooms/OnlineSignalDirectory.hpp"
 
 namespace dwe::app {
 namespace {

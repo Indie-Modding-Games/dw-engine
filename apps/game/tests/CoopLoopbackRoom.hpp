@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-#include "coop_connection.hpp"
+#include "coop/lobby/CoopConnection.hpp"
 
 // Co-op rooms in one process: the signaling server's pairing played by loopback networks.
 namespace dwe::app::test {

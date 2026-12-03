@@ -31,9 +31,9 @@
 #include <variant>
 #include <vector>
 
-#include "battle_screen.hpp"
-#include "coop_battle_view.hpp"
-#include "coop_battles.hpp"
+#include "battle/screen/BattleScreen.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
+#include "coop/battles/CoopBattles.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 #include "packages/game/coop/tests/support/coop_room.hpp"
 #include "partner_menu.hpp"

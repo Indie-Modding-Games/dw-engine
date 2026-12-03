@@ -14,9 +14,9 @@
 
 #include "CoopRoamGame.hpp"
 #include "CoopRoamLinks.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
-#include "coop_world.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
+#include "coop/world/CoopWorld.hpp"
 
 namespace dwe::app::test {
 

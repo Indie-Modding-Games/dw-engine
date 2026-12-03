@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "coop_snapshot_interpolation.hpp"
+#include "coop/snapshot/CoopSnapshotInterpolation.hpp"
 
 using namespace dwe::app;
 using dwe::game::coop::EntityState;

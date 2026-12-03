@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "boss_arrival_scene.hpp"
 #include "card_shop_screen.hpp"
 #include "curling_screen.hpp"

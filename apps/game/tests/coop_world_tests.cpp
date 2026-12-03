@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-#include "coop_world.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "death_scene.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 

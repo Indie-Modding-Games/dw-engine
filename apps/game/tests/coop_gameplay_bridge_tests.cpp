@@ -8,8 +8,8 @@
 #include <optional>
 #include <variant>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_snapshot.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/snapshot/CoopSnapshot.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 using namespace dwe::app;

@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "SignalReplay.hpp"
-#include "online_signal_directory.hpp"
+#include "online/rooms/OnlineSignalDirectory.hpp"
 
 using namespace dwe::app;
 using dwe::test_support::SignalReplay;

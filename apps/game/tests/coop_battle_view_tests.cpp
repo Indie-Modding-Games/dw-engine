@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "coop_battle_view.hpp"
+#include "coop/battle_view/CoopBattleView.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 namespace coop = dwe::game::coop;
