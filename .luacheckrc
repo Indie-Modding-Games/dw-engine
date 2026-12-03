@@ -141,6 +141,10 @@ files["packages/content/packs/*/ui/partner_menu/**/*.lua"] = {
   },
 }
 
+files["packages/content/packs/*/ui/main_menu/*.lua"] = {
+  globals = { "main_menu_language", "main_menu_press" },
+}
+
 -- The game's sample script: the game calls tick(dt), and marker keeps its state across reloads.
 files["apps/game/scripts/main.lua"] = {
   read_globals = { "input" },
