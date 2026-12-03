@@ -38,9 +38,14 @@ screens::ScreenSettings counterSettings(const session::ShopCounter& shop, const 
   };
 }
 
+// The names the shop's lines show: its items' and the species'.
+screens::NameKeys shopNames(const ShopScreenDesc& desc) {
+  return {desc.species, &desc.shop->items(), nullptr};
+}
+
 void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const ShopVisit& visit) {
   const session::ShopCounter& shop = *desc.shop;
-  const screens::NameKeys names{desc.species, &shop.items(), nullptr};
+  const screens::NameKeys names = shopNames(desc);
   const std::vector<ShopRow> shown = shopRows(shop, visit.mode);
   // The partner's favourite food, which the list marks with the favorite_food option.
   std::optional<std::string> favorite;
@@ -69,7 +74,7 @@ void addRows(screens::ScreenSettings& out, const ShopScreenDesc& desc, const Sho
 void addAmountBox(screens::ScreenSettings& out, const ShopScreenDesc& desc,
                   const ShopVisit& visit) {
   const session::ShopCounter& shop = *desc.shop;
-  const screens::NameKeys names{desc.species, &shop.items(), nullptr};
+  const screens::NameKeys names = shopNames(desc);
   const assets::ItemHandle picked = *visit.picked;
   const bool buying = visit.mode == ShopMode::Buy;
   const std::int32_t price = buying ? shop.shownBuyPrice(picked) : shop.sellPrice(picked);

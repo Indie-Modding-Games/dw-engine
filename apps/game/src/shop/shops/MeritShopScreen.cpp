@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "MeritShopPresenter.hpp"
+#include "ShopListMoves.hpp"
 
 namespace dwe::app {
 namespace {
@@ -153,11 +154,7 @@ void MeritShopScreen::actInList(std::string_view action) {
     return;
   }
   const std::int32_t count = meritShopRowCount(*desc_.shop, visit_);
-  if (action == "up") {
-    visit_.jumpHeld ? visit_.list.toTop() : visit_.list.up();
-  } else if (action == "down") {
-    visit_.jumpHeld ? visit_.list.toBottom(count) : visit_.list.down(count);
-  } else if (action == "confirm") {
+  if (!moveShopList(visit_.list, action, visit_.jumpHeld, count) && action == "confirm") {
     visit_.phase == Phase::CardList ? pickCard() : pickItem();
   }
 }

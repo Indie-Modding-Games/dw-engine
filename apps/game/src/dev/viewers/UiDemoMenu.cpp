@@ -11,24 +11,12 @@
 #include <string_view>
 #include <variant>
 
+#include "core/ui/UiValueText.hpp"
 #include "minimap_setting.hpp"
 
 namespace dwe::app {
 
 namespace {
-
-std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::to_string(*number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
-}
 
 core::Result<void> moveInBag(game::inventory::Inventory& inventory, const ui::UiValue& value) {
   const auto* text = std::get_if<std::string>(&value);
@@ -166,7 +154,7 @@ void DemoTechniques::toggle(ui::Ui& ui, session::MoveSlot slot) {
 
 bool applyDemoCommand(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
                       DemoDisplaySettings& settings, DemoBag* bag, DemoTechniques* techniques) {
-  core::logInfo("ui demo: command {} = {}", command.name, describe(command.value));
+  core::logInfo("ui demo: command {} = {}", command.name, uiValueText(command.value));
   if (bag != nullptr && bag->handle(command, ui)) {
     return true;
   }

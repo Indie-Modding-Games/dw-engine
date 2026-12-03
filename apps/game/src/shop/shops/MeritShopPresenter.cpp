@@ -61,8 +61,8 @@ struct ListRow {
   double value = 0.0;
   double rarity = -1.0;
   bool stuck = false;
-  std::string icon;
-  std::string iconRect;
+  std::string icon{};
+  std::string iconRect{};
 };
 
 void addRow(screens::ScreenSettings& out, std::size_t slot, ListRow row) {
@@ -85,15 +85,23 @@ ListRow cardRow(const session::MeritShop& shop, const screens::NameKeys& names,
           .rarity = static_cast<double>(entry != nullptr ? entry->rarity : -1)};
 }
 
+// The list's total and the rows the window shows from its first one: `rowAt` makes the row at an
+// index, an empty one past the end.
+template <typename RowAt>
+void addListRows(screens::ScreenSettings& out, std::size_t total, const MeritShopVisit& visit,
+                 const RowAt& rowAt) {
+  out.push_back({.name = "merit_shop.total", .value = static_cast<double>(total)});
+  for (std::int32_t i = 0; i < DiscardVisibleRows; ++i) {
+    addRow(out, static_cast<std::size_t>(i), rowAt(static_cast<std::size_t>(visit.list.top + i)));
+  }
+}
+
 void addCardRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
   const auto rows = shop.cardRows();
-  out.push_back({.name = "merit_shop.total", .value = static_cast<double>(rows.size())});
-  for (std::int32_t i = 0; i < DiscardVisibleRows; ++i) {
-    const auto at = static_cast<std::size_t>(visit.list.top + i);
-    addRow(out, static_cast<std::size_t>(i),
-           cardRow(shop, names, at < rows.size() ? rows[at] : std::nullopt));
-  }
+  addListRows(out, rows.size(), visit, [&](std::size_t at) {
+    return cardRow(shop, names, at < rows.size() ? rows[at] : std::nullopt);
+  });
 }
 
 ListRow itemRow(const session::MeritShop& shop, const screens::NameKeys& names,
@@ -114,12 +122,9 @@ ListRow itemRow(const session::MeritShop& shop, const screens::NameKeys& names,
 void addItemRows(screens::ScreenSettings& out, const session::MeritShop& shop,
                  const screens::NameKeys& names, const MeritShopVisit& visit) {
   const auto offers = shop.itemOffers();
-  out.push_back({.name = "merit_shop.total", .value = static_cast<double>(offers.size())});
-  for (std::int32_t i = 0; i < DiscardVisibleRows; ++i) {
-    const auto at = static_cast<std::size_t>(visit.list.top + i);
-    addRow(out, static_cast<std::size_t>(i),
-           itemRow(shop, names, at < offers.size() ? &offers[at] : nullptr));
-  }
+  addListRows(out, offers.size(), visit, [&](std::size_t at) {
+    return itemRow(shop, names, at < offers.size() ? &offers[at] : nullptr);
+  });
 }
 
 } // namespace

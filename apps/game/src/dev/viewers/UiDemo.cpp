@@ -34,6 +34,7 @@
 #include "UiDemoContent.hpp"
 #include "UiDemoFixtures.hpp"
 #include "UiDemoMenu.hpp"
+#include "core/ui/SkinCursor.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "partner_portrait.hpp"
@@ -96,20 +97,7 @@ core::Result<std::unique_ptr<ui::Ui>> createDemoUi(platform::Platform& platform,
       .hotReload = true,
       .clock = [&platform] { return platform.nowSeconds(); },
       .scripts = {},
-      .cursor =
-          [&platform](std::optional<ui::UiCursor> cursor) {
-            if (!cursor) {
-              platform.clearColorCursor();
-              return;
-            }
-            if (auto set = platform.setColorCursor(
-                    std::span<const std::byte>{cursor->image.pixels},
-                    static_cast<int>(cursor->image.width), static_cast<int>(cursor->image.height),
-                    static_cast<int>(cursor->hotX), static_cast<int>(cursor->hotY));
-                !set) {
-              core::logWarning("ui demo skin cursor: {}", set.error().message);
-            }
-          },
+      .cursor = skinCursor(platform, "ui demo skin cursor"),
   });
 }
 

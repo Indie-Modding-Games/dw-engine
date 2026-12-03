@@ -211,6 +211,8 @@ dwe_add_app_core(game_core
         src/coop/trades/TradePresenter.cpp
         src/coop/trades/TradeScreen.cpp
         src/core/ui/PlayerName.cpp
+        src/core/ui/SkinCursor.cpp
+        src/core/ui/UiValueText.cpp
         src/Composition.cpp
         src/SessionLifecycle.cpp
         src/StoryBirdTransport.cpp
@@ -366,7 +368,9 @@ endif()
 if(BUILD_TESTING)
     file(GLOB_RECURSE game_test_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
     add_executable(dwe_game_tests ${game_test_sources})
-    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay)
+    # lodepng: the UI tests' game pack fixture (packages/engine/ui/tests) draws its stand-in images.
+    find_package(lodepng CONFIG REQUIRED)
+    target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe_test_main dwe_signal_replay lodepng)
     # The session's test packs and made-up species (session_fixture.hpp), for the save debug command.
     # The tests' shared fixtures (pause_menu_ui.hpp...) for the tests in subfolders.
     target_include_directories(dwe_game_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests

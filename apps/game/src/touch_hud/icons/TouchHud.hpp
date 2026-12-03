@@ -6,8 +6,6 @@
 #include <dwe/render/renderer.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <SDL3/SDL_events.h>
-
 #include <array>
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@
 #include "touch/touch_controls_drawer.hpp"
 #include "touch/touch_frame.hpp"
 #include "touch/touch_icon_catalog.hpp"
+
+// The platform's raw event, as dwe/platform/platform.hpp declares it.
+union SDL_Event;
 
 namespace dwe::app::touch {
 

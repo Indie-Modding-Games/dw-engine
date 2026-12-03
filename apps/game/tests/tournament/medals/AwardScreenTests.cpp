@@ -88,6 +88,15 @@ struct NoticeUi {
   }
 };
 
+// The next tick opens the sickness notice for Agumon.
+void showsSickNotice(AwardScreen& screen, const NoticeUi& notice) {
+  screen.tick();
+  REQUIRE(screen.active());
+  notice.ui->update();
+  CHECK(notice.ui->isVisible(AwardNoticeDocument));
+  CHECK(notice.text("name") == "Agumon ");
+}
+
 } // namespace
 
 TEST_CASE("the partner falling sick opens the award box with its name and the sickness line") {
@@ -104,11 +113,7 @@ TEST_CASE("the partner falling sick opens the award box with its name and the si
 
   screen.noteSickness("Agumon");
   CHECK_FALSE(screen.active());
-  screen.tick();
-  REQUIRE(screen.active());
-  notice.ui->update();
-  CHECK(notice.ui->isVisible(AwardNoticeDocument));
-  CHECK(notice.text("name") == "Agumon ");
+  showsSickNotice(screen, notice);
   CHECK(notice.text("text-1") == "is Sick!");
   CHECK(notice.ui->elementHasClass(AwardNoticeDocument, "name", "color-10"));
   CHECK(notice.ui->elementHasClass(AwardNoticeDocument, "line-1", "color-1"));
@@ -140,11 +145,7 @@ TEST_CASE("a co-op guest's battle puts the sickness notice away until the field 
   notice.ui->update();
   CHECK_FALSE(notice.ui->isVisible(AwardNoticeDocument));
 
-  screen.tick();
-  REQUIRE(screen.active());
-  notice.ui->update();
-  CHECK(notice.ui->isVisible(AwardNoticeDocument));
-  CHECK(notice.text("name") == "Agumon ");
+  showsSickNotice(screen, notice);
   CHECK(NoticeRouter{screen}.answer());
   screen.putAway();
   screen.tick();

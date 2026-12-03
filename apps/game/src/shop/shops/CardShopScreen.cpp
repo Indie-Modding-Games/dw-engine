@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "CardShopPresenter.hpp"
+#include "ShopListMoves.hpp"
 
 namespace dwe::app {
 namespace {
@@ -133,11 +134,8 @@ void CardShopScreen::actInPacks(std::string_view action) {
 
 void CardShopScreen::actInSummary(std::string_view action) {
   const auto count = static_cast<std::int32_t>(menu_.summary.size());
-  if (action == "up") {
-    menu_.jumpHeld ? menu_.list.toTop() : menu_.list.up();
-  } else if (action == "down") {
-    menu_.jumpHeld ? menu_.list.toBottom(count) : menu_.list.down(count);
-  } else if (action == "confirm" || action == "cancel") {
+  if (!moveShopList(menu_.list, action, menu_.jumpHeld, count) &&
+      (action == "confirm" || action == "cancel")) {
     close();
   }
 }
@@ -149,11 +147,7 @@ void CardShopScreen::actInList(std::string_view action) {
     return;
   }
   const auto count = static_cast<std::int32_t>(cardShopRows(*desc_.shop, menu_).size());
-  if (action == "up") {
-    menu_.jumpHeld ? menu_.list.toTop() : menu_.list.up();
-  } else if (action == "down") {
-    menu_.jumpHeld ? menu_.list.toBottom(count) : menu_.list.down(count);
-  } else if (action == "confirm") {
+  if (!moveShopList(menu_.list, action, menu_.jumpHeld, count) && action == "confirm") {
     pick();
   }
 }

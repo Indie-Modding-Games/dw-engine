@@ -1,7 +1,6 @@
 #pragma once
 
 #include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/ui/skin.hpp>
@@ -10,15 +9,18 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
-#include <cstddef>
+#include <array>
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
+#include <format>
 #include <iterator>
 #include <memory>
 #include <string>
 #include <string_view>
-#include <vector>
+#include <utility>
+
+#include "TestPackMount.hpp"
+#include "packages/engine/ui/tests/game_pack_fixture.hpp"
 
 namespace dwe::app::testing {
 
@@ -28,87 +30,43 @@ enum class DiscArt : std::uint8_t { Missing, Extracted };
 
 // The game pack and the test skin's pack from the source tree over a stand-in base pack, in memory.
 struct Content {
-  assets::MemoryFileSystem memory;
+  assets::MemoryFileSystem memory{ui::fixture::packsInMemory()};
   std::unique_ptr<assets::VirtualFileSystem> files;
   std::unique_ptr<localization::Catalog> texts;
   std::unique_ptr<ui::Ui> ui;
 
   explicit Content(DiscArt art = DiscArt::Missing) {
-    copyPack(DWE_GAME_PACK, "packs/game");
-    copyPack(DWE_SKIN_TEST_PACK, "packs/test_contrast");
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    if (art == DiscArt::Extracted) {
-      addOriginalArt();
+    ui::fixture::copyFolder(memory, DWE_SKIN_TEST_PACK, "packs/test_contrast");
+    if (art == DiscArt::Missing) {
+      removeOriginalArt();
     }
     // The engine's own packs and the test skin's mod pack, as the game mounts them.
-    const auto location = [this](std::string_view root, assets::PackOrigin origin) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = origin};
-    };
-    const std::vector<assets::PackLocation> locations{
-        location("packs/base", assets::PackOrigin::Engine),
-        location("packs/game", assets::PackOrigin::Engine),
-        location("packs/test_contrast", assets::PackOrigin::Mod)};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = localization::Catalog::load(*files, "en");
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<localization::Catalog>(std::move(*catalog));
-    auto created = ui::Ui::create(ui::UiDesc{.files = files.get(),
-                                             .texts = texts.get(),
-                                             .width = 1280,
-                                             .height = 720,
-                                             .clock = {},
-                                             .scripts = {},
-                                             .cursor = {}});
+    const std::array locations{
+        assets::PackLocation{
+            .fileSystem = &memory, .root = "packs/base", .origin = assets::PackOrigin::Engine},
+        assets::PackLocation{
+            .fileSystem = &memory, .root = "packs/game", .origin = assets::PackOrigin::Engine},
+        assets::PackLocation{.fileSystem = &memory,
+                             .root = "packs/test_contrast",
+                             .origin = assets::PackOrigin::Mod}};
+    files = test_support::mountTestPacks(locations);
+    texts = std::make_unique<localization::Catalog>(ui::fixture::Screen::catalog(*files, "en"));
+    // 1280x720, the UI's default size.
+    auto created = ui::Ui::create(
+        {.files = files.get(), .texts = texts.get(), .clock = {}, .scripts = {}, .cursor = {}});
     REQUIRE_MESSAGE(created.has_value(), created.error().message);
     ui = std::move(*created);
   }
 
-  // Blank stand-ins, of the disc's sizes, for the images dwx extracts that the original skin draws
-  // from.
-  void addOriginalArt() {
-    struct Stand {
-      std::string_view path;
-      std::uint32_t width;
-      std::uint32_t height;
-    };
-    for (const Stand& image :
-         {Stand{.path = "texture/etcdat/system_w.png", .width = 256, .height = 128},
-          Stand{.path = "texture/etcdat/fi_info.png", .width = 256, .height = 64},
-          Stand{.path = "texture/etcdat/sboy.png", .width = 256, .height = 256},
-          Stand{.path = "texture/etcdat/bi_in.png", .width = 256, .height = 64},
-          Stand{.path = "texture/etcdat/feel_ef.png", .width = 256, .height = 64},
-          Stand{.path = "texture/etcdat/btlcomnd.png", .width = 256, .height = 64},
-          Stand{.path = "texture/etcna/title2.png", .width = 320, .height = 240},
-          Stand{.path = "texture/etcna/title256.png", .width = 320, .height = 256},
-          Stand{.path = "texture/stddat/time.png", .width = 66, .height = 29},
-          Stand{.path = "texture/stddat/stdtim/002.png", .width = 256, .height = 120},
-          Stand{.path = "texture/stddat/stdtim/003.png", .width = 256, .height = 256},
-          Stand{.path = "texture/stddat/taisen1.png", .width = 256, .height = 256},
-          Stand{.path = "texture/stddat/taisen2.png", .width = 128, .height = 144},
-          Stand{.path = "texture/stddat/16taisen.png", .width = 256, .height = 256},
-          Stand{.path = "map/trai00/texture4/001.png", .width = 256, .height = 256}}) {
-      const assets::Image blank{
-          .width = image.width,
-          .height = image.height,
-          .pixels = std::vector<std::byte>(std::size_t{image.width} * image.height * 4)};
-      auto png = assets::encodePng(blank);
-      REQUIRE_MESSAGE(png.has_value(), png.error().message);
-      memory.addFile(std::filesystem::path{"packs/base"} / image.path, *png);
-    }
-  }
-
-  void copyPack(const std::filesystem::path& folder, const std::filesystem::path& into) {
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{folder}) {
-      if (!entry.is_regular_file()) {
-        continue;
+  // Takes out the stand-ins for the images dwx extracts from the disc: everything of the base pack
+  // but its manifest.
+  void removeOriginalArt() {
+    auto art = memory.listFiles("packs/base");
+    REQUIRE_MESSAGE(art.has_value(), art.error().message);
+    for (const std::string& file : *art) {
+      if (file != "pack.yaml") {
+        memory.removeFile(std::filesystem::path{"packs/base"} / file);
       }
-      std::ifstream stream{entry.path(), std::ios::binary};
-      const std::string bytes{std::istreambuf_iterator<char>{stream},
-                              std::istreambuf_iterator<char>{}};
-      memory.addFile(into / entry.path().lexically_relative(folder), bytes);
     }
   }
 
@@ -116,10 +74,9 @@ struct Content {
 
   // Loads one of the game pack's documents, hidden, as the game does at start.
   void load(std::string_view name) const {
-    auto asset = assets::AssetId::parse("ui/" + std::string{name} + "/document");
-    REQUIRE_MESSAGE(asset.has_value(), asset.error().message);
-    auto loaded = ui->loadDocument(name, *asset);
-    REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
+    const auto asset = assets::AssetId::parse(std::format("ui/{}/document", name));
+    REQUIRE(asset.has_value());
+    REQUIRE(ui->loadDocument(name, *asset));
   }
 
   // The skin picker's row of a skin: the skins the player can pick, in their order, from 1. A

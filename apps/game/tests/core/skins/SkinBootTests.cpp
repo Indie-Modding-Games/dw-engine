@@ -94,6 +94,32 @@ struct BootTitle {
   }
 };
 
+// A boot over the settings file as it is: the content with the disc's art, the start skin the file
+// names applied, the language and skin changers, and the title's two documents loaded.
+struct Boot {
+  explicit Boot(const std::filesystem::path& file)
+      : settings{startSettings(content, file)}, changer{*content.ui, settings, file},
+        language{*content.texts, *content.ui, settings, file} {
+    content.load(MainMenuDocument);
+    content.load(SkinPickerDocument);
+  }
+
+  static UserSettings startSettings(Content& content, const std::filesystem::path& file) {
+    UserSettings settings = loadUserSettings(file);
+    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
+    return settings;
+  }
+
+  [[nodiscard]] bool asksSkin() const {
+    return asksUiSkin(std::nullopt, settings.uiSkin, content.ui->skins().offered().size());
+  }
+
+  Content content{DiscArt::Extracted};
+  UserSettings settings;
+  UiSkinChanger changer;
+  LanguageChanger language;
+};
+
 // The row of a language in the language box, as "pick_language" takes it.
 std::string languageRow(const Content& content, std::string_view language) {
   const auto languages = content.texts->languages();
@@ -135,6 +161,14 @@ void previewPixel(Content& content, BootTitle& title, const std::filesystem::pat
   CHECK_FALSE(loadUserSettings(file).uiSkin.has_value());
 }
 
+// Picks the original skin's row in the picker, which closes once the title has played a second.
+void chooseOriginal(Content& content, BootTitle& title) {
+  REQUIRE(content.ui->callScript(SkinPickerDocument, "choose",
+                                 std::vector<std::string>{content.rowOf("original")}));
+  title.second();
+  CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
+}
+
 void confirmOriginal(Content& content, BootTitle& title, const std::filesystem::path& file) {
   // Cancel does nothing; confirming one saves it, and the title goes on to "Press Start" without
   // asking the language again.
@@ -142,10 +176,7 @@ void confirmOriginal(Content& content, BootTitle& title, const std::filesystem::
                                  std::vector<std::string>{"", "cancel"}));
   CHECK(content.ui->takeCommands().empty());
   CHECK(content.ui->isVisible(SkinPickerDocument));
-  REQUIRE(content.ui->callScript(SkinPickerDocument, "choose",
-                                 std::vector<std::string>{content.rowOf("original")}));
-  title.second();
-  CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
+  chooseOriginal(content, title);
   CHECK(content.ui->isVisible(MainMenuDocument));
   CHECK_FALSE(content.ui->elementShown(MainMenuDocument, "language-box"));
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
@@ -172,17 +203,11 @@ TEST_CASE("a boot asks the language, then the skin in that language, then Press 
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "settings.yaml";
   {
-    Content content{DiscArt::Extracted};
-    UserSettings settings = loadUserSettings(file);
-    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
-    UiSkinChanger changer{*content.ui, settings, file};
-    LanguageChanger language{*content.texts, *content.ui, settings, file};
-    content.load(MainMenuDocument);
-    content.load(SkinPickerDocument);
-    content.ui->setSetting(LanguageFirstSetting, asksLanguage(std::nullopt, settings.language));
-    BootTitle title{
-        content, changer, language,
-        asksUiSkin(std::nullopt, settings.uiSkin, content.ui->skins().offered().size())};
+    Boot boot{file};
+    Content& content = boot.content;
+    content.ui->setSetting(LanguageFirstSetting,
+                           asksLanguage(std::nullopt, boot.settings.language));
+    BootTitle title{content, boot.changer, boot.language, boot.asksSkin()};
     title.showMenu(false);
     title.second();
     // The language box first, with no picker yet.
@@ -217,17 +242,11 @@ TEST_CASE("a boot with a saved language and skin goes straight to Press Start") 
                                       .uiAddon = std::nullopt,
                                       .uiPlugins = std::nullopt,
                                       .minimap = std::nullopt});
-  Content content{DiscArt::Extracted};
-  UserSettings settings = loadUserSettings(file);
-  applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
+  Boot boot{file};
+  Content& content = boot.content;
   REQUIRE(content.ui->skin() == "pixel");
-  UiSkinChanger changer{*content.ui, settings, file};
-  LanguageChanger language{*content.texts, *content.ui, settings, file};
-  content.load(MainMenuDocument);
-  content.load(SkinPickerDocument);
-  content.ui->setSetting(LanguageFirstSetting, asksLanguage(std::nullopt, settings.language));
-  BootTitle title{content, changer, language,
-                  asksUiSkin(std::nullopt, settings.uiSkin, content.ui->skins().offered().size())};
+  content.ui->setSetting(LanguageFirstSetting, asksLanguage(std::nullopt, boot.settings.language));
+  BootTitle title{content, boot.changer, boot.language, boot.asksSkin()};
   CHECK_FALSE(title.picker.asks());
   title.showMenu(false);
   title.second();
@@ -241,24 +260,16 @@ TEST_CASE("a boot with a saved language and skin goes straight to Press Start") 
 TEST_CASE("without the language box, the boot's skin picker comes before Press Start") {
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "settings.yaml";
-  Content content{DiscArt::Extracted};
-  UserSettings settings = loadUserSettings(file);
-  applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
-  UiSkinChanger changer{*content.ui, settings, file};
-  LanguageChanger language{*content.texts, *content.ui, settings, file};
-  content.load(MainMenuDocument);
-  content.load(SkinPickerDocument);
+  Boot boot{file};
+  Content& content = boot.content;
   content.ui->setSetting(LanguageFirstSetting, false);
-  BootTitle title{content, changer, language, true};
+  BootTitle title{content, boot.changer, boot.language, true};
   title.showMenu(false);
   title.second();
   CHECK(content.ui->isVisible(SkinPickerDocument));
   CHECK_FALSE(content.ui->isVisible(MainMenuDocument));
   CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Interface");
-  REQUIRE(content.ui->callScript(SkinPickerDocument, "choose",
-                                 std::vector<std::string>{content.rowOf("original")}));
-  title.second();
-  CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
+  chooseOriginal(content, title);
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
 }
 
