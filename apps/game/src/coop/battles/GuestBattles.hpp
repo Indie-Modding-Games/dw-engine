@@ -16,6 +16,7 @@
 #include "coop/battles/FollowedBattle.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
 #include "coop/battles/GuestBattleScene.hpp"
+#include "routes/CommandPort.hpp"
 
 namespace dwe::app {
 
@@ -55,11 +56,9 @@ struct GuestBattleState {
 // field holds while a battle on its map runs, its fighters drawn where the frames put them, and the
 // guest's own script gets the outcome when it ends. The guest offers its partner for the others'
 // battles while it stands free on their map.
-class GuestBattles {
+class GuestBattles final : public CommandPort {
 public:
   explicit GuestBattles(ui::Ui& ui) : state_{ui} {}
-  GuestBattles(const GuestBattles&) = delete;
-  GuestBattles& operator=(const GuestBattles&) = delete;
 
   // Once per tick after the game's tick, over the link to the game that runs the battles.
   void tick(const BattleTick& tick, const CoopBattlePeer& runner, game::coop::PlayerId self,
@@ -89,6 +88,10 @@ public:
     return std::exchange(state_.notice, std::nullopt);
   }
   bool handle(const ui::UiCommand& command) { return state_.document.handle(command); }
+  // The battle document's commands and the bag's Use while this player watches a battle on its
+  // HUD.
+  [[nodiscard]] bool takes(contract::CommandId id) const override;
+  void act(contract::CommandId id, const ui::UiValue& value) override;
   void press(const input::InputState& input) { state_.document.press(input); }
   void reset();
 

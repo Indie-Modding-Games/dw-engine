@@ -44,6 +44,8 @@ public:
   void bind(PlaySession* play, CoopBattleLabelOf labelOf, std::uint64_t tick);
   void publish();
   void stepHud() { hud_.step(); }
+  // Whether the battle HUD of the followed battle is up: the battle document's commands are its.
+  [[nodiscard]] bool hudShown() const { return hud_.shown(); }
   void hide();
   // The guest's battle document's commands, and the battle HUD's while it shows; false for any
   // other.

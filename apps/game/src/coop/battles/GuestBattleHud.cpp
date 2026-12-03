@@ -44,7 +44,7 @@ screens::BattleView GuestBattleHud::viewOf() const {
                                           ? &*followed.partner
                                           : nullptr,
                            .moves = play_->coopMoves(),
-                           .bagOpen = bag_,
+                           .bagOpen = showing_.bag,
                            .throwTarget = followed.target.lit()},
                           play_->coopNameKeys());
 }
@@ -58,7 +58,7 @@ void GuestBattleHud::publish() {
     hide();
     return;
   }
-  if (!shown_) {
+  if (!showing_.hud) {
     screens::publish(*ui_,
                      screens::settingsOf(screens::BattleIntroView{}, running->enemyNpcs.size()),
                      screens::IntroRevisionSetting);
@@ -66,8 +66,8 @@ void GuestBattleHud::publish() {
   screens::publish(*ui_, screens::settingsOf(viewOf()), screens::BattleRevisionSetting);
   ui_->setSetting(BattlePhaseSetting, std::string{*phase});
   publishBars();
-  if (!shown_) {
-    shown_ = true;
+  if (!showing_.hud) {
+    showing_.hud = true;
     menu_.open();
     bars_.reset();
     ui_->setSetting(BattleActiveSetting, true);
@@ -118,11 +118,11 @@ void GuestBattleHud::publishBars() {
 }
 
 void GuestBattleHud::step() {
-  if (!shown_) {
+  if (!showing_.hud) {
     return;
   }
-  if (bag_ && !ui_->isVisible(PartnerMenuDocument)) {
-    bag_ = false;
+  if (showing_.bag && !ui_->isVisible(PartnerMenuDocument)) {
+    showing_.bag = false;
     closeCoopHudBag(*ui_, followed_->target);
     if (play_ != nullptr) {
       publish();
@@ -136,12 +136,12 @@ void GuestBattleHud::step() {
 }
 
 void GuestBattleHud::hide() {
-  if (!shown_) {
+  if (!showing_.hud) {
     return;
   }
-  shown_ = false;
-  if (bag_) {
-    bag_ = false;
+  showing_.hud = false;
+  if (showing_.bag) {
+    showing_.bag = false;
     closeCoopHudBag(*ui_, followed_->target);
   }
   foes_.clear();
@@ -150,7 +150,7 @@ void GuestBattleHud::hide() {
 }
 
 bool GuestBattleHud::handle(const ui::UiCommand& command, const Act& act) {
-  if (!shown_) {
+  if (!showing_.hud) {
     return false;
   }
   if (command.name == BattleCommandName) {
@@ -185,7 +185,7 @@ void GuestBattleHud::throwFromBag(const ui::UiCommand& command, const Act& act) 
       act(CoopBattleItemCommand, inventory->items().at(*item).id);
     }
   }
-  bag_ = false;
+  showing_.bag = false;
   closeCoopHudBag(*ui_, followed_->target);
   if (play_ != nullptr) {
     publish();
@@ -198,7 +198,7 @@ void GuestBattleHud::openBag() {
   if (!frame || !frame->bagAvailable || inventory == nullptr) {
     return;
   }
-  bag_ = true;
+  showing_.bag = true;
   followed_->target.reset();
   publishPlayerPoint(*ui_, play_->scene());
   showCoopHudBag(*ui_,

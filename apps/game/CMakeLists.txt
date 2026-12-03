@@ -279,6 +279,8 @@ dwe_add_app_core(game_core
         src/discard_screen.cpp
         src/trade_screen.cpp
         src/Composition.cpp
+        src/routes/GameplayRoutes.cpp
+        src/battle/BattleFightCommands.cpp
         src/SessionLifecycle.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp

@@ -436,9 +436,9 @@ El invitado jugó con su propia bolsa y sus bits desde el principio, así que ll
 que sale; el dinero del anfitrión nunca está en ella. Los bits que da una batalla en el anfitrión van al mundo del
 anfitrión, como antes (§6.1).
 
-**Cuándo se escribe** (`CoopGuestHome`, `apps/game/src/coop_guest_return.hpp`). La aplicación mira la partida del
-invitado una vez por segundo en un punto seguro (nada ocupado, ningún guardado esperando, ningún intercambio abierto:
-`PlaySession::coopGuestSave`) y se queda con el más nuevo:
+**Cuándo se escribe** (`CoopGuestHome`, `apps/game/src/coop/lobby/CoopGuestReturn.hpp`). La aplicación mira la partida
+del invitado una vez por segundo en un punto seguro (nada ocupado, ningún guardado esperando, ningún intercambio
+abierto: `PlaySession::coopGuestSave`) y se queda con el más nuevo:
 
 - **cambió la bolsa** (un intercambio, un reclamo, una compra): se escribe enseguida, para que un cierre inesperado no
   deje un objeto intercambiado en dos partidas;
@@ -1290,9 +1290,10 @@ Lo que falta, como seguimiento:
   al azar en la cabecera del mapa), siguen apareciendo en la siguiente carga (§5.8, «Cambios del mundo al momento»).
 
 Para retomarlo: los tipos de mensaje del protocolo y lo que añade cada versión están en
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop_*.{hpp,cpp}`
-(`coop_world.hpp` para el mundo compartido, `coop_connection.hpp` para salas y plazas) y en las pruebas citadas al final
-de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de `apps/game/tests`.
+`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop/`
+(`world/CoopWorld.hpp` para el mundo compartido, `lobby/CoopConnection.hpp` para salas y plazas) y en las pruebas
+citadas al final de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de
+`apps/game/tests`.
 
 ## 11. Documentos relacionados
 

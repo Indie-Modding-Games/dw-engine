@@ -201,9 +201,9 @@ BTL_getMoveWithHighestDistance = { status = "portado", dwe = "packages/game/batt
 BTL_maintainDistanceRange = { status = "portado", dwe = "packages/game/battle/src/mechanics/movement/movement.hpp:38", what = "Keeps the fighter between a minimum and a maximum distance from the target." }
 BTL_hasAffordableMoves = { status = "portado", dwe = "packages/game/battle/src/mechanics/decisions/usability.hpp:28", what = "Tells whether the fighter has enough MP for any move." }
 BTL_initializePartnerTile = { status = "no-aplica", note = "internal state of the partner's trail", what = "Stores the partner's tile at the start of the battle." }
-BTL_addEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle_screen.cpp:521", what = "Adds the opponents' HP bars." }
+BTL_addEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:172", what = "Adds the opponents' HP bars." }
 BTL_initializeEnemyHPBarSprites = { status = "portado", dwe = "packages/screens/src/enemy_hp_bars.cpp:55", what = "Sets up the fill of the opponents' HP bars: 50 pixels, tinted green." }
-BTL_removeEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle_screen.cpp:241", what = "Removes the opponents' HP bars when the battle ends." }
+BTL_removeEnemyHPBars = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:175", what = "Removes the opponents' HP bars when the battle ends." }
 BTL_clearBlockedAttacks = { status = "portado", dwe = "packages/game/battle/src/mechanics/actions/fighter_actions.cpp:675", what = "Empties each fighter's list of attacks already received." }
 BTL_getAttackTech = { status = "portado", dwe = "packages/game/battle/include/dwe/game/battle/state.hpp:152", what = "Gives the move of an attack from its animation." }
 BTL_getFighterSlot = { status = "no-aplica", note = "internal index", what = "Gives the battle slot of an entity." }
@@ -231,11 +231,11 @@ BTL_initializeDeathCountdown = { status = "portado", dwe = "packages/screens/inc
 BTL_addDeathCountdown = { status = "portado", dwe = "packages/screens/include/dwe/screens/death_countdown.hpp:17", what = "Shows the fallen partner's countdown." }
 BTL_tickDeathCountdown = { status = "portado", dwe = "packages/screens/include/dwe/screens/death_countdown.hpp:17", what = "Decreases the fallen partner's countdown." }
 handleFleeing = { status = "portado", dwe = "packages/game/battle/src/mechanics/player/player_retreat.cpp:98", what = "Fleeing from battle: the partner runs and the battle ends if it succeeds." }
-NPCEntityTickBattle = { status = "portado", dwe = "apps/game/src/battle_screen_exit.cpp", what = "Moves the map characters that do not fight during the battle (they flee).", note = "they flee at the start and after winning, with the animation at double speed (animFlag 4)" }
+NPCEntityTickBattle = { status = "portado", dwe = "apps/game/src/battle/screen/BattleScreenExit.cpp", what = "Moves the map characters that do not fight during the battle (they flee).", note = "they flee at the start and after winning, with the animation at double speed (animFlag 4)" }
 resetStatsAfterCombat = { status = "portado", dwe = "packages/game/battle/src/core/aftermath.cpp", what = "Removes the temporary stat changes from the partner when the battle ends." }
-isScreenConcave = { status = "portado", dwe = "apps/game/src/battle_screen_exit.cpp", what = "Tells whether the map is a concave one, where characters that do not fight do not join the battle.", note = "the concave_maps list in battle.yaml; with a wall on the straight line they do not join" }
+isScreenConcave = { status = "portado", dwe = "apps/game/src/battle/screen/BattleScreenExit.cpp", what = "Tells whether the map is a concave one, where characters that do not fight do not join the battle.", note = "the concave_maps list in battle.yaml; with a wall on the straight line they do not join" }
 loadBattleDataTick = { status = "no-aplica", note = "asynchronous loading in the original", what = "Waits for the battle to finish loading." }
-setCombatTextPosition = { status = "portado", dwe = "apps/game/src/battle_screen.cpp:188", what = "Places the rising damage and healing numbers over the fighter." }
+setCombatTextPosition = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:81", what = "Places the rising damage and healing numbers over the fighter." }
 initializeEntityText = { status = "portado", dwe = "packages/screens/include/dwe/screens/damage_numbers.hpp", what = "Sets up the floating numbers (damage, healing) of each fighter.", note = "the queues are empty; the numbers with an item or buff icon are in battle.md" }
 
 # --- Battle effects
@@ -357,7 +357,7 @@ BTL_addBuffTrails = { status = "portado", dwe = "packages/game/battle/src/mechan
 BTL_tickBuffTrails = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_visuals_effects.cpp:293", what = "Moves the trails of a stat buff." }
 BTL_initializeUnk3 = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_visuals_effects.cpp:119", what = "Sets up the stat buff disk." }
 BTL_addBuffDiskEffect = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_visuals_effects.cpp:203", what = "Puts the disk of a stat buff." }
-startThrowingItem = { status = "portado", dwe = "apps/game/src/battle_screen_throw.cpp:23", what = "The player throws the chosen item to the partner in battle.", note = "the player's animation 6 and the item on its node 9; the item leaves the bag in the battle adapter" }
+startThrowingItem = { status = "portado", dwe = "apps/game/src/battle/screen/BattleScreenThrow.cpp:40", what = "The player throws the chosen item to the partner in battle.", note = "the player's animation 6 and the item on its node 9; the item leaves the bag in the battle adapter" }
 tickThrownItem = { status = "portado", dwe = "packages/game/battle/src/mechanics/player/thrown_item.cpp:204", what = "Carries the thrown item from the hand to the partner and applies it on arrival.", note = "in the hand until frame 7 of the animation, then 24 flight steps in an arc (ITEM_THROW_HEIGHT as a formula) toward the partner; measured in the original: it lands 29 frames after the throw" }
 BTL_tickBuffRings = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_visuals_effects.cpp:317", what = "Animates the rings of a stat buff." }
 BTL_initializeUnk2 = { status = "portado", dwe = "packages/game/battle/src/mechanics/status/status_visuals_effects.cpp:149", note = "with the effects' own rolls (Assumption)", what = "Sets up the rings of a stat buff." }
@@ -382,7 +382,7 @@ DOOA_storeDigimonY = { status = "no-aplica", note = "auxiliary data for the rebi
 DOOA_getStoredDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Reads the stored height for the rebirth scene." }
 tickHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "particle 0's ring divides by zero: the processor gives -1 (Equal)", what = "Moves the healing particles when an item is used." }
 initializeHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.hpp", what = "Sets up the healing particles." }
-addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play_session.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (battle_screen.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
+addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play_session.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (BattleFightTick.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
 
 # --- Field
 findAABBHitEntity = { status = "portado", note = "only in the effects' hit checks; the field collides with its grid", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:719", what = "Finds the entity whose box touches another." }
@@ -962,7 +962,7 @@ STD_tickBattleResultScreen = { status = "portado", dwe = "apps/game/src/story_to
 STD_addTimeoutWindow = { status = "portado", dwe = "apps/game/src/tournament_match_screen.cpp:1", what = "Shows the match's time-out notice." }
 STD_getDigitCount = { status = "no-aplica", note = "generic digit count", what = "Counts the digits of a number." }
 STD_tickDigimonSenile = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:187", note = "the one that disobeys in the cup waits in its stance; the counter is the one of the normal battle", what = "Keeps the fighter in the disobedient state until its counter runs out." }
-STD_initializePlayerMarker = { status = "portado", dwe = "apps/game/src/battle_screen.cpp:519", note = "the markers are published with the life bars (battle.markers) only in a single-species cup match", what = "Adds the marker that tells each fighter apart on screen." }
+STD_initializePlayerMarker = { status = "portado", dwe = "apps/game/src/battle/screen/BattleNumbers.cpp:223", note = "the markers are published with the life bars (battle.markers) only in a single-species cup match", what = "Adds the marker that tells each fighter apart on screen." }
 STD_getEntityIndex2 = { status = "no-aplica", note = "generic lookup in the entity table", what = "Returns the index of an entity in the table." }
 STD_combatMain = { status = "portado", dwe = "apps/game/src/story_tournament.cpp:1", note = "a battle with a clock in the arena, with the opponent drawn, its charge mode rolled like STD_tickEnemyAI and no end box; victory, defeat and draw letters", what = "Main loop of a cup match up to the result." }
 STD_startWalkingAnimation2 = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/shown_clips.cpp:134", note = "the normal or weak stance (0x21/0x22) the match starts with", what = "Sets the normal or weak stance according to life at the start of the match." }
@@ -1055,14 +1055,14 @@ VS_startAttackAnimation = { status = "falta", what = "Starts a move's animation 
 VS_resolveAttack = { status = "falta", what = "Resolves the hits of the moves in flight." }
 VS_startFighterMove = { status = "falta", what = "Makes the fighter start executing a move." }
 VS_selectMoveTarget = { status = "falta", what = "Chooses the target of the fighter's move in the versus." }
-VS_playMoveEffect = { status = "portado", dwe = "apps/game/src/versus_arena.cpp:1", note = "the story battles' effects (session::BattleEffects) in the arena", what = "Plays a move's visual and sound effect." }
+VS_playMoveEffect = { status = "portado", dwe = "apps/game/src/versus/match/VersusArenaFight.cpp:128", note = "the story battles' effects (session::BattleEffects) in the arena", what = "Plays a move's visual and sound effect." }
 VS_tickFrame = { status = "no-aplica", note = "frame loop of the original", what = "Advances one game frame: input, logic and drawing." }
 VS_updateFighterStatusVisuals = { status = "portado", dwe = "apps/game/src/battle_scene_view.cpp:1", note = "the same as in the story battles", what = "Updates the visible status effects in the versus." }
 VS_applyMoveResult = { status = "falta", what = "Applies the damage and effects of a move that hits in the versus." }
 VS_queueRandomMove = { status = "falta", what = "Randomly chooses move and target for the fighter's AI." }
-VS_initializeVS = { status = "portado", dwe = "packages/session/src/versus_series.cpp:1", note = "the online series between two machines, in the arena (versus_arena.hpp); without the fighters' input", what = "Versus flow: introduction and series of matches until done." }
+VS_initializeVS = { status = "portado", dwe = "packages/session/src/versus_series.cpp:1", note = "the online series between two machines, in the arena (VersusArena.hpp); without the fighters' input", what = "Versus flow: introduction and series of matches until done." }
 VS_resetMatchState = { status = "portado", dwe = "packages/game/versus/src/series.cpp:1", what = "Resets the versus's wins, losses and round." }
-VS_loadVSAssets = { status = "parcial", dwe = "apps/game/src/versus_arena.cpp:1", note = "arena 0 with its camera, its lights and the effects; without the music per stage", what = "Prepares the versus arena: music per stage, camera, lights and effects." }
+VS_loadVSAssets = { status = "parcial", dwe = "apps/game/src/versus/match/VersusArena.cpp:1", note = "arena 0 with its camera, its lights and the effects; without the music per stage", what = "Prepares the versus arena: music per stage, camera, lights and effects." }
 VS_addInputObjects = { status = "portado", dwe = "packages/session/src/versus_series.cpp:1", what = "Registers the reading of both versus players' commands." }
 VS_loadFighterEntities = { status = "portado", dwe = "packages/session/src/battle_adapter.cpp:1", what = "Creates the two fighters of the current versus match." }
 VS_initializeLighting = { status = "no-aplica", note = "lighting setup of the original", what = "Sets up the versus arena's lights." }
@@ -1072,16 +1072,16 @@ VS_tickPlaytime = { status = "no-aplica", note = "generic frame counter", what =
 VS_tickVersusIntro = { status = "falta", what = "Advances the versus introduction by states." }
 VS_loadArenaAssets = { status = "no-aplica", note = "loading of the original's models, textures and collision", what = "Loads the chosen versus stage." }
 VS_addArenaRenderers = { status = "no-aplica", note = "drawing registration of the original", what = "Registers the versus stage's drawing." }
-VS_initializeCamera = { status = "parcial", dwe = "apps/game/src/versus_arena.cpp:1", note = "the cup's camera (game::tournament::MatchCamera); not measured against the versus one", what = "Places the versus arena's initial camera." }
-"VS__loadTextures" = { status = "portado", dwe = "apps/game/src/versus_screen.cpp:1", note = "the lists are the registered Digimon of the save each player picks", what = "Prepares the selection screen: each player's Digimon lists." }
-"VS__tickSelectDigimon" = { status = "portado", dwe = "apps/game/src/versus_flow.cpp:1", what = "Digimon selection loop for the two players." }
-"VS__isAlreadySelected" = { status = "portado", dwe = "apps/game/src/versus_flow.cpp:1", what = "Tells whether a Digimon was already chosen for the team." }
-"VS__handleDigimonSelected" = { status = "portado", dwe = "apps/game/src/versus_flow.cpp:1", what = "Adds the chosen Digimon to the player's team." }
+VS_initializeCamera = { status = "parcial", dwe = "apps/game/src/versus/match/VersusArena.cpp:55", note = "the cup's camera (game::tournament::MatchCamera); not measured against the versus one", what = "Places the versus arena's initial camera." }
+"VS__loadTextures" = { status = "portado", dwe = "apps/game/src/versus/match/VersusScreen.cpp:1", note = "the lists are the registered Digimon of the save each player picks", what = "Prepares the selection screen: each player's Digimon lists." }
+"VS__tickSelectDigimon" = { status = "portado", dwe = "apps/game/src/versus/match/VersusFlow.cpp:173", what = "Digimon selection loop for the two players." }
+"VS__isAlreadySelected" = { status = "portado", dwe = "apps/game/src/versus/match/VersusFlow.cpp:179", what = "Tells whether a Digimon was already chosen for the team." }
+"VS__handleDigimonSelected" = { status = "portado", dwe = "apps/game/src/versus/match/VersusFlow.cpp:173", what = "Adds the chosen Digimon to the player's team." }
 "VS__createPressStartToBeginBox" = { status = "falta", what = "Shows the prompt to press Start to begin." }
-"VS__initialize" = { status = "parcial", dwe = "apps/game/src/versus_flow.cpp:1", note = "without arena choice (VS__tickSelectMap)", what = "Versus setup flow: mode, map and Digimon selection." }
+"VS__initialize" = { status = "parcial", dwe = "apps/game/src/versus/match/VersusFlow.cpp:1", note = "without arena choice (VS__tickSelectMap)", what = "Versus setup flow: mode, map and Digimon selection." }
 "VS__isKeyPressedByAnyPlayer" = { status = "no-aplica", note = "reading controllers of the original", what = "Tells whether either player pressed a button." }
-"VS__tickSelectMode" = { status = "portado", dwe = "apps/game/src/versus_flow.cpp:1", note = "the host chooses it; a save with fewer registered Digimon than matches cannot be chosen", what = "Versus mode selection screen (number of matches)." }
-"VS__tickSelectBox" = { status = "portado", dwe = "apps/game/src/versus_flow.cpp:1", what = "Moves and confirms the option of the versus selection box." }
+"VS__tickSelectMode" = { status = "portado", dwe = "apps/game/src/versus/match/VersusFlow.cpp:98", note = "the host chooses it; a save with fewer registered Digimon than matches cannot be chosen", what = "Versus mode selection screen (number of matches)." }
+"VS__tickSelectBox" = { status = "portado", dwe = "apps/game/src/versus/match/VersusFlowInput.cpp:1", what = "Moves and confirms the option of the versus selection box." }
 "VS__tickSelectMap" = { status = "falta", what = "Versus stage selection screen." }
 
 # --- Leftovers of the rules

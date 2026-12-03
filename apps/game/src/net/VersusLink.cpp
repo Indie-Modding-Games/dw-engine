@@ -27,6 +27,11 @@ void VersusLink::tick(const input::InputState& input) {
   }
 }
 
+bool VersusLink::takes(contract::CommandId id) const {
+  return deps_.flow.playing() == nullptr &&
+         (id == contract::CommandId::Versus || feature_->screen().active());
+}
+
 bool VersusLink::handle(const ui::UiCommand& command) {
   if (deps_.flow.playing() != nullptr) {
     return false;

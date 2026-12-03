@@ -36,9 +36,14 @@ public:
   void hide();
   // The battle commands while the HUD shows; false when it is hidden.
   bool handle(const ui::UiCommand& command, const Act& act);
-  [[nodiscard]] bool bagOpen() const { return bag_; }
+  [[nodiscard]] bool bagOpen() const { return showing_.bag; }
+  [[nodiscard]] bool shown() const { return showing_.hud; }
 
 private:
+  struct Showing {
+    bool hud = false;
+    bool bag = false;
+  };
   struct FoeHp {
     std::int32_t hp = 0;
     std::optional<std::uint64_t> hitAt;
@@ -53,8 +58,7 @@ private:
   FollowedBattle* followed_;
   PlaySession* play_ = nullptr;
   std::uint64_t tick_ = 0;
-  bool shown_ = false;
-  bool bag_ = false;
+  Showing showing_;
   screens::CommandMenuMotion menu_;
   screens::PartnerBarsMotion bars_;
   std::vector<FoeHp> foes_;

@@ -8,8 +8,8 @@
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
 #include "coop/lobby/CoopScreen.hpp"
-#include "coop/world/CoopSync.hpp"
 #include "coop/trades/CoopTrades.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play_session.hpp"
@@ -141,6 +141,10 @@ void CoopLink::shutDown() {
     bringGuestHome(*ctx_, *play, true);
   }
   ctx_->lobby.shutDown([this] { return ctx_->platform.nowSeconds(); }, CoopShutdownSeconds);
+}
+
+CommandPort& CoopLink::watchedBattle() {
+  return feature_->battles().guest();
 }
 
 } // namespace dwe::app

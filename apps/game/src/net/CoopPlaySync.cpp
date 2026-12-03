@@ -6,14 +6,14 @@
 #include <utility>
 
 #include "common.hpp"
+#include "coop/battle_view/CoopLeadBattles.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
 #include "coop/events/CoopEvents.hpp"
-#include "coop/battle_view/CoopLeadBattles.hpp"
 #include "coop/lobby/CoopScreen.hpp"
-#include "coop/world/CoopSync.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "play_session.hpp"
 
 namespace dwe::app {
@@ -254,19 +254,20 @@ void CoopPlaySync::shareBattles(PlaySession* play) {
       core::logInfo("coop fell: player {}'s partner falls", *fell);
     }
   }
-  ctx_.battles.host().setEngagements(ctx_.state.hostWorld &&
-                                      ctx_.state.hostWorld->roam() == game::coop::CoopRoam::Free
-                                  ? &ctx_.state.hostWorld->freeRoam().engagements()
-                                  : nullptr);
+  ctx_.battles.host().setEngagements(ctx_.state.hostWorld && ctx_.state.hostWorld->roam() ==
+                                                                 game::coop::CoopRoam::Free
+                                         ? &ctx_.state.hostWorld->freeRoam().engagements()
+                                         : nullptr);
   const bool roamShared = ctx_.state.guestWorld &&
                           ctx_.lobby.options().coopRoam() == game::coop::CoopRoam::Free &&
                           ctx_.state.guestWorld->session().sharesMap(play->scene().field().mapId());
   ctx_.battles.guest().setRoamShared(roamShared);
   play->battleScreen().options().setNpcsMirrored(
       roamShared && !ctx_.state.guestWorld->session().leads(play->scene().field().mapId()));
-  ctx_.battles.host().setSessionLevel(ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
-                                   ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
-                                   : std::nullopt);
+  ctx_.battles.host().setSessionLevel(
+      ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
+          ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
+          : std::nullopt);
   const auto peers = [&] {
     return leadPart != CoopLeadBattles::Part::None ? ctx_.leadBattles.peers()
                                                    : battlePeersOf(ctx_.state);
@@ -397,11 +398,16 @@ void CoopPlaySync::press(const input::InputState& input, PlaySession& play) {
   ctx_.duels.press(input, play);
 }
 
+bool CoopPlaySync::takes(contract::CommandId /*id*/) const {
+  return ctx_.flow.playing() != nullptr;
+}
+
 bool CoopPlaySync::handle(const ui::UiCommand& command) {
   if (ctx_.flow.playing() == nullptr) {
     return false;
   }
-  return ctx_.battles.guest().handle(command) || ctx_.trades.handle(command) || ctx_.duels.handle(command);
+  return ctx_.battles.guest().handle(command) || ctx_.trades.handle(command) ||
+         ctx_.duels.handle(command);
 }
 
 } // namespace dwe::app

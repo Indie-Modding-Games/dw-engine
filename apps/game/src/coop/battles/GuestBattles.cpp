@@ -5,6 +5,7 @@
 #include <dwe/core/log.hpp>
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <string>
 #include <type_traits>
@@ -415,6 +416,19 @@ void GuestBattles::reset() {
   followed.actions.clear();
   s.scene.reset();
   s.document.hide();
+}
+
+bool GuestBattles::takes(contract::CommandId id) const {
+  using contract::CommandId;
+  constexpr auto HudCommands = std::to_array<CommandId>(
+      {CommandId::BattleCommand, CommandId::BattleCharge, CommandId::BattleBagOpen,
+       CommandId::BattleBagClose, CommandId::BattleThrow, CommandId::BattleClose,
+       CommandId::BattleEndCount, CommandId::BattleEndCounted, CommandId::BagUse});
+  return state_.document.hudShown() && std::ranges::contains(HudCommands, id);
+}
+
+void GuestBattles::act(contract::CommandId id, const ui::UiValue& value) {
+  static_cast<void>(handle(commandOf(id, value)));
 }
 
 } // namespace dwe::app

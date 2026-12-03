@@ -338,7 +338,7 @@ Una mejora opcional, estándar por defecto, solo para el cooperativo
 ([dificultad cooperativa](../../architecture/coop-difficulty.md)): el original no tiene juego en línea, así que
 desactivada deja sus números. El ajuste `coop_difficulty` (fila «Dificultad cooperativa», «Co-op difficulty» en inglés,
 pestaña Juego, valores `off`, `standard` y `hard`, guardado en los ajustes del usuario) lo lee
-`PlaySession::applyPlayOptions` en `PlaySession::coopLevel()`. En el anfitrión, `CoopBattles` se lo pasa a
+`PlaySession::applyPlayOptions` en `PlaySession::coopLevel()`. En el anfitrión, `HostBattles` se lo pasa a
 `BattleScreen::setCoopScaling` con el número de ayudantes (jugadores del mapa cuyo compañero no pelea), y la petición de
 combate lo lleva a `game::battle::BattleSetup::coopScaling`. Un combate con un solo compañero y sin ayudantes es el del
 original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego corre todos los combates cooperativos.
@@ -2583,12 +2583,12 @@ dentro del menú principal es ahora estas pantallas.
 - **Perfil** (`ui/online_profile`): el nombre en línea (se escribe en el sitio; Intro o confirmar del mando lo guarda,
   cancelar borra una letra y con el campo vacío termina la edición), el icono de una lista fija (huevo, dispositivo, corona,
   espadas, árbol, pesa; izquierda y derecha lo eligen), la conexión (Directa, o Solo por relevo: confirmar, izquierda o
-  derecha la cambian) y el récord de versus (victorias y derrotas). `OnlineProfile` (`online_profile.hpp`) lo guarda en
-  los ajustes del juego (`settings.yaml`, `online_relay_only` para la conexión), no en la partida, y su nombre es el del
-  jugador en todas las salas (12 letras como mucho; hasta que se escribe uno, el `online.profile.default_name` del
-  idioma, «Jugador» en español). Solo por relevo conecta las
-  salas cooperativas y de versus solo por el relevo (TURN) del servidor de señalización, así el otro jugador nunca sabe
-  la dirección de esta máquina; un servidor sin relevo hace fallar esa sala con «sin relevo».
+  derecha la cambian) y el récord de versus (victorias y derrotas). `OnlineProfile` (`online/rooms/OnlineProfile.hpp`)
+  lo guarda en los ajustes del juego (`settings.yaml`, `online_relay_only` para la conexión), no en la partida, y su
+  nombre es el del jugador en todas las salas (12 letras como mucho; hasta que se escribe uno, el
+  `online.profile.default_name` del idioma, «Jugador» en español). Solo por relevo conecta las salas cooperativas y de
+  versus solo por el relevo (TURN) del servidor de señalización, así el otro jugador nunca sabe la dirección de esta
+  máquina; un servidor sin relevo hace fallar esa sala con «sin relevo».
 - **Conectando y errores** (`ui/online_status`): mientras se crea una sala o se entra en ella la pantalla lo dice con
   puntos que se mueven y ofrece Cancelar; si falla, dice por qué con palabras (no se llega al servidor, la sala está
   llena, el código no existe...) con Reintentar (`online.retry` pide la misma sala otra vez) y Volver.
@@ -2606,13 +2606,13 @@ dentro del menú principal es ahora estas pantallas.
   aviso de lo que pasa ahora. El anfitrión no tiene marca de listo: es quien inicia. Cancelar va primero a Salir de la
   sala, así un cancelar sin querer no deja la sala.
 
-`OnlineRooms` (`online_rooms.hpp`) publica los ajustes `online.*` y recibe los pasos de las pantallas. Dos costuras
-separan la parte de red: `RoomDirectory` lista las salas públicas y `RoomBackend` abre, une y lleva la sala. Los pasos
-de la sala son los comandos del propio lobby cooperativo (`coop_host` con pública o privada, `coop_join` con código,
-`coop_ready`, `coop_start`), que `CoopRoomBackend` (`online_coop_room.hpp`) pasa a `CoopScreen`; `online_leave` corta
-el enlace (el `coop_close` del lobby conserva un compañero conectado para elegir partida). `RoomListing` lleva los
-campos del listado del directorio (id de sala, código, nombre, mensaje, nombre del anfitrión, modo, jugadores, plazas,
-creación y estado waiting, full o starting) más el ping, que el directorio aún no manda.
+`OnlineRooms` (`online/rooms/OnlineRooms.hpp`) publica los ajustes `online.*` y recibe los pasos de las pantallas. Dos
+costuras separan la parte de red: `RoomDirectory` lista las salas públicas y `RoomBackend` abre, une y lleva la sala.
+Los pasos de la sala son los comandos del propio lobby cooperativo (`coop_host` con pública o privada, `coop_join` con
+código, `coop_ready`, `coop_start`), que `CoopRoomBackend` (`online/rooms/OnlineCoopRoom.hpp`) pasa a `CoopScreen`;
+`online_leave` corta el enlace (el `coop_close` del lobby conserva un compañero conectado para elegir partida).
+`RoomListing` lleva los campos del listado del directorio (id de sala, código, nombre, mensaje, nombre del anfitrión,
+modo, jugadores, plazas, creación y estado waiting, full o starting) más el ping, que el directorio aún no manda.
 
 La fase de la sala es un `net::RoomSession` (`dwe/net/room_session.hpp`): Connecting, Open (el anfitrión tiene su
 código), Connected (llegó el otro jugador), Ready, Playing y Closed. Sigue al enlace, y el lobby dice el resto: la marca
@@ -2624,15 +2624,15 @@ en el registro y la entrada caduca en el servidor. El nombre del anfitrión lleg
 cooperativa, así la Sala y la etiqueta del invitado lo enseñan (un anfitrión antiguo no lo manda: «Anfitrión»).
 `VersusFlow` también lleva una sesión de sala, del código al final de la serie.
 
-Con un servidor de señalización configurado, `SignalRoomDirectory` (`online_signal_directory.hpp`) pregunta primero al
-servidor qué sabe hacer (`/v1/info`; uno sin salas públicas deja la lista sin servicio) y luego lista las salas públicas
-de la clave de compatibilidad de este juego (`/v1/rooms?compat=`, de la versión del juego del protocolo cooperativo y la
-suma del contenido: `net::compatKey`). Una sala creada como Pública se abre con `public=1` y el nombre, icono, clave y
-modo del anfitrión, para que salga en esa lista; a una Privada solo se llega por su código. Las salas que ya juegan no
-salen, y una lista actualizada demasiadas veces lo dice (`list_limit`). Sin servidor, la lista lo dice y remite al
-código. El servidor no manda ping, así que una sala de la lista no muestra barras de ping. Una sala cooperativa admite
-al anfitrión y un invitado, así que sus salas dicen 2 plazas y solo Campaña se puede jugar. Con las herramientas
-de desarrollo (o `--online-sample`), la tecla del menú cambia a la fuente de ejemplo (`SampleDirectory`,
+Con un servidor de señalización configurado, `SignalRoomDirectory` (`online/rooms/OnlineSignalDirectory.hpp`) pregunta
+primero al servidor qué sabe hacer (`/v1/info`; uno sin salas públicas deja la lista sin servicio) y luego lista las
+salas públicas de la clave de compatibilidad de este juego (`/v1/rooms?compat=`, de la versión del juego del protocolo
+cooperativo y la suma del contenido: `net::compatKey`). Una sala creada como Pública se abre con `public=1` y el nombre,
+icono, clave y modo del anfitrión, para que salga en esa lista; a una Privada solo se llega por su código. Las salas que
+ya juegan no salen, y una lista actualizada demasiadas veces lo dice (`list_limit`). Sin servidor, la lista lo dice y
+remite al código. El servidor no manda ping, así que una sala de la lista no muestra barras de ping. Una sala
+cooperativa admite al anfitrión y un invitado, así que sus salas dicen 2 plazas y solo Campaña se puede jugar. Con las
+herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la fuente de ejemplo (`SampleDirectory`,
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
@@ -2640,7 +2640,7 @@ de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca
 
 ### En la partida cooperativa
 
-`CoopHud` (`coop_hud.hpp`) enseña el documento `coop_hud`, con un estilo propio que no cambia con el aspecto,
+`CoopHud` (`coop/hud/CoopHud.hpp`) enseña el documento `coop_hud`, con un estilo propio que no cambia con el aspecto,
 mientras tiene algo que enseñar:
 
 - **Etiqueta con el nombre**: el nombre del otro jugador flota sobre su cabeza mientras el campo corre (se oculta con
@@ -2657,7 +2657,7 @@ mientras tiene algo que enseñar:
 La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde suelta el puente de juego (`coopLinkLoss`). Tests:
 `apps/game/tests/coop_hud_tests.cpp`.
 
-**Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattles` (`coop_battles.hpp`) corre
+**Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) corre
 un combate a la vez en el juego del anfitrión. En el invitado, `StorySceneGlue::handBattlesOver` pasa al anfitrión cada
 combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`game::coop::BattleReferee`), lo empieza
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
@@ -2665,12 +2665,12 @@ con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySess
 que corre (`BattleBegin`, un `BattleFrame` cada 3 ticks, `BattleEnd`). El campo del invitado se detiene
 (`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldScene::holdFighter`; el
 compañero del anfitrión es `BattlePartner::CoopHost`). El documento `battle` dibuja el combate como el HUD del propio
-anfitrión en la piel del jugador (`coopBattleViewOf`, `CoopBattles::publishHud`): la tarjeta de su compañero, los demás
+anfitrión en la piel del jugador (`coopBattleViewOf`, `GuestBattleHud::publish`): la tarjeta de su compañero, los demás
 compañeros como filas de aliados, los enemigos y su tira; la tira da órdenes a su compañero, la carga anima y la bolsa
 lanza objetos de su propia bolsa. El documento `coop_battle` solo es la caja final que cierra el que empezó. En el
 anfitrión, `BattleScreen::visiting` bloquea sus propias órdenes y el remate y toma las del invitado
 (`commandFromPlayer`, `cheer`, `throwLentItem`, `closeEnd`). Cuando los dos compañeros están en el mapa del combate, el
-del invitado se une como aliado (`CoopBattles` lee el `BattleOffer` del invitado; `BattleScreen::setCoopAllies`): cada
+del invitado se une como aliado (`HostBattles` lee el `BattleOffer` del invitado; `BattleScreen::setCoopAllies`): cada
 juego da órdenes a su propio
 compañero (`BattleScreen::fighterOf`), la pantalla de combate muestra la tarjeta del otro (`battle.allies`) y el
 resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
@@ -2678,17 +2678,17 @@ resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
 como `BattleSpoils`, que aplica el `BattleAdapter::finish` del invitado. El botón `extra` ordena el remate al jugador cuyo
 compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/battle_tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
 
-**Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop_trades.hpp`)
-corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada jugador. La acción `trade` (T) se lo
-pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD cooperativo enseña la pista de la tecla
-(`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El documento `coop_trade` enseña la petición y después la bolsa del
-jugador, las dos ofertas y las dos marcas de listo, y manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`,
-`coop_trade_confirm` y `coop_trade_cancel`. Cada juego cambia su propia bolsa con `InventoryTradeBag`
-(`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia de vuelta), y solo se pueden dar los objetos
-que el original deja tirar. El puente de cada invitado entrega sus mensajes de intercambio tal como llegan
-(`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` nombra al jugador del otro lado de cada enlace, así que el
-anfitrión lleva el intercambio de dos jugadores cualesquiera, también dos invitados. Tests: `packages/game/coop/tests/trade_tests.cpp`,
-`apps/game/tests/coop_trades_tests.cpp`.
+**Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
+(`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada
+jugador. La acción `trade` (T) se lo pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD
+cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El
+documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
+manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` y `coop_trade_cancel`. Cada juego
+cambia su propia bolsa con `InventoryTradeBag` (`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia
+de vuelta), y solo se pueden dar los objetos que el original deja tirar. El puente de cada invitado entrega sus mensajes
+de intercambio tal como llegan (`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` nombra al jugador del otro lado de
+cada enlace, así que el anfitrión lleva el intercambio de dos jugadores cualesquiera, también dos invitados. Tests:
+`packages/game/coop/tests/trade_tests.cpp`, `apps/game/tests/coop_trades_tests.cpp`.
 
 ## Versus en línea
 
@@ -2698,10 +2698,10 @@ de dos máquinas: cada jugador trae los compañeros que registró en la máquina
 corre en las dos a la vez en lockstep ([versus](../game/versus.md), [net](../engine/net.md)). La demostración del
 título no cambia: no usa red.
 
-`VersusFlow` (`versus_flow.hpp`) es el flujo sin UI y `VersusScreen` lo pone en el documento `ui/versus` con enlaces
-WebRTC de verdad (`net::RtcPeerLink`, con el servidor de señalización de `versus/network.yaml` o de
-`--versus-server wss://…`); los tests usan dos flujos sobre `net::LoopbackNetwork`. Nada de esto escribe la partida: el original
-tampoco guarda nada del versus.
+`VersusFlow` (`versus/match/VersusFlow.hpp`) es el flujo sin UI y `VersusScreen` lo pone en el documento `ui/versus` con
+enlaces WebRTC de verdad (`net::RtcPeerLink`, con el servidor de señalización de `versus/network.yaml` o de
+`--versus-server wss://…`); los tests usan dos flujos sobre `net::LoopbackNetwork`. Nada de esto escribe la partida: el
+original tampoco guarda nada del versus.
 
 Para probarlo con una sola máquina, `--versus-loopback` (opción de desarrollo, `VersusLoopback`) pone al otro jugador en
 el mismo proceso: los dos flujos se hablan por una `net::LoopbackNetwork` con su propio reloj, y el otro jugador se une a
@@ -2743,7 +2743,7 @@ no cortan la serie por silencio.
 | Abandonar y fallos de red | — (una consola) | Mensajes por motivo, tiempos de 10 s y 8 s, 30 s para abrir la ruta y salas de 5 minutos | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Mejora (en línea) |
 | Demostración de versus | `VS_playDemo` solo existe en la versión de prueba japonesa | La demostración del título sigue como estaba, sin red | — | No aplica |
 | Carga de la arena | — (el original carga el versus antes de su menú) | La pantalla del versus abre sin cargar la arena (35 ms en Release; antes, 1,7 s de golpe). `VersusScreen` la construye mientras los jugadores se conectan, un tick después de que se vea la espera (1,5 a 3 s en Release), y en la espera carga los modelos de las otras arenas, uno por tick, para que el combate no espere al suyo | — | Mejora (carga) |
-| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus_arena.hpp`) dibuja la arena elegida en su propia `FieldScene`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
+| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus/match/VersusArena.hpp`) dibuja la arena elegida en su propia `FieldScene`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
 | Entrada y cartel | `vs_intro.c: VS__runIntro` (la entrada de la copa: cada luchador camina con sus datos y su música), `vs_combat.c: VS__combatSetup` (el cartel «BATTLE» sin las marcas de enfado, que estalla a los 60 frames, sonidos 0x16, 0x10 y 0x11, el clip 0x21) | `VersusArena`: `MatchIntro` de la copa y `BattleIntro` con `skipAnger` y `burstAfter(60)`; mientras se presenta, el flujo no avanza el lockstep (las dos máquinas esperan igual) y aceptar acorta la entrada | `vs_combat.c VS__combatSetup: a versus banner opens at once and bursts after 60`; el test de las dos máquinas | Igual |
 | Música | `vs_scene.c: VS_loadVSAssets`: el banco de cada arena (30, 32, 31) y sus pistas de entrada, combate, victoria y derrota | `SessionMusic` del versus con las pistas de `tournament.yaml` (`music_font` por arena) | — | Igual |
 | HUD del combate | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Medido en la captura `versus2-original-fight.png` | `ui/versus` (`#hud`) con los sprites de la historia (marco y iconos de BI_IN, «FINISH!!», «PUSH», BTLCOMND, el reloj de la copa) y la pieza 2P del reloj; las órdenes con los nombres del versus («Auto», «A la defensiva»). Diferencias: la tira del rival señala su orden actual (el cursor del otro no viaja por la red); el destello de las letras al llenarse no está y «!!» sale a la vez; el cuadro «PUSH» del lado local lleva la tecla del remate en vez del botón cuadrado; en una ventana ancha cada lado se queda en su borde a la distancia del original, como en la historia | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; el test de las dos máquinas (iconos, señalada, nombre) | Igual; Mejora (pantalla ancha) |

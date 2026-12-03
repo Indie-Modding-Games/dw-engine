@@ -47,6 +47,8 @@ public:
   [[nodiscard]] CoopRooms& rooms() { return rooms_; }
   [[nodiscard]] CoopPlaySync& playSync() { return playSync_; }
   [[nodiscard]] CoopPresent& present() { return present_; }
+  // The battle this player follows on its HUD, which takes the battle document's commands.
+  [[nodiscard]] CommandPort& watchedBattle();
   // Co-op: menus and pause hold only this player's input; the world goes on (shared_pause.hpp).
   [[nodiscard]] bool sharesWorld() const;
   // The lobby's and the rooms' tick, the room's start of a game and the bridges.

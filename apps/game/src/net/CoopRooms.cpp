@@ -1,9 +1,8 @@
 #include "net/CoopRooms.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/screens/screen_settings.hpp>
-
-#include <CommandId.hpp>
 
 #include <charconv>
 #include <string>
@@ -12,8 +11,8 @@
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
 #include "coop/lobby/CoopScreen.hpp"
-#include "coop/world/CoopSync.hpp"
 #include "coop/trades/CoopTrades.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play_session.hpp"
@@ -105,16 +104,17 @@ void CoopRooms::followHost(PlaySession& play) {
   play.followOwnVariant(ownMode);
   const bool goesHome = !otherVariant || (ownMode != nullptr && hostMode != nullptr &&
                                           game::modes::takesProgressFrom(*ownMode, *hostMode));
-  ctx_->state.fieldNotice = FieldNotice{.key = !otherVariant ? CoopGuestNotSavedText
-                                               : goesHome    ? CoopGuestOtherVariantText
-                                                             : CoopGuestOtherVariantKeptText,
-                                        .peer = coopPeerLabel(false, lobby.connection().seating().remoteName())};
+  ctx_->state.fieldNotice =
+      FieldNotice{.key = !otherVariant ? CoopGuestNotSavedText
+                         : goesHome    ? CoopGuestOtherVariantText
+                                       : CoopGuestOtherVariantKeptText,
+                  .peer = coopPeerLabel(false, lobby.connection().seating().remoteName())};
   const auto home = lobby.guest().broughtHome();
   if (!goesHome || !home) {
     return;
   }
-  if (auto begun =
-          ctx_->state.guestHome.begin(*home, lobby.connection().seating().remoteName(), ctx_->platform.nowSeconds());
+  if (auto begun = ctx_->state.guestHome.begin(*home, lobby.connection().seating().remoteName(),
+                                               ctx_->platform.nowSeconds());
       !begun) {
     core::logWarning("coop: the partner and the bag will not go home: {}", begun.error().message);
   }
@@ -127,9 +127,11 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
           ctx_->platform.nowSeconds())) {
     if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
       ctx_->ui.hide(OnlineRoomDocument);
-      static_cast<void>(deps_.title.handle(ui::UiCommand{.name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
+      static_cast<void>(deps_.title.handle(ui::UiCommand{
+          .name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
     }
-    if (command.name == contract::commandName(contract::CommandId::OnlineClose) && ctx_->flow.playing() == nullptr) {
+    if (command.name == contract::commandName(contract::CommandId::OnlineClose) &&
+        ctx_->flow.playing() == nullptr) {
       // Back from the online screens to the title's menu, on its multiplayer entry.
       for (const std::string_view document : OnlineDocuments) {
         ctx_->ui.hide(document);
@@ -159,7 +161,8 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
        command.name == CoopStartCommand) &&
       ctx_->lobby.handle(command)) {
     if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
-      static_cast<void>(deps_.title.handle(ui::UiCommand{.name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
+      static_cast<void>(deps_.title.handle(ui::UiCommand{
+          .name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
     }
     return true;
   }
@@ -188,7 +191,8 @@ std::optional<bool> CoopRooms::hostsStart(const PlayStart& start) {
       return std::nullopt;
     }
     if (ctx_->lobby.guest().selectingGuestProfile()) {
-      if (auto provided = ctx_->lobby.guest().provideGuestSave(*saveText, *start.load, start.backup);
+      if (auto provided =
+              ctx_->lobby.guest().provideGuestSave(*saveText, *start.load, start.backup);
           !provided) {
         ctx_->lobby.reportError(provided.error().message);
         deps_.title.show();
