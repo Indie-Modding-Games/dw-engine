@@ -27,6 +27,7 @@ dwe_add_app_core(game_core
         src/control_socket.cpp
         src/coop/lobby/CoopCommands.cpp
         src/coop/lobby/CoopConnection.cpp
+        src/coop/lobby/CoopHostSeats.cpp
         src/coop/hud/CoopHud.cpp
         src/coop/roam/CoopRoam.cpp
         src/coop/battles/BattleFigures.cpp
@@ -67,6 +68,12 @@ dwe_add_app_core(game_core
         src/coop/roam/CoopRoamMaps.cpp
         src/coop/battle_view/CoopLeadBattles.cpp
         src/coop/world/CoopWorld.cpp
+        src/coop/world/CoopGuestShare.cpp
+        src/coop/world/CoopGuestWorld.cpp
+        src/coop/world/CoopHostBodies.cpp
+        src/coop/world/CoopHostRoam.cpp
+        src/coop/world/CoopHostShare.cpp
+        src/coop/world/CoopHostWorld.cpp
         src/coop/world/CoopSync.cpp
         src/coop/training/CoopTraining.cpp
         src/coop/events/CoopEvents.cpp

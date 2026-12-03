@@ -80,7 +80,7 @@ CoopScreen::CoopScreen(ui::Ui& ui, const assets::VirtualFileSystem& files, const
 void CoopScreen::type(std::string_view text, bool enter) {
   if (!takesText())
     return;
-  state_.connection.type(text, enter);
+  state_.connection.entry().type(text, enter);
   publishLobby(state_);
 }
 
@@ -91,8 +91,8 @@ namespace {
 void rejoinWithBrought(CoopLobbyState& s) {
   const CoopConnection& connection = s.connection;
   const auto& brought = s.guest.brought;
-  if (s.isHost || s.localReady || !connection.connected() || !connection.returning() || !brought ||
-      brought->code != connection.code() || !s.guest.lobby || !s.guest.lobby->playing) {
+  if (s.isHost || s.localReady || !connection.connected() || !connection.seating().returning() ||
+      !brought || brought->code != connection.code() || !s.guest.lobby || !s.guest.lobby->playing) {
     return;
   }
   const std::string text = brought->text;
@@ -111,7 +111,7 @@ void CoopScreen::tick(double nowSeconds) {
   CoopConnection& connection = state_.connection;
   if (connection.link() == nullptr || connection.view() == CoopConnection::View::Closed) {
     // A room that just closed may still be saying goodbye and telling the directory.
-    connection.settle(now);
+    connection.phase().settle(now);
     return;
   }
   connection.tick(now);
@@ -139,7 +139,7 @@ void CoopScreen::joinCode(std::string_view code) {
   s.remoteReady = false;
   s.localError.clear();
   s.selectingGuestProfile = false;
-  s.connection.beginJoin();
+  s.connection.entry().beginJoin();
   (void)s.connection.join(code);
   publishLobby(s);
 }
@@ -173,8 +173,8 @@ void CoopScreen::shutDown(const std::function<double()>& now, double budgetSecon
   CoopConnection& connection = state_.connection;
   connection.close();
   const double end = now() + budgetSeconds;
-  while (!connection.settled() && now() < end) {
-    connection.settle(net::Millis{static_cast<std::int64_t>(now() * MillisPerSecond)});
+  while (!connection.phase().settled() && now() < end) {
+    connection.phase().settle(net::Millis{static_cast<std::int64_t>(now() * MillisPerSecond)});
     std::this_thread::sleep_for(Step);
   }
 }
@@ -189,7 +189,7 @@ void publishLobby(CoopLobbyState& s) {
   const CoopConnection& connection = s.connection;
   ui.setSetting("coop.view", std::string{coopConnectionViewName(connection.view())});
   ui.setSetting("coop.code", connection.code());
-  ui.setSetting("coop.typed", connection.typed());
+  ui.setSetting("coop.typed", s.connection.entry().typed());
   ui.setSetting("coop.error",
                 s.localError.empty() ? std::string{connection.error()} : s.localError);
   ui.setSetting("coop.role", std::string{s.isHost ? "host" : "guest"});
@@ -202,11 +202,12 @@ void publishLobby(CoopLobbyState& s) {
 }
 
 bool lobbyGameUnderway(const CoopLobbyState& s) {
-  return s.isHost ? s.connection.playing() : s.guest.lobby.has_value() && s.guest.lobby->playing;
+  return s.isHost ? s.connection.seating().playing()
+                  : s.guest.lobby.has_value() && s.guest.lobby->playing;
 }
 
 bool lobbyOpenToNewPlayers(const CoopLobbyState& s) {
-  return s.isHost ? s.connection.openToNewPlayers()
+  return s.isHost ? s.connection.seating().openToNewPlayers()
                   : !s.guest.lobby.has_value() || s.guest.lobby->open;
 }
 

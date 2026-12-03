@@ -100,11 +100,11 @@ CoopSessions::CoopSessions() {
   REQUIRE_MESSAGE(created.has_value(), errorOf(created));
   ui_ = std::move(*created);
   host_.lobby = std::make_unique<CoopScreen>(seats_.hostDesc(), *ui_);
-  host_.lobby->connection().setPlayerName("Mika");
+  host_.lobby->connection().player().setPlayerName("Mika");
   host_.game = WindowlessGame::started(packs_, nullptr, 7);
   host_.game->standOn("town");
   guest_.lobby = std::make_unique<CoopScreen>(seats_.guestDesc(), *ui_);
-  guest_.lobby->connection().setPlayerName("Ana");
+  guest_.lobby->connection().player().setPlayerName("Ana");
   guest_.atHome = WindowlessGame::started(packs_, &guest_.home, 11);
   const auto saved = guest_.atHome->session().save(GuestHomeSlot);
   REQUIRE_MESSAGE(saved.has_value(), errorOf(saved));
@@ -117,7 +117,7 @@ void CoopSessions::run(int ticks, net::Millis step) {
     host_.lobby->tick(seconds);
     guest_.lobby->tick(seconds);
     // A guest's link the host let go of takes its bridge with it, as runGame drops its peer.
-    if (host_.bridge && std::ranges::none_of(host_.lobby->connection().guests(),
+    if (host_.bridge && std::ranges::none_of(host_.lobby->connection().seating().guests(),
                                              [this](const CoopConnection::Guest& guest) {
                                                return guest.generation == host_.bridged;
                                              })) {
@@ -172,19 +172,20 @@ void CoopSessions::takeGuestGame() {
   const auto home = guest_.lobby->guest().broughtHome();
   REQUIRE(home.has_value());
   const double seconds = static_cast<double>(seats_.now.count()) / 1000.0;
-  REQUIRE(guest_.trip.begin(*home, guest_.lobby->connection().remoteName(), seconds).has_value());
-  guest_.bridged = guest_.lobby->connection().linkGeneration();
+  REQUIRE(guest_.trip.begin(*home, guest_.lobby->connection().seating().remoteName(), seconds)
+              .has_value());
+  guest_.bridged = guest_.lobby->connection().handover().linkGeneration();
   guest_.bridge =
       std::make_unique<CoopGameplayBridge>(*guest_.lobby->connection().link(), guest_.hostCommands);
-  guest_.lobby->connection().handLinkToPlay();
+  guest_.lobby->connection().handover().handLinkToPlay();
   const game::coop::PlayerId id = guest_.id();
   REQUIRE(runUntil([&] { return host_.lobby->host().guestStarted(id); }, 200));
-  const auto in = host_.lobby->connection().guests();
+  const auto in = host_.lobby->connection().seating().guests();
   const auto guest = std::ranges::find(in, id, &CoopConnection::Guest::id);
   REQUIRE(guest != in.end());
   host_.bridged = guest->generation;
   host_.bridge = std::make_unique<CoopGameplayBridge>(*guest->link, host_.guestCommands);
-  host_.lobby->connection().handLinkToPlay(guest->generation);
+  host_.lobby->connection().handover().handLinkToPlay(guest->generation);
 }
 
 std::string CoopSessions::dropGuest() {
@@ -192,7 +193,7 @@ std::string CoopSessions::dropGuest() {
   seats_.networks.at(guest_.route.value_or(0))->cut();
   REQUIRE(runUntil([this] { return !guest_.lobby->guest().droppedFrom().empty(); }, 400,
                    net::Millis{100}));
-  REQUIRE(runUntil([this] { return !host_.lobby->connection().held().empty(); }, 400,
+  REQUIRE(runUntil([this] { return !host_.lobby->connection().seating().held().empty(); }, 400,
                    net::Millis{100}));
   const std::string code = guest_.lobby->guest().droppedFrom();
   host_.bridge.reset();

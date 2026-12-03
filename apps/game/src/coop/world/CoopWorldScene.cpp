@@ -57,10 +57,10 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
     for (const PresentedCoopEntity& entity : world->entities) {
       const coop::PlayerId owner = entity.owner;
       if (entity.role != coop::EntityRole::Player || owner == guest.self() ||
-          !guest.inSession(owner) || shown.contains(owner)) {
+          !guest.session().inSession(owner) || shown.contains(owner)) {
         continue;
       }
-      std::string partner = guest.partnerOf(owner);
+      std::string partner = guest.session().partnerOf(owner);
       if (partner.empty() && owner == coop::HostPlayerId) {
         partner = std::string{hostPartner};
       }
@@ -78,9 +78,9 @@ void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
     if (shown.contains(id)) {
       continue;
     }
-    if (guest.inSession(id)) {
+    if (guest.session().inSession(id)) {
       (void)scene.presentCoopPlayer(id, std::nullopt);
-    } else if (!guest.keepsBodies(id, fighting)) {
+    } else if (!guest.session().keepsBodies(id, fighting)) {
       scene.removeCoopPlayer(id);
     }
   }

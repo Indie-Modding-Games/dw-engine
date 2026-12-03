@@ -28,9 +28,9 @@ namespace {
 constexpr coop::PlayerId First = 1;
 constexpr coop::PlayerId Second = 2;
 constexpr int Settle = 30;
-// Past CoopHostWorld::LeadQuiet and its LeadQuietPaces snapshot paces (one every third frame).
-constexpr int LeadLost = (CoopHostWorld::LeadQuiet.count() / FreeRoamRoom::Frame.count()) +
-                         (CoopHostWorld::LeadQuietPaces * 3) + Settle;
+// Past CoopLeadQuiet and its CoopLeadQuietPaces snapshot paces (one every third frame).
+constexpr int LeadLost =
+    (CoopLeadQuiet.count() / FreeRoamRoom::Frame.count()) + (CoopLeadQuietPaces * 3) + Settle;
 
 dwe::assets::SpawnPoint at(float x, float z) {
   return {.position = {x, 0.0F, z}, .yaw = 0.0F};
@@ -99,34 +99,34 @@ TEST_CASE("free roam end to end: the first guest on a host-less map leads it, an
   room.run(Settle);
   bothOn(room, "cave");
   CHECK(room.host.roamMaps().leadOf("cave") == First);
-  CHECK(room.at(First).world.leads("cave"));
-  CHECK_FALSE(room.at(Second).world.leads("cave"));
-  CHECK(room.at(Second).world.leadOf("cave") == First);
+  CHECK(room.at(First).world.session().leads("cave"));
+  CHECK_FALSE(room.at(Second).world.session().leads("cave"));
+  CHECK(room.at(Second).world.session().leadOf("cave") == First);
 
   room.at(First).stalled = true;
   room.run(LeadLost);
   CHECK(room.host.roamMaps().leadOf("cave") == Second);
-  CHECK(room.at(Second).world.leads("cave"));
+  CHECK(room.at(Second).world.session().leads("cave"));
   room.at(First).stalled = false;
   room.run(Settle);
   CHECK(room.host.roamMaps().leadOf("cave") == Second);
-  CHECK_FALSE(room.at(First).world.leads("cave"));
+  CHECK_FALSE(room.at(First).world.session().leads("cave"));
 
   room.at(Second).game.enter("room", at(0.0F, 0.0F));
   room.run(Settle);
   CHECK(room.host.roamMaps().leadOf("cave") == First);
-  CHECK(room.at(First).world.leads("cave"));
+  CHECK(room.at(First).world.session().leads("cave"));
 
   room.hostEnter("cave");
   room.run(Settle);
   CHECK_FALSE(room.host.roamMaps().leadOf("cave"));
-  CHECK_FALSE(room.at(First).world.leads("cave"));
+  CHECK_FALSE(room.at(First).world.session().leads("cave"));
 }
 
 TEST_CASE("free roam end to end: a group map opens to a guest only with the host there, and "
           "«Go to» takes a guest beside the player it asked for") {
   FreeRoamRoom room;
-  room.host.setGroupMaps([](std::string_view map) { return map == "lake"; });
+  room.host.freeRoam().setGroupMaps([](std::string_view map) { return map == "lake"; });
   room.run(Settle);
   const auto open = [&room](coop::PlayerId id, std::string_view to) {
     const auto& roster = room.at(id).world.roster();
@@ -141,7 +141,7 @@ TEST_CASE("free roam end to end: a group map opens to a guest only with the host
 
   room.at(Second).world.askedToGo("lake");
   REQUIRE(room.at(Second).side().send(coop::TravelAsk{.to = coop::HostPlayerId}));
-  room.run(static_cast<int>(CoopGuestWorld::ZoneLeadTicks) + Settle);
+  room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
   CHECK(room.at(Second).game.field.mapId() == "lake");
   CHECK(room.host.playersOn("lake") == std::vector{coop::HostPlayerId, Second});
   CHECK(room.at(Second).drawn(room.now()) == std::vector{coop::HostPlayerId});
@@ -150,7 +150,7 @@ TEST_CASE("free roam end to end: a group map opens to a guest only with the host
   room.run(Settle);
   CHECK_FALSE(open(First, "lake"));
   REQUIRE(room.at(First).side().send(coop::TravelAsk{.to = Second}));
-  room.run(static_cast<int>(CoopGuestWorld::ZoneLeadTicks) + Settle);
+  room.run(static_cast<int>(CoopZoneLeadTicks) + Settle);
   CHECK(room.at(First).game.field.mapId() == "room");
 }
 
@@ -171,7 +171,7 @@ TEST_CASE("free roam end to end: a guest's NPCs follow the host's on its map, an
 
   bothOn(room, "cave");
   room.run(Settle * 4);
-  REQUIRE(room.at(First).world.leads("cave"));
+  REQUIRE(room.at(First).world.session().leads("cave"));
   CHECK_FALSE(room.at(First).game.field.npcs().mirrored(0));
   close(room.at(Second).game, room.at(First).game, 0);
   close(room.at(Second).game, room.at(First).game, 1);

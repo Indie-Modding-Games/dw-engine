@@ -27,7 +27,7 @@ std::unique_ptr<OnlineFeature> OnlineFeature::create(const OnlineDeps& deps) {
   auto rooms = std::make_unique<OnlineRooms>(OnlineRooms::Desc{
       .directory = std::make_unique<SignalRoomDirectory>(coopSignalServer(deps.files, deps.options),
                                                          net::openWebSocket,
-                                                         deps.lobby.connection().compat()),
+                                                         deps.lobby.connection().player().compat()),
       .backend = std::make_unique<CoopRoomBackend>(deps.lobby),
       .sampleDirectory = std::move(sampleDirectory),
       .sampleBackend = std::move(sampleBackend),

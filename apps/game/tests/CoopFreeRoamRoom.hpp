@@ -93,7 +93,7 @@ public:
     const std::string& here = game.field.mapId();
     auto presented = side_->presentedWorld(now);
     std::optional<PresentedCoopWorld> lead;
-    if ((!presented || presented->mapId != here) && !world.leads(here)) {
+    if ((!presented || presented->mapId != here) && !world.session().leads(here)) {
       lead = side_->presentedLeadNpcs(now);
     }
     const PresentedCoopWorld* source = lead ? &*lead : presented ? &*presented : nullptr;

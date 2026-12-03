@@ -89,6 +89,15 @@ private:
   std::vector<std::int32_t> variables_;
 };
 
+// A story value (trigger or variable) and a door or mechanism of a map, and whether the session
+// shares that edit (every edit without a scope).
+[[nodiscard]] bool isCoopFact(const game::coop::WorldEdit& edit);
+[[nodiscard]] bool isCoopMapEdit(const game::coop::WorldEdit& edit);
+[[nodiscard]] bool coopShared(const game::coop::WorldScope& shared,
+                              const game::coop::WorldEdit& edit);
+// A tile coordinate as the wire carries it.
+[[nodiscard]] std::int16_t coopWireTile(std::int32_t value);
+
 // The whole shared story of a state, as sync messages at `revision`.
 [[nodiscard]] std::vector<game::coop::WorldSync> storySync(std::uint32_t revision,
                                                            const game::story::StoryState& state);

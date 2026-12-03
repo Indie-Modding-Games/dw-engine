@@ -69,10 +69,10 @@ void checkBack(CoopSessions& room, dwe::game::coop::PlayerId id, std::uint64_t k
                const GuestOwn& own) {
   CoopGuestSide& guest = room.guest();
   REQUIRE(guest.game != nullptr);
-  CHECK(guest.lobby->connection().returning());
+  CHECK(guest.lobby->connection().seating().returning());
   CHECK(guest.id() == id);
   CHECK(guest.seatKey() == key);
-  CHECK(room.host().lobby->connection().held().empty());
+  CHECK(room.host().lobby->connection().seating().held().empty());
   const GuestOwn back = ownOf(*guest.game);
   CHECK(back.partner.species == own.partner.species);
   CHECK(back.partner.stats == own.partner.stats);
@@ -97,7 +97,8 @@ TEST_CASE("a co-op guest that drops on the field map comes back to its seat, par
 
   const GuestOwn own = playAsGuest(*room.guest().game, 2);
   const std::string code = room.dropGuest();
-  CHECK(room.host().lobby->connection().held() == std::vector<dwe::game::coop::PlayerId>{id});
+  CHECK(room.host().lobby->connection().seating().held() ==
+        std::vector<dwe::game::coop::PlayerId>{id});
   // The host's world goes on without it.
   room.host().game->session().clock().advanceFrames(3600);
   room.rejoinGuest(code);

@@ -20,7 +20,7 @@ public:
 
   // The host's guests in the room, by id (none on a guest).
   [[nodiscard]] std::vector<CoopConnection::Guest> guests() const {
-    return s_->connection.guests();
+    return s_->connection.seating().guests();
   }
   // A guest's name (its online profile).
   [[nodiscard]] std::string guestName(game::coop::PlayerId id) const;

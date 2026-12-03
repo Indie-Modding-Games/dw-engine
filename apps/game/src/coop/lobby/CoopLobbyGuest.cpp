@@ -102,7 +102,7 @@ void completeRemoteStart(CoopLobbyState& s) {
   // One game per JoinState: once the link comes back from the game, the same state must not start
   // the host's world again (after the host left, that game would come back over the title).
   g.remoteJoinState.reset();
-  s.connection.markRoomPlaying();
+  s.connection.phase().markRoomPlaying();
 }
 
 // `guest` is the host's lobby state of the guest at the other end; none on a guest.
@@ -119,14 +119,14 @@ void receiveFrom(CoopLobbyState& s, game::coop::CoopLink& link, CoopGuestLobby* 
 
 void receiveLobbyMessages(CoopLobbyState& s) {
   if (s.isHost) {
-    for (const CoopConnection::Guest& guest : s.connection.guests()) {
-      if (!s.connection.linkInPlay(guest.generation)) {
+    for (const CoopConnection::Guest& guest : s.connection.seating().guests()) {
+      if (!s.connection.handover().linkInPlay(guest.generation)) {
         receiveFrom(s, *guest.link, &s.guests[guest.id]);
       }
     }
     return;
   }
-  if (s.connection.link() != nullptr && !s.connection.linkInPlay()) {
+  if (s.connection.link() != nullptr && !s.connection.handover().linkInPlay()) {
     receiveFrom(s, *s.connection.link(), nullptr);
   }
 }
@@ -148,7 +148,7 @@ core::Result<void> sendGuestSave(CoopLobbyState& s, std::string_view saveText) {
     return sent;
   }
   s.localReady = true;
-  s.connection.markRoomReady(true);
+  s.connection.phase().markRoomReady(true);
   auto& brought = s.guest.brought;
   brought = CoopBroughtSave{.code = s.connection.code(),
                             .text = std::string{saveText},
@@ -161,7 +161,7 @@ std::string_view CoopLobbyGuest::remotePartnerSpecies() const {
   if (!s_->isHost) {
     return s_->guest.remotePartnerSpecies;
   }
-  const auto in = s_->connection.guests();
+  const auto in = s_->connection.seating().guests();
   return in.empty() ? std::string_view{} : guestPartnerSpecies(*s_, in.front().id);
 }
 

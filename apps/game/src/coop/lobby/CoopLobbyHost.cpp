@@ -22,7 +22,8 @@ bool inRoom(std::span<const CoopConnection::Guest> in, game::coop::PlayerId id,
 }
 
 game::coop::Lobby lobbyMessage(const CoopLobbyState& s) {
-  game::coop::Lobby lobby{.capacity = static_cast<std::uint8_t>(s.connection.seats()), .seats = {}};
+  game::coop::Lobby lobby{.capacity = static_cast<std::uint8_t>(s.connection.seating().seats()),
+                          .seats = {}};
   for (const CoopLobbyMember& member : lobbyMembersOf(s)) {
     if (member.arriving) {
       continue;
@@ -30,11 +31,11 @@ game::coop::Lobby lobbyMessage(const CoopLobbyState& s) {
     lobby.seats.push_back(
         {.id = member.id,
          // The host's own row names it as its profile does (the screen shows "you" without it).
-         .name = (member.host ? s.connection.playerName() : member.name).substr(0, 64),
+         .name = (member.host ? s.connection.seating().playerName() : member.name).substr(0, 64),
          .state = member.ready ? game::coop::SeatState::Ready : game::coop::SeatState::Connected});
   }
-  lobby.playing = s.connection.playing();
-  lobby.open = s.connection.openToNewPlayers();
+  lobby.playing = s.connection.seating().playing();
+  lobby.open = s.connection.seating().openToNewPlayers();
   lobby.difficulty = s.choices.difficulty;
   lobby.roam = s.choices.roam;
   return lobby;
@@ -44,7 +45,7 @@ game::coop::Lobby lobbyMessage(const CoopLobbyState& s) {
 void tellGuests(CoopLobbyState& s, std::span<const CoopConnection::Guest> in) {
   const game::coop::Lobby lobby = lobbyMessage(s);
   for (const CoopConnection::Guest& guest : in) {
-    if (s.connection.linkInPlay(guest.generation)) {
+    if (s.connection.handover().linkInPlay(guest.generation)) {
       continue;
     }
     const auto sent = s.lobbySent.find(guest.generation);
@@ -65,7 +66,7 @@ const CoopGuestLobby* lobbyOf(const CoopLobbyState& s, game::coop::PlayerId id) 
 } // namespace
 
 void followLobbyGuests(CoopLobbyState& s) {
-  const auto in = s.connection.guests();
+  const auto in = s.connection.seating().guests();
   // A guest gone (left, dropped) takes its lobby state with it; a new link for an id is a new
   // guest.
   std::erase_if(s.guests, [&](const auto& entry) {
@@ -83,7 +84,7 @@ void followLobbyGuests(CoopLobbyState& s) {
   const bool anyReady = lobbyGuestsReady(s);
   if (anyReady != s.remoteReady) {
     s.remoteReady = anyReady;
-    s.connection.markRoomReady(anyReady);
+    s.connection.phase().markRoomReady(anyReady);
   }
   tellGuests(s, in);
 }
@@ -92,7 +93,7 @@ bool lobbyGuestsReady(const CoopLobbyState& s) {
   if (!s.isHost) {
     return false;
   }
-  const auto in = s.connection.guests();
+  const auto in = s.connection.seating().guests();
   return !in.empty() && std::ranges::all_of(in, [&](const CoopConnection::Guest& guest) {
     const CoopGuestLobby* lobby = lobbyOf(s, guest.id);
     return lobby != nullptr && lobby->ready && lobby->saveText.has_value();
@@ -124,7 +125,7 @@ core::Result<void> sendWorld(CoopLobbyState& s, game::coop::CoopLink& link,
 }
 
 std::string CoopLobbyHost::guestName(game::coop::PlayerId id) const {
-  for (const CoopConnection::Guest& guest : s_->connection.guests()) {
+  for (const CoopConnection::Guest& guest : s_->connection.seating().guests()) {
     if (guest.id == id) {
       return guest.link->remoteName();
     }
@@ -139,10 +140,10 @@ std::string CoopLobbyHost::saveModeOf(game::coop::PlayerId id) const {
 
 std::vector<game::coop::PlayerId> CoopLobbyHost::guestsWaitingForWorld() const {
   std::vector<game::coop::PlayerId> out;
-  if (!s_->isHost || !s_->connection.playing()) {
+  if (!s_->isHost || !s_->connection.seating().playing()) {
     return out;
   }
-  for (const CoopConnection::Guest& guest : s_->connection.guests()) {
+  for (const CoopConnection::Guest& guest : s_->connection.seating().guests()) {
     const CoopGuestLobby* lobby = lobbyOf(*s_, guest.id);
     if (lobby != nullptr && lobby->ready && lobby->saveText && !lobby->started) {
       out.push_back(guest.id);
@@ -164,11 +165,11 @@ bool CoopLobbyHost::joinedLate(game::coop::PlayerId id) const {
 core::Result<void> CoopLobbyHost::sendJoinInProgress(game::coop::PlayerId id,
                                                      std::string_view saveText) {
   const auto lobby = s_->guests.find(id);
-  if (!s_->isHost || !s_->connection.playing() || lobby == s_->guests.end() ||
+  if (!s_->isHost || !s_->connection.seating().playing() || lobby == s_->guests.end() ||
       lobby->second.started) {
     return core::fail("no guest waits for the game under way");
   }
-  for (const CoopConnection::Guest& guest : s_->connection.guests()) {
+  for (const CoopConnection::Guest& guest : s_->connection.seating().guests()) {
     if (guest.id != id) {
       continue;
     }
@@ -184,7 +185,7 @@ core::Result<void> CoopLobbyHost::sendJoinInProgress(game::coop::PlayerId id,
 }
 
 core::Result<void> CoopLobbyHost::sendHostStart(std::string_view saveText) {
-  const auto in = s_->connection.guests();
+  const auto in = s_->connection.seating().guests();
   if (!s_->selectingHostStart || !s_->isHost || !lobbyGuestsReady(*s_) || in.empty()) {
     return core::fail("the host cannot start this room yet");
   }
@@ -197,7 +198,7 @@ core::Result<void> CoopLobbyHost::sendHostStart(std::string_view saveText) {
   }
   s_->selectingHostStart = false;
   s_->startRequested = false;
-  s_->connection.markRoomPlaying();
+  s_->connection.phase().markRoomPlaying();
   return {};
 }
 

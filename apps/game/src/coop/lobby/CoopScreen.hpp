@@ -33,7 +33,9 @@ public:
   // The lobby over the rooms `connection` makes (the tests' simulated links) instead of WebRTC.
   CoopScreen(CoopConnectionDesc connection, ui::Ui& ui);
   bool handle(const ui::UiCommand& command) { return handleLobbyCommand(state_, command); }
-  [[nodiscard]] bool takesText() const { return state_.active && state_.connection.takesText(); }
+  [[nodiscard]] bool takesText() const {
+    return state_.active && state_.connection.view() == CoopConnection::View::JoinEntry;
+  }
   void type(std::string_view text, bool enter);
   void tick(double nowSeconds);
   [[nodiscard]] bool active() const { return state_.active; }

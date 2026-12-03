@@ -563,9 +563,9 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
                   {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = "cave"}}};
   session.first.receive(wire(roster));
   session.second.receive(wire(roster));
-  CHECK(session.first.leads("cave"));
-  CHECK_FALSE(session.second.leads("cave"));
-  CHECK(session.second.sharesMap("cave"));
+  CHECK(session.first.session().leads("cave"));
+  CHECK_FALSE(session.second.session().leads("cave"));
+  CHECK(session.second.session().sharesMap("cave"));
   session.exchange();
 
   // The lead's NPCs go to the other guest there; another guest's are not taken.
@@ -625,8 +625,8 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
   CHECK(session.firstGame.claimed() == State::Granted);
   CHECK(session.secondGame.claimed() == State::Refused);
 
-  // A hitch of the lead's game keeps its map; quiet for LeadQuiet and LeadQuietPaces it is not
-  // the lead any more: the other guest leads, and the old lead's ground is no longer claimed.
+  // A hitch of the lead's game keeps its map; quiet for CoopLeadQuiet and CoopLeadQuietPaces it is
+  // not the lead any more: the other guest leads, and the old lead's ground is no longer claimed.
   standOn(2, session.secondGame, "cave", Millis{2600});
   static_cast<void>(session.host.mapPlayers(Millis{2600}));
   CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
@@ -634,7 +634,7 @@ TEST_CASE("in free roam the first guest on a map the host is not on leads it: it
   standOn(2, session.secondGame, "cave", Millis{4500});
   static_cast<void>(session.host.mapPlayers(Millis{4500}));
   CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
-  for (std::int64_t at = 4600; at < 4600 + CoopHostWorld::LeadQuietPaces; ++at) {
+  for (std::int64_t at = 4600; at < 4600 + CoopLeadQuietPaces; ++at) {
     standOn(2, session.secondGame, "cave", Millis{at});
     static_cast<void>(session.host.mapPlayers(Millis{at}));
   }

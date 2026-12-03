@@ -58,7 +58,7 @@ void hostRoom(CoopLobbyState& s, const ui::UiValue& value) {
   // The rooms screens send whether the room is public (listed); a plain coop_host is private.
   const bool* listed = std::get_if<bool>(&value);
   (void)s.connection.host(listed != nullptr && *listed);
-  s.connection.setOpenToNewPlayers(s.choices.openToJoin);
+  s.connection.phase().setOpenToNewPlayers(s.choices.openToJoin);
   publishLobby(s);
 }
 
@@ -69,7 +69,7 @@ void joinRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   s.remoteReady = false;
   s.localError.clear();
   s.selectingGuestProfile = false;
-  s.connection.beginJoin();
+  s.connection.entry().beginJoin();
   publishLobby(s);
 }
 
@@ -77,7 +77,7 @@ void connect(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   const CoopConnection::View view = s.connection.view();
   if (!s.isHost && s.active &&
       (view == CoopConnection::View::JoinEntry || view == CoopConnection::View::Error)) {
-    (void)s.connection.submitJoin();
+    (void)s.connection.entry().submitJoin();
     publishLobby(s);
   }
 }
@@ -86,7 +86,7 @@ void unready(CoopLobbyState& s) {
   if (const auto sent = s.connection.link()->send(game::coop::Message{game::coop::Ready{false}});
       sent) {
     s.localReady = false;
-    s.connection.markRoomReady(false);
+    s.connection.phase().markRoomReady(false);
     s.localError.clear();
   } else {
     s.localError = sent.error().message;
@@ -111,14 +111,14 @@ void openToJoin(CoopLobbyState& s, const ui::UiValue& value) {
   if (const bool* open = std::get_if<bool>(&value); open != nullptr && s.isHost) {
     s.choices.openToJoin = *open;
     s.choices.openToJoinChange = *open;
-    s.connection.setOpenToNewPlayers(*open);
+    s.connection.phase().setOpenToNewPlayers(*open);
     publishLobby(s);
   }
 }
 
 void pickRoam(CoopLobbyState& s, const ui::UiValue& value) {
   if (const auto* name = std::get_if<std::string>(&value);
-      name != nullptr && s.isHost && !s.connection.playing() &&
+      name != nullptr && s.isHost && !s.connection.seating().playing() &&
       (*name == CoopRoamTogether || *name == CoopRoamFree)) {
     s.choices.roam = coopRoamOf(*name);
     s.choices.roamChange = s.choices.roam;

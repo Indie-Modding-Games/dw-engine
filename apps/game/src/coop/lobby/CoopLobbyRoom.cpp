@@ -13,7 +13,7 @@ std::vector<CoopLobbyMember> hostMembers(const CoopLobbyState& s) {
                      .ready = true,
                      .arriving = false,
                      .local = true});
-  for (const CoopConnection::Guest& guest : s.connection.guests()) {
+  for (const CoopConnection::Guest& guest : s.connection.seating().guests()) {
     const auto lobby = s.guests.find(guest.id);
     members.push_back({.id = guest.id,
                        .name = guest.link->remoteName(),
@@ -22,7 +22,7 @@ std::vector<CoopLobbyMember> hostMembers(const CoopLobbyState& s) {
                        .arriving = false,
                        .local = false});
   }
-  for (const game::coop::PlayerId id : s.connection.arriving()) {
+  for (const game::coop::PlayerId id : s.connection.seating().arriving()) {
     members.push_back(
         {.id = id, .name = {}, .host = false, .ready = false, .arriving = true, .local = false});
   }
@@ -63,7 +63,7 @@ std::vector<CoopLobbyMember> guestMembers(const CoopLobbyState& s) {
   } else {
     // An older host, or its lobby not here yet: the host and this guest.
     members.push_back({.id = game::coop::HostPlayerId,
-                       .name = s.connection.remoteName(),
+                       .name = s.connection.seating().remoteName(),
                        .host = true,
                        .ready = false,
                        .arriving = false,
@@ -87,7 +87,7 @@ std::vector<CoopLobbyMember> lobbyMembersOf(const CoopLobbyState& s) {
 
 int CoopLobbyRoom::capacity() const {
   if (s_->isHost) {
-    return s_->connection.seats();
+    return s_->connection.seating().seats();
   }
   return s_->guest.lobby ? s_->guest.lobby->capacity : 2;
 }
@@ -99,13 +99,13 @@ std::string CoopLobbyRoom::error() const {
 void CoopRoomOptions::setOpenToJoin(bool open) {
   s_->choices.openToJoin = open;
   if (s_->isHost) {
-    s_->connection.setOpenToNewPlayers(open);
+    s_->connection.phase().setOpenToNewPlayers(open);
     publishLobby(*s_);
   }
 }
 
 void CoopRoomOptions::setCoopRoam(game::coop::CoopRoam roam) {
-  if (!s_->connection.playing()) {
+  if (!s_->connection.seating().playing()) {
     s_->choices.roam = roam;
     publishLobby(*s_);
   }
