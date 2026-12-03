@@ -240,4 +240,4 @@ devuelve solo las diferencias.
 - `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` y `assets::loadMapDocument` con parches de más: la vista previa.
 - `PlaySession::live`: el estado en vivo.
-- `apps/game/src/game.cpp`: une el canal al bucle del juego.
+- `apps/game/src/remote/ControlLink.cpp`: une el canal al bucle del juego.

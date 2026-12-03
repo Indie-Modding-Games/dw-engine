@@ -18,7 +18,7 @@ fallo. Con `--load` la opción no cambia nada: la partida cargada sigue con el e
 El modo de la partida es su [variante](../../architecture/game-variants.md). `PlaySession` construye con él un
 `ModeOptions` (`src/mode_options.{hpp,cpp}`): `playSettings()` es la configuración del jugador con las opciones fijas
 del modo encima, que leen las opciones de juego, los objetos raros y la exploración libre; publica `options.variant` y
-`options.locked.<opción>` mientras vive la partida, y `runGame` descarta los comandos que cambiarían una opción fija
+`options.locked.<opción>` mientras vive la partida, y `CommandDispatch` descarta los comandos que cambiarían una opción fija
 (`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
 
 ## El compañero en el campo
@@ -2370,7 +2370,7 @@ Mejora opcional, apagada por defecto: el ajuste `battle_speed` (fila «Combates 
 la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del usuario) tiene tres
 valores: `normal` (el original), `key` (cada combate empieza a su velocidad y la acción `battle_speed`, `R` o el
 gatillo derecho del mando, pone y quita el doble) y `fast` (empieza al doble y la misma tecla lo quita). Lo lleva
-`BattleSpeedChanger` (`battle_speed.hpp`) en el bucle de `game.cpp`.
+`BattleSpeedChanger` (`battle_speed.hpp`) en `FrameTiming` del bucle (`loop/FrameTiming.cpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -2654,7 +2654,7 @@ mientras tiene algo que enseñar:
   (era el mundo del anfitrión), vuelve el menú principal y encima sale el aviso «El anfitrión cerró la sala. Volviste
   al menú.».
 
-El bucle del juego (`game.cpp`) engancha los dos donde suelta el puente de juego (`coopLinkLoss`). Tests:
+La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde suelta el puente de juego (`coopLinkLoss`). Tests:
 `apps/game/tests/coop_hud_tests.cpp`.
 
 **Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattles` (`coop_battles.hpp`) corre

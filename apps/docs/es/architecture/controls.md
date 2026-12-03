@@ -158,7 +158,7 @@ Cuando un cuadro pide texto (poner nombre al compañero, a una sala, una línea 
 
 ### En la app del juego
 
-`runGame` solo llama una vez por fotograma a las piezas de abajo; cada una vive en `apps/game/src` en su carpeta o
+El bucle de la app (`loop/AppLoop.cpp`) solo llama una vez por fotograma a las piezas de abajo; cada una vive en `apps/game/src` en su carpeta o
 archivo.
 
 - `touch/touch_hud.cpp` (`TouchHud`) es dueño de `TouchControls`, del dibujante de los botones y del fondo del panel DS

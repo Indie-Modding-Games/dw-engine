@@ -125,7 +125,29 @@ scheduler, so features see the session's lifecycle without the session knowing t
 one registry filled at run time, and only by Lua mods and UI addons (entries by kind and id, removed by owner): the
 game's own features are wired in `Composition.cpp`, never registered.
 
+## The run and its loop
+
+`App::run` (`apps/game/src/App.cpp`) is the program's game run. It opens `AppCore` (the platform and the sound, the
+run's tools, the player's settings, `PlatformShell` with the window, the GPU and the content, the menus' figures, the
+movies and `UiShell`), builds `AppGame` on it (input and scripts, the title, the game's flow, the co-op and versus links,
+the options, the movie and new-game flows and the starts between them), starts the first screen and runs `AppLoop`.
+Everything is created in that order and closed in the reverse one.
+
+```mermaid
+graph LR
+  Pump[EventPump] --> Timing[FrameTiming] --> Ticks[TickScheduler: MenuTick, LinkTick, PlayStep]
+  Ticks --> Dispatch[CommandDispatch] --> Update[FrameUpdate] --> UiFrame --> Presenter[FramePresenter] --> Pacer[FramePacer]
+```
+
+Each frame: `EventPump` takes the autotest's route, the control channel and the window's events; `FrameTiming` turns the
+frame's time into ticks; each tick runs the scheduler, where `MenuTick` (Input) handles the menus and the pause,
+`LinkTick` (Network) the versus and the co-op links, and `PlayStep` (Simulation) the game's own step. A stage that takes
+the tick whole (a movie, the opening's questions, the pause) sets `FrameState::tickHeld` and the later ones skip it.
+The movie and the opening's questions are `FeatureScreen`s on the `ScreenStack`. After the ticks, `CommandDispatch`
+hands the UI's commands to their owners, then `FrameUpdate`, `UiFrame`, `FramePresenter` and `FramePacer` update, draw
+and pace the frame. The debug control channel is `remote/ControlLink`.
+
 ## Status
 
-The bird transport is the first feature on this framework. `runGame` and `PlaySession` still own the other screens and
-do not run the tick scheduler yet; phase A1 moves them onto the composition root.
+The bird transport is the first feature on this framework. The run's loop runs on the tick scheduler and the screen
+stack; `PlaySession` still owns the game's other screens until phase A1 moves them into feature folders.

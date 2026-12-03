@@ -305,7 +305,7 @@ The cases the issue lists:
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
 | The partner's lead | `packages/session` (`GameSession::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`Partner::startWorldDay`) |
 | The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldPorts::setSpot`, `gymSpotOffset`) |
-| Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `game.cpp`, `play_session`) |
+| Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`GameSession::hostHeldByOwnScript`, `runWorldPastHeldPlayer`, `liveStoodTime`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
 | The tag | `packages/content/packs/game/ui/coop_hud`, UI API 0.25.0 |

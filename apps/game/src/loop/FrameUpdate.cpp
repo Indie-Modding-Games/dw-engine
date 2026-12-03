@@ -1,0 +1,85 @@
+#include "loop/FrameUpdate.hpp"
+
+#include <dwe/core/log.hpp>
+
+#include "coop/hud/CoopHud.hpp"
+#include "core/settings/SettingsApply.hpp"
+#include "core/ui/UiShell.hpp"
+#include "flow/GameStarts.hpp"
+#include "flow/MovieFlow.hpp"
+#include "flow/NewGameFlow.hpp"
+#include "launcher_hand_off.hpp"
+#include "loop/FrameClock.hpp"
+#include "net/CoopLink.hpp"
+#include "net/VersusLink.hpp"
+#include "platform/PlatformShell.hpp"
+#include "remote_control.hpp"
+
+namespace dwe::app {
+
+void FrameUpdate::update() {
+  endGames();
+  updateGame();
+  deps_.coop.present().advance(coopHudSeconds(state_.ticks, state_.ticksPerTick, TickSeconds));
+}
+
+void FrameUpdate::endGames() {
+  if (deps_.flow.playing() != nullptr && deps_.flow.playing()->takeToTitle()) {
+    // As the original after its ending (main.c: main): the game is torn down whole and the title
+    // screen comes back.
+    core::logDebug("[port:save] main (main.c:3522-3527): back to the title screen");
+    deps_.flow.toTitle();
+    deps_.fade.setDarkness(0.0F);
+    deps_.fade.setWhiteness(0.0F);
+    deps_.title.showBoot();
+  }
+  deps_.coop.rooms().leaveIfHostLeft();
+  if (deps_.flow.playing() != nullptr && deps_.flow.playing()->takeQuitGame()) {
+    // The pause menu's quit, confirmed: the game is saved (quickSave, in its handler) and this
+    // closes the window, as the title screen's quit does.
+    core::logInfo("game: the player saved and quit from the pause menu");
+    if (deps_.launcherRun) {
+      returnToLauncher();
+    }
+    state_.running = false;
+  }
+}
+
+void FrameUpdate::updateGame() {
+  if (const auto start =
+          deps_.newGame.update(state_.gameSeconds, deps_.shell.device(), deps_.fade)) {
+    deps_.starts.begin(*start);
+  }
+  // Where between the last two ticks the frame is drawn: the clock's, or the control channel's
+  // while it holds the logic paused at one (captures of smooth motion).
+  RemoteControl* control = deps_.control;
+  state_.drawAlpha =
+      static_cast<float>(control != nullptr && control->drawAlpha() ? *control->drawAlpha()
+                                                                    : deps_.clock.step().alpha());
+  deps_.versus.update(state_.gameSeconds, state_.drawAlpha, deps_.settings.graphics().options());
+  if (PlaySession* play = deps_.flow.playing()) {
+    updatePlay(*play);
+  } else {
+    deps_.commands.drop(deps_.autotest);
+    deps_.coop.present().noGame();
+  }
+}
+
+void FrameUpdate::updatePlay(PlaySession& play) {
+  deps_.coop.present().beforeUpdate(&play);
+  play.update(deps_.commands, deps_.autotest, deps_.frameStats, state_.gameSeconds,
+              state_.drawAlpha);
+  deps_.coop.present().afterUpdate(&play);
+  deps_.fade.setDarkness(play.fadeLevel());
+  deps_.fade.setWhiteness(play.whiteLevel());
+  deps_.ui.mapChange().show(play.scene(), play.fadeLevel());
+  if (const auto moment = play.takeMovieRequest()) {
+    // The ending closes the game before its movie, then the title (main.c: main, MAIN_STATE 3).
+    deps_.movies.playOver(*moment);
+    if (!deps_.movies.play(*moment)) {
+      deps_.starts.afterMovie();
+    }
+  }
+}
+
+} // namespace dwe::app

@@ -238,4 +238,4 @@ differences.
 - `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` and `assets::loadMapDocument` with extra patches: the preview.
 - `PlaySession::live`: the live state.
-- `apps/game/src/game.cpp`: joins the channel to the game loop.
+- `apps/game/src/remote/ControlLink.cpp`: joins the channel to the game loop.

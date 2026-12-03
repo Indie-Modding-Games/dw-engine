@@ -130,7 +130,7 @@ startup ──► Title ──(New game / Continue)──► Playing ──(Back
   When entering from the title screen, the loading time does not count as play time (there is no burst of ticks).
 
 **Returning to the field** when loading: `FieldScene::create` with the saved map and position, as startup already does
-with `--load` (`apps/game/src/game.cpp: runGame`). The partner appears where it was. The original's repositioning when the
+with `--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). The partner appears where it was. The original's repositioning when the
 partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not done.
 
 ### 3.3 The slots

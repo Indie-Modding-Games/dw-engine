@@ -1,0 +1,54 @@
+#pragma once
+
+#include <dwe/game/modes/mode_catalog.hpp>
+
+#include <expected>
+#include <memory>
+
+#include "Composition.hpp"
+#include "core/console/ConsoleCommands.hpp"
+#include "core/input/InputShell.hpp"
+#include "debug/MapOverlay.hpp"
+#include "field/input/MouseSteering.hpp"
+#include "flow/PlayFlow.hpp"
+#include "flow/TitleFlow.hpp"
+#include "loop/FrameClock.hpp"
+
+namespace dwe::app {
+
+class CoopLink;
+class DisplayApply;
+class GameStarts;
+class MovieFlow;
+class NewGameFlow;
+class SettingsApply;
+class VersusLink;
+struct AppCore;
+
+// The game a run plays once its core is open: the input and the scripts, the title, the game's
+// flow, the co-op and the versus links, the options, the movies, the opening's questions and the
+// starts between them.
+struct AppGame {
+  [[nodiscard]] static std::expected<std::unique_ptr<AppGame>, int> create(AppCore& core);
+  explicit AppGame(AppCore& core);
+  ~AppGame();
+
+  InputShell input;
+  MouseSteering mouse;
+  ConsoleCommands console;
+  MapOverlay overlay;
+  game::modes::ModeCatalog modes;
+  CompositionModules modules;
+  PlayFlow flow;
+  FrameClock clock;
+  std::unique_ptr<TitleFlow> title;
+  std::unique_ptr<CoopLink> coop;
+  std::unique_ptr<VersusLink> versus;
+  std::unique_ptr<SettingsApply> settings;
+  std::unique_ptr<DisplayApply> display;
+  std::unique_ptr<MovieFlow> movies;
+  std::unique_ptr<NewGameFlow> newGame;
+  std::unique_ptr<GameStarts> starts;
+};
+
+} // namespace dwe::app

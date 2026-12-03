@@ -1,0 +1,53 @@
+#pragma once
+
+#include <dwe/game/modes/mode_catalog.hpp>
+#include <dwe/render/screen_fade.hpp>
+
+#include <functional>
+#include <optional>
+#include <string_view>
+
+#include "net/CoopContext.hpp"
+#include "title_screen.hpp"
+#include "versus/match/VersusScreen.hpp"
+
+namespace dwe::app {
+
+// The co-op and online rooms around the games: the player's profile and the room's saved
+// settings, the rooms' commands, the room's start of a game and the end of a guest's game when
+// its host's room goes.
+class CoopRooms {
+public:
+  struct Deps {
+    TitleScreen& title;
+    VersusScreen& versus;
+    render::ScreenFade& fade;
+    const game::modes::ModeCatalog& modes;
+    std::function<void(const PlayStart&)> start;
+  };
+
+  CoopRooms(Deps deps, CoopContext& context) : deps_{std::move(deps)}, ctx_{&context} {}
+
+  void restoreSettings();
+  void applyProfile();
+  // The room's start of a game, when the host started one.
+  void remoteStart();
+  bool handle(const ui::UiCommand& command);
+  // The title's start, when a room asked for a save: nullopt when the room took it, else whether
+  // this game hosts the co-op one.
+  [[nodiscard]] std::optional<bool> hostsStart(const PlayStart& start);
+  void gameStarted(const PlayStart& start, PlaySession& play);
+  // A guest's game ends when its host's room went.
+  void leaveIfHostLeft();
+  [[nodiscard]] bool takesText() const;
+  void type(std::string_view text, bool enter);
+
+private:
+  void keepProfile();
+  void followHost(PlaySession& play);
+
+  Deps deps_;
+  CoopContext* ctx_;
+};
+
+} // namespace dwe::app

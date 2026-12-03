@@ -49,6 +49,8 @@
 #include <variant>
 #include <vector>
 
+#include "core/ui/SkinCursor.hpp"
+#include "core/ui/UiValueText.hpp"
 #include "device_names.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
@@ -366,19 +368,6 @@ void logMenuLayout(const ui::Ui& ui) {
   core::logInfo("ui demo: page {}:{}", ui.elementText("pause_menu", "title"), line);
 }
 
-std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::to_string(*number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
-}
-
 // What the UI costs the CPU each frame (markers, layout and recording its draws), logged every few
 // seconds.
 class UiCost {
@@ -497,7 +486,7 @@ struct DemoTechniques {
 // Applies a menu command and publishes the resulting state. Returns false for quit.
 bool apply(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window, Settings& settings,
            DemoBag* bag, DemoTechniques* techniques) {
-  core::logInfo("ui demo: command {} = {}", command.name, describe(command.value));
+  core::logInfo("ui demo: command {} = {}", command.name, uiValueText(command.value));
   if (bag != nullptr && bag->handle(command, ui))
     return true;
   if (command.name == "partner_toggle_technique") {
@@ -625,20 +614,7 @@ int runUiDemo(const UiDemoOptions& options) {
       .hotReload = true,
       .clock = [&platform] { return platform->nowSeconds(); },
       .scripts = {},
-      .cursor =
-          [&platform](std::optional<ui::UiCursor> cursor) {
-            if (!cursor) {
-              platform->clearColorCursor();
-              return;
-            }
-            if (auto set = platform->setColorCursor(
-                    std::span<const std::byte>{cursor->image.pixels},
-                    static_cast<int>(cursor->image.width), static_cast<int>(cursor->image.height),
-                    static_cast<int>(cursor->hotX), static_cast<int>(cursor->hotY));
-                !set) {
-              core::logWarning("ui demo skin cursor: {}", set.error().message);
-            }
-          },
+      .cursor = skinCursor(*platform, "ui demo skin cursor"),
   });
   if (!ui) {
     core::logError("{}", ui.error().message);

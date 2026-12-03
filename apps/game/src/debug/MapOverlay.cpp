@@ -1,0 +1,36 @@
+#include "debug/MapOverlay.hpp"
+
+#include <dwe/core/log.hpp>
+
+#include "field_scene.hpp"
+#include "map_debug_overlay.hpp"
+#include "play_session.hpp"
+
+namespace dwe::app {
+
+void MapOverlay::bind(script::ScriptVm& scripts) {
+  scripts.bindCommand(MapOverlayCommand, [this](std::string_view value) {
+    show(value == "on"    ? std::optional<bool>{true}
+         : value == "off" ? std::optional<bool>{false}
+                          : std::nullopt);
+  });
+}
+
+bool MapOverlay::show(std::optional<bool> on) {
+  shown_ = on.value_or(!shown_);
+  core::logInfo("game: map overlay {}", shown_ ? "on" : "off");
+  return shown_;
+}
+
+void MapOverlay::draw(const PlaySession* play, bool showingMovie, debug::DebugUi& debugUi) {
+  shapes_.clear();
+  if (shown_ && !showingMovie && play != nullptr && play->scene().camera()) {
+    const FieldScene& scene = play->scene();
+    buildMapOverlay(
+        scene.map(), scene.field().collision(), scene.field().rules().triggers,
+        [&scene](glm::vec3 world) { return scene.worldToWindowFraction(world); }, shapes_);
+  }
+  debugUi.setShapes(shapes_);
+}
+
+} // namespace dwe::app
