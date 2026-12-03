@@ -9,7 +9,6 @@
 #include <optional>
 #include <string>
 #include <utility>
-#include <variant>
 
 #include "field_scene.hpp"
 
@@ -58,23 +57,6 @@ bool JukeboxScreen::take(const session::StoryScreenRequest& request, const Field
   answered_ = false;
   phase_ = Phase::Greeting;
   desc_.ui->show(JukeboxDocument, true);
-  return true;
-}
-
-bool JukeboxScreen::handle(const ui::UiCommand& command) {
-  if (phase_ == Phase::Closed) {
-    return false;
-  }
-  if (command.name == "open_menu") {
-    // The game's menu does not open over the jukebox.
-    return true;
-  }
-  if (command.name != "jukebox_action") {
-    return command.name.starts_with("jukebox_");
-  }
-  if (const auto* action = std::get_if<std::string>(&command.value)) {
-    act(*action);
-  }
   return true;
 }
 

@@ -194,13 +194,17 @@ dwe_add_app_core(game_core
         src/shop/shops/MeritShopScreen.cpp
         src/money_box_screen.cpp
         src/discard_screen.cpp
+        src/coop/trades/TradePresenter.cpp
         src/coop/trades/TradeScreen.cpp
+        src/core/ui/PlayerName.cpp
         src/Composition.cpp
         src/SessionLifecycle.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
+        src/inventory/field_items/ItemKeeperPresenter.cpp
         src/inventory/field_items/ItemKeeperScreen.cpp
+        src/inventory/field_items/KeeperListView.cpp
         src/jukebox/music/JukeboxScreen.cpp
         src/shop/shops/ShopScreen.cpp
         src/shop/shops/ShopController.cpp

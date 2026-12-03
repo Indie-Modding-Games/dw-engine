@@ -1,6 +1,5 @@
 #include "MeritShopPresenter.hpp"
 
-#include <dwe/localization/catalog.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 
@@ -9,6 +8,8 @@
 #include <optional>
 #include <string>
 #include <utility>
+
+#include "core/ui/PlayerName.hpp"
 
 namespace dwe::app {
 namespace {
@@ -20,8 +21,6 @@ constexpr std::string_view RowList = "merit_shop.row";
 constexpr std::int32_t MainChoices = 3;
 // showMapheadSelection(2 or 3, 0xfd, 2, ...): yes and cancel.
 constexpr std::int32_t YesNoChoices = 2;
-// The player's slot of the name table (script_value.c: getSpeakerName, speaker 0xFD).
-constexpr std::size_t PlayerNameSlot = 0;
 
 bool choosing(Phase phase) {
   return phase == Phase::Choice || phase == Phase::CardChoice || phase == Phase::ItemChoice;
@@ -33,15 +32,6 @@ bool cardPhase(Phase phase) {
 
 bool itemPhase(Phase phase) {
   return phase == Phase::ItemList || phase == Phase::ItemChoice;
-}
-
-std::string playerName(const session::GameSession* session) {
-  if (session != nullptr) {
-    if (const std::string& name = session->names().tamer; !name.empty()) {
-      return name;
-    }
-  }
-  return localization::tr(screens::mainLabelKey(screens::SpeciesNamesBlock, PlayerNameSlot));
 }
 
 std::int32_t lineOf(const session::MeritShop& shop, const MeritShopVisit& visit) {
@@ -166,7 +156,8 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
       {.name = "merit_shop.speaker",
        .value = player || visit.keeperSpecies.empty() ? std::string{}
                                                       : names.species(visit.keeperSpecies)},
-      {.name = "merit_shop.player", .value = player ? playerName(view.session) : std::string{}},
+      {.name = "merit_shop.player",
+       .value = player ? playerDisplayName(view.session) : std::string{}},
       {.name = "merit_shop.line_key", .value = shop.lineKey(lineOf(shop, visit))},
       {.name = "merit_shop.shopvar", .value = static_cast<double>(visit.worth)},
       {.name = "merit_shop.choice", .value = static_cast<double>(visit.choice)},

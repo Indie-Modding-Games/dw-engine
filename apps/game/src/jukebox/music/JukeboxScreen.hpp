@@ -12,6 +12,8 @@
 #include <string>
 #include <string_view>
 
+#include "core/ui/ActionMenuRoutes.hpp"
+
 namespace dwe::app {
 
 class FieldScene;
@@ -34,7 +36,7 @@ struct JukeboxScreenDesc {
 // songs with the one that plays marked and the owner's question over it, the owner's answer to a
 // pick, whose song then plays, and the farewell, after which the map's song plays again. The field
 // and the game time wait meanwhile.
-class JukeboxScreen {
+class JukeboxScreen : public ActionMenuRoutes<JukeboxScreen, contract::CommandId::JukeboxAction> {
 public:
   explicit JukeboxScreen(JukeboxScreenDesc desc);
 
@@ -42,8 +44,8 @@ public:
   // Takes the story's Jukebox screen; false for any other screen. The owner is the map's NPC the
   // routine's variable names.
   bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
-  // Takes the document's commands while the jukebox is open; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  // One jukebox_action of the document (up, down, confirm, cancel).
+  void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends.
   void press(const input::InputState& input);
   // Once per frame: publishes the jukebox, and tells the story once it closed.
@@ -52,7 +54,6 @@ public:
 private:
   enum class Phase : std::uint8_t { Closed, Greeting, List, Farewell };
 
-  void act(std::string_view action);
   void actInList(std::string_view action);
   void close();
   [[nodiscard]] screens::ScreenSettings settings() const;
