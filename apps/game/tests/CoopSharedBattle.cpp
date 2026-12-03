@@ -9,7 +9,7 @@
 #include <variant>
 
 #include "coop/battle_view/CoopBattleView.hpp"
-#include "coop/battles/CoopBattles.hpp"
+#include "coop/battles/BattleSpoils.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
 namespace dwe::app::test {

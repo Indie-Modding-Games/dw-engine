@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-class CoopBattles;
+class CoopBattlesGateway;
 class CoopDuels;
 class CoopEvents;
 class CoopHud;
@@ -48,7 +48,7 @@ public:
   [[nodiscard]] CoopScreen& lobby() { return *lobby_; }
   [[nodiscard]] CoopHud& hud() { return *hud_; }
   [[nodiscard]] CoopWhereabouts& whereabouts() { return *whereabouts_; }
-  [[nodiscard]] CoopBattles& battles() { return *battles_; }
+  [[nodiscard]] CoopBattlesGateway& battles() { return *battles_; }
   [[nodiscard]] CoopLeadBattles& leadBattles() { return *leadBattles_; }
   [[nodiscard]] CoopTrades& trades() { return *trades_; }
   [[nodiscard]] CoopDuels& duels() { return *duels_; }
@@ -62,7 +62,7 @@ private:
   std::unique_ptr<CoopScreen> lobby_;
   std::unique_ptr<CoopHud> hud_;
   std::unique_ptr<CoopWhereabouts> whereabouts_;
-  std::unique_ptr<CoopBattles> battles_;
+  std::unique_ptr<CoopBattlesGateway> battles_;
   std::unique_ptr<CoopLeadBattles> leadBattles_;
   std::unique_ptr<CoopTrades> trades_;
   std::unique_ptr<CoopDuels> duels_;

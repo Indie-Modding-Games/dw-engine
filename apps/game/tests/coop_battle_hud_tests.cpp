@@ -33,7 +33,7 @@
 
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
-#include "coop/battles/CoopBattles.hpp"
+#include "coop/battles/GuestBattleDocument.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 #include "packages/game/coop/tests/support/coop_room.hpp"
 #include "partner_menu.hpp"
@@ -203,7 +203,7 @@ struct BattleUi {
     }
   }
 
-  // The guest's HUD as CoopBattles::publishHud shows it.
+  // The guest's HUD as GuestBattleHud::publish shows it.
   void showHud(const BattleView& view) {
     dwe::screens::publish(*ui, dwe::screens::settingsOf(view), dwe::screens::BattleRevisionSetting);
     ui->setSetting(dwe::app::BattlePhaseSetting, std::string{dwe::app::FightPhase});

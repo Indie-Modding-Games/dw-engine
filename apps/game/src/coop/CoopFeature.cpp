@@ -4,7 +4,7 @@
 #include <utility>
 
 #include "coop/battle_view/CoopLeadBattles.hpp"
-#include "coop/battles/CoopBattles.hpp"
+#include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
 #include "coop/events/CoopEvents.hpp"
 #include "coop/hud/CoopHud.hpp"
@@ -23,10 +23,10 @@ CoopFeature::CoopFeature(CoopDeps deps)
     : lobby_{std::make_unique<CoopScreen>(deps.files, deps.options, deps.ui)},
       hud_{std::make_unique<CoopHud>(deps.ui)},
       whereabouts_{std::make_unique<CoopWhereabouts>(std::move(deps.zoneOf))},
-      battles_{std::make_unique<CoopBattles>(deps.ui)},
+      battles_{std::make_unique<CoopBattlesGateway>(deps.ui)},
       leadBattles_{std::make_unique<CoopLeadBattles>()},
       trades_{std::make_unique<CoopTrades>(deps.ui)},
-      duels_{std::make_unique<CoopDuels>(deps.ui, *battles_)},
+      duels_{std::make_unique<CoopDuels>(deps.ui, battles_->host())},
       training_{std::make_unique<CoopTraining>()}, events_{std::make_unique<CoopEvents>()},
       sync_{std::make_unique<CoopSync>()} {}
 

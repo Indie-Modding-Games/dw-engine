@@ -20,7 +20,7 @@
 
 namespace dwe::app {
 
-class CoopBattles;
+class HostBattles;
 class PlaySession;
 
 // The duel document (packages/content/packs/game/ui/coop_duel): the small menu opened by the action
@@ -36,7 +36,7 @@ inline constexpr std::string_view CoopDuelRevisionSetting = "coop_duel.revision"
 
 // The friendly duels of a played co-op game (#458; apps/docs/architecture/coop-combat.md, "Friendly
 // duels"). On the host it runs the broker (game::coop::DuelBroker) for the whole session, starts
-// each accepted duel's battle through CoopBattles and tells the broker how it ended; on a guest
+// each accepted duel's battle through HostBattles and tells the broker how it ended; on a guest
 // only the guest's side. A player's own game judges whether that player can duel now: the
 // challenger before asking, the challenged one before answering (it declines with the reason).
 class CoopDuels {
@@ -48,7 +48,7 @@ public:
     game::coop::PlayerId player = game::coop::HostPlayerId;
   };
 
-  CoopDuels(ui::Ui& ui, CoopBattles& battles) : ui_{&ui}, battles_{&battles} {}
+  CoopDuels(ui::Ui& ui, HostBattles& battles) : ui_{&ui}, battles_{&battles} {}
 
   // Once per tick after the battles' tick. `links` as for the trades. On the host `world` lists
   // every player of the session (where it stands, what keeps it from a duel).
@@ -84,7 +84,7 @@ private:
   [[nodiscard]] std::optional<game::coop::PlayerId> nearest(const PlaySession& play) const;
 
   ui::Ui* ui_;
-  CoopBattles* battles_;
+  HostBattles* battles_;
   PlaySession* play_ = nullptr;
   Role role_ = Role::None;
   game::coop::DuelBroker broker_;

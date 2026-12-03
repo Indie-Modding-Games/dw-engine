@@ -23,7 +23,16 @@ dwe_add_app_core(game_core
         src/coop/lobby/CoopConnection.cpp
         src/coop/hud/CoopHud.cpp
         src/coop/roam/CoopRoam.cpp
-        src/coop/battles/CoopBattles.cpp
+        src/coop/battles/BattleFigures.cpp
+        src/coop/battles/BattleOffers.cpp
+        src/coop/battles/BattleSpoils.cpp
+        src/coop/battles/CoopBattlesGateway.cpp
+        src/coop/battles/GuestBattleDocument.cpp
+        src/coop/battles/GuestBattleHud.cpp
+        src/coop/battles/GuestBattleScene.cpp
+        src/coop/battles/GuestBattles.cpp
+        src/coop/battles/HostBattles.cpp
+        src/coop/battles/HostDuels.cpp
         src/coop/battle_view/CoopBattleView.cpp
         src/coop/battle_view/CoopBattleCues.cpp
         src/coop/battle_view/CoopBattleEffects.cpp
