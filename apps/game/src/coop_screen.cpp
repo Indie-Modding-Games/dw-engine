@@ -200,8 +200,9 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
   if (command.name == CoopCloseCommand) {
     // Keep a ready peer alive while the player leaves the lobby to load their save. An unfinished
     // attempt is still cancelled when the page closes.
-    if (!connection_.connected())
+    if (!connection_.connected()) {
       connection_.close();
+    }
     active_ = false;
     localReady_ = false;
     remoteReady_ = false;
@@ -216,8 +217,9 @@ bool CoopScreen::handle(const ui::UiCommand& command) {
 }
 
 void CoopScreen::type(std::string_view text, bool enter) {
-  if (!takesText())
+  if (!takesText()) {
     return;
+  }
   connection_.type(text, enter);
   publish();
 }
@@ -246,8 +248,9 @@ void CoopScreen::tick(double nowSeconds) {
       core::logInfo("coop: back in the room, rejoining its game with the save brought before");
     }
   }
-  if (active_)
+  if (active_) {
     publish();
+  }
 }
 
 void CoopScreen::followGuests() {
@@ -474,15 +477,17 @@ void CoopScreen::receiveMessages() {
 
 void CoopScreen::receiveFrom(game::coop::CoopLink& link, GuestLobby* guest) {
   while (auto message = link.receive()) {
-    if (const auto* ready = std::get_if<game::coop::Ready>(&*message); ready && guest != nullptr) {
+    if (const auto* ready = std::get_if<game::coop::Ready>(&*message);
+        ready != nullptr && guest != nullptr) {
       guest->ready = ready->ready && guest->saveText.has_value();
     } else if (const auto* chunk = std::get_if<game::coop::ProfileChunk>(&*message)) {
       const bool guestProfile =
           guest != nullptr && chunk->kind == game::coop::ProfilePayloadKind::GuestSave;
       const bool hostSave =
           guest == nullptr && chunk->kind == game::coop::ProfilePayloadKind::HostSave;
-      if (!guestProfile && !hostSave)
+      if (!guestProfile && !hostSave) {
         continue;
+      }
       auto& assembler = guestProfile ? guest->assembler : hostAssembler_;
       auto& transferId = guestProfile ? guest->transferId : hostTransferId_;
       if (!transferId || *transferId != chunk->transferId) {
@@ -516,10 +521,10 @@ void CoopScreen::receiveFrom(game::coop::CoopLink& link, GuestLobby* guest) {
         }
       }
     } else if (const auto* state = std::get_if<game::coop::JoinState>(&*message);
-               state && guest == nullptr) {
+               state != nullptr && guest == nullptr) {
       remoteJoinState_ = *state;
     } else if (const auto* lobby = std::get_if<game::coop::Lobby>(&*message);
-               lobby && guest == nullptr) {
+               lobby != nullptr && guest == nullptr) {
       lobby_ = *lobby;
     }
   }
@@ -597,8 +602,11 @@ core::Result<void> CoopScreen::provideGuestSave(std::string_view saveText, game:
   if (auto sent = sendGuestSave(saveText); !sent) {
     return sent;
   }
-  brought_->slot = slot;
-  brought_->backup = backup;
+  // sendGuestSave keeps the save it sent as the one to bring home.
+  if (brought_) {
+    brought_->slot = slot;
+    brought_->backup = backup;
+  }
   selectingGuestProfile_ = false;
   guestProfileRequest_ = false;
   localError_.clear();
@@ -649,10 +657,12 @@ void CoopScreen::keepBrought(std::string text) {
 
 core::Result<void> CoopScreen::sendWorld(game::coop::CoopLink& link, std::string_view saveText) {
   const auto save = game::save::parseSaveFile(saveText);
-  if (!save)
+  if (!save) {
     return std::unexpected{save.error()};
-  if (save->header.summary.map.empty())
+  }
+  if (save->header.summary.map.empty()) {
     return core::fail("the host save has no map");
+  }
   const std::uint32_t transferId = nextTransferId();
   if (auto sent = sendProfile(link, game::coop::ProfilePayloadKind::HostSave, transferId, saveText);
       !sent) {
