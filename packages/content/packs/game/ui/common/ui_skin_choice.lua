@@ -29,6 +29,6 @@ end
 function skin_choice.change(step)
   local skin = skin_choice.next(step)
   if skin ~= nil then
-    ui.send("ui_skin", skin)
+    ui.send(option_ids.UiSkin, skin)
   end
 end

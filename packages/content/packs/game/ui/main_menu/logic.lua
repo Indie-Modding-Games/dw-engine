@@ -57,7 +57,7 @@ local landing = false
 local function set_landing(now)
   if now ~= landing then
     landing = now
-    ui.send("title_landing", now)
+    ui.send(commands.TitleLanding, now)
   end
 end
 
@@ -209,7 +209,7 @@ local function ask_skin(document)
   leaving = false
   pending_view = nil
   set_landing(false)
-  ui.send("title_skin_picker")
+  ui.send(commands.TitleSkinPicker)
 end
 
 -- The menu after a fade from black, as runMainMenu starts.
@@ -243,20 +243,20 @@ end
 function open_options(document)
   remembered.menu = "options"
   set_view(document, "options", nil)
-  ui.send("title_options")
+  ui.send(commands.TitleOptions)
 end
 
 function play()
   remembered.menu = "play"
   ui.hide(document_name)
-  ui.send("play")
+  ui.send(commands.Play)
 end
 
 function continue_game()
   remembered.menu = "continue"
   if ui.setting("save.can_continue") == true then
     ui.hide(document_name)
-    ui.send("continue")
+    ui.send(commands.Continue)
   end
 end
 
@@ -264,7 +264,7 @@ end
 -- and shows it again, on this entry, when the player leaves it.
 function open_versus()
   remembered.menu = was_original and "battle" or "versus"
-  ui.send("versus")
+  ui.send(commands.Versus)
 end
 
 -- The «Multiplayer» hub (ui/online_hub: the online versus, the co-op rooms, the online profile):
@@ -280,7 +280,7 @@ function erase_game()
   remembered.menu = "erase"
   if ui.setting("save.can_continue") == true then
     ui.hide(document_name)
-    ui.send("erase")
+    ui.send(commands.Erase)
   end
 end
 
@@ -289,7 +289,7 @@ end
 function pick_language(document, row)
   local code = main_menu_language.at(row)
   if code ~= nil and not leaving then
-    ui.send("language", code)
+    ui.send(option_ids.Language, code)
     close_language(document)
   end
 end

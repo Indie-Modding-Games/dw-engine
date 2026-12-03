@@ -63,7 +63,7 @@ end
 function choose(row)
   local skin = skins()[tonumber(row)]
   if skin ~= nil then
-    ui.send("ui_skin", skin)
+    ui.send(option_ids.UiSkin, skin)
     ui.send(commands.SkinPickerDone)
   end
 end

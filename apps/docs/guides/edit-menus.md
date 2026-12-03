@@ -83,7 +83,7 @@ the document's own, in the UI sandbox (no files, no `os`, no loading code). Even
 `element` and `document`:
 
 ```xml
-<button id="quit" onclick="ui.send('quit')" text-key="pause_menu.quit"></button>
+<button id="quit" onclick="ui.send(commands.Quit)" text-key="pause_menu.quit"></button>
 <button id="open-options" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
 ```
 

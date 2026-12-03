@@ -49,9 +49,9 @@ function choose(document, slot)
     return
   end
   taken = true
-  ui.send("egg_box_choose", slot - 1)
+  ui.send(commands.EggBoxChoose, slot - 1)
   original_box.close(document, "panel", middle_square(document), function()
-    ui.send("egg_box_closed", slot - 1)
+    ui.send(commands.EggBoxClosed, slot - 1)
   end)
 end
 
@@ -61,7 +61,7 @@ local function move(document, step)
   end
   egg = (egg + step) % count()
   focus(document)
-  ui.send("egg_box_move", egg)
+  ui.send(commands.EggBoxMove, egg)
 end
 
 function on_show(document)

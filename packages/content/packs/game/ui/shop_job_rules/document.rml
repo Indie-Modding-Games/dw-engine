@@ -47,7 +47,7 @@
 				</div>
 			</div>
 			<div id="rules-foot">
-				<button id="rules-close" onclick="ui.send('shop_job_rules_close')"><span class="key" id="prompt-close"></span><span text-key="shop_job.rules.close"></span></button>
+				<button id="rules-close" onclick="ui.send(commands.ShopJobRulesClose)"><span class="key" id="prompt-close"></span><span text-key="shop_job.rules.close"></span></button>
 			</div>
 		</div>
 	</div>

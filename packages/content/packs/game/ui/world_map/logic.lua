@@ -212,7 +212,7 @@ end
 
 function go_to(_document, slot)
   if can_go(slot) then
-    ui.send("world_map_go_to", number("world_map.player." .. slot .. ".id"))
+    ui.send(commands.WorldMapGoTo, number("world_map.player." .. slot .. ".id"))
   end
 end
 
@@ -239,7 +239,7 @@ function on_action(document, action)
   elseif action == "confirm" and picked ~= nil then
     go_to(document, picked)
   else
-    ui.send("world_map_action", action)
+    ui.send(commands.WorldMapAction, action)
   end
   return true
 end

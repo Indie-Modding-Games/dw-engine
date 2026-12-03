@@ -211,17 +211,17 @@ local function focus_row(document)
 end
 
 function offer(_document, level)
-  ui.send("shop_haggle_offer", level)
+  ui.send(commands.ShopHaggleOffer, level)
 end
 
 function talk(_document)
   if setting("can_talk", false) == true then
-    ui.send("shop_haggle_talk")
+    ui.send(commands.ShopHaggleTalk)
   end
 end
 
 function dismiss(_document)
-  ui.send("shop_haggle_dismiss")
+  ui.send(commands.ShopHaggleDismiss)
 end
 
 function on_show(document)
@@ -249,7 +249,7 @@ end
 -- menu opens the rules; cancel does nothing.
 function on_action(_document, action)
   if action == "menu" then
-    ui.send("shop_job_rules")
+    ui.send(commands.ShopJobRules)
     return true
   end
   return action == "cancel"

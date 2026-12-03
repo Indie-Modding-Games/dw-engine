@@ -3,9 +3,9 @@
 -- switches' page (dev_tools, free_exploration: it sends the setting's name with the new value, as
 -- the options page did, and shows what the game publishes back); over the title
 -- (dev_menu.game false) it is the only page. Each other entry runs console lines with
--- ui.send("dev_menu_run", line) (the game runs only the commands this menu offers), opens a page,
--- or sends the game menu's quick_save. The first page has a slot more than a list's page. The game
--- publishes the lists it picks from:
+-- ui.send(commands.DevMenuRun, line) (the game runs only the commands this menu offers), opens a
+-- page, or sends the game menu's quick_save. The first page has a slot more than a list's page. The
+-- game publishes the lists it picks from:
 -- dev_menu.<list>.count and dev_menu.<list>.<n>.id/.name (from 0) for the lists items, species
 -- and maps (the maps the adventure visited). dev_menu_close closes it.
 
@@ -19,7 +19,7 @@ local amount = 1
 
 local function run(lines)
   for _, line in ipairs(lines) do
-    ui.send("dev_menu_run", line)
+    ui.send(commands.DevMenuRun, line)
   end
 end
 
@@ -242,7 +242,7 @@ function choose(document, slot)
     return
   end
   if entry.send ~= nil then
-    ui.send("dev_menu_close", true)
+    ui.send(commands.DevMenuClose, true)
     ui.send(entry.send, true)
     return
   end
@@ -270,7 +270,7 @@ end
 
 function back(document)
   if page_name == "main" or at_title() then
-    ui.send("dev_menu_close", true)
+    ui.send(commands.DevMenuClose, true)
   else
     show_page(document, "main")
   end

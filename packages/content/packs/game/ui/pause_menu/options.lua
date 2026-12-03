@@ -14,9 +14,9 @@ local ui_scales = { 0.75, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0 }
 -- it starts from when the setting holds none of them. Whether the HUD shows the round minimap: on
 -- (the default, also for the old auto) or off.
 pause_options.minimap_rows = {
-  ["minimap-mode"] = { setting = "minimap", values = { "on", "off" }, fallback = 1 },
+  ["minimap-mode"] = { setting = option_ids.Minimap, values = { "on", "off" }, fallback = 1 },
   ["minimap-size"] = {
-    setting = "minimap_size",
+    setting = option_ids.MinimapSize,
     values = { "small", "medium", "large" },
     fallback = 2,
   },
@@ -91,7 +91,7 @@ local function change_ui_addon(step)
   if #offered < 2 or ui.setting("ui_addon.safe") == true then
     return
   end
-  ui.send("ui_addon", lists.step_round(offered, ui.setting("ui_addon"), step))
+  ui.send(option_ids.UiAddon, lists.step_round(offered, ui.setting("ui_addon"), step))
 end
 
 -- The display rows of the options page: the window, the UI and the language, which the title's
@@ -136,19 +136,19 @@ pause_options.display_entries = {
       )
     end,
     change = function(_step)
-      ui.send("fullscreen", not ui.setting("fullscreen"))
+      ui.send(option_ids.Fullscreen, not ui.setting("fullscreen"))
     end,
   },
   flip({
     id = "vsync",
     tab = "graphics",
-    setting = "vsync",
+    setting = option_ids.Vsync,
     label = "pause_menu.vsync",
     help = "pause_menu.help.vsync",
     kind = "toggle",
     tag = false,
     default = true,
-  }, "vsync"),
+  }, option_ids.Vsync),
   {
     id = "ui-skin",
     tab = "interface",
@@ -198,12 +198,12 @@ pause_options.display_entries = {
     shown = function()
       return ui.setting("ui_addon.safe") ~= true and (ui.setting("ui_plugins.count") or 0) > 0
     end,
-  }, "ui_plugins"),
+  }, option_ids.UiPlugins),
   -- The scale stops at its smallest and largest steps, whichever way it moves.
   {
     id = "ui-scale",
     tab = "interface",
-    setting = "ui_scale",
+    setting = option_ids.UiScale,
     label = "pause_menu.ui_scale",
     help = "pause_menu.help.ui_scale",
     kind = "list",
@@ -218,7 +218,7 @@ pause_options.display_entries = {
     end,
     change = function(step)
       local index = nearest_scale(ui.setting("ui_scale") or 1.0)
-      ui.send("ui_scale", ui_scales[math.max(1, math.min(#ui_scales, index + step))])
+      ui.send(option_ids.UiScale, ui_scales[math.max(1, math.min(#ui_scales, index + step))])
     end,
   },
   -- The language and the original-looking text, as on the title's options (main_menu).
@@ -238,7 +238,7 @@ pause_options.display_entries = {
     change = function(step)
       local languages = ui.languages()
       if #languages > 0 then
-        ui.send("language", lists.step_round(languages, ui.setting("language"), step))
+        ui.send(option_ids.Language, lists.step_round(languages, ui.setting("language"), step))
       end
     end,
   },
@@ -257,7 +257,7 @@ pause_options.display_entries = {
       return t("main_menu.text_font." .. font)
     end,
     change = function(_step)
-      ui.send("text_font", ui.setting("text_font") == "original" and "modern" or "original")
+      ui.send(option_ids.TextFont, ui.setting("text_font") == "original" and "modern" or "original")
     end,
   },
 }

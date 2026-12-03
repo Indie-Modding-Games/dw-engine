@@ -367,20 +367,20 @@ function choose(_document, row)
     local item = rows[top + row]
     if item ~= nil and not dimmed(item) then
       chosen_item = top + row
-      ui.send("choose_slot", item.entry)
+      ui.send(commands.ChooseSlot, item.entry)
     end
     return
   end
   local entry = entry_of(row)
   if entry ~= nil then
     chosen = row
-    ui.send("choose_slot", entry)
+    ui.send(commands.ChooseSlot, entry)
   end
 end
 
 function play_without_saving()
   chosen = nil
-  ui.send("play_without_saving", true)
+  ui.send(commands.PlayWithoutSaving, true)
 end
 
 -- The list starts over: the first page, no row chosen.
@@ -393,7 +393,7 @@ end
 
 function back()
   start_over()
-  ui.send("slots_back", true)
+  ui.send(commands.SlotsBack, true)
 end
 
 function turn(document, step)

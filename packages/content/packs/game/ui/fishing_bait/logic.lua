@@ -59,12 +59,12 @@ end
 function choose(slot)
   local bait = bait_of(slot)
   if bait ~= nil then
-    ui.send("choose_bait", bait)
+    ui.send(commands.ChooseBait, bait)
   end
 end
 
 function none()
-  ui.send("no_bait", true)
+  ui.send(commands.NoBait, true)
 end
 
 function turn(document, step)
