@@ -55,6 +55,19 @@ dwe_add_module(formats
         src/script/routine_writes.cpp
         src/script/lua_emitter.cpp
         src/script/lua_reader.cpp
+        src/script/LuaConditions.cpp
+        src/script/LuaExpressionParser.cpp
+        src/script/LuaFlowLifter.cpp
+        src/script/LuaLexer.cpp
+        src/script/LuaLifter.cpp
+        src/script/LuaListingBuilder.cpp
+        src/script/LuaParser.cpp
+        src/script/LuaPatchBodies.cpp
+        src/script/LuaPatchComposer.cpp
+        src/script/LuaPatchReader.cpp
+        src/script/LuaStatementLifter.cpp
+        src/script/LuaStoryCalls.cpp
+        src/script/LuaValues.cpp
         src/script/story_api_names.cpp
         src/script/map_changes.cpp
         src/script/new_game_stats.cpp
