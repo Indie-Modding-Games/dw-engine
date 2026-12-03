@@ -65,10 +65,11 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
     {.screen = "care_hud", .files = {"care_hud/logic.lua", "care_hud/document.rml"}},
     {.screen = "care_achievements",
      .files = {"care_achievements/logic.lua", "care_achievements/document.rml"}},
-    {.screen = "battle", .files = {"battle/", "battle/document.rml"}},
+    {.screen = "battle", .files = {"common/battle/", "battle/", "battle/document.rml"}},
     {.screen = "tournament_match",
      .files = {"tournament_match/logic.lua", "tournament_match/document.rml"}},
-    {.screen = "versus", .files = {"common/hud_digits.lua", "versus/", "versus/document.rml"}},
+    {.screen = "versus",
+     .files = {"common/hud_digits.lua", "common/battle/", "versus/", "versus/document.rml"}},
     // The online rooms.
     {.screen = "online_rooms",
      .files = {"common/screen_fit.lua", "common/fit_text.lua", "common/text_field_prompts.lua",
@@ -88,6 +89,7 @@ constexpr auto Screens = std::to_array<ScreenScripts>({
 // or ui.send of their own (a name that ends in / is every Lua file under that folder).
 constexpr auto ApiOnlyScripts = std::to_array<std::string_view>({
     "battle/",
+    "common/battle/",
     "tournament_match/logic.lua",
     "versus/",
     "online_rooms/logic.lua",
