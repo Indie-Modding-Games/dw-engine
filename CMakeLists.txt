@@ -96,6 +96,15 @@ if(BUILD_TESTING)
         add_test(NAME "dev scripts: the packages, their dependencies and what a change affects"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_packages
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/tests)
+        add_test(NAME "dev scripts: the oracle finds where made-up traces diverge"
+            COMMAND ${DWE_PYTHON3} -B -m unittest -v test_oracle_compare
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/tests)
+        # The saved captures of the original stay out of git: skipped without DWE_ORACLE_TRACES (the local gate sets it).
+        add_test(NAME "dev scripts: the oracle on the saved captures diverges where it did"
+            COMMAND ${DWE_PYTHON3} -B test_oracle_saved_traces.py
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/tests)
+        set_tests_properties("dev scripts: the oracle on the saved captures diverges where it did"
+            PROPERTIES SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE} LABELS slow)
         foreach(check IN ITEMS module_lint clone_check feature_map arch_limits layout_rules)
             add_test(NAME "architecture checks: ${check}"
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
