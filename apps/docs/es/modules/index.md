@@ -81,6 +81,6 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 |---|---|
 | [content/extra-species-animations](content/extra-species-animations.md) | Inventario de los clips de compañero de las especies que añaden los conjuntos de reglas, y cómo se rellena cada hueco |
 | [shaders](shaders.md) | Módulos de Slang compartidos por los shaders del motor (`packages/engine/rhi/shaders/`) |
-| [packages/testing/support](packages/testing/support.md) | Lo que comparten los tests de todos los módulos |
-| [packages/testing/mods](packages/testing/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |
-| [packages/testing/autotest](packages/testing/autotest.md) | Las rutas que juegan el juego de verdad con teclado, ratón o mando |
+| [packages/testing/support](tests/support.md) | Lo que comparten los tests de todos los módulos |
+| [packages/testing/mods](tests/mods.md) | Paquetes sintéticos con los que los tests comprueban los mods |
+| [packages/testing/autotest](tests/autotest.md) | Las rutas que juegan el juego de verdad con teclado, ratón o mando |

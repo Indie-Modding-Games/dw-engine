@@ -41,11 +41,11 @@ A feature's package is named `<feature>_feature` (`packages/features/battle` is 
 ## Exports
 
 A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BattleFeature.hpp`,
-`BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include
-<BattleStarter.hpp>`. Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other
-package includes them. Its test doubles go in `src/testing/`, and only tests include them. A package that has not
-moved yet exports the headers under its `include/` folder (`include/dwe/<module>/` or `include/dwe/game/<system>/`).
-Another package only includes the exports, and lists the package in its `DEPS`:
+`BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include <BattleStarter.hpp>`.
+Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other package includes them.
+Its test doubles go in `src/testing/`, and only tests include them. A package that has not moved yet exports the headers
+under its `include/` folder (`include/dwe/<module>/` or `include/dwe/game/<system>/`). Another package only includes the
+exports, and lists the package in its `DEPS`:
 
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
@@ -119,12 +119,12 @@ that were there before print their count as a warning (`--top N` lists the bigge
 ## The lint
 
 `packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints and, on the host,
-the [limits](#limits) (`packages/tooling/ci/arch_limits.py`), the feature map and the duplicate check. With `--since
-<commit>` the limits and the clones look at what the change adds or moves; with `--staged`, which the pre-commit hook
-runs, the limits look at the staged files. The CI runs `lint --since` on each pull request and prints the limits of
-the whole tree. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before a rule. It
-only shrinks: when a listed violation is gone, the lint fails until its line is removed. The checks' own tests
-(`packages/tooling/ci/tests/`) include a case that must fail for each rule.
+the [limits](#limits) (`packages/tooling/ci/arch_limits.py`), the feature map and the duplicate check. With
+`--since <commit>` the limits and the clones look at what the change adds or moves; with `--staged`, which the
+pre-commit hook runs, the limits look at the staged files. The CI runs `lint --since` on each pull request and prints
+the limits of the whole tree. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before
+a rule. It only shrinks: when a listed violation is gone, the lint fails until its line is removed. The checks' own
+tests (`packages/tooling/ci/tests/`) include a case that must fail for each rule.
 
 CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency
 fails before anything compiles.

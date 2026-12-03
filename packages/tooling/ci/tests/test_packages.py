@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import packages  # noqa: E402
+# Loaded by its path: packages/tooling/packages.py, which the lint scripts import, has the same module name.
+SPEC = importlib.util.spec_from_file_location("ci_packages", Path(__file__).resolve().parents[1] / "packages.py")
+packages = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(packages)
 
 REPO = "owner/game"
 TREE = "a" * 40

@@ -81,6 +81,6 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 |---|---|
 | [content/extra-species-animations](content/extra-species-animations.md) | Inventory of the partner clips of the species the rulesets add, and how each gap is filled |
 | [shaders](shaders.md) | Slang modules shared by the engine's shaders (`packages/engine/rhi/shaders/`) |
-| [packages/testing/support](packages/testing/support.md) | What the tests of all the modules share |
-| [packages/testing/mods](packages/testing/mods.md) | Synthetic packs the tests use to check the mods |
-| [packages/testing/autotest](packages/testing/autotest.md) | The routes that play the game for real with keyboard, mouse or gamepad |
+| [packages/testing/support](tests/support.md) | What the tests of all the modules share |
+| [packages/testing/mods](tests/mods.md) | Synthetic packs the tests use to check the mods |
+| [packages/testing/autotest](tests/autotest.md) | The routes that play the game for real with keyboard, mouse or gamepad |
