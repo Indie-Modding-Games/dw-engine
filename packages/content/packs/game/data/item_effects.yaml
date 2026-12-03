@@ -1,5 +1,6 @@
 # What using the items of data/items from this pack does: like the original's level 5 evolution items
-# (item.c: handleEvoItems), they lead to their form if it is exactly one level above the partner.
+# (item.c: handleEvoItems), the rare items lead to their form if it is exactly one level above the partner. The poop kit
+# is a key item like the fishing rods: using it from the bag does nothing (handler none).
 item_effects:
 - item: "game:steel_heart"
   handler: "evolution"
@@ -10,4 +11,9 @@ item_effects:
   handler: "evolution"
   healing: null
   evolves_to: "vand"
+  values: null
+- item: "game:poop_kit"
+  handler: "none"
+  healing: null
+  evolves_to: null
   values: null

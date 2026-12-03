@@ -277,28 +277,48 @@ inline assets::ItemEffectTable fixtureEffects() {
   return table;
 }
 
+// The game pack mounted over a stand-in base pack whose tables are empty: what the game pack adds,
+// alone.
+class GamePackOverStandInBase {
+public:
+  GamePackOverStandInBase() {
+    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
+    for (const std::string_view role : TableRoles) {
+      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
+    }
+    const std::array<assets::PackLocation, 2> packs{
+        assets::PackLocation{.fileSystem = &memory_,
+                             .root = "base",
+                             .fillsGaps = false,
+                             .origin = assets::PackOrigin::Engine},
+        assets::PackLocation{.fileSystem = &disk_,
+                             .root = DWE_GAME_PACK,
+                             .fillsGaps = false,
+                             .origin = assets::PackOrigin::Engine}};
+    auto vfs = assets::VirtualFileSystem::mount(packs);
+    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
+    vfs_.emplace(std::move(*vfs));
+  }
+  GamePackOverStandInBase(const GamePackOverStandInBase&) = delete;
+  GamePackOverStandInBase& operator=(const GamePackOverStandInBase&) = delete;
+  GamePackOverStandInBase(GamePackOverStandInBase&&) = delete;
+  GamePackOverStandInBase& operator=(GamePackOverStandInBase&&) = delete;
+  ~GamePackOverStandInBase() = default;
+
+  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *vfs_; }
+
+private:
+  assets::MemoryFileSystem memory_;
+  assets::DiskFileSystem disk_;
+  std::optional<assets::VirtualFileSystem> vfs_;
+};
+
 // The original ruleset of the game pack, mounted over the stand-in base pack, its inventory section
 // checked.
 inline ruleset::Ruleset originalRuleset() {
-  assets::MemoryFileSystem memory;
-  memory.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-  for (const std::string_view role : TableRoles) {
-    memory.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-  }
-  assets::DiskFileSystem disk;
-  const std::array<assets::PackLocation, 2> packs{
-      assets::PackLocation{.fileSystem = &memory,
-                           .root = "base",
-                           .fillsGaps = false,
-                           .origin = assets::PackOrigin::Engine},
-      assets::PackLocation{.fileSystem = &disk,
-                           .root = DWE_GAME_PACK,
-                           .fillsGaps = false,
-                           .origin = assets::PackOrigin::Engine}};
-  auto vfs = assets::VirtualFileSystem::mount(packs);
-  REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
+  const GamePackOverStandInBase packs;
   const ruleset::SectionChecks checks{{std::string{SectionName}, inventorySectionCheck()}};
-  auto loaded = ruleset::loadRuleset(*vfs, ruleset::OriginalRuleset, checks);
+  auto loaded = ruleset::loadRuleset(packs.files(), ruleset::OriginalRuleset, checks);
   REQUIRE_MESSAGE(loaded.has_value(), errorOf(loaded));
   return std::move(*loaded);
 }
