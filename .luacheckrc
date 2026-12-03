@@ -18,7 +18,8 @@ files["packages/content/packs/*/ui/**/*.lua"] = {
     "panel_enter", "fit_text", "screen_fit", "title_picture", "touch_input", "hud_digits", "hud",
     "hooks",
     "clock", "field", "partner", "bag", "player", "options", "battle", "versus", "story", "dialog",
-    "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands",
+    "naming", "online", "talk_wait", "carer", "text_field_prompts", "commands", "lists",
+    "battle_widgets",
   },
 }
 
@@ -105,6 +106,39 @@ files["packages/content/packs/*/ui/common/hud_digits.lua"] = {
 -- One bag slot (icon, name, count), loaded into the documents that list the bag.
 files["packages/content/packs/*/ui/common/bag_slot.lua"] = {
   globals = { "bag_slot" },
+}
+
+-- The list helpers the menus share (a pool of rows, a scrolled window over a list).
+files["packages/content/packs/*/ui/common/lists.lua"] = {
+  globals = { "lists" },
+}
+
+-- What the battle and the versus HUD both draw (ui/common/battle/).
+files["packages/content/packs/*/ui/common/battle/*.lua"] = {
+  globals = { "battle_widgets" },
+}
+
+-- A screen split into files: each file holds one module of the screen's folder, which its main.lua
+-- and the other files of the folder use; main.lua defines the document's entry points.
+files["packages/content/packs/*/ui/pause_menu/**/*.lua"] = {
+  globals = {
+    "pause_state", "pause_tabs", "pause_options", "pause_chart_layout", "pause_chart_page",
+    "pause_chart_detail", "pause_city", "pause_clock",
+  },
+}
+
+files["packages/content/packs/*/ui/battle/**/*.lua"] = {
+  globals = {
+    "battle_state", "battle_strip", "battle_stance", "battle_cursor", "battle_hp_bars",
+    "battle_allies", "battle_damage", "battle_anger", "battle_shout", "battle_folder",
+  },
+}
+
+files["packages/content/packs/*/ui/partner_menu/**/*.lua"] = {
+  globals = {
+    "partner_state", "partner_slots", "partner_status", "partner_meters", "partner_tech",
+    "partner_extras",
+  },
 }
 
 -- The game's sample script: the game calls tick(dt), and marker keeps its state across reloads.
