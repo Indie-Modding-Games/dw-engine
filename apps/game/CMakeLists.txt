@@ -174,6 +174,12 @@ dwe_add_app_core(game_core
         src/play_session_report.cpp
         src/play_session_coop.cpp
         src/play_session_duel.cpp
+        src/dev/control/ControlHostCommands.cpp
+        src/dev/control/ControlKeys.cpp
+        src/dev/control/ControlOutbox.cpp
+        src/dev/control/ControlReplyFields.cpp
+        src/dev/control/ControlRequest.cpp
+        src/dev/control/ControlRequestFields.cpp
         src/dev/control/RemoteControl.cpp
         src/bug_report.cpp
         src/bug_reporter.cpp
