@@ -484,8 +484,8 @@ con la ruta `trade` en frzl14 (capturas `eng/`).
 El transporte de la rutina 10 (`shop/script_menu.c: tickBirdraTransport`, `createBirdraTransportMenu`,
 `tickBirdraTransportMenu`, `renderBirdraTransportMenu`; `script_common.c: calculateBirdramonMenuStrings`,
 `createShopBitsBox`): saludo, cuadro de dinero y lista de destinos, «Are you sure?», sí o no del jugador y viaje o
-despedida. La sesión (`session::BirdTransport`) lleva las reglas; la pantalla `bird_transport` (`apps/game:
-BirdTransportScreen`) las enseña y, tras el sí, dice a la historia en qué sección sigue. Mientras está abierta, el
+despedida. La sesión (`session::BirdTransport`) lleva las reglas; la pantalla `bird_transport` (la feature del transporte en pájaro
+(`packages/features/bird_transport`)) las enseña y, tras el sí, dice a la historia en qué sección sigue. Mientras está abierta, el
 cuadro de texto del guion se oculta. Medido con el original (rutina 10 forzada por RAM en el mostrador de room02;
 capturas `orig/` de `_work/routes-e2/bird-transport/`) y comprobado en dwe con la ruta de room12 (Intro para hablar,
 flechas para moverse, Intro para confirmar, Ctrl para cancelar).
@@ -506,7 +506,7 @@ flechas para moverse, Intro para confirmar, Ctrl para cancelar).
 | Nombre del destino | `MAP_NAME_PTR` del mapa, sin los espacios del cartel | La clave del nombre del mapa (`mapNameKeyOf`), recortada | Ruta de room12 | Igual |
 | Sí o no | `showMapheadSelection(7, 0xfd, 2)`: habla el jugador; arriba y abajo dan la vuelta; cancelar es «no» salvo con el disparador 0x31 (entonces suena 0xb) | Fase `choice` con esas reglas | `cancel answers no…` | Igual |
 | El sí | Estado 5: 247 = mapa, 248 = entrada, el dinero baja el precio y el guion salta a MAPHEAD 0x4e3 | `travel()` y `screenClosed(salto)` | `the yes writes the place…`, `routine 10 waits…`; ruta de room12 (llega a koda00 con 300 bits) | Igual |
-| Moverse y saltar a los extremos (Mayús mantenida, R1 en el mando) | `itemMenuCursorUp/Down`, con R1 a la primera o la última fila; no dan la vuelta | `BirdCursor` y la acción `walk` | `bird_cursor_tests.cpp` | Igual |
+| Moverse y saltar a los extremos (Mayús mantenida, R1 en el mando) | `itemMenuCursorUp/Down`, con R1 a la primera o la última fila; no dan la vuelta | `BirdCursor` y la acción `walk` | `BirdCursorTests.cpp`, `BirdTransportServiceTests.cpp` | Igual |
 | Sonidos | Cursor, confirmar y cancelar; abrir y cerrar las cajas | Las señales de la UI y el rechazo por `SoundPort` | — | Hueco: no suenan abrir y cerrar las cajas |
 | Fila marcada | El texto de la fila del cursor se apaga a gris | El cursor gris encima del texto, que sigue blanco | Ruta de room12 | Hueco |
 
