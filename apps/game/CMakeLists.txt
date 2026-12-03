@@ -124,7 +124,58 @@ dwe_add_app_core(game_core
         src/field_scene_fx.cpp
         src/scene_prims.cpp
         src/frame_stats.cpp
-        src/game.cpp
+        src/App.cpp
+        src/core/audio/StuckAudioExit.cpp
+        src/core/console/ConsoleCommands.cpp
+        src/core/input/InputShell.cpp
+        src/core/settings/DisplayApply.cpp
+        src/core/settings/CoopOptions.cpp
+        src/core/settings/GameRuleOptions.cpp
+        src/core/settings/SceneOptions.cpp
+        src/core/settings/SettingsApply.cpp
+        src/core/ui/SkinCursor.cpp
+        src/core/ui/UiDocuments.cpp
+        src/core/ui/UiShell.cpp
+        src/core/ui/UiValueText.cpp
+        src/debug/MapOverlay.cpp
+        src/field/camera/MapChangeView.cpp
+        src/field/input/MouseSteering.cpp
+        src/flow/GameStarts.cpp
+        src/flow/MovieFlow.cpp
+        src/flow/NewGameFlow.cpp
+        src/flow/TitleFlow.cpp
+        src/loop/AppLoop.cpp
+        src/loop/CommandDispatch.cpp
+        src/loop/EventPump.cpp
+        src/loop/FramePacer.cpp
+        src/loop/FramePresenter.cpp
+        src/loop/FrameStages.cpp
+        src/loop/FrameTiming.cpp
+        src/loop/FrameUpdate.cpp
+        src/loop/MenuTick.cpp
+        src/loop/PlayStep.cpp
+        src/loop/TickStages.cpp
+        src/loop/UiFrame.cpp
+        src/net/CoopContext.cpp
+        src/net/CoopLink.cpp
+        src/net/CoopRooms.cpp
+        src/net/CoopPeerSync.cpp
+        src/net/CoopPlaySync.cpp
+        src/net/CoopPresent.cpp
+        src/net/VersusLink.cpp
+        src/platform/AutoQuality.cpp
+        src/platform/GameWindow.cpp
+        src/platform/GraphicsNotice.cpp
+        src/platform/GraphicsStart.cpp
+        src/platform/PlatformShell.cpp
+        src/present/MenuFigures.cpp
+        src/remote/ControlActions.cpp
+        src/remote/ControlLink.cpp
+        src/remote/ControlLoads.cpp
+        src/run/AppCore.cpp
+        src/run/AppGame.cpp
+        src/run/RunTools.cpp
+        src/core/settings/UserConfig.cpp
         src/game_audio.cpp
         src/language.cpp
         src/map_debug_overlay.cpp

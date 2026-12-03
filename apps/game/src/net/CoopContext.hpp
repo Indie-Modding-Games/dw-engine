@@ -1,0 +1,53 @@
+#pragma once
+
+#include <dwe/assets/virtual_file_system.hpp>
+#include <dwe/platform/platform.hpp>
+#include <dwe/ui/ui.hpp>
+
+#include "coop/CoopFeature.hpp"
+#include "coop_battles.hpp"
+#include "core/settings/UserConfig.hpp"
+#include "flow/PlayFlow.hpp"
+#include "net/CoopState.hpp"
+#include "online_rooms.hpp"
+#include "player_registry.hpp"
+
+namespace dwe::app {
+
+// What the co-op game's parts share: the run's services, the feature's pieces and its state.
+struct CoopContext {
+  const platform::Platform& platform;
+  const assets::VirtualFileSystem& files;
+  const Options& options;
+  UserConfig& config;
+  ui::Ui& ui;
+  PlayFlow& flow;
+  PlayerRegistry& players;
+  CoopScreen& lobby;
+  OnlineRooms& online;
+  CoopHud& hud;
+  CoopWhereabouts& whereabouts;
+  CoopBattles& battles;
+  CoopLeadBattles& leadBattles;
+  CoopTrades& trades;
+  CoopDuels& duels;
+  CoopTraining& training;
+  CoopEvents& events;
+  CoopSync& sync;
+  CoopState& state;
+};
+
+// The bridge of what is shared with one other player at a time (the battles, #363): the host's
+// first guest's (the lowest id), or a guest's to the host.
+[[nodiscard]] CoopGameplayBridge* bridgeOf(const CoopState& state);
+// The links the co-op battles go through: every guest's on the host, the host's on a guest.
+[[nodiscard]] std::vector<CoopBattles::Peer> battlePeersOf(const CoopState& state);
+// How a player of the session is named (the trades' document and notices): a player of a link
+// as its tag names it, any other by its name in the session, else "Guest {number}".
+[[nodiscard]] CoopPeerLabel namedLabelOf(const CoopContext& context, game::coop::PlayerId id);
+[[nodiscard]] CoopPeerLabel labelOf(const CoopContext& context, game::coop::PlayerId id);
+// A guest's partner and bag go home to its own save (coop_guest_return.hpp): now and then while it
+// plays, and when its game ends.
+void bringGuestHome(const CoopContext& context, PlaySession& play, bool ending);
+
+} // namespace dwe::app

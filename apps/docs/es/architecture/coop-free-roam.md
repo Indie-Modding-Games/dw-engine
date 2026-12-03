@@ -48,10 +48,10 @@ Lo que estorba es solo el pegamento de «el grupo va adonde va el anfitrión»:
 
 | Pegamento | Dónde | Exploración libre |
 |---|---|---|
-| Las salidas del invitado retenidas | `game.cpp`, `Field::holdExits(true)` en el invitado | abiertas |
+| Las salidas del invitado retenidas | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` en el invitado | abiertas |
 | Un estado en otro mapa rechazado | `WorldAuthority::accept`, `StateVerdict::WrongMap` | aceptado: es un cambio de mapa de ese jugador |
 | Cada invitado recolocado cuando cambia el mapa del anfitrión | `CoopHostWorld::tick`, `placed_` vaciado por mapa | solo una recarga del mismo mapa (el reinicio de una sala, #422) recoloca, y solo a los invitados que están en él |
-| El cuerpo de cada invitado en el campo del anfitrión | `game.cpp` añade un cuerpo por par; `Field::placeOtherPlayersNearHost` | solo los invitados del mapa del anfitrión tienen cuerpo allí |
+| El cuerpo de cada invitado en el campo del anfitrión | `net/CoopPeerSync.cpp` añade un cuerpo por par; `Field::placeOtherPlayersNearHost` | solo los invitados del mapa del anfitrión tienen cuerpo allí |
 | El aviso de zona antes de seguir | `CoopGuestWorld::takeZoneChange`, `online.coop.host_changed_zone` | ninguno: nadie sigue a nadie; en su lugar, un aviso de zona por jugador |
 
 ## 2. Quién simula qué
@@ -245,7 +245,7 @@ la autoridad a otro jugador cuando el anfitrión se va; pantalla partida local.
 - **Mundo del anfitrión.** `CoopHostWorld::setRoam`: en exploración libre el cambio de mapa del anfitrión no recoloca a
   nadie; una recarga del mismo mapa (el reinicio de una sala) recoloca a los invitados que están en él, como hace
   «Juntos». `CoopHostWorld::bodyWanted` dice qué invitados tienen cuerpo en el campo del anfitrión (los que informan del
-  mapa del anfitrión); `game.cpp` quita los cuerpos de los demás y los vuelve a añadir cuando llegan, fuera de los
+  mapa del anfitrión); `net/CoopPeerSync.cpp` quita los cuerpos de los demás y los vuelve a añadir cuando llegan, fuera de los
   combates.
 - **Invitado.** Sus salidas siguen abiertas en exploración libre. Sus propios saltos se mantienen: el anfitrión acepta
   sus estados en el mapa nuevo.
@@ -273,7 +273,7 @@ reinicio sigue recolocando), `packages/session/tests/story_adapter_tests.cpp` (`
   estados de los demás que están allí (`CoopHostWorld::mapPlayers`, `MapPlayers`); cuando ya no queda nadie con él, una
   lista vacía lo dice una vez. En el invitado, `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) pone a cada
   jugador y compañero en una pista propia, medida con la secuencia de ese jugador, con sus clips (la replicación de
-  w170), y `game.cpp` la presenta en lugar de la instantánea del anfitrión mientras esta nombra otro mapa. Un jugador en
+  w170), y `net/CoopPresent.cpp` la presenta en lugar de la instantánea del anfitrión mientras esta nombra otro mapa. Un jugador en
   una escena propia no se dibuja; uno del que el anfitrión no sabe nada desde hace un segundo (un enlace caído cuyo
   asiento espera) no se reenvía, así que nunca se queda congelado.
 - **Ediciones de mapa en vivo por mapa.** En exploración libre el registro acepta las ediciones de puertas y mecanismos

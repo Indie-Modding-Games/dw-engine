@@ -27,6 +27,7 @@
 #include "common.hpp"
 #include "map_preview.hpp"
 #include "model_viewer.hpp"
+#include "platform/GameWindow.hpp"
 #include "test_scene.hpp"
 
 namespace dwe::app {
@@ -77,10 +78,8 @@ int runDevView(const Options& options) {
     core::logError("{}", platform.error().message);
     return EXIT_FAILURE;
   }
-  auto window =
-      platform::Window::create({.title = "dwe", .width = options.width, .height = options.height});
+  auto window = openGameWindow(options);
   if (!window) {
-    core::logError("{}", window.error().message);
     return EXIT_FAILURE;
   }
   auto device = rhi::Device::create(

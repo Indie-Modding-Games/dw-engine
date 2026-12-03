@@ -44,10 +44,10 @@ What stands in the way is only the "group goes where the host goes" glue:
 
 | Glue | Where | Free roam |
 |---|---|---|
-| The guest's exits held | `game.cpp`, `Field::holdExits(true)` on the guest | open |
+| The guest's exits held | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` on the guest | open |
 | A state on another map refused | `WorldAuthority::accept`, `StateVerdict::WrongMap` | accepted: a map change of that player |
 | Every guest relocated when the host's map changes | `CoopHostWorld::tick`, `placed_` cleared per map | only a reload of the same map (a room reset, #422) relocates, and only the guests on it |
-| Every guest's body in the host's field | `game.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
+| Every guest's body in the host's field | `net/CoopPeerSync.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
 | The zone notice before following | `CoopGuestWorld::takeZoneChange`, `online.coop.host_changed_zone` | none: nobody follows; a zone notice per player instead |
 
 ## 2. Who simulates what
@@ -229,7 +229,7 @@ another player when the host leaves; local split screen.
   (`WorldAuthority::accept`, `setHostPose`, `relocate`), so every game learns where everyone is.
 - **Host world.** `CoopHostWorld::setRoam`: in free roam the host's map change relocates nobody; a reload of the same
   map (a room reset) relocates the guests on it, as «Together» does. `CoopHostWorld::bodyWanted` says which guests have
-  a body in the host's field (those reporting the host's map); `game.cpp` removes the others' bodies and adds them
+  a body in the host's field (those reporting the host's map); `net/CoopPeerSync.cpp` removes the others' bodies and adds them
   back when they arrive, outside battles.
 - **Guest.** Its exits stay open in free roam. Its own warps stand: the host takes its states on the new map.
 - **Where everyone is.** `CoopWhereabouts` (`apps/game/src/coop_roam.hpp`) turns the roster (guest) or the
@@ -255,7 +255,7 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
   the snapshot's cadence, sends every guest on a map the host is not on the states of the others there
   (`CoopHostWorld::mapPlayers`, `MapPlayers`); once nobody is left with it, one empty list says so. On the guest,
   `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) puts each player and partner on a track of its own, timed by
-  that player's own sequence, with its clips (the w170 replication), and `game.cpp` presents it instead of the host's
+  that player's own sequence, with its clips (the w170 replication), and `net/CoopPresent.cpp` presents it instead of the host's
   snapshot while the snapshot names another map. A player in a scene of its own is not drawn; one the host has not
   heard for a second (a dropped link whose seat waits) is not relayed, so it never stands frozen.
 - **Live map edits per map.** In free roam the ledger takes a guest's door or mechanism edits on the asker's own map

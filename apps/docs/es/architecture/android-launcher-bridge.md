@@ -62,7 +62,7 @@ Probado en el móvil, véase «Probado en el móvil» (`dumpsys activity` muestr
 
 `launchGame` (`GamePlugin.kt`) inicia `DweActivity` por el contrato de la ADR 0027 (la acción `org.indiemoddinggames.dwe.action.PLAY` de este paquete, la línea de órdenes en el extra de array de cadenas `org.indiemoddinggames.dwe.extra.ARGS`, que `DweActivity.getArguments()` entrega al juego), dentro de la app, en la tarea del launcher. El juego
 arranca, copia los packs si el APK es más nuevo y **si falta el contenido o es de otra versión del extractor pide
-`restartToLauncher` y termina** (`game.cpp`, `needsFirstRun`): la pantalla ImGui de primer arranque
+`restartToLauncher` y termina** (`platform/PlatformShell.cpp`, `needsFirstRun`): la pantalla ImGui de primer arranque
 (`first_run_screen`) no se alcanza en Android, solo en el escritorio, y el juego no tiene pantalla de launcher propia. Salir
 desde el menú Pausa llama a `restartToLauncher` como antes. `RestartActivity` espera a que el proceso `:game` desaparezca e inicia
 el intent de lanzamiento de la app con `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_REORDER_TO_FRONT` (no `CLEAR_TASK`: la Activity

@@ -80,7 +80,7 @@ título «Modo gráfico compatible», sale una vez por partida cuando la tarjeta
 
 ## Tarjetas gráficas poco potentes y ajustes gráficos
 
-Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`game.cpp`,
+Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`platform/AutoQuality.cpp`,
 `weakGpu`), empieza las opciones que el jugador no eligió desde el ajuste **Equilibrado** y activa la calidad
 automática salvo que el jugador la haya apagado. `SlowFrameWatch` (`software_mode.hpp`) mira ventanas de 5 s mientras
 hay un campo en pantalla: si la mayoría de imágenes tarda más de 25 ms (menos de 40 fps) baja un ajuste, espera 3 s y

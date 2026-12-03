@@ -31,6 +31,7 @@
 
 #include "battle_screen.hpp"
 #include "common.hpp"
+#include "core/ui/UiValueText.hpp"
 #include "device_names.hpp"
 #include "field_items_screen.hpp"
 #include "messages.hpp"
@@ -150,19 +151,6 @@ constexpr std::string_view TimeoutKey = "timeout";
 
 std::string_view kindName(Kind kind) {
   return StepNames.at(static_cast<std::size_t>(kind));
-}
-
-std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::format("{}", *number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
 }
 
 glm::vec2 readPoint(assets::YamlReader& reader, const core::YamlNode& node, std::string_view what) {
@@ -308,10 +296,10 @@ std::string settingText(const AutotestHost& host, std::string_view name) {
   if (host.partner != nullptr) {
     const auto found = std::ranges::find(*host.partner, name, &screens::ScreenSetting::name);
     if (found != host.partner->end()) {
-      return describe(found->value);
+      return uiValueText(found->value);
     }
   }
-  return describe(host.ui->setting(name));
+  return uiValueText(host.ui->setting(name));
 }
 
 // Whether the partner's live status lists a condition, by its key.

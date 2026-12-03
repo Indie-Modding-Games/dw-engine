@@ -32,7 +32,7 @@ buffering, the 24-bit mode. The EU version (another table and another position) 
 | `MOV_initEnvironment` (y = 32 in 240) | `MovieScreen`: a rectangle with the 320 × 240 proportion and the movie centered, scaled to the window; with "Widescreen pictures" (on by default), the 320 × 176 image alone, fitted to the window with its proportion (`movieFrame`; [game](../modules/apps/game.md#widescreen-pictures)) |
 | `DecDCTvlc2`/`DecDCTin` + XA audio | already in `formats/video` (`mdec`, `xa_adpcm`); `dwx` uses them when extracting |
 | `startMovie`, `playMovie` (stop and restart music, fade) | `apps/game`: `MovieScreen` with `GameAudio` and `ScreenFade` |
-| `main` (which movie and when), `runLandingScreen` (600) | `apps/game`: the app's states (`game.cpp`, `AppFlow`); numbers and rules in the ruleset (`movies`) |
+| `main` (which movie and when), `runLandingScreen` (600) | `apps/game`: the app's states (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`, `AppFlow`); numbers and rules in the ruleset (`movies`) |
 | Routines 53 (ending) and 54 (`gameClearSave`) | `PlaySession::requestMovie` asks for ED2 (`ClearedLoad`) and EDR (`Ending`) |
 
 Ruleset, `movies` section: per movie, `file` (`op1`…), `skippable` (EDR `false`) and `trigger` (`boot`,
@@ -64,7 +64,7 @@ apps/game (MovieScreen) ──► packages/engine/video ──► packages/engin
   ([below](#cooked-format-and-later-work)); the fade from black after the movie is not done.
 - **Missing movie** (package without `movie/`): a warning in the log and the flow continues, like a failed
   `CdSearchFile` in the US.
-- **App states** (`game.cpp`): startup → OP1 → title screen; "Press Start" screen `landing_idle_frames` ticks without
+- **App states** (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`): startup → OP1 → title screen; "Press Start" screen `landing_idle_frames` ticks without
   Start → OP1 → title screen. Like `runLandingScreen`, the count starts when entering that screen and only Start cuts
   it (other keys do not restart it); the start menu, the slot lists and the language box never go back to the movie,
   like the original's `runMainMenu`. The menu script signals with `title_landing`; the modern look, without that

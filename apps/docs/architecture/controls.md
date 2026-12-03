@@ -158,7 +158,7 @@ When a box takes text (naming the partner, a room, a chat line) the game asks fo
 
 ### In the game app
 
-`runGame` only calls the pieces below once a frame; each lives in `apps/game/src` with its own folder or file.
+The app's loop (`loop/AppLoop.cpp`) only calls the pieces below once a frame; each lives in `apps/game/src` with its own folder or file.
 
 - `touch/touch_hud.cpp` (`TouchHud`) owns `TouchControls`, the buttons' drawer and the DS panel's ground drawer (the
   same drawer with `setFrameOnly`), and the icons. Before the platform's events `prepare` places the buttons in the

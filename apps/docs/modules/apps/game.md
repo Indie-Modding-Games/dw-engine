@@ -18,7 +18,7 @@ With `--load` the option changes nothing: the loaded game continues with the sta
 The game's mode is its [variant](../../architecture/game-variants.md). `PlaySession` builds a `ModeOptions`
 (`src/mode_options.{hpp,cpp}`) from it: `playSettings()` is the player's settings with the mode's fixed options on top,
 which the play options, the rare items and free exploration read; it publishes `options.variant` and
-`options.locked.<option>` while the game lives, and `runGame` drops the commands that would change a fixed option
+`options.locked.<option>` while the game lives, and `CommandDispatch` drops the commands that would change a fixed option
 (`PlaySession::refusesFixedOption`). The player's settings file is never written for it.
 
 ## The partner on the field
@@ -2350,7 +2350,7 @@ An optional improvement, off by default: the `battle_speed` setting (row "Quick 
 the Game tab of the pause menu's options and the title's, saved in the user's settings) has three
 values: `normal` (the original), `key` (each battle starts at its speed and the `battle_speed` action, `R` or the
 gamepad's right trigger, switches the double on and off) and `fast` (starts at double and the same key turns it off). It is carried by
-`BattleSpeedChanger` (`battle_speed.hpp`) in the loop of `game.cpp`.
+`BattleSpeedChanger` (`battle_speed.hpp`) in the loop's `FrameTiming` (`loop/FrameTiming.cpp`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
@@ -2625,7 +2625,7 @@ show:
 - **The host left**: when the host's link closes during play, the guest's game ends (it was the host's world), the
   main menu comes back and the notice «The host closed the room. You are back at the menu.» shows over it.
 
-The game loop (`game.cpp`) hooks both where it drops the gameplay bridge (`coopLinkLoss`). Tests:
+The co-op peer sync (`net/CoopPeerSync.cpp`) hooks both where it drops the gameplay bridge (`coopLinkLoss`). Tests:
 `apps/game/tests/coop_hud_tests.cpp`.
 
 **Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattles` (`coop_battles.hpp`) runs
