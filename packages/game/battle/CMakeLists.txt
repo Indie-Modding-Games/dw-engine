@@ -66,5 +66,8 @@ dwe_add_module(battle
 
 # The tests read the game pack from the source tree.
 if(TARGET dwe_battle_tests)
-    target_compile_definitions(dwe_battle_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+    target_compile_definitions(dwe_battle_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+                                                        DWE_BATTLE_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden"
+                                                        # Golden files of the user's disc: never in git.
+                                                        DWE_LOCAL_GOLDEN="${CMAKE_BINARY_DIR}/golden")
 endif()
