@@ -242,7 +242,6 @@ dwe_add_app_core(game_core
         src/new_game_randomizer.cpp
         src/ui_demo.cpp
         src/ui_addon_setting.cpp
-        src/ui_contract.cpp
         src/ui_skin_setting.cpp
         src/user_settings.cpp
         src/versus_arena.cpp
@@ -253,7 +252,7 @@ dwe_add_app_core(game_core
         src/weather_particles.cpp
         src/weather_drawer.cpp
         src/weather_ambience.cpp
-    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net)
+    DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract)
 
 dwe_add_app(game
     LAYER apps

@@ -1,0 +1,594 @@
+# The pause menu (apps/game: partner_menu.cpp, player_chart.cpp, player_city.cpp, chart_requirements.cpp,
+# sleep_screen.cpp, fishing_screen.cpp, title_options.hpp).
+screen: pause_menu
+entries:
+  - kind: Setting
+    name: "pause_menu.at_title"
+    value: Boolean
+    summary: "The menu opens over the title screen: only the options."
+  - kind: Setting
+    name: "pause_menu.start_page"
+    value: Text
+    summary: "options when Esc or Select opened the menu on its options page."
+  - kind: Setting
+    name: "pause_menu.preview_player"
+    value: Boolean
+    summary: "Opens the player page directly (previews)."
+  - kind: Setting
+    name: "pause_menu.sleep_enabled"
+    value: Boolean
+    summary: "Whether the partner can go to sleep now."
+  - kind: Setting
+    name: "pause_menu.fishing"
+    value: Number
+    summary: "0 without a rod, 1 with a rod but no water, 2 the player can fish."
+  - kind: Setting
+    name: "hud.clock.year"
+    value: Number
+    summary: "The year of the game clock, for the date header."
+  - kind: Setting
+    name: "hud.clock.day"
+    value: Number
+    summary: "The day of the game clock, for the date header."
+  - kind: Setting
+    name: "field.player_x"
+    value: Number
+    summary: "The player's position in the window as a percentage, from where the menu's box grows."
+  - kind: Setting
+    name: "field.player_y"
+    value: Number
+    summary: "The player's position in the window as a percentage, from where the menu's box grows."
+  - kind: Setting
+    name: "season"
+    value: Text
+    summary: "The current season, when seasons are on."
+  - kind: Setting
+    name: "player.name"
+    value: Text
+    summary: "The player's name."
+  - kind: Setting
+    name: "player.level"
+    value: Number
+    summary: "The player's level."
+  - kind: Setting
+    name: "player.bits"
+    value: Number
+    summary: "The player's money."
+  - kind: Setting
+    name: "player.seconds"
+    value: Number
+    summary: "The time played, in seconds."
+  - kind: Setting
+    name: "player.raised"
+    value: Number
+    summary: "The partners raised."
+  - kind: Setting
+    name: "player.medals"
+    value: Number
+    summary: "The medals earned."
+  - kind: Setting
+    name: "player.medals.held"
+    value: Text
+    summary: "Each medal, 1 if held or 0, as a list of numbers."
+  - kind: Setting
+    name: "player.medal.<n>.name"
+    value: Text
+    summary: "The text key of a medal."
+  - kind: Setting
+    name: "player.medal.<n>.line.<n>"
+    value: Text
+    summary: "A line of a medal's description, as a text key."
+  - kind: Setting
+    name: "player.items.held"
+    value: Text
+    summary: "The key items held, as a list of numbers."
+  - kind: Setting
+    name: "player.cards.copies"
+    value: Text
+    summary: "The copies of each card, as a list of numbers."
+  - kind: Setting
+    name: "player.card.<n>.palette"
+    value: Number
+    summary: "The palette a card's image is drawn with."
+  - kind: Setting
+    name: "player.chart.count"
+    value: Number
+    summary: "The cells of the evolution chart."
+  - kind: Setting
+    name: "player.chart.<n>.id"
+    value: Text
+    summary: "The species of a chart cell."
+  - kind: Setting
+    name: "player.chart.<n>.name"
+    value: Text
+    summary: "The name of a chart cell."
+  - kind: Setting
+    name: "player.chart.<n>.level"
+    value: Number
+    summary: "The level of a chart cell."
+  - kind: Setting
+    name: "player.chart.<n>.source"
+    value: Text
+    summary: "The image of a chart cell."
+  - kind: Setting
+    name: "player.chart.<n>.<id>"
+    value: Number
+    summary: "The position of a chart cell and the rectangle of its image (index, x, y, u, v)."
+  - kind: Setting
+    name: "player.chart.<n>.from.<n>"
+    value: Number
+    summary: "A cell a chart cell evolves from; -1 if none."
+  - kind: Setting
+    name: "player.chart.<n>.to.<n>"
+    value: Number
+    summary: "A cell a chart cell evolves into; -1 if none."
+  - kind: Setting
+    name: "player.chart.detail.<id>.<n>.<n>"
+    value: Number
+    summary: "The tables of the detail view (lines, colors, sprites, margins)."
+  - kind: Setting
+    name: "player.chart.detail.layout_ready"
+    value: Boolean
+    summary: "The detail view's tables are published."
+  - kind: Setting
+    name: "player.chart.detail.paths_ready"
+    value: Boolean
+    summary: "The cells' from and to lists are published."
+  - kind: Setting
+    name: "player.chart.raised"
+    value: Text
+    summary: "The cells raised so far, as a list of numbers."
+  - kind: Setting
+    name: "player.chart.mega"
+    value: Text
+    summary: "The species of the Mega step, separated by commas."
+  - kind: Setting
+    name: "player.chart.partner"
+    value: Number
+    summary: "The partner's species number, -1 for none."
+  - kind: Setting
+    name: "player.chart.partner_name"
+    value: Text
+    summary: "The partner's species name."
+  - kind: Setting
+    name: "player.chart.preview"
+    value: Boolean
+    summary: "Opens the player page on the chart (previews)."
+  - kind: Setting
+    name: "player.city.species"
+    value: Text
+    summary: "The city's residents, as a list."
+  - kind: Setting
+    name: "player.city.levels"
+    value: Text
+    summary: "The residents' levels, as a list."
+  - kind: Setting
+    name: "player.city.points"
+    value: Text
+    summary: "The prosperity points each resident adds, as a list."
+  - kind: Setting
+    name: "player.city.recruited"
+    value: Text
+    summary: "Which residents have been recruited, as a list."
+  - kind: Setting
+    name: "player.city.residents"
+    value: Number
+    summary: "The residents recruited."
+  - kind: Setting
+    name: "player.city.total"
+    value: Number
+    summary: "The residents there are."
+  - kind: Setting
+    name: "player.city.prosperity"
+    value: Number
+    summary: "The city's prosperity."
+  - kind: Setting
+    name: "evoreq.version"
+    value: Number
+    summary: "Goes up each time the evolution requirements below change."
+  - kind: Setting
+    name: "evoreq.ready"
+    value: Boolean
+    summary: "The evolution requirements are published."
+  - kind: Setting
+    name: "evoreq.random"
+    value: Boolean
+    summary: "The natural evolution draws among every qualifying target."
+  - kind: Setting
+    name: "evoreq.hours"
+    value: Text
+    summary: "The hours of each evolution step."
+  - kind: Setting
+    name: "evoreq.partner"
+    value: Text
+    summary: "How the partner stands regarding its evolutions."
+  - kind: Setting
+    name: "evoreq.partner.<id>"
+    value: Text
+    summary: "How the partner meets the requirements of an evolution."
+  - kind: Setting
+    name: "evoreq.req.<id>"
+    value: Text
+    summary: "A species' evolution requirements, as ranges."
+  - kind: Command
+    name: "open_partner_menu"
+    value: Text
+    summary: "Opens the partner's menu on a page: items or status; shortcut:items or shortcut:status leaves to the field on Cancel."
+  - kind: Report
+    name: "pause_menu.portrait"
+    value: Boolean
+    summary: "Whether the game draws the player in 3D over its page (an improvement)."
+  - kind: Report
+    name: "pause_menu.medal"
+    value: Number
+    summary: "The medal the game draws in 3D over the medals page, from 0 to 14; -1 none."
+  - kind: Command
+    name: "praise"
+    value: None
+    summary: "Praises the partner."
+  - kind: Command
+    name: "scold"
+    value: None
+    summary: "Scolds the partner."
+  - kind: Command
+    name: "sleep"
+    value: None
+    summary: "Closes the menu and sends the partner to sleep."
+  - kind: Command
+    name: "fish"
+    value: None
+    summary: "Closes the menu and takes out the rod."
+  - kind: Command
+    name: "quick_save"
+    value: None
+    summary: "Saves the game."
+  - kind: Command
+    name: "to_title"
+    value: None
+    summary: "Goes back to the title screen."
+  - kind: Command
+    name: "quit"
+    value: None
+    summary: "Quits the game."
+  - kind: Command
+    name: "title_options_back"
+    value: None
+    summary: "Closes the options opened over the title screen."
+  # The options page: every player option it lists (common/game_options.lua and the page's own).
+  - kind: Option
+    name: "language"
+    value: Text
+    summary: "The language."
+  - kind: Option
+    name: "fullscreen"
+    value: Boolean
+    summary: "Full screen or windowed."
+  - kind: Option
+    name: "vsync"
+    value: Boolean
+    summary: "Vertical sync."
+  - kind: Option
+    name: "ui_scale"
+    value: Number
+    summary: "The interface's scale; 1 is the normal one."
+  - kind: Option
+    name: "ui_skin"
+    value: Text
+    summary: "The interface's skin."
+  - kind: Option
+    name: "ui_addon"
+    value: Text
+    summary: "The whole interface: default (the game's) or the id of one in ui/addons; applied when the menu closes."
+  - kind: Setting
+    name: "ui_addons"
+    value: Text
+    summary: "The interfaces offered, ids separated by spaces, default first."
+  - kind: Setting
+    name: "ui_addon.name.<id>"
+    value: Text
+    summary: "The name of an interface, from its addon.yaml."
+  - kind: Setting
+    name: "ui_addon.safe"
+    value: Boolean
+    summary: "Safe mode (--safe-ui or Shift at startup): only the game's interface."
+  - kind: Option
+    name: "ui_plugins"
+    value: Boolean
+    summary: "The plugins in ui/addons (addons of type plugin), all on or all off."
+  - kind: Setting
+    name: "ui_plugins.count"
+    value: Number
+    summary: "How many plugins are offered."
+  - kind: Command
+    name: "ui_addon_reload"
+    value: None
+    summary: "Reads the interface in use and the plugins again from their files."
+  - kind: Option
+    name: "text_font"
+    value: Text
+    summary: "The font of the text with the original look: modern or original."
+  - kind: Option
+    name: "walk_control"
+    value: Text
+    summary: "Walking with the keyboard or the mouse: keys or mouse."
+  - kind: Option
+    name: "autosave"
+    value: Boolean
+    summary: "Autosave."
+  - kind: Option
+    name: "world_map"
+    value: Boolean
+    summary: "The island map."
+  - kind: Option
+    name: "minimap"
+    value: Text
+    summary: "The minimap: on or off."
+  - kind: Option
+    name: "minimap_size"
+    value: Text
+    summary: "The minimap's size."
+  - kind: Option
+    name: "minimap_items"
+    value: Boolean
+    summary: "Items on the minimap."
+  - kind: Option
+    name: "minimap_enemies"
+    value: Boolean
+    summary: "Enemies on the minimap."
+  - kind: Option
+    name: "bulk_trades"
+    value: Boolean
+    summary: "Bulk trades."
+  - kind: Option
+    name: "long_names"
+    value: Boolean
+    summary: "Long names."
+  - kind: Option
+    name: "evolution_requirements"
+    value: Boolean
+    summary: "The evolution requirements on the chart."
+  - kind: Option
+    name: "canonical_stages"
+    value: Boolean
+    summary: "Canonical stage names."
+  - kind: Option
+    name: "status_extras"
+    value: Boolean
+    summary: "The extras of the partner's page."
+  - kind: Option
+    name: "rare_items"
+    value: Boolean
+    summary: "Rare items."
+  - kind: Option
+    name: "battle_speed"
+    value: Text
+    summary: "Battle speed: normal, key or fast."
+  - kind: Option
+    name: "enemy_hp_bars"
+    value: Boolean
+    summary: "Enemies' HP bars."
+  - kind: Option
+    name: "gym_sessions"
+    value: Number
+    summary: "Gym sessions in a row."
+  - kind: Option
+    name: "quick_battle_start"
+    value: Boolean
+    summary: "Quick battle start."
+  - kind: Option
+    name: "difficulty"
+    value: Text
+    summary: "Difficulty: normal, easy or hard."
+  - kind: Option
+    name: "shop_job_mode"
+    value: Text
+    summary: "The canyon shop job: improved or original."
+  - kind: Option
+    name: "battle_system"
+    value: Text
+    summary: "The game's battle system, classic or folder; the next battle plays it. Fixed unless the game's mode offers both."
+  - kind: Option
+    name: "battle_start_stance"
+    value: Text
+    summary: "The stance a Folder battle starts the partner in: aggressive, hold, distance or guard."
+  - kind: Option
+    name: "coop_difficulty"
+    value: Text
+    summary: "How co-op battles scale their enemies: off, standard or hard."
+  - kind: Option
+    name: "coop_open_to_join"
+    value: Boolean
+    summary: "Whether a co-op game this player hosts takes new players once under way."
+  - kind: Option
+    name: "coop_roam"
+    value: Text
+    summary: "Where the players of a co-op room this player hosts may go: together or free."
+  - kind: Option
+    name: "roaming_rare_chance"
+    value: Text
+    summary: "How often the roaming rares appear: original, percent_5, percent_10, percent_25 or percent_50."
+  - kind: Option
+    name: "skip_evolution"
+    value: Boolean
+    summary: "Skip the evolution scene."
+  - kind: Option
+    name: "hold_to_cancel_evolution"
+    value: Boolean
+    summary: "Holding cancel stops an evolution the hours chose."
+  - kind: Option
+    name: "evolution_timer_info"
+    value: Boolean
+    summary: "The hours left to the evolution check and the short-life warning."
+  - kind: Option
+    name: "random_eligible_evolution"
+    value: Boolean
+    summary: "A natural evolution draws among every qualifying target."
+  - kind: Option
+    name: "choose_egg_after_lives_lost"
+    value: Boolean
+    summary: "Choose the egg when the lives are lost."
+  - kind: Option
+    name: "generous_talk"
+    value: Boolean
+    summary: "Generous talk."
+  - kind: Option
+    name: "extra_toilets"
+    value: Boolean
+    summary: "Extra toilets."
+  - kind: Option
+    name: "poop_cleanup"
+    value: Boolean
+    summary: "The bag and scoop, the bins and the carer score."
+  - kind: Option
+    name: "angemon_event_zone"
+    value: Boolean
+    summary: "Angemon's event zone."
+  - kind: Option
+    name: "whamon_in_water"
+    value: Boolean
+    summary: "Whamon in the water."
+  - kind: Option
+    name: "boosted_techniques"
+    value: Boolean
+    summary: "Boosted techniques."
+  - kind: Option
+    name: "auto_quality"
+    value: Boolean
+    summary: "Automatic quality: the game adjusts the graphics to the frame time."
+  - kind: Option
+    name: "graphics_preset"
+    value: Text
+    summary: "Graphics preset: performance, balanced or quality (the default look); custom when the options match none."
+  - kind: Setting
+    name: "graphics.mode"
+    value: Text
+    summary: "How the game draws: card, compatible (the Vulkan 1.2 path) or processor."
+  - kind: Setting
+    name: "graphics.gpu"
+    value: Text
+    summary: "The graphics device's name."
+  - kind: Setting
+    name: "graphics.auto_reason"
+    value: Text
+    summary: "Why the automatic quality chose the look: software, integrated, compatible or slow; empty when it does not choose."
+  - kind: Option
+    name: "render_scale"
+    value: Text
+    summary: "Render scale: 100, 75 or 50 (percent)."
+  - kind: Option
+    name: "frame_limit"
+    value: Text
+    summary: "Frame limit: off, 60 or 30."
+  - kind: Option
+    name: "smooth_motion"
+    value: Boolean
+    summary: "Smooth motion."
+  - kind: Option
+    name: "hd_scenery"
+    value: Boolean
+    summary: "HD scenery."
+  - kind: Option
+    name: "scenery_quality"
+    value: Text
+    summary: "Scenery quality: upscaled or smooth."
+  - kind: Option
+    name: "antialiasing"
+    value: Boolean
+    summary: "Antialiasing."
+  - kind: Option
+    name: "texture_filter"
+    value: Text
+    summary: "Texture filter: upscaled, smooth or nearest."
+  - kind: Option
+    name: "model_characters"
+    value: Boolean
+    summary: "Characters as models."
+  - kind: Option
+    name: "widescreen_pictures"
+    value: Boolean
+    summary: "Widescreen pictures."
+  - kind: Option
+    name: "enhanced_lighting"
+    value: Boolean
+    summary: "Enhanced lighting."
+  - kind: Option
+    name: "vivid_colors"
+    value: Boolean
+    summary: "Vivid colors."
+  - kind: Option
+    name: "shadows"
+    value: Text
+    summary: "Shadows: sun, round or off."
+  - kind: Option
+    name: "chibi_style"
+    value: Text
+    summary: "Chibi style: off or external."
+  - kind: Option
+    name: "weather"
+    value: Boolean
+    summary: "Weather."
+  - kind: Option
+    name: "seasons"
+    value: Boolean
+    summary: "Seasons."
+  - kind: Option
+    name: "music_volume"
+    value: Number
+    summary: "Music volume."
+  - kind: Option
+    name: "effects_volume"
+    value: Number
+    summary: "Effects volume."
+  - kind: Option
+    name: "continuous_music"
+    value: Boolean
+    summary: "Continuous music."
+  - kind: Option
+    name: "reverb"
+    value: Boolean
+    summary: "Reverb."
+  - kind: Option
+    name: "translated_signs"
+    value: Boolean
+    summary: "Translated signs."
+  - kind: Option
+    name: "digital_time"
+    value: Boolean
+    summary: "The time in digits."
+  - kind: Option
+    name: "save_notice"
+    value: Boolean
+    summary: "The save notice."
+  - kind: Option
+    name: "need_bubble_stack"
+    value: Boolean
+    summary: "All the active needs over the partner."
+  - kind: Option
+    name: "need_meters"
+    value: Boolean
+    summary: "The need meters."
+  - kind: Option
+    name: "danger_alert"
+    value: Boolean
+    summary: "The danger alert."
+  - kind: Option
+    name: "shop_job_bar"
+    value: Boolean
+    summary: "The shop job bar."
+  - kind: Option
+    name: "name_spacing"
+    value: Boolean
+    summary: "Name spacing."
+  - kind: Option
+    name: "shop_extras"
+    value: Boolean
+    summary: "Shop extras."
+  - kind: Option
+    name: "favorite_food"
+    value: Boolean
+    summary: "The partner's favorite food."
+  # What the menu is shown with (ui.show from another menu).
+  - kind: Argument
+    name: "entry"
+    value: Text
+    summary: "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."

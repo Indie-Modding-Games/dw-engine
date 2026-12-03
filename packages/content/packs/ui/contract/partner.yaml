@@ -1,0 +1,50 @@
+screen: partner
+entries:
+  - kind: Query
+    name: "partner.status"
+    value: Table
+    signature: "(): table"
+    summary: "The bars (meters: id, label_key, value, min, max, two_tone, mood), the HP and MP (pools) and what it thinks of the map (area: liked, disliked or nil)."
+  - kind: Query
+    name: "partner.needs"
+    value: Table
+    signature: "(): table"
+    summary: "The needs in order: id, label_key, active and urgency (1 the most urgent; 0 if it does not have it)."
+  - kind: Query
+    name: "partner.gauges"
+    value: Table
+    signature: "(): table"
+    summary: "The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active."
+  - kind: Query
+    name: "partner.bubble"
+    value: Table
+    signature: "(): table"
+    summary: "Where its head is in the window: visible, x, y (percentage) and evolving (the evolution bubble's box, or nil)."
+  - kind: Query
+    name: "partner.extras"
+    value: Table
+    signature: "(): table?"
+    summary: "Care mistakes, battles and hours lived; nil if the player has the status extras off."
+  - kind: Action
+    name: "partner.praise"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Asks to praise it."
+  - kind: Action
+    name: "partner.scold"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Asks to scold it."
+  - kind: Action
+    name: "partner.toggle_technique"
+    value: Boolean
+    signature: "(slot: integer): boolean, string?"
+    summary: "Asks to equip or remove the move of that slot of the species."
+  - kind: Event
+    name: "partner.changed"
+    source: "hud.revision partner.revision hud.meter.0.label hud.meter.1.label hud.pool.0.label hud.pool.1.label hud.need.0.label hud.need.1.label hud.need.2.label hud.need.3.label hud.need.4.label hud.need.5.label hud.gauge.0.label hud.gauge.1.label hud.gauge.2.label"
+    summary: "Something about the partner changed; name says which setting."
+  - kind: Event
+    name: "partner.bubble_moved"
+    source: "hud.partner.revision"
+    summary: "Its head moved in the window."

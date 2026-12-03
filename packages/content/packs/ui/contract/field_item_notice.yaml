@@ -1,0 +1,35 @@
+# The notices (apps/docs/modding/ui-addons.md): small boxes the game shows over the field.
+screen: field_item_notice
+entries:
+  - kind: Setting
+    name: "field_item_notice.text"
+    value: Text
+    summary: "The text key of the notice for an item on the ground or in a chest."
+  - kind: Setting
+    name: "field_item_notice.item"
+    value: Text
+    summary: "The text key of the item's name; empty for an empty chest."
+  - kind: Setting
+    name: "field_item_notice.answer"
+    value: Text
+    summary: "Whether the notice accepts confirm now: sound, quiet (no sound) or empty (not yet)."
+  - kind: Setting
+    name: "field_item_notice.phase"
+    value: Text
+    summary: "open while shown; closing when the player has answered and the notice closes."
+  - kind: Setting
+    name: "field.player_x"
+    value: Number
+    summary: "Where the player is on the screen, from 0 to 1 horizontally (the box grows from there)."
+  - kind: Setting
+    name: "field.player_y"
+    value: Number
+    summary: "Where the player is on the screen, from 0 to 1 vertically."
+  - kind: Command
+    name: "field_item_notice_ok"
+    value: None
+    summary: "The player confirms the notice."
+  - kind: Command
+    name: "field_item_notice_closed"
+    value: None
+    summary: "The box finished closing (after closing)."

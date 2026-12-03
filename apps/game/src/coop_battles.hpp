@@ -49,7 +49,8 @@ inline constexpr std::string_view CoopBattleItemCommand = "coop_battle_item";
 inline constexpr std::string_view CoopBattleTargetCommand = "coop_battle_target";
 inline constexpr std::string_view CoopBattleCloseCommand = "coop_battle_close";
 inline constexpr std::string_view CoopFellCommand = "coop_fell";
-// Its settings (ui_contract.cpp lists them all); each publish counts the revision up.
+// Its settings (packages/content/packs/ui/contract.yaml lists them all); each publish counts the
+// revision up.
 inline constexpr std::string_view CoopBattleRevisionSetting = "coop_battle.revision";
 
 // The battle's outcome as the protocol and the story say it.

@@ -1,0 +1,17 @@
+screen: player
+entries:
+  - kind: Query
+    name: "player.profile"
+    value: Table
+    signature: "(): table"
+    summary: "The player: name, level, bits, seconds, raised, medals, items, cards."
+  - kind: Query
+    name: "player.medals"
+    value: Table
+    signature: "(): table"
+    summary: "The medals the game publishes (not a fixed number): held and name_key."
+  - kind: Query
+    name: "player.city"
+    value: Table
+    signature: "(): table"
+    summary: "The city: recruited, total and prosperity."

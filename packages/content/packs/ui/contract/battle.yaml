@@ -1,0 +1,672 @@
+# The battle (apps/game: battle_screen.cpp, tournament_match_screen.cpp; packages/screens: battle_view.hpp and the
+# rest): the settings the battle namespace reads, its queries, its actions over the battle's commands and its events.
+# The battle's documents read only the namespace.
+screen: battle
+entries:
+  - kind: Setting
+    name: "battle.revision"
+    value: Number
+    summary: "Goes up each time the fighters, the command strip, the finisher or the bag change."
+  - kind: Setting
+    name: "battle.phase"
+    value: Text
+    summary: "The phase: intro (the opening), fight, victory (the poses), end (the end box) or closing (the strip goes up)."
+  - kind: Setting
+    name: "battle.frame_seconds"
+    value: Number
+    summary: "How long a battle frame lasts, for the pace of the end box."
+  - kind: Setting
+    name: "battle.fast"
+    value: Boolean
+    summary: "Whether the battle runs at double speed."
+  - kind: Setting
+    name: "battle.menu.count"
+    value: Number
+    summary: "How many commands the strip has."
+  - kind: Setting
+    name: "battle.menu.<n>.command"
+    value: Number
+    summary: "The command's number (1 run... 8 to 10 the moves, 11 the finisher)."
+  - kind: Setting
+    name: "battle.menu.<n>.label"
+    value: Text
+    summary: "The text key of the command's or move's name."
+  - kind: Setting
+    name: "battle.menu.<n>.icon"
+    value: Text
+    summary: "The command's icon in the skin's sheets; empty for the finisher."
+  - kind: Setting
+    name: "battle.menu.<n>.available"
+    value: Boolean
+    summary: "Whether the command can be given now."
+  - kind: Setting
+    name: "battle.menu.<n>.current"
+    value: Boolean
+    summary: "Whether it is the command the partner follows now."
+  - kind: Setting
+    name: "battle.menu.<n>.mp_cost"
+    value: Number
+    summary: "The MP the move costs the partner now; 0 for the other commands."
+  - kind: Setting
+    name: "battle.menu.<n>.problem"
+    value: Text
+    summary: "In a folder battle, the text key of why the move cannot be ordered now (not enough MP, finisher not ready...); empty when it can."
+  - kind: Setting
+    name: "battle.menu.<n>.area"
+    value: Text
+    summary: "In a folder battle, a technique's area: around_self, around_target or global; empty when it reaches its target alone."
+  - kind: Setting
+    name: "battle.menu.<n>.friendly_fire"
+    value: Boolean
+    summary: "In a folder battle, whether the technique also hits the partner's own side."
+  - kind: Setting
+    name: "battle.menu.motion"
+    value: Number
+    summary: "Goes up each time the strip or the partner's bars move, or the icon under the cursor blinks."
+  - kind: Setting
+    name: "battle.menu.top"
+    value: Number
+    summary: "The strip's top edge, in lines from the screen's center."
+  - kind: Setting
+    name: "battle.menu.bottom"
+    value: Number
+    summary: "The strip's bottom edge."
+  - kind: Setting
+    name: "battle.menu.blink"
+    value: Boolean
+    summary: "Whether the icon under the cursor shows its second frame."
+  - kind: Setting
+    name: "battle.bars.hp_x"
+    value: Number
+    summary: "The left edge of the partner's HP bar while it enters or leaves."
+  - kind: Setting
+    name: "battle.bars.mp_x"
+    value: Number
+    summary: "The left edge of the partner's MP bar while it enters or leaves."
+  - kind: Setting
+    name: "battle.fighter.count"
+    value: Number
+    summary: "How many fighters there are: the partner (0, in co-op this player's own) and the enemies."
+  - kind: Setting
+    name: "battle.fighter.<n>.name"
+    value: Text
+    summary: "The text key of its name."
+  - kind: Setting
+    name: "battle.fighter.<n>.status"
+    value: Text
+    summary: "The text key of its status ailment, or empty."
+  - kind: Setting
+    name: "battle.fighter.<n>.hp"
+    value: Number
+    summary: "A fighter's HP."
+  - kind: Setting
+    name: "battle.fighter.<n>.max_hp"
+    value: Number
+    summary: "A fighter's maximum HP."
+  - kind: Setting
+    name: "battle.fighter.<n>.mp"
+    value: Number
+    summary: "A fighter's MP."
+  - kind: Setting
+    name: "battle.fighter.<n>.max_mp"
+    value: Number
+    summary: "A fighter's maximum MP."
+  - kind: Setting
+    name: "battle.fighter.<n>.fainted"
+    value: Boolean
+    summary: "Whether it has fainted."
+  - kind: Setting
+    name: "battle.fighter.<n>.hp_bar"
+    value: Boolean
+    summary: "Whether its HP bar is shown now (an enemy's, for a while after taking damage)."
+  - kind: Setting
+    name: "battle.fighter.<n>.id"
+    value: Number
+    summary: "Its number in the battle, the one battle.hp_bars names an enemy by."
+  - kind: Setting
+    name: "battle.fighter.<n>.tag"
+    value: Text
+    summary: "A foe's letter (A, B...) when another foe is of its species; empty otherwise."
+  - kind: Setting
+    name: "battle.fighter.<n>.targeted"
+    value: Boolean
+    summary: "In a Folder battle, whether the next orders aim at this foe."
+  - kind: Setting
+    name: "battle.fighter.<n>.queued"
+    value: Boolean
+    summary: "In a Folder battle, whether the active or a waiting order aims at this foe."
+  - kind: Setting
+    name: "battle.ally.count"
+    value: Number
+    summary: "How many other players' partners fight beside the partner (co-op; 0 otherwise)."
+  - kind: Setting
+    name: "battle.ally.<n>.name"
+    value: Text
+    summary: "The text key of an ally's name."
+  - kind: Setting
+    name: "battle.ally.<n>.status"
+    value: Text
+    summary: "The text key of an ally's status ailment, or empty."
+  - kind: Setting
+    name: "battle.ally.<n>.hp"
+    value: Number
+    summary: "An ally's HP."
+  - kind: Setting
+    name: "battle.ally.<n>.max_hp"
+    value: Number
+    summary: "An ally's maximum HP."
+  - kind: Setting
+    name: "battle.ally.<n>.mp"
+    value: Number
+    summary: "An ally's MP."
+  - kind: Setting
+    name: "battle.ally.<n>.max_mp"
+    value: Number
+    summary: "An ally's maximum MP."
+  - kind: Setting
+    name: "battle.ally.<n>.fainted"
+    value: Boolean
+    summary: "Whether an ally has fainted."
+  - kind: Setting
+    name: "battle.ally.<n>.hp_bar"
+    value: Boolean
+    summary: "Always on for an ally."
+  - kind: Setting
+    name: "battle.ally.<n>.revive_seconds"
+    value: Number
+    summary: "The countdown to revive a fainted ally; -1 without one."
+  - kind: Setting
+    name: "battle.ally.<n>.order"
+    value: Text
+    summary: "The text key of an ally's current order: its command, its Folder move or stance."
+  - kind: Setting
+    name: "battle.ally.<n>.throw_target"
+    value: Boolean
+    summary: "In a co-op guest's battle, whether its next thrown item flies to this ally (tab_previous and tab_next pick it while the bag is open)."
+  - kind: Setting
+    name: "battle.finisher.progress"
+    value: Number
+    summary: "How much the finisher gauge has charged."
+  - kind: Setting
+    name: "battle.finisher.goal"
+    value: Number
+    summary: "How much it has to charge to be full."
+  - kind: Setting
+    name: "battle.finisher.ready"
+    value: Boolean
+    summary: "Whether the finisher is ready."
+  - kind: Setting
+    name: "battle.finisher.charging"
+    value: Boolean
+    summary: "Whether the aura, in which each press charges the finisher, lasts."
+  - kind: Setting
+    name: "battle.finisher.charge"
+    value: Number
+    summary: "The aura's charge, as a percentage."
+  - kind: Setting
+    name: "battle.finisher.gauge"
+    value: Text
+    summary: "The charge gauge over the partner during the aura: its top-left corner (x, y as percentages), or empty."
+  - kind: Setting
+    name: "battle.revive_seconds"
+    value: Number
+    summary: "The countdown to revive the fainted partner; -1 without one."
+  - kind: Setting
+    name: "battle.match_seconds"
+    value: Number
+    summary: "The clock of a cup battle; -1 in the other battles."
+  - kind: Setting
+    name: "battle.bag.available"
+    value: Boolean
+    summary: "Whether the bag can be opened."
+  - kind: Setting
+    name: "battle.bag.open"
+    value: Boolean
+    summary: "Whether the bag is open over the battle."
+  - kind: Setting
+    name: "battle.folder.active"
+    value: Boolean
+    summary: "Whether the battle is a Folder battle: the strip gives orders and stances."
+  - kind: Setting
+    name: "battle.folder.move"
+    value: Text
+    summary: "The text key of the active order's move, or empty."
+  - kind: Setting
+    name: "battle.folder.phase"
+    value: Text
+    summary: "The active order's phase: processing, positioning, preparing, executing, recovering or empty."
+  - kind: Setting
+    name: "battle.folder.phase_percent"
+    value: Number
+    summary: "How far a timed phase is, in percent."
+  - kind: Setting
+    name: "battle.folder.queue.count"
+    value: Number
+    summary: "How many orders wait."
+  - kind: Setting
+    name: "battle.folder.queue.<n>.move"
+    value: Text
+    summary: "The text key of a waiting order's move, the next first."
+  - kind: Setting
+    name: "battle.folder.queue.<n>.target"
+    value: Text
+    summary: "The name key of the foe a waiting order aims at; empty when it aims at none."
+  - kind: Setting
+    name: "battle.folder.queue.<n>.tag"
+    value: Text
+    summary: "The letter of the foe a waiting order aims at (battle.fighter.<n>.tag)."
+  - kind: Setting
+    name: "battle.folder.active_target"
+    value: Text
+    summary: "The name key of the foe the active order aims at; empty when it aims at none."
+  - kind: Setting
+    name: "battle.folder.active_tag"
+    value: Text
+    summary: "The letter of the foe the active order aims at."
+  - kind: Setting
+    name: "battle.folder.committed"
+    value: Boolean
+    summary: "Whether the active order's technique has thrown what lands: a hit no longer stops it."
+  - kind: Setting
+    name: "battle.folder.stance"
+    value: Text
+    summary: "The stance the partner moves by now: aggressive, hold, distance or guard (hold while the defense is broken)."
+  - kind: Setting
+    name: "battle.folder.broken_seconds"
+    value: Number
+    summary: "The seconds the broken defense lasts yet."
+  - kind: Setting
+    name: "battle.folder.bar"
+    value: Number
+    summary: "The partner's defense bar: the damage taken lately."
+  - kind: Setting
+    name: "battle.folder.bar_max"
+    value: Number
+    summary: "The defense bar's capacity; full, the defense breaks."
+  - kind: Setting
+    name: "battle.folder.broken"
+    value: Boolean
+    summary: "Whether the partner's defense is broken now."
+  - kind: Setting
+    name: "battle.folder.target"
+    value: Text
+    summary: "The name key of the foe the next orders aim at; empty without one."
+  - kind: Setting
+    name: "battle.folder.target_tag"
+    value: Text
+    summary: "The letter of the foe the next orders aim at."
+  - kind: Setting
+    name: "battle.folder.notice"
+    value: Text
+    summary: "For a few seconds after an order ends other than done, the text key of how (cancelled, interrupted, invalid, replaced); empty otherwise."
+  - kind: Setting
+    name: "battle.folder.notice_move"
+    value: Text
+    summary: "The move name key of the order the notice tells about."
+  - kind: Setting
+    name: "battle.folder.notice_reason"
+    value: Text
+    summary: "The text key of why that order ended; empty when the ending says it all."
+  - kind: Setting
+    name: "battle.folder.notice_by"
+    value: Text
+    summary: "A replaced order's notice: the move name key of the order that took its place."
+  - kind: Setting
+    name: "battle.item_in_flight"
+    value: Boolean
+    summary: "Whether a thrown item is on its way to the partner."
+  - kind: Setting
+    name: "battle.end.outcome"
+    value: Text
+    summary: "The text key of the result in the end box."
+  - kind: Setting
+    name: "battle.end.count"
+    value: Number
+    summary: "How many lines the end box has."
+  - kind: Setting
+    name: "battle.end.<n>.parts"
+    value: Text
+    summary: "The pieces of a line, separated by |: text keys or marks in braces."
+  - kind: Setting
+    name: "battle.end.<n>.name"
+    value: Text
+    summary: "The text key of the line's name ({name})."
+  - kind: Setting
+    name: "battle.end.<n>.subject"
+    value: Text
+    summary: "The text key of who it refers to ({subject})."
+  - kind: Setting
+    name: "battle.end.<n>.amount"
+    value: Number
+    summary: "The line's number ({amount})."
+  - kind: Setting
+    name: "battle.end.stat.<n>.value"
+    value: Number
+    summary: "A stat before the gain (HP, MP, attack, defense, speed, brain)."
+  - kind: Setting
+    name: "battle.end.stat.<n>.max"
+    value: Number
+    summary: "That stat's cap."
+  - kind: Setting
+    name: "battle.end.gain.<n>.value"
+    value: Number
+    summary: "How much that stat goes up."
+  - kind: Setting
+    name: "battle.end.bits"
+    value: Number
+    summary: "The bits earned."
+  - kind: Setting
+    name: "battle.end.money"
+    value: Number
+    summary: "The money with the bits already in."
+  - kind: Setting
+    name: "battle.end.count_delay_frames"
+    value: Number
+    summary: "The frames before the stats start to go up."
+  - kind: Setting
+    name: "battle.end.wait_frames"
+    value: Number
+    summary: "The frames each line of the end box waits."
+  - kind: Setting
+    name: "battle.intro.revision"
+    value: Number
+    summary: "Goes up each time the battle's opening changes."
+  - kind: Setting
+    name: "battle.intro.step"
+    value: Text
+    summary: "The opening's step: anger, banner, burst or done."
+  - kind: Setting
+    name: "battle.intro.anger.<n>.shown"
+    value: Boolean
+    summary: "Whether the anger mark over an enemy is shown."
+  - kind: Setting
+    name: "battle.intro.anger.<n>.x"
+    value: Number
+    summary: "Where that mark is, as a percentage of the width."
+  - kind: Setting
+    name: "battle.intro.anger.<n>.y"
+    value: Number
+    summary: "Where that mark is, as a percentage of the height."
+  - kind: Setting
+    name: "battle.intro.anger.scale"
+    value: Number
+    summary: "The size of the marks, as a percentage."
+  - kind: Setting
+    name: "battle.intro.flee.<n>.shown"
+    value: Boolean
+    summary: "Whether the mark over a fleeing character is shown."
+  - kind: Setting
+    name: "battle.intro.flee.<n>.x"
+    value: Number
+    summary: "Where it is, as a percentage of the width."
+  - kind: Setting
+    name: "battle.intro.flee.<n>.y"
+    value: Number
+    summary: "Where it is, as a percentage of the height."
+  - kind: Setting
+    name: "battle.intro.flash"
+    value: Number
+    summary: "The banner's flash, from 0 to 2."
+  - kind: Setting
+    name: "battle.intro.pieces"
+    value: Text
+    summary: "The banner's pieces: seven numbers each (x, y, width, height, texture, trail, left)."
+  - kind: Setting
+    name: "battle.damage.revision"
+    value: Number
+    summary: "Goes up each time the numbers over the fighters change."
+  - kind: Setting
+    name: "battle.damage.numbers"
+    value: Text
+    summary: "The numbers over the fighters: seven values each (x, y, dx, dy, value, color, icon)."
+  - kind: Setting
+    name: "battle.hp_bars.revision"
+    value: Number
+    summary: "Goes up each time the enemies' health bars, the markers or the fainted partner's countdown change."
+  - kind: Setting
+    name: "battle.hp_bars.always"
+    value: Boolean
+    summary: "Whether the enemies' health bars are shown for the whole battle."
+  - kind: Setting
+    name: "battle.hp_bars"
+    value: Text
+    summary: "The enemies' health bars: nine values each."
+  - kind: Setting
+    name: "battle.markers"
+    value: Text
+    summary: "The 1P and COM markers of a cup battle between two of the same species: three values each."
+  - kind: Setting
+    name: "battle.death_countdown"
+    value: Text
+    summary: "The countdown over the fainted partner: seven values, or empty."
+  - kind: Setting
+    name: "battle.stun_signs"
+    value: Text
+    summary: "The stun signs over the fighters: four values each (left, top, width, height as percentages)."
+  - kind: Setting
+    name: "battle.shout.revision"
+    value: Number
+    summary: "Goes up each time the player's shout changes."
+  - kind: Setting
+    name: "battle.shout.shown"
+    value: Boolean
+    summary: "Whether the player's shout is shown."
+  - kind: Setting
+    name: "battle.shout.text"
+    value: Text
+    summary: "The text key of the shout."
+  - kind: Setting
+    name: "battle.shout.anchor_x"
+    value: Number
+    summary: "Where the shout is anchored, as a percentage of the width."
+  - kind: Setting
+    name: "battle.shout.anchor_y"
+    value: Number
+    summary: "Where the shout is anchored, as a percentage of the height."
+  - kind: Setting
+    name: "battle.shout.node_x"
+    value: Number
+    summary: "The partner's point from the screen's center."
+  - kind: Setting
+    name: "battle.shout.node_y"
+    value: Number
+    summary: "The partner's point from the screen's center."
+  - kind: Setting
+    name: "battle.shout.y"
+    value: Number
+    summary: "The shout's line."
+  - kind: Setting
+    name: "battle.shout.hop"
+    value: Number
+    summary: "The shout's hop."
+  - kind: Setting
+    name: "battle.shout.scale"
+    value: Number
+    summary: "The shout's size."
+  - kind: Command
+    name: "battle_command"
+    value: Number
+    summary: "Gives the partner a command (its number, battle.menu.<n>.command). For an addon, only in the fight phase, or a stance in a Folder battle's opening."
+  - kind: Command
+    name: "battle_bag_open"
+    value: None
+    summary: "Opens the player's bag. For an addon, only in the fight phase."
+  - kind: Command
+    name: "battle_bag_close"
+    value: None
+    summary: "Closes the player's bag and returns to the battle. For an addon, only with the bag open."
+  - kind: Command
+    name: "battle_charge"
+    value: None
+    summary: "A press of the finisher's charge. For an addon, only in the fight phase."
+  - kind: Command
+    name: "battle_close"
+    value: None
+    summary: "Closes the battle's end box. For an addon, only in the end phase."
+  - kind: Command
+    name: "battle_end_count"
+    value: None
+    summary: "A step of the count of the bits at the battle's end. For an addon, only in the end phase."
+  - kind: Command
+    name: "battle_end_counted"
+    value: None
+    summary: "The count of the bits at the battle's end has finished. For an addon, only in the end phase."
+  - kind: Query
+    name: "battle.state"
+    value: Table
+    signature: "(): table"
+    summary: "The battle: phase, active, fast, frame_seconds, bag (available, open, item_in_flight), revive_seconds and match_seconds (or nil), cup (a cup battle) and helper (a co-op guest whose partner is not in the fight: no orders, its finisher key cheers)."
+  - kind: Query
+    name: "battle.fighters"
+    value: Table
+    signature: "(): table"
+    summary: "The fighters, the partner first: name_key, status_key, hp, max_hp, mp, max_mp, fainted, hp_bar, id, tag, targeted and queued."
+  - kind: Query
+    name: "battle.allies"
+    value: Table
+    signature: "(): table"
+    summary: "The other players' partners fighting beside this player's in a co-op battle (empty otherwise): name_key, status_key, hp, max_hp, mp, max_mp, fainted and revive_seconds (a fallen ally's countdown, or nil)."
+  - kind: Query
+    name: "battle.commands"
+    value: Table
+    signature: "(): table"
+    summary: "The command strip, the finisher first: command, label_key, icon, available, current, mp_cost, problem_key (folder battle: why the move cannot be ordered now, or \"\"), area and friendly_fire (folder battle: the technique's area, \"\" for one target, and whether it hits allies)."
+  - kind: Query
+    name: "battle.finisher"
+    value: Table
+    signature: "(): table"
+    summary: "The finisher: progress, goal, ready, charging (the aura), charge (as a percentage) and gauge (the charge gauge's top-left corner over the partner: x, y as percentages, or nil)."
+  - kind: Query
+    name: "battle.folder"
+    value: Table
+    signature: "(): table"
+    summary: "The folder battle's order panel: active, move_key, phase, phase_percent, committed, active_target_key, active_tag, queue (move keys), queue_targets (their foes' name keys), queue_tags, target_key, target_tag, stance, bar, bar_max, broken, broken_seconds and notice (an order that just ended other than done: key, move_key, reason_key, by_key; or nil)."
+  - kind: Query
+    name: "battle.strip"
+    value: Table
+    signature: "(): table"
+    summary: "Where the strip and the partner's bars are when entering and leaving: top, bottom, blink, hp_x and mp_x (or nil)."
+  - kind: Query
+    name: "battle.intro"
+    value: Table
+    signature: "(): table"
+    summary: "The opening: step, anger (3 marks), flee (8), anger_scale, flash and pieces (the banner's pieces, with key)."
+  - kind: Query
+    name: "battle.numbers"
+    value: Table
+    signature: "(): table"
+    summary: "The numbers over the fighters: x, y (percentage), dx, dy, value, kind (damage, gain, poison) and icon."
+  - kind: Query
+    name: "battle.hp_bars"
+    value: Table
+    signature: "(): table"
+    summary: "The enemies' health bars: always and bars (enemy, x, y, left, top, fill, red, green, hp)."
+  - kind: Query
+    name: "battle.markers"
+    value: Table
+    signature: "(): table"
+    summary: "The 1P and COM markers: fighter (0 the partner, 1 the rival), x and y (percentage)."
+  - kind: Query
+    name: "battle.stun_signs"
+    value: Table
+    signature: "(): table"
+    summary: "The stun signs over the fighters: left, top, width and height (percentage)."
+  - kind: Query
+    name: "battle.death_countdown"
+    value: Table
+    signature: "(): table?"
+    summary: "The countdown over the fainted partner (x, y, digit, digit_scale, badge_scale, turn, palette), or nil."
+  - kind: Query
+    name: "battle.shout"
+    value: Table
+    signature: "(): table?"
+    summary: "The player's shout (text_key, x, y, node_x, node_y, line, hop, scale), or nil."
+  - kind: Query
+    name: "battle.result"
+    value: Table
+    signature: "(): table"
+    summary: "The end box: outcome_key, lines (parts, name_key, subject_key, amount), stats (value, max, gain), bits, money, count_delay_frames and wait_frames."
+  - kind: Query
+    name: "battle.match"
+    value: Table
+    signature: "(): table"
+    summary: "What a cup battle shows on top: shown, name, name_y, stats, counted, stat, time_up, time_up_label, box, partner, rival, damage_label, dealt, taken and wipe."
+  - kind: Action
+    name: "battle.command"
+    value: Boolean
+    signature: "(command: integer): boolean, string?"
+    summary: "Asks the partner to follow a command of the strip (its command); only in the fight phase, or a stance in a Folder battle's opening."
+  - kind: Action
+    name: "battle.charge"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "A press of the finisher's charge; only in the fight phase."
+  - kind: Action
+    name: "battle.open_bag"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to open the bag over the battle (the partner_menu screen); only in the fight phase."
+  - kind: Action
+    name: "battle.close_bag"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Asks to close the bag and return to the battle."
+  - kind: Action
+    name: "battle.close"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "The end box has finished: the battle closes; only in the end phase."
+  - kind: Action
+    name: "battle.end_count"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "A point or a bit counted in the end box (its sound); only in the end phase."
+  - kind: Action
+    name: "battle.end_counted"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "All the bits in (the sound that ends the count); only in the end phase."
+  - kind: Event
+    name: "battle.started"
+    source: "battle.active"
+    summary: "A battle starts (battle.active becomes true)."
+  - kind: Event
+    name: "battle.ended"
+    source: "battle.active"
+    summary: "A battle ends, after the end box closes (battle.active becomes false)."
+  - kind: Event
+    name: "battle.phase"
+    source: "battle.phase"
+    summary: "The phase changed; value says which."
+  - kind: Event
+    name: "battle.changed"
+    source: "battle.revision"
+    summary: "The fighters, the strip, the finisher, the bag or the counts changed."
+  - kind: Event
+    name: "battle.speed"
+    source: "battle.fast"
+    summary: "The battle switched to fast or to normal speed."
+  - kind: Event
+    name: "battle.strip_moved"
+    source: "battle.menu.motion"
+    summary: "The strip or the partner's bars moved, or the icon under the cursor blinked."
+  - kind: Event
+    name: "battle.intro"
+    source: "battle.intro.revision"
+    summary: "The opening changed."
+  - kind: Event
+    name: "battle.numbers"
+    source: "battle.damage.revision"
+    summary: "The numbers over the fighters changed."
+  - kind: Event
+    name: "battle.overlays"
+    source: "battle.hp_bars.revision battle.hp_bars.always"
+    summary: "The enemies' health bars, the 1P and COM markers or the fainted partner's countdown changed."
+  - kind: Event
+    name: "battle.shout"
+    source: "battle.shout.revision"
+    summary: "The player's shout changed."
+  - kind: Event
+    name: "battle.match"
+    source: "tournament_match.revision"
+    summary: "What a cup battle shows on top changed."

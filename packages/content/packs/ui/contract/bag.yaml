@@ -1,0 +1,55 @@
+screen: bag
+entries:
+  - kind: Query
+    name: "bag.count"
+    value: Number
+    signature: "(): integer"
+    summary: "The bag's slots."
+  - kind: Query
+    name: "bag.money"
+    value: Number
+    signature: "(): integer"
+    summary: "The player's money."
+  - kind: Query
+    name: "bag.field"
+    value: Any
+    signature: "(index: integer, name: string): any"
+    summary: "A piece of data of a slot, or its default value."
+  - kind: Query
+    name: "bag.slot"
+    value: Table
+    signature: "(index: integer): table"
+    summary: "A slot: empty, name, description, description_species, count, dimmed, usable, discardable, item_color, icon, icon_rect, favorite."
+  - kind: Query
+    name: "bag.result"
+    value: Table
+    signature: "(): table?"
+    summary: "The answer to the last action: key (the message's key) and item; nil before any."
+  - kind: Action
+    name: "bag.use"
+    value: Boolean
+    signature: "(index: integer): boolean, string?"
+    summary: "Asks to use the item of a slot."
+  - kind: Action
+    name: "bag.drop"
+    value: Boolean
+    signature: "(index: integer): boolean, string?"
+    summary: "Asks to drop the item of a slot."
+  - kind: Action
+    name: "bag.move"
+    value: Boolean
+    signature: "(from: integer, to: integer): boolean, string?"
+    summary: "Asks to swap two slots."
+  - kind: Action
+    name: "bag.sort"
+    value: Boolean
+    signature: "(order: integer): boolean, string?"
+    summary: "Asks to sort the bag in an order."
+  - kind: Event
+    name: "bag.changed"
+    source: "bag.revision"
+    summary: "The bag changed."
+  - kind: Event
+    name: "bag.result"
+    source: "bag.result"
+    summary: "The game answered a bag action."

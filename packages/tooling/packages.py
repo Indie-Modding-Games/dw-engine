@@ -49,7 +49,7 @@ CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "package
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # content they read.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",
-                 "packages/tooling/triplets/", "packages/tooling/android/vcpkg.json", "vendors/", "packages/testing/",
+                 "packages/tooling/codegen/", "packages/tooling/triplets/", "packages/tooling/android/vcpkg.json", "vendors/", "packages/testing/",
                  *CONTENT_DATA[:-1], "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
                  "packages/game/CMakeLists.txt", "apps/CMakeLists.txt")
 DOCUMENTATION = ("apps/docs/",)

@@ -1,0 +1,14 @@
+screen: money_box
+entries:
+  - kind: Setting
+    name: "money_box.money"
+    value: Number
+    summary: "The player's money."
+  - kind: Setting
+    name: "money_box.bits_key"
+    value: Text
+    summary: "The text key of the currency's name."
+  - kind: Setting
+    name: "money_box.revision"
+    value: Number
+    summary: "Goes up each time the values above change: the box is drawn again."

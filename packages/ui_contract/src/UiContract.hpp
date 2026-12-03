@@ -1,0 +1,15 @@
+#pragma once
+
+#include <dwe/ui/ui_contract.hpp>
+
+#include <span>
+
+namespace dwe::contract {
+
+// What the game offers the UI's documents and takes from them, screen by screen: the engine's own
+// Lua API (ui::nativeUiContract) and then the game's entries of
+// packages/content/packs/ui/contract.yaml, generated at build time with their CommandId
+// (CommandId.hpp). apps/docs/modding/ui-api.md is generated from it and checked by a test.
+[[nodiscard]] std::span<const ui::UiContractEntry> gameUiContract();
+
+} // namespace dwe::contract

@@ -1,0 +1,18 @@
+screen: award_notice
+entries:
+  - kind: Setting
+    name: "award_notice.lines"
+    value: Text
+    summary: "The text key of the notice for a prize or a change of the partner."
+  - kind: Setting
+    name: "award_notice.color"
+    value: Number
+    summary: "The color of the name, as a number."
+  - kind: Setting
+    name: "award_notice.name"
+    value: Text
+    summary: "The name the notice shows."
+  - kind: Command
+    name: "award_notice_ok"
+    value: None
+    summary: "The player confirms the notice."

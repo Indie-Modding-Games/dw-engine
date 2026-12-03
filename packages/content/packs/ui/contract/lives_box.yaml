@@ -1,0 +1,38 @@
+screen: lives_box
+entries:
+  - kind: Setting
+    name: "lives_box.outline"
+    value: Boolean
+    summary: "Whether the lives box is opening or closing (the border only)."
+  - kind: Setting
+    name: "lives_box.grow"
+    value: Number
+    summary: "How far the border has grown, from 0 to 1."
+  - kind: Setting
+    name: "lives_box.anchor_x"
+    value: Number
+    summary: "Where it grows from, from 0 to 1 horizontally (the partner)."
+  - kind: Setting
+    name: "lives_box.anchor_y"
+    value: Number
+    summary: "Where it grows from, from 0 to 1 vertically."
+  - kind: Setting
+    name: "lives_box.lives"
+    value: Number
+    summary: "The lives the partner has left."
+  - kind: Setting
+    name: "lives_box.slots"
+    value: Number
+    summary: "How many lives fit in the box."
+  - kind: Setting
+    name: "lives_box.lost_full"
+    value: Boolean
+    summary: "Whether the life being lost is still drawn full (it blinks as it is lost)."
+  - kind: Setting
+    name: "lives_box.revision"
+    value: Number
+    summary: "Goes up each time the values above change."
+  - kind: Setting
+    name: "screen_fade"
+    value: Number
+    summary: "How dark the screen fade is, from 0 to 1."

@@ -1,0 +1,59 @@
+screen: dialog
+entries:
+  - kind: Setting
+    name: "dialog.revision"
+    value: Number
+    summary: "Goes up each time the dialog below changes."
+  - kind: Setting
+    name: "dialog.text"
+    value: Text
+    summary: "The text key of what the dialog says."
+  - kind: Setting
+    name: "dialog.file"
+    value: Text
+    summary: "The save file it talks about, or empty."
+  - kind: Setting
+    name: "dialog.question"
+    value: Boolean
+    summary: "Whether it is a question (yes or no); otherwise a notice (accept)."
+  - kind: Setting
+    name: "dialog.start_on_yes"
+    value: Boolean
+    summary: "Whether the question starts on yes, like the original's new game one."
+  - kind: Setting
+    name: "dialog.at_title"
+    value: Boolean
+    summary: "Whether the title screen shows it."
+  - kind: Command
+    name: "dialog_answer"
+    value: Boolean
+    summary: "The dialog's answer: true only for yes."
+  - kind: Query
+    name: "dialog.state"
+    value: Table
+    signature: "(): table"
+    summary: "The dialog: text_key, file, question, start_on_yes, at_title and options."
+  - kind: Query
+    name: "dialog.options"
+    value: Table
+    signature: "(): table"
+    summary: "Its options in order (id, label_key, yes): yes and no in a question, accept in a notice."
+  - kind: Query
+    name: "dialog.is_open"
+    value: Boolean
+    signature: "(): boolean"
+    summary: "Whether the dialog is shown, waiting for its answer."
+  - kind: Action
+    name: "dialog.answer"
+    value: Boolean
+    signature: "(option: integer): boolean, string?"
+    summary: "Answers with one of its options, from 0."
+  - kind: Action
+    name: "dialog.cancel"
+    value: Boolean
+    signature: "(): boolean, string?"
+    summary: "Cancels: no to a question, accept to a notice."
+  - kind: Event
+    name: "dialog.changed"
+    source: "dialog.revision"
+    summary: "The game set the text of a dialog."

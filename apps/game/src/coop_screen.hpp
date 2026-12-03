@@ -22,7 +22,8 @@
 
 namespace dwe::app {
 
-// The lobby's commands (ui_contract.cpp names those the rooms screens send).
+// The lobby's commands (packages/content/packs/ui/contract.yaml names those the rooms screens
+// send).
 inline constexpr std::string_view CoopOpenCommand = "coop_open";
 inline constexpr std::string_view CoopHostCommand = "coop_host";
 inline constexpr std::string_view CoopJoinCommand = "coop_join";

@@ -1,5 +1,6 @@
 #include "ui_addon_setting.hpp"
 
+#include <UiContract.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
@@ -15,7 +16,6 @@
 
 #include "messages.hpp"
 #include "story_commands.hpp"
-#include "ui_contract.hpp"
 
 namespace dwe::app {
 
@@ -85,7 +85,7 @@ bool addonMaySend(std::string_view command, BattleWindows battle) {
   }
   static const std::set<std::string, std::less<>> declared = [] {
     std::set<std::string, std::less<>> names;
-    for (const ui::UiContractEntry& entry : gameUiContract()) {
+    for (const ui::UiContractEntry& entry : contract::gameUiContract()) {
       if (entry.kind == ui::UiContractKind::Command || entry.kind == ui::UiContractKind::Option) {
         names.emplace(entry.name);
       }

@@ -67,6 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.40.0 | The `bird_transport` screen joins the contract: its `bird.*` settings and the `bird_action` command. The `commands` table (`ui/api/commands.lua`, generated) names every command by its id: `ui.send(commands.BirdAction, "up")` |
 | 0.39.0 | `set_prompt` takes `key:<name>` (`key:enter`, `key:backspace`): that key itself, on the keyboard only; `help_prompt` in `options.list()`: the action whose control `{key}` in the option's help names |
 | 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); the `coop_duel` screen for friendly duels between co-op players, with its `coop_duel.*` settings and the commands `coop_duel_challenge`, `coop_duel_answer` and `coop_duel_cancel`; the `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()` with `prompt_x` and `prompt_y` (settings `poop_care.prompt_x` and `poop_care.prompt_y`: where on the window the pile or bin the prompt is for stands), its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens; the evolution's notices: the `evolution_notice` document with `evolution_notice.cancel`, `evolution_notice.fill` and `evolution_notice.life`; `partner.evolution.hours_left` and `partner.life_short` on the partner page; `evoreq.random` for the random eligible evolution; the options `hold_to_cancel_evolution`, `evolution_timer_info` and `random_eligible_evolution`; `hard` as a value of the `difficulty` option; the `battle_start_stance` setting (the Game tab's Starting stance option), and `battle.command` taking a stance during a Folder battle's opening; removed the options `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` and `art_fixes`: those bugs of the original are always fixed |
 | 0.37.0 | `helper` in `battle.state()`: a co-op guest whose partner is not in the fight, whose strip hints its cheer key |
@@ -107,7 +108,7 @@ between game versions.
 | 0.2.0 | `ui.layout` arrives. `pause_menu.evolutions` and `open_evolutions` go away, the partner menu's evolutions tab that no skin uses any more, and the partner menu's `ui_skin` option, which now asks for its layout |
 | 0.1.0 | The list of what the HUD, the pause menu and the partner menu use today |
 
-The list comes from `apps/game/src/ui_contract.cpp`. A test compares it with this page, with
+The list comes from `packages/content/packs/ui/contract.yaml` and its screen files, from which `packages/tooling/codegen/ui_contract.py` generates the game's table, its command ids and `ui/api/commands.lua`. A test compares it with this page, with
 `packages/content/schemas/ui_api/ui_api.json` (the same list for tools and editors) and with what each screen's scripts read and
 send; `DWE_WRITE_API_DOC=1` when running the game's tests rewrites both. For now it covers the HUD, the pause menu, the
 partner menu, the startup's skin box, the notices, the battle (with what a cup battle shows), online
@@ -116,7 +117,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.39.0**.
+UI API version: **0.40.0**.
 
 ### `ui`
 
@@ -616,6 +617,25 @@ UI API version: **0.39.0**.
 | `money_box.money` | setting | number | The player's money. |
 | `money_box.bits_key` | setting | text | The text key of the currency's name. |
 | `money_box.revision` | setting | number | Goes up each time the values above change: the box is drawn again. |
+
+### `bird_transport`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `bird.phase` | setting | text | Where the talk with the carrier is: greeting, list, confirm, choice or farewell. |
+| `bird.speaker` | setting | text | The text key of the carrier's name; empty on the yes-or-no. |
+| `bird.player` | setting | text | The player's name, on the yes-or-no. |
+| `bird.line_key` | setting | text | The text key of what the carrier says, or of the yes-or-no's lines. |
+| `bird.bits_key` | setting | text | The text key of the currency's name. |
+| `bird.money` | setting | number | The player's money. |
+| `bird.choice` | setting | number | The yes-or-no's answer: 0 yes, 1 no. |
+| `bird.cursor` | setting | number | The destination row the cursor is on. |
+| `bird.total` | setting | number | How many destinations the list has. |
+| `bird.row.<n>.name` | setting | text | The text key of a destination's name. |
+| `bird.row.<n>.cost` | setting | number | What the trip there costs. |
+| `bird.row.<n>.affordable` | setting | yes/no | Whether the player can pay for it and the story lets them go (white, not red). |
+| `bird.revision` | setting | number | Goes up each time the values above change: the screen is drawn again. |
+| `bird_action` | command | text | A move on the transport: up, down, confirm or cancel. |
 
 ### `lives_box`
 

@@ -2,6 +2,7 @@
 // one reads, suits this UI API, uses only names the UI contract declares and texts the game has,
 // and goes on in the game's UI without a script error, as a player who copies its folder, or a .zip
 // of it, would see it.
+#include <UiContract.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -30,7 +31,6 @@
 #include <vector>
 
 #include "ui_addon_setting.hpp"
-#include "ui_contract.hpp"
 
 namespace dwe::app {
 namespace {
@@ -167,7 +167,7 @@ ui::UiAddon readExample(const Installed& installed, const std::filesystem::path&
 }
 
 bool declaredAnywhere(ui::UiContractKind kind, std::string_view name) {
-  return std::ranges::any_of(gameUiContract(), [&](const ui::UiContractEntry& entry) {
+  return std::ranges::any_of(contract::gameUiContract(), [&](const ui::UiContractEntry& entry) {
     return entry.kind == kind && ui::matchesContractName(entry.name, name);
   });
 }

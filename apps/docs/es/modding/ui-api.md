@@ -67,6 +67,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.40.0 | La pantalla `bird_transport` entra al contrato: sus ajustes `bird.*` y el comando `bird_action`. La tabla `commands` (`ui/api/commands.lua`, generada) nombra cada comando por su id: `ui.send(commands.BirdAction, "up")` |
 | 0.39.0 | `set_prompt` acepta `key:<nombre>` (`key:enter`, `key:backspace`): esa misma tecla, solo en el teclado; `help_prompt` en `options.list()`: la acción cuyo control nombra `{key}` en la ayuda de la opción |
 | 0.38.0 | `free_exploration` y `dev_tools` dejan las opciones de `pause_menu`: son interruptores de desarrollo, en el menú de desarrollo oculto (Ctrl+Shift+F9); la pantalla `coop_duel` de los duelos amistosos entre jugadores en cooperativo, con sus ajustes `coop_duel.*` y los comandos `coop_duel_challenge`, `coop_duel_answer` y `coop_duel_cancel`; el espacio `carer`: la bolsita, el aviso de la tecla y la puntuación de cuidador de la recogida de cacas en `carer.state()` con `prompt_x` y `prompt_y` (ajustes `poop_care.prompt_x` y `poop_care.prompt_y`: dónde está en la ventana la caca o la papelera del aviso), sus avisos en `carer.notice()`, `carer.achievements()` y `carer.legacy()`, los eventos `carer.changed` y `carer.notice`, y las pantallas `care_hud` y `care_achievements`; los avisos de la evolución: el documento `evolution_notice` con `evolution_notice.cancel`, `evolution_notice.fill` y `evolution_notice.life`; `partner.evolution.hours_left` y `partner.life_short` en la página del compañero; `evoreq.random` para la evolución elegible al azar; las opciones `hold_to_cancel_evolution`, `evolution_timer_info` y `random_eligible_evolution`; `hard` como valor de la opción `difficulty`; el ajuste `battle_start_stance` (la opción Postura inicial de la pestaña Juego), y `battle.command` aceptando una postura durante la entrada de un combate Folder; se quitan las opciones `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` y `art_fixes`: esos fallos del original se corrigen siempre |
 | 0.37.0 | `helper` en `battle.state()`: un invitado en cooperativo cuyo compañero no está en el combate, cuya tira indica su tecla de ánimo |
@@ -107,7 +108,7 @@ puede moverse entre versiones del juego.
 | 0.2.0 | Llega `ui.layout`. Se van `pause_menu.evolutions` y `open_evolutions`, la pestaña de evoluciones del menú del compañero que ya no usa ningún aspecto, y la opción `ui_skin` del menú del compañero, que ahora pregunta por su maquetación |
 | 0.1.0 | La lista de lo que usan hoy el HUD, el menú de pausa y el menú del compañero |
 
-La lista sale de `apps/game/src/ui_contract.cpp`. Un test la compara con esta página, con
+La lista sale de `packages/content/packs/ui/contract.yaml` y sus archivos por pantalla, de los que `packages/tooling/codegen/ui_contract.py` genera la tabla del juego, sus ids de comando y `ui/api/commands.lua`. Un test la compara con esta página, con
 `packages/content/schemas/ui_api/ui_api.json` (la misma lista para herramientas y editores) y con lo que leen y mandan los
 scripts de cada pantalla; `DWE_WRITE_API_DOC=1` al correr los tests del juego reescribe las dos. De momento cubre el
 HUD, el menú de pausa, el menú del compañero, la caja del aspecto del arranque, los avisos, el combate (con lo
