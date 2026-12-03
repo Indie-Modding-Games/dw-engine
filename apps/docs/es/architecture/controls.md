@@ -161,7 +161,7 @@ Cuando un cuadro pide texto (poner nombre al compañero, a una sala, una línea 
 `runGame` solo llama una vez por fotograma a las piezas de abajo; cada una vive en `apps/game/src` en su carpeta o
 archivo.
 
-- `touch/touch_hud.cpp` (`TouchHud`) es dueño de `TouchControls`, del dibujante de los botones y del fondo del panel DS
+- `touch_hud/icons/TouchHud.cpp` (`TouchHud`) es dueño de `TouchControls`, del dibujante de los botones y del fondo del panel DS
   (el mismo dibujante con `setFrameOnly`) y de los iconos. Antes de los eventos de la plataforma `prepare` coloca los
   botones en la ventana (en el panel DS cuando está abierto), lee la batería cada 5 s y anuncia el mando virtual una
   vez; durante los eventos toma los dedos sobre botones visibles; después `update` descarta los eventos de ratón bajo
@@ -182,7 +182,7 @@ archivo.
 - `text_input_focus.cpp` (`TextInputFocus`): el teclado del dispositivo se abre con un cuadro de nombre, sigue cerrado
   con un mando real, vuelve con un toque en el cuadro del nombre (la franja del 20% al 40% de la altura de la ventana)
   y sabe dónde está el campo en uso.
-- `device_motion.cpp`: cada sacudida desde el fotograma anterior (como mucho 4) es un `battle_charge` durante una
+- `platform/DeviceMotion.cpp`: cada sacudida desde el fotograma anterior (como mucho 4) es un `battle_charge` durante una
   batalla.
 - `ds_panel/` (`DsPanel`): ver [UI, «El formato DS»](ui.md#el-formato-ds). Las entradas de sus ajustes (`ds_select`, la
   misma pulsación que Select en un mando, y `open_dev_menu`) son una tabla de manejadores

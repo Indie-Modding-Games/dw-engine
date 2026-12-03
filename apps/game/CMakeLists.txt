@@ -272,7 +272,12 @@ dwe_add_app_core(game_core
         src/title_screen.cpp
         src/new_game_mode.cpp
         src/new_game_randomizer.cpp
+        src/dev/viewers/GamepadScript.cpp
+        src/dev/viewers/MinimapWalkers.cpp
         src/dev/viewers/UiDemo.cpp
+        src/dev/viewers/UiDemoContent.cpp
+        src/dev/viewers/UiDemoFixtures.cpp
+        src/dev/viewers/UiDemoMenu.cpp
         src/core/skins/UiAddonSetting.cpp
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp

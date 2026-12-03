@@ -542,7 +542,7 @@ Rust tool will be able to use them. Their tests check those rules with synthetic
   tool list, reads, an edit with `dry_run` that changes nothing, the same edit saved in a new mod
   and read back by another server, the errors, and a new map planned, created and connected.
 - **Live:** `mapper-live` talks to a fake game (a server in a thread that answers like
-  `remote_control.cpp`): the answers, the rejections, the fifth client rejected, that the link reconnects
+  `dev/control/RemoteControl.cpp`): the answers, the rejections, the fifth client rejected, that the link reconnects
   when the game returns, that it only requests the log when it changes and that on closing it removes the preview.
 - **Real content** (optional): with `DWE_MAPPER_CONTENT=<content folder>`, `tests/real_content.rs` reads all the
   maps, checks the collision round trip and that each map without patches is written byte for byte the same. With `DWE_CAMERA_VECTORS=<path without extension>` it also compares other

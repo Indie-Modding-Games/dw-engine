@@ -6,8 +6,6 @@
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
@@ -15,8 +13,12 @@
 #include <string_view>
 
 #include "FishingController.hpp"
-#include "FishingNotices.hpp"
 #include "FishingPresses.hpp"
+
+namespace dwe::session {
+class InventoryAdapter;
+class StoryAdapter;
+} // namespace dwe::session
 
 namespace dwe::app {
 

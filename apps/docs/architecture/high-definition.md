@@ -41,7 +41,7 @@ flowchart LR
 - They are rows of the "Graphics" tab of the options ([game](../modules/apps/game.md#hd-scenery)), in game and from the
   title, and apply at once. They are saved in the user's settings.
 - `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled` changes the last three for one run
-  (`graphics_options.hpp`); the console and the routes have `hd_scenery("on"|"off")`, `scenery_quality("smooth")`,
+  (`core/display/GraphicsOptions.hpp`); the console and the routes have `hd_scenery("on"|"off")`, `scenery_quality("smooth")`,
   `antialiasing("off")`, `texture_filter("nearest")`, `render_scale("75")` and
   `graphics_preset("performance"|"balanced"|"quality")`.
 - `texture_filter` reaches every model: the field and battle, and the 3D figures of the menus. With `upscaled`, a

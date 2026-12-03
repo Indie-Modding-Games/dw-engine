@@ -160,7 +160,7 @@ When a box takes text (naming the partner, a room, a chat line) the game asks fo
 
 `runGame` only calls the pieces below once a frame; each lives in `apps/game/src` with its own folder or file.
 
-- `touch/touch_hud.cpp` (`TouchHud`) owns `TouchControls`, the buttons' drawer and the DS panel's ground drawer (the
+- `touch_hud/icons/TouchHud.cpp` (`TouchHud`) owns `TouchControls`, the buttons' drawer and the DS panel's ground drawer (the
   same drawer with `setFrameOnly`), and the icons. Before the platform's events `prepare` places the buttons in the
   window (in the DS panel when it is open), reads the battery every 5 s and announces the virtual pad once; during the
   events it takes the fingers on shown buttons; after them `update` drops the mouse events under a held button,
@@ -179,7 +179,7 @@ When a box takes text (naming the partner, a room, a chat line) the game asks fo
 - `text_input_focus.cpp` (`TextInputFocus`): the device's keyboard opens with a naming box, stays closed with a real
   gamepad, comes back with a touch on the name's box (the band from 20% to 40% of the window's height) and is told
   where the field in use is.
-- `device_motion.cpp`: each shake since the last frame (at most 4) is one `battle_charge` while a battle is on.
+- `platform/DeviceMotion.cpp`: each shake since the last frame (at most 4) is one `battle_charge` while a battle is on.
 - `ds_panel/` (`DsPanel`): see [UI, «The DS format»](ui.md#the-ds-format). Its settings' entries (`ds_select`, the
   same press as Select on a pad, and `open_dev_menu`) are a table of handlers (`ds_panel/ds_panel_commands.cpp`)
   the UI commands go through first.

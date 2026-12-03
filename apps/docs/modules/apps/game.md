@@ -1001,7 +1001,7 @@ scenes or menus, as in the original.
 
 ## Award notice
 
-`AwardScreen` (`award_screen.cpp`) is `tamer.c: checkPendingAwards` and `tamerTickAwardSomething`: while the player
+`AwardScreen` (`tournament/medals/AwardScreen.cpp`) is `tamer.c: checkPendingAwards` and `tamerTickAwardSomething`: while the player
 walks free (no script, menu, map change or gym course) it checks the medals (`MedalsAdapter::check`) and,
 if a medal or a tamer level is pending, opens the story's dialogue box (`ui/award_notice`) with
 the medal's three lines in color 7 ("Congratulations!", `main.tamer_messages.0005` to `0007`) or the level's
@@ -1618,7 +1618,7 @@ from `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | The job's bar in the shop | Does not exist: the ending (section 0x52) pays by variable 243, the high byte of the tally that routine 56 leaves: up to 6, 500 bits; from 7 to 11, 1500; from 12, joins (2000 bits and trigger 247) | `ShopJobBar` (`shop_job_bar.hpp`) reads the rule `story_scenes.shop_job` (map, variable 123 of customers, 20 customers, `better_pay_from: 7`, `joins_from: 12`) and the tally (`StoryAdapter::shopTally`); the bar goes from 0 to 3072 (12 × 256, `ShopJobRules::tallyFrom`) with the mark at 1792 (7 × 256). It appears from the first customer (variable 123 rises on the shop's map) until the player leaves the map (the ending's jump); a tally left from an earlier job is not shown until the next one's first customer. It publishes `shop_job.*` and raises `shop_job.revision`; the HUD (`ui/hud/view.lua`, `#shop-job`) draws the fill, the mark and the texts (the customers, which do not go past 20 even if some customer counts twice when leaving, and the next mark on the right), with the classes `better` and `joins` on passing each mark, in both skins | `shop_job_bar_tests.cpp` ("the shop job's bar shows from the first customer…", "a count left over…", "…hidden with the option off…"); `the game pack's shop job joins from a tally of 3072…` (`story_props_tests.cpp`); mid-game capture in both skins | Improvement (option) |
-| Improved shop job: counter, rules and bar | The original picks the price in menus ("Raise" rolls the markup at random) and the bar does not exist | `ShopHaggleScreen` (`shop_haggle_screen.hpp`) takes the `ShopHaggle` screen from routine 259: it publishes `shop_haggle.*` (`shopHaggleSettings`: customer, item, the 9 rows with what they add, the chance and the most likely face, the offers and the tally), shows `ui/shop_haggle` and with `shop_haggle_offer`, `shop_haggle_talk` or `shop_haggle_dismiss` plays the turn (`ShopJobAdapter::play`), removes the screen and the story goes on. `ShopJobRulesPanel` (`shop_job_rules_panel.hpp`) shows `ui/shop_job_rules` with `shop_job_rules` (the bar's **?** or the counter's menu button) and only at the first customer of each job; `shop_job_rules_close` closes it. In the improved mode the bar runs from 0 to the line's perfect score (`shop_job.top`) with the bonus mark and its icon (`shop_job.bonus`), and `shop_job.tier` gives the fill's class (`tier-lowest`…`tier-bonus`); in the original it runs from 0 to the goal. Option `shop_job_mode` (Game tab) | `shop_job_bar_tests.cpp` ("the improved job's bar runs to the line's perfect score…", "the original job's bar keeps its goal…"), `shop_haggle_screen_tests.cpp`, `ui_tests.cpp` ("the improved shop job's bar runs to the perfect score with the bonus mark") | Improvement (option) |
+| Improved shop job: counter, rules and bar | The original picks the price in menus ("Raise" rolls the markup at random) and the bar does not exist | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) takes the `ShopHaggle` screen from routine 259: it publishes `shop_haggle.*` (`shopHaggleSettings`: customer, item, the 9 rows with what they add, the chance and the most likely face, the offers and the tally), shows `ui/shop_haggle` and with `shop_haggle_offer`, `shop_haggle_talk` or `shop_haggle_dismiss` plays the turn (`ShopJobAdapter::play`), removes the screen and the story goes on. `ShopJobRulesPanel` (`shop_job/job/ShopJobRulesPanel.hpp`) shows `ui/shop_job_rules` with `shop_job_rules` (the bar's **?** or the counter's menu button) and only at the first customer of each job; `shop_job_rules_close` closes it. In the improved mode the bar runs from 0 to the line's perfect score (`shop_job.top`) with the bonus mark and its icon (`shop_job.bonus`), and `shop_job.tier` gives the fill's class (`tier-lowest`…`tier-bonus`); in the original it runs from 0 to the goal. Option `shop_job_mode` (Game tab) | `shop_job_bar_tests.cpp` ("the improved job's bar runs to the line's perfect score…", "the original job's bar keeps its goal…"), `shop_haggle_screen_tests.cpp`, `ui_tests.cpp` ("the improved shop job's bar runs to the perfect score with the bonus mark") | Improvement (option) |
 | The stones game's bar | Does not exist: script 206 (section 0x0a, on returning to frzl15) reads the result `KAR_finishMatch` leaves in variable 121: 0 loses or ties (no joining), 1 wins, 2 wins with 10 points or more (also the medal, trigger 372); with 1 or 2 `species_l` joins the city (trigger 257, prosperity +1). Only the first rival joins | `curlingRecruitOf` (`curling_recruit_bar.hpp`) reads the match (`Match::teams`: points and throws made); the perfect score stays within reach while the player's stones still in play (on the rack, in hand or on the ice) can add the 10 in the ring that is worth most (2), that is, while none has left. `CurlingScreen::showRecruitBar` publishes `curling_recruit.*` and raises `curling_recruit.revision`; the `curling_hud` document (`#recruit`) draws it at y 222 to 240 of the original, in both skins (the original one with its box). It appears only in the first rival's match and is removed when it ends | `curling_recruit_bar_tests.cpp` ("…shows only during a match, and not with the option off", "…follows the score and the throws left", "the perfect score shows while…"); mid-game captures in both skins | Improvement (option) |
 
 ## Bubble with several needs
@@ -1798,7 +1798,7 @@ settings) applies at once; off, the original's exact pixels are seen. The why an
 - **Options**: it is an entry of `ui/common/game_options.lua` in the "Graphics" tab (`tab = "graphics"`) of the
   [in-game options](#in-game-options).
 - **Sharpness**: three more settings, also at their best by default, decide how much definition the image has
-  (`graphics_options.hpp`; the why in [Sharpness](../../architecture/high-definition.md#sharpness)):
+  (`core/display/GraphicsOptions.hpp`; the why in [Sharpness](../../architecture/high-definition.md#sharpness)):
   `scenery_quality` (`upscaled`, the background enlarged once per map with the engine's upscaler and kept in the cache
   of `<user data>/cache/upscale`; `smooth`, the usual filter), `antialiasing` (`true`: the scene with 4
   samples per pixel, model outlines without jaggies) and `texture_filter` (`upscaled`, the models' textures
@@ -2070,7 +2070,7 @@ options (`ui/common/game_options.lua`), "Music volume" and "Effects volume", fro
 
 ← stops at 0 and → at 10 (the row's ‹ › arrows do the same with the mouse); confirm (Space, Enter or a click
 on the row) raises one step and from 10 goes back to 0. The row sends the command `music_volume` / `effects_volume` (a number);
-`VolumeChanger` (`volume_setting.hpp`) rounds it and limits it to 0–10, applies it at once to the `Music` and
+`VolumeChanger` (`core/settings/VolumeSetting.hpp`) rounds it and limits it to 0–10, applies it at once to the `Music` and
 `Effects` controls of `audio::Audio` (`setVolume`; the mixer does a short ramp, with no jumps), publishes the step and saves it in
 the user's settings (`music_volume: 7`). At startup, `Game` applies the saved steps before anything sounds.
 A step's gain is its fraction squared (`volumeGain`: 10 → 1, 5 → 0.25, about −12 dB; 1 → 0.01), so that
@@ -2089,7 +2089,7 @@ Optional improvements that change no rule, no collision, no geometry and no rand
 on by default, like the other improvements that do not touch rules. They are changed in the pause menu's options
 (rows "Shadows", "Enhanced lighting", "Vivid colors") and in the title's with the original skin, apply at once
 and are saved in `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
-`apps/game/src/graphics_options.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (and those of
+`apps/game/src/core/display/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (and those of
 [sharpness](#hd-scenery): `scenery=`, `aa=`, `textures=`) changes them only for that run (captures and routes, which do not read the settings). `FieldScene` applies them in
 `field_scene_graphics.cpp`; how they are drawn: [render.md](../../architecture/render.md#light-and-color-pass).
 

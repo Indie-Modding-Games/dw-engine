@@ -33,7 +33,6 @@ public:
   TouchHud& operator=(const TouchHud&) = delete;
   TouchHud(TouchHud&&) = delete;
   TouchHud& operator=(TouchHud&&) = delete;
-  ~TouchHud() = default;
 
   [[nodiscard]] bool available() const { return drawer_.has_value(); }
   [[nodiscard]] bool visible() const { return drawer_ && drawer_->visible(); }
@@ -50,17 +49,6 @@ public:
   [[nodiscard]] std::span<render::Drawer* const> screenLayers(render::Drawer& ui, bool movie);
 
 private:
-  static constexpr double BatteryCheckSeconds = 5.0;
-  static constexpr float PercentScale = 100.0F;
-
-  void checkBattery(TouchControlsDrawer& drawer, double nowSeconds);
-  void releaseHeldPointer(std::vector<platform::Event>& events);
-  void hideForRealGamepad(TouchControlsDrawer& drawer, const input::InputState& input,
-                          std::vector<platform::Event>& events);
-  void followSkin(TouchControlsDrawer& drawer, std::string_view skin);
-  void feedScene(TouchControlsDrawer& drawer, const TouchFrame& frame);
-  void sendCommands(PlaySession* play);
-
   input::touch::TouchControls controls_;
   std::optional<TouchControlsDrawer> drawer_;
   std::optional<TouchControlsDrawer> dsFrameDrawer_;

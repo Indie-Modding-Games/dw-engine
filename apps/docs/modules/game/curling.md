@@ -17,8 +17,9 @@ if (match.finished()) { /* match.result(): 2, 1 or 0 */ }
 - **Start**: the script opens it with `call_partner_routine(1)` when stepping on the rink's starting square (frzl17,
   section 0x33) after talking to the rival (variable 113 to 1, variable 122 with the rival: 0 the first, 1 the
   second). The rival takes the player to frzl17 through exit 1, which leaves them on top of that square: the match
-  starts on arrival, without moving. `session::CurlingAdapter` creates the match and `apps/game/src/curling_screen.cpp` plays it in place of the
-  field.
+  starts on arrival, without moving. `session::CurlingAdapter` creates the match and `apps/game/src/curling/match/` plays it in place of the field
+  (`CurlingScreen` runs the match, `CurlingStage` moves the camera and the characters, `CurlingStones` draws the
+  stones and the aim arrow, `CurlingHud` fills the document).
 - **Controls** (keyboard first): Up/Down (W/S or arrows) choose stone and option, Left/Right (A/D or
   arrows) turn the throw (Up/Down scroll the view while aiming), Enter or Space confirm (stone, direction and force when the indicator is where you want it).
   On a gamepad, the D-pad and the confirm button.

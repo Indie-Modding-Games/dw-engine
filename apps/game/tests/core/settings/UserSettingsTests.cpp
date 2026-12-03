@@ -10,54 +10,62 @@
 
 namespace dwe::app {
 
+namespace {
+
+UserSettings everySettingChanged() {
+  return UserSettings{.language = "es",
+                      .textFont = "original",
+                      .uiSkin = "test_contrast",
+                      .uiAddon = "big",
+                      .uiPlugins = false,
+                      .minimap = "off",
+                      .freeExploration = true,
+                      .smoothMotion = false,
+                      .saveNotice = false,
+                      .autosave = false,
+                      .digitalTime = false,
+                      .evolutionRequirements = false,
+                      .translatedSigns = false,
+                      .statusExtras = false,
+                      .canonicalStages = true,
+                      .rareItems = true,
+                      .walkControl = "mouse",
+                      .continuousMusic = false,
+                      .needBubbleStack = false,
+                      .worldMap = std::nullopt,
+                      .chibiStyle = "all",
+                      .minimapEnemies = false,
+                      .minimapItems = false,
+                      .shadows = "round",
+                      .enhancedLighting = false,
+                      .vividColors = false,
+                      .musicVolume = 3,
+                      .effectsVolume = 0,
+                      .reverb = false,
+                      .battleSpeed = "key",
+                      .enemyHpBars = true,
+                      .gymSessions = 4,
+                      .quickBattleStart = true,
+                      .difficulty = "easy",
+                      .coopDifficulty = "hard",
+                      .coopOpenToJoin = false,
+                      .coopRoam = "free",
+                      .roamingRareChance = "percent_25",
+                      .battleStartStance = "guard",
+                      .skipEvolution = true,
+                      .chooseEggAfterLivesLost = true,
+                      .generousTalk = true,
+                      .extraToilets = true,
+                      .onlineName = "Ana: #1",
+                      .onlineIcon = "egg",
+                      .onlineWins = 3,
+                      .onlineLosses = 0};
+}
+
+} // namespace
+
 TEST_CASE("the player's settings survive a write and a read, the UI skin with them") {
-  const UserSettings settings{.language = "es",
-                              .textFont = "original",
-                              .uiSkin = "test_contrast",
-                              .uiAddon = "big",
-                              .uiPlugins = false,
-                              .minimap = "off",
-                              .freeExploration = true,
-                              .smoothMotion = false,
-                              .saveNotice = false,
-                              .autosave = false,
-                              .digitalTime = false,
-                              .evolutionRequirements = false,
-                              .translatedSigns = false,
-                              .statusExtras = false,
-                              .canonicalStages = true,
-                              .rareItems = true,
-                              .walkControl = "mouse",
-                              .continuousMusic = false,
-                              .needBubbleStack = false,
-                              .worldMap = std::nullopt,
-                              .chibiStyle = "all",
-                              .minimapEnemies = false,
-                              .minimapItems = false,
-                              .shadows = "round",
-                              .enhancedLighting = false,
-                              .vividColors = false,
-                              .musicVolume = 3,
-                              .effectsVolume = 0,
-                              .reverb = false,
-                              .battleSpeed = "key",
-                              .enemyHpBars = true,
-                              .gymSessions = 4,
-                              .quickBattleStart = true,
-                              .difficulty = "easy",
-                              .coopDifficulty = "hard",
-                              .coopOpenToJoin = false,
-                              .coopRoam = "free",
-                              .roamingRareChance = "percent_25",
-                              .battleStartStance = "guard",
-                              .skipEvolution = true,
-                              .chooseEggAfterLivesLost = true,
-                              .generousTalk = true,
-                              .extraToilets = true,
-                              .onlineName = "Ana: #1",
-                              .onlineIcon = "egg",
-                              .onlineWins = 3,
-                              .onlineLosses = 0};
+  const UserSettings settings = everySettingChanged();
   const auto text = formatUserSettings(settings);
   REQUIRE(text.has_value());
   CHECK(text->contains("ui_skin: test_contrast"));
@@ -109,8 +117,9 @@ TEST_CASE("the player's settings survive a write and a read, the UI skin with th
   CHECK(read->chooseEggAfterLivesLost == std::optional<bool>{true});
   CHECK(read->generousTalk == std::optional<bool>{true});
   CHECK(read->extraToilets == std::optional<bool>{true});
+}
 
-  // A file from before the setting existed, or without the choice made, leaves it to the packs.
+TEST_CASE("a settings file from before a setting existed leaves it to the packs") {
   const auto older = parseUserSettings("language: en\n");
   REQUIRE(older.has_value());
   CHECK_FALSE(older->uiSkin.has_value());

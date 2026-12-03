@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "GymScreenDesc.hpp"
-#include "core/ui/ShownDocument.hpp"
+#include "shown_document.hpp"
 
 namespace dwe::app {
 

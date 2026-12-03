@@ -134,7 +134,7 @@ when it needs them, every few milliseconds).
 - **Buses:** `Music` and `Effects`, plus the master. A voice's gain is
   `voice gain × its bus volume × master volume`. The volumes that `audio` receives are linear, from 0 to 1
   (clamped to that range). The curve that goes from the options slider to that gain is Q5's (`volumeGain` of
-  `apps/game/src/volume_setting.hpp`: the step from 0 to 10, squared).
+  `apps/game/src/core/settings/VolumeSetting.hpp`: the step from 0 to 10, squared).
 - **Pan:** from −1 (left) to 1 (right), per voice. A mono clip uses constant power (Q4: −3 dB per side
   at the center, like TinySoundFont); a stereo one, balance (both sides at full in the center).
 - **Resampling:** each voice advances with a step `clip frequency / 48,000 × pitch`, with linear interpolation. The

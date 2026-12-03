@@ -134,7 +134,7 @@ cuando las necesita, cada pocos milisegundos).
 - **Buses:** `Music` y `Effects`, más el maestro. La ganancia de una voz es
   `ganancia de la voz × volumen de su bus × volumen maestro`. Los volúmenes que recibe `audio` son lineales, de 0 a 1
   (se limitan a ese rango). La curva que va del deslizador de opciones a esa ganancia es la de Q5 (`volumeGain` de
-  `apps/game/src/volume_setting.hpp`: el paso de 0 a 10 al cuadrado).
+  `apps/game/src/core/settings/VolumeSetting.hpp`: el paso de 0 a 10 al cuadrado).
 - **Panorama:** de −1 (izquierda) a 1 (derecha), por voz. Un clip mono usa potencia constante (Q4: −3 dB por lado
   en el centro, como TinySoundFont); uno estéreo, balance (los dos lados enteros en el centro).
 - **Remuestreo:** cada voz avanza con paso `frecuencia del clip / 48 000 × tono`, con interpolación lineal. Los

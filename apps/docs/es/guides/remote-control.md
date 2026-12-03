@@ -226,8 +226,12 @@ devuelve solo las diferencias.
 
 ## Código
 
-- `apps/game/src/remote_control.*`: las peticiones y el despachador, sin socket ni juego; sus pruebas están en
-  `apps/game/tests/remote_control_tests.cpp`.
+- `apps/game/src/dev/control/`: el despachador sin socket ni juego. `RemoteControl` lleva el ritmo (pausa, avance)
+  y responde lo que no necesita el juego; `ControlRequest` lee una línea de petición con una tabla de lectores, uno
+  por comando (`ControlRequestFields` revisa los campos); `ControlHostCommands` convierte las respuestas del juego en
+  campos de respuesta; `ControlKeys` mantiene y pulsa las teclas; `ControlOutbox` guarda las respuestas que esperan
+  ticks o una captura. Sus pruebas están en `apps/game/tests/dev/control/` (`FakeControlGame` es el juego que
+  manejan).
 - `apps/game/src/control_json.*`: el JSON que lee las peticiones y elige partes del estado.
 - `apps/game/src/control_socket.*`: el socket Unix o TCP con sus clientes, sin bloquear nunca el juego; sus
   pruebas están en `apps/game/tests/control_socket_tests.cpp`.

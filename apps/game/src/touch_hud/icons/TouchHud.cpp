@@ -9,6 +9,9 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 
@@ -61,6 +64,77 @@ ui::UiCommand uiCommandOf(std::string name) {
                                 std::string{route->partnerMenuPage}};
 }
 
+constexpr double BatteryCheckSeconds = 5.0;
+constexpr float PercentScale = 100.0F;
+
+void checkBattery(TouchControlsDrawer& drawer, std::optional<double>& checkedAt,
+                  double nowSeconds) {
+  if (checkedAt && nowSeconds - *checkedAt <= BatteryCheckSeconds) {
+    return;
+  }
+  checkedAt = nowSeconds;
+  drawer.setBattery(android::batteryState());
+}
+
+void releaseHeldPointer(TouchControls& controls, std::vector<platform::Event>& events) {
+  if (controls.holdsFinger()) {
+    std::erase_if(events, [](const platform::Event& event) {
+      return std::holds_alternative<platform::MouseMoved>(event) ||
+             std::holds_alternative<platform::MouseButtonChanged>(event);
+    });
+  }
+  if (std::ranges::any_of(events, [](const platform::Event& event) {
+        return std::holds_alternative<platform::FocusLost>(event);
+      })) {
+    std::vector<platform::Event> ignored;
+    controls.releaseAll(ignored);
+  }
+}
+
+void hideForRealGamepad(TouchControls& controls, TouchControlsDrawer& drawer,
+                        const input::InputState& input, std::vector<platform::Event>& events) {
+  const bool realGamepad = std::ranges::any_of(
+      input.gamepads(), [](const auto& pad) { return pad.id != input::touch::TouchPadId; });
+  if (realGamepad && drawer.visible()) {
+    std::vector<platform::Event> released;
+    controls.releaseAll(released);
+    events.insert(events.end(), released.begin(), released.end());
+  }
+  drawer.setVisible(!realGamepad);
+}
+
+void followSkin(TouchControlsDrawer& drawer, const std::optional<TouchIconCatalog>& icons,
+                std::string& iconsSkin, std::string_view skin) {
+  if (!icons || skin == iconsSkin) {
+    return;
+  }
+  iconsSkin = skin;
+  core::logInfo("{}", core::formatMessage(messages::TouchSkinIcons, iconsSkin,
+                                          icons->hasOwn(iconsSkin) ? messages::TouchSkinOwnIcons
+                                                                   : messages::TouchConceptIcons));
+  drawer.setIcons(icons->forSkin(iconsSkin));
+}
+
+void feedScene(TouchControls& controls, const TouchFrame& frame) {
+  const TouchActionScene scene = sceneOf(frame.ui, frame.play);
+  const TouchAction action = touchActionFor(scene);
+  controls.setAction(action);
+  controls.setMenuOpen(scene.menuOpen);
+  controls.setMenuActions(
+      input::touch::menuActionButtons(frame.input.actionMap(), frame.ui.promptActions()));
+  controls.setBattle(scene.battle);
+  controls.setCareShown(scene.playing && !scene.training && !scene.battle && !scene.menuOpen &&
+                        action != TouchAction::Fish);
+}
+
+void sendCommands(TouchControls& controls, PlaySession* play) {
+  for (std::string& name : controls.takeCommands()) {
+    if (play != nullptr) {
+      static_cast<void>(play->handle(uiCommandOf(std::move(name))));
+    }
+  }
+}
+
 } // namespace
 
 TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& files,
@@ -99,7 +173,7 @@ void TouchHud::prepare(const TouchFrameStart& frame) {
                                                 static_cast<float>(ds.panelHeight)}
                                     : glm::vec4{0.0F});
   drawer_->setDsLayout(ds);
-  checkBattery(*drawer_, frame.nowSeconds);
+  checkBattery(*drawer_, batteryCheckedAt_, frame.nowSeconds);
   if (dsFrameDrawer_) {
     dsFrameDrawer_->setDsLayout(ds);
   }
@@ -123,10 +197,11 @@ void TouchHud::update(const TouchFrame& frame) {
   if (!drawer_) {
     return;
   }
-  releaseHeldPointer(frame.events);
-  hideForRealGamepad(*drawer_, frame.input, frame.events);
-  feedScene(*drawer_, frame);
-  sendCommands(frame.play);
+  releaseHeldPointer(controls_, frame.events);
+  hideForRealGamepad(controls_, *drawer_, frame.input, frame.events);
+  followSkin(*drawer_, icons_, iconsSkin_, frame.ui.skin());
+  feedScene(controls_, frame);
+  sendCommands(controls_, frame.play);
 }
 
 std::span<render::Drawer* const> TouchHud::screenLayers(render::Drawer& ui, bool movie) {
@@ -141,74 +216,6 @@ std::span<render::Drawer* const> TouchHud::screenLayers(render::Drawer& ui, bool
     layers_.at(count++) = &*drawer_;
   }
   return std::span<render::Drawer* const>{layers_}.first(count);
-}
-
-void TouchHud::checkBattery(TouchControlsDrawer& drawer, double nowSeconds) {
-  if (batteryCheckedAt_ && nowSeconds - *batteryCheckedAt_ <= BatteryCheckSeconds) {
-    return;
-  }
-  batteryCheckedAt_ = nowSeconds;
-  drawer.setBattery(android::batteryState());
-}
-
-void TouchHud::releaseHeldPointer(std::vector<platform::Event>& events) {
-  if (controls_.holdsFinger()) {
-    std::erase_if(events, [](const platform::Event& event) {
-      return std::holds_alternative<platform::MouseMoved>(event) ||
-             std::holds_alternative<platform::MouseButtonChanged>(event);
-    });
-  }
-  if (std::ranges::any_of(events, [](const platform::Event& event) {
-        return std::holds_alternative<platform::FocusLost>(event);
-      })) {
-    std::vector<platform::Event> ignored;
-    controls_.releaseAll(ignored);
-  }
-}
-
-void TouchHud::hideForRealGamepad(TouchControlsDrawer& drawer, const input::InputState& input,
-                                  std::vector<platform::Event>& events) {
-  const bool realGamepad = std::ranges::any_of(
-      input.gamepads(), [](const auto& pad) { return pad.id != input::touch::TouchPadId; });
-  if (realGamepad && drawer.visible()) {
-    std::vector<platform::Event> released;
-    controls_.releaseAll(released);
-    events.insert(events.end(), released.begin(), released.end());
-  }
-  drawer.setVisible(!realGamepad);
-}
-
-void TouchHud::followSkin(TouchControlsDrawer& drawer, std::string_view skin) {
-  if (!icons_ || skin == iconsSkin_) {
-    return;
-  }
-  iconsSkin_ = skin;
-  core::logInfo("{}",
-                core::formatMessage(messages::TouchSkinIcons, iconsSkin_,
-                                    icons_->hasOwn(iconsSkin_) ? messages::TouchSkinOwnIcons
-                                                               : messages::TouchConceptIcons));
-  drawer.setIcons(icons_->forSkin(iconsSkin_));
-}
-
-void TouchHud::feedScene(TouchControlsDrawer& drawer, const TouchFrame& frame) {
-  const TouchActionScene scene = sceneOf(frame.ui, frame.play);
-  const TouchAction action = touchActionFor(scene);
-  followSkin(drawer, frame.ui.skin());
-  controls_.setAction(action);
-  controls_.setMenuOpen(scene.menuOpen);
-  controls_.setMenuActions(
-      input::touch::menuActionButtons(frame.input.actionMap(), frame.ui.promptActions()));
-  controls_.setBattle(scene.battle);
-  controls_.setCareShown(scene.playing && !scene.training && !scene.battle && !scene.menuOpen &&
-                         action != TouchAction::Fish);
-}
-
-void TouchHud::sendCommands(PlaySession* play) {
-  for (std::string& name : controls_.takeCommands()) {
-    if (play != nullptr) {
-      static_cast<void>(play->handle(uiCommandOf(std::move(name))));
-    }
-  }
 }
 
 } // namespace dwe::app::touch
