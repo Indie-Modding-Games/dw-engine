@@ -1,0 +1,15 @@
+# The title's save slots (apps/game: title_screen.cpp).
+screen: save_slots
+entries:
+  - kind: Command
+    name: "choose_slot"
+    value: Text
+    summary: "The save entry the player chose, to start, load or erase there."
+  - kind: Command
+    name: "play_without_saving"
+    value: Boolean
+    summary: "Starts the new game without a save slot."
+  - kind: Command
+    name: "slots_back"
+    value: Boolean
+    summary: "Leaves the slots for the main menu."

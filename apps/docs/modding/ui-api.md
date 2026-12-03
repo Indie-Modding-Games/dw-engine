@@ -67,6 +67,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.41.0 | Every command the game's screens send joins the contract, each on its screen: the title (`main_menu`: `play`, `continue`, `erase`, `versus`, `title_options`, `title_skin_picker`, `title_landing`; `save_slots`, `new_game_mode`, `new_game_rules`, `new_game_randomizer`), the field's boxes (`sleep_menu`, `save_machine`, `egg_box`, `destination_choice`, `fishing_bait`, `world_map`), the shops (`shop_menu`, `shop_haggle`, `shop_job_rules`, `card_shop`, `merit_shop`, `item_keeper`, `jukebox`, `trade_menu`, `discard_menu`, `tournament_schedule`), the touch console's `ds_settings` and the hidden `dev_menu` (`dev_menu_run`, `dev_menu_close` and the switches `dev_tools` and `free_exploration`); the co-op lobby's `coop_open`, `coop_connect` and `coop_close`, the battle's `battle_throw` and the old `minimap_visible` option. An addon's `ui.send` now lets them through too. `ui/api/commands.lua` also names every option by its id in the `option_ids` table: `ui.send(option_ids.Vsync, true)` |
 | 0.40.0 | The `bird_transport` screen joins the contract: its `bird.*` settings and the `bird_action` command. The `commands` table (`ui/api/commands.lua`, generated) names every command by its id: `ui.send(commands.BirdAction, "up")` |
 | 0.39.0 | `set_prompt` takes `key:<name>` (`key:enter`, `key:backspace`): that key itself, on the keyboard only; `help_prompt` in `options.list()`: the action whose control `{key}` in the option's help names |
 | 0.38.0 | `free_exploration` and `dev_tools` leave the `pause_menu` options: they are developer switches, in the hidden developer menu (Ctrl+Shift+F9); the `coop_duel` screen for friendly duels between co-op players, with its `coop_duel.*` settings and the commands `coop_duel_challenge`, `coop_duel_answer` and `coop_duel_cancel`; the `carer` namespace: the poop cleanup's bag, prompt and carer score in `carer.state()` with `prompt_x` and `prompt_y` (settings `poop_care.prompt_x` and `poop_care.prompt_y`: where on the window the pile or bin the prompt is for stands), its notices in `carer.notice()`, `carer.achievements()` and `carer.legacy()`, the events `carer.changed` and `carer.notice`, and the `care_hud` and `care_achievements` screens; the evolution's notices: the `evolution_notice` document with `evolution_notice.cancel`, `evolution_notice.fill` and `evolution_notice.life`; `partner.evolution.hours_left` and `partner.life_short` on the partner page; `evoreq.random` for the random eligible evolution; the options `hold_to_cancel_evolution`, `evolution_timer_info` and `random_eligible_evolution`; `hard` as a value of the `difficulty` option; the `battle_start_stance` setting (the Game tab's Starting stance option), and `battle.command` taking a stance during a Folder battle's opening; removed the options `choice_cancel_closes`, `fair_sickness_chance`, `fair_evolution_average`, `fair_move_forgetting`, `fair_card_stock` and `art_fixes`: those bugs of the original are always fixed |
@@ -117,7 +118,7 @@ versus, the online rooms, the co-op game's tag and notices and the story boxes (
 ## Reference
 
 <!-- ui-api:generated -->
-UI API version: **0.40.0**.
+UI API version: **0.41.0**.
 
 ### `ui`
 
@@ -257,6 +258,7 @@ UI API version: **0.40.0**.
 | `danger_alert` | option | yes/no | The mark over the wild monsters that would crush the partner. |
 | `open_menu` | command | — | Opens the pause menu (the HUD's menu button). |
 | `shop_job_rules` | command | — | Opens the shop job's rules panel (the ? button on its bar). |
+| `minimap_visible` | option | yes/no | The old switch minimap replaces: true is on, false off. |
 
 ### `pause_menu`
 
@@ -1046,6 +1048,7 @@ UI API version: **0.40.0**.
 | `battle.overlays` | event | table | The enemies' health bars, the 1P and COM markers or the fainted partner's countdown changed. Comes from `battle.hp_bars.revision battle.hp_bars.always`. |
 | `battle.shout` | event | table | The player's shout changed. Comes from `battle.shout.revision`. |
 | `battle.match` | event | table | What a cup battle shows on top changed. Comes from `tournament_match.revision`. |
+| `battle_throw` | command | number | Throws the item of a bag slot at the partner (for the console and tests). |
 
 ### `tournament_match`
 
@@ -1275,6 +1278,9 @@ UI API version: **0.40.0**.
 | `online.dismiss(): boolean` | action | yes/no | Clears the notice, the quick match's answer and a closed room. |
 | `online.set_sample(on: boolean): boolean, string?` | action | yes/no | Switches to the sample rooms and back. |
 | `online.changed` | event | table | The list, the room or the screens' state changed. Comes from `online.revision`. |
+| `coop_open` | command | — | The co-op lobby's: opens it on a fresh page, not hosting yet. |
+| `coop_connect` | command | — | The co-op lobby's: joins the room whose code the join page holds. |
+| `coop_close` | command | — | The co-op lobby's: leaves it; a connected peer stays for the save step. |
 
 ### `carer`
 
@@ -1317,5 +1323,174 @@ UI API version: **0.40.0**.
 | `carer.legacy(): table` | query | table | The achievements earlier partners kept: species_key, life, id and name_key. |
 | `carer.changed` | event | table | The score, the bag or the achievements changed. Comes from `poop_care.revision`. |
 | `carer.notice` | event | table | A new notice is shown. Comes from `poop_care.toast.revision`. |
+
+### `main_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `title_landing` | command | yes/no | Whether the menu shows its landing (the press-start view); sent each time it is entered or left. |
+| `play` | command | — | Starts a new game: the slots or the game modes come next. |
+| `continue` | command | — | Loads the last save. |
+| `erase` | command | — | Opens the save slots to erase one. |
+| `versus` | command | — | Opens online versus (from the main menu or the online hub). |
+| `title_options` | command | — | Opens the options over the title. |
+| `title_skin_picker` | command | — | Asks for the skin picker over the title once the language box closes. |
+
+### `save_slots`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `choose_slot` | command | text | The save entry the player chose, to start, load or erase there. |
+| `play_without_saving` | command | yes/no | Starts the new game without a save slot. |
+| `slots_back` | command | yes/no | Leaves the slots for the main menu. |
+
+### `new_game_mode`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `new_game_mode` | command | text | The id of the game mode the player chose. |
+| `new_game_mode_back` | command | yes/no | Leaves the mode list. |
+
+### `new_game_rules`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `new_game_rules` | command | table | Starts with the ruleset the page built. |
+| `new_game_rules_back` | command | yes/no | Leaves the ruleset page. |
+
+### `new_game_randomizer`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `new_game_randomizer` | command | text | A step on the page: toggle:&lt;rule&gt;, learn, paste, reseed and the rest of its buttons. |
+
+### `sleep_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `sleep_only` | command | — | Sleeps without saving. |
+| `sleep_and_save` | command | — | Saves, then sleeps. |
+| `sleep_wake` | command | — | Wakes the partner while the box waits for the night to pass. |
+
+### `save_machine`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `save_machine_choose` | command | number | The row the player confirmed: a save slot, or an answer of the question. |
+| `save_machine_cancel` | command | yes/no | Leaves the save machine. |
+
+### `egg_box`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `egg_box_move` | command | number | The egg the cursor moved to (from 0). |
+| `egg_box_choose` | command | number | The egg the player chose (from 0). |
+| `egg_box_closed` | command | number | The box finished closing on the chosen egg (from 0). |
+
+### `destination_choice`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `choose_destination` | command | number or text | The place the player chose to go to. |
+| `stay_here` | command | yes/no | Closes the list and stays. |
+
+### `fishing_bait`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `choose_bait` | command | number or text | The bait the player chose. |
+| `no_bait` | command | yes/no | Fishes without bait. |
+
+### `world_map`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `world_map_go_to` | command | number | The id of the place the player goes to. |
+| `world_map_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `shop_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `shop_next` | command | yes/no | Goes on with the shopkeeper's talk. |
+| `shop_choice` | command | number | The answer the player chose on the shopkeeper's question (from 0). |
+| `shop_cursor` | command | number | The row of the list the cursor is on; -1 on none. |
+| `shop_pick` | command | number | The row of the list the player picked. |
+| `shop_amount` | command | number | Changes the amount by this many (-1 or 1). |
+| `shop_amount_max` | command | yes/no | Sets the largest amount. |
+| `shop_confirm` | command | yes/no | Buys or sells the amount. |
+| `shop_back` | command | yes/no | Goes back a step: the amount to the list, the list to the talk. |
+
+### `shop_haggle`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `shop_haggle_offer` | command | number | The price level the player offers. |
+| `shop_haggle_talk` | command | — | Talks the customer round. |
+| `shop_haggle_dismiss` | command | — | Sends the customer away. |
+
+### `shop_job_rules`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `shop_job_rules_close` | command | — | Closes the rules panel. |
+
+### `card_shop`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `card_shop_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `merit_shop`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `merit_shop_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `item_keeper`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `item_keeper_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `jukebox`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `jukebox_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `trade_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `trade_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `discard_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `discard_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `tournament_schedule`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `tournament_schedule_action` | command | text | A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen. |
+
+### `ds_settings`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `ds_select` | command | — | Closes the panel and presses the pad's Select. |
+| `open_dev_menu` | command | — | Closes the panel and opens the developer menu over the game. |
+
+### `dev_menu`
+
+| Name | Kind | Value | What it is |
+|---|---|---|---|
+| `dev_menu_run` | command | text | A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. |
+| `dev_menu_close` | command | yes/no | Closes the developer menu. |
+| `dev_tools` | option | yes/no | The developer tools: the hidden menu's switch. |
+| `free_exploration` | option | yes/no | Free exploration: the hidden menu's switch. |
 
 <!-- /ui-api:generated -->

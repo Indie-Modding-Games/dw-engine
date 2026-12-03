@@ -43,3 +43,26 @@ files:
   - contract/versus.yaml
   - contract/online.yaml
   - contract/carer.yaml
+  - contract/main_menu.yaml
+  - contract/save_slots.yaml
+  - contract/new_game_mode.yaml
+  - contract/new_game_rules.yaml
+  - contract/new_game_randomizer.yaml
+  - contract/sleep_menu.yaml
+  - contract/save_machine.yaml
+  - contract/egg_box.yaml
+  - contract/destination_choice.yaml
+  - contract/fishing_bait.yaml
+  - contract/world_map.yaml
+  - contract/shop_menu.yaml
+  - contract/shop_haggle.yaml
+  - contract/shop_job_rules.yaml
+  - contract/card_shop.yaml
+  - contract/merit_shop.yaml
+  - contract/item_keeper.yaml
+  - contract/jukebox.yaml
+  - contract/trade_menu.yaml
+  - contract/discard_menu.yaml
+  - contract/tournament_schedule.yaml
+  - contract/ds_settings.yaml
+  - contract/dev_menu.yaml

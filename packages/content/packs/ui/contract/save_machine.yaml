@@ -1,0 +1,11 @@
+# The save machine (apps/game: save_machine.cpp).
+screen: save_machine
+entries:
+  - kind: Command
+    name: "save_machine_choose"
+    value: Number
+    summary: "The row the player confirmed: a save slot, or an answer of the question."
+  - kind: Command
+    name: "save_machine_cancel"
+    value: Boolean
+    summary: "Leaves the save machine."

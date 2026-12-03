@@ -509,3 +509,15 @@ entries:
     name: "online.changed"
     source: "online.revision"
     summary: "The list, the room or the screens' state changed."
+  - kind: Command
+    name: "coop_open"
+    value: None
+    summary: "The co-op lobby's: opens it on a fresh page, not hosting yet."
+  - kind: Command
+    name: "coop_connect"
+    value: None
+    summary: "The co-op lobby's: joins the room whose code the join page holds."
+  - kind: Command
+    name: "coop_close"
+    value: None
+    summary: "The co-op lobby's: leaves it; a connected peer stays for the save step."

@@ -245,3 +245,7 @@ entries:
     name: "shop_job_rules"
     value: None
     summary: "Opens the shop job's rules panel (the ? button on its bar)."
+  - kind: Option
+    name: "minimap_visible"
+    value: Boolean
+    summary: "The old switch minimap replaces: true is on, false off."

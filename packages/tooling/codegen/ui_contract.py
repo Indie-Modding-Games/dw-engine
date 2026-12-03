@@ -1,7 +1,7 @@
 """The UI contract's generator (apps/docs/architecture/composition.md#contract): reads
 packages/content/packs/ui/contract.yaml and the screen files it lists, and writes the game's contract table and its
-typed command ids for C++ (the build runs `cpp`) and the command constants for the documents' Lua (`lua`, kept in
-packages/content/packs/game/ui/api/commands.lua; `lua --check` fails when that file is stale).
+typed command and option ids for C++ (the build runs `cpp`) and the command and option constants for the documents' Lua
+(`lua`, kept in packages/content/packs/game/ui/api/commands.lua; `lua --check` fails when that file is stale).
 """
 
 from __future__ import annotations
@@ -91,8 +91,26 @@ def pascal_case(name: str) -> str:
     return "".join(part.capitalize() for part in re.split(r"[_.]", name))
 
 
-def command_names(entries: list[Entry]) -> list[str]:
-    return sorted(entry.name for entry in entries if entry.kind == "Command")
+def names_of(entries: list[Entry], kind: str) -> list[str]:
+    return sorted({entry.name for entry in entries if entry.kind == kind})
+
+
+@dataclass(frozen=True)
+class IdEnum:
+    kind: str
+    type_name: str
+    names_array: str
+    name_of: str
+    id_of: str
+    what: str
+
+
+COMMAND_IDS = IdEnum("Command", "CommandId", "CommandNames", "commandName", "commandIdOf",
+                     "A command of the UI contract, which a document sends with ui.send and one route of the\n"
+                     "// game handles.")
+OPTION_IDS = IdEnum("Option", "OptionId", "OptionNames", "optionName", "optionIdOf",
+                    "An option of the UI contract: a setting the game publishes, which a document changes\n"
+                    "// by sending its name with ui.send.")
 
 
 def cpp_string(text: str) -> str:
@@ -109,9 +127,9 @@ def cpp_string(text: str) -> str:
     return '"' + "".join(escaped) + '"'
 
 
-def cpp_header(entries: list[Entry]) -> str:
-    names = command_names(entries)
-    ids = "".join(f"  {pascal_case(name)},\n" for name in names)
+def cpp_header(entries: list[Entry], ids: IdEnum = COMMAND_IDS) -> str:
+    names = names_of(entries, ids.kind)
+    values = "".join(f"  {pascal_case(name)},\n" for name in names)
     texts = "".join(f"    {cpp_string(name)},\n" for name in names)
     return f"""// {GENERATED}.
 #pragma once
@@ -125,24 +143,24 @@ def cpp_header(entries: list[Entry]) -> str:
 
 namespace dwe::contract {{
 
-// A command of the UI contract, which a document sends with ui.send and one route of the game handles.
-enum class CommandId : std::uint16_t {{
-{ids}}};
+// {ids.what}
+enum class {ids.type_name} : std::uint16_t {{
+{values}}};
 
-// The commands' names, sorted, in the order of their ids.
-inline constexpr std::array<std::string_view, {len(names)}> CommandNames{{
+// The names, sorted, in the order of their ids.
+inline constexpr std::array<std::string_view, {len(names)}> {ids.names_array}{{
 {texts}}};
 
-[[nodiscard]] constexpr std::string_view commandName(CommandId id) {{
-  return CommandNames[std::to_underlying(id)];
+[[nodiscard]] constexpr std::string_view {ids.name_of}({ids.type_name} id) {{
+  return {ids.names_array}[std::to_underlying(id)];
 }}
 
-[[nodiscard]] constexpr std::optional<CommandId> commandIdOf(std::string_view name) {{
-  const auto found = std::ranges::lower_bound(CommandNames, name);
-  if (found == CommandNames.end() || *found != name) {{
+[[nodiscard]] constexpr std::optional<{ids.type_name}> {ids.id_of}(std::string_view name) {{
+  const auto found = std::ranges::lower_bound({ids.names_array}, name);
+  if (found == {ids.names_array}.end() || *found != name) {{
     return std::nullopt;
   }}
-  return static_cast<CommandId>(found - CommandNames.begin());
+  return static_cast<{ids.type_name}>(found - {ids.names_array}.begin());
 }}
 
 }} // namespace dwe::contract
@@ -194,14 +212,22 @@ std::span<const UiContractEntry> gameUiContract() {{
 """
 
 
+def lua_rows(entries: list[Entry], kind: str) -> str:
+    return "".join(f'  {pascal_case(name)} = "{name}",\n' for name in names_of(entries, kind))
+
+
 def lua_constants(entries: list[Entry]) -> str:
-    rows = "".join(f'  {pascal_case(name)} = "{name}",\n' for name in command_names(entries))
     return f"""-- Generated from packages/content/packs/ui/contract.yaml by
 -- python3 packages/tooling/codegen/ui_contract.py lua: do not edit it by hand.
 -- The commands a document sends to the game, by the names of the game's CommandId:
 -- ui.send(commands.BirdAction, "up").
 commands = {{
-{rows}}}
+{lua_rows(entries, "Command")}}}
+
+-- The options a document changes, by the names of the game's OptionId:
+-- ui.send(option_ids.Vsync, true).
+option_ids = {{
+{lua_rows(entries, "Option")}}}
 """
 
 
@@ -214,7 +240,8 @@ def write_if_changed(path: Path, text: str) -> None:
 def run(arguments: argparse.Namespace) -> int:
     entries = read_contract(arguments.contract)
     if arguments.target == "cpp":
-        write_if_changed(arguments.out / "CommandId.hpp", cpp_header(entries))
+        write_if_changed(arguments.out / "CommandId.hpp", cpp_header(entries, COMMAND_IDS))
+        write_if_changed(arguments.out / "OptionId.hpp", cpp_header(entries, OPTION_IDS))
         write_if_changed(arguments.out / "UiContractTable.cpp", cpp_table(entries))
         return 0
     text = lua_constants(entries)
