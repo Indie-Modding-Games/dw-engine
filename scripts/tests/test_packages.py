@@ -20,8 +20,9 @@ TREE = {
     "packages/session/CMakeLists.txt": "dwe_add_module(session LAYER apps DEPS field)\n"
                                        "target_include_directories(x PRIVATE\n"
                                        "    ${PROJECT_SOURCE_DIR}/packages/engine/core/tests)\n",
-    "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n"
-                                "target_link_libraries(dwe_game_tests PRIVATE dwe::assets dwe_test_main)\n",
+    "apps/game/CMakeLists.txt": "dwe_add_app_core(game_core LAYER apps SOURCES src/a.cpp DEPS session)\n"
+                                "dwe_add_app(game LAYER apps SOURCES src/main.cpp CORE game_core)\n"
+                                "target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe::assets)\n",
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
     "packages/vendor/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
     "apps/launcher/package.json": "{}\n",
@@ -49,6 +50,15 @@ class PackageTests(unittest.TestCase):
                                                 "session"])
         self.assertEqual(self.packages["field"].folder, "packages/game/field")
         self.assertFalse(self.packages["launcher"].cmake)
+
+    def test_a_feature_package_takes_a_suffix_to_differ_from_its_game_module(self):
+        self.assertEqual(packages.package_name("packages/features/battle"), "battle_feature")
+        self.assertEqual(packages.package_name("packages/game/battle"), "battle")
+
+    def test_the_layer_is_the_one_its_first_declaration_names(self):
+        self.assertEqual(self.packages["field"].layer, "game")
+        self.assertEqual(self.packages["core"].layer, "core")
+        self.assertEqual(self.packages["launcher"].layer, "")
 
     def test_the_dependencies_are_the_modules_and_folders_its_build_file_names(self):
         self.assertEqual(self.packages["field"].deps, {"assets"})
@@ -84,6 +94,15 @@ class PackageTests(unittest.TestCase):
 
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
         self.assertEqual(packages.affected_by(self.packages, ["docs/index.md", "packages/session/README.md"]), set())
+
+    def test_a_change_only_to_tests_affects_no_code(self):
+        test_change = ["packages/game/field/tests/a_tests.cpp"]
+        self.assertEqual(packages.affected_by(self.packages, test_change), {"field", "session", "game"})
+        self.assertEqual(packages.affected_by(self.packages, test_change, "code"), set())
+        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"]), set(self.packages))
+        self.assertEqual(packages.affected_by(self.packages, ["tests/main.cpp"], "code"), set())
+        self.assertEqual(packages.affected_by(self.packages, ["packages/game/field/src/a.cpp"], "code"),
+                         {"field", "session", "game"})
         self.assertEqual(packages.affected_by(self.packages, ["tooling/cmake/DweModule.cmake"]), set(self.packages))
         self.assertEqual(packages.affected_by(self.packages, ["packages/CMakeLists.txt"]), set(self.packages))
         self.assertEqual(packages.affected_by(self.packages, ["packages/vendor/cgltf/cgltf.cpp"]), set(self.packages))

@@ -2,10 +2,33 @@
 # and enforces the layer rules of docs/architecture/dependency-rules.md at configure time.
 
 # The layers, from the bottom up. A module may depend on its own layer or the layers below it.
-set(DWE_LAYERS core base systems services game apps)
-# The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's, the rest
-# of packages/ the libraries above them, and apps/ the programs. A package never depends on something under apps/.
+set(DWE_LAYERS core base systems services game session presentation features apps)
+# The modules a layer may not use although they are below it, and what to do instead
+# (docs/architecture/modules.md#layers). modules is the module framework (packages/engine/modules).
+set(DWE_LAYER_FORBIDS_game rhi platform modules)
+set(DWE_LAYER_FORBIDS_session rhi platform render)
+set(DWE_LAYER_FORBIDS_presentation rhi platform render)
+set(DWE_LAYER_FORBIDS_features rhi platform)
+set(DWE_LAYER_INSTEAD_game "the domain declares a port and its feature fills it and registers it with the modules")
+set(DWE_LAYER_INSTEAD_session "it runs without a window (dwe-sim, tests): take a port the app fills")
+set(DWE_LAYER_INSTEAD_presentation "build view models and let the app draw them")
+set(DWE_LAYER_INSTEAD_features "take a port that the app, the composition root, fills")
+# The only module that links SDL; the rest reach the window and the devices through it.
+set(DWE_SDL_OWNER platform)
+set(DWE_SDL_LIBRARY "^SDL3::")
+set(DWE_RULES_DOC "docs/architecture/modules.md")
+# The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's,
+# packages/features the features', the rest of packages/ the libraries above them, and apps/ the programs. A package
+# never depends on something under apps/. Each folder group, by the first prefix that matches.
 set(DWE_ENGINE_LAYERS core base systems services)
+set(DWE_FOLDER_GROUPS "packages/engine/=engine" "packages/game/=game" "packages/features/=feature" "packages/=package"
+    "apps/=app")
+set(DWE_GROUP_LAYER_game game)
+set(DWE_GROUP_LAYER_feature features)
+# A feature's package shares its folder name with its game module, so its name takes this suffix (scripts/packages.py).
+set(DWE_FEATURE_PACKAGE_SUFFIX _feature)
+# The exit code of a test run whose every case skipped (tests/support/include/dwe/test_support/TestSkip.hpp).
+set(DWE_SKIPPED_TEST_EXIT_CODE 77)
 
 # CMake's default flags for MSVC-style compilers turn exceptions on; the project builds without them (ADR 0007).
 if(MSVC)
@@ -56,21 +79,20 @@ function(_dwe_layer_index layer out)
     set(${out} ${index} PARENT_SCOPE)
 endfunction()
 
-# The folder group of the current directory: engine (packages/engine), game (packages/game), package (the rest of
-# packages/), app (apps/) or other.
+# The folder group of the current directory (DWE_FOLDER_GROUPS), or other.
 function(_dwe_folder_group out)
     cmake_path(RELATIVE_PATH CMAKE_CURRENT_SOURCE_DIR BASE_DIRECTORY "${PROJECT_SOURCE_DIR}" OUTPUT_VARIABLE folder)
-    if(folder MATCHES "^packages/engine/")
-        set(${out} engine PARENT_SCOPE)
-    elseif(folder MATCHES "^packages/game/")
-        set(${out} game PARENT_SCOPE)
-    elseif(folder MATCHES "^packages/")
-        set(${out} package PARENT_SCOPE)
-    elseif(folder MATCHES "^apps/")
-        set(${out} app PARENT_SCOPE)
-    else()
-        set(${out} other PARENT_SCOPE)
-    endif()
+    foreach(entry IN LISTS DWE_FOLDER_GROUPS)
+        string(REPLACE "=" ";" entry "${entry}")
+        list(GET entry 0 prefix)
+        list(GET entry 1 group)
+        string(FIND "${folder}/" "${prefix}" at)
+        if(at EQUAL 0)
+            set(${out} ${group} PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+    set(${out} other PARENT_SCOPE)
 endfunction()
 
 # Fails the configuration if <name> in <layer>, declared in the current directory, may not depend on each of <deps>.
@@ -80,8 +102,9 @@ function(_dwe_check_deps name layer)
     if(group STREQUAL "engine" AND NOT layer IN_LIST DWE_ENGINE_LAYERS)
         message(FATAL_ERROR "${name}: a module of packages/engine must be in one of the layers ${DWE_ENGINE_LAYERS}")
     endif()
-    if(group STREQUAL "game" AND NOT layer STREQUAL "game")
-        message(FATAL_ERROR "${name}: a module of packages/game must be in the game layer")
+    if(DEFINED DWE_GROUP_LAYER_${group} AND NOT layer STREQUAL DWE_GROUP_LAYER_${group})
+        message(FATAL_ERROR "${name}: a module of the ${group} folders must be in the ${DWE_GROUP_LAYER_${group}} "
+            "layer. See ${DWE_RULES_DOC}#layers")
     endif()
     foreach(dep IN LISTS ARGN)
         get_property(dep_layer GLOBAL PROPERTY DWE_LAYER_${dep})
@@ -90,20 +113,38 @@ function(_dwe_check_deps name layer)
         endif()
         get_property(dep_group GLOBAL PROPERTY DWE_GROUP_${dep})
         if(group STREQUAL "engine" AND NOT dep_group STREQUAL "engine")
-            message(FATAL_ERROR "${name}: the engine may only use the engine, not ${dep} (${dep_group})")
+            message(FATAL_ERROR "${name}: the engine may only use the engine, not ${dep} (${dep_group}); keep the "
+                "engine free of game knowledge and let the game fill an engine port. See ${DWE_RULES_DOC}#layers")
         endif()
         if(NOT group STREQUAL "app" AND dep_group STREQUAL "app")
-            message(FATAL_ERROR "${name}: a package may not depend on ${dep}, which is under apps/")
+            message(FATAL_ERROR "${name}: a package may not depend on ${dep}, which is under apps/; move what you "
+                "need into a package. See ${DWE_RULES_DOC}#folders")
         endif()
         if(dep STREQUAL "formats" AND NOT name STREQUAL "dwx")
             message(FATAL_ERROR "${name}: only dwx may use formats; the runtime never reads PS1 formats")
         endif()
         _dwe_layer_index(${dep_layer} theirs)
         if(theirs GREATER own)
-            message(FATAL_ERROR "${name} (${layer}) may not depend on ${dep} (${dep_layer}): dependencies only go down")
+            message(FATAL_ERROR "${name} (${layer}) may not depend on ${dep} (${dep_layer}): dependencies only go "
+                "down; move the shared part down or declare a port the upper layer fills. See ${DWE_RULES_DOC}#layers")
         endif()
         if(layer STREQUAL "game" AND dep_layer STREQUAL "game")
-            message(FATAL_ERROR "${name}: game modules may not use each other directly (${dep})")
+            message(FATAL_ERROR "${name}: game modules may not use each other directly (${dep}); declare the "
+                "interface you need in ${name} and let session join them. See ${DWE_RULES_DOC}#exports")
+        endif()
+        if(dep IN_LIST DWE_LAYER_FORBIDS_${layer})
+            message(FATAL_ERROR "${name}: the ${layer} layer may not use ${dep}; ${DWE_LAYER_INSTEAD_${layer}}. "
+                "See ${DWE_RULES_DOC}#layers")
+        endif()
+    endforeach()
+endfunction()
+
+# Fails the configuration if <name> links SDL and is not its owner.
+function(_dwe_check_libs name)
+    foreach(lib IN LISTS ARGN)
+        if(lib MATCHES "${DWE_SDL_LIBRARY}" AND NOT name STREQUAL DWE_SDL_OWNER)
+            message(FATAL_ERROR "${name}: only ${DWE_SDL_OWNER} links SDL (${lib}); use the ${DWE_SDL_OWNER} "
+                "module's API, or add what you need to it. See ${DWE_RULES_DOC}#platform")
         endif()
     endforeach()
 endfunction()
@@ -194,14 +235,20 @@ function(_dwe_add_tests name target shards)
     add_test(NAME ${name}.disc COMMAND ${target} ${rest} --dwe-allow-no-match)
     set_tests_properties(${name}.disc PROPERTIES LABELS slow)
     list(APPEND tests ${name}.disc)
+    set_tests_properties(${tests} PROPERTIES SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE})
     dwe_label_tests(${tests})
 endfunction()
 
-# The package of the current directory is the name of its folder (packages/engine/core is core, apps/game is game).
-# Its tests carry it as a ctest label and its targets are built by the target pkg_<package>, so scripts/dev.sh can
-# build and test one package (--filter).
+# The package of the current directory is the name of its folder (packages/engine/core is core, apps/game is game; a
+# feature's takes DWE_FEATURE_PACKAGE_SUFFIX). Its tests carry it as a ctest label and its targets are built by the
+# target pkg_<package>, so scripts/dev.sh can build and test one package (--filter): pkg_<package>_code builds its
+# libraries and programs, pkg_<package>_tests its test programs and what they run (--part).
 function(_dwe_package out)
     cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME package)
+    _dwe_folder_group(group)
+    if(group STREQUAL "feature")
+        string(APPEND package ${DWE_FEATURE_PACKAGE_SUFFIX})
+    endif()
     set(${out} ${package} PARENT_SCOPE)
 endfunction()
 
@@ -211,13 +258,34 @@ function(dwe_label_tests)
     set_property(TEST ${ARGN} APPEND PROPERTY LABELS ${package})
 endfunction()
 
-# dwe_add_to_package(<targets...>): builds the targets with pkg_<package> of the current directory.
-function(dwe_add_to_package)
-    _dwe_package(package)
+function(_dwe_package_targets package)
     if(NOT TARGET pkg_${package})
         add_custom_target(pkg_${package})
+        add_custom_target(pkg_${package}_code)
+        add_custom_target(pkg_${package}_tests)
+        add_dependencies(pkg_${package} pkg_${package}_code pkg_${package}_tests)
     endif()
-    add_dependencies(pkg_${package} ${ARGN})
+endfunction()
+
+# dwe_add_to_package(<targets...>): builds the targets with pkg_<package> of the current directory, a test program
+# (named *_tests) with its tests part and the rest with its code part.
+function(dwe_add_to_package)
+    _dwe_package(package)
+    _dwe_package_targets(${package})
+    foreach(target IN LISTS ARGN)
+        if(target MATCHES "_tests$")
+            add_dependencies(pkg_${package}_tests ${target})
+        else()
+            add_dependencies(pkg_${package}_code ${target})
+        endif()
+    endforeach()
+endfunction()
+
+# dwe_add_to_package_tests(<targets...>): builds programs that the package's tests run with its tests part too.
+function(dwe_add_to_package_tests)
+    _dwe_package(package)
+    _dwe_package_targets(${package})
+    add_dependencies(pkg_${package}_tests ${ARGN})
 endfunction()
 
 # dwe_add_module(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [PUBLIC_LIBS <libs...>]
@@ -233,6 +301,7 @@ function(dwe_add_module name)
         set(arg_TEST_SHARDS 1)
     endif()
     _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    _dwe_check_libs(${name} ${arg_PUBLIC_LIBS} ${arg_PRIVATE_LIBS} ${arg_TEST_LIBS})
     set_property(GLOBAL PROPERTY DWE_LAYER_${name} ${arg_LAYER})
     _dwe_folder_group(group)
     set_property(GLOBAL PROPERTY DWE_GROUP_${name} ${group})
@@ -243,6 +312,11 @@ function(dwe_add_module name)
 
     add_library(dwe_${name} STATIC ${arg_SOURCES})
     add_library(dwe::${name} ALIAS dwe_${name})
+    # A thin archive only names its objects, so a changed source does not rewrite all of them.
+    if(CMAKE_AR MATCHES "llvm-ar(-[0-9]+)?$")
+        set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+        set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+    endif()
     target_include_directories(dwe_${name}
         PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -267,13 +341,38 @@ function(dwe_add_module name)
     endif()
 endfunction()
 
-# dwe_add_app(<name> LAYER <layer> SOURCES <files...> DEPS <modules...> [OUTPUT_NAME <name>] [ANDROID_ACTIVITY])
+# dwe_add_app_core(<name> LAYER <layer> SOURCES <files...> DEPS <modules...>)
+# Declares the static library dwe::<name> with an app's sources, compiled once for the program and its tests: src/ is
+# public to both. Only the apps may use it.
+function(dwe_add_app_core name)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "LAYER" "SOURCES;DEPS")
+    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    set_property(GLOBAL PROPERTY DWE_LAYER_${name} ${arg_LAYER})
+    _dwe_folder_group(group)
+    set_property(GLOBAL PROPERTY DWE_GROUP_${name} ${group})
+    add_library(dwe_${name} STATIC ${arg_SOURCES})
+    add_library(dwe::${name} ALIAS dwe_${name})
+    # A thin archive only names its objects, so a changed source does not rewrite all of them.
+    if(CMAKE_AR MATCHES "llvm-ar(-[0-9]+)?$")
+        set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+        set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>" PARENT_SCOPE)
+    endif()
+    target_include_directories(dwe_${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
+    target_link_libraries(dwe_${name} PUBLIC ${dep_targets})
+    dwe_apply_options(dwe_${name})
+    dwe_add_to_package(dwe_${name})
+endfunction()
+
+# dwe_add_app(<name> LAYER <layer> SOURCES <files...> [DEPS <modules...>] [CORE <core>] [OUTPUT_NAME <name>]
+#             [ANDROID_ACTIVITY])
 # Declares an executable. On Linux libc++ is linked statically so the binary runs on a host without it; on Windows the
 # toolchain selects the static CRT. On Android an app has no executable to start: with ANDROID_ACTIVITY it is a shared
 # library that the activity of the APK (android/) loads and whose main() it runs, and SDL (static) comes inside it.
+# CORE links a library of dwe_add_app_core whole, so the objects that only register themselves are kept.
 function(dwe_add_app name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME" "SOURCES;DEPS")
-    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS})
+    cmake_parse_arguments(PARSE_ARGV 1 arg "ANDROID_ACTIVITY" "LAYER;OUTPUT_NAME;CORE" "SOURCES;DEPS")
+    _dwe_check_deps(${name} ${arg_LAYER} ${arg_DEPS} ${arg_CORE})
     if(ANDROID AND arg_ANDROID_ACTIVITY)
         add_library(${name} SHARED ${arg_SOURCES})
         # JNI_OnLoad and the Java_org_libsdl_* functions live in an object of the static SDL that nothing in the app
@@ -284,6 +383,9 @@ function(dwe_add_app name)
     endif()
     list(TRANSFORM arg_DEPS PREPEND dwe:: OUTPUT_VARIABLE dep_targets)
     target_link_libraries(${name} PRIVATE ${dep_targets})
+    if(arg_CORE)
+        target_link_libraries(${name} PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,dwe::${arg_CORE}>")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(${name} PRIVATE -static-libstdc++)
     endif()

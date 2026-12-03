@@ -2,7 +2,7 @@
 # built from the session and the battle, published to the UI as the settings its documents read. No rule is decided
 # here.
 dwe_add_module(screens
-    LAYER apps
+    LAYER presentation
     SOURCES
         src/bag_view.cpp
         src/command_menu.cpp

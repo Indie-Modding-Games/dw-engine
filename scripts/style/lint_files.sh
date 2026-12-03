@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Lints the given files: luacheck for Lua (.luacheckrc); shellcheck (.shellcheckrc), the column
-# limit (no formatter wraps shell) and quoted array keys for shell; and for C++, only where the
-# NOLINT comments go (clang-tidy checks the rest). Runs inside the development image, from the
+# limit (no formatter wraps shell) and quoted array keys for shell; and for C++, where the NOLINT
+# comments go and the module rules of its includes (scripts/ci/module_lint.py; clang-tidy checks
+# the rest). Runs inside the development image, from the
 # repository's root.
 # Usage: lint_files.sh [--] FILE...
 set -euo pipefail
@@ -45,6 +46,9 @@ status=0
 if ((${#cpp_files[@]} > 0)) && grep -nHE "$trailing_nolint" -- "${cpp_files[@]}"; then
   echo "lint: put the NOLINT comments above on a NOLINTNEXTLINE line before the code"
   status=1
+fi
+if ((${#cpp_files[@]} > 0)); then
+  python3 -B scripts/ci/module_lint.py -- "${cpp_files[@]}" || status=1
 fi
 if ((${#lua_files[@]} > 0)); then
   luacheck --no-color --codes --formatter plain -- "${lua_files[@]}" || status=1

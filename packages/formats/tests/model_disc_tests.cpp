@@ -2,6 +2,7 @@
 #include <dwe/formats/model/gltf.hpp>
 #include <dwe/formats/model/mmd.hpp>
 #include <dwe/formats/model/skeleton.hpp>
+#include <dwe/test_support/TestSkip.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>
@@ -61,6 +62,7 @@ std::vector<SkeletonBone> parseSkeleton(std::string_view text) {
 TEST_CASE("a model of the user's disc is read and every animation plays") {
   const char* path = std::getenv("DWE_MMD_SAMPLE");
   if (path == nullptr) {
+    dwe::test_support::skipCase("DWE_MMD_SAMPLE is not set");
     return;
   }
   const auto bytes = readFile(path);

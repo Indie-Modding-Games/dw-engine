@@ -80,8 +80,9 @@ Usage: scripts/dev.sh <command> [args]
   image-name          Print the name of the image the commands run in (DWE_IMAGE or the default)
   shell               Open a shell in the container
   configure           Configure the preset (PRESET=$preset)
-  build [--filter <spec>]... [--affected] [args]
-                      Build the preset, or only the packages selected (Packages, below)
+  build [--filter <spec>]... [--affected] [--part code|tests] [args]
+                      Build the preset, or only the packages selected (Packages, below); --part
+                      builds only their code (libraries and programs) or only their tests
   test [--filter <spec>]... [--affected] [args]
                       Run the tests of the preset, in parallel, or only those of the packages
                       selected (built first)
@@ -94,9 +95,11 @@ Usage: scripts/dev.sh <command> [args]
                       staged ones and stages them again, --since only reports on the ones changed
                       since the commit (a pull request's check)
   lint [--staged|--since <commit>]
-                      Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources and
-                      the NOLINT comments of C++, or only the staged ones, or only the ones changed
-                      since the commit
+                      Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources, the
+                      NOLINT comments and the module rules of C++ (scripts/ci/module_lint.py), or
+                      only the staged ones, or only the ones changed since the commit; except with
+                      --staged, it also checks the feature map and the duplicate code, whose new
+                      clones since the commit fail (docs/architecture/modules.md)
   setup-hooks         Check the publication policy (the commit and its message) and run the
                       formatters and linters on every commit: git's hooks folder becomes $hooks_dir
   tidy [args]         Run clang-tidy on the sources in parallel, passing it args (needs a configure,
@@ -434,6 +437,15 @@ format_staged() {
   git -C "$root" --literal-pathspecs add -- "${files[@]}"
 }
 
+# The checks of docs/architecture/modules.md that read the whole repository, on the host (they
+# ask git): the feature map and the duplicate code, whose new clones since the commit given fail.
+architecture_checks() {
+  local since="$1" status=0
+  python3 -B "$root/scripts/ci/feature_map.py" || status=1
+  python3 -B "$root/scripts/ci/clone_check.py" ${since:+--since "$since"} || status=1
+  return "$status"
+}
+
 # Fails when any C++ or Lua source of the repository uses goto (project rule: structured control
 # flow only).
 no_goto() {
@@ -518,14 +530,24 @@ builds_for_linux() {
 
 # The packages that --filter <spec> and --affected select (scripts/packages.py), as name<TAB>kind
 # lines in selected_packages; package_selection says whether either was given, and package_args
-# keeps the other arguments.
+# keeps the other arguments. --part picks the code or the tests of the packages (every CMake package
+# when none is selected).
 package_selection=false
 selected_packages=()
 package_args=()
+package_part=""
 select_packages() {
   local specs=() affected=false listed=""
   while (($#)); do
     case "$1" in
+      --part)
+        [[ "${2:-}" == code || "${2:-}" == tests ]] || {
+          echo "dev.sh: --part needs code or tests" >&2
+          exit 1
+        }
+        package_part="$2"
+        shift 2
+        ;;
       --filter)
         [[ $# -ge 2 ]] || {
           echo "dev.sh: --filter needs a package" >&2
@@ -556,22 +578,30 @@ select_packages() {
     package_selection=true
     listed+="$(python3 "$packages_tool" affected --kinds --base "$affected_base")"$'\n'
   fi
+  if [[ -n "$package_part" && "$package_selection" == false ]]; then
+    package_selection=true
+    listed="$(python3 "$packages_tool" list | awk -F'\t' '$3 == "cmake" || $3 == "repo" {
+      print $1 "\t" $3 }')"
+  fi
   read_lines selected_packages < <(sed '/^$/d' <<<"$listed" | sort -u)
   if [[ "$package_selection" == true ]]; then
     echo "dev.sh: packages: $(cut -f1 <<<"$listed" | sed '/^$/d' | sort -u | tr '\n' ' ')" >&2
   fi
 }
 
-# Builds (build) or tests (test) the selected packages: the CMake ones with their pkg_<name> targets
-# and their ctest labels, the others with their own tools.
+# Builds (build) or tests (test) the selected packages: the CMake ones with their pkg_<name>
+# targets (pkg_<name>_<part> for a part; a test builds only the tests) and their ctest labels, the
+# others with their own tools.
 run_packages() {
-  local action="$1" entry name kind targets=() labels=()
+  local action="$1" entry name kind targets=() labels=() suffix=""
+  [[ -z "$package_part" ]] || suffix="_$package_part"
+  [[ "$action" != test ]] || suffix="_tests"
   for entry in ${selected_packages[@]+"${selected_packages[@]}"}; do
     name="${entry%%$'\t'*}"
     kind="${entry##*$'\t'}"
     case "$kind" in
       cmake | repo)
-        targets+=("pkg_$name")
+        targets+=("pkg_$name$suffix")
         labels+=("$name")
         ;;
       *) run_other_package "$action" "$name" ;;
@@ -886,7 +916,12 @@ case "$command" in
     else
       read_lines files < <(style_sources)
     fi
-    ((${#files[@]} == 0)) || run_style "$style_dir/lint_files.sh" -- "${files[@]}"
+    lint_status=0
+    ((${#files[@]} == 0)) || run_style "$style_dir/lint_files.sh" -- "${files[@]}" || lint_status=1
+    if [[ "${1:-}" != "--staged" ]]; then
+      architecture_checks "${2:-}" || lint_status=1
+    fi
+    exit "$lint_status"
     ;;
   setup-hooks)
     git -C "$root" config core.hooksPath "$hooks_dir"

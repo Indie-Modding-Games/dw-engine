@@ -4,6 +4,7 @@
 #include <dwe/formats/map/map_file.hpp>
 #include <dwe/formats/map/map_yaml.hpp>
 #include <dwe/formats/map/tfs_file.hpp>
+#include <dwe/test_support/TestSkip.hpp>
 
 #include <doctest/doctest.h>
 
@@ -65,7 +66,7 @@ std::optional<exe::ExecutableTables> readSampleTables() {
 TEST_CASE("real data: every table of the executable is read and matches its schema") {
   const auto tables = readSampleTables();
   if (!tables) {
-    MESSAGE("DWE_EXE_SAMPLE is not set; skipped");
+    dwe::test_support::skipCase("DWE_EXE_SAMPLE is not set");
     return;
   }
   CHECK(tables->digimonData.size() == 180);
@@ -93,7 +94,7 @@ TEST_CASE("real data: every map and background of the disc is read") {
   const char* mapDir = environment("DWE_MAP_DIR");
   const auto tables = mapDir != nullptr ? readSampleTables() : std::nullopt;
   if (!tables) {
-    MESSAGE("DWE_EXE_SAMPLE or DWE_MAP_DIR is not set; skipped");
+    dwe::test_support::skipCase("DWE_EXE_SAMPLE or DWE_MAP_DIR is not set");
     return;
   }
   const exe::TableIds ids = exe::makeTableIds(*tables);

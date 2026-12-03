@@ -18,7 +18,7 @@ endif()
 
 if(BUILD_TESTING)
     find_package(doctest CONFIG REQUIRED)
-    add_library(dwe_test_main STATIC tests/main.cpp tests/support/src/user_assets.cpp)
+    add_library(dwe_test_main STATIC tests/main.cpp tests/support/src/user_assets.cpp tests/support/src/TestSkip.cpp)
     target_link_libraries(dwe_test_main PUBLIC doctest::doctest)
     # What the tests of every module share (docs/modules/tests/support.md).
     target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/tests/support/include)
@@ -34,8 +34,8 @@ if(BUILD_TESTING)
     dwe_apply_options(dwe_filter_guard_tests)
     dwe_use_utf8(dwe_filter_guard_tests)
     # The repository's own tests, outside every package (scripts/dev.sh --filter repo).
-    add_custom_target(pkg_repo)
-    add_dependencies(pkg_repo dwe_filter_guard_tests)
+    _dwe_package_targets(repo)
+    add_dependencies(pkg_repo_tests dwe_filter_guard_tests)
     set(guarded_case "the filter guard's test case runs")
     add_test(NAME "filter guard: a filter that matches a test case runs it"
         COMMAND dwe_filter_guard_tests "--test-case=${guarded_case}")
@@ -94,6 +94,11 @@ if(BUILD_TESTING)
         add_test(NAME "dev scripts: the packages, their dependencies and what a change affects"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_packages
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/tests)
+        foreach(check IN ITEMS module_lint clone_check feature_map arch_limits)
+            add_test(NAME "architecture checks: ${check}"
+                COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/ci/tests)
+        endforeach()
     endif()
     # The repository's own tests, outside every package: scripts/dev.sh runs them as the package repo.
     get_property(repo_tests DIRECTORY PROPERTY TESTS)

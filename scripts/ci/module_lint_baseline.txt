@@ -1,0 +1,13 @@
+# Violations of the module lint that were there before the rule (scripts/ci/module_lint.py). Only remove lines.
+sdl	apps/game/src/android/android_activity.cpp	SDL3/SDL_system.h
+sdl	apps/game/src/common.cpp	SDL3/SDL_gamepad.h
+sdl	apps/game/src/first_run/file_dialog.cpp	SDL3/SDL.h
+sdl	apps/game/src/first_run/first_run_screen.cpp	SDL3/SDL.h
+sdl	apps/game/src/first_run/typed_path.cpp	SDL3/SDL.h
+sdl	apps/game/src/game.cpp	SDL3/SDL_events.h
+sdl	apps/game/src/text_input_focus.hpp	SDL3/SDL_events.h
+sdl	apps/game/src/touch/finger_events.hpp	SDL3/SDL_events.h
+sdl	apps/game/src/touch/touch_controls_drawer.cpp	SDL3/SDL_timer.h
+sdl	apps/game/src/touch/touch_hud.hpp	SDL3/SDL_events.h
+sdl	packages/engine/audio/src/sdl_output.cpp	SDL3/SDL.h
+sdl	packages/engine/rhi/src/device.cpp	SDL3/SDL_vulkan.h

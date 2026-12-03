@@ -52,6 +52,8 @@ jobs:
       release: ${{ steps.changes.outputs.release }}
       base: ${{ steps.changes.outputs.base }}
       filters: ${{ steps.changes.outputs.filters }}
+      code-filters: ${{ steps.changes.outputs.code-filters }}
+      build-code: ${{ steps.changes.outputs.build-code }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +82,8 @@ jobs:
           # The map editor builds with cargo alone: a change only there builds no C++.
           mapper_paths='^(apps/mapper/|packages/rust/|scripts/mapper\.sh$)'
           grep -vE "$docs" <<<"$files" | grep -qvE "$mapper_paths" && code=true
+          # The feature map is checked with the code (scripts/ci/feature_map.py).
+          grep -qx 'docs/features.yaml' <<<"$files" && code=true
           grep -qE "$mapper_paths" <<<"$files" && mapper=true
           launcher_paths='^(apps/launcher/|apps/beta-gateway/|apps/versus-signal/|scripts/launcher\.sh$|scripts/ci/|'
           launcher_paths+='scripts/package/|scripts/release_local\.sh$|\.devcontainer/launcher\.Dockerfile$)'
@@ -89,8 +93,12 @@ jobs:
           not_released='^(docs/|docs-site/|\.github/|scripts/ci/|apps/versus-signal/)|\.md$|(^|/)tests/'
           grep -qvE "$not_released" <<<"$files" && release=true
           # The packages the change reaches, as dev.sh's --filter arguments; empty builds and
-          # tests everything. This workflow and the scripts it runs are checked in full.
+          # tests everything. This workflow and the scripts it runs are checked in full. The
+          # code-filters are the packages whose code (not only their tests) the change reaches:
+          # a change only to tests builds no library or program (build-code=false).
           filters=""
+          code_filters=""
+          build_code=true
           full_paths='^(\.github/workflows/ci\.yml|\.github/actions/|scripts/dev\.sh|scripts/packages\.py|scripts/ci/)'
           if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" <<<"$files"; then
             selected="$(python3 scripts/packages.py affected --kinds --base "$base" \
@@ -99,9 +107,17 @@ jobs:
             if [[ -n "$(comm -13 <(echo "$selected") <(echo "$every") | sed '/^$/d')" ]]; then
               filters="$(sed '/^$/d; s/^/--filter /' <<<"${selected:-repo}" | tr '\n' ' ')"
             fi
+            code_selected="$(python3 scripts/packages.py affected --kinds --part code --base "$base" \
+              | awk -F'\t' '$2 == "cmake" || $2 == "repo" { print $1 }' | sort)"
+            if [[ -z "$code_selected" ]]; then
+              build_code=false
+            elif [[ -n "$(comm -13 <(echo "$code_selected") <(echo "$every") | sed '/^$/d')" ]]; then
+              code_filters="$(sed '/^$/d; s/^/--filter /' <<<"$code_selected" | tr '\n' ' ')"
+            fi
           fi
           echo "code=$code launcher=$launcher mapper=$mapper release=$release base=$base"
           echo "packages: ${filters:-all}"
+          echo "code: $([[ "$build_code" == true ]] && echo "${code_filters:-all}" || echo none)"
           {
             echo "code=$code"
             echo "launcher=$launcher"
@@ -109,6 +125,8 @@ jobs:
             echo "release=$release"
             echo "base=$base"
             echo "filters=$filters"
+            echo "code-filters=$code_filters"
+            echo "build-code=$build_code"
           } >> "$GITHUB_OUTPUT"
 
   # Required. The format and the lint of the changed files, then the packages the change reaches
@@ -130,6 +148,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BASE: ${{ needs.changes.outputs.base }}
       FILTERS: ${{ needs.changes.outputs.filters }}
+      CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
+      BUILD_CODE: ${{ needs.changes.outputs.build-code }}
       DWE_CCACHE_SIZE: 4G
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
@@ -188,6 +208,11 @@ jobs:
             || { sudo apt-get update -q && sudo apt-get install -y -q python3-fonttools; }
           python3 scripts/art/make_fonts.py check
 
+      # The limits of docs/architecture/modules.md#limits, as warnings until the code meets them.
+      - name: Architecture limits
+        if: ${{ !cancelled() }}
+        run: python3 -B scripts/ci/arch_limits.py
+
       # The build runs even when the format or the lint failed, so one run says everything.
       - name: Configure
         id: configure
@@ -197,23 +222,35 @@ jobs:
           -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+          && scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
-      - name: Build
+      - name: Build the code
+        id: build-code
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' && env.BUILD_CODE == 'true' }}
+        run: |
+          read -ra filters <<<"$CODE_FILTERS"
+          scripts/dev.sh build --part code "${filters[@]}"
+
+      # The test programs apart, so a change only to tests links no game.
+      - name: Build the tests
         id: build
-        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && steps.configure.outcome == 'success'
+          && steps.build-code.outcome != 'failure' }}
         run: |
           read -ra filters <<<"$FILTERS"
-          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
-          scripts/dev.sh build "${filters[@]}"
+          scripts/dev.sh build --part tests "${filters[@]}"
 
       - name: Compiler cache statistics
-        if: always() && steps.build.outcome != 'skipped'
+        if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: scripts/dev.sh shell -c 'ccache --show-stats' || true
 
       # Before the tests, and even when the build failed or the run was cancelled: whatever was
       # compiled is kept for the next push.
       - name: Save the pull request's compiler cache
-        if: always() && steps.pr-ccache.outcome == 'success' && steps.build.outcome != 'skipped'
+        if: >-
+          always() && steps.pr-ccache.outcome == 'success'
+          && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         continue-on-error: true
         uses: ./.github/actions/pr-ccache
         with:
@@ -244,6 +281,8 @@ jobs:
       PRESET: windows-cross
       GH_TOKEN: ${{ github.token }}
       FILTERS: ${{ needs.changes.outputs.filters }}
+      CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
+      BUILD_CODE: ${{ needs.changes.outputs.build-code }}
       DWE_CCACHE_SIZE: 4G
     steps:
       # The runner context only exists inside steps, so the cache folders go to the job here.
@@ -293,21 +332,32 @@ jobs:
           name: ci-windows
 
       - name: Configure
-        run: scripts/dev.sh configure
+        run: |
+          scripts/dev.sh configure
+          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
 
-      - name: Build
+      - name: Build the code
+        id: build-code
+        if: env.BUILD_CODE == 'true'
+        run: |
+          read -ra filters <<<"$CODE_FILTERS"
+          scripts/dev.sh build --part code "${filters[@]}"
+
+      - name: Build the tests
         id: build
+        if: steps.build-code.outcome != 'failure'
         run: |
           read -ra filters <<<"$FILTERS"
-          scripts/dev.sh shell -c 'ccache --zero-stats' >/dev/null
-          scripts/dev.sh build "${filters[@]}"
+          scripts/dev.sh build --part tests "${filters[@]}"
 
       - name: Compiler cache statistics
-        if: always() && steps.build.outcome != 'skipped'
+        if: always() && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         run: scripts/dev.sh shell -c 'ccache --show-stats' || true
 
       - name: Save the pull request's compiler cache
-        if: always() && steps.pr-ccache.outcome == 'success' && steps.build.outcome != 'skipped'
+        if: >-
+          always() && steps.pr-ccache.outcome == 'success'
+          && (steps.build.outcome != 'skipped' || steps.build-code.outcome != 'skipped')
         continue-on-error: true
         uses: ./.github/actions/pr-ccache
         with:

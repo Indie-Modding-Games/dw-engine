@@ -14,6 +14,7 @@ editor's crates in packages/rust) belong to it. repo stands for the repository's
                                            folders and the inputs of every package (a release's reuse checks)
     packages.py affected [--base <ref>]    the packages changed since the merge base with <ref> (origin/main), in the
                                            working tree too, and every package that depends on them
+    --part code (affected)                 only the packages whose code changed, not only their tests
     --kinds (select, affected)             each name followed by a tab and its kind: cmake, other or repo
 
 A spec is a name (core), a name with its dependencies (game...), a name with its dependents (...core) or a folder
@@ -32,8 +33,12 @@ from pathlib import Path
 
 PACKAGE_ROOTS = ("packages", "apps")
 REPO = "repo"
-DECLARATION = re.compile(r"\b(dwe_add_module|dwe_add_app)\s*\(([^)]*)\)", re.S)
-KEYWORDS = {"LAYER", "SOURCES", "DEPS", "PUBLIC_LIBS", "PRIVATE_LIBS", "TEST_LIBS", "OUTPUT_NAME"}
+# A feature's package shares its folder name with the game module it builds on (packages/features/battle on
+# packages/game/battle): its name takes this suffix, as tooling/cmake/DweModule.cmake's package does.
+FEATURES_ROOT = "packages/features/"
+FEATURE_SUFFIX = "_feature"
+DECLARATION = re.compile(r"\b(dwe_add_module|dwe_add_app_core|dwe_add_app)\s*\(([^)]*)\)", re.S)
+KEYWORDS = {"LAYER", "SOURCES", "DEPS", "PUBLIC_LIBS", "PRIVATE_LIBS", "TEST_LIBS", "OUTPUT_NAME", "CORE"}
 MODULE_REFERENCE = re.compile(r"\bdwe::(\w+)")
 COMMENT = re.compile(r"#[^\n]*")
 FOLDER_REFERENCE = re.compile(r"\b((?:packages|apps)/[\w./-]+)")
@@ -44,6 +49,10 @@ GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devconta
                  "tests/", "content/", "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt",
                  "packages/game/CMakeLists.txt", "apps/CMakeLists.txt")
 DOCUMENTATION = ("docs/",)
+# The test sources: the repository's shared ones and each package's tests/ folder. A change only there rebuilds the test
+# programs, not the packages' code (dev.sh build --part code).
+TESTS_FOLDER = "tests/"
+PARTS = ("code", "tests")
 
 
 @dataclass
@@ -52,6 +61,8 @@ class Package:
     folder: str
     cmake: bool
     deps: set[str] = field(default_factory=set)
+    # The layer of its first declaration (dwe_add_module, dwe_add_app); empty without CMake.
+    layer: str = ""
     # Folders outside its own that belong to it (an app's crates named by path in its Cargo.toml).
     extra_folders: list[str] = field(default_factory=list)
 
@@ -92,6 +103,20 @@ def declared_deps(text: str) -> set[str]:
     return deps
 
 
+def declared_layer(text: str) -> str:
+    """The LAYER of the first declaration of a CMakeLists.txt."""
+    for _, arguments in DECLARATION.findall(text):
+        tokens = arguments.split()
+        if "LAYER" in tokens[:-1]:
+            return tokens[tokens.index("LAYER") + 1]
+    return ""
+
+
+def package_name(folder: str) -> str:
+    name = folder.rsplit("/", 1)[-1]
+    return name + FEATURE_SUFFIX if folder.startswith(FEATURES_ROOT) else name
+
+
 def find_packages(root: Path) -> dict[str, Package]:
     packages: dict[str, Package] = {}
     texts: dict[str, str] = {}
@@ -100,8 +125,11 @@ def find_packages(root: Path) -> dict[str, Package]:
             text = COMMENT.sub("", build_file.read_text(encoding="utf-8"))
             if DECLARATION.search(text):
                 folder = build_file.parent.relative_to(root).as_posix()
-                packages[build_file.parent.name] = Package(build_file.parent.name, folder, True)
-                texts[build_file.parent.name] = text
+                name = package_name(folder)
+                if name in packages:
+                    raise SystemExit(f"packages.py: {folder} and {packages[name].folder} are both package {name}")
+                packages[name] = Package(name, folder, True, layer=declared_layer(text))
+                texts[name] = text
         for app in sorted((root / top).iterdir()) if top == "apps" else ():
             if app.is_dir() and not (app / "CMakeLists.txt").exists():
                 packages[app.name] = Package(app.name, app.relative_to(root).as_posix(), False,
@@ -173,15 +201,22 @@ def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
     return sorted(folders | {path.rstrip("/") for path in GLOBAL_INPUTS})
 
 
-def affected_by(packages: dict[str, Package], changed: list[str]) -> set[str]:
+def is_test_source(path: str, owner: Package | None) -> bool:
+    return path.startswith(TESTS_FOLDER) or (owner is not None and path.startswith(f"{owner.folder}/{TESTS_FOLDER}"))
+
+
+def affected_by(packages: dict[str, Package], changed: list[str], part: str = "") -> set[str]:
+    """The packages a change affects; with part code, only those whose code (not only their tests) it affects."""
     by_folder = folders_of(packages)
     touched: set[str] = set()
     for path in changed:
         if path.startswith(DOCUMENTATION) or path.endswith(".md"):
             continue
+        owner = owner_of(path, by_folder)
+        if part == "code" and is_test_source(path, packages[owner] if owner else None):
+            continue
         if path in GLOBAL_INPUTS or path.startswith(tuple(p for p in GLOBAL_INPUTS if p.endswith("/"))):
             return set(packages)
-        owner = owner_of(path, by_folder)
         touched.add(owner or REPO)
     return dependents(packages, touched)
 
@@ -211,6 +246,7 @@ def main(argv: list[str]) -> int:
     inputs_parser.add_argument("specs", nargs="+")
     affected_parser = commands.add_parser("affected")
     affected_parser.add_argument("--base", default="origin/main")
+    affected_parser.add_argument("--part", choices=PARTS, default="")
     for subparser in (select_parser, affected_parser):
         subparser.add_argument("--kinds", action="store_true")
     args = parser.parse_args(argv)
@@ -227,7 +263,7 @@ def main(argv: list[str]) -> int:
     if args.command == "select":
         names = select(packages, args.specs)
     else:
-        names = affected_by(packages, changed_files(args.root, args.base))
+        names = affected_by(packages, changed_files(args.root, args.base), args.part)
     for name in sorted(names):
         print(f"{name}\t{kind_of(packages[name])}" if args.kinds else name)
     return 0

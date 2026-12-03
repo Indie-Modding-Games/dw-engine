@@ -6,6 +6,7 @@
 #include <dwe/formats/script/script_yaml.hpp>
 #include <dwe/formats/script/story_api_names.hpp>
 #include <dwe/formats/script/structuring.hpp>
+#include <dwe/test_support/TestSkip.hpp>
 
 #include <doctest/doctest.h>
 
@@ -735,7 +736,7 @@ TEST_CASE(
     "every section of a random listing runs in Lua as the listing runs with the full limits") {
   const char* full = std::getenv("DWE_FULL_PARITY");
   if (full == nullptr || *full == '\0') {
-    MESSAGE("DWE_FULL_PARITY is not set: skipping the full parity run");
+    dwe::test_support::skipCase("DWE_FULL_PARITY is not set: skipping the full parity run");
     return;
   }
   checkRandomListings(FullParity);

@@ -624,7 +624,8 @@ TEST_CASE("a stopped effect plays nothing more and lets go of its held sound") {
   CHECK(sounds.log == std::vector<Recorded>{{"stop", RecordingSounds::HeldVoice}});
 }
 
-TEST_CASE("every extracted effect reads, and Pepper Breath sounds its breath, shot and hit") {
+TEST_CASE(
+    "the user's disc, extracted: every extracted effect reads, and Pepper Breath sounds its breath, shot and hit") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
@@ -744,7 +745,8 @@ std::vector<std::vector<EffectDraw>> drawsOf(EffectScript script, const EffectBo
 
 } // namespace
 
-TEST_CASE("Spit Fire's trail of sprites flies from the attacker toward its target") {
+TEST_CASE(
+    "the user's disc, extracted: Spit Fire's trail of sprites flies from the attacker toward its target") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
@@ -775,7 +777,8 @@ TEST_CASE("Spit Fire's trail of sprites flies from the attacker toward its targe
   CHECK(fronts.back() <= TwoFighters::Distance + TwoFighters::Distance / 2);
 }
 
-TEST_CASE("Sonic Jab and Poison Claw draw their model's object at the attacker") {
+TEST_CASE(
+    "the user's disc, extracted: Sonic Jab and Poison Claw draw their model's object at the attacker") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
@@ -801,7 +804,8 @@ TEST_CASE("Sonic Jab and Poison Claw draw their model's object at the attacker")
   }
 }
 
-TEST_CASE("Meteor Wing lands its hit by the defender, on the side its check touched") {
+TEST_CASE(
+    "the user's disc, extracted: Meteor Wing lands its hit by the defender, on the side its check touched") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");
@@ -904,7 +908,7 @@ TEST_CASE("a spawn in a routine a target loop calls does not restart the loop") 
   CHECK(sounds.log == std::vector<Recorded>{{"play", 9}});
 }
 
-TEST_CASE("every extracted effect runs and draws on two fighters") {
+TEST_CASE("the user's disc, extracted: every extracted effect runs and draws on two fighters") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {
     MESSAGE("DWE_CONTENT is not set: skipping the test on extracted content");

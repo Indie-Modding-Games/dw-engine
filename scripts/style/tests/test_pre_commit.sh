@@ -11,7 +11,9 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc scripts/dev.sh
   scripts/hooks/pre-commit scripts/hooks/commit-msg scripts/hooks/policy.sh
-  scripts/style/format_files.sh scripts/style/lint_files.sh scripts/style/wrap_comments.py)
+  scripts/style/format_files.sh scripts/style/lint_files.sh scripts/style/wrap_comments.py
+  scripts/ci/module_lint.py scripts/ci/module_lint_baseline.txt scripts/packages.py
+  tooling/cmake/DweModule.cmake)
 # The identity the hooks require (scripts/hooks/policy.sh); test_policy_hooks.sh tests the policy.
 identity=(-c user.name=Rivarux -c user.email=2211799+Rivarux@users.noreply.github.com)
 
