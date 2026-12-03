@@ -4,7 +4,23 @@
 	<link type="text/rcss" href="../common/base.rcss"/>
 	<script src="../common/hud_digits.lua"></script>
 	<script src="../common/fit_text.lua"></script>
-	<script src="logic.lua"></script>
+	<script src="../common/battle/widgets.lua"></script>
+	<script src="state.lua"></script>
+	<script src="zones.lua"></script>
+	<script src="commands/strip.lua"></script>
+	<script src="commands/cursor.lua"></script>
+	<script src="commands/stance.lua"></script>
+	<script src="fighters/panels.lua"></script>
+	<script src="fighters/allies.lua"></script>
+	<script src="fighters/hp_bars.lua"></script>
+	<script src="effects/damage.lua"></script>
+	<script src="effects/anger.lua"></script>
+	<script src="effects/shout.lua"></script>
+	<script src="finisher.lua"></script>
+	<script src="folder.lua"></script>
+	<script src="ending/rows.lua"></script>
+	<script src="ending/boxes.lua"></script>
+	<script src="main.lua"></script>
 </head>
 <body>
 	<div id="hp-bars">

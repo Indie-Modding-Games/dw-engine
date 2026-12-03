@@ -132,6 +132,7 @@ files["packages/content/packs/*/ui/battle/**/*.lua"] = {
   globals = {
     "battle_state", "battle_strip", "battle_stance", "battle_cursor", "battle_hp_bars",
     "battle_allies", "battle_damage", "battle_anger", "battle_shout", "battle_folder",
+    "battle_zones", "battle_panels", "battle_finisher", "battle_end_rows", "battle_ending",
   },
 }
 
