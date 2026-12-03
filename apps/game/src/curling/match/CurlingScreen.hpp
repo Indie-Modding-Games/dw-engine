@@ -2,19 +2,14 @@
 
 #include <dwe/game/curling/curling.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/session/curling_adapter.hpp>
 #include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
 
-#include <glm/vec3.hpp>
-
-#include <cstddef>
 #include <cstdint>
 #include <optional>
-#include <string_view>
 
-#include "curling_recruit_bar.hpp"
+#include "CurlingHud.hpp"
+#include "CurlingStage.hpp"
 
 namespace dwe::input {
 class InputState;
@@ -23,8 +18,6 @@ class InputState;
 namespace dwe::app {
 
 class FieldScene;
-
-inline constexpr std::string_view CurlingHudDocument = "curling_hud";
 
 // The stones game the story starts (call_partner_routine 1: kar.c, the KAR overlay): the match runs
 // instead of the field at the original's 20 frames a second, the camera goes where the match sends
@@ -49,39 +42,21 @@ public:
 private:
   void frame(FieldScene& scene);
   void follow(FieldScene& scene, const game::curling::CurlingEvent& event);
-  void scroll(FieldScene& scene, std::int32_t dx, std::int32_t dy);
-  void showRings(FieldScene& scene, std::uint32_t lit);
-  void placeHands(FieldScene& scene);
-  [[nodiscard]] std::optional<glm::vec3> heldPoint(FieldScene& scene, std::size_t team,
-                                                   const game::curling::Stone& stone,
-                                                   float ground) const;
-  void showStones(FieldScene& scene) const;
-  void showAimArrow(FieldScene& scene, float ground) const;
-  [[nodiscard]] std::optional<scene::Entity> characterOf(const FieldScene& scene,
-                                                         std::int32_t who) const;
-  void animate(FieldScene& scene, std::int32_t who, std::int32_t animation);
-  void faceCharacters(FieldScene& scene) const;
   void stopRolling();
-  void showHud();
-  // The recruit bar (curling_recruit_bar.hpp), published when what it shows changed.
-  void showRecruitBar();
   void end(FieldScene& scene);
 
   session::CurlingAdapter* curling_;
   session::GameSession* session_;
-  ui::Ui* ui_;
   game::story::SoundPort* sound_;
   // The rolling sound's voices while a thrown stone slides (MAIN_D_80135228).
   std::optional<std::int64_t> rolling_;
+  CurlingStage stage_;
+  CurlingHud hud_;
   bool running_ = false;
   bool over_ = false;
   double frameSeconds_ = 0.0;
   // What the buttons did since the last match frame.
   game::curling::CurlingButtons buttons_;
-  // The rings whose map objects show now (Match::litRings); none known before the first frame.
-  static constexpr std::uint32_t UnknownRings = ~0U;
-  std::uint32_t shownRings_ = UnknownRings;
-  std::optional<CurlingRecruitView> publishedRecruit_;
 };
 
 } // namespace dwe::app

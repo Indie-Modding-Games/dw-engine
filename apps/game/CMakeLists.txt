@@ -53,7 +53,10 @@ dwe_add_app_core(game_core
         src/coop_npc_mirror.cpp
         src/coop_world_scene.cpp
         src/curling_recruit_bar.cpp
+        src/curling/match/CurlingHud.cpp
         src/curling/match/CurlingScreen.cpp
+        src/curling/match/CurlingStage.cpp
+        src/curling/match/CurlingStones.cpp
         src/death_effects.cpp
         src/death_scene.cpp
         src/dev_assets_banner.cpp

@@ -1,0 +1,183 @@
+#include "CurlingStage.hpp"
+
+#include <dwe/assets/map_document.hpp>
+#include <dwe/core/math.hpp>
+#include <dwe/render/map_camera.hpp>
+
+#include <cmath>
+#include <cstddef>
+#include <optional>
+#include <span>
+
+#include "CurlingStones.hpp"
+#include "field_scene.hpp"
+
+namespace dwe::app {
+
+namespace {
+
+using game::curling::CurlingEvent;
+
+// The characters of the match's Animation events and facings.
+constexpr std::int32_t ThrowerPlayer = 0;
+constexpr std::int32_t ThrowerOpponent = 1;
+constexpr std::int32_t ThrowerPartner = 2;
+
+std::optional<scene::Entity> characterOf(const FieldScene& scene, std::int32_t who) {
+  const game::field::Field& field = scene.field();
+  switch (who) {
+  case ThrowerPlayer:
+    return field.playerEntity();
+  case ThrowerOpponent:
+    return field.npcs().entityOf(CurlingOpponentScriptId);
+  case ThrowerPartner:
+    return field.partnerEntity();
+  default:
+    return std::nullopt;
+  }
+}
+
+std::optional<game::curling::Point> rinkPoint(std::optional<glm::vec3> point) {
+  if (!point) {
+    return std::nullopt;
+  }
+  const glm::vec3 original = core::fromOriginalAxes(*point);
+  return game::curling::Point{.x = static_cast<std::int32_t>(std::lround(original.x)),
+                              .z = static_cast<std::int32_t>(std::lround(original.z))};
+}
+
+// tickCameraMoveTo: the map's camera to the point, at once here.
+void moveCamera(FieldScene& scene, std::int32_t x, std::int32_t z) {
+  game::field::Field& field = scene.field();
+  const glm::vec3 ground = field.player().position;
+  const glm::vec3 to = curlingWorldPoint(x, z, ground.y);
+  field.shiftCameraByScript(to - field.scriptCamera().value_or(ground));
+}
+
+} // namespace
+
+void CurlingStage::begin(FieldScene& scene) {
+  shownRings_ = UnknownRings;
+  showCurlingStones(scene, curling_->match());
+  showRings(scene, 0);
+}
+
+void CurlingStage::apply(FieldScene& scene, const CurlingEvent& event) {
+  switch (event.kind) {
+  case CurlingEvent::Kind::Camera:
+    moveCamera(scene, event.a, event.b);
+    break;
+  case CurlingEvent::Kind::Scroll:
+    scroll(scene, event.a, event.b);
+    break;
+  case CurlingEvent::Kind::Follow:
+    // moveCameraByDiff: the held camera moves with the thrown stone, without the scroll's clamp.
+    scene.field().shiftCameraByScript(core::fromOriginalAxes(
+        glm::vec3{static_cast<float>(event.a), 0.0F, static_cast<float>(event.b)}));
+    break;
+  case CurlingEvent::Kind::Animation:
+    animate(scene, event.a, event.b);
+    break;
+  default:
+    break;
+  }
+}
+
+void CurlingStage::placeHands(FieldScene& scene) {
+  const game::curling::Match* match = curling_->match();
+  if (match == nullptr) {
+    return;
+  }
+  const game::field::Field& field = scene.field();
+  const auto player = rinkPoint(scene.entityNodePoint(field.playerEntity(), CurlingPlayerHandNode));
+  // The first opponent holds its stone beside it on the ground (Match::placeHeldStone).
+  std::optional<game::curling::Point> opponent;
+  const auto rival = field.npcs().entityOf(CurlingOpponentScriptId);
+  if (rival && match->opponent() == game::curling::Opponent::MetalMamemon) {
+    opponent = rinkPoint(scene.entityNodePoint(*rival, CurlingSecondOpponentHandNode));
+  }
+  curling_->setHands(player.value_or(game::curling::PlayerMark),
+                     opponent.value_or(game::curling::OpponentMark));
+}
+
+void CurlingStage::faceCharacters(FieldScene& scene) const {
+  const game::curling::Match* match = curling_->match();
+  if (match == nullptr) {
+    return;
+  }
+  for (const std::int32_t who : {ThrowerPlayer, ThrowerOpponent, ThrowerPartner}) {
+    const std::optional<std::int32_t> facing = match->facing(static_cast<std::size_t>(who));
+    if (const std::optional<scene::Entity> entity = characterOf(scene, who); entity && facing) {
+      scene.setEntityYaw(*entity, assets::yawFromOriginal(*facing));
+    }
+  }
+}
+
+void CurlingStage::show(FieldScene& scene) {
+  const game::curling::Match* match = curling_->match();
+  showCurlingStones(scene, match);
+  if (match != nullptr) {
+    showRings(scene, match->litRings());
+  }
+}
+
+void CurlingStage::end(FieldScene& scene) {
+  showRings(scene, 0);
+  clearCurlingStones(scene);
+}
+
+void CurlingStage::scroll(FieldScene& scene, std::int32_t dx, std::int32_t dy) {
+  // moveCameraByOffset: the view moves by background pixels and stays inside the background
+  // (cameraIsAtEdge keeps cameraX in [0, width - 320]); the held camera moves to the ground point
+  // that ends up in the centre.
+  game::field::Field& field = scene.field();
+  const render::MapCamera& camera = scene.mapCamera();
+  const glm::vec3 focus = field.scriptCamera().value_or(field.player().position);
+  const std::optional<render::BackgroundPoint> at = camera.projectToBackground(focus);
+  if (!at) {
+    return;
+  }
+  const glm::vec2 half = render::OriginalScreenSize * 0.5F;
+  const glm::vec2 far = glm::max(half, camera.desc().backgroundSize - half);
+  const glm::vec2 pixel =
+      glm::clamp(at->pixel + glm::vec2{static_cast<float>(dx), static_cast<float>(dy)}, half, far);
+  if (const auto ground = camera.pickGround(camera.backgroundToWindow(pixel), focus.y)) {
+    field.shiftCameraByScript(*ground - focus);
+  }
+}
+
+void CurlingStage::showRings(FieldScene& scene, std::uint32_t lit) {
+  // KAR_updateRingMarkers: setMapObjectsFlag shows a lit ring's objects and hides the others.
+  if (lit == shownRings_) {
+    return;
+  }
+  const std::span<const game::curling::Ring> rings = curling_->rings();
+  for (std::size_t ring = 0; ring < rings.size(); ++ring) {
+    const bool shown = ((lit >> ring) & 1U) != 0;
+    for (const std::int32_t object : rings[ring].objects) {
+      scene.setMapObjectFlag(object, shown ? 0 : assets::MapObjectInstance::HiddenFlag);
+    }
+  }
+  shownRings_ = lit;
+}
+
+void CurlingStage::animate(FieldScene& scene, std::int32_t who, std::int32_t animation) {
+  // startAnimation on the throwers and the partner, held by the routine's script as the story's
+  // clips are: the player and the partner until the script lets go, the opponent until its
+  // animation goes back to 0 (StoryStage::animate).
+  const std::optional<scene::Entity> entity = characterOf(scene, who);
+  if (!entity || animation < 0) {
+    return;
+  }
+  game::field::Field& field = scene.field();
+  if (who == ThrowerOpponent) {
+    field.npcs().setScriptedAnimation(CurlingOpponentScriptId, animation);
+    if (animation == 0) {
+      field.releaseClipByScript(*entity);
+      return;
+    }
+  }
+  field.animateByScript(*entity, static_cast<std::uint32_t>(animation));
+}
+
+} // namespace dwe::app
