@@ -1,0 +1,11 @@
+# The world map (apps/game: world_map.cpp, play_session.cpp).
+screen: world_map
+entries:
+  - kind: Command
+    name: "world_map_go_to"
+    value: Number
+    summary: "The id of the place the player goes to."
+  - kind: Command
+    name: "world_map_action"
+    value: Text
+    summary: "A button the player pressed: up, down, left, right, confirm, cancel or menu; the game moves the screen."
