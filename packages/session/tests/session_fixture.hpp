@@ -1,5 +1,6 @@
 #pragma once
 
+#include <StandInBasePacks.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/error.hpp>
@@ -29,8 +30,7 @@ std::string errorOf(const core::Result<T>& result) {
 }
 
 // The tables the original ruleset names, by role (rules/original/ruleset.yaml).
-inline constexpr std::array<std::string_view, 8> OriginalTables{
-    "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
+inline constexpr auto OriginalTables = test_support::OriginalTableRoles;
 
 // A game loop's tick.
 inline constexpr double Tick = 1.0 / 60.0;
@@ -44,44 +44,12 @@ inline constexpr double SixtyGameHoursPerSecond = 3600.0;
 inline constexpr std::chrono::sys_seconds SaveDate{std::chrono::seconds{1'790'000'000}};
 
 // The game pack, mounted over a stand-in base pack whose tables are empty, so the tests need no
-// disc; `baseFiles` adds documents to the base pack, by path inside it. Not movable: the file
-// systems must stay where the mounted packs point.
-class TestPacks {
+// disc; `baseFiles` adds documents to the base pack, by path inside it.
+class TestPacks : public test_support::StandInBasePacks {
 public:
   explicit TestPacks(
-      std::initializer_list<std::pair<std::string_view, std::string_view>> baseFiles = {}) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
-    for (const auto& [path, text] : baseFiles) {
-      memory_.addFile(std::format("base/{}", path), text);
-    }
-    const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
-        assets::PackLocation{.fileSystem = &disk_,
-                             .root = DWE_GAME_PACK,
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine}};
-    auto vfs = assets::VirtualFileSystem::mount(packs);
-    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-    files_ = std::make_unique<assets::VirtualFileSystem>(std::move(*vfs));
-  }
-  TestPacks(const TestPacks&) = delete;
-  TestPacks& operator=(const TestPacks&) = delete;
-  TestPacks(TestPacks&&) = delete;
-  TestPacks& operator=(TestPacks&&) = delete;
-  ~TestPacks() = default;
-
-  [[nodiscard]] const assets::VirtualFileSystem& files() const { return *files_; }
-
-private:
-  assets::MemoryFileSystem memory_;
-  assets::DiskFileSystem disk_;
-  std::unique_ptr<assets::VirtualFileSystem> files_;
+      std::initializer_list<std::pair<std::string_view, std::string_view>> baseFiles = {})
+      : StandInBasePacks{DWE_GAME_PACK, baseFiles} {}
 };
 
 // Made-up species in the shape of the raise table, not the original's data: the new game's partner

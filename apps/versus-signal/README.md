@@ -170,7 +170,9 @@ cd apps/versus-signal && node --test     # Node 22.18 or later: runs the TypeScr
 `test/room.test.ts` tests the rooms with fake sockets and state; `test/worker.test.ts`, the Worker's routes;
 `test/directory.test.ts`, the directory, its limits and expiry; `test/protocol.test.ts`, the whole server over a fake
 Workers runtime (public rooms, the host's notices, the limits and TURN with the API faked); `test/turn.test.ts`, the
-TURN spending guard (cap, missing token, analytics errors and timeout, the cached reading). The game
+TURN spending guard (cap, missing token, analytics errors and timeout, the cached reading); `test/lobby.test.ts`, a
+co-op lobby of four recorded as the transcript the game's client replays (`packages/testing/support/signal`, see
+`apps/docs/modules/tests/support.md`). The game
 has its own fake in-memory server (`packages/engine/net/tests/fake_signal_server.hpp`) with the same rules, with which
 two real libdatachannel peers connect in a test with no network.
 

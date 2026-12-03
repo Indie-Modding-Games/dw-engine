@@ -14,10 +14,11 @@
 #include <string>
 #include <vector>
 
+#include "CoopRoamGame.hpp"
+#include "CoopRoamLinks.hpp"
 #include "coop_gameplay_bridge.hpp"
 #include "coop_world.hpp"
 #include "coop_world_state.hpp"
-#include "packages/game/coop/tests/support/coop_room.hpp"
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;
@@ -28,18 +29,11 @@ using EatState = dwe::app::FieldPileShare::Eat::State;
 
 namespace {
 
-constexpr std::size_t Guests = 2;
-
-dwe::game::partner::ToiletRules toilet() {
-  dwe::game::partner::ToiletRules rules;
-  rules.pilesPerMap = 16;
-  rules.pilesTotal = 100;
-  return rules;
-}
+constexpr std::size_t Guests = dwe::app::test::CoopRoamLinks::Guests;
 
 struct PileGame {
   dwe::game::story::StoryState story;
-  dwe::game::partner::PoopPiles piles{toilet()};
+  dwe::game::partner::PoopPiles piles{dwe::app::test::roamToilet()};
   dwe::ruleset::Random random{7};
   FieldPileShare share;
   std::string mapId = "room";
@@ -77,24 +71,15 @@ struct PileGame {
 
 // Each side's messages go through its game's bridge as the game loop routes them.
 struct PileRoom {
-  coop::test::CoopRoom room{{.guests = Guests}};
-  std::array<NetworkFieldController, Guests * 2> controllers;
-  std::vector<std::unique_ptr<CoopGameplayBridge>> hostSides;
-  std::vector<std::unique_ptr<CoopGameplayBridge>> guestSides;
+  dwe::app::test::CoopRoamLinks links;
   CoopHostWorld host{"Host", "agumon"};
   PileGame hostGame;
   std::array<PileGame, Guests> games;
   std::vector<std::unique_ptr<CoopGuestWorld>> guests;
 
   explicit PileRoom(std::size_t joined = Guests) {
-    REQUIRE(room.connect());
     for (std::size_t index = 0; index < Guests; ++index) {
-      const auto id = static_cast<coop::PlayerId>(index + 1);
-      hostSides.push_back(
-          std::make_unique<CoopGameplayBridge>(room.host(id), controllers[index * 2]));
-      guestSides.push_back(
-          std::make_unique<CoopGameplayBridge>(room.guest(id), controllers[(index * 2) + 1]));
-      guests.push_back(std::make_unique<CoopGuestWorld>(id));
+      guests.push_back(std::make_unique<CoopGuestWorld>(static_cast<coop::PlayerId>(index + 1)));
     }
     for (std::size_t index = 0; index < joined; ++index) {
       join(index);
@@ -107,10 +92,10 @@ struct PileRoom {
   }
 
   void carry() {
-    room.pump(16);
+    links.room.pump(16);
     for (std::size_t index = 0; index < Guests; ++index) {
-      hostSides[index]->poll(Millis{0});
-      guestSides[index]->poll(Millis{0});
+      links.hostSides[index]->poll(Millis{0});
+      links.guestSides[index]->poll(Millis{0});
     }
   }
 
@@ -118,21 +103,21 @@ struct PileRoom {
   void tick() {
     auto hostView = hostGame.view(false);
     for (const CoopOutgoing& out : host.share(hostView).out) {
-      REQUIRE(hostSides.at(out.to - 1U)->send(out.message));
+      REQUIRE(links.hostSides.at(out.to - 1U)->send(out.message));
     }
     carry();
     for (std::size_t index = 0; index < Guests; ++index) {
-      for (const coop::Message& message : guestSides[index]->takeWorldMessages()) {
+      for (const coop::Message& message : links.guestSides[index]->takeWorldMessages()) {
         guests[index]->receive(message);
       }
       auto view = games[index].view(true);
       for (const CoopOutgoing& out : guests[index]->share(view).out) {
-        REQUIRE(guestSides[index]->send(out.message));
+        REQUIRE(links.guestSides[index]->send(out.message));
       }
     }
     carry();
     for (std::size_t index = 0; index < Guests; ++index) {
-      for (const coop::Message& message : hostSides[index]->takeWorldMessages()) {
+      for (const coop::Message& message : links.hostSides[index]->takeWorldMessages()) {
         host.receive(static_cast<coop::PlayerId>(index + 1), message, Millis{0});
       }
     }
@@ -234,10 +219,10 @@ TEST_CASE("a guest's pile ask sent twice is taken once") {
   PileRoom session;
   const coop::Message ask{coop::PileAsk{
       .ask = 1, .action = coop::PileAction::Leave, .mapId = "room", .x = 2, .y = 3, .size = 5}};
-  REQUIRE(session.guestSides[0]->send(ask));
-  REQUIRE(session.guestSides[0]->send(ask));
+  REQUIRE(session.links.guestSides[0]->send(ask));
+  REQUIRE(session.links.guestSides[0]->send(ask));
   session.carry();
-  for (const coop::Message& message : session.hostSides[0]->takeWorldMessages()) {
+  for (const coop::Message& message : session.links.hostSides[0]->takeWorldMessages()) {
     session.host.receive(coop::GuestPlayerId, message, Millis{0});
   }
   session.ticks(2);

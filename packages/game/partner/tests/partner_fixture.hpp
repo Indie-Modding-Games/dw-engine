@@ -1,5 +1,6 @@
 #pragma once
 
+#include <StandInBasePacks.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/error.hpp>
@@ -30,10 +31,6 @@ std::string errorOf(const core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-// The tables the original ruleset names, by role (rules/original/ruleset.yaml).
-inline constexpr std::array<std::string_view, 8> OriginalTables{
-    "digimon", "evolution", "raise", "training", "moves", "items", "item_effects", "shops"};
-
 // The game pack's original ruleset, mounted over a stand-in base pack whose tables are empty, so
 // the tests need no disc. Not movable: the file systems must stay where the mounted packs point.
 class OriginalRuleset {
@@ -41,24 +38,8 @@ public:
   explicit OriginalRuleset(std::shared_ptr<const PartnerStrategyRegistries> registries =
                                std::make_shared<const PartnerStrategyRegistries>())
       : registries_(std::move(registries)) {
-    memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
-    for (const std::string_view role : OriginalTables) {
-      memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
-    }
-    const std::array<assets::PackLocation, 2> packs{
-        assets::PackLocation{.fileSystem = &memory_,
-                             .root = "base",
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine},
-        assets::PackLocation{.fileSystem = &disk_,
-                             .root = DWE_GAME_PACK,
-                             .fillsGaps = false,
-                             .origin = assets::PackOrigin::Engine}};
-    auto vfs = assets::VirtualFileSystem::mount(packs);
-    REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
-    vfs_ = std::make_unique<assets::VirtualFileSystem>(std::move(*vfs));
-    auto ruleset =
-        ruleset::loadRuleset(*vfs_, ruleset::OriginalRuleset, partnerSectionChecks(registries_));
+    auto ruleset = ruleset::loadRuleset(packs_.files(), ruleset::OriginalRuleset,
+                                        partnerSectionChecks(registries_));
     REQUIRE_MESSAGE(ruleset.has_value(), errorOf(ruleset));
     ruleset_ = std::make_unique<ruleset::Ruleset>(std::move(*ruleset));
   }
@@ -90,9 +71,7 @@ public:
 
 private:
   std::shared_ptr<const PartnerStrategyRegistries> registries_;
-  assets::MemoryFileSystem memory_;
-  assets::DiskFileSystem disk_;
-  std::unique_ptr<assets::VirtualFileSystem> vfs_;
+  test_support::StandInBasePacks packs_{DWE_GAME_PACK};
   std::unique_ptr<ruleset::Ruleset> ruleset_;
 };
 

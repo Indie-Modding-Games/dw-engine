@@ -33,7 +33,7 @@
   module: coop
   reach: "Play online → Join; cut the guest's network and join again"
   proof:
-    unit: []
+    unit: [apps/game/tests/CoopRejoinTests.cpp, apps/game/tests/coop_connection_tests.cpp]
     e2e: []
   evidence: "the guest back in their seat, with their partner, bag and world"
 - id: bird-transport.travel
@@ -44,3 +44,24 @@
            packages/features/bird_transport/tests/screen/BirdTransportControllerTests.cpp]
     e2e: [packages/testing/autotest/route-stage4-birdramon.yaml]
   evidence: "the list of places with their price, the bits after the trip and the new map"
+- id: coop.shared-battle
+  module: coop
+  reach: "Play online with a guest; start a battle on the field with both partners"
+  proof:
+    unit: [apps/game/tests/CoopBattleSharingTests.cpp]
+    e2e: []
+  evidence: "the host and the guest showing the same attacks, HP and result"
+- id: coop.free-roam
+  module: coop
+  reach: "Play online with free roam on; walk to different maps, use «Go to» and enter a group map"
+  proof:
+    unit: [apps/game/tests/CoopFreeRoamTests.cpp]
+    e2e: []
+  evidence: "each player on its own map, the guest beside the host after «Go to», mirrored NPCs and poop"
+- id: online.lobby
+  module: versus
+  reach: "Play online → Rooms; host a public co-op room and join it from another game"
+  proof:
+    unit: [apps/game/tests/OnlineLobbyContractTests.cpp, packages/engine/net/tests/SignalLobbyContractTests.cpp]
+    e2e: []
+  evidence: "the room in the list with its players, then in progress"
