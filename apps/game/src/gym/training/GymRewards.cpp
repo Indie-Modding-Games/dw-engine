@@ -1,0 +1,104 @@
+#include "GymRewards.hpp"
+
+#include <dwe/game/partner/state.hpp>
+#include <dwe/screens/name_keys.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace dwe::app {
+namespace {
+
+// trn_reward.c: the brains course's words (reward_messages, reward_mastered): each order
+// threshold's lines, in the order of the rules' order_thresholds, then "New orders!" and "was
+// mastered!".
+constexpr std::array<std::array<std::string_view, 2>, 5> OrderTexts{{
+    {"trn.reward_messages.0000", ""},
+    {"trn.reward_messages.0001", ""},
+    {"trn.reward_messages.0002", "trn.reward_messages.0003"},
+    {"trn.reward_messages.0004", ""},
+    {"trn.reward_messages.0005", ""},
+}};
+constexpr std::string_view NewOrdersText = "trn.reward_messages.0006";
+constexpr std::string_view MasteredText = "trn.reward_mastered.0000";
+// TRN_renderNewOrdersBox draws the text area's rows v 120, 132 and 148 from y 24 in a box at y 18:
+// its rows are 6, 18 and 34 pixels down the box.
+constexpr std::int32_t NoteFirstRow = 6;
+constexpr std::int32_t NoteSecondRow = 18;
+constexpr std::int32_t NoteThirdRow = 34;
+constexpr std::int32_t Hundred = 100;
+
+std::optional<std::string> moveIdOf(const game::battle::MoveCatalog& catalog, std::int32_t number) {
+  for (std::size_t ref = 0; ref < catalog.size(); ++ref) {
+    if (catalog.at(ref).index == number) {
+      return catalog.at(ref).id;
+    }
+  }
+  return std::nullopt;
+}
+
+// trn_reward.c: TRN_tryLearnMove.
+void learnMove(const GymScreenDesc& desc, session::GymFieldPorts& ports,
+               const game::gym::BrainLearning& learning, std::vector<GymNotice>& notices) {
+  const std::string& species = desc.session->partner().state().species;
+  const assets::DigimonRow* row = desc.species != nullptr ? desc.species->find(species) : nullptr;
+  if (row == nullptr) {
+    return;
+  }
+  const game::battle::MoveCatalog& catalog = desc.battle->catalog();
+  const auto learnable = [&](std::int32_t number) {
+    const auto id = moveIdOf(catalog, number);
+    return id && std::ranges::contains(row->moves, id) &&
+           !session::knows(desc.battle->moves(), *id);
+  };
+  const auto move =
+      game::gym::trainingMove(learning, row->special, learnable, ports.randomBelow(Hundred));
+  const auto id = move ? moveIdOf(catalog, *move) : std::nullopt;
+  if (!id) {
+    return;
+  }
+  const screens::NameKeys names{desc.species, nullptr, &catalog};
+  // The move's name on the first row and "was mastered!" on the second
+  // (TRN_renderMoveLearnedBox).
+  for (const std::string& learned : desc.battle->learnMove(*id)) {
+    notices.push_back({.text = names.move(learned), .row = NoteFirstRow, .move = true});
+    notices.push_back({.text = std::string{MasteredText}, .row = NoteSecondRow, .move = true});
+  }
+}
+
+} // namespace
+
+// Each order threshold crossed draws its words on the box's first row, over the last one's, and
+// 300 adds a second row; "New orders!" follows in the plain color.
+void teachBrains(const GymScreenDesc& desc, session::GymFieldPorts& ports,
+                 const game::gym::BrainLearning& learning, const game::gym::Award& award,
+                 std::vector<GymNotice>& notices) {
+  const auto brains = static_cast<std::size_t>(game::partner::Stat::Brain);
+  const game::gym::BrainMilestones milestones =
+      game::gym::brainMilestones(learning, award.before.at(brains), award.gains.at(brains));
+  const auto rows = game::gym::orderRows(learning, milestones, [](std::size_t rank) {
+    return rank < OrderTexts.size() && !OrderTexts.at(rank).back().empty();
+  });
+  if (rows && rows->first < OrderTexts.size()) {
+    notices.push_back({.text = std::string{OrderTexts.at(rows->first).front()},
+                       .row = NoteFirstRow,
+                       .order = true});
+    if (rows->second) {
+      notices.push_back({.text = std::string{OrderTexts.at(*rows->second).back()},
+                         .row = NoteSecondRow,
+                         .order = true});
+    }
+    notices.push_back(
+        {.text = std::string{NewOrdersText}, .row = rows->second ? NoteThirdRow : NoteSecondRow});
+    return;
+  }
+  if (milestones.mayLearnMove) {
+    learnMove(desc, ports, learning, notices);
+  }
+}
+
+} // namespace dwe::app

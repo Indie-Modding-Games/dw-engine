@@ -187,6 +187,11 @@ dwe_add_app_core(game_core
         src/save_indicator.cpp
         src/save_machine.cpp
         src/save_machine_flow.cpp
+        src/gym/training/GymBoxes.cpp
+        src/gym/training/GymCoopGate.cpp
+        src/gym/training/GymCourse.cpp
+        src/gym/training/GymPorts.cpp
+        src/gym/training/GymRewards.cpp
         src/gym/training/GymScreen.cpp
         src/shop/shops/CardShopScreen.cpp
         src/shop/shops/CardShopPresenter.cpp
