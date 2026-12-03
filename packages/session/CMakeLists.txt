@@ -123,7 +123,7 @@ dwe_add_module(session
 if(TARGET dwe_session_tests)
     target_compile_definitions(dwe_session_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
                                                          DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
-                                                         DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs"
+                                                         DWE_DOCS_DIR="${PROJECT_SOURCE_DIR}/apps/docs"
                                                          DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
                                                          DWE_SESSION_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
                                                          DWE_WRITTEN_STORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/written_story")

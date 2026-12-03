@@ -115,7 +115,7 @@ elif [[ -z "$tarball" ]]; then
       exit 2
       ;;
   esac
-  "$root/scripts/$packager" --out "$out/$platform"
+  "$root/packages/tooling/$packager" --out "$out/$platform"
   pattern="dwe-beta-*-$platform.tar.xz"
   tarball="$(find "$out/$platform" -maxdepth 1 -name "$pattern" -printf '%T@ %p\n' \
     | sort -rn | sed -n '1s/^[^ ]* //p')"
