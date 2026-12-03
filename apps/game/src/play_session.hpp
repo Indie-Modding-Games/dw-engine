@@ -44,6 +44,8 @@ class InventoryAdapter;
 #include "bug_report.hpp"
 #include "care_commands.hpp"
 #include "chart_requirements.hpp"
+#include "coop/trades/BulkTrades.hpp"
+#include "coop/world/CoopContacts.hpp"
 #include "coop_guest_return.hpp"
 #include "coop_npc_mirror.hpp"
 #include "coop_npc_presence.hpp"
@@ -78,6 +80,7 @@ class InventoryAdapter;
 #include "naming_box.hpp"
 #include "options.hpp"
 #include "partner_menu.hpp"
+#include "play/RulesetSpecies.hpp"
 #include "player_commands.hpp"
 #include "praise_scold_call.hpp"
 #include "recruit_bar.hpp"
@@ -564,11 +567,13 @@ public:
   [[nodiscard]] game::story::SoundPort* coopSound();
   [[nodiscard]] const game::battle::EffectRules* coopEffectRules() const;
   // The NPCs the other players' events hold here (coop_events.hpp): their contacts are dropped.
-  void leaveNpcsBe(std::vector<std::int32_t> npcs) { npcsLeftBe_ = std::move(npcs); }
+  void leaveNpcsBe(std::vector<std::int32_t> npcs) { coopContacts_.leaveNpcsBe(std::move(npcs)); }
   // The field took this tick's confirm (an item, a pile, a bin): nothing else acts on that press.
   [[nodiscard]] bool fieldTookConfirm() const { return fieldTookConfirm_; }
   // The NPCs (by slot) fighting another player's battle on this map: they touch no one here.
-  void leaveFightersBe(std::vector<std::size_t> slots) { fightersLeftBe_ = std::move(slots); }
+  void leaveFightersBe(std::vector<std::size_t> slots) {
+    coopContacts_.leaveFightersBe(std::move(slots));
+  }
   // Another player's battle took NPCs off this map: an event whose NPC went with them ends.
   void endEventOfGoneNpc();
   [[nodiscard]] bool sleepWaitsForWorld() const { return sleepScreen_.waitsForWorld(); }
@@ -592,9 +597,7 @@ public:
   core::Result<void> applyCoopSpoils(const game::battle::BattleResult& result);
   void useCoopBattleSounds(std::span<const std::string> enemies,
                            std::span<const std::string> partners);
-  [[nodiscard]] const assets::DigimonTable* speciesTable() const {
-    return species_ ? &*species_ : nullptr;
-  }
+  [[nodiscard]] const assets::DigimonTable* speciesTable() const { return species_.table(); }
   // The guest: the items of its bag that can be thrown in a battle, with how many it has.
   [[nodiscard]] std::vector<std::pair<std::string, std::int32_t>> coopThrowableItems() const;
   // The guest: takes one of an item from its bag for a throw; false when it has none.
@@ -606,8 +609,6 @@ public:
   [[nodiscard]] const session::InventoryAdapter* coopInventory() const;
 
 private:
-  // The field's NPC contacts of the last tick, less those of fightersLeftBe_.
-  [[nodiscard]] std::vector<game::field::NpcContact> freeNpcContacts() const;
   // Takes the play options' commands (applyPlayOptions): keeps the value in the settings, saves
   // them and applies it. False for any other command.
   bool handlePlayOption(const ui::UiCommand& command);
@@ -664,12 +665,11 @@ private:
   // Whether the game was written.
   bool quickSave();
   // The bulk trades (bulk_amount.hpp), on the trader's screen, the card shop and the pause menu.
-  void setBulkTrades(bool enabled);
 
   PlayContext context_;
   GameStart game_;
   std::unique_ptr<FieldScene> scene_;
-  std::optional<assets::DigimonTable> species_;
+  RulesetSpecies species_;
   ModeOptions modeOptions_;
   FreeExploration freeExploration_;
   FieldBattleGround battleGround_;
@@ -724,6 +724,7 @@ private:
   TournamentBracketScreen bracketScreen_;
   TournamentMatchScreen matchScreen_;
   TradeScreen tradeScreen_;
+  BulkTrades bulkTrades_;
   // The composition root of the features moved so far (bird transport); A1 grows it.
   std::unique_ptr<Composition> composition_;
   WorldMapScreen worldMapScreen_;
@@ -781,8 +782,7 @@ private:
   bool panelPlay_ = false;
   // The map edits this tick's scripts made, for co-op to share (takeCoopWorld).
   std::vector<game::coop::WorldEdit> coopMapEdits_;
-  std::vector<std::int32_t> npcsLeftBe_;
-  std::vector<std::size_t> fightersLeftBe_;
+  CoopContacts coopContacts_;
   bool fieldTookConfirm_ = false;
   // What other players' story changes do to this map's NPCs, and the map heads' spawns it reads
   // (field/npc_spawns, read on the first change).

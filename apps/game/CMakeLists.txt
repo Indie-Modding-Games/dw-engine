@@ -53,6 +53,8 @@ dwe_add_app_core(game_core
         src/coop_npc_mirror.cpp
         src/coop_world_scene.cpp
         src/coop/CoopFeature.cpp
+        src/coop/trades/BulkTrades.cpp
+        src/coop/world/CoopContacts.cpp
         src/online/OnlineFeature.cpp
         src/versus/VersusFeature.cpp
         src/curling_recruit_bar.cpp
@@ -219,6 +221,8 @@ dwe_add_app_core(game_core
         src/story_set_command.cpp
         src/story_state_json.cpp
         src/shop_job_bar.cpp
+        src/play/BattleStart.cpp
+        src/play/RulesetSpecies.cpp
         src/play_session.cpp
         src/play_session_report.cpp
         src/play_session_coop.cpp
