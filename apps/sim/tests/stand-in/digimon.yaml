@@ -1,6 +1,7 @@
 # Made-up Digimon for the dwe-sim tests, in the shape of data/digimon: not the original's data. The rookie and the
 # four babies of the original ruleset's rebirth, so the care scenario can raise and rebirth a partner, and the other
-# forms the original ruleset's evolution section names, so the session's evolution adapter can resolve it.
+# forms the original ruleset's evolution section names, so the session's evolution adapter can resolve it. Last, two
+# fighters with made-up attacks for the battle scenario's duel (tsfa, tsfb).
 digimon:
 - id: "agum"
   index: 2
@@ -366,3 +367,29 @@ digimon:
   drop_item: null
   drop_chance: 0
   moves: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+- id: "tsfa"
+  index: 200
+  name: "Test fighter 200"
+  file_name: null
+  bone_count: 1
+  radius: 100
+  height: 200
+  type: 2
+  level: 3
+  special: [null, null, null]
+  drop_item: null
+  drop_chance: 0
+  moves: ["test_punch", "test_shot", null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+- id: "tsfb"
+  index: 201
+  name: "Test fighter 201"
+  file_name: null
+  bone_count: 1
+  radius: 100
+  height: 200
+  type: 0
+  level: 3
+  special: [null, null, null]
+  drop_item: null
+  drop_chance: 0
+  moves: ["test_shot", "test_punch", null, null, null, null, null, null, null, null, null, null, null, null, null, null]
