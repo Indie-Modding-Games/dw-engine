@@ -5,9 +5,10 @@
     clone_check.py [--since <commit>] [--top N]
 
 Every source becomes a list of tokens without comments or spaces; a run of at least MIN_TOKENS equal tokens in two
-places is a clone. With --since, a clone that touches a line added since the commit is an error: reuse the code that is
-already there (a function, a table, a package) instead of copying it. The clones that were there before only print
-their count, as a warning, and with --top the biggest of them.
+places is a clone. With --since, a clone that touches a line of code added since the commit is an error (a line whose
+change is only a comment does not count): reuse the code that is already there (a function, a table, a package)
+instead of copying it. The clones that were there before only print their count, as a warning, and with --top the
+biggest of them.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ LINE_COMMENT = {".lua": "--", ".rs": "//", ".ts": "//", ".tsx": "//"}
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|[A-Za-z_]\w*|\d[\w.]*|::|->|=>|==|!=|<=|>=|&&|\|\||\S')
 C_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 LUA_COMMENT = re.compile(r"--\[\[.*?\]\]|--[^\n]*", re.S)
-PREPROCESSOR = re.compile(r"^\s*#\s*(include|pragma)[^\n]*", re.M)
+PREPROCESSOR = re.compile(r"^[ \t]*#[ \t]*(include|pragma)[^\n]*", re.M)
 HASH_BASE = 1_000_003
 HASH_MODULUS = (1 << 61) - 1
 
@@ -150,7 +151,16 @@ def added_lines(root: Path, since: str) -> dict[str, set[int]]:
             added[file].update(range(int(start), int(start) + int(count or 1)))
     for path in run("ls-files", "--others", "--exclude-standard").splitlines():
         added[path] = {0}
-    return added
+    return {file: code_lines(root, file, lines) for file, lines in added.items()}
+
+
+def code_lines(root: Path, file: str, lines: set[int]) -> set[int]:
+    """The lines that hold code: a change to a comment alone does not make an old clone new."""
+    path = root / file
+    if 0 in lines or not file.endswith(tuple(pattern[1:] for pattern in SOURCES)) or not path.is_file():
+        return lines
+    code = without_comments(file, path.read_text(encoding="utf-8", errors="replace")).split("\n")
+    return {line for line in lines if line <= len(code) and code[line - 1].strip()}
 
 
 def is_new(clone: Clone, added: dict[str, set[int]]) -> bool:
