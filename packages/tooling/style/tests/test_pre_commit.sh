@@ -14,8 +14,10 @@ style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc
   packages/tooling/hooks/policy.sh packages/tooling/style/format_files.sh
   packages/tooling/style/lint_files.sh packages/tooling/style/wrap_comments.py
   packages/tooling/ci/module_lint.py packages/tooling/ci/module_lint_baseline.txt
-  packages/tooling/packages.py
-  packages/tooling/cmake/DweModule.cmake)
+  packages/tooling/ci/arch_limits.py packages/tooling/ci/changed_files.py
+  packages/tooling/ci/cpp_shape.py packages/tooling/ci/python_shape.py
+  packages/tooling/ci/layout_rules.py packages/tooling/ci/empty_tests.py
+  packages/tooling/packages.py packages/tooling/cmake/DweModule.cmake)
 # The identity the hooks require (packages/tooling/hooks/policy.sh); test_policy_hooks.sh tests the
 # policy.
 identity=(-c user.name=Rivarux -c user.email=2211799+Rivarux@users.noreply.github.com)
@@ -65,14 +67,14 @@ report() {
 }
 
 # DWE_SKIP_HOOK=1 skips the hook: one line, and the commit goes through unformatted.
-mkdir -p "$repo/engine"
-printf 'int skipped() {\n        return 1;\n}\n' >"$repo/engine/skipped.cpp"
-git_in add engine/skipped.cpp
+mkdir -p "$repo/packages/engine"
+printf 'int skipped() {\n        return 1;\n}\n' >"$repo/packages/engine/Skipped.cpp"
+git_in add packages/engine/Skipped.cpp
 check "with DWE_SKIP_HOOK=1 the commit passes" commit_with DWE_SKIP_HOOK=1
 check "  with one line" test "$(wc -l <"$scratch/commit.log")" -eq 1
 check "  that says so" log_says "DWE_SKIP_HOOK=1"
 check "  unformatted" \
-  same_text "$(committed engine/skipped.cpp)" $'int skipped() {\n        return 1;\n}'
+  same_text "$(committed packages/engine/Skipped.cpp)" $'int skipped() {\n        return 1;\n}'
 
 # Without Docker the hook warns and lets the commit through, unformatted.
 stubs="$scratch/stubs"
@@ -80,32 +82,32 @@ mkdir -p "$stubs"
 printf '#!/bin/sh\nexit 1\n' >"$stubs/docker"
 cp "$stubs/docker" "$stubs/sg"
 chmod +x "$stubs/docker" "$stubs/sg"
-printf 'int other() {\n        return 1;\n}\n' >"$repo/engine/other.cpp"
-git_in add engine/other.cpp
+printf 'int other() {\n        return 1;\n}\n' >"$repo/packages/engine/Other.cpp"
+git_in add packages/engine/Other.cpp
 without_docker() { PATH="$stubs:$PATH" DWE_HOOK_RUNNER="" "$@"; }
 check "without Docker the commit passes" without_docker commit "No Docker"
 check "  with a warning" log_says "Docker is not reachable"
 check "  unformatted" \
-  same_text "$(committed engine/other.cpp)" $'int other() {\n        return 1;\n}'
+  same_text "$(committed packages/engine/Other.cpp)" $'int other() {\n        return 1;\n}'
 
 # An image without the formatters warns in one line, as without Docker, and lets the commit
 # through: the stub docker answers, has the image and lacks two tools.
 # shellcheck disable=SC2016 # the text of a stub that reads its own argument
 printf '#!/bin/sh\n[ "$1" = run ] && printf "stylua shfmt "\nexit 0\n' >"$stubs/docker"
-printf 'int lacking() {\n        return 1;\n}\n' >"$repo/engine/lacking.cpp"
-git_in add engine/lacking.cpp
+printf 'int lacking() {\n        return 1;\n}\n' >"$repo/packages/engine/Lacking.cpp"
+git_in add packages/engine/Lacking.cpp
 check "with an image without the formatters the commit passes" without_docker commit "No tools"
 check "  with one line" test "$(wc -l <"$scratch/commit.log")" -eq 1
 check "  that names the missing tools and the image that has them" \
   log_says "has no stylua shfmt, so .*DWE_IMAGE=dwe-dev-speed"
 check "  unformatted" \
-  same_text "$(committed engine/lacking.cpp)" $'int lacking() {\n        return 1;\n}'
+  same_text "$(committed packages/engine/Lacking.cpp)" $'int lacking() {\n        return 1;\n}'
 
 # A docker that never answers counts as no Docker after the timeout, sg included.
 printf '#!/bin/sh\nexec sleep 30\n' >"$stubs/docker"
 cp "$stubs/docker" "$stubs/sg"
-printf 'int hanging() {\n        return 1;\n}\n' >"$repo/engine/hanging.cpp"
-git_in add engine/hanging.cpp
+printf 'int hanging() {\n        return 1;\n}\n' >"$repo/packages/engine/Hanging.cpp"
+git_in add packages/engine/Hanging.cpp
 started=$SECONDS
 check "with a docker that hangs the commit passes" \
   commit_with DWE_HOOK_DOCKER_TIMEOUT=1 PATH="$stubs:$PATH" DWE_HOOK_RUNNER=""
@@ -126,8 +128,9 @@ if [[ -n "$missing_tools" ]]; then
 fi
 
 # Only the staged C++, Lua and shell files are formatted, and they are committed formatted.
-mkdir -p "$repo/engine" "$repo/apps/game/scripts" "$repo/packages/tooling/tools" "$repo/apps/docs"
-printf 'int answer() {\n        return 42;\n}\n' >"$repo/engine/answer.cpp"
+mkdir -p "$repo/packages/engine" "$repo/apps/game/scripts" "$repo/packages/tooling/tools" \
+  "$repo/apps/docs"
+printf 'int answer() {\n        return 42;\n}\n' >"$repo/packages/engine/Answer.cpp"
 printf 'local value = 1\nif value then\n        print(value)\nend\n' \
   >"$repo/apps/game/scripts/sample.lua"
 printf '#!/usr/bin/env bash\nif true; then\n        echo staged\nfi\n' \
@@ -136,11 +139,11 @@ printf '#!/usr/bin/env bash\nif true; then\n        echo unstaged\nfi\n' \
   >"$repo/packages/tooling/tools/unstaged.sh"
 printf 'keep\n        as is\n' >"$repo/apps/docs/notes.txt"
 unstaged_before="$(cat "$repo/packages/tooling/tools/unstaged.sh")"
-git_in add engine/answer.cpp apps/game/scripts/sample.lua packages/tooling/tools/staged.sh \
-  apps/docs/notes.txt
+git_in add packages/engine/Answer.cpp apps/game/scripts/sample.lua \
+  packages/tooling/tools/staged.sh apps/docs/notes.txt
 check "a commit of unformatted staged files passes" commit "Unformatted files"
 check "  the C++ file is committed formatted" \
-  same_text "$(committed engine/answer.cpp)" $'int answer() {\n  return 42;\n}'
+  same_text "$(committed packages/engine/Answer.cpp)" $'int answer() {\n  return 42;\n}'
 check "  the Lua file is committed formatted" \
   same_text "$(committed apps/game/scripts/sample.lua)" \
   $'local value = 1\nif value then\n  print(value)\nend'
@@ -154,42 +157,44 @@ check "  a staged file of another kind is not touched" \
   same_text "$(committed apps/docs/notes.txt)" $'keep\n        as is'
 
 # A file with changes both staged and not is left as it is, in the index and in the working tree.
-printf 'int answer() {\n        return 43;\n}\n' >"$repo/engine/answer.cpp"
-git_in add engine/answer.cpp
-printf '\n' >>"$repo/engine/answer.cpp"
-staged_before="$(git_in show :engine/answer.cpp)"
-working_before="$(cat "$repo/engine/answer.cpp")"
+printf 'int answer() {\n        return 43;\n}\n' >"$repo/packages/engine/Answer.cpp"
+git_in add packages/engine/Answer.cpp
+printf '\n' >>"$repo/packages/engine/Answer.cpp"
+staged_before="$(git_in show :packages/engine/Answer.cpp)"
+working_before="$(cat "$repo/packages/engine/Answer.cpp")"
 check "a partly staged file does not stop the commit" commit "Partly staged"
-check "  it is named" log_says "engine/answer.cpp has unstaged changes; not formatted or linted"
+check "  it is named" \
+  log_says "packages/engine/Answer.cpp has unstaged changes; not formatted or linted"
 check "  the staged text is committed as it was" \
-  same_text "$(committed engine/answer.cpp)" "$staged_before"
+  same_text "$(committed packages/engine/Answer.cpp)" "$staged_before"
 check "  and the working tree keeps its own" \
-  same_text "$(cat "$repo/engine/answer.cpp")" "$working_before"
+  same_text "$(cat "$repo/packages/engine/Answer.cpp")" "$working_before"
 git_in reset -q --hard
 
 # A staged file deleted in the working tree is left as it is.
-printf 'int gone() {\n        return 0;\n}\n' >"$repo/engine/gone.cpp"
-git_in add engine/gone.cpp
-rm "$repo/engine/gone.cpp"
+printf 'int gone() {\n        return 0;\n}\n' >"$repo/packages/engine/Gone.cpp"
+git_in add packages/engine/Gone.cpp
+rm "$repo/packages/engine/Gone.cpp"
 check "a staged file deleted in the working tree does not stop the commit" commit "Deleted"
-check "  it is named" log_says "engine/gone.cpp is deleted in the working tree"
+check "  it is named" log_says "packages/engine/Gone.cpp is deleted in the working tree"
 check "  and committed as staged" \
-  same_text "$(committed engine/gone.cpp)" $'int gone() {\n        return 0;\n}'
+  same_text "$(committed packages/engine/Gone.cpp)" $'int gone() {\n        return 0;\n}'
 git_in reset -q --hard
 
 # Renamed files and names with spaces or non-ASCII letters are formatted under their new name.
-git_in mv engine/answer.cpp engine/renamed.cpp
-printf 'int renamed() {\n        return 2;\n}\n' >"$repo/engine/renamed.cpp"
-printf 'int spaced() {\n        return 3;\n}\n' >"$repo/engine/with space.cpp"
-printf 'int accented() {\n        return 4;\n}\n' >"$repo/engine/año.cpp"
-git_in add engine/renamed.cpp "engine/with space.cpp" engine/año.cpp
+git_in mv packages/engine/Answer.cpp packages/engine/Renamed.cpp
+printf 'int renamed() {\n        return 2;\n}\n' >"$repo/packages/engine/Renamed.cpp"
+mkdir -p "$repo/vendors/names"
+printf 'int spaced() {\n        return 3;\n}\n' >"$repo/vendors/names/with space.cpp"
+printf 'int accented() {\n        return 4;\n}\n' >"$repo/vendors/names/año.cpp"
+git_in add packages/engine/Renamed.cpp "vendors/names/with space.cpp" vendors/names/año.cpp
 check "a rename and unusual names pass" commit "Names"
 check "  the renamed file is committed formatted" \
-  same_text "$(committed engine/renamed.cpp)" $'int renamed() {\n  return 2;\n}'
+  same_text "$(committed packages/engine/Renamed.cpp)" $'int renamed() {\n  return 2;\n}'
 check "  the name with a space too" \
-  same_text "$(committed "engine/with space.cpp")" $'int spaced() {\n  return 3;\n}'
+  same_text "$(committed "vendors/names/with space.cpp")" $'int spaced() {\n  return 3;\n}'
 check "  and the non-ASCII name" \
-  same_text "$(committed engine/año.cpp)" $'int accented() {\n  return 4;\n}'
+  same_text "$(committed vendors/names/año.cpp)" $'int accented() {\n  return 4;\n}'
 
 # The hook formats itself while it runs: bash must not read on in the rewritten file.
 # Rewritten in place, so the hook keeps its mode (macOS's sed has no -i without a suffix).
@@ -228,11 +233,27 @@ check "an array key with hyphens and no quotes stops the commit" fails commit "A
 check "  with the message" log_says "quote the array keys"
 git_in rm -q --cached packages/tooling/tools/keys.sh
 printf 'int* leak() {\n  return new int{1}; // NOLINT(cppcoreguidelines-owning-memory)\n}\n' \
-  >"$repo/engine/leak.cpp"
-git_in add engine/leak.cpp
+  >"$repo/packages/engine/Leak.cpp"
+git_in add packages/engine/Leak.cpp
 check "a NOLINT after code stops the commit" fails commit "A trailing NOLINT"
 check "  with the message" log_says "NOLINTNEXTLINE"
-git_in rm -q --cached engine/leak.cpp
+git_in rm -q --cached packages/engine/Leak.cpp
+printf 'int counter = 0;\n' >"$repo/packages/engine/Counter.cpp"
+git_in add packages/engine/Counter.cpp
+check "a new file with a mutable global stops the commit" fails commit "A global"
+check "  with the message" log_says "mutable globals and statics outside platform"
+git_in rm -q --cached packages/engine/Counter.cpp
+printf 'int loose() {\n  return 1;\n}\n' >"$repo/packages/engine/loose_name.cpp"
+git_in add packages/engine/loose_name.cpp
+check "a new C++ file not in PascalCase stops the commit" fails commit "A loose name"
+check "  with the message" log_says "new or moved C++ files not in PascalCase"
+git_in rm -q --cached packages/engine/loose_name.cpp
+mkdir -p "$repo/extra"
+printf 'notes\n' >"$repo/extra/notes.txt"
+git_in add extra/notes.txt
+check "a new folder at the root stops the commit" fails commit "A root folder"
+check "  with the message" log_says "root entries besides apps, packages, vendors"
+git_in rm -q --cached extra/notes.txt
 check "  and nothing was committed" same_text "$(git_in rev-parse HEAD)" "$head_before"
 
 report

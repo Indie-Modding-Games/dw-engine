@@ -1,6 +1,6 @@
 #define DOCTEST_CONFIG_IMPLEMENT
-#include <dwe/test_support/QuietReporter.hpp>
-#include <dwe/test_support/TestSkip.hpp>
+#include <QuietReporter.hpp>
+#include <TestSkip.hpp>
 
 #include <doctest/doctest.h>
 

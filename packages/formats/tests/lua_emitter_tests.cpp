@@ -1,3 +1,4 @@
+#include <TestSkip.hpp>
 #include <dwe/core/yaml.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/lua_emitter.hpp>
@@ -6,7 +7,6 @@
 #include <dwe/formats/script/script_yaml.hpp>
 #include <dwe/formats/script/story_api_names.hpp>
 #include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/TestSkip.hpp>
 
 #include <doctest/doctest.h>
 

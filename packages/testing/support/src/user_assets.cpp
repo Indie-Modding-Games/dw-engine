@@ -1,4 +1,4 @@
-#include <dwe/test_support/TestSkip.hpp>
+#include <TestSkip.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <cstdlib>

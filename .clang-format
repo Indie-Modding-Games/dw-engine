@@ -19,6 +19,9 @@ IncludeBlocks: Regroup
 IncludeCategories:
   - Regex: '^<dwe/'
     Priority: 1
+  # A flat package's public header (apps/docs/architecture/modules.md#exports) is the repository's own, too.
+  - Regex: '^<[A-Z][A-Za-z0-9]*\.hpp>'
+    Priority: 1
   - Regex: '^<.*\.h(pp)?>'
     Priority: 2
   - Regex: '^<'

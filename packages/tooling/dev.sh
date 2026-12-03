@@ -98,7 +98,8 @@ Usage: packages/tooling/dev.sh <command> [args]
                       Lint the Lua (luacheck) and shell (shellcheck, the column limit) sources, the
                       NOLINT comments and the module rules of C++
                       (packages/tooling/ci/module_lint.py), or only the staged ones, or only the
-                      ones changed since the commit; except with --staged, it also checks the
+                      ones changed since the commit; and the limits of the code added or moved
+                      (in the index with --staged); except with --staged, it also checks the
                       feature map and the duplicate code, whose new clones since the commit fail
                       (apps/docs/architecture/modules.md)
   setup-hooks         Check the publication policy (the commit and its message) and run the
@@ -442,11 +443,14 @@ format_staged() {
 }
 
 # The checks of apps/docs/architecture/modules.md that read the whole repository, on the host (they
-# ask git): the feature map and the duplicate code, whose new clones since the commit given fail.
+# ask git): the feature map, the duplicate code, whose new clones since the commit given fail, and
+# the limits (packages/tooling/ci/arch_limits.py), errors in the code added or moved since the
+# commit; without a commit, every limit's count over the whole tree.
 architecture_checks() {
   local since="$1" status=0
   python3 -B "$root/packages/tooling/ci/feature_map.py" || status=1
   python3 -B "$root/packages/tooling/ci/clone_check.py" ${since:+--since "$since"} || status=1
+  python3 -B "$root/packages/tooling/ci/arch_limits.py" ${since:+--since "$since"} || status=1
   return "$status"
 }
 
@@ -923,7 +927,9 @@ case "$command" in
     fi
     lint_status=0
     ((${#files[@]} == 0)) || run_style "$style_dir/lint_files.sh" -- "${files[@]}" || lint_status=1
-    if [[ "${1:-}" != "--staged" ]]; then
+    if [[ "${1:-}" == "--staged" ]]; then
+      python3 -B "$root/packages/tooling/ci/arch_limits.py" --staged || lint_status=1
+    else
       architecture_checks "${2:-}" || lint_status=1
     fi
     exit "$lint_status"

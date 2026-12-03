@@ -36,6 +36,10 @@ TREE = {
     "packages/features/battle/include/dwe/features/battle/BattlePorts.hpp": "#pragma once\n",
     "packages/features/battle/src/BattleService.hpp": "#pragma once\n",
     "packages/features/field/CMakeLists.txt": "dwe_add_module(field_feature LAYER features DEPS session)\n",
+    "packages/features/fishing/CMakeLists.txt": "dwe_add_module(fishing_feature LAYER features DEPS session)\n",
+    "packages/features/fishing/src/FishingFeature.hpp": "#pragma once\n",
+    "packages/features/fishing/src/casting/CastLine.hpp": "#pragma once\n",
+    "packages/features/fishing/src/testing/FakeRod.hpp": "#pragma once\n",
     "apps/game/CMakeLists.txt": "dwe_add_app(game LAYER apps SOURCES src/main.cpp DEPS session)\n",
     "apps/game/src/main.cpp": "#include <dwe/session/session.hpp>\n",
 }
@@ -71,6 +75,24 @@ class ModuleLintTests(unittest.TestCase):
                       "packages/game/field/src/field_scene.hpp", output)
         self.assertIn("A module only uses what another exports", output)
         self.assertIn(f"See {DOC}#exports", output)
+
+    def test_a_flat_package_exports_the_headers_at_the_root_of_its_src(self):
+        status, output = self.lint("apps/game/src/Composition.cpp", "#include <FishingFeature.hpp>\n")
+        self.assertEqual((status, output), (0, ""))
+
+    def test_a_subsystem_folder_of_a_flat_package_is_its_own(self):
+        status, output = self.lint("apps/game/src/Composition.cpp",
+                                   '#include "packages/features/fishing/src/casting/CastLine.hpp"\n')
+        self.assertEqual(status, 1)
+        self.assertIn("its subsystem folders are its own", output)
+
+    def test_the_test_doubles_of_src_testing_are_only_for_tests(self):
+        status, output = self.lint("packages/features/fishing/src/FishingFeature.cpp", '#include "testing/FakeRod.hpp"\n')
+        self.assertEqual(status, 1)
+        self.assertIn("only for tests", output)
+        status, _ = self.lint("packages/features/fishing/tests/FishingFeatureTests.cpp",
+                              '#include "packages/features/fishing/src/testing/FakeRod.hpp"\n')
+        self.assertEqual(status, 0)
 
     def test_game_modules_do_not_use_each_other_even_through_their_exports(self):
         status, output = self.lint("packages/game/battle/src/rules.cpp", "#include <dwe/game/field/field.hpp>\n")

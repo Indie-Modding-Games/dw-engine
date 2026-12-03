@@ -22,7 +22,8 @@ if(BUILD_TESTING)
         packages/testing/support/src/TestSkip.cpp)
     target_link_libraries(dwe_test_main PUBLIC doctest::doctest)
     # What the tests of every module share (apps/docs/modules/tests/support.md).
-    target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/packages/testing/support/include)
+    target_include_directories(dwe_test_main PUBLIC ${PROJECT_SOURCE_DIR}/packages/testing/support/include
+        ${PROJECT_SOURCE_DIR}/packages/testing/support/src)
     # doctest prints failed comparisons through std::ostream, which libc++ brings in with <string> but the MSVC STL
     # does not: USE_STD_HEADERS makes doctest include <ostream> itself.
     target_compile_definitions(dwe_test_main PUBLIC
@@ -95,7 +96,7 @@ if(BUILD_TESTING)
         add_test(NAME "dev scripts: the packages, their dependencies and what a change affects"
             COMMAND ${DWE_PYTHON3} -B -m unittest -v test_packages
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/tests)
-        foreach(check IN ITEMS module_lint clone_check feature_map arch_limits)
+        foreach(check IN ITEMS module_lint clone_check feature_map arch_limits layout_rules)
             add_test(NAME "architecture checks: ${check}"
                 COMMAND ${DWE_PYTHON3} -B -m unittest -v test_${check}
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/packages/tooling/ci/tests)

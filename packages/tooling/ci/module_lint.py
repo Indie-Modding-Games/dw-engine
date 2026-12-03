@@ -4,9 +4,9 @@
     module_lint.py [--root DIR] [FILE...]   lint the files, or every C++ source of packages/ and apps/
     module_lint.py --print-baseline         print every violation in the baseline's format
 
-C++ file names are PascalCase, after their main type (BattleController.hpp, BattleControllerTests.cpp). A file of the
-module framework or of a feature that is not is an error; elsewhere the lint only counts them (as a warning), since
-those files get their names when their module moves (apps/docs/architecture/modules.md#names).
+A flat package exports the headers at the root of its src/; its subsystem folders are its own and its src/testing/
+only for tests. C++ file names are PascalCase, after their main type (BattleController.hpp); a file of the module
+framework or of a feature that is not is an error, elsewhere only counted (apps/docs/architecture/modules.md#names).
 
 A violation listed in module_lint_baseline.txt is allowed: code that was there before the rule. The baseline only
 shrinks: an entry of a linted file whose violation is gone fails too, so whoever fixes it also removes the line.
@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import layout_rules  # noqa: E402
 import packages as package_map  # noqa: E402
 
 DOC = "apps/docs/architecture/modules.md"
@@ -41,6 +42,7 @@ SDL_HEADER = re.compile(r"^SDL\d*/|^SDL[\w.]*\.h$")
 PUBLIC_FOLDER = "include"
 PRIVATE_FOLDER = "src"
 TESTS_FOLDER = "tests"
+TEST_DOUBLES = "/src/testing/"
 APPS_ROOT = "apps/"
 
 
@@ -51,9 +53,11 @@ class Rule:
 
 
 RULES = {
-    "private-header": Rule("A module only uses what another exports in its include/ folder. Ask {owner} for what "
-                           "you need through a header in its include/dwe/, and list {owner} in the DEPS of "
-                           "{module}.", "exports"),
+    "private-header": Rule("A module only uses what another exports: its include/ folder, or the root of its src/ "
+                           "once it is flat; its subsystem folders are its own. Ask {owner} for what you need "
+                           "through an exported header, and list {owner} in the DEPS of {module}.", "exports"),
+    "test-double": Rule("The test doubles of src/testing/ are only for tests: production code uses the real "
+                        "type.", "folders"),
     "game-to-game": Rule("Game modules do not use each other. Declare the interface you need in {module} and let "
                          "session join the two.", "exports"),
     "upward": Rule("Dependencies only go down: {module} ({layer}) may not use {owner} ({owner_layer}). Move the "
@@ -87,7 +91,8 @@ class Violation:
 
 @dataclass
 class Layout:
-    """What the lint knows about the repository: each module's folder, layer and exported headers."""
+    """What the lint knows about the repository: each module's folder, layer and exported headers (each include
+    name with the file it names)."""
     root: Path
     packages: dict[str, package_map.Package]
     by_folder: dict[str, str]
@@ -118,11 +123,10 @@ def load_layout(root: Path) -> Layout:
     packages = {name: package for name, package in package_map.find_packages(root).items() if package.cmake}
     by_folder = {package.folder: name for name, package in packages.items()}
     exported: dict[str, str] = {}
-    for name, package in packages.items():
-        public = root / package.folder / PUBLIC_FOLDER
-        for header in public.rglob("*") if public.is_dir() else ():
-            if header.is_file():
-                exported[header.relative_to(public).as_posix()] = name
+    for package in packages.values():
+        public = PRIVATE_FOLDER if layout_rules.is_flat(root, package) else PUBLIC_FOLDER
+        for header in layout_rules.public_headers(root, package):
+            exported[header] = f"{package.folder}/{public}/{header}"
     settings = cmake_settings(root)
     forbids_prefix, instead_prefix = "DWE_LAYER_FORBIDS_", "DWE_LAYER_INSTEAD_"
     forbids = {name.removeprefix(forbids_prefix): set(values) for name, values in settings.items()
@@ -140,8 +144,7 @@ def is_test(path: str) -> bool:
 def resolve(layout: Layout, file: str, quote: str, target: str) -> str | None:
     """The repository path an #include names, when it is a file of the repository."""
     if quote == "<" and target in layout.exported:
-        owner = layout.exported[target]
-        return f"{layout.packages[owner].folder}/{PUBLIC_FOLDER}/{target}"
+        return layout.exported[target]
     candidates = [Path(file).parent / target, Path(target)]
     module = layout.module_of(file)
     if module:
@@ -160,13 +163,18 @@ def area_of(layout: Layout, path: str, module: str) -> str:
     return inside.split("/", 1)[0]
 
 
+def is_exported(layout: Layout, resolved: str, owner: str) -> bool:
+    return area_of(layout, resolved, owner) == PUBLIC_FOLDER or resolved in layout.exported.values()
+
+
 def check_module_include(layout: Layout, file: str, module: str, resolved: str) -> str | None:
     owner = layout.module_of(resolved)
+    from_test = is_test(file)
+    if TEST_DOUBLES in f"/{resolved}" and not from_test:
+        return "test-double"
     if owner is None or owner == module:
         return None
-    from_test = is_test(file)
-    owner_area = area_of(layout, resolved, owner)
-    if owner_area != PUBLIC_FOLDER and not (from_test and owner_area == TESTS_FOLDER):
+    if not is_exported(layout, resolved, owner) and not (from_test and area_of(layout, resolved, owner) == TESTS_FOLDER):
         return "private-header"
     if from_test:
         return None
@@ -182,6 +190,22 @@ def check_module_include(layout: Layout, file: str, module: str, resolved: str) 
     return None
 
 
+def include_rule(layout: Layout, file: str, module: str, quote: str, target: str) -> tuple[str | None, str]:
+    """The rule an #include breaks, if any, and the header it names."""
+    if quote == "<" and SDL_HEADER.search(target):
+        return (None if module == layout.sdl_owner else "sdl"), target
+    resolved = resolve(layout, file, quote, target)
+    return (check_module_include(layout, file, module, resolved) if resolved else None), resolved or target
+
+
+def violation(layout: Layout, rule: str, file: str, line: int, shown: str, module: str) -> Violation:
+    owner = layout.module_of(shown) or ""
+    layer = layout.packages[module].layer
+    context = {"module": module, "owner": owner, "layer": layer, "instead": layout.instead.get(layer, ""),
+               "owner_layer": layout.packages[owner].layer if owner else "", "sdl_owner": layout.sdl_owner}
+    return Violation(rule, file, line, shown, tuple(context.items()))
+
+
 def violations_of(layout: Layout, file: str) -> list[Violation]:
     module = layout.module_of(file)
     if module is None:
@@ -189,21 +213,9 @@ def violations_of(layout: Layout, file: str) -> list[Violation]:
     text = (layout.root / file).read_text(encoding="utf-8", errors="replace")
     found = []
     for match in INCLUDE.finditer(text):
-        quote, target = match.groups()
-        line = text.count("\n", 0, match.start()) + 1
-        if quote == "<" and SDL_HEADER.search(target):
-            rule = None if module == layout.sdl_owner else "sdl"
-            shown = target
-        else:
-            resolved = resolve(layout, file, quote, target)
-            rule = check_module_include(layout, file, module, resolved) if resolved else None
-            shown = resolved or target
+        rule, shown = include_rule(layout, file, module, *match.groups())
         if rule:
-            owner = layout.module_of(shown) or ""
-            layer = layout.packages[module].layer
-            context = {"module": module, "owner": owner, "layer": layer, "instead": layout.instead.get(layer, ""),
-                       "owner_layer": layout.packages[owner].layer if owner else "", "sdl_owner": layout.sdl_owner}
-            found.append(Violation(rule, file, line, shown, tuple(context.items())))
+            found.append(violation(layout, rule, file, text.count("\n", 0, match.start()) + 1, shown, module))
     if not is_pascal_case(file) and file.startswith(STRICT_NAMING_ROOTS):
         found.append(Violation("naming", file, 0, file, (("suggestion", pascal_case_name(file)),)))
     return found

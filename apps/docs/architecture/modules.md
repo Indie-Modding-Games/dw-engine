@@ -40,21 +40,26 @@ A feature's package is named `<feature>_feature` (`packages/features/battle` is 
 
 ## Exports
 
-A module's exports are the headers under its `include/` folder (`include/dwe/<module>/` or
-`include/dwe/game/<system>/`). Another module only includes those, and lists the module in its `DEPS`:
+A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BattleFeature.hpp`,
+`BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include
+<BattleStarter.hpp>`. Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other
+package includes them. Its test doubles go in `src/testing/`, and only tests include them. A package that has not
+moved yet exports the headers under its `include/` folder (`include/dwe/<module>/` or `include/dwe/game/<system>/`).
+Another package only includes the exports, and lists the package in its `DEPS`:
 
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
-  A module only uses what another exports in its include/ folder. Ask field for what you need through a header in
-  its include/dwe/, and list field in the DEPS of battle. See apps/docs/architecture/modules.md#exports
+  A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
+  subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
+  of battle. See apps/docs/architecture/modules.md#exports
 ```
 
-- Never include another module's `src/` or `tests/` from production code.
+- Never include another package's subsystem folders, its `src/` or its `tests/` from production code.
 - Tests may share another module's test fixtures (`packages/game/<system>/tests/fixture.hpp`), never its `src/`.
 - Game modules do not use each other at all, not even their exports: declare the interface you need in your module
   and let `session` (later, the feature) join the two.
-- Features use each other only through the ports a feature exports in its `include/`; export small ports
-  (`FieldQueries`, `BattleStarter`), never the whole class.
+- Features use each other only through the ports a feature exports; export small ports (`FieldQueries`,
+  `BattleStarter`), never the whole class.
 
 ## Platform
 
@@ -64,52 +69,106 @@ it as they move.
 
 ## Folders
 
-`packages/` holds the libraries and `apps/` the programs. A module is a folder with a `CMakeLists.txt`, its exports
-in `include/`, its code in `src/` and its tests in `tests/`. A folder holds at most 40 C++ files ([limits](#limits)):
-when it grows past that, split it by responsibility.
+The repository's root has three folders (D15): `apps/` for everything that runs or deploys (the documentation site is
+`apps/docs`), `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
+its data, `packages/testing` the test support and `packages/tooling` the build and the CI) and `vendors/` for
+third-party code. Besides them only configuration files sit at the root; anything else fails the lint.
+
+A package (D14) is a folder with a `CMakeLists.txt`, one `src/` and its `tests/`, which repeats the subsystem folders of
+`src/`. There is no `include/dwe/` and no `src/` inside `src/` in moved code. A subsystem folder holds about 12 files.
+Every package has a `README.md` of a fixed form, so a reader knows where to start:
+
+````markdown
+# battle
+
+What the package is for, in at most five lines.
+
+## Public files
+
+- `BattleFeature.hpp`: builds the feature and ticks it
+- `BattleStarter.hpp`: the port that starts a battle
+
+## Diagram
+
+```mermaid
+graph LR
+  BattleFeature --> rules & turns
+```
+````
+
+Its Public files list exactly the headers at the root of `src/` (or, before the package moves, those of `include/`).
 
 ## Names
 
 C++ files are named in PascalCase after their main type: `BattleController.hpp` and `BattleController.cpp`, its tests
 `BattleControllerTests.cpp`. One responsibility per file: types and interfaces, constants, one class, and free
 functions each go in their own file. Folders stay lowercase. Rust, Lua, YAML and scripts keep their language's
-conventions.
+conventions. A name says what the file is: no file is called `Manager`, `Helper`, `Util` or `Misc`, in any language.
 
-The lint fails on a C++ file of `packages/engine/modules` or `packages/features` that is not in PascalCase. Elsewhere it
-only prints how many are left, as a warning: the existing files get their names when their module moves.
+A new or moved C++ file that is not in PascalCase fails the lint, and so does any in `packages/engine/modules` or
+`packages/features`. Elsewhere the lint only prints how many are left, as a warning: the existing files get their names
+when their module moves.
 
 ## Duplication
 
 Reuse code instead of copying it: shared logic goes into a function, a table or a package used everywhere it is
-needed. `packages/tooling/ci/clone_check.py` finds token-level clones (50 tokens or more, comments and spaces aside) in the C++,
-Lua, Rust and TypeScript sources. A clone that touches a line the change adds is an error; the clones that were there
-before print their count as a warning (`--top N` lists the biggest).
+needed. `packages/tooling/ci/clone_check.py` finds token-level clones (50 tokens or more, comments and spaces aside) in
+the C++, Lua, Rust and TypeScript sources. A clone that touches a line of code the change adds is an error; the clones
+that were there before print their count as a warning (`--top N` lists the biggest).
 
 ## The lint
 
-`packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints, and with `--since <commit>` also
-the duplicate check; the CI runs both on the files a pull request changes. `packages/tooling/ci/module_lint_baseline.txt` lists
-the violations that were there before a rule. It only shrinks: when a listed violation is gone, the lint fails until
-its line is removed. The lint's own tests (`packages/tooling/ci/tests/test_module_lint.py`) include a cross-include that must
-fail with its message.
+`packages/tooling/dev.sh lint` runs `packages/tooling/ci/module_lint.py` on the C++ sources it lints and, on the host,
+the [limits](#limits) (`packages/tooling/ci/arch_limits.py`), the feature map and the duplicate check. With `--since
+<commit>` the limits and the clones look at what the change adds or moves; with `--staged`, which the pre-commit hook
+runs, the limits look at the staged files. The CI runs `lint --since` on each pull request and prints the limits of
+the whole tree. `packages/tooling/ci/module_lint_baseline.txt` lists the violations that were there before a rule. It
+only shrinks: when a listed violation is gone, the lint fails until its line is removed. The checks' own tests
+(`packages/tooling/ci/tests/`) include a case that must fail for each rule.
 
-CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency fails
-before anything compiles.
+CMake checks the same layers when configuring (`packages/tooling/cmake/DweModule.cmake`), so a forbidden dependency
+fails before anything compiles.
 
 ## Limits
 
-`packages/tooling/ci/arch_limits.py` prints these metrics on every pull request. They start as warnings and become errors
-(`--strict`) once the code meets them.
+`packages/tooling/ci/arch_limits.py` measures the C++, Lua, Rust, TypeScript and Python sources of `apps/` and
+`packages/` (function, nesting and class measures for C++ and Python); generated code and data stay out. Over a
+warning limit is a warning. Over an error limit is an error in [new or moved code](#new-or-moved-code) and anywhere in
+`packages/features`, `packages/engine/modules` and `packages/engine/routing`; in the rest it is a warning, counted on
+every pull request until the code meets it (`--strict` makes every limit an error, for the final sweep).
 
 | Metric | Warning above | Error above |
 |---|---|---|
-| Lines of the longest function | 80 | 150 |
-| Lines of the longest file outside the tests | 800 | 800 |
-| Members of a class | 25 | 25 |
-| Local includes of a header | 15 | 15 |
-| C++ files in a folder | 40 | 40 |
-| Includes of another module's private files | 0 | 0 |
-| Tests that pass without checking anything | 0 | 0 |
+| Lines of a file | 300 | 500 |
+| Lines of a function | 40 | 80 |
+| Nesting of control blocks in a function | 3 | 3 |
+| Cognitive complexity of a function | 15 | never |
+| Members of a class | 20 | 20 |
+| Local includes of a header | 10 | 10 |
+| Mutable globals and statics outside `platform` | 0 | 0 |
+| Literal tables of more than 20 rows | 0 | never |
+| Files named `Manager`, `Helper`, `Util` or `Misc` | 0 | 0 |
+| C++ files not in PascalCase (new or moved) | 0 | 0 |
+| Files under `include/dwe/` or a `src/` inside `src/` | 0 | 0 |
+| Public headers of a package | 12 | never |
+| Public header names two packages share | 0 | never |
+| Packages without the README form | 0 | 0 |
+| `take*()` calls in `apps/game` and the features | 0 | never |
+| Includes of another package's private files, game includes in `packages/engine` | 0 | 0 |
+
+Some rules are errors everywhere: only `apps/`, `packages/`, `vendors/` and configuration files at the root, no
+dependency cycle between packages, no flat public header name in two packages, no `take*()` call from a feature into
+another one (features talk through domain events) and no test that passes without checking anything. A file that
+registers a doctest reporter or listener may keep the state it shares with the test's `main` in a static, since doctest
+builds those itself. The report also counts, without a limit, the production files of more than 500 lines, the C++
+files of each folder and the files of `apps/game`.
+
+### New or moved code
+
+A file is new or moved when the change adds its path and no file of the same name leaves: a file split out of a big
+one, or renamed in PascalCase when its module moves (D8), is new code; a folder that only changes place keeps its
+files' names and stays old code. A package whose build file is new is a new package, and its README must have the
+fixed form.
 
 ## Tests that need the user's assets
 

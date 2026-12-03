@@ -27,7 +27,7 @@ set(DWE_GROUP_LAYER_game game)
 set(DWE_GROUP_LAYER_feature features)
 # A feature's package shares its folder name with its game module, so its name takes this suffix (packages/tooling/packages.py).
 set(DWE_FEATURE_PACKAGE_SUFFIX _feature)
-# The exit code of a test run whose every case skipped (packages/testing/support/include/dwe/test_support/TestSkip.hpp).
+# The exit code of a test run whose every case skipped (packages/testing/support/src/TestSkip.hpp).
 set(DWE_SKIPPED_TEST_EXIT_CODE 77)
 
 # CMake's default flags for MSVC-style compilers turn exceptions on; the project builds without them (ADR 0007).
