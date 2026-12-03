@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import arch_limits  # noqa: E402
 import cpp_shape  # noqa: E402
 import empty_tests  # noqa: E402
+import lua_shape  # noqa: E402
 import python_shape  # noqa: E402
 
 SOURCE = """#include <vector>
@@ -92,6 +93,27 @@ class Holder:
     def grow(self):
         return self.size + 1
 """
+LUA = """-- function in a comment does not count
+local function pick(rows)
+  local text = "if for while do end"
+  for _, row in ipairs(rows) do
+    if row then
+      while row.next do
+        row = row.next
+      end
+    end
+  end
+  return function()
+    return text
+  end
+end
+screen.draw = function(document)
+  repeat
+    document = nil
+  until document == nil
+end
+"""
+
 MODULE_CMAKE = "set(DWE_LAYERS core)\nset(DWE_SDL_OWNER platform)\n"
 
 
@@ -119,6 +141,11 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual((choose.name, choose.length, choose.nesting, choose.cognitive), ("choose", 11, 4, 11))
         self.assertEqual(shape.classes, [("Holder", 14, 2)])
 
+    def test_lua_functions_are_measured_by_their_blocks_without_comments_strings_or_inner_functions(self):
+        shape = lua_shape.shape_of(LUA)
+        found = [(function.name, function.line, function.length, function.nesting) for function in shape.functions]
+        self.assertEqual(found, [("pick", 2, 13, 3), ("(anonymous)", 11, 3, 0), ("screen.draw", 15, 5, 1)])
+
     def test_a_test_that_returns_before_checking_without_skipping_is_empty(self):
         found = empty_tests.empty_tests({"box_tests.cpp": cpp_shape.code_of(TESTS)})
         self.assertEqual(found, ["box_tests.cpp:1"])
@@ -138,6 +165,13 @@ class LevelTests(unittest.TestCase):
     def test_the_strict_folders_are_errors_even_when_old(self):
         self.assertEqual(self.level("file", 501, "packages/features/battle/src/A.cpp", set()), "error")
         self.assertEqual(self.level("nesting", 4, "packages/engine/routing/src/A.cpp", set()), "error")
+
+    def test_the_packs_lua_lengths_are_errors_even_when_old_but_its_nesting_only_warns(self):
+        script = "packages/content/packs/game/ui/hud/view.lua"
+        self.assertEqual(self.level("file", 501, script, set()), "error")
+        self.assertEqual(self.level("function", 81, script, set()), "error")
+        self.assertEqual(self.level("nesting", 4, script, set()), "warning")
+        self.assertEqual(self.level("nesting", 4, script, {script}), "error")
 
     def test_some_rules_are_errors_everywhere_and_cognitive_complexity_only_warns(self):
         self.assertEqual(self.level("root", 1, "tools", set()), "error")
