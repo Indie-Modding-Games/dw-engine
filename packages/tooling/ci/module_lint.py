@@ -37,7 +37,7 @@ CMAKE_SET = re.compile(r"^set\((DWE_LAYERS|DWE_LAYER_FORBIDS_\w+|DWE_LAYER_INSTE
                        re.M)
 QUOTED = re.compile(r'^"(.*)"$', re.S)
 PASCAL_CASE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
-STRICT_NAMING_ROOTS = ("packages/engine/modules/", "packages/features/")
+STRICT_NAMING_ROOTS = ("packages/engine/modules/", "packages/engine/routing/", "packages/features/")
 SDL_HEADER = re.compile(r"^SDL\d*/|^SDL[\w.]*\.h$")
 PUBLIC_FOLDER = "include"
 PRIVATE_FOLDER = "src"
