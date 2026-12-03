@@ -1,0 +1,39 @@
+#include "CoopFeature.hpp"
+
+#include <memory>
+#include <utility>
+
+#include "coop_battles.hpp"
+#include "coop_duels.hpp"
+#include "coop_events.hpp"
+#include "coop_hud.hpp"
+#include "coop_lead_battles.hpp"
+#include "coop_screen.hpp"
+#include "coop_sync.hpp"
+#include "coop_trades.hpp"
+#include "coop_training.hpp"
+
+namespace dwe::app {
+
+std::unique_ptr<CoopFeature> CoopFeature::create(CoopDeps deps) {
+  return std::unique_ptr<CoopFeature>{new CoopFeature{std::move(deps)}};
+}
+
+CoopFeature::CoopFeature(CoopDeps deps)
+    : lobby_{std::make_unique<CoopScreen>(deps.files, deps.options, deps.ui)},
+      hud_{std::make_unique<CoopHud>(deps.ui)},
+      whereabouts_{std::make_unique<CoopWhereabouts>(std::move(deps.zoneOf))},
+      battles_{std::make_unique<CoopBattles>(deps.ui)},
+      leadBattles_{std::make_unique<CoopLeadBattles>()},
+      trades_{std::make_unique<CoopTrades>(deps.ui)},
+      duels_{std::make_unique<CoopDuels>(deps.ui, *battles_)},
+      training_{std::make_unique<CoopTraining>()}, events_{std::make_unique<CoopEvents>()},
+      sync_{std::make_unique<CoopSync>()} {}
+
+CoopFeature::~CoopFeature() = default;
+
+core::Result<void> CoopFeature::addRoutes(routing::CommandRouter& /*router*/) {
+  return {};
+}
+
+} // namespace dwe::app

@@ -52,6 +52,9 @@ dwe_add_app_core(game_core
         src/coop_npc_presence.cpp
         src/coop_npc_mirror.cpp
         src/coop_world_scene.cpp
+        src/coop/CoopFeature.cpp
+        src/online/OnlineFeature.cpp
+        src/versus/VersusFeature.cpp
         src/curling_recruit_bar.cpp
         src/curling_screen.cpp
         src/death_effects.cpp
