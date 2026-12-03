@@ -83,7 +83,8 @@ static constexpr auto routes() {
 
 While A1 moves the remaining screens, `PlaySession::handle` asks the router after the handlers that have no route yet.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
-names still handled by the old chain (the list in that test shrinks as screens move).
+names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)
+fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty when A1 ends.
 
 ## Contract
 
@@ -94,12 +95,15 @@ game offers the UI's documents: settings, options, commands, reports, arguments,
 | Output | Where | What |
 |---|---|---|
 | `CommandId.hpp` | build tree, package `ui_contract` | `enum class CommandId`, `CommandNames`, `commandName`, `commandIdOf` |
+| `OptionId.hpp` | build tree, package `ui_contract` | `enum class OptionId`, `OptionNames`, `optionName`, `optionIdOf` |
 | `UiContractTable.cpp` | build tree, package `ui_contract` | `contract::gameUiContract()`: the engine's Lua API and the game's entries |
-| `commands.lua` | `packs/game/ui/api/commands.lua` (in git) | `commands.BirdAction = "bird_action"`, ... for the documents |
+| `commands.lua` | `packs/game/ui/api/commands.lua` (in git) | `commands.BirdAction = "bird_action"` and `option_ids.Vsync = "vsync"`, ... for the documents |
 
 A test checks that the committed `commands.lua` is the one the YAML generates (`ui_contract.py lua --check`); the API
-page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiContract()`. To add a command: add the
-entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
+page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiContract()`. To add a command or an
+option: add the entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
+`CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
+`OptionId`.
 
 ## Tick and events
 

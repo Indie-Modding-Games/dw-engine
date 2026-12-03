@@ -1,4 +1,5 @@
 #include <CommandId.hpp>
+#include <OptionId.hpp>
 
 #include <doctest/doctest.h>
 
@@ -8,6 +9,7 @@
 #include <format>
 #include <fstream>
 #include <regex>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -30,8 +32,8 @@ std::string pascalCase(std::string_view name) {
   return out;
 }
 
-bool isConstant(std::string_view constant) {
-  return std::ranges::any_of(CommandNames,
+bool isConstant(std::span<const std::string_view> names, std::string_view constant) {
+  return std::ranges::any_of(names,
                              [&](std::string_view name) { return pascalCase(name) == constant; });
 }
 
@@ -41,10 +43,10 @@ std::string readText(const std::filesystem::path& path) {
   return text.str();
 }
 
-} // namespace
-
-TEST_CASE("every commands.<Name> the game's documents send is a command of the contract") {
-  const std::regex constant{R"(\bcommands\.([A-Za-z0-9]+))"};
+// How many times the game's documents use <table>.<Name>; each Name must be one of the names'
+// constants.
+int checkConstants(std::string_view table, std::span<const std::string_view> names) {
+  const std::regex constant{std::format(R"(\b{}\.([A-Za-z0-9]+))", table)};
   const std::filesystem::path ui = std::filesystem::path{DWE_GAME_PACK} / "ui";
   int found = 0;
   for (const auto& entry : std::filesystem::recursive_directory_iterator{ui}) {
@@ -55,12 +57,22 @@ TEST_CASE("every commands.<Name> the game's documents send is a command of the c
     for (std::sregex_iterator match{text.begin(), text.end(), constant};
          match != std::sregex_iterator{}; ++match) {
       ++found;
-      CHECK_MESSAGE(isConstant((*match)[1].str()),
-                    std::format("{} sends commands.{}, which contract.yaml lacks",
-                                entry.path().string(), (*match)[1].str()));
+      CHECK_MESSAGE(isConstant(names, (*match)[1].str()),
+                    std::format("{} uses {}.{}, which contract.yaml lacks", entry.path().string(),
+                                table, (*match)[1].str()));
     }
   }
-  CHECK(found > 0);
+  return found;
+}
+
+} // namespace
+
+TEST_CASE("every commands.<Name> the game's documents send is a command of the contract") {
+  CHECK(checkConstants("commands", CommandNames) > 0);
+}
+
+TEST_CASE("every option_ids.<Name> the game's documents send is an option of the contract") {
+  checkConstants("option_ids", OptionNames);
 }
 
 } // namespace dwe::contract

@@ -1,14 +1,16 @@
 # ui_contract
 
-The game's UI contract: what the game offers the UI's documents and takes from them. The table and the typed
-`CommandId` are generated at build time from `packages/content/packs/ui/contract.yaml` by
-`packages/tooling/codegen/ui_contract.py`, which also writes the documents' `commands` table
-(`packages/content/packs/game/ui/api/commands.lua`). See
+The game's UI contract: what the game offers the UI's documents and takes from them. The table, the typed
+`CommandId` (the commands) and `OptionId` (the options) are generated at build time from
+`packages/content/packs/ui/contract.yaml` by `packages/tooling/codegen/ui_contract.py`, which also writes the
+documents' `commands` and `option_ids` tables (`packages/content/packs/game/ui/api/commands.lua`). See
 [the composition](../../apps/docs/architecture/composition.md#contract).
 
 ## Public files
 
 - `UiContract.hpp`: `gameUiContract()`, the engine's Lua API followed by the game's entries.
+- `CommandId.hpp` (generated): `CommandId`, `CommandNames`, `commandName()` and `commandIdOf()`.
+- `OptionId.hpp` (generated): `OptionId`, `OptionNames`, `optionName()` and `optionIdOf()`.
 
 ## Diagram
 

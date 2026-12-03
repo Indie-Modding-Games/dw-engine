@@ -28,6 +28,10 @@ entries:
     name: "bird.changed"
     source: "bird.revision"
     summary: "It changed."
+  - kind: Option
+    name: "bird_speed"
+    value: Text
+    summary: "How fast the bird flies."
 """
 
 
@@ -44,7 +48,7 @@ class YamlTests(unittest.TestCase):
         document = contract_yaml.parse(SCREEN, Path("bird.yaml"))
         self.assertEqual(document["screen"], "bird")
         self.assertEqual(document["entries"][0]["summary"], 'The row, "quoted" and café.')
-        self.assertEqual(len(document["entries"]), 3)
+        self.assertEqual(len(document["entries"]), 4)
 
     def test_rejects_what_the_subset_lacks(self) -> None:
         for text in ("a: 'single'\n", "a: [1, 2]\n", "a: word # comment\n", "a:\n  - b: 1\n  - c\n    d: 2\n",
@@ -57,7 +61,7 @@ class GeneratorTests(unittest.TestCase):
     def test_reads_entries_with_defaults(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             entries = ui_contract.read_contract(write_contract(Path(folder)))
-        self.assertEqual([entry.kind for entry in entries], ["Setting", "Command", "Event"])
+        self.assertEqual([entry.kind for entry in entries], ["Setting", "Command", "Event", "Option"])
         self.assertEqual(entries[2].value, "Table")
         self.assertEqual(entries[2].source, "bird.revision")
 
@@ -75,7 +79,13 @@ class GeneratorTests(unittest.TestCase):
         header = ui_contract.cpp_header(entries)
         self.assertIn("  BirdAction,\n", header)
         self.assertIn('    "bird_action",\n', header)
-        self.assertIn('  BirdAction = "bird_action",\n', ui_contract.lua_constants(entries))
+        options = ui_contract.cpp_header(entries, ui_contract.OPTION_IDS)
+        self.assertIn("enum class OptionId : std::uint16_t {\n  BirdSpeed,\n};", options)
+        self.assertNotIn("BirdAction", options)
+        self.assertNotIn("BirdSpeed", header)
+        lua = ui_contract.lua_constants(entries)
+        self.assertIn('commands = {\n  BirdAction = "bird_action",\n}', lua)
+        self.assertIn('option_ids = {\n  BirdSpeed = "bird_speed",\n}', lua)
         self.assertIn(r'"The row, \"quoted\" and caf\303\251."', ui_contract.cpp_table(entries))
 
     def test_the_lua_check_fails_on_a_stale_file(self) -> None:
@@ -90,7 +100,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_the_game_contract_reads(self) -> None:
         entries = ui_contract.read_contract(Path(__file__).resolve().parents[4] / "packages/content/packs/ui/contract.yaml")
-        self.assertIn("bird_action", ui_contract.command_names(entries))
+        self.assertIn("bird_action", ui_contract.names_of(entries, "Command"))
+        self.assertIn("vsync", ui_contract.names_of(entries, "Option"))
 
 
 if __name__ == "__main__":
