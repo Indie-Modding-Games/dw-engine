@@ -1,0 +1,7 @@
+# The new game's randomizer page (apps/game: new_game_randomizer.cpp).
+screen: new_game_randomizer
+entries:
+  - kind: Command
+    name: "new_game_randomizer"
+    value: Text
+    summary: "A step on the page: toggle:<rule>, learn, paste, reseed and the rest of its buttons."
