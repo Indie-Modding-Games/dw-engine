@@ -16,6 +16,7 @@ dwe_add_module(assets
         src/localized_text.cpp
         src/lua_api.cpp
         src/file_system.cpp
+        src/ListedFileSystem.cpp
         src/virtual_file_system.cpp
         src/pak.cpp
         src/species/CatalogCache.cpp

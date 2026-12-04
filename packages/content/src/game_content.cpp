@@ -266,12 +266,12 @@ GameContent::mount(const std::filesystem::path& content,
                    const assets::DevAssetSources& devAssets, const std::filesystem::path& userData,
                    const std::filesystem::path& species, const ModCheck& modCheck) {
   std::unique_ptr<GameContent> mounted{new GameContent};
-  auto found = findGamePacks(mounted->disk_, content);
+  auto found = findGamePacks(mounted->listed_, content);
   if (!found) {
     return std::unexpected{found.error()};
   }
   const std::size_t gameCount = found->size();
-  auto dev = assets::findDevPacks(mounted->disk_, devAssets.extractedContent);
+  auto dev = assets::findDevPacks(mounted->listed_, devAssets.extractedContent);
   if (!dev) {
     return std::unexpected{dev.error()};
   }
@@ -281,13 +281,13 @@ GameContent::mount(const std::filesystem::path& content,
   }
   // The content folder, the team's packs and the dev assets are the engine's own; the mods are not
   // (openMods).
-  auto opened = assets::openPacks(mounted->disk_, *found, assets::PackOrigin::Engine,
+  auto opened = assets::openPacks(mounted->listed_, *found, assets::PackOrigin::Engine,
                                   assets::SpeciesTables::Leave);
   if (!opened) {
     return std::unexpected{opened.error()};
   }
   mounted->packs_ = std::move(*opened);
-  OpenedMods modPacks = openMods(mounted->disk_, mods);
+  OpenedMods modPacks = openMods(mounted->listed_, mods);
   if (!userData.empty()) {
     mounted->userUi_ = std::make_unique<UserUiAddonsFileSystem>(userData);
     for (const LeftOutUiAddonArchive& archive : mounted->userUi_->leftOutArchives()) {

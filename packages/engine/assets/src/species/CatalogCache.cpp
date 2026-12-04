@@ -28,11 +28,13 @@ std::string textOf(const std::vector<std::byte>& bytes) {
 
 constexpr std::string_view SpeciesFileName = "/species.yaml";
 
-// Whether a pack has a species folder, so a stack without one is not mounted twice.
+// Whether a pack has a species folder, so a stack without one is not mounted twice. It lists the
+// pack's root, as its mount does, so a file system that keeps listings walks it once.
 bool hasSpeciesFile(const PackLocation& location) {
-  const auto listed = location.fileSystem->listFiles(location.root / SpeciesFolder);
-  return listed && std::ranges::any_of(*listed, [](std::string_view file) {
-           return file.ends_with(SpeciesFileName);
+  const std::string folder = std::format("{}/", SpeciesFolder);
+  const auto listed = location.fileSystem->listFiles(location.root);
+  return listed && std::ranges::any_of(*listed, [&](std::string_view file) {
+           return file.starts_with(folder) && file.ends_with(SpeciesFileName);
          });
 }
 
