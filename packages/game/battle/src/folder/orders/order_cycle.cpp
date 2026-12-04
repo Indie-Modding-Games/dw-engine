@@ -79,7 +79,7 @@ void followExecution(BattleContext& context, FighterId id) {
     self.cooldown = 0;
     enterPhase(context, id, OrderPhase::Recovering,
                own.active ? timingOf(context, id, *own.active).recoveryFrames
-                          : folderRules(context).recoveryFrames);
+                          : folderRules(context).timing.recoveryFrames);
     return;
   }
   setBack(context, id);
@@ -91,9 +91,9 @@ void tickIdle(const OrderTurn& turn) {
   if (!turn.own.queue.empty()) {
     turn.own.active = turn.own.queue.front();
     turn.own.queue.erase(turn.own.queue.begin());
-    enterPhase(
-        turn.context, turn.id, OrderPhase::Processing,
-        folder::processingFrames(turn.rules, turn.rules.processingFrames, turn.self.stats.brain));
+    enterPhase(turn.context, turn.id, OrderPhase::Processing,
+               folder::processingFrames(turn.rules, turn.rules.timing.processingFrames,
+                                        turn.self.stats.brain));
   }
   moveByStance(turn.context, turn.id);
 }
@@ -112,15 +112,15 @@ void tickPositioning(const OrderTurn& turn) {
   }
   const BattleMove& move = turn.context.moves->at(*turn.self.queuedMove);
   const bool pointBlank = turn.own.effectiveStance() == Stance::Aggressive &&
-                          turn.own.phaseFrames < turn.rules.chaseFrames;
+                          turn.own.phaseFrames < turn.rules.timing.chaseFrames;
   if (positionFor(turn.context, turn.id, *turn.own.active->target, move, pointBlank)) {
     enterPhase(turn.context, turn.id, OrderPhase::Preparing,
                folder::executionFrames(turn.rules,
                                        folder::timingOf(turn.rules, move).preparationFrames,
                                        folderStats(turn.context, turn.id).speed));
-  } else if (++turn.own.phaseFrames > turn.rules.giveUpFrames && !move.finisher) {
+  } else if (++turn.own.phaseFrames > turn.rules.timing.giveUpFrames && !move.finisher) {
     endOrder(turn.context, turn.id, OrderEnd::Invalid, OrderProblem::Unreachable);
-  } else if (turn.own.phaseFrames > turn.rules.giveUpFrames && shootsFromAfar(move)) {
+  } else if (turn.own.phaseFrames > turn.rules.timing.giveUpFrames && shootsFromAfar(move)) {
     // A finisher is never given up: a ranged one shoots from where it stands, as the original's
     // partner does once its patience runs out (BTL_tickRangedAttack); a melee one keeps closing in.
     enterPhase(turn.context, turn.id, OrderPhase::Preparing,

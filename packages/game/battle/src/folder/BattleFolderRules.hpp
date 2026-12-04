@@ -87,11 +87,10 @@ struct TechniqueEntry {
   friend bool operator==(const TechniqueEntry&, const TechniqueEntry&) = default;
 };
 
-struct FolderRules {
-  std::int32_t statScale = 1000;
-  // §4.2: an order's phase base times (INT cuts processing, VEL preparation). Preparation and
-  // recovery come from `techniques`, else the finisher's or its MP tier's (cheapest first), else
-  // these.
+// §4.2: an order's phase base times (INT cuts processing, VEL preparation). Preparation and
+// recovery come from `techniques`, else the finisher's or its MP tier's (cheapest first), else
+// these.
+struct FolderTimingRules {
   std::int32_t processingFrames = 0;
   std::int32_t preparationFrames = 0;
   std::int32_t recoveryFrames = 0;
@@ -102,12 +101,18 @@ struct FolderRules {
   std::int32_t giveUpFrames = 0;
   // §2.9: Aggressive chases to point-blank this long, then settles for the technique's reach.
   std::int32_t chaseFrames = 0;
-  // §6.4: movement from min to min + span percent of the base speed; execution down by up to
-  // `execution_cut_percent`. §6.5: processing down by up to `processing_cut_percent`.
+};
+
+// §6.4: movement from min to min + span percent of the base speed; execution down by up to
+// `execution_cut_percent`. §6.5: processing down by up to `processing_cut_percent`.
+struct FolderSpeedRules {
   std::int32_t movementMinPercent = 0;
   std::int32_t movementSpanPercent = 0;
   std::int32_t executionCutPercent = 0;
   std::int32_t processingCutPercent = 0;
+};
+
+struct FolderDamageRules {
   // §6.2: the attribute modifier, ATK times this percent (pending balance).
   std::int32_t attackPercent = 0;
   // The share of the formula's damage a hit does (dwe balance): fights last about as many hits as
@@ -119,26 +124,41 @@ struct FolderRules {
   std::int32_t typePercent = 0;
   // §3.8: the specialty each specialty beats, by specialty number.
   std::vector<std::int32_t> beats;
+};
+
+struct FolderCoverRules {
   // §2.9: passive cover up to this chance at full DEF; Guard and cover subtract DEF this many
   // times.
-  std::int32_t coverMaxPercent = 0;
-  std::int32_t coverDefenseTimes = 0;
+  std::int32_t maxPercent = 0;
+  std::int32_t defenseTimes = 0;
   // §7.4: the cover chance gains `cover_near_bonus_percent` points at point-blank and
   // `cover_far_bonus_percent` from `cover_far_pixels` on, in a straight line between.
-  std::int32_t coverNearBonusPercent = 0;
-  std::int32_t coverFarBonusPercent = 0;
-  std::int32_t coverFarPixels = 0;
+  std::int32_t nearBonusPercent = 0;
+  std::int32_t farBonusPercent = 0;
+  std::int32_t farPixels = 0;
+};
+
+struct FolderBarRules {
   // §2.9: capacity is DEF times this; a full bar empties in `bar_drain_frames` after
   // `bar_rest_frames` unhit.
-  std::int32_t barDefenseTimes = 0;
-  std::int32_t barDrainFrames = 0;
-  std::int32_t barRestFrames = 0;
+  std::int32_t defenseTimes = 0;
+  std::int32_t drainFrames = 0;
+  std::int32_t restFrames = 0;
   // §2.9: the break's length and debuff, and how much VEL and DEF each shorten it and speed the
   // drain, up to the cap together.
   std::int32_t breakFrames = 0;
   std::int32_t breakDebuffPercent = 0;
   std::int32_t perStatCutPercent = 0;
   std::int32_t statCutCapPercent = 0;
+};
+
+struct FolderRules {
+  std::int32_t statScale = 1000;
+  FolderTimingRules timing;
+  FolderSpeedRules speed;
+  FolderDamageRules damage;
+  FolderCoverRules cover;
+  FolderBarRules bar;
   // costo-mp.md: the MP the trainer's techniques cost; enemies keep the move table's.
   MpCostRules mpCosts;
   // §3.10: per technique, by move id, what differs from the reading of the move table.

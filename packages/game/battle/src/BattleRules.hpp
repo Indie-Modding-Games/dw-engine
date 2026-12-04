@@ -26,6 +26,8 @@ namespace dwe::game::battle {
 
 inline constexpr std::string_view SectionName = "battle";
 
+struct BattleStrategyRegistries;
+
 // How many specials (elements) there are, and so the size of the affinity table.
 inline constexpr std::size_t SpecialCount = 7;
 
@@ -504,8 +506,10 @@ core::Result<BattleRules> readBattleRules(const ruleset::Section& section);
 core::Result<BattleRules> readBattleRules(const ruleset::Ruleset& ruleset);
 
 // The check of the section for the RulesetStore: it reads it and checks that every strategy it
-// names exists.
+// names exists, among the registries' or the original ones.
 core::Result<void> checkBattleSection(const ruleset::Section& section);
+core::Result<void> checkBattleSectionWith(const ruleset::Section& section,
+                                          const BattleStrategyRegistries& registries);
 
 // The affinity of a move's special against a defender's special, in tenths; `emptySlot` when the
 // defender has none.

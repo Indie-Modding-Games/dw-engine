@@ -128,6 +128,80 @@ TechniqueEntry readTechniqueEntry(ValueReader& in, const core::YamlEntry& entry)
   return own;
 }
 
+FolderTimingRules readOrderTiming(ValueReader& in, const YamlNode& node) {
+  FolderTimingRules timing{.processingFrames = in.count(node, "processing_frames"),
+                           .preparationFrames = in.count(node, "preparation_frames"),
+                           .recoveryFrames = in.count(node, "recovery_frames"),
+                           .timingTiers = {},
+                           .finisherTiming = {},
+                           .techniques = {},
+                           .giveUpFrames = in.positive(node, "give_up_frames"),
+                           .chaseFrames = in.count(node, "chase_frames")};
+  for (const YamlNode& item : in.yaml().sequence(in.field(node, "timings"), "timings")) {
+    if (!in.group(item, "a timings tier", {"mp_up_to", "preparation_frames", "recovery_frames"})) {
+      break;
+    }
+    const std::int32_t mpUpTo = in.count(item, "mp_up_to");
+    if (!timing.timingTiers.empty()) {
+      in.ordered(item, "mp_up_to", timing.timingTiers.back().mpUpTo, "the next mp_up_to", mpUpTo);
+    }
+    timing.timingTiers.push_back({.mpUpTo = mpUpTo, .timing = readTechniqueTiming(in, item)});
+  }
+  const YamlNode& finisher = in.field(node, "finisher_timing");
+  if (in.group(finisher, "finisher_timing", {"preparation_frames", "recovery_frames"})) {
+    timing.finisherTiming = readTechniqueTiming(in, finisher);
+  }
+  for (const core::YamlEntry& entry : in.field(node, "techniques").entries()) {
+    if (!in.group(entry.value, entry.key, {"preparation_frames", "recovery_frames"})) {
+      break;
+    }
+    timing.techniques.emplace(entry.key, readTechniqueTiming(in, entry.value));
+  }
+  return timing;
+}
+
+FolderSpeedRules readFolderSpeed(ValueReader& in, const YamlNode& node) {
+  return {.movementMinPercent = in.positive(node, "movement_min_percent"),
+          .movementSpanPercent = in.count(node, "movement_span_percent"),
+          .executionCutPercent = in.percent(node, "execution_cut_percent"),
+          .processingCutPercent = in.percent(node, "processing_cut_percent")};
+}
+
+FolderDamageRules readFolderDamage(ValueReader& in, const YamlNode& node) {
+  FolderDamageRules damage{.attackPercent = in.count(node, "attack_percent"),
+                           .damagePercent = in.positive(node, "damage_percent"),
+                           .elementPercent = in.percent(node, "element_percent"),
+                           .stabPercent = in.percent(node, "stab_percent"),
+                           .typePercent = in.percent(node, "type_percent"),
+                           .beats = {}};
+  for (const YamlNode& item : in.yaml().sequence(in.field(node, "beats"), "beats")) {
+    const auto beaten = in.yaml().integer<std::int32_t>(item);
+    if (in.yaml().ok() && beaten < 0) {
+      in.yaml().fail(item, messages::formatMessage(messages::NotPositive, "beats"));
+    }
+    damage.beats.push_back(beaten);
+  }
+  return damage;
+}
+
+FolderCoverRules readFolderCover(ValueReader& in, const YamlNode& node) {
+  return {.maxPercent = in.percent(node, "cover_max_percent"),
+          .defenseTimes = in.positive(node, "cover_defense_times"),
+          .nearBonusPercent = in.percent(node, "cover_near_bonus_percent"),
+          .farBonusPercent = in.percent(node, "cover_far_bonus_percent"),
+          .farPixels = in.count(node, "cover_far_pixels")};
+}
+
+FolderBarRules readFolderBar(ValueReader& in, const YamlNode& node) {
+  return {.defenseTimes = in.positive(node, "bar_defense_times"),
+          .drainFrames = in.positive(node, "bar_drain_frames"),
+          .restFrames = in.count(node, "bar_rest_frames"),
+          .breakFrames = in.positive(node, "break_frames"),
+          .breakDebuffPercent = in.percent(node, "break_debuff_percent"),
+          .perStatCutPercent = in.percent(node, "per_stat_cut_percent"),
+          .statCutCapPercent = in.percent(node, "stat_cut_cap_percent")};
+}
+
 } // namespace
 
 FolderRules readFolder(ValueReader& in, const YamlNode& node) {
@@ -168,65 +242,13 @@ FolderRules readFolder(ValueReader& in, const YamlNode& node) {
     return {};
   }
   FolderRules folder{.statScale = in.positive(node, "stat_scale"),
-                     .processingFrames = in.count(node, "processing_frames"),
-                     .preparationFrames = in.count(node, "preparation_frames"),
-                     .recoveryFrames = in.count(node, "recovery_frames"),
-                     .timingTiers = {},
-                     .finisherTiming = {},
-                     .techniques = {},
-                     .giveUpFrames = in.positive(node, "give_up_frames"),
-                     .chaseFrames = in.count(node, "chase_frames"),
-                     .movementMinPercent = in.positive(node, "movement_min_percent"),
-                     .movementSpanPercent = in.count(node, "movement_span_percent"),
-                     .executionCutPercent = in.percent(node, "execution_cut_percent"),
-                     .processingCutPercent = in.percent(node, "processing_cut_percent"),
-                     .attackPercent = in.count(node, "attack_percent"),
-                     .damagePercent = in.positive(node, "damage_percent"),
-                     .elementPercent = in.percent(node, "element_percent"),
-                     .stabPercent = in.percent(node, "stab_percent"),
-                     .typePercent = in.percent(node, "type_percent"),
-                     .beats = {},
-                     .coverMaxPercent = in.percent(node, "cover_max_percent"),
-                     .coverDefenseTimes = in.positive(node, "cover_defense_times"),
-                     .coverNearBonusPercent = in.percent(node, "cover_near_bonus_percent"),
-                     .coverFarBonusPercent = in.percent(node, "cover_far_bonus_percent"),
-                     .coverFarPixels = in.count(node, "cover_far_pixels"),
-                     .barDefenseTimes = in.positive(node, "bar_defense_times"),
-                     .barDrainFrames = in.positive(node, "bar_drain_frames"),
-                     .barRestFrames = in.count(node, "bar_rest_frames"),
-                     .breakFrames = in.positive(node, "break_frames"),
-                     .breakDebuffPercent = in.percent(node, "break_debuff_percent"),
-                     .perStatCutPercent = in.percent(node, "per_stat_cut_percent"),
-                     .statCutCapPercent = in.percent(node, "stat_cut_cap_percent"),
+                     .timing = readOrderTiming(in, node),
+                     .speed = readFolderSpeed(in, node),
+                     .damage = readFolderDamage(in, node),
+                     .cover = readFolderCover(in, node),
+                     .bar = readFolderBar(in, node),
                      .mpCosts = readMpCosts(in, in.field(node, "mp_costs")),
                      .catalog = {}};
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "beats"), "beats")) {
-    const auto beaten = in.yaml().integer<std::int32_t>(item);
-    if (in.yaml().ok() && beaten < 0) {
-      in.yaml().fail(item, messages::formatMessage(messages::NotPositive, "beats"));
-    }
-    folder.beats.push_back(beaten);
-  }
-  for (const YamlNode& item : in.yaml().sequence(in.field(node, "timings"), "timings")) {
-    if (!in.group(item, "a timings tier", {"mp_up_to", "preparation_frames", "recovery_frames"})) {
-      break;
-    }
-    const std::int32_t mpUpTo = in.count(item, "mp_up_to");
-    if (!folder.timingTiers.empty()) {
-      in.ordered(item, "mp_up_to", folder.timingTiers.back().mpUpTo, "the next mp_up_to", mpUpTo);
-    }
-    folder.timingTiers.push_back({.mpUpTo = mpUpTo, .timing = readTechniqueTiming(in, item)});
-  }
-  const YamlNode& finisher = in.field(node, "finisher_timing");
-  if (in.group(finisher, "finisher_timing", {"preparation_frames", "recovery_frames"})) {
-    folder.finisherTiming = readTechniqueTiming(in, finisher);
-  }
-  for (const core::YamlEntry& entry : in.field(node, "techniques").entries()) {
-    if (!in.group(entry.value, entry.key, {"preparation_frames", "recovery_frames"})) {
-      break;
-    }
-    folder.techniques.emplace(entry.key, readTechniqueTiming(in, entry.value));
-  }
   for (const core::YamlEntry& entry : in.field(node, "catalog").entries()) {
     folder.catalog.emplace(entry.key, readTechniqueEntry(in, entry));
   }

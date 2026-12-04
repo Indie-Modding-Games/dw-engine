@@ -24,10 +24,10 @@ std::int32_t shortened(const FolderRules& rules, std::int32_t base, std::int32_t
 }
 
 std::optional<std::int32_t> beaten(const FolderRules& rules, std::int32_t special) {
-  if (special < 0 || std::cmp_greater_equal(special, rules.beats.size())) {
+  if (special < 0 || std::cmp_greater_equal(special, rules.damage.beats.size())) {
     return std::nullopt;
   }
-  return rules.beats[static_cast<std::size_t>(special)];
+  return rules.damage.beats[static_cast<std::size_t>(special)];
 }
 
 bool typeBeats(DigimonType attacker, DigimonType defender) {
@@ -39,32 +39,35 @@ bool typeBeats(DigimonType attacker, DigimonType defender) {
 } // namespace
 
 std::int32_t movementPercent(const FolderRules& rules, std::int32_t vel) {
-  return rules.movementMinPercent + static_cast<std::int32_t>(rules.movementSpanPercent *
-                                                              scaled(rules, vel) / rules.statScale);
+  return rules.speed.movementMinPercent +
+         static_cast<std::int32_t>(rules.speed.movementSpanPercent * scaled(rules, vel) /
+                                   rules.statScale);
 }
 
 std::int32_t executionFrames(const FolderRules& rules, std::int32_t base, std::int32_t vel) {
-  return shortened(rules, base, rules.executionCutPercent, vel);
+  return shortened(rules, base, rules.speed.executionCutPercent, vel);
 }
 
 TechniqueTiming timingOf(const FolderRules& rules, const BattleMove& move) {
-  if (const auto own = rules.techniques.find(move.id); own != rules.techniques.end()) {
+  if (const auto own = rules.timing.techniques.find(move.id);
+      own != rules.timing.techniques.end()) {
     return own->second;
   }
   if (move.finisher) {
-    return rules.finisherTiming;
+    return rules.timing.finisherTiming;
   }
-  for (const TimingTier& tier : rules.timingTiers) {
+  for (const TimingTier& tier : rules.timing.timingTiers) {
     if (move.mpCost <= tier.mpUpTo) {
       return tier.timing;
     }
   }
-  return {.preparationFrames = rules.preparationFrames, .recoveryFrames = rules.recoveryFrames};
+  return {.preparationFrames = rules.timing.preparationFrames,
+          .recoveryFrames = rules.timing.recoveryFrames};
 }
 
 std::int32_t processingFrames(const FolderRules& rules, std::int32_t base,
                               std::int32_t intelligence) {
-  return shortened(rules, base, rules.processingCutPercent, intelligence);
+  return shortened(rules, base, rules.speed.processingCutPercent, intelligence);
 }
 
 std::int32_t elementPercent(const FolderRules& rules, std::int32_t moveSpecial,
@@ -76,34 +79,34 @@ std::int32_t elementPercent(const FolderRules& rules, std::int32_t moveSpecial,
       continue;
     }
     if (moveBeats == *special) {
-      percent += rules.elementPercent;
+      percent += rules.damage.elementPercent;
     }
     if (beaten(rules, *special) == moveSpecial && moveBeats != *special) {
-      percent -= rules.elementPercent;
+      percent -= rules.damage.elementPercent;
     }
   }
   if (std::ranges::contains(attacker, std::optional<std::int32_t>{moveSpecial})) {
-    percent += rules.stabPercent;
+    percent += rules.damage.stabPercent;
   }
   return percent;
 }
 
 std::int32_t typePercent(const FolderRules& rules, DigimonType attacker, DigimonType defender) {
   if (typeBeats(attacker, defender)) {
-    return rules.typePercent;
+    return rules.damage.typePercent;
   }
   if (typeBeats(defender, attacker)) {
-    return -rules.typePercent;
+    return -rules.damage.typePercent;
   }
   return 0;
 }
 
 std::int32_t damage(const FolderRules& rules, const DamageInputs& inputs) {
   const std::int64_t attackModifier =
-      static_cast<std::int64_t>(inputs.attack) * rules.attackPercent / Hundred;
+      static_cast<std::int64_t>(inputs.attack) * rules.damage.attackPercent / Hundred;
   const std::int64_t modifiers =
       static_cast<std::int64_t>(inputs.power) * inputs.modifierPercent / Hundred;
-  const std::int64_t times = inputs.covered ? rules.coverDefenseTimes : 1;
+  const std::int64_t times = inputs.covered ? rules.cover.defenseTimes : 1;
   const std::int64_t total = inputs.power + attackModifier + modifiers -
                              (static_cast<std::int64_t>(inputs.defense) * times);
   const std::int64_t floor = inputs.covered ? 0 : 1;
@@ -111,35 +114,35 @@ std::int32_t damage(const FolderRules& rules, const DamageInputs& inputs) {
 }
 
 std::int32_t coverPercent(const FolderRules& rules, std::int32_t defense) {
-  return static_cast<std::int32_t>(rules.coverMaxPercent * scaled(rules, defense) /
+  return static_cast<std::int32_t>(rules.cover.maxPercent * scaled(rules, defense) /
                                    rules.statScale);
 }
 
 std::int32_t barCapacity(const FolderRules& rules, std::int32_t defense) {
-  return std::max(rules.barDefenseTimes * std::max(defense, 0), 1);
+  return std::max(rules.bar.defenseTimes * std::max(defense, 0), 1);
 }
 
 std::int32_t statCutPercent(const FolderRules& rules, std::int32_t vel, std::int32_t defense) {
-  const std::int64_t cut = (rules.perStatCutPercent * scaled(rules, vel) / rules.statScale) +
-                           (rules.perStatCutPercent * scaled(rules, defense) / rules.statScale);
-  return static_cast<std::int32_t>(std::min<std::int64_t>(cut, rules.statCutCapPercent));
+  const std::int64_t cut = (rules.bar.perStatCutPercent * scaled(rules, vel) / rules.statScale) +
+                           (rules.bar.perStatCutPercent * scaled(rules, defense) / rules.statScale);
+  return static_cast<std::int32_t>(std::min<std::int64_t>(cut, rules.bar.statCutCapPercent));
 }
 
 std::int32_t breakFrames(const FolderRules& rules, std::int32_t vel, std::int32_t defense) {
-  return rules.breakFrames * (Hundred - statCutPercent(rules, vel, defense)) / Hundred;
+  return rules.bar.breakFrames * (Hundred - statCutPercent(rules, vel, defense)) / Hundred;
 }
 
 std::int32_t barDrain(const FolderRules& rules, std::int32_t capacity, std::int32_t vel,
                       std::int32_t defense) {
   const std::int64_t frames =
-      std::max<std::int64_t>(static_cast<std::int64_t>(rules.barDrainFrames) *
+      std::max<std::int64_t>(static_cast<std::int64_t>(rules.bar.drainFrames) *
                                  (Hundred - statCutPercent(rules, vel, defense)) / Hundred,
                              1);
   return static_cast<std::int32_t>((capacity + frames - 1) / frames);
 }
 
 std::int32_t brokenStat(const FolderRules& rules, std::int32_t stat) {
-  return stat * (Hundred - rules.breakDebuffPercent) / Hundred;
+  return stat * (Hundred - rules.bar.breakDebuffPercent) / Hundred;
 }
 
 } // namespace dwe::game::battle::folder
