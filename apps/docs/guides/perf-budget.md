@@ -50,7 +50,8 @@ measurement (`perf-<metric>.json`) as an artifact.
 The baseline is main's. Update it when main gets faster, or when a change is slower on purpose and accepted:
 
 1. Check out main (or the merge that changes the numbers) and build `game` and `sim_cli` with the
-   `linux-clang-release` preset, configured as the `perf` job does (the triplet options of `ci`).
+   `linux-clang-release` preset, configured as the `perf` job does
+   (`-DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON`).
 2. Run, in the dev image:
    `python3 -B packages/testing/perf/perf_budget.py update startup sim_frame species_memory --game build/linux-clang-release/apps/game/dwe-game --sim build/linux-clang-release/apps/sim/dwe-sim --stand-in build/linux-clang-release/apps/sim/stand-in-content --commit $(git rev-parse --short HEAD)`
 3. Commit `baseline.json` alone, saying why the numbers moved.

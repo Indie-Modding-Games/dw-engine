@@ -640,8 +640,8 @@ jobs:
           # keeps them in a cache of their own; windows-cross's are the release's.
           - { preset: ci, cache: ccache-ci-linux, vcpkg: vcpkg-ci-linux-x86_64 }
           - { preset: windows-cross, cache: ccache-ci-windows, vcpkg: vcpkg-release-windows-x86_64 }
-          # ci.yml's perf job: only the programs it measures, optimized, on ci's dependencies.
-          - { preset: linux-clang-release, cache: ccache-perf-linux, vcpkg: vcpkg-ci-linux-x86_64, targets: game sim_cli }
+          # ci.yml's perf job: only the programs it measures, optimized, on the Linux package's dependencies.
+          - { preset: linux-clang-release, cache: ccache-perf-linux, vcpkg: vcpkg-release-linux-x86_64, targets: game sim_cli }
           # Only the Linux package's dependencies, no build: the game job saves them only in full
           # builds, so once the cache space evicted them every pull request's package job built
           # them again from their sources until the next one. Here they come back on the next merge.
@@ -708,9 +708,12 @@ jobs:
         if: ${{ !matrix.deps-only }}
         run: |
           packages/tooling/dev.sh shell -c 'ccache --zero-stats'
-          if [ "$PRESET" = ci ] || [ "$PRESET" = linux-clang-release ]; then
+          if [ "$PRESET" = ci ]; then
             packages/tooling/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release \
               -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+          elif [ "$PRESET" = linux-clang-release ]; then
+            packages/tooling/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package \
+              -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
           else
             packages/tooling/dev.sh configure
           fi

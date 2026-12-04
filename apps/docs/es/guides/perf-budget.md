@@ -54,7 +54,8 @@ La base es la de main. Se actualiza cuando main se vuelve más rápido, o cuando
 se acepta:
 
 1. Sacar main (o el merge que cambia los números) y compilar `game` y `sim_cli` con el preset
-   `linux-clang-release`, configurado como lo hace el job `perf` (las opciones de triplet de `ci`).
+   `linux-clang-release`, configurado como lo hace el job `perf`
+   (`-DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON`).
 2. Correr, en la imagen de desarrollo:
    `python3 -B packages/testing/perf/perf_budget.py update startup sim_frame species_memory --game build/linux-clang-release/apps/game/dwe-game --sim build/linux-clang-release/apps/sim/dwe-sim --stand-in build/linux-clang-release/apps/sim/stand-in-content --commit $(git rev-parse --short HEAD)`
 3. Hacer commit solo de `baseline.json`, diciendo por qué cambiaron los números.

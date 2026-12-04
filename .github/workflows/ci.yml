@@ -297,8 +297,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-ci-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
-          restore-keys: vcpkg-ci-linux-x86_64-
+          key: vcpkg-release-linux-x86_64-${{ hashFiles('vcpkg.json', 'vendors/vcpkg-ports/**', 'packages/tooling/triplets/**', 'packages/tooling/cmake/toolchains/**', '.devcontainer/Dockerfile') }}
+          restore-keys: vcpkg-release-linux-x86_64-
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -307,12 +307,11 @@ jobs:
           key: ccache-perf-linux-${{ github.sha }}
           restore-keys: ccache-perf-linux-
 
-      # ci's dependencies (the same triplet), so the vcpkg cache above has them.
+      # The Linux package's dependencies (ci's are built with AddressSanitizer), which the vcpkg cache above has.
       - name: Configure
         run: >-
           packages/tooling/dev.sh configure
-          -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
-          -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
+          -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package
           -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
 
       - name: Build the measured programs
