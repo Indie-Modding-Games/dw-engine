@@ -20,8 +20,9 @@
 #include <tuple>
 #include <vector>
 
-#include "minimap_setting.hpp"
+#include "TestUi.hpp"
 #include "core/settings/UserSettings.hpp"
+#include "minimap_setting.hpp"
 
 namespace {
 
@@ -132,59 +133,15 @@ constexpr double Frame = 1.0 / 60.0;
 
 // The game pack from the source tree with a test window document, whose style the test gives, and
 // their UI at 1280x720, on the modern skin (the packs have no disc art).
-struct HudUi {
-  dwe::assets::MemoryFileSystem memory;
-  std::unique_ptr<dwe::assets::VirtualFileSystem> files;
-  std::unique_ptr<dwe::localization::Catalog> texts;
-  std::unique_ptr<dwe::ui::Ui> ui;
-
-  explicit HudUi(std::string_view windowStyle) {
-    const std::filesystem::path pack{DWE_GAME_PACK};
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        memory.addFile(
-            std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-            std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-      }
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    memory.addFile("packs/tests/pack.yaml",
-                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
-    memory.addFile("packs/tests/ui/window/document.rml",
-                   std::string{R"(<rml><head><link type="text/rcss" href="../common/base.rcss"/>
-<style>#window { position: absolute; background-color: #000080; )"} +
-                       std::string{windowStyle} +
-                       R"( }</style></head><body><div id="window"></div></body></rml>)");
-    const auto location = [this](std::string_view root) {
-      return dwe::assets::PackLocation{.fileSystem = &memory,
-                                       .root = std::string{root},
-                                       .origin = dwe::assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game"),
-                               location("packs/tests")};
-    auto mounted = dwe::assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = dwe::localization::Catalog::load(*files, "en");
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<dwe::localization::Catalog>(std::move(*catalog));
-    auto created = dwe::ui::Ui::create(dwe::ui::UiDesc{.files = files.get(),
-                                                       .texts = texts.get(),
-                                                       .width = 1280,
-                                                       .height = 720,
-                                                       .clock = {},
-                                                       .scripts = {},
-                                                       .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    ui = std::move(*created);
+struct HudUi : dwe::app::test_ui::GamePackUi {
+  explicit HudUi(std::string_view windowStyle)
+      : GamePackUi({.language = "en",
+                    .extra = dwe::app::test_ui::windowStylePack(windowStyle),
+                    .testsPack = true}) {
     for (const auto [name, asset] : std::array{
              std::pair{dwe::app::HudDocument, std::string_view{"ui/hud/document"}},
              std::pair{std::string_view{"window"}, std::string_view{"ui/window/document"}}}) {
-      auto document = dwe::assets::AssetId::parse(asset);
-      REQUIRE_MESSAGE(document.has_value(), document.error().message);
-      auto loaded = ui->loadDocument(name, *document);
-      REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
+      load(name, asset);
     }
     ui->setSetting(dwe::app::MinimapSetting, std::string{dwe::app::MinimapOn});
     ui->show(dwe::app::HudDocument);

@@ -19,52 +19,16 @@
 #include <string_view>
 #include <variant>
 
+#include "TestUi.hpp"
 #include "flow/options/NamingBox.hpp"
 
 namespace dwe::app {
 namespace {
 
-struct NamingUi {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-  std::unique_ptr<localization::Catalog> texts;
-  std::unique_ptr<ui::Ui> ui;
-
-  explicit NamingUi(std::string_view language) {
-    const std::filesystem::path pack{DWE_GAME_PACK};
-    for (const auto& entry : std::filesystem::recursive_directory_iterator{pack}) {
-      if (entry.is_regular_file()) {
-        std::ifstream stream{entry.path(), std::ios::binary};
-        memory.addFile(
-            std::filesystem::path{"packs/game"} / entry.path().lexically_relative(pack),
-            std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}});
-      }
-    }
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    const auto location = [this](std::string_view root) {
-      return assets::PackLocation{
-          .fileSystem = &memory, .root = std::string{root}, .origin = assets::PackOrigin::Engine};
-    };
-    const std::array locations{location("packs/base"), location("packs/game")};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    auto catalog = localization::Catalog::load(*files, language);
-    REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-    texts = std::make_unique<localization::Catalog>(std::move(*catalog));
-    auto created = ui::Ui::create(ui::UiDesc{.files = files.get(),
-                                             .texts = texts.get(),
-                                             .width = 1280,
-                                             .height = 720,
-                                             .clock = {},
-                                             .scripts = {},
-                                             .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    ui = std::move(*created);
-    auto document = assets::AssetId::parse("ui/naming_box/document");
-    REQUIRE_MESSAGE(document.has_value(), document.error().message);
-    auto loaded = ui->loadDocument(NamingBoxDocument, *document);
-    REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
+struct NamingUi : test_ui::GamePackUi {
+  explicit NamingUi(std::string_view language)
+      : GamePackUi({.language = language, .extra = {}, .testsPack = false}) {
+    load(NamingBoxDocument, "ui/naming_box/document");
   }
 
   [[nodiscard]] std::string text(std::string_view setting) const {

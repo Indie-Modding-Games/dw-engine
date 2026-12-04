@@ -13,8 +13,10 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <span>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "chibi_style.hpp"
@@ -38,6 +40,87 @@ struct Bone {
   int parent;
   glm::vec3 at; // in model space
 };
+
+struct BoxMesh {
+  std::vector<float> positions;
+  std::vector<float> normals;
+  std::vector<std::uint8_t> joints;
+  std::vector<float> weights;
+  std::vector<std::uint16_t> indices;
+  glm::vec3 low{1e9F};
+  glm::vec3 high{-1e9F};
+};
+
+// One face of a box, with its own normal: four corners, two triangles.
+void addBoxFace(BoxMesh& mesh, const Box& box, int axis, float side) {
+  const auto first = static_cast<std::uint16_t>(mesh.positions.size() / 3);
+  glm::vec3 normal{0.0F};
+  normal[axis] = side;
+  const int u = (axis + 1) % 3;
+  const int v = (axis + 2) % 3;
+  for (const auto [a, b] : std::array<std::array<int, 2>, 4>{{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}) {
+    glm::vec3 corner;
+    corner[axis] = side < 0.0F ? box.low[axis] : box.high[axis];
+    corner[u] = a == 0 ? box.low[u] : box.high[u];
+    corner[v] = b == 0 ? box.low[v] : box.high[v];
+    mesh.positions.insert(mesh.positions.end(), {corner.x, corner.y, corner.z});
+    mesh.normals.insert(mesh.normals.end(), {normal.x, normal.y, normal.z});
+    mesh.joints.insert(mesh.joints.end(), {static_cast<std::uint8_t>(box.joint), 0, 0, 0});
+    mesh.weights.insert(mesh.weights.end(), {1.0F, 0.0F, 0.0F, 0.0F});
+    mesh.low = glm::min(mesh.low, corner);
+    mesh.high = glm::max(mesh.high, corner);
+  }
+  for (const int corner : {0, 1, 2, 0, 2, 3}) {
+    mesh.indices.push_back(static_cast<std::uint16_t>(first + corner));
+  }
+}
+
+// The boxes' mesh, each box skinned whole to its joint: six faces of four corners each.
+BoxMesh boxMesh(const std::vector<Box>& boxes) {
+  BoxMesh mesh;
+  for (const Box& box : boxes) {
+    for (int axis = 0; axis < 3; ++axis) {
+      addBoxFace(mesh, box, axis, -1.0F);
+      addBoxFace(mesh, box, axis, 1.0F);
+    }
+  }
+  return mesh;
+}
+
+std::vector<float> inverseBinds(std::span<const Bone> bones) {
+  std::vector<float> inverseBind;
+  for (const Bone& bone : bones) {
+    const glm::mat4 matrix = glm::translate(glm::mat4{1.0F}, -bone.at);
+    for (int column = 0; column < 4; ++column) {
+      for (int row = 0; row < 4; ++row) {
+        inverseBind.push_back(matrix[column][row]);
+      }
+    }
+  }
+  return inverseBind;
+}
+
+// The bones' glTF nodes (each translated from its parent) and the skin's joint list.
+std::pair<std::string, std::string> skeletonJson(std::span<const Bone> bones) {
+  std::string nodes;
+  std::string jointList;
+  for (std::size_t i = 0; i < bones.size(); ++i) {
+    std::string children;
+    for (std::size_t c = 0; c < bones.size(); ++c) {
+      if (bones[c].parent == static_cast<int>(i)) {
+        children += std::format("{}{}", children.empty() ? "" : ",", c);
+      }
+    }
+    const glm::vec3 local = bones[i].parent < 0
+                                ? bones[i].at
+                                : bones[i].at - bones[static_cast<std::size_t>(bones[i].parent)].at;
+    nodes +=
+        std::format(R"({{"name":"bone_{:02}","translation":[{},{},{}]{}}},)", i, local.x, local.y,
+                    local.z, children.empty() ? "" : std::format(R"(,"children":[{}])", children));
+    jointList += std::format("{}{}", i == 0 ? "" : ",", i);
+  }
+  return {nodes, jointList};
+}
 
 std::vector<std::byte> humanoidGlb() {
   // 0 the entity's root, 1 hips, 2 spine, 3 chest, 4 neck, 5 head, 6-8 left arm, 9-11 right arm,
@@ -73,79 +156,21 @@ std::vector<std::byte> humanoidGlb() {
       {14, {5, 0, -4}, {13, 8, 14}},      {15, {-14, 50, -5}, {-4, 92, 5}},
       {16, {-13, 8, -4}, {-5, 50, 4}},    {17, {-13, 0, -4}, {-5, 8, 14}},
   };
-  std::vector<float> positions;
-  std::vector<float> normals;
-  std::vector<std::uint8_t> joints;
-  std::vector<float> weights;
-  std::vector<std::uint16_t> indices;
-  glm::vec3 low{1e9F};
-  glm::vec3 high{-1e9F};
-  for (const Box& box : boxes) {
-    // Six faces of four corners each, so that each face has its own normal.
-    for (int axis = 0; axis < 3; ++axis) {
-      for (const float side : {-1.0F, 1.0F}) {
-        const auto first = static_cast<std::uint16_t>(positions.size() / 3);
-        glm::vec3 normal{0.0F};
-        normal[axis] = side;
-        const int u = (axis + 1) % 3;
-        const int v = (axis + 2) % 3;
-        for (const auto [a, b] :
-             std::array<std::array<int, 2>, 4>{{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}) {
-          glm::vec3 corner;
-          corner[axis] = side < 0.0F ? box.low[axis] : box.high[axis];
-          corner[u] = a == 0 ? box.low[u] : box.high[u];
-          corner[v] = b == 0 ? box.low[v] : box.high[v];
-          positions.insert(positions.end(), {corner.x, corner.y, corner.z});
-          normals.insert(normals.end(), {normal.x, normal.y, normal.z});
-          joints.insert(joints.end(), {static_cast<std::uint8_t>(box.joint), 0, 0, 0});
-          weights.insert(weights.end(), {1.0F, 0.0F, 0.0F, 0.0F});
-          low = glm::min(low, corner);
-          high = glm::max(high, corner);
-        }
-        for (const int corner : {0, 1, 2, 0, 2, 3}) {
-          indices.push_back(static_cast<std::uint16_t>(first + corner));
-        }
-      }
-    }
-  }
-  std::vector<float> inverseBind;
-  for (const Bone& bone : bones) {
-    const glm::mat4 matrix = glm::translate(glm::mat4{1.0F}, -bone.at);
-    for (int column = 0; column < 4; ++column) {
-      for (int row = 0; row < 4; ++row) {
-        inverseBind.push_back(matrix[column][row]);
-      }
-    }
-  }
+  const BoxMesh mesh = boxMesh(boxes);
+  const std::vector<float> inverseBind = inverseBinds(bones);
   GlbBuilder b;
   const int positionAccessor =
-      b.addFloats(positions, "VEC3", 3,
-                  std::format(R"(,"min":[{},{},{}],"max":[{},{},{}])", low.x, low.y, low.z, high.x,
-                              high.y, high.z));
-  const int normalAccessor = b.addFloats(normals, "VEC3", 3);
-  const int jointAccessor = b.addAccessor(std::span<const std::uint8_t>{joints},
-                                          GlbBuilder::UnsignedByte, "VEC4", joints.size() / 4);
-  const int weightAccessor = b.addFloats(weights, "VEC4", 4);
-  const int indexAccessor = b.addAccessor(std::span<const std::uint16_t>{indices},
-                                          GlbBuilder::UnsignedShort, "SCALAR", indices.size());
+      b.addFloats(mesh.positions, "VEC3", 3,
+                  std::format(R"(,"min":[{},{},{}],"max":[{},{},{}])", mesh.low.x, mesh.low.y,
+                              mesh.low.z, mesh.high.x, mesh.high.y, mesh.high.z));
+  const int normalAccessor = b.addFloats(mesh.normals, "VEC3", 3);
+  const int jointAccessor = b.addAccessor(std::span<const std::uint8_t>{mesh.joints},
+                                          GlbBuilder::UnsignedByte, "VEC4", mesh.joints.size() / 4);
+  const int weightAccessor = b.addFloats(mesh.weights, "VEC4", 4);
+  const int indexAccessor = b.addAccessor(std::span<const std::uint16_t>{mesh.indices},
+                                          GlbBuilder::UnsignedShort, "SCALAR", mesh.indices.size());
   const int inverseBindAccessor = b.addFloats(inverseBind, "MAT4", 16);
-  std::string nodes;
-  std::string jointList;
-  for (std::size_t i = 0; i < bones.size(); ++i) {
-    std::string children;
-    for (std::size_t c = 0; c < bones.size(); ++c) {
-      if (bones[c].parent == static_cast<int>(i)) {
-        children += std::format("{}{}", children.empty() ? "" : ",", c);
-      }
-    }
-    const glm::vec3 local = bones[i].parent < 0
-                                ? bones[i].at
-                                : bones[i].at - bones[static_cast<std::size_t>(bones[i].parent)].at;
-    nodes +=
-        std::format(R"({{"name":"bone_{:02}","translation":[{},{},{}]{}}},)", i, local.x, local.y,
-                    local.z, children.empty() ? "" : std::format(R"(,"children":[{}])", children));
-    jointList += std::format("{}{}", i == 0 ? "" : ",", i);
-  }
+  const auto [nodes, jointList] = skeletonJson(bones);
   const std::string json = std::format(
       R"({{"scene":0,"scenes":[{{"nodes":[0,{}]}}],"nodes":[{}{{"name":"model","mesh":0,"skin":0}}],)"
       R"("skins":[{{"joints":[{}],"inverseBindMatrices":{}}}],)"
