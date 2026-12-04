@@ -23,7 +23,9 @@ pub mod manifest;
 pub mod pak;
 pub mod releases;
 pub mod reports;
+pub mod safe_zip;
 pub mod settings;
+pub mod species;
 pub mod store;
 pub mod system_check;
 #[cfg(all(test, unix))]
@@ -36,6 +38,7 @@ mod blocking;
 mod commands;
 mod image_commands;
 mod platform;
+mod species_commands;
 mod state;
 
 use std::path::Path;
@@ -162,6 +165,11 @@ pub fn run() {
             image_commands::images_set_enabled,
             image_commands::images_remove_all,
             image_commands::images_export,
+            species_commands::species_list,
+            species_commands::species_install,
+            species_commands::species_set_enabled,
+            species_commands::species_move,
+            species_commands::species_remove,
         ])
         .setup(move |app| {
             log_line!("dwe-launcher {} starting", app.package_info().version);

@@ -104,6 +104,10 @@ bool readOption(Options& options, std::string_view argument, std::string_view va
     options.mods.emplace_back(value);
     return true;
   }
+  if (argument == "--species") {
+    options.species = value;
+    return !value.empty();
+  }
   if (argument == RulesetOption) {
     options.ruleset = value;
     return !value.empty();

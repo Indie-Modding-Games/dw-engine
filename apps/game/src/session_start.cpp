@@ -1,5 +1,6 @@
 #include "session_start.hpp"
 
+#include <SpeciesLoadReport.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 #include <dwe/game/modes/game_mode.hpp>
@@ -11,6 +12,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <format>
 #include <string>
 #include <utility>
 
@@ -57,6 +59,26 @@ core::Result<void> begin(session::GameSession& session, const PlayStart& start,
   }
   core::logInfo("{}", core::formatMessage(messages::SessionStarted, seed));
   return {};
+}
+
+// A loaded partner whose species is not installed plays as the last installed form of its line
+// (D11): the log and the species load report say so.
+void reportStandIn(const session::GameSession& session, const Options& options) {
+  const auto& standIn = session.partner().standingInFor();
+  if (!standIn) {
+    return;
+  }
+  const species::CatalogNote note{
+      .kind = species::CatalogNoteKind::Fallback,
+      .what = standIn->species,
+      .why = std::format("not installed; the partner plays as {} until it is back",
+                         session.partner().state().species)};
+  core::logWarning("species: {}: {}", note.what, note.why);
+  if (!options.species.empty()) {
+    if (auto written = species::appendSpeciesLoadReport(options.species, note); !written) {
+      core::logWarning("species: {}", written.error().message);
+    }
+  }
 }
 
 // The ruleset a game plays with: a loaded game's is the one its save records, so the systems that
@@ -168,6 +190,8 @@ core::Result<GameStart> startGame(const assets::VirtualFileSystem& files, const 
   if (auto begun = begin(*start.session, play, seed); !begun) {
     return core::fail(core::formatMessage(messages::SessionFailed, begun.error().message));
   }
+  reportStandIn(*start.session, options);
+
   if (options.battle) {
     (void)start.session->setBattleSystem(*options.battle);
   }

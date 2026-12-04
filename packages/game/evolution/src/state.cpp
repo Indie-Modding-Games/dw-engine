@@ -15,13 +15,23 @@ using core::YamlNode;
 
 constexpr std::string_view RaisedKey = "raised";
 
-Species readForm(YamlReader& reader, const YamlNode& node, const EvolutionTables& tables) {
+bool isInstalledSpecies(std::string_view id) {
+  return id.find(':') != std::string_view::npos;
+}
+
+void readForm(YamlReader& reader, const YamlNode& node, const EvolutionTables& tables,
+              EvolutionState& state) {
   const std::string id = reader.text(node);
-  const auto species = tables.find(id);
-  if (reader.ok() && !species) {
+  if (!reader.ok()) {
+    return;
+  }
+  if (const auto species = tables.find(id)) {
+    state.raised.insert(*species);
+  } else if (isInstalledSpecies(id)) {
+    state.absent.insert(id);
+  } else {
     reader.fail(node, messages::formatMessage(messages::UnknownForm, messages::StateText, id));
   }
-  return species.value_or(0);
 }
 
 } // namespace
@@ -41,6 +51,9 @@ core::Result<YamlNode> toYaml(const EvolutionState& state, const EvolutionTables
     }
     raised.append(YamlNode::scalar(std::string{id}));
   }
+  for (const std::string& id : state.absent) {
+    raised.append(YamlNode::scalar(id));
+  }
   node.set(std::string{RaisedKey}, std::move(raised));
   return node;
 }
@@ -52,7 +65,7 @@ core::Result<EvolutionState> fromYaml(const YamlNode& node, const EvolutionTable
   }
   EvolutionState state;
   for (const YamlNode& item : reader.sequence(reader.field(node, RaisedKey), RaisedKey)) {
-    state.raised.insert(readForm(reader, item, tables));
+    readForm(reader, item, tables, state);
   }
   return reader.finish(std::move(state), messages::StateText);
 }

@@ -175,7 +175,7 @@ core::Result<void> ClockSave::read(const YamlNode& state) {
 }
 
 core::Result<YamlNode> PartnerSave::write() const {
-  return game::partner::toYaml(state_->partner.state());
+  return game::partner::toYaml(state_->partner.savedState());
 }
 
 core::Result<void> PartnerSave::read(const YamlNode& state) {

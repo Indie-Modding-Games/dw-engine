@@ -13,7 +13,7 @@ la izquierda (una imagen del propio contenido extraído del jugador, solo local;
 del lanzador), superficies casi negras y un solo color de acento, verde azulado, reservado para «Jugar», el elemento
 activo y el anillo de foco.
 
-- **Barra lateral** (estrecha, a la izquierda): el logo; «Inicio», «Juegos», «Imágenes», «Complementos» (abre Ajustes →
+- **Barra lateral** (estrecha, a la izquierda): el logo; «Inicio», «Juegos», «Imágenes», «Especies», «Complementos» (abre Ajustes →
   Complementos) y «Ajustes»; debajo de una línea, los iconos que añaden los complementos; abajo del todo, «Acerca de»
   (versiones y teclado). Cada icono enseña su nombre al pasar el ratón, al llegar con teclado o mando, o al mantenerlo pulsado en
   una pantalla táctil (en un móvil vertical la barra lateral es una barra inferior con los nombres visibles).
@@ -38,6 +38,9 @@ activo y el anillo de foco.
 - **Imágenes:** exportar las imágenes del disco del jugador, cargar versiones mejoradas en bloque (carpeta o `.zip`)
   o una a una en la lista de mapas e imágenes, y encenderlas o apagarlas (ver
   [Imágenes personalizadas](#imágenes-personalizadas)).
+- **Especies:** instalar paquetes de especies desde un `.zip` (botón o arrastrar y soltar), encenderlas o apagarlas,
+  cambiar su orden de carga, quitarlas y leer lo que el juego dejó fuera la última vez que las cargó (ver
+  [Especies](#especies)).
 - **Juegos:** cuatro tarjetas: el juego base, activo, y tres más en gris con «Próximamente» (expansión de cartas,
   segunda parte y tercera parte).
 - La página de un complemento ocupa el centro de la pantalla cuando se abre desde su icono o desde «Complementos».
@@ -430,6 +433,7 @@ manual «Sin comprobar»).
 | `<datos>/addon-storage/<id>.json` | El almacén de cada complemento (256 KB como mucho). |
 | `<datos>/custom-images/originals/`, `originals.stamp` | Las imágenes del disco que escribe `dwx export-images`, y de qué versión del juego y lectura del disco salen. |
 | `<datos>/custom-images/pack/`, `state.json` | El paquete de imágenes del jugador (capa `user`) y si está encendido. `incoming/` es la carpeta de paso al copiar. |
+| `<datos>/species/<autor.nombre>/`, `load_order.yaml`, `load_report.yaml` | Las especies instaladas, las encendidas en orden de carga (las escribe el launcher) y lo que el juego dejó fuera (lo escribe el juego). `.staging/` es la carpeta de paso al instalar. |
 
 `DWE_LAUNCHER_GAME_DIR=<carpeta>` usa un paquete ya descomprimido (por ejemplo el de `package_linux.sh`) en vez de
 las versiones instaladas: sirve para probar sin publicar nada.
@@ -739,6 +743,31 @@ arranca el juego con `--mods` apuntando a él. Las reglas, los nombres y cómo l
 
 Los tests: `custom_images/tests.rs` y `the_players_images_are_mounted_while_they_are_on` en `launch.rs`.
 
+## Especies
+
+La sección Especies (`src-tauri/src/species/`, `src/species_commands.rs`, `ui/js/species/`) gestiona las carpetas de
+especies de `<datos>/species/`. Cuando esa carpeta existe, «Jugar» añade `--species <datos>/species` (juegos desde
+0.1.0-beta.1157, o una compilación que no es una versión).
+
+- **Instalar:** `species_install` toma un `.zip` con la carpeta de la especie en su raíz o como su única carpeta. Se
+  descomprime en `.staging/` con los límites y comprobaciones de los complementos (`src/safe_zip.rs`: ninguna ruta
+  que salga de la carpeta, ni enlaces ni barras invertidas) más los del juego: solo `.yaml`, `.glb`, `.png` y `.ogg`,
+  64 MB y 256 archivos como máximo. Después `species.yaml` debe tener `format: 1`, un id `autor.nombre` igual al nombre
+  de la carpeta y un nivel de 1 a 5, y deben estar `model.glb` (glTF binario), `contract.yaml` y `text/en.yaml`. La
+  carpeta reemplaza a una anterior con el mismo id y el id va el último en `load_order.yaml`.
+- **Orden de carga:** `load_order.yaml` (`format: 1`, `enabled: [...]`) lista las especies encendidas, en orden; una
+  carpeta que no aparece está instalada pero apagada. Sin el archivo el juego carga todas las carpetas por nombre, así
+  que la primera escritura las deja todas encendidas. `species_set_enabled`, `species_move` y `species_remove` lo
+  cambian.
+- **La lista:** `species_list` da de cada especie el nombre en el idioma del launcher (`text/<idioma>.yaml`, si no
+  inglés), el nivel, su lugar en el orden, `requires`, lo que requiere y está apagado o falta, y qué especies instaladas
+  la necesitan; quitar o apagar una que otras necesitan pregunta antes y las nombra.
+- **Informe de carga:** el juego escribe `load_report.yaml` (`notes` de tipo `pruned`, `disabled`, `conflict` o
+  `fallback`, con qué y por qué) cada vez que arranca; la sección lo muestra tal cual.
+
+Los tests: `species/tests/` y `the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag` en
+`launch.rs`.
+
 ## Pendiente
 
 - Probar el lanzador en un Windows de verdad y todo en un Mac (el llavero, rutas y el instalador de cada sistema).
@@ -1018,6 +1047,7 @@ a la máquina de estados el siguiente paso tras cada evento.
 | `reports/` | Los reportes de bug del juego y los registros del launcher comprimidos para el menú de compartir (`cache/reports/`, 10 minutos). |
 | `addons/`, `addon_commands.rs` | Complementos de la comunidad (apps/docs/guides/launcher-addons.md): `addon.json`, descompresión segura, almacenamiento, `net.fetch` solo a los hosts declarados, el esquema `dweaddon` con una CSP estricta y el puente versionado. Un complemento nunca llega a un comando: sus iframes están aislados en otro origen. |
 | `custom_images/`, `image_commands.rs`, `pak.rs` | Las imágenes propias del jugador (apps/docs/guides/custom-images.md) y el lector de un fichero de `.pak` que usa el fondo. |
+| `species/`, `species_commands.rs`, `safe_zip.rs` | Las especies instaladas ([Especies](#especies)): instalar desde un `.zip`, `load_order.yaml`, la lista con sus dependencias y el `load_report.yaml` del juego; `safe_zip.rs` es el desempaquetado seguro que comparten los complementos. |
 | `log.rs`, `links.rs`, `events/`, `layout.rs`, `blocking.rs` | El registro del launcher (nunca un token), los enlaces incluidos (`DWE_LAUNCHER_LINKS`), los eventos que se envían a la página, los nombres de carpetas y `blocking()`, que saca el trabajo de disco del runtime asíncrono. |
 
 ## Módulos de la página
@@ -1044,8 +1074,9 @@ actualizaciones y paquetes).
 | `game-exit/` | `exitText(salida)`: tabla de reglas del mensaje al terminar el juego (consejos, siguiente paso, arranque gráfico, dispositivo perdido, cuelgue de Windows, código de fallo). |
 | `autostart/` | El inicio automático de Android: la pantalla, la ejecución y la marca recordada. La clave de almacenamiento se define una vez, como `data-storage-key` en `#autostart` de `index.html`; `boot.js` la lee antes de cargar los módulos para que la pantalla salga en el primer fotograma. |
 | `input/` | `mode.js` (táctil, puntero o mando, reflejado en `<html data-input>`), `keyboard.js`, `spatial-nav.js` (el control más cercano en una dirección: distancia hacia delante más 3 veces la lateral, al menos 2 px por delante; desplaza 140 px si no hay nada más allá), `gamepad.js` (sondeo con zona muerta 0,55, primera repetición a 380 ms y luego cada 130 ms), `pad-actions.js` (la tabla `PRESS`: A, B, LB/RB, Y, X y las direcciones), `touch-hold.js` (mantener 500 ms muestra el nombre de un icono durante 2,2 s) y `hints.js`. |
-| `views/` | `home/` (cadena de avisos, tabla del botón principal, barra de acciones, píldoras, zona de soltar), `popups/` (un registro: menú Configurar, ventana de complementos, panel de novedades; un clic fuera o Esc los cierra), `news/`, la barra lateral, las páginas de juegos y de complementos, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (tabla de destinos al soltar: Ajustes › Complementos, Imágenes, el disco) y `render-all.js`. |
+| `views/` | `home/` (cadena de avisos, tabla del botón principal, barra de acciones, píldoras, zona de soltar), `popups/` (un registro: menú Configurar, ventana de complementos, panel de novedades; un clic fuera o Esc los cierra), `news/`, la barra lateral, las páginas de juegos y de complementos, `navigation.js` (`selectView`, `renderViews`), `drag-drop.js` (tabla de destinos al soltar: Ajustes › Complementos, Imágenes, Especies, el disco) y `render-all.js`. |
 | `settings/sections/` | Un archivo por tarjeta de Ajustes (`{id, tab, order, title, fill, available?}`); `index.js` las registra en orden. `settings.js` lleva el diálogo, la lista de pestañas y sus teclas. |
+| `species/` | La vista Especies: la caja de instalar, las filas (interruptor, orden, quitar con las especies que la necesitan) y el informe de carga. |
 | `api.js`, `addons.js`, `addon-manager.js`, `custom-images.js`, `slots.js`, `i18n.js` | Las llamadas privilegiadas, el anfitrión y el puente de complementos, el gestor de complementos, la vista Imágenes, las ranuras y los textos. Un elemento de ranura es `{id, order, label?(), render(contenedor, contexto), disabled?}`: la barra lateral usa `label()` e `icon()`, una pestaña o una sección de Ajustes rellena su panel y una novedad rellena una tarjeta (devolver `false` la oculta). |
 
 Los estilos se dividen igual y `index.html` los enlaza en el orden de cascada que tenía la hoja única anterior:

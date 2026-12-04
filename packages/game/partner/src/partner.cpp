@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <optional>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -39,6 +41,7 @@ core::Result<void> Partner::start(std::string_view species, const PartnerStats& 
   useClock(clock);
   species_ = *found;
   state_ = {};
+  standIn_.reset();
   state_.species = species_->id;
   state_.stats = stats;
   events_.clear();
@@ -52,15 +55,41 @@ core::Result<void> Partner::start(std::string_view species, const PartnerStats& 
   return {};
 }
 
+std::optional<PartnerStandIn> Partner::standInFor(PartnerState& state) const {
+  for (auto form = state.line.rbegin(); form != state.line.rend(); ++form) {
+    if (table_->find(*form) != nullptr) {
+      PartnerStandIn standIn{.species = state.species, .line = state.line};
+      state.species = *form;
+      state.line.erase(std::next(form).base(), state.line.end());
+      return standIn;
+    }
+  }
+  return std::nullopt;
+}
+
 core::Result<void> Partner::restore(PartnerState state) {
+  std::optional<PartnerStandIn> standIn;
+  if (table_->find(state.species) == nullptr) {
+    standIn = standInFor(state);
+  }
   auto found = findSpecies(state.species);
   if (!found) {
     return std::unexpected{found.error()};
   }
   species_ = *found;
   state_ = std::move(state);
+  standIn_ = std::move(standIn);
   events_.clear();
   return {};
+}
+
+PartnerState Partner::savedState() const {
+  PartnerState saved = state_;
+  if (standIn_) {
+    saved.species = standIn_->species;
+    saved.line = standIn_->line;
+  }
+  return saved;
 }
 
 core::Result<void> Partner::changeSpecies(std::string_view species,
@@ -70,6 +99,10 @@ core::Result<void> Partner::changeSpecies(std::string_view species,
     return std::unexpected{found.error()};
   }
   useClock(clock);
+  if (!state_.species.empty() && state_.species != (*found)->id) {
+    state_.line.push_back(state_.species);
+  }
+  standIn_.reset();
   species_ = *found;
   state_.species = species_->id;
   // evl.c: initializeEvolvedPartner.
@@ -134,6 +167,8 @@ core::Result<void> Partner::rebirth(const ruleset::GameClock& clock, std::int32_
   }
   species_ = *found;
   state_.species = species_->id;
+  state_.line.clear();
+  standIn_.reset();
   state_.stats = {.base = baby.stats};
   addStatGains(inherited);
   state_.stats.currentHp = state_.stats.base[Stat::Hp];

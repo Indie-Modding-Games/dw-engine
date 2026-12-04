@@ -1,6 +1,8 @@
 // The synthetic example mod of packages/testing/mods/example_mod (apps/docs/modules/tests/mods.md)
 // over a stand-in base pack: it adds a Digimon and a map by id, and the engine uses them with no
-// code of their own.
+// code of their own. With the sample species of packages/content/examples/species installed too, a
+// partner evolves into it from the base rookie, and its save still loads once it is removed.
+#include <SpeciesPacks.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/map_document.hpp>
@@ -9,13 +11,16 @@
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/ruleset/ruleset.hpp>
+#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/scene/world.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
+#include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <format>
@@ -100,7 +105,8 @@ std::string originalMapToNewMap() {
 // and an original map, and a second mod that turns the original map's exit 0 toward the mod's map.
 class ExampleModPacks {
 public:
-  ExampleModPacks() {
+  // With a species folder, its species are installed on top.
+  explicit ExampleModPacks(const std::filesystem::path& species = {}) {
     memory_.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
     for (const std::string_view role : dwe::session::testing::OriginalTables) {
       memory_.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
@@ -115,6 +121,7 @@ public:
     }
     memory_.addFile("base/data/digimon.yaml", digimon);
     memory_.addFile("base/data/raise.yaml", raise);
+    memory_.addFile("base/data/evolution.yaml", "requirements: []\nstats_gains: []\npaths: []\n");
     memory_.addFile("base/data/maps.yaml", dwe::assets::testing::FixtureTable);
     memory_.addFile(std::format("base/map/{}/data.yaml", OriginalMap),
                     dwe::assets::testing::fixtureMap());
@@ -132,7 +139,14 @@ public:
                                   .origin = dwe::assets::PackOrigin::Engine},
         dwe::assets::PackLocation{.fileSystem = &disk_, .root = DWE_EXAMPLE_MOD},
         dwe::assets::PackLocation{.fileSystem = &memory_, .root = "link"}};
-    auto vfs = VirtualFileSystem::mount(packs);
+    std::vector<dwe::assets::PackLocation> locations{packs.begin(), packs.end()};
+    if (!species.empty()) {
+      species_ = std::make_unique<dwe::species::SpeciesPacks>(species);
+      for (const std::filesystem::path& root : species_->packRoots()) {
+        locations.push_back({.fileSystem = &species_->files(), .root = root});
+      }
+    }
+    auto vfs = VirtualFileSystem::mount(locations);
     REQUIRE_MESSAGE(vfs.has_value(), errorOf(vfs));
     files_ = std::make_unique<VirtualFileSystem>(std::move(*vfs));
   }
@@ -142,6 +156,7 @@ public:
 private:
   dwe::assets::MemoryFileSystem memory_;
   dwe::assets::DiskFileSystem disk_;
+  std::unique_ptr<dwe::species::SpeciesPacks> species_;
   std::unique_ptr<VirtualFileSystem> files_;
 };
 
@@ -286,4 +301,61 @@ TEST_CASE(
   CHECK(session->partner().state().species == NewSpecies);
   session->tick(1.0);
   CHECK(dwe::assets::loadMapDocument(*files, NewMap).has_value());
+}
+
+namespace {
+
+constexpr std::string_view Installed = "sample:pebblemon";
+constexpr std::string_view Rookie = "agum";
+
+// A save of a partner whose line went through the base rookie into the installed species.
+dwe::game::save::SaveFile savedWithInstalledPartner(const ExampleModPacks& packs) {
+  const std::unique_ptr<GameSession> session = newGameWithNewPartner(packs.files(), {});
+  REQUIRE(session->partner().changeSpecies(Rookie, session->clock()).has_value());
+  REQUIRE(session->partner().changeSpecies(Installed, session->clock()).has_value());
+  auto file = session->saveFile();
+  REQUIRE_MESSAGE(file.has_value(), errorOf(file));
+  return std::move(*file);
+}
+
+} // namespace
+
+TEST_CASE("an installed species evolves from the base rookie its folder names") {
+  const ExampleModPacks packs{DWE_SPECIES_EXAMPLES};
+  const auto evolution =
+      dwe::ruleset::loadPatchedEvolutionTable(packs.files(), rulesWithNewPartner(packs.files()));
+  REQUIRE_MESSAGE(evolution.has_value(), errorOf(evolution));
+  const auto rookie = std::ranges::find(evolution->paths, std::optional{std::string{Rookie}},
+                                        &dwe::assets::EvolutionPathEntry::digimon);
+  REQUIRE(rookie != evolution->paths.end());
+  CHECK(std::ranges::contains(rookie->to, std::optional{std::string{Installed}}));
+  const auto needs =
+      std::ranges::find(evolution->requirements, std::optional{std::string{Installed}},
+                        &dwe::assets::EvolutionRequirementEntry::target);
+  REQUIRE(needs != evolution->requirements.end());
+  CHECK(needs->digimon == std::optional{std::string{Rookie}});
+}
+
+TEST_CASE("a save whose partner's species was removed loads with the last installed form of its "
+          "line, and keeps the species for when it is back") {
+  const dwe::game::save::SaveFile saved =
+      savedWithInstalledPartner(ExampleModPacks{DWE_SPECIES_EXAMPLES});
+
+  const dwe::test_support::TempFolder empty;
+  const ExampleModPacks removed{empty.path()};
+  const std::unique_ptr<GameSession> standIn = newGameWithNewPartner(removed.files(), {});
+  REQUIRE_MESSAGE(standIn->loadFile(saved).has_value(), "the save loads without the species");
+  CHECK(standIn->partner().state().species == Rookie);
+  REQUIRE(standIn->partner().standingInFor().has_value());
+  CHECK(standIn->partner().standingInFor()->species == Installed);
+  auto resaved = standIn->saveFile();
+  REQUIRE_MESSAGE(resaved.has_value(), errorOf(resaved));
+
+  const ExampleModPacks reinstalled{DWE_SPECIES_EXAMPLES};
+  const std::unique_ptr<GameSession> back = newGameWithNewPartner(reinstalled.files(), {});
+  REQUIRE_MESSAGE(back->loadFile(*resaved).has_value(), "the save loads with the species back");
+  CHECK(back->partner().state().species == Installed);
+  CHECK_FALSE(back->partner().standingInFor().has_value());
+  CHECK(back->partner().state().line ==
+        std::vector<std::string>{std::string{NewSpecies}, std::string{Rookie}});
 }

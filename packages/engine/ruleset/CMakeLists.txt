@@ -9,7 +9,8 @@ dwe_add_module(ruleset
         src/ruleset_values.cpp
         src/section_file.cpp
         src/species_extra.cpp
-    DEPS core assets)
+        src/InstalledEdges.cpp
+    DEPS core assets species)
 
 # The tests read the game pack and the schemas from the source tree.
 if(TARGET dwe_ruleset_tests)

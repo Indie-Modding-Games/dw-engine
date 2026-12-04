@@ -6,6 +6,7 @@
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace dwe::game::partner {
 
@@ -244,8 +245,19 @@ struct PartnerState {
   std::int32_t weight = 0;
   // The form and stats before the virus bar turned the partner into its virus form.
   VirusBackup virusBackup;
+  // The forms of this life before the current one, oldest first: a partner whose species is no
+  // longer installed stands in as the last installed one (D11).
+  std::vector<std::string> line;
 
   friend bool operator==(const PartnerState&, const PartnerState&) = default;
+};
+
+// The species and line a loaded partner stands in for, kept so the save still has them.
+struct PartnerStandIn {
+  std::string species;
+  std::vector<std::string> line;
+
+  friend bool operator==(const PartnerStandIn&, const PartnerStandIn&) = default;
 };
 
 } // namespace dwe::game::partner
