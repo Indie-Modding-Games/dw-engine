@@ -11,7 +11,7 @@ DisplayOptions::DisplayOptions(UserConfig& config, PlatformShell& shell, UiShell
 void DisplayOptions::publish() {
   ui::Ui& ui = ui_.ui();
   const DisplayState& state = shell_.display();
-  ui.setSetting(MinimapSetting, std::string{startMinimapMode(config_.settings.minimap)});
+  ui.setSetting(MinimapSetting, std::string{startMinimapMode(config_.settings.hud.minimap)});
   ui.setSetting(MinimapSizeSetting, std::string{config_.display.minimapSize});
   ui.setSetting(FullscreenSetting, state.fullscreen);
   ui.setSetting(UiScaleSetting, state.uiScale);

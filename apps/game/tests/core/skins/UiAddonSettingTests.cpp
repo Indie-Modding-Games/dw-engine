@@ -151,7 +151,7 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "broken";
+  settings.ui.uiAddon = "broken";
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, brokenAddons(), false};
   // The manifest that does not read is not offered.
   REQUIRE(changer.catalog().offered.size() == 2);
@@ -171,7 +171,7 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   // The player's pick is saved and goes on once no modal screen is shown.
   CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{ui::DefaultUiId}) ==
         routing::RouteOutcome::Handled);
-  CHECK(settings.uiAddon == std::optional<std::string>{ui::DefaultUiId});
+  CHECK(settings.ui.uiAddon == std::optional<std::string>{ui::DefaultUiId});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});
   CHECK(pickOption(changer, contract::OptionId::UiSkin, std::string{"modern"}) ==
@@ -183,7 +183,7 @@ TEST_CASE("a saved UI addon whose .zip gives none brings the game's own UI back,
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "clock";
+  settings.ui.uiAddon = "clock";
   const std::vector<content::LeftOutUiAddonArchive> archives{
       content::LeftOutUiAddonArchive{.folder = "ui/addons/clock",
                                      .reason = "ui/addons/clock.zip: evil.lua is encrypted",
@@ -208,14 +208,14 @@ TEST_CASE("safe mode keeps the game's own UI, whatever was saved or picked") {
   test::MenuUi menu;
   loadNotice(*menu.ui);
   UserSettings settings;
-  settings.uiAddon = "broken";
+  settings.ui.uiAddon = "broken";
   UiAddonChanger changer{*menu.ui, settings, std::nullopt, brokenAddons(), true};
   changer.start();
   CHECK(menu.ui->setting(UiAddonSafeSetting) == ui::UiValue{true});
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
   CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{"broken"}) ==
         routing::RouteOutcome::Handled);
-  CHECK(settings.uiAddon == std::optional<std::string>{"broken"});
+  CHECK(settings.ui.uiAddon == std::optional<std::string>{"broken"});
   changer.update(0.0);
   CHECK(menu.ui->uiAddon().empty());
   CHECK(menu.ui->setting(UiAddonSetting) == ui::UiValue{std::string{ui::DefaultUiId}});
@@ -240,7 +240,7 @@ TEST_CASE("the plugins go on with the game, all of them, and a broken one is lef
   // Turned off: saved, and no notice the next time.
   CHECK(pickOption(changer, contract::OptionId::UiPlugins, false) ==
         routing::RouteOutcome::Handled);
-  CHECK(settings.uiPlugins == std::optional<bool>{false});
+  CHECK(settings.ui.uiPlugins == std::optional<bool>{false});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiPluginsSetting) == ui::UiValue{false});
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});

@@ -33,7 +33,7 @@ inline constexpr bool WidescreenPicturesDefault = true;
 struct GameToggle {
   // The option, and the UI setting of the same name.
   contract::OptionId option;
-  std::optional<bool> UserSettings::* saved;
+  SettingMember<bool> saved;
   // Its value while the player has not chosen one.
   bool fallback;
 };
@@ -43,42 +43,42 @@ struct GameToggle {
 // autosave, the graphics, the volumes, weather, seasons, the minimap, the display, skin, language
 // and font) have the same handler at the title and in a game.
 inline constexpr auto GameToggles = std::to_array<GameToggle>({
-    {contract::OptionId::FreeExploration, &UserSettings::freeExploration, false},
+    {contract::OptionId::FreeExploration, &AppSettings::freeExploration, false},
     // Game tab.
-    {contract::OptionId::WorldMap, &UserSettings::worldMap, true},
-    {contract::OptionId::BulkTrades, &UserSettings::bulkTrades, true},
-    {contract::OptionId::LongNames, &UserSettings::longNames, true},
-    {contract::OptionId::EvolutionRequirements, &UserSettings::evolutionRequirements, true},
-    {contract::OptionId::CanonicalStages, &UserSettings::canonicalStages, false},
-    {contract::OptionId::StatusExtras, &UserSettings::statusExtras, true},
-    {contract::OptionId::RareItems, &UserSettings::rareItems, false},
-    {contract::OptionId::EnemyHpBars, &UserSettings::enemyHpBars, false},
-    {contract::OptionId::QuickBattleStart, &UserSettings::quickBattleStart, false},
-    {contract::OptionId::SkipEvolution, &UserSettings::skipEvolution, false},
-    {contract::OptionId::HoldToCancelEvolution, &UserSettings::holdToCancelEvolution, true},
-    {contract::OptionId::EvolutionTimerInfo, &UserSettings::evolutionTimerInfo, true},
-    {contract::OptionId::ChooseEggAfterLivesLost, &UserSettings::chooseEggAfterLivesLost, false},
-    {contract::OptionId::RandomEligibleEvolution, &UserSettings::randomEligibleEvolution, false},
-    {contract::OptionId::GenerousTalk, &UserSettings::generousTalk, false},
-    {contract::OptionId::ExtraToilets, &UserSettings::extraToilets, false},
-    {contract::OptionId::PoopCleanup, &UserSettings::poopCleanup, true},
-    {contract::OptionId::AngemonEventZone, &UserSettings::angemonEventZone, true},
-    {contract::OptionId::WhamonInWater, &UserSettings::whamonInWater, true},
-    {contract::OptionId::BoostedTechniques, &UserSettings::boostedTechniques, true},
+    {contract::OptionId::WorldMap, &HudSettings::worldMap, true},
+    {contract::OptionId::BulkTrades, &TweakSettings::bulkTrades, true},
+    {contract::OptionId::LongNames, &UiSettings::longNames, true},
+    {contract::OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements, true},
+    {contract::OptionId::CanonicalStages, &HudSettings::canonicalStages, false},
+    {contract::OptionId::StatusExtras, &HudSettings::statusExtras, true},
+    {contract::OptionId::RareItems, &RuleSettings::rareItems, false},
+    {contract::OptionId::EnemyHpBars, &HudSettings::enemyHpBars, false},
+    {contract::OptionId::QuickBattleStart, &TweakSettings::quickBattleStart, false},
+    {contract::OptionId::SkipEvolution, &TweakSettings::skipEvolution, false},
+    {contract::OptionId::HoldToCancelEvolution, &TweakSettings::holdToCancelEvolution, true},
+    {contract::OptionId::EvolutionTimerInfo, &HudSettings::evolutionTimerInfo, true},
+    {contract::OptionId::ChooseEggAfterLivesLost, &RuleSettings::chooseEggAfterLivesLost, false},
+    {contract::OptionId::RandomEligibleEvolution, &RuleSettings::randomEligibleEvolution, false},
+    {contract::OptionId::GenerousTalk, &TweakSettings::generousTalk, false},
+    {contract::OptionId::ExtraToilets, &TweakSettings::extraToilets, false},
+    {contract::OptionId::PoopCleanup, &TweakSettings::poopCleanup, true},
+    {contract::OptionId::AngemonEventZone, &TweakSettings::angemonEventZone, true},
+    {contract::OptionId::WhamonInWater, &TweakSettings::whamonInWater, true},
+    {contract::OptionId::BoostedTechniques, &RuleSettings::boostedTechniques, true},
     // Graphics tab.
-    {contract::OptionId::SmoothMotion, &UserSettings::smoothMotion, true},
-    {contract::OptionId::ModelCharacters, &UserSettings::modelCharacters, true},
+    {contract::OptionId::SmoothMotion, &GraphicsSettings::smoothMotion, true},
+    {contract::OptionId::ModelCharacters, &GraphicsSettings::modelCharacters, true},
     // Sound tab.
-    {contract::OptionId::ContinuousMusic, &UserSettings::continuousMusic, true},
+    {contract::OptionId::ContinuousMusic, &SoundSettings::continuousMusic, true},
     // Interface tab.
-    {contract::OptionId::TranslatedSigns, &UserSettings::translatedSigns, true},
-    {contract::OptionId::MinimapEnemies, &UserSettings::minimapEnemies, true},
-    {contract::OptionId::MinimapItems, &UserSettings::minimapItems, true},
-    {contract::OptionId::DigitalTime, &UserSettings::digitalTime, true},
-    {contract::OptionId::SaveNotice, &UserSettings::saveNotice, true},
-    {contract::OptionId::NeedBubbleStack, &UserSettings::needBubbleStack, true},
-    {contract::OptionId::ShopJobBar, &UserSettings::shopJobBar, true},
-    {contract::OptionId::NameSpacing, &UserSettings::nameSpacing, true},
+    {contract::OptionId::TranslatedSigns, &UiSettings::translatedSigns, true},
+    {contract::OptionId::MinimapEnemies, &HudSettings::minimapEnemies, true},
+    {contract::OptionId::MinimapItems, &HudSettings::minimapItems, true},
+    {contract::OptionId::DigitalTime, &HudSettings::digitalTime, true},
+    {contract::OptionId::SaveNotice, &HudSettings::saveNotice, true},
+    {contract::OptionId::NeedBubbleStack, &HudSettings::needBubbleStack, true},
+    {contract::OptionId::ShopJobBar, &HudSettings::shopJobBar, true},
+    {contract::OptionId::NameSpacing, &UiSettings::nameSpacing, true},
 });
 
 // The on/off options the UI applies by itself, at the title and in a game alike (the documents
@@ -86,13 +86,13 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
 // it too, as each starts), the developer tools, the need meters and the danger alert (the game
 // also reads it, to publish no marks while it is off).
 inline constexpr auto UiToggles = std::to_array<GameToggle>({
-    {contract::OptionId::ShopExtras, &UserSettings::shopExtras, false},
-    {contract::OptionId::FavoriteFood, &UserSettings::favoriteFood, true},
-    {contract::OptionId::WidescreenPictures, &UserSettings::widescreenPictures,
+    {contract::OptionId::ShopExtras, &HudSettings::shopExtras, false},
+    {contract::OptionId::FavoriteFood, &HudSettings::favoriteFood, true},
+    {contract::OptionId::WidescreenPictures, &GraphicsSettings::widescreenPictures,
      WidescreenPicturesDefault},
-    {contract::OptionId::DevTools, &UserSettings::devTools, DevToolsDefault},
-    {contract::OptionId::NeedMeters, &UserSettings::needMeters, true},
-    {contract::OptionId::DangerAlert, &UserSettings::dangerAlert, true},
+    {contract::OptionId::DevTools, &AppSettings::devTools, DevToolsDefault},
+    {contract::OptionId::NeedMeters, &HudSettings::needMeters, true},
+    {contract::OptionId::DangerAlert, &HudSettings::dangerAlert, true},
 });
 
 // Publishes each option's saved value (or its fallback), so the page shows it before any game; the

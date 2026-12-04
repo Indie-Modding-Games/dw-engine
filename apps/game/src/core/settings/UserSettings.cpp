@@ -31,17 +31,17 @@ struct FieldReader {
   const core::YamlNode& node;
   UserSettings& settings;
 
-  void operator()(std::optional<std::string> UserSettings::* field) const {
-    settings.*field = reader.text(node);
+  void operator()(const SettingMember<std::string>& field) const {
+    settingIn(settings, field) = reader.text(node);
   }
-  void operator()(std::optional<bool> UserSettings::* field) const {
-    settings.*field = reader.boolean(node);
+  void operator()(const SettingMember<bool>& field) const {
+    settingIn(settings, field) = reader.boolean(node);
   }
-  void operator()(std::optional<int> UserSettings::* field) const {
-    settings.*field = reader.integer<int>(node);
+  void operator()(const SettingMember<int>& field) const {
+    settingIn(settings, field) = reader.integer<int>(node);
   }
-  void operator()(std::optional<float> UserSettings::* field) const {
-    settings.*field = reader.number(node);
+  void operator()(const SettingMember<float>& field) const {
+    settingIn(settings, field) = reader.number(node);
   }
 };
 
@@ -82,8 +82,9 @@ core::Result<UserSettings> parseUserSettings(std::string_view yaml) {
 core::Result<std::string> formatUserSettings(const UserSettings& settings) {
   core::YamlNode root = core::YamlNode::mapping();
   for (const UserSettingField& field : userSettingFields()) {
-    const std::optional<std::string> text =
-        std::visit([&settings](auto member) { return scalarText(settings.*member); }, field.member);
+    const std::optional<std::string> text = std::visit(
+        [&settings](const auto& member) { return scalarText(settingIn(settings, member)); },
+        field.member);
     if (text) {
       root.set(std::string{field.key}, core::YamlNode::scalar(*text));
     }
@@ -92,15 +93,16 @@ core::Result<std::string> formatUserSettings(const UserSettings& settings) {
 }
 
 bool migrateDevOptions(UserSettings& settings) {
-  if (settings.devOptionsMoved.value_or(false)) {
+  AppSettings& app = settings.app;
+  if (app.devOptionsMoved.value_or(false)) {
     return false;
   }
-  settings.devOptionsMoved = true;
-  if (settings.freeExploration.value_or(false)) {
-    settings.freeExploration = false;
+  app.devOptionsMoved = true;
+  if (app.freeExploration.value_or(false)) {
+    app.freeExploration = false;
   }
-  if (settings.devTools.value_or(false)) {
-    settings.devTools = false;
+  if (app.devTools.value_or(false)) {
+    app.devTools = false;
   }
   return true;
 }

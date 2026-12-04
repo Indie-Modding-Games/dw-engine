@@ -12,10 +12,10 @@
 #include <variant>
 #include <vector>
 
+#include "core/settings/UserSettings.hpp"
 #include "mode_options.hpp"
 #include "new_game_mode.hpp"
 #include "rule_options.hpp"
-#include "core/settings/UserSettings.hpp"
 
 using dwe::app::ModeOptions;
 using dwe::app::NewGameModes;
@@ -46,17 +46,17 @@ ModeCatalog shippedModes() {
 
 UserSettings everythingOn() {
   UserSettings settings;
-  settings.difficulty = "easy";
-  settings.rareItems = true;
-  settings.freeExploration = true;
-  settings.extraToilets = true;
-  settings.poopCleanup = true;
-  settings.chooseEggAfterLivesLost = true;
-  settings.boostedTechniques = true;
-  settings.skipEvolution = true;
-  settings.battleSpeed = "fast";
-  settings.smoothMotion = false;
-  settings.roamingRareChance = "percent_50";
+  settings.rules.difficulty = "easy";
+  settings.rules.rareItems = true;
+  settings.app.freeExploration = true;
+  settings.tweaks.extraToilets = true;
+  settings.tweaks.poopCleanup = true;
+  settings.rules.chooseEggAfterLivesLost = true;
+  settings.rules.boostedTechniques = true;
+  settings.tweaks.skipEvolution = true;
+  settings.tweaks.battleSpeed = "fast";
+  settings.graphics.smoothMotion = false;
+  settings.rules.roamingRareChance = "percent_50";
   return settings;
 }
 
@@ -70,19 +70,19 @@ TEST_CASE("Classic Enhanced fixes the options that change the rules, and keeps t
   CHECK(fixed.pins().size() == 8);
   const UserSettings player = everythingOn();
   const UserSettings played = fixed.over(player);
-  CHECK(played.difficulty == "normal");
-  CHECK(played.rareItems == false);
-  CHECK(played.freeExploration == false);
-  CHECK(played.extraToilets == false);
-  CHECK(played.poopCleanup == false);
-  CHECK(played.chooseEggAfterLivesLost == false);
-  CHECK(played.boostedTechniques == false);
-  CHECK(played.roamingRareChance == "original");
-  CHECK(played.skipEvolution == true);
-  CHECK(played.battleSpeed == "fast");
-  CHECK(played.smoothMotion == false);
-  CHECK(player.difficulty == "easy");
-  CHECK(player.rareItems == true);
+  CHECK(played.rules.difficulty == "normal");
+  CHECK(played.rules.rareItems == false);
+  CHECK(played.app.freeExploration == false);
+  CHECK(played.tweaks.extraToilets == false);
+  CHECK(played.tweaks.poopCleanup == false);
+  CHECK(played.rules.chooseEggAfterLivesLost == false);
+  CHECK(played.rules.boostedTechniques == false);
+  CHECK(played.rules.roamingRareChance == "original");
+  CHECK(played.tweaks.skipEvolution == true);
+  CHECK(played.tweaks.battleSpeed == "fast");
+  CHECK(played.graphics.smoothMotion == false);
+  CHECK(player.rules.difficulty == "easy");
+  CHECK(player.rules.rareItems == true);
 }
 
 TEST_CASE("Folder Mode fixes nothing: the game applies the player's settings as they are") {
@@ -91,10 +91,10 @@ TEST_CASE("Folder Mode fixes nothing: the game applies the player's settings as 
   CHECK(folder.pins().empty());
   CHECK_FALSE(folder.fixes("difficulty"));
   const UserSettings played = folder.over(everythingOn());
-  CHECK(played.difficulty == "easy");
-  CHECK(played.rareItems == true);
+  CHECK(played.rules.difficulty == "easy");
+  CHECK(played.rules.rareItems == true);
   ModeOptions none{nullptr, nullptr};
-  CHECK(none.over(everythingOn()).freeExploration == true);
+  CHECK(none.over(everythingOn()).app.freeExploration == true);
 }
 
 TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#451)") {
@@ -106,15 +106,15 @@ TEST_CASE("a co-op guest's egg choice follows its own variant, not the host's (#
   ModeOptions hostClassic{classic, nullptr};
   hostClassic.follow(dwe::app::ChooseEggAfterLivesLostSetting, folder);
   CHECK_FALSE(hostClassic.fixes("choose_egg_after_lives_lost"));
-  CHECK(hostClassic.over(everythingOn()).chooseEggAfterLivesLost == true);
-  CHECK(hostClassic.over(everythingOn()).rareItems == false);
+  CHECK(hostClassic.over(everythingOn()).rules.chooseEggAfterLivesLost == true);
+  CHECK(hostClassic.over(everythingOn()).rules.rareItems == false);
   CHECK(hostClassic.pins().size() == 7);
 
   ModeOptions hostFolder{folder, nullptr};
   hostFolder.follow(dwe::app::ChooseEggAfterLivesLostSetting, classic);
   CHECK(hostFolder.fixes("choose_egg_after_lives_lost"));
-  CHECK(hostFolder.over(everythingOn()).chooseEggAfterLivesLost == false);
-  CHECK(hostFolder.over(everythingOn()).rareItems == true);
+  CHECK(hostFolder.over(everythingOn()).rules.chooseEggAfterLivesLost == false);
+  CHECK(hostFolder.over(everythingOn()).rules.rareItems == true);
   CHECK(hostFolder.refuse("choose_egg_after_lives_lost"));
 
   ModeOptions same{classic, nullptr};
@@ -144,8 +144,8 @@ TEST_CASE("a pin the player's settings cannot take is left out, the others stay"
   ModeOptions fixed{&mode, nullptr};
   CHECK_FALSE(fixed.fixes("rare_items"));
   CHECK(fixed.fixes("extra_toilets"));
-  CHECK(fixed.over(everythingOn()).rareItems == true);
-  CHECK(fixed.over(everythingOn()).extraToilets == false);
+  CHECK(fixed.over(everythingOn()).rules.rareItems == true);
+  CHECK(fixed.over(everythingOn()).tweaks.extraToilets == false);
 }
 
 TEST_CASE("a mode fixes only the options a game applies from its settings") {
@@ -188,13 +188,13 @@ TEST_CASE("the roaming rares appear 10% of the time by default and as the origin
   const UserSettings fresh;
   ModeOptions folder{modes.find(dwe::game::modes::FolderMode), nullptr};
   const std::string_view folderStep =
-      dwe::app::roamingRareStep(folder.over(fresh).roamingRareChance);
+      dwe::app::roamingRareStep(folder.over(fresh).rules.roamingRareChance);
   CHECK(folderStep == "percent_10");
   CHECK(dwe::app::roamingRarePercent(folderStep) == 10);
   ModeOptions classic{modes.find(dwe::game::modes::ClassicMode), nullptr};
   CHECK(classic.refuse("roaming_rare_chance"));
   const std::string_view classicStep =
-      dwe::app::roamingRareStep(classic.over(fresh).roamingRareChance);
+      dwe::app::roamingRareStep(classic.over(fresh).rules.roamingRareChance);
   CHECK(classicStep == "original");
   CHECK_FALSE(dwe::app::roamingRarePercent(classicStep).has_value());
   CHECK(dwe::app::roamingRareStep(std::string{"percent_25"}) == "percent_25");

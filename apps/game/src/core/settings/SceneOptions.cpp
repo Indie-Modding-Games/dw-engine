@@ -26,8 +26,9 @@ void SceneOptions::publish(std::optional<bool> routeWalksWithMouse) {
     walkControl_.use(*routeWalksWithMouse ? WalkControl::Mouse : WalkControl::Keys, nullptr);
   }
   ui.setSetting(WalkControlSetting, std::string{walkControlName(walkControl_.control())});
-  ui.setSetting(WeatherSetting, settings.weather.value_or(settings.weatherDefault));
-  ui.setSetting(SeasonsSetting, settings.seasons.value_or(true));
+  ui.setSetting(WeatherSetting,
+                settings.graphics.weather.value_or(settings.graphics.weatherDefault));
+  ui.setSetting(SeasonsSetting, settings.graphics.seasons.value_or(true));
   ui.setSetting(HdScenerySetting, hdScenery_.on());
 }
 
@@ -57,21 +58,22 @@ void SceneOptions::walkControlOption(const ui::UiValue& value) {
 void SceneOptions::weather(const ui::UiValue& value) {
   UserSettings& settings = context_.config.settings;
   if (const bool* shown = std::get_if<bool>(&value)) {
-    settings.weather = *shown;
+    settings.graphics.weather = *shown;
     graphics_.release(GraphicsKnob::Weather);
     context_.keep(
         [&](PlaySession& play) { play.scene().parts().look.weather.setWeatherEnabled(*shown); });
   }
-  context_.ui.setSetting(WeatherSetting, settings.weather.value_or(settings.weatherDefault));
+  context_.ui.setSetting(WeatherSetting,
+                         settings.graphics.weather.value_or(settings.graphics.weatherDefault));
 }
 
 void SceneOptions::seasons(const ui::UiValue& value) {
   if (const bool* shown = std::get_if<bool>(&value)) {
-    context_.config.settings.seasons = *shown;
+    context_.config.settings.graphics.seasons = *shown;
     context_.keep(
         [&](PlaySession& play) { play.scene().parts().look.seasons.setSeasonsEnabled(*shown); });
   }
-  context_.ui.setSetting(SeasonsSetting, context_.config.settings.seasons.value_or(true));
+  context_.ui.setSetting(SeasonsSetting, context_.config.settings.graphics.seasons.value_or(true));
 }
 
 } // namespace dwe::app

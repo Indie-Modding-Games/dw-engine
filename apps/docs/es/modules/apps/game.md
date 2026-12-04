@@ -2033,6 +2033,10 @@ objetos en el minimapa…) las guarda el juego en los ajustes del usuario y las 
 ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
 tienen el mismo manejador que en partida.
 
+En memoria los ajustes van agrupados (`UserSettings` en `core/settings/UserSettings.hpp`: `ui`, `hud`, `graphics`,
+`sound`, `rules`, `tweaks`, `online`, `app`); el archivo sigue plano, una clave por ajuste, y `UserSettingsFields.cpp`
+lleva cada clave al campo de su grupo (`SettingMember`, leído y escrito con `settingIn`).
+
 Las filas de la pantalla se guardan en `settings.yaml` como las demás (`DisplayChanger`,
 `apps/game/src/display_settings.hpp`): «Pantalla» (`fullscreen`), «Sincronización vertical» (`vsync`), «Escala de la
 interfaz» (`ui_scale`, el factor; al leerlo se ajusta al rango de la interfaz, de 0,5 a 3) y el tamaño del minimapa de

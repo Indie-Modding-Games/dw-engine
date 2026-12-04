@@ -12,14 +12,14 @@ void publishGameToggles(ui::Ui& ui, const UserSettings& settings) {
        {std::span<const GameToggle>{GameToggles}, std::span<const GameToggle>{UiToggles}}) {
     for (const GameToggle& toggle : toggles) {
       ui.setSetting(contract::optionName(toggle.option),
-                    (settings.*toggle.saved).value_or(toggle.fallback));
+                    settingIn(settings, toggle.saved).value_or(toggle.fallback));
     }
   }
 }
 
 void changeToggle(const GameToggle& toggle, const ui::UiValue& value, ui::Ui& ui,
                   UserConfig& config) {
-  std::optional<bool>& saved = config.settings.*toggle.saved;
+  std::optional<bool>& saved = settingIn(config.settings, toggle.saved);
   if (const bool* on = std::get_if<bool>(&value)) {
     saved = *on;
     config.save();

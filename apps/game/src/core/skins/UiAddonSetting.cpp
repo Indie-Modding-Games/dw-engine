@@ -168,8 +168,8 @@ void UiAddonChanger::start() {
     core::logInfo("{}", messages::SafeUiOn);
   }
   notice_.problem.clear();
-  useUi(startUiAddon(safe_, saved_.settings->uiAddon));
-  usePlugins(!safe_ && saved_.settings->uiPlugins.value_or(true));
+  useUi(startUiAddon(safe_, saved_.settings->ui.uiAddon));
+  usePlugins(!safe_ && saved_.settings->ui.uiPlugins.value_or(true));
   finish();
 }
 
@@ -184,7 +184,7 @@ void UiAddonChanger::changePlugins(bool on) {
     core::logWarning("{}", messages::SafeUiNoPlugins);
     return;
   }
-  saved_.settings->uiPlugins = on;
+  saved_.settings->ui.uiPlugins = on;
   saved_.save();
   ui_->setSetting(UiPluginsSetting, on);
   pending_.plugins = on;
@@ -200,7 +200,7 @@ void UiAddonChanger::changeUi(const std::string& id) {
     core::logWarning(messages::UnknownUiAddon, id);
     return;
   }
-  saved_.settings->uiAddon = id;
+  saved_.settings->ui.uiAddon = id;
   saved_.save();
   // The row shows the pick at once; it goes on as the menu closes.
   ui_->setSetting(UiAddonSetting, id);

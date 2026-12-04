@@ -79,8 +79,8 @@ TEST_CASE("the title publishes each game option's saved value, or its default") 
     CAPTURE(contract::optionName(toggle.option));
     CHECK(menu.ui->setting(contract::optionName(toggle.option)) == ui::UiValue{toggle.fallback});
   }
-  settings.freeExploration = true;
-  settings.worldMap = false;
+  settings.app.freeExploration = true;
+  settings.hud.worldMap = false;
   publishGameToggles(*menu.ui, settings);
   CHECK(menu.ui->setting("free_exploration") == ui::UiValue{true});
   CHECK(menu.ui->setting("world_map") == ui::UiValue{false});
@@ -132,7 +132,7 @@ TEST_CASE("every game option's row on the title's options page changes and saves
       continue;
     }
     CAPTURE(contract::optionName(toggle.option));
-    CHECK(saved.*toggle.saved == std::optional<bool>{!toggle.fallback});
+    CHECK(settingIn(saved, toggle.saved) == std::optional<bool>{!toggle.fallback});
   }
 }
 
@@ -146,7 +146,7 @@ TEST_CASE("the widescreen pictures are the UI's option: on until the player turn
             contract::OptionId::WidescreenPictures)) == UiToggleOptions::Name);
   CHECK(title.router.change(WidescreenPicturesSetting, false) == routing::RouteOutcome::Handled);
   CHECK(title.menu.ui->setting(WidescreenPicturesSetting) == ui::UiValue{false});
-  CHECK(loadUserSettings(title.file).widescreenPictures == std::optional<bool>{false});
+  CHECK(loadUserSettings(title.file).graphics.widescreenPictures == std::optional<bool>{false});
 }
 
 TEST_CASE(
@@ -159,19 +159,19 @@ TEST_CASE(
     CHECK(title.menu.ui->setting(setting) == ui::UiValue{false});
   }
   const UserSettings saved = loadUserSettings(title.file);
-  CHECK(saved.needMeters == std::optional<bool>{false});
-  CHECK(saved.dangerAlert == std::optional<bool>{false});
+  CHECK(saved.hud.needMeters == std::optional<bool>{false});
+  CHECK(saved.hud.dangerAlert == std::optional<bool>{false});
 }
 
 TEST_CASE("a game option's route keeps a true or false and leaves other options alone") {
   test::MenuUi menu;
   ToggleRouter router{*menu.ui};
   CHECK(router.change("world_map", false) == routing::RouteOutcome::Handled);
-  CHECK(router.config.settings.worldMap == std::optional<bool>{false});
+  CHECK(router.config.settings.hud.worldMap == std::optional<bool>{false});
   CHECK(menu.ui->setting("world_map") == ui::UiValue{false});
   // Not a switch's value: taken, nothing changes.
   CHECK(router.change("world_map", std::string{"on"}) == routing::RouteOutcome::Handled);
-  CHECK(router.config.settings.worldMap == std::optional<bool>{false});
+  CHECK(router.config.settings.hud.worldMap == std::optional<bool>{false});
   CHECK(router.change("shadows", 3.0) == routing::RouteOutcome::Unrouted);
   CHECK(router.change(contract::commandName(contract::CommandId::Quit), true) ==
         routing::RouteOutcome::Unrouted);
@@ -183,7 +183,7 @@ TEST_CASE("the title keeps the minimap items for the next game, on until turned 
   publishGameToggles(*menu.ui, router.config.settings);
   CHECK(menu.ui->setting("minimap_items") == ui::UiValue{true});
   CHECK(router.change("minimap_items", false) == routing::RouteOutcome::Handled);
-  CHECK(router.config.settings.minimapItems == std::optional<bool>{false});
+  CHECK(router.config.settings.hud.minimapItems == std::optional<bool>{false});
   CHECK(menu.ui->setting("minimap_items") == ui::UiValue{false});
 }
 

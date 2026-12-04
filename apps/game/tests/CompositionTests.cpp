@@ -278,7 +278,7 @@ TEST_CASE("the title's toggles leave the option router while a game runs and com
     CHECK(composition->options().handlerOf(worldMap) == TitleToggleOptions::Name);
   }
   CHECK(composition->options().route({.name = "world_map", .value = false}));
-  CHECK(config.settings.worldMap == std::optional<bool>{false});
+  CHECK(config.settings.hud.worldMap == std::optional<bool>{false});
 }
 
 TEST_CASE("the app's composition outlives each game: a game's routes come and go with it") {

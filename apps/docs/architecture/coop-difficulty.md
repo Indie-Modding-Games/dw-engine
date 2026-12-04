@@ -287,7 +287,7 @@ Tournaments and versus never scale.
 ## 9. Implementation
 
 **What landed (2026-11-20).** The option is `coop_difficulty` (Game tab: off, standard by default, hard; saved as
-`UserSettings::coopDifficulty`); only the host's counts. The tables live in the battle rules
+`OnlineSettings::coopDifficulty`); only the host's counts. The tables live in the battle rules
 (`packages/content/packs/game/rules/original/battle.yaml`, section `coop_scaling`: `normal` and `fixed` with `hp_percent`,
 `mp_percent`, `offense_percent` and `finisher_fill_percent` per partner count, plus `helper_hp_percent` and
 `hard_hp_bonus_percent`), not in a new `coop.yaml`, so a mod tunes them with the rest of the battle. The pure function
@@ -301,7 +301,7 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.1 Setting
 
-- `UserSettings::coopDifficulty` in `apps/game/src/core/settings/UserSettings.hpp` (the proposal called it `coopScaling`) with the
+- `OnlineSettings::coopDifficulty` in `apps/game/src/core/settings/UserSettings.hpp` (the proposal called it `coopScaling`) with the
   values `off`, `standard` (the default) and `hard` (HP +25 points on top of each table). Shown in the Game options
   and in the room lobby. Only the host's value counts; guests see it, and a guest whose own option differs sees both.
 - It is applied the same way as the existing difficulty (`RuleOptions` in `apps/game/src/rule_options.hpp`, changes

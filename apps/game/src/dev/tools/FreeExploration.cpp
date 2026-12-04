@@ -29,7 +29,7 @@ FreeExploration::FreeExploration(FreeExplorationDesc desc, bool explore) : desc_
 void FreeExploration::change(const ui::UiValue& value) {
   if (const bool* explore = std::get_if<bool>(&value); explore != nullptr) {
     desc_.scene->field().setExplore(*explore);
-    desc_.settings->freeExploration = *explore;
+    desc_.settings->app.freeExploration = *explore;
     if (desc_.settingsFile) {
       saveUserSettings(*desc_.settingsFile, *desc_.settings);
     }

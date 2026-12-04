@@ -220,7 +220,7 @@ void wireScreens(PlayParts& parts) {
     parts.scenes.namingBox = std::make_unique<NamingBox>(
         *context.ui, std::move(newGameScene->naming), newGameScene->sounds);
     parts.scenes.namingBox->setSound(session.sound());
-    parts.scenes.namingBox->setLongNames(context.userSettings->longNames.value_or(true));
+    parts.scenes.namingBox->setLongNames(context.userSettings->ui.longNames.value_or(true));
     parts.scenes.storyScenes.attachNaming(parts.scenes.namingBox.get(), &session);
   }
   // A loaded game's partner may be another species than the game pack's partner model.

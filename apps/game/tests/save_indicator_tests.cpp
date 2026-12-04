@@ -249,13 +249,13 @@ TEST_CASE("the autosave option is published and kept in the user settings") {
   CHECK(changeAutosave(ui::UiValue{false}, *game.ui, settings, std::nullopt) ==
         std::optional<bool>{false});
   CHECK(game.ui->setting(AutosaveSetting) == ui::UiValue{false});
-  CHECK(settings.autosave == std::optional<bool>{false});
+  CHECK(settings.rules.autosave == std::optional<bool>{false});
   CHECK(changeAutosave(ui::UiValue{true}, *game.ui, settings, std::nullopt) ==
         std::optional<bool>{true});
-  CHECK(settings.autosave == std::optional<bool>{true});
+  CHECK(settings.rules.autosave == std::optional<bool>{true});
   // A value that is not on or off changes nothing.
   CHECK_FALSE(changeAutosave(ui::UiValue{std::string{"x"}}, *game.ui, settings, std::nullopt));
-  CHECK(settings.autosave == std::optional<bool>{true});
+  CHECK(settings.rules.autosave == std::optional<bool>{true});
 }
 
 TEST_CASE("the indicator moves up clear of a window in its corner, and hides when none is clear") {

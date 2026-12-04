@@ -44,7 +44,7 @@ WalkOrder walkOrderOf(WalkControl control, const WalkDevices& devices) {
 WalkControlChanger::WalkControlChanger(UserSettings& settings,
                                        std::optional<std::filesystem::path> settingsFile)
     : settings_{&settings}, settingsFile_{std::move(settingsFile)},
-      control_{startWalkControl(settings.walkControl)} {}
+      control_{startWalkControl(settings.ui.walkControl)} {}
 
 WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Field* field) {
   const std::string* name = std::get_if<std::string>(&value);
@@ -53,7 +53,7 @@ WalkControl WalkControlChanger::change(const ui::UiValue& value, game::field::Fi
     return control_;
   }
   use(*control, field);
-  settings_->walkControl = std::string{walkControlName(*control)};
+  settings_->ui.walkControl = std::string{walkControlName(*control)};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }

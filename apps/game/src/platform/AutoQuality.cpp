@@ -29,9 +29,9 @@ void AutoQuality::tuneSoftware(const QualityFrame& frame, GraphicsChanger& graph
   }
   graphics.applyAutomatic(withQuality(graphics.options(), *level, graphics.automatic()), ui);
   if (graphics.automatic().test(knobIndex(GraphicsKnob::Weather))) {
-    settings.weatherDefault = qualityStep(*level).weather;
-    weather(settings.weatherDefault);
-    ui.setSetting(WeatherSetting, settings.weatherDefault);
+    settings.graphics.weatherDefault = qualityStep(*level).weather;
+    weather(settings.graphics.weatherDefault);
+    ui.setSetting(WeatherSetting, settings.graphics.weatherDefault);
   }
   core::logInfo("game: automatic quality {} (ceiling {}), scale {}%", *level,
                 qualityTuner_->ceiling(), graphics.options().renderScale);

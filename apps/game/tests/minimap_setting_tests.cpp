@@ -97,31 +97,31 @@ TEST_CASE("the minimap shows only while the field runs, never in a battle or a m
       minimapAllowed(MinimapScene{.fieldRunning = true, .battle = false, .minigame = true}));
 }
 
-TEST_CASE("a minimap mode the player picks is saved and the next run starts on it") {
-  const dwe::test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  dwe::app::UserSettings settings{.language = std::string{"es"},
-                                  .textFont = std::nullopt,
-                                  .uiSkin = std::nullopt,
-                                  .uiAddon = std::nullopt,
-                                  .uiPlugins = std::nullopt,
-                                  .minimap = std::nullopt};
+// A settings file and a minimap changer that saves into it, over settings in Spanish.
+struct SpanishSave {
+  dwe::test_support::TempFolder folder;
+  std::filesystem::path file = folder.path() / "settings.yaml";
+  dwe::app::UserSettings settings{.ui = {.language = std::string{"es"}}};
   dwe::app::MinimapChanger changer{settings, file};
-  CHECK(changer.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
-  const dwe::app::UserSettings read = dwe::app::loadUserSettings(file);
-  CHECK(read.minimap == std::optional<std::string>{"off"});
+};
+
+TEST_CASE("a minimap mode the player picks is saved and the next run starts on it") {
+  SpanishSave saved;
+  CHECK(saved.changer.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
+  const dwe::app::UserSettings read = dwe::app::loadUserSettings(saved.file);
+  CHECK(read.hud.minimap == std::optional<std::string>{"off"});
   // The other choices stay as they were.
-  CHECK(read.language == std::optional<std::string>{"es"});
-  CHECK(dwe::app::startMinimapMode(read.minimap) == dwe::app::MinimapOff);
+  CHECK(read.ui.language == std::optional<std::string>{"es"});
+  CHECK(dwe::app::startMinimapMode(read.hud.minimap) == dwe::app::MinimapOff);
   // The old boolean command saves the mode it means.
-  CHECK(changer.change(dwe::ui::UiValue{true}) == dwe::app::MinimapOn);
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(saved.changer.change(dwe::ui::UiValue{true}) == dwe::app::MinimapOn);
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 
   // A run that must not touch the user's settings changes the mode without saving it.
   dwe::app::UserSettings unsaved;
   dwe::app::MinimapChanger autotest{unsaved, std::nullopt};
   CHECK(autotest.change(dwe::ui::UiValue{std::string{"off"}}) == dwe::app::MinimapOff);
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 }
 
 namespace {
@@ -218,22 +218,14 @@ TEST_CASE("the HUD draws no minimap under a window, whatever the window") {
 }
 
 TEST_CASE("the options page's minimap row hides the HUD's minimap at once and saves the choice") {
-  const dwe::test_support::TempFolder folder;
-  const std::filesystem::path file = folder.path() / "settings.yaml";
-  dwe::app::UserSettings settings{.language = std::string{"es"},
-                                  .textFont = std::nullopt,
-                                  .uiSkin = std::nullopt,
-                                  .uiAddon = std::nullopt,
-                                  .uiPlugins = std::nullopt,
-                                  .minimap = std::nullopt};
-  dwe::app::MinimapChanger changer{settings, file};
+  SpanishSave saved;
   const HudUi hud{"left: 0px; top: 0px; width: 1px; height: 1px;"};
   auto menu = dwe::assets::AssetId::parse("ui/pause_menu/document");
   REQUIRE_MESSAGE(menu.has_value(), menu.error().message);
   auto loaded = hud.ui->loadDocument("pause_menu", *menu);
   REQUIRE_MESSAGE(loaded.has_value(), loaded.error().message);
   hud.ui->setSetting(dwe::app::MinimapSetting,
-                     std::string{dwe::app::startMinimapMode(settings.minimap)});
+                     std::string{dwe::app::startMinimapMode(saved.settings.hud.minimap)});
   hud.ui->update();
   REQUIRE_FALSE(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
 
@@ -249,17 +241,18 @@ TEST_CASE("the options page's minimap row hides the HUD's minimap at once and sa
                                std::vector<std::string>{"", "show-minimap", "1"}));
     for (const dwe::ui::UiCommand& command : hud.ui->takeCommands()) {
       if (command.name == dwe::app::MinimapSetting) {
-        hud.ui->setSetting(dwe::app::MinimapSetting, std::string{changer.change(command.value)});
+        hud.ui->setSetting(dwe::app::MinimapSetting,
+                           std::string{saved.changer.change(command.value)});
       }
     }
   };
   press();
   // At once, with no map reload: the HUD's minimap is hidden and the choice is saved.
   CHECK(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"off"});
-  CHECK(dwe::app::startMinimapMode(dwe::app::loadUserSettings(file).minimap) ==
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"off"});
+  CHECK(dwe::app::startMinimapMode(dwe::app::loadUserSettings(saved.file).hud.minimap) ==
         dwe::app::MinimapOff);
   press();
   CHECK_FALSE(hud.ui->elementHasClass(dwe::app::HudDocument, dwe::app::MinimapPanel, "hidden"));
-  CHECK(dwe::app::loadUserSettings(file).minimap == std::optional<std::string>{"on"});
+  CHECK(dwe::app::loadUserSettings(saved.file).hud.minimap == std::optional<std::string>{"on"});
 }

@@ -54,7 +54,7 @@ std::expected<void, int> UiShell::create(const Start& start) {
   const assets::VirtualFileSystem& files = start.shell.files();
   UserConfig& config = start.config;
   // The skin goes on before the documents load, so they are styled once.
-  applyStartUiSkin(*ui_, startUiSkin(start.options.uiSkin, config.settings.uiSkin));
+  applyStartUiSkin(*ui_, startUiSkin(start.options.uiSkin, config.settings.ui.uiSkin));
   skin_.emplace(*ui_, config.settings, config.file);
   if (auto loaded = loadDocuments(*ui_, files); !loaded) {
     core::logError("game: {}", loaded.error().message);
@@ -76,13 +76,13 @@ std::expected<void, int> UiShell::create(const Start& start) {
   ui_->setSetting(LanguageFirstSetting,
                   start.autotest != nullptr
                       ? start.autotest->asksLanguageFirst()
-                      : asksLanguage(start.options.language, config.settings.language));
+                      : asksLanguage(start.options.language, config.settings.ui.language));
   return {};
 }
 
 std::expected<void, int> UiShell::finish(const Start& start) {
   textFont_.emplace(*ui_, start.config.settings, start.config.file);
-  if (const auto font = startTextFont(start.options.textFont, start.config.settings.textFont)) {
+  if (const auto font = startTextFont(start.options.textFont, start.config.settings.ui.textFont)) {
     ui_->setTextFont(*font);
   }
   ui_->setSetting(ui::TextFontSetting, std::string{ui::textFontName(ui_->textFont())});

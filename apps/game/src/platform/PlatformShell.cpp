@@ -155,7 +155,7 @@ StartStep PlatformShell::openContent(Options& options, const UserConfig& config)
     debugUi_->openTuning();
   }
   const std::vector<std::string> languages = localization::availableLanguages(files());
-  auto language = startLanguage(languages, options.language, config.settings.language,
+  auto language = startLanguage(languages, options.language, config.settings.ui.language,
                                 platform::systemLanguage());
   if (!language) {
     core::logError("game: {}", language.error().message);

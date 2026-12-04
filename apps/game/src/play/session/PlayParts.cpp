@@ -68,13 +68,13 @@ PlayCore::PlayCore(const PlayContext& playContext, GameStart started,
       composition(*playContext.composition) {}
 
 PlayScenes::PlayScenes(PlayCore& core)
-    : freeExploration(
-          {.ui = core.context.ui,
-           .scene = core.scene.get(),
-           .settings = core.context.userSettings,
-           .settingsFile = core.context.settingsFile},
-          startFreeExploration(core.context.options->explore,
-                               core.modeOptions.over(*core.context.userSettings).freeExploration)),
+    : freeExploration({.ui = core.context.ui,
+                       .scene = core.scene.get(),
+                       .settings = core.context.userSettings,
+                       .settingsFile = core.context.settingsFile},
+                      startFreeExploration(
+                          core.context.options->explore,
+                          core.modeOptions.over(*core.context.userSettings).app.freeExploration)),
       battleGround(*core.scene),
       battleScreen({.session = core.game.session.get(),
                     .battle = core.game.systems.battle,

@@ -10,10 +10,10 @@
 
 namespace dwe::app {
 
-// A setting of settings.yaml: its key and the UserSettings field it fills, by the field's type.
-using UserSettingMember =
-    std::variant<std::optional<std::string> UserSettings::*, std::optional<bool> UserSettings::*,
-                 std::optional<int> UserSettings::*, std::optional<float> UserSettings::*>;
+// A setting of settings.yaml: its key and the field of a UserSettings group it fills, by the
+// field's type.
+using UserSettingMember = std::variant<SettingMember<std::string>, SettingMember<bool>,
+                                       SettingMember<int>, SettingMember<float>>;
 
 struct UserSettingField {
   std::string_view key;

@@ -2016,6 +2016,10 @@ items…) are saved by the game in the user's settings and published again (`Tit
 on the option router only while no game runs); the next game starts with them. The others (display, scale, skin, language, font, volumes, graphics, minimap)
 have the same handler as in game.
 
+In memory the settings are grouped (`UserSettings` in `core/settings/UserSettings.hpp`: `ui`, `hud`, `graphics`,
+`sound`, `rules`, `tweaks`, `online`, `app`); the file stays flat, one key per setting, and `UserSettingsFields.cpp` maps
+each key to its group's field (`SettingMember`, read and written through `settingIn`).
+
 The display rows are saved in `settings.yaml` like the others (`DisplayChanger`,
 `apps/game/src/display_settings.hpp`): "Display" (`fullscreen`), "Vertical sync" (`vsync`), "Interface
 scale" (`ui_scale`, the factor; on reading it is clamped to the interface's range, 0.5 to 3) and the minimap's size from

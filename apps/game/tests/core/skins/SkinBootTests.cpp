@@ -113,12 +113,12 @@ struct Boot {
 
   static UserSettings startSettings(Content& content, const std::filesystem::path& file) {
     UserSettings settings = loadUserSettings(file);
-    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.uiSkin));
+    applyStartUiSkin(*content.ui, startUiSkin(std::nullopt, settings.ui.uiSkin));
     return settings;
   }
 
   [[nodiscard]] bool asksSkin() const {
-    return asksUiSkin(std::nullopt, settings.uiSkin, content.ui->skins().offered().size());
+    return asksUiSkin(std::nullopt, settings.ui.uiSkin, content.ui->skins().offered().size());
   }
 
   Content content{DiscArt::Extracted};
@@ -165,7 +165,7 @@ void previewPixel(Content& content, BootTitle& title, const std::filesystem::pat
   CHECK(content.ui->skin() == "pixel");
   CHECK(content.published() == ui::UiValue{std::string{"pixel"}});
   CHECK(content.ui->isVisible(SkinPickerDocument));
-  CHECK_FALSE(loadUserSettings(file).uiSkin.has_value());
+  CHECK_FALSE(loadUserSettings(file).ui.uiSkin.has_value());
 }
 
 // Picks the original skin's row in the picker, which closes once the title has played a second.
@@ -188,7 +188,7 @@ void confirmOriginal(Content& content, BootTitle& title, const std::filesystem::
   CHECK_FALSE(content.ui->elementShown(MainMenuDocument, "language-box"));
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
   CHECK(content.ui->skin() == "original");
-  CHECK(loadUserSettings(file).uiSkin == std::optional<std::string>{"original"});
+  CHECK(loadUserSettings(file).ui.uiSkin == std::optional<std::string>{"original"});
 }
 
 void backAtTitle(Content& content, BootTitle& title) {
@@ -213,7 +213,7 @@ TEST_CASE("a boot asks the language, then the skin in that language, then Press 
     Boot boot{file};
     Content& content = boot.content;
     content.ui->setSetting(LanguageFirstSetting,
-                           asksLanguage(std::nullopt, boot.settings.language));
+                           asksLanguage(std::nullopt, boot.settings.ui.language));
     BootTitle title{content, boot.changer, boot.language, boot.asksSkin()};
     title.showMenu(false);
     title.second();
@@ -232,10 +232,10 @@ TEST_CASE("a boot asks the language, then the skin in that language, then Press 
     // The next start has both saved and asks neither.
     Content next{DiscArt::Extracted};
     const UserSettings saved = loadUserSettings(file);
-    CHECK(saved.language == std::optional<std::string>{"es"});
-    CHECK(saved.uiSkin == std::optional<std::string>{"original"});
-    CHECK_FALSE(asksLanguage(std::nullopt, saved.language));
-    CHECK_FALSE(asksUiSkin(std::nullopt, saved.uiSkin, next.ui->skins().offered().size()));
+    CHECK(saved.ui.language == std::optional<std::string>{"es"});
+    CHECK(saved.ui.uiSkin == std::optional<std::string>{"original"});
+    CHECK_FALSE(asksLanguage(std::nullopt, saved.ui.language));
+    CHECK_FALSE(asksUiSkin(std::nullopt, saved.ui.uiSkin, next.ui->skins().offered().size()));
   }
 }
 
@@ -243,16 +243,12 @@ TEST_CASE("a boot with a saved language and skin goes straight to Press Start") 
   const test_support::TempFolder folder;
   const std::filesystem::path file = folder.path() / "settings.yaml";
   // Saved by an earlier run.
-  saveUserSettings(file, UserSettings{.language = "es",
-                                      .textFont = std::nullopt,
-                                      .uiSkin = "pixel",
-                                      .uiAddon = std::nullopt,
-                                      .uiPlugins = std::nullopt,
-                                      .minimap = std::nullopt});
+  saveUserSettings(file, UserSettings{.ui = {.language = "es", .uiSkin = "pixel"}});
   Boot boot{file};
   Content& content = boot.content;
   REQUIRE(content.ui->skin() == "pixel");
-  content.ui->setSetting(LanguageFirstSetting, asksLanguage(std::nullopt, boot.settings.language));
+  content.ui->setSetting(LanguageFirstSetting,
+                         asksLanguage(std::nullopt, boot.settings.ui.language));
   BootTitle title{content, boot.changer, boot.language, boot.asksSkin()};
   CHECK_FALSE(title.picker.asks());
   title.showMenu(false);

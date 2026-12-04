@@ -945,7 +945,7 @@ same values twice changes nothing. The first time, the file is copied to `settin
 the phone's choice and writes it at once.
 
 **Automatic start** (`src-tauri/src/autostart/`, `commands::auto_start`, `ui/js/autostart/`; Settings › Updates ›
-"Automatic start", off until the player turns it on, as `UserSettings::launcherAutoStart` of the game's earlier launcher, which
+"Automatic start", off until the player turns it on, as `AppSettings::launcherAutoStart` of the game's earlier launcher, which
 the launcher also writes to `settings.yaml` as `launcher_auto_start`, with `launcher_download_on_notice`). When the app opens:
 
 1. The rules (`autostart::plan`) say whether it runs: the switch is on, the game's content is installed, the game is not

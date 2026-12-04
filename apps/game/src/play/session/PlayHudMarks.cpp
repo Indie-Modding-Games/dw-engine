@@ -138,7 +138,7 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
   DangerMarks marks{};
   if (parts.hud.minimapEnemies && parts.core.scene != nullptr && fieldRunning &&
       parts.core.game.session->playing() &&
-      parts.core.context.userSettings->dangerAlert.value_or(true)) {
+      parts.core.context.userSettings->hud.dangerAlert.value_or(true)) {
     const game::story::StoryRunner* runner = parts.core.game.systems.story != nullptr
                                                  ? parts.core.game.systems.story->runner()
                                                  : nullptr;
@@ -202,7 +202,7 @@ void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene) {
 }
 
 void publishShopJob(PlayParts& parts) {
-  ShopJobFrame frame{.enabled = parts.core.context.userSettings->shopJobBar.value_or(true),
+  ShopJobFrame frame{.enabled = parts.core.context.userSettings->hud.shopJobBar.value_or(true),
                      .map = parts.core.scene->field().mapId()};
   const session::StoryAdapter* story = parts.core.game.systems.story;
   if (story != nullptr && parts.core.game.systems.scenes != nullptr) {

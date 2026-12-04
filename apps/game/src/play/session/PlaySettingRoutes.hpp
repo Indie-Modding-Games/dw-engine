@@ -29,7 +29,7 @@ public:
     return routing::commands(
         on<OptionId::FreeExploration>(&S::freeExploration),
         on<OptionId::SmoothMotion>(&S::smoothMotion),
-        on<OptionId::WorldMap>(&S::shownFlag<OptionId::WorldMap, &UserSettings::worldMap>),
+        on<OptionId::WorldMap>(&S::shownFlag<OptionId::WorldMap, &HudSettings::worldMap>),
         on<OptionId::MinimapEnemies>(&S::minimapEnemies),
         on<OptionId::MinimapItems>(&S::minimapItems),
         on<OptionId::QuickBattleStart>(&S::playOption<OptionId::QuickBattleStart>),
@@ -46,19 +46,19 @@ public:
         on<OptionId::BoostedTechniques>(&S::playOption<OptionId::BoostedTechniques>),
         on<OptionId::EnemyHpBars>(&S::enemyHpBars),
         on<OptionId::NeedBubbleStack>(
-            &S::shownFlag<OptionId::NeedBubbleStack, &UserSettings::needBubbleStack>),
-        on<OptionId::ShopJobBar>(&S::shownFlag<OptionId::ShopJobBar, &UserSettings::shopJobBar>),
-        on<OptionId::NameSpacing>(&S::shownFlag<OptionId::NameSpacing, &UserSettings::nameSpacing>),
+            &S::shownFlag<OptionId::NeedBubbleStack, &HudSettings::needBubbleStack>),
+        on<OptionId::ShopJobBar>(&S::shownFlag<OptionId::ShopJobBar, &HudSettings::shopJobBar>),
+        on<OptionId::NameSpacing>(&S::shownFlag<OptionId::NameSpacing, &UiSettings::nameSpacing>),
         on<OptionId::ContinuousMusic>(&S::continuousMusic),
-        on<OptionId::DigitalTime>(&S::shownFlag<OptionId::DigitalTime, &UserSettings::digitalTime>),
+        on<OptionId::DigitalTime>(&S::shownFlag<OptionId::DigitalTime, &HudSettings::digitalTime>),
         on<OptionId::BulkTrades>(&S::bulkTrades),
         on<OptionId::EvolutionRequirements>(
-            &S::shownFlag<OptionId::EvolutionRequirements, &UserSettings::evolutionRequirements>),
+            &S::shownFlag<OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements>),
         on<OptionId::CanonicalStages>(
-            &S::shownFlag<OptionId::CanonicalStages, &UserSettings::canonicalStages>),
+            &S::shownFlag<OptionId::CanonicalStages, &HudSettings::canonicalStages>),
         on<OptionId::RareItems>(&S::rareItems), on<OptionId::LongNames>(&S::longNames),
         on<OptionId::StatusExtras>(
-            &S::shownFlag<OptionId::StatusExtras, &UserSettings::statusExtras>),
+            &S::shownFlag<OptionId::StatusExtras, &HudSettings::statusExtras>),
         on<OptionId::ModelCharacters>(&S::modelCharacters),
         on<OptionId::TranslatedSigns>(&S::translatedSigns),
         on<OptionId::SaveNotice>(&S::saveNotice));
@@ -71,7 +71,7 @@ public:
 
 private:
   // An on/off setting the UI reads and nothing else in the game.
-  template <contract::OptionId Option, std::optional<bool> UserSettings::* Saved>
+  template <contract::OptionId Option, auto Saved>
   void shownFlag(const ui::UiValue& value);
   template <contract::OptionId Option>
   void playOption(const ui::UiValue& value) {
@@ -90,7 +90,7 @@ private:
   void translatedSigns(const ui::UiValue& value);
   void saveNotice(const ui::UiValue& value);
   // Keeps the choice in the player's settings and saves them.
-  void keep(std::optional<bool> UserSettings::* saved, bool on);
+  void keep(SettingMember<bool> saved, bool on);
 
   PlayParts& parts_;
 };

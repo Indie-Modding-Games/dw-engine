@@ -62,28 +62,28 @@ bool OnlineProfile::knownIcon(std::string_view icon) {
 OnlineProfile OnlineProfile::fromSettings(const UserSettings& settings,
                                           std::string_view defaultName) {
   OnlineProfile profile;
-  const std::string name = cleanName(settings.onlineName.value_or(std::string{}));
+  const std::string name = cleanName(settings.online.onlineName.value_or(std::string{}));
   profile.named_ = !name.empty();
   profile.name_ = profile.named_ ? name : std::string{defaultName};
-  if (settings.onlineIcon && knownIcon(*settings.onlineIcon)) {
-    profile.icon_ = *settings.onlineIcon;
+  if (settings.online.onlineIcon && knownIcon(*settings.online.onlineIcon)) {
+    profile.icon_ = *settings.online.onlineIcon;
   }
-  profile.record_.wins = std::max(0, settings.onlineWins.value_or(0));
-  profile.record_.losses = std::max(0, settings.onlineLosses.value_or(0));
-  profile.relayOnly_ = settings.onlineRelayOnly.value_or(false);
+  profile.record_.wins = std::max(0, settings.online.onlineWins.value_or(0));
+  profile.record_.losses = std::max(0, settings.online.onlineLosses.value_or(0));
+  profile.relayOnly_ = settings.online.onlineRelayOnly.value_or(false);
   return profile;
 }
 
 void OnlineProfile::store(UserSettings& settings) const {
   if (named_) {
-    settings.onlineName = name_;
+    settings.online.onlineName = name_;
   }
-  settings.onlineIcon = icon_;
-  settings.onlineWins = record_.wins;
-  settings.onlineLosses = record_.losses;
+  settings.online.onlineIcon = icon_;
+  settings.online.onlineWins = record_.wins;
+  settings.online.onlineLosses = record_.losses;
   // Written only once chosen, so a settings file that never chose it keeps not naming it.
-  if (relayOnly_ || settings.onlineRelayOnly) {
-    settings.onlineRelayOnly = relayOnly_;
+  if (relayOnly_ || settings.online.onlineRelayOnly) {
+    settings.online.onlineRelayOnly = relayOnly_;
   }
 }
 

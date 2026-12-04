@@ -29,9 +29,9 @@ TitleFlow::TitleFlow(const Deps& deps)
   // channel's) never.
   title_.menu().setAsksSkin(autotest != nullptr
                                 ? autotest->asksSkinFirst()
-                                : deps.config.file &&
-                                      asksUiSkin(deps.options.uiSkin, deps.config.settings.uiSkin,
-                                                 deps.ui.skins().offered().size()));
+                                : deps.config.file && asksUiSkin(deps.options.uiSkin,
+                                                                 deps.config.settings.ui.uiSkin,
+                                                                 deps.ui.skins().offered().size()));
 }
 
 void TitleFlow::startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded) {

@@ -148,8 +148,8 @@ TouchHud::TouchHud(render::Renderer& renderer, const assets::VirtualFileSystem& 
   if constexpr (!TouchPlatform) {
     return;
   }
-  controls_.setScale(static_cast<float>(touchScalePercent(settings.touchScale)) / PercentScale);
-  controls_.setOpacityScale(static_cast<float>(touchOpacityPercent(settings.touchOpacity)) /
+  controls_.setScale(static_cast<float>(touchScalePercent(settings.app.touchScale)) / PercentScale);
+  controls_.setOpacityScale(static_cast<float>(touchOpacityPercent(settings.app.touchOpacity)) /
                             PercentScale);
   auto made = TouchControlsDrawer::create(renderer, controls_);
   if (!made) {

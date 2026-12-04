@@ -65,7 +65,7 @@ bool isOriginalModel(const assets::VirtualFileSystem& files, const assets::Asset
 ChibiModeChanger::ChibiModeChanger(UserSettings& settings,
                                    std::optional<std::filesystem::path> settingsFile)
     : settings_{&settings}, settingsFile_{std::move(settingsFile)},
-      mode_{startChibiMode(settings.chibiStyle)} {}
+      mode_{startChibiMode(settings.graphics.chibiStyle)} {}
 
 ChibiMode ChibiModeChanger::change(const ui::UiValue& value) {
   const std::string* name = std::get_if<std::string>(&value);
@@ -74,7 +74,7 @@ ChibiMode ChibiModeChanger::change(const ui::UiValue& value) {
     return mode_;
   }
   mode_ = *mode;
-  settings_->chibiStyle = std::string{chibiModeName(mode_)};
+  settings_->graphics.chibiStyle = std::string{chibiModeName(mode_)};
   if (settingsFile_) {
     saveUserSettings(*settingsFile_, *settings_);
   }
