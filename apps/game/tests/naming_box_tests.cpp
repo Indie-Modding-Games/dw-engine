@@ -11,23 +11,19 @@
 #include <doctest/doctest.h>
 
 #include <array>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <variant>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "flow/options/NamingBox.hpp"
 
 namespace dwe::app {
 namespace {
 
-struct NamingUi : test_ui::GamePackUi {
-  explicit NamingUi(std::string_view language)
-      : GamePackUi({.language = language, .extra = {}, .testsPack = false}) {
+struct NamingUi : dwe::app::test::GamePackUi {
+  explicit NamingUi(std::string_view language) : GamePackUi{language} {
     load(NamingBoxDocument, "ui/naming_box/document");
   }
 

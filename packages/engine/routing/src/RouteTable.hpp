@@ -88,8 +88,13 @@ struct Route {
 
   Handler handler;
 
+  // Whether the route's conditions let it run now.
+  [[nodiscard]] bool allows(const Controller& controller) const {
+    return detail::allowed<Controller, Parts...>(controller);
+  }
+
   RouteOutcome invoke(Controller& controller, const ui::UiValue& value) const {
-    if (!detail::allowed<Controller, Parts...>(controller)) {
+    if (!allows(controller)) {
       return RouteOutcome::Refused;
     }
     if constexpr (detail::ConverterCount<Parts...> == 1) {
@@ -113,9 +118,13 @@ struct HoldRoute {
   static constexpr RouteKind Kind = RouteKind::Hold;
 
   template <class Controller>
+  [[nodiscard]] bool allows(const Controller& controller) const {
+    return detail::allowed<Controller, Parts...>(controller);
+  }
+
+  template <class Controller>
   RouteOutcome invoke(const Controller& controller, const ui::UiValue& /*value*/) const {
-    return detail::allowed<Controller, Parts...>(controller) ? RouteOutcome::Held
-                                                             : RouteOutcome::Unrouted;
+    return allows(controller) ? RouteOutcome::Held : RouteOutcome::Unrouted;
   }
 };
 

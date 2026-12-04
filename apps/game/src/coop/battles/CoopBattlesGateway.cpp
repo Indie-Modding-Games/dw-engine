@@ -2,6 +2,7 @@
 // decision 3).
 #include "coop/battles/CoopBattlesGateway.hpp"
 
+#include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/hud/CoopHud.hpp"
 #include "play/session/PlaySession.hpp"
 
@@ -45,23 +46,11 @@ void CoopBattlesGateway::runHere(PlaySession& play, std::span<const CoopBattlePe
   play.handBattlesToHost(false);
   play.holdCoopBattles(holds && host_.partnersDying(play, here));
   if (play.takeHeldCoopBattle()) {
-    notice_ = CoopBattleWaitsRebirthText;
+    events_->publish(CoopBattleNoticed{.text = CoopBattleWaitsRebirthText});
   }
   play.leaveFightersBe({});
   guest_.dropWhenAlone(play);
   host_.tick({.play = play, .peers = peers, .here = here, .tick = ticks_});
-}
-
-std::optional<std::vector<std::int16_t>> CoopBattlesGateway::takeEnemiesRunHere() {
-  auto guest = guest_.takeEnemiesRunHere();
-  auto host = host_.takeEnemiesRunHere();
-  return guest ? guest : host;
-}
-
-std::optional<std::string_view> CoopBattlesGateway::takeNotice() {
-  const auto guest = guest_.takeNotice();
-  const auto own = std::exchange(notice_, std::nullopt);
-  return guest ? guest : own;
 }
 
 void CoopBattlesGateway::reset() {

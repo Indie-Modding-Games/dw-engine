@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/training_session.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/session/game_session.hpp>
@@ -28,12 +28,6 @@ inline constexpr std::string_view CoopTrainingLeadText = "online.coop.training_l
 inline constexpr std::string_view CoopLeadHoursText = "online.coop.lead_hours";
 inline constexpr std::string_view CoopLeadMinutesText = "online.coop.lead_minutes";
 
-// One guest the host tells the clock and the trainings to.
-struct CoopTrainingPeer {
-  game::coop::PlayerId id = game::coop::GuestPlayerId;
-  CoopGameplayBridge* bridge = nullptr;
-};
-
 // Training in a shared world (#365, apps/docs/architecture/coop-training.md), an engine addition.
 // The host tells every guest its clock, the world's, about once a second and at once when it stops,
 // starts or jumps; a guest's session follows it (session::ClockShare::Guest). Every course goes
@@ -47,7 +41,7 @@ public:
   // phases in, the answers and the table out, the watchdogs, and the world's jump when everyone is
   // busy. `ownCourse` is the host's own (PlaySession::trainingCourse).
   void hostTick(session::GameSession& session, std::string_view ownCourse,
-                std::span<const CoopTrainingPeer> guests, double realSeconds, bool asleep);
+                std::span<const CoopBridgePeer> guests, double realSeconds, bool asleep);
   // A guest's tick: the host's clock into its session, the answers and the table in, its own asks
   // and phases out.
   void guestTick(session::GameSession& session, std::string_view ownCourse,

@@ -1,9 +1,11 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/error.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <optional>
+
+#include "coop/bridge/CoopPeerSet.hpp"
 
 namespace dwe::app {
 
@@ -18,13 +20,6 @@ public:
 
   [[nodiscard]] virtual std::optional<game::coop::Message> receiveBattle() = 0;
   [[nodiscard]] virtual core::Result<void> sendBattle(game::coop::Message message) = 0;
-};
-
-// The other side of a link the battles go through: each guest's on the game that runs them, that
-// game's on a guest.
-struct CoopBattlePeer {
-  game::coop::PlayerId id = game::coop::HostPlayerId;
-  CoopBattleLink* bridge = nullptr;
 };
 
 } // namespace dwe::app

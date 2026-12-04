@@ -21,7 +21,8 @@
 #include <utility>
 #include <vector>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
+#include "TestPackMount.hpp"
 #include "UiContractFiles.hpp"
 
 // The example addons installed as a player would, for the addon tests (ui_addon_examples_tests.cpp,
@@ -105,11 +106,11 @@ struct Installed {
                                                .origin = assets::PackOrigin::Mod});
     }
     files = test_support::mountTestPacks(locations);
-    texts = test_ui::loadTexts(*files, "es");
+    texts = test::loadTexts(*files, "es");
   }
 
   [[nodiscard]] std::unique_ptr<ui::Ui> createUi() const {
-    return test_ui::createUi(*files, *texts);
+    return test::createUi(files.get(), texts.get());
   }
 };
 

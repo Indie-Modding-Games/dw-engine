@@ -71,9 +71,9 @@ void hostOwn(CoopTrainingState& s) {
   }
 }
 
-void tellTable(CoopTrainingState& s, std::span<const CoopTrainingPeer> guests, bool always) {
+void tellTable(CoopTrainingState& s, std::span<const CoopBridgePeer> guests, bool always) {
   const bool changed = s.host.takeChanged();
-  for (const CoopTrainingPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     if (!changed && !always && s.tableTold.contains(guest.id)) {
       continue;
     }
@@ -86,12 +86,13 @@ void tellTable(CoopTrainingState& s, std::span<const CoopTrainingPeer> guests, b
 
 // A guest's asks, phases and course into the host's table. A guest speaks for its own partner only:
 // the link's player, whatever it named.
-void hearGuest(CoopTrainingState& s, const CoopTrainingPeer& guest) {
+void hearGuest(CoopTrainingState& s, const CoopBridgePeer& guest) {
   if (!s.host.connected(guest.id)) {
     s.host.join(guest.id);
     s.tableTold.erase(guest.id);
   }
-  for (const game::coop::Message& message : guest.bridge->takeTrainingMessages()) {
+  for (const game::coop::Message& message :
+       guest.bridge->drain(game::coop::MessageFeature::Training)) {
     if (const auto* status = std::get_if<game::coop::TrainingStatus>(&message)) {
       s.courses.at(guest.id) = status->course;
     } else if (const auto* ask = std::get_if<game::coop::TrainingAsk>(&message)) {
@@ -125,7 +126,7 @@ void watchSessions(CoopTrainingState& s, session::GameSession& session) {
   }
 }
 
-void tellClock(CoopTrainingState& s, const CoopTrainingPeer& guest, const session::WorldTime& now,
+void tellClock(CoopTrainingState& s, const CoopBridgePeer& guest, const session::WorldTime& now,
                const game::weather::WeatherRoll& weather) {
   const game::coop::WorldClock clock{
       .elapsedFrames = now.elapsedFrames,
@@ -142,7 +143,7 @@ void tellClock(CoopTrainingState& s, const CoopTrainingPeer& guest, const sessio
 }
 
 // Each guest hears the others' trainings, the host's among them, as they change.
-void tellCourses(CoopTrainingState& s, const CoopTrainingPeer& guest) {
+void tellCourses(CoopTrainingState& s, const CoopBridgePeer& guest) {
   std::array<std::string, game::coop::MaxPlayers>& told = s.told.at(guest.id);
   for (game::coop::PlayerId player = 0; player < game::coop::MaxPlayers; ++player) {
     if (player == guest.id || told.at(player) == s.courses.at(player)) {
@@ -158,7 +159,7 @@ void tellCourses(CoopTrainingState& s, const CoopTrainingPeer& guest) {
 } // namespace
 
 void CoopTraining::hostTick(session::GameSession& session, std::string_view ownCourse,
-                            std::span<const CoopTrainingPeer> guests, double realSeconds,
+                            std::span<const CoopBridgePeer> guests, double realSeconds,
                             bool asleep) {
   CoopTrainingState& s = state_;
   s.isHost = true;
@@ -168,7 +169,7 @@ void CoopTraining::hostTick(session::GameSession& session, std::string_view ownC
     s.client = game::coop::TrainingClient{s.self};
   }
   own(s, game::coop::HostPlayerId, ownCourse);
-  for (const CoopTrainingPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     hearGuest(s, guest);
   }
   follow(s, session, asleep);
@@ -184,7 +185,7 @@ void CoopTraining::hostTick(session::GameSession& session, std::string_view ownC
   const bool due = s.teller.due(now, realSeconds, session.clock().rules().framesPerSecond) ||
                    weather_.told != weather_.weather;
   weather_.told = weather_.weather;
-  for (const CoopTrainingPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     if (due || !s.clockTold.contains(guest.id)) {
       tellClock(s, guest, now, weather_.weather);
     }
@@ -202,7 +203,7 @@ void CoopTraining::guestTick(session::GameSession& session, std::string_view own
     s.self = self;
     s.client = game::coop::TrainingClient{self};
   }
-  for (const game::coop::Message& message : host.takeTrainingMessages()) {
+  for (const game::coop::Message& message : host.drain(game::coop::MessageFeature::Training)) {
     if (const auto* clock = std::get_if<game::coop::WorldClock>(&message)) {
       session.hearWorldClock({.elapsedFrames = clock->elapsedFrames,
                               .running = clock->running,

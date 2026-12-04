@@ -1,6 +1,6 @@
 // The partners' poop piles in co-op (multiplayer.md "Shared world interactions").
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/game/story/story_state.hpp>
@@ -107,7 +107,8 @@ struct PileRoom {
     }
     carry();
     for (std::size_t index = 0; index < Guests; ++index) {
-      for (const coop::Message& message : links.guestSides[index]->takeWorldMessages()) {
+      for (const coop::Message& message :
+           links.guestSides[index]->drain(coop::MessageFeature::World)) {
         guests[index]->receive(message);
       }
       auto view = games[index].view(true);
@@ -117,7 +118,8 @@ struct PileRoom {
     }
     carry();
     for (std::size_t index = 0; index < Guests; ++index) {
-      for (const coop::Message& message : links.hostSides[index]->takeWorldMessages()) {
+      for (const coop::Message& message :
+           links.hostSides[index]->drain(coop::MessageFeature::World)) {
         host.receive(static_cast<coop::PlayerId>(index + 1), message, Millis{0});
       }
     }
@@ -222,7 +224,8 @@ TEST_CASE("a guest's pile ask sent twice is taken once") {
   REQUIRE(session.links.guestSides[0]->send(ask));
   REQUIRE(session.links.guestSides[0]->send(ask));
   session.carry();
-  for (const coop::Message& message : session.links.hostSides[0]->takeWorldMessages()) {
+  for (const coop::Message& message :
+       session.links.hostSides[0]->drain(coop::MessageFeature::World)) {
     session.host.receive(coop::GuestPlayerId, message, Millis{0});
   }
   session.ticks(2);

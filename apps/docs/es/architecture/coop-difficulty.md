@@ -366,7 +366,7 @@ Un mod lo ajusta como cualquier otra sección; `overrides` permite que un pack t
 | Remate enemigo | `FinisherRules`, llenado enemigo en el tick del combate | `enemy_fill_percent`, 100 por defecto |
 | Cambio a mitad del combate | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, conservando la fracción de HP y MP de cada enemigo |
 | Recompensas | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Resultados por compañero (ver [combate cooperativo](coop-combat.md) §6); bits una vez |
-| Replicación | `BattleFrame` (`packages/game/coop/protocol.hpp`) | Ya lleva el HP y el MP de cada luchador; añadir el HP máximo para que las barras de los invitados sean correctas |
+| Replicación | `BattleFrame` (`packages/protocol/netplay.yaml`) | Ya lleva el HP y el MP de cada luchador; añadir el HP máximo para que las barras de los invitados sean correctas |
 
 Todo corre en el anfitrión: los invitados nunca calculan factores, así que no hay nada que desincronizar.
 

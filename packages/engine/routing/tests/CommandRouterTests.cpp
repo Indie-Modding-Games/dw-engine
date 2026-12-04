@@ -150,5 +150,18 @@ TEST_CASE("a value of the handler's kind reaches it as is, and any other kind is
   CHECK(scale.factors == std::vector{1.5});
 }
 
+TEST_CASE("a row says whether its conditions allow the controller, without running it") {
+  CartController cart;
+  const auto [act, ping, held] = CartController::routes();
+  CHECK_FALSE(act.allows(cart));
+  CHECK(ping.allows(cart));
+  CHECK_FALSE(held.allows(cart));
+  cart.shown = true;
+  CHECK(act.allows(cart));
+  CHECK(held.allows(cart));
+  CHECK(cart.actions.empty());
+  CHECK(cart.pings == 0);
+}
+
 } // namespace
 } // namespace dwe::routing

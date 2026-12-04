@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/coop/battle.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <optional>
 #include <vector>

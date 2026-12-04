@@ -23,14 +23,9 @@ class StoryTournament;
 class StoryBattles {
 public:
   // A co-op guest's battles run on the host (apps/docs/architecture/multiplayer.md, §6 decision 3):
-  // with this on, a battle the story asks for is handed over (takeHandedBattle) instead of started,
-  // and the story waits until finishHandedBattle gives its outcome.
-  struct HandedBattle {
-    // The map NPC slots the enemies are, joiners included.
-    std::vector<std::int32_t> npcs;
-    bool fixedFight = false;
-    bool predefined = false;
-  };
+  // with this on, a battle the story asks for is handed over (published as StoryBattleHanded)
+  // instead of started, and the story waits until finishHandedBattle gives its outcome.
+  using HandedBattle = HandedStoryBattle;
 
   explicit StoryBattles(modules::EventBus* events) : events_(events) {}
 
@@ -45,9 +40,6 @@ public:
   // On while a partner dies: the original starts no battle while its death script holds the player.
   // A battle refused meanwhile publishes StoryBattleHeld.
   void holdBattles(bool on) { holdBattles_ = on; }
-  [[nodiscard]] std::optional<HandedBattle> takeHandedBattle() {
-    return std::exchange(handed_, std::nullopt);
-  }
   // The handed battle's outcome, given to the story's script on the next update.
   void finishHandedBattle(game::story::BattleOutcome outcome);
   // The handed battle runs in this game after all (the host could not run it), on the next update.
@@ -65,7 +57,6 @@ private:
   bool storyBattle_ = false;
   bool handOver_ = false;
   bool holdBattles_ = false;
-  std::optional<HandedBattle> handed_;
   bool handedWaits_ = false;
   // The story's ask of the battle handed over, kept to run it here; and whether to.
   std::optional<game::story::ScriptedBattle> handedRequest_;

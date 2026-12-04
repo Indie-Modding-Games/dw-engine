@@ -57,21 +57,22 @@ TEST_CASE("the online profile lives in the game's settings, with defaults where 
 
 TEST_CASE("the signaling server's public rooms become the rooms screens' list") {
   const auto room = [](std::string code, std::string name, int players, std::string phase) {
-    return dwe::net::PublicRoom{.roomId = "r-" + code,
-                                .joinCode = code,
-                                .name = std::move(name),
-                                .message = {},
-                                .players = players,
-                                .capacity = 2,
-                                .createdAt = 10.0,
-                                .state = players < 2 ? "waiting" : "full",
-                                .phase = std::move(phase),
-                                .hostName = {},
-                                .icon = {},
-                                .compat = {},
-                                .mode = {}};
+    return dwe::net::RoomListing{.roomId = "r-" + code,
+                                 .joinCode = code,
+                                 .name = std::move(name),
+                                 .message = {},
+                                 .players = players,
+                                 .capacity = 2,
+                                 .createdAt = 10.0,
+                                 .state = players < 2 ? "waiting" : "full",
+                                 .phase = std::move(phase),
+                                 .hostName = {},
+                                 .icon = {},
+                                 .compat = {},
+                                 .mode = {},
+                                 .updatedAt = 10.0};
   };
-  std::vector<dwe::net::PublicRoom> rooms{
+  std::vector<dwe::net::RoomListing> rooms{
       room("AB23", "Cooperative room", 1, "open"), room("CD45", "Sala de Ana", 2, {}),
       room("EF67", {}, 2, "connected"), room("GH89", {}, 2, "playing")};
   rooms[0].hostName = "Ana";

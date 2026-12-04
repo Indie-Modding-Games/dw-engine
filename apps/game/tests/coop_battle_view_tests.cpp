@@ -1,4 +1,4 @@
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/scene/world.hpp>
 #include <dwe/session/session_sound.hpp>
@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "NpcRowSupport.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
@@ -274,17 +275,8 @@ TEST_CASE("the enemies of the host's battle a guest left touch no one in its gam
 
   dwe::scene::World world;
   field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
-  std::vector<dwe::assets::MapNpc> records(3);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    records[slot].typeId = 40;
-    records[slot].scriptId = static_cast<std::int32_t>(slot) + 8;
-    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
-  }
-  npcs.enterMap(records);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    REQUIRE(npcs.spawn(
-        {.slot = slot, .species = 40, .autotalk = true, .model = "npc", .radius = 100.0F}));
-  }
+  const std::vector<dwe::assets::MapNpc> records = dwe::app::test::npcRow(3, 40, 8);
+  dwe::app::test::spawnRow(npcs, records, 40);
   std::vector<field::NpcContact> contacts;
   for (std::size_t slot = 0; slot < records.size(); ++slot) {
     const auto entity = npcs.entityAt(slot);

@@ -2693,7 +2693,7 @@ documento `coop_trade` enseña la petición y después la bolsa del jugador, las
 manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` y `coop_trade_cancel`. Cada juego
 cambia su propia bolsa con `InventoryTradeBag` (`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia
 de vuelta), y solo se pueden dar los objetos que el original deja tirar. El puente de cada invitado entrega sus mensajes
-de intercambio tal como llegan (`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` nombra al jugador del otro lado de
+de intercambio tal como llegan (`CoopGameplayBridge::receive(MessageFeature::Trades)`); su `CoopPeerSet` nombra al jugador del otro lado de
 cada enlace, así que el anfitrión lleva el intercambio de dos jugadores cualesquiera, también dos invitados. Tests:
 `packages/game/coop/tests/trade_tests.cpp`, `apps/game/tests/coop_trades_tests.cpp`.
 

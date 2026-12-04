@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace dwe::app {
 
@@ -41,6 +42,19 @@ struct SaveMachineClosed {};
 
 // A battle the story asked for while a partner's death held the battles (co-op), refused.
 struct StoryBattleHeld {};
+
+// A battle the story asked for while a co-op guest hands its battles to the game that runs them
+// (StoryBattles::handBattlesOver): the story waits for its outcome (finishHandedBattle).
+struct HandedStoryBattle {
+  // The map NPC slots the enemies are, joiners included.
+  std::vector<std::int32_t> npcs;
+  bool fixedFight = false;
+  bool predefined = false;
+};
+
+struct StoryBattleHanded {
+  HandedStoryBattle battle;
+};
 
 // Something the story lock (or the co-op group map gate) keeps closed was asked for: the text key
 // of its message.

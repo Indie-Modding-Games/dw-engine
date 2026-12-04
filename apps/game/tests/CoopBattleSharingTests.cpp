@@ -1,7 +1,7 @@
 // One co-op battle on two windowless games (coop-combat.md): the host runs it with the guest's
 // partner beside its own, the guest follows it over the gameplay bridge and commands its partner.
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/state.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <doctest/doctest.h>
 

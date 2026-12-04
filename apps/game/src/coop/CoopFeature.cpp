@@ -21,9 +21,11 @@ std::unique_ptr<CoopFeature> CoopFeature::create(CoopDeps deps) {
 
 struct CoopFeature::Parts {
   explicit Parts(CoopDeps deps)
-      : lobby{deps.files, deps.options, deps.ui}, hud{deps.ui}, whereabouts{std::move(deps.zoneOf)},
-        battles{deps.ui}, trades{deps.ui}, duels{deps.ui, battles.host()} {}
+      : lobby{deps.files, deps.options, deps.ui, bus}, hud{deps.ui},
+        whereabouts{std::move(deps.zoneOf)}, battles{deps.ui, bus}, trades{deps.ui},
+        duels{deps.ui, battles.host()} {}
 
+  modules::EventBus bus;
   CoopScreen lobby;
   CoopHud hud;
   CoopWhereabouts whereabouts;
@@ -39,6 +41,10 @@ struct CoopFeature::Parts {
 CoopFeature::CoopFeature(CoopDeps deps) : parts_{std::make_unique<Parts>(std::move(deps))} {}
 
 CoopFeature::~CoopFeature() = default;
+
+modules::EventBus& CoopFeature::bus() {
+  return parts_->bus;
+}
 
 CoopScreen& CoopFeature::lobby() {
   return parts_->lobby;

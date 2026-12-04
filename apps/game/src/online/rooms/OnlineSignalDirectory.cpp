@@ -12,7 +12,7 @@ constexpr double AnswerSeconds = 8.0;
 // The room's phase as the list shows it (a first-protocol server sends its state only); none
 // for a room already playing that takes no one, which the list leaves out. A game under way with
 // seats for more is listed to join (#356).
-std::optional<ListingState> listingState(const net::PublicRoom& room, int players, int capacity) {
+std::optional<ListingState> listingState(const net::RoomListing& room, int players, int capacity) {
   if (room.phase == "playing") {
     if (room.state == "waiting" && players < capacity) {
       return ListingState::InProgress;
@@ -37,10 +37,10 @@ SignalRoomDirectory::SignalRoomDirectory(std::string server, net::SocketOpener o
                                          std::string compat)
     : server_{std::move(server)}, open_{std::move(open)}, compat_{std::move(compat)} {}
 
-std::vector<RoomListing> SignalRoomDirectory::listings(std::span<const net::PublicRoom> rooms) {
+std::vector<RoomListing> SignalRoomDirectory::listings(std::span<const net::RoomListing> rooms) {
   std::vector<RoomListing> out;
   out.reserve(rooms.size());
-  for (const net::PublicRoom& room : rooms) {
+  for (const net::RoomListing& room : rooms) {
     const int capacity = std::clamp(room.capacity, 1, MaxRoomPlayers);
     const int players = std::clamp(room.players, 0, capacity);
     const std::optional<ListingState> state = listingState(room, players, capacity);

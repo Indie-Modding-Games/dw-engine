@@ -1,4 +1,4 @@
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/training_session.hpp>
 
 #include <doctest/doctest.h>

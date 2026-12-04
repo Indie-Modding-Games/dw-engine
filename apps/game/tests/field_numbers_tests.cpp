@@ -9,9 +9,6 @@
 
 #include <array>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -19,7 +16,7 @@
 #include <utility>
 #include <variant>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "common.hpp"
 #include "field_numbers.hpp"
 
@@ -31,8 +28,8 @@ namespace {
 constexpr float FieldFrame = 0.05F;
 
 // The game pack from the source tree with its field numbers document, and its UI at 1280x720.
-struct NumbersUi : test_ui::GamePackUi {
-  NumbersUi() { load(FieldNumbersDocument, "ui/field_numbers/document"); }
+struct NumbersUi : dwe::app::test::GamePackUi {
+  NumbersUi() : GamePackUi{"en"} { load(FieldNumbersDocument, "ui/field_numbers/document"); }
 
   [[nodiscard]] std::string numbers() const {
     const ui::UiValue value = ui->setting(screens::FieldNumbersSetting);

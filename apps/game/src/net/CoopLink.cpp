@@ -5,8 +5,10 @@
 #include <charconv>
 #include <utility>
 
+#include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
+#include "coop/lobby/CoopLobbyEvents.hpp"
 #include "coop/lobby/CoopScreen.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/world/CoopSync.hpp"
@@ -104,15 +106,28 @@ CoopLink::CoopLink(const Deps& deps, std::unique_ptr<CoopFeature> feature,
                                                      .training = feature_->training(),
                                                      .events = feature_->events(),
                                                      .sync = feature_->sync(),
+                                                     .bus = feature_->bus(),
                                                      .state = state_})},
       peerSync_{*ctx_}, playSync_{*ctx_}, present_{*ctx_}, rooms_{{.title = deps.title,
                                                                    .versus = deps.versus,
                                                                    .fade = deps.fade,
                                                                    .modes = deps.modes,
                                                                    .start = deps.start},
-                                                                  *ctx_} {}
+                                                                  *ctx_} {
+  modules::EventBus& bus = feature_->bus();
+  bus.subscribe<CoopBattleNoticed>(playSync_);
+  bus.subscribe<CoopEnemiesRanHere>(playSync_);
+  bus.subscribe<CoopHostStartAsked>(rooms_);
+  bus.subscribe<CoopGuestProfileAsked>(rooms_);
+  bus.subscribe<CoopOpenToJoinChanged>(rooms_);
+  bus.subscribe<CoopRoamChanged>(rooms_);
+  bus.subscribe<CoopHostWorldArrived>(rooms_);
+}
 
-CoopLink::~CoopLink() = default;
+CoopLink::~CoopLink() {
+  feature_->bus().unsubscribe(playSync_);
+  feature_->bus().unsubscribe(rooms_);
+}
 
 bool CoopLink::sharesWorld() const {
   const PlaySession* play = ctx_->flow.playing();

@@ -9,9 +9,6 @@
 #include <array>
 #include <chrono>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -19,15 +16,15 @@
 #include <utility>
 #include <vector>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "coop/hud/CoopHud.hpp"
 
 namespace dwe::app {
 namespace {
 
 // The game pack from the source tree in memory, its English texts and the co-op HUD's document.
-struct CoopHudUi : test_ui::GamePackUi {
-  CoopHudUi() { load(CoopHudDocument, "ui/coop_hud/document"); }
+struct CoopHudUi : dwe::app::test::GamePackUi {
+  CoopHudUi() : GamePackUi{"en"} { load(CoopHudDocument, "ui/coop_hud/document"); }
 
   [[nodiscard]] std::string text(std::string_view element) const {
     return ui->elementText(CoopHudDocument, element);

@@ -9,9 +9,6 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <numbers>
 #include <string>
@@ -19,7 +16,7 @@
 #include <variant>
 #include <vector>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "save_indicator.hpp"
 
@@ -30,15 +27,11 @@ using Rect = ui::Ui::Rect;
 
 // The game pack from the source tree, and a test document with a window where the test puts it,
 // in memory, and their UI at 1280x720 (a pixel a dp).
-struct IndicatorUi : test_ui::GamePackUi {
+struct IndicatorUi : dwe::app::test::GamePackUi {
   explicit IndicatorUi(std::string_view windowStyle)
-      : GamePackUi(
-            {.language = "en", .extra = test_ui::windowStylePack(windowStyle), .testsPack = true}) {
-    for (const auto [name, asset] : std::array{
-             std::pair{SaveIndicatorDocument, std::string_view{"ui/save_indicator/document"}},
-             std::pair{std::string_view{"window"}, std::string_view{"ui/window/document"}}}) {
-      load(name, asset);
-    }
+      : GamePackUi{"en", dwe::app::test::windowPack(windowStyle), "packs/tests"} {
+    load(SaveIndicatorDocument, "ui/save_indicator/document");
+    load("window", "ui/window/document");
     ui->show("window");
   }
 

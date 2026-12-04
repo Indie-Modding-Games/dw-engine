@@ -1,8 +1,9 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
+#include <EventBus.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/coop/profile_transfer.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/net/rtc_peer_link.hpp>
 #include <dwe/ui/ui.hpp>
@@ -18,19 +19,6 @@
 #include "coop/lobby/CoopConnection.hpp"
 
 namespace dwe::app {
-
-// The lobby's commands (packages/content/packs/ui/contract.yaml names those the rooms screens
-// send).
-inline constexpr std::string_view CoopOpenCommand = "coop_open";
-inline constexpr std::string_view CoopHostCommand = "coop_host";
-inline constexpr std::string_view CoopJoinCommand = "coop_join";
-inline constexpr std::string_view CoopConnectCommand = "coop_connect";
-inline constexpr std::string_view CoopReadyCommand = "coop_ready";
-inline constexpr std::string_view CoopOpenToJoinCommand = "coop_open_to_join";
-// The host's room option before the game starts (#450): "together" or "free".
-inline constexpr std::string_view CoopRoamCommand = "coop_roam";
-inline constexpr std::string_view CoopStartCommand = "coop_start";
-inline constexpr std::string_view CoopCloseCommand = "coop_close";
 
 // A player in the room's lobby as the screens show it (#352): the host, each guest in, and a
 // guest still on its way in.
@@ -87,7 +75,6 @@ struct CoopGuestSide {
   std::string remotePartnerSpecies;
   std::optional<game::coop::Lobby> lobby;
   std::optional<game::coop::JoinState> remoteJoinState;
-  std::optional<std::string> remoteStartText;
   std::optional<CoopBroughtSave> brought;
 };
 
@@ -95,25 +82,24 @@ struct CoopGuestSide {
 struct CoopRoomChoices {
   game::coop::CoopDifficulty difficulty = game::coop::CoopDifficulty::Standard;
   game::coop::CoopRoam roam = game::coop::CoopRoam::Free;
-  std::optional<game::coop::CoopRoam> roamChange;
   bool openToJoin = true;
-  std::optional<bool> openToJoinChange;
 };
 
 // What CoopScreen keeps (CoopLobby*.cpp work on it).
 struct CoopLobbyState {
-  CoopLobbyState(ui::Ui& ui, std::shared_ptr<net::RtcSettings> settings, CoopConnectionDesc desc)
-      : ui{&ui}, rtc{std::move(settings)}, connection{std::move(desc)} {}
+  CoopLobbyState(ui::Ui& ui, modules::EventBus& events, std::shared_ptr<net::RtcSettings> settings,
+                 CoopConnectionDesc desc)
+      : ui{&ui}, events{&events}, rtc{std::move(settings)}, connection{std::move(desc)} {}
 
   ui::Ui* ui;
+  // Where it tells the co-op glue what happened (CoopLobbyEvents.hpp).
+  modules::EventBus* events;
   std::shared_ptr<net::RtcSettings> rtc;
   CoopConnection connection;
   bool active = false;
   bool isHost = false;
   bool localReady = false;
   bool remoteReady = false;
-  bool startRequested = false;
-  bool guestProfileRequest = false;
   bool selectingGuestProfile = false;
   bool selectingHostStart = false;
   std::string localError;
@@ -129,8 +115,8 @@ struct CoopLobbyState {
 void publishLobby(CoopLobbyState& s);
 // The lobby opens (if it was not) for a host or a join intent.
 void openLobby(CoopLobbyState& s);
-// The lobby's command `name`; false for any other (CoopLobbyCommands.cpp).
-bool handleLobbyCommand(CoopLobbyState& s, const ui::UiCommand& command);
+// Opens the lobby as a guest about to enter a room code.
+void openLobbyToJoin(CoopLobbyState& s);
 [[nodiscard]] std::vector<CoopLobbyMember> lobbyMembersOf(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGuestsReady(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGameUnderway(const CoopLobbyState& s);

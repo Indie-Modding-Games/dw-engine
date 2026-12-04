@@ -10,15 +10,12 @@
 #include <doctest/doctest.h>
 
 #include <array>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <variant>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "session_fixture.hpp"
 #include "tournament/medals/AwardScreen.hpp"
 
@@ -40,12 +37,12 @@ struct NoticeRouter {
 
 // The game pack from the source tree with the award notice loaded, the original's sickness line in
 // a made-up base pack, and their UI at 1280x720.
-struct NoticeUi : test_ui::GamePackUi {
+struct NoticeUi : dwe::app::test::GamePackUi {
   NoticeUi()
-      : GamePackUi({.language = "en",
-                    .extra = {{.path = "packs/base/text/en/main.yaml",
-                               .text = "partner_impl_is_sick.0000: \"is Sick!\"\n"}},
-                    .testsPack = false}) {
+      : GamePackUi{"en", [](assets::MemoryFileSystem& memory) {
+                     memory.addFile("packs/base/text/en/main.yaml",
+                                    "partner_impl_is_sick.0000: \"is Sick!\"\n");
+                   }} {
     load(AwardNoticeDocument, "ui/award_notice/document");
   }
 

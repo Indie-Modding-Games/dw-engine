@@ -1,6 +1,7 @@
 #include "net/VersusLink.hpp"
 
 #include "net/CoopLink.hpp"
+#include "routes/RouteRun.hpp"
 #include "versus/match/VersusScreen.hpp"
 
 namespace dwe::app {
@@ -27,26 +28,34 @@ void VersusLink::tick(const input::InputState& input) {
   }
 }
 
-bool VersusLink::takes(contract::CommandId id) const {
-  return deps_.flow.playing() == nullptr &&
-         (id == contract::CommandId::Versus || feature_->screen().active());
+bool VersusLink::onTitle() const {
+  return deps_.flow.playing() == nullptr;
 }
 
-bool VersusLink::handle(const ui::UiCommand& command) {
-  if (deps_.flow.playing() != nullptr) {
-    return false;
-  }
+bool VersusLink::versusOpen() const {
+  return onTitle() && feature_->screen().active();
+}
+
+bool VersusLink::takes(contract::CommandId id) const {
+  return routeTakes(*this, id);
+}
+
+void VersusLink::act(contract::CommandId id, const ui::UiValue& value) {
+  static_cast<void>(routeCommand(*this, id, value));
+}
+
+void VersusLink::open() {
   VersusScreen& versus = screen();
-  if (command.name == VersusCommand) {
-    // The arena draws with the smooth motion setting, as a game does (PlaySession).
-    versus.setSmoothMotion(deps_.config.settings.graphics.smoothMotion.value_or(true));
-    versus.setBoostedMoves(deps_.config.settings.rules.boostedTechniques.value_or(true));
-    if (versus.open()) {
-      deps_.title.hide();
-    }
-    return true;
+  // The arena draws with the smooth motion setting, as a game does (PlaySession).
+  versus.setSmoothMotion(deps_.config.settings.graphics.smoothMotion.value_or(true));
+  versus.setBoostedMoves(deps_.config.settings.rules.boostedTechniques.value_or(true));
+  if (versus.open()) {
+    deps_.title.hide();
   }
-  return versus.handle(command);
+}
+
+void VersusLink::play(const std::string& action) {
+  screen().act(action);
 }
 
 void VersusLink::update(double gameSeconds, float drawAlpha, const GraphicsOptions& graphics) {

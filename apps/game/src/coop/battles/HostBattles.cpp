@@ -20,6 +20,7 @@
 #include "coop/battles/BattleFigures.hpp"
 #include "coop/battles/BattleOffers.hpp"
 #include "coop/battles/BattleSpoils.hpp"
+#include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/world/CoopWorld.hpp"
 #include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
@@ -165,7 +166,7 @@ void endBattle(HostBattleState& s, PlaySession& play) {
     }
   }
   const std::int32_t bits = visitor ? visitor->bits : 0;
-  s.ranHere = std::exchange(s.runningEnemies, {});
+  s.events->publish(CoopEnemiesRanHere{.enemies = std::exchange(s.runningEnemies, {})});
   for (coop::BattleReferee::Addressed& end :
        s.referee.end(coopOutcomeOf(outcome), std::move(leftMap), bits, spoils)) {
     core::logInfo("coop: battle {} ended for player {}", end.end.battle, end.to);

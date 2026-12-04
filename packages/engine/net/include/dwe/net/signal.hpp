@@ -1,5 +1,6 @@
 #pragma once
 
+#include <dwe/net/RoomListing.hpp>
 #include <dwe/net/peer_link.hpp>
 
 #include <cstddef>
@@ -89,30 +90,9 @@ struct IceServer {
 // relay over TCP or TLS, so those URLs are left out.
 std::vector<std::string> relayUrls(std::span<const IceServer> servers);
 
-// A room in the server's public list (apps/versus-signal/src/room.ts, RoomListing).
-struct PublicRoom {
-  std::string roomId;
-  std::string joinCode;
-  std::string name;
-  std::string message;
-  int players = 0;
-  int capacity = 0;
-  double createdAt = 0.0;
-  // The first protocol's state: "waiting" or "full".
-  std::string state;
-  // The room's phase: "open", "connected", "ready" or "playing" (empty from a first-protocol
-  // server: then `state` says it).
-  std::string phase;
-  // The host's nickname and icon, the compatibility key and the mode ("" when not given).
-  std::string hostName;
-  std::string icon;
-  std::string compat;
-  std::string mode;
-};
-
 // The rooms in a snapshot of the public list ({"rooms": [...]}); nothing when it is not one. A
 // room without a usable code is left out.
-std::optional<std::vector<PublicRoom>> parseRoomList(std::string_view text);
+std::optional<std::vector<RoomListing>> parseRoomList(std::string_view text);
 
 // What a signaling server can do (`/v1/info`): "public-rooms", "room-state", "relay".
 struct ServerInfo {
@@ -226,13 +206,13 @@ public:
   [[nodiscard]] bool done() const { return request_.done(); }
   // No list came: the server is out of reach, refused it (refusal()) or sent something else.
   [[nodiscard]] bool failed() const { return done() && !rooms_.has_value(); }
-  [[nodiscard]] const std::optional<std::vector<PublicRoom>>& rooms() const { return rooms_; }
+  [[nodiscard]] const std::optional<std::vector<RoomListing>>& rooms() const { return rooms_; }
   // Why the server refused the list ("limit": asked too often); empty otherwise.
   [[nodiscard]] std::string refusal() const { return request_.errorReason(); }
 
 private:
   SignalRequest request_;
-  std::optional<std::vector<PublicRoom>> rooms_;
+  std::optional<std::vector<RoomListing>> rooms_;
 };
 
 // One read of /v1/info. A server that does not answer it is a first-protocol one, with no public

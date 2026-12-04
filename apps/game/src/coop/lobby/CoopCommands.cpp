@@ -25,8 +25,9 @@ core::Result<game::coop::Commands> toCoopCommand(const PlayerCommands& commands)
         std::abs(target.z) > game::coop::MaxWorldCoordinate) {
       return core::fail("cooperative move target is outside the world-coordinate range");
     }
-    field.moveTarget = std::pair{static_cast<std::int32_t>(std::lround(target.x)),
-                                 static_cast<std::int32_t>(std::lround(target.z))};
+    field.moveTarget =
+        game::coop::WorldPoint{.x = static_cast<std::int32_t>(std::lround(target.x)),
+                               .z = static_cast<std::int32_t>(std::lround(target.z))};
   }
   return game::coop::Commands{.sequence = commands.sequence, .field = field};
 }
@@ -41,8 +42,8 @@ PlayerCommands fromCoopCommand(const game::coop::Commands& commands) {
   result.field.cancelTarget = commands.field.cancelTarget;
   result.field.confirm = commands.field.confirm;
   if (commands.field.moveTarget) {
-    result.field.moveTarget = glm::vec3{static_cast<float>(commands.field.moveTarget->first), 0.0F,
-                                        static_cast<float>(commands.field.moveTarget->second)};
+    result.field.moveTarget = glm::vec3{static_cast<float>(commands.field.moveTarget->x), 0.0F,
+                                        static_cast<float>(commands.field.moveTarget->z)};
   }
   return result;
 }

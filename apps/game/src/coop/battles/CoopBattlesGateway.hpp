@@ -1,14 +1,12 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
+#include <EventBus.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
-#include <optional>
 #include <span>
 #include <string_view>
-#include <utility>
-#include <vector>
 
 #include "coop/battles/BattleRole.hpp"
 #include "coop/battles/GuestBattles.hpp"
@@ -26,7 +24,9 @@ inline constexpr std::string_view CoopFellCommand = "coop_fell";
 // its map's lead keeps what it followed until the next tick drops it.
 class CoopBattlesGateway {
 public:
-  explicit CoopBattlesGateway(ui::Ui& ui) : guest_{ui} {}
+  // Both sides tell their notices and the battles run here on `events` (CoopBattleEvents.hpp).
+  CoopBattlesGateway(ui::Ui& ui, modules::EventBus& events)
+      : host_{events}, guest_{ui, events}, events_{&events} {}
 
   // Once per tick after the game's tick. `here` lists the players on this game's map by the
   // session's presence query (coopPlayerHere).
@@ -45,10 +45,6 @@ public:
   [[nodiscard]] GuestBattles& guest() { return guest_; }
   // Guest `guest`'s link went: its partner fights on alone and nothing is sent back.
   void guestLeft(game::coop::PlayerId guest) { host_.guestLeft(guest, play_); }
-  // The enemies of a battle this game ran on its map, once: a guest's asked battle the host let
-  // run here, or one it ran as its map's lead.
-  [[nodiscard]] std::optional<std::vector<std::int16_t>> takeEnemiesRunHere();
-  [[nodiscard]] std::optional<std::string_view> takeNotice();
   void reset();
 
 private:
@@ -60,7 +56,7 @@ private:
   GuestBattles guest_;
   PlaySession* play_ = nullptr;
   std::uint64_t ticks_ = 0;
-  std::optional<std::string_view> notice_;
+  modules::EventBus* events_;
 };
 
 } // namespace dwe::app

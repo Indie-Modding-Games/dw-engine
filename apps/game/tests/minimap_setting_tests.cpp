@@ -10,8 +10,6 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -20,7 +18,7 @@
 #include <tuple>
 #include <vector>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "minimap_setting.hpp"
 
@@ -133,16 +131,11 @@ constexpr double Frame = 1.0 / 60.0;
 
 // The game pack from the source tree with a test window document, whose style the test gives, and
 // their UI at 1280x720, on the modern skin (the packs have no disc art).
-struct HudUi : dwe::app::test_ui::GamePackUi {
+struct HudUi : dwe::app::test::GamePackUi {
   explicit HudUi(std::string_view windowStyle)
-      : GamePackUi({.language = "en",
-                    .extra = dwe::app::test_ui::windowStylePack(windowStyle),
-                    .testsPack = true}) {
-    for (const auto [name, asset] : std::array{
-             std::pair{dwe::app::HudDocument, std::string_view{"ui/hud/document"}},
-             std::pair{std::string_view{"window"}, std::string_view{"ui/window/document"}}}) {
-      load(name, asset);
-    }
+      : GamePackUi{"en", dwe::app::test::windowPack(windowStyle), "packs/tests"} {
+    load(dwe::app::HudDocument, "ui/hud/document");
+    load("window", "ui/window/document");
     ui->setSetting(dwe::app::MinimapSetting, std::string{dwe::app::MinimapOn});
     ui->show(dwe::app::HudDocument);
     ui->update();

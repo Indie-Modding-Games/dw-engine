@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/versus/protocol.hpp>
+#include <VersusProtocol.hpp>
 #include <dwe/game/versus/series.hpp>
 #include <dwe/net/lockstep.hpp>
 #include <dwe/net/peer_link.hpp>

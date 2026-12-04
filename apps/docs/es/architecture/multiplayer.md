@@ -334,6 +334,23 @@ activar TURN sigue necesitando OK.
 
 ### 5.5 Mensajes
 
+Cada mensaje, sus campos y sus límites están en `packages/protocol/netplay.yaml`, del que la compilación genera los
+structs, los tipos y el códec (`packages/protocol`, `CoopProtocol.hpp`), y la lista de salas del servidor de
+señalización, igual para el juego que para el servidor. La tabla de abajo es el primer boceto; el esquema es la
+referencia. El formato en el cable del protocolo 21 no cambió al pasar del códec escrito a mano al generado: los bytes
+que escribía se guardan en `packages/protocol/tests/codec/goldens`, y las pruebas comprueban que el códec generado los
+escribe y los lee igual.
+
+El esquema también dice qué parte del juego toma cada mensaje (`features:`: sync, training, events, world, battles,
+trades, duels; el resto es del enlace). Cada puente de juego (`CoopGameplayBridge`) reparte lo que recibe por
+`featureOf()` en la cola de esa parte, y la parte lo lee con `receive(feature)` o `drain(feature)`, así que un mensaje
+nuevo solo necesita su línea en el esquema y nada más en el puente. Las partes que hablan con los otros jugadores los
+toman como un solo `CoopPeerSet` (`coop/bridge/CoopPeerSet.hpp`: el id y el puente de cada uno), que arma `peerSetOf()`.
+El lobby y las batallas le cuentan al pegamento cooperativo de la app lo que pasó con eventos tipados en el bus propio
+de la feature cooperativa (`CoopLobbyEvents.hpp`, `CoopBattleEvents.hpp`), y el pegamento lo vacía donde antes
+preguntaba, así que el orden dentro del frame no cambia; una batalla que la historia del invitado entrega llega al
+cooperativo como `StoryBattleHanded` en el bus del juego.
+
 Un byte de tipo al principio de cada mensaje, en el rango `0x60–0x6F` (el versus usa `0x10–0x14` y el lockstep
 `0x40/0x41`).
 
@@ -611,7 +628,7 @@ se colgó o perdió la línea sale de la lista en menos de tres minutos.
 (batallas, objetos compartidos).
 
 Pruebas: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tests/replication_tests.cpp`,
-`apps/game/tests/coop_world_tests.cpp`, `apps/game/tests/coop_replication_tests.cpp`,
+`apps/game/tests/coop/world/`, `apps/game/tests/coop_replication_tests.cpp`,
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` y los casos
@@ -760,7 +777,7 @@ stat que no sea un byte de variable) y contenido extraído por un dwx anterior (
 siguiente carga, como antes). Fuera de eso solo viajan las ediciones en vivo del mapa; cualquier otra cosa que un
 script haga en pantalla se queda en la partida que lo corrió.
 
-Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop_world_state_tests.cpp` (un anfitrión
+Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (un anfitrión
 y dos invitados con mensajes codificados), `apps/game/tests/coop_npc_presence_tests.cpp` (un reclutamiento en cada lado
 sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que la cuenta deja sin decidir),
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
@@ -829,7 +846,7 @@ tiene él, cuántos ticks del mundo va por detrás y qué perdió. Auditoría: [
 `coop_fell("<jugador>")` (la misma consola, solo en el anfitrión) derriba al compañero de ese jugador en el combate
 cooperativo del anfitrión, para probar la cuenta atrás del aliado y Apuntar de la bolsa sin un combate largo.
 
-Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop_connection_tests.cpp` (cuatro plazas),
+Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (cuatro plazas),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 y 4 jugadores sin ventana sobre enlaces con pérdidas, convergiendo, y un
 invitado sin instantáneas que diverge solo) y los
 tests de plazas de `apps/versus-signal/test`.
@@ -893,7 +910,7 @@ compañero y su bolsa son los que se llevó a casa cuando se le cayó la conexi�
 su plaza al empezar (el versus no tiene partida a la que unirse).
 
 Pruebas: `packages/game/coop/tests/protocol_tests.cpp` (ida y vuelta de los campos, admisión por `CoopLink` reales),
-`apps/game/tests/coop_connection_tests.cpp` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
+`apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
 `apps/versus-signal/test`.
 
@@ -1076,7 +1093,7 @@ Todos van por el canal fiable.
 
 Intercambian dos jugadores cualesquiera de una sala de hasta cuatro, también dos invitados: el juego del anfitrión lee
 los mensajes de intercambio de cada invitado de su propio enlace (el enlace dice quién los manda) y manda el correo del
-árbitro por el enlace del jugador al que va (`CoopTradeLink`), así que dos invitados intercambian a través del
+árbitro por el enlace del jugador al que va (su `CoopPeerSet`), así que dos invitados intercambian a través del
 anfitrión.
 
 Límites: el anfitrión se fía de la comprobación que hace un invitado de su propia bolsa (el juego del invitado es una
@@ -1289,8 +1306,7 @@ Lo que falta, como seguimiento:
 - Los NPCs que colocan o mueven los scripts propios de un mapa, y los que tienen una condición desconocida (una tirada
   al azar en la cabecera del mapa), siguen apareciendo en la siguiente carga (§5.8, «Cambios del mundo al momento»).
 
-Para retomarlo: los tipos de mensaje del protocolo y lo que añade cada versión están en
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop/`
+Para retomarlo: los mensajes del protocolo y lo que añade cada versión están en `packages/protocol/netplay.yaml`; el lado del juego empieza en `apps/game/src/coop/`
 (`world/CoopWorld.hpp` para el mundo compartido, `lobby/CoopConnection.hpp` para salas y plazas) y en las pruebas
 citadas al final de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de
 `apps/game/tests`.

@@ -74,7 +74,6 @@ void StoryBattles::update(session::StoryScenes& scenes, BattleScreen& battle,
     // The host could not run it: a solo battle here, as with no other player around.
     const game::story::ScriptedBattle request = *std::exchange(handedRequest_, std::nullopt);
     handedWaits_ = false;
-    handed_.reset();
     const bool handOver = std::exchange(handOver_, false);
     startBattle(scenes, battle, species, scene, request);
     handOver_ = handOver;
@@ -129,7 +128,7 @@ void StoryBattles::handOver(session::StoryScenes& scenes, const std::vector<std:
   for (const std::size_t npc : npcs) {
     handed.npcs.push_back(static_cast<std::int32_t>(npc));
   }
-  handed_ = std::move(handed);
+  publishOn(events_, StoryBattleHanded{.battle = std::move(handed)});
   handedRequest_ = request;
   handedWaits_ = true;
 }
@@ -138,7 +137,6 @@ void StoryBattles::finishHandedBattle(game::story::BattleOutcome outcome) {
   if (!std::exchange(handedWaits_, false)) {
     return;
   }
-  handed_.reset();
   handedRequest_.reset();
   handedOutcome_ = outcome;
 }

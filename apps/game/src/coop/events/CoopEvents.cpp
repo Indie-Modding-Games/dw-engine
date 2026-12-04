@@ -26,17 +26,18 @@ game::coop::EventStatus statusOf(game::coop::PlayerId player,
 } // namespace
 
 void CoopEvents::hostTick(const std::optional<CoopEvent>& own,
-                          std::span<const CoopEventPeer> guests) {
+                          std::span<const CoopBridgePeer> guests) {
   events_.at(game::coop::HostPlayerId) = own;
-  for (const CoopEventPeer& guest : guests) {
-    for (const game::coop::Message& message : guest.bridge->takeEventMessages()) {
+  for (const CoopBridgePeer& guest : guests) {
+    for (const game::coop::Message& message :
+         guest.bridge->drain(game::coop::MessageFeature::Events)) {
       // A guest speaks for its own game only: the link's player, whatever it named.
       if (const auto* status = std::get_if<game::coop::EventStatus>(&message)) {
         events_.at(guest.id) = eventOf(*status);
       }
     }
   }
-  for (const CoopEventPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     Events& told = told_.at(guest.id);
     for (game::coop::PlayerId player = 0; player < game::coop::MaxPlayers; ++player) {
       if (player == guest.id || told.at(player) == events_.at(player)) {
@@ -57,7 +58,7 @@ void CoopEvents::guestTick(const std::optional<CoopEvent>& own, game::coop::Play
   if (!game::coop::validPlayer(self)) {
     return;
   }
-  for (const game::coop::Message& message : host.takeEventMessages()) {
+  for (const game::coop::Message& message : host.drain(game::coop::MessageFeature::Events)) {
     if (const auto* status = std::get_if<game::coop::EventStatus>(&message);
         status != nullptr && status->player != self) {
       events_.at(status->player) = eventOf(*status);

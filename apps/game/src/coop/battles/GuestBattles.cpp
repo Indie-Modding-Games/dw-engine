@@ -15,6 +15,7 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/BattleSpoils.hpp"
+#include "coop/battles/CoopBattleEvents.hpp"
 #include "coop/world/CoopWorld.hpp"
 #include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
@@ -105,7 +106,7 @@ void followRefusal(GuestBattleState& s, PlaySession& play) {
   s.asked.reset();
   if (refused->reason == coop::BattleRefusal::PartnerDying) {
     core::logInfo("coop: the host refused battle {}: a partner is being reborn", refused->ask);
-    s.notice = CoopBattleWaitsRebirthText;
+    s.events->publish(CoopBattleNoticed{.text = CoopBattleWaitsRebirthText});
     play.finishHandedBattle(game::story::BattleOutcome::Refused);
   } else if (refused->reason == coop::BattleRefusal::Busy) {
     // Another battle runs in the world (this player watches and helps in that one), or its
@@ -116,7 +117,7 @@ void followRefusal(GuestBattleState& s, PlaySession& play) {
   } else {
     // The host left the map or could not start it: the battle is this game's own, solo.
     core::logInfo("coop: the host refused battle {}: it runs here", refused->ask);
-    s.ranHere = s.askedEnemies;
+    s.events->publish(CoopEnemiesRanHere{.enemies = s.askedEnemies});
     play.runHandedBattleHere();
   }
 }
@@ -332,7 +333,7 @@ void handOver(GuestBattleState& s, PlaySession& play) {
   play.handBattlesToHost(handOver);
   play.holdCoopBattles(handOver && runnerHere && play.partnerDying());
   if (play.takeHeldCoopBattle()) {
-    s.notice = CoopBattleWaitsRebirthText;
+    s.events->publish(CoopBattleNoticed{.text = CoopBattleWaitsRebirthText});
   }
 }
 
@@ -345,6 +346,7 @@ void GuestBattles::tick(const BattleTick& tick, const CoopBattlePeer& runner, co
   s.here.assign(tick.here.begin(), tick.here.end());
   s.ticks = tick.tick;
   s.document.bind(&play, labelOf, tick.tick);
+  s.commands.bind(&play);
   followRunner(s, runner.id, self);
   handOver(s, play);
   coop::BattleMirror& mirror = s.followed.mirror;
@@ -379,7 +381,7 @@ void GuestBattles::hostLeft(PlaySession* play) {
       play->finishHandedBattle(game::story::BattleOutcome::NotStarted);
     } else if (dropped.ask) {
       // Asked and not begun: this game runs it, solo.
-      s.ranHere = s.askedEnemies;
+      s.events->publish(CoopEnemiesRanHere{.enemies = s.askedEnemies});
       play->runHandedBattleHere();
     }
   }
@@ -418,15 +420,6 @@ void GuestBattles::reset() {
   followed.actions.clear();
   s.scene.reset();
   s.document.hide();
-}
-
-bool GuestBattles::takes(contract::CommandId id) const {
-  using contract::CommandId;
-  constexpr auto HudCommands = std::to_array<CommandId>(
-      {CommandId::BattleCommand, CommandId::BattleCharge, CommandId::BattleBagOpen,
-       CommandId::BattleBagClose, CommandId::BattleThrow, CommandId::BattleClose,
-       CommandId::BattleEndCount, CommandId::BattleEndCounted, CommandId::BagUse});
-  return state_.document.hudShown() && std::ranges::contains(HudCommands, id);
 }
 
 } // namespace dwe::app

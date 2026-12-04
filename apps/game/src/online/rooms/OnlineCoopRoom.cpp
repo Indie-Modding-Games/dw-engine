@@ -1,7 +1,6 @@
 #include "online/rooms/OnlineCoopRoom.hpp"
 
-#include <dwe/game/coop/protocol.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoopProtocol.hpp>
 
 #include <string>
 #include <string_view>
@@ -26,8 +25,7 @@ std::string_view coopDifficultyName(game::coop::CoopDifficulty difficulty) {
 
 void CoopRoomBackend::host(bool listed, double /*nowSeconds*/) {
   listed_ = listed;
-  static_cast<void>(
-      coop_->handle(ui::UiCommand{.name = std::string{CoopHostCommand}, .value = listed}));
+  coop_->commands().host(listed);
 }
 
 void CoopRoomBackend::join(const RoomListing& listing, double /*nowSeconds*/) {
@@ -48,27 +46,23 @@ void CoopRoomBackend::setReady(bool ready) {
   // Readying asks for the save the guest brings (the game opens the save slots); unreadying tells
   // the host at once.
   if (ready != coop_->lobby().localReady()) {
-    static_cast<void>(
-        coop_->handle(ui::UiCommand{.name = std::string{CoopReadyCommand}, .value = {}}));
+    coop_->commands().ready();
   }
 }
 
 void CoopRoomBackend::setOpenToNewPlayers(bool open) {
-  static_cast<void>(
-      coop_->handle(ui::UiCommand{.name = std::string{CoopOpenToJoinCommand}, .value = open}));
+  coop_->commands().openToJoin(open);
 }
 
 void CoopRoomBackend::setCoopRoam(std::string_view roam) {
-  static_cast<void>(coop_->handle(
-      ui::UiCommand{.name = std::string{CoopRoamCommand}, .value = std::string{roam}}));
+  coop_->commands().pickRoam(roam);
 }
 
 std::optional<std::string> CoopRoomBackend::start() {
   if (!coop_->lobby().canStart()) {
     return std::string{"not_ready"};
   }
-  static_cast<void>(
-      coop_->handle(ui::UiCommand{.name = std::string{CoopStartCommand}, .value = {}}));
+  coop_->commands().start();
   return std::nullopt;
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <EventBus.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/platform/platform.hpp>
 #include <dwe/ui/ui.hpp>
@@ -34,13 +35,17 @@ struct CoopContext {
   CoopTraining& training;
   CoopEvents& events;
   CoopSync& sync;
+  // CoopFeature::bus: the lobby's and the battles' events.
+  modules::EventBus& bus;
   CoopState& state;
 };
 
 // The bridge of what is shared with one other player at a time (the battles, #363): the host's
 // first guest's (the lowest id), or a guest's to the host.
 [[nodiscard]] CoopGameplayBridge* bridgeOf(const CoopState& state);
-// The links the co-op battles go through: every guest's on the host, the host's on a guest.
+// The other players' links: every guest's on the host, the host's on a guest.
+[[nodiscard]] CoopPeerSet peerSetOf(const CoopState& state);
+// The same links as the co-op battles take them.
 [[nodiscard]] std::vector<CoopBattlePeer> battlePeersOf(const CoopState& state);
 // How a player of the session is named (the trades' document and notices): a player of a link
 // as its tag names it, any other by its name in the session, else "Guest {number}".

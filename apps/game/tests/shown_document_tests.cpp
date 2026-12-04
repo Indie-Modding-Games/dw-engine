@@ -6,14 +6,11 @@
 
 #include <doctest/doctest.h>
 
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "TestUi.hpp"
+#include "GamePackUi.hpp"
 #include "save/machine/SaveMachine.hpp"
 #include "shown_document.hpp"
 
@@ -21,8 +18,8 @@ namespace dwe::app {
 namespace {
 
 // The game pack from the source tree over an empty stand-in base pack, in memory, and its UI.
-struct GameUi : test_ui::GamePackUi {
-  GameUi() { load(SaveMachineDocument, "ui/save_machine/document"); }
+struct GameUi : dwe::app::test::GamePackUi {
+  GameUi() : GamePackUi{"en"} { load(SaveMachineDocument, "ui/save_machine/document"); }
 };
 
 } // namespace

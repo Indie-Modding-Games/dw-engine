@@ -1,5 +1,6 @@
 #include "coop/bridge/CoopGameplayBridge.hpp"
 
+#include <iterator>
 #include <utility>
 #include <variant>
 
@@ -9,62 +10,13 @@ namespace coop = game::coop;
 
 namespace {
 
-template <class... Bodies>
-bool holdsAny(const coop::Message& message) {
-  return (std::holds_alternative<Bodies>(message) || ...);
-}
-
-bool isSyncMessage(const coop::Message& message) {
-  return holdsAny<coop::SyncWatch, coop::SyncReport>(message);
-}
-
-bool isTrainingMessage(const coop::Message& message) {
-  return holdsAny<coop::WorldClock, coop::TrainingStatus, coop::TrainingAsk, coop::TrainingAnswer,
-                  coop::TrainingReport, coop::TrainingTable>(message);
-}
-
-bool isWorldMessage(const coop::Message& message) {
-  return holdsAny<coop::PlayerState, coop::PlayerCorrection, coop::Roster, coop::PartnerForm,
-                  coop::WorldAsk, coop::WorldChange, coop::WorldSync, coop::MapEdits,
-                  coop::LeadNpcs, coop::NpcsGone, coop::GroundTaken, coop::LeadBattle,
-                  coop::TravelAsk, coop::GroundItems, coop::ItemClaim, coop::ClaimAnswer,
-                  coop::PoopPiles, coop::PileAsk, coop::PileAnswer>(message);
-}
-
-bool isBattleMessage(const coop::Message& message) {
-  return holdsAny<coop::BattleAsk, coop::BattleBegin, coop::BattleRefused, coop::BattleFrame,
-                  coop::BattleAction, coop::BattleOffer, coop::BattleEnd>(message);
-}
-
-bool isTradeMessage(const coop::Message& message) {
-  return holdsAny<coop::TradeAsk, coop::TradeAnswer, coop::TradeOffer, coop::TradeConfirm,
-                  coop::TradeCancel, coop::TradeState, coop::TradePrepare, coop::TradeCommit,
-                  coop::TradeRevert, coop::TradeReply, coop::TradeClosed>(message);
-}
-
-bool isDuelMessage(const coop::Message& message) {
-  return holdsAny<coop::DuelAsk, coop::DuelAnswer, coop::DuelCancel, coop::DuelState,
-                  coop::DuelClosed>(message);
-}
-
 void route(CoopBridgeInbox& inbox, coop::Message message) {
-  if (isSyncMessage(message)) {
-    inbox.sync.push_back(std::move(message));
-  } else if (isTrainingMessage(message)) {
-    inbox.training.push_back(std::move(message));
-  } else if (std::holds_alternative<coop::EventStatus>(message)) {
-    inbox.events.push_back(std::move(message));
-  } else if (isWorldMessage(message)) {
-    inbox.world.push_back(std::move(message));
-  } else if (isBattleMessage(message)) {
-    inbox.battles.push_back(std::move(message));
-  } else if (isTradeMessage(message)) {
-    inbox.trades.push_back(std::move(message));
-  } else if (isDuelMessage(message)) {
-    inbox.duels.push_back(std::move(message));
-  } else {
+  const coop::MessageFeature feature = coop::featureOf(message);
+  if (feature == coop::MessageFeature::Link) {
     ++inbox.ignored;
+    return;
   }
+  inbox.queues.at(std::to_underlying(feature)).push_back(std::move(message));
 }
 
 std::optional<coop::Message> popFront(std::deque<coop::Message>& queue) {
@@ -117,32 +69,16 @@ core::Result<void> CoopGameplayBridge::sendBattle(coop::Message message) {
   return link_->send(message);
 }
 
-std::optional<coop::Message> CoopGameplayBridge::receiveBattle() {
-  return popFront(inbox_.battles);
+std::optional<coop::Message> CoopGameplayBridge::receive(coop::MessageFeature feature) {
+  return popFront(inbox_.queues.at(std::to_underlying(feature)));
 }
 
-std::optional<coop::Message> CoopGameplayBridge::receiveTrade() {
-  return popFront(inbox_.trades);
-}
-
-std::optional<coop::Message> CoopGameplayBridge::receiveDuel() {
-  return popFront(inbox_.duels);
-}
-
-std::vector<coop::Message> CoopGameplayBridge::takeWorldMessages() {
-  return std::exchange(inbox_.world, {});
-}
-
-std::vector<coop::Message> CoopGameplayBridge::takeSyncMessages() {
-  return std::exchange(inbox_.sync, {});
-}
-
-std::vector<coop::Message> CoopGameplayBridge::takeTrainingMessages() {
-  return std::exchange(inbox_.training, {});
-}
-
-std::vector<coop::Message> CoopGameplayBridge::takeEventMessages() {
-  return std::exchange(inbox_.events, {});
+std::vector<coop::Message> CoopGameplayBridge::drain(coop::MessageFeature feature) {
+  std::deque<coop::Message>& queue = inbox_.queues.at(std::to_underlying(feature));
+  std::vector<coop::Message> messages{std::make_move_iterator(queue.begin()),
+                                      std::make_move_iterator(queue.end())};
+  queue.clear();
+  return messages;
 }
 
 } // namespace dwe::app

@@ -94,6 +94,14 @@ static constexpr auto routes() {
   comando quedó atendido.
 - Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
 
+La sala cooperativa y las salas en línea (`CoopRooms`), el juego cooperativo (`CoopPlaySync`) y el versus
+(`VersusLink`) están detrás de un `CommandPort`: un `ForwardingController` de `GameplayRoutes` lleva sus comandos al
+puerto. Cada parte detrás de un puerto guarda su propia tabla de rutas (`CoopTrades`, `CoopDuels`, `GuestBattleCommands`,
+`CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`) y el puerto la corre con `routeTakes`, `routeCommand` o
+`routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): primero las retenciones, luego el manejador que su `when<>` deja.
+Los comandos del propio combate van por `BattleController` (primero el puerto de un combate cooperativo observado, si no
+las órdenes de la pantalla de combate). Ninguna parte lee el nombre de un comando.
+
 `CommandDispatch` (`apps/game/src/loop`) da cada comando al router de comandos, dentro y fuera de una partida, luego al
 router de opciones (tras la barrera de las opciones que fija el modo de la partida, `PlaySession::refusesFixedOption`) y,
 sin partida, al menú de desarrollador del título (con su propio router); lo que ninguno toma se registra como no atendido.
@@ -151,7 +159,7 @@ memoria por evento cuando la cola ya creció. Un evento publicado durante la ent
 
 Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
 `PartnerSceneEnded` (también la llegada del jefe), `BattleEnded`, `GameEnded`, `GameExitChosen`, `StoryBattleHeld`,
-`StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
+`StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
 la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
 la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 

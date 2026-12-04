@@ -10,6 +10,7 @@
 #include <variant>
 
 #include "coop/lobby/CoopGuestProfile.hpp"
+#include "coop/lobby/CoopLobbyEvents.hpp"
 
 namespace dwe::app {
 namespace {
@@ -97,7 +98,7 @@ void completeRemoteStart(CoopLobbyState& s) {
     s.localError = parsed ? "host_save_map_mismatch" : parsed.error().message;
     return;
   }
-  g.remoteStartText = std::move(*combined);
+  s.events->publish(CoopHostWorldArrived{.saveText = std::move(*combined)});
   g.hostVariant = coopSaveMode(*g.hostSaveText);
   g.ownVariant = coopSaveMode(*g.guestSaveText);
   // One game per JoinState: once the link comes back from the game, the same state must not start
@@ -183,7 +184,6 @@ core::Result<void> CoopLobbyGuest::provideGuestSave(std::string_view saveText,
     s_->guest.brought->backup = backup;
   }
   s_->selectingGuestProfile = false;
-  s_->guestProfileRequest = false;
   s_->localError.clear();
   // Back to the room the player readied in (ui/online_room).
   s_->ui->show("online_room", true);

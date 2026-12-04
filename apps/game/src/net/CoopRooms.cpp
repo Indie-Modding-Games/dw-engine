@@ -16,6 +16,7 @@
 #include "dev_tools.hpp"
 #include "online/OnlineFeature.hpp"
 #include "play/session/PlaySession.hpp"
+#include "routes/RouteRun.hpp"
 #include "session_start.hpp"
 
 namespace dwe::app {
@@ -76,7 +77,8 @@ void CoopRooms::keepProfile() {
 }
 
 void CoopRooms::remoteStart() {
-  auto networkSave = ctx_->lobby.guest().takeRemoteStartText();
+  ctx_->bus.drain();
+  auto networkSave = std::exchange(hostWorld_, std::nullopt);
   if (!networkSave) {
     return;
   }
@@ -121,51 +123,8 @@ void CoopRooms::followHost(PlaySession& play) {
   }
 }
 
-bool CoopRooms::handle(const ui::UiCommand& command) {
-  if (const std::string* text = std::get_if<std::string>(&command.value); ctx_->online.handle(
-          command.name, text != nullptr ? *text : std::string{},
-          std::holds_alternative<bool>(command.value) && std::get<bool>(command.value),
-          ctx_->platform.nowSeconds())) {
-    if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
-      ctx_->ui.hide(OnlineRoomDocument);
-      deps_.title.continueGame();
-    }
-    if (command.name == contract::commandName(contract::CommandId::OnlineClose) &&
-        ctx_->flow.playing() == nullptr) {
-      // Back from the online screens to the title's menu, on its multiplayer entry.
-      for (const std::string_view document : OnlineDocuments) {
-        ctx_->ui.hide(document);
-      }
-      deps_.title.show();
-    }
-    if (const std::optional<bool> open = ctx_->lobby.options().takeOpenToJoinChange()) {
-      ctx_->config.settings.online.coopOpenToJoin = *open;
-      ctx_->config.save();
-      ctx_->ui.setSetting(CoopOpenToJoinSetting, *open);
-    }
-    if (const std::optional<game::coop::CoopRoam> roam = ctx_->lobby.options().takeRoamChange()) {
-      ctx_->config.settings.online.coopRoam = std::string{coopRoamName(*roam)};
-      ctx_->config.save();
-      ctx_->ui.setSetting(CoopRoamSetting, *ctx_->config.settings.online.coopRoam);
-    }
-    keepProfile();
-    screens::publish(ctx_->ui, ctx_->online.settings(), "online.revision");
-    return true;
-  }
-  // The title menu's cooperative room actions belong to CoopScreen. Dispatch them before
-  // generic UI add-ons and option handlers so they cannot be consumed or reported as unknown.
-  // coop_open_to_join is the pause menu's option too: its handler below saves it.
-  if ((command.name == CoopOpenCommand || command.name == CoopHostCommand ||
-       command.name == CoopJoinCommand || command.name == CoopConnectCommand ||
-       command.name == CoopCloseCommand || command.name == CoopReadyCommand ||
-       command.name == CoopStartCommand) &&
-      ctx_->lobby.handle(command)) {
-    if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
-      deps_.title.continueGame();
-    }
-    return true;
-  }
-  return false;
+void CoopRooms::act(contract::CommandId id, const ui::UiValue& value) {
+  static_cast<void>(routeCommand(commands_, id, value));
 }
 
 std::optional<bool> CoopRooms::hostsStart(const PlayStart& start) {

@@ -6,25 +6,21 @@
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>
-#include <functional>
 #include <optional>
-#include <string_view>
 #include <vector>
 
 #include "coop/battles/FollowedBattle.hpp"
+#include "coop/battles/GuestBattleActions.hpp"
 
 namespace dwe::app {
 
 class PlaySession;
 
 // The battle HUD (the battle document) a guest shows of the battle it follows, filled from the
-// host's frames, with its bag of throws and the foes' HP bars. Its commands become the guest
-// document's actions.
+// host's frames, with its bag of throws and the foes' HP bars. Its commands become the guest's
+// actions (GuestBattleCommands).
 class GuestBattleHud {
 public:
-  // A guest document's command and value (GuestBattleDocument::act).
-  using Act = std::function<bool(std::string_view, const ui::UiValue&)>;
-
   GuestBattleHud(ui::Ui& ui, FollowedBattle& followed) : ui_{&ui}, followed_{&followed} {}
 
   void bind(PlaySession* play, std::uint64_t tick) {
@@ -34,8 +30,12 @@ public:
   void publish();
   void step();
   void hide();
-  // The battle commands while the HUD shows; false when it is hidden.
-  bool handle(const ui::UiCommand& command, const Act& act);
+  // The bag of throws over the HUD, when the frame lets this player throw.
+  void openBag();
+  void hideBag();
+  // The bag's Use or throw (the slot is the command's number): its item is thrown through
+  // `actions`, and the bag closes.
+  void throwFromBag(const ui::UiValue& value, GuestBattleActions& actions);
   [[nodiscard]] bool bagOpen() const { return showing_.bag; }
   [[nodiscard]] bool shown() const { return showing_.hud; }
 
@@ -51,8 +51,6 @@ private:
 
   [[nodiscard]] screens::BattleView viewOf() const;
   void publishBars();
-  void throwFromBag(const ui::UiCommand& command, const Act& act);
-  void openBag();
 
   ui::Ui* ui_;
   FollowedBattle* followed_;

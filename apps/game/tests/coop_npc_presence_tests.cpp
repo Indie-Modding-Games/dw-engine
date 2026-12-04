@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "NpcRowSupport.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/roam/CoopNpcPresence.hpp"
 #include "coop/world/CoopWorld.hpp"
@@ -123,15 +124,11 @@ struct Game {
   bool scriptRuns = false;
 
   Game() {
-    std::vector<dwe::assets::MapNpc> records(4);
+    std::vector<dwe::assets::MapNpc> records = dwe::app::test::npcRow(4, 0, 5);
     records[HelperSlot].typeId = 77;
     records[RecruitSlot].typeId = 152;
     records[KeeperSlot].typeId = 9;
     records[VisitorSlot].typeId = 40;
-    for (std::size_t slot = 0; slot < records.size(); ++slot) {
-      records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
-      records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
-    }
     npcs.enterMap(records);
     for (const field::NpcSpawnRule& rule : rules()) {
       if (field::evaluate(rule.guard, facts()) == field::Truth::True) {
@@ -228,7 +225,7 @@ struct Linked {
 
   // One tick of both games: each side's messages cross the links, then each game follows.
   void tick() {
-    for (const coop::Message& message : hostBridge.takeWorldMessages()) {
+    for (const coop::Message& message : hostBridge.drain(coop::MessageFeature::World)) {
       host.receive(guest->self(), message, network.now());
     }
     auto hostView = hostGame.view();
@@ -237,7 +234,7 @@ struct Linked {
       REQUIRE(hostBridge.send(out.message));
     }
     pump();
-    for (const coop::Message& message : guestBridge.takeWorldMessages()) {
+    for (const coop::Message& message : guestBridge.drain(coop::MessageFeature::World)) {
       guest->receive(message);
     }
     auto guestView = guestGame.view();

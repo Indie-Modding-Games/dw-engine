@@ -52,6 +52,7 @@ dwe_add_app_core(game_core
         src/coop/battles/BattleOffers.cpp
         src/coop/battles/BattleSpoils.cpp
         src/coop/battles/CoopBattlesGateway.cpp
+        src/coop/battles/GuestBattleActions.cpp
         src/coop/battles/GuestBattleDocument.cpp
         src/coop/battles/GuestBattleHud.cpp
         src/coop/battles/GuestBattleScene.cpp
@@ -64,6 +65,9 @@ dwe_add_app_core(game_core
         src/coop/battle_view/CoopBattleCues.cpp
         src/coop/battle_view/CoopBattleEffects.cpp
         src/coop/trades/CoopTrades.cpp
+        src/coop/trades/CoopTradeCommands.cpp
+        src/coop/trades/CoopTradeDocument.cpp
+        src/coop/trades/CoopTradeMail.cpp
         src/coop/trades/CoopTradeBag.cpp
         src/coop/duels/CoopDuels.cpp
         src/coop/duels/CoopDuelView.cpp
@@ -276,6 +280,7 @@ dwe_add_app_core(game_core
         src/net/CoopContext.cpp
         src/net/CoopLink.cpp
         src/net/CoopRooms.cpp
+        src/net/CoopRoomCommands.cpp
         src/net/CoopPeerSync.cpp
         src/net/CoopPlaySync.cpp
         src/net/CoopPresent.cpp

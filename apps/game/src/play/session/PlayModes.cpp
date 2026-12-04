@@ -1,3 +1,5 @@
+#include <CommandId.hpp>
+#include <RouteOutcome.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/session/field_facts.hpp>
@@ -25,6 +27,7 @@
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
+#include "routes/RouteRun.hpp"
 #include "rule_options.hpp"
 #include "session_start.hpp"
 

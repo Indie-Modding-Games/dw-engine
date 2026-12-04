@@ -1,7 +1,7 @@
 #pragma once
 
+#include <VersusProtocol.hpp>
 #include <dwe/game/battle/events.hpp>
-#include <dwe/game/versus/protocol.hpp>
 #include <dwe/net/peer_link.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_registry.hpp>
