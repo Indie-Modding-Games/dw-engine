@@ -35,6 +35,26 @@ Rml::Element* elementOf(const UiCore& ui, std::string_view document, std::string
   return found->element->GetElementById(std::string{elementId});
 }
 
+// Where an element's border box is laid out, before any transform.
+struct BorderBox {
+  Rml::Vector2f offset;
+  Rml::Vector2f size;
+};
+
+BorderBox borderBoxOf(Rml::Element& element) {
+  return {.offset = element.GetAbsoluteOffset(Rml::BoxArea::Border),
+          .size = element.GetBox().GetSize(Rml::BoxArea::Border)};
+}
+
+std::optional<BorderBox> borderBoxOf(const UiCore& ui, std::string_view document,
+                                     std::string_view elementId) {
+  Rml::Element* element = elementOf(ui, document, elementId);
+  if (element == nullptr) {
+    return std::nullopt;
+  }
+  return borderBoxOf(*element);
+}
+
 std::vector<Ui::Rect> drawnRectsUnder(const UiCore& ui, Rml::Element& root,
                                       Rml::Element* except = nullptr) {
   const Rml::Vector2i size = ui.rml.context->GetDimensions();
@@ -72,8 +92,7 @@ std::optional<Ui::Area> Ui::editingField() const {
     if (!element->IsVisible(true)) {
       continue;
     }
-    const Rml::Vector2f origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
-    const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+    const auto [origin, size] = borderBoxOf(*element);
     return Area{.x = static_cast<int>(origin.x),
                 .y = static_cast<int>(origin.y),
                 .width = static_cast<int>(size.x),
@@ -116,8 +135,7 @@ std::optional<Ui::Point> Ui::elementCenter(std::string_view document,
   if (element == nullptr) {
     return std::nullopt;
   }
-  const Rml::Vector2f offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
-  const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+  const auto [offset, size] = borderBoxOf(*element);
   const Rml::Vector2f laidOut = offset + (size / 2.0F);
   // Where the centre is drawn: RCSS transforms of the element and what holds it move it, and the
   // pointer hits it there. Element::Project takes a window point back to the laid out plane; near
@@ -160,12 +178,11 @@ std::vector<Ui::TextOverflow> Ui::overflowingTexts() const {
 
 std::optional<Ui::Rect> Ui::elementRect(std::string_view document,
                                         std::string_view elementId) const {
-  Rml::Element* element = elementOf(*impl_, document, elementId);
-  if (element == nullptr) {
+  const std::optional<BorderBox> box = borderBoxOf(*impl_, document, elementId);
+  if (!box) {
     return std::nullopt;
   }
-  const Rml::Vector2f offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
-  const Rml::Vector2f size = element->GetBox().GetSize(Rml::BoxArea::Border);
+  const auto [offset, size] = *box;
   return Rect{
       .left = offset.x, .top = offset.y, .right = offset.x + size.x, .bottom = offset.y + size.y};
 }

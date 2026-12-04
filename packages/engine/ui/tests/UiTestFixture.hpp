@@ -4,9 +4,9 @@
 // input that drives it.
 
 #include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/log_ring.hpp>
+#include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/platform/events.hpp>
@@ -18,15 +18,16 @@
 #include <cstddef>
 #include <filesystem>
 #include <format>
+#include <initializer_list>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
-#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
 
-#include "source_files.hpp"
+#include "game_pack_fixture.hpp"
 
 namespace dwe::ui::uitest {
 
@@ -43,25 +44,13 @@ inline assets::AssetId idOf(std::string_view text) {
   return *id;
 }
 
-// The team pack from the source tree, a stand-in for the base pack it depends on, a pack for the
-// tests' own documents in the base layer, all three the engine's own (only the engine's own packs
-// of its layers run their documents' Lua), a mod from a mods folder in the layer it declares, and,
-// once a test adds to it, a dev pack: all in memory so a test can edit a file.
-struct Content {
+// The packs a test builds in memory, with its own files in the tests pack and a mod's in the mod
+// pack.
+struct PackFiles {
   MemoryFileSystem memory;
   std::unique_ptr<VirtualFileSystem> files;
-  bool hasDevPack = false;
 
-  explicit Content(std::string_view modLayer = "mods")
-      : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
-    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-    // Above the team pack, so the tests' files override its own.
-    memory.addFile("packs/tests/pack.yaml",
-                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
-    memory.addFile("packs/mod/pack.yaml",
-                   std::format("id: mod\nversion: 0.1.0\nlayer: {}\npriority: 0\n", modLayer));
-    memory.addFile("packs/dev/pack.yaml", "id: dev\nversion: 0.1.0\nlayer: base\npriority: 0\n");
-  }
+  explicit PackFiles(const MemoryFileSystem& start) : memory{start} {}
 
   void add(std::string_view path, std::string_view text) {
     memory.addFile(std::filesystem::path{"packs/tests"} / path, text);
@@ -71,31 +60,41 @@ struct Content {
     memory.addFile(std::filesystem::path{"packs/mod"} / path, text);
   }
 
-  // White stand-ins, of the disc's sizes, for the images dwx extracts that the original skin draws
-  // its sprites from: the skin is offered only when the packs have them.
+  // Mounts the packs; call after adding the tests' files, because mounting lists them.
+  VirtualFileSystem& mountAt(std::span<const assets::PackLocation> locations) {
+    auto mounted = VirtualFileSystem::mount(locations);
+    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
+    files = std::make_unique<VirtualFileSystem>(std::move(*mounted));
+    return *files;
+  }
+};
+
+// The team pack from the source tree, a stand-in for the base pack it depends on, a pack for the
+// tests' own documents in the base layer, all three the engine's own (only the engine's own packs
+// of its layers run their documents' Lua), a mod from a mods folder in the layer it declares, and,
+// once a test adds to it, a dev pack: all in memory so a test can edit a file.
+struct Content : PackFiles {
+  bool hasDevPack = false;
+
+  explicit Content(std::string_view modLayer = "mods")
+      : PackFiles{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
+    memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
+    // Above the team pack, so the tests' files override its own.
+    memory.addFile("packs/tests/pack.yaml",
+                   "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
+    memory.addFile("packs/mod/pack.yaml",
+                   std::format("id: mod\nversion: 0.1.0\nlayer: {}\npriority: 0\n", modLayer));
+    memory.addFile("packs/dev/pack.yaml", "id: dev\nversion: 0.1.0\nlayer: base\npriority: 0\n");
+  }
+
+  // White stand-ins for the drawings the original skin draws its sprites from, and for the map
+  // texture of its title.
   void addOriginalArt() {
-    for (const auto& [path, width, height] :
-         {std::tuple{"texture/etcdat/system_w.png", 256U, 128U},
-          std::tuple{"texture/etcdat/fi_info.png", 256U, 64U},
-          std::tuple{"texture/etcdat/sboy.png", 256U, 256U},
-          std::tuple{"texture/etcdat/bi_in.png", 256U, 64U},
-          std::tuple{"texture/etcdat/feel_ef.png", 256U, 64U},
-          std::tuple{"texture/etcdat/btlcomnd.png", 256U, 64U},
-          std::tuple{"texture/etcna/title2.png", 320U, 240U},
-          std::tuple{"texture/etcna/title256.png", 320U, 256U},
-          std::tuple{"texture/stddat/time.png", 66U, 29U},
-          std::tuple{"texture/stddat/stdtim/002.png", 256U, 120U},
-          std::tuple{"texture/stddat/stdtim/003.png", 256U, 256U},
-          std::tuple{"texture/stddat/taisen1.png", 256U, 256U},
-          std::tuple{"texture/stddat/taisen2.png", 128U, 144U},
-          std::tuple{"texture/stddat/16taisen.png", 256U, 256U},
-          std::tuple{"map/trai00/texture4/001.png", 256U, 256U}}) {
-      assets::Image white{.width = width, .height = height, .pixels = {}};
-      white.pixels.assign(std::size_t{width} * height * 4, std::byte{0xFF});
-      auto png = assets::encodePng(white);
-      REQUIRE(png.has_value());
-      memory.addFile(std::filesystem::path{"packs/base"} / path, *png);
+    for (const fixture::ArtStandIn& art : fixture::OriginalArt) {
+      memory.addFile(std::filesystem::path{"packs/base"} / art.path,
+                     fixture::whitePng(art.width, art.height));
     }
+    memory.addFile("packs/base/map/trai00/texture4/001.png", fixture::whitePng(256, 256));
   }
 
   void addToDev(std::string_view path, std::string_view text) {
@@ -103,7 +102,6 @@ struct Content {
     hasDevPack = true;
   }
 
-  // Mounts the packs; call after adding the tests' files, because mounting lists them.
   VirtualFileSystem& mount() {
     const auto location = [this](std::string_view root, assets::PackOrigin origin,
                                  bool fillsGaps = false) {
@@ -119,10 +117,7 @@ struct Content {
     if (hasDevPack) {
       locations.push_back(location("packs/dev", assets::PackOrigin::Engine, true));
     }
-    auto mounted = VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<VirtualFileSystem>(std::move(*mounted));
-    return *files;
+    return mountAt(locations);
   }
 };
 
@@ -131,22 +126,32 @@ struct FakeClock {
   double now = 0.0;
 };
 
-inline std::unique_ptr<Ui> createUi(const VirtualFileSystem& files, FakeClock* clock = nullptr,
-                                    bool hotReload = false,
-                                    const script::ScriptLimits& limits = {}) {
-  UiDesc desc{.files = &files,
-              .width = 1280,
-              .height = 720,
-              .hotReload = hotReload,
-              .clock = {},
-              .scripts = limits,
-              .cursor = {}};
-  if (clock != nullptr) {
-    desc.clock = [clock] { return clock->now; };
-  }
+// The UI the tests make: a 1280x720 window.
+inline UiDesc testUiDesc(const VirtualFileSystem& files) {
+  return UiDesc{
+      .files = &files, .width = 1280, .height = 720, .clock = {}, .scripts = {}, .cursor = {}};
+}
+
+inline std::unique_ptr<Ui> createUi(const UiDesc& desc) {
   auto ui = Ui::create(desc);
   REQUIRE_MESSAGE(ui.has_value(), ui.error().message);
   return std::move(*ui);
+}
+
+inline void followClock(UiDesc& desc, const FakeClock& clock) {
+  desc.clock = [&clock] { return clock.now; };
+}
+
+inline std::unique_ptr<Ui> createUi(const VirtualFileSystem& files, FakeClock* clock = nullptr,
+                                    bool hotReload = false,
+                                    const script::ScriptLimits& limits = {}) {
+  UiDesc desc = testUiDesc(files);
+  desc.hotReload = hotReload;
+  desc.scripts = limits;
+  if (clock != nullptr) {
+    followClock(desc, *clock);
+  }
+  return createUi(desc);
 }
 
 // Puts on a skin the way the game does: the switch, then its mirror for the scripts
@@ -178,13 +183,28 @@ inline void press(Ui& ui, input::InputState& input, GamepadButton button) {
   frame(ui, input);
 }
 
+// Where an element's centre is drawn; the element must be there.
+inline Ui::Point centerOf(const Ui& ui, std::string_view document, std::string_view element) {
+  const auto found = ui.elementCenter(document, element);
+  REQUIRE_MESSAGE(found.has_value(), element);
+  return found.value_or(Ui::Point{});
+}
+
+inline void moveTo(Ui& ui, Ui::Point at) {
+  ui.handleEvent(platform::MouseMoved{.x = at.x, .y = at.y});
+}
+
+// Presses or lets go of the left button; whether the UI took it.
+inline bool leftButton(Ui& ui, bool down) {
+  return ui.handleEvent(
+      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = down});
+}
+
 // Moves the pointer to an element and clicks it, as the platform reports it. Returns whether the UI
 // took the click.
 inline bool click(Ui& ui, input::InputState& input, std::string_view document,
                   std::string_view element) {
-  const auto found = ui.elementCenter(document, element);
-  REQUIRE_MESSAGE(found.has_value(), element);
-  const Ui::Point center = found.value_or(Ui::Point{});
+  const Ui::Point center = centerOf(ui, document, element);
   const platform::Event move = platform::MouseMoved{.x = center.x, .y = center.y};
   const platform::Event down =
       platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true};
@@ -294,15 +314,9 @@ inline void bumpFieldRevision(Ui& ui) {
 // A UI that shows the texts of a catalog, as the game creates it.
 inline std::unique_ptr<Ui> createUi(const VirtualFileSystem& files,
                                     const localization::Catalog& texts) {
-  auto ui = Ui::create(UiDesc{.files = &files,
-                              .texts = &texts,
-                              .width = 1280,
-                              .height = 720,
-                              .clock = {},
-                              .scripts = {},
-                              .cursor = {}});
-  REQUIRE_MESSAGE(ui.has_value(), ui.error().message);
-  return std::move(*ui);
+  UiDesc desc = testUiDesc(files);
+  desc.texts = &texts;
+  return createUi(desc);
 }
 
 inline localization::Catalog catalogIn(const VirtualFileSystem& files, std::string_view language) {
@@ -311,4 +325,42 @@ inline localization::Catalog catalogIn(const VirtualFileSystem& files, std::stri
   return std::move(*catalog);
 }
 
+// Loads each document by its name, from ui/<name>/document.
+inline void loadDocuments(Ui& ui, std::initializer_list<std::string_view> names) {
+  for (const std::string_view name : names) {
+    REQUIRE(ui.loadDocument(name, idOf(std::format("ui/{}/document", name))));
+  }
+}
+
+inline void addTestDocument(PackFiles& packs) {
+  packs.add("ui/test/document.rml", TestDocument);
+  packs.add("ui/test/logic.lua", TestLogic);
+}
+
+// A UI with the minimal document loaded as "test"; with a clock, one that reloads edited files.
+inline std::unique_ptr<Ui> testDocumentUi(Content& content, FakeClock* clock = nullptr) {
+  addTestDocument(content);
+  auto ui = createUi(content.mount(), clock, clock != nullptr);
+  loadDocuments(*ui, {"test"});
+  return ui;
+}
+// A UI with the HUD shown, in a skin when one is named.
+inline std::unique_ptr<Ui> hudUi(Content& content, std::string_view skin = {}) {
+  auto ui = createUi(content.mount());
+  loadDocuments(*ui, {"hud"});
+  if (!skin.empty()) {
+    ui->setSetting("ui_skin", std::string{skin});
+  }
+  ui->show("hud");
+  return ui;
+}
+// Shows a document modal and clicks one of its elements; the commands the click sent.
+inline std::vector<std::string> commandsOfClick(Ui& ui, std::string_view document,
+                                                std::string_view element) {
+  input::InputState input{input::defaultActionMap()};
+  ui.show(document, true);
+  frame(ui, input);
+  CHECK(click(ui, input, document, element));
+  return commandNames(ui);
+}
 } // namespace dwe::ui::uitest

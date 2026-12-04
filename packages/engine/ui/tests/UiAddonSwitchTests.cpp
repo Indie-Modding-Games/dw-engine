@@ -54,6 +54,16 @@ void addUiAddon(Content& content, std::string_view uiApi = "0.9") {
                    "</script></head><body id='body'>big</body></rml>");
 }
 
+// The UI addons the packs have: there must be this many, each read.
+std::vector<FoundUiAddon> addonsIn(const VirtualFileSystem& files, std::size_t count) {
+  auto found = findUiAddons(files);
+  REQUIRE(found.size() == count);
+  for (const FoundUiAddon& addon : found) {
+    REQUIRE(addon.addon);
+  }
+  return found;
+}
+
 } // namespace
 
 TEST_CASE("a UI addon shows the screens it covers, its code sandboxed, and the default UI comes "
@@ -64,11 +74,8 @@ TEST_CASE("a UI addon shows the screens it covers, its code sandboxed, and the d
   addUiAddon(content);
   const VirtualFileSystem& files = content.mount();
   auto ui = createUi(files);
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  const auto found = findUiAddons(files);
-  REQUIRE(found.size() == 1);
-  REQUIRE(found[0].addon);
+  loadDocuments(*ui, {"menu", "hud"});
+  const auto found = addonsIn(files, 1);
   ui->setAddonCommandFilter([](std::string_view name) { return name == "opened"; });
   ui->requestScreen("menu");
   REQUIRE(ui->useUiAddon(*found[0].addon));
@@ -99,10 +106,8 @@ TEST_CASE("a UI addon that does not suit the game changes nothing and says why")
   addUiAddon(content, ">=0.1 <0.2");
   const VirtualFileSystem& files = content.mount();
   auto ui = createUi(files);
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  const auto found = findUiAddons(files);
-  REQUIRE(found.size() == 1);
-  REQUIRE(found[0].addon);
+  loadDocuments(*ui, {"menu"});
+  const auto found = addonsIn(files, 1);
   // Another UI API.
   auto used = ui->useUiAddon(*found[0].addon);
   REQUIRE_FALSE(used);
@@ -144,11 +149,8 @@ TEST_CASE("a plugin shows over whichever UI is on, without the focus, until it i
                    "</script></head><body id='body'>clock</body></rml>");
   const VirtualFileSystem& files = content.mount();
   auto ui = createUi(files);
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  const auto found = findUiAddons(files);
-  REQUIRE(found.size() == 2);
-  REQUIRE(found[0].addon);
-  REQUIRE(found[1].addon);
+  loadDocuments(*ui, {"menu"});
+  const auto found = addonsIn(files, 2);
   const UiAddon& big = *found[0].addon;
   const UiAddon& clock = *found[1].addon;
   ui->setAddonCommandFilter([](std::string_view name) { return name == "opened"; });
@@ -202,10 +204,8 @@ TEST_CASE("an addon's call of a UI API function sends only what the game takes f
                    "</script></head><body id='body'>big</body></rml>");
   const VirtualFileSystem& files = content.mount();
   auto ui = createUi(files);
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  const auto found = findUiAddons(files);
-  REQUIRE(found.size() == 1);
-  REQUIRE(found[0].addon);
+  loadDocuments(*ui, {"menu"});
+  const auto found = addonsIn(files, 1);
   ui->setAddonCommandFilter(
       [](std::string_view name) { return name == "opened" || name == "allowed"; });
   REQUIRE(ui->useUiAddon(*found[0].addon));

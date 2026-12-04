@@ -38,6 +38,19 @@
 
 namespace dwe::ui::uitest {
 
+namespace {
+
+// The packs with a document "hooked" that runs the given script, loaded hidden.
+std::unique_ptr<Ui> hookedUi(Content& content, std::string_view script) {
+  content.add("ui/hooked/document.rml",
+              std::format("<rml><head><script>{}</script></head><body/></rml>", script));
+  auto ui = createUi(content.mount());
+  REQUIRE(ui->loadDocument("hooked", idOf("ui/hooked/document")));
+  return ui;
+}
+
+} // namespace
+
 TEST_CASE("the UI API's adapters load before any document, only from the engine's own packs") {
   Content content;
   content.add("ui/api/zz_probe.lua", "probe = { answer = function() return 42 end }");
@@ -54,7 +67,7 @@ TEST_CASE("the UI API's adapters load before any document, only from the engine'
 TEST_CASE("a document's hooks get the events a setting fires, while they are on") {
   Content content;
   content.add("ui/api/zz_probe.lua", "event_source('probe.value', 'probe.changed')");
-  content.add("ui/hooked/document.rml", R"rml(<rml><head><script>
+  auto ui = hookedUi(content, R"lua(
 function got(event, document)
   ui.send("got", event.name .. "|" .. event.value .. "|" .. math.floor(event.version) .. "|"
     .. tostring(document ~= nil))
@@ -69,9 +82,7 @@ function flood()
   end
   ui.send("failed", tostring(failed))
 end
-</script></head><body/></rml>)rml");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hooked", idOf("ui/hooked/document")));
+)lua");
   // A hidden document hears its events too, and a handler registered twice runs once.
   ui->setSetting("probe.value", std::string{"x"});
   auto commands = ui->takeCommands();
@@ -97,12 +108,10 @@ TEST_CASE("an event declared with a value fires only when its setting changes to
   Content content;
   content.add("ui/api/zz_probe.lua", "event_source('probe.on', 'probe.started', true)\n"
                                      "event_source('probe.on', 'probe.ended', false)");
-  content.add("ui/hooked/document.rml", R"rml(<rml><head><script>
+  auto ui = hookedUi(content, R"lua(
 hooks.on("probe.started", function() ui.send("started") end)
 hooks.on("probe.ended", function() ui.send("ended") end)
-</script></head><body/></rml>)rml");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hooked", idOf("ui/hooked/document")));
+)lua");
   ui->setSetting("probe.on", true);
   CHECK(commandNames(*ui) == std::vector<std::string>{"started"});
   ui->setSetting("probe.on", false);
@@ -114,11 +123,8 @@ hooks.on("probe.ended", function() ui.send("ended") end)
 
 TEST_CASE("the game fires a UI API event straight to the documents' hooks") {
   Content content;
-  content.add("ui/hooked/document.rml",
-              "<rml><head><script>hooks.on('probe.fired', function(event) "
-              "ui.send('fired', event.item) end)</script></head><body/></rml>");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hooked", idOf("ui/hooked/document")));
+  auto ui = hookedUi(content,
+                     "hooks.on('probe.fired', function(event) ui.send('fired', event.item) end)");
   UiArguments table;
   table.emplace("item", UiValue{std::string{"key"}});
   CHECK(ui->fireEvent("probe.fired", table) == 1);

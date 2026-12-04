@@ -75,9 +75,7 @@ void setFieldMeter(Ui& ui, int index, double value, double minimum, double maxim
 TEST_CASE(
     "the HUD draws the field status on each revision, with the bars' low half marked as the original's icons") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
   ui->update();
   CHECK_FALSE(ui->elementHasClass("hud", "field-status", "shown"));
 
@@ -124,9 +122,7 @@ TEST_CASE(
 TEST_CASE(
     "the field bars fill both tones by the value's place in each half, and only whole pips with pips") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
   // Without pips the second tone fills its part of the upper half: happiness 30 of 0 to 100 is 30
   // %, discipline 70 of 50 to 100 is 40 %.
   setFieldMeter(*ui, 0, 30.0, -100.0, 100.0);
@@ -171,9 +167,7 @@ TEST_CASE("a field bar laid out in pips fills in whole pips of the original's 25
 
 TEST_CASE("the field clock shows the night and the part of the day the game publishes") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
   // The game decides them (packages/screens: isNightHour, dayPhaseOf); the HUD only draws them.
   for (const auto& [hour, phase] :
        {std::pair{0.0, "night"}, std::pair{6.0, "morning"}, std::pair{9.0, "day"},
@@ -191,9 +185,7 @@ TEST_CASE("the field clock shows the night and the part of the day the game publ
 
 TEST_CASE("the field clock tells the game time in digits as HH:MM while the option is on") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
   ui->update();
   // On before the game says anything (digital_time, on by default).
   CHECK(ui->elementHasClass("hud", "field-clock", "digital"));
@@ -244,10 +236,7 @@ TEST_CASE("the shop job's bar shows the tally against the join and the customers
   for (const std::string_view skin : {"original", "modern"}) {
     CAPTURE(skin);
     Content content;
-    auto ui = createUi(content.mount());
-    REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-    ui->setSetting("ui_skin", std::string{skin});
-    ui->show("hud");
+    auto ui = hudUi(content, skin);
     ui->update();
     // Hidden until the game says the job runs.
     CHECK_FALSE(ui->elementHasClass("hud", "shop-job", "shown"));

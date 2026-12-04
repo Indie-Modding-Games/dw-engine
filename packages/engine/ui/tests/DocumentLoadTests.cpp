@@ -40,11 +40,8 @@ namespace dwe::ui::uitest {
 
 TEST_CASE("documents load through the virtual file system and run their scripts") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
+  auto ui = testDocumentUi(content);
 
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
   CHECK_FALSE(ui->isVisible("test"));
   CHECK(ui->elementText("test", "label") == "before");
   ui->show("test");
@@ -98,8 +95,7 @@ TEST_CASE("each document has its own Lua environment") {
               "<rml><head><script>value = 'two'\nfunction tell() ui.send(value) end"
               "</script></head><body/></rml>");
   auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("one", idOf("ui/one/document")));
-  REQUIRE(ui->loadDocument("two", idOf("ui/two/document")));
+  loadDocuments(*ui, {"one", "two"});
   REQUIRE(ui->callScript("two", "tell"));
   REQUIRE(ui->callScript("one", "tell"));
   CHECK(commandNames(*ui) == std::vector<std::string>{"two", "one"});
@@ -117,11 +113,8 @@ TEST_CASE("a broken script is reported and the document still loads") {
 
 TEST_CASE("hot reload picks up an edited document") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
   FakeClock clock;
-  auto ui = createUi(content.mount(), &clock, true);
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content, &clock);
   ui->show("test");
   CHECK(ui->elementText("test", "label") == "shown 1 &lt;&amp;&gt;");
 
@@ -138,10 +131,7 @@ TEST_CASE("hot reload picks up an edited document") {
 
 TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content);
   ui->show("test");
   ui->update();
   CHECK(ui->dpRatio() == doctest::Approx(1.0F));
@@ -174,15 +164,13 @@ TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
 
 TEST_CASE("hot reload keeps the old document when the edit is broken, and keeps its place") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
+  addTestDocument(content);
   content.add("ui/top/document.rml",
               "<rml><head><link type='text/rcss' href='/ui/common/base.rcss'/></head>"
               "<body><button id='top' autofocus='autofocus'>Top</button></body></rml>");
   FakeClock clock;
   auto ui = createUi(content.mount(), &clock, true);
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
-  REQUIRE(ui->loadDocument("top", idOf("ui/top/document")));
+  loadDocuments(*ui, {"test", "top"});
   ui->show("test", true);
   ui->show("top", true);
   CHECK(ui->focusedElementId("top") == "top");

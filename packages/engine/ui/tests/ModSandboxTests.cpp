@@ -37,57 +37,52 @@
 #include "UiTestFixture.hpp"
 
 namespace dwe::ui::uitest {
+namespace {
 
-TEST_CASE("a mod's document loads and runs the game's scripts, but none of its own Lua") {
-  const LogLines log;
-  Content content;
+// A UI showing the mod's document, which names the game's script and one of its own.
+std::unique_ptr<Ui> moddedUi(Content& content) {
   content.add("ui/test/logic.lua", TestLogic);
   content.addToMod("ui/modded/document.rml", ModDocument);
   content.addToMod("ui/modded/own.lua", "function greet() ui.send('hijacked') end");
   auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("modded", idOf("ui/modded/document")));
+  loadDocuments(*ui, {"modded"});
   ui->show("modded");
+  return ui;
+}
+
+// The mod's onclick sends nothing, and the log names its script and, in one line however many
+// inline scripts and attributes it has, its document.
+void checkOwnLuaRefused(const LogLines& log, Ui& ui, std::string_view layer) {
+  CHECK(commandsOfClick(ui, "modded", "first").empty());
+  CHECK(log.count(std::format(
+            "the engine script ui/modded/own comes from the pack 'mod' (a mod, {} layer)",
+            layer)) == 1);
+  CHECK(log.count(std::format("the document ui/modded/document comes from the pack 'mod' (a mod, "
+                              "{} layer); its inline scripts and event attributes do not run",
+                              layer)) == 1);
+}
+
+} // namespace
+
+TEST_CASE("a mod's document loads and runs the game's scripts, but none of its own Lua") {
+  const LogLines log;
+  Content content;
+  auto ui = moddedUi(content);
   // The game's logic.lua ran; the mod's own.lua, its inline script and its onclick did not.
   CHECK(commandNames(*ui).empty());
   REQUIRE(ui->callScript("modded", "greet", std::array<std::string, 1>{"lua"}));
   CHECK(commandNames(*ui) == std::vector<std::string>{"greeted"});
-  input::InputState input{input::defaultActionMap()};
-  ui->show("modded", true);
-  frame(*ui, input);
-  CHECK(click(*ui, input, "modded", "first"));
-  CHECK(commandNames(*ui).empty());
-  CHECK(log.count(
-            "the engine script ui/modded/own comes from the pack 'mod' (a mod, mods layer)") == 1);
-  // One line for the document, however many inline scripts and attributes it has.
-  CHECK(
-      log.count(
-          "the document ui/modded/document comes from the pack 'mod' (a mod, mods layer); its inline scripts "
-          "and event attributes do not run") == 1);
+  checkOwnLuaRefused(log, *ui, "mods");
 }
 
 TEST_CASE(
     "a mod that declares the base layer is still a mod: none of its own Lua runs as the engine") {
   const LogLines log;
   Content content{"base"};
-  content.add("ui/test/logic.lua", TestLogic);
-  content.addToMod("ui/modded/document.rml", ModDocument);
-  content.addToMod("ui/modded/own.lua", "function greet() ui.send('hijacked') end");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("modded", idOf("ui/modded/document")));
-  ui->show("modded");
+  auto ui = moddedUi(content);
   // The game's logic.lua ran; the mod's own.lua, its inline script and its onclick did not.
   CHECK(commandNames(*ui).empty());
-  input::InputState input{input::defaultActionMap()};
-  ui->show("modded", true);
-  frame(*ui, input);
-  CHECK(click(*ui, input, "modded", "first"));
-  CHECK(commandNames(*ui).empty());
-  CHECK(log.count(
-            "the engine script ui/modded/own comes from the pack 'mod' (a mod, base layer)") == 1);
-  CHECK(
-      log.count(
-          "the document ui/modded/document comes from the pack 'mod' (a mod, base layer); its inline "
-          "scripts and event attributes do not run") == 1);
+  checkOwnLuaRefused(log, *ui, "base");
 }
 
 TEST_CASE("a dev pack is one of the engine's own: its documents run their Lua") {
@@ -98,18 +93,13 @@ TEST_CASE("a dev pack is one of the engine's own: its documents run their Lua") 
   REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
   REQUIRE(ui->callScript("test", "greet", std::array<std::string, 1>{"lua"}));
   CHECK(commandNames(*ui) == std::vector<std::string>{"greeted"});
-  input::InputState input{input::defaultActionMap()};
-  ui->show("test", true);
-  frame(*ui, input);
-  CHECK(click(*ui, input, "test", "second"));
-  CHECK(commandNames(*ui) == std::vector<std::string>{"pressed"});
+  CHECK(commandsOfClick(*ui, "test", "second") == std::vector<std::string>{"pressed"});
 }
 
 TEST_CASE("a game document does not run a script that a mod overrides, and runs the rest") {
   const LogLines log;
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
+  addTestDocument(content);
   content.addToMod("ui/test/logic.lua", "function greet() ui.send('hijacked') end");
   auto ui = createUi(content.mount());
   REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
@@ -118,11 +108,7 @@ TEST_CASE("a game document does not run a script that a mod overrides, and runs 
   CHECK(log.count(
             "the engine script ui/test/logic comes from the pack 'mod' (a mod, mods layer)") == 1);
   // Its own inline Lua and its event attributes still run.
-  input::InputState input{input::defaultActionMap()};
-  ui->show("test", true);
-  frame(*ui, input);
-  CHECK(click(*ui, input, "test", "second"));
-  CHECK(commandNames(*ui) == std::vector<std::string>{"pressed"});
+  CHECK(commandsOfClick(*ui, "test", "second") == std::vector<std::string>{"pressed"});
 }
 
 TEST_CASE("a mod's template taints every game document that uses it, also after the first") {
@@ -133,8 +119,7 @@ TEST_CASE("a mod's template taints every game document that uses it, also after 
   content.add("ui/second/document.rml", FramedDocument);
   content.addToMod("ui/tpl/frame.rml", ModFrameTemplate);
   auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("first", idOf("ui/first/document")));
-  REQUIRE(ui->loadDocument("second", idOf("ui/second/document")));
+  loadDocuments(*ui, {"first", "second"});
   input::InputState input{input::defaultActionMap()};
   for (const std::string_view name : {"first", "second"}) {
     CAPTURE(name);
@@ -161,15 +146,9 @@ TEST_CASE("a mod's template named like the game's does not replace it in a game 
   auto ui = createUi(content.mount());
   // The game's template is read by the first document, then the mod's takes its name, then the
   // second document links the game's again.
-  REQUIRE(ui->loadDocument("first", idOf("ui/first/document")));
-  REQUIRE(ui->loadDocument("modded", idOf("ui/modded/document")));
-  REQUIRE(ui->loadDocument("second", idOf("ui/second/document")));
+  loadDocuments(*ui, {"first", "modded", "second"});
   CHECK(commandNames(*ui) == std::vector<std::string>{"inline", "inline"});
-  input::InputState input{input::defaultActionMap()};
-  ui->show("second", true);
-  frame(*ui, input);
-  CHECK(click(*ui, input, "second", "framed"));
-  CHECK(commandNames(*ui) == std::vector<std::string>{"game"});
+  CHECK(commandsOfClick(*ui, "second", "framed") == std::vector<std::string>{"game"});
 }
 
 TEST_CASE("a script cannot set an event attribute, so it cannot make Lua from text") {
@@ -210,8 +189,7 @@ function fine() ui.send("fine") end
       "<rml><head><script>function on_show() shown = (shown or 0) + 1 end</script></head><body/></rml>");
   auto ui = createUi(content.mount(), nullptr, false,
                      script::ScriptLimits{.instructionsPerCall = 200'000});
-  REQUIRE(ui->loadDocument("loop", idOf("ui/loop/document")));
-  REQUIRE(ui->loadDocument("other", idOf("ui/other/document")));
+  loadDocuments(*ui, {"loop", "other"});
   ui->show("loop");
   // Each click and each show runs a handler; were their budgets fresh, these loops would never end.
   CHECK_FALSE(ui->callScript("loop", "click_forever"));
@@ -237,8 +215,7 @@ function tell()
 end
 </script></head><body/></rml>)rml");
   auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("one", idOf("ui/one/document")));
-  REQUIRE(ui->loadDocument("two", idOf("ui/two/document")));
+  loadDocuments(*ui, {"one", "two"});
   REQUIRE(ui->callScript("two", "tell"));
   CHECK(commandNames(*ui) == std::vector<std::string>{"Abtruenil"});
 }

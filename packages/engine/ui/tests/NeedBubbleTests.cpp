@@ -83,10 +83,8 @@ std::string bubbleNeed(const Ui& ui) {
 
 TEST_CASE("the need bubble shows the need the original's bubble would, over the partner's head") {
   Content content;
-  auto ui = createUi(content.mount());
+  auto ui = hudUi(content);
   input::InputState input{input::defaultActionMap()};
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
   // The original's bubble: the stacked one (need_bubble_stack) off.
   ui->setSetting("need_bubble_stack", false);
   placePartner(*ui, true);
@@ -167,10 +165,8 @@ TEST_CASE(
   // An engine improvement (need_bubble_stack, on unless turned off): the original shows one need at
   // a time, the two most urgent taking turns (partner_impl.c: handleConditionBubble).
   Content content;
-  auto ui = createUi(content.mount());
+  auto ui = hudUi(content);
   input::InputState input{input::defaultActionMap()};
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
   placePartner(*ui, true);
 
   // One need is the original's bubble, its need on the first icon.
@@ -241,10 +237,8 @@ TEST_CASE("the need bubble plays the original's frames: growth, the need's anima
   // (handleConditionBubble: CONDITION_BUBBLE_TIMER) or at 50 for the other need's; the skin draws
   // each frame by the class "frame-<n>".
   Content content;
-  auto ui = createUi(content.mount());
+  auto ui = hudUi(content);
   input::InputState input{input::defaultActionMap()};
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
   ui->setSetting("need_bubble_stack", false);
   placePartner(*ui, true);
   const auto onFrame = [&ui](int frame) {
@@ -289,10 +283,8 @@ TEST_CASE("the evolving bubble shows over the partner on the game's frames, over
   for (const bool stacked : {false, true}) {
     CAPTURE(stacked);
     Content content;
-    auto ui = createUi(content.mount());
+    auto ui = hudUi(content);
     input::InputState input{input::defaultActionMap()};
-    REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-    ui->show("hud");
     ui->setSetting("need_bubble_stack", stacked);
     placePartner(*ui, true);
     // A need left from before the evolution: the evolving bubble takes the balloon.

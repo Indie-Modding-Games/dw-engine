@@ -197,10 +197,8 @@ TEST_CASE("the pause menu works with the mouse alone") {
   // A click on the background keeps the focus on an entry, so the keyboard goes on from it.
   const std::string before = ui->focusedElementId("pause_menu");
   ui->handleEvent(platform::MouseMoved{.x = 4.0F, .y = 4.0F});
-  CHECK(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true}));
-  CHECK(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = false}));
+  CHECK(leftButton(*ui, true));
+  CHECK(leftButton(*ui, false));
   frame(*ui, input);
   CHECK(ui->focusedElementId("pause_menu") == before);
   CHECK(ui->elementText("pause_menu", "title") == "Pause");
@@ -228,10 +226,8 @@ TEST_CASE("the pause menu works with the mouse alone") {
   REQUIRE(minimap.has_value());
   const Ui::Point minimapAt = minimap.value_or(Ui::Point{});
   ui->handleEvent(platform::MouseMoved{.x = minimapAt.x, .y = minimapAt.y});
-  CHECK_FALSE(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true}));
-  CHECK_FALSE(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = false}));
+  CHECK_FALSE(leftButton(*ui, true));
+  CHECK_FALSE(leftButton(*ui, false));
 }
 
 TEST_CASE("the main menu opens the options over the title with the keyboard and starts the game") {

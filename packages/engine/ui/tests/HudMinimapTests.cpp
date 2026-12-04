@@ -37,12 +37,49 @@
 #include "UiTestFixture.hpp"
 
 namespace dwe::ui::uitest {
+namespace {
+
+// A map of walkable cells, 100 units each.
+MinimapGrid walkableGrid(int columns, int rows) {
+  MinimapGrid grid{.columns = columns,
+                   .rows = rows,
+                   .cells = {},
+                   .cellSize = 100.0F,
+                   .originX = 0.0F,
+                   .originZ = 0.0F};
+  grid.cells.assign(static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows),
+                    MinimapCell::Walkable);
+  return grid;
+}
+
+// The HUD in a skin with a 4 by 2 walkable map shown on the minimap.
+std::unique_ptr<Ui> minimapHud(Content& content, std::string_view skin, std::string_view mapName) {
+  auto ui = hudUi(content, skin);
+  ui->setMinimap(walkableGrid(4, 2), mapName);
+  return ui;
+}
+
+struct Disc {
+  float centreX;
+  float centreY;
+  float radius;
+};
+
+// Where the HUD draws the minimap's disc.
+Disc minimapDisc(const Ui& ui) {
+  const auto frame = ui.elementRect("hud", "minimap-frame");
+  REQUIRE(frame.has_value());
+  const Ui::Rect box = frame.value_or(Ui::Rect{});
+  return {.centreX = (box.left + box.right) / 2.0F,
+          .centreY = (box.top + box.bottom) / 2.0F,
+          .radius = (box.right - box.left) / 2.0F};
+}
+
+} // namespace
 
 TEST_CASE("the HUD shows the minimap unless it is off or the game does not allow it now") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
   ui->update();
   // Unset, and the old auto, show it with either skin.
   CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
@@ -71,13 +108,9 @@ TEST_CASE("the HUD shows the minimap unless it is off or the game does not allow
 
 TEST_CASE("the HUD shows the minimap of the current map round the player, north-up") {
   Content content;
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  ui->show("hud");
+  auto ui = hudUi(content);
 
-  MinimapGrid grid{
-      .columns = 4, .rows = 2, .cells = {}, .cellSize = 100.0F, .originX = 0.0F, .originZ = 0.0F};
-  grid.cells.assign(8, MinimapCell::Walkable);
+  MinimapGrid grid = walkableGrid(4, 2);
   ui->setMinimap(grid, "Ciudad <Archivo>");
   ui->setMinimapMarkers(MinimapMarker{.x = 200.0F, .z = 100.0F, .facingX = 1.0F, .facingZ = 0.0F},
                         std::nullopt);
@@ -136,14 +169,7 @@ TEST_CASE("the minimap marks the enemies in view round the player, under the pla
   for (const std::string_view skin : {"original", "modern"}) {
     CAPTURE(skin);
     Content content;
-    auto ui = createUi(content.mount());
-    REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-    ui->setSetting("ui_skin", std::string{skin});
-    ui->show("hud");
-    MinimapGrid grid{
-        .columns = 4, .rows = 2, .cells = {}, .cellSize = 100.0F, .originX = 0.0F, .originZ = 0.0F};
-    grid.cells.assign(8, MinimapCell::Walkable);
-    ui->setMinimap(grid, "Bosque");
+    auto ui = minimapHud(content, skin, "Bosque");
     // The view's radius is the smallest (MinimapMinViewRadius: 800): an enemy 400 east of the
     // player is half way to the rim, one 400 north of it half way up, and one 2000 away is out of
     // view.
@@ -154,11 +180,7 @@ TEST_CASE("the minimap marks the enemies in view round the player, under the pla
         MinimapMarker{.x = 2100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
     ui->setMinimapMarkers(player, std::nullopt, enemies);
     ui->update();
-    const auto frame = ui->elementRect("hud", "minimap-frame");
-    REQUIRE(frame.has_value());
-    const float centreX = (frame->left + frame->right) / 2.0F;
-    const float centreY = (frame->top + frame->bottom) / 2.0F;
-    const float discRadius = (frame->right - frame->left) / 2.0F;
+    const auto [centreX, centreY, discRadius] = minimapDisc(*ui);
     const auto east = ui->elementCenter("hud", "minimap-enemy-1");
     const auto north = ui->elementCenter("hud", "minimap-enemy-2");
     REQUIRE(east.has_value());
@@ -210,14 +232,7 @@ TEST_CASE("the minimap marks the items on the ground in view, under the enemies'
   for (const std::string_view skin : {"original", "modern"}) {
     CAPTURE(skin);
     Content content;
-    auto ui = createUi(content.mount());
-    REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-    ui->setSetting("ui_skin", std::string{skin});
-    ui->show("hud");
-    MinimapGrid grid{
-        .columns = 4, .rows = 2, .cells = {}, .cellSize = 100.0F, .originX = 0.0F, .originZ = 0.0F};
-    grid.cells.assign(8, MinimapCell::Walkable);
-    ui->setMinimap(grid, "Playa");
+    auto ui = minimapHud(content, skin, "Playa");
     // The smallest view (800): an item 400 west of the player is half way to the rim, one 2000
     // away is out of view; an enemy stands on the first item.
     const MinimapMarker player{.x = 1000.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
@@ -227,11 +242,7 @@ TEST_CASE("the minimap marks the items on the ground in view, under the enemies'
     const std::array<MinimapMarker, 1> enemies{items[0]};
     ui->setMinimapMarkers(player, std::nullopt, enemies, items);
     ui->update();
-    const auto frame = ui->elementRect("hud", "minimap-frame");
-    REQUIRE(frame.has_value());
-    const float centreX = (frame->left + frame->right) / 2.0F;
-    const float centreY = (frame->top + frame->bottom) / 2.0F;
-    const float discRadius = (frame->right - frame->left) / 2.0F;
+    const auto [centreX, centreY, discRadius] = minimapDisc(*ui);
     const auto west = ui->elementCenter("hud", "minimap-item-1");
     REQUIRE(west.has_value());
     CHECK(centreX - west->x == doctest::Approx(discRadius * 0.5F).epsilon(0.05));

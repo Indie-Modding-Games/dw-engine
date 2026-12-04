@@ -54,10 +54,7 @@ function unknown() ui.send(t("nobody.has.this")) end
   VirtualFileSystem& files = content.mount();
   localization::Catalog texts = catalogIn(files, "es");
   auto ui = createUi(files, texts);
-  REQUIRE(ui->loadDocument("said", idOf("ui/said/document")));
-  REQUIRE(ui->loadDocument("hud", idOf("ui/hud/document")));
-  REQUIRE(ui->loadDocument("pause_menu", idOf("ui/pause_menu/document")));
-  REQUIRE(ui->loadDocument("main_menu", idOf("ui/main_menu/document")));
+  loadDocuments(*ui, {"said", "hud", "pause_menu", "main_menu"});
   ui->setSetting("ui_scale", 1.0);
   ui->show("main_menu");
   ui->show("said");
@@ -159,22 +156,29 @@ TEST_CASE(
 
 namespace {
 
-// Three samples with the original look, at a size the fixture font draws three times larger (33 px
-// over 11-pixel cells): all in the bitmap font, with a character it lacks, and with its glyph that
-// has no ASCII equivalent.
-constexpr std::string_view OriginalLookDocument = R"rml(<rml>
+// Samples at the left edge, at a size the fixture font draws three times larger (33 px over
+// 11-pixel cells).
+std::string lookDocument(std::string_view samples) {
+  return std::format(R"rml(<rml>
 <head>
 	<link type="text/rcss" href="/ui/common/base.rcss"/>
 	<style>
-		div { position: absolute; left: 0; font-size: 33px; }
+		div {{ position: absolute; left: 0; font-size: 33px; }}
 	</style>
 </head>
 <body>
-	<div id="bitmap" class="original-look" style="top: 0;">AB</div>
+{}</body>
+</rml>)rml",
+                     samples);
+}
+
+// Three samples with the original look: all in the bitmap font, with a character it lacks, and with
+// its glyph that has no ASCII equivalent.
+constexpr std::string_view OriginalLookSamples =
+    R"rml(	<div id="bitmap" class="original-look" style="top: 0;">AB</div>
 	<div id="missing" class="original-look" style="top: 50px;">AñB</div>
 	<div id="symbol" class="original-look" style="top: 100px;">A○B</div>
-</body>
-</rml>)rml";
+)rml";
 
 // The width of a sample: it sits at the left edge, so its centre is half of it.
 float widthOf(const Ui& ui, std::string_view sample) {
@@ -183,13 +187,15 @@ float widthOf(const Ui& ui, std::string_view sample) {
   return 2.0F * center.value_or(Ui::Point{}).x;
 }
 
-void addFixtureFont(Content& content) {
+// The fixture's bitmap font as the original font, and a document of samples named look.
+void addFixtureFont(Content& content, std::string_view meta = fixture::Meta,
+                    std::string_view samples = OriginalLookSamples) {
   auto png = assets::encodePng(fixture::atlas());
   REQUIRE(png.has_value());
   content.add("font/main.png",
               std::string_view{reinterpret_cast<const char*>(png->data()), png->size()});
-  content.add("font/main_meta.yaml", fixture::Meta);
-  content.add("ui/look/document.rml", OriginalLookDocument);
+  content.add("font/main_meta.yaml", meta);
+  content.add("ui/look/document.rml", lookDocument(samples));
 }
 
 } // namespace
@@ -234,24 +240,11 @@ TEST_CASE("in the script's textboxes a space advances as far as the glyph before
   width: 2
 )yaml";
   Content content;
-  auto png = assets::encodePng(fixture::atlas());
-  REQUIRE(png.has_value());
-  content.add("font/main.png",
-              std::string_view{reinterpret_cast<const char*>(png->data()), png->size()});
-  content.add("font/main_meta.yaml", meta);
-  content.add("ui/look/document.rml", R"rml(<rml>
-<head>
-	<link type="text/rcss" href="/ui/common/base.rcss"/>
-	<style>
-		div { position: absolute; left: 0; font-size: 33px; }
-	</style>
-</head>
-<body>
-	<div id="menu-b" class="original-look" style="top: 0;">B A</div>
+  addFixtureFont(content, meta,
+                 R"rml(	<div id="menu-b" class="original-look" style="top: 0;">B A</div>
 	<div id="dialogue-b" class="original-look original-dialogue" style="top: 50px;">B A</div>
 	<div id="dialogue-a" class="original-look original-dialogue" style="top: 100px;">A B</div>
-</body>
-</rml>)rml");
+)rml");
   auto ui = createUi(content.mount());
   REQUIRE(ui->loadDocument("look", idOf("ui/look/document")));
   ui->show("look");
@@ -266,7 +259,7 @@ TEST_CASE("in the script's textboxes a space advances as far as the glyph before
 
 TEST_CASE("without the extracted bitmap font, original look text keeps the modern font") {
   Content content;
-  content.add("ui/look/document.rml", OriginalLookDocument);
+  content.add("ui/look/document.rml", lookDocument(OriginalLookSamples));
   auto ui = createUi(content.mount());
   REQUIRE(ui->loadDocument("look", idOf("ui/look/document")));
   ui->show("look");

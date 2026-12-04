@@ -37,13 +37,29 @@
 #include "UiTestFixture.hpp"
 
 namespace dwe::ui::uitest {
+namespace {
+
+// A UI with two documents and their scripts: a menu with an entry and a page with a slot.
+std::unique_ptr<Ui> menuAndPage(Content& content, std::string_view menuScript,
+                                std::string_view pageScript) {
+  content.add("ui/menu/document.rml",
+              std::format("<rml><head><script>{}</script></head><body><button id=\"entry\">Entry"
+                          "</button></body></rml>",
+                          menuScript));
+  content.add("ui/page/document.rml",
+              std::format("<rml><head><script>{}</script></head><body><button id=\"slot\">Slot"
+                          "</button></body></rml>",
+                          pageScript));
+  auto ui = createUi(content.mount());
+  loadDocuments(*ui, {"menu", "page"});
+  return ui;
+}
+
+} // namespace
 
 TEST_CASE("a modal document takes the navigation and confirm clicks the focused entry") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content);
   input::InputState input{input::defaultActionMap()};
 
   ui->setMenuDocument("test");
@@ -68,10 +84,7 @@ TEST_CASE("a modal document takes the navigation and confirm clicks the focused 
 TEST_CASE("a shut menu does not open on the menu action, and opens again once let go") {
   // The walking state's tick (tamer.c:520) opens the game menu only while nothing holds the player.
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content);
   input::InputState input{input::defaultActionMap()};
 
   ui->setMenuDocument("test");
@@ -93,18 +106,15 @@ TEST_CASE("a menu a script shows modal again takes the navigation back") {
   // game_menu.c tickTriangleMenu: cancelling out of the bag or the partner's page returns to a menu
   // that still answers the pad. A plain ui.show would leave it on screen without any input.
   Content content;
-  content.add("ui/menu/document.rml", R"rml(<rml><head><script>
+  auto ui = menuAndPage(content, R"lua(
 function to_page() ui.hide("menu") ui.show("page", true) end
-</script></head><body><button id="entry">Entry</button></body></rml>)rml");
-  content.add("ui/page/document.rml", R"rml(<rml><head><script>
+)lua",
+                        R"lua(
 function on_action(document, action)
   if action == "cancel" then ui.hide("page") ui.show("menu", true) return true end
   return false
 end
-</script></head><body><button id="slot">Slot</button></body></rml>)rml");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  REQUIRE(ui->loadDocument("page", idOf("ui/page/document")));
+)lua");
   input::InputState input{input::defaultActionMap()};
 
   ui->setMenuDocument("menu");
@@ -128,12 +138,12 @@ TEST_CASE("a document shown with arguments reads them in on_show, and an empty t
   // ui.show(name, modal, args): one menu tells the next where to start without a setting of the
   // game in between (apps/docs/modding/ui-api.md).
   Content content;
-  content.add("ui/menu/document.rml", R"rml(<rml><head><script>
+  auto ui = menuAndPage(content, R"lua(
 function open_page() ui.show("page", true, {entry = "items", step = 2.5, back = true}) end
 function open_with_function() ui.show("page", true, {entry = function() end}) end
 function open_with_list() ui.show("page", true, {"items"}) end
-</script></head><body><button id="entry">Entry</button></body></rml>)rml");
-  content.add("ui/page/document.rml", R"rml(<rml><head><script>
+)lua",
+                        R"lua(
 function on_show(document, args)
   local seen = {}
   for name, value in pairs(args) do
@@ -142,10 +152,7 @@ function on_show(document, args)
   table.sort(seen)
   ui.send("shown", table.concat(seen, " "))
 end
-</script></head><body><button id="slot">Slot</button></body></rml>)rml");
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("menu", idOf("ui/menu/document")));
-  REQUIRE(ui->loadDocument("page", idOf("ui/page/document")));
+)lua");
   const auto shownWith = [&] {
     const auto commands = ui->takeCommands();
     REQUIRE(commands.size() == 1);
@@ -204,10 +211,7 @@ end
 
 TEST_CASE("a resting pointer does not take the focus back from the keyboard") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content);
   input::InputState input{input::defaultActionMap()};
   ui->show("test", true);
   frame(*ui, input);
@@ -233,28 +237,20 @@ TEST_CASE("a resting pointer does not take the focus back from the keyboard") {
 
 TEST_CASE("losing the window focus releases the buttons held over the UI, without a click") {
   Content content;
-  content.add("ui/test/document.rml", TestDocument);
-  content.add("ui/test/logic.lua", TestLogic);
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("test", idOf("ui/test/document")));
+  auto ui = testDocumentUi(content);
   ui->show("test", true);
   ui->update();
   const auto first = ui->elementCenter("test", "first");
   REQUIRE(first.has_value());
-  ui->handleEvent(
-      platform::MouseMoved{.x = first.value_or(Ui::Point{}).x, .y = first.value_or(Ui::Point{}).y});
-  CHECK(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true}));
+  moveTo(*ui, first.value_or(Ui::Point{}));
+  CHECK(leftButton(*ui, true));
   CHECK_FALSE(ui->handleEvent(platform::FocusLost{}));
   // The release never comes; the next press and release are a whole new click, and the lost one
   // sent nothing.
   CHECK(ui->takeCommands().empty());
-  ui->handleEvent(
-      platform::MouseMoved{.x = first.value_or(Ui::Point{}).x, .y = first.value_or(Ui::Point{}).y});
-  CHECK(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true}));
-  CHECK(ui->handleEvent(
-      platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = false}));
+  moveTo(*ui, first.value_or(Ui::Point{}));
+  CHECK(leftButton(*ui, true));
+  CHECK(leftButton(*ui, false));
   const auto commands = ui->takeCommands();
   REQUIRE(commands.size() == 1);
   CHECK(commands[0].value == UiValue{std::string{"first"}});

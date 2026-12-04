@@ -66,14 +66,18 @@ void openBag(Ui& ui, input::InputState& input, std::string_view context) {
   settleBoxes(ui, input);
 }
 
+std::unique_ptr<Ui> partnerMenuUi(Content& content) {
+  content.addOriginalArt();
+  auto ui = createUi(content.mount());
+  loadDocuments(*ui, {"partner_menu", "pause_menu"});
+  return ui;
+}
+
 } // namespace
 
 TEST_CASE("the battle opens the field's bag: its Use throws once the bag has closed") {
   Content content;
-  content.addOriginalArt();
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("partner_menu", idOf("ui/partner_menu/document")));
-  REQUIRE(ui->loadDocument("pause_menu", idOf("ui/pause_menu/document")));
+  auto ui = partnerMenuUi(content);
   input::InputState input{input::defaultActionMap()};
   openBag(*ui, input, "battle");
   REQUIRE(ui->isVisible("partner_menu"));
@@ -132,10 +136,7 @@ TEST_CASE("the battle opens the field's bag: its Use throws once the bag has clo
 
 TEST_CASE("the field's bag uses an item at once and goes back to the pause menu") {
   Content content;
-  content.addOriginalArt();
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("partner_menu", idOf("ui/partner_menu/document")));
-  REQUIRE(ui->loadDocument("pause_menu", idOf("ui/pause_menu/document")));
+  auto ui = partnerMenuUi(content);
   input::InputState input{input::defaultActionMap()};
   openBag(*ui, input, "");
   CHECK_FALSE(ui->elementHasClass("partner_menu", "scrim", "battle-bag"));
@@ -155,10 +156,7 @@ TEST_CASE("the partner menu's pages stay shown however often the tabs switch and
   // next menu opened on Status, and the Tech page came up empty under its tabs. Original skin
   // first, so the modern one starts from a page the original look closed.
   Content content;
-  content.addOriginalArt();
-  auto ui = createUi(content.mount());
-  REQUIRE(ui->loadDocument("partner_menu", idOf("ui/partner_menu/document")));
-  REQUIRE(ui->loadDocument("pause_menu", idOf("ui/pause_menu/document")));
+  auto ui = partnerMenuUi(content);
   input::InputState input{input::defaultActionMap()};
   const auto pageShown = [&](std::string_view page) {
     const std::string id = std::format("page-{}", page);
