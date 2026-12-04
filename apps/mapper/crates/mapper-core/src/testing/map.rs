@@ -1,5 +1,10 @@
 /// The camera every test map has.
-const CAMERA: &str = "camera:\n  viewpoint: {x: 0, y: -3000, z: -4000}\n  reference: {x: 0, y: 0, z: 0}\n  projection: 1000\n";
+const CAMERA: &str = "\
+camera:
+  viewpoint: {x: 0, y: -3000, z: -4000}
+  reference: {x: 0, y: 0, z: 0}
+  projection: 1000
+";
 
 /// A 100 x 100 collision grid of floor cells.
 #[derive(Clone, Debug)]
