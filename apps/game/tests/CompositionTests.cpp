@@ -15,6 +15,8 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "partner/PartnerMenuController.hpp"
+#include "partner_menu.hpp"
 #include "pause_menu_ui.hpp"
 
 namespace dwe::app {
@@ -26,10 +28,6 @@ namespace {
 // empty when A1 ends.
 constexpr auto ChainCommands = std::to_array<std::string_view>({
     "award_notice_ok",
-    "bag_drop",
-    "bag_move",
-    "bag_sort",
-    "bag_use",
     "battle_bag_close",
     "battle_bag_open",
     "battle_charge",
@@ -110,10 +108,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "online_sample",
     "open_dev_menu",
     "open_menu",
-    "open_partner_menu",
-    "partner_praise",
-    "partner_scold",
-    "partner_toggle_technique",
     "play",
     "play_without_saving",
     "praise",
@@ -206,6 +200,10 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   session::BirdTransport transport{{}};
   const auto composition = Composition::create({.ui = *menu.ui});
   composition->session().start({.session = *session, .birdTransport = &transport});
+  PartnerMenu partnerMenu{{}};
+  PartnerMenuController partnerMenuRoutes{
+      {.menu = partnerMenu, .battleBag = composition->battleBag(), .changed = {}}};
+  REQUIRE(composition->session().add(partnerMenuRoutes).has_value());
   REQUIRE(composition->modules().report.notes().empty());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {

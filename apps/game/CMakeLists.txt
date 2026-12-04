@@ -223,6 +223,7 @@ dwe_add_app_core(game_core
         src/story_state_json.cpp
         src/shop_job_bar.cpp
         src/play/BattleStart.cpp
+        src/partner/PartnerMenuController.cpp
         src/play/RulesetSpecies.cpp
         src/play_session.cpp
         src/play_session_report.cpp

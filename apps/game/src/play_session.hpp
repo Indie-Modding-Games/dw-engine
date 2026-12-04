@@ -79,6 +79,7 @@ class InventoryAdapter;
 #include "movie_rules.hpp"
 #include "naming_box.hpp"
 #include "options.hpp"
+#include "partner/PartnerMenuController.hpp"
 #include "partner_menu.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "player_commands.hpp"
@@ -685,6 +686,7 @@ private:
   FieldStoryProps storyProps_;
   BossArrivalScene bossArrival_;
   PartnerMenu partnerMenu_;
+  PartnerMenuController partnerMenuRoutes_;
   // The evolution requirements on the pause menu's chart (an engine improvement).
   ChartRequirements chartRequirements_;
   FieldHud fieldHud_;
