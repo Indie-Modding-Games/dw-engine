@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/rhi/frame_capture.hpp>
 
 #include <filesystem>

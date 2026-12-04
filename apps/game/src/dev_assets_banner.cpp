@@ -1,9 +1,9 @@
 #include "dev_assets_banner.hpp"
 
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/content/dev_assets.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
 
 #include <string_view>
 

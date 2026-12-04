@@ -1,12 +1,12 @@
 #include "field/actors/ActorAnimation.hpp"
 
-#include <dwe/animation/clip_sampling.hpp>
+#include <AnimationClipSampling.hpp>
+#include <CoreLog.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/partner/field_animation.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstdint>
 #include <optional>

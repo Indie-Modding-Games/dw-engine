@@ -1,6 +1,6 @@
 #include "JukeboxScreen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/session_music.hpp>
 

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/localized_text.hpp>
-#include <dwe/core/error.hpp>
 
 #include <compare>
 #include <cstdint>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/input/touch/controls/control_kind.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <cstddef>
 #include <optional>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/platform/window.hpp>
+#include <CoreError.hpp>
+#include <PlatformWindow.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <SDL3/SDL_events.h>

@@ -1,7 +1,7 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/shop_table.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

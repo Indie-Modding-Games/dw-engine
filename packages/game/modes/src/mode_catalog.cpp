@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
 
 #include <algorithm>

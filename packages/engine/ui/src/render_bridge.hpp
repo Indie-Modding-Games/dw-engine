@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/rhi/types.hpp>
 #include <dwe/ui/ui_renderer.hpp>

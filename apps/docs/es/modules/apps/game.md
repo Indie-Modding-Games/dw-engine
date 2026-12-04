@@ -2621,7 +2621,7 @@ código, `coop_ready`, `coop_start`), que `CoopRoomBackend` (`online/rooms/Onlin
 `RoomListing` lleva los campos del listado del directorio (id de sala, código, nombre, mensaje, nombre del anfitrión,
 modo, jugadores, plazas, creación y estado waiting, full o starting) más el ping, que el directorio aún no manda.
 
-La fase de la sala es un `net::RoomSession` (`dwe/net/room_session.hpp`): Connecting, Open (el anfitrión tiene su
+La fase de la sala es un `net::RoomSession` (`RoomSession.hpp`): Connecting, Open (el anfitrión tiene su
 código), Connected (llegó el otro jugador), Ready, Playing y Closed. Sigue al enlace, y el lobby dice el resto: la marca
 de listo del invitado (o quitarla) la pone en Ready, el inicio del anfitrión y la llegada del invitado al mundo del
 anfitrión la ponen en Playing, salir o un fallo la cierran con el error. `CoopConnection` la lleva y la pantalla de Sala

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/partner/species.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>

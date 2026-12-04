@@ -1,11 +1,11 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/gamepad/axis_binding.hpp>
 #include <dwe/input/gamepad/axis_move.hpp>
 #include <dwe/input/gamepad/button_binding.hpp>
 #include <dwe/input/gamepad/connected_gamepad.hpp>
 #include <dwe/input/gamepad/pad_state.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <optional>
 #include <vector>

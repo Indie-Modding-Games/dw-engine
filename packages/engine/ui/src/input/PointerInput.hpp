@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/events.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/ui/navigation.hpp>
 
 #include <RmlUi/Core/Context.h>

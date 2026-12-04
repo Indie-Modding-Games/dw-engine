@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreMath.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/core/math.hpp>
 
 #include <cstddef>
 #include <cstdint>

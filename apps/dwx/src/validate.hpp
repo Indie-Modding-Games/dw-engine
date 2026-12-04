@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pack_manifest.hpp>
-#include <dwe/core/error.hpp>
 
 #include <compare>
 #include <cstddef>

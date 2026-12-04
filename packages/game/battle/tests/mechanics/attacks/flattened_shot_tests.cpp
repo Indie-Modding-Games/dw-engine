@@ -1,4 +1,4 @@
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 
 #include <doctest/doctest.h>
 

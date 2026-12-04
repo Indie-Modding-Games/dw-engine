@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <EventBus.hpp>
 #include <FeatureLifecycle.hpp>
-#include <dwe/core/error.hpp>
 
 #include <vector>
 

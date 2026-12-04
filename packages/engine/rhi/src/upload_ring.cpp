@@ -1,5 +1,5 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/rhi/upload_ring.hpp>
 
 #include <utility>

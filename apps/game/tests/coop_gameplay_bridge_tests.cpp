@@ -1,6 +1,6 @@
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

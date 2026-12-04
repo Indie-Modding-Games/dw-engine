@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/log.hpp>
-#include <dwe/platform/platform.hpp>
+#include <CoreLog.hpp>
+#include <Platform.hpp>
 
 #include <memory>
 

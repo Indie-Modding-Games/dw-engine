@@ -1,8 +1,8 @@
 #include "partner_events.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>

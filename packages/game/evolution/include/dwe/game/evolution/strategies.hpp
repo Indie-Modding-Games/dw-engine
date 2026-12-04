@@ -1,12 +1,12 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
+#include <RulesetStrategy.hpp>
 #include <dwe/game/evolution/inputs.hpp>
 #include <dwe/game/evolution/report.hpp>
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/state.hpp>
 #include <dwe/game/evolution/tables.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/strategy.hpp>
 
 #include <cstdint>
 #include <optional>

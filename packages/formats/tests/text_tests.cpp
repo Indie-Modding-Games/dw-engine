@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/text/charset.hpp>
 #include <dwe/formats/text/font.hpp>
 #include <dwe/formats/text/game_text.hpp>

@@ -1,4 +1,4 @@
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/field/partner_follow.hpp>
 #include <dwe/game/field/player_trail.hpp>
 

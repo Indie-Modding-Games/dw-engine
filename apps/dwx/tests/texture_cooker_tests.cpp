@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/texture.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/formats/image/png.hpp>
 
 #include <doctest/doctest.h>

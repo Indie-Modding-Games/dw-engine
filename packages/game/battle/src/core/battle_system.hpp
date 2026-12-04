@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/battle/battle_system_id.hpp>
 #include <dwe/game/battle/state.hpp>
 

@@ -1,7 +1,7 @@
 # core
 
 What all the modules use: `Result` and errors without exceptions ([ADR 0007](../../adr/0007-no-exceptions.md)), log (and `LogRing`/`keepLogTail`, the last lines in memory for bug reports), `formatMessage` for the message templates of each `messages.hpp`, `DWE_ASSERT`, `FixedStep`, the logic's fixed-tick clock, SHA-1, YAML (`parseYaml`/`emitYaml`, [ADR 0016](../../adr/0016-yaml-with-libyaml.md)) and `JsonSchema`, which checks YAML documents against a JSON Schema
-([supported subset](../../architecture/json-schema.md)), and the math (GLM, through `<dwe/core/math.hpp>`, with the axes of [world space](../../architecture/world-space.md)). It depends on GLM, publicly, and on libyaml, which does not leave `src/`.
+([supported subset](../../architecture/json-schema.md)), and the math (GLM, through `<CoreMath.hpp>`, with the axes of [world space](../../architecture/world-space.md)). It depends on GLM, publicly, and on libyaml, which does not leave `src/`.
 
 The log writes every line to stderr and then to its sinks (`addLogSink`). The system's own sinks are there from the
 first line (`systemLogSinks`): on Android, where an app's stderr goes nowhere, `src/android/logcat_sink.cpp` writes to
@@ -9,7 +9,7 @@ logcat under the tag `dwe` (`adb logcat -s dwe`).
 
 ## Original trigonometry
 
-`<dwe/core/original_math.hpp>` (`dwe::core::original`) has the original's integer calculations for what must land
+`<CoreOriginalMath.hpp>` (`dwe::core::original`) has the original's integer calculations for what must land
 on its numbers (orientations, steps, rings and particles): `atan4096` (`math.c: _atan`), `sin512` and `cos512`
 (`math.c: _sin`, `_cos`), `rsin`, `rcos`, `ratan2` and `squareRoot0` (those of the console's library) and `lerp`
 (`effect_common.c`). Battle, field effects, death, evolution and the boss appearance use these and not a copy

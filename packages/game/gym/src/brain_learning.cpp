@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/gym/brain_learning.hpp>
 
 #include <algorithm>

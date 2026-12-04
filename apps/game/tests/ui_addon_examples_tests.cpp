@@ -2,13 +2,13 @@
 // one reads, suits this UI API, uses only names the UI contract declares and texts the game has,
 // and goes on in the game's UI without a script error, as a player who copies its folder, or a .zip
 // of it, would see it.
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <UiContract.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/user_ui_addons.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/zip_writer.hpp>
 #include <dwe/ui/ui.hpp>

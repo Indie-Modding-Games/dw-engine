@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <algorithm>

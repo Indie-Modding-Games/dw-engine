@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ruleset/random.hpp>
+#include <RulesetRandom.hpp>
 
 #include <cstdint>
 #include <functional>

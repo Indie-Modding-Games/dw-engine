@@ -2,8 +2,8 @@
 // values) differs from another one, --param against=<id> (original by default). Its report's table
 // is the comparison; each run only counts the differences.
 
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
 #include <dwe/sim/scenario.hpp>
 
 #include <cstdint>

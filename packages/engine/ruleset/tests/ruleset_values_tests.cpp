@@ -1,10 +1,10 @@
+#include <CoreYaml.hpp>
+#include <Ruleset.hpp>
+#include <RulesetSectionFile.hpp>
+#include <RulesetStore.hpp>
+#include <RulesetValues.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
-#include <dwe/ruleset/section_file.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

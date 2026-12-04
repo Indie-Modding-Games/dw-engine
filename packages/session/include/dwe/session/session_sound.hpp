@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <EffectBank.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/effect_bank.hpp>
 #include <dwe/game/story/story_ports.hpp>
 
 #include <array>

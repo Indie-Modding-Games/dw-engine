@@ -1,10 +1,10 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/story/medals.hpp>
 #include <dwe/game/story/story_runner.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

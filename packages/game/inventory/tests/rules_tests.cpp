@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/inventory/rules.hpp>
 #include <dwe/game/inventory/stacking.hpp>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <SpeciesPacks.hpp>
 #include <dwe/assets/ListedFileSystem.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
@@ -7,7 +8,6 @@
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/user_ui_addons.hpp>
-#include <dwe/core/error.hpp>
 
 #include <filesystem>
 #include <functional>

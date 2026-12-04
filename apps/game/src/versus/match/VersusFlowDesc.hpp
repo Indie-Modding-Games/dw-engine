@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PeerLink.hpp>
 #include <VersusProtocol.hpp>
 #include <dwe/game/battle/events.hpp>
-#include <dwe/net/peer_link.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/versus_series.hpp>

@@ -1,4 +1,4 @@
-#include <dwe/core/assert.hpp>
+#include <CoreAssert.hpp>
 #include <dwe/rhi/command_list.hpp>
 #include <dwe/rhi/gpu_report.hpp>
 

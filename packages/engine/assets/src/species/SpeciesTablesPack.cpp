@@ -1,8 +1,8 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/SpeciesTablesPack.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/lua_api.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <format>
 #include <vector>

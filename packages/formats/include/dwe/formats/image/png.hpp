@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/image/tim.hpp>
 
 #include <cstddef>

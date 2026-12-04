@@ -1,6 +1,6 @@
 #include "process_backend.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include "../messages.hpp"
 

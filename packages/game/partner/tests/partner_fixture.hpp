@@ -1,14 +1,14 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
 #include <StandInBasePacks.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/rules.hpp>
 #include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <doctest/doctest.h>
 

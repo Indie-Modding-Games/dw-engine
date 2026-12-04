@@ -1,6 +1,6 @@
 // A guest that drops out of a co-op game and comes back (#356), end to end on two windowless games:
 // the game's own lobby, gameplay bridges, guest return and battle referee over loopback links.
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/session/session_rules.hpp>
 

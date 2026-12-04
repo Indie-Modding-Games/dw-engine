@@ -1,7 +1,7 @@
 #include "coop/battle_view/CoopBattleCues.hpp"
 
+#include <NetDatagram.hpp>
 #include <dwe/game/battle/moves.hpp>
-#include <dwe/net/datagram.hpp>
 
 #include <algorithm>
 #include <limits>

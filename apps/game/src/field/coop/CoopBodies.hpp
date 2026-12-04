@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstdint>
 #include <optional>

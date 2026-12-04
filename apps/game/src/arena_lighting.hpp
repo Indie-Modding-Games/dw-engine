@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/model_renderer.hpp>
 
 #include <glm/vec3.hpp>

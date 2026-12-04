@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/entry_class.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/battle/folder/rules.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <array>
 #include <cstdint>

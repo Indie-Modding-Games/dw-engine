@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/new_game_stats.hpp>
 #include <dwe/formats/script/scn_file.hpp>

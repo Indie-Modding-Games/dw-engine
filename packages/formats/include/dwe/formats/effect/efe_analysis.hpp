@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/effect/efe_file.hpp>
 #include <dwe/formats/effect/efe_script.hpp>
 

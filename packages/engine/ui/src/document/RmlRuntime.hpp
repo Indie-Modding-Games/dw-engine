@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ScriptVm.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <RmlUi/Core/Context.h>

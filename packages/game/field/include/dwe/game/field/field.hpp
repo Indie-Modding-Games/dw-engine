@@ -1,10 +1,12 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/clip_motion.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/npcs.hpp>
@@ -12,8 +14,6 @@
 #include <dwe/game/field/player_trail.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstddef>
 #include <cstdint>

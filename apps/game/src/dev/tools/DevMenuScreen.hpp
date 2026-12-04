@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 

@@ -1,4 +1,4 @@
-#include <dwe/core/assert.hpp>
+#include <CoreAssert.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 
 #include <algorithm>

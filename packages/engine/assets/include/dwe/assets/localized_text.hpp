@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreYaml.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <functional>
 #include <map>

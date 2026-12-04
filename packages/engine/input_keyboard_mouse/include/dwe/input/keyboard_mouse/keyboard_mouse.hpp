@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/keyboard_mouse/key_binding.hpp>
 #include <dwe/input/keyboard_mouse/mouse_binding.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <array>
 #include <optional>

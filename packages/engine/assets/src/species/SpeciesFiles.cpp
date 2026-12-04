@@ -1,6 +1,6 @@
+#include <CoreSha1.hpp>
 #include <dwe/assets/SpeciesFiles.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/sha1.hpp>
 
 #include <algorithm>
 #include <array>

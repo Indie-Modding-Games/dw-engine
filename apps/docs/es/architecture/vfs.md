@@ -175,7 +175,7 @@ con un aviso en el registro que nombra su id y la cantidad ([inventario](../modu
 
 Lo que se ve de una entrada nueva sale de la tabla de textos del paquete, `text/<idioma>/<id del paquete>.yaml`, con
 la clave `<bloque>.<nombre>`: `digimon_names.pebblemon`, `map_names.meadow` (`addedEntryTextKey`,
-`packages/engine/localization/include/dwe/localization/catalog.hpp`). Los originales siguen con sus claves numeradas.
+`packages/engine/localization/src/LocalizationCatalog.hpp`). Los originales siguen con sus claves numeradas.
 
 Un ejemplo completo está en [`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 

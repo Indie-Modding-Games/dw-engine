@@ -1,3 +1,5 @@
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/item_effect_table.hpp>
@@ -5,8 +7,6 @@
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/simulation.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

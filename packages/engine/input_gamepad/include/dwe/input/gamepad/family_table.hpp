@@ -1,10 +1,10 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/gamepad/button_symbol.hpp>
 #include <dwe/input/gamepad/face_style.hpp>
 #include <dwe/input/gamepad/family_info.hpp>
 #include <dwe/input/gamepad/symbols.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <array>
 

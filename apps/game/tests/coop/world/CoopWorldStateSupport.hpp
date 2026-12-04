@@ -4,10 +4,10 @@
 // story and ground, talking through encoded messages as over the link.
 
 #include <CoopProtocol.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/story/story_state.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

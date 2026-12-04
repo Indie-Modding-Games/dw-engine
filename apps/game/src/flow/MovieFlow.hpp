@@ -1,8 +1,8 @@
 #pragma once
 
+#include <AudioOutput.hpp>
 #include <FeatureScreen.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/audio/output.hpp>
 
 #include <cstdint>
 #include <memory>

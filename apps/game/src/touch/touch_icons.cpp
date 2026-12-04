@@ -1,8 +1,8 @@
 #include "touch_icons.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/ui/image_reference.hpp>
 
 #include <algorithm>

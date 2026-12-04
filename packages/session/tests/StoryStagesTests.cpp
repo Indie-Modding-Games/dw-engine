@@ -1,4 +1,4 @@
-#include <dwe/core/story_modules.hpp>
+#include <CoreStoryModules.hpp>
 #include <dwe/game/save/autosave.hpp>
 #include <dwe/game/story/partner_routines.hpp>
 

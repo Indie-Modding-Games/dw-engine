@@ -1,7 +1,7 @@
+#include <CoreMessage.hpp>
+#include <PlatformFileCopy.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/picked_image.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/platform/file_copy.hpp>
 
 #include <algorithm>
 #include <array>

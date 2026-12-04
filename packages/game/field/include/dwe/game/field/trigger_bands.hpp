@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/collision_triggers.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreCollisionTriggers.hpp>
+#include <CoreError.hpp>
 
 #include <cstdint>
 #include <optional>

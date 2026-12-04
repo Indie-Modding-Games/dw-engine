@@ -1,7 +1,7 @@
 #pragma once
 
 #include <OptionId.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <optional>

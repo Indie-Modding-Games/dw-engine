@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Audio.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/ui/ui.hpp>
 

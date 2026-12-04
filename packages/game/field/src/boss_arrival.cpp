@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/core/original_math.hpp>
+#include <CoreLog.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/field/boss_arrival.hpp>
 
 namespace dwe::game::field {

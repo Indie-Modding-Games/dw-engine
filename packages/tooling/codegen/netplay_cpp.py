@@ -106,7 +106,7 @@ def feature_of_lines(protocol: Protocol) -> list[str]:
 
 def header(protocol: Protocol) -> str:
     primitive_aliases = [a for a in protocol.aliases.values() if a.type.kind == "primitive"]
-    lines = [f"// {GENERATED}", "#pragma once", "", "#include <dwe/net/datagram.hpp>", ""]
+    lines = [f"// {GENERATED}", "#pragma once", "", "#include <NetDatagram.hpp>", ""]
     lines += [f"#include <{h}>" for h in ("array", "cstddef", "cstdint", "optional", "string", "string_view",
                                           "variant", "vector")]
     lines += ["", f"namespace {protocol.namespace} {{", "", *comment(protocol.doc)]

@@ -1,9 +1,9 @@
 #pragma once
 
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/gym/course_flow.hpp>
 #include <dwe/game/gym/gym_rules.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>

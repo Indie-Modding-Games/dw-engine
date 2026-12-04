@@ -91,7 +91,7 @@ A scenario is **one file** in `apps/sim/scenarios/`: CMake picks them all up, an
 ```cpp
 // apps/sim/scenarios/evolution_scenario.cpp
 #include <dwe/game/evolution/...>
-#include <dwe/ruleset/random.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/sim/scenario.hpp>
 
 namespace dwe::sim {

@@ -1,9 +1,9 @@
 #pragma once
 
+#include <NetLockstep.hpp>
+#include <PeerLink.hpp>
 #include <VersusProtocol.hpp>
 #include <dwe/game/versus/series.hpp>
-#include <dwe/net/lockstep.hpp>
-#include <dwe/net/peer_link.hpp>
 
 #include <deque>
 #include <optional>

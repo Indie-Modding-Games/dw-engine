@@ -1,9 +1,13 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
+#include <RulesetRandom.hpp>
+#include <RulesetStore.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/new_game_stats.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/game/partner/effects.hpp>
@@ -16,10 +20,6 @@
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
 #include <dwe/session/game_hooks.hpp>
 #include <dwe/session/partner_view.hpp>
 #include <dwe/session/session_rules.hpp>

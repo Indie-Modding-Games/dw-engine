@@ -1,5 +1,5 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 #include <cerrno>

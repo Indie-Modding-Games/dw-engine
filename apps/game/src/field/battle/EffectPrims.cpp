@@ -1,8 +1,8 @@
 #include "field/battle/EffectPrims.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/rhi/types.hpp>

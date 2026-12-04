@@ -1,6 +1,6 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/game_session.hpp>

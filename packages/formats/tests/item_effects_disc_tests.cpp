@@ -1,7 +1,7 @@
 // Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
 // never has one.
 
-#include <dwe/core/sha1.hpp>
+#include <CoreSha1.hpp>
 #include <dwe/formats/disc/boot.hpp>
 #include <dwe/formats/disc/disc_image.hpp>
 #include <dwe/formats/disc/iso9660.hpp>

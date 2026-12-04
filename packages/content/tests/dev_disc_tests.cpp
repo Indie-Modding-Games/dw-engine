@@ -1,8 +1,8 @@
+#include <PlatformProcess.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/dev_disc.hpp>
 #include <dwe/content/game_content.hpp>
-#include <dwe/platform/process.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

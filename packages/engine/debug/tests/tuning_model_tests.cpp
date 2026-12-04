@@ -1,9 +1,9 @@
+#include <CoreYaml.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
+#include <RulesetStore.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

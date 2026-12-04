@@ -1,9 +1,9 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/boss_arrival.hpp>
 #include <dwe/render/camera.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/session/story_props.hpp>
 
 #include <cstdint>

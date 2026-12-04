@@ -89,7 +89,7 @@ módulos de `packages/game/`, así que no hay que tocar nada más.
 ```cpp
 // apps/sim/scenarios/evolution_scenario.cpp
 #include <dwe/game/evolution/...>
-#include <dwe/ruleset/random.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/sim/scenario.hpp>
 
 namespace dwe::sim {

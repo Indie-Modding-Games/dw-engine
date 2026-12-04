@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreCollisionTriggers.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/core/collision_triggers.hpp>
 
 #include <cstdint>
 #include <optional>

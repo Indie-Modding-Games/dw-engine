@@ -1,3 +1,4 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/digimon_table.hpp>
@@ -24,7 +25,6 @@
 #include <dwe/assets/table_kinds.hpp>
 #include <dwe/assets/text_table.hpp>
 #include <dwe/assets/texture.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

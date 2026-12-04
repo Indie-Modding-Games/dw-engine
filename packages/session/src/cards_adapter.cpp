@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/save/sections.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/story_adapter.hpp>

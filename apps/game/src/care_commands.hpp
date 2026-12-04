@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <CoreError.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <cstdint>

@@ -1,9 +1,9 @@
+#include <RulesetRandom.hpp>
+#include <RulesetStore.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
 #include <dwe/sim/headless_session.hpp>
 #include <dwe/sim/report.hpp>
 #include <dwe/sim/runner.hpp>

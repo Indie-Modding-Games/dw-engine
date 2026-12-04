@@ -1,11 +1,11 @@
 #include "UiAddonSetting.hpp"
 
 #include <CommandId.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <LocalizationCatalog.hpp>
 #include <UiContract.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/localization/catalog.hpp>
 
 #include <algorithm>
 #include <array>

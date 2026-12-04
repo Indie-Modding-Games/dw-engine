@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <RouteOutcome.hpp>
 #include <RouteTable.hpp>
 #include <RouteTrace.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstddef>

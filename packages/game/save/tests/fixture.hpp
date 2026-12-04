@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/save/migration.hpp>
 #include <dwe/game/save/sections.hpp>
 

@@ -1,9 +1,9 @@
+#include <CoreOriginalMath.hpp>
+#include <CoreYaml.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/assets/effect_script.hpp>
-#include <dwe/core/original_math.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/game/battle/flights.hpp>
-#include <dwe/ruleset/random.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

@@ -1,4 +1,4 @@
-#include <dwe/core/collision_triggers.hpp>
+#include <CoreCollisionTriggers.hpp>
 #include <dwe/formats/script/routine_writes.hpp>
 #include <dwe/formats/script/script_warps.hpp>
 #include <dwe/formats/script/script_yaml.hpp>

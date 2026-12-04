@@ -3,9 +3,9 @@
 // Two machines' versus flows over a loopback network: the players, their links and the views
 // the tests in this folder read.
 
+#include <NetLoopback.hpp>
+#include <PeerLink.hpp>
 #include <dwe/game/battle/flights.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/peer_link.hpp>
 #include <dwe/session/versus_match.hpp>
 
 #include <doctest/doctest.h>

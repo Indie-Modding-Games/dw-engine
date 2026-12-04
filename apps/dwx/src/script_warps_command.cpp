@@ -1,12 +1,12 @@
 #include "script_warps_command.hpp"
 
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/pak.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/formats/script/guarded_walk.hpp>
 #include <dwe/formats/script/lua_reader.hpp>
 #include <dwe/formats/script/script_warps.hpp>

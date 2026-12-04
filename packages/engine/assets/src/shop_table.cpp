@@ -1,6 +1,6 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/shop_table.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <format>
 #include <utility>

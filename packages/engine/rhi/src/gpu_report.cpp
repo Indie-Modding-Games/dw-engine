@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/rhi/gpu_report.hpp>
 
 #include <vk_mem_alloc.h>

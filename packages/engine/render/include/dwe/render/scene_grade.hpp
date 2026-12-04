@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/render/renderer.hpp>

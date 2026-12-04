@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/debug/tuning.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <DebugTuning.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
 
 #include <array>
 #include <cstdint>

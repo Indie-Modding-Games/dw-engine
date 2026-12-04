@@ -3,7 +3,7 @@
 // The co-op connection's rooms over loopback networks: a link that closes as WebRTC does, a
 // host with four seats and a game that goes on taking players.
 
-#include <dwe/net/loopback.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 

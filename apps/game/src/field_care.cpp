@@ -1,7 +1,7 @@
 #include "field_care.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/carer/carer.hpp>
 #include <dwe/screens/name_keys.hpp>
 

@@ -61,7 +61,7 @@ allow 'psx-spx|psx\.exe' '*'
 # them the same way).
 allow 'playstation|nintendo' 'packages/engine/platform/*' 'packages/engine/input/*' \
   'packages/engine/input_gamepad/*' 'packages/engine/ui/*' \
-  packages/engine/script/src/input_bindings.cpp packages/engine/debug/src/debug_ui.cpp \
+  packages/engine/script/src/input_bindings.cpp packages/engine/debug/src/DebugUi.cpp \
   'apps/game/src/device_names.*' apps/game/src/dev/viewers/UiDemo.cpp \
   'packages/content/packs/*/localization/*/prompt.yaml' apps/docs/adr/0014-gamepads-and-input.md \
   apps/docs/architecture/ui.md apps/docs/guides/edit-menus.md apps/docs/guides/vertical-slice.md

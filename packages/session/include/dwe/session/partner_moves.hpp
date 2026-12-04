@@ -1,11 +1,11 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <array>
 #include <cstdint>

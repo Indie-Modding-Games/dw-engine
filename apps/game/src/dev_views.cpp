@@ -1,20 +1,20 @@
 #include "dev_views.hpp"
 
+#include <CoreLog.hpp>
+#include <DebugUi.hpp>
+#include <FixedStep.hpp>
+#include <Platform.hpp>
+#include <PlatformWindow.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/team_packs.hpp>
-#include <dwe/core/fixed_step.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/debug/debug_ui.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/window.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/rhi/device.hpp>
-#include <dwe/script/script_vm.hpp>
 
 #include <array>
 #include <cstddef>

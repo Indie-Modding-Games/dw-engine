@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/debug/debug_ui.hpp>
-#include <dwe/platform/platform.hpp>
+#include <DebugUi.hpp>
+#include <Platform.hpp>
 #include <dwe/render/renderer.hpp>
 
 #include <span>

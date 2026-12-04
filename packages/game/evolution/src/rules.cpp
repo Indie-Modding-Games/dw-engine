@@ -1,10 +1,10 @@
+#include <CoreYaml.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/entry_class.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/evolution/messages.hpp>
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/strategies.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 
 #include <algorithm>
 #include <array>

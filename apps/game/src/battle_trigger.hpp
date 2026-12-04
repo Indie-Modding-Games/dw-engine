@@ -1,11 +1,11 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/session_music.hpp>
 

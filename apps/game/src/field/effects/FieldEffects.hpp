@@ -1,7 +1,7 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/rhi/bindless.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <glm/glm.hpp>
 

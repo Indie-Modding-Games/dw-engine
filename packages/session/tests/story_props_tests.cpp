@@ -1,6 +1,6 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_lua.hpp>

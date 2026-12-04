@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/session/effect_fixes.hpp>
 
 #include <algorithm>

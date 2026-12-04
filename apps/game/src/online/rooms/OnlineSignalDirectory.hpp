@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <NetSignal.hpp>
+#include <RtcPeerLink.hpp>
 
 #include <memory>
 #include <optional>

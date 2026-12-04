@@ -1,7 +1,7 @@
 // A guest's share of the world's interactions (#357): its own changes asked of the host, the host's
 // changes and syncs applied once each, the item notice's claim, the poop piles, and in free roam
 // the ground and NPCs of the map it leads.
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <initializer_list>
 #include <span>

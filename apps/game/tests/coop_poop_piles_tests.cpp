@@ -1,10 +1,10 @@
 // The partners' poop piles in co-op (multiplayer.md "Shared world interactions").
 
 #include <CoopProtocol.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/game/story/story_state.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <doctest/doctest.h>
 

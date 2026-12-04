@@ -1,9 +1,9 @@
 #include "play/session/PlayConsole.hpp"
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/session/battle_adapter.hpp>

@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreMath.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/game/field/rules.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstddef>
 #include <cstdint>

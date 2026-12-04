@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/ui/skin.hpp>
 
 #include <cstddef>

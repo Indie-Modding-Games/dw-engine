@@ -1,7 +1,7 @@
 #include "flow/new_game/InterviewBox.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <string_view>

@@ -1,6 +1,6 @@
 #include "field/effects/FieldEffects.hpp"
 
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 
 #include <algorithm>

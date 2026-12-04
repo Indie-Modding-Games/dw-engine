@@ -1,8 +1,8 @@
 #include "play/session/PlayController.hpp"
 
 #include <CoopProtocol.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>

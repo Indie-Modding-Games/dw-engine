@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/input/input_state.hpp>
 
 #include <optional>
@@ -9,7 +9,6 @@
 #include "dev/control/RemoteControl.hpp"
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
-#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

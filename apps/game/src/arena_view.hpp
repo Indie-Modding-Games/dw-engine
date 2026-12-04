@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreOriginalMath.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/original_math.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/tournament/match_show.hpp>
 #include <dwe/game/tournament/tournament.hpp>

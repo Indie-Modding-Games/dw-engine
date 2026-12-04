@@ -1,6 +1,6 @@
 #include "audio_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/audio/adpcm.hpp>
 #include <dwe/formats/audio/midi.hpp>
 #include <dwe/formats/audio/seq.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/sha1.hpp>
+#include <CoreError.hpp>
+#include <CoreSha1.hpp>
 #include <dwe/formats/disc/sector.hpp>
 
 #include <cstdint>

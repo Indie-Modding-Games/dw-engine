@@ -1,5 +1,5 @@
+#include <CoreLog.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/field/grid.hpp>
 #include <dwe/input/keys.hpp>
 

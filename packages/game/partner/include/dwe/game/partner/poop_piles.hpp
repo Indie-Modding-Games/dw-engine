@@ -1,7 +1,7 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/game/partner/care_rules.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <cstddef>
 #include <cstdint>

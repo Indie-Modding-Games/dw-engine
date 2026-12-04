@@ -1,6 +1,6 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/chibi.hpp>
-#include <dwe/animation/clip_sampling.hpp>
+#include <AnimationChibi.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationPlayer.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>

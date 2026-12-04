@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <Ruleset.hpp>
+#include <RulesetRandom.hpp>
 
 #include <array>
 #include <cstddef>

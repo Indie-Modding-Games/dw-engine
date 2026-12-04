@@ -1,5 +1,7 @@
 #include "field/battle/EffectModels.hpp"
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/image_palettes.hpp>
@@ -7,8 +9,6 @@
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/render/model_renderer.hpp>
 
 #include <cstddef>

@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/net/wire.hpp>
+#include <NetWire.hpp>
 
 #include <algorithm>
 #include <cstddef>

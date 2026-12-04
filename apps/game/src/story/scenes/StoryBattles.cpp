@@ -1,6 +1,6 @@
 #include "story/scenes/StoryBattles.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/npcs.hpp>
 

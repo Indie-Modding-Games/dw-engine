@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/session/cards_adapter.hpp>
 
 #include <array>

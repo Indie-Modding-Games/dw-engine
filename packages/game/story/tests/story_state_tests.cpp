@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/game/story/story_state_yaml.hpp>
 

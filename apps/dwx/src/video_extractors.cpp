@@ -1,6 +1,6 @@
 #include "video_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/exe/memory_image.hpp>
 #include <dwe/formats/video/mdec.hpp>
 #include <dwe/formats/video/media_files.hpp>

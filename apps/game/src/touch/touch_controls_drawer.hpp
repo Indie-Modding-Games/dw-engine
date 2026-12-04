@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/input/touch/controls/touch_controls.hpp>
 #include <dwe/input/touch/ds/ds_layout.hpp>
 #include <dwe/render/drawer.hpp>

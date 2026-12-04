@@ -1,8 +1,8 @@
 #include "field/actors/SpriteCharacters.hpp"
 
+#include <CoreYaml.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/render/map_layers.hpp>
 

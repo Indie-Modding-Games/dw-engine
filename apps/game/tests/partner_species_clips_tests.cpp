@@ -1,4 +1,6 @@
-#include <dwe/animation/clip_synthesis.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
@@ -7,8 +9,6 @@
 #include <dwe/assets/partner_clips.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

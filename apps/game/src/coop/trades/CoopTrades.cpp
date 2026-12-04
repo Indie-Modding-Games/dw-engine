@@ -2,7 +2,7 @@
 // "Item trades"): an engine addition, the original has no online play.
 #include "coop/trades/CoopTrades.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cmath>
 #include <optional>

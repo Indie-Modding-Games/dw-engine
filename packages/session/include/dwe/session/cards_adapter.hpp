@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/assets/card_table.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/inventory/cards.hpp>
-#include <dwe/ruleset/random.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

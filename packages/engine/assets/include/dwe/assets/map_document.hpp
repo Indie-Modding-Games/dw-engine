@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 
 #include <array>
 #include <cstdint>

@@ -1,7 +1,7 @@
+#include <NetSignal.hpp>
+#include <NetTrustedRoots.hpp>
+#include <RtcPeerLink.hpp>
 #include <TestSkip.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
-#include <dwe/net/trusted_roots.hpp>
 
 #include <doctest/doctest.h>
 #include <rtc/rtc.h>

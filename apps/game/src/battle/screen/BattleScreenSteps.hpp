@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/battle_adapter.hpp>

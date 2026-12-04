@@ -1,8 +1,8 @@
 dwe_add_module(localization
     LAYER systems
     SOURCES
-        src/catalog.cpp
-        src/text_case.cpp
+        src/LocalizationCatalog.cpp
+        src/LocalizationTextCase.cpp
     DEPS core assets)
 
 # The tests read the game pack's texts from the source tree.

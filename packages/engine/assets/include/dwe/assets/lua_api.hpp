@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/pack_manifest.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 
 #include <span>
 #include <string>

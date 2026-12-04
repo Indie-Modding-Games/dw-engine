@@ -1,9 +1,9 @@
 #include "asset_viewer.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/texture.hpp>
-#include <dwe/core/log.hpp>
 
 #include <imgui.h>
 #include <imgui_impl_vulkan.h>

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/inputs.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <cstdint>
 #include <functional>

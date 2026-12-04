@@ -1,6 +1,6 @@
 #include "sleep/sleep/SleepRun.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/screens/screen_settings.hpp>

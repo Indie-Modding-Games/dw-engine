@@ -1,7 +1,7 @@
 #include "EssentialContent.hpp"
 
+#include <CoreYaml.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

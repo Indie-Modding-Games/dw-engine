@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/rhi/buffer.hpp>
 #include <dwe/rhi/device.hpp>
 #include <dwe/rhi/linear_allocator.hpp>

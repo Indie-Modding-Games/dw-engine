@@ -1,9 +1,9 @@
 #pragma once
 
 #include <FieldQueries.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -472,9 +472,9 @@ tickRemoveMist = { status = "portado", dwe = "packages/session/src/story_routine
 renderMist = { status = "portado", dwe = "apps/game/src/field_mist.cpp", what = "Draws the mist of Misty Trees and the sewer: two layers that follow the camera.", note = "measured in mist01 and mist05; palettes by StoryScenes::mistOn" }
 loadNPCModel = { status = "portado", dwe = "packages/session/src/story_npcs.cpp", note = "StoryNpcs::loadSpeciesModel; the model cache loads it when the NPC appears", what = "Loads the model of a map character." }
 NPCEntityTick = { status = "portado", dwe = "packages/game/field/src/npcs.cpp", note = "FieldNpcs::tick in the field; battle and tournament move their own fighters", what = "Moves a map character every frame." }
-_sin = { status = "portado", dwe = "packages/engine/core/src/original_math.cpp", note = "sin512: the measured table, sine rounded down", what = "The original's sine: 512 per turn, 4096 for 1." }
-_cos = { status = "portado", dwe = "packages/engine/core/src/original_math.cpp", note = "cos512: _sin a quarter turn later", what = "The original's cosine: 512 per turn, 4096 for 1." }
-_atan = { status = "portado", dwe = "packages/engine/core/src/original_math.cpp", note = "atan4096", what = "The original's angle between two points, 4096 per turn." }
+_sin = { status = "portado", dwe = "packages/engine/core/src/CoreOriginalMath.cpp", note = "sin512: the measured table, sine rounded down", what = "The original's sine: 512 per turn, 4096 for 1." }
+_cos = { status = "portado", dwe = "packages/engine/core/src/CoreOriginalMath.cpp", note = "cos512: _sin a quarter turn later", what = "The original's cosine: 512 per turn, 4096 for 1." }
+_atan = { status = "portado", dwe = "packages/engine/core/src/CoreOriginalMath.cpp", note = "atan4096", what = "The original's angle between two points, 4096 per turn." }
 gameLoop = { status = "portado", dwe = "apps/game/src/common.hpp", note = "Improvement: 60 fixed ticks with interpolated drawing; each system counts its frames at 20 per second like the original", what = "The loop of each frame: input, script, objects and drawing." }
 clearMapDigimon = { status = "portado", dwe = "packages/game/field/src/npcs.cpp:102", what = "Removes the characters from the map." }
 scriptNPCStartAnimation = { status = "portado", dwe = "packages/game/story/src/orders_npc.cpp", what = "Script command: sets an animation on a character." }
@@ -1023,7 +1023,7 @@ VS_cleanupDemoCombat = { status = "falta", note = "title demo: only the trial ve
 "VS__clearFighterDataTables" = { status = "falta", what = "Empties the internal tables of a fighter's record." }
 VS_runDemoCombat = { status = "falta", note = "title demo: only the trial version's main calls it; this version's main plays the movie", what = "Runs the demo match with music and no menus." }
 "VS__combatMain" = { status = "portado", dwe = "packages/session/src/versus_series.cpp:1", what = "Main loop of a versus match up to the result." }
-"VS__tickVSInput" = { status = "portado", dwe = "packages/engine/net/src/lockstep.cpp:1", note = "online: each machine's commands travel by lockstep", what = "Reads the players' commands during the versus match." }
+"VS__tickVSInput" = { status = "portado", dwe = "packages/engine/net/src/NetLockstep.cpp:1", note = "online: each machine's commands travel by lockstep", what = "Reads the players' commands during the versus match." }
 "VS___tickVSInput" = { status = "portado", dwe = "packages/game/battle/src/core/battle.cpp:1", what = "Processes a versus player's commands with their own controller." }
 "VS__tickDigimonP1" = { status = "portado", dwe = "packages/game/battle/src/classic/commanded_decisions.cpp:1", what = "Updates player 1's fighter every frame." }
 "VS__tickDigimonP2" = { status = "portado", dwe = "packages/game/battle/src/classic/commanded_decisions.cpp:1", what = "Updates player 2's fighter every frame." }

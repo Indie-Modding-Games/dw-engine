@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/map/map_file.hpp>
 
 #include <span>

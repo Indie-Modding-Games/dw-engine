@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreYaml.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/state.hpp>
 

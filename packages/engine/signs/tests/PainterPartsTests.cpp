@@ -1,5 +1,5 @@
+#include <SignFont.hpp>
 #include <dwe/assets/indexed_image.hpp>
-#include <dwe/signs/sign_font.hpp>
 
 #include <doctest/doctest.h>
 

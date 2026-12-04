@@ -1,5 +1,9 @@
 #include "field/effects/SceneImages.hpp"
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/image_palettes.hpp>
@@ -7,13 +11,9 @@
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/render/model_renderer.hpp>
 #include <dwe/rhi/bindless.hpp>
 #include <dwe/rhi/types.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/ui/image_reference.hpp>
 
 #include <glm/common.hpp>

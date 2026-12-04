@@ -1,5 +1,5 @@
+#include <CoreLog.hpp>
 #include <EventBus.hpp>
-#include <dwe/core/log.hpp>
 
 #include <numeric>
 

@@ -1,8 +1,8 @@
+#include <LocalizationCatalog.hpp>
 #include <OriginalIndex.hpp>
 #include <dwe/assets/SpeciesTablesPack.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/localization/catalog.hpp>
 #include <dwe/screens/name_keys.hpp>
 
 #include <cstddef>

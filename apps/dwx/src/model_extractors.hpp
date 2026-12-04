@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/exe/tables.hpp>
 #include <dwe/formats/image/tim.hpp>

@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <cstddef>

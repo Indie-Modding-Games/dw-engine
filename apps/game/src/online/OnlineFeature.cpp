@@ -1,8 +1,8 @@
 #include "OnlineFeature.hpp"
 
-#include <dwe/localization/catalog.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <LocalizationCatalog.hpp>
+#include <NetSignal.hpp>
+#include <RtcPeerLink.hpp>
 
 #include <memory>
 #include <utility>

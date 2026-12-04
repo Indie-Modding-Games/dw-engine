@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_map_edits.hpp>
 

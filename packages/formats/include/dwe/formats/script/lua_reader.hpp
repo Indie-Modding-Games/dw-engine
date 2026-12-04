@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/script/script_listing.hpp>
 #include <dwe/formats/script/structuring.hpp>
 

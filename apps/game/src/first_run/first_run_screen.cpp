@@ -1,8 +1,8 @@
 #include "first_run_screen.hpp"
 
+#include <CoreMessage.hpp>
+#include <PlatformLocale.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/platform/locale.hpp>
 
 #include <SDL3/SDL.h>
 #include <imgui.h>

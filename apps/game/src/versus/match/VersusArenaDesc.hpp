@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <GameClock.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
 #include <dwe/render/renderer.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 #include <dwe/session/tournament_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 

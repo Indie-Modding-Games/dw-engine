@@ -1,7 +1,7 @@
+#include <RulesetRandom.hpp>
 #include <dwe/assets/card_table.hpp>
 #include <dwe/game/inventory/card_shop.hpp>
 #include <dwe/game/inventory/cards.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <doctest/doctest.h>
 

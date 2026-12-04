@@ -1,6 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/game/evolution/inputs.hpp>
 #include <dwe/game/evolution/report.hpp>
 #include <dwe/game/evolution/result.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/game/evolution/state.hpp>
 #include <dwe/game/evolution/strategies.hpp>
 #include <dwe/game/evolution/tables.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <cstdint>
 #include <functional>

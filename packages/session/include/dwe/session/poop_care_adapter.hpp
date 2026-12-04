@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/carer/carer.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

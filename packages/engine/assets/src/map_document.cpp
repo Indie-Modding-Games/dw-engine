@@ -1,9 +1,9 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_patch.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <charconv>

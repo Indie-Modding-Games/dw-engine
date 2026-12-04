@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/error.hpp>
 
 #include <optional>
 #include <span>

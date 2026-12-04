@@ -1,8 +1,8 @@
+#include <CoreYaml.hpp>
+#include <MapSigns.hpp>
+#include <SignsSignPainter.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/signs/map_signs.hpp>
-#include <dwe/signs/sign_painter.hpp>
 
 #include <doctest/doctest.h>
 

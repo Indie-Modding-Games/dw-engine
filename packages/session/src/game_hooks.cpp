@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/session/game_hooks.hpp>
 #include <dwe/session/messages.hpp>
 

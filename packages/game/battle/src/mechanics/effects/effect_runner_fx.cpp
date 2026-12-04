@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 

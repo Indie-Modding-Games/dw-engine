@@ -1,10 +1,10 @@
 #include "present/MenuFigures.hpp"
 
+#include <CoreLog.hpp>
+#include <Platform.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/partner/field_animation.hpp>
-#include <dwe/platform/platform.hpp>
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_renderer.hpp>

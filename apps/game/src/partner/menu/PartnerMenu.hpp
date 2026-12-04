@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>

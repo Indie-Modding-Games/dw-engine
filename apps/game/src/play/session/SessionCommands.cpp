@@ -1,8 +1,8 @@
 #include "play/session/SessionCommands.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/session/story_adapter.hpp>
 
 #include <cstddef>

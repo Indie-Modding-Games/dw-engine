@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/map/map_file.hpp>
 #include <dwe/formats/map/map_yaml.hpp>
 #include <dwe/formats/map/tfs_file.hpp>

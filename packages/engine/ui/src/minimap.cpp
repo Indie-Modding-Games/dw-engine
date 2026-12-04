@@ -1,5 +1,5 @@
+#include <CoreCollisionTriggers.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/collision_triggers.hpp>
 #include <dwe/ui/minimap.hpp>
 
 #include <algorithm>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <CoreMath.hpp>
+#include <RulesetRandom.hpp>
 
 #include <glm/glm.hpp>
 

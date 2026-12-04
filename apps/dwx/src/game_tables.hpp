@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/exe/executable_layout.hpp>
 #include <dwe/formats/exe/tables.hpp>
 #include <dwe/formats/exe/tables_yaml.hpp>

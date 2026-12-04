@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/table_composition.hpp>
 #include <dwe/assets/table_handle.hpp>
-#include <dwe/core/error.hpp>
 
 #include <array>
 #include <cstdint>

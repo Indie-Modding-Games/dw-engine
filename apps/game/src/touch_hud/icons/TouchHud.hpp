@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/platform/events.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/ui/ui.hpp>
 

@@ -1,10 +1,10 @@
 #include "evolution_guide.hpp"
 
+#include <CoreMessage.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 #include <array>

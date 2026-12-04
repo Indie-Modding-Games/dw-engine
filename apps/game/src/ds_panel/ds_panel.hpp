@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PlatformWindow.hpp>
 #include <dwe/input/touch/controls/touch_controls.hpp>
 #include <dwe/input/touch/ds/ds_layout.hpp>
-#include <dwe/platform/window.hpp>
 #include <dwe/rhi/types.hpp>
 #include <dwe/ui/ui.hpp>
 

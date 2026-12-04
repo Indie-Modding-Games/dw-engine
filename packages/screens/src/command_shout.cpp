@@ -1,4 +1,4 @@
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/screens/command_shout.hpp>
 
 #include <algorithm>

@@ -1,6 +1,7 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/input/touch/controls/control.hpp>
 #include <dwe/input/touch/controls/control_shape.hpp>
 #include <dwe/input/touch/controls/finger_event.hpp>
@@ -9,7 +10,6 @@
 #include <dwe/input/touch/controls/stick.hpp>
 #include <dwe/input/touch/controls/touch_action.hpp>
 #include <dwe/input/touch/controls/virtual_stick.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <cstddef>
 #include <cstdint>

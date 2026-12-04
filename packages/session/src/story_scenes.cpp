@@ -1,6 +1,6 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/evolution/tables.hpp>
 #include <dwe/game/story/npc_orders.hpp>
 #include <dwe/game/story/story_runner.hpp>

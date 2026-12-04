@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/core/error.hpp>
 
 #include <optional>
 #include <string_view>

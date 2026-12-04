@@ -1,8 +1,8 @@
 #include "scripting.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/localization/text_case.hpp>
-#include <dwe/script/engine_code.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationTextCase.hpp>
+#include <ScriptEngineCode.hpp>
 
 #include <RmlUi/Core/Box.h>
 #include <RmlUi/Core/Context.h>

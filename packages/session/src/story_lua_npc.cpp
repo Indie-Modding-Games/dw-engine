@@ -1,7 +1,7 @@
+#include <ApiRegistry.hpp>
+#include <CoreLog.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/session/story_lua.hpp>
 #include <dwe/session/story_npcs.hpp>
 

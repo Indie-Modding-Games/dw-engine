@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/story/story_state_yaml.hpp>
 
 #include <cstddef>

@@ -1,11 +1,11 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <FieldActorsPort.hpp>
 #include <FieldClock.hpp>
 #include <FieldQueries.hpp>
 #include <FieldWarpsPort.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/render/renderer.hpp>
 

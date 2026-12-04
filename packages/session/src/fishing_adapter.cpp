@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/audio/clip.hpp>
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/voice.hpp>
+#include <AudioClip.hpp>
+#include <AudioMixing.hpp>
+#include <AudioVoice.hpp>
 
 #include <cstdint>
 #include <span>

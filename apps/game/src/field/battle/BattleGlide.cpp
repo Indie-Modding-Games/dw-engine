@@ -1,6 +1,6 @@
 #include "field/battle/BattleGlide.hpp"
 
-#include <dwe/animation/clip_sampling.hpp>
+#include <AnimationClipSampling.hpp>
 
 #include <algorithm>
 #include <cmath>

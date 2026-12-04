@@ -1,6 +1,6 @@
 #include "sleep/sleep/SleepField.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/session/game_session.hpp>
 

@@ -1,7 +1,7 @@
 #include "ModProbe.hpp"
 
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
 

@@ -1,8 +1,8 @@
 #include "document/SkinSwitch.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 
 #include <RmlUi/Core/RenderManager.h>
 

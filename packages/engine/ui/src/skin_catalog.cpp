@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/ui/skin_catalog.hpp>
 
 #include <algorithm>

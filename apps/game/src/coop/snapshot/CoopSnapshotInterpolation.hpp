@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <PeerLink.hpp>
 #include <dwe/game/coop/authority.hpp>
-#include <dwe/net/peer_link.hpp>
 
 #include <glm/glm.hpp>
 

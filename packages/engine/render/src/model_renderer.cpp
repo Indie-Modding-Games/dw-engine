@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/render/model_renderer.hpp>
 #include <dwe/render/scenery_upscale.hpp>
 #include <dwe/rhi/image.hpp>

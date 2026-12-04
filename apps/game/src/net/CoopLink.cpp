@@ -1,6 +1,6 @@
 #include "net/CoopLink.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <charconv>
 #include <utility>

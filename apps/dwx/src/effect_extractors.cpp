@@ -1,6 +1,6 @@
 #include "effect_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/effect/efe_analysis.hpp>
 #include <dwe/formats/effect/efe_file.hpp>

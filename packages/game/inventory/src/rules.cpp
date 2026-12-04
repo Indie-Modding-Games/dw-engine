@@ -1,6 +1,6 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/inventory/rules.hpp>
 #include <dwe/game/inventory/stacking.hpp>
 

@@ -1,7 +1,7 @@
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/ui/ui_addon.hpp>
 
 #include <algorithm>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/versus/link.hpp>
 #include <dwe/session/battle_adapter.hpp>

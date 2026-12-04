@@ -1,6 +1,6 @@
 #include "rml_interfaces.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/ui/glyph_art.hpp>
 #include <dwe/ui/image_reference.hpp>
 

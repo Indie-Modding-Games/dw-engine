@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/rhi/bindless.hpp>
 #include <dwe/rhi/command_list.hpp>

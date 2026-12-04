@@ -1,8 +1,8 @@
 // The host's authority over the co-op session (#353), the per-player transform it keeps (#354) and
 // the player registry (#355).
+#include <NetLoopback.hpp>
 #include <dwe/game/coop/authority.hpp>
 #include <dwe/game/coop/link.hpp>
-#include <dwe/net/loopback.hpp>
 
 #include <doctest/doctest.h>
 

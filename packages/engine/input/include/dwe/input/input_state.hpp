@@ -1,5 +1,6 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/connected_gamepad.hpp>
 #include <dwe/input/device_kind.hpp>
@@ -7,7 +8,6 @@
 #include <dwe/input/gamepad/thresholds.hpp>
 #include <dwe/input/keyboard_mouse/keyboard_mouse.hpp>
 #include <dwe/input/vector2.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <optional>
 #include <string>

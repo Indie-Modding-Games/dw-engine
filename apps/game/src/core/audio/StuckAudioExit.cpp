@@ -1,7 +1,7 @@
 #include "core/audio/StuckAudioExit.hpp"
 
-#include <dwe/audio/output.hpp>
-#include <dwe/core/log.hpp>
+#include <AudioOutput.hpp>
+#include <CoreLog.hpp>
 
 #include <cstdio>
 #include <cstdlib>

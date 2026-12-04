@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Ruleset.hpp>
 #include <StandInBasePacks.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/item_effect_table.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/inventory/item_effects.hpp>
 #include <dwe/game/inventory/rules.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <doctest/doctest.h>
 

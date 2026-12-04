@@ -1,6 +1,6 @@
 #include "platform/GraphicsNotice.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/rhi/system_check.hpp>
 
 #include <algorithm>

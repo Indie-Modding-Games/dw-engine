@@ -45,22 +45,22 @@ Estructura del módulo:
 
 | Fichero | Responsabilidad |
 |---|---|
-| `include/dwe/audio/audio.hpp` | `Audio`: la fachada del hilo del juego (pedir y parar voces, volúmenes, `update`) |
-| `include/dwe/audio/clip.hpp` | `Clip`: PCM de 16 bits, frecuencia, canales y bucle; `checkClip` |
-| `include/dwe/audio/voice.hpp` | `VoiceId` (hueco + generación) y `PlayRequest` (clip, bus, ganancia, panorama, tono) |
-| `include/dwe/audio/mixing.hpp` | `Bus`, `VolumeControl`, el formato de la mezcla y las guardias (`MaxVoices`, `CommandQueueCapacity`) |
-| `include/dwe/audio/output.hpp` | `MixSource`, la interfaz `Output`, `NullOutput` y `openDeviceOutput` (SDL) |
+| `include/Audio.hpp` | `Audio`: la fachada del hilo del juego (pedir y parar voces, volúmenes, `update`) |
+| `include/AudioClip.hpp` | `Clip`: PCM de 16 bits, frecuencia, canales y bucle; `checkClip` |
+| `include/AudioVoice.hpp` | `VoiceId` (hueco + generación) y `PlayRequest` (clip, bus, ganancia, panorama, tono) |
+| `include/AudioMixing.hpp` | `Bus`, `VolumeControl`, el formato de la mezcla y las guardias (`MaxVoices`, `CommandQueueCapacity`) |
+| `include/AudioOutput.hpp` | `MixSource`, la interfaz `Output`, `NullOutput` y `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | El lado del hilo de audio: aplica las órdenes, rampas de volumen, mezcla y recorte |
 | `src/voice_player.{hpp,cpp}` | Una voz: posición, remuestreo, bucle, panorama y fundido de parada |
 | `src/spsc_queue.hpp`, `src/orders.hpp` | La cola SPSC sin bloqueos y las órdenes y avisos que pasan por ella |
 | `src/sdl_output.cpp`, `src/null_output.cpp` | Las dos salidas |
 | `src/messages.hpp` | Los mensajes de log y de error del módulo |
 
-Efectos: `include/dwe/audio/effect_bank.hpp` (`EffectBank`: un banco de efectos con sus muestras; cada efecto, una
+Efectos: `include/EffectBank.hpp` (`EffectBank`: un banco de efectos con sus muestras; cada efecto, una
 voz por tono) y `src/envelope.{hpp,cpp}` (la envolvente ADSR del chip). En `assets`, `decodeWav` (`sound.hpp`) y
 `readSoundBank` (`sound_bank.hpp`).
 
-Música: `include/dwe/audio/sound_font.hpp` (`SoundFont`: un SF2 cargado en el sintetizador, que el hilo del juego
+Música: `include/SoundFont.hpp` (`SoundFont`: un SF2 cargado en el sintetizador, que el hilo del juego
 mantiene vivo), `src/music_player.{hpp,cpp}` (el secuenciador y el sintetizador en el hilo de audio) y `src/tsf.cpp`
 (la única unidad que compila TinySoundFont, que entra como port propio en `vendors/vcpkg-ports/tinysoundfont`).
 
@@ -233,7 +233,7 @@ la pregunta Q3.
   código del juego. Una voz con bucle que el sostén baja hasta 0 acaba sola. No hay fase de liberación: parar una
   voz sigue siendo el fundido de 5 ms, como la bajada rápida del original (§7.2).
 - `PlayRequest` gana un campo opcional `envelope` (los dos registros); sin él la voz suena sin envolvente.
-- **`EffectBank`** (`include/dwe/audio/effect_bank.hpp`): un `SoundBank` más sus muestras (`EffectSample`: el
+- **`EffectBank`** (`include/EffectBank.hpp`): un `SoundBank` más sus muestras (`EffectSample`: el
   clip y la frecuencia a la que se codificó, cargados en el hilo del juego). `play(Audio&, sonido) →
   Result<vector<VoiceId>>` lanza una voz por tono con ganancia = (vol. tono/127)·(vol. programa/127)·(vol.
   banco/127), panorama = ((pan tono − 64) + (pan programa − 64))/64 recortado a ±1, la envolvente del tono y

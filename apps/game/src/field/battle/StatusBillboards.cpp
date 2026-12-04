@@ -1,5 +1,9 @@
 #include "field/battle/StatusBillboards.hpp"
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/image_palettes.hpp>
@@ -7,14 +11,10 @@
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/render/map_renderer.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>

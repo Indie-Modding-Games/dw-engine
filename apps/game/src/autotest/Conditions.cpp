@@ -1,7 +1,7 @@
 #include "autotest/Conditions.hpp"
 
-#include <dwe/core/message.hpp>
-#include <dwe/core/number_text.hpp>
+#include <CoreMessage.hpp>
+#include <CoreNumberText.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 
 #include <algorithm>

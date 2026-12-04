@@ -1,10 +1,10 @@
+#include <CoreYaml.hpp>
+#include <RulesetStore.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/simulation.hpp>
 #include <dwe/game/evolution/state.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
 
 #include <doctest/doctest.h>
 

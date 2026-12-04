@@ -1,6 +1,6 @@
 #include "script_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/map/map_file.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/lua_emitter.hpp>

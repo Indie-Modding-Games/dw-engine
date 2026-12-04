@@ -1,8 +1,8 @@
 #pragma once
 
+#include <SceneWorld.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/rhi/bindless.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <glm/vec3.hpp>
 

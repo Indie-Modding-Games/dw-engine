@@ -1,14 +1,13 @@
 #pragma once
 
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 
 #include <memory>
 
 #include "core/settings/UserSettings.hpp"
 #include "options.hpp"
-#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

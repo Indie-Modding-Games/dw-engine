@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 #include <LoadReport.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <format>

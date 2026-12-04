@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/sha1.hpp>
+#include <CoreSha1.hpp>
 
 #include <cstdint>
 #include <optional>

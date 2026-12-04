@@ -1,8 +1,8 @@
+#include <CoreSha1.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/text_table.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <cstddef>

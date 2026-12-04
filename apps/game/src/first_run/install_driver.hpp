@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/content/disc_install.hpp>
-#include <dwe/core/error.hpp>
 
 #include <filesystem>
 #include <optional>

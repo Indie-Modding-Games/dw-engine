@@ -1,5 +1,5 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreAssert.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/game/story/story_state.hpp>
 
 #include <algorithm>

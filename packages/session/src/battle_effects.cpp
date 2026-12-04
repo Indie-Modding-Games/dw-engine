@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/effect_script.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/session/battle_effects.hpp>
 #include <dwe/session/effect_fixes.hpp>
 

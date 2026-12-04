@@ -1,7 +1,7 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/message.hpp>
 
 #include <system_error>
 

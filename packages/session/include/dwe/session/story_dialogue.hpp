@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/story/dialogue.hpp>
 #include <dwe/game/story/story_runner.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstdint>
 #include <functional>

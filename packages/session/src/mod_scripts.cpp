@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/session/game_hooks.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/messages.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/sim/report.hpp>
 #include <dwe/sim/scenario.hpp>
 #include <dwe/sim/sim_options.hpp>

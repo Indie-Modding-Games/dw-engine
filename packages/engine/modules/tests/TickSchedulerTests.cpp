@@ -1,7 +1,7 @@
+#include <CoreError.hpp>
 #include <EventBus.hpp>
 #include <FeatureLifecycle.hpp>
 #include <TickScheduler.hpp>
-#include <dwe/core/error.hpp>
 
 #include <doctest/doctest.h>
 

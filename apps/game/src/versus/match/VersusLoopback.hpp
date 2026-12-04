@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/peer_link.hpp>
+#include <NetLoopback.hpp>
+#include <PeerLink.hpp>
 
 #include <cstdint>
 #include <memory>

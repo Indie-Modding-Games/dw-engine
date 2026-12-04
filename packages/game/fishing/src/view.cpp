@@ -1,4 +1,4 @@
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/fishing/rules.hpp>
 #include <dwe/game/fishing/view.hpp>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/events.hpp>
+#include <PlatformEvents.hpp>
 
 namespace dwe::input::keyboard_mouse {
 

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <GameClock.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/state.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 
 #include <array>
 #include <cstdint>

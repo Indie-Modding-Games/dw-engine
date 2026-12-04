@@ -1,8 +1,8 @@
 #include "play/session/PlayHudMarks.hpp"
 
+#include <CoreError.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 #include <dwe/screens/screen_settings.hpp>

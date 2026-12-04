@@ -1,8 +1,8 @@
 #include "save/machine/SaveMachine.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>

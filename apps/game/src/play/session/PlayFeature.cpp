@@ -1,9 +1,9 @@
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/debug/debug_ui.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <DebugUi.hpp>
+#include <Ruleset.hpp>
 #include <dwe/rhi/device.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>

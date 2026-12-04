@@ -1,8 +1,8 @@
 #include "core/ui/UiShell.hpp"
 
-#include <dwe/audio/audio.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/platform/platform.hpp>
+#include <Audio.hpp>
+#include <CoreLog.hpp>
+#include <Platform.hpp>
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/ui/ui_addon.hpp>
 

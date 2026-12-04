@@ -1,5 +1,5 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/screens/field_hud_view.hpp>
 #include <dwe/session/partner_view.hpp>

@@ -1,15 +1,15 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/new_game_story.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/save/sections.hpp>
 #include <dwe/game/story/script_motion.hpp>
 #include <dwe/game/story/story_orders.hpp>
 #include <dwe/game/story/story_runner.hpp>
 #include <dwe/game/story/story_state.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/session_system.hpp>
 #include <dwe/session/story_dialogue.hpp>
 #include <dwe/session/story_flow.hpp>

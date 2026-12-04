@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/new_game_stats.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <format>

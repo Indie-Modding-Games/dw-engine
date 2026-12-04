@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/window.hpp>
+#include <Platform.hpp>
+#include <PlatformWindow.hpp>
 #include <dwe/rhi/device.hpp>
 
 #include <array>

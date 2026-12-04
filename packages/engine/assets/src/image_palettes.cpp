@@ -1,6 +1,6 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/image_palettes.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <charconv>

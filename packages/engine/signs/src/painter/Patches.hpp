@@ -1,7 +1,7 @@
 #pragma once
 
+#include <SignsSignPainter.hpp>
 #include <dwe/assets/indexed_image.hpp>
-#include <dwe/signs/sign_painter.hpp>
 
 #include <cstdint>
 

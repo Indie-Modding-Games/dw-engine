@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/rhi/buffer.hpp>
 #include <dwe/rhi/pipeline.hpp>

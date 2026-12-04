@@ -1,7 +1,7 @@
 #pragma once
 
+#include <NetSignal.hpp>
 #include <dwe/game/coop/link.hpp>
-#include <dwe/net/signal.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,6 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/rhi/buffer.hpp>
 #include <dwe/rhi/gpu_report.hpp>
 #include <dwe/rhi/image.hpp>

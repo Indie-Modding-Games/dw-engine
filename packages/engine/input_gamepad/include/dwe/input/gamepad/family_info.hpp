@@ -1,8 +1,8 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/gamepad/button_symbol.hpp>
 #include <dwe/input/gamepad/face_style.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <span>
 #include <string_view>

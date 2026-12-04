@@ -1,6 +1,6 @@
 #include "image_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/formats/image/tim.hpp>
 #include <dwe/formats/image/tim_packs.hpp>

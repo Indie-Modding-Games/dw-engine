@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 
 #include <array>

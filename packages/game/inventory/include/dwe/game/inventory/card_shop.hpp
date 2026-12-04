@@ -1,7 +1,7 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/game/inventory/cards.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <cstdint>
 #include <optional>

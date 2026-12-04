@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/platform.hpp>
+#include <Platform.hpp>
 
 #include <filesystem>
 #include <ios>

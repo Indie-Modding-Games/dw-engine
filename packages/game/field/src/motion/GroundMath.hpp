@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/game/field/partner_follow.hpp>
 
 #include <cmath>

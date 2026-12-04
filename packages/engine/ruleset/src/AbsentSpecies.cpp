@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/content_id.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 
 #include <algorithm>
 #include <iterator>

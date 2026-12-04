@@ -1,5 +1,5 @@
+#include <CoreLog.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_adapter.hpp>
 

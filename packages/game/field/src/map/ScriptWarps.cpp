@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <algorithm>

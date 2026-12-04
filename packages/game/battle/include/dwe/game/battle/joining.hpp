@@ -1,8 +1,8 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/rules.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <span>
 #include <string>

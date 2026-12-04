@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/guarded_walk.hpp>
 #include <dwe/formats/script/map_changes.hpp>

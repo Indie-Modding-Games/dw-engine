@@ -1,4 +1,4 @@
-#include <dwe/ruleset/random.hpp>
+#include <RulesetRandom.hpp>
 
 #include <doctest/doctest.h>
 

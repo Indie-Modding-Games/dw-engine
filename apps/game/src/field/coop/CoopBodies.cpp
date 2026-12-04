@@ -1,12 +1,12 @@
 #include "field/coop/CoopBodies.hpp"
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <cstdint>
 #include <expected>

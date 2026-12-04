@@ -1,7 +1,7 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/evolution/messages.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <algorithm>
 #include <cstddef>

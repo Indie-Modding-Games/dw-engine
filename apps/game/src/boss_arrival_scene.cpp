@@ -1,12 +1,12 @@
 #include "boss_arrival_scene.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

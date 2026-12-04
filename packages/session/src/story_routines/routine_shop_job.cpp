@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/shop_job_adapter.hpp>
 

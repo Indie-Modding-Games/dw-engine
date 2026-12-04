@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/scene/world.hpp>
+#include <SceneWorld.hpp>
 
 #include <cstdint>
 

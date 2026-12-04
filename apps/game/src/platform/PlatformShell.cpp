@@ -1,9 +1,9 @@
 #include "platform/PlatformShell.hpp"
 
+#include <CoreLog.hpp>
+#include <Platform.hpp>
+#include <PlatformLocale.hpp>
 #include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/platform/locale.hpp>
-#include <dwe/platform/platform.hpp>
 #include <dwe/rhi/system_check.hpp>
 
 #include <cstdlib>

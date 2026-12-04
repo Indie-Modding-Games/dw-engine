@@ -1,7 +1,7 @@
 // What each player's game does to its partner that the others' games must show the same.
 
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

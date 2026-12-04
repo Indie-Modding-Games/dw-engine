@@ -1,5 +1,5 @@
-#include <dwe/script/mod_environment.hpp>
-#include <dwe/script/script_coroutine.hpp>
+#include <ModEnvironment.hpp>
+#include <ScriptCoroutine.hpp>
 
 #include <doctest/doctest.h>
 

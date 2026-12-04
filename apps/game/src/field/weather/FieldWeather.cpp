@@ -1,12 +1,12 @@
 #include "field/weather/FieldWeather.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <GameClock.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/game/weather/look.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/render/map_renderer.hpp>
 #include <dwe/render/map_scene.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 
 #include <algorithm>
 #include <cstdint>

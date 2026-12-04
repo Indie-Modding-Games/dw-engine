@@ -1,11 +1,11 @@
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
-#include <dwe/localization/catalog.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_addon.hpp>
 #include <dwe/ui/ui_contract.hpp>

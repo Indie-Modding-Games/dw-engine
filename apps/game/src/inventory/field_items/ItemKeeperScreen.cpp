@@ -1,6 +1,6 @@
 #include "ItemKeeperScreen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <algorithm>

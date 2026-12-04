@@ -1,6 +1,6 @@
 #include "dev/tools/FreeExploration.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <cstddef>

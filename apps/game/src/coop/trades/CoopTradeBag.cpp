@@ -2,8 +2,8 @@
 // original has no online play.
 #include "coop/trades/CoopTradeBag.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 
 #include <algorithm>

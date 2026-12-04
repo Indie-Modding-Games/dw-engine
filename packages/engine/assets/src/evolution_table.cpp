@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/messages.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <cstddef>
 #include <string_view>

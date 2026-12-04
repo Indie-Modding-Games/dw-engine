@@ -1,6 +1,6 @@
+#include <RulesetRandom.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <doctest/doctest.h>
 

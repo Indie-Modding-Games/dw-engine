@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/ui/prompts.hpp>
 #include <dwe/ui/ui.hpp>
 

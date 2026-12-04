@@ -1,8 +1,8 @@
 #pragma once
 
+#include <RulesetRandom.hpp>
 #include <dwe/assets/clip_motion.hpp>
 #include <dwe/game/tournament/tournament.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <array>
 #include <cstddef>

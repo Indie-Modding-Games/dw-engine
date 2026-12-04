@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/ui/ui_contract.hpp>
 
 #include <cstdint>

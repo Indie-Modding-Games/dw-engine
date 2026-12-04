@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/render/hd_scenery_wrap.hpp>
 #include <dwe/render/map_renderer.hpp>
 #include <dwe/render/scenery_upscale.hpp>

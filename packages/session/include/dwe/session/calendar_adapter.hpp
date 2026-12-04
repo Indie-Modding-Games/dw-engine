@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/story/new_day.hpp>
 #include <dwe/session/session_system.hpp>
 

@@ -1,6 +1,6 @@
 // The host's seats: one link per guest and one waiting for the next, the seats held for guests that
 // dropped out of a game under way (#356), and what the server hears of them.
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <utility>

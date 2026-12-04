@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/entry_class.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/partner/state.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstdint>
 #include <string>

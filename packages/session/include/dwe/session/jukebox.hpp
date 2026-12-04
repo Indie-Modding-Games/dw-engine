@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/session/map_head_lines.hpp>
 #include <dwe/session/session_system.hpp>
 

@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/map_patch.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/render/map_camera.hpp>
 
 #include <cstddef>

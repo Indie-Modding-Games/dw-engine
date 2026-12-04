@@ -1,6 +1,6 @@
 #include "play/session/PlayStartSettings.hpp"
 
-#include <dwe/debug/debug_ui.hpp>
+#include <DebugUi.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/map_head_lines.hpp>

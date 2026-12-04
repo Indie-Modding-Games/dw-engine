@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <cstdint>

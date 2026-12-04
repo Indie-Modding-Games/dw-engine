@@ -1,8 +1,8 @@
 #include "script_assets.hpp"
 
+#include <CoreMessage.hpp>
+#include <ScriptEngineCode.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/script/engine_code.hpp>
 
 #include <algorithm>
 #include <format>

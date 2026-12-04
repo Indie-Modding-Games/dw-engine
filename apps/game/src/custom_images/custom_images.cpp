@@ -1,7 +1,7 @@
 #include "custom_images.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/localization/text_case.hpp>
+#include <CoreYaml.hpp>
+#include <LocalizationTextCase.hpp>
 
 #include <fstream>
 #include <iterator>

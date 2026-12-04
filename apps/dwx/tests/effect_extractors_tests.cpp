@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/effect/efe_file.hpp>
 
 #include <cgltf.h>

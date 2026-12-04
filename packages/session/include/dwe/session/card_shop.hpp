@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/inventory/card_shop.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/field_items_adapter.hpp>

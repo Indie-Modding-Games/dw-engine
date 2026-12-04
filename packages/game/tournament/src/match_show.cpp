@@ -1,4 +1,4 @@
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/game/tournament/match_show.hpp>
 
 #include <algorithm>

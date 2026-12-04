@@ -1,6 +1,6 @@
 // The host's free roam (#450): where each guest says it stands, the maps' leads and what the guests
 // on another map than the host's get of it, and «Go to».
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <numbers>

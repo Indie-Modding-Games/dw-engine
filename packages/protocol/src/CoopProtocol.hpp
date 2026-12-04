@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoopMessages.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/net/datagram.hpp>
+#include <CoreError.hpp>
+#include <NetDatagram.hpp>
 
 #include <cstdint>
 #include <optional>

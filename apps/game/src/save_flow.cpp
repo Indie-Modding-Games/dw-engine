@@ -1,6 +1,6 @@
 #include "save_flow.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 
 #include <algorithm>

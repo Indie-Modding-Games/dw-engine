@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/grid.hpp>
 

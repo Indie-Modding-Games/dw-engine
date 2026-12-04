@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 
 #include <cstdint>

@@ -1,9 +1,9 @@
 #include "partner/menu/PartnerBag.hpp"
 
 #include <CommandId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/name_keys.hpp>

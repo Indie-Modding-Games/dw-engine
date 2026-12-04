@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <RulesetRandom.hpp>
+#include <RulesetStrategy.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/rules.hpp>
 #include <dwe/game/battle/state.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/strategy.hpp>
 
 #include <cstdint>
 #include <memory>

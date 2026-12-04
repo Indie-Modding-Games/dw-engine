@@ -1,13 +1,13 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <GameClock.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/game/partner/effects.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/partner/rules.hpp>
 #include <dwe/game/partner/species.hpp>
 #include <dwe/game/partner/state.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <cstddef>
 #include <cstdint>

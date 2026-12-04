@@ -1,11 +1,11 @@
+#include <CoreYaml.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/screens/name_keys.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/field_facts.hpp>

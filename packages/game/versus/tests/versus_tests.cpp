@@ -1,8 +1,8 @@
+#include <NetLoopback.hpp>
 #include <VersusProtocol.hpp>
 #include <dwe/game/versus/link.hpp>
 #include <dwe/game/versus/network.hpp>
 #include <dwe/game/versus/series.hpp>
-#include <dwe/net/loopback.hpp>
 
 #include <doctest/doctest.h>
 

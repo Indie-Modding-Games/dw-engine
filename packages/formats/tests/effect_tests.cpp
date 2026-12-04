@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/effect/efe_analysis.hpp>
 #include <dwe/formats/effect/efe_file.hpp>
 #include <dwe/formats/effect/efe_script.hpp>

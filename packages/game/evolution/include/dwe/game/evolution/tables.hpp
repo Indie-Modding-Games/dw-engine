@@ -1,13 +1,13 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/item_effect_table.hpp>
 #include <dwe/assets/move_table.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/evolution/inputs.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 
 #include <array>
 #include <cstdint>

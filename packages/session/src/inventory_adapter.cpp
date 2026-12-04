@@ -1,6 +1,6 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/inventory/inventory_yaml.hpp>
 #include <dwe/game/inventory/stacking.hpp>
 #include <dwe/game/partner/effects.hpp>

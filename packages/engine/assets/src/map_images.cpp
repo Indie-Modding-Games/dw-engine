@@ -1,11 +1,11 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/image_palettes.hpp>
 #include <dwe/assets/image_replacement.hpp>
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <charconv>

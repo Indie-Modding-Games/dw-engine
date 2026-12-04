@@ -1,5 +1,5 @@
 #include <CoopProtocol.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/field/field.hpp>

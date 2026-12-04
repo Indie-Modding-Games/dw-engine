@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <AudioClip.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/clip.hpp>
 #include <dwe/game/weather/look.hpp>
 
 #include <cstdint>

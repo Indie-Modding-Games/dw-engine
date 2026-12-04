@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <vector>
 

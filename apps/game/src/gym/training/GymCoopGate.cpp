@@ -1,6 +1,6 @@
 #include "GymCoopGate.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 

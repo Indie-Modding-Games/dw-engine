@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/entry_class.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/inventory/shop.hpp>
 #include <dwe/session/session_system.hpp>
 

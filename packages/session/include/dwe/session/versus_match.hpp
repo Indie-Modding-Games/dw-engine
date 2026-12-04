@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <VersusProtocol.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/versus/series.hpp>
 

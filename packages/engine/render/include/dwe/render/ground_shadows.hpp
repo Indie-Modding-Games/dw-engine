@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/map_renderer.hpp>
 #include <dwe/render/scene_light.hpp>
 

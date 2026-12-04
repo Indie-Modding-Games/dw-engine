@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/battle/rules.hpp>
 

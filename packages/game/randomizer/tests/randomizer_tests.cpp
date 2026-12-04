@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/randomizer/randomizer.hpp>
 #include <dwe/game/randomizer/run_settings.hpp>
 

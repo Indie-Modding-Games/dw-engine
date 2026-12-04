@@ -1,7 +1,7 @@
 #include "minimap_enemies.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/core/log.hpp>
 
 #include <algorithm>
 #include <array>

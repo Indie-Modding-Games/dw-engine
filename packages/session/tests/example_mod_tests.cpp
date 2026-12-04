@@ -2,6 +2,10 @@
 // over a stand-in base pack: it adds a Digimon and a map by id, and the engine uses them with no
 // code of their own. With the sample species of packages/content/examples/species installed too, a
 // partner evolves into it from the base rookie, and its save still loads once it is removed.
+#include <CoreYaml.hpp>
+#include <Ruleset.hpp>
+#include <SceneWorld.hpp>
+#include <SpeciesExtra.hpp>
 #include <SpeciesPacks.hpp>
 #include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/digimon_table.hpp>
@@ -10,12 +14,8 @@
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/text_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/save/save_file.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
 #include <dwe/test_support/temp_folder.hpp>

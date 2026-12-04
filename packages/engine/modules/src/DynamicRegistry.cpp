@@ -1,5 +1,5 @@
+#include <CoreMessage.hpp>
 #include <DynamicRegistry.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 #include <utility>

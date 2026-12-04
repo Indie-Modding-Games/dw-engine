@@ -2,12 +2,12 @@
 // and a guest game linked by real CoopLinks over a loopback network, each with its own story and
 // its map's NPCs, following field/npc_spawns.
 
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/coop/link.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/story/story_state.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

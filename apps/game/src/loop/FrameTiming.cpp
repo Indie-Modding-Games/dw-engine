@@ -1,12 +1,11 @@
 #include "loop/FrameTiming.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "autotest/Autotest.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "dev/control/RemoteControl.hpp"
 #include "loop/FrameClock.hpp"
-#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

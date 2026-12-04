@@ -1,8 +1,8 @@
+#include <NetLoopback.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/sections.hpp>
 #include <dwe/game/versus/link.hpp>
-#include <dwe/net/loopback.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/game_session.hpp>

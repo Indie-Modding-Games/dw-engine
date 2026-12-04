@@ -1,7 +1,7 @@
 #include "flow/TitleFlow.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/platform/window.hpp>
+#include <CoreLog.hpp>
+#include <PlatformWindow.hpp>
 
 #include <algorithm>
 

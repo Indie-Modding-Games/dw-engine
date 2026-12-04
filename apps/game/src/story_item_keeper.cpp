@@ -1,6 +1,6 @@
 #include "story_item_keeper.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 namespace dwe::app {
 

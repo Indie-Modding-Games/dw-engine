@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/fixed_step.hpp>
-#include <dwe/platform/platform.hpp>
+#include <FixedStep.hpp>
+#include <Platform.hpp>
 
 #include "common.hpp"
 

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <RulesetRandom.hpp>
 
 #include <array>
 #include <cstddef>

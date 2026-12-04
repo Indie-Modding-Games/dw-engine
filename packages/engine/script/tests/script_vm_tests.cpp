@@ -1,10 +1,10 @@
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/script/script_vm.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>

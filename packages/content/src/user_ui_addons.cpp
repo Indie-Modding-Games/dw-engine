@@ -1,9 +1,9 @@
+#include <CoreError.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/lua_api.hpp>
 #include <dwe/content/user_ui_addons.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <format>

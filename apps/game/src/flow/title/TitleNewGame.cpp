@@ -1,8 +1,8 @@
 #include "flow/title/TitleNewGame.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
+#include <CoreLog.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <algorithm>

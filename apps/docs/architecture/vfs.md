@@ -177,7 +177,7 @@ dropped, with a warning in the log that names its id and the amount ([inventory]
 
 What is seen of a new entry comes from the package's text table, `text/<language>/<package id>.yaml`, with the key
 `<block>.<name>`: `digimon_names.pebblemon`, `map_names.meadow` (`addedEntryTextKey`,
-`packages/engine/localization/include/dwe/localization/catalog.hpp`). The originals keep their numbered keys.
+`packages/engine/localization/src/LocalizationCatalog.hpp`). The originals keep their numbered keys.
 
 A full example is in [`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 

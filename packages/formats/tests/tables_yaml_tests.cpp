@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/exe/memory_image.hpp>
 #include <dwe/formats/exe/tables_yaml.hpp>
 

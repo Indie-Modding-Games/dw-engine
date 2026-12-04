@@ -1,6 +1,6 @@
 #include "control_json.hpp"
 
-#include <dwe/core/number_text.hpp>
+#include <CoreNumberText.hpp>
 
 #include <algorithm>
 #include <charconv>

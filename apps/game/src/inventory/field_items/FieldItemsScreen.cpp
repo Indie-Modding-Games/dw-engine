@@ -1,9 +1,9 @@
 #include "inventory/field_items/FieldItemsScreen.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/screens/name_keys.hpp>

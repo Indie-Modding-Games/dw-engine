@@ -1,9 +1,9 @@
 #pragma once
 
+#include <GameClock.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/render/map_scene.hpp>
 #include <dwe/render/model_renderer.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 
 #include <glm/vec4.hpp>
 

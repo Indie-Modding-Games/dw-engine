@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/story/story_runner.hpp>
 
 #include <doctest/doctest.h>

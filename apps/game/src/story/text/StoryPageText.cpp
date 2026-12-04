@@ -1,7 +1,7 @@
 #include "story/text/StoryPageText.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/session/partner_view.hpp>
 
 #include <array>

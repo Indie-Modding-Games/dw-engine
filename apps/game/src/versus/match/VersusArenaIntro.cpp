@@ -1,7 +1,7 @@
+#include <LocalizationCatalog.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/text_keys.hpp>
-#include <dwe/localization/catalog.hpp>
 
 #include <algorithm>
 

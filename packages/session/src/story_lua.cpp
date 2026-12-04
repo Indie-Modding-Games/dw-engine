@@ -1,10 +1,10 @@
+#include <ApiRegistry.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <CoreStoryModules.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/story_modules.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_lua.hpp>
 

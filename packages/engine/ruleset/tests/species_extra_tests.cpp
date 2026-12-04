@@ -1,13 +1,13 @@
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 
 #include <doctest/doctest.h>
 

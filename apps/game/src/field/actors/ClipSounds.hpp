@@ -1,7 +1,7 @@
 #pragma once
 
+#include <SceneWorld.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <glm/vec3.hpp>
 

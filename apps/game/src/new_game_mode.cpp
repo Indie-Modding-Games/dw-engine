@@ -1,6 +1,6 @@
 #include "new_game_mode.hpp"
 
-#include <dwe/ruleset/ruleset.hpp>
+#include <Ruleset.hpp>
 
 #include <algorithm>
 #include <string>

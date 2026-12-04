@@ -1,3 +1,4 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/item_effect_table.hpp>
@@ -7,7 +8,6 @@
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/table_kinds.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

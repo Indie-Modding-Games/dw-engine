@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/script/lua_emitter.hpp>
 #include <dwe/formats/script/script_listing.hpp>
 

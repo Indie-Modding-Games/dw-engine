@@ -1,6 +1,6 @@
 #include "tournament_match_screen.hpp"
 
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
 
 #include <algorithm>
 #include <format>

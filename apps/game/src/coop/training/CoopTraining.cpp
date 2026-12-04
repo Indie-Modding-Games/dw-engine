@@ -1,6 +1,6 @@
 #include "coop/training/CoopTraining.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cmath>
 #include <cstdint>

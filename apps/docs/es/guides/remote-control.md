@@ -238,7 +238,7 @@ devuelve solo las diferencias.
 - `apps/game/src/control_log.*`: los avisos y errores que da `log_tail`.
 - `apps/game/src/story_state_json.*`: el JSON de `story_state`.
 - `apps/game/src/map_debug_overlay.*`: las formas de la capa de depuración del mapa, que dibuja
-  `debug::DebugUi::setShapes` (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
+  `debug::DebugUi::setShapes` (`packages/engine/debug/src/OverlayShapes.hpp`).
 - `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` y `assets::VirtualFileSystem::rescan`: la recarga.
 - `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,

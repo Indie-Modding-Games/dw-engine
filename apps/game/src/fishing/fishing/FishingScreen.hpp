@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CommandRouter.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/fishing/fishing.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/fishing_adapter.hpp>

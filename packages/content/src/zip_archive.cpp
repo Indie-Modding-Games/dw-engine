@@ -1,6 +1,6 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/zip_archive.hpp>
-#include <dwe/core/message.hpp>
 
 #include <lodepng.h>
 

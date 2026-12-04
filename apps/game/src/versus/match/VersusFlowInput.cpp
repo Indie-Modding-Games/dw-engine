@@ -1,4 +1,4 @@
-#include <dwe/net/signal.hpp>
+#include <NetSignal.hpp>
 
 #include <algorithm>
 #include <charconv>

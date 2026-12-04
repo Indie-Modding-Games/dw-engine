@@ -1,6 +1,6 @@
 #include "GymBoxes.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/gym_field_ports.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <GameClock.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 #include <dwe/session/session_system.hpp>
 #include <dwe/session/story_map_edits.hpp>
 

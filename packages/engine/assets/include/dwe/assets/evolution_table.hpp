@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/table_composition.hpp>
 #include <dwe/assets/table_reference.hpp>
-#include <dwe/core/error.hpp>
 
 #include <array>
 #include <cstddef>

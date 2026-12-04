@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/dev_disc.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 
 #include <array>
 #include <cstddef>

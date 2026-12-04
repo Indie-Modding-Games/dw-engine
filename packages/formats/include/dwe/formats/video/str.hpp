@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/formats/disc/sector.hpp>
 #include <dwe/formats/video/xa_adpcm.hpp>
 

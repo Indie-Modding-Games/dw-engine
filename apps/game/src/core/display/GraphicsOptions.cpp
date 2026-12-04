@@ -1,6 +1,6 @@
 #include "GraphicsOptions.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <ranges>
 #include <string>

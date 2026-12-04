@@ -1,5 +1,5 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/shop_job/shop_job.hpp>
 
 #include <doctest/doctest.h>

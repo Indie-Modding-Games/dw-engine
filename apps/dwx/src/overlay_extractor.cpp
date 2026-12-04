@@ -1,6 +1,6 @@
 #include "overlay_extractor.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/exe/memory_image.hpp>
 #include <dwe/formats/exe/overlay.hpp>
 #include <dwe/formats/exe/overlay_tables.hpp>

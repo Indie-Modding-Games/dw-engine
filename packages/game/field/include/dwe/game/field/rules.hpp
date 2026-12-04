@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/game/field/trigger_bands.hpp>
 
 #include <cstdint>

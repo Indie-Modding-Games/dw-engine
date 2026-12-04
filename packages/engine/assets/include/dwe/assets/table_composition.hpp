@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/pack_manifest.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <set>
 #include <span>

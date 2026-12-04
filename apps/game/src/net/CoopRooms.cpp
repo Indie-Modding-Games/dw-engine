@@ -1,7 +1,7 @@
 #include "net/CoopRooms.hpp"
 
 #include <CommandId.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <charconv>

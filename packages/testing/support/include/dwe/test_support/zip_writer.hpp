@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/assert.hpp>
+#include <CoreAssert.hpp>
 
 #include <algorithm>
 #include <array>

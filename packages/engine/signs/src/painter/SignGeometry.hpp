@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/signs/sign_overlay.hpp>
+#include <SignOverlay.hpp>
 
 #include <array>
 #include <optional>

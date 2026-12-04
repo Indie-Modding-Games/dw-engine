@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/exe/memory_image.hpp>
 #include <dwe/formats/video/xa_adpcm.hpp>
 

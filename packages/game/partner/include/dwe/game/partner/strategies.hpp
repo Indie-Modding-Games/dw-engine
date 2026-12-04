@@ -1,6 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <RulesetRandom.hpp>
+#include <RulesetStrategy.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/effects.hpp>
 #include <dwe/game/partner/events.hpp>
@@ -8,8 +10,6 @@
 #include <dwe/game/partner/species.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/game/partner/training_rules.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/strategy.hpp>
 
 #include <cstddef>
 #include <functional>

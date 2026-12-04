@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/render/camera.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/renderer.hpp>

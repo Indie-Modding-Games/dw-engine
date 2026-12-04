@@ -1,7 +1,7 @@
 #include "death/death/DeathCamera.hpp"
 
-#include <dwe/core/math.hpp>
-#include <dwe/core/original_math.hpp>
+#include <CoreMath.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/render/camera.hpp>
 #include <dwe/render/map_camera.hpp>
 

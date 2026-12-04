@@ -1,8 +1,8 @@
+#include <Audio.hpp>
+#include <AudioOutput.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/output.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/session/session_music.hpp>
 
 #include <doctest/doctest.h>

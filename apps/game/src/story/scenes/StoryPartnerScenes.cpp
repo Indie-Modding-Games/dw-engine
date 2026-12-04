@@ -1,6 +1,6 @@
 #include "story/scenes/StoryPartnerScenes.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 

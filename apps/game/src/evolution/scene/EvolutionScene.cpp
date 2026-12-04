@@ -1,6 +1,6 @@
 #include "evolution/scene/EvolutionScene.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <array>
 #include <optional>

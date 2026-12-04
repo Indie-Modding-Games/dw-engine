@@ -1,6 +1,6 @@
 #include "model_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/image/tim_packs.hpp>
 #include <dwe/formats/map/map_file.hpp>
 #include <dwe/formats/model/animation.hpp>

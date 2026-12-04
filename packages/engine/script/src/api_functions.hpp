@@ -1,7 +1,6 @@
 #pragma once
 
-#include <dwe/script/api_registry.hpp>
-
+#include <ApiRegistry.hpp>
 #include <lua.hpp>
 
 #include <string_view>

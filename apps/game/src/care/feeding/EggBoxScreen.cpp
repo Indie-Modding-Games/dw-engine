@@ -1,6 +1,6 @@
 #include "care/feeding/EggBoxScreen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <variant>
 

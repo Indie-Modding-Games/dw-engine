@@ -1,6 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <ScriptCoroutine.hpp>
 #include <dwe/game/story/npc_orders.hpp>
 #include <dwe/game/story/partner_routines.hpp>
 #include <dwe/game/story/script_motion.hpp>
@@ -11,8 +13,6 @@
 #include <dwe/game/story/story_routines.hpp>
 #include <dwe/game/story/story_runner.hpp>
 #include <dwe/game/story/story_task.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_coroutine.hpp>
 
 #include <array>
 #include <cstddef>

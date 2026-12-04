@@ -2593,7 +2593,7 @@ room steps are the co-op lobby's own commands (`coop_host` with public or privat
 the fields of the directory's listing (room id, join code, name, message, host name, mode, players, capacity, created
 at, state waiting, full or starting) plus the ping, which the directory does not send yet.
 
-The room's phase is a `net::RoomSession` (`dwe/net/room_session.hpp`): Connecting, Open (the host has its code),
+The room's phase is a `net::RoomSession` (`RoomSession.hpp`): Connecting, Open (the host has its code),
 Connected (the other player arrived), Ready, Playing and Closed. It follows the link, and the lobby says the rest: the
 guest's ready mark (or its taking it back) makes it Ready, the host's start and the guest's arrival in the host's world
 make it Playing, leaving or a failure close it with the error. `CoopConnection` owns it and the Room screen shows its

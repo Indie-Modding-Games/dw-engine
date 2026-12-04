@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
 #include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
 
 #include <algorithm>
 #include <format>

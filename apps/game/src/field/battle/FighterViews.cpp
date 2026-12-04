@@ -1,7 +1,7 @@
 #include "field/battle/FighterViews.hpp"
 
+#include <SceneComponents.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>

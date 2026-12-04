@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreMath.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstdint>

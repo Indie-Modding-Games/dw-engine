@@ -1,4 +1,4 @@
-#include <dwe/animation/animation_player.hpp>
+#include <AnimationPlayer.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/game/battle/items.hpp>
 

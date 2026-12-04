@@ -1,7 +1,7 @@
 #include "battle_trigger.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/evolution/tables.hpp>
 

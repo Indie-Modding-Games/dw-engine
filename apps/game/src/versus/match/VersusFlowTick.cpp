@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>

@@ -1,6 +1,6 @@
 #include "CurlingScreen.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/input/input_state.hpp>
 
 #include <utility>

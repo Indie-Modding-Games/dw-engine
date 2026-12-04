@@ -1,8 +1,8 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/messages.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <span>

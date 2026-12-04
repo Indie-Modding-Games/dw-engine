@@ -1,4 +1,4 @@
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/partner/state_yaml.hpp>
 
 #include <doctest/doctest.h>

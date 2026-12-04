@@ -1,6 +1,7 @@
+#include <CoreLog.hpp>
+#include <SpeciesExtra.hpp>
 #include <VersusProtocol.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/battle/boosted_moves.hpp>
 #include <dwe/game/battle/messages.hpp>
 #include <dwe/game/battle/strategies.hpp>
@@ -10,7 +11,6 @@
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/save/autosave.hpp>
 #include <dwe/game/save/sections.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/game_hooks.hpp>
 #include <dwe/session/game_session.hpp>

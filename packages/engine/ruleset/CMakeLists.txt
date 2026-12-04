@@ -3,12 +3,12 @@
 dwe_add_module(ruleset
     LAYER services
     SOURCES
-        src/ruleset.cpp
-        src/ruleset_store.cpp
-        src/game_clock.cpp
-        src/ruleset_values.cpp
-        src/section_file.cpp
-        src/species_extra.cpp
+        src/Ruleset.cpp
+        src/RulesetStore.cpp
+        src/GameClock.cpp
+        src/RulesetValues.cpp
+        src/RulesetSectionFile.cpp
+        src/SpeciesExtra.cpp
         src/AbsentSpecies.cpp
         src/InstalledEdges.cpp
     DEPS core assets species)

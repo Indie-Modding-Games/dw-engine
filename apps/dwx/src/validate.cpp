@@ -1,5 +1,8 @@
 #include "validate.hpp"
 
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
 #include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/content_check.hpp>
@@ -15,9 +18,6 @@
 #include <dwe/assets/table_kinds.hpp>
 #include <dwe/assets/text_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 #include <lua.hpp>
 
 #include <algorithm>

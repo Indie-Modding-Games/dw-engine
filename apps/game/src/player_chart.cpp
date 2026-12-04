@@ -1,13 +1,13 @@
 #include "player_chart.hpp"
 
 #include <ChartLayout.hpp>
+#include <CoreLog.hpp>
 #include <SpeciesCatalog.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/card_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/medal_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>

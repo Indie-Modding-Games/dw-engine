@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <ReferenceFallback.hpp>
-#include <dwe/core/error.hpp>
 
 #include <filesystem>
 #include <string>

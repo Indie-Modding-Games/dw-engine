@@ -85,7 +85,7 @@ puede cambiar entre idiomas sin tocar el código.
 
 Un script de la UI escribe un texto en mayúsculas con `ui.upper` (y en minúsculas con `ui.lower`), porque el
 `string.upper` de Lua solo conoce ASCII. Cubren el latín con sus tildes (Latin-1 y Latin Extended-A), el griego y el
-cirílico (`dwe/localization/text_case.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
+cirílico (`LocalizationTextCase.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
 que no son UTF-8 válido quedan como están.
 
 ## Cómo se pide un texto

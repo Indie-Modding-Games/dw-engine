@@ -1,12 +1,12 @@
+#include <CoreError.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/story/story_runner.hpp>
-#include <dwe/scene/components.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>

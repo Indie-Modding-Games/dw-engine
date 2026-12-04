@@ -1,5 +1,5 @@
-#include <dwe/net/lockstep.hpp>
-#include <dwe/net/loopback.hpp>
+#include <NetLockstep.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 

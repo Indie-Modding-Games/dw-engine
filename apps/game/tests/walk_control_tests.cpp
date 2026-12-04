@@ -1,8 +1,8 @@
 // What walks the player: the keyboard and the pad, or the mouse, never both
 // (apps/docs/modules/apps/game.md, «Walking with keyboard or mouse»).
 
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>

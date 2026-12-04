@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Platform.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/platform/platform.hpp>
 
 #include <optional>
 

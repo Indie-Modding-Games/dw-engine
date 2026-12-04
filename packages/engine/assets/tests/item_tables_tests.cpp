@@ -1,3 +1,4 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/entry_class.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/item_effect_table.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/assets/shop_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <doctest/doctest.h>
 

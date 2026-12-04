@@ -1,6 +1,6 @@
 #include "death/death/DeathEffects.hpp"
 
-#include <dwe/core/original_math.hpp>
+#include <CoreOriginalMath.hpp>
 
 #include <algorithm>
 #include <cstddef>

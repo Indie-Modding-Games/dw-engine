@@ -1,5 +1,5 @@
+#include <HookRegistry.hpp>
 #include <dwe/assets/pack_manifest.hpp>
-#include <dwe/script/hook_registry.hpp>
 
 #include <doctest/doctest.h>
 

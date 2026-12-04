@@ -1,10 +1,10 @@
 #include "game_audio.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

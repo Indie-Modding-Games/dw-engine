@@ -1,8 +1,9 @@
 #include "field/scene/FieldScene.hpp"
 
+#include <CoreLog.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/map_warps.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
 #include <dwe/game/field/extra_toilets.hpp>
 #include <dwe/game/field/rules.hpp>
@@ -12,7 +13,6 @@
 #include <dwe/render/model_renderer.hpp>
 #include <dwe/render/scene_grade.hpp>
 #include <dwe/render/scene_light.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <format>
 #include <memory>

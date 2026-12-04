@@ -1,6 +1,6 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/texture.hpp>
-#include <dwe/core/message.hpp>
 
 #include <ktx.h>
 

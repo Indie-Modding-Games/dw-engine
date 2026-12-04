@@ -1,12 +1,12 @@
 #pragma once
 
+#include <Platform.hpp>
+#include <PlatformWindow.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/window.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <filesystem>

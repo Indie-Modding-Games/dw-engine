@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <DebugUi.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/debug/debug_ui.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/ui/ui.hpp>

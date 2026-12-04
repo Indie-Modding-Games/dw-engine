@@ -1,6 +1,6 @@
 #include "table_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/exe/tables_yaml.hpp>
 
 #include <algorithm>

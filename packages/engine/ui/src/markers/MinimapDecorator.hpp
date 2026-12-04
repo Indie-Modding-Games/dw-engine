@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/ui/minimap.hpp>
 #include <dwe/ui/ui.hpp>
 

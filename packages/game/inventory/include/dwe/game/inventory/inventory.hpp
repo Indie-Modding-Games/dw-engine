@@ -1,12 +1,12 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/game/inventory/rules.hpp>
 #include <dwe/game/inventory/stacking.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstddef>
 #include <cstdint>

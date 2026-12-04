@@ -1,6 +1,6 @@
 #include "LineBreaks.hpp"
 
-#include <dwe/signs/sign_font.hpp>
+#include <SignFont.hpp>
 
 #include <bit>
 #include <cstdint>

@@ -1,8 +1,8 @@
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/partner/rules.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <doctest/doctest.h>
 

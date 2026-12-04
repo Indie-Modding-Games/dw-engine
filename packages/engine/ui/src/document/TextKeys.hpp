@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <CoreError.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <RmlUi/Core/Element.h>

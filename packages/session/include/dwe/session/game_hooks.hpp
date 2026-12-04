@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/script/hook_registry.hpp>
+#include <CoreError.hpp>
+#include <HookRegistry.hpp>
 
 #include <array>
 #include <cstdint>

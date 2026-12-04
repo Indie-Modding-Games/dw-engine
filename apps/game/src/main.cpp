@@ -1,6 +1,6 @@
+#include <Platform.hpp>
 #include <dwe/content/disc_install.hpp>
 #include <dwe/content/user_data.hpp>
-#include <dwe/platform/platform.hpp>
 #include <dwe/rhi/gpu_report.hpp>
 #include <dwe/rhi/system_check.hpp>
 
@@ -10,11 +10,11 @@
 #include <span>
 
 #include "App.hpp"
+#include "dev/viewers/UiDemo.hpp"
 #include "dev_views.hpp"
 #include "options.hpp"
 #include "saves.hpp"
 #include "sign_dump.hpp"
-#include "dev/viewers/UiDemo.hpp"
 
 int main(int argc, char** argv) {
   using namespace dwe::app;

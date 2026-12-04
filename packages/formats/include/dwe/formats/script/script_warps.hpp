@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/script/guarded_walk.hpp>
 #include <dwe/formats/script/map_changes.hpp>
 

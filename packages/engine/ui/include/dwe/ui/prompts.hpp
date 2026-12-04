@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <LocalizationCatalog.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/gamepad/face_style.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <cstdint>
 #include <functional>

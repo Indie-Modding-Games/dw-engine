@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/scenario.hpp>
 

@@ -1,10 +1,10 @@
 #include "care/field/FieldToilet.hpp"
 
+#include <CoreLog.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/partner/partner.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <algorithm>
 #include <string_view>

@@ -1,4 +1,4 @@
-#include <dwe/audio/output.hpp>
+#include <AudioOutput.hpp>
 
 #include <algorithm>
 #include <cmath>

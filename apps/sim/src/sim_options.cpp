@@ -1,6 +1,6 @@
+#include <CoreNumberText.hpp>
+#include <RulesetValues.hpp>
 #include <dwe/content/dev_assets.hpp>
-#include <dwe/core/number_text.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/sim_options.hpp>
 

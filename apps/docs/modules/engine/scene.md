@@ -4,7 +4,7 @@ The world's entities and their components, with EnTT ([ADR 0012](../../adr/0012-
 the owner of the `entt::registry`; the systems in `packages/game/` add and read components with `registry()`, and `first<Tag>()`
 finds, for example, the player.
 
-The shared components (`<dwe/scene/components.hpp>`) are those the app needs to draw, in
+The shared components (`<SceneComponents.hpp>`) are those the app needs to draw, in
 [world space](../../architecture/world-space.md):
 
 | Component | What it is |

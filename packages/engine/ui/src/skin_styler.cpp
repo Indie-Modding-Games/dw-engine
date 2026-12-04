@@ -1,8 +1,8 @@
 #include "skin_styler.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/ui/image_reference.hpp>
 #include <dwe/ui/sprite_sheet_rcss.hpp>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/storage.hpp>

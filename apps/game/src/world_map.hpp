@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/field/script_warps.hpp>
 #include <dwe/ui/world_map.hpp>
 

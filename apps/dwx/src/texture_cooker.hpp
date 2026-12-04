@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <cstddef>
 #include <span>

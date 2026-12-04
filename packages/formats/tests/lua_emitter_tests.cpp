@@ -1,5 +1,5 @@
+#include <CoreYaml.hpp>
 #include <TestSkip.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/lua_emitter.hpp>
 #include <dwe/formats/script/lua_reader.hpp>

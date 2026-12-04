@@ -1,8 +1,8 @@
 #pragma once
 
+#include <SceneWorld.hpp>
 #include <dwe/game/battle/rules.hpp>
 #include <dwe/game/field/white_fade.hpp>
-#include <dwe/scene/world.hpp>
 #include <dwe/session/story_props.hpp>
 
 #include <cstdint>

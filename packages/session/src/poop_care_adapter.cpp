@@ -1,7 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/evolution/evolution.hpp>
 #include <dwe/game/inventory/cards.hpp>
 #include <dwe/game/partner/care_rules.hpp>

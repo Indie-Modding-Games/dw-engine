@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/render/renderer.hpp>
 
 #include "touch_glyphs.hpp"

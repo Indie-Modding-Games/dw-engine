@@ -1,7 +1,7 @@
 // Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
 // never has one. Nothing read from the disc is printed but counts.
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/formats/disc/disc_image.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/script/disassembly.hpp>

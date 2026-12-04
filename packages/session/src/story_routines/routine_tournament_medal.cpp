@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/story/dialogue.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/tournament_adapter.hpp>

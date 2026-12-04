@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/map_scene.hpp>
 
 #include <cstdint>

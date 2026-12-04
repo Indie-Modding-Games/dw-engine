@@ -1,8 +1,8 @@
 #pragma once
 
+#include <NetSignal.hpp>
+#include <RoomSession.hpp>
 #include <dwe/game/coop/link.hpp>
-#include <dwe/net/room_session.hpp>
-#include <dwe/net/signal.hpp>
 
 #include <optional>
 #include <string>

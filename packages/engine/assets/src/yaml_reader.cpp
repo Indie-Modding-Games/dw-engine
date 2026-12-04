@@ -1,5 +1,5 @@
+#include <CoreNumberText.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/number_text.hpp>
 
 #include <algorithm>
 #include <charconv>

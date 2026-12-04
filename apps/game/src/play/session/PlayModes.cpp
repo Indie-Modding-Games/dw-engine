@@ -1,7 +1,7 @@
 #include <CommandId.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <RouteOutcome.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/session_music.hpp>

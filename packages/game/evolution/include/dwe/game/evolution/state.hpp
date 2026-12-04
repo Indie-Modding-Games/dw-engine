@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/game/evolution/inputs.hpp>
 #include <dwe/game/evolution/result.hpp>
 

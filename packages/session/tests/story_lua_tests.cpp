@@ -1,8 +1,8 @@
+#include <ApiRegistry.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/formats/script/disassembly.hpp>
 #include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/script/api_registry.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_lua.hpp>
 

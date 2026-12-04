@@ -1,12 +1,12 @@
 #include "saves.hpp"
 
+#include <CoreLog.hpp>
+#include <Platform.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/game_content.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>
-#include <dwe/platform/platform.hpp>
 #include <dwe/session/slot_names.hpp>
 
 #include <cstdlib>

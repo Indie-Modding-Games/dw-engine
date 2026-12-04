@@ -1,6 +1,6 @@
+#include <SpeciesExtra.hpp>
 #include <dwe/game/partner/messages.hpp>
 #include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 
 #include <functional>
 #include <map>

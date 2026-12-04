@@ -1,9 +1,9 @@
 #include <CoopProtocol.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/joining.hpp>

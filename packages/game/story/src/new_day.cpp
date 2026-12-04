@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/story/new_day.hpp>
 
 namespace dwe::game::story {

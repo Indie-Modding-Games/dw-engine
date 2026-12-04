@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/png_only_images.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/ui/text_font.hpp>
 
 #include <algorithm>

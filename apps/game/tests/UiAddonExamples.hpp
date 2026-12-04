@@ -1,9 +1,9 @@
 #pragma once
 
+#include <LocalizationCatalog.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/user_ui_addons.hpp>
-#include <dwe/localization/catalog.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/zip_writer.hpp>
 #include <dwe/ui/ui_addon.hpp>

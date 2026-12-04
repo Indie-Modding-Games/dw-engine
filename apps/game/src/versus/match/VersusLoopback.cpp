@@ -1,6 +1,6 @@
 #include "versus/match/VersusLoopback.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <string>
 #include <utility>

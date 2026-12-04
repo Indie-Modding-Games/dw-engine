@@ -1,10 +1,10 @@
 #include "coop/lobby/CoopScreen.hpp"
 
+#include <CoreLog.hpp>
+#include <RtcPeerLink.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/SpeciesFiles.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/versus/network.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/versus_match.hpp>
 
 #include <algorithm>

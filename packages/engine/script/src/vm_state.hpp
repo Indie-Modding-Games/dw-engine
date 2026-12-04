@@ -1,10 +1,10 @@
 #pragma once
 
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
 
 #include <sol/sol.hpp>
 

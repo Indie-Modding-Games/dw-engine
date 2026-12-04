@@ -1,8 +1,8 @@
+#include <CoreAssert.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/messages.hpp>
 #include <dwe/assets/move_table.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <set>

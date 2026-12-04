@@ -1,10 +1,10 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <GameClock.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/game/evolution/rules.hpp>
 #include <dwe/game/evolution/strategies.hpp>
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/save/sections.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/game_session.hpp>

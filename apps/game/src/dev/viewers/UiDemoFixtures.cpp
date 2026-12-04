@@ -1,12 +1,12 @@
 #include "UiDemoFixtures.hpp"
 
+#include <CoreLog.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_chart.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/assets/move_table.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstddef>
 #include <format>

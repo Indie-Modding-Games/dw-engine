@@ -1,4 +1,4 @@
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>

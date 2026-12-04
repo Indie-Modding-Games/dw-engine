@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/render/camera.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/render/scene_grade.hpp>

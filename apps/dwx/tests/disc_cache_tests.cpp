@@ -1,7 +1,7 @@
+#include <CoreSha1.hpp>
+#include <PlatformProcess.hpp>
 #include <TestSkip.hpp>
 #include <dwe/assets/file_system.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/platform/process.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

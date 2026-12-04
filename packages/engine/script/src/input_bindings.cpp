@@ -1,6 +1,6 @@
+#include <ScriptVm.hpp>
 #include <dwe/input/gamepad/families.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/script/script_vm.hpp>
 
 #include <sol/sol.hpp>
 

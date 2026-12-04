@@ -1,9 +1,9 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/partner_clips.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

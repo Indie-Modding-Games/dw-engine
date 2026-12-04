@@ -1,12 +1,12 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/platform/events.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/map_renderer.hpp>
 #include <dwe/render/map_scene.hpp>

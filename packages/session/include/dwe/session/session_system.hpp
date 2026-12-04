@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <GameClock.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/save/sections.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstdint>
 

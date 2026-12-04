@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/story/partner_routines.hpp>
 
 #include "routine_messages.hpp"

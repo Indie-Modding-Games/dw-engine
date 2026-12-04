@@ -1,7 +1,7 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/action_map.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <string>
 #include <vector>

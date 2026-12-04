@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/debug/tuning.hpp>
+#include <DebugTuning.hpp>
 #include <dwe/session/game_session.hpp>
 
 namespace dwe::app {

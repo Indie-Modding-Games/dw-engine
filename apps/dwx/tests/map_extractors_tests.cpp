@@ -1,10 +1,10 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/formats/disc/iso9660.hpp>
 #include <dwe/formats/disc/sector.hpp>
 #include <dwe/formats/exe/tables_yaml.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <NetDatagram.hpp>
 #include <dwe/game/field/npcs.hpp>
-#include <dwe/net/datagram.hpp>
 
 #include <cstddef>
 #include <cstdint>

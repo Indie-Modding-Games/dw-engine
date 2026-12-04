@@ -1,5 +1,5 @@
 #include <CoopProtocol.hpp>
-#include <dwe/net/wire.hpp>
+#include <NetWire.hpp>
 
 #include <doctest/doctest.h>
 

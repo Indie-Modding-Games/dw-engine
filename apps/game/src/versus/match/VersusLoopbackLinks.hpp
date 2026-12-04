@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/net/peer_link.hpp>
+#include <PeerLink.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,6 @@
 #include "story_shop.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstdint>
 #include <string>

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <GameClock.hpp>
 #include <dwe/game/partner/effects.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/partner_view.hpp>
 

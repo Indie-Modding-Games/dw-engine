@@ -2,16 +2,16 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreLog.hpp>
+#include <FixedStep.hpp>
+#include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
+#include <Platform.hpp>
+#include <PlatformLocale.hpp>
+#include <PlatformWindow.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/core/fixed_step.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/platform/locale.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/window.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/rhi/device.hpp>
 #include <dwe/ui/minimap.hpp>

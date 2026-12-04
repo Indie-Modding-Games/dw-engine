@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
+#include <AnimationPlayer.hpp>
+#include <SceneComponents.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <array>
 #include <cstddef>

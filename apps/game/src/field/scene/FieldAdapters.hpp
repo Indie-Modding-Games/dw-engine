@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <FieldActorsPort.hpp>
 #include <FieldWarpsPort.hpp>
-#include <dwe/core/error.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <glm/vec3.hpp>
 

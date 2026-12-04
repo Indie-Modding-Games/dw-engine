@@ -1,7 +1,7 @@
 #pragma once
 
+#include <SignOverlay.hpp>
 #include <dwe/assets/indexed_image.hpp>
-#include <dwe/signs/sign_overlay.hpp>
 
 #include <concepts>
 #include <cstddef>

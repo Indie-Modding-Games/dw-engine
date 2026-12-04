@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/net/room_session.hpp>
+#include <RoomSession.hpp>
 
 #include <optional>
 #include <string>

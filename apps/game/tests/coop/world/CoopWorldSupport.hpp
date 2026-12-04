@@ -3,9 +3,9 @@
 // The co-op game's shared world on each side (#353 authority, #354 transforms, #355 lifecycle,
 // #356 maps, #358 smoothing), against bare fields: what the tests in this folder share.
 
+#include <SceneWorld.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

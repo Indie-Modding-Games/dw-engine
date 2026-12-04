@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/story/section_host.hpp>
 #include <dwe/game/story/story_ports.hpp>
 

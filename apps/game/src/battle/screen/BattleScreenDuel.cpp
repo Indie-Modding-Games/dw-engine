@@ -3,9 +3,9 @@
 // online play. The battle is a versus match whose rival is the other player's partner; it ends
 // with no end box and nothing of it reaches the session.
 #include <CoopProtocol.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
 #include <dwe/game/battle/text_keys.hpp>

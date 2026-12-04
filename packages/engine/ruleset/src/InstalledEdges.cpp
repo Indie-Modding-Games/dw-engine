@@ -1,9 +1,9 @@
 #include "InstalledEdges.hpp"
 
+#include <CoreLog.hpp>
 #include <SpeciesCatalog.hpp>
 #include <SpeciesEdges.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/species_extra.hpp>
+#include <SpeciesExtra.hpp>
 
 namespace dwe::ruleset {
 

@@ -2,8 +2,8 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <OptionalPort.hpp>
-#include <dwe/core/error.hpp>
 
 #include <memory>
 #include <string_view>

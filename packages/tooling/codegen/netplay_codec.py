@@ -348,7 +348,7 @@ def source(protocol: Protocol, public_header: str) -> str:
     structs = [protocol.structs[name] for name in protocol.structs if name in used]
     has_checks = any(s.check for s in structs)
     has_motion = any(f.attrs.get("wire") == "motion" for s in structs for f in s.fields)
-    includes = [f"#include <{public_header}>", "#include <dwe/net/wire.hpp>", "", "#include <algorithm>",
+    includes = [f"#include <{public_header}>", "#include <NetWire.hpp>", "", "#include <algorithm>",
                 "#include <format>", "#include <span>", "#include <type_traits>", "#include <utility>", "",
                 '#include "codec/CodecSupport.hpp"']
     includes += ['#include "codec/MessageValidation.hpp"'] if has_checks else []

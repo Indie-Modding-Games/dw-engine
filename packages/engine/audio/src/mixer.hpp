@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/output.hpp>
+#include <AudioMixing.hpp>
+#include <AudioOutput.hpp>
 
 #include <array>
 #include <atomic>

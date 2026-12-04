@@ -1,8 +1,8 @@
 #include "field/coop/CoopViews.hpp"
 
+#include <SceneComponents.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/components.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/game/story/prosperity.hpp>
 #include <dwe/session/session_system.hpp>
 

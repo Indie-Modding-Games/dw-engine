@@ -1,6 +1,6 @@
 #include "touch_shapes.hpp"
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 
 #include <algorithm>
 #include <cmath>

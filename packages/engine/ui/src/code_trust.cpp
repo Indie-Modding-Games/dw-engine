@@ -1,8 +1,8 @@
 #include "code_trust.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/script/engine_code.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <ScriptEngineCode.hpp>
 
 #include <algorithm>
 #include <filesystem>

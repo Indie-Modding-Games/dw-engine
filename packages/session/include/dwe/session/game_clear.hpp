@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/session/battle_registry.hpp>
 #include <dwe/session/story_scenes.hpp>
 

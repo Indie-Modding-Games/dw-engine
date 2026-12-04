@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <ApiRegistry.hpp>
+#include <CoreLog.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_lua.hpp>
 

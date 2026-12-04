@@ -1,7 +1,7 @@
 #include "play/session/PlaySettings.hpp"
 
 #include <CoopProtocol.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/field_facts.hpp>

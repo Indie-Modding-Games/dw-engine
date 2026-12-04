@@ -1,7 +1,7 @@
 #pragma once
 
+#include <PlatformEvents.hpp>
 #include <dwe/input/gamepad/family_info.hpp>
-#include <dwe/platform/events.hpp>
 
 #include <optional>
 #include <string_view>

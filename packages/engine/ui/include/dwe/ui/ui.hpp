@@ -1,12 +1,12 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <LocalizationCatalog.hpp>
+#include <PlatformEvents.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/ui/minimap.hpp>
 #include <dwe/ui/skin_catalog.hpp>
 #include <dwe/ui/text_font.hpp>

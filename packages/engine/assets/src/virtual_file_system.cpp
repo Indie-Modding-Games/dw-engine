@@ -1,5 +1,5 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 #include <cstdint>

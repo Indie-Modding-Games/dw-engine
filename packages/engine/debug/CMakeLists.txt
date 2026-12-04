@@ -3,7 +3,7 @@ find_package(imgui CONFIG REQUIRED)
 dwe_add_module(debug
     LAYER services
     SOURCES
-        src/debug_ui.cpp
+        src/DebugUi.cpp
         src/asset_viewer.cpp
         src/tuning_model.cpp
         src/tuning_panel.cpp

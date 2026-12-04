@@ -1,6 +1,6 @@
 #include "evolution/scene/EvolutionCamera.hpp"
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/render/camera.hpp>
 #include <dwe/render/map_camera.hpp>
 

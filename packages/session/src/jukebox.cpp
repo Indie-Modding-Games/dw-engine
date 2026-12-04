@@ -1,9 +1,9 @@
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/music.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/session/jukebox.hpp>
 #include <dwe/session/story_adapter.hpp>
 

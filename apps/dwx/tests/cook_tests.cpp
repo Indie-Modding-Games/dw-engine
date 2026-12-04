@@ -1,3 +1,5 @@
+#include <Av1Reader.hpp>
+#include <VideoPicture.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/sound.hpp>
@@ -6,8 +8,6 @@
 #include <dwe/formats/audio/wav.hpp>
 #include <dwe/formats/image/png.hpp>
 #include <dwe/test_support/temp_folder.hpp>
-#include <dwe/video/av1_reader.hpp>
-#include <dwe/video/picture.hpp>
 
 #include <doctest/doctest.h>
 

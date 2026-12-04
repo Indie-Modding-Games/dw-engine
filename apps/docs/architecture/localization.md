@@ -86,7 +86,7 @@ between languages without touching the code.
 
 A UI script writes a text in capitals with `ui.upper` (and in small letters with `ui.lower`), since Lua's
 `string.upper` only knows ASCII. They cover Latin with its accents (Latin-1 and Latin Extended-A), Greek and
-Cyrillic (`dwe/localization/text_case.hpp`); ß becomes SS, and Chinese, Japanese, Korean, signs and bytes that are not
+Cyrillic (`LocalizationTextCase.hpp`); ß becomes SS, and Chinese, Japanese, Korean, signs and bytes that are not
 valid UTF-8 stay as they are.
 
 ## How a text is requested

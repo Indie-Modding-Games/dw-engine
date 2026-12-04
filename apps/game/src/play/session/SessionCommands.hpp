@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/script/script_vm.hpp>
+#include <ScriptVm.hpp>
 
 #include <optional>
 #include <string>

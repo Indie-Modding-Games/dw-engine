@@ -1,3 +1,5 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/dev_pack_selection.hpp>
 #include <dwe/assets/lua_api.hpp>
@@ -5,8 +7,6 @@
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/content/team_packs.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 #include <cstddef>

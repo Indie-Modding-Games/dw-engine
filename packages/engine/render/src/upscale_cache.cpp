@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/render/upscale_cache.hpp>
 
 #include <zstd.h>

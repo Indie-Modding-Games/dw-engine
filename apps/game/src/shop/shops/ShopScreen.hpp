@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/input/input_state.hpp>
 
 #include "ShopController.hpp"

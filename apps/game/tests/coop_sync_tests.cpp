@@ -2,9 +2,9 @@
 // a lossy, jittery loopback link of its own, every side with its own field. The players move, then
 // stand; the diagnostics must see the losses and, once everyone stands, every side must hold every
 // player where the host has it.
+#include <NetLoopback.hpp>
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <doctest/doctest.h>
 

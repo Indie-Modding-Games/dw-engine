@@ -1,5 +1,5 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/effect_script.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/session/effect_fixes.hpp>
 #include <dwe/test_support/user_assets.hpp>

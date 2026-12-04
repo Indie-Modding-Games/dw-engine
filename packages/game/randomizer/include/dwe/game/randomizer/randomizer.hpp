@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/randomizer/run_settings.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -1,8 +1,8 @@
+#include <SceneWorld.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/script/script_vm.hpp>
 
 #include <doctest/doctest.h>
 

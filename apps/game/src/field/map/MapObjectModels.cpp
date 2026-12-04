@@ -1,10 +1,10 @@
 #include "field/map/MapObjectModels.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/render/map_layers.hpp>
 

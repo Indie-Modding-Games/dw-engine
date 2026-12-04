@@ -1,7 +1,7 @@
 #include "partner/menu/PartnerMenu.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/game/inventory/use.hpp>
 #include <dwe/screens/bag_view.hpp>

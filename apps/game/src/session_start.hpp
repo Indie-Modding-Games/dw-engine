@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <CoreError.hpp>
 #include <LoadReport.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>

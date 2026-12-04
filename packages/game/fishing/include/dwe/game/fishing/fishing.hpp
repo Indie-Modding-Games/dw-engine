@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/game/fishing/effects.hpp>
 #include <dwe/game/fishing/rules.hpp>
 #include <dwe/game/fishing/view.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <array>
 #include <cstdint>

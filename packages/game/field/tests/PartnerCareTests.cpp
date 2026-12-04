@@ -1,5 +1,5 @@
+#include <GameClock.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
 #include "coop/battle_view/CoopLeadBattles.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/coop/battle.hpp>
 
 #include <algorithm>

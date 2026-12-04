@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/indexed_image.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 
 #include <cstddef>
 #include <cstdint>

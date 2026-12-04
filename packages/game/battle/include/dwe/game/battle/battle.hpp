@@ -1,7 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/fixed_step.hpp>
+#include <CoreError.hpp>
+#include <FixedStep.hpp>
+#include <RulesetRandom.hpp>
 #include <dwe/game/battle/battle_system_id.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/coop_scaling.hpp>
@@ -17,7 +18,6 @@
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
 #include <dwe/game/battle/strategies.hpp>
-#include <dwe/ruleset/random.hpp>
 
 #include <array>
 #include <cstdint>

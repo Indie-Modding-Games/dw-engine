@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/signs/sign_font.hpp>
-#include <dwe/signs/sign_painter.hpp>
+#include <SignFont.hpp>
+#include <SignsSignPainter.hpp>
 
 // The sign's text drawn upright, before it is mapped onto the image.
 namespace dwe::signs::painter {

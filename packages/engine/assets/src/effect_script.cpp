@@ -1,6 +1,6 @@
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
 #include <dwe/assets/effect_script.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <array>

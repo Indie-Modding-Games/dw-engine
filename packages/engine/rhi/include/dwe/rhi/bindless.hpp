@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 #include <dwe/rhi/device.hpp>
 #include <dwe/rhi/image.hpp>
 #include <dwe/rhi/slot_allocator.hpp>

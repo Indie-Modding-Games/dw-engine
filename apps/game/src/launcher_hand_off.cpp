@@ -1,10 +1,10 @@
 #include "launcher_hand_off.hpp"
 
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <Platform.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/platform/platform.hpp>
 
 #include <cstdlib>
 

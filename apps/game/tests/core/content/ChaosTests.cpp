@@ -2,11 +2,11 @@
 // broken at random, and each time the game mounts, starts, loads a save made with all of it, plays
 // and saves again without losing what it could not load.
 
+#include <CoreYaml.hpp>
 #include <LoadReport.hpp>
+#include <Ruleset.hpp>
 #include <dwe/assets/OriginalSpeciesTables.hpp>
-#include <dwe/core/yaml.hpp>
 #include <dwe/game/save/save_file.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/game_systems.hpp>
 #include <dwe/test_support/temp_folder.hpp>

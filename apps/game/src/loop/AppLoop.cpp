@@ -1,6 +1,6 @@
 #include "loop/AppLoop.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "loop/FrameStages.hpp"
 #include "loop/TickStages.hpp"

@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreSha1.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/sha1.hpp>
 
 #include <cstddef>
 #include <cstdint>

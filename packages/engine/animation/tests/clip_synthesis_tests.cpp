@@ -1,6 +1,6 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/clip_sampling.hpp>
-#include <dwe/animation/clip_synthesis.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AnimationPlayer.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>

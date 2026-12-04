@@ -1,7 +1,7 @@
 #include "loop/EventPump.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/debug/debug_ui.hpp>
+#include <CoreLog.hpp>
+#include <DebugUi.hpp>
 #include <dwe/input/keys.hpp>
 #include <dwe/rhi/device.hpp>
 

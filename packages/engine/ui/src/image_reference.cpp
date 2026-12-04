@@ -1,10 +1,10 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/image_palettes.hpp>
 #include <dwe/assets/image_replacement.hpp>
 #include <dwe/assets/indexed_image.hpp>
 #include <dwe/assets/texture.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/ui/image_reference.hpp>
 
 #include <algorithm>

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
+#include <AnimationPlayer.hpp>
+#include <CoreError.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/model_renderer.hpp>
 #include <dwe/render/renderer.hpp>

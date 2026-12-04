@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 #include <dwe/input/touch/controls/finger_phase.hpp>
 
 #include <cstdint>

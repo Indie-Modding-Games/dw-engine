@@ -2,9 +2,9 @@
 // 3): an engine addition, the original has no online play. The battle runs here, on the host; the
 // other player's commands, cheers and items arrive from its own game.
 #include <CoopProtocol.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
 #include <dwe/screens/battle_intro.hpp>

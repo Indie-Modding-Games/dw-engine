@@ -1,7 +1,7 @@
 # Espacio del mundo
 
 Las coordenadas que comparten el campo, el render, los modelos y la UI. Las matemáticas son GLM, a través de
-`<dwe/core/math.hpp>`: ningún módulo incluye GLM directamente, para que todos usen la misma configuración (ángulos en
+`<CoreMath.hpp>`: ningún módulo incluye GLM directamente, para que todos usen la misma configuración (ángulos en
 radianes y profundidad de recorte de 0 a 1, la de Vulkan).
 
 ## Ejes y unidades

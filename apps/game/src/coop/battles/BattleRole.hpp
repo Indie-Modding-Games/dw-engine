@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstdint>
 #include <functional>

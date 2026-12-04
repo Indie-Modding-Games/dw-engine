@@ -1,8 +1,8 @@
 #pragma once
 
+#include <RoomSession.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/tournament/match_show.hpp>
-#include <dwe/net/room_session.hpp>
 #include <dwe/session/versus_series.hpp>
 
 #include <cstdint>

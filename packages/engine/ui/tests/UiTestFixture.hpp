@@ -3,13 +3,13 @@
 // What the tests of the UI's own documents share: the packs in memory, a UI over them and the
 // input that drives it.
 
+#include <LocalizationCatalog.hpp>
+#include <LogRing.hpp>
+#include <PlatformEvents.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log_ring.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/platform/events.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>

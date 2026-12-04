@@ -1,7 +1,7 @@
 #include "save_command.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/session/slot_names.hpp>
 
 #include <utility>

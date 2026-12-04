@@ -1,8 +1,8 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/image_palettes.hpp>
 #include <dwe/assets/indexed_image.hpp>
 #include <dwe/assets/png_only_images.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 

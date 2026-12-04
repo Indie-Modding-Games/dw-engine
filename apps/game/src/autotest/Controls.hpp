@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/platform/events.hpp>
+#include <CoreMath.hpp>
+#include <PlatformEvents.hpp>
 
 #include <string_view>
 #include <vector>

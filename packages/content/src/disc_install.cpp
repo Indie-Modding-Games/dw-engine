@@ -1,12 +1,12 @@
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
+#include <PlatformProcess.hpp>
 #include <dwe/assets/extractor_version.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/cue_sheet.hpp>
 #include <dwe/content/disc_install.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/platform/process.hpp>
 
 #include <algorithm>
 #include <array>

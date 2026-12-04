@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/OriginalSpeciesTables.hpp>
 #include <dwe/assets/SpeciesFiles.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 
 #include <map>
 #include <span>

@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <charconv>

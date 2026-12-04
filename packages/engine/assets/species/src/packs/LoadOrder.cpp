@@ -1,8 +1,8 @@
 #include "packs/LoadOrder.hpp"
 
+#include <CoreYaml.hpp>
 #include <SpeciesPacks.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <algorithm>
 #include <format>

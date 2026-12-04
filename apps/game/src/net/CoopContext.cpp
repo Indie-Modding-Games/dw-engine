@@ -1,6 +1,6 @@
 #include "net/CoopContext.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <chrono>
 

@@ -3,6 +3,8 @@
 // session and systems, with a fast clock. It needs the user's extracted disc (DWE_CONTENT): the
 // species, the evolution charts and the map's fighters are the original's.
 
+#include <GameClock.hpp>
+#include <RulesetStore.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/assets/map_document.hpp>
@@ -23,8 +25,6 @@
 #include <dwe/game/partner/partner.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/game/partner/training_rules.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/ruleset_store.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>

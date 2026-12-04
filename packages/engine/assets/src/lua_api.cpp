@@ -1,5 +1,5 @@
+#include <CoreMessage.hpp>
 #include <dwe/assets/lua_api.hpp>
-#include <dwe/core/message.hpp>
 
 #include <algorithm>
 

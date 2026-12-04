@@ -1,6 +1,6 @@
 #include <CoopProtocol.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>

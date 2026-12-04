@@ -1,6 +1,6 @@
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/output.hpp>
+#include <Audio.hpp>
+#include <AudioMixing.hpp>
+#include <AudioOutput.hpp>
 
 #include <doctest/doctest.h>
 

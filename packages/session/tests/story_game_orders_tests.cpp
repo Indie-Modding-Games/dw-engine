@@ -1,5 +1,5 @@
+#include <ScriptVm.hpp>
 #include <dwe/game/partner/state.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_game_orders.hpp>

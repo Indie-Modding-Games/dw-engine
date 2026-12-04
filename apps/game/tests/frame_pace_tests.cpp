@@ -1,11 +1,11 @@
 // The game loop's pace (game.cpp: the frame's ticks and the time the drawing moves by): whatever
 // the display's rate, the logic, the game clock and the characters' clips run at the original's
 // pace, and the clips never run ahead of the logic.
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/clip_sampling.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationPlayer.hpp>
+#include <FixedStep.hpp>
+#include <GameClock.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/core/fixed_step.hpp>
-#include <dwe/ruleset/game_clock.hpp>
 
 #include <doctest/doctest.h>
 

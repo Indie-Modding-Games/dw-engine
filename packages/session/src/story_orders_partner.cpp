@@ -1,5 +1,5 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/partner/state.hpp>
 #include <dwe/session/battle_adapter.hpp>

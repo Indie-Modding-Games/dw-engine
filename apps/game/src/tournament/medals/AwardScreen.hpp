@@ -2,8 +2,8 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <RouteTable.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/medals_adapter.hpp>

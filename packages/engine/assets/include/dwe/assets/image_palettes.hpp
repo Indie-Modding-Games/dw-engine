@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <dwe/assets/indexed_image.hpp>
-#include <dwe/core/error.hpp>
 
 #include <cstdint>
 #include <string_view>

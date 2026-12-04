@@ -1,7 +1,7 @@
 #pragma once
 
+#include <LocalizationCatalog.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/ui/ui.hpp>
 

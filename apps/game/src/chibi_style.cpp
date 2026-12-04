@@ -1,6 +1,6 @@
 #include "chibi_style.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <format>

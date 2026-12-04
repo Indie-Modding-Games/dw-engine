@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
 #include <dwe/game/partner/care_rules.hpp>
 #include <dwe/game/partner/life_rules.hpp>
 #include <dwe/game/partner/strategies.hpp>
 #include <dwe/game/partner/training_rules.hpp>
-#include <dwe/ruleset/ruleset.hpp>
 
 #include <memory>
 

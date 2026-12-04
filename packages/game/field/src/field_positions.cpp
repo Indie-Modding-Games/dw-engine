@@ -1,6 +1,6 @@
+#include <CoreLog.hpp>
 #include <dwe/assets/clip_motion.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/grid.hpp>
 

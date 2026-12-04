@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
 #include <dwe/render/drawer.hpp>
 #include <dwe/render/map_camera.hpp>
 #include <dwe/render/map_cutouts.hpp>

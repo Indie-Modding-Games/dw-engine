@@ -1,14 +1,14 @@
+#include <CoreError.hpp>
+#include <SceneComponents.hpp>
+#include <ScriptVm.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/script/script_vm.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>

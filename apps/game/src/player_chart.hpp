@@ -1,9 +1,9 @@
 #pragma once
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/evolution_chart.hpp>
 #include <dwe/assets/evolution_table.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
 #include <dwe/ui/ui.hpp>
 
 namespace dwe::app {

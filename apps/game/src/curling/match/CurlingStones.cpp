@@ -1,9 +1,9 @@
 #include "CurlingStones.hpp"
 
+#include <CoreMath.hpp>
+#include <CoreOriginalMath.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/original_math.hpp>
 #include <dwe/render/map_camera.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>

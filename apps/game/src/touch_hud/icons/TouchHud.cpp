@@ -2,8 +2,8 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/input/touch/controls/menu_action_buttons.hpp>
 #include <dwe/input/touch/controls/touch_pad.hpp>
 

@@ -1,7 +1,7 @@
 #include "field/actors/FieldCast.hpp"
 
+#include <SceneWorld.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
 
 #include <algorithm>
 #include <cstddef>

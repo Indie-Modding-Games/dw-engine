@@ -1,7 +1,7 @@
 #include "play/session/PlayPresenter.hpp"
 
+#include <CoreLog.hpp>
 #include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/log.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>

@@ -1,9 +1,9 @@
 #include "field/actors/PartnerSceneClip.hpp"
 
-#include <dwe/animation/animation_player.hpp>
+#include <AnimationPlayer.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
 #include <dwe/game/field/field.hpp>
 
 #include <cstdint>

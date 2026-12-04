@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <Ruleset.hpp>
 
 #include <cstdint>
 #include <optional>

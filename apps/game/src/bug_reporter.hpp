@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/log_ring.hpp>
+#include <LogRing.hpp>
 #include <dwe/render/renderer.hpp>
 #include <dwe/ui/ui.hpp>
 
