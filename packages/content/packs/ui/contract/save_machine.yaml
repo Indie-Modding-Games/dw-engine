@@ -1,4 +1,4 @@
-# The save machine (apps/game: save_machine.cpp).
+# The save machine (apps/game: save/machine/SaveMachine.cpp).
 screen: save_machine
 entries:
   - kind: Command

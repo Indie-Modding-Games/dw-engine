@@ -1265,7 +1265,8 @@ más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la li
 «Autoguardado antiguo N» («CONTINUAR ANTIGUO N» en el aspecto original, con «Autoguardado antiguo N» en el cuadro de
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
-(`graphics_options_tests.cpp`), `the main menu's autosave row ...` (`packages/engine/ui/tests/ui_tests.cpp`), `continue starts
+(`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
+(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos

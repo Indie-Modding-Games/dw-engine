@@ -1,4 +1,4 @@
-# Free exploration's destination list (apps/game: free_exploration.cpp).
+# Free exploration's destination list (apps/game: dev/tools/FreeExploration.cpp).
 screen: destination_choice
 entries:
   - kind: Command

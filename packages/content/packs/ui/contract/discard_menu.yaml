@@ -1,4 +1,4 @@
-# The box that asks which item to throw away when the bag is full (apps/game: discard_screen.cpp).
+# The box that asks which item to throw away when the bag is full (apps/game: inventory/bag/DiscardScreen.cpp).
 screen: discard_menu
 entries:
   - kind: Command

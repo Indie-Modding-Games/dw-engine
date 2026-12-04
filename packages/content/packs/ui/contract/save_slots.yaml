@@ -1,4 +1,4 @@
-# The title's save slots (apps/game: title_screen.cpp).
+# The title's save slots (apps/game: flow/title/TitleScreen.cpp).
 screen: save_slots
 entries:
   - kind: Command

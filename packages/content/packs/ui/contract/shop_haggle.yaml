@@ -1,4 +1,4 @@
-# The shop job's haggle (apps/game: shop_haggle_screen.cpp).
+# The shop job's haggle (apps/game: shop/shops/ShopHaggleScreen.cpp).
 screen: shop_haggle
 entries:
   - kind: Command

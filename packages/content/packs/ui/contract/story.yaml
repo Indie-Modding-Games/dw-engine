@@ -1,6 +1,7 @@
-# The story's textbox, the save dialog and the naming box (apps/game: story_textbox.cpp, new_game_interview.cpp,
-# story_text_rows.cpp, save_flow.cpp, naming_box.cpp, story_commands.hpp): what the story shows and the presses a UI
-# may give its boxes while they wait for the player.
+# The story's textbox, the save dialog and the naming box (apps/game: story/text/StoryTextbox.cpp,
+# flow/new_game/NewGameInterview.cpp, story_text_rows.cpp, save_flow.cpp, flow/options/NamingBox.cpp,
+# story/commands/StoryCommands.hpp): what the story shows and the presses a UI may give its boxes while they wait for
+# the player.
 screen: story
 entries:
   - kind: Setting

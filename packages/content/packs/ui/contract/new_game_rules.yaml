@@ -1,4 +1,4 @@
-# The new game's ruleset page (apps/game: title_screen.cpp).
+# The new game's ruleset page (apps/game: flow/title/TitleScreen.cpp).
 screen: new_game_rules
 entries:
   - kind: Command

@@ -1,4 +1,4 @@
-# The egg box after the partner's lives run out (apps/game: egg_box_screen.cpp).
+# The egg box after the partner's lives run out (apps/game: care/feeding/EggBoxScreen.cpp).
 screen: egg_box
 entries:
   - kind: Command

@@ -1,5 +1,6 @@
-# The online rooms (apps/game: online_rooms.cpp, online_coop_room.cpp): the settings the online namespace reads, its
-# queries, its steps and its event. The rooms screens (online_rooms, online_room) read and ask only through it.
+# The online rooms (apps/game: online/rooms/OnlineRooms.cpp, online/rooms/OnlineCoopRoom.cpp): the settings the online
+# namespace reads, its queries, its steps and its event. The rooms screens (online_rooms, online_room) read and ask only
+# through it.
 screen: online
 entries:
   - kind: Setting

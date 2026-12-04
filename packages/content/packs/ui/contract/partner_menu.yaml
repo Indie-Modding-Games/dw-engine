@@ -1,4 +1,4 @@
-# The partner's menu: its status, techniques, bag and care (apps/game: partner_menu.cpp; packages/screens:
+# The partner's menu: its status, techniques, bag and care (apps/game: partner/menu/PartnerMenu.cpp; packages/screens:
 # partner_status_view.hpp, bag_view.hpp).
 screen: partner_menu
 entries:

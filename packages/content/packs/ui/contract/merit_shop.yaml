@@ -1,4 +1,4 @@
-# The merit shop (apps/game: merit_shop_screen.cpp).
+# The merit shop (apps/game: shop/shops/MeritShopScreen.cpp).
 screen: merit_shop
 entries:
   - kind: Command

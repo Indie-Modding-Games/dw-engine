@@ -1255,7 +1255,8 @@ autosave" question). The `autosave_NN.yaml` files of earlier versions stay in th
 "Old autosave N" ("CONTINUE OLD N" in the original skin, with "Old autosave N" in the box
 below): they are loaded and deleted, never written, and on loading them the game continues in the manual slot they name.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
-(`graphics_options_tests.cpp`), `the main menu's autosave row ...` (`packages/engine/ui/tests/ui_tests.cpp`), `continue starts
+(`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
+(`packages/engine/ui/tests/in_game_options_tests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) and the session's ([session](session.md)).
 
 ## Time in digits

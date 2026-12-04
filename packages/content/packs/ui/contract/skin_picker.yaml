@@ -1,4 +1,4 @@
-# The boot's skin picker (apps/game: title_screen.cpp, ui_skin_setting.cpp).
+# The boot's skin picker (apps/game: flow/title/TitleScreen.cpp, core/skins/UiSkinSetting.cpp).
 screen: skin_picker
 entries:
   - kind: Option

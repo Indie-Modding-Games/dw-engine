@@ -1,4 +1,4 @@
-# The bed's sleep box (apps/game: sleep_screen.cpp).
+# The bed's sleep box (apps/game: sleep/sleep/SleepScreen.cpp).
 screen: sleep_menu
 entries:
   - kind: Command
