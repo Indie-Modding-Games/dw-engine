@@ -137,7 +137,7 @@ queue has grown. An event published while delivering goes into the same drain; a
 of events and drops the rest with an error in the log.
 
 Events that used to be `take*()` polls across features live next to their publisher (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`). The subscriber keeps its own flag and
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
 reads it at the same point the old poll ran, so the order inside the frame does not change; the story lock's notice
 shows when the bus drains after the tick that changed the map, still before that frame's update.
 

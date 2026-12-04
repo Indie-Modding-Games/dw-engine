@@ -15,6 +15,10 @@ struct DigimonTable;
 struct MapTable;
 } // namespace dwe::assets
 
+namespace dwe::modules {
+class EventBus;
+} // namespace dwe::modules
+
 namespace dwe::session {
 class BattleAdapter;
 class CityAdapter;
@@ -49,6 +53,8 @@ public:
     const session::CityAdapter* city = nullptr;
     const assets::MapTable* maps = nullptr;
     const session::StoryScenes* scenes = nullptr;
+    // Where the machine's close is published (SaveMachineClosed); nullptr publishes nothing.
+    modules::EventBus* events = nullptr;
   };
 
   // Everything in `desc` must outlive the machine.
@@ -59,7 +65,7 @@ public:
 
   // While a care scene holds the field (GameSession::savesWait, a dwe safety rule) either opening
   // waits, the field and its scene running on, and tick opens the machine once the scene ends; the
-  // script that opened it waits for takeClosed as always.
+  // script that opened it waits for SaveMachineClosed as always.
   void open();
   // Script routine 54 (main_menu.c: gameClearSave): the game is finished, the ending's record
   // given, and the save's question asked; with no slot the machine closes at once.
@@ -80,8 +86,6 @@ public:
   // Counts the original's frames, 20 a second, for the notice that closes by itself; opens a
   // waiting machine once the care scene is over.
   void tick(double seconds);
-  // Whether the machine closed since the last call: the script that opened it goes on.
-  [[nodiscard]] bool takeClosed();
 
 private:
   enum class Opening : std::uint8_t { None, Machine, ClearSave };
@@ -96,7 +100,6 @@ private:
   double frameSeconds_ = 0.0;
   // Hidden with the machine too: a game ended over the open machine leaves no box behind.
   ShownDocument document_;
-  bool closed_ = false;
   Opening waiting_ = Opening::None;
 };
 

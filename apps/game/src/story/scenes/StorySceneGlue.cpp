@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
 #include "StoryBirdTransport.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
@@ -50,8 +51,7 @@ void StorySceneGlue::update(session::StoryScenes& scenes, BattleScreen& battle,
   menus_.gym.update(scenes);
   tournament_.update(scenes, battle, scene);
   updateScreens(scenes);
-  if (screens_.saveMachine != nullptr && screens_.saveMachine->takeClosed() &&
-      menus_.saveMachineWaits) {
+  if (std::exchange(menus_.saveMachineClosed, false) && menus_.saveMachineWaits) {
     menus_.saveMachineWaits = false;
     scenes.screenClosed();
   }
@@ -142,6 +142,7 @@ bool StorySceneGlue::takeSaveMachine(const session::StoryScreenRequest& request)
     return false;
   }
   if (machine) {
+    menus_.saveMachineClosed = false;
     screens_.saveMachine->open();
   } else {
     screens_.saveMachine->openClearSave();

@@ -148,6 +148,7 @@ void wireStory(PlayParts& parts) {
   parts.menus.discardScreen.setSpecies(parts.core.species.table());
   parts.menus.shopScreen.setSpecies(parts.core.species.table());
   parts.core.composition.modules().events.subscribe<PartnerSceneEnded>(parts.scenes.storyScenes);
+  parts.core.composition.modules().events.subscribe<SaveMachineClosed>(parts.scenes.storyScenes);
   parts.core.composition.modules().events.subscribe<StoryBattleHeld>(parts.coop);
   parts.menus.shopJobRules.setClosed([&parts] { parts.menus.shopHaggleScreen.refocus(); });
   parts.venues.tradeScreen.setSpecies(parts.core.species.table());

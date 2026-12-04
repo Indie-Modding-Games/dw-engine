@@ -26,6 +26,9 @@ struct GameExitChosen {
   GameExit exit;
 };
 
+// The save machine closed: the story's script that opened it goes on.
+struct SaveMachineClosed {};
+
 // A battle the story asked for while a partner's death held the battles (co-op), refused.
 struct StoryBattleHeld {};
 

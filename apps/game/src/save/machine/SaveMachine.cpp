@@ -19,6 +19,7 @@
 #include <variant>
 
 #include "core/ui/Messages.hpp"
+#include "play/PlayEvents.hpp"
 
 namespace dwe::app {
 
@@ -87,7 +88,6 @@ void SaveMachine::open() {
   desc_.session->resumeStory();
   flow_.open(factsOf(*desc_.session));
   frameSeconds_ = 0.0;
-  closed_ = false;
   follow();
 }
 
@@ -107,7 +107,9 @@ void SaveMachine::openClearSave() {
   flow_.openSaveQuestion(factsOf(*desc_.session));
   frameSeconds_ = 0.0;
   // Without a slot nothing opens and the script goes on (scriptTickMainMenu sees CURRENT_MENU -1).
-  closed_ = !active();
+  if (!active()) {
+    publishOn(desc_.events, SaveMachineClosed{});
+  }
   follow();
 }
 
@@ -145,10 +147,6 @@ void SaveMachine::tick(double seconds) {
   }
 }
 
-bool SaveMachine::takeClosed() {
-  return std::exchange(closed_, false);
-}
-
 void SaveMachine::follow() {
   if (const auto result = flow_.takeResult()) {
     desc_.ui->setSetting("save.last_result", std::string{saveResultName(*result)});
@@ -156,7 +154,7 @@ void SaveMachine::follow() {
   if (!active()) {
     if (document_.shown()) {
       document_.hide();
-      closed_ = true;
+      publishOn(desc_.events, SaveMachineClosed{});
     }
     return;
   }

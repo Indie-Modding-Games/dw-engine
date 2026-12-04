@@ -36,6 +36,8 @@ public:
               const assets::DigimonTable* species, FieldScene& scene);
   // A partner scene's end, kept until the next update reads it while the story waits on it.
   void onEvent(const PartnerSceneEnded& event) { partners_.onEvent(event); }
+  // The save machine's close, kept until the next update reads it.
+  void onEvent(const SaveMachineClosed& /*event*/) { menus_.saveMachineClosed = true; }
   // The screens the story's call_routines and partner routines open.
   void attach(const StoryScreens& screens);
   // The bird transport the story's BirdTransport screen opens (call_routine 10).
@@ -68,6 +70,7 @@ private:
     features::bird_transport::BirdTransportPort* bird = nullptr;
     // Whether the story waits on the save machine.
     bool saveMachineWaits = false;
+    bool saveMachineClosed = false;
   };
 
   StoryBattles battles_;

@@ -139,7 +139,7 @@ memoria por evento cuando la cola ya creció. Un evento publicado durante la ent
 (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en el log.
 
 Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`). El suscriptor guarda su propia bandera y
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). El suscriptor guarda su propia bandera y
 la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
 la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 
