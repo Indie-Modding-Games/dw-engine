@@ -1,5 +1,6 @@
 #include "coop/lobby/CoopScreen.hpp"
 
+#include <dwe/assets/SpeciesFiles.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/game/versus/network.hpp>
 #include <dwe/net/rtc_peer_link.hpp>
@@ -27,6 +28,10 @@ CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const 
   } else {
     configurationError = "ruleset_unavailable";
   }
+  const auto catalog = assets::hashSpeciesFiles(files, assets::findSpeciesFiles(files));
+  if (!catalog) {
+    configurationError = "content_identity_unavailable";
+  }
   if (auto config = game::versus::loadNetworkConfig(files); config) {
     settings->iceServers = std::move(config->iceServers);
   }
@@ -36,6 +41,7 @@ CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const 
   std::string compat = net::compatKey("coop", identity.gameVersion, identity.contentHash);
   // The settings are shared: the online profile's «relay only» changes them for the next room.
   return {.identity = std::move(identity),
+          .catalogHash = catalog.value_or(std::string{}),
           .configurationError = std::move(configurationError),
           .host =
               [settings](const std::optional<net::PublicHost>& listing) {

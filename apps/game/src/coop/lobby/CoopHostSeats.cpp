@@ -159,7 +159,7 @@ void openSeat(CoopConnectionState& s) {
   }
   const game::coop::PlayerId id = freeGuestId(s, nullptr).value_or(game::coop::GuestPlayerId);
   auto link = std::make_unique<game::coop::CoopLink>(game::coop::CoopLink::host(
-      *peer, s.desc.identity, s.player.name, game::coop::LinkTimeouts{}, id));
+      *peer, s.desc.identity, s.player.name, game::coop::LinkTimeouts{}, id, s.desc.catalogHash));
   addHostSeat(s, {.peer = std::move(peer), .link = std::move(link), .generation = 0}, true);
   // The seat's address told the server how many guests are in; how the game goes follows.
   seating.announced = {.taken = taken, .playing = false, .joinable = true};

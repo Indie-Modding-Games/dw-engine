@@ -31,7 +31,7 @@ protocols:
       Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 21
+    version: 22
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -42,7 +42,7 @@ protocols:
       in the snapshots. 15: poop piles and the guests' battle HUD. 16: a fighter that ran off a battle. 17: the
       host's weather (#455), robust training sessions (#460), battle cues and sparks, friendly duels (#458), pile
       scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
-      21: teleport counts in the entity and player states (#439).
+      21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -253,10 +253,16 @@ protocols:
           identity: Identity
           playerName: text nonempty
           rejoinKey: u64 since=10
+          catalogHash: text since=22
+        samples:
+          catalogHash: std::string{}
         notes:
           rejoinKey: >
             A guest coming back to a room it dropped from: the seat key the host's welcome gave it there (0 for a new
             player). The host gives it its seat and player id back.
+          catalogHash: >
+            The hash of the guest's species catalog (assets::hashSpeciesFiles): a host whose own differs refuses it
+            with ContentMismatch. Empty from an older guest, which is not compared.
 
       - struct: Welcome
         samples:

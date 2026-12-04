@@ -158,8 +158,9 @@ CoopLink::CoopLink(net::PeerLink& link, Side side, Identity identity, LinkTimeou
 }
 
 CoopLink CoopLink::host(net::PeerLink& link, Identity identity, std::string playerName,
-                        LinkTimeouts timeouts, PlayerId guestId) {
+                        LinkTimeouts timeouts, PlayerId guestId, std::string catalogHash) {
   CoopLink result{link, Side::Host, std::move(identity), timeouts};
+  result.catalogHash_ = std::move(catalogHash);
   result.playerName_ = std::move(playerName);
   result.guestId_ = validGuest(guestId) ? guestId : GuestPlayerId;
   return result;
@@ -172,11 +173,13 @@ void CoopLink::assignGuest(PlayerId id) {
 }
 
 CoopLink CoopLink::guest(net::PeerLink& link, Identity identity, std::string playerName,
-                         LinkTimeouts timeouts, std::uint64_t rejoinKey) {
+                         LinkTimeouts timeouts, std::uint64_t rejoinKey, std::string catalogHash) {
   CoopLink result{link, Side::Guest, std::move(identity), timeouts};
+  result.catalogHash_ = std::move(catalogHash);
   link.send(net::Lane::Reliable, encode(Message{Hello{.identity = result.identity_,
                                                       .playerName = std::move(playerName),
-                                                      .rejoinKey = rejoinKey}}));
+                                                      .rejoinKey = rejoinKey,
+                                                      .catalogHash = result.catalogHash_}}));
   return result;
 }
 
@@ -225,6 +228,10 @@ void CoopLink::handle(const Message& message) {
       return;
     }
     RejectReason reason = identityMismatch(identity_, hello->identity);
+    if (reason == RejectReason::None && !catalogHash_.empty() && !hello->catalogHash.empty() &&
+        catalogHash_ != hello->catalogHash) {
+      reason = RejectReason::ContentMismatch;
+    }
     if (reason == RejectReason::None && admission_) {
       // The room decides the seat (#356): a returning guest's own, a new one's, or a refusal.
       const Admission admission = admission_(*hello);

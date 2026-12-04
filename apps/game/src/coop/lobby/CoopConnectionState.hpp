@@ -19,6 +19,8 @@ namespace dwe::app {
 
 struct CoopConnectionDesc {
   game::coop::Identity identity;
+  // This machine's species catalog (game::coop::Hello::catalogHash).
+  std::string catalogHash;
   std::string configurationError;
   // Makes a room; a listed one goes in the signaling server's public list, with what its host
   // tells about it (none for a private room).

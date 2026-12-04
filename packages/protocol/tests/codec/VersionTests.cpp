@@ -104,7 +104,7 @@ net::Bytes lobbyBefore(std::size_t version) {
 
 } // namespace
 
-TEST_CASE("the co-op messages are byte for byte what protocol 21 wrote, and read back") {
+TEST_CASE("the co-op messages without a catalog hash are byte for byte what protocol 21 wrote") {
   checkRelease<coop::MessageTraits>(
       "coop-v21.txt", coop::samples::sampleMessages(),
       [](const auto& m) { return coop::encode(m); },
@@ -123,7 +123,15 @@ TEST_CASE("an older peer's handshake reads with the defaults of what it leaves o
   hello.put(coop::HelloKind);
   putIdentity(hello);
   hello.put(std::string_view{"Ana"});
-  CHECK(decodedAs<coop::Hello>(hello.take()).rejoinKey == 0);
+  const auto older = decodedAs<coop::Hello>(hello.take());
+  CHECK(older.rejoinKey == 0);
+  CHECK(older.catalogHash.empty());
+
+  const coop::Hello withCatalog{.identity = {.gameVersion = "1.0", .contentHash = "hash"},
+                                .playerName = "Ana",
+                                .rejoinKey = 0,
+                                .catalogHash = "catalog"};
+  CHECK(decodedAs<coop::Hello>(coop::encode(coop::Message{withCatalog})) == withCatalog);
 
   net::WireWriter welcome;
   welcome.put(coop::WelcomeKind);
