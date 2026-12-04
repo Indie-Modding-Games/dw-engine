@@ -460,6 +460,11 @@ escribe las frases del trueque en ese mismo cuadro). Medido con el original (rut
 de room02 con la tabla 1; capturas `orig/trade-*.png` de la carpeta del trueque en `_work/routes-e2/menus-qa/`) y comprobado en dwe
 con la ruta `trade` en frzl14 (capturas `eng/`).
 
+El trueque, la tienda de cartas y el canje de méritos comparten `StoryShopScreen` (`apps/game/src/shop/shops`): toma la
+petición de pantalla del guion para las pantallas que sirve cada una, busca al tendero como el NPC del mapa cuyo id de
+guion es el operando (variable 254), publica la pantalla abierta cada fotograma y deja seguir a la rutina del guion que
+espera cuando se cierra.
+
 | Ajuste | Valor | Qué es |
 |---|---|---|
 | `trade.phase` | texto | `greeting`, `list`, `confirm`, `choice`, `thanks`, `bag_full`, `farewell` o `closed` |

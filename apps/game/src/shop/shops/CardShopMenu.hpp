@@ -48,8 +48,6 @@ struct CardShopMenu {
   std::vector<session::PackSummaryRow> summary;
   bool jumpHeld = false;
   bool tenHeld = false;
-  // Whether the story waits for the menu to close.
-  bool waiting = false;
 };
 
 } // namespace dwe::app

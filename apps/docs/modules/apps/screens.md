@@ -458,6 +458,10 @@ writes the trade's phrases in that same box). Measured with the original (routin
 counter with table 1; captures `orig/trade-*.png` from the trade folder in `_work/routes-e2/menus-qa/`) and checked in dwe
 with the route `trade` in frzl14 (captures `eng/`).
 
+The item trade, the card shop and the merit exchange share `StoryShopScreen` (`apps/game/src/shop/shops`): it takes the
+story's screen request for the screens each one serves, finds the keeper as the map's NPC whose script id is the
+operand (variable 254), publishes the open screen every frame and lets the story's waiting routine go on once it closes.
+
 | Setting | Value | What it is |
 |---|---|---|
 | `trade.phase` | text | `greeting`, `list`, `confirm`, `choice`, `thanks`, `bag_full`, `farewell` or `closed` |

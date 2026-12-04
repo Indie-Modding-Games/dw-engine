@@ -424,6 +424,7 @@ dwe_add_app_core(game_core
         src/inventory/field_items/KeeperListView.cpp
         src/jukebox/music/JukeboxScreen.cpp
         src/shop/shops/ShopScreen.cpp
+        src/shop/shops/StoryShopScreen.cpp
         src/shop/shops/ShopController.cpp
         src/shop/shops/ShopFlow.cpp
         src/shop/shops/ShopPresenter.cpp

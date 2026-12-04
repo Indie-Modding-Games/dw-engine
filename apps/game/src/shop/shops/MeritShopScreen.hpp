@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "MeritShopVisit.hpp"
+#include "StoryShopScreen.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
 
 namespace dwe::app {
@@ -33,22 +34,17 @@ struct MeritShopScreenDesc {
 // item taken for its price after a yes, and each trade goes back to the three choices. The points
 // box shows from the first choice on. The field and the game time wait meanwhile.
 class MeritShopScreen
-    : public ActionMenuRoutes<MeritShopScreen, contract::CommandId::MeritShopAction> {
+    : public StoryShopScreen,
+      public ActionMenuRoutes<MeritShopScreen, contract::CommandId::MeritShopAction> {
 public:
   explicit MeritShopScreen(MeritShopScreenDesc desc);
 
-  void setSpecies(const assets::DigimonTable* species) { species_ = species; }
   // Whether a visit is open: the field, the game time and the game's menu wait meanwhile.
-  [[nodiscard]] bool active() const { return visit_.phase != MeritShopPhase::Closed; }
-  // Takes the story's MeritShop screen, with the keeper the operand (variable 254) names on the
-  // map; false for any other screen.
-  bool take(const session::StoryScreenRequest& request, const features::field::FieldQueries& field);
+  [[nodiscard]] bool active() const override { return visit_.phase != MeritShopPhase::Closed; }
   // One merit_shop_action of the document (up, down, confirm, cancel).
   void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends of a list.
-  void press(const input::InputState& input);
-  // Once per frame: publishes the visit, and tells the story once it closed.
-  void update(session::StoryScenes& scenes);
+  void press(const input::InputState& input) override;
 
 private:
   void actInChoice(std::string_view action);
@@ -58,9 +54,11 @@ private:
   void answer(std::int32_t picked);
   void openList(MeritShopPhase list);
   void close();
+  // The story's MeritShop screen.
+  void open(const StoryShopKeeper& keeper) override;
+  void publish() const override;
 
   MeritShopScreenDesc desc_;
-  const assets::DigimonTable* species_ = nullptr;
   MeritShopVisit visit_;
 };
 

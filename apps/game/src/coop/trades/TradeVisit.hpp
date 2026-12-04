@@ -41,8 +41,6 @@ struct TradeVisit {
   // The bulk trade's count while it is picked, and the trades the yes makes.
   BulkAmount amount;
   std::int32_t count = 1;
-  // Whether the story waits for the visit to close.
-  bool waiting = false;
 };
 
 } // namespace dwe::app

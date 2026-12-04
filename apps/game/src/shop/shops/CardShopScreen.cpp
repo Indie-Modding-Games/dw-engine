@@ -23,27 +23,21 @@ constexpr std::int32_t AmountStep = 10;
 
 } // namespace
 
-bool CardShopScreen::take(const session::StoryScreenRequest& request,
-                          const features::field::FieldQueries& field) {
-  const bool buying = request.screen == session::StoryScreen::CardBuy;
-  const bool packs = request.screen == session::StoryScreen::CardPacks;
-  if (!buying && !packs && request.screen != session::StoryScreen::CardSell) {
-    return false;
-  }
-  menu_.waiting = request.waits;
+CardShopScreen::CardShopScreen(CardShopScreenDesc desc)
+    : StoryShopScreen({session::StoryScreen::CardBuy, session::StoryScreen::CardSell,
+                       session::StoryScreen::CardPacks}),
+      desc_(desc) {}
+
+void CardShopScreen::open(const StoryShopKeeper& keeper) {
+  const bool buying = keeper.screen == session::StoryScreen::CardBuy;
+  const bool packs = keeper.screen == session::StoryScreen::CardPacks;
   menu_.kind = buying ? CardShopKind::Buy : (packs ? CardShopKind::Pack : CardShopKind::Sell);
   if (desc_.shop == nullptr || !desc_.shop->open(menu_.kind)) {
-    return true;
+    return;
   }
-  // openBuyCardMenu and openSellCardMenu read the keeper from variable 254: the map's NPC with
-  // that script id, by its species.
-  menu_.keeperSpecies.clear();
-  for (const auto& npc : field.map().npcs) {
-    if (npc.scriptId == request.first && npc.digimon) {
-      menu_.keeperSpecies = *npc.digimon;
-    }
-  }
-  menu_.mapId = field.map().id;
+  // openBuyCardMenu and openSellCardMenu read the keeper from variable 254.
+  menu_.keeperSpecies = keeper.species;
+  menu_.mapId = keeper.mapId;
   menu_.list = {};
   menu_.choice = Yes;
   menu_.picked.reset();
@@ -57,7 +51,7 @@ bool CardShopScreen::take(const session::StoryScreenRequest& request,
     menu_.packs.reset(desc_.shop->packLimit());
     menu_.phase = CardShopPhase::Packs;
     core::logDebug("[port:cards] bulk purchase: up to {} packs", menu_.packs.most);
-    return true;
+    return;
   }
   // openBuyCardMenu state 0: without a card left in the stock the keeper says so and the menu does
   // not open (hasAnyCardToBuy).
@@ -68,8 +62,7 @@ bool CardShopScreen::take(const session::StoryScreenRequest& request,
   }
   core::logDebug("[port:cards] {} (shop/script_menu.c): keeper '{}' of script id {}, {}",
                  buying ? "openBuyCardMenu" : "openSellCardMenu", menu_.keeperSpecies,
-                 request.first, cardShopPhaseName(menu_.phase));
-  return true;
+                 keeper.scriptId, cardShopPhaseName(menu_.phase));
 }
 
 void CardShopScreen::press(const input::InputState& input) {
@@ -235,15 +228,8 @@ void CardShopScreen::close() {
   menu_.phase = CardShopPhase::Closed;
 }
 
-void CardShopScreen::update(session::StoryScenes& scenes) {
-  if (menu_.phase != CardShopPhase::Closed) {
-    screens::publish(*desc_.ui, cardShopSettings(*desc_.shop, species_, menu_), Revision);
-    return;
-  }
-  if (menu_.waiting) {
-    menu_.waiting = false;
-    scenes.screenClosed();
-  }
+void CardShopScreen::publish() const {
+  screens::publish(*desc_.ui, cardShopSettings(*desc_.shop, species(), menu_), Revision);
 }
 
 } // namespace dwe::app

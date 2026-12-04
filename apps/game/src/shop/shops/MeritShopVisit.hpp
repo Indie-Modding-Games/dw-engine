@@ -40,8 +40,6 @@ struct MeritShopVisit {
   std::int32_t worth = 0;
   std::optional<assets::ItemHandle> item;
   bool jumpHeld = false;
-  // Whether the story waits for the visit to close.
-  bool waiting = false;
 };
 
 } // namespace dwe::app

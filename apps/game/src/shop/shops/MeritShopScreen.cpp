@@ -23,26 +23,16 @@ constexpr std::int32_t Yes = 0;
 
 } // namespace
 
-MeritShopScreen::MeritShopScreen(MeritShopScreenDesc desc) : desc_(desc) {}
+MeritShopScreen::MeritShopScreen(MeritShopScreenDesc desc)
+    : StoryShopScreen({session::StoryScreen::MeritShop}), desc_(desc) {}
 
-bool MeritShopScreen::take(const session::StoryScreenRequest& request,
-                           const features::field::FieldQueries& field) {
-  if (request.screen != session::StoryScreen::MeritShop) {
-    return false;
-  }
-  visit_.waiting = request.waits;
+void MeritShopScreen::open(const StoryShopKeeper& keeper) {
   if (desc_.shop == nullptr || !desc_.shop->open()) {
-    return true;
+    return;
   }
-  // openMeritShop reads the keeper from variable 254 (showMapHeadTextbox): the map's NPC with that
-  // script id, by its species.
-  visit_.keeperSpecies.clear();
-  for (const auto& npc : field.map().npcs) {
-    if (npc.scriptId == request.first && npc.digimon) {
-      visit_.keeperSpecies = *npc.digimon;
-    }
-  }
-  visit_.mapId = field.map().id;
+  // openMeritShop reads the keeper from variable 254 (showMapHeadTextbox).
+  visit_.keeperSpecies = keeper.species;
+  visit_.mapId = keeper.mapId;
   visit_.list = {};
   visit_.choice = 0;
   visit_.card.reset();
@@ -50,8 +40,7 @@ bool MeritShopScreen::take(const session::StoryScreenRequest& request,
   visit_.phase = Phase::Greeting;
   desc_.ui->show(MeritShopDocument, true);
   core::logDebug("[port:merit] openMeritShop (shop/script_menu.c:788): keeper '{}' of script id {}",
-                 visit_.keeperSpecies, request.first);
-  return true;
+                 visit_.keeperSpecies, keeper.scriptId);
 }
 
 void MeritShopScreen::press(const input::InputState& input) {
@@ -196,19 +185,12 @@ void MeritShopScreen::close() {
   visit_.phase = Phase::Closed;
 }
 
-void MeritShopScreen::update(session::StoryScenes& scenes) {
-  if (visit_.phase != Phase::Closed) {
-    screens::publish(
-        *desc_.ui,
-        meritShopSettings({.shop = *desc_.shop, .session = desc_.session, .species = species_},
-                          visit_),
-        Revision);
-    return;
-  }
-  if (visit_.waiting) {
-    visit_.waiting = false;
-    scenes.screenClosed();
-  }
+void MeritShopScreen::publish() const {
+  screens::publish(
+      *desc_.ui,
+      meritShopSettings({.shop = *desc_.shop, .session = desc_.session, .species = species()},
+                        visit_),
+      Revision);
 }
 
 } // namespace dwe::app
