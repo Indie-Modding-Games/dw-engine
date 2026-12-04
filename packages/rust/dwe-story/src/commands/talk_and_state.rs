@@ -1,0 +1,112 @@
+//! Talk, triggers, variables, items, money, cards and moves.
+
+use super::*;
+
+pub(super) const COMMANDS: &[Command] = &[
+    cmd(
+        "show_textbox",
+        "Show text",
+        "Mostrar texto",
+        &[op("text", K::Text)],
+        true,
+    ),
+    cmd(
+        "set_dialog_owner",
+        "Who speaks",
+        "Quién habla",
+        &[ENTITY],
+        true,
+    ),
+    cmd(
+        "set_trigger",
+        "Turn on trigger",
+        "Activar disparador",
+        &[TRIGGER],
+        true,
+    ),
+    cmd(
+        "unset_trigger",
+        "Turn off trigger",
+        "Quitar disparador",
+        &[TRIGGER],
+        true,
+    ),
+    cmd(
+        "set_var",
+        "Set variable",
+        "Poner variable",
+        &[VAR, n("value")],
+        true,
+    ),
+    cmd(
+        "add_to_var",
+        "Add to variable",
+        "Sumar a variable",
+        &[VAR, n("value")],
+        true,
+    ),
+    cmd(
+        "reduce_var",
+        "Subtract from variable",
+        "Restar a variable",
+        &[VAR, n("value")],
+        true,
+    ),
+    cmd(
+        "copy_var",
+        "Copy variable",
+        "Copiar variable",
+        &[op("source", K::Var), op("destination", K::Var)],
+        false,
+    ),
+    cmd(
+        "store_random",
+        "Random number into variable",
+        "Número al azar en variable",
+        &[VAR, n("max")],
+        true,
+    ),
+    cmd(
+        "give_item",
+        "Give item",
+        "Dar objeto",
+        &[ITEM, n("amount")],
+        true,
+    ),
+    cmd(
+        "remove_item",
+        "Remove item",
+        "Quitar objeto",
+        &[ITEM, n("amount")],
+        true,
+    ),
+    cmd(
+        "add_money",
+        "Give money",
+        "Dar dinero",
+        &[n("amount")],
+        true,
+    ),
+    cmd(
+        "reduce_money",
+        "Take money",
+        "Quitar dinero",
+        &[n("amount")],
+        true,
+    ),
+    cmd("give_card", "Give card", "Dar carta", &[n("card")], true),
+    cmd(
+        "take_card",
+        "Take card",
+        "Quitar carta",
+        &[n("card")],
+        false,
+    ),
+    cmd(
+        "learn_move",
+        "Learn move",
+        "Aprender técnica",
+        &[n("move")],
+        false,
+    ),
+];

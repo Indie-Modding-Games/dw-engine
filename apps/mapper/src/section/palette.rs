@@ -46,7 +46,7 @@ pub(super) fn palette(
                     ] {
                         ui.label(egui::RichText::new(title).strong());
                         ui.horizontal_wrapped(|ui| {
-                            let commands = commands::COMMANDS.iter().filter(|command| {
+                            let commands = commands::commands().filter(|command| {
                                 command.palette
                                     && command.flow == flow
                                     && (filter.is_empty()
