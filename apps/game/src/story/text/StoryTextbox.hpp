@@ -3,21 +3,15 @@
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/story/dialogue.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/screens/name_keys.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <glm/vec2.hpp>
-
 #include <cstdint>
 #include <optional>
-#include <string>
-#include <string_view>
-#include <vector>
 
 #include "player_commands.hpp"
-#include "story_text_rows.hpp"
+#include "story/text/StoryPageText.hpp"
 
 namespace dwe::app {
 
@@ -52,33 +46,25 @@ public:
   void putAside(bool aside);
 
 private:
+  // Whether the box is on show, and what keeps it hidden.
+  struct Display {
+    std::optional<std::uint32_t> published;
+    bool shown = false;
+    bool covered = false;
+    bool aside = false;
+    // The view's revision when the cover went: the box stays hidden while the view keeps it.
+    std::optional<std::uint32_t> staleRevision;
+  };
+
   void publishView(const FieldScene& scene, const assets::DigimonTable* species);
-  [[nodiscard]] std::vector<TextRow> rowsOf(const game::story::DialogueView& view,
-                                            const FieldScene& scene,
-                                            const assets::DigimonTable* species) const;
-  [[nodiscard]] std::string speakerName(const game::story::Speaker& speaker,
-                                        const FieldScene& scene,
-                                        const assets::DigimonTable* species) const;
-  [[nodiscard]] std::int64_t nameColor(const game::story::Speaker& speaker) const;
-  [[nodiscard]] std::string tamerName() const;
-  [[nodiscard]] std::string partnerName(const screens::NameKeys& names) const;
-  [[nodiscard]] std::string pageText(const std::string& key,
-                                     const assets::DigimonTable* species) const;
-  [[nodiscard]] static std::optional<glm::vec2> originOf(const game::story::DialogueView& view,
-                                                         const FieldScene& scene);
 
   ui::Ui* ui_;
   session::StoryAdapter* story_;
-  const session::GameSession* session_;
-  std::optional<std::uint32_t> published_;
-  bool shown_ = false;
-  bool covered_ = false;
-  bool aside_ = false;
+  StoryPageText text_;
+  Display display_;
   // Whether the player holds confirm, as the last press() read it: a story command presses with
   // it, so a confirm held as the box opened still counts only once let go.
   bool confirmHeld_ = false;
-  // The view's revision when the cover went: the box stays hidden while the view keeps it.
-  std::optional<std::uint32_t> staleRevision_;
 };
 
 } // namespace dwe::app

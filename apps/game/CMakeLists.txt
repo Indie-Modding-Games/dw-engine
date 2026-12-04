@@ -368,6 +368,7 @@ dwe_add_app_core(game_core
         src/story/commands/StoryCommands.cpp
         src/story_text_rows.cpp
         src/story/text/StoryTextbox.cpp
+        src/story/text/StoryPageText.cpp
         src/story_stage.cpp
         src/story_map_edits.cpp
         src/care/feeding/EggBoxScreen.cpp
