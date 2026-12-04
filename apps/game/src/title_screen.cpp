@@ -1,5 +1,6 @@
 #include "title_screen.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/core/log.hpp>
@@ -159,12 +160,7 @@ void TitleScreen::hide() {
 
 bool TitleScreen::handle(const ui::UiCommand& command) {
   const std::string& name = command.name;
-  if (name == "title_landing") {
-    const bool* landing = std::get_if<bool>(&command.value);
-    landing_ = landing != nullptr && *landing;
-    // Sent each time the screen is entered or left: not a choice of the player's to log.
-    return true;
-  }
+  const std::optional<contract::CommandId> id = contract::commandIdOf(name);
   if (name == SkinPickerAskCommand) {
     // The main menu's language box closed (or there was none): the picker over black, the menu
     // hidden meanwhile, as each skin it previews may lay the menu out again.
@@ -176,87 +172,123 @@ bool TitleScreen::handle(const ui::UiCommand& command) {
   } else if (skinPicker_.handle(command, *ui_)) {
     // The skin is the player's now: on to the "Press Start" screen.
     showMenu(true, true);
-  } else if (name == TitleOptionsCommand) {
-    showOptions();
-  } else if (name == TitleOptionsBackCommand) {
-    // Back from the options to the main menu, on its Options entry.
-    optionsShown_ = false;
-    ui_->hide(MenuDocument);
-    ui_->hide(MainMenuDocument);
-    show();
-  } else if (name == "play") {
-    if (flow_.keepsSaves()) {
-      showList(SlotListMode::NewGame, true);
-    } else {
-      startOrAskRules(PlayStart{});
-    }
-  } else if (name == "continue") {
-    showList(SlotListMode::Continue, true);
-  } else if (name == "erase") {
-    showList(SlotListMode::Erase, true);
-  } else if (name == "slots_back") {
-    ui_->hide(SaveSlotsDocument);
-    show();
-  } else if (name == "choose_slot") {
-    const double* entry = std::get_if<double>(&command.value);
-    if (entry != nullptr && *entry >= 0.0) {
-      if (const auto dialog = flow_.choose(static_cast<std::size_t>(*entry))) {
-        showDialog(*dialog);
-      }
-    }
-  } else if (name == "play_without_saving") {
-    showDialog(flow_.chooseWithoutSaving());
-  } else if (name == "dialog_answer") {
+  } else if (id == contract::CommandId::DialogAnswer) {
     const bool* yes = std::get_if<bool>(&command.value);
-    ui_->hide(DialogDocument);
-    if (flow_.erasing()) {
-      if (const auto notice = flow_.answerErase(yes != nullptr && *yes)) {
-        showDialog(*notice);
-      } else {
-        back();
-      }
-    } else {
-      auto start = flow_.answer(yes != nullptr && *yes);
-      if (start) {
-        // The list stayed behind the question; the game starts without it.
-        ui_->hide(SaveSlotsDocument);
-        startOrAskRules(std::move(start));
-      } else {
-        back();
-      }
-    }
-  } else if (name == "new_game_rules") {
-    const std::string* ruleset = std::get_if<std::string>(&command.value);
-    ui_->hide(NewGameRulesDocument);
-    if (pending_ && ruleset != nullptr) {
-      pending_->rulesetId = *ruleset;
-      finishNewGame();
-    }
-  } else if (name == "new_game_rules_back") {
-    ui_->hide(NewGameRulesDocument);
-    pending_.reset();
-    back();
-  } else if (name == "new_game_mode") {
-    const std::string* mode = std::get_if<std::string>(&command.value);
-    if (pending_ && mode != nullptr) {
-      ui_->hide(NewGameModeDocument);
-      chooseMode(*mode);
-    }
-  } else if (name == NewGameRandomizerCommand) {
-    if (const std::string* action = std::get_if<std::string>(&command.value)) {
-      handleRandomizer(*action);
-    }
-    // Every step of the setup would flood the log: only the start is the player's choice.
-    return true;
-  } else if (name == "new_game_mode_back") {
-    ui_->hide(NewGameModeDocument);
-    pending_.reset();
-    back();
+    answer(yes != nullptr && *yes);
+  } else if (id == contract::CommandId::Continue) {
+    // The co-op room's own Continue (net/CoopRooms.cpp) until it calls continueGame.
+    continueGame();
   } else {
     return false;
   }
   core::logInfo(messages::TitleCommand, name);
   return true;
+}
+
+void TitleScreen::setLanding(const ui::UiValue& landing) {
+  const bool* shown = std::get_if<bool>(&landing);
+  landing_ = shown != nullptr && *shown;
+}
+
+void TitleScreen::openOptions() {
+  showOptions();
+}
+
+void TitleScreen::closeOptions() {
+  // Back from the options to the main menu, on its Options entry.
+  optionsShown_ = false;
+  ui_->hide(MenuDocument);
+  ui_->hide(MainMenuDocument);
+  show();
+}
+
+void TitleScreen::play() {
+  if (flow_.keepsSaves()) {
+    showList(SlotListMode::NewGame, true);
+  } else {
+    startOrAskRules(PlayStart{});
+  }
+}
+
+void TitleScreen::continueGame() {
+  showList(SlotListMode::Continue, true);
+}
+
+void TitleScreen::erase() {
+  showList(SlotListMode::Erase, true);
+}
+
+void TitleScreen::slotsBack() {
+  ui_->hide(SaveSlotsDocument);
+  show();
+}
+
+void TitleScreen::chooseSlot(const ui::UiValue& entry) {
+  const double* row = std::get_if<double>(&entry);
+  if (row != nullptr && *row >= 0.0) {
+    if (const auto dialog = flow_.choose(static_cast<std::size_t>(*row))) {
+      showDialog(*dialog);
+    }
+  }
+}
+
+void TitleScreen::playWithoutSaving() {
+  showDialog(flow_.chooseWithoutSaving());
+}
+
+void TitleScreen::answer(bool yes) {
+  ui_->hide(DialogDocument);
+  if (flow_.erasing()) {
+    if (const auto notice = flow_.answerErase(yes)) {
+      showDialog(*notice);
+    } else {
+      back();
+    }
+    return;
+  }
+  auto start = flow_.answer(yes);
+  if (start) {
+    // The list stayed behind the question; the game starts without it.
+    ui_->hide(SaveSlotsDocument);
+    startOrAskRules(std::move(start));
+  } else {
+    back();
+  }
+}
+
+void TitleScreen::chooseRules(const ui::UiValue& ruleset) {
+  const std::string* id = std::get_if<std::string>(&ruleset);
+  ui_->hide(NewGameRulesDocument);
+  if (pending_ && id != nullptr) {
+    pending_->rulesetId = *id;
+    finishNewGame();
+  }
+}
+
+void TitleScreen::rulesBack() {
+  ui_->hide(NewGameRulesDocument);
+  pending_.reset();
+  back();
+}
+
+void TitleScreen::pickMode(const ui::UiValue& mode) {
+  const std::string* id = std::get_if<std::string>(&mode);
+  if (pending_ && id != nullptr) {
+    ui_->hide(NewGameModeDocument);
+    chooseMode(*id);
+  }
+}
+
+void TitleScreen::modeBack() {
+  ui_->hide(NewGameModeDocument);
+  pending_.reset();
+  back();
+}
+
+void TitleScreen::randomizerAction(const ui::UiValue& action) {
+  if (const std::string* step = std::get_if<std::string>(&action)) {
+    handleRandomizer(*step);
+  }
 }
 
 std::optional<PlayStart> TitleScreen::takeStart() {

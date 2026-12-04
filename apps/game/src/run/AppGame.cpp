@@ -1,11 +1,14 @@
 #include "run/AppGame.hpp"
 
+#include <dwe/core/log.hpp>
+
 #include "battle/BattleFightCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
+#include "flow/TitleController.hpp"
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "platform/TouchControls.hpp"
@@ -164,6 +167,17 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                                    core.graphicsStart->options());
   game->display = std::make_unique<DisplayApply>(core.config, core.shell, core.ui);
   buildFlows(*game, core);
+  game->titleRoutes = std::make_unique<TitleController>(TitleController::Deps{
+      .title = *game->title,
+      .play = game->flow,
+      .coop = *game->coop,
+      .starts = *game->starts,
+      .figures = core.figures,
+  });
+  if (auto added = game->composition->router().add(*game->titleRoutes); !added) {
+    core::logError("game: the title's routes: {}", added.error().message);
+    return std::unexpected{1};
+  }
   if (auto published = publish(*game, core); !published) {
     return std::unexpected{published.error()};
   }

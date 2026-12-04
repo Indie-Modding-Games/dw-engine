@@ -17,8 +17,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view ChooseCommand = "save_machine_choose";
-constexpr std::string_view CancelCommand = "save_machine_cancel";
 constexpr std::string_view Revision = "save_machine.revision";
 constexpr std::string_view SlotList = "save_machine.slot";
 // The original's frames, 20 a second (3 vblanks each).
@@ -106,18 +104,16 @@ void SaveMachine::openClearSave() {
   follow();
 }
 
-bool SaveMachine::handle(const ui::UiCommand& command) {
-  if (!active() || (command.name != ChooseCommand && command.name != CancelCommand)) {
-    return false;
-  }
-  if (command.name == CancelCommand) {
-    flow_.cancel();
-  } else if (const double* row = std::get_if<double>(&command.value);
-             row != nullptr && *row >= 0.0) {
-    flow_.choose(static_cast<std::size_t>(*row));
+void SaveMachine::choose(const ui::UiValue& row) {
+  if (const double* number = std::get_if<double>(&row); number != nullptr && *number >= 0.0) {
+    flow_.choose(static_cast<std::size_t>(*number));
   }
   follow();
-  return true;
+}
+
+void SaveMachine::cancel() {
+  flow_.cancel();
+  follow();
 }
 
 void SaveMachine::tick(double seconds) {

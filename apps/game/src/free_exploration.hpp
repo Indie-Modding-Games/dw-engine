@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <filesystem>
@@ -14,10 +16,8 @@ namespace dwe::app {
 // Free exploration (apps/docs/architecture/script-warps.md): a UI setting and the pause menu's
 // command with the same name (true or false), off by default.
 inline constexpr std::string_view FreeExplorationSetting = "free_exploration";
-// The chooser's document and its commands: a place of the choice, from 0, or staying on the cell.
+// The chooser's document.
 inline constexpr std::string_view DestinationChoiceDocument = "destination_choice";
-inline constexpr std::string_view ChooseDestinationCommand = "choose_destination";
-inline constexpr std::string_view StayHereCommand = "stay_here";
 // What the chooser reads (destination_choice/logic.lua): the count of places, the story's place
 // (from 0, or -1), and the name key and the map id of each place, by its number from 0 after the
 // prefix.
@@ -46,7 +46,17 @@ public:
   // Publishes the setting and gives it to the field.
   FreeExploration(FreeExplorationDesc desc, bool explore);
 
-  // Takes the switch's and the chooser's commands; false for any other.
+  static constexpr std::string_view Name = "destination_choice";
+  // The chooser's answers: a place by its row, or staying here.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = FreeExploration;
+    return routing::commands(routing::on<CommandId::ChooseDestination>(&S::choose),
+                             routing::on<CommandId::StayHere>(&S::stay));
+  }
+  void choose(const ui::UiValue& place);
+  void stay();
+  // Takes the pause menu's switch; false for any other command.
   bool handle(const ui::UiCommand& command);
 
   // Shows the chooser while the field waits for a choice, and hides it once answered.

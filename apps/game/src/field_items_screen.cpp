@@ -21,9 +21,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view NoticeAnswer = "field_item_notice_ok";
-// The document's box has shrunk away (ui/common/original_box.lua).
-constexpr std::string_view ClosedAnswer = "field_item_notice_closed";
 // "open" while the notice stands, "closing" once its box shrinks away.
 constexpr std::string_view PhaseSetting = "field_item_notice.phase";
 // How the document takes a confirm now: "sound", "quiet" (a chest's) or "" (not yet).
@@ -250,26 +247,22 @@ void FieldItemsScreen::show(FieldScene& scene) const {
   }
 }
 
-bool FieldItemsScreen::handle(const ui::UiCommand& command) {
-  if (command.name == ClosedAnswer) {
-    if (boxClosing_) {
-      boxClosing_ = false;
-      ui_->hide(FieldItemNoticeDocument);
-    }
-    return true;
+void FieldItemsScreen::noticeClosed() {
+  if (boxClosing_) {
+    boxClosing_ = false;
+    ui_->hide(FieldItemNoticeDocument);
   }
-  if (command.name != NoticeAnswer) {
-    return false;
-  }
+}
+
+void FieldItemsScreen::confirmNotice() {
   if (!ready()) {
     // tamer.c: the confirm counts only past the counter's wait, with the box in place and no
     // drawer moving (tamerTickTakeChest states 1 and 3).
     core::logDebug("[port:field_items] a confirm on the notice's frame {} is not taken",
                    counter_.frames);
-    return true;
+    return;
   }
   answer();
-  return true;
 }
 
 void FieldItemsScreen::answer() {

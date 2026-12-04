@@ -34,9 +34,12 @@ public:
   [[nodiscard]] DevMenuScreen& devMenu() { return devMenu_; }
   [[nodiscard]] DeveloperMenuChord& devMenuChord() { return devMenuChord_; }
   [[nodiscard]] bool loading() const { return loadAfterIndicator_.has_value(); }
-  // The title's command, with no game: false when it is no title command.
+  // The skin picker's and the save dialog's commands over the title, with no game: false when it
+  // is none of theirs.
   bool handle(const ui::UiCommand& command, CoopLink& coop, GameStarts& starts,
               bool saveFigureLoaded);
+  // After a title command: the game it chose starts, a save behind the save indicator.
+  void startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded);
   // A save loads once the save indicator had time to show (0.3 s).
   void tickLoad(double frameSeconds, GameStarts& starts);
 

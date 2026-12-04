@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/ui/ui.hpp>
@@ -11,9 +13,6 @@
 #include "partner_walk_up.hpp"
 
 namespace dwe::app {
-
-inline constexpr std::string_view FieldPraiseCommand = "praise";
-inline constexpr std::string_view FieldScoldCommand = "scold";
 
 // Praise and Scold in the pause menu (game_menu.c: the triangle menu's options 4 and 5, partner
 // states 15 and 4): the partner walks up to the player and the two turn to each other; a praise
@@ -29,8 +28,17 @@ public:
   // Whether the scene plays: the player waits meanwhile.
   [[nodiscard]] bool active() const { return step_ != Step::None; }
 
-  // Takes the pause menu's praise and scold; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "praise_scold_call";
+  // The pause menu's praise and scold; the game's menu does not open while the scene plays.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = PraiseScoldCall;
+    return routing::commands(routing::on<CommandId::Praise>(&S::praise),
+                             routing::on<CommandId::Scold>(&S::scold),
+                             routing::hold<CommandId::OpenMenu>(routing::when<&S::active>));
+  }
+  void praise() { call(false); }
+  void scold() { call(true); }
 
   // Once per frame: whether the pause menu could open over the field, which praise and scold need.
   void update(bool fieldIdle);
@@ -39,6 +47,7 @@ public:
   bool tick(FieldScene& scene, float seconds, const session::FieldItemsAdapter& fieldItems);
 
 private:
+  void call(bool scold);
   enum class Step : std::uint8_t { None, Walk, Gesture, Answer };
 
   // The partner is beside the player: the sounds and the clips start.

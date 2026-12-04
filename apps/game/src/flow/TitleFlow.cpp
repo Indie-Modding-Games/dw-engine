@@ -35,20 +35,24 @@ bool TitleFlow::handle(const ui::UiCommand& command, CoopLink& coop, GameStarts&
   if (!title_.handle(command)) {
     return false;
   }
+  startChosen(coop, starts, saveFigureLoaded);
+  return true;
+}
+
+void TitleFlow::startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded) {
   const auto start = title_.takeStart();
   if (!start) {
-    return true;
+    return;
   }
   const std::optional<bool> hostsCoop = coop.rooms().hostsStart(*start);
   if (!hostsCoop) {
-    return true;
+    return;
   }
   if (start->load) {
     showLoading(*start, *hostsCoop, saveFigureLoaded);
   } else {
     starts.ask(*start);
   }
-  return true;
 }
 
 void TitleFlow::showLoading(const PlayStart& start, bool hostsCoop, bool saveFigureLoaded) {

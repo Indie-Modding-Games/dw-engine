@@ -127,8 +127,7 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
           ctx_->platform.nowSeconds())) {
     if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
       ctx_->ui.hide(OnlineRoomDocument);
-      static_cast<void>(deps_.title.handle(ui::UiCommand{
-          .name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
+      deps_.title.continueGame();
     }
     if (command.name == contract::commandName(contract::CommandId::OnlineClose) &&
         ctx_->flow.playing() == nullptr) {
@@ -161,8 +160,7 @@ bool CoopRooms::handle(const ui::UiCommand& command) {
        command.name == CoopStartCommand) &&
       ctx_->lobby.handle(command)) {
     if (ctx_->lobby.guest().takeGuestProfileRequest() || ctx_->lobby.host().takeStartRequested()) {
-      static_cast<void>(deps_.title.handle(ui::UiCommand{
-          .name = std::string{contract::commandName(contract::CommandId::Continue)}, .value = {}}));
+      deps_.title.continueGame();
     }
     return true;
   }

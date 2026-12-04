@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_scenes.hpp>
 #include <dwe/ui/ui.hpp>
@@ -23,9 +25,20 @@ public:
 
   // Takes the story's EggBox screen and opens the box; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const session::StoryScenes& scenes);
-  // The document's commands: a move plays its sound, a choice takes the egg and the box closes once
-  // the document says it has shrunk away.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "egg_box";
+  // The document's commands while the box is open: a move plays its sound, a choice takes the egg
+  // and the box closes once the document says it has shrunk away.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = EggBoxScreen;
+    return routing::commands(
+        routing::on<CommandId::EggBoxMove>(&S::move, routing::when<&S::open>),
+        routing::on<CommandId::EggBoxChoose>(&S::choose, routing::when<&S::open>),
+        routing::on<CommandId::EggBoxClosed>(&S::closed, routing::when<&S::open>));
+  }
+  void move();
+  void choose(const ui::UiValue& egg);
+  void closed();
   // Tells the story the egg taken and closes its screen, once.
   void update(session::StoryScenes& scenes);
   // The box waits for the player's egg.

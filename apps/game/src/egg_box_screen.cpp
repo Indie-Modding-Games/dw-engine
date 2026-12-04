@@ -9,9 +9,6 @@ namespace dwe::app {
 namespace {
 
 constexpr std::string_view EggsSetting = "egg_box_eggs";
-constexpr std::string_view MoveCommand = "egg_box_move";
-constexpr std::string_view ChooseCommand = "egg_box_choose";
-constexpr std::string_view ClosedCommand = "egg_box_closed";
 
 } // namespace
 
@@ -42,37 +39,32 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
   return true;
 }
 
-bool EggBoxScreen::handle(const ui::UiCommand& command) {
-  if (!open_ || (command.name != MoveCommand && command.name != ChooseCommand &&
-                 command.name != ClosedCommand)) {
-    return false;
+void EggBoxScreen::closed() {
+  // DOO2_tickEggInput ends once the box has shrunk away (UI_BOX_DATA[3].state 0).
+  if (chosen_.has_value()) {
+    ui_->hide(EggBoxDocument);
+    open_ = false;
+    over_ = true;
   }
-  if (command.name == ClosedCommand) {
-    // DOO2_tickEggInput ends once the box has shrunk away (UI_BOX_DATA[3].state 0).
-    if (chosen_.has_value()) {
-      ui_->hide(EggBoxDocument);
-      open_ = false;
-      over_ = true;
-    }
-    return true;
-  }
-  const double* egg = std::get_if<double>(&command.value);
-  if (command.name == MoveCommand) {
-    playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.move; }));
-    return true;
-  }
-  if (egg == nullptr || *egg < 0.0 || static_cast<std::size_t>(*egg) >= eggs_) {
+}
+
+void EggBoxScreen::move() {
+  playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.move; }));
+}
+
+void EggBoxScreen::choose(const ui::UiValue& egg) {
+  const double* number = std::get_if<double>(&egg);
+  if (number == nullptr || *number < 0.0 || static_cast<std::size_t>(*number) >= eggs_) {
     core::logWarning("[port:death] DOO2_tickEggInput (doo2.c:739): no such egg");
-    return true;
+    return;
   }
   if (chosen_.has_value()) {
-    return true;
+    return;
   }
   // DOO2_tickEggInput: the egg is taken with its sound and the box shrinks (removeAnimatedUIBox);
   // the story goes on once the document says the box is gone.
-  chosen_ = static_cast<std::size_t>(*egg);
+  chosen_ = static_cast<std::size_t>(*number);
   playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.choose; }));
-  return true;
 }
 
 void EggBoxScreen::update(session::StoryScenes& scenes) {

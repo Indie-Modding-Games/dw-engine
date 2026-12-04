@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CommandId.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>
@@ -10,6 +11,8 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+
+#include "core/ui/ActionMenuRoutes.hpp"
 
 namespace dwe::app {
 
@@ -45,7 +48,7 @@ struct DiscardScreenDesc {
 // discard_menu document: the bag's slots, the "is it OK?" box with yes and no, and the item's
 // description. The pick goes to the story through the session's DiscardMenu; the field and the
 // game time wait meanwhile.
-class DiscardScreen {
+class DiscardScreen : public ActionMenuRoutes<DiscardScreen, contract::CommandId::DiscardAction> {
 public:
   explicit DiscardScreen(DiscardScreenDesc desc);
 
@@ -56,8 +59,8 @@ public:
   [[nodiscard]] bool active() const;
   // Takes the story's DiscardItem screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request);
-  // Takes the document's commands while the menu is open; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  // The document sends each button as one action; the game's menu does not open over it.
+  void act(std::string_view action);
   // Once per engine tick: R1 (walk) held makes up and down jump to the ends, and Start (pause)
   // opens the item's description.
   void press(const input::InputState& input);
@@ -67,7 +70,6 @@ public:
 private:
   enum class Phase : std::uint8_t { Closed, List, Confirm, Description };
 
-  void act(std::string_view action);
   void actInList(std::string_view action);
   void close();
   [[nodiscard]] std::int32_t rowCount() const;
