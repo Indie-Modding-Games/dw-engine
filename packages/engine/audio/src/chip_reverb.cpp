@@ -18,39 +18,60 @@ constexpr std::int32_t address(std::uint16_t value) {
   return static_cast<std::int32_t>(value) * 4;
 }
 
-// The registers of the studio preset of medium size (libspu's STUDIO_B), in the order of the
-// chip's reverb registers, 1F801DC0h onwards; the public description of the chip lists them.
-struct Preset {
-  std::int32_t dApf1 = address(0x00B1);
-  std::int32_t dApf2 = address(0x007F);
+// The buffer address each side of a pair of reflections writes, and the one it reads from.
+struct Reflection {
+  std::int32_t leftTarget = 0;
+  std::int32_t rightTarget = 0;
+  std::int32_t leftSource = 0;
+  std::int32_t rightSource = 0;
+};
+
+// The first stage: the input is mixed with the walls' reflections into the buffer.
+struct Reflections {
   float vIir = volume(0x70F0);
-  float vComb1 = volume(0x4FA8);
-  float vComb2 = volume(0xBCE0);
-  float vComb3 = volume(0x4510);
-  float vComb4 = volume(0xBEF0);
   float vWall = volume(0xB4C0);
-  float vApf1 = volume(0x5280);
-  float vApf2 = volume(0x4EC0);
-  std::int32_t mLSame = address(0x0904);
-  std::int32_t mRSame = address(0x076B);
-  std::int32_t mLComb1 = address(0x0824);
-  std::int32_t mRComb1 = address(0x065F);
-  std::int32_t mLComb2 = address(0x07A2);
-  std::int32_t mRComb2 = address(0x0616);
-  std::int32_t dLSame = address(0x076C);
-  std::int32_t dRSame = address(0x05ED);
-  std::int32_t mLDiff = address(0x05EC);
-  std::int32_t mRDiff = address(0x042E);
-  std::int32_t mLComb3 = address(0x050F);
-  std::int32_t mRComb3 = address(0x0305);
-  std::int32_t mLComb4 = address(0x0462);
-  std::int32_t mRComb4 = address(0x02B7);
-  std::int32_t dLDiff = address(0x042F);
-  std::int32_t dRDiff = address(0x0265);
-  std::int32_t mLApf1 = address(0x0264);
-  std::int32_t mRApf1 = address(0x01B2);
-  std::int32_t mLApf2 = address(0x0100);
-  std::int32_t mRApf2 = address(0x0080);
+  Reflection same{.leftTarget = address(0x0904),
+                  .rightTarget = address(0x076B),
+                  .leftSource = address(0x076C),
+                  .rightSource = address(0x05ED)};
+  // Each side reads the other side's displaced address.
+  Reflection diff{.leftTarget = address(0x05EC),
+                  .rightTarget = address(0x042E),
+                  .leftSource = address(0x0265),
+                  .rightSource = address(0x042F)};
+};
+
+// The second stage: four combs read from the buffer, each with its gain and an address per side.
+struct Combs {
+  std::array<float, 4> gain{volume(0x4FA8), volume(0xBCE0), volume(0x4510), volume(0xBEF0)};
+  std::array<std::int32_t, 4> left{address(0x0824), address(0x07A2), address(0x050F),
+                                   address(0x0462)};
+  std::array<std::int32_t, 4> right{address(0x065F), address(0x0616), address(0x0305),
+                                    address(0x02B7)};
+};
+
+// One all-pass filter: its delay and gain, and the address each side writes.
+struct AllPassStage {
+  std::int32_t delay = 0;
+  float gain = 0.0F;
+  std::int32_t leftTarget = 0;
+  std::int32_t rightTarget = 0;
+};
+
+// The registers of the studio preset of medium size (libspu's STUDIO_B), in the order of the
+// chip's reverb registers, 1F801DC0h onwards, grouped by the stage of the formula they feed; the
+// public description of the chip lists them.
+struct Preset {
+  Reflections reflections;
+  Combs combs;
+  std::array<AllPassStage, 2> allPass{AllPassStage{.delay = address(0x00B1),
+                                                   .gain = volume(0x5280),
+                                                   .leftTarget = address(0x0264),
+                                                   .rightTarget = address(0x01B2)},
+                                      AllPassStage{.delay = address(0x007F),
+                                                   .gain = volume(0x4EC0),
+                                                   .leftTarget = address(0x0100),
+                                                   .rightTarget = address(0x0080)}};
   float vLIn = volume(0x8000);
   float vRIn = volume(0x8000);
 };
@@ -156,29 +177,37 @@ void ChipReverb::tick(float left, float right) noexcept {
 
   const auto reflect = [&](std::int32_t target, float in, std::int32_t source) {
     const float before = read(target - 1);
-    write(target, ((in + (read(source) * p.vWall) - before) * p.vIir) + before);
+    write(target,
+          ((in + (read(source) * p.reflections.vWall) - before) * p.reflections.vIir) + before);
+  };
+  const auto reflectPair = [&](const Reflection& pair) {
+    reflect(pair.leftTarget, leftIn, pair.leftSource);
+    reflect(pair.rightTarget, rightIn, pair.rightSource);
   };
   // The same side, then the other side.
-  reflect(p.mLSame, leftIn, p.dLSame);
-  reflect(p.mRSame, rightIn, p.dRSame);
-  reflect(p.mLDiff, leftIn, p.dRDiff);
-  reflect(p.mRDiff, rightIn, p.dLDiff);
+  reflectPair(p.reflections.same);
+  reflectPair(p.reflections.diff);
 
-  float leftOut = (p.vComb1 * read(p.mLComb1)) + (p.vComb2 * read(p.mLComb2)) +
-                  (p.vComb3 * read(p.mLComb3)) + (p.vComb4 * read(p.mLComb4));
-  float rightOut = (p.vComb1 * read(p.mRComb1)) + (p.vComb2 * read(p.mRComb2)) +
-                   (p.vComb3 * read(p.mRComb3)) + (p.vComb4 * read(p.mRComb4));
-
-  const auto allPass = [&](float value, std::int32_t target, std::int32_t delay, float gain) {
-    const float delayed = read(target - delay);
-    const float stored = toSample(value - (gain * delayed));
-    write(target, stored);
-    return toSample((stored * gain) + delayed);
+  const auto comb = [&](const std::array<std::int32_t, 4>& addresses) {
+    float sum = 0.0F;
+    for (std::size_t i = 0; i < addresses.size(); ++i) {
+      sum += p.combs.gain[i] * read(addresses[i]);
+    }
+    return sum;
   };
-  leftOut = allPass(leftOut, p.mLApf1, p.dApf1, p.vApf1);
-  rightOut = allPass(rightOut, p.mRApf1, p.dApf1, p.vApf1);
-  leftOut = allPass(leftOut, p.mLApf2, p.dApf2, p.vApf2);
-  rightOut = allPass(rightOut, p.mRApf2, p.dApf2, p.vApf2);
+  float leftOut = comb(p.combs.left);
+  float rightOut = comb(p.combs.right);
+
+  const auto allPass = [&](float value, std::int32_t target, const AllPassStage& stage) {
+    const float delayed = read(target - stage.delay);
+    const float stored = toSample(value - (stage.gain * delayed));
+    write(target, stored);
+    return toSample((stored * stage.gain) + delayed);
+  };
+  for (const AllPassStage& stage : p.allPass) {
+    leftOut = allPass(leftOut, stage.leftTarget, stage);
+    rightOut = allPass(rightOut, stage.rightTarget, stage);
+  }
 
   previousOutput_ = output_;
   output_ = {leftOut * Depth, rightOut * Depth};
