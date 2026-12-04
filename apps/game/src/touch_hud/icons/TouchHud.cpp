@@ -1,5 +1,6 @@
 #include "TouchHud.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 #include <dwe/input/touch/controls/menu_action_buttons.hpp>
@@ -59,9 +60,9 @@ ui::UiCommand uiCommandOf(std::string name) {
   if (route == FanCommandRoutes.end()) {
     return ui::UiCommand{.name = std::move(name), .value = {}};
   }
-  return ui::UiCommand{.name = std::string{OpenPartnerMenuCommand},
-                       .value = std::string{PartnerMenuShortcutPrefix} +
-                                std::string{route->partnerMenuPage}};
+  return ui::UiCommand{
+      .name = std::string{contract::commandName(contract::CommandId::OpenPartnerMenu)},
+      .value = std::string{PartnerMenuShortcutPrefix} + std::string{route->partnerMenuPage}};
 }
 
 constexpr double BatteryCheckSeconds = 5.0;

@@ -1,3 +1,5 @@
+#include <CommandId.hpp>
+#include <OptionId.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -36,7 +38,7 @@ using testing::Content;
 using testing::DiscArt;
 
 // TitleScreen's part of the title on a boot, over the main menu and the skin picker: the menu at
-// "Press Start" (showMenu), which asks for the picker (SkinPickerAskCommand) after its language
+// "Press Start" (showMenu), which asks for the picker (title_skin_picker) after its language
 // box, and back at "Press Start" once a skin is confirmed.
 struct BootTitle {
   BootTitle(Content& content, UiSkinChanger& changer, LanguageChanger& language, bool asks)
@@ -59,19 +61,23 @@ struct BootTitle {
   // The commands sent since the last frames, as the game takes them between frames; the language
   // and the skin's are applied as the game applies them.
   void apply() {
+    using contract::CommandId;
+    using contract::OptionId;
     for (const ui::UiCommand& command : content.ui->takeCommands()) {
       sent.push_back(command.name);
-      if (command.name == SkinPickerAskCommand) {
+      const std::optional<CommandId> id = contract::commandIdOf(command.name);
+      const std::optional<OptionId> option = contract::optionIdOf(command.name);
+      if (id == CommandId::TitleSkinPicker) {
         if (picker.show(*content.ui)) {
           content.ui->hide(MainMenuDocument);
         } else {
           showMenu(true);
         }
-      } else if (command.name == LanguageCommand) {
+      } else if (option == OptionId::Language) {
         language.change(std::get<std::string>(command.value));
-      } else if (command.name == UiSkinPreviewCommand) {
+      } else if (id == CommandId::UiSkinPreview) {
         CHECK(changer.preview(std::get<std::string>(command.value)));
-      } else if (command.name == ui::UiSkinSetting) {
+      } else if (option == OptionId::UiSkin) {
         changer.change(std::get<std::string>(command.value));
       } else if (picker.handle(command, *content.ui)) {
         showMenu(true);
@@ -89,8 +95,8 @@ struct BootTitle {
     }
   }
 
-  [[nodiscard]] bool sentCommand(std::string_view name) const {
-    return std::ranges::find(sent, name) != sent.end();
+  [[nodiscard]] bool sentCommand(contract::CommandId id) const {
+    return std::ranges::find(sent, contract::commandName(id)) != sent.end();
   }
 };
 
@@ -133,7 +139,7 @@ void pickSpanish(Content& content, BootTitle& title) {
   REQUIRE(content.ui->callScript(MainMenuDocument, "pick_language",
                                  std::vector<std::string>{"", languageRow(content, "es")}));
   title.second();
-  CHECK(title.sentCommand(SkinPickerAskCommand));
+  CHECK(title.sentCommand(contract::CommandId::TitleSkinPicker));
   CHECK(content.ui->isVisible(SkinPickerDocument));
   CHECK_FALSE(content.ui->isVisible(MainMenuDocument));
   CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Interfaz");
@@ -192,7 +198,7 @@ void backAtTitle(Content& content, BootTitle& title) {
   title.showMenu(false);
   title.second();
   CHECK_FALSE(content.ui->elementShown(MainMenuDocument, "language-box"));
-  CHECK_FALSE(title.sentCommand(SkinPickerAskCommand));
+  CHECK_FALSE(title.sentCommand(contract::CommandId::TitleSkinPicker));
   CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
 }
@@ -214,7 +220,7 @@ TEST_CASE("a boot asks the language, then the skin in that language, then Press 
     CHECK(content.ui->isVisible(MainMenuDocument));
     CHECK(content.ui->elementShown(MainMenuDocument, "language-box"));
     CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
-    CHECK_FALSE(title.sentCommand(SkinPickerAskCommand));
+    CHECK_FALSE(title.sentCommand(contract::CommandId::TitleSkinPicker));
 
     pickSpanish(content, title);
     previewPixel(content, title, file);
@@ -252,7 +258,7 @@ TEST_CASE("a boot with a saved language and skin goes straight to Press Start") 
   title.second();
   CHECK_FALSE(content.ui->elementShown(MainMenuDocument, "language-box"));
   CHECK_FALSE(content.ui->isVisible(SkinPickerDocument));
-  CHECK_FALSE(title.sentCommand(SkinPickerAskCommand));
+  CHECK_FALSE(title.sentCommand(contract::CommandId::TitleSkinPicker));
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
   CHECK(content.ui->skin() == "pixel");
 }

@@ -4,7 +4,8 @@ namespace dwe::app {
 
 class PlaySession;
 
-// Shaking the phone charges the battle's finisher, as mashing L1/R1 does (BattleChargeCommand).
+// Shaking the phone charges the battle's finisher, as mashing L1/R1 does (the battle_charge
+// command).
 class DeviceMotion {
 public:
   DeviceMotion();

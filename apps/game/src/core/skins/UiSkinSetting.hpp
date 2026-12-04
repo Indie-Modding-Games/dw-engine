@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CommandId.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <cstddef>
@@ -20,16 +21,19 @@ std::optional<std::string> startUiSkin(const std::optional<std::string>& command
 
 // The command the boot's skin picker (ui/skin_picker) sends as its cursor moves: the skin is shown,
 // not saved, until the player confirms one with the ui_skin command.
-inline constexpr std::string_view UiSkinPreviewCommand = "ui_skin_preview";
+inline constexpr std::string_view UiSkinPreviewCommand =
+    contract::commandName(contract::CommandId::UiSkinPreview);
 
 // The boot's box that asks the UI skin, and the command it sends once one is confirmed (its ui_skin
 // command, sent first, saved it).
 inline constexpr std::string_view SkinPickerDocument = "skin_picker";
-inline constexpr std::string_view SkinPickerDoneCommand = "skin_picker_done";
+inline constexpr std::string_view SkinPickerDoneCommand =
+    contract::commandName(contract::CommandId::SkinPickerDone);
 // The command the main menu sends for the picker when the title starts at "Press Start" and the
 // skin is still to be asked (title.skin_first): once the language box closes, or at once without
 // one.
-inline constexpr std::string_view SkinPickerAskCommand = "title_skin_picker";
+inline constexpr std::string_view SkinPickerAskCommand =
+    contract::commandName(contract::CommandId::TitleSkinPicker);
 
 // Whether the title asks the player's skin on this boot (ui/skin_picker, after the language box,
 // before the "Press Start" screen): until the player has chosen one, when --ui-skin does not name

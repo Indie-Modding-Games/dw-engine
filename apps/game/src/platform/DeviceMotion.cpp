@@ -1,5 +1,7 @@
 #include "DeviceMotion.hpp"
 
+#include <CommandId.hpp>
+
 #include <algorithm>
 #include <string>
 
@@ -23,7 +25,8 @@ void DeviceMotion::update(PlaySession* play) {
   }
   for (int i = 0; i < fresh; ++i) {
     play->battleScreen().handle(
-        ui::UiCommand{.name = std::string{BattleChargeCommand}, .value = {}});
+        ui::UiCommand{.name = std::string{contract::commandName(contract::CommandId::BattleCharge)},
+                      .value = {}});
   }
 }
 

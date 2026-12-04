@@ -1,17 +1,18 @@
 #include "UiDemoMenu.hpp"
 
+#include <OptionId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/screens/bag_view.hpp>
 
 #include <algorithm>
 #include <array>
 #include <format>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <variant>
 
-#include "core/ui/UiValueText.hpp"
 #include "minimap_setting.hpp"
 
 namespace dwe::app {
@@ -32,29 +33,29 @@ core::Result<void> moveInBag(game::inventory::Inventory& inventory, const ui::Ui
   return inventory.move(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
 }
 
-core::Result<void> sortOrDrop(DemoBag& bag, const ui::UiCommand& command) {
-  const auto* number = std::get_if<double>(&command.value);
-  if (number == nullptr || *number < 0) {
-    return core::fail("Invalid preview bag command");
+// The bag slot or sort order a command names: a whole number below `count`.
+std::optional<std::size_t> indexBelow(const ui::UiValue& value, std::size_t count) {
+  const auto* number = std::get_if<double>(&value);
+  if (number == nullptr || *number < 0 || *number >= static_cast<double>(count)) {
+    return std::nullopt;
   }
-  if (command.name == "bag_sort" &&
-      *number < static_cast<double>(bag.inventory.rules().sortOrders.size())) {
-    return bag.inventory.sort(static_cast<std::size_t>(*number), bag.items);
-  }
-  if (command.name == "bag_drop" && *number < static_cast<double>(bag.inventory.slots().size())) {
-    return bag.inventory.discard(static_cast<std::size_t>(*number), bag.items,
-                                 game::inventory::UseContext::Field);
-  }
-  return core::fail("Invalid preview bag command");
+  return static_cast<std::size_t>(*number);
 }
 
-void toggleTechnique(DemoTechniques* techniques, ui::Ui& ui, const ui::UiValue& value) {
-  const auto* slot = std::get_if<double>(&value);
-  if (techniques == nullptr || slot == nullptr || *slot < 0 || *slot >= 16 ||
-      *slot != static_cast<double>(static_cast<int>(*slot))) {
-    return;
+core::Result<void> sortInBag(DemoBag& bag, const ui::UiValue& value) {
+  const auto order = indexBelow(value, bag.inventory.rules().sortOrders.size());
+  if (!order) {
+    return core::fail("Invalid preview bag command");
   }
-  techniques->toggle(ui, static_cast<session::MoveSlot>(*slot));
+  return bag.inventory.sort(*order, bag.items);
+}
+
+core::Result<void> dropFromBag(DemoBag& bag, const ui::UiValue& value) {
+  const auto slot = indexBelow(value, bag.inventory.slots().size());
+  if (!slot) {
+    return core::fail("Invalid preview bag command");
+  }
+  return bag.inventory.discard(*slot, bag.items, game::inventory::UseContext::Field);
 }
 
 void setFullscreen(ui::Ui& ui, platform::Window& window, DemoDisplaySettings& settings,
@@ -64,36 +65,7 @@ void setFullscreen(ui::Ui& ui, platform::Window& window, DemoDisplaySettings& se
   } else {
     core::logWarning("ui demo: {}", changed.error().message);
   }
-  ui.setSetting("fullscreen", settings.fullscreen);
-}
-
-void openPartnerMenu(ui::Ui& ui, const ui::UiValue& value) {
-  const auto* page = std::get_if<std::string>(&value);
-  const bool items = page != nullptr && *page == "items";
-  ui.setSetting("partner_menu.start_page", std::string{items ? "items" : "status"});
-  ui.hide("pause_menu");
-  ui.show("partner_menu", true);
-}
-
-void applyOption(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
-                 DemoDisplaySettings& settings) {
-  if (command.name == MinimapSetting || command.name == LegacyMinimapVisibleSetting) {
-    ui.setSetting(MinimapSetting, std::string{minimapModeOf(command.value)});
-  } else if (command.name == "minimap_size" && std::holds_alternative<std::string>(command.value)) {
-    ui.setSetting("minimap_size", command.value);
-  } else if (command.name == "fullscreen" && std::holds_alternative<bool>(command.value)) {
-    setFullscreen(ui, window, settings, std::get<bool>(command.value));
-  } else if (command.name == "ui_scale" && std::holds_alternative<double>(command.value)) {
-    ui.setScale(static_cast<float>(std::get<double>(command.value)));
-    settings.uiScale = ui.scale();
-    ui.setSetting("ui_scale", settings.uiScale);
-  } else if (command.name == "vsync") {
-    // The device picks its present mode when it is created; the menu keeps showing the real one.
-    core::logInfo("ui demo: vsync cannot change while running yet");
-    ui.setSetting("vsync", true);
-  } else if (command.name == "open_partner_menu") {
-    openPartnerMenu(ui, command.value);
-  }
+  ui.setSetting(contract::optionName(contract::OptionId::Fullscreen), settings.fullscreen);
 }
 
 } // namespace
@@ -104,27 +76,6 @@ void DemoBag::publish(ui::Ui& ui) const {
                    screens::settingsOf(screens::bagViewOf(inventory, items, names,
                                                           game::inventory::UseContext::Field)),
                    screens::BagRevisionSetting);
-}
-
-bool DemoBag::handle(const ui::UiCommand& command, ui::Ui& ui) {
-  if (command.name == "bag_use") {
-    core::logInfo("ui demo: Use requires a game session; preview bag unchanged");
-    return true;
-  }
-  if (command.name != "bag_move" && command.name != "bag_sort" && command.name != "bag_drop") {
-    return false;
-  }
-  const core::Result<void> changed =
-      command.name == "bag_move" ? moveInBag(inventory, command.value) : sortOrDrop(*this, command);
-  if (!changed) {
-    core::logWarning("ui demo: {} failed: {}", command.name, changed.error().message);
-    return true;
-  }
-  publish(ui);
-  const auto occupied =
-      std::ranges::count_if(inventory.slots(), [](const auto& slot) { return slot.has_value(); });
-  core::logInfo("ui demo: applied {}; {} occupied preview slots", command.name, occupied);
-  return true;
 }
 
 void DemoTechniques::publish(ui::Ui& ui) {
@@ -152,21 +103,71 @@ void DemoTechniques::toggle(ui::Ui& ui, session::MoveSlot slot) {
   publish(ui);
 }
 
-bool applyDemoCommand(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
-                      DemoDisplaySettings& settings, DemoBag* bag, DemoTechniques* techniques) {
-  core::logInfo("ui demo: command {} = {}", command.name, uiValueText(command.value));
-  if (bag != nullptr && bag->handle(command, ui)) {
-    return true;
+void DemoMenuRoutes::useBag() {
+  core::logInfo("ui demo: Use requires a game session; preview bag unchanged");
+}
+
+void DemoMenuRoutes::moveBag(const ui::UiValue& value) {
+  report(contract::CommandId::BagMove, moveInBag(bag_->inventory, value));
+}
+
+void DemoMenuRoutes::sortBag(const ui::UiValue& value) {
+  report(contract::CommandId::BagSort, sortInBag(*bag_, value));
+}
+
+void DemoMenuRoutes::dropBag(const ui::UiValue& value) {
+  report(contract::CommandId::BagDrop, dropFromBag(*bag_, value));
+}
+
+void DemoMenuRoutes::report(contract::CommandId command, const core::Result<void>& changed) {
+  const std::string_view name = contract::commandName(command);
+  if (!changed) {
+    core::logWarning("ui demo: {} failed: {}", name, changed.error().message);
+    return;
   }
-  if (command.name == "partner_toggle_technique") {
-    toggleTechnique(techniques, ui, command.value);
-    return true;
+  bag_->publish(ui_);
+  const auto occupied = std::ranges::count_if(bag_->inventory.slots(),
+                                              [](const auto& slot) { return slot.has_value(); });
+  core::logInfo("ui demo: applied {}; {} occupied preview slots", name, occupied);
+}
+
+void DemoMenuRoutes::toggleTechnique(const ui::UiValue& value) {
+  const auto* slot = std::get_if<double>(&value);
+  if (techniques_ == nullptr || slot == nullptr || *slot < 0 || *slot >= 16 ||
+      *slot != static_cast<double>(static_cast<int>(*slot))) {
+    return;
   }
-  if (command.name == "quit") {
-    return false;
+  techniques_->toggle(ui_, static_cast<session::MoveSlot>(*slot));
+}
+
+void DemoMenuRoutes::openPartnerMenu(const ui::UiValue& value) {
+  const auto* page = std::get_if<std::string>(&value);
+  const bool items = page != nullptr && *page == "items";
+  ui_.setSetting("partner_menu.start_page", std::string{items ? "items" : "status"});
+  ui_.hide("pause_menu");
+  ui_.show("partner_menu", true);
+}
+
+void applyDemoOption(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
+                     DemoDisplaySettings& settings) {
+  using contract::OptionId;
+  const std::optional<OptionId> option = contract::optionIdOf(command.name);
+  if (option == OptionId::Minimap || option == OptionId::MinimapVisible) {
+    ui.setSetting(MinimapSetting, std::string{minimapModeOf(command.value)});
+  } else if (option == OptionId::MinimapSize &&
+             std::holds_alternative<std::string>(command.value)) {
+    ui.setSetting(command.name, command.value);
+  } else if (option == OptionId::Fullscreen && std::holds_alternative<bool>(command.value)) {
+    setFullscreen(ui, window, settings, std::get<bool>(command.value));
+  } else if (option == OptionId::UiScale && std::holds_alternative<double>(command.value)) {
+    ui.setScale(static_cast<float>(std::get<double>(command.value)));
+    settings.uiScale = ui.scale();
+    ui.setSetting(command.name, settings.uiScale);
+  } else if (option == OptionId::Vsync) {
+    // The device picks its present mode when it is created; the menu keeps showing the real one.
+    core::logInfo("ui demo: vsync cannot change while running yet");
+    ui.setSetting(command.name, true);
   }
-  applyOption(command, ui, window, settings);
-  return true;
 }
 
 void logMenuLayout(const ui::Ui& ui) {

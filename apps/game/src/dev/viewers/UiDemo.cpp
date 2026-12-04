@@ -35,6 +35,7 @@
 #include "UiDemoFixtures.hpp"
 #include "UiDemoMenu.hpp"
 #include "core/ui/SkinCursor.hpp"
+#include "core/ui/UiValueText.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "partner_portrait.hpp"
@@ -242,14 +243,17 @@ void runTicks(DemoParts& parts, input::InputState& input, int ticks) {
   }
 }
 
-bool applyCommands(DemoParts& parts) {
-  bool running = true;
+// The menus' commands go to their routes, the options' changes to applyDemoOption. False once
+// the menu quit.
+bool applyCommands(DemoParts& parts, routing::CommandRouter& router,
+                   const DemoMenuRoutes& menuRoutes) {
   for (const ui::UiCommand& command : parts.ui.takeCommands()) {
-    running = applyDemoCommand(command, parts.ui, parts.window, parts.settings, parts.bag,
-                               parts.techniques) &&
-              running;
+    core::logInfo("ui demo: command {} = {}", command.name, uiValueText(command.value));
+    if (!router.route(command)) {
+      applyDemoOption(command, parts.ui, parts.window, parts.settings);
+    }
   }
-  return running;
+  return !menuRoutes.quitting();
 }
 
 void logFocus(const ui::Ui& ui, DemoLogged& logged) {
@@ -295,7 +299,12 @@ void drawFrame(DemoParts& parts) {
   }
 }
 
-void runLoop(DemoParts& parts) {
+core::Result<void> runLoop(DemoParts& parts) {
+  DemoMenuRoutes menuRoutes{parts.ui, parts.bag, parts.techniques};
+  routing::CommandRouter router{contract::CommandNames};
+  if (auto added = router.add(menuRoutes); !added) {
+    return added;
+  }
   input::InputState input{input::defaultActionMap()};
   core::FixedStep step{TickSeconds, MaxFrameSeconds};
   std::vector<platform::Event> events;
@@ -311,7 +320,7 @@ void runLoop(DemoParts& parts) {
     const double now = parts.platform.nowSeconds();
     runTicks(parts, input, step.advance(now - previous));
     previous = now;
-    running = applyCommands(parts) && running;
+    running = applyCommands(parts, router, menuRoutes) && running;
     logFocus(parts.ui, logged);
     parts.ui.reloadChanged();
     const double uiStart = parts.platform.nowSeconds();
@@ -323,6 +332,7 @@ void runLoop(DemoParts& parts) {
     logPage(parts.ui, logged);
     drawFrame(parts);
   }
+  return {};
 }
 
 } // namespace
@@ -400,11 +410,11 @@ int runUiDemo(const UiDemoOptions& options) {
                   .settings = settings,
                   .bag = menus->bag ? &*menus->bag : nullptr,
                   .techniques = menus->techniques ? &*menus->techniques : nullptr};
-  runLoop(parts);
+  const core::Result<void> ran = runLoop(parts);
   // The locals go in reverse order: the UI releases its textures into the UI renderer's renderer
   // before either.
   (*device)->waitIdle();
-  return EXIT_SUCCESS;
+  return ran ? EXIT_SUCCESS : failed("ui demo: ", ran.error());
 }
 
 } // namespace dwe::app

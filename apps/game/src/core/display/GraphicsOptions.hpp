@@ -1,5 +1,6 @@
 #pragma once
 
+#include <OptionId.hpp>
 #include <dwe/render/model_renderer.hpp>
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/ui/ui.hpp>
@@ -25,28 +26,38 @@ namespace dwe::app {
 // Shadows: off (none), round (the original's round shadow under every character:
 // drop_shadow.c: renderDropShadow) or sun (the round one and a soft one the sun casts, longer
 // and turning with the game's clock, gone at night and indoors).
-inline constexpr std::string_view ShadowsSetting = "shadows";
+inline constexpr std::string_view ShadowsSetting =
+    contract::optionName(contract::OptionId::Shadows);
 // Enhanced lighting (true or false): the time of day's tint and the maps' point lights.
-inline constexpr std::string_view EnhancedLightingSetting = "enhanced_lighting";
+inline constexpr std::string_view EnhancedLightingSetting =
+    contract::optionName(contract::OptionId::EnhancedLighting);
 // Vivid colours (true or false): vibrance, a gentle contrast and a soft bloom.
-inline constexpr std::string_view VividColorsSetting = "vivid_colors";
+inline constexpr std::string_view VividColorsSetting =
+    contract::optionName(contract::OptionId::VividColors);
 //
 // Sharpness (apps/docs/architecture/high-definition.md, «Sharpness»): three more, also on their
 // best by default, that only change how sharp the picture is. HD scenery's quality (smooth or
 // upscaled): with «HD scenery» on, the background filtered at the window's resolution, or doubled
 // once per map by the engine's upscaler and resampled (render::MapRenderer::SceneryQuality).
-inline constexpr std::string_view SceneryQualitySetting = "scenery_quality";
+inline constexpr std::string_view SceneryQualitySetting =
+    contract::optionName(contract::OptionId::SceneryQuality);
 // Antialiasing (true or false): the scene drawn with 4x multisampling, smooth model outlines.
-inline constexpr std::string_view AntialiasingSetting = "antialiasing";
+inline constexpr std::string_view AntialiasingSetting =
+    contract::optionName(contract::OptionId::Antialiasing);
 // The models' textures (nearest, smooth or upscaled): the original's texels, filtered with
 // mipmaps, or doubled by the upscaler and filtered (render::ModelRenderer::TextureFilter).
-inline constexpr std::string_view TextureFilterSetting = "texture_filter";
-inline constexpr std::string_view RenderScaleSetting = "render_scale";
-inline constexpr std::string_view FrameLimitSetting = "frame_limit";
-inline constexpr std::string_view AutoQualitySetting = "auto_quality";
+inline constexpr std::string_view TextureFilterSetting =
+    contract::optionName(contract::OptionId::TextureFilter);
+inline constexpr std::string_view RenderScaleSetting =
+    contract::optionName(contract::OptionId::RenderScale);
+inline constexpr std::string_view FrameLimitSetting =
+    contract::optionName(contract::OptionId::FrameLimit);
+inline constexpr std::string_view AutoQualitySetting =
+    contract::optionName(contract::OptionId::AutoQuality);
 // Options › Graphics (apps/docs/architecture/software-mode.md#presets); the preset is "custom" when
 // none matches, and the reason is empty when the automatic quality is not choosing.
-inline constexpr std::string_view GraphicsPresetSetting = "graphics_preset";
+inline constexpr std::string_view GraphicsPresetSetting =
+    contract::optionName(contract::OptionId::GraphicsPreset);
 inline constexpr std::string_view GraphicsModeSetting = "graphics.mode";
 inline constexpr std::string_view GraphicsGpuSetting = "graphics.gpu";
 inline constexpr std::string_view GraphicsAutoReasonSetting = "graphics.auto_reason";

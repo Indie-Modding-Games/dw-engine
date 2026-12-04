@@ -1,7 +1,11 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/game/battle/rules.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/platform/window.hpp>
@@ -10,6 +14,7 @@
 #include <dwe/ui/ui.hpp>
 
 #include <cstddef>
+#include <string_view>
 
 namespace dwe::app {
 
@@ -24,8 +29,6 @@ struct DemoBag {
   game::inventory::Inventory inventory;
 
   void publish(ui::Ui& ui) const;
-  // The bag's commands; false for the others.
-  bool handle(const ui::UiCommand& command, ui::Ui& ui);
 };
 
 // The editor's isolated state; it uses the same operations as BattleAdapter, without a session or
@@ -40,9 +43,53 @@ struct DemoTechniques {
   void toggle(ui::Ui& ui, session::MoveSlot slot);
 };
 
-// Applies a menu command and publishes the resulting state. Returns false for quit.
-bool applyDemoCommand(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
-                      DemoDisplaySettings& settings, DemoBag* bag, DemoTechniques* techniques);
+// The commands the demo's menus send: the bag's (with --bag-slots), the technique toggle, the
+// partner menu and quit. Lives as long as the router it adds its routes to.
+class DemoMenuRoutes {
+public:
+  static constexpr std::string_view Name = "ui_demo";
+
+  DemoMenuRoutes(ui::Ui& ui, DemoBag* bag, DemoTechniques* techniques)
+      : ui_{ui}, bag_{bag}, techniques_{techniques} {}
+
+  static constexpr auto routes() {
+    using contract::CommandId;
+    constexpr auto withBag = routing::when<&DemoMenuRoutes::hasBag>;
+    return routing::commands(
+        routing::on<CommandId::BagUse>(&DemoMenuRoutes::useBag, withBag),
+        routing::on<CommandId::BagMove>(&DemoMenuRoutes::moveBag, withBag),
+        routing::on<CommandId::BagSort>(&DemoMenuRoutes::sortBag, withBag),
+        routing::on<CommandId::BagDrop>(&DemoMenuRoutes::dropBag, withBag),
+        routing::on<CommandId::PartnerToggleTechnique>(&DemoMenuRoutes::toggleTechnique),
+        routing::on<CommandId::OpenPartnerMenu>(&DemoMenuRoutes::openPartnerMenu),
+        routing::on<CommandId::Quit>(&DemoMenuRoutes::quit));
+  }
+
+  [[nodiscard]] bool hasBag() const { return bag_ != nullptr; }
+  [[nodiscard]] bool quitting() const { return quitting_; }
+
+  void useBag();
+  void moveBag(const ui::UiValue& value);
+  void sortBag(const ui::UiValue& value);
+  void dropBag(const ui::UiValue& value);
+  void toggleTechnique(const ui::UiValue& value);
+  void openPartnerMenu(const ui::UiValue& value);
+  void quit() { quitting_ = true; }
+
+private:
+  // Publishes the bag a command changed, or logs why it did not.
+  void report(contract::CommandId command, const core::Result<void>& changed);
+
+  ui::Ui& ui_;
+  DemoBag* bag_;
+  DemoTechniques* techniques_;
+  bool quitting_ = false;
+};
+
+// Applies one of the pause menu's options (the minimap's, fullscreen, the UI scale, vsync) and
+// publishes it; any other command does nothing.
+void applyDemoOption(const ui::UiCommand& command, ui::Ui& ui, platform::Window& window,
+                     DemoDisplaySettings& settings);
 
 // Logs where the entries of the menu's page are, for scripted clicks.
 void logMenuLayout(const ui::Ui& ui);

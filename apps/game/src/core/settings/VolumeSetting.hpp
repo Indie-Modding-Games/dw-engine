@@ -1,5 +1,6 @@
 #pragma once
 
+#include <OptionId.hpp>
 #include <dwe/audio/audio.hpp>
 #include <dwe/ui/ui.hpp>
 
@@ -17,13 +18,15 @@ namespace dwe::app {
 // the same name, that the options page sends: a step from 0 (silent) to VolumeSteps (the full
 // level, the default), saved with the user's settings and applied to the audio's Music and Effects
 // controls at once. The movies' sound plays on the Music bus, so it follows the music's volume.
-inline constexpr std::string_view MusicVolumeSetting = "music_volume";
-inline constexpr std::string_view EffectsVolumeSetting = "effects_volume";
+inline constexpr std::string_view MusicVolumeSetting =
+    contract::optionName(contract::OptionId::MusicVolume);
+inline constexpr std::string_view EffectsVolumeSetting =
+    contract::optionName(contract::OptionId::EffectsVolume);
 inline constexpr int VolumeSteps = 10;
 // The sound chip's reverb (apps/docs/architecture/audio.md, "Reverb"): on by default, as the
 // original turns it on at boot (sound.c: initializeMusic); off plays every voice dry. A UI setting
 // and its command, saved with the user's settings and applied to the audio at once.
-inline constexpr std::string_view ReverbSetting = "reverb";
+inline constexpr std::string_view ReverbSetting = contract::optionName(contract::OptionId::Reverb);
 
 // A step's gain, from 0 to 1: the square of its share of VolumeSteps, so the steps sound evenly
 // spaced (half the steps is about 12 dB down) instead of crowding at the top. Steps outside

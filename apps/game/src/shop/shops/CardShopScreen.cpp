@@ -244,3 +244,5 @@ void CardShopScreen::update(session::StoryScenes& scenes) {
     scenes.screenClosed();
   }
 }
+
+} // namespace dwe::app

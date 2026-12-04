@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <OptionId.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_addon.hpp>
@@ -25,15 +27,18 @@ namespace dwe::app {
 // why the last pick could not go on, in the player's language (ui_addon.problem, empty when it
 // could; the log has the details). The ui_addon command picks one; ui_addon_reload reads the one
 // on again from its files.
-inline constexpr std::string_view UiAddonSetting = "ui_addon";
+inline constexpr std::string_view UiAddonSetting =
+    contract::optionName(contract::OptionId::UiAddon);
 inline constexpr std::string_view UiAddonsSetting = "ui_addons";
 inline constexpr std::string_view UiAddonNamePrefix = "ui_addon.name.";
 inline constexpr std::string_view UiAddonSafeSetting = "ui_addon.safe";
 inline constexpr std::string_view UiAddonProblemSetting = "ui_addon.problem";
-inline constexpr std::string_view UiAddonReloadCommand = "ui_addon_reload";
+inline constexpr std::string_view UiAddonReloadCommand =
+    contract::commandName(contract::CommandId::UiAddonReload);
 // The plugins (type plugin): documents over whichever UI is on, all on or all off (ui_plugins, on
 // unless turned off), and how many the packs offer (ui_plugins.count).
-inline constexpr std::string_view UiPluginsSetting = "ui_plugins";
+inline constexpr std::string_view UiPluginsSetting =
+    contract::optionName(contract::OptionId::UiPlugins);
 inline constexpr std::string_view UiPluginsCountSetting = "ui_plugins.count";
 // The notice that the game's own UI came back, and why; it hides by itself.
 inline constexpr std::string_view UiNoticeDocument = "ui_notice";
