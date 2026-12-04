@@ -167,20 +167,25 @@ FLAGS = {
 }
 
 
+def sample(flag, px, py):
+    """A pixel's color: the average of SAMPLES x SAMPLES points of the flag."""
+    total = [0, 0, 0]
+    for sy in range(SAMPLES):
+        for sx in range(SAMPLES):
+            x = (px + (sx + 0.5) / SAMPLES) / WIDTH * 3.0
+            y = (py + (sy + 0.5) / SAMPLES) / HEIGHT * 2.0
+            color = flag(x, y)
+            for channel in range(3):
+                total[channel] += color[channel]
+    return bytes(round(value / SAMPLES**2) for value in total)
+
+
 def render(flag):
     rows = []
     for py in range(HEIGHT):
         row = bytearray([0])
         for px in range(WIDTH):
-            total = [0, 0, 0]
-            for sy in range(SAMPLES):
-                for sx in range(SAMPLES):
-                    x = (px + (sx + 0.5) / SAMPLES) / WIDTH * 3.0
-                    y = (py + (sy + 0.5) / SAMPLES) / HEIGHT * 2.0
-                    color = flag(x, y)
-                    for channel in range(3):
-                        total[channel] += color[channel]
-            row += bytes(round(value / SAMPLES**2) for value in total) + b"\xff"
+            row += sample(flag, px, py) + b"\xff"
         rows.append(bytes(row))
     return b"".join(rows)
 
