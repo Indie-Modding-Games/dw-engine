@@ -78,6 +78,38 @@ impl SectionUi {
             _ => current.to_owned(),
         }
     }
+
+    /// A Lua expression typed into a field: the error while it does not parse, and the new
+    /// expression once the field is left changed.
+    fn expr_field(
+        &mut self,
+        ui: &mut egui::Ui,
+        path: &StmtPath,
+        field: Field,
+        value: &Expr,
+        width: f32,
+    ) -> Option<Expr> {
+        let current = expr_text(value);
+        let mut typed = self.typed(path, field, &current);
+        let response = ui.add(
+            egui::TextEdit::singleline(&mut typed)
+                .code_editor()
+                .hint_text(text::expr_hint())
+                .desired_width(width),
+        );
+        if response.changed() {
+            self.typing = Some((path.clone(), field, typed.clone()));
+        }
+        let parsed = parse_expr(&typed);
+        if let Err(error) = &parsed {
+            ui.colored_label(egui::Color32::LIGHT_RED, text::lua_error(error));
+        }
+        if !response.lost_focus() {
+            return None;
+        }
+        self.typing = None;
+        parsed.ok().filter(|_| typed != current)
+    }
 }
 
 /// What the editor's parts read.

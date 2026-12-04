@@ -34,34 +34,14 @@ fn condition_field(
     condition: &Expr,
     actions: &mut Vec<Action>,
 ) {
-    let field = Field::Condition(arm);
     ui.strong(text::arm_label(arm));
-    let current = expr_text(condition);
-    let mut typed = state.typed(path, field, &current);
-    let response = ui.add(
-        egui::TextEdit::singleline(&mut typed)
-            .code_editor()
-            .hint_text(text::expr_hint())
-            .desired_width(f32::INFINITY),
-    );
-    if response.changed() {
-        state.typing = Some((path.clone(), field, typed.clone()));
-    }
-    let parsed = parse_expr(&typed);
-    if let Err(error) = &parsed {
-        ui.colored_label(egui::Color32::LIGHT_RED, text::lua_error(error));
-    }
-    if response.lost_focus() {
-        if let Ok(condition) = parsed
-            && typed != current
-        {
-            actions.push(Action::EditStory(StoryEdit::SetCondition {
-                at: path.clone(),
-                arm,
-                condition,
-            }));
-        }
-        state.typing = None;
+    let field = Field::Condition(arm);
+    if let Some(condition) = state.expr_field(ui, path, field, condition, f32::INFINITY) {
+        actions.push(Action::EditStory(StoryEdit::SetCondition {
+            at: path.clone(),
+            arm,
+            condition,
+        }));
     }
     ui.weak(context.names.condition(condition));
     quick_condition(context, ui, path, arm, condition, actions);

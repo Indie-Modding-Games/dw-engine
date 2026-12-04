@@ -24,13 +24,9 @@ fn content() -> (Packs, Vfs) {
 }
 
 fn mount(packs: &Packs) -> Vfs {
-    let location = |id: &str, origin| dwe_pack::PackLocation {
-        root: packs.dir.path().join(id),
-        origin,
-    };
     Vfs::mount(&[
-        location("base", dwe_pack::PackOrigin::Engine),
-        location("my_mod", dwe_pack::PackOrigin::Mod),
+        packs.location("base", dwe_pack::PackOrigin::Engine),
+        packs.location("my_mod", dwe_pack::PackOrigin::Mod),
     ])
     .unwrap()
 }

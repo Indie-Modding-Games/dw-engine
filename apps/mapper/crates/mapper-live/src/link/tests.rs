@@ -47,7 +47,12 @@ struct FakeGame {
 
 impl FakeGame {
     fn start() -> Self {
-        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        Self::on(0, |_| u64::MAX)
+    }
+
+    /// The game on a port, closing each client after the answers `limit` gives it.
+    fn on(port: u16, limit: fn(u64) -> u64) -> Self {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).unwrap();
         let port = listener.local_addr().unwrap().port();
         let seen = Arc::new(Mutex::new(Vec::new()));
         let log = seen.clone();
@@ -55,7 +60,7 @@ impl FakeGame {
             for (client, stream) in (1u64..).zip(listener.incoming()) {
                 let Ok(stream) = stream else { return };
                 let log = log.clone();
-                std::thread::spawn(move || serve(client, stream, &log, u64::MAX));
+                std::thread::spawn(move || serve(client, stream, &log, limit(client)));
             }
         });
         Self { port, seen }
@@ -208,22 +213,18 @@ fn connects_again_when_the_game_comes_back() {
     ));
 
     // The game comes up on that port; it closes its first client after three answers.
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).unwrap();
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let log = seen.clone();
-    std::thread::spawn(move || {
-        for (client, stream) in (1u64..).zip(listener.incoming()) {
-            let Ok(stream) = stream else { return };
-            let log = log.clone();
-            let limit = if client == 1 { 3 } else { u64::MAX };
-            std::thread::spawn(move || serve(client, stream, &log, limit));
-        }
-    });
+    let game = FakeGame::on(port, |client| if client == 1 { 3 } else { u64::MAX });
     wait_for(&link, |event| *event == Event::Connected);
     wait_for(&link, |event| matches!(event, Event::Lost(_)));
     wait_for(&link, |event| *event == Event::Connected);
     wait_for(&link, |event| matches!(event, Event::Live { .. }));
-    let clients: Vec<u64> = seen.lock().unwrap().iter().map(|(who, _)| *who).collect();
+    let clients: Vec<u64> = game
+        .seen
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(who, _)| *who)
+        .collect();
     assert!(clients.contains(&2), "{clients:?}");
 }
 

@@ -1,3 +1,5 @@
+use dwe_pack::{PackLocation, PackOrigin};
+
 use super::*;
 
 /// The engine's test map (packages/engine/assets/tests/map_documents.hpp) with neutral
@@ -284,9 +286,7 @@ impl Packs {
     }
 
     pub(crate) fn file(&self, path: &str, text: &str) {
-        let path = self.dir.path().join(path);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
+        crate::save::write_atomically(&self.dir.path().join(path), text.as_bytes()).unwrap();
     }
 
     pub(crate) fn pack(&self, id: &str, layer: &str, priority: i32) {
@@ -296,13 +296,19 @@ impl Packs {
         );
     }
 
+    /// Where a pack is, as the engine's or a mod's.
+    pub(crate) fn location(&self, id: &str, origin: PackOrigin) -> PackLocation {
+        PackLocation {
+            root: self.dir.path().join(id),
+            origin,
+        }
+    }
+
+    /// The packs mounted as the engine's.
     pub(crate) fn mount(&self, ids: &[&str]) -> Vfs {
         let locations: Vec<_> = ids
             .iter()
-            .map(|id| dwe_pack::PackLocation {
-                root: self.dir.path().join(id),
-                origin: dwe_pack::PackOrigin::Engine,
-            })
+            .map(|id| self.location(id, PackOrigin::Engine))
             .collect();
         Vfs::mount(&locations).unwrap()
     }

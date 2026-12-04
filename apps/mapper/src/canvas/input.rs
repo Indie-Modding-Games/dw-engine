@@ -12,15 +12,11 @@ pub(super) fn handle_input(app: &mut MapperApp, ui: &egui::Ui, response: &egui::
         app.apply(Action::Pan(Vec2::new(delta.x, delta.y)));
     }
     pointer_gesture(app, ui, response);
-    if let Some(pointer) = response.hover_pos() {
-        let (scroll, pinch) = ui.input(|input| (input.smooth_scroll_delta.y, input.zoom_delta()));
-        let factor = pinch * (scroll * WHEEL_ZOOM).exp();
-        if (factor - 1.0).abs() > 1e-4 {
-            app.apply(Action::Zoom {
-                factor,
-                anchor: to_local(pointer),
-            });
-        }
+    if let (Some(pointer), Some(factor)) = (response.hover_pos(), wheel_zoom(ui)) {
+        app.apply(Action::Zoom {
+            factor,
+            anchor: to_local(pointer),
+        });
     }
     app.apply(Action::Hover(response.hover_pos().map(to_local)));
     if response.secondary_clicked() {

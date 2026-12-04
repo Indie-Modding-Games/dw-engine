@@ -1,3 +1,6 @@
+/// The camera every test map has.
+const CAMERA: &str = "camera:\n  viewpoint: {x: 0, y: -3000, z: -4000}\n  reference: {x: 0, y: 0, z: 0}\n  projection: 1000\n";
+
 /// A 100 x 100 collision grid of floor cells.
 #[derive(Clone, Debug)]
 pub struct Grid {
@@ -131,8 +134,7 @@ impl TestMap {
             .map(|(cell, value)| format!("  - {{cell: \"{cell}\", value: {value}}}\n"))
             .collect();
         format!(
-            "camera:\n  viewpoint: {{x: 0, y: -3000, z: -4000}}\n  reference: {{x: 0, y: 0, z: 0}}\n  projection: 1000\n\
-             tiles:\n{tiles}warps:\n{warps}npcs:{npcs}\
+            "{CAMERA}tiles:\n{tiles}warps:\n{warps}npcs:{npcs}\
              collision:\n  width: 100\n  height: 100\n  encoding: \"legend\"\n  legend:\n\
              \x20 - {{cell: \".\", value: 0}}\n{legend}\x20 rows:\n{}",
             self.grid.yaml()

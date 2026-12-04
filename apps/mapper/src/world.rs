@@ -27,7 +27,6 @@ use panels::{checks_panel, matches, toolbar};
 const NODE_RADIUS: f32 = 7.0;
 /// The zoom from which every map shows its name.
 const LABEL_ZOOM: f32 = 0.9;
-const WHEEL_ZOOM: f32 = 0.0015;
 
 /// What the view keeps between frames.
 #[derive(Debug)]

@@ -376,7 +376,7 @@ pub const NPC_PATH_PARTS: usize = 8;
 pub fn write_changes(changes: &[FileChange]) -> std::io::Result<()> {
     for change in changes {
         match &change.text {
-            Some(text) => write_atomically(&change.path, text)?,
+            Some(text) => write_atomically(&change.path, text.as_bytes())?,
             None => match std::fs::remove_file(&change.path) {
                 Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
                 _ => {}
@@ -386,14 +386,15 @@ pub fn write_changes(changes: &[FileChange]) -> std::io::Result<()> {
     Ok(())
 }
 
-fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
+/// Writes a file through a temporary one beside it, so a reader never sees half of it.
+pub(crate) fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
     }
     let mut temporary = path.as_os_str().to_owned();
     temporary.push(".tmp");
     let temporary = PathBuf::from(temporary);
-    std::fs::write(&temporary, text)?;
+    std::fs::write(&temporary, bytes)?;
     std::fs::rename(&temporary, path)
 }
 

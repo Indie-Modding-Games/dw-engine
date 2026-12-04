@@ -67,12 +67,9 @@ pub(super) fn context_menu(app: &MapperApp, response: &egui::Response) -> Option
 
 /// The menu's items while a game shows the map.
 fn live_items(app: &MapperApp, ui: &mut egui::Ui, point: ContextPoint) {
-    let Some(view) = app.live.shows(&app.mapper) else {
+    let Some(rotation) = app.live.player_rotation(&app.mapper) else {
         return;
     };
-    let rotation = view
-        .player
-        .map_or(0, |player| mapper_core::live::rotation_of_yaw(player.yaw));
     ui.separator();
     if ui.button(text::live_place_here()).clicked() {
         let at = mapper_core::live::place_player(point.world, rotation);

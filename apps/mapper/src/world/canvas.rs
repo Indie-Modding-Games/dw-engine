@@ -83,14 +83,10 @@ impl WorldUi {
 
     /// Zooms around the cursor with the wheel or a pinch.
     fn zoom_at_pointer(&mut self, ui: &egui::Ui, response: &egui::Response) {
-        let Some(pointer) = response.hover_pos() else {
+        let (Some(pointer), Some(factor)) = (response.hover_pos(), crate::canvas::wheel_zoom(ui))
+        else {
             return;
         };
-        let (scroll, pinch) = ui.input(|input| (input.smooth_scroll_delta.y, input.zoom_delta()));
-        let factor = pinch * (scroll * WHEEL_ZOOM).exp();
-        if (factor - 1.0).abs() <= 1e-4 {
-            return;
-        }
         let frame = self.frame(response.rect);
         let before = frame.to_graph(pointer);
         self.zoom = (self.zoom * factor).clamp(0.05, 8.0);

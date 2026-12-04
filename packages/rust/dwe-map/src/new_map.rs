@@ -19,7 +19,8 @@ use crate::camera::{MapCamera, TILE_SIZE};
 use crate::collision::{BLOCKED_BIT, Collision, FREE};
 use crate::document::{ASSETS_FROM, CameraSetup, MapDocument, RawVec3, Tiles, Warp};
 use crate::load::{MAP_TABLE_ID, load_map, map_data_id, map_folder};
-use crate::save::DATA_FILE;
+use crate::places::{maps_list, read_own_table, read_yaml};
+use crate::save::{DATA_FILE, write_atomically};
 use crate::table::MapTable;
 use crate::triggers::{TriggerBand, TriggerBands};
 use crate::world::{self, Cell, GRID_SIZE};
@@ -34,7 +35,7 @@ use blank::{
     blank_document, blank_entry, check_tiles, checker_background, composed_entry, user_background,
 };
 use connect::{clear_exits, connect_exit};
-use files::{copy_images_of, read_yaml, table_asset, table_op, texts_op, texts_op_if_any};
+use files::{copy_images_of, table_asset, table_op, texts_op, texts_op_if_any};
 
 pub use connect::place_door;
 pub use files::apply_ops;

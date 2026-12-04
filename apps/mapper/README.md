@@ -14,7 +14,7 @@ Read [modules/apps/mapper](https://indie-modding-games.github.io/dw-engine/modul
   editor and the timeline, each split by concern in its own folder
 - `src/panels.rs`, `src/inspector.rs`, `src/events.rs`, `src/probe.rs`: the menus and side panels, the selection's
   fields, the story events and the event test
-- `crates/mapper-core`: the headless model (`Mapper`, `Action`, the texts in English and Spanish); every test drives it
+- `crates/mapper-core`: the headless model (`Mapper`, `Action`, the texts in English and Spanish); every test drives it, on the synthetic content its `testing` feature writes
 - `crates/mapper-live`: the link to a running game
 - `crates/mapper-mcp`: the MCP server that drives the model from an agent
 - `Cargo.toml`: the workspace, with `packages/rust/dwe-map`, `dwe-pack` and `dwe-story`

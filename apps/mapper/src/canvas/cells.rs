@@ -63,15 +63,7 @@ pub(super) fn draw_tool_preview(
         high,
         glam::Vec3::new(low.x, 0.0, high.z),
     ];
-    let points: Option<Vec<Pos2>> = corners
-        .iter()
-        .map(|&corner| {
-            map.camera
-                .project_to_background(corner)
-                .map(|point| to_screen(point.pixel))
-        })
-        .collect();
-    if let Some(points) = points {
+    if let Some(points) = on_screen(map, &corners, to_screen) {
         painter.add(Shape::convex_polygon(
             points,
             colors::PREVIEW,
@@ -145,18 +137,25 @@ pub(super) fn draw_hover(
     if !hover.cell.is_inside() {
         return;
     }
-    let corners = cell_corners(hover.cell);
-    let points: Option<Vec<Pos2>> = corners
-        .iter()
-        .map(|&corner| {
-            map.camera
-                .project_to_background(corner)
-                .map(|point| to_screen(point.pixel))
-        })
-        .collect();
-    if let Some(points) = points {
+    if let Some(points) = on_screen(map, &cell_corners(hover.cell), to_screen) {
         painter.add(Shape::closed_line(points, Stroke::new(1.5, colors::HOVER)));
     }
+}
+
+/// Ground points on the screen, if the camera sees them all.
+fn on_screen(
+    map: &mapper_core::OpenMap,
+    points: &[glam::Vec3],
+    to_screen: &impl Fn(Vec2) -> Pos2,
+) -> Option<Vec<Pos2>> {
+    points
+        .iter()
+        .map(|&point| {
+            map.camera
+                .project_to_background(point)
+                .map(|at| to_screen(at.pixel))
+        })
+        .collect()
 }
 
 /// The corners of a cell on the ground: -z edge first, then +x, +z and -x.

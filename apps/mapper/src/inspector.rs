@@ -188,12 +188,9 @@ fn exit_buttons(ui: &mut egui::Ui, mapper: &Mapper, exit: i32, actions: &mut Vec
 /// With a game on this map: put the player on the exit's first trigger cell and let the game run
 /// (it takes the exit), or where the exit leaves the player.
 fn live_exit_tests(app: &MapperApp, ui: &mut egui::Ui, exit: i32) {
-    let Some(view) = app.live.shows(&app.mapper) else {
+    let Some(rotation) = app.live.player_rotation(&app.mapper) else {
         return;
     };
-    let rotation = view
-        .player
-        .map_or(0, |player| mapper_core::live::rotation_of_yaw(player.yaw));
     ui.horizontal_wrapped(|ui| {
         let cell = app.mapper.exit_cell(exit);
         if ui

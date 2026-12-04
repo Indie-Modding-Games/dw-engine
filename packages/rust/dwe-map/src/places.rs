@@ -4,6 +4,8 @@
 //! sections whole, as a pack that has them replaces them, and the map's entry when it has to name
 //! another set (one shared with other maps gets a copy of its own).
 
+use std::path::Path;
+
 use dwe_pack::{AssetId, MAP_COMPOSITION, MountedPack, Vfs};
 use serde_yaml_ng::{Mapping, Value};
 
@@ -83,7 +85,7 @@ pub fn plan_places_save(
             entry.remove("index");
         }
     }
-    let file = target.file(&id).map(std::path::Path::to_path_buf);
+    let file = target.file(&id).map(Path::to_path_buf);
     let mut own = read_own_table(file.as_deref())?;
     let mut entry_changed = false;
     if before.doors != after.doors {
@@ -198,26 +200,31 @@ fn put_set(
 }
 
 /// The target's own `data/maps`, or an empty one.
-fn read_own_table(file: Option<&std::path::Path>) -> Result<Value> {
-    let Some(file) = file else {
-        return Ok(Value::Mapping(Mapping::new()));
-    };
+pub(crate) fn read_own_table(file: Option<&Path>) -> Result<Value> {
+    file.map_or_else(|| Ok(Value::Mapping(Mapping::new())), read_yaml)
+}
+
+/// A YAML file as a tree.
+pub(crate) fn read_yaml(file: &Path) -> Result<Value> {
     let text = std::fs::read_to_string(file)
         .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
     serde_yaml_ng::from_str(&text)
         .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))
 }
 
-/// Puts a map's entry into the target's own `data/maps`, over the one it had.
-fn put_own_entry(own: &mut Value, map: &str, entry: Value) -> Result<()> {
-    let own_maps = own
-        .as_mapping_mut()
+/// The `maps` list of a target's own `data/maps`, made when it has none.
+pub(crate) fn maps_list(own: &mut Value) -> Result<&mut Vec<Value>> {
+    own.as_mapping_mut()
         .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
         .entry("maps".into())
-        .or_insert_with(|| Value::Sequence(Vec::new()));
-    let Some(own_maps) = own_maps.as_sequence_mut() else {
-        return Err(Error::Invalid("data/maps: maps is not a list".to_owned()));
-    };
+        .or_insert_with(|| Value::Sequence(Vec::new()))
+        .as_sequence_mut()
+        .ok_or_else(|| Error::Invalid("data/maps: maps is not a list".to_owned()))
+}
+
+/// Puts a map's entry into the target's own `data/maps`, over the one it had.
+fn put_own_entry(own: &mut Value, map: &str, entry: Value) -> Result<()> {
+    let own_maps = maps_list(own)?;
     match own_maps
         .iter_mut()
         .find(|known| known.get("id").and_then(Value::as_str) == Some(map))

@@ -261,30 +261,12 @@ impl OperandField<'_, '_> {
     /// An operand that is not a plain value, as Lua.
     fn lua(&mut self, ui: &mut egui::Ui, expr: &mut Expr) -> bool {
         let field = Field::Operand(self.index);
-        let current = expr_text(expr);
-        let mut typed = self.state.typed(self.path, field, &current);
         let mut changed = false;
         ui.vertical(|ui| {
-            let response = ui.add(
-                egui::TextEdit::singleline(&mut typed)
-                    .code_editor()
-                    .hint_text(text::expr_hint()),
-            );
-            if response.changed() {
-                self.state.typing = Some((self.path.clone(), field, typed.clone()));
-            }
-            let parsed = parse_expr(&typed);
-            if let Err(error) = &parsed {
-                ui.colored_label(egui::Color32::LIGHT_RED, text::lua_error(error));
-            }
-            if response.lost_focus() {
-                if let Ok(value) = parsed
-                    && typed != current
-                {
-                    *expr = value;
-                    changed = true;
-                }
-                self.state.typing = None;
+            let width = ui.spacing().text_edit_width;
+            if let Some(value) = self.state.expr_field(ui, self.path, field, expr, width) {
+                *expr = value;
+                changed = true;
             }
         });
         changed

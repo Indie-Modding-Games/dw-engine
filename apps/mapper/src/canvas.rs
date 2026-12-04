@@ -40,6 +40,13 @@ use live::draw_live;
 /// How fast the wheel zooms: the factor per pixel of scroll.
 const WHEEL_ZOOM: f32 = 0.0015;
 
+/// The zoom the wheel or a pinch asks for this frame, if any.
+pub fn wheel_zoom(ui: &egui::Ui) -> Option<f32> {
+    let (scroll, pinch) = ui.input(|input| (input.smooth_scroll_delta.y, input.zoom_delta()));
+    let factor = pinch * (scroll * WHEEL_ZOOM).exp();
+    ((factor - 1.0).abs() > 1e-4).then_some(factor)
+}
+
 pub mod colors {
     use eframe::egui::Color32;
 

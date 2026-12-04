@@ -28,17 +28,6 @@ pub fn apply_ops(ops: &[FileOp]) -> std::io::Result<()> {
     Ok(())
 }
 
-fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder)?;
-    }
-    let mut temporary = path.as_os_str().to_owned();
-    temporary.push(".tmp");
-    let temporary = PathBuf::from(temporary);
-    std::fs::write(&temporary, bytes)?;
-    std::fs::rename(&temporary, path)
-}
-
 /// Removes a map's folders as they empty, up to `map/`.
 fn remove_empty_folders(mut folder: Option<&Path>) {
     while let Some(current) = folder {
@@ -79,32 +68,14 @@ pub(super) fn table_asset() -> AssetId {
     AssetId::parse(MAP_TABLE_ID).expect("data/maps is an asset id")
 }
 
-pub(super) fn read_yaml(file: &Path) -> Result<Value> {
-    let text = std::fs::read_to_string(file)
-        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))?;
-    serde_yaml_ng::from_str(&text)
-        .map_err(|error| Error::Invalid(format!("{}: {error}", file.display())))
-}
-
 /// Changes the `maps` list of the target's own `data/maps` (made when it has none).
 pub(super) fn table_op(
     target: &MountedPack,
     change: impl FnOnce(&mut Vec<Value>) -> Result<()>,
 ) -> Result<FileOp> {
     let file = target.file(&table_asset()).map(Path::to_path_buf);
-    let mut own = match &file {
-        Some(file) => read_yaml(file)?,
-        None => Value::Mapping(Mapping::new()),
-    };
-    let maps = own
-        .as_mapping_mut()
-        .ok_or_else(|| Error::Invalid("data/maps is not a mapping".to_owned()))?
-        .entry("maps".into())
-        .or_insert_with(|| Value::Sequence(Vec::new()));
-    let Some(maps) = maps.as_sequence_mut() else {
-        return Err(Error::Invalid("data/maps: maps is not a list".to_owned()));
-    };
-    change(maps)?;
+    let mut own = read_own_table(file.as_deref())?;
+    change(maps_list(&mut own)?)?;
     let text = serde_yaml_ng::to_string(&own).map_err(|error| Error::Invalid(error.to_string()))?;
     Ok(FileOp::Write {
         path: file.unwrap_or_else(|| target.root.join(format!("{MAP_TABLE_ID}.yaml"))),

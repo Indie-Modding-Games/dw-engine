@@ -1,6 +1,20 @@
 //! The tools that edit: exits, collision, NPCs, sections, new maps, and saving.
 
+use dwe_map::MapDocument;
+use mapper_core::Mapper;
+
 use super::*;
+
+/// What an edit can change: the map, and how many scripts and texts are drafted.
+fn edit_state(mapper: &Mapper) -> Option<(MapDocument, usize, usize)> {
+    mapper.map.as_ref().map(|shown| {
+        (
+            shown.document.clone(),
+            shown.drafts.scripts.len(),
+            shown.drafts.texts.len(),
+        )
+    })
+}
 
 /// Applies edits to a map as one undo step: with `dry_run`, answers the patch and undoes them.
 pub(super) fn edit_map(
@@ -10,26 +24,14 @@ pub(super) fn edit_map(
 ) -> Result<Value, String> {
     let map = string(arguments, "map")?.to_owned();
     open(server, &map)?;
-    let before = server.mapper.map.as_ref().map(|shown| {
-        (
-            shown.document.clone(),
-            shown.drafts.scripts.len(),
-            shown.drafts.texts.len(),
-        )
-    });
+    let before = edit_state(&server.mapper);
     server.mapper.apply(Action::BeginEdit);
     for action in actions {
         server.mapper.apply(action);
     }
     server.mapper.apply(Action::EndEdit);
     let problems = errors(&mut server.mapper);
-    let after = server.mapper.map.as_ref().map(|shown| {
-        (
-            shown.document.clone(),
-            shown.drafts.scripts.len(),
-            shown.drafts.texts.len(),
-        )
-    });
+    let after = edit_state(&server.mapper);
     let changed = before != after;
     if !problems.is_empty() || !changed {
         if changed {

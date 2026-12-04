@@ -1,47 +1,23 @@
 //! Moving, turning and centring the selected marker.
 
+use dwe_map::table::MapDoor;
+
 use super::*;
 
 impl Mapper {
     pub(super) fn move_selection(&mut self, selection: Selection, at: Vec2) {
-        let Some(position) = self.position_of(selection) else {
+        let Some((_, point)) = self.ground_for(selection, at) else {
             return;
         };
-        let Some(point) = self.ground_under(at, position) else {
-            return;
-        };
-        let Some(map) = &self.map else { return };
         match selection {
-            Selection::Exit(exit) => {
-                if let Some(warp) = map.document.warp(exit) {
-                    let mut warp = warp.clone();
-                    warp.spawn = point;
-                    self.set_warp(warp);
-                }
-            }
-            Selection::Npc(slot) => {
-                if let Some(npc) = map.document.npcs.get(slot) {
-                    let mut npc = npc.clone();
-                    npc.position = point;
-                    self.set_npc(slot, npc);
-                }
-            }
+            Selection::Exit(exit) => self.edit_warp(exit, |warp| warp.spawn = point),
+            Selection::Npc(slot) => self.edit_npc(slot, |npc| npc.position = point),
             Selection::Waypoint { slot, part } => {
-                if let Some(npc) = map.document.npcs.get(slot) {
-                    let mut npc = npc.clone();
-                    if let Some(waypoint) = npc.waypoints.get_mut(part) {
-                        *waypoint = point;
-                        self.set_npc(slot, npc);
-                    }
+                if self.npc(slot).is_some_and(|npc| part < npc.waypoints.len()) {
+                    self.edit_npc(slot, |npc| npc.waypoints[part] = point);
                 }
             }
-            Selection::Door(slot) => {
-                if let Some(door) = self.places().doors.get(slot) {
-                    let mut door = door.clone();
-                    door.position = point;
-                    self.set_door(slot, door);
-                }
-            }
+            Selection::Door(slot) => self.edit_door(slot, |door| door.position = point),
             Selection::Toilet(index) => {
                 if let Some(mut toilet) = self.places().toilet {
                     if index == 0 {
@@ -56,10 +32,7 @@ impl Mapper {
     }
     /// Turns an exit's arrival or an NPC to face the ground under a canvas point.
     pub(super) fn turn_selection(&mut self, selection: Selection, at: Vec2) {
-        let Some(position) = self.position_of(selection) else {
-            return;
-        };
-        let Some(point) = self.ground_under(at, position) else {
+        let Some((position, point)) = self.ground_for(selection, at) else {
             return;
         };
         let direction = world::to_world(point.into()) - world::to_world(position.into());
@@ -77,30 +50,44 @@ impl Mapper {
         }
     }
     fn set_rotation(&mut self, selection: Selection, turn: impl Fn(i32) -> i32) {
-        let Some(map) = &self.map else { return };
         match selection {
             Selection::Exit(exit) => {
-                if let Some(warp) = map.document.warp(exit) {
-                    let mut warp = warp.clone();
-                    warp.rotation = turn(warp.rotation);
-                    self.set_warp(warp);
-                }
+                self.edit_warp(exit, |warp| warp.rotation = turn(warp.rotation))
             }
             Selection::Npc(slot) => {
-                if let Some(npc) = map.document.npcs.get(slot) {
-                    let mut npc = npc.clone();
-                    npc.rotation.y = turn(npc.rotation.y);
-                    self.set_npc(slot, npc);
-                }
+                self.edit_npc(slot, |npc| npc.rotation.y = turn(npc.rotation.y))
             }
             Selection::Door(slot) => {
-                if let Some(door) = self.places().doors.get(slot) {
-                    let mut door = door.clone();
-                    door.rotation = turn(door.rotation);
-                    self.set_door(slot, door);
-                }
+                self.edit_door(slot, |door| door.rotation = turn(door.rotation))
             }
             Selection::Waypoint { .. } | Selection::Toilet(_) => {}
+        }
+    }
+    /// Where the selected marker is, and the ground under a canvas point at its height.
+    fn ground_for(&self, selection: Selection, at: Vec2) -> Option<(RawVec3, RawVec3)> {
+        let position = self.position_of(selection)?;
+        Some((position, self.ground_under(at, position)?))
+    }
+    fn npc(&self, slot: usize) -> Option<&Npc> {
+        self.map.as_ref()?.document.npcs.get(slot)
+    }
+    fn edit_warp(&mut self, exit: i32, edit: impl FnOnce(&mut Warp)) {
+        let warp = self.map.as_ref().and_then(|map| map.document.warp(exit));
+        if let Some(mut warp) = warp.cloned() {
+            edit(&mut warp);
+            self.set_warp(warp);
+        }
+    }
+    fn edit_npc(&mut self, slot: usize, edit: impl FnOnce(&mut Npc)) {
+        if let Some(mut npc) = self.npc(slot).cloned() {
+            edit(&mut npc);
+            self.set_npc(slot, npc);
+        }
+    }
+    fn edit_door(&mut self, slot: usize, edit: impl FnOnce(&mut MapDoor)) {
+        if let Some(mut door) = self.places().doors.get(slot).cloned() {
+            edit(&mut door);
+            self.set_door(slot, door);
         }
     }
     /// Centres the view on the selection, at a readable zoom.
