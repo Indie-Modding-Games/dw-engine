@@ -43,6 +43,7 @@
 #include "menu_portraits.hpp"
 #include "partner_portrait.hpp"
 #include "player_chart.hpp"
+#include "present/PlayerSpecies.hpp"
 
 namespace dwe::app {
 namespace {
@@ -76,12 +77,13 @@ boundPortrait(render::Renderer& renderer, ui::UiRenderer& uiRenderer, std::strin
 
 void loadPlayerPortrait(PartnerPortrait& portrait, const assets::VirtualFileSystem& files) {
   auto raise = assets::loadRaiseTable(files, *assets::AssetId::parse("data/raise"));
-  const auto* placement = raise ? raise->find("boys") : nullptr;
+  const std::optional<std::string> species = playerSpecies(files);
+  const auto* placement = raise && species ? raise->find(*species) : nullptr;
   if (placement == nullptr) {
     core::logWarning("Player portrait: missing player placement in raise table");
     return;
   }
-  if (auto loaded = portrait.load(files, "boys", *placement); !loaded) {
+  if (auto loaded = portrait.load(files, *species, *placement); !loaded) {
     core::logWarning("Player portrait: {}", loaded.error().message);
   }
 }

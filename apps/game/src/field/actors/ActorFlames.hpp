@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "field/actors/FieldActor.hpp"
+#include "field/actors/FlameTexture.hpp"
 
 namespace dwe::app {
 
@@ -23,6 +25,8 @@ private:
   // PLAYTIME_FRAMES for the flames (advanceFlames) and the time toward its next frame.
   std::uint64_t flameFrame_ = 0;
   double flameSeconds_ = 0.0;
+  // Read from the species' folders the first time a flame could show.
+  std::optional<FlameWidths> widths_;
 };
 
 } // namespace dwe::app

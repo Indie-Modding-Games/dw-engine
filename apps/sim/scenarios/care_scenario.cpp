@@ -11,6 +11,7 @@
 #include <dwe/game/partner/species.hpp>
 #include <dwe/game/partner/training_rules.hpp>
 #include <dwe/ruleset/game_clock.hpp>
+#include <dwe/session/session_rules.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/scenario.hpp>
 
@@ -50,8 +51,6 @@ constexpr std::array<std::string_view, 9> KnownParameters{
 constexpr std::string_view SwitchOn = "true";
 constexpr std::string_view SwitchOff = "false";
 
-// The original's first partner.
-constexpr std::string_view DefaultSpecies = "agum";
 constexpr std::int32_t DefaultTrainSessions = 2;
 constexpr std::int32_t MaxTrainSessions = 23;
 constexpr std::int32_t DefaultTrainHour = 10;
@@ -186,7 +185,7 @@ core::Result<CarerPolicy> readPolicy(const ScenarioParameters& parameters) {
     }
   }
   return CarerPolicy{
-      .species = textParameter(parameters, SpeciesParameter, DefaultSpecies),
+      .species = textParameter(parameters, SpeciesParameter, ""),
       .feeds = *feeds,
       .usesToilet = *toilet,
       .putsToBed = *sleeps,
@@ -289,6 +288,13 @@ public:
     auto policy = readPolicy(*context.parameters);
     if (!policy) {
       return std::unexpected{policy.error()};
+    }
+    if (policy->species.empty()) {
+      auto session = session::readSessionRules(*context.rules);
+      if (!session) {
+        return std::unexpected{session.error()};
+      }
+      policy->species = session->newGame.partner;
     }
     if (species->find(policy->species) == nullptr) {
       return core::fail(messages::formatMessage(messages::UnknownSpecies, policy->species));

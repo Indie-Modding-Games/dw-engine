@@ -17,6 +17,7 @@
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "play/session/PlaySession.hpp"
+#include "present/PlayerSpecies.hpp"
 #include "save_indicator.hpp"
 
 namespace dwe::app {
@@ -92,8 +93,10 @@ std::expected<void, int> MenuFigures::createPortraits(render::Renderer& renderer
       !bound) {
     return bound;
   }
-  if (const auto* placement = portraitRaise_ ? portraitRaise_->find("boys") : nullptr; placement) {
-    if (auto loaded = playerPortrait_->load(files, "boys", *placement); !loaded)
+  const std::optional<std::string> species = playerSpecies(files);
+  const auto* placement = portraitRaise_ && species ? portraitRaise_->find(*species) : nullptr;
+  if (placement != nullptr) {
+    if (auto loaded = playerPortrait_->load(files, *species, *placement); !loaded)
       core::logWarning("Player portrait: {}", loaded.error().message);
   } else {
     core::logWarning("Player portrait: missing tamer placement in raise table");
