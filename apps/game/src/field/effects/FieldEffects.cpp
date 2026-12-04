@@ -1,4 +1,4 @@
-#include "field_effects.hpp"
+#include "field/effects/FieldEffects.hpp"
 
 #include <dwe/core/original_math.hpp>
 

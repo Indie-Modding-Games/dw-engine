@@ -19,8 +19,8 @@
 #include <utility>
 #include <vector>
 
-#include "sprite_characters.hpp"
 #include "core/settings/UserSettings.hpp"
+#include "field/actors/SpriteCharacters.hpp"
 
 namespace dwe::app {
 namespace {

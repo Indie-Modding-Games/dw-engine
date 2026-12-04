@@ -12,7 +12,7 @@
 #include <optional>
 #include <vector>
 
-#include "weather_particles.hpp"
+#include "field/weather/WeatherParticles.hpp"
 
 namespace dwe::app {
 

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-#include "weather_particles.hpp"
+#include "field/weather/WeatherParticles.hpp"
 
 using dwe::app::WeatherFrame;
 using dwe::app::WeatherQuad;

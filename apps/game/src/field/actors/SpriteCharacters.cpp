@@ -1,4 +1,4 @@
-#include "sprite_characters.hpp"
+#include "field/actors/SpriteCharacters.hpp"
 
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/yaml_reader.hpp>

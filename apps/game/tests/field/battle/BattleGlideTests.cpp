@@ -17,7 +17,7 @@
 #include <variant>
 #include <vector>
 
-#include "battle_glide.hpp"
+#include "field/battle/BattleGlide.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
 using dwe::app::BattleFrameSeconds;

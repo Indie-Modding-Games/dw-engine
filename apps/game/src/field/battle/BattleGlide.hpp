@@ -13,7 +13,7 @@
 #include <span>
 #include <vector>
 
-#include "scene_effect.hpp"
+#include "field/battle/SceneEffect.hpp"
 
 namespace dwe::app {
 

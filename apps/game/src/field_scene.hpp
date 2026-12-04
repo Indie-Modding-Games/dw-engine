@@ -50,20 +50,20 @@
 #include <utility>
 #include <vector>
 
-#include "battle_glide.hpp"
 #include "chibi_style.hpp"
 #include "core/display/GraphicsOptions.hpp"
 #include "evolution/scene/EvolutionEffects.hpp"
-#include "field_camera_follow.hpp"
+#include "field/actors/SpriteCharacters.hpp"
+#include "field/battle/BattleGlide.hpp"
+#include "field/battle/SceneEffect.hpp"
+#include "field/camera/CameraFollow.hpp"
+#include "field/effects/FieldEffects.hpp"
+#include "field/weather/FieldMist.hpp"
+#include "field/weather/WeatherDrawer.hpp"
 #include "field_clock.hpp"
-#include "field_effects.hpp"
-#include "field_mist.hpp"
 #include "fighter_figure.hpp"
 #include "place_command.hpp"
-#include "scene_effect.hpp"
 #include "scene_prims.hpp"
-#include "sprite_characters.hpp"
-#include "weather_drawer.hpp"
 
 namespace dwe::ui {
 class Ui;

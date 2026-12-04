@@ -32,7 +32,7 @@
 
 #include "battle_motion.hpp"
 #include "core/ui/Messages.hpp"
-#include "flame_texture.hpp"
+#include "field/actors/FlameTexture.hpp"
 #include "partner_clip_fallbacks.hpp"
 
 namespace dwe::app {

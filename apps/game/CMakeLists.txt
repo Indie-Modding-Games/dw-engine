@@ -132,9 +132,9 @@ dwe_add_app_core(game_core
         src/evolution/scene/EvolutionCancel.cpp
         src/evolution/scene/EvolutionEffects.cpp
         src/evolution/scene/EvolutionPrims.cpp
-        src/field_effects.cpp
-        src/field_mist.cpp
-        src/flame_texture.cpp
+        src/field/effects/FieldEffects.cpp
+        src/field/weather/FieldMist.cpp
+        src/field/actors/FlameTexture.cpp
         src/evolution/scene/EvolutionScene.cpp
         src/evolution_notice.cpp
         src/scene_sounds.cpp
@@ -180,13 +180,13 @@ dwe_add_app_core(game_core
         src/text_input_focus.cpp
         src/launcher_hand_off.cpp
         src/battle_effect_bodies.cpp
-        src/battle_glide.cpp
+        src/field/battle/BattleGlide.cpp
         src/battle_motion.cpp
         src/field_scene_script.cpp
         src/field_scene_fighters.cpp
         src/field_scene_objects.cpp
         src/field_scene_sprite_characters.cpp
-        src/sprite_characters.cpp
+        src/field/actors/SpriteCharacters.cpp
         src/field_scene_partner_body.cpp
         src/field_scene_fx.cpp
         src/scene_prims.cpp
@@ -459,8 +459,8 @@ dwe_add_app_core(game_core
         src/versus/match/VersusLoopback.cpp
         src/versus/match/VersusScreen.cpp
         src/field_scene_weather.cpp
-        src/weather_particles.cpp
-        src/weather_drawer.cpp
+        src/field/weather/WeatherParticles.cpp
+        src/field/weather/WeatherDrawer.cpp
         src/weather_ambience.cpp
     DEPS core platform audio video rhi assets localization animation render signs input input_gamepad input_touch script ui debug scene ruleset field partner save content session battle inventory screens story evolution gym fishing tournament curling shop_job carer weather modes randomizer versus coop net ui_contract modules routing bird_transport_feature)
 

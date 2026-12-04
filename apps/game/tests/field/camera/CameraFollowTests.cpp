@@ -3,7 +3,7 @@
 
 #include <optional>
 
-#include "field_camera_follow.hpp"
+#include "field/camera/CameraFollow.hpp"
 
 using dwe::app::FieldCameraFollow;
 

@@ -6,8 +6,8 @@
 #include <memory>
 
 #include "battle_motion.hpp"
+#include "field/actors/GoneActors.hpp"
 #include "field_scene.hpp"
-#include "gone_actors.hpp"
 
 namespace dwe::app {
 

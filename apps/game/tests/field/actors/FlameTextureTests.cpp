@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "flame_texture.hpp"
+#include "field/actors/FlameTexture.hpp"
 
 using dwe::app::flameStripFrame;
 using dwe::app::flameStripPixels;

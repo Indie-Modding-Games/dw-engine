@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "field_effects.hpp"
+#include "field/effects/FieldEffects.hpp"
 
 using dwe::app::FieldBattleParticles;
 using dwe::app::FieldEffects;

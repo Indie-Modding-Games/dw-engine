@@ -1,4 +1,4 @@
-#include "battle_glide.hpp"
+#include "field/battle/BattleGlide.hpp"
 
 #include <dwe/animation/clip_sampling.hpp>
 

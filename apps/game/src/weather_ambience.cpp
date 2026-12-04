@@ -8,7 +8,7 @@
 #include <cmath>
 #include <string_view>
 
-#include "weather_particles.hpp"
+#include "field/weather/WeatherParticles.hpp"
 
 namespace dwe::app {
 

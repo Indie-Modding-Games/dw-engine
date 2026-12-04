@@ -7,7 +7,7 @@
 #include <optional>
 #include <vector>
 
-#include "gone_actors.hpp"
+#include "field/actors/GoneActors.hpp"
 
 using dwe::app::dropGoneActors;
 using dwe::scene::Entity;
