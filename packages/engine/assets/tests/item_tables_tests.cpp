@@ -366,4 +366,10 @@ TEST_CASE("the reader takes unsigned numbers up to their own limit") {
   dwe::assets::YamlReader tooBigReader;
   CHECK(tooBigReader.integer<std::uint8_t>(*tooBig) == 0);
   CHECK_FALSE(tooBigReader.ok());
+
+  const auto seed = dwe::core::parseYaml("18446744073709551615");
+  REQUIRE(seed.has_value());
+  dwe::assets::YamlReader seedReader;
+  CHECK(seedReader.integer<std::uint64_t>(*seed) == UINT64_MAX);
+  CHECK(seedReader.ok());
 }

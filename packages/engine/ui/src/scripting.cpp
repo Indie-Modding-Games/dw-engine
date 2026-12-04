@@ -484,6 +484,17 @@ Scripting::Scripting(script::ScriptVm& vm, ScriptHost host, CodeTrust& trust)
   registerApi();
 }
 
+std::size_t Scripting::failures(std::span<const std::string_view> ownerPrefixes) const {
+  std::size_t count = 0;
+  for (const auto& [owner, failed] : failures_) {
+    if (std::ranges::any_of(ownerPrefixes,
+                            [&](std::string_view prefix) { return owner.starts_with(prefix); })) {
+      count += failed;
+    }
+  }
+  return count;
+}
+
 void Scripting::install() {
   Rml::Factory::RegisterElementInstancer("body", &documentInstancer_);
   Rml::Factory::RegisterEventListenerInstancer(&listenerInstancer_);

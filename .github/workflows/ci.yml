@@ -266,6 +266,14 @@ jobs:
           [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
           packages/tooling/dev.sh test "${filters[@]}" -j "$(nproc)"
 
+      # D11: optional content removed or broken at random; the game still mounts, loads a save
+      # and plays (apps/docs/architecture/optional-content.md). Whenever the game's tests were built.
+      - name: Chaos test
+        if: >-
+          ${{ !cancelled() && steps.build.outcome == 'success'
+          && hashFiles('build/ci/apps/game/dwe_game_tests') != '' }}
+        run: packages/tooling/dev.sh test -R '^game\.chaos$'
+
   # The performance budget (apps/docs/guides/perf-budget.md): the game's start to its main menu, dwe-sim's battle
   # frame time and its memory with 1000 synthetic species, each against main's number in
   # packages/testing/perf/baseline.json; a number over its margin fails and says which. Built as players get it

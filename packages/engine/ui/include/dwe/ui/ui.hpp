@@ -13,6 +13,7 @@
 #include <dwe/ui/ui_constants.hpp>
 #include <dwe/ui/ui_types.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -218,6 +219,9 @@ public:
   void useDefaultUi();
   // The id of the UI addon on, empty for the default UI.
   [[nodiscard]] std::string_view uiAddon() const;
+  // How many of the scripts of the UI addon on failed while running (logged as `ui script ...`);
+  // 0 for the default UI.
+  [[nodiscard]] std::size_t uiAddonFailures() const;
   // A plugin (apps/docs/modding/ui-addons.md): its documents load, named "<id>.<path>", and show
   // over whichever UI is on, without the focus, until removeUiPlugins. Its code runs sandboxed as a
   // UI addon's. If it does not suit (a whole UI, another UI API, already on) or a document cannot

@@ -762,10 +762,15 @@ especies de `<datos>/species/`. Cuando esa carpeta existe, «Jugar» añade `--s
 - **La lista:** `species_list` da de cada especie el nombre en el idioma del launcher (`text/<idioma>.yaml`, si no
   inglés), el nivel, su lugar en el orden, `requires`, lo que requiere y está apagado o falta, y qué especies instaladas
   la necesitan; quitar o apagar una que otras necesitan pregunta antes y las nombra.
-- **Informe de carga:** el juego escribe `load_report.yaml` (`notes` de tipo `pruned`, `disabled`, `conflict` o
-  `fallback`, con qué y por qué) cada vez que arranca; la sección lo muestra tal cual.
+- **Informe de carga:** el launcher arranca el juego con `--load-report <datos>/load_report.yaml` junto a `--species`;
+  el juego lo escribe cada vez que arranca (formato 2: `notes` con referencia, tipo, qué, por qué y plan B, y
+  `essentials`, [Contenido opcional](../../architecture/optional-content.md)). La sección muestra las notas con su plan
+  B; una especie que el informe marca como imprescindible lleva la etiqueta «Necesaria para el juego» y no se puede
+  quitar ni apagar (`species-essential`). Se sigue leyendo un informe en `<datos>/species/` de un juego anterior.
+- **Android:** el selector de archivos da una dirección `content://`; `species_install` la copia antes a la carpeta de
+  especies (`android::open_picked`) y borra la copia tras instalar.
 
-Los tests: `species/tests/` y `the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag` en
+Los tests: `species/tests/` y `the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_knows_the_flags` en
 `launch.rs`.
 
 ## Pendiente

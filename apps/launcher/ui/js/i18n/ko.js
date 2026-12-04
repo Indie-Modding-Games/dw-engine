@@ -88,6 +88,8 @@ export default {
     off: "꺼짐",
     missing: "{ids} 필요",
     neededBy: "필요로 하는 종족: {names}",
+    essential: "게임에 필요",
+    essentialHint: "기본 게임에 이 종족이 필요해요. 설치된 채로 켜져 있어요.",
     removeTitle: "{name}을(를) 삭제할까요?",
     removeBody: "데이터 폴더에서 해당 폴더가 삭제돼요. .zip으로 다시 설치할 수 있어요.",
     removeOk: "삭제",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "{date}에 게임이 작성",
     reportNone: "게임이 아직 종족을 불러오지 않았어요. 게임을 시작하면 보고서를 볼 수 있어요.",
     reportClean: "모두 불러왔어요. 빠진 것이 없어요.",
-    kind: { pruned: "제외됨", disabled: "불러오지 않음", conflict: "충돌", fallback: "대체" },
+    kind: { pruned: "제외됨", disabled: "불러오지 않음", conflict: "충돌", fallback: "대체", kept: "유지" },
+    planB: "대신: {fallback}",
   },
   pill: {
     label: "상태",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "패키지에 폴더 밖으로 나가는 경로, 링크, 또는 .yaml, .glb, .png, .ogg가 아닌 파일이 있어요 ({detail}). 안전을 위해 설치하지 않아요.",
     "species-too-big": "종족이 너무 커요 (64MB 또는 파일 256개 초과).",
     "species-not-found": "그 종족은 설치되어 있지 않아요 ({detail}).",
+    "species-essential": "기본 게임에 이 종족이 필요해요. 제거하거나 끌 수 없어요 ({detail}).",
   },
   why: {
     cardTitle: "그래픽 카드는 잘 작동해요, 팁 하나만 확인하세요",

@@ -2,13 +2,18 @@ import { add, el } from "../dom.js";
 import { formatDateTime, t, textOr } from "../i18n.js";
 
 const MS_PER_SECOND = 1000;
-const KIND_TONE = { pruned: "is-quiet", disabled: "is-warning", conflict: "is-danger", fallback: "is-quiet" };
+const KIND_TONE = { pruned: "is-quiet", disabled: "is-warning", conflict: "is-danger", fallback: "is-quiet", kept: "is-quiet" };
 
 function noteRow(note) {
   return el(
     "li", { class: "species-note" },
     el("span", { class: `chip ${KIND_TONE[note.kind] ?? "is-quiet"}`, text: textOr(`species.kind.${note.kind}`, note.kind) }),
-    el("div", {}, el("code", { text: note.what }), el("p", { class: "muted small", text: note.why })),
+    el(
+      "div", {},
+      el("code", { text: note.what }),
+      el("p", { class: "muted small", text: note.why }),
+      note.fallback ? el("p", { class: "muted small", text: t("species.planB", { fallback: note.fallback }) }) : null,
+    ),
   );
 }
 

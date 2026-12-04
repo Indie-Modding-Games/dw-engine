@@ -88,6 +88,8 @@ export default {
     off: "Off",
     missing: "Needs {ids}",
     neededBy: "Needed by {names}",
+    essential: "Needed by the game",
+    essentialHint: "The base game needs this species: it stays installed and on.",
     removeTitle: "Remove {name}?",
     removeBody: "Its folder is deleted from the data folder. You can install it again from its .zip.",
     removeOk: "Remove",
@@ -104,7 +106,8 @@ export default {
     reportWritten: "Written by the game on {date}",
     reportNone: "The game has not loaded the species yet. Start a game to see the report.",
     reportClean: "Everything loaded: nothing was left out.",
-    kind: { pruned: "Left out", disabled: "Not loaded", conflict: "Conflict", fallback: "Fallback" },
+    kind: { pruned: "Left out", disabled: "Not loaded", conflict: "Conflict", fallback: "Fallback", kept: "Kept" },
+    planB: "Instead: {fallback}",
   },
   pill: {
     label: "Status",
@@ -555,6 +558,7 @@ export default {
     "species-unsafe": "The package has a path that leaves its folder, a link or a file that is not .yaml, .glb, .png or .ogg ({detail}); for safety it is not installed.",
     "species-too-big": "The species is too big (over 64 MB or 256 files).",
     "species-not-found": "That species is not installed ({detail}).",
+    "species-essential": "The base game needs this species: it cannot be removed or turned off ({detail}).",
   },
   why: {
     cardTitle: "Your graphics card works, with a tip",

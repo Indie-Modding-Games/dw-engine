@@ -145,7 +145,7 @@ StartStep PlatformShell::openContent(Options& options, const UserConfig& config)
   // Safe mode (apps/docs/modding/ui-addons.md): --safe-ui, or Shift held as the game starts, keeps
   // the game's own UI and leaves the player's addons folder out.
   options.safeUi = options.safeUi || platform::shiftHeld();
-  auto content = mountGameContent(options, !options.safeUi);
+  auto content = mountGameContent(options, !options.safeUi, loadReport_);
   if (!content) {
     core::logError("game: {}", content.error().message);
     return std::unexpected{EXIT_FAILURE};

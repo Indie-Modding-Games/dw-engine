@@ -41,4 +41,6 @@ fn the_load_report_is_read_when_the_game_wrote_one() {
     assert!(report.written.is_some());
     assert_eq!(report.notes.len(), 1);
     assert_eq!((report.notes[0].kind.as_str(), report.notes[0].why.as_str()), ("disabled", "model.glb: no binary glTF"));
+    fs::write(dir.path().join(LOAD_REPORT_FILE), "format: 2\nnotes: []\nessentials: []\n").unwrap();
+    assert!(store.load_report().unwrap().notes.is_empty(), "the data folder's report (--load-report) wins");
 }

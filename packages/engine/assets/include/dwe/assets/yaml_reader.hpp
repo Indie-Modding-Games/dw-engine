@@ -43,15 +43,19 @@ public:
   // A whole decimal number that fits in T; 0 on error.
   template <std::integral T>
   T integer(const core::YamlNode& node) {
-    const std::optional<std::int64_t> value = readInteger(node);
-    if (!value) {
-      return T{};
+    if constexpr (std::same_as<T, std::uint64_t>) {
+      return readUnsigned(node).value_or(0);
+    } else {
+      const std::optional<std::int64_t> value = readInteger(node);
+      if (!value) {
+        return T{};
+      }
+      if (!std::in_range<T>(*value)) {
+        fail(node, "the number is out of range");
+        return T{};
+      }
+      return static_cast<T>(*value);
     }
-    if (!std::in_range<T>(*value)) {
-      fail(node, "the number is out of range");
-      return T{};
-    }
-    return static_cast<T>(*value);
   }
 
   // A number, or nothing when the node is null.
@@ -108,6 +112,7 @@ public:
 
 private:
   std::optional<std::int64_t> readInteger(const core::YamlNode& node);
+  std::optional<std::uint64_t> readUnsigned(const core::YamlNode& node);
 
   std::optional<core::Error> error_;
 };

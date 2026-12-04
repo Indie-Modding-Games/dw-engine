@@ -17,6 +17,8 @@
 #include <string_view>
 #include <utility>
 
+#include "ItemsSetAside.hpp"
+
 namespace dwe::session {
 
 namespace {
@@ -72,10 +74,11 @@ public:
     if (!dropped) {
       return std::unexpected{dropped.error()};
     }
-    // A removed mod's items leave the bag; the rest of the save loads.
+    // A removed mod's items leave the bag and wait in their own section; the rest loads.
     for (const game::inventory::DroppedStack& stack : *dropped) {
       core::logWarning("{}", formatMessage(messages::SavedStackDropped, stack.item, stack.count));
     }
+    adapter_->setAside_->reset(std::move(*dropped));
     return {};
   }
 
@@ -231,7 +234,8 @@ private:
 };
 
 InventoryAdapter::InventoryAdapter(InventoryAdapterDesc desc)
-    : desc_(std::move(desc)), serializer_(std::make_unique<Serializer>(*this)) {}
+    : desc_(std::move(desc)), serializer_(std::make_unique<Serializer>(*this)),
+      setAside_(std::make_unique<ItemsSetAside>(*this)) {}
 
 InventoryAdapter::~InventoryAdapter() = default;
 
@@ -333,7 +337,16 @@ core::Result<void> InventoryAdapter::addSaveSections(game::save::SaveSections& s
   migrations.add([this](core::YamlNode state) {
     return game::inventory::itemNumbersToIds(std::move(state), items());
   });
-  return sections.add(std::string{InventorySaveName}, *serializer_, std::move(migrations));
+  if (auto added =
+          sections.add(std::string{InventorySaveName}, *serializer_, std::move(migrations));
+      !added) {
+    return added;
+  }
+  return sections.add(std::string{ItemsSetAsideName}, *setAside_);
+}
+
+const std::vector<game::inventory::DroppedStack>& InventoryAdapter::itemsSetAside() const {
+  return setAside_->stacks();
 }
 
 core::Result<void> InventoryAdapter::startNewGame(GameSession& /*session*/) {
@@ -353,6 +366,7 @@ core::Result<void> InventoryAdapter::startNewGame(GameSession& /*session*/) {
     fresh->add(*handle, item.count);
   }
   inventory_.emplace(std::move(*fresh));
+  setAside_->reset({});
   return {};
 }
 

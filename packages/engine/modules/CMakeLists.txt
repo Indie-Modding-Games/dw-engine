@@ -6,6 +6,7 @@ dwe_add_module(modules
         src/DynamicRegistry.cpp
         src/EventBus.cpp
         src/LoadReport.cpp
+        src/ReferenceFallback.cpp
         src/ScreenStack.cpp
         src/TickScheduler.cpp
     DEPS core input)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <LoadReport.hpp>
 #include <dwe/content/game_content.hpp>
 #include <dwe/core/error.hpp>
 
@@ -16,5 +17,11 @@ namespace dwe::app {
 // into the user data folder's ui/addons/ (apps/docs/modding/ui-addons.md).
 core::Result<std::unique_ptr<content::GameContent>> mountGameContent(const Options& options,
                                                                      bool withUiAddons = false);
+
+// The game's mount (D11): a mod with which a new game does not start on the chosen ruleset, or on
+// one the mods add or change (probeNewGames), is left out like one that does not mount. The report
+// gets what the mount left out (reportMount) and, from then on, keeps --load-report written.
+core::Result<std::unique_ptr<content::GameContent>>
+mountGameContent(const Options& options, bool withUiAddons, modules::LoadReport& report);
 
 } // namespace dwe::app

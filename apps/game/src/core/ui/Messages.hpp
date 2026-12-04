@@ -91,6 +91,7 @@ inline constexpr std::string_view UnusableUiSkin = "game: cannot use the UI skin
 inline constexpr std::string_view UnreadableUiAddon = "game: the UI addon in {} is not offered: {}";
 inline constexpr std::string_view UnknownUiAddon = "game: no UI addon '{}' to pick";
 inline constexpr std::string_view MissingUiAddon = "the packs have no UI addon {}";
+inline constexpr std::string_view UiAddonKeptFailing = "its scripts kept failing while it ran";
 inline constexpr std::string_view UiAddonFellBack =
     "game: the UI addon '{}' cannot go on, the game's own UI is back: {}";
 inline constexpr std::string_view SafeUiOn = "game: safe mode, the game's own UI only";

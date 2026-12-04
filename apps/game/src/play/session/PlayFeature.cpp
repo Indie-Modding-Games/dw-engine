@@ -245,6 +245,9 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
     return std::unexpected{game.error()};
   }
   session::GameSession& session = *game->session;
+  if (context.composition != nullptr) {
+    reportSaveFallbacks(*game, context.composition->modules().report);
+  }
   logRuleset(session.rules().current());
   if (context.ui != nullptr) {
     publishRulesetChart(*context.ui, *context.files, session.rules().current());

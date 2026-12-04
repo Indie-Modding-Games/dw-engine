@@ -48,4 +48,5 @@ export const FAILURE = Object.freeze({
   SPECIES_UNSAFE: "species-unsafe",
   SPECIES_TOO_BIG: "species-too-big",
   SPECIES_NOT_FOUND: "species-not-found",
+  SPECIES_ESSENTIAL: "species-essential",
 });

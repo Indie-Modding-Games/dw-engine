@@ -4,6 +4,7 @@
 #include <RmlUi/Core/Core.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <format>
 #include <functional>
@@ -23,6 +24,7 @@
 #include "document/HotReload.hpp"
 #include "document/ScriptBridge.hpp"
 #include "document/SkinSwitch.hpp"
+#include "scripting.hpp"
 
 namespace dwe::ui {
 namespace {
@@ -132,6 +134,15 @@ void Ui::useDefaultUi() {
 
 std::string_view Ui::uiAddon() const {
   return impl_->addons.id;
+}
+
+std::size_t Ui::uiAddonFailures() const {
+  if (impl_->addons.id.empty()) {
+    return 0;
+  }
+  const std::string documents = impl_->addons.id + ".";
+  const std::array<std::string_view, 2> owners{documents, impl_->addons.folder};
+  return impl_->rml.scripting->failures(owners);
 }
 
 core::Result<void> Ui::addUiPlugin(const UiAddon& plugin) {

@@ -158,6 +158,15 @@ core::Result<SpeciesExtra> readSpeciesExtra(const Ruleset& ruleset);
 // game/evolution's).
 core::Result<void> checkSpeciesExtraSection(const Section& section);
 
+// The community species (namespaced ids, author:name) the patches name that the species table
+// lacks: a mod's ruleset may name a species the player removed (D11). Sorted, without repeats. A
+// base id is never in it: the base ruleset naming a missing species stays an error.
+[[nodiscard]] std::vector<std::string> absentSpecies(const SpeciesExtra& extra,
+                                                     const assets::DigimonTable& table);
+// Leaves out every patch that names one of absentSpecies, and those species from the others'
+// evolves_from, evolves_to, special targets and Megas, with a warning for each species.
+void pruneAbsentSpecies(SpeciesExtra& extra, const assets::DigimonTable& table);
+
 // The patches applied to the disc's tables. An id the table lacks is an error. A path row with no
 // free slot left grows: the disc's rows keep their slots and order, new targets go after.
 core::Result<void> applySpeciesExtra(const SpeciesExtra& extra, assets::DigimonTable& table);

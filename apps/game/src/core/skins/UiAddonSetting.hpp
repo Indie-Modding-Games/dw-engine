@@ -2,12 +2,14 @@
 
 #include <ArgumentConversion.hpp>
 #include <CommandId.hpp>
+#include <LoadReport.hpp>
 #include <OptionId.hpp>
 #include <RouteTable.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/ui/ui.hpp>
 #include <dwe/ui/ui_addon.hpp>
 
+#include <cstddef>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -49,6 +51,9 @@ inline constexpr std::string_view MissingUiAddonKey = "ui_notice.reason.missing"
 inline constexpr std::string_view UnreadableUiAddonKey = "ui_notice.reason.unreadable";
 inline constexpr std::string_view BrokenUiAddonKey = "ui_notice.reason.broken";
 inline constexpr std::string_view BrokenUiPluginKey = "ui_notice.reason.plugin";
+inline constexpr std::string_view FailingUiAddonKey = "ui_notice.reason.failing";
+// How many of an addon's script calls may fail while it runs before the game's own UI comes back.
+inline constexpr std::size_t UiAddonFailuresBeforeFallback = 3;
 
 // The UI the run starts with: the game's own in safe mode (--safe-ui, or Shift held at start) or
 // when nothing was picked; else the saved pick, which may no longer be offered (use() then says
@@ -96,10 +101,12 @@ public:
 
   // found: the packs' addons (withLeftOutArchives); the ones that do not read are logged and not
   // offered, and picking one says why. settingsFile is where the pick is saved; nothing for runs
-  // that must not touch the user's settings. Everything given must outlive the changer.
+  // that must not touch the user's settings. The load report, when given, notes each addon that
+  // falls back (D11). Everything given must outlive the changer.
   UiAddonChanger(ui::Ui& ui, UserSettings& settings,
                  std::optional<std::filesystem::path> settingsFile,
-                 std::vector<ui::FoundUiAddon> found, bool safe);
+                 std::vector<ui::FoundUiAddon> found, bool safe,
+                 modules::LoadReport* report = nullptr);
 
   // Puts on the UI the run starts with and publishes the settings. The game's documents must be
   // loaded.
@@ -112,8 +119,9 @@ public:
   // any id in safe mode, is logged and changes nothing.
   void changeUi(const std::string& id);
   // Puts on a pick once no modal screen is shown (the options page itself may be the addon's; a
-  // plugin's document must not take the menu's focus), and hides the notice when its time is up.
-  // Every frame.
+  // plugin's document must not take the menu's focus), brings the game's own UI back when the
+  // addon on keeps failing (UiAddonFailuresBeforeFallback), and hides the notice when its time is
+  // up. Every frame.
   void update(double seconds);
 
   // The addons the packs offer: the UIs, the plugins, the ids offered (the game's own first) and
@@ -131,6 +139,8 @@ public:
 
 private:
   void useUi(const std::string& id);
+  void fallBack(std::string_view id, std::string problem, std::string reason);
+  void fallBackIfFailing();
   void usePlugins(bool on);
   void addProblem(std::string problem);
   void finish();
@@ -163,6 +173,9 @@ private:
   bool pluginsOn_ = false;
   Pending pending_;
   Notice notice_;
+  modules::LoadReport* report_;
+  // The addon on's failed script calls when it went on.
+  std::size_t failuresAtStart_ = 0;
 };
 
 } // namespace dwe::app

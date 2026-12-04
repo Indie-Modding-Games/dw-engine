@@ -151,7 +151,8 @@ TEST_CASE("without a game the play's battle takes nothing, not even a bag use") 
 TEST_CASE(
     "a bag use in a battle reaches the battle on screen through the composition, not the bag") {
   const test::MenuUi ui;
-  const auto composition = Composition::create({.ui = *ui.ui});
+  modules::LoadReport report;
+  const auto composition = Composition::create({.ui = *ui.ui, .report = report});
   auto own = std::make_unique<FakeOrders>();
   FakeOrders& play = *own;
   FakePort watched;
