@@ -115,6 +115,25 @@ def png(width, height, rows):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
+def draw_cell(pixels, left, top, colour):
+    """One art cell as a SCALE x SCALE block whose top left pixel is (left, top)."""
+    for dy in range(SCALE):
+        row = pixels[top + dy]
+        for dx in range(SCALE):
+            px = left + dx
+            row[px * 4:px * 4 + 4] = [*colour, 255]
+
+
+def draw_icon(pixels, origin, art):
+    """An icon centred in its cell, which starts at pixel column origin."""
+    top = (CELL - len(art)) // 2
+    left = (CELL - len(art[0])) // 2
+    for y, line in enumerate(art):
+        for x, key in enumerate(line):
+            if PALETTE[key] is not None:
+                draw_cell(pixels, origin + (left + x) * SCALE, (top + y) * SCALE, PALETTE[key])
+
+
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / (
         "packages/content/packs/game/ui/skins/pixel/assets/field_alerts.png")
@@ -122,18 +141,7 @@ def main():
     width, height = side * len(ICONS), side
     pixels = [[0] * (width * 4) for _ in range(height)]
     for slot, art in enumerate(ICONS):
-        top = (CELL - len(art)) // 2
-        left = (CELL - len(art[0])) // 2
-        for y, line in enumerate(art):
-            for x, key in enumerate(line):
-                colour = PALETTE[key]
-                if colour is None:
-                    continue
-                for dy in range(SCALE):
-                    for dx in range(SCALE):
-                        px = (slot * side) + (left + x) * SCALE + dx
-                        row = pixels[(top + y) * SCALE + dy]
-                        row[px * 4:px * 4 + 4] = [*colour, 255]
+        draw_icon(pixels, slot * side, art)
     out.write_bytes(png(width, height, pixels))
 
 

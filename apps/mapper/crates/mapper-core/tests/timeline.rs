@@ -11,119 +11,59 @@ use dwe_story::StoryFile;
 use dwe_story::edit::StmtPath;
 use dwe_story::sequence::{self, PLAYER, Track};
 use glam::{Vec2, Vec3};
+use mapper_core::testing::{
+    Grid, TableMap, TestContent, TestMap, TestNpc, TestWarp, add_mod_pack, map_head, open,
+    story_script,
+};
 use mapper_core::{Action, Mapper, Message, NewCue};
 
-fn write(path: &Path, text: &str) {
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(path, text).unwrap();
-}
-
 /// A flat map with one exit (its arrival at (0, 0, -300) of the original) and one NPC (id 2).
-fn map_yaml() -> String {
-    let rows = vec![".".repeat(100); 100];
-    let rows: String = rows.iter().map(|row| format!("  - \"{row}\"\n")).collect();
-    format!(
-        "camera:\n  viewpoint: {{x: 0, y: -3000, z: -4000}}\n  reference: {{x: 0, y: 0, z: 0}}\n  projection: 1000\n\
-         tiles:\n  width: 1\n  height: 1\n  rows: [\"0\"]\n\
-         warps:\n\
-         - exit: 0\n  spawn: {{x: 0, y: 0, z: -300}}\n  rotation: 0\n  target_map: 0\n  target_map_id: \"area_a\"\n  target_exit: 0\n\
-         npcs:\n- type_id: 3\n  follow_mode: 1\n  position: {{x: 400, y: 0, z: 0}}\n  rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 300\n  script_id: 2\n  hp: 5\n  waypoints: []\n\
-         collision:\n  width: 100\n  height: 100\n  encoding: \"legend\"\n  legend:\n\
-         \x20 - {{cell: \".\", value: 0}}\n\
-         \x20 rows:\n{rows}"
-    )
+fn area_map() -> TestMap {
+    TestMap {
+        wide: false,
+        warps: vec![TestWarp::to(0, 0, "area_a", 0)],
+        npcs: vec![TestNpc {
+            position: [400, 0, 0],
+            hp: Some(5),
+        }],
+        legend: Vec::new(),
+        grid: Grid::floor(),
+    }
 }
-
-const MAP_HEAD: &str = "-- dwx lua 3: script 0, from script/dg/000
-local story <const> = story
-local ENDED <const> = story.ENDED
-
-local routines = {}
-
--- section 0x0000
-function routines.at_0010()
-  story.set_script(1, 0) -- script, map
-  return ENDED -- end_section
-end
-
-return {
-  script = 0,
-  sections = {
-    [0x0000] = routines.at_0010,
-  },
-}
-";
 
 /// A scene: a guard, the player's walk with the camera after it, a delay, a line, a wait for
 /// the walker, the NPC's slide and a trigger.
-const SCENE: &str = "-- dwx lua 3: script 1, from script/dg/001
-local story <const> = story
-local ENDED <const> = story.ENDED
-local PLAYER <const> = story.PLAYER
-local PARTNER <const> = story.PARTNER
-
-local routines = {}
-
--- section 0x0050
-function routines.at_0080()
-  if story.trigger(30) then
-    return ENDED -- end_section
-  end
-  story.entity_walk_to(PLAYER, 200, -100, 0, 0)
-  story.move_camera_to(30, 200, -100)
-  story.delay(15)
-  story.show_textbox(\"story_001.text.0001\")
-  story.wait_for_entity(PLAYER)
-  story.entity_move_to(2, 400, -400, 20, 0)
-  story.set_trigger(30)
-  return ENDED -- end_section
-end
-
-return {
-  script = 1,
-  sections = {
-    [0x0050] = routines.at_0080,
-  },
+fn scene_script() -> String {
+    story_script(
+        1,
+        &[(
+            0x0050,
+            "at_0080",
+            "  if story.trigger(30) then\n    return ENDED -- end_section\n  end\n\
+             \x20 story.entity_walk_to(PLAYER, 200, -100, 0, 0)\n  story.move_camera_to(30, 200, -100)\n\
+             \x20 story.delay(15)\n  story.show_textbox(\"story_001.text.0001\")\n\
+             \x20 story.wait_for_entity(PLAYER)\n  story.entity_move_to(2, 400, -400, 20, 0)\n\
+             \x20 story.set_trigger(30)\n  return ENDED -- end_section\n",
+        )],
+    )
 }
-";
 
 fn content(root: &Path) -> GameFolders {
-    let base = root.join("content/base");
-    write(
-        &base.join("pack.yaml"),
-        "id: base\nversion: 1.0.0\nlayer: base\n",
-    );
-    write(
-        &base.join("data/maps.yaml"),
-        "maps:\n\
-         - {id: area_a, index: 0, filename: AREA_A, doors: null, toilet: null, loading_name: 0}\n\
-         map_names: [' Plains ']\n",
-    );
-    write(&base.join("map/area_a/data.yaml"), &map_yaml());
-    write(&base.join("story/000.lua"), MAP_HEAD);
-    write(&base.join("story/001.lua"), SCENE);
-    write(
-        &base.join("text/en/story_001.yaml"),
-        "text.0001: \"Line one\"\n",
-    );
-    GameFolders {
-        content: root.join("content"),
-        mods: vec![root.join("mods")],
-        ..GameFolders::default()
-    }
+    let content = TestContent::new(root, &[TableMap::plain("area_a", 0, 0)], "", &["Plains"]);
+    content
+        .map("area_a", &area_map())
+        .file("story/000.lua", &map_head())
+        .file("story/001.lua", &scene_script())
+        .file("text/en/story_001.yaml", "text.0001: \"Line one\"\n");
+    content.folders(true)
 }
 
 /// The scene open with its timeline, a pack to save into.
 fn scene(root: &Path) -> Mapper {
-    std::fs::create_dir_all(root.join("mods")).unwrap();
-    let mut mapper = Mapper::new();
-    mapper.apply(Action::OpenContent(content(root)));
+    let mut mapper = open(content(root));
     mapper.apply(Action::SetCanvasSize(Vec2::new(1000.0, 700.0)));
     mapper.apply(Action::OpenMap("area_a".into()));
-    mapper.apply(Action::CreateModPack {
-        folder: root.join("mods"),
-        id: "mine".into(),
-    });
+    add_mod_pack(&mut mapper, root);
     mapper.apply(Action::OpenSection {
         script: 1,
         section: 0x50,
@@ -195,7 +135,7 @@ fn the_scene_starts_where_the_map_puts_everyone() {
 }
 
 #[test]
-fn timeline_edits_undo_and_save_as_a_story_patch() {
+fn timeline_frames_and_drags_are_one_undo_step_each() {
     let dir = tempfile::tempdir().unwrap();
     let mut mapper = scene(dir.path());
     let original = code(&mapper);
@@ -227,6 +167,13 @@ fn timeline_edits_undo_and_save_as_a_story_patch() {
     );
     mapper.apply(Action::Undo);
     assert_eq!(code(&mapper), original);
+}
+
+#[test]
+fn timeline_order_moves_a_command_but_not_past_the_return() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = scene(dir.path());
+    let original = code(&mapper);
 
     // Order: the delay after the text; the return cannot be passed.
     mapper.apply(Action::MoveCue {
@@ -242,6 +189,13 @@ fn timeline_edits_undo_and_save_as_a_story_patch() {
     });
     assert_eq!(code(&mapper), original);
     assert!(matches!(mapper.messages.last(), Some(Message::Error(_))));
+}
+
+#[test]
+fn timeline_new_commands_save_as_a_story_patch() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mapper = scene(dir.path());
+    let original = code(&mapper);
 
     // New commands at the playhead: after the statement running then.
     mapper.apply(Action::SetPlayhead(16.0));

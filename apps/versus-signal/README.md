@@ -1,17 +1,34 @@
 # Versus signaling server
 
-A Cloudflare Worker with one Durable Object per room that introduces the two players of the online versus
-(`apps/docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
-a four-character code, the guest types it in, and the server relays the WebRTC offer, answer and candidates between
-the two until they open their direct connection. Then it closes the room; the match does not go through the server.
-Public rooms are also listed in a directory (one more Durable Object) that games read to find a room, and with TURN
-on the server hands out relay servers for networks with no direct route. TypeScript with no dependencies.
+A Cloudflare Worker with one Durable Object per room that introduces the players of the online versus and co-op
+(`apps/docs/modules/game/versus.md`): it relays the WebRTC offer, answer and candidates until the games open their
+direct connection, lists public rooms in a directory and hands out TURN relays. TypeScript with no dependencies.
+
+## Public files
+
+- `src/worker.ts`: the entry; the routes and the Durable Object classes
+- `src/room.ts`, `src/seats.ts`: a room and its seats (up to four players), the relay of the messages
+- `src/directory.ts`: the public rooms
+- `src/codes.ts`, `src/limits.ts`, `src/turn.ts`: room codes, limits and the TURN credentials
+- `src/generated/`: the message types generated from the netplay contract
+- `wrangler.toml`: the Worker's settings
+
+## Diagram
 
 ```
 host ──WebSocket /v1/host──►  room K7Q2  ◄──WebSocket /v1/join/K7Q2── guest
  ▲                            (relays)                                  ▲
  └────────────── direct WebRTC connection (data channels) ───────────────┘
 ```
+
+## What it is
+
+A Cloudflare Worker with one Durable Object per room that introduces the two players of the online versus
+(`apps/docs/modules/game/versus.md`). It is only a go-between while the two games connect: the host creates a room and gets
+a four-character code, the guest types it in, and the server relays the WebRTC offer, answer and candidates between
+the two until they open their direct connection. Then it closes the room; the match does not go through the server.
+Public rooms are also listed in a directory (one more Durable Object) that games read to find a room, and with TURN
+on the server hands out relay servers for networks with no direct route. TypeScript with no dependencies.
 
 ## Protocol
 

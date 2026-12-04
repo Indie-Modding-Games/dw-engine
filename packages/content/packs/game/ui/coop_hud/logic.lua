@@ -64,6 +64,23 @@ local TagIds = { "tag", "tag-2", "tag-3" }
 local TagGap = 4
 local lifts = {}
 
+-- The lowest bottom a tag can keep without covering a tag placed before it.
+local function free_bottom(entry, placed)
+  local bottom = entry.bottom
+  local moved = true
+  while moved do
+    moved = false
+    for _, other in ipairs(placed) do
+      local across = entry.left < other.right and other.left < entry.right
+      if across and bottom - entry.height < other.bottom and other.top < bottom then
+        bottom = other.top - TagGap
+        moved = true
+      end
+    end
+  end
+  return bottom
+end
+
 local function stack_tags(document)
   local shown = {}
   for index, id in ipairs(TagIds) do
@@ -91,18 +108,7 @@ local function stack_tags(document)
   end)
   local placed = {}
   for _, entry in ipairs(shown) do
-    local bottom = entry.bottom
-    local moved = true
-    while moved do
-      moved = false
-      for _, other in ipairs(placed) do
-        local across = entry.left < other.right and other.left < entry.right
-        if across and bottom - entry.height < other.bottom and other.top < bottom then
-          bottom = other.top - TagGap
-          moved = true
-        end
-      end
-    end
+    local bottom = free_bottom(entry, placed)
     placed[#placed + 1] =
       { left = entry.left, right = entry.right, top = bottom - entry.height, bottom = bottom }
     local lift = entry.bottom - bottom

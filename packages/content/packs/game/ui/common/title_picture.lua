@@ -113,61 +113,85 @@ local function overlaps(a, b)
   return a.left < b.right and b.left < a.right and a.top < b.bottom and b.top < a.bottom
 end
 
--- Places a group of boxes at their places in the picture, moved left, then up, off the logo's
--- rectangles, never past the window's edges.
-local function place_group(document, group, logo, scale, left, top, window_width)
+-- Where a box of a group goes in the picture, with its size; nothing for a box the document lacks.
+local function entry_place(document, entry, scale, left, top)
+  local element = document:get(entry.id)
+  if element == nil then
+    return nil
+  end
+  local _, own_top, width, height = element:rect()
+  local at = { entry = entry, element = element, left = left + entry.x * scale, top = own_top }
+  if entry.row ~= nil then
+    at.top = top + entry.row * scale
+    width = entry.width * scale
+  elseif entry.top ~= nil then
+    at.top = entry.top
+  end
+  return at, width, height
+end
+
+-- The places of a group's boxes, the rectangle around the ones that are drawn, and whether the
+-- group may move up (every box has a top of its own).
+local function group_places(document, group, scale, left, top)
   local box = { left = math.huge, top = math.huge, right = -math.huge, bottom = -math.huge }
   local movable = true
   local entries = {}
   for _, entry in ipairs(group) do
-    local element = document:get(entry.id)
-    if element ~= nil then
-      local _, own_top, width, height = element:rect()
-      local at = { entry = entry, element = element, left = left + entry.x * scale, top = own_top }
-      if entry.row ~= nil then
-        at.top = top + entry.row * scale
-        width = entry.width * scale
-      elseif entry.top ~= nil then
-        at.top = entry.top
-      end
+    local at, width, height = entry_place(document, entry, scale, left, top)
+    if at ~= nil then
       table.insert(entries, at)
       movable = movable and entry.top ~= nil
-      if width > 0 and height > 0 and entry.row == nil then
-        box.left = math.min(box.left, at.left)
-        box.top = math.min(box.top, at.top)
-        box.right = math.max(box.right, at.left + width)
-        box.bottom = math.max(box.bottom, at.top + height)
-      end
+    end
+    if at ~= nil and width > 0 and height > 0 and entry.row == nil then
+      box.left = math.min(box.left, at.left)
+      box.top = math.min(box.top, at.top)
+      box.right = math.max(box.right, at.left + width)
+      box.bottom = math.max(box.bottom, at.top + height)
     end
   end
+  return entries, box, movable
+end
+
+-- How far a group's rectangle moves left, then up, off the logo's rectangles, never past the
+-- window's edges.
+local function offset_off_logo(box, logo, window_width, movable)
   local dx, dy = 0, 0
-  if box.right > box.left then
-    dx = math.min(0, window_width - edge_gap - box.right)
-    local function moved()
-      return {
-        left = box.left + dx,
-        top = box.top + dy,
-        right = box.right + dx,
-        bottom = box.bottom + dy,
-      }
-    end
-    for _, area in ipairs(logo) do
-      if overlaps(moved(), area) then
-        dx = math.min(dx, area.left - box.right)
-      end
-    end
-    -- A picture cut at the sides (a window narrower than 4:3) can leave the boxes' places outside
-    -- it: they move in.
-    dx = math.max(dx, edge_gap - box.left)
-    if movable then
-      for _, area in ipairs(logo) do
-        if overlaps(moved(), area) then
-          dy = math.min(dy, area.top - box.bottom)
-        end
-      end
-      dy = math.max(dy, math.min(0, edge_gap - box.top))
+  if box.right <= box.left then
+    return dx, dy
+  end
+  local function moved()
+    return {
+      left = box.left + dx,
+      top = box.top + dy,
+      right = box.right + dx,
+      bottom = box.bottom + dy,
+    }
+  end
+  dx = math.min(0, window_width - edge_gap - box.right)
+  for _, area in ipairs(logo) do
+    if overlaps(moved(), area) then
+      dx = math.min(dx, area.left - box.right)
     end
   end
+  -- A picture cut at the sides (a window narrower than 4:3) can leave the boxes' places outside
+  -- it: they move in.
+  dx = math.max(dx, edge_gap - box.left)
+  if not movable then
+    return dx, dy
+  end
+  for _, area in ipairs(logo) do
+    if overlaps(moved(), area) then
+      dy = math.min(dy, area.top - box.bottom)
+    end
+  end
+  return dx, math.max(dy, math.min(0, edge_gap - box.top))
+end
+
+-- Places a group of boxes at their places in the picture, moved left, then up, off the logo's
+-- rectangles, never past the window's edges.
+local function place_group(document, group, logo, scale, left, top, window_width)
+  local entries, box, movable = group_places(document, group, scale, left, top)
+  local dx, dy = offset_off_logo(box, logo, window_width, movable)
   for _, at in ipairs(entries) do
     local properties = { { "left", dp(at.left + dx) }, { "margin-left", "0dp" } }
     if at.entry.row ~= nil then
@@ -180,21 +204,27 @@ local function place_group(document, group, logo, scale, left, top, window_width
   end
 end
 
+-- Takes a box back to its style sheet's place.
+local function clear_entry(document, entry)
+  local element = document:get(entry.id)
+  if element == nil then
+    return
+  end
+  local properties = { { "left", "" }, { "margin-left", "" } }
+  if entry.row ~= nil then
+    table.insert(properties, { "top", "" })
+    table.insert(properties, { "width", "" })
+  elseif entry.top ~= nil then
+    table.insert(properties, { "top", "" })
+  end
+  write(element, properties)
+end
+
 -- Takes the boxes back to their style sheet's places.
 local function clear_groups(document, groups)
   for _, group in ipairs(groups) do
     for _, entry in ipairs(group) do
-      local element = document:get(entry.id)
-      if element ~= nil then
-        local properties = { { "left", "" }, { "margin-left", "" } }
-        if entry.row ~= nil then
-          table.insert(properties, { "top", "" })
-          table.insert(properties, { "width", "" })
-        elseif entry.top ~= nil then
-          table.insert(properties, { "top", "" })
-        end
-        write(element, properties)
-      end
+      clear_entry(document, entry)
     end
   end
 end

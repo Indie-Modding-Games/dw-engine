@@ -6,7 +6,7 @@ use dwe_map::document::RawVec3;
 use dwe_map::{Npc, Warp};
 use eframe::egui;
 use mapper_core::tools::{self, PART_RUN, PART_WAIT, PART_WALK};
-use mapper_core::{Action, Selection, Tool, text};
+use mapper_core::{Action, Mapper, Selection, Tool, text};
 use serde_yaml_ng::Value;
 
 use crate::app::MapperApp;
@@ -83,48 +83,7 @@ fn exit_fields(app: &mut MapperApp, ui: &mut egui::Ui, exit: i32, actions: &mut 
                         .hint_text(text::filter_hint())
                         .desired_width(150.0),
                 );
-                let shown = edited
-                    .target_map_id
-                    .clone()
-                    .unwrap_or_else(|| text::target_map_none().to_owned());
-                egui::ComboBox::from_id_salt("target_map")
-                    .selected_text(shown)
-                    .show_ui(ui, |ui| {
-                        if ui
-                            .selectable_label(
-                                edited.target_map_id.is_none(),
-                                text::target_map_none(),
-                            )
-                            .clicked()
-                        {
-                            edited.target_map_id = None;
-                            edited.target_map = -1;
-                            changed = true;
-                        }
-                        let Some(content) = &mapper.content else {
-                            return;
-                        };
-                        let filter = app.target_filter.trim().to_lowercase();
-                        let maps = content
-                            .table
-                            .maps
-                            .iter()
-                            .filter(|entry| entry.has_file() && entry.id.contains(&filter))
-                            .take(MOST_LISTED_MAPS);
-                        for entry in maps {
-                            let chosen = edited.target_map_id.as_deref() == Some(entry.id.as_str());
-                            if ui.selectable_label(chosen, &entry.id).clicked() {
-                                edited.target_map_id = Some(entry.id.clone());
-                                // The original's index too, so both name the same map.
-                                edited.target_map = if entry.original_index {
-                                    entry.index
-                                } else {
-                                    -1
-                                };
-                                changed = true;
-                            }
-                        }
-                    });
+                changed |= target_map_list(ui, mapper, &app.target_filter, &mut edited);
             });
             ui.end_row();
             ui.label(text::target_index());
@@ -147,44 +106,91 @@ fn exit_fields(app: &mut MapperApp, ui: &mut egui::Ui, exit: i32, actions: &mut 
     if changed {
         actions.push(Action::SetWarp(edited.clone()));
     }
-    ui.horizontal_wrapped(|ui| {
-        let trigger = u8::try_from(exit)
-            .ok()
-            .and_then(|exit| mapper.bands.exit_trigger(exit));
-        if let Some(value) = trigger
-            && ui.button(text::paint_exit_cells()).clicked()
-        {
-            actions.push(Action::SetPaintValue(value));
-            actions.push(Action::SetTool(Tool::Brush));
-        }
-        if ui.button(text::erase_cells()).clicked() {
-            actions.push(Action::SetPaintValue(tools::FLOOR));
-            actions.push(Action::SetTool(Tool::Brush));
-        }
-        let leads = map
-            .overlay
+    ui.horizontal_wrapped(|ui| exit_buttons(ui, mapper, exit, actions));
+    live_exit_tests(app, ui, exit);
+}
+
+/// The exit's target map: none, or a map of the content whose id has the filter; returns
+/// whether it changed.
+fn target_map_list(ui: &mut egui::Ui, mapper: &Mapper, filter: &str, edited: &mut Warp) -> bool {
+    let mut changed = false;
+    let shown = edited
+        .target_map_id
+        .clone()
+        .unwrap_or_else(|| text::target_map_none().to_owned());
+    egui::ComboBox::from_id_salt("target_map")
+        .selected_text(shown)
+        .show_ui(ui, |ui| {
+            if ui
+                .selectable_label(edited.target_map_id.is_none(), text::target_map_none())
+                .clicked()
+            {
+                edited.target_map_id = None;
+                edited.target_map = -1;
+                changed = true;
+            }
+            let Some(content) = &mapper.content else {
+                return;
+            };
+            let filter = filter.trim().to_lowercase();
+            let maps = content
+                .table
+                .maps
+                .iter()
+                .filter(|entry| entry.has_file() && entry.id.contains(&filter))
+                .take(MOST_LISTED_MAPS);
+            for entry in maps {
+                let chosen = edited.target_map_id.as_deref() == Some(entry.id.as_str());
+                if ui.selectable_label(chosen, &entry.id).clicked() {
+                    edited.target_map_id = Some(entry.id.clone());
+                    // The original's index too, so both name the same map.
+                    edited.target_map = if entry.original_index {
+                        entry.index
+                    } else {
+                        -1
+                    };
+                    changed = true;
+                }
+            }
+        });
+    changed
+}
+
+/// Paint or erase the exit's cells, and open the map it leads to.
+fn exit_buttons(ui: &mut egui::Ui, mapper: &Mapper, exit: i32, actions: &mut Vec<Action>) {
+    let trigger = u8::try_from(exit)
+        .ok()
+        .and_then(|exit| mapper.bands.exit_trigger(exit));
+    if let Some(value) = trigger
+        && ui.button(text::paint_exit_cells()).clicked()
+    {
+        actions.push(Action::SetPaintValue(value));
+        actions.push(Action::SetTool(Tool::Brush));
+    }
+    if ui.button(text::erase_cells()).clicked() {
+        actions.push(Action::SetPaintValue(tools::FLOOR));
+        actions.push(Action::SetTool(Tool::Brush));
+    }
+    let leads = mapper.map.as_ref().is_some_and(|map| {
+        map.overlay
             .exits
             .iter()
-            .any(|mark| mark.exit == exit && mark.target.destination().is_some());
-        if ui
-            .add_enabled(leads, egui::Button::new(text::open_target()))
-            .clicked()
-        {
-            actions.push(Action::FollowExit(exit));
-        }
+            .any(|mark| mark.exit == exit && mark.target.destination().is_some())
     });
-    live_exit_tests(app, ui, exit);
+    if ui
+        .add_enabled(leads, egui::Button::new(text::open_target()))
+        .clicked()
+    {
+        actions.push(Action::FollowExit(exit));
+    }
 }
 
 /// With a game on this map: put the player on the exit's first trigger cell and let the game run
 /// (it takes the exit), or where the exit leaves the player.
 fn live_exit_tests(app: &MapperApp, ui: &mut egui::Ui, exit: i32) {
-    let Some(view) = app.live.shows(&app.mapper) else {
+    let Some(rotation) = app.live.player_rotation(&app.mapper) else {
         return;
     };
-    let rotation = view
-        .player
-        .map_or(0, |player| mapper_core::live::rotation_of_yaw(player.yaw));
     ui.horizontal_wrapped(|ui| {
         let cell = app.mapper.exit_cell(exit);
         if ui
@@ -294,69 +300,9 @@ fn path_fields(
             {
                 actions.push(Action::Select(Some(Selection::Waypoint { slot, part })));
             }
-            let kind = npc.ai_sections[part];
-            let kind_name = |kind: i32| match kind {
-                PART_WAIT => text::part_wait(),
-                PART_RUN => text::part_run(),
-                _ => text::part_walk(),
-            };
-            egui::ComboBox::from_id_salt(("part_kind", part))
-                .selected_text(kind_name(kind))
-                .width(80.0)
-                .show_ui(ui, |ui| {
-                    for choice in [PART_WAIT, PART_WALK, PART_RUN] {
-                        if ui
-                            .selectable_label(kind == choice, kind_name(choice))
-                            .clicked()
-                            && let Some(npc) = tools::set_part_kind(npc, part, choice)
-                        {
-                            actions.push(Action::SetNpc { slot, npc });
-                        }
-                    }
-                });
-            let mut point = npc.waypoints.get(part).copied().unwrap_or_default();
-            let changed = if kind == PART_WAIT {
-                ui.horizontal(|ui| {
-                    let changed = number(ui, &mut point.x, actions);
-                    ui.weak(text::frames_unit());
-                    changed
-                })
-                .inner
-            } else {
-                vector(ui, &mut point, actions)
-            };
-            if changed {
-                let mut edited = npc.clone();
-                if let Some(waypoint) = edited.waypoints.get_mut(part) {
-                    *waypoint = point;
-                    actions.push(Action::SetNpc { slot, npc: edited });
-                }
-            }
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled(part > 0, egui::Button::new(text::up()))
-                    .clicked()
-                {
-                    actions.push(Action::MoveWaypoint {
-                        slot,
-                        part,
-                        later: false,
-                    });
-                }
-                if ui
-                    .add_enabled(part + 1 < length, egui::Button::new(text::down()))
-                    .clicked()
-                {
-                    actions.push(Action::MoveWaypoint {
-                        slot,
-                        part,
-                        later: true,
-                    });
-                }
-                if ui.button(text::remove_point()).clicked() {
-                    actions.push(Action::RemoveWaypoint { slot, part });
-                }
-            });
+            part_kind(ui, slot, npc, part, actions);
+            part_point(ui, slot, npc, part, actions);
+            ui.horizontal(|ui| part_buttons(ui, slot, part, length, actions));
             ui.end_row();
         }
     });
@@ -366,6 +312,83 @@ fn path_fields(
         .clicked()
     {
         actions.push(Action::AddWaypoint { slot, at: None });
+    }
+}
+
+fn part_kind(ui: &mut egui::Ui, slot: usize, npc: &Npc, part: usize, actions: &mut Vec<Action>) {
+    let kind = npc.ai_sections[part];
+    let kind_name = |kind: i32| match kind {
+        PART_WAIT => text::part_wait(),
+        PART_RUN => text::part_run(),
+        _ => text::part_walk(),
+    };
+    egui::ComboBox::from_id_salt(("part_kind", part))
+        .selected_text(kind_name(kind))
+        .width(80.0)
+        .show_ui(ui, |ui| {
+            for choice in [PART_WAIT, PART_WALK, PART_RUN] {
+                if ui
+                    .selectable_label(kind == choice, kind_name(choice))
+                    .clicked()
+                    && let Some(npc) = tools::set_part_kind(npc, part, choice)
+                {
+                    actions.push(Action::SetNpc { slot, npc });
+                }
+            }
+        });
+}
+
+/// A part's point, or its frames for a wait.
+fn part_point(ui: &mut egui::Ui, slot: usize, npc: &Npc, part: usize, actions: &mut Vec<Action>) {
+    let mut point = npc.waypoints.get(part).copied().unwrap_or_default();
+    let changed = if npc.ai_sections[part] == PART_WAIT {
+        ui.horizontal(|ui| {
+            let changed = number(ui, &mut point.x, actions);
+            ui.weak(text::frames_unit());
+            changed
+        })
+        .inner
+    } else {
+        vector(ui, &mut point, actions)
+    };
+    if changed {
+        let mut edited = npc.clone();
+        if let Some(waypoint) = edited.waypoints.get_mut(part) {
+            *waypoint = point;
+            actions.push(Action::SetNpc { slot, npc: edited });
+        }
+    }
+}
+
+fn part_buttons(
+    ui: &mut egui::Ui,
+    slot: usize,
+    part: usize,
+    length: usize,
+    actions: &mut Vec<Action>,
+) {
+    if ui
+        .add_enabled(part > 0, egui::Button::new(text::up()))
+        .clicked()
+    {
+        actions.push(Action::MoveWaypoint {
+            slot,
+            part,
+            later: false,
+        });
+    }
+    if ui
+        .add_enabled(part + 1 < length, egui::Button::new(text::down()))
+        .clicked()
+    {
+        actions.push(Action::MoveWaypoint {
+            slot,
+            part,
+            later: true,
+        });
+    }
+    if ui.button(text::remove_point()).clicked() {
+        actions.push(Action::RemoveWaypoint { slot, part });
     }
 }
 

@@ -188,10 +188,9 @@ def includers_by_header(sources: Mapping[str, str], include_dirs: Iterable[str])
     includers: dict[str, set[str]] = {}
     for includer, text in sources.items():
         own_folder = PurePosixPath(includer).parent.as_posix()
-        for name in INCLUDE_LINE.findall(text):
-            for candidate in _candidates(name, own_folder, folders):
-                if candidate in known and candidate != includer:
-                    includers.setdefault(candidate, set()).add(includer)
+        candidates = {c for name in INCLUDE_LINE.findall(text) for c in _candidates(name, own_folder, folders)}
+        for candidate in sorted(candidates & known - {includer}):
+            includers.setdefault(candidate, set()).add(includer)
     return includers
 
 
@@ -233,16 +232,14 @@ def plan_incremental(
     for path in sorted(set(changed)):
         if PurePosixPath(path).name == BUILD_FILE:
             module = PurePosixPath(path).parent.as_posix()
-            for source in sorted(compiled):
-                if source.startswith(module + "/"):
-                    plan.checked.setdefault(source, f"{REASON_BUILD_FILE} ({path})")
+            for source in sorted(s for s in compiled if s.startswith(module + "/")):
+                plan.checked.setdefault(source, f"{REASON_BUILD_FILE} ({path})")
         elif not is_cpp(path):
             plan.skipped[path] = SKIP_NOT_CPP
+        elif path.endswith(SOURCE_SUFFIXES) and path in compiled:
+            plan.checked.setdefault(path, REASON_CHANGED)
         elif path.endswith(SOURCE_SUFFIXES):
-            if path in compiled:
-                plan.checked.setdefault(path, REASON_CHANGED)
-            else:
-                plan.skipped[path] = SKIP_NOT_COMPILED
+            plan.skipped[path] = SKIP_NOT_COMPILED
         else:
             for source, chain in _dependent_sources(path, includers, compiled).items():
                 plan.checked.setdefault(source, "includes changed " + " via ".join(chain))
@@ -257,10 +254,9 @@ def _dependent_sources(header: str, includers: Mapping[str, set[str]], compiled:
     while frontier:
         next_frontier: list[str] = []
         for included in frontier:
-            for includer in sorted(includers.get(included, ())):
-                if includer not in chains:
-                    chains[includer] = _extended_chain(chains[included], includer)
-                    next_frontier.append(includer)
+            for includer in sorted(set(includers.get(included, ())) - chains.keys()):
+                chains[includer] = _extended_chain(chains[included], includer)
+                next_frontier.append(includer)
         frontier = next_frontier
     return {source: chain for source, chain in chains.items() if source in compiled}
 

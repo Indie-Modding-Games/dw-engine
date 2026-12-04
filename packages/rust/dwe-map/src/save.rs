@@ -162,84 +162,20 @@ pub fn plan_save(
     mode: SaveMode,
 ) -> SavePlan {
     let mut plan = SavePlan::default();
-    let map_id = &edited.id;
-    let levels = match levels(vfs, map_id, target.id()) {
+    let levels = match levels(vfs, &edited.id, target.id()) {
         Ok(levels) => levels,
         Err(problem) => {
             plan.problems.push(problem);
             return plan;
         }
     };
-    let failed = |error: Error| Problem::DoesNotLoad(error.to_string());
-    let result = (|| -> std::result::Result<_, Problem> {
-        // The level below the target, and the target's own level.
-        let floor_patches: &[MapPatchText] = if levels.target_has_data {
-            &[]
-        } else {
-            &levels.below
-        };
-        let floor = apply(map_id, &levels.data, floor_patches).map_err(failed)?;
-        let own: Vec<MapPatchText> = levels.own.iter().cloned().collect();
-        let mut level = apply(map_id, &floor.to_yaml(), &own).map_err(failed)?;
-        if let Some(edit) = edit_patch(loaded, edited) {
-            level = patch_map_document(map_id, &level.to_yaml(), &[edit]).map_err(failed)?;
-        }
-        // The patch names NPC slots by place: slots added or removed go as the whole list.
-        if edited.npcs.len() != loaded.npcs.len() {
-            level.npcs = edited.npcs.clone();
-        }
-        let folder = target.root.join(map_folder(map_id));
-        let patch_path = folder.join(PATCH_FILE);
-        let data_path = folder.join(DATA_FILE);
-        let (data, patch) = match mode {
-            SaveMode::Patch => {
-                if level.npcs.len() != floor.npcs.len() {
-                    return Err(Problem::NpcSlotsInPatch);
-                }
-                let patch = diff_patch(&floor, &level).map(|patch| patch_text(&patch));
-                if let Some(text) = &patch {
-                    check_map_patch(text).map_err(failed)?;
-                }
-                if patch.is_some() || patch_path.exists() {
-                    plan.changes.push(FileChange {
-                        path: patch_path.clone(),
-                        text: patch.clone(),
-                    });
-                }
-                (levels.data.clone(), patch)
-            }
-            SaveMode::WholeData => {
-                let text = level.to_yaml();
-                plan.changes.push(FileChange {
-                    path: data_path,
-                    text: Some(text.clone()),
-                });
-                if patch_path.exists() {
-                    plan.changes.push(FileChange {
-                        path: patch_path.clone(),
-                        text: None,
-                    });
-                }
-                (text, None)
-            }
-        };
-        // The map as the game will load it: the patches below drop out under a target's data.
-        let mut stack: Vec<MapPatchText> = Vec::new();
-        if !levels.target_has_data && mode == SaveMode::Patch {
-            stack.extend(levels.below.iter().cloned());
-        }
-        if let Some(text) = patch {
-            stack.push(MapPatchText {
-                pack: target.id().to_owned(),
-                base_rights: target.has_base_rights(),
-                file: patch_path.display().to_string(),
-                text,
-            });
-        }
-        stack.extend(levels.above.iter().cloned());
-        apply(map_id, &data, &stack).map_err(failed)
-    })();
-    match result {
+    let edit = Edit {
+        target,
+        loaded,
+        edited,
+        mode,
+    };
+    match edit.plan_files(&levels, &mut plan.changes) {
         Ok(result) => {
             plan.problems
                 .extend(check_edit(table, bands, loaded, &result));
@@ -257,6 +193,113 @@ pub fn plan_save(
         Err(problem) => plan.problems.push(problem),
     }
     plan
+}
+
+fn failed(error: Error) -> Problem {
+    Problem::DoesNotLoad(error.to_string())
+}
+
+/// An edit being saved into a pack.
+struct Edit<'a> {
+    target: &'a MountedPack,
+    loaded: &'a MapDocument,
+    edited: &'a MapDocument,
+    mode: SaveMode,
+}
+
+impl Edit<'_> {
+    /// The files the save changes; returns the map as the game will load it then.
+    fn plan_files(
+        &self,
+        levels: &Levels,
+        changes: &mut Vec<FileChange>,
+    ) -> std::result::Result<MapDocument, Problem> {
+        let map_id = &self.edited.id;
+        let (floor, level) = self.edited_level(levels)?;
+        let folder = self.target.root.join(map_folder(map_id));
+        let patch_path = folder.join(PATCH_FILE);
+        let (data, patch) = match self.mode {
+            SaveMode::Patch => {
+                if level.npcs.len() != floor.npcs.len() {
+                    return Err(Problem::NpcSlotsInPatch);
+                }
+                let patch = diff_patch(&floor, &level).map(|patch| patch_text(&patch));
+                if let Some(text) = &patch {
+                    check_map_patch(text).map_err(failed)?;
+                }
+                if patch.is_some() || patch_path.exists() {
+                    changes.push(FileChange {
+                        path: patch_path.clone(),
+                        text: patch.clone(),
+                    });
+                }
+                (levels.data.clone(), patch)
+            }
+            SaveMode::WholeData => {
+                let text = level.to_yaml();
+                changes.push(FileChange {
+                    path: folder.join(DATA_FILE),
+                    text: Some(text.clone()),
+                });
+                if patch_path.exists() {
+                    changes.push(FileChange {
+                        path: patch_path.clone(),
+                        text: None,
+                    });
+                }
+                (text, None)
+            }
+        };
+        self.as_loaded(levels, &data, patch, &patch_path)
+    }
+
+    /// The level below the target and the target's own level with the edit on it.
+    fn edited_level(
+        &self,
+        levels: &Levels,
+    ) -> std::result::Result<(MapDocument, MapDocument), Problem> {
+        let map_id = &self.edited.id;
+        let floor_patches: &[MapPatchText] = if levels.target_has_data {
+            &[]
+        } else {
+            &levels.below
+        };
+        let floor = apply(map_id, &levels.data, floor_patches).map_err(failed)?;
+        let own: Vec<MapPatchText> = levels.own.iter().cloned().collect();
+        let mut level = apply(map_id, &floor.to_yaml(), &own).map_err(failed)?;
+        if let Some(edit) = edit_patch(self.loaded, self.edited) {
+            level = patch_map_document(map_id, &level.to_yaml(), &[edit]).map_err(failed)?;
+        }
+        // The patch names NPC slots by place: slots added or removed go as the whole list.
+        if self.edited.npcs.len() != self.loaded.npcs.len() {
+            level.npcs = self.edited.npcs.clone();
+        }
+        Ok((floor, level))
+    }
+
+    /// The map as the game will load it: the patches below drop out under a target's data.
+    fn as_loaded(
+        &self,
+        levels: &Levels,
+        data: &str,
+        patch: Option<String>,
+        patch_path: &Path,
+    ) -> std::result::Result<MapDocument, Problem> {
+        let mut stack: Vec<MapPatchText> = Vec::new();
+        if !levels.target_has_data && self.mode == SaveMode::Patch {
+            stack.extend(levels.below.iter().cloned());
+        }
+        if let Some(text) = patch {
+            stack.push(MapPatchText {
+                pack: self.target.id().to_owned(),
+                base_rights: self.target.has_base_rights(),
+                file: patch_path.display().to_string(),
+                text,
+            });
+        }
+        stack.extend(levels.above.iter().cloned());
+        apply(&self.edited.id, data, &stack).map_err(failed)
+    }
 }
 
 /// Checks what an edit touched, as `dwx validate` and the game check a mod's map: the exits whose
@@ -333,7 +376,7 @@ pub const NPC_PATH_PARTS: usize = 8;
 pub fn write_changes(changes: &[FileChange]) -> std::io::Result<()> {
     for change in changes {
         match &change.text {
-            Some(text) => write_atomically(&change.path, text)?,
+            Some(text) => write_atomically(&change.path, text.as_bytes())?,
             None => match std::fs::remove_file(&change.path) {
                 Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
                 _ => {}
@@ -343,231 +386,17 @@ pub fn write_changes(changes: &[FileChange]) -> std::io::Result<()> {
     Ok(())
 }
 
-fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
+/// Writes a file through a temporary one beside it, so a reader never sees half of it.
+pub(crate) fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;
     }
     let mut temporary = path.as_os_str().to_owned();
     temporary.push(".tmp");
     let temporary = PathBuf::from(temporary);
-    std::fs::write(&temporary, text)?;
+    std::fs::write(&temporary, bytes)?;
     std::fs::rename(&temporary, path)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::patch::tests::{Packs, fixture_map, stacked};
-    use crate::world::Cell;
-
-    fn table() -> MapTable {
-        let value = serde_yaml_ng::from_str(
-            "maps:\n- {id: testa01, index: 0}\n- {id: room08, index: 118}\n- {id: room09, index: 119}\n",
-        )
-        .unwrap();
-        MapTable::from_value(value, &Default::default()).unwrap()
-    }
-
-    fn pack<'a>(vfs: &'a Vfs, id: &str) -> &'a MountedPack {
-        vfs.packs().iter().find(|pack| pack.id() == id).unwrap()
-    }
-
-    fn plan_for(
-        vfs: &Vfs,
-        target: &str,
-        edit: impl Fn(&mut MapDocument),
-        mode: SaveMode,
-    ) -> SavePlan {
-        let loaded = crate::load_map(vfs, "testa01").unwrap();
-        let mut edited = loaded.clone();
-        edit(&mut edited);
-        plan_save(
-            vfs,
-            &table(),
-            &TriggerBands::default(),
-            pack(vfs, target),
-            &loaded,
-            &edited,
-            mode,
-        )
-    }
-
-    fn text_of(plan: &SavePlan, file: &str) -> Option<String> {
-        plan.changes
-            .iter()
-            .find(|change| change.path.ends_with(file))
-            .and_then(|change| change.text.clone())
-    }
-
-    #[test]
-    fn a_patch_in_the_top_pack_keeps_its_own_changes_and_adds_the_edit() {
-        let packs = stacked();
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let plan = plan_for(
-            &vfs,
-            "high",
-            |map| {
-                map.warps[0].target_exit = 3;
-                map.collision.set(Cell::new(30, 40), 128);
-            },
-            SaveMode::Patch,
-        );
-        assert!(!plan.has_errors(), "{:?}", plan.problems);
-        assert!(plan.problems.is_empty(), "{:?}", plan.problems);
-        let text = text_of(&plan, "high/map/testa01/patch.yaml").unwrap();
-        assert_eq!(
-            text,
-            "camera:\n  projection: 1234\nwarps:\n- exit: 0\n  target_exit: 3\ncollision:\n  cells:\n  \
-             - column: 30\n    row: 40\n    value: 128\n"
-        );
-        write_changes(&plan.changes).unwrap();
-        let again = crate::load_map(&packs.mount(&["base", "low", "high"]), "testa01").unwrap();
-        assert_eq!(again.warps[0].target_exit, 3);
-        assert_eq!(again.collision.value(Cell::new(30, 40)), 128);
-        assert_eq!(again.camera.projection, 1234);
-        assert_eq!(Some(again), plan.result);
-    }
-
-    #[test]
-    fn a_pack_above_the_target_wins_and_the_save_says_so() {
-        let packs = stacked();
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let plan = plan_for(
-            &vfs,
-            "low",
-            |map| {
-                map.camera.projection = 1500;
-                map.warps[0].target_exit = 1;
-            },
-            SaveMode::Patch,
-        );
-        assert!(!plan.has_errors());
-        assert_eq!(
-            plan.problems,
-            [Problem::Overridden {
-                packs: vec!["high".to_owned()]
-            }]
-        );
-        let text = text_of(&plan, "low/map/testa01/patch.yaml").unwrap();
-        assert_eq!(
-            text,
-            "camera:\n  projection: 1500\nwarps:\n- exit: 0\n  target_exit: 1\n"
-        );
-    }
-
-    #[test]
-    fn undoing_a_patch_removes_its_file() {
-        let packs = stacked();
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let plan = plan_for(
-            &vfs,
-            "low",
-            |map| map.warps[0].target_exit = 2,
-            SaveMode::Patch,
-        );
-        assert_eq!(plan.changes.len(), 1);
-        assert_eq!(plan.changes[0].text, None);
-        write_changes(&plan.changes).unwrap();
-        assert!(!packs.dir.path().join("low/map/testa01/patch.yaml").exists());
-        // Nothing edited in a pack without a patch: nothing to write.
-        let packs = Packs::new();
-        packs.pack("base", "base", 0);
-        packs.file("base/map/testa01/data.yaml", &fixture_map("null"));
-        packs.pack("mine", "mods", 0);
-        let vfs = packs.mount(&["base", "mine"]);
-        let plan = plan_for(&vfs, "mine", |_| {}, SaveMode::Patch);
-        assert!(plan.changes.is_empty());
-        assert!(plan.problems.is_empty());
-    }
-
-    #[test]
-    fn a_whole_save_writes_the_data_and_drops_the_own_patch() {
-        let packs = stacked();
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let plan = plan_for(
-            &vfs,
-            "high",
-            |map| map.warps[0].rotation = 1024,
-            SaveMode::WholeData,
-        );
-        assert!(plan.problems.is_empty(), "{:?}", plan.problems);
-        let data = text_of(&plan, "high/map/testa01/data.yaml").unwrap();
-        let written = MapDocument::parse("testa01", &data).unwrap();
-        assert_eq!(written.warps[0].rotation, 1024);
-        assert_eq!(written.warps[0].target_exit, 7);
-        assert_eq!(written.camera.projection, 1234);
-        assert!(plan.changes.iter().any(|change| {
-            change.path.ends_with("high/map/testa01/patch.yaml") && change.text.is_none()
-        }));
-        write_changes(&plan.changes).unwrap();
-        let again = crate::load_map(&packs.mount(&["base", "low", "high"]), "testa01").unwrap();
-        assert_eq!(again.patches, Vec::<String>::new());
-        assert_eq!(again.warps[0].rotation, 1024);
-    }
-
-    #[test]
-    fn a_target_below_the_data_is_refused() {
-        let packs = stacked();
-        packs.file("high/map/testa01/data.yaml", &fixture_map("null"));
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let plan = plan_for(
-            &vfs,
-            "low",
-            |map| map.warps[0].target_exit = 1,
-            SaveMode::Patch,
-        );
-        assert_eq!(
-            plan.problems,
-            [Problem::TargetBelowData {
-                data_pack: "high".to_owned()
-            }]
-        );
-        assert!(plan.changes.is_empty());
-    }
-
-    #[test]
-    fn touched_exits_must_lead_somewhere() {
-        let packs = stacked();
-        let vfs = packs.mount(&["base", "low", "high"]);
-        let bands = TriggerBands::default();
-        let errors = |edit: &dyn Fn(&mut MapDocument)| {
-            plan_for(&vfs, "high", edit, SaveMode::Patch).problems
-        };
-        // Exit 1 leads nowhere: painting its cells makes a dead warp.
-        let value = bands.exit_trigger(1).unwrap();
-        assert_eq!(
-            errors(&|map| map.collision.set(Cell::new(40, 40), value)),
-            [Problem::DeadExit { exit: 1 }]
-        );
-        assert_eq!(
-            errors(&|map| map.warps[1].target_map_id = Some("nowhere".to_owned())),
-            [Problem::UnknownMap {
-                exit: 1,
-                id: "nowhere".to_owned()
-            }]
-        );
-        assert_eq!(
-            errors(&|map| map.warps[0].target_map_id = Some("room09".to_owned())),
-            [Problem::ExitConflict { exit: 0 }]
-        );
-        assert_eq!(
-            errors(&|map| {
-                map.warps[1].target_map_id = Some("room09".to_owned());
-                map.warps[1].target_exit = 12;
-            }),
-            [Problem::BadTargetExit {
-                exit: 1,
-                target_exit: 12
-            }]
-        );
-        // A pack's map, by id only, is fine.
-        assert!(
-            errors(&|map| {
-                map.warps[1].target_map_id = Some("room09".to_owned());
-                map.warps[1].target_exit = 0;
-                map.collision.set(Cell::new(40, 40), value);
-            })
-            .is_empty()
-        );
-    }
-}
+mod tests;

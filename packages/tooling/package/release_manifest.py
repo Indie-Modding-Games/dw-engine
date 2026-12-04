@@ -144,6 +144,84 @@ def verify_signature(public_key: str, path: Path, signature: str) -> str:
     return ""
 
 
+def check_asset(path: Path, public_key: str, signatures: dict[str, str]) -> list[str]:
+    """A release file's problems: a signature without its file, a size that is not sane, no signature or one that
+    does not verify. Keeps each signature it reads in signatures."""
+    if path.suffix == ".sig":
+        return [] if path.with_suffix("").is_file() else [f"{path.name}: a signature without its file"]
+    if path.suffix == ".json":
+        return []
+    problems = []
+    size = path.stat().st_size
+    if not MIN_ASSET_SIZE <= size <= MAX_ASSET_SIZE:
+        problems.append(f"{path.name}: {size} bytes is not a sane size")
+    sig = path.with_name(path.name + ".sig")
+    if not sig.is_file():
+        return [*problems, f"{path.name}: no {sig.name}"]
+    signatures[path.name] = signature_text(sig)
+    why = verify_signature(public_key, path, signatures[path.name])
+    if why:
+        return [*problems, f"{path.name}: {why}"]
+    print(f"release_manifest: {path.name} ({size} bytes) signature verified")
+    return problems
+
+
+def package_problems(folder: Path, key: str, package: dict, signatures: dict[str, str]) -> list[str]:
+    """What a package the game manifest names gets wrong against the file in the folder."""
+    path = folder / package["asset"]
+    if not path.is_file():
+        return [f"game-manifest.json: {key} names {package['asset']}, not in the folder"]
+    problems = []
+    if package["size"] != path.stat().st_size:
+        problems.append(f"game-manifest.json: {key} has the wrong size")
+    if package["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
+        problems.append(f"game-manifest.json: {key} has the wrong SHA-256")
+    if package["signature"] != signatures.get(path.name):
+        problems.append(f"game-manifest.json: {key} has another signature than {path.name}.sig")
+    return problems
+
+
+def manifest_problems(folder: Path, wanted_commit: str, packages_wanted: set[str],
+                      signatures: dict[str, str]) -> list[str]:
+    problems = []
+    try:
+        manifest = json.loads((folder / "game-manifest.json").read_text(encoding="utf-8"))
+        if manifest.get("schema") != 1 or not SEMVER.match(str(manifest.get("version"))):
+            problems.append("game-manifest.json: no schema 1 or no semantic version")
+        if not isinstance(manifest.get("extractor_version"), int):
+            problems.append("game-manifest.json: no extractor_version")
+        commit = str(manifest.get("commit", ""))
+        if wanted_commit and (len(commit) < 7 or not wanted_commit.startswith(commit)):
+            problems.append(f"game-manifest.json: commit {commit!r} is not {wanted_commit}")
+        packages = manifest.get("packages", {})
+        if set(packages) != packages_wanted:
+            problems.append(f"game-manifest.json: names {sorted(packages)}, not {sorted(packages_wanted)}")
+        for key, package in packages.items():
+            problems += package_problems(folder, key, package, signatures)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        problems.append(f"game-manifest.json: unreadable ({error!r})")
+    return problems
+
+
+def latest_problems(args, platforms: set[str], signatures: dict[str, str], names: set[str]) -> list[str]:
+    problems = []
+    try:
+        latest = json.loads(Path(args.latest).read_text(encoding="utf-8"))
+        if not SEMVER.match(str(latest.get("version"))):
+            problems.append("latest.json: no semantic version")
+        bundles = latest.get("platforms", {})
+        problems += latest_key_problems(bundles, platforms)
+        for key, bundle in bundles.items():
+            if bundle["signature"] not in signatures.values():
+                problems.append(f"latest.json: {key}'s signature is not one of the folder's files")
+            problem = bundle_url_problem(key, bundle["url"], args.repo, names)
+            if problem:
+                problems.append(problem)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        problems.append(f"latest.json: unreadable ({error!r})")
+    return problems
+
+
 def check(args) -> None:
     folder = Path(args.folder)
     public_key = Path(args.pubkey).read_text(encoding="utf-8")
@@ -153,68 +231,11 @@ def check(args) -> None:
     signatures = {}
     files = sorted(p for p in folder.iterdir() if p.is_file())
     for path in files:
-        if path.suffix == ".sig":
-            if not path.with_suffix("").is_file():
-                problems.append(f"{path.name}: a signature without its file")
-            continue
-        if path.suffix == ".json":
-            continue
-        size = path.stat().st_size
-        if not MIN_ASSET_SIZE <= size <= MAX_ASSET_SIZE:
-            problems.append(f"{path.name}: {size} bytes is not a sane size")
-        sig = path.with_name(path.name + ".sig")
-        if not sig.is_file():
-            problems.append(f"{path.name}: no {sig.name}")
-            continue
-        signatures[path.name] = signature_text(sig)
-        why = verify_signature(public_key, path, signatures[path.name])
-        if why:
-            problems.append(f"{path.name}: {why}")
-        else:
-            print(f"release_manifest: {path.name} ({size} bytes) signature verified")
+        problems += check_asset(path, public_key, signatures)
 
-    manifest_path = folder / "game-manifest.json"
-    try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("schema") != 1 or not SEMVER.match(str(manifest.get("version"))):
-            problems.append("game-manifest.json: no schema 1 or no semantic version")
-        if not isinstance(manifest.get("extractor_version"), int):
-            problems.append("game-manifest.json: no extractor_version")
-        commit = str(manifest.get("commit", ""))
-        if args.commit and (len(commit) < 7 or not args.commit.startswith(commit)):
-            problems.append(f"game-manifest.json: commit {commit!r} is not {args.commit}")
-        packages = manifest.get("packages", {})
-        if set(packages) != packages_wanted:
-            problems.append(f"game-manifest.json: names {sorted(packages)}, not {sorted(packages_wanted)}")
-        for key, package in packages.items():
-            path = folder / package["asset"]
-            if not path.is_file():
-                problems.append(f"game-manifest.json: {key} names {package['asset']}, not in the folder")
-                continue
-            if package["size"] != path.stat().st_size:
-                problems.append(f"game-manifest.json: {key} has the wrong size")
-            if package["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
-                problems.append(f"game-manifest.json: {key} has the wrong SHA-256")
-            if package["signature"] != signatures.get(path.name):
-                problems.append(f"game-manifest.json: {key} has another signature than {path.name}.sig")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-        problems.append(f"game-manifest.json: unreadable ({error!r})")
-
+    problems += manifest_problems(folder, args.commit, packages_wanted, signatures)
     if args.latest:
-        try:
-            latest = json.loads(Path(args.latest).read_text(encoding="utf-8"))
-            if not SEMVER.match(str(latest.get("version"))):
-                problems.append("latest.json: no semantic version")
-            bundles = latest.get("platforms", {})
-            problems += latest_key_problems(bundles, platforms)
-            for key, bundle in bundles.items():
-                if bundle["signature"] not in signatures.values():
-                    problems.append(f"latest.json: {key}'s signature is not one of the folder's files")
-                problem = bundle_url_problem(key, bundle["url"], args.repo, {f.name for f in files})
-                if problem:
-                    problems.append(problem)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-            problems.append(f"latest.json: unreadable ({error!r})")
+        problems += latest_problems(args, platforms, signatures, {f.name for f in files})
 
     if problems:
         sys.exit("release_manifest: the release is not ready:\n  " + "\n  ".join(problems))

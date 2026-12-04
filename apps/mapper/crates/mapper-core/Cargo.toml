@@ -15,7 +15,11 @@ glam.workspace = true
 serde.workspace = true
 serde_yaml_ng.workspace = true
 
+[features]
+testing = []
+
 [dev-dependencies]
+mapper-core = { path = ".", features = ["testing"] }
 tempfile.workspace = true
 
 [lints]

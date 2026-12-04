@@ -123,12 +123,10 @@ def texts_of(language):
     out, as nothing draws them)."""
     chars = set()
     folders = [LOCALIZATION / language, PACKS / f"{language}-translation"]
-    for folder in folders:
-        if folder.is_dir():
-            for path in folder.rglob("*.yaml"):
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    if not line.lstrip().startswith("#"):
-                        chars.update(ord(c) for c in line)
+    paths = [path for folder in folders if folder.is_dir() for path in folder.rglob("*.yaml")]
+    for path in paths:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        chars.update(ord(c) for line in lines if not line.lstrip().startswith("#") for c in line)
     return chars
 
 
@@ -269,9 +267,8 @@ def extend_pixel_font(path, pcf):
             font["hmtx"][name] = (advance * UNITS_PER_PIXEL, glyph.xMin if glyph.numberOfContours else 0)
             if name not in order:
                 order.append(name)
-            for table in font["cmap"].tables:
-                if table.isUnicode():
-                    table.cmap[code] = name
+            for table in filter(lambda table: table.isUnicode(), font["cmap"].tables):
+                table.cmap[code] = name
             added += 1
     font.setGlyphOrder(order)
     font["glyf"].glyphOrder = order
