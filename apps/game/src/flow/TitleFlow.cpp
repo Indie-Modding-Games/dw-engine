@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "flow/GameStarts.hpp"
 #include "net/CoopLink.hpp"
 #include "save_indicator.hpp"

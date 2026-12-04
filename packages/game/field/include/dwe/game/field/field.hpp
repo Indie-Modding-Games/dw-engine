@@ -774,6 +774,8 @@ private:
   // The follow takes the partner where its transform is when something else moved it, and the
   // transform takes the follow's position and rotation after its frame.
   void syncPartnerFollow();
+  [[nodiscard]] PartnerFollow::Frame followFrame(glm::vec3 playerPosition, float height,
+                                                 float radius) const;
   void showPartnerFollow();
   // After a script lets the player go: a partner left against the player, in an NPC or hiding the
   // player from the camera steps off first; whether it took this tick.
@@ -862,6 +864,10 @@ private:
     bool on = false;
   };
   void beginTicks(float seconds);
+  [[nodiscard]] bool startTick(float seconds);
+  bool tickHeld(float seconds, bool wasFollowing);
+  bool fadeInHolds(float seconds);
+  void tickFree(float seconds, bool wasFree, bool wasFollowing);
   void beginTransforms();
   void startGlide(FrameGlide& glide, scene::Entity entity) const;
   void endGlide(FrameGlide& glide, scene::Entity entity) const;

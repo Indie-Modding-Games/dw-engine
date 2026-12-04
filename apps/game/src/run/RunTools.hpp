@@ -6,7 +6,7 @@
 #include <memory>
 #include <optional>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "control_log.hpp"
 #include "control_socket.hpp"
 #include "options.hpp"

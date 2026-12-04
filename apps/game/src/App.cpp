@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "loop/AppLoop.hpp"

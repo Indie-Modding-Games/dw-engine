@@ -900,7 +900,7 @@ void PlaySession::pressWorldMap(const input::InputState& input, bool canOpen) {
 }
 
 void PlaySession::pressItemKeeper(const input::InputState& input) {
-  // The shop job's rules (shop_job_rules_panel.hpp): help while the job's bar shows, over the field
+  // The shop job's rules (shop_job/job/ShopJobRulesPanel.hpp): help while the job's bar shows, over the field
   // or the counter, never over another menu.
   const bool jobRuns = publishedShopJob_.has_value() && publishedShopJob_->shown;
   shopJobRules_.press(input.wasPressed(HelpAction), input.wasPressed(SettingsAction),

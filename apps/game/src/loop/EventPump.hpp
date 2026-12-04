@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
 #include "text_input_focus.hpp"

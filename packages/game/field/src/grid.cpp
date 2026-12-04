@@ -182,8 +182,6 @@ namespace {
 constexpr std::int32_t LatticeSize = (MapCollision::Size * 2) + 1;
 constexpr float LatticeStep = CollisionCellSize / 2.0F;
 constexpr std::size_t LatticeCount = static_cast<std::size_t>(LatticeSize) * LatticeSize;
-constexpr std::array<std::array<int, 2>, 8> LatticeSteps = {
-    {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}};
 constexpr int StraightCost = 10;
 constexpr int DiagonalCost = 14;
 constexpr int WallCost = 8;
@@ -324,7 +322,7 @@ public:
         reached = index;
         break;
       }
-      for (const auto& [du, dv] : LatticeSteps) {
+      for (const auto& [du, dv] : GridNeighbours) {
         const LatticePoint next{.u = point.u + du, .v = point.v + dv};
         if (!insideLattice(next)) {
           continue;
@@ -408,11 +406,11 @@ private:
     return true;
   }
 
-  // A straight step, remembered: directions 0 to 3 of LatticeSteps.
+  // A straight step, remembered: directions 0 to 3 of GridNeighbours.
   bool straightStep(LatticePoint from, std::size_t direction) {
     std::int8_t& known = steps_[(latticeIndex(from) * 4) + direction];
     if (known == Unknown) {
-      const auto [du, dv] = LatticeSteps[direction];
+      const auto [du, dv] = GridNeighbours[direction];
       const LatticePoint to{.u = from.u + du, .v = from.v + dv};
       known = static_cast<std::int8_t>(insideLattice(to) &&
                                        walks(latticePosition(from), latticePosition(to), Leeway));

@@ -4,7 +4,7 @@
 
 #include <utility>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "play_session.hpp"
 #include "title_options.hpp"
 

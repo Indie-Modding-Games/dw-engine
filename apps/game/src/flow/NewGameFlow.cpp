@@ -4,7 +4,7 @@
 
 #include <utility>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "naming_box.hpp"
 #include "options.hpp"
 

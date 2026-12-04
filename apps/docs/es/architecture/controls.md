@@ -102,7 +102,7 @@ Hay dos caminos. El mapa completo importa para entender dónde hay que tocar cua
 
 ### 1. La UI (documentos modales)
 
-`packages/engine/ui/src/ui.cpp:Ui::takeCommands` convierte las acciones `move_left/right/up/down`, `confirm`, `cancel`
+`packages/engine/ui/src/input/MenuNavigation.cpp:MenuNavigation::step` convierte las acciones `move_left/right/up/down`, `confirm`, `cancel`
 y `menu` en comandos de navegación (`up`, `down`, `left`, `right`, `confirm`, `cancel`, `menu`) y los entrega
 al documento modal que esté arriba mediante su `on_action(document, action)`. Si devuelve `true`, la UI no
 aplica la acción por defecto (mover el foco, confirmar el enfocado, volver, abrir el menú de juego).

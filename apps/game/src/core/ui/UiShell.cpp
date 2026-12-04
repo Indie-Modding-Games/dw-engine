@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <span>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "common.hpp"
 #include "core/settings/UserConfig.hpp"
 #include "core/ui/SkinCursor.hpp"

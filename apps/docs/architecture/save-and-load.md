@@ -104,7 +104,7 @@ returns to the title screen (`script_interp.c: 516-520`, `main.c: main: 3522-352
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | The **game's slot** (the one chosen when starting or continuing, or none) and the player's saves: sleep, machine, end of the game. It publishes the result for the interface |
 | Documents | `packages/content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
 | Texts | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
-| Routes | `packages/testing/autotest/`, `apps/game/src/autotest.cpp` | The save routes ([section 6](#6-routes-and-tests)) |
+| Routes | `packages/testing/autotest/`, `apps/game/src/autotest/` | The save routes ([section 6](#6-routes-and-tests)) |
 
 `packages/game/save` still does not know the systems ([rule 4](dependency-rules.md)): the summary is filled in by the app when saving.
 The interface talks to the app the way it already does, with `ui.send` and published settings (`ui.md`, "Commands and settings").

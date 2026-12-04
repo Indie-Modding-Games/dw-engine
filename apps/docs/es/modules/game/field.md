@@ -335,10 +335,12 @@ Los tres se pueden cambiar desde un paquete de mod con el mismo id.
 
 ## Tests
 
-`grid_tests.cpp` (colisión con trayectorias fijas, deslizamiento, sin atravesar paredes, caminos), `field_tests.cpp`
-(movimiento, warps con su fundido y su nombre fotograma a fotograma, seguimiento, desatasco y sitio tras un guion del
-partner; la regla de suelta, la vigilancia de solapes, la interpolación, el tamaño del compañero y los NPC tras un
-guion) y
+`grid_tests.cpp` (colisión con trayectorias fijas, deslizamiento, sin atravesar paredes, caminos), los tests del campo
+por subsistema, que comparten `FieldTestSupport.hpp` (`PlayerMotionTests.cpp`, `ClickToMoveTests.cpp`,
+`OtherPlayersTests.cpp`, `PartnerMotionTests.cpp`, `PartnerCareTests.cpp`, `MapEntryTests.cpp` para los warps con su
+fundido y su nombre fotograma a fotograma, `WarpTriggerTests.cpp`, `ScriptWarpStoryTests.cpp`, `ExplorationTests.cpp`,
+`ReleaseRuleTests.cpp` para la regla de suelta y la vigilancia de solapes, `NpcTests.cpp`, `NpcTalkTests.cpp`,
+`ClipMotionTests.cpp` y `DrawnPoseTests.cpp` para la interpolación) y
 `rules_tests.cpp` (lectura de los YAML, también los del paquete `game`, y la curva del fundido),
 `trigger_bands_tests.cpp` (los tramos del paquete `game` son los del original, valor a valor, y los errores) usan mapas de prueba. `route_tests.cpp` recorre la ruta de la fase 2 en el contenido extraído si
 `DWE_CONTENT` apunta a él: File City (`twna01`) → casa del anciano (`room08`) → File City, con el stick y con clics.

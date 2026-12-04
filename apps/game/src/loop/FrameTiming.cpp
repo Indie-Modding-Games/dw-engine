@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "loop/FrameClock.hpp"
 #include "dev/control/RemoteControl.hpp"

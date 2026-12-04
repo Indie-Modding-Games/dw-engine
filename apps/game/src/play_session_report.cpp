@@ -21,7 +21,6 @@
 
 #include "bug_report.hpp"
 #include "common.hpp"
-#include "core/ui/UiValueText.hpp"
 #include "partner_menu.hpp"
 #include "play_session.hpp"
 #include "player_menu_gate.hpp"
@@ -33,7 +32,7 @@ namespace {
 constexpr double SnapshotSeconds = 5.0;
 
 std::string valueText(const ui::UiValue& value) {
-  return std::holds_alternative<std::monostate>(value) ? std::string{} : uiValueText(value);
+  return ui::valueText(value, {});
 }
 
 ReportPose poseOf(const game::field::CharacterState& state) {

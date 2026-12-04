@@ -5,7 +5,6 @@
 
 #include <string>
 
-#include "core/ui/UiValueText.hpp"
 #include "messages.hpp"
 
 namespace dwe::app {
@@ -13,7 +12,7 @@ namespace {
 
 void unanswered(contract::CommandId id, const ui::UiValue& value) {
   core::logWarning("{}", core::formatMessage(messages::UiCommandUnhandled,
-                                             contract::commandName(id), uiValueText(value)));
+                                             contract::commandName(id), ui::valueText(value)));
 }
 
 } // namespace

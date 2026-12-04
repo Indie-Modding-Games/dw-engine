@@ -6,7 +6,6 @@
 
 #include <format>
 
-#include "core/ui/UiValueText.hpp"
 #include "messages.hpp"
 #include "core/skins/UiSkinSetting.hpp"
 
@@ -28,7 +27,7 @@ void DisplayApply::publish() {
 
 void DisplayApply::previewSkin(const ui::UiValue& skin) {
   core::logInfo("game: command {} = {}", contract::commandName(contract::CommandId::UiSkinPreview),
-                uiValueText(skin));
+                ui::valueText(skin));
   if (const std::string* id = std::get_if<std::string>(&skin)) {
     static_cast<void>(ui_.skin().preview(*id));
   }
@@ -36,14 +35,14 @@ void DisplayApply::previewSkin(const ui::UiValue& skin) {
 
 bool DisplayApply::pressMenu() {
   core::logInfo("game: command {} = {}", contract::commandName(contract::CommandId::OpenMenu),
-                uiValueText({}));
+                ui::valueText({}));
   ui_.ui().show(MenuDocument, true);
   return true;
 }
 
 void DisplayApply::apply(const ui::UiCommand& command) {
   ui::Ui& ui = ui_.ui();
-  core::logInfo("game: command {} = {}", command.name, uiValueText(command.value));
+  core::logInfo("game: command {} = {}", command.name, ui::valueText(command.value));
   const std::string* text = std::get_if<std::string>(&command.value);
   const bool* flag = std::get_if<bool>(&command.value);
   const double* number = std::get_if<double>(&command.value);
@@ -65,7 +64,7 @@ void DisplayApply::apply(const ui::UiCommand& command) {
     vsync(*flag);
   } else {
     core::logWarning("{}", core::formatMessage(messages::UiCommandUnhandled, command.name,
-                                               uiValueText(command.value)));
+                                               ui::valueText(command.value)));
   }
 }
 

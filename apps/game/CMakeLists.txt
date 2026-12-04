@@ -2,7 +2,25 @@
 dwe_add_app_core(game_core
     LAYER apps
     SOURCES
-        src/autotest.cpp
+        src/autotest/Autotest.cpp
+        src/autotest/ActionQueue.cpp
+        src/autotest/Conditions.cpp
+        src/autotest/Controls.cpp
+        src/autotest/HoldSchedule.cpp
+        src/autotest/RouteParser.cpp
+        src/autotest/RunLog.cpp
+        src/autotest/StepContext.cpp
+        src/autotest/StepNames.cpp
+        src/autotest/StepParser.cpp
+        src/autotest/StepReaders.cpp
+        src/autotest/VirtualGamepad.cpp
+        src/autotest/steps/CheckSteps.cpp
+        src/autotest/steps/ControlSteps.cpp
+        src/autotest/steps/MenuSteps.cpp
+        src/autotest/steps/MouseSteps.cpp
+        src/autotest/steps/WaitSteps.cpp
+        src/autotest/steps/WalkSteps.cpp
+        src/autotest/steps/WindowSteps.cpp
         src/battle_ground.cpp
         src/battle_scene_view.cpp
         src/battle/screen/BattleScreen.cpp
@@ -305,7 +323,6 @@ dwe_add_app_core(game_core
         src/coop/trades/TradeScreen.cpp
         src/core/ui/PlayerName.cpp
         src/core/ui/SkinCursor.cpp
-        src/core/ui/UiValueText.cpp
         src/Composition.cpp
         src/routes/GameplayRoutes.cpp
         src/battle/BattleFightCommands.cpp
@@ -485,6 +502,8 @@ if(BUILD_TESTING)
         # Every pack and test mod, whose skins the contract test walks.
         DWE_PACKS_DIR="${PROJECT_SOURCE_DIR}/packages/content/packs"
         DWE_TEST_MODS_DIR="${PROJECT_SOURCE_DIR}/packages/testing/mods"
+        # The autotest routes, which the route parser's test reads.
+        DWE_AUTOTEST_ROUTES_DIR="${PROJECT_SOURCE_DIR}/packages/testing/autotest"
         DWE_UI_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/packages/content/examples/ui-addons"
         DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast"
         # The UI API's reference page and its JSON twin, which the contract test checks.

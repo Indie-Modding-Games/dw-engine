@@ -13,11 +13,12 @@ style_files=(.clang-format .editorconfig stylua.toml .luacheckrc .shellcheckrc
   packages/tooling/dev.sh packages/tooling/hooks/pre-commit packages/tooling/hooks/commit-msg
   packages/tooling/hooks/policy.sh packages/tooling/style/format_files.sh
   packages/tooling/style/lint_files.sh packages/tooling/style/wrap_comments.py
-  packages/tooling/ci/module_lint.py packages/tooling/ci/module_lint_baseline.txt
-  packages/tooling/ci/arch_limits.py packages/tooling/ci/changed_files.py
-  packages/tooling/ci/cpp_shape.py packages/tooling/ci/python_shape.py
-  packages/tooling/ci/layout_rules.py packages/tooling/ci/empty_tests.py
+  packages/tooling/ci/module_lint_baseline.txt
   packages/tooling/packages.py packages/tooling/cmake/DweModule.cmake)
+# Every ci check the hook may import, so a new helper module is never missing from the scratch repo.
+for check_script in "$source_root"/packages/tooling/ci/*.py; do
+  style_files+=("packages/tooling/ci/$(basename "$check_script")")
+done
 # The identity the hooks require (packages/tooling/hooks/policy.sh); test_policy_hooks.sh tests the
 # policy.
 identity=(-c user.name=Rivarux -c user.email=2211799+Rivarux@users.noreply.github.com)

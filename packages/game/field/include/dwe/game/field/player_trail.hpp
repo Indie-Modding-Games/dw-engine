@@ -4,6 +4,8 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <vector>
 
 namespace dwe::game::field {
@@ -49,5 +51,12 @@ private:
 // cell is.
 bool isCellLineBlocked(const assets::MapCollision& collision, assets::CollisionCell from,
                        assets::CollisionCell to);
+
+// The original's integer line of cells from `from` toward `to` (map.c: isLinearPathBlocked,
+// getClosestTileOffScreen): one cell along the longer axis a step and the shorter one's share
+// carried in an accumulator. Returns the first cell after `from` that `stop` holds for.
+std::optional<assets::CollisionCell>
+walkCellLine(assets::CollisionCell from, assets::CollisionCell to,
+             const std::function<bool(assets::CollisionCell)>& stop);
 
 } // namespace dwe::game::field

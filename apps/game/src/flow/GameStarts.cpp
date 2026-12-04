@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "autotest.hpp"
+#include "autotest/Autotest.hpp"
 #include "net/CoopLink.hpp"
 #include "play_session.hpp"
 

@@ -7,10 +7,20 @@ dwe_add_module(field
         src/trigger_bands.cpp
         src/grid.cpp
         src/field.cpp
+        src/map/MapEntry.cpp
+        src/map/ScriptWarps.cpp
+        src/motion/GroundMath.cpp
+        src/motion/OtherPlayerMotion.cpp
+        src/motion/OtherPlayers.cpp
+        src/motion/PartnerCare.cpp
+        src/motion/PartnerClips.cpp
+        src/motion/PartnerMotion.cpp
+        src/motion/PlayerMotion.cpp
+        src/triggers/Triggers.cpp
         src/npcs.cpp
         src/field_script.cpp
         src/field_edits.cpp
-        src/collision_fixes.cpp
+        src/map/CollisionFixes.cpp
         src/extra_toilets.cpp
         src/map_objects.cpp
         src/field_items.cpp
