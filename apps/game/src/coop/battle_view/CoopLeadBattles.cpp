@@ -104,7 +104,6 @@ CoopLeadBattles::Part CoopLeadBattles::update(const Moment& moment,
                                               std::vector<coop::LeadBattle> received,
                                               net::Millis now, const Send& send) {
   send_ = send;
-  self_ = moment.self;
   for (const coop::PlayerId id : guests_) {
     if (!std::ranges::contains(moment.guests, id)) {
       if (part_ == Part::Lead) {
@@ -117,7 +116,7 @@ CoopLeadBattles::Part CoopLeadBattles::update(const Moment& moment,
 
   const bool apart = moment.roamsFree && !moment.map.empty() && !moment.hostHere && moment.shared;
   Part wanted = Part::None;
-  coop::PlayerId runner = runner_;
+  coop::PlayerId runner = runner_.id;
   if (apart && moment.lead == moment.self) {
     wanted = Part::Lead;
   } else if (apart && moment.lead && std::ranges::contains(guests_, *moment.lead)) {
@@ -125,32 +124,32 @@ CoopLeadBattles::Part CoopLeadBattles::update(const Moment& moment,
     runner = *moment.lead;
   }
   if (part_ == Part::Follower &&
-      std::ranges::contains(received, runner_, &coop::LeadBattle::peer)) {
-    heard_ = now;
+      std::ranges::contains(received, runner_.id, &coop::LeadBattle::peer)) {
+    runner_.heard = now;
   }
   if (moment.busy) {
-    const net::Millis quiet = heard_ ? now - *heard_ : net::Millis{0};
+    const net::Millis quiet = runner_.heard ? now - *runner_.heard : net::Millis{0};
     const bool lost = part_ == Part::Follower && moment.waiting &&
-                      (!std::ranges::contains(guests_, runner_) ||
-                       (moment.lead != runner_ && quiet > LeadQuiet) || quiet > RunnerQuiet);
+                      (!std::ranges::contains(guests_, runner_.id) ||
+                       (moment.lead != runner_.id && quiet > LeadQuiet) || quiet > RunnerQuiet);
     if (lost) {
-      core::logInfo("coop: player {} stopped answering for its battle: it is dropped", runner_);
-      runnerLost_ = true;
-      heard_ = now;
+      core::logInfo("coop: player {} stopped answering for its battle: it is dropped", runner_.id);
+      runner_.lost = true;
+      runner_.heard = now;
     } else {
       wanted = part_;
-      runner = runner_;
+      runner = runner_.id;
     }
   }
-  if (wanted != part_ || (wanted == Part::Follower && runner != runner_)) {
+  if (wanted != part_ || (wanted == Part::Follower && runner != runner_.id)) {
     if (wanted == Part::Lead) {
       core::logInfo("coop: this game runs the battles of {} as its lead", moment.map);
     } else if (wanted == Part::Follower) {
       core::logInfo("coop: player {} runs the battles of {}", runner, moment.map);
     }
     part_ = wanted;
-    runner_ = runner;
-    heard_ = now;
+    runner_.id = runner;
+    runner_.heard = now;
     for (auto& [id, link] : links_) {
       link->clear();
     }
@@ -159,10 +158,10 @@ CoopLeadBattles::Part CoopLeadBattles::update(const Moment& moment,
   for (coop::LeadBattle& message : received) {
     if (part_ == Part::Lead && std::ranges::contains(guests_, message.peer)) {
       linkTo(message.peer).push(std::move(message.message));
-    } else if (part_ == Part::Follower && message.peer == runner_) {
-      heard_ = now;
-      coop::swapBattlePlayers(message.message, coop::HostPlayerId, runner_);
-      linkTo(runner_).push(std::move(message.message));
+    } else if (part_ == Part::Follower && message.peer == runner_.id) {
+      runner_.heard = now;
+      coop::swapBattlePlayers(message.message, coop::HostPlayerId, runner_.id);
+      linkTo(runner_.id).push(std::move(message.message));
     } else if (const auto* ask = std::get_if<coop::BattleAsk>(&message.message); ask && send_) {
       core::logInfo("coop: player {}'s battle {} is refused: this game runs no battles there",
                     message.peer, ask->ask);
@@ -182,15 +181,15 @@ std::vector<CoopBattlePeer> CoopLeadBattles::peers() {
       peers.push_back({.id = id, .bridge = &linkTo(id)});
     }
   } else if (part_ == Part::Follower) {
-    peers.push_back({.id = runner_, .bridge = &linkTo(runner_)});
+    peers.push_back({.id = runner_.id, .bridge = &linkTo(runner_.id)});
   }
   return peers;
 }
 
 void CoopLeadBattles::reset() {
   part_ = Part::None;
-  heard_.reset();
-  runnerLost_ = false;
+  runner_.heard.reset();
+  runner_.lost = false;
   guests_.clear();
   gone_.clear();
   links_.clear();

@@ -41,6 +41,8 @@ dwe_add_app_core(game_core
         src/coop/battles/HostBattles.cpp
         src/coop/battles/HostDuels.cpp
         src/coop/battle_view/CoopBattleView.cpp
+        src/coop/battle_view/CoopBattleFrame.cpp
+        src/coop/battle_view/CoopBattleThrows.cpp
         src/coop/battle_view/CoopBattleCues.cpp
         src/coop/battle_view/CoopBattleEffects.cpp
         src/coop/trades/CoopTrades.cpp

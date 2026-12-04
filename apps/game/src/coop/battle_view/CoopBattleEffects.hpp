@@ -1,7 +1,5 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/battle/effect_runner.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 #include <dwe/game/battle/moves.hpp>
@@ -17,6 +15,11 @@
 #include <vector>
 
 #include "coop/battle_view/CoopBattleCues.hpp"
+
+namespace dwe::assets {
+class VirtualFileSystem;
+struct DigimonTable;
+} // namespace dwe::assets
 
 namespace dwe::app {
 

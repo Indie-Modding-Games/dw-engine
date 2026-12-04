@@ -5,33 +5,46 @@
 
 namespace dwe::app {
 
+namespace {
+
+using Tracks = std::map<std::uint16_t, game::coop::PoseTrack>;
+
+game::coop::PlayerPose poseOf(const game::coop::Snapshot& snapshot,
+                              const game::coop::EntityState& state) {
+  return game::coop::PlayerPose{.mapId = snapshot.mapId,
+                                .x = state.x,
+                                .y = state.y,
+                                .z = state.z,
+                                .yaw = state.yaw,
+                                .motion = state.motion,
+                                .teleports = state.teleports};
+}
+
+// A late snapshot of this map still fills the tracks it reached in time (PoseTrack drops it
+// otherwise).
+void fillReachedTracks(Tracks& tracks, const game::coop::Snapshot& snapshot, net::Millis sentAt,
+                       net::Millis now) {
+  for (const game::coop::EntityState& state : snapshot.entities) {
+    if (const auto track = tracks.find(state.networkId); track != tracks.end()) {
+      (void)track->second.push(snapshot.worldTick, sentAt, poseOf(snapshot, state), now);
+    }
+  }
+}
+
+} // namespace
+
 bool CoopSnapshotInterpolation::push(game::coop::Snapshot snapshot, net::Millis now) {
   const net::Millis sentAt = SnapshotPeriod * static_cast<std::int64_t>(snapshot.worldTick);
-  const auto poseOf = [&](const game::coop::EntityState& state) {
-    return game::coop::PlayerPose{.mapId = snapshot.mapId,
-                                  .x = state.x,
-                                  .y = state.y,
-                                  .z = state.z,
-                                  .yaw = state.yaw,
-                                  .motion = state.motion,
-                                  .teleports = state.teleports};
-  };
   // The host's world tick counts on across maps: an older snapshot is late, whatever its map.
   if (latest_ && !game::coop::sequenceNewer(snapshot.worldTick, latest_->worldTick)) {
-    // One of this map still fills the tracks it reached in time (PoseTrack drops it otherwise).
-    if (snapshot.mapId == latest_->mapId) {
-      for (const game::coop::EntityState& state : snapshot.entities) {
-        if (const auto track = tracks_.find(state.networkId); track != tracks_.end()) {
-          (void)track->second.push(snapshot.worldTick, sentAt, poseOf(state), now);
-        }
-      }
-    }
+    if (snapshot.mapId == latest_->mapId)
+      fillReachedTracks(tracks_, snapshot, sentAt, now);
     return false;
   }
   if (latest_ && snapshot.mapId != latest_->mapId)
     tracks_.clear();
   for (const game::coop::EntityState& state : snapshot.entities) {
-    (void)tracks_[state.networkId].push(snapshot.worldTick, sentAt, poseOf(state), now);
+    (void)tracks_[state.networkId].push(snapshot.worldTick, sentAt, poseOf(snapshot, state), now);
   }
   // An entity the host no longer sends (a player who left) goes with its track.
   std::erase_if(tracks_, [&](const auto& track) {

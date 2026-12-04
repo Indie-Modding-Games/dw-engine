@@ -37,6 +37,34 @@ void keepRecent(std::deque<Cue>& cues, std::int64_t tick, std::size_t most) {
   }
 }
 
+void addCueEvent(game::battle::BattleEvents& events, const coop::BattleCue& cue,
+                 std::size_t moveCount) {
+  switch (cue.kind) {
+  case coop::BattleCueKind::Attack:
+    if (cue.move < moveCount) {
+      events.push_back({.kind = EventKind::AttackStarted,
+                        .fighter = cue.fighter,
+                        .other = cue.other,
+                        .move = cue.move});
+    }
+    break;
+  case coop::BattleCueKind::Landed:
+    if (cue.other) {
+      events.push_back({.kind = EventKind::AttackLanded,
+                        .fighter = *cue.other,
+                        .other = cue.fighter,
+                        .move = std::nullopt});
+    }
+    break;
+  case coop::BattleCueKind::Struck:
+    events.push_back({.kind = EventKind::AttackHit,
+                      .fighter = cue.fighter,
+                      .other = std::nullopt,
+                      .move = std::nullopt});
+    break;
+  }
+}
+
 } // namespace
 
 void CoopCueRecorder::observe(const game::battle::BattleState& state, Sparks sparks,
@@ -49,62 +77,85 @@ void CoopCueRecorder::observe(const game::battle::BattleState& state, Sparks spa
   }
   const std::int64_t tick = state.frame;
   tick_ = tick;
-  const std::size_t count = std::min(state.fighters.size(), coop::MaxBattleFighters);
-  std::vector<Seen> now(count);
-  for (std::size_t id = 0; id < count; ++id) {
+  const Look look{.tick = tick,
+                  .count = std::min(state.fighters.size(), coop::MaxBattleFighters),
+                  .moveNumber = moveNumber};
+  std::vector<Seen> now(look.count);
+  for (std::size_t id = 0; id < look.count; ++id) {
     const game::battle::Fighter& fighter = state.fighters[id];
     const Seen* before = id < fighters_.size() ? &fighters_[id] : nullptr;
-    Seen& seen = now[id];
     const auto self = static_cast<std::uint8_t>(id);
-    if (fighter.attack) {
-      seen.attackStart = tick - fighter.attack->frame;
-      seen.move = fighter.attack->move;
-      if (before == nullptr || before->attackStart != seen.attackStart ||
-          before->move != seen.move) {
-        std::optional<std::uint8_t> target;
-        if (fighter.attack->target && *fighter.attack->target < count) {
-          target = static_cast<std::uint8_t>(*fighter.attack->target);
-        }
-        cues_.push_back({.tick = tickOf(*seen.attackStart),
-                         .kind = coop::BattleCueKind::Attack,
-                         .fighter = self,
-                         .other = target,
-                         .move = moveNumber(seen.move)});
-      }
-    }
-    std::vector<std::pair<game::battle::FighterId, game::battle::MoveRef>> earlier =
-        before != nullptr ? before->incoming : decltype(earlier){};
-    for (const game::battle::AttackInFlight& attack : fighter.incoming) {
-      const std::pair key{attack.attacker, attack.move};
-      seen.incoming.push_back(key);
-      if (const auto found = std::ranges::find(earlier, key); found != earlier.end()) {
-        earlier.erase(found);
-      } else if (attack.attacker < count) {
-        cues_.push_back({.tick = tickOf(tick),
-                         .kind = coop::BattleCueKind::Landed,
-                         .fighter = static_cast<std::uint8_t>(attack.attacker),
-                         .other = self,
-                         .move = moveNumber(attack.move)});
-      }
-    }
-    seen.pose = fighter.pose;
-    seen.starts = fighter.shown.starts;
-    const bool struck = fighter.pose == Pose::HitReaction || fighter.pose == Pose::Blocking;
-    if (struck &&
-        (before == nullptr || before->pose != seen.pose || before->starts != seen.starts)) {
-      cues_.push_back({.tick = tickOf(tick), .kind = coop::BattleCueKind::Struck, .fighter = self});
-    }
+    seeAttack(look, fighter, before, now[id], self);
+    seeIncoming(look, fighter, before, now[id], self);
+    seeStruck(look, fighter, before, now[id], self);
   }
   fighters_ = std::move(now);
+  seeSparks(look, sparks);
+  keepRecent(cues_, tick, coop::MaxBattleCues);
+  keepRecent(sparked_, tick, coop::MaxBattleSparks);
+}
+
+void CoopCueRecorder::seeAttack(const Look& look, const game::battle::Fighter& fighter,
+                                const Seen* before, Seen& seen, std::uint8_t self) {
+  if (!fighter.attack) {
+    return;
+  }
+  seen.attackStart = look.tick - fighter.attack->frame;
+  seen.move = fighter.attack->move;
+  if (before != nullptr && before->attackStart == seen.attackStart && before->move == seen.move) {
+    return;
+  }
+  std::optional<std::uint8_t> target;
+  if (fighter.attack->target && *fighter.attack->target < look.count) {
+    target = static_cast<std::uint8_t>(*fighter.attack->target);
+  }
+  cues_.push_back({.tick = tickOf(*seen.attackStart),
+                   .kind = coop::BattleCueKind::Attack,
+                   .fighter = self,
+                   .other = target,
+                   .move = look.moveNumber(seen.move)});
+}
+
+void CoopCueRecorder::seeIncoming(const Look& look, const game::battle::Fighter& fighter,
+                                  const Seen* before, Seen& seen, std::uint8_t self) {
+  std::vector<std::pair<game::battle::FighterId, game::battle::MoveRef>> earlier =
+      before != nullptr ? before->incoming : decltype(earlier){};
+  for (const game::battle::AttackInFlight& attack : fighter.incoming) {
+    const std::pair key{attack.attacker, attack.move};
+    seen.incoming.push_back(key);
+    if (const auto found = std::ranges::find(earlier, key); found != earlier.end()) {
+      earlier.erase(found);
+    } else if (attack.attacker < look.count) {
+      cues_.push_back({.tick = tickOf(look.tick),
+                       .kind = coop::BattleCueKind::Landed,
+                       .fighter = static_cast<std::uint8_t>(attack.attacker),
+                       .other = self,
+                       .move = look.moveNumber(attack.move)});
+    }
+  }
+}
+
+void CoopCueRecorder::seeStruck(const Look& look, const game::battle::Fighter& fighter,
+                                const Seen* before, Seen& seen, std::uint8_t self) {
+  seen.pose = fighter.pose;
+  seen.starts = fighter.shown.starts;
+  const bool struck = fighter.pose == Pose::HitReaction || fighter.pose == Pose::Blocking;
+  if (struck && (before == nullptr || before->pose != seen.pose || before->starts != seen.starts)) {
+    cues_.push_back(
+        {.tick = tickOf(look.tick), .kind = coop::BattleCueKind::Struck, .fighter = self});
+  }
+}
+
+void CoopCueRecorder::seeSparks(const Look& look, Sparks sparks) {
   for (std::size_t slot = 0; slot < sparks.size(); ++slot) {
     const std::optional<HitParticles::SparkFx>& spark = sparks[slot];
     const bool known =
         slot < sparks_.size() && sparks_[slot] && spark && sameSpark(*sparks_[slot], *spark);
-    if (!spark || known || spark->fighter >= count) {
+    if (!spark || known || spark->fighter >= look.count) {
       continue;
     }
     const std::int32_t lifetime = spark->endFrame + spark->state - SparkEndPadding;
-    sparked_.push_back({.tick = tickOf(tick),
+    sparked_.push_back({.tick = tickOf(look.tick),
                         .spark = static_cast<std::uint8_t>(spark->spark),
                         .kind = static_cast<std::uint8_t>(std::clamp(spark->kind, 0, 0xFF)),
                         .fighter = static_cast<std::uint8_t>(spark->fighter),
@@ -112,8 +163,6 @@ void CoopCueRecorder::observe(const game::battle::BattleState& state, Sparks spa
                         .lifetime = static_cast<std::int16_t>(std::clamp(lifetime, 0, 0x7FFF))});
   }
   sparks_.assign(sparks.begin(), sparks.end());
-  keepRecent(cues_, tick, coop::MaxBattleCues);
-  keepRecent(sparked_, tick, coop::MaxBattleSparks);
 }
 
 void CoopCueRecorder::fill(game::coop::BattleFrame& frame) const {
@@ -159,32 +208,8 @@ std::vector<CoopCueFollower::Step> CoopCueFollower::follow(const game::coop::Bat
     Step& step = steps.emplace_back();
     step.tick = tick;
     for (const coop::BattleCue& cue : frame.cues) {
-      if (cue.tick != tick) {
-        continue;
-      }
-      switch (cue.kind) {
-      case coop::BattleCueKind::Attack:
-        if (cue.move < moveCount) {
-          step.events.push_back({.kind = EventKind::AttackStarted,
-                                 .fighter = cue.fighter,
-                                 .other = cue.other,
-                                 .move = cue.move});
-        }
-        break;
-      case coop::BattleCueKind::Landed:
-        if (cue.other) {
-          step.events.push_back({.kind = EventKind::AttackLanded,
-                                 .fighter = *cue.other,
-                                 .other = cue.fighter,
-                                 .move = std::nullopt});
-        }
-        break;
-      case coop::BattleCueKind::Struck:
-        step.events.push_back({.kind = EventKind::AttackHit,
-                               .fighter = cue.fighter,
-                               .other = std::nullopt,
-                               .move = std::nullopt});
-        break;
+      if (cue.tick == tick) {
+        addCueEvent(step.events, cue, moveCount);
       }
     }
     for (const coop::BattleSpark& spark : frame.sparks) {

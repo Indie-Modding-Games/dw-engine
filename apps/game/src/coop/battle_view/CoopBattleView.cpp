@@ -1,107 +1,26 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 
 #include <dwe/game/battle/text_keys.hpp>
-#include <dwe/screens/bag_view.hpp>
 #include <dwe/session/session_sound.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <format>
-#include <limits>
 #include <map>
 #include <string>
-#include <tuple>
-#include <variant>
 
-#include "bag_slots.hpp"
-#include "battle/screen/BattleScreen.hpp"
-#include "partner_menu.hpp"
+#include "battle/screen/BattleScreenCommands.hpp"
 
 namespace dwe::app {
 
 namespace {
 
 constexpr std::int64_t PartnerSoundSlot = 4;
-constexpr std::int32_t Hundred = 100;
 
 namespace coop = game::coop;
 using game::battle::Command;
 using game::battle::FighterId;
-
-static_assert(coop::LastOrderPhase ==
-              static_cast<std::uint8_t>(game::battle::OrderPhase::Recovering));
-static_assert(coop::LastOrderEnd == static_cast<std::uint8_t>(game::battle::OrderEnd::Replaced));
-static_assert(coop::LastOrderProblem ==
-              static_cast<std::uint8_t>(game::battle::OrderProblem::Stunned));
-static_assert(coop::LastStance == static_cast<std::int32_t>(game::battle::Stance::Guard));
-static_assert(coop::MaxBattleQueue == game::battle::OrderQueueSize);
-static_assert(coop::LastBattleStatus ==
-              static_cast<std::uint8_t>(game::battle::StatusEffect::Flatten));
-static_assert(std::tuple_size_v<coop::BattleMoveIds> == game::battle::EquippedSlots);
-
-template <typename T>
-T clampedTo(std::int64_t value) {
-  return static_cast<T>(std::clamp<std::int64_t>(value, 0, std::numeric_limits<T>::max()));
-}
-
-std::optional<std::uint8_t> fighterByteOf(std::optional<FighterId> fighter) {
-  return fighter && *fighter < coop::MaxBattleFighters
-             ? std::optional{static_cast<std::uint8_t>(*fighter)}
-             : std::nullopt;
-}
-
-coop::BattleOrderShown orderShownOf(const game::battle::Order& order) {
-  return {.slot = static_cast<std::uint8_t>(order.slot), .target = fighterByteOf(order.target)};
-}
-
-// Mirrors screens' battleViewOf.
-void addOrderOf(coop::BattleFighterState& shown, const game::battle::Battle& battle, FighterId id) {
-  const game::battle::BattleState& state = battle.state();
-  if (!state.isPlayerSide(id)) {
-    return;
-  }
-  if (const game::battle::FolderFighter* folder = battle.folderOf(id)) {
-    shown.order = folder->active ? static_cast<std::uint8_t>(folder->active->slot + 1) : 0;
-    shown.stance = static_cast<std::uint8_t>(folder->effectiveStance());
-  } else if (state.commanded(id)) {
-    shown.order = static_cast<std::uint8_t>(state.commandsOf(id).current);
-  }
-}
-
-coop::BattleFolderPlate plateOf(const game::battle::Battle& battle,
-                                const game::battle::FolderFighter& folder, FighterId own) {
-  coop::BattleFolderPlate plate;
-  if (folder.active) {
-    plate.active = orderShownOf(*folder.active);
-    plate.phase = static_cast<std::uint8_t>(folder.phase);
-    if (folder.phaseLength > 0) {
-      plate.phasePercent = clampedTo<std::uint8_t>(std::min(
-          (folder.phaseLength - folder.phaseFrames) * Hundred / folder.phaseLength, Hundred));
-    }
-    plate.committed = folder.committed;
-  }
-  for (const game::battle::Order& order : folder.queue) {
-    if (plate.queue.size() < coop::MaxBattleQueue) {
-      plate.queue.push_back(orderShownOf(order));
-    }
-  }
-  plate.target = fighterByteOf(battle.state().fighters[own].target);
-  plate.stance = static_cast<std::uint8_t>(folder.effectiveStance());
-  plate.bar = clampedTo<std::uint16_t>(folder.defenseBar);
-  plate.barMax = clampedTo<std::uint16_t>(battle.defenseBarCapacity(own));
-  plate.brokenSeconds = clampedTo<std::uint8_t>(
-      (folder.brokenFrames + game::battle::FramesPerSecond - 1) / game::battle::FramesPerSecond);
-  if (const auto& notice = folder.notice) {
-    plate.notice = coop::BattleOrderNotice{
-        .slot = static_cast<std::uint8_t>(notice->order.slot),
-        .end = static_cast<std::uint8_t>(notice->end),
-        .problem = static_cast<std::uint8_t>(notice->problem),
-        .by =
-            notice->by ? std::optional{static_cast<std::uint8_t>(notice->by->slot)} : std::nullopt};
-  }
-  return plate;
-}
 
 std::vector<std::size_t> allyRowsOf(const coop::BattleBegin& begin, std::size_t own,
                                     std::span<const coop::BattleFighterState> fighters) {
@@ -346,60 +265,6 @@ coopContactsBesides(std::span<const game::field::NpcContact> contacts,
   return free;
 }
 
-std::vector<coop::BattleMoveIds> coopBattleMovesOf(const game::battle::Battle& battle) {
-  const game::battle::BattleState& state = battle.state();
-  std::vector<coop::BattleMoveIds> moves;
-  for (FighterId id = 0; id < state.fighters.size() && moves.size() < coop::MaxBattleFighters;
-       ++id) {
-    coop::BattleMoveIds& ids = moves.emplace_back();
-    if (!state.isPlayerSide(id) && !(state.versus() && id == game::battle::RivalId)) {
-      continue;
-    }
-    for (std::size_t slot = 0; slot < ids.size(); ++slot) {
-      if (const auto& move = state.fighters[id].moves.at(slot)) {
-        ids.at(slot) = battle.moves().at(*move).id;
-      }
-    }
-  }
-  return moves;
-}
-
-coop::BattleFrame coopBattleFrameOf(const game::battle::Battle& battle, FighterId own) {
-  const game::battle::BattleState& state = battle.state();
-  coop::BattleFrame frame;
-  const game::battle::CommandState& commands = state.commandsOf(own);
-  frame.command = static_cast<std::uint8_t>(commands.current);
-  for (const Command command : commands.menu) {
-    frame.menu.push_back(static_cast<std::uint8_t>(command));
-  }
-  frame.bagAvailable = battle.bagAvailableFor(own);
-  frame.finisherCharging = state.finisher.charging;
-  if (const game::battle::Fighter& partner = state.fighters[own]; partner.hasFinisher()) {
-    frame.finisherProgress = clampedTo<std::uint16_t>(partner.finisherProgress);
-    frame.finisherGoal = clampedTo<std::uint16_t>(partner.finisherGoal);
-  }
-  if (const game::battle::FolderFighter* folder = battle.folderOf(own)) {
-    frame.folder = plateOf(battle, *folder, own);
-  }
-  for (FighterId id = 0;
-       id < state.fighters.size() && frame.fighters.size() < coop::MaxBattleFighters; ++id) {
-    const game::battle::Fighter& fighter = state.fighters[id];
-    const std::optional<std::int32_t> revive = screens::reviveSecondsOf(battle, id);
-    coop::BattleFighterState& shown = frame.fighters.emplace_back(
-        coop::BattleFighterState{.hp = fighter.hp,
-                                 .mp = fighter.mp,
-                                 .maxHp = fighter.stats.maxHp,
-                                 .maxMp = fighter.stats.maxMp,
-                                 .down = fighter.hp <= 0,
-                                 .reviveSeconds = clampedTo<std::uint8_t>(revive.value_or(0))});
-    shown.status = static_cast<std::uint8_t>(screens::shownStatusOf(fighter.status));
-    shown.hpBarShown = battle.hpBarShown(id);
-    shown.ranOff = fighter.departure == game::battle::Departure::Fled;
-    addOrderOf(shown, battle, id);
-  }
-  return frame;
-}
-
 std::optional<std::size_t> coopNextThrowTarget(const coop::BattleBegin& begin,
                                                coop::BattleRole role, coop::PlayerId self,
                                                std::optional<std::size_t> current, int step,
@@ -503,49 +368,6 @@ CoopBattleSounds coopBattleSoundsOf(const game::coop::BattleBegin& begin,
   return sounds;
 }
 
-CoopThrowFollower::Step CoopThrowFollower::follow(std::span<const game::coop::BattleThrow> throws) {
-  Step step;
-  for (const game::coop::BattleThrow& thrown : throws) {
-    const bool landed = thrown.stage == game::coop::BattleThrowStage::Landed;
-    if (started_.insert(thrown.serial).second && !landed) {
-      step.started.push_back(thrown.thrower);
-    }
-    if (landed) {
-      if (landed_.insert(thrown.serial).second) {
-        step.landed.push_back(thrown);
-      }
-    } else if (!landed_.contains(thrown.serial)) {
-      step.shown = thrown;
-    }
-  }
-  return step;
-}
-
-void CoopThrowFollower::reset() {
-  started_.clear();
-  landed_.clear();
-}
-
-std::vector<std::string> CoopThrowPurse::due(std::span<const game::coop::BattleThrow> throws,
-                                             game::coop::PlayerId self, std::uint32_t frame) {
-  std::vector<std::string> items;
-  for (const game::coop::BattleThrow& thrown : throws) {
-    if (thrown.thrower == self && paid_.insert(thrown.serial).second) {
-      items.push_back(thrown.item);
-      asked_.reset();
-    }
-  }
-  if (asked_ && frame - *asked_ > WaitFrames) {
-    asked_.reset();
-  }
-  return items;
-}
-
-void CoopThrowPurse::reset() {
-  asked_.reset();
-  paid_.clear();
-}
-
 std::optional<std::string_view> coopHudPhaseOf(coop::BattlePhase phase) {
   switch (phase) {
   case coop::BattlePhase::Intro:
@@ -561,17 +383,6 @@ std::optional<std::string_view> coopHudPhaseOf(coop::BattlePhase phase) {
   return std::nullopt;
 }
 
-void showCoopHudBag(ui::Ui& ui, const screens::ScreenSettings& bag,
-                    const screens::BattleView& hud) {
-  screens::publish(ui, bag, screens::BagRevisionSetting);
-  screens::publish(ui, screens::settingsOf(hud), screens::BattleRevisionSetting);
-  ui.setSetting(screens::BagResultSetting, std::string{});
-  ui.setSetting(PartnerMenuStartPageSetting, std::string{PartnerMenuItemsPage});
-  ui.setSetting(PartnerMenuContextSetting, std::string{PartnerMenuBattleContext});
-  ui.setSetting(BagThrowPickSetting, !hud.allies.empty());
-  ui.show(PartnerMenuDocument, true);
-}
-
 std::string_view coopOutcomeName(std::optional<coop::BattleOutcome> outcome) {
   if (!outcome) {
     return {};
@@ -585,45 +396,6 @@ std::string_view coopOutcomeName(std::optional<coop::BattleOutcome> outcome) {
     return "defeat";
   }
   return {};
-}
-
-std::int32_t CoopThrowPick::take() {
-  const std::optional<std::size_t> target = lit_ ? lit_ : kept_;
-  kept_.reset();
-  return target ? static_cast<std::int32_t>(*target) + 1 : 0;
-}
-
-void closeCoopHudBag(ui::Ui& ui, CoopThrowPick& throwTarget) {
-  throwTarget.close();
-  ui.setSetting(PartnerMenuContextSetting, std::string{});
-  ui.setSetting(BagThrowPickSetting, false);
-  ui.hide(PartnerMenuDocument);
-}
-
-std::optional<std::size_t> coopHudThrownSlot(const ui::UiCommand& command) {
-  const auto* number = std::get_if<double>(&command.value);
-  if ((command.name != BattleThrowCommand && command.name != BagUseCommand) || number == nullptr) {
-    return std::nullopt;
-  }
-  return slotOf(*number);
-}
-
-void closeFieldBag(ui::Ui& ui) {
-  const ui::UiValue context = ui.setting(PartnerMenuContextSetting);
-  const auto* name = std::get_if<std::string>(&context);
-  if (ui.isVisible(PartnerMenuDocument) && (name == nullptr || *name != PartnerMenuBattleContext)) {
-    ui.hide(PartnerMenuDocument);
-  }
-}
-
-void withdrawCoopAlly(game::battle::Battle& battle, FighterId ally) {
-  const game::battle::AllyState* state = battle.state().allyOf(ally);
-  if (state == nullptr || state->released) {
-    return;
-  }
-  battle.closeBag(ally);
-  static_cast<void>(battle.command(Command::Flee, ally));
-  battle.releaseAlly(ally);
 }
 
 std::optional<glm::vec2> coopFightCentre(std::span<const coop::BattleFigure> figures) {

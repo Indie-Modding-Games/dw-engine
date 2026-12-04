@@ -62,11 +62,11 @@ public:
               const Send& send);
   [[nodiscard]] Part part() const { return part_; }
   // The lead a follower follows.
-  [[nodiscard]] game::coop::PlayerId runner() const { return runner_; }
+  [[nodiscard]] game::coop::PlayerId runner() const { return runner_.id; }
   // The links for the battles: the lead's to each other guest, a follower's to its lead.
   [[nodiscard]] std::vector<CoopBattlePeer> peers();
   // Once: the follower lost its lead while waiting on it.
-  [[nodiscard]] bool takeRunnerLost() { return std::exchange(runnerLost_, false); }
+  [[nodiscard]] bool takeRunnerLost() { return std::exchange(runner_.lost, false); }
   // Once: the guests that left the session while this game led (CoopBattles::guestLeft).
   [[nodiscard]] std::vector<game::coop::PlayerId> takeGone() { return std::exchange(gone_, {}); }
   void reset();
@@ -75,11 +75,15 @@ private:
   class Link;
   Link& linkTo(game::coop::PlayerId peer);
 
+  // The lead a follower follows, when it last heard from it, and whether it lost it.
+  struct Runner {
+    game::coop::PlayerId id = game::coop::GuestPlayerId;
+    std::optional<net::Millis> heard;
+    bool lost = false;
+  };
+
   Part part_ = Part::None;
-  game::coop::PlayerId self_ = game::coop::GuestPlayerId;
-  game::coop::PlayerId runner_ = game::coop::GuestPlayerId;
-  std::optional<net::Millis> heard_;
-  bool runnerLost_ = false;
+  Runner runner_;
   std::vector<game::coop::PlayerId> guests_;
   std::vector<game::coop::PlayerId> gone_;
   std::map<game::coop::PlayerId, std::unique_ptr<Link>> links_;

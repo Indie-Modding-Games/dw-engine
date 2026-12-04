@@ -38,6 +38,19 @@ private:
     game::battle::Pose pose = game::battle::Pose::Standing;
     std::uint32_t starts = 0;
   };
+  struct Look {
+    std::int64_t tick = 0;
+    std::size_t count = 0;
+    const MoveNumber& moveNumber;
+  };
+
+  void seeAttack(const Look& look, const game::battle::Fighter& fighter, const Seen* before,
+                 Seen& seen, std::uint8_t self);
+  void seeIncoming(const Look& look, const game::battle::Fighter& fighter, const Seen* before,
+                   Seen& seen, std::uint8_t self);
+  void seeStruck(const Look& look, const game::battle::Fighter& fighter, const Seen* before,
+                 Seen& seen, std::uint8_t self);
+  void seeSparks(const Look& look, Sparks sparks);
 
   std::optional<std::int64_t> tick_;
   std::vector<Seen> fighters_;
