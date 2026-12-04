@@ -36,18 +36,18 @@ pub fn draw(
 
 /// The layer while it draws: what it draws with, the labels listed on the left so far and the
 /// map change labels it will click on.
-struct EventLayer<'a, F> {
+struct EventLayer<'a> {
     painter: &'a egui::Painter,
     mapper: &'a Mapper,
     map: &'a OpenMap,
     names: Option<Names<'a>>,
-    to_screen: &'a F,
+    to_screen: &'a dyn Fn(Vec2) -> Pos2,
     hits: Vec<JumpHit>,
     stacked: usize,
     piles: Vec<Pile>,
 }
 
-impl<F: Fn(Vec2) -> Pos2> EventLayer<'_, F> {
+impl EventLayer<'_> {
     /// An event's label where it runs (or listed on the left when it runs nowhere on the map)
     /// and its map changes.
     fn draw_event(&mut self, event: &Event, color: Color32) {
@@ -79,7 +79,7 @@ impl<F: Fn(Vec2) -> Pos2> EventLayer<'_, F> {
     }
 
     fn anchor(&self, event: &Event) -> Option<Pos2> {
-        let (map, to_screen) = (self.map, self.to_screen);
+        let (map, to_screen) = (self.map, &self.to_screen);
         match event.kind {
             EventKind::Step | EventKind::Confirm => event
                 .centre_cell()
@@ -100,7 +100,7 @@ impl<F: Fn(Vec2) -> Pos2> EventLayer<'_, F> {
     /// whose arrows end there. The labels stay inside the canvas.
     fn jump_arrow(&mut self, anchor: Pos2, target: &str, entry: PileEntry) {
         let area = self.painter.clip_rect().shrink(JUMP_MARGIN);
-        let toward = jump_direction(self.map, self.mapper, anchor, target, self.to_screen);
+        let toward = jump_direction(self.map, self.mapper, anchor, target, &self.to_screen);
         let tip = area.clamp(anchor + toward * JUMP_ARROW);
         self.painter
             .arrow(anchor, tip - anchor, Stroke::new(1.5, colors::JUMP));
