@@ -67,15 +67,16 @@ void receiveChunk(CoopLobbyState& s, const game::coop::ProfileChunk& chunk, Coop
 }
 
 void receiveOne(CoopLobbyState& s, const game::coop::Message& message, CoopGuestLobby* guest) {
-  if (const auto* ready = std::get_if<game::coop::Ready>(&message); ready && guest != nullptr) {
+  if (const auto* ready = std::get_if<game::coop::Ready>(&message);
+      ready != nullptr && guest != nullptr) {
     guest->ready = ready->ready && guest->saveText.has_value();
   } else if (const auto* chunk = std::get_if<game::coop::ProfileChunk>(&message)) {
     receiveChunk(s, *chunk, guest);
   } else if (const auto* state = std::get_if<game::coop::JoinState>(&message);
-             state && guest == nullptr) {
+             state != nullptr && guest == nullptr) {
     s.guest.remoteJoinState = *state;
   } else if (const auto* lobby = std::get_if<game::coop::Lobby>(&message);
-             lobby && guest == nullptr) {
+             lobby != nullptr && guest == nullptr) {
     s.guest.lobby = *lobby;
   }
 }
@@ -176,8 +177,11 @@ core::Result<void> CoopLobbyGuest::provideGuestSave(std::string_view saveText,
   if (auto sent = sendGuestSave(*s_, saveText); !sent) {
     return sent;
   }
-  s_->guest.brought->slot = slot;
-  s_->guest.brought->backup = backup;
+  // sendGuestSave keeps the save it sent as the one to bring home.
+  if (s_->guest.brought) {
+    s_->guest.brought->slot = slot;
+    s_->guest.brought->backup = backup;
+  }
   s_->selectingGuestProfile = false;
   s_->guestProfileRequest = false;
   s_->localError.clear();

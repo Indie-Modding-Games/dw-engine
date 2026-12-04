@@ -78,8 +78,9 @@ CoopScreen::CoopScreen(ui::Ui& ui, const assets::VirtualFileSystem& files, const
     : state_{ui, settings, connectionDesc(files, options, settings)} {}
 
 void CoopScreen::type(std::string_view text, bool enter) {
-  if (!takesText())
+  if (!takesText()) {
     return;
+  }
   state_.connection.entry().type(text, enter);
   publishLobby(state_);
 }
@@ -120,8 +121,9 @@ void CoopScreen::tick(double nowSeconds) {
   }
   receiveLobbyMessages(state_);
   rejoinWithBrought(state_);
-  if (state_.active)
+  if (state_.active) {
     publishLobby(state_);
+  }
 }
 
 void openLobby(CoopLobbyState& s) {

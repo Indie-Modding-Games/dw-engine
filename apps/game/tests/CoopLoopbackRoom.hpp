@@ -28,10 +28,10 @@ public:
   }
   std::optional<net::Bytes> receive(net::Lane lane) override { return peer_->receive(lane); }
   void poll(net::Millis now) override { peer_->poll(now); }
-  net::PeerState state() const override { return peer_->state(); }
-  net::PeerFailure failure() const override { return peer_->failure(); }
-  std::optional<net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  std::string roomCode() const override { return peer_->roomCode(); }
+  [[nodiscard]] net::PeerState state() const override { return peer_->state(); }
+  [[nodiscard]] net::PeerFailure failure() const override { return peer_->failure(); }
+  [[nodiscard]] std::optional<net::Millis> lastHeard() const override { return peer_->lastHeard(); }
+  [[nodiscard]] std::string roomCode() const override { return peer_->roomCode(); }
 
 protected:
   [[nodiscard]] const net::PeerLink& borrowed() const { return *peer_; }
@@ -49,8 +49,10 @@ public:
   explicit SeatedPeer(net::PeerLink& peer, std::vector<net::SeatsNotice>* notices = nullptr,
                       bool waits = false, std::function<bool()> found = {})
       : BorrowedPeer{peer}, notices_{notices}, waits_{waits}, found_{std::move(found)} {}
-  std::string roomToken() const override { return "token"; }
-  bool peerFound() const override { return found_ ? found_() : !waits_ && borrowed().peerFound(); }
+  [[nodiscard]] std::string roomToken() const override { return "token"; }
+  [[nodiscard]] bool peerFound() const override {
+    return found_ ? found_() : !waits_ && borrowed().peerFound();
+  }
   void announceSeats(const net::SeatsNotice& notice) override {
     if (notices_ != nullptr) {
       notices_->push_back(notice);

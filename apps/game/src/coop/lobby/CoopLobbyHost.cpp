@@ -108,10 +108,12 @@ std::string_view guestPartnerSpecies(const CoopLobbyState& s, game::coop::Player
 core::Result<void> sendWorld(CoopLobbyState& s, game::coop::CoopLink& link,
                              std::string_view saveText) {
   const auto save = game::save::parseSaveFile(saveText);
-  if (!save)
+  if (!save) {
     return std::unexpected{save.error()};
-  if (save->header.summary.map.empty())
+  }
+  if (save->header.summary.map.empty()) {
     return core::fail("the host save has no map");
+  }
   const std::uint32_t transferId = nextTransferId(s);
   if (auto sent = sendProfile(link, game::coop::ProfilePayloadKind::HostSave, transferId, saveText);
       !sent) {

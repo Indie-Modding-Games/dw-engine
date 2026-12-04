@@ -24,41 +24,41 @@ namespace dwe::app::test {
 // own bridge as game.cpp does. A stalled game (a hitch, a long load) neither ticks nor reports.
 class CoopRoamGuest {
 public:
-  CoopRoamGuest(game::coop::PlayerId id, CoopGameplayBridge& side) : world{id}, side_{&side} {}
+  CoopRoamGuest(game::coop::PlayerId id, CoopGameplayBridge& side) : world_{id}, side_{&side} {}
 
-  CoopRoamGame game;
-  CoopGuestWorld world;
-  bool stalled = false;
-
+  [[nodiscard]] CoopRoamGame& game() { return game_; }
+  [[nodiscard]] CoopGuestWorld& world() { return world_; }
   [[nodiscard]] CoopGameplayBridge& side() { return *side_; }
+  [[nodiscard]] bool stalled() const { return stalled_; }
+  void stall(bool stalled) { stalled_ = stalled; }
 
   void take() {
     for (const game::coop::Message& message : side_->takeWorldMessages()) {
-      world.receive(message);
+      world_.receive(message);
     }
   }
 
   // FieldScene::moveCoopSelf: a place on its map or a map change to the one the host said.
   void move() {
-    const auto move = world.apply(game.field, false);
+    const auto move = world_.apply(game_.field, false);
     if (!move) {
       return;
     }
-    if (move->map != game.field.mapId() || move->reload) {
-      game.enter(move->map, move->at);
+    if (move->map != game_.field.mapId() || move->reload) {
+      game_.enter(move->map, move->at);
     }
-    game.field.placePlayerWithPartner(move->beside ? game.field.spotBeside(move->at) : move->at);
+    game_.field.placePlayerWithPartner(move->beside ? game_.field.spotBeside(move->at) : move->at);
   }
 
   void report(std::uint64_t tick) {
-    if (auto state = world.report(game.field, false, tick)) {
+    if (auto state = world_.report(game_.field, false, tick)) {
       REQUIRE(side_->send(*state));
     }
-    if (auto npcs = world.leadNpcs(game.field, tick)) {
+    if (auto npcs = world_.leadNpcs(game_.field, tick)) {
       REQUIRE(side_->send(*npcs));
     }
-    auto view = game.view(true);
-    for (const CoopOutgoing& out : world.share(view).out) {
+    auto view = game_.view(true);
+    for (const CoopOutgoing& out : world_.share(view).out) {
       REQUIRE(side_->send(out.message));
     }
   }
@@ -66,7 +66,7 @@ public:
   // What its screen draws on its map, as game.cpp picks it: the host's snapshot there, else the
   // map players the host relays.
   [[nodiscard]] std::optional<PresentedCoopWorld> shown(net::Millis now) const {
-    const std::string& here = game.field.mapId();
+    const std::string& here = game_.field.mapId();
     auto presented = side_->presentedWorld(now);
     if (presented && presented->mapId == here) {
       return presented;
@@ -79,7 +79,7 @@ public:
     std::vector<game::coop::PlayerId> owners;
     if (const auto seen = shown(now)) {
       for (const PresentedCoopEntity& entity : seen->entities) {
-        if (entity.role == game::coop::EntityRole::Player && entity.owner != world.self()) {
+        if (entity.role == game::coop::EntityRole::Player && entity.owner != world_.self()) {
           owners.push_back(entity.owner);
         }
       }
@@ -90,21 +90,27 @@ public:
   // PlaySession::mirrorCoopNpcs with game.cpp's pick: the host's NPCs on its map, the lead's
   // elsewhere (none for the lead itself).
   void mirror(net::Millis now) {
-    const std::string& here = game.field.mapId();
+    const std::string& here = game_.field.mapId();
     auto presented = side_->presentedWorld(now);
     std::optional<PresentedCoopWorld> lead;
-    if ((!presented || presented->mapId != here) && !world.session().leads(here)) {
+    if ((!presented || presented->mapId != here) && !world_.session().leads(here)) {
       lead = side_->presentedLeadNpcs(now);
     }
-    const PresentedCoopWorld* source = lead ? &*lead : presented ? &*presented : nullptr;
+    const PresentedCoopWorld* source = presented ? &*presented : nullptr;
+    if (lead) {
+      source = &*lead;
+    }
     const bool sameMap = source != nullptr && source->mapId == here;
-    (void)game.mirror.show(
-        game.field.npcs(),
-        {.world = sameMap ? source : nullptr, .mapSerial = game.serial, .ready = true}, now);
+    (void)game_.mirror.show(
+        game_.field.npcs(),
+        {.world = sameMap ? source : nullptr, .mapSerial = game_.serial, .ready = true}, now);
   }
 
 private:
+  CoopRoamGame game_;
+  CoopGuestWorld world_;
   CoopGameplayBridge* side_;
+  bool stalled_ = false;
 };
 
 // The host and its two guests in free roam, ticked frame by frame in the order of the game loop
@@ -115,28 +121,27 @@ class FreeRoamRoom {
 public:
   static constexpr net::Millis Frame{16};
 
-  CoopHostWorld host{"Host", "agumon"};
-  CoopRoamGame hostGame;
-
   FreeRoamRoom() {
-    host.setRoam(game::coop::CoopRoam::Free);
+    host_.setRoam(game::coop::CoopRoam::Free);
     for (std::size_t index = 0; index < CoopRoamLinks::Guests; ++index) {
       const auto id = static_cast<game::coop::PlayerId>(index + 1);
       guests_.push_back(std::make_unique<CoopRoamGuest>(id, *links_.guestSides[index]));
-      REQUIRE(host.join("Guest", "gabumon", now_) == id);
-      REQUIRE(hostGame.field.addPlayerNearHost(id));
+      REQUIRE(host_.join("Guest", "gabumon", now_) == id);
+      REQUIRE(hostGame_.field.addPlayerNearHost(id));
     }
   }
 
+  [[nodiscard]] CoopHostWorld& host() { return host_; }
+  [[nodiscard]] CoopRoamGame& hostGame() { return hostGame_; }
   [[nodiscard]] CoopRoamGuest& at(game::coop::PlayerId id) { return *guests_.at(id - 1U); }
   [[nodiscard]] net::Millis now() const { return now_; }
 
   // The host's own map change; the scene keeps a body for every guest (PlaySession adds them).
   void hostEnter(const std::string& mapId) {
-    hostGame.enter(mapId, {.position = {0.0F, 0.0F, 1500.0F}, .yaw = 0.0F});
+    hostGame_.enter(mapId, {.position = {0.0F, 0.0F, 1500.0F}, .yaw = 0.0F});
     for (const auto& guest : guests_) {
-      if (!hostGame.field.player(guest->world.self())) {
-        REQUIRE(hostGame.field.addPlayerNearHost(guest->world.self()));
+      if (!hostGame_.field.player(guest->world().self())) {
+        REQUIRE(hostGame_.field.addPlayerNearHost(guest->world().self()));
       }
     }
   }
@@ -152,21 +157,21 @@ private:
     now_ += Frame;
     ++ticks_;
     carry();
-    hostGame.field.tick(1.0F / 60.0F);
+    hostGame_.field.tick(1.0F / 60.0F);
     for (const auto& guest : guests_) {
-      if (!guest->stalled) {
+      if (!guest->stalled()) {
         guest->move();
-        guest->game.field.tick(1.0F / 60.0F);
+        guest->game().field.tick(1.0F / 60.0F);
       }
     }
-    sendHost(host.tick(hostGame.field, hostGame.serial, std::nullopt, now_));
+    sendHost(host_.tick(hostGame_.field, hostGame_.serial, std::nullopt, now_));
     for (const auto& guest : guests_) {
-      if (!guest->stalled) {
+      if (!guest->stalled()) {
         guest->report(ticks_);
       }
     }
-    auto hostView = hostGame.view(false);
-    sendHost(host.share(hostView).out);
+    auto hostView = hostGame_.view(false);
+    sendHost(host_.share(hostView).out);
     if (ticks_ % 3 == 0) {
       sendSnapshots();
     }
@@ -181,9 +186,9 @@ private:
       links_.hostSides[index]->poll(now_);
       links_.guestSides[index]->poll(now_);
       for (const game::coop::Message& message : links_.hostSides[index]->takeWorldMessages()) {
-        host.receive(static_cast<game::coop::PlayerId>(index + 1), message, now_);
+        host_.receive(static_cast<game::coop::PlayerId>(index + 1), message, now_);
       }
-      if (!guests_[index]->stalled) {
+      if (!guests_[index]->stalled()) {
         guests_[index]->take();
       }
     }
@@ -196,15 +201,17 @@ private:
   }
 
   void sendSnapshots() {
-    const std::string& mapId = hostGame.field.mapId();
-    auto snapshot = makeCoopSnapshot(hostGame.field, mapId, ++worldTick_, 0, host.away(mapId));
+    const std::string& mapId = hostGame_.field.mapId();
+    auto snapshot = makeCoopSnapshot(hostGame_.field, mapId, ++worldTick_, 0, host_.away(mapId));
     REQUIRE(snapshot);
     for (const auto& side : links_.hostSides) {
       REQUIRE(side->sendHostSnapshot(*snapshot));
     }
-    sendHost(host.mapPlayers(now_));
+    sendHost(host_.mapPlayers(now_));
   }
 
+  CoopHostWorld host_{"Host", "agumon"};
+  CoopRoamGame hostGame_;
   CoopRoamLinks links_;
   std::vector<std::unique_ptr<CoopRoamGuest>> guests_;
   net::Millis now_{0};

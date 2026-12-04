@@ -45,10 +45,10 @@ struct CoopSharedBattle {
   void offer(const game::coop::BattleFighterProfile& fighter);
   // The host's battle begins on map `mapId` with the guest's partner beside its own.
   void begin(std::string mapId);
-  // `frames` frames of the host's battle, each sent to the guest and followed there.
-  void play(int frames);
+  // `count` frames of the host's battle, each sent to the guest and followed there.
+  void play(int count);
   // The guest commands its partner; the host applies it if the referee allows it.
-  void guestCommands(game::battle::Command command);
+  void guestCommands(game::battle::Command command) const;
   // The host's battle runs to its end, which goes to the guest.
   void finish(std::int64_t limit = 20'000);
   // The guest dropped mid-battle: its partner runs off the host's battle, and the guest's mirror

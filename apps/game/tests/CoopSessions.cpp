@@ -89,7 +89,7 @@ std::uint64_t CoopGuestSide::seatKey() const {
 CoopSessions::CoopSessions() {
   auto settings = game::save::loadSaveSettings(packs_.files());
   REQUIRE_MESSAGE(settings.has_value(), errorOf(settings));
-  saveSettings_ = std::move(*settings);
+  saveSettings_ = settings.value_or(game::save::SaveSettings{});
   auto created = ui::Ui::create(ui::UiDesc{.files = &packs_.files(),
                                            .texts = nullptr,
                                            .width = 1280,
@@ -162,15 +162,22 @@ void CoopSessions::start() {
 
 void CoopSessions::takeGuestGame() {
   std::optional<std::string> world;
-  REQUIRE(runUntil(
+  runUntil(
       [&] {
         world = world ? world : guest_.lobby->guest().takeRemoteStartText();
         return world.has_value();
       },
-      400));
+      400);
+  if (!world) {
+    FAIL("the guest got no world from the host");
+    return;
+  }
   guest_.game = WindowlessGame::loaded(packs_, *world);
   const auto home = guest_.lobby->guest().broughtHome();
-  REQUIRE(home.has_value());
+  if (!home) {
+    FAIL("the guest's lobby has no save to bring home");
+    return;
+  }
   const double seconds = static_cast<double>(seats_.now.count()) / 1000.0;
   REQUIRE(guest_.trip.begin(*home, guest_.lobby->connection().seating().remoteName(), seconds)
               .has_value());

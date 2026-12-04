@@ -136,8 +136,9 @@ void start(CoopLobbyState& s, const ui::UiValue& /*value*/) {
 // Keep a ready peer alive while the player leaves the lobby to load their save. An unfinished
 // attempt is still cancelled when the page closes.
 void closeRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
-  if (!s.connection.connected())
+  if (!s.connection.connected()) {
     s.connection.close();
+  }
   s.active = false;
   s.localReady = false;
   s.remoteReady = false;

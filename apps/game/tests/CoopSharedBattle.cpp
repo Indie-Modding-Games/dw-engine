@@ -150,11 +150,11 @@ void hostFrame(CoopSharedBattle& shared) {
                                 moves.find(moves.at(move).id).value_or(move));
                           });
   coop::BattleFrame frame = coopBattleFrameOf(running, shared.ally);
-  frame.battle = shared.referee.running()->battle;
+  frame.battle = shared.referee.running().value_or(coop::BattleReferee::Running{}).battle;
   frame.frame = ++shared.frames;
   frame.phase = running.finished() ? coop::BattlePhase::End : coop::BattlePhase::Fight;
-  if (running.finished()) {
-    frame.outcome = coopOutcomeOf(running.result()->outcome);
+  if (const auto& result = running.result()) {
+    frame.outcome = coopOutcomeOf(result->outcome);
   }
   shared.recorder.fill(frame);
   fitCoopCues(frame);
@@ -207,7 +207,10 @@ CoopSharedBattle::CoopSharedBattle(CoopSessions& room, game::battle::Battle batt
 
 void CoopSharedBattle::offer(const game::coop::BattleFighterProfile& fighter) {
   const auto offered = mirror.offer(true, fighter);
-  REQUIRE(offered.has_value());
+  if (!offered) {
+    FAIL("the guest's mirror made no offer");
+    return;
+  }
   REQUIRE(room->guest().bridge->sendBattle(game::coop::Message{*offered}));
   room->run(3);
   hostReceives(*this);
@@ -239,10 +242,13 @@ void CoopSharedBattle::play(int count) {
   }
 }
 
-void CoopSharedBattle::guestCommands(game::battle::Command command) {
+void CoopSharedBattle::guestCommands(game::battle::Command command) const {
   const auto action =
       mirror.action(game::coop::BattleActionKind::Command, static_cast<std::int32_t>(command));
-  REQUIRE(action.has_value());
+  if (!action) {
+    FAIL("the guest's mirror allows no command now");
+    return;
+  }
   REQUIRE(room->guest().bridge->sendBattle(game::coop::Message{*action}));
 }
 
@@ -250,15 +256,19 @@ void CoopSharedBattle::finish(std::int64_t limit) {
   while (!battle.finished() && battle.state().frame < limit) {
     play(1);
   }
-  REQUIRE(battle.finished());
-  host.outcome = coopOutcomeOf(battle.result()->outcome);
-  hash(host, static_cast<std::int64_t>(*host.outcome));
-  std::vector<std::pair<game::coop::PlayerId, game::coop::BattleSpoils>> spoils;
-  for (const game::battle::AllyResult& result : battle.allyResults()) {
-    spoils.emplace_back(result.owner, spoilsOf(result.result));
+  const auto& result = battle.result();
+  if (!result) {
+    FAIL("the host's battle did not end");
+    return;
   }
-  for (game::coop::BattleReferee::Addressed& end :
-       referee.end(*host.outcome, {}, battle.result()->bits, spoils)) {
+  const game::coop::BattleOutcome outcome = coopOutcomeOf(result->outcome);
+  host.outcome = outcome;
+  hash(host, static_cast<std::int64_t>(outcome));
+  std::vector<std::pair<game::coop::PlayerId, game::coop::BattleSpoils>> spoils;
+  for (const game::battle::AllyResult& fought : battle.allyResults()) {
+    spoils.emplace_back(fought.owner, spoilsOf(fought.result));
+  }
+  for (game::coop::BattleReferee::Addressed& end : referee.end(outcome, {}, result->bits, spoils)) {
     hostSends(*this, game::coop::Message{std::move(end.end)});
   }
   room->run(3);
