@@ -152,4 +152,6 @@ else()
     add_subdirectory(vendors)
     add_subdirectory(packages)
     add_subdirectory(apps)
+    # The performance budget measures the apps, so it comes after them.
+    add_subdirectory(packages/testing/perf)
 endif()

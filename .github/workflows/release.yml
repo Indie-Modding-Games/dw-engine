@@ -640,6 +640,8 @@ jobs:
           # keeps them in a cache of their own; windows-cross's are the release's.
           - { preset: ci, cache: ccache-ci-linux, vcpkg: vcpkg-ci-linux-x86_64 }
           - { preset: windows-cross, cache: ccache-ci-windows, vcpkg: vcpkg-release-windows-x86_64 }
+          # ci.yml's perf job: only the programs it measures, optimized, on the Linux package's dependencies.
+          - { preset: linux-clang-release, cache: ccache-perf-linux, vcpkg: vcpkg-release-linux-x86_64, targets: game sim_cli }
           # Only the Linux package's dependencies, no build: the game job saves them only in full
           # builds, so once the cache space evicted them every pull request's package job built
           # them again from their sources until the next one. Here they come back on the next merge.
@@ -647,6 +649,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       PRESET: ${{ matrix.preset }}
+      TARGETS: ${{ matrix.targets }}
       GH_TOKEN: ${{ github.token }}
       # Room for a whole build and the restored copy, so ccache evicts nothing while it builds (at 1G
       # it evicted hundreds of entries the build still needed). What is saved is only what the
@@ -708,10 +711,17 @@ jobs:
           if [ "$PRESET" = ci ]; then
             packages/tooling/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release \
               -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
+          elif [ "$PRESET" = linux-clang-release ]; then
+            packages/tooling/dev.sh configure -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-package \
+              -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON
           else
             packages/tooling/dev.sh configure
           fi
-          packages/tooling/dev.sh build
+          if [ -n "$TARGETS" ]; then
+            packages/tooling/dev.sh shell -c "cmake --build --preset $PRESET --target $TARGETS"
+          else
+            packages/tooling/dev.sh build
+          fi
 
       - name: Delete the packages this build no longer uses from the vcpkg binary cache
         if: success() && matrix.preset != 'windows-cross' && steps.vcpkg-cache.outputs.cache-hit != 'true'
