@@ -7,9 +7,16 @@ if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND TARGET game AND TARG
     set(programs --game $<TARGET_FILE:game> --sim $<TARGET_FILE:sim_cli>
         --stand-in $<TARGET_PROPERTY:sim_cli,DWE_STAND_IN_CONTENT>)
     set(metrics startup sim_frame species_memory)
+    # Without optimizations or with sanitizers the numbers say nothing about the game: there the tests take one sample
+    # of each metric and compare nothing, so the harness keeps working in every preset.
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR DWE_SANITIZERS)
+        set(action measure --samples 1)
+    else()
+        set(action check)
+    endif()
     foreach(metric IN LISTS metrics)
         add_test(NAME perf.${metric}
-            COMMAND Python3::Interpreter -B ${budget} check ${metric} ${programs}
+            COMMAND Python3::Interpreter -B ${budget} ${action} ${metric} ${programs}
                 --json ${CMAKE_CURRENT_BINARY_DIR}/perf-${metric}.json)
     endforeach()
     list(TRANSFORM metrics PREPEND perf.)
