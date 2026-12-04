@@ -9,6 +9,7 @@
 
 #include "flow/title/TitleScreen.hpp"
 #include "net/CoopContext.hpp"
+#include "net/CoopRoomCommands.hpp"
 #include "routes/CommandPort.hpp"
 #include "versus/match/VersusScreen.hpp"
 
@@ -17,7 +18,7 @@ namespace dwe::app {
 // The co-op and online rooms around the games: the player's profile and the room's saved
 // settings, the rooms' commands, the room's start of a game and the end of a guest's game when
 // its host's room goes.
-class CoopRooms final : public HandledCommandPort {
+class CoopRooms final : public CommandPort {
 public:
   struct Deps {
     TitleScreen& title;
@@ -27,15 +28,18 @@ public:
     std::function<void(const PlayStart&)> start;
   };
 
-  CoopRooms(Deps deps, CoopContext& context) : deps_{std::move(deps)}, ctx_{&context} {}
+  CoopRooms(Deps deps, CoopContext& context)
+      : deps_{std::move(deps)}, ctx_{&context},
+        commands_{
+            {.title = deps_.title, .context = context, .keepProfile = [this] { keepProfile(); }}} {}
 
   void restoreSettings();
   void applyProfile();
   // The room's start of a game, when the host started one.
   void remoteStart();
-  bool handle(const ui::UiCommand& command) override;
   // The co-op lobby's and the online rooms' commands, which the rooms always take.
   [[nodiscard]] bool takes(contract::CommandId /*id*/) const override { return true; }
+  void act(contract::CommandId id, const ui::UiValue& value) override;
   // The title's start, when a room asked for a save: nullopt when the room took it, else whether
   // this game hosts the co-op one.
   [[nodiscard]] std::optional<bool> hostsStart(const PlayStart& start);
@@ -51,6 +55,7 @@ private:
 
   Deps deps_;
   CoopContext* ctx_;
+  CoopRoomCommands commands_;
 };
 
 } // namespace dwe::app

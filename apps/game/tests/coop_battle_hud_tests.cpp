@@ -33,10 +33,12 @@
 
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
+#include "coop/battles/GuestBattleCommands.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 #include "packages/game/coop/tests/support/coop_room.hpp"
 #include "partner/menu/PartnerMenu.hpp"
+#include "routes/RouteRun.hpp"
 
 namespace coop = dwe::game::coop;
 using dwe::game::battle::Battle;
@@ -522,14 +524,14 @@ TEST_CASE("a guest's ally rows name each partner's status as the host's rows do"
 }
 
 TEST_CASE("the Use of a guest's battle bag is a throw, even when its bag has already closed") {
-  CHECK(dwe::app::coopHudThrownSlot({.name = std::string{dwe::app::BagUseCommand}, .value = 2.0}) ==
-        std::optional<std::size_t>{2});
-  CHECK(dwe::app::coopHudThrownSlot({.name = std::string{dwe::app::BattleThrowCommand},
-                                     .value = 0.0}) == std::optional<std::size_t>{0});
-  CHECK_FALSE(
-      dwe::app::coopHudThrownSlot({.name = std::string{dwe::app::BagUseCommand}, .value = {}})
-          .has_value());
-  CHECK_FALSE(dwe::app::coopHudThrownSlot({.name = "bag_drop", .value = 1.0}).has_value());
+  CHECK(dwe::app::coopHudThrownSlot(2.0) == std::optional<std::size_t>{2});
+  CHECK(dwe::app::coopHudThrownSlot(0.0) == std::optional<std::size_t>{0});
+  CHECK_FALSE(dwe::app::coopHudThrownSlot({}).has_value());
+  using dwe::contract::CommandId;
+  using Commands = dwe::app::GuestBattleCommands;
+  CHECK(dwe::app::routeHas<Commands>(CommandId::BagUse));
+  CHECK(dwe::app::routeHas<Commands>(CommandId::BattleThrow));
+  CHECK_FALSE(dwe::app::routeHas<Commands>(CommandId::BagDrop));
 }
 
 TEST_CASE("a guest's end box says how the battle ended and whom it waits on") {

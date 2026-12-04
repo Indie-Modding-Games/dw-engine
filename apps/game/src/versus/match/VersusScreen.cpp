@@ -347,17 +347,10 @@ void VersusScreen::shutDown() {
   state_.active = false;
 }
 
-bool VersusScreen::handle(const ui::UiCommand& command) {
-  if (!state_.active) {
-    return false;
+void VersusScreen::act(std::string_view action) {
+  if (state_.active) {
+    state_.flow->act(action);
   }
-  if (command.name != VersusActionCommand) {
-    return command.name.starts_with("versus_");
-  }
-  if (const auto* action = std::get_if<std::string>(&command.value)) {
-    state_.flow->act(*action);
-  }
-  return true;
 }
 
 void VersusScreen::type(std::string_view text, bool enter) {

@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "coop/lobby/CoopConnection.hpp"
+#include "coop/lobby/CoopLobbyCommands.hpp"
 #include "coop/lobby/CoopLobbyGuest.hpp"
 #include "coop/lobby/CoopLobbyHost.hpp"
 #include "coop/lobby/CoopLobbyRoom.hpp"
@@ -32,7 +33,8 @@ public:
   CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui);
   // The lobby over the rooms `connection` makes (the tests' simulated links) instead of WebRTC.
   CoopScreen(CoopConnectionDesc connection, ui::Ui& ui);
-  bool handle(const ui::UiCommand& command) { return handleLobbyCommand(state_, command); }
+  // The lobby's commands (CoopLobbyCommands::routes) and the host's room options.
+  [[nodiscard]] CoopLobbyCommands commands() { return CoopLobbyCommands{state_}; }
   [[nodiscard]] bool takesText() const {
     return state_.active && state_.connection.view() == CoopConnection::View::JoinEntry;
   }

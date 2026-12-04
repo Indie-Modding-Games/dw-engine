@@ -4,7 +4,6 @@
 #include <variant>
 
 #include "bag_slots.hpp"
-#include "battle/screen/BattleScreenCommands.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
@@ -77,12 +76,9 @@ void closeCoopHudBag(ui::Ui& ui, CoopThrowPick& throwTarget) {
   ui.hide(PartnerMenuDocument);
 }
 
-std::optional<std::size_t> coopHudThrownSlot(const ui::UiCommand& command) {
-  const auto* number = std::get_if<double>(&command.value);
-  if ((command.name != BattleThrowCommand && command.name != BagUseCommand) || number == nullptr) {
-    return std::nullopt;
-  }
-  return slotOf(*number);
+std::optional<std::size_t> coopHudThrownSlot(const ui::UiValue& value) {
+  const auto* number = std::get_if<double>(&value);
+  return number != nullptr ? slotOf(*number) : std::nullopt;
 }
 
 void closeFieldBag(ui::Ui& ui) {

@@ -2,7 +2,6 @@
 // decision 3).
 #include "coop/battles/GuestBattleDocument.hpp"
 
-#include <dwe/core/log.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
@@ -46,22 +45,6 @@ std::string_view roleNameOf(std::optional<coop::BattleRole> role) {
   return role == coop::BattleRole::Starter ? "starter"
          : role == coop::BattleRole::Ally  ? "ally"
                                            : "helper";
-}
-
-std::optional<coop::BattleActionKind> actionKindOf(std::string_view command) {
-  if (command == CoopBattleOrderCommand) {
-    return coop::BattleActionKind::Command;
-  }
-  if (command == CoopBattleCheerCommand) {
-    return coop::BattleActionKind::Cheer;
-  }
-  if (command == CoopBattleItemCommand) {
-    return coop::BattleActionKind::ThrowItem;
-  }
-  if (command == CoopBattleCloseCommand) {
-    return coop::BattleActionKind::CloseEnd;
-  }
-  return std::nullopt;
 }
 
 // The settings of the battle the guest follows that do not list anything.
@@ -193,56 +176,6 @@ void GuestBattleDocument::publish() {
     documentShown_ = false;
     ui_->hide(CoopBattleDocument);
   }
-}
-
-bool GuestBattleDocument::handle(const ui::UiCommand& command) {
-  const GuestBattleHud::Act act = [this](std::string_view name, const ui::UiValue& value) {
-    return this->act(name, value);
-  };
-  return hud_.handle(command, act) || this->act(command.name, command.value);
-}
-
-bool GuestBattleDocument::act(std::string_view command, const ui::UiValue& value) {
-  if (command == CoopBattleTargetCommand) {
-    pickTarget(value);
-    return true;
-  }
-  const std::optional<coop::BattleActionKind> kind = actionKindOf(command);
-  if (!kind) {
-    return false;
-  }
-  std::int32_t number = 0;
-  std::string item;
-  if (const auto* given = std::get_if<double>(&value)) {
-    number = static_cast<std::int32_t>(*given);
-  } else if (const auto* text = std::get_if<std::string>(&value)) {
-    item = *text;
-  }
-  if (*kind == coop::BattleActionKind::ThrowItem) {
-    // Paid from this player's bag once the host throws it (GuestBattles::followPurse); the target
-    // is the fighter's number + 1, 0 for its own or the fighting one.
-    if (!mayThrow(item)) {
-      return true;
-    }
-    followed_->purse.asked(followed_->mirror.frame()->frame);
-    number = followed_->target.take();
-  }
-  if (auto action = followed_->mirror.action(*kind, number, std::move(item))) {
-    followed_->actions.push_back(std::move(*action));
-  }
-  return true;
-}
-
-bool GuestBattleDocument::mayThrow(const std::string& item) const {
-  const auto& frame = followed_->mirror.frame();
-  if (play_ != nullptr && frame && frame->bagAvailable && followed_->purse.canAsk() &&
-      std::ranges::any_of(play_->coopThrowableItems(),
-                          [&](const auto& stack) { return stack.first == item; })) {
-    return true;
-  }
-  core::logInfo("coop: the throw of {} is refused here (bag {}, a throw awaits {})", item,
-                frame && frame->bagAvailable ? "free" : "busy", !followed_->purse.canAsk());
-  return false;
 }
 
 void GuestBattleDocument::press(const input::InputState& input) {

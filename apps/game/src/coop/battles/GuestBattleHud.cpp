@@ -149,40 +149,17 @@ void GuestBattleHud::hide() {
   ui_->hide(BattleDocument);
 }
 
-bool GuestBattleHud::handle(const ui::UiCommand& command, const Act& act) {
-  if (!showing_.hud) {
-    return false;
-  }
-  if (command.name == BattleCommandName) {
-    return act(CoopBattleOrderCommand, command.value);
-  }
-  if (command.name == BattleChargeCommand) {
-    return act(CoopBattleCheerCommand, {});
-  }
-  if (command.name == BattleBagOpenCommand) {
-    openBag();
-    return true;
-  }
-  if (command.name == BattleBagCloseCommand) {
-    ui_->hide(PartnerMenuDocument);
-    return true;
-  }
-  // The bag is closed by the time its Use comes: here the Use throws, never feeds.
-  if (command.name == BattleThrowCommand || command.name == BagUseCommand) {
-    throwFromBag(command, act);
-    return true;
-  }
-  return command.name == BattleCloseCommand || command.name == BattleEndCountCommand ||
-         command.name == BattleEndCountedCommand;
+void GuestBattleHud::hideBag() {
+  ui_->hide(PartnerMenuDocument);
 }
 
-void GuestBattleHud::throwFromBag(const ui::UiCommand& command, const Act& act) {
+void GuestBattleHud::throwFromBag(const ui::UiValue& value, GuestBattleActions& actions) {
   session::InventoryAdapter* inventory = play_ != nullptr ? play_->coopInventory() : nullptr;
-  const std::optional<std::size_t> slot = coopHudThrownSlot(command);
+  const std::optional<std::size_t> slot = coopHudThrownSlot(value);
   if (inventory != nullptr && slot) {
     if (const std::optional<assets::ItemHandle> item =
             itemAt(inventory->inventory().slots(), slot)) {
-      act(CoopBattleItemCommand, inventory->items().at(*item).id);
+      actions.act(game::coop::BattleActionKind::ThrowItem, inventory->items().at(*item).id);
     }
   }
   showing_.bag = false;

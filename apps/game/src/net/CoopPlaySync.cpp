@@ -15,6 +15,7 @@
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
 #include "play/session/PlaySession.hpp"
+#include "routes/RouteRun.hpp"
 
 namespace dwe::app {
 
@@ -402,12 +403,11 @@ bool CoopPlaySync::takes(contract::CommandId /*id*/) const {
   return ctx_.flow.playing() != nullptr;
 }
 
-bool CoopPlaySync::handle(const ui::UiCommand& command) {
-  if (ctx_.flow.playing() == nullptr) {
-    return false;
+void CoopPlaySync::act(contract::CommandId id, const ui::UiValue& value) {
+  if (ctx_.flow.playing() != nullptr) {
+    static_cast<void>(
+        routeToFirst(id, value, ctx_.battles.guest().commands(), ctx_.trades, ctx_.duels));
   }
-  return ctx_.battles.guest().handle(command) || ctx_.trades.handle(command) ||
-         ctx_.duels.handle(command);
 }
 
 } // namespace dwe::app

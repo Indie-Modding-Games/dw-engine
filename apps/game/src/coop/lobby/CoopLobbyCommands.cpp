@@ -1,23 +1,26 @@
-// The lobby's coop_* commands, one handler each (CoopScreen::handle).
-#include <algorithm>
-#include <array>
-#include <string>
-#include <string_view>
-#include <variant>
+// The lobby's coop_* commands, one route each (CoopLobbyCommands::routes).
+#include "coop/lobby/CoopLobbyCommands.hpp"
 
-#include "coop/lobby/CoopLobbyState.hpp"
+#include <string_view>
 
 namespace dwe::app {
 namespace {
 
-using LobbyCommandHandler = void (*)(CoopLobbyState&, const ui::UiValue&);
+void unready(CoopLobbyState& s) {
+  if (const auto sent = s.connection.link()->send(game::coop::Message{game::coop::Ready{false}});
+      sent) {
+    s.localReady = false;
+    s.connection.phase().markRoomReady(false);
+    s.localError.clear();
+  } else {
+    s.localError = sent.error().message;
+  }
+}
 
-struct LobbyCommand {
-  std::string_view name;
-  LobbyCommandHandler handler;
-};
+} // namespace
 
-void openRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::open() {
+  CoopLobbyState& s = *s_;
   s.connection.open();
   s.active = true;
   s.isHost = false;
@@ -43,10 +46,8 @@ void openRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   publishLobby(s);
 }
 
-// The title script sends coop_open when it reveals this view, but input can reach the command
-// queue before that lifecycle command is handled (for example after restoring the title view). A
-// host/join intent is sufficient to activate the lobby itself.
-void hostRoom(CoopLobbyState& s, const ui::UiValue& value) {
+void CoopLobbyCommands::host(bool listed) {
+  CoopLobbyState& s = *s_;
   openLobby(s);
   s.isHost = true;
   s.localReady = true;
@@ -56,13 +57,13 @@ void hostRoom(CoopLobbyState& s, const ui::UiValue& value) {
   s.localError.clear();
   s.selectingHostStart = false;
   // The rooms screens send whether the room is public (listed); a plain coop_host is private.
-  const bool* listed = std::get_if<bool>(&value);
-  (void)s.connection.host(listed != nullptr && *listed);
+  (void)s.connection.host(listed);
   s.connection.phase().setOpenToNewPlayers(s.choices.openToJoin);
   publishLobby(s);
 }
 
-void joinRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::join() {
+  CoopLobbyState& s = *s_;
   openLobby(s);
   s.isHost = false;
   s.localReady = false;
@@ -73,7 +74,8 @@ void joinRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   publishLobby(s);
 }
 
-void connect(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::connect() {
+  CoopLobbyState& s = *s_;
   const CoopConnection::View view = s.connection.view();
   if (!s.isHost && s.active &&
       (view == CoopConnection::View::JoinEntry || view == CoopConnection::View::Error)) {
@@ -82,18 +84,8 @@ void connect(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   }
 }
 
-void unready(CoopLobbyState& s) {
-  if (const auto sent = s.connection.link()->send(game::coop::Message{game::coop::Ready{false}});
-      sent) {
-    s.localReady = false;
-    s.connection.phase().markRoomReady(false);
-    s.localError.clear();
-  } else {
-    s.localError = sent.error().message;
-  }
-}
-
-void ready(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::ready() {
+  CoopLobbyState& s = *s_;
   if (s.isHost || !s.connection.connected() || s.connection.link() == nullptr) {
     return;
   }
@@ -106,36 +98,36 @@ void ready(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   publishLobby(s);
 }
 
-// The host's choice: whether its game, once under way, takes new players (#356).
-void openToJoin(CoopLobbyState& s, const ui::UiValue& value) {
-  if (const bool* open = std::get_if<bool>(&value); open != nullptr && s.isHost) {
-    s.choices.openToJoin = *open;
-    s.choices.openToJoinChange = *open;
-    s.connection.phase().setOpenToNewPlayers(*open);
+void CoopLobbyCommands::openToJoin(bool open) {
+  CoopLobbyState& s = *s_;
+  if (s.isHost) {
+    s.choices.openToJoin = open;
+    s.choices.openToJoinChange = open;
+    s.connection.phase().setOpenToNewPlayers(open);
     publishLobby(s);
   }
 }
 
-void pickRoam(CoopLobbyState& s, const ui::UiValue& value) {
-  if (const auto* name = std::get_if<std::string>(&value);
-      name != nullptr && s.isHost && !s.connection.seating().playing() &&
-      (*name == CoopRoamTogether || *name == CoopRoamFree)) {
-    s.choices.roam = coopRoamOf(*name);
+void CoopLobbyCommands::pickRoam(std::string_view name) {
+  CoopLobbyState& s = *s_;
+  if (s.isHost && !s.connection.seating().playing() &&
+      (name == CoopRoamTogether || name == CoopRoamFree)) {
+    s.choices.roam = coopRoamOf(name);
     s.choices.roamChange = s.choices.roam;
     publishLobby(s);
   }
 }
 
-void start(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::start() {
+  CoopLobbyState& s = *s_;
   if (s.isHost && s.connection.connected() && lobbyGuestsReady(s)) {
     s.startRequested = true;
     s.selectingHostStart = true;
   }
 }
 
-// Keep a ready peer alive while the player leaves the lobby to load their save. An unfinished
-// attempt is still cancelled when the page closes.
-void closeRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
+void CoopLobbyCommands::close() {
+  CoopLobbyState& s = *s_;
   if (!s.connection.connected()) {
     s.connection.close();
   }
@@ -147,29 +139,6 @@ void closeRoom(CoopLobbyState& s, const ui::UiValue& /*value*/) {
   s.selectingGuestProfile = false;
   s.selectingHostStart = false;
   publishLobby(s);
-}
-
-constexpr auto LobbyCommands = std::to_array<LobbyCommand>({
-    {.name = CoopOpenCommand, .handler = openRoom},
-    {.name = CoopHostCommand, .handler = hostRoom},
-    {.name = CoopJoinCommand, .handler = joinRoom},
-    {.name = CoopConnectCommand, .handler = connect},
-    {.name = CoopReadyCommand, .handler = ready},
-    {.name = CoopOpenToJoinCommand, .handler = openToJoin},
-    {.name = CoopRoamCommand, .handler = pickRoam},
-    {.name = CoopStartCommand, .handler = start},
-    {.name = CoopCloseCommand, .handler = closeRoom},
-});
-
-} // namespace
-
-bool handleLobbyCommand(CoopLobbyState& s, const ui::UiCommand& command) {
-  const auto found = std::ranges::find(LobbyCommands, command.name, &LobbyCommand::name);
-  if (found == LobbyCommands.end()) {
-    return false;
-  }
-  found->handler(s, command.value);
-  return true;
 }
 
 } // namespace dwe::app

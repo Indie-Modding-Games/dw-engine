@@ -64,10 +64,6 @@ namespace dwe::app {
 
 namespace {
 
-// battle_ui.c: tickBitBox and renderPostBattleStatsBox: the end box's count, a sound for each point
-// and bit, and another once the bits are all in; both in slot 0.
-constexpr std::int64_t EndCountSound = 0x16;
-constexpr std::int64_t EndCountedSound = 0x17;
 // command_shout.c: BTL_drawCommandShout hangs the shout where the player's node 4 shows
 // (getEntityScreenPos(ENTITY_TABLE[0], 4)).
 constexpr std::uint32_t ShoutNode = 4;
@@ -75,85 +71,6 @@ constexpr std::uint32_t ShoutNode = 4;
 } // namespace
 
 namespace battle_steps {
-
-bool handle(BattleScreenState& s, const ui::UiCommand& command) {
-  // Nothing is taken until the fight starts (BTL_handleBattleIntro reads no buttons), but a Folder
-  // battle's stance (an engine improvement): the partner can be held back before it charges.
-  if (s.opening.intro && !openingStance(s, command) &&
-      (command.name == BattleCommandName || command.name == BattleChargeCommand ||
-       command.name == BattleBagOpenCommand || command.name == BattleThrowCommand)) {
-    return true;
-  }
-  if (command.name == BattleCommandName) {
-    const auto* number = std::get_if<double>(&command.value);
-    // Each player commands their own partner: a visitor's takes its player's commands
-    // (commandFromPlayer); in its battle this player commands its own ally, if it fights.
-    if (s.fight.battle && number != nullptr && s.coop.localFighter) {
-      const auto chosen = static_cast<game::battle::Command>(static_cast<int>(*number));
-      if (auto taken = s.fight.battle->command(chosen, *s.coop.localFighter); !taken) {
-        core::logInfo("{}", core::formatMessage(messages::BattleCommandRefused,
-                                                game::battle::commandTextKey(chosen),
-                                                taken.error().message));
-      } else if (*s.coop.localFighter == game::battle::PartnerId) {
-        shout(s, chosen);
-      }
-    }
-    return true;
-  }
-  if (command.name == BattleChargeCommand) {
-    if (s.fight.battle) {
-      // Another player's finisher takes this player's press as a cheer (co-op).
-      const game::battle::FinisherState& finisher = s.fight.battle->state().finisher;
-      // A duelist charges only its own finisher; a duel's spectator does nothing.
-      if (s.coop.duelRival &&
-          (!s.coop.localFighter || (finisher.fighter && finisher.fighter != s.coop.localFighter))) {
-        return true;
-      }
-      if (!finisher.fighter || finisher.fighter == s.coop.localFighter) {
-        s.fight.battle->pressFinisherCharge();
-      } else {
-        s.fight.battle->cheerFinisher();
-      }
-    }
-    return true;
-  }
-  if (command.name == BattleBagOpenCommand) {
-    openBag(s);
-    return true;
-  }
-  if (command.name == BattleBagCloseCommand) {
-    if (s.fight.battle) {
-      s.fight.battle->closeBag(s.coop.localFighter.value_or(game::battle::PartnerId));
-      publish(s);
-    }
-    return true;
-  }
-  // inventory.c: tickInventoryUI: in battle the bag's Use throws the item (startThrowingItem) once
-  // the bag's boxes have closed, where the field's feeds it.
-  if (command.name == BattleThrowCommand || (command.name == BagUseCommand && s.fight.battle)) {
-    if (const auto* number = std::get_if<double>(&command.value); number != nullptr) {
-      throwItem(s, *number);
-    }
-    return true;
-  }
-  if (command.name == BattleCloseCommand) {
-    close(s);
-    return true;
-  }
-  if (command.name == BattleEndCountCommand) {
-    // battle_ui.c: tickBitBox, renderPostBattleStatsBox: a point or a bit counted (one a frame,
-    // so not logged).
-    playSound(s, EndCountSound);
-    return true;
-  }
-  if (command.name == BattleEndCountedCommand) {
-    core::logDebug("[port:audio] tickBitBox (battle_ui.c:448): the bits are in; "
-                   "playSound(0, 0x17)");
-    playSound(s, EndCountedSound);
-    return true;
-  }
-  return false;
-}
 
 void pressFinisher(BattleScreenState& s) {
   // Nothing is taken while the battle opens, as for the strip's commands, nor from the helper of a

@@ -343,6 +343,7 @@ void GuestBattles::tick(const BattleTick& tick, const CoopBattlePeer& runner, co
   s.here.assign(tick.here.begin(), tick.here.end());
   s.ticks = tick.tick;
   s.document.bind(&play, labelOf, tick.tick);
+  s.commands.bind(&play);
   followRunner(s, runner.id, self);
   handOver(s, play);
   coop::BattleMirror& mirror = s.followed.mirror;
@@ -416,15 +417,6 @@ void GuestBattles::reset() {
   followed.actions.clear();
   s.scene.reset();
   s.document.hide();
-}
-
-bool GuestBattles::takes(contract::CommandId id) const {
-  using contract::CommandId;
-  constexpr auto HudCommands = std::to_array<CommandId>(
-      {CommandId::BattleCommand, CommandId::BattleCharge, CommandId::BattleBagOpen,
-       CommandId::BattleBagClose, CommandId::BattleThrow, CommandId::BattleClose,
-       CommandId::BattleEndCount, CommandId::BattleEndCounted, CommandId::BagUse});
-  return state_.document.hudShown() && std::ranges::contains(HudCommands, id);
 }
 
 } // namespace dwe::app

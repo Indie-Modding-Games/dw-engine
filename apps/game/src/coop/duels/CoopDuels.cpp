@@ -278,37 +278,36 @@ void CoopDuels::tick(PlaySession& play, std::span<const CoopTradeLink> links, Ro
   s.wasFighting = s.party->fighting();
 }
 
-bool CoopDuels::handle(const ui::UiCommand& command) {
+bool CoopDuels::dueling() const {
+  return state_.party.has_value();
+}
+
+void CoopDuels::challenge() {
   CoopDuelState& s = state_;
-  const std::string_view name = command.name;
-  if (name != CoopDuelChallengeCommand && name != CoopDuelAnswerCommand &&
-      name != CoopDuelCancelCommand) {
-    return false;
+  const auto with = std::exchange(s.menuWith, std::nullopt);
+  if (!with || s.play == nullptr) {
+    return;
   }
-  if (!s.party) {
-    return true;
+  if (const coop::DuelBlock block = localBlock(*s.play); block != coop::DuelBlock::None) {
+    s.notice =
+        Notice{.key = duelNoticeKey(duelOutcomeOf(block), true, false), .player = s.party->self()};
+    return;
   }
-  if (name == CoopDuelChallengeCommand) {
-    const auto with = std::exchange(s.menuWith, std::nullopt);
-    if (!with || s.play == nullptr) {
-      return true;
-    }
-    if (const coop::DuelBlock block = localBlock(*s.play); block != coop::DuelBlock::None) {
-      s.notice = Notice{.key = duelNoticeKey(duelOutcomeOf(block), true, false),
-                        .player = s.party->self()};
-      return true;
-    }
-    s.lastOther = with;
-    fromParty(s, s.party->ask(*with));
-  } else if (name == CoopDuelAnswerCommand) {
-    const bool yes = std::holds_alternative<bool>(command.value) && std::get<bool>(command.value);
-    fromParty(s, s.party->answer(yes));
-  } else if (s.menuWith) {
+  s.lastOther = with;
+  fromParty(s, s.party->ask(*with));
+}
+
+void CoopDuels::answer(bool yes) {
+  fromParty(state_, state_.party->answer(yes));
+}
+
+void CoopDuels::cancel() {
+  CoopDuelState& s = state_;
+  if (s.menuWith) {
     s.menuWith.reset();
   } else {
     fromParty(s, s.party->cancel());
   }
-  return true;
 }
 
 void CoopDuels::press(const input::InputState& input, const PlaySession& play) {

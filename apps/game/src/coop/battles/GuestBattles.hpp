@@ -14,22 +14,26 @@
 
 #include "coop/battles/BattleRole.hpp"
 #include "coop/battles/FollowedBattle.hpp"
+#include "coop/battles/GuestBattleCommands.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
 #include "coop/battles/GuestBattleScene.hpp"
 #include "routes/CommandPort.hpp"
+#include "routes/RouteRun.hpp"
 
 namespace dwe::app {
 
 // What GuestBattles keeps between ticks: the battle it follows as its field and documents show it,
 // and its asks.
 struct GuestBattleState {
-  explicit GuestBattleState(ui::Ui& ui) : scene{followed}, document{ui, followed} {}
+  explicit GuestBattleState(ui::Ui& ui)
+      : scene{followed}, document{ui, followed}, commands{document, followed} {}
   GuestBattleState(const GuestBattleState&) = delete;
   GuestBattleState& operator=(const GuestBattleState&) = delete;
 
   FollowedBattle followed;
   GuestBattleScene scene;
   GuestBattleDocument document;
+  GuestBattleCommands commands;
   std::uint64_t ticks = 0;
   std::vector<game::coop::PlayerId> here;
   bool roamShared = false;
@@ -56,7 +60,7 @@ struct GuestBattleState {
 // field holds while a battle on its map runs, its fighters drawn where the frames put them, and the
 // guest's own script gets the outcome when it ends. The guest offers its partner for the others'
 // battles while it stands free on their map.
-class GuestBattles final : public HandledCommandPort {
+class GuestBattles final : public CommandPort {
 public:
   explicit GuestBattles(ui::Ui& ui) : state_{ui} {}
 
@@ -87,10 +91,16 @@ public:
   [[nodiscard]] std::optional<std::string_view> takeNotice() {
     return std::exchange(state_.notice, std::nullopt);
   }
-  bool handle(const ui::UiCommand& command) override { return state_.document.handle(command); }
+  // The guest's battle document's commands, and the battle HUD's while it shows.
+  [[nodiscard]] GuestBattleCommands& commands() { return state_.commands; }
   // The battle document's commands and the bag's Use while this player watches a battle on its
   // HUD.
-  [[nodiscard]] bool takes(contract::CommandId id) const override;
+  [[nodiscard]] bool takes(contract::CommandId id) const override {
+    return routeTakes(state_.commands, id);
+  }
+  void act(contract::CommandId id, const ui::UiValue& value) override {
+    static_cast<void>(routeCommand(state_.commands, id, value));
+  }
   void press(const input::InputState& input) { state_.document.press(input); }
   void reset();
 

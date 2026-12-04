@@ -3,8 +3,6 @@
 #include <CommandId.hpp>
 #include <dwe/ui/ui.hpp>
 
-#include <string>
-
 namespace dwe::app {
 
 // A part of the game that takes some of the contract's commands while it is up: the co-op lobby,
@@ -30,20 +28,6 @@ class CommandPort::Null final : public CommandPort {
 public:
   [[nodiscard]] bool takes(contract::CommandId /*id*/) const override { return false; }
   void act(contract::CommandId /*id*/, const ui::UiValue& /*value*/) override {}
-};
-
-// The command a port's act() was given, as the screens' handle() take it.
-[[nodiscard]] inline ui::UiCommand commandOf(contract::CommandId id, const ui::UiValue& value) {
-  return ui::UiCommand{.name = std::string{contract::commandName(id)}, .value = value};
-}
-
-// A part whose screens take their commands by name (handle()): act() hands each one over.
-class HandledCommandPort : public CommandPort {
-public:
-  void act(contract::CommandId id, const ui::UiValue& value) final {
-    static_cast<void>(handle(commandOf(id, value)));
-  }
-  virtual bool handle(const ui::UiCommand& command) = 0;
 };
 
 } // namespace dwe::app

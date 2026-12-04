@@ -94,6 +94,13 @@ static constexpr auto routes() {
   comando quedó atendido.
 - Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
 
+La sala cooperativa y las salas en línea (`CoopRooms`), el juego cooperativo (`CoopPlaySync`), el versus (`VersusLink`)
+y el combate (`BattleFightCommands`) están detrás de un `CommandPort`: un `ForwardingController` de `GameplayRoutes`
+lleva sus comandos al puerto. Cada parte detrás de un puerto guarda su propia tabla de rutas (`CoopTrades`,
+`CoopDuels`, `GuestBattleCommands`, `CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`, `BattleScreenController`) y
+el puerto la corre con `routeTakes`, `routeCommand` o `routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): primero las
+retenciones, luego el manejador que su `when<>` deja. Ninguna parte lee el nombre de un comando.
+
 `CommandDispatch` (`apps/game/src/loop`) pregunta primero al router por cada comando, dentro y fuera de una partida;
 mientras A1 mueve las pantallas que quedan, los receptores viejos y `PlaySession::handle` reciben lo que el router deja.
 El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una

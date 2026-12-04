@@ -143,18 +143,20 @@ bool CoopSessions::runUntil(const std::function<bool()>& done, int limit, net::M
 }
 
 void CoopSessions::start() {
-  REQUIRE(host_.lobby->handle(ui::UiCommand{.name = std::string{CoopHostCommand}, .value = {}}));
+  host_.lobby->commands().host(false);
+  REQUIRE(host_.lobby->isHost());
   run(5);
   guest_.lobby->joinCode(host_.lobby->lobby().code());
   REQUIRE(runUntil([this] { return guest_.lobby->connected(); }, 200));
   guest_.route = seats_.lastJoined;
-  REQUIRE(guest_.lobby->handle(ui::UiCommand{.name = std::string{CoopReadyCommand}, .value = {}}));
+  guest_.lobby->commands().ready();
   REQUIRE(guest_.lobby->guest().selectingGuestProfile());
   const auto provided =
       guest_.lobby->guest().provideGuestSave(guest_.atHome->saveText(), GuestHomeSlot, false);
   REQUIRE_MESSAGE(provided.has_value(), errorOf(provided));
   REQUIRE(runUntil([this] { return host_.lobby->host().guestReady(); }, 200));
-  REQUIRE(host_.lobby->handle(ui::UiCommand{.name = std::string{CoopStartCommand}, .value = {}}));
+  host_.lobby->commands().start();
+  REQUIRE(host_.lobby->host().selectingHostStart());
   const auto sent = host_.lobby->host().sendHostStart(host_.game->saveText());
   REQUIRE_MESSAGE(sent.has_value(), errorOf(sent));
   takeGuestGame();

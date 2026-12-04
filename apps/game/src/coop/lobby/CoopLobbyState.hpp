@@ -19,19 +19,6 @@
 
 namespace dwe::app {
 
-// The lobby's commands (packages/content/packs/ui/contract.yaml names those the rooms screens
-// send).
-inline constexpr std::string_view CoopOpenCommand = "coop_open";
-inline constexpr std::string_view CoopHostCommand = "coop_host";
-inline constexpr std::string_view CoopJoinCommand = "coop_join";
-inline constexpr std::string_view CoopConnectCommand = "coop_connect";
-inline constexpr std::string_view CoopReadyCommand = "coop_ready";
-inline constexpr std::string_view CoopOpenToJoinCommand = "coop_open_to_join";
-// The host's room option before the game starts (#450): "together" or "free".
-inline constexpr std::string_view CoopRoamCommand = "coop_roam";
-inline constexpr std::string_view CoopStartCommand = "coop_start";
-inline constexpr std::string_view CoopCloseCommand = "coop_close";
-
 // A player in the room's lobby as the screens show it (#352): the host, each guest in, and a
 // guest still on its way in.
 struct CoopLobbyMember {
@@ -129,8 +116,6 @@ struct CoopLobbyState {
 void publishLobby(CoopLobbyState& s);
 // The lobby opens (if it was not) for a host or a join intent.
 void openLobby(CoopLobbyState& s);
-// The lobby's command `name`; false for any other (CoopLobbyCommands.cpp).
-bool handleLobbyCommand(CoopLobbyState& s, const ui::UiCommand& command);
 [[nodiscard]] std::vector<CoopLobbyMember> lobbyMembersOf(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGuestsReady(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGameUnderway(const CoopLobbyState& s);

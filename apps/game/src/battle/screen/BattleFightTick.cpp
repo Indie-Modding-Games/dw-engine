@@ -96,14 +96,12 @@ glm::vec3 partnerWorld(const BattleScreenState& s) {
   return {static_cast<float>(at.x), 0.0F, static_cast<float>(at.z)};
 }
 
-bool openingStance(const BattleScreenState& s, const ui::UiCommand& command) {
+bool openingStance(const BattleScreenState& s, double command) {
   using game::battle::Command;
-  const auto* number = std::get_if<double>(&command.value);
-  if (command.name != BattleCommandName || number == nullptr || !s.fight.battle ||
-      s.fight.battle->system() != game::battle::BattleSystemId::Folder) {
+  if (!s.fight.battle || s.fight.battle->system() != game::battle::BattleSystemId::Folder) {
     return false;
   }
-  const auto chosen = static_cast<Command>(static_cast<int>(*number));
+  const auto chosen = static_cast<Command>(static_cast<int>(command));
   return chosen == Command::Attack || chosen == Command::Moderate || chosen == Command::Distance ||
          chosen == Command::Defend;
 }

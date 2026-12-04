@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/coop/trade.hpp>
 #include <dwe/game/inventory/inventory.hpp>
@@ -9,11 +11,13 @@
 #include <functional>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <utility>
 
 #include "coop/hud/CoopHud.hpp"
 #include "coop/trades/CoopTradeState.hpp"
+#include "routes/CommandValues.hpp"
 
 namespace dwe::app {
 
@@ -25,13 +29,6 @@ class PlaySession;
 inline constexpr std::string_view CoopTradeDocument = "coop_trade";
 // The action that asks the nearest player in reach for a trade (T, the pad's right stick press).
 inline constexpr std::string_view CoopTradeAction = "trade";
-// The document's commands: the answer to an ask (true accepts), one more of a bag's item on the
-// table and one less (its id), the confirmation (true) or taking it back, and calling it off.
-inline constexpr std::string_view CoopTradeAnswerCommand = "coop_trade_answer";
-inline constexpr std::string_view CoopTradeAddCommand = "coop_trade_add";
-inline constexpr std::string_view CoopTradeTakeCommand = "coop_trade_take";
-inline constexpr std::string_view CoopTradeConfirmCommand = "coop_trade_confirm";
-inline constexpr std::string_view CoopTradeCancelCommand = "coop_trade_cancel";
 // Each publish counts it up (packages/content/packs/ui/contract.yaml lists every setting).
 inline constexpr std::string_view CoopTradeRevisionSetting = "coop_trade.revision";
 // How near another player must stand to be asked, in world units (five collision cells).
@@ -54,6 +51,7 @@ void sendOverLink(std::span<const CoopTradeLink> links, game::coop::PlayerId to,
 // Either way each player's bag is changed by its own game only.
 class CoopTrades {
 public:
+  static constexpr std::string_view Name = "coop_trades";
   using Role = CoopTradeRole;
   // How a player is named in the document and the notices.
   using LabelOf = std::function<CoopPeerLabel(game::coop::PlayerId)>;
@@ -68,8 +66,27 @@ public:
   void tick(PlaySession& play, std::span<const CoopTradeLink> links, Role role,
             game::coop::PlayerId self, std::span<const game::coop::TradePlace> world,
             const LabelOf& labelOf);
-  // The document's commands; false for any other.
-  bool handle(const ui::UiCommand& command);
+  // The document's commands while this player has a side in the trades (each is taken, and does
+  // nothing, before it has one): the answer to an ask (true accepts), one more of a bag's item on
+  // the table and one less (its id), the confirmation (true) or taking it back, and calling it off.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using routing::as;
+    using routing::when;
+    constexpr auto Trading = when<&CoopTrades::trading>;
+    return routing::commands(
+        routing::on<CommandId::CoopTradeAnswer>(&CoopTrades::answer, Trading, as<FlagValue>),
+        routing::on<CommandId::CoopTradeAdd>(&CoopTrades::add, Trading, as<TextValue>),
+        routing::on<CommandId::CoopTradeTake>(&CoopTrades::takeBack, Trading, as<TextValue>),
+        routing::on<CommandId::CoopTradeConfirm>(&CoopTrades::confirm, Trading, as<FlagValue>),
+        routing::on<CommandId::CoopTradeCancel>(&CoopTrades::cancel, Trading));
+  }
+  [[nodiscard]] bool trading() const;
+  void answer(bool yes);
+  void add(const std::string& item);
+  void takeBack(const std::string& item);
+  void confirm(bool yes);
+  void cancel();
   // The trade action in the field: the nearest player in reach is asked on the frame's
   // askNearest.
   void press(const input::InputState& input, const PlaySession& play);
