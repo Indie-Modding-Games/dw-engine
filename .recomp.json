@@ -13,7 +13,7 @@
   "status": "released",
   "targets": ["Windows", "Linux", "macOS"],
   "toolchain": ["SDL3", "Vulkan", "RmlUi"],
-  "approach": "Native C++26 engine that reads the player's own disc and rebuilds the game from its decompiled logic, with open formats, packs and mods",
+  "approach": "Source port: the game's decompiled code translated function by function into C++26 and built natively, reading the assets from the player's own disc",
   "maintainers": [
     { "name": "Indie-Modding-Games", "link": "https://github.com/Indie-Modding-Games" }
   ],
