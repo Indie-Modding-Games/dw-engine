@@ -13,6 +13,7 @@ main's number in `baseline.json`. A number over main's plus its margin fails the
 - `startup.yaml`: the route that starts the game and marks the moment its main menu shows
 - `baseline.json`: main's numbers, the unit of each and the commit they were measured on
 - `CMakeLists.txt`: the ctest tests `perf.startup`, `perf.sim_frame` and `perf.species_memory` (label `perf`)
+- `tests/test_perf_budget.py`: the verdicts, the calibration and the generator, without building anything
 
 ## Diagram
 

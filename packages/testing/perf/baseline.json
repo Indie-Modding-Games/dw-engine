@@ -1,0 +1,24 @@
+{
+  "_about": "main dabec8638 on linux-clang-release: the median of three rounds interleaved with refactor/architecture; species_memory mounts the 1000 species as one mods pack (species_gen.py pack), since main has no species folders",
+  "sim_frame": {
+    "calibration_seconds": 0.5221,
+    "commit": "dabec8638",
+    "raw_median": 1.1189053219695797e-06,
+    "unit": "calibrations per million frames",
+    "value": 2.1296
+  },
+  "species_memory": {
+    "calibration_seconds": 0.5177,
+    "commit": "dabec8638",
+    "raw_median": 36.75390625,
+    "unit": "MiB",
+    "value": 36.7539
+  },
+  "startup": {
+    "calibration_seconds": 0.5176,
+    "commit": "dabec8638",
+    "raw_median": 0.5929783240135293,
+    "unit": "calibrations",
+    "value": 1.1363
+  }
+}

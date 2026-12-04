@@ -16,9 +16,9 @@ por más que su margen, y el mensaje dice la métrica, el número, el de main y 
 ## Cómo se deja afuera el ruido
 
 - Cada número es la mediana de cinco corridas después de una de calentamiento.
-- Los tiempos no se guardan en segundos: se dividen por un trabajo fijo de zlib medido en la misma máquina y en la
-  misma corrida (una *calibración*). Un runner más rápido o más lento mueve los dos por igual, así que el número de
-  main sirve en cualquier runner.
+- Los tiempos no se guardan en segundos: cada corrida se divide por un trabajo fijo de zlib medido en la misma
+  máquina justo antes (una *calibración*). Un runner más rápido, más lento o más cargado mueve los dos por igual,
+  así que el número de main sirve en cualquier runner.
 - Una métrica que pasa su límite se mide una segunda ronda y se juzga con la mediana de las dos.
 - Las pruebas corren solas (`RUN_SERIAL`), sin otras pruebas que compartan la CPU.
 - La memoria no necesita calibración: es el tamaño residente máximo del programa, que da el sistema operativo al
@@ -47,6 +47,17 @@ O una métrica con sus números: `python3 -B packages/testing/perf/perf_budget.p
 (`--sim <dwe-sim> --stand-in <carpeta>` para las otras dos; `--samples N` para más corridas). Sin Xvfb o lavapipe el
 arranque se omite, no falla. El job `perf` del CI compila el juego y `dwe-sim` con ese preset, corre la etiqueta y guarda cada
 medición (`perf-<métrica>.json`) como artefacto.
+
+## Los números de main
+
+Medidos en main en `dabec8638` (`linux-clang-release`, una máquina de desarrollo de 12 hilos, la mediana de tres
+rondas intercaladas con `refactor/architecture`, que midió lo mismo con menos de 2,5% de diferencia):
+
+| Métrica | Base | En segundos o bytes |
+|---|---|---|
+| `startup` | 1,136 calibraciones | 0,59 s hasta el menú principal con el contenido sustituto |
+| `sim_frame` | 2,130 calibraciones por millón de frames | 1,12 µs por frame de batalla |
+| `species_memory` | 36,75 MiB | 10,7 MiB sin especies, o sea unos 26 KiB por especie |
 
 ## Cómo actualizar la base
 

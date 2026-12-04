@@ -16,8 +16,9 @@ and its message names the metric, the number, main's number and the limit.
 ## How the noise is kept out
 
 - Each number is the median of five runs after one warm-up run.
-- Times are not kept in seconds: they are divided by a fixed zlib workload measured on the same machine in the same
-  run (a *calibration*). A faster or slower runner moves both alike, so main's number holds on any runner.
+- Times are not kept in seconds: each run is divided by a fixed zlib workload measured on the same machine right
+  before it (a *calibration*). A faster, slower or busier runner moves both alike, so main's number holds on any
+  runner.
 - A metric over its limit is measured a second round, and judged on the median of both rounds.
 - The tests run alone (`RUN_SERIAL`), so other tests do not share the CPU.
 - Memory needs no calibration: the peak resident size of the program, read from the operating system when it ends.
@@ -44,6 +45,17 @@ Or one metric with its numbers: `python3 -B packages/testing/perf/perf_budget.py
 (`--sim <dwe-sim> --stand-in <folder>` for the other two; `--samples N` for more runs). Without Xvfb or lavapipe the
 start is skipped, not failed. The CI's `perf` job builds the game and `dwe-sim` with that preset, runs the label and keeps each
 measurement (`perf-<metric>.json`) as an artifact.
+
+## Main's numbers
+
+Measured on main at `dabec8638` (`linux-clang-release`, a 12-thread development machine, the median of three rounds
+interleaved with `refactor/architecture`, which measured the same within 2.5%):
+
+| Metric | Baseline | In seconds or bytes |
+|---|---|---|
+| `startup` | 1.136 calibrations | 0.59 s to the main menu on the stand-in content |
+| `sim_frame` | 2.130 calibrations per million frames | 1.12 µs per battle frame |
+| `species_memory` | 36.75 MiB | 10.7 MiB without species, so about 26 KiB per species |
 
 ## Updating the baseline
 

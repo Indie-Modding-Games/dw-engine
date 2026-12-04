@@ -23,3 +23,10 @@ if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND TARGET game AND TARG
     set_tests_properties(${metrics} PROPERTIES LABELS perf RUN_SERIAL TRUE TIMEOUT 1200
         SKIP_RETURN_CODE ${DWE_SKIPPED_TEST_EXIT_CODE})
 endif()
+if(BUILD_TESTING AND NOT WIN32)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME "perf budget: the verdicts, the calibration and the synthetic species"
+        COMMAND Python3::Interpreter -B -m unittest -v test_perf_budget
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+    set_tests_properties("perf budget: the verdicts, the calibration and the synthetic species" PROPERTIES LABELS perf)
+endif()

@@ -9,8 +9,8 @@ the memory with 1000 synthetic species, compared with main's numbers in baseline
     programs: --game <dwe-game> --sim <dwe-sim> --stand-in <sim stand-in content> [--content <folder>]
               [--species-shape folders|pack] [--samples N] [--json <file>]
 
-Each number is the median of --samples runs after one warm-up. Times are divided by a fixed zlib workload measured
-on the same machine in the same run, so the baseline holds on a faster or slower runner. A metric over its limit is
+Each number is the median of --samples runs after one warm-up. Each time is divided by a fixed zlib workload measured
+on the same machine right before it, so the baseline holds on a faster or slower runner. A metric over its limit is
 measured once more and judged on the median of both rounds, so one noisy run does not fail the build.
 """
 
@@ -47,32 +47,32 @@ def sampler(metric: str, args: argparse.Namespace, programs: perf_probes.Program
     return (lambda: perf_probes.species_memory_mib(programs, species, args.species_shape)), (lambda: None)
 
 
-def samples(take: Callable[[], float], count: int) -> list[float]:
+def samples(take: Callable[[], float], count: int) -> list[tuple[float, float]]:
+    """count samples after a warm-up, each with a calibration taken right before it, so both see the same load."""
     take()
-    return [take() for _ in range(count)]
+    return [(perf_probes.calibrate(), take()) for _ in range(count)]
 
 
-def normalized(metric: str, raw: list[float], calibration: float) -> float:
-    value = statistics.median(raw)
-    if metric != "species_memory":
-        value /= calibration
-    return value * SCALE[metric]
+def normalized(metric: str, pairs: list[tuple[float, float]]) -> float:
+    if metric == "species_memory":
+        return statistics.median(raw for _, raw in pairs) * SCALE[metric]
+    return statistics.median(raw / calibration for calibration, raw in pairs) * SCALE[metric]
 
 
 def measure(metric: str, args: argparse.Namespace, programs: perf_probes.Programs, rounds: int = 1) -> dict:
     with tempfile.TemporaryDirectory(prefix="dwe-perf-") as folder:
         take, close = sampler(metric, args, programs, Path(folder))
         try:
-            raw = [value for _ in range(rounds) for value in samples(take, args.samples)]
+            pairs = [pair for _ in range(rounds) for pair in samples(take, args.samples)]
         finally:
             close()
-    calibration = statistics.median(perf_probes.calibrate() for _ in range(5))
+    raw = [value for _, value in pairs]
     return {
-        "value": round(normalized(metric, raw, calibration), 4),
+        "value": round(normalized(metric, pairs), 4),
         "unit": UNITS[metric],
         "raw_median": statistics.median(raw),
         "raw": raw,
-        "calibration_seconds": round(calibration, 4),
+        "calibration_seconds": round(statistics.median(calibration for calibration, _ in pairs), 4),
     }
 
 
