@@ -14,13 +14,13 @@ using contract::CommandId;
 void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
   switch (id) {
   case CommandId::TitleLanding:
-    title.setLanding(value);
+    title.menu().setLanding(value);
     break;
   case CommandId::TitleOptions:
-    title.openOptions();
+    title.menu().openOptions();
     break;
   case CommandId::TitleOptionsBack:
-    title.closeOptions();
+    title.menu().closeOptions();
     break;
   case CommandId::Play:
     title.play();
@@ -29,40 +29,40 @@ void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
     title.continueGame();
     break;
   case CommandId::Erase:
-    title.erase();
+    title.slots().showList(SlotListMode::Erase, true);
     break;
   case CommandId::SlotsBack:
-    title.slotsBack();
+    title.menu().backFromList();
     break;
   case CommandId::ChooseSlot:
-    title.chooseSlot(value);
+    title.slots().choose(value);
     break;
   case CommandId::PlayWithoutSaving:
-    title.playWithoutSaving();
+    title.slots().chooseWithoutSaving();
     break;
   case CommandId::NewGameRules:
-    title.chooseRules(value);
+    title.newGame().chooseRules(value);
     break;
   case CommandId::NewGameRulesBack:
-    title.rulesBack();
+    title.newGame().back(NewGameRulesDocument);
     break;
   case CommandId::NewGameMode:
-    title.pickMode(value);
+    title.newGame().pickMode(value);
     break;
   case CommandId::NewGameModeBack:
-    title.modeBack();
+    title.newGame().back(NewGameModeDocument);
     break;
   case CommandId::NewGameRandomizer:
-    title.randomizerAction(value);
+    title.newGame().randomizerAction(value);
     break;
   case CommandId::DialogAnswer:
     title.answerDialog(value);
     break;
   case CommandId::TitleSkinPicker:
-    title.askSkin();
+    title.menu().askSkin();
     break;
   case CommandId::SkinPickerDone:
-    title.skinChosen();
+    title.menu().skinChosen();
     break;
   default:
     break;

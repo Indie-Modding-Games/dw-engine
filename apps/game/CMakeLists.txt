@@ -401,6 +401,10 @@ dwe_add_app_core(game_core
         src/test_scene.cpp
         src/text_font_setting.cpp
         src/flow/title/TitleScreen.cpp
+        src/flow/title/TitleSlots.cpp
+        src/flow/title/TitleMenu.cpp
+        src/flow/title/TitleNewGame.cpp
+        src/flow/title/RandomizerStep.cpp
         src/new_game_mode.cpp
         src/new_game_randomizer.cpp
         src/dev/viewers/GamepadScript.cpp
