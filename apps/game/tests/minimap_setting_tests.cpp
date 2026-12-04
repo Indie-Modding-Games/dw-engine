@@ -28,30 +28,22 @@ namespace {
 class Warnings {
 public:
   Warnings() {
-    static const bool added = [] {
-      dwe::core::addLogSink([](dwe::core::LogLevel level, std::string_view message) {
-        if (level == dwe::core::LogLevel::Warning) {
-          lines().emplace_back(message);
-        }
-      });
-      return true;
-    }();
-    static_cast<void>(added);
-    lines().clear();
+    dwe::core::addLogSink([lines = lines_](dwe::core::LogLevel level, std::string_view message) {
+      if (level == dwe::core::LogLevel::Warning) {
+        lines->emplace_back(message);
+      }
+    });
   }
 
-  [[nodiscard]] static bool any(std::string_view text) {
-    return std::ranges::any_of(lines(),
+  [[nodiscard]] bool any(std::string_view text) const {
+    return std::ranges::any_of(*lines_,
                                [text](const std::string& line) { return line.contains(text); });
   }
 
-  [[nodiscard]] static bool none() { return lines().empty(); }
+  [[nodiscard]] bool none() const { return lines_->empty(); }
 
 private:
-  static std::vector<std::string>& lines() {
-    static std::vector<std::string> written;
-    return written;
-  }
+  std::shared_ptr<std::vector<std::string>> lines_ = std::make_shared<std::vector<std::string>>();
 };
 
 } // namespace
@@ -77,9 +69,9 @@ TEST_CASE("the run starts on the saved minimap mode, or on when none or an unkno
   CHECK(startMinimapMode(std::string{"off"}) == dwe::app::MinimapOff);
   CHECK(startMinimapMode(std::string{"on"}) == dwe::app::MinimapOn);
   CHECK(startMinimapMode(std::string{"auto"}) == dwe::app::MinimapOn);
-  CHECK(Warnings::none());
+  CHECK(warnings.none());
   CHECK(startMinimapMode(std::string{"sometimes"}) == dwe::app::MinimapOn);
-  CHECK(Warnings::any("sometimes"));
+  CHECK(warnings.any("sometimes"));
 }
 
 TEST_CASE("the minimap shows only while the field runs, never in a battle or a minigame") {

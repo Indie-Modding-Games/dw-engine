@@ -1,6 +1,6 @@
 #pragma once
 
-#include "activity_method.hpp"
+#include "platform/android/ActivityMethod.hpp"
 
 // The methods of DweActivity.java the game calls (apps/docs/architecture/android.md).
 namespace dwe::app::android::activity_methods {

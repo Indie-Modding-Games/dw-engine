@@ -47,11 +47,11 @@ inline std::vector<std::filesystem::path> examples() {
 class Problems {
 public:
   Problems();
-  static void clear();
-  [[nodiscard]] static std::string joined();
+  void clear();
+  [[nodiscard]] std::string joined() const;
 
 private:
-  static std::vector<std::string>& lines();
+  std::shared_ptr<std::vector<std::string>> lines_ = std::make_shared<std::vector<std::string>>();
 };
 
 // How a player installs an example: its folder, or a .zip of it with addon.yaml at the root or

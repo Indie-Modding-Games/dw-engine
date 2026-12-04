@@ -1,8 +1,8 @@
-#include "device_sensors.hpp"
+#include "platform/android/DeviceSensors.hpp"
 
-#include "activity_methods.hpp"
-#include "android_activity.hpp"
-#include "sensor_fallbacks.hpp"
+#include "platform/android/ActivityMethods.hpp"
+#include "platform/android/AndroidActivity.hpp"
+#include "platform/android/SensorFallbacks.hpp"
 
 namespace dwe::app::android {
 

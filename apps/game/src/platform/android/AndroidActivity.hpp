@@ -4,7 +4,7 @@
 
 #include <string>
 
-#include "activity_method.hpp"
+#include "platform/android/ActivityMethod.hpp"
 
 namespace dwe::app::android {
 

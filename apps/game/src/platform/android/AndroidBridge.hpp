@@ -3,8 +3,8 @@
 #include <CoreError.hpp>
 
 // What the game asks of Android itself, through its activity (DweActivity.java, over JNI, the way
-// android/device_sensors.cpp reads the hinge). Off Android there is no activity: every call says so
-// and does nothing.
+// platform/android/DeviceSensors.cpp reads the hinge). Off Android there is no activity: every call
+// says so and does nothing.
 namespace dwe::app::android {
 
 // Asks the screen for a refresh rate in hertz (60 or 120; 0 lets the system choose). A preference:

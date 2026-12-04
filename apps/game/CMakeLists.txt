@@ -209,7 +209,10 @@ dwe_add_app_core(game_core
         src/field/weather/FieldMistLayer.cpp
         src/field/weather/FieldSeasons.cpp
         src/field/weather/FieldWeather.cpp
+        src/first_run/DiscStep.cpp
         src/first_run/file_dialog.cpp
+        src/first_run/FirstRunLanguage.cpp
+        src/first_run/FirstRunPanel.cpp
         src/first_run/first_run.cpp
         src/first_run/first_run_screen.cpp
         src/first_run/imgui_session.cpp
@@ -218,11 +221,11 @@ dwe_add_app_core(game_core
         src/first_run/text_tables.cpp
         src/first_run/texts.cpp
         src/first_run/typed_path.cpp
-        src/android_bridge.cpp
+        src/platform/android/AndroidBridge.cpp
         src/custom_images/custom_images.cpp
         src/launcher_choices/launcher_choices.cpp
         src/player_run.cpp
-        src/touch/imgui_touch_scroll.cpp
+        src/touch/ImGuiTouchScroll.cpp
         src/touch/finger_events.cpp
         src/touch/minimap_tap.cpp
         src/touch/touch_action_rules.cpp
@@ -233,9 +236,9 @@ dwe_add_app_core(game_core
         src/touch/touch_shapes.cpp
         src/ds_panel/ds_panel.cpp
         src/ds_panel/ds_panel_commands.cpp
-        src/android/android_activity.cpp
-        src/android/device_sensors.cpp
-        src/android/haptics.cpp
+        src/platform/android/AndroidActivity.cpp
+        src/platform/android/DeviceSensors.cpp
+        src/platform/android/Haptics.cpp
         src/platform/DeviceMotion.cpp
         src/frame_rate_cap.cpp
         src/text_input_focus.cpp

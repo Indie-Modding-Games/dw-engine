@@ -6,7 +6,7 @@ plegable en el formato DS. Es un paquete de la capa `systems` (`packages/engine/
 espacio de nombres `dwe::input::touch`) sobre `core`, `platform` e `input`. El juego convierte los eventos de dedo de
 SDL en `FingerEvent` (`apps/game/src/touch/finger_events.cpp`), dibuja los controles
 (`apps/game/src/touch/touch_controls_drawer.cpp`) y les da la vibración corta del teléfono
-(`apps/game/src/android/haptics.cpp`). Las reglas que cumple la disposición están en
+(`apps/game/src/platform/android/Haptics.cpp`). Las reglas que cumple la disposición están en
 [Controles](../../architecture/controls.md#controles-tactiles-android).
 
 ## Carpetas
@@ -80,8 +80,8 @@ de un botón para que no pase sus eventos de puntero.
 
 `FlingScroller` es una sola física de desplazamiento con el dedo que comparten las listas de la UI (RmlUi) y la pantalla
 del primer arranque (Dear ImGui). Mueve un `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`) que cada lado
-adapta: `RmlTouchScroll` en `packages/engine/ui/src/touch_scroll/` y `scrollByDragging` en
-`apps/game/src/touch/imgui_touch_scroll.cpp`.
+adapta: `RmlTouchScroll` en `packages/engine/ui/src/touch_scroll/` y `ImGuiTouchScroll::dragWindow` en
+`apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` recuerda dónde cayó el dedo; `move` devuelve `DragStep::Started` en el movimiento que pasa el umbral (a lo
   largo del eje de desplazamiento, y al menos tanto a lo largo como de través), `Continued` después y `None` antes.
@@ -133,7 +133,7 @@ ahí viven el stick y los botones contextuales, así el compañero sigue andando
 menú.
 
 El ángulo de la bisagra, la batería y el contador de sacudidas vienen de Android
-(`apps/game/src/android/device_sensors.cpp`, ver [Android](../../architecture/android.md)).
+(`apps/game/src/platform/android/DeviceSensors.cpp`, ver [Android](../../architecture/android.md)).
 
 ## Pruebas
 

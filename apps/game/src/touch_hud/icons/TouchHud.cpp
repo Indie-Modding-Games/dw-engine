@@ -17,12 +17,12 @@
 #include <utility>
 #include <variant>
 
-#include "android/device_sensors.hpp"
-#include "android/haptics.hpp"
 #include "core/ui/Messages.hpp"
 #include "ds_panel/ds_panel.hpp"
 #include "launcher_choices/launcher_choices.hpp"
 #include "partner/menu/PartnerMenu.hpp"
+#include "platform/android/DeviceSensors.hpp"
+#include "platform/android/Haptics.hpp"
 #include "play/session/PlaySession.hpp"
 #include "touch/fan_command_routes.hpp"
 #include "touch/finger_events.hpp"

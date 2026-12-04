@@ -131,12 +131,12 @@ busca `SDL_main` por defecto). Es una fachada delgada: cada tarea vive en su pro
 | `DweConstants` | Valores compartidos con el launcher y el juego: la etiqueta del log, `game.running`, `packs` |
 | `RestartActivity` | Vuelve al launcher cuando el juego termina |
 
-El juego los llama por nombre y firma JNI (`apps/game/src/android/activity_methods.hpp`), así que renombrar uno rompe
-el juego sin aviso. Cada llamada pasa por `callActivity` (`android/android_activity.cpp`), que guarda la clase de la
+El juego los llama por nombre y firma JNI (`apps/game/src/platform/android/ActivityMethods.hpp`), así que renombrar uno rompe
+el juego sin aviso. Cada llamada pasa por `callActivity` (`platform/android/AndroidActivity.cpp`), que guarda la clase de la
 actividad como referencia global y el id de cada método tras la primera búsqueda (ambos valen en cualquier hilo; el
 `JNIEnv` se pide a SDL en cada llamada, porque es por hilo), limpia cualquier excepción de Java y libera sus
 referencias locales. Una llamada fallida da lo que leen los sensores sin bisagra ni batería
-(`android/sensor_fallbacks.hpp`); fuera de Android cada llamada dice que no hay actividad:
+(`platform/android/SensorFallbacks.hpp`); fuera de Android cada llamada dice que no hay actividad:
 
 | Método | Firma | Respuesta |
 |---|---|---|

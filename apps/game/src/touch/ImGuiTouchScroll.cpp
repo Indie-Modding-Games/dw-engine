@@ -1,13 +1,9 @@
-#include "imgui_touch_scroll.hpp"
-
-#include <FlingScroller.hpp>
+#include "touch/ImGuiTouchScroll.hpp"
 
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include <unordered_map>
-
-#include "imgui_fling_tuning.hpp"
+#include "touch/imgui_fling_tuning.hpp"
 
 namespace dwe::app::touch {
 namespace {
@@ -19,11 +15,6 @@ public:
   void scrollTo(float offset) override { ImGui::SetScrollY(offset); }
 };
 
-std::unordered_map<ImGuiID, input::touch::FlingScroller>& scrollers() {
-  static std::unordered_map<ImGuiID, input::touch::FlingScroller> map;
-  return map;
-}
-
 input::touch::FlingTuning tuningWith(float thresholdPx) {
   input::touch::FlingTuning tuning = ImGuiFlingTuning;
   tuning.dragThreshold = thresholdPx;
@@ -32,11 +23,11 @@ input::touch::FlingTuning tuningWith(float thresholdPx) {
 
 } // namespace
 
-void scrollByDragging(float thresholdPx) {
+void ImGuiTouchScroll::dragWindow(float thresholdPx) {
   const ImGuiIO& io = ImGui::GetIO();
   const ImGuiID id = ImGui::GetID("##touch_scroll");
   input::touch::FlingScroller& scroller =
-      scrollers().try_emplace(id, tuningWith(thresholdPx)).first->second;
+      scrollers_.try_emplace(id, tuningWith(thresholdPx)).first->second;
   ImGuiScrollTarget target;
   const double now = ImGui::GetTime();
 

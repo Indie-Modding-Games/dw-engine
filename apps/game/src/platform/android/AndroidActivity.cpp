@@ -1,4 +1,4 @@
-#include "android_activity.hpp"
+#include "platform/android/AndroidActivity.hpp"
 
 #include <string>
 

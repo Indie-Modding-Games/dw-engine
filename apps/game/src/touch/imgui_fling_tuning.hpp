@@ -6,7 +6,7 @@
 
 namespace dwe::app::touch {
 
-// dragThreshold is the caller's (scrollByDragging).
+// dragThreshold is the caller's (ImGuiTouchScroll::dragWindow).
 inline constexpr input::touch::FlingTuning ImGuiFlingTuning{
     .dragThreshold = 0.0F,
     .anchor = input::touch::DragAnchor::Press,

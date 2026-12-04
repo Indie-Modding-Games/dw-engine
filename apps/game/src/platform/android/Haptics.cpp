@@ -1,7 +1,7 @@
-#include "haptics.hpp"
+#include "platform/android/Haptics.hpp"
 
-#include "activity_methods.hpp"
-#include "android_activity.hpp"
+#include "platform/android/ActivityMethods.hpp"
+#include "platform/android/AndroidActivity.hpp"
 
 namespace dwe::app::android {
 
