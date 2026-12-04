@@ -72,6 +72,17 @@ struct GuestSession {
   }
 };
 
+// Where the snapshot the host would send puts the entity of this owner and role.
+glm::vec3 snapshotPosition(Field& field, coop::PlayerId owner, coop::EntityRole role) {
+  const auto snapshot = makeCoopSnapshot(field, "room", 1, 0, {});
+  REQUIRE(snapshot);
+  const auto found = std::ranges::find_if(snapshot->entities, [&](const coop::EntityState& e) {
+    return e.owner == owner && e.role == role;
+  });
+  REQUIRE(found != snapshot->entities.end());
+  return glm::vec3{static_cast<float>(found->x), 0.0F, static_cast<float>(found->z)};
+}
+
 } // namespace
 
 TEST_CASE("co-op evolution: the host's new form reaches every guest's roster once") {
@@ -221,13 +232,7 @@ TEST_CASE("co-op training: two courses at one machine draw everyone where its ga
     now += 200;
   };
   const auto entityAt = [&](coop::PlayerId owner, coop::EntityRole role) {
-    const auto snapshot = makeCoopSnapshot(session.field, "room", 1, 0, {});
-    REQUIRE(snapshot);
-    const auto found = std::ranges::find_if(snapshot->entities, [&](const coop::EntityState& e) {
-      return e.owner == owner && e.role == role;
-    });
-    REQUIRE(found != snapshot->entities.end());
-    return glm::vec3{static_cast<float>(found->x), 0.0F, static_cast<float>(found->z)};
+    return snapshotPosition(session.field, owner, role);
   };
   const auto everyoneWhereTheirGameHasThem = [&](glm::vec3 hostPartner, glm::vec3 guestPartner) {
     const auto partner = session.field.partner(coop::GuestPlayerId);

@@ -105,6 +105,42 @@ void setProps(FieldFeature& scene, std::string_view model, std::vector<glm::mat4
   }
 }
 
+// renderDirtCartModel: model 0 or 1, the partner's radius plus 100 ahead of it, turned as it is,
+// on the ground (y 0).
+void showCart(FieldFeature& scene, const game::field::Field& field,
+              std::optional<std::int32_t> cartModel) {
+  for (std::size_t model = 0; model < CartModels.size(); ++model) {
+    std::vector<glm::mat4> places;
+    if (cartModel && std::cmp_equal(*cartModel, model)) {
+      const game::field::CharacterState& partner = field.partner();
+      const glm::mat4 turn = glm::rotate(glm::mat4{1.0F}, partner.yaw, glm::vec3{0.0F, 1.0F, 0.0F});
+      const float reach = field.rules().partner.mover.radius + CartReach;
+      // The original's +z ahead is the world's -z (ActorPoses::nodePoint).
+      const glm::vec3 ahead = glm::vec3{turn * glm::vec4{0.0F, 0.0F, -reach, 0.0F}};
+      const glm::vec3 place{partner.position.x + ahead.x, 0.0F, partner.position.z + ahead.z};
+      places.push_back(glm::translate(glm::mat4{1.0F}, place) * turn);
+    }
+    setProps(scene, CartModels.at(model), std::move(places));
+  }
+}
+
+// renderWarpCrystals: each crystal unturned at its place, its second object (linked to the first)
+// WarpCrystalHeight further on (the original's y is down: core::fromOriginalAxes).
+void showWarpCrystals(FieldFeature& scene, std::string_view mapId) {
+  std::vector<PropPlace> crystals;
+  for (const session::WarpCrystal& crystal : session::warpCrystalsOn(mapId)) {
+    const glm::ivec3 place{crystal.x, session::WarpCrystalHeight, crystal.z};
+    const glm::vec3 above =
+        core::fromOriginalAxes(glm::vec3{0.0F, session::WarpCrystalHeight, 0.0F});
+    crystals.push_back({.world = glm::translate(glm::mat4{1.0F}, assets::toWorldPosition(place)),
+                        .joints = {glm::mat4{1.0F}, glm::translate(glm::mat4{1.0F}, above)},
+                        .tint = glm::vec4{1.0F}});
+  }
+  if (const auto id = modelId(WarpCrystalModel)) {
+    scene.parts().maps.props.setPosedProps(*id, std::move(crystals));
+  }
+}
+
 } // namespace
 
 FieldStoryProps::FieldStoryProps(FieldFeature& scene) : scene_{&scene} {}
@@ -391,21 +427,7 @@ void FieldStoryProps::advanceLids(double seconds) {
 
 void FieldStoryProps::show() {
   const game::field::Field& field = scene_->field();
-  // renderDirtCartModel: model 0 or 1, the partner's radius plus 100 ahead of it, turned as it is,
-  // on the ground (y 0).
-  for (std::size_t model = 0; model < CartModels.size(); ++model) {
-    std::vector<glm::mat4> places;
-    if (cartModel_ && std::cmp_equal(*cartModel_, model)) {
-      const game::field::CharacterState& partner = field.partner();
-      const glm::mat4 turn = glm::rotate(glm::mat4{1.0F}, partner.yaw, glm::vec3{0.0F, 1.0F, 0.0F});
-      const float reach = field.rules().partner.mover.radius + CartReach;
-      // The original's +z ahead is the world's -z (ActorPoses::nodePoint).
-      const glm::vec3 ahead = glm::vec3{turn * glm::vec4{0.0F, 0.0F, -reach, 0.0F}};
-      const glm::vec3 place{partner.position.x + ahead.x, 0.0F, partner.position.z + ahead.z};
-      places.push_back(glm::translate(glm::mat4{1.0F}, place) * turn);
-    }
-    setProps(*scene_, CartModels.at(model), std::move(places));
-  }
+  showCart(*scene_, field, cartModel_);
   // renderDirtPile and loadDirtPileModel: scaled by size / 15, drawn from size 6 up.
   std::vector<glm::mat4> pile;
   if (pileSize_ && *pileSize_ >= session::DirtPileSmallestShown) {
@@ -462,20 +484,7 @@ void FieldStoryProps::show() {
         glm::translate(glm::mat4{1.0F}, assets::toWorldPosition({place->x, place->y, place->z})));
   }
   setProps(*scene_, TrainingPoopModel, std::move(poop));
-  // renderWarpCrystals: each crystal unturned at its place, its second object (linked to the first)
-  // WarpCrystalHeight further on (the original's y is down: core::fromOriginalAxes).
-  std::vector<PropPlace> crystals;
-  for (const session::WarpCrystal& crystal : session::warpCrystalsOn(field.mapId())) {
-    const glm::ivec3 place{crystal.x, session::WarpCrystalHeight, crystal.z};
-    const glm::vec3 above =
-        core::fromOriginalAxes(glm::vec3{0.0F, session::WarpCrystalHeight, 0.0F});
-    crystals.push_back({.world = glm::translate(glm::mat4{1.0F}, assets::toWorldPosition(place)),
-                        .joints = {glm::mat4{1.0F}, glm::translate(glm::mat4{1.0F}, above)},
-                        .tint = glm::vec4{1.0F}});
-  }
-  if (const auto id = modelId(WarpCrystalModel)) {
-    scene_->parts().maps.props.setPosedProps(*id, std::move(crystals));
-  }
+  showWarpCrystals(*scene_, field.mapId());
   scene_->parts().overlays.fx.setScreenShake({static_cast<float>(shake_.offset()), 0.0F});
   showShakeSquare();
   showMoodBubble();
