@@ -1,5 +1,6 @@
 #include "flow/TitleFlow.hpp"
 
+#include <dwe/core/log.hpp>
 #include <dwe/platform/window.hpp>
 
 #include <algorithm>
@@ -15,6 +16,9 @@ namespace dwe::app {
 TitleFlow::TitleFlow(const Deps& deps)
     : deps_{deps}, title_{deps.files, deps.options, deps.autotest == nullptr, deps.ui, deps.modes},
       devMenu_{deps.ui} {
+  if (auto added = devMenu_.addRoutes(devMenuRoutes_); !added) {
+    core::logError("title: {}", added.error().message);
+  }
   const Autotest* autotest = deps.autotest;
   // A new game asks its rules (an addition); an autotest only when its route asks.
   title_.newGame().setAsksRules(autotest == nullptr || autotest->asksNewGameRules());

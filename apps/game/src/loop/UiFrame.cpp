@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "core/console/ConsoleCommands.hpp"
+#include "core/skins/UiAddonSetting.hpp"
 #include "core/ui/UiShell.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/MovieFlow.hpp"

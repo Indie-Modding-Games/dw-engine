@@ -38,6 +38,7 @@ CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
           .config = core.config,
           .uiShell = core.ui,
           .flow = game.flow,
+          .title = *game.title,
           .settings = *game.settings,
           .display = *game.display,
           .quit = game.composition->shared().quit};

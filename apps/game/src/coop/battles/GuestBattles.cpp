@@ -427,8 +427,4 @@ bool GuestBattles::takes(contract::CommandId id) const {
   return state_.document.hudShown() && std::ranges::contains(HudCommands, id);
 }
 
-void GuestBattles::act(contract::CommandId id, const ui::UiValue& value) {
-  static_cast<void>(handle(commandOf(id, value)));
-}
-
 } // namespace dwe::app

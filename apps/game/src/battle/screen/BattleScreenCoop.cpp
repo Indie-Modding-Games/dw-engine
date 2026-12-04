@@ -35,24 +35,31 @@
 #include <string_view>
 #include <vector>
 
+#include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "field_scene.hpp"
 
 namespace dwe::app {
 
+namespace battle_steps {
 namespace {
 
 using game::battle::BattleKind;
 
-game::battle::Point battlePointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
+// The fighter a player's command moves: none before the fight or during its intro, nor this
+// game's own partner unless the player is its visitor.
+std::optional<game::battle::FighterId> commandedFighter(const BattleScreenState& s,
+                                                        game::coop::PlayerId owner) {
+  const std::optional<game::battle::FighterId> fighter = fighterOf(s, owner);
+  if (!s.fight.battle || s.opening.intro || !fighter ||
+      (*fighter == game::battle::PartnerId && !s.coop.visiting)) {
+    return std::nullopt;
+  }
+  return fighter;
 }
 
 } // namespace
-
-namespace battle_steps {
 
 game::coop::BattlePhase coopPhase(const BattleScreenState& s) {
   if (s.opening.intro) {
@@ -152,9 +159,8 @@ std::optional<game::battle::FighterId> coopTargetOf(const BattleScreenState& s,
 
 bool commandFromPlayer(BattleScreenState& s, game::coop::PlayerId owner,
                        game::battle::Command command) {
-  const std::optional<game::battle::FighterId> fighter = fighterOf(s, owner);
-  if (!s.fight.battle || s.opening.intro || !fighter ||
-      (*fighter == game::battle::PartnerId && !s.coop.visiting)) {
+  const std::optional<game::battle::FighterId> fighter = commandedFighter(s, owner);
+  if (!fighter) {
     return false;
   }
   if (auto taken = s.fight.battle->command(command, *fighter); !taken) {
@@ -170,9 +176,8 @@ bool commandFromPlayer(BattleScreenState& s, game::coop::PlayerId owner,
 }
 
 bool orderFromPlayer(BattleScreenState& s, game::coop::PlayerId owner, std::int32_t order) {
-  const std::optional<game::battle::FighterId> fighter = fighterOf(s, owner);
-  if (!s.fight.battle || s.opening.intro || !fighter ||
-      (*fighter == game::battle::PartnerId && !s.coop.visiting)) {
+  const std::optional<game::battle::FighterId> fighter = commandedFighter(s, owner);
+  if (!fighter) {
     return false;
   }
   const auto slot = static_cast<std::size_t>(order % game::coop::OrderSlots);
@@ -194,9 +199,8 @@ bool orderFromPlayer(BattleScreenState& s, game::coop::PlayerId owner, std::int3
 
 bool stanceFromPlayer(BattleScreenState& s, game::coop::PlayerId owner,
                       game::battle::Stance stance) {
-  const std::optional<game::battle::FighterId> fighter = fighterOf(s, owner);
-  if (!s.fight.battle || s.opening.intro || !fighter ||
-      (*fighter == game::battle::PartnerId && !s.coop.visiting)) {
+  const std::optional<game::battle::FighterId> fighter = commandedFighter(s, owner);
+  if (!fighter) {
     return false;
   }
   if (auto taken = s.fight.battle->setStance(stance, *fighter); !taken) {

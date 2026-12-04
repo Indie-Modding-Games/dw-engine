@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "core/settings/UserConfig.hpp"
+#include "dev/control/RemoteControl.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/TitleFlow.hpp"
 #include "platform/GraphicsStart.hpp"

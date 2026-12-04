@@ -82,10 +82,7 @@ void endFrame(VersusArenaState& s, bool confirm) {
   if (s.show.drawLetters) {
     s.show.drawLetters->tick();
   }
-  if (s.show.endCamera) {
-    s.show.endCamera->tick();
-    s.show.view = s.show.endCamera->view(s.show.standing.at(loserShown(s)), std::nullopt);
-  }
+  tickEndCamera(s);
   // VS_tickFrame: the objects run on through the end, the moves' effects among them.
   if (s.fight.effects && s.fight.shown != nullptr) {
     s.fight.effects->frame({}, s.fight.shown->moves());

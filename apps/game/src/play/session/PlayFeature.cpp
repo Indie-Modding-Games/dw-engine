@@ -41,6 +41,7 @@
 #include "coop/world/CoopContacts.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "core/ui/Messages.hpp"
+#include "core/ui/ScreenRoutes.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "dev/tools/FreeExploration.hpp"
@@ -170,13 +171,13 @@ void addRoutes(PlayParts& parts, PlayController& controller) {
       !added) {
     core::logError("game: the play's routes: {}", added.error().message);
   }
-  if (auto added = parts.core.composition.session().addScreens(
-          parts.menus.shopJobRules, parts.menus.shopHaggleScreen, parts.menus.shopScreen,
-          parts.menus.itemKeeperScreen, parts.menus.jukeboxScreen, parts.venues.tradeScreen,
-          parts.venues.cardShopScreen, parts.venues.meritShopScreen, parts.field.awardScreen,
-          parts.field.fishingScreen);
+  if (auto added = addScreenRoutes(
+          parts.core.composition.session(), parts.menus.devMenu, parts.menus.shopJobRules,
+          parts.menus.shopHaggleScreen, parts.menus.shopScreen, parts.menus.itemKeeperScreen,
+          parts.menus.jukeboxScreen, parts.venues.tradeScreen, parts.venues.cardShopScreen,
+          parts.venues.meritShopScreen, parts.field.awardScreen, parts.field.fishingScreen);
       !added) {
-    core::logError("play: {}", added.error().message);
+    core::logError("game: the play's screen routes: {}", added.error().message);
   }
   controller.attach();
 }

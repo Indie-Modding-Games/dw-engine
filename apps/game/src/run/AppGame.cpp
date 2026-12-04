@@ -74,13 +74,12 @@ void buildLinks(AppGame& game, AppCore& core) {
                                                               .title = game.title->screen(),
                                                               .coop = *game.coop},
                                              std::move(versus));
-  game.routes.battle = BattleFightCommands::create(game.flow, &game.coop->watchedBattle());
   game.composition->gameplay().bind({.coopLobby = &game.coop->rooms(),
                                      .onlineRooms = &game.coop->rooms(),
                                      .coopPlay = &game.coop->playSync(),
-                                     .versus = game.versus.get(),
-                                     .battle = game.routes.battle.get(),
-                                     .battleBag = game.routes.battle.get()});
+                                     .versus = game.versus.get()});
+  game.composition->gameplay().bindBattle(
+      BattleFightCommands::create(game.flow, &game.coop->watchedBattle()));
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
@@ -144,10 +143,6 @@ core::Result<void> addAppRoutes(AppGame& game) {
   if (auto added = game.routes.tools->addRoutes(game.composition->router()); !added) {
     return added;
   }
-  // One developer menu document: the title's screen closes it over a game too.
-  if (auto added = game.title->devMenu().addRoutes(game.composition->router()); !added) {
-    return added;
-  }
   return game.composition->router().add(*game.display);
 }
 
@@ -163,6 +158,7 @@ AppGame::~AppGame() {
     return;
   }
   composition->gameplay().bind({});
+  composition->gameplay().bindBattle(nullptr);
   if (routes.title) {
     composition->shared().dialog.targets().remove(*routes.title);
   }

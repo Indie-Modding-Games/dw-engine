@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "core/settings/UserSettings.hpp"
 #include "options.hpp"
 #include "core/settings/UserSettings.hpp"
 

@@ -111,10 +111,7 @@ void battleFrame(VersusArenaState& s, const game::battle::Battle& battle,
   if (s.show.letters) {
     s.show.letters->tick();
   }
-  if (s.show.endCamera) {
-    s.show.endCamera->tick();
-    s.show.view = s.show.endCamera->view(s.show.standing.at(loserShown(s)), std::nullopt);
-  } else if (s.fight.camera && state.fighters.size() > 1) {
+  if (!tickEndCamera(s) && s.fight.camera && state.fighters.size() > 1) {
     bool busy = false;
     for (const game::battle::Fighter& fighter : state.fighters) {
       busy = busy || fighter.pose == game::battle::Pose::Attacking ||
@@ -153,6 +150,15 @@ void endOnResult(VersusArenaState& s, const game::battle::Battle& battle) {
 
 std::size_t loserShown(const VersusArenaState& s) {
   return s.show.letters && s.show.letters->winner() == 0 ? 1 : 0;
+}
+
+bool tickEndCamera(VersusArenaState& s) {
+  if (!s.show.endCamera) {
+    return false;
+  }
+  s.show.endCamera->tick();
+  s.show.view = s.show.endCamera->view(s.show.standing.at(loserShown(s)), std::nullopt);
+  return true;
 }
 
 } // namespace dwe::app::versus_arena

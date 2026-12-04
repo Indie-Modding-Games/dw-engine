@@ -498,6 +498,24 @@ struct PlayRoom {
   }
 };
 
+// A guest that joined again gets in and sits back on the first guest's seat, held for nobody now.
+void checkBackOnFirstSeat(PlayRoom& room, CoopConnection& again) {
+  room.run(20);
+  REQUIRE(again.connected());
+  CHECK(again.link()->localPlayer() == 1);
+  CHECK(room.host->seating().held().empty());
+}
+
+// Starts the room, closes its game to new players and has a new player ask to join it.
+CoopConnection& strangerAtClosedGame(PlayRoom& room) {
+  room.start();
+  room.host->phase().setOpenToNewPlayers(false);
+  room.run(5);
+  CoopConnection& stranger = room.add("Leo");
+  REQUIRE(stranger.join("TEST"));
+  return stranger;
+}
+
 } // namespace
 
 TEST_CASE("a game under way takes a late joiner through its waiting seat (#356)") {
@@ -571,10 +589,7 @@ TEST_CASE("a restarted guest gets into a full room at once: the held seat is nev
   REQUIRE(room.host->seating().held() == std::vector<dwe::game::coop::PlayerId>{1});
   CoopConnection& again = room.add("Guest1");
   REQUIRE(again.join("TEST"));
-  room.run(20);
-  REQUIRE(again.connected());
-  CHECK(again.link()->localPlayer() == 1);
-  CHECK(room.host->seating().held().empty());
+  checkBackOnFirstSeat(room, again);
   CHECK(room.host->seating().guests().size() == 3);
 }
 
@@ -593,10 +608,7 @@ TEST_CASE("a guest's seat ticket survives a restart and takes it back to its sea
   again.player().restoreSeatTicket(ticket.value_or(CoopSeatTicket{}));
   REQUIRE(again.join("TEST"));
   CHECK(again.seating().returning());
-  room.run(20);
-  REQUIRE(again.connected());
-  CHECK(again.link()->localPlayer() == 1);
-  CHECK(room.host->seating().held().empty());
+  checkBackOnFirstSeat(room, again);
   CHECK_FALSE(parseSeatTicket("TEST").has_value());
   CHECK_FALSE(parseSeatTicket("TEST:zz").has_value());
   CHECK_FALSE(parseSeatTicket(":12").has_value());
@@ -628,11 +640,7 @@ TEST_CASE("a guest back with its seat key before the host saw it drop takes its 
 
 TEST_CASE("a game closed to new players turns them away and still lets its own come back") {
   PlayRoom room{1, true};
-  room.start();
-  room.host->phase().setOpenToNewPlayers(false);
-  room.run(5);
-  CoopConnection& stranger = room.add("Leo");
-  REQUIRE(stranger.join("TEST"));
+  CoopConnection& stranger = strangerAtClosedGame(room);
   room.run(20);
   CHECK(stranger.view() == CoopConnection::View::Error);
   CHECK(stranger.error() == "room_closed");
@@ -647,11 +655,7 @@ TEST_CASE("a game closed to new players turns them away and still lets its own c
 
 TEST_CASE("a host tells the server its guests again once a seat ends without a guest getting in") {
   PlayRoom room{1, true};
-  room.start();
-  room.host->phase().setOpenToNewPlayers(false);
-  room.run(5);
-  CoopConnection& stranger = room.add("Leo");
-  REQUIRE(stranger.join("TEST"));
+  CoopConnection& stranger = strangerAtClosedGame(room);
   // The host's next seat opens while the stranger's link still connects (the server counts that
   // pair as a guest once both said done).
   const std::size_t seats = room.seats.networks.size();

@@ -6,6 +6,8 @@
 #include <memory>
 #include <optional>
 
+#include "core/skins/UiAddonSetting.hpp"
+#include "core/skins/UiSkinSetting.hpp"
 #include "field/camera/MapChangeView.hpp"
 #include "game_audio.hpp"
 #include "language.hpp"

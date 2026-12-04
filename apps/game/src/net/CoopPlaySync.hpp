@@ -15,7 +15,7 @@ namespace dwe::app {
 // What the co-op game shares around the game's own tick: the guests' moves into the host's field
 // before it, and after it the world, the clock, the events, the battles, the trades, the duels
 // and the host's snapshots.
-class CoopPlaySync final : public CommandPort {
+class CoopPlaySync final : public HandledCommandPort {
 public:
   explicit CoopPlaySync(CoopContext& context) : ctx_{context} {}
 
@@ -26,12 +26,9 @@ public:
   // The buttons the shared battles, trades and duels take this tick.
   void press(const input::InputState& input, PlaySession& play);
   // The shared battles', trades' and duels' commands during a game.
-  bool handle(const ui::UiCommand& command);
+  bool handle(const ui::UiCommand& command) override;
   // The followed battle's, the trades' and the duels' commands while a game plays.
   [[nodiscard]] bool takes(contract::CommandId id) const override;
-  void act(contract::CommandId id, const ui::UiValue& value) override {
-    static_cast<void>(handle(commandOf(id, value)));
-  }
 
 private:
   [[nodiscard]] std::function<CoopPeerLabel(game::coop::PlayerId)> labelFn() const;

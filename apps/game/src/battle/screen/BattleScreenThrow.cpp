@@ -34,6 +34,7 @@
 #include <utility>
 #include <vector>
 
+#include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "field_scene.hpp"
 
@@ -48,6 +49,19 @@ constexpr std::uint32_t PlayerThrowClip = 6;
 // leaves the hand.
 constexpr std::uint32_t ThrowHandNode = 9;
 constexpr std::int32_t LandedThrowFrames = 20;
+
+// The thrown item as the other player's game draws it, in its hand until a stage says otherwise.
+game::coop::BattleThrow coopThrowOf(const BattleThrownSprite& thrown,
+                                    game::coop::BattleThrowStage stage) {
+  return {.serial = thrown.serial,
+          .thrower = thrown.hand.value_or(game::coop::HostPlayerId),
+          .item = thrown.item,
+          .stage = stage,
+          .x = 0,
+          .z = 0,
+          .height = 0,
+          .target = static_cast<std::uint8_t>(thrown.target.value_or(game::battle::PartnerId))};
+}
 
 } // namespace
 
@@ -110,14 +124,7 @@ void stepThrow(BattleScreenState& s) {
       !s.fight.battle->thrownItemOf(s.throws.thrown->thrower)) {
     if (s.throws.thrown && s.fight.battle && s.throws.thrown->target) {
       s.throws.landedThrows.push_back(
-          {.thrown = {.serial = s.throws.thrown->serial,
-                      .thrower = s.throws.thrown->hand.value_or(game::coop::HostPlayerId),
-                      .item = s.throws.thrown->item,
-                      .stage = game::coop::BattleThrowStage::Landed,
-                      .x = 0,
-                      .z = 0,
-                      .height = 0,
-                      .target = static_cast<std::uint8_t>(*s.throws.thrown->target)},
+          {.thrown = coopThrowOf(*s.throws.thrown, game::coop::BattleThrowStage::Landed),
            .framesLeft = LandedThrowFrames});
     }
     s.throws.thrown.reset();
@@ -150,10 +157,8 @@ void holdThrown(BattleScreenState& s) {
   if (!hand) {
     return;
   }
-  s.throws.thrown->flight =
-      game::battle::ItemFlight{.point = {.x = static_cast<std::int32_t>(std::lround(hand->x)),
-                                         .z = static_cast<std::int32_t>(std::lround(hand->z))},
-                               .height = static_cast<std::int32_t>(std::lround(hand->y))};
+  s.throws.thrown->flight = game::battle::ItemFlight{
+      .point = battlePointOf(*hand), .height = static_cast<std::int32_t>(std::lround(hand->y))};
 }
 
 void showThrown(const BattleScreenState& s) {
@@ -177,16 +182,8 @@ std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s) {
     }
   }
   if (s.throws.thrown && !s.throws.thrown->item.empty()) {
-    game::coop::BattleThrow shown{
-        .serial = s.throws.thrown->serial,
-        .thrower = s.throws.thrown->hand.value_or(game::coop::HostPlayerId),
-        .item = s.throws.thrown->item,
-        .stage = game::coop::BattleThrowStage::Hand,
-        .x = 0,
-        .z = 0,
-        .height = 0,
-        .target =
-            static_cast<std::uint8_t>(s.throws.thrown->target.value_or(game::battle::PartnerId))};
+    game::coop::BattleThrow shown =
+        coopThrowOf(*s.throws.thrown, game::coop::BattleThrowStage::Hand);
     if (s.throws.thrown->flight && s.fight.battle &&
         s.fight.battle->thrownItemFlightFrame(s.throws.thrown->thrower)) {
       shown.stage = game::coop::BattleThrowStage::Flight;

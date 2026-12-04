@@ -208,15 +208,7 @@ void receiveGuestState(CoopHostWorldState& s, coop::PlayerId from, const coop::P
   const net::Millis sentAt{static_cast<std::int64_t>(state.sequence) * 1000 / GuestTicksPerSecond};
   (void)s.bodies.tracks[from].push(state.sequence, sentAt, *s.authority.find(from)->pose, now);
   if (state.partner) {
-    const coop::HeldPartner& partner = *state.partner;
-    (void)s.bodies.partnerTracks[from].push(state.sequence, sentAt,
-                                            {.mapId = state.mapId,
-                                             .x = partner.x,
-                                             .y = partner.y,
-                                             .z = partner.z,
-                                             .yaw = partner.yaw,
-                                             .motion = partner.motion},
-                                            now);
+    (void)s.bodies.partnerTracks[from].push(state.sequence, sentAt, heldPartnerPose(state), now);
   }
   s.bodies.held[from] = {.action = state.action, .partner = state.partner};
   s.roaming.states[from] = state;

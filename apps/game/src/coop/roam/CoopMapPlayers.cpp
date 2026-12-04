@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "coop/snapshot/CoopSnapshot.hpp"
+
 namespace dwe::app {
 
 namespace coop = game::coop;
@@ -49,17 +51,10 @@ void CoopMapPlayers::receive(std::string_view mapId, std::span<const coop::Playe
     shown.action = state.action;
     shown.hasPartner = state.partner.has_value();
     if (state.partner) {
-      const coop::HeldPartner& partner = *state.partner;
-      (void)shown.partner.push(state.sequence, sentAt,
-                               {.mapId = state.mapId,
-                                .x = partner.x,
-                                .y = partner.y,
-                                .z = partner.z,
-                                .yaw = partner.yaw,
-                                .motion = partner.motion,
-                                .teleports = state.teleports},
-                               now);
-      shown.partnerAction = partner.action;
+      coop::PlayerPose pose = heldPartnerPose(state);
+      pose.teleports = state.teleports;
+      (void)shown.partner.push(state.sequence, sentAt, pose, now);
+      shown.partnerAction = state.partner->action;
     }
   }
 }

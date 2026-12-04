@@ -97,9 +97,9 @@ public:
   explicit SampleDirectory(bool empty = false) : empty_{empty} {}
   void refresh(double nowSeconds) override;
   void tick(double nowSeconds) override;
-  [[nodiscard]] DirectoryState state() const override { return state_; }
-  [[nodiscard]] std::span<const RoomListing> rooms() const override { return rooms_; }
-  [[nodiscard]] std::string_view error() const override { return {}; }
+  [[nodiscard]] DirectoryState state() const override;
+  [[nodiscard]] std::span<const RoomListing> rooms() const override;
+  [[nodiscard]] std::string_view error() const override;
 
 private:
   bool empty_ = false;

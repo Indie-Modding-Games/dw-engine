@@ -16,7 +16,6 @@
 
 namespace dwe::app {
 
-class BattleFightCommands;
 class CoopLink;
 class DisplayApply;
 class GameStarts;
@@ -32,7 +31,6 @@ struct AppCore;
 struct AppRoutes {
   std::unique_ptr<TitleController> title;
   std::unique_ptr<ToolCommands> tools;
-  std::unique_ptr<BattleFightCommands> battle;
 };
 
 // The game a run plays once its core is open: the input and the scripts, the title, the game's

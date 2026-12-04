@@ -37,4 +37,13 @@ public:
   return ui::UiCommand{.name = std::string{contract::commandName(id)}, .value = value};
 }
 
+// A part whose screens take their commands by name (handle()): act() hands each one over.
+class HandledCommandPort : public CommandPort {
+public:
+  void act(contract::CommandId id, const ui::UiValue& value) final {
+    static_cast<void>(handle(commandOf(id, value)));
+  }
+  virtual bool handle(const ui::UiCommand& command) = 0;
+};
+
 } // namespace dwe::app

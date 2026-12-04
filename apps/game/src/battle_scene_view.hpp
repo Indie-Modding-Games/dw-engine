@@ -24,11 +24,11 @@ namespace dwe::app {
 
 class FieldScene;
 
-// How a battle shows on the field's scene, shared by the battles of the story (battle_screen.hpp)
-// and of the versus (versus_arena.hpp): the fighters' places and clips, the techniques' effects,
-// the statuses over the fighters, the hit sparks and the flattened fighters' shots. The fighters
-// are the partner (fighter 0, the field's partner) and, for fighter k, the field's NPC or stage
-// fighter enemyNpcs[k - 1].
+// How a battle shows on the field's scene, shared by the battles of the story
+// (battle/screen/BattleScreen.hpp) and of the versus (versus_arena.hpp): the fighters' places and
+// clips, the techniques' effects, the statuses over the fighters, the hit sparks and the flattened
+// fighters' shots. The fighters are the partner (fighter 0, the field's partner) and, for fighter
+// k, the field's NPC or stage fighter enemyNpcs[k - 1].
 
 // What the battle's camera shows, for the effects: the window's size in original pixels (a screen
 // layer covers what it shows past the original's 320 x 240), the camera's world-to-view transform

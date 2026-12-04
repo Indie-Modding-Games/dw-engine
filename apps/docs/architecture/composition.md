@@ -41,7 +41,8 @@ The convention:
 The app builds one `Composition` per run (`Composition::create({.ui})` in `run/AppGame.cpp`); the loop's scheduler,
 the screen stack and the command router live as long as the app. The features of one game (the bird transport today)
 start with it in `SessionFeatures` (`composition.session()`): `PlaySession` calls `start(SessionDeps)` with the game's
-session and providers, adds the routes of the controllers it owns with `add(controller)`, and calls `end()` before it
+session and providers, adds the routes of the controllers it owns with `add(controller)` (its menu screens through
+`addScreenRoutes(composition.session(), ...)`), and calls `end()` before it
 goes away, which takes those routes out of the router (`CommandRouter::remove`) and leaves the ports on their null
 objects. A new game starts them again; the root is never rebuilt. The co-op, versus and
 online features are registered in `Composition::addLinkFeatures`, on `OptionalPort`s with null objects.

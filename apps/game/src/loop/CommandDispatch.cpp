@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "flow/TitleFlow.hpp"
 #include "flow/title/TitleOptions.hpp"
 #include "play/session/PlaySession.hpp"
 
@@ -54,6 +55,9 @@ void CommandDispatch::addGameTakers() {
 }
 
 void CommandDispatch::addTitleTakers() {
+  takers_.emplace_back([this](const ui::UiCommand& command) {
+    return deps_.flow.playing() == nullptr && deps_.title.routeDevMenu(command);
+  });
   // With no game the options page's rows that only a game applies are kept for the next one.
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return deps_.flow.playing() == nullptr &&

@@ -61,10 +61,8 @@ public:
   // The guest: the host went.
   void hostLeft();
   void reset();
-  [[nodiscard]] std::optional<Notice> takeNotice() {
-    return std::exchange(state_.notice, std::nullopt);
-  }
-  [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const { return state_.party; }
+  [[nodiscard]] std::optional<Notice> takeNotice();
+  [[nodiscard]] const std::optional<game::coop::DuelParty>& party() const;
 
   // What keeps this player's own game from a duel now.
   [[nodiscard]] static game::coop::DuelBlock localBlock(const PlaySession& play);

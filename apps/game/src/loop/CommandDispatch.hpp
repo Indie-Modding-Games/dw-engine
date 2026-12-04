@@ -17,10 +17,13 @@ class CommandRouter;
 
 namespace dwe::app {
 
+class TitleFlow;
+
 // The UI's commands of the frame, each to the first part that takes it, in a fixed order: the
 // composition's command router, in and out of a game, then the addons' options, the options a game
-// refuses, the documents' own toggles, the game, the game's options, the title's toggles and last
-// the window and the UI themselves. A quit nothing in the game took ends the run (QuitOrder::App).
+// refuses, the documents' own toggles, the game, the game's options, the title's developer menu and
+// toggles and last the window and the UI themselves. A quit nothing in the game took ends the run
+// (QuitOrder::App).
 class CommandDispatch {
 public:
   struct Deps {
@@ -29,6 +32,7 @@ public:
     UserConfig& config;
     UiShell& uiShell;
     PlayFlow& flow;
+    TitleFlow& title;
     SettingsApply& settings;
     DisplayApply& display;
     QuitController& quit;

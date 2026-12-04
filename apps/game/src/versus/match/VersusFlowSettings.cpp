@@ -25,6 +25,15 @@ using net::RoomPhase;
 // vs_hud.c: VS_tickCommandMenu turns VS_COMMAND_MENU_BLINK every 8 frames.
 constexpr std::int64_t BlinkFrames = 8;
 
+// Adds one setting to the document's.
+struct Add {
+  screens::ScreenSettings& out;
+
+  void operator()(std::string name, ui::UiValue value) const {
+    out.push_back({.name = std::move(name), .value = std::move(value)});
+  }
+};
+
 std::string_view viewName(View view) {
   switch (view) {
   case View::Menu:
@@ -69,9 +78,7 @@ std::string_view resultFor(RoundResult result, Side side) {
 // the command strip with its icons, the hovered one and its name. The rival's hovered command is
 // not sent over the network: its strip shows its current command hovered.
 void addHud(const VersusFlowState& s, screens::ScreenSettings& out) {
-  const auto add = [&](std::string name, ui::UiValue value) {
-    out.push_back({.name = std::move(name), .value = std::move(value)});
-  };
+  const Add add{out};
   const session::BattleAdapter& battles = *s.desc.battles;
   const screens::NameKeys names{battles.digimonTable(), nullptr, &battles.catalog()};
   const game::battle::Battle& battle = *s.series->battle();
@@ -123,9 +130,7 @@ void addHud(const VersusFlowState& s, screens::ScreenSettings& out) {
 // vs_scene.c: VS_renderVersusIntro: the score screen's rows (each battle's fighters and result),
 // the sliding row, the round's flash and each side's wins and losses.
 void addScore(const VersusFlowState& s, screens::ScreenSettings& out) {
-  const auto add = [&](std::string name, ui::UiValue value) {
-    out.push_back({.name = std::move(name), .value = std::move(value)});
-  };
+  const Add add{out};
   const game::versus::VersusLink& link = s.series->link();
   const auto& results = link.series().results();
   add("versus.score.round", static_cast<double>(s.score->round()));
@@ -166,15 +171,6 @@ void addScore(const VersusFlowState& s, screens::ScreenSettings& out) {
     }
   }
 }
-
-// Adds one setting to the document's.
-struct Add {
-  screens::ScreenSettings& out;
-
-  void operator()(std::string name, ui::UiValue value) const {
-    out.push_back({.name = std::move(name), .value = std::move(value)});
-  }
-};
 
 screens::NameKeys namesOf(const VersusFlowState& s) {
   const session::BattleAdapter* battles = s.desc.battles;

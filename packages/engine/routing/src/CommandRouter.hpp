@@ -40,8 +40,6 @@ public:
   [[nodiscard]] std::span<const std::string_view> commands() const { return commands_; }
   // The controller whose route handles the command, or empty.
   [[nodiscard]] std::string_view handlerOf(std::size_t command) const;
-  // The names of the controllers with a route, each once.
-  [[nodiscard]] std::vector<std::string_view> owners() const;
 
 private:
   struct Entry {

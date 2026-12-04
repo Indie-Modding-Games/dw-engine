@@ -90,7 +90,7 @@ public:
         routing::on<CommandId::ShopHaggleTalk>(&ShopHaggleScreen::talk, whileOpen),
         routing::on<CommandId::ShopHaggleDismiss>(&ShopHaggleScreen::dismiss, whileOpen));
   }
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  core::Result<void> addRoutes(auto& router) { return router.add(*this); }
   // Tells the story the turn played and closes its screen, once.
   void update(session::StoryScenes& scenes);
   // Shows the counter again (after the rules panel closed over it).

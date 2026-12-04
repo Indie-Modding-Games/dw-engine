@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <CommandRouter.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
 
 #include <optional>
@@ -32,6 +34,8 @@ public:
 
   [[nodiscard]] TitleScreen& screen() { return title_; }
   [[nodiscard]] DevMenuScreen& devMenu() { return devMenu_; }
+  // The developer menu's commands over the title (its own router: a game adds its menu's routes).
+  bool routeDevMenu(const ui::UiCommand& command) { return devMenuRoutes_.route(command); }
   [[nodiscard]] DeveloperMenuChord& devMenuChord() { return devMenuChord_; }
   [[nodiscard]] bool loading() const { return loadAfterIndicator_.has_value(); }
   // After a title command: the game it chose starts, a save behind the save indicator.
@@ -46,6 +50,7 @@ private:
   TitleScreen title_;
   // The hidden developer menu over the title (Ctrl+Shift+F9): its settings page only.
   DevMenuScreen devMenu_;
+  routing::CommandRouter devMenuRoutes_{contract::CommandNames};
   DeveloperMenuChord devMenuChord_;
   std::optional<PlayStart> loadAfterIndicator_;
   double loadingSeconds_ = 0.0;

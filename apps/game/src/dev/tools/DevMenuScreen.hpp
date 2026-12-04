@@ -75,7 +75,7 @@ public:
   static constexpr auto routes() {
     return routing::commands(routing::on<contract::CommandId::DevMenuClose>(&DevMenuScreen::close));
   }
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  core::Result<void> addRoutes(auto& router) { return router.add(*this); }
 
 private:
   ui::Ui* ui_;

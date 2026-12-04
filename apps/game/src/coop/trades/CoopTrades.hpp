@@ -43,6 +43,11 @@ struct CoopTradeLink {
   CoopGameplayBridge* bridge = nullptr;
 };
 
+// Sends `message` over the link to `to`; a missing link or a failed send is logged with `what`
+// naming the message's kind.
+void sendOverLink(std::span<const CoopTradeLink> links, game::coop::PlayerId to,
+                  const game::coop::Message& message, std::string_view what);
+
 // The item trades of a played co-op game (#360; apps/docs/architecture/multiplayer.md, "Item
 // trades"). On the host it runs the broker (game::coop::TradeBroker) for the whole session and the
 // host's own side of its trades; on a guest only the guest's side, whose messages go to the host.
@@ -77,11 +82,9 @@ public:
   void hostLeft();
   // No game is played any more.
   void reset();
-  [[nodiscard]] std::optional<Notice> takeNotice() {
-    return std::exchange(state_.notice, std::nullopt);
-  }
+  [[nodiscard]] std::optional<Notice> takeNotice();
   // The player's side, for tests and the report.
-  [[nodiscard]] const std::optional<game::coop::TradeParty>& party() const { return state_.party; }
+  [[nodiscard]] const std::optional<game::coop::TradeParty>& party() const;
 
 private:
   CoopTradeState state_;

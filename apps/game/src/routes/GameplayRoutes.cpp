@@ -1,5 +1,7 @@
 #include "routes/GameplayRoutes.hpp"
 
+#include <utility>
+
 namespace dwe::app {
 
 core::Result<void> GameplayRoutes::addTo(routing::CommandRouter& router) {
@@ -17,6 +19,12 @@ void GameplayRoutes::bind(const Ports& ports) {
   versus_.bind(ports.versus);
   battle_.bind(ports.battle);
   bag_.bind(ports.battleBag);
+}
+
+void GameplayRoutes::bindBattle(std::unique_ptr<BattleFightCommands> battle) {
+  ownedBattle_ = std::move(battle);
+  battle_.bind(ownedBattle_.get());
+  bag_.bind(ownedBattle_.get());
 }
 
 } // namespace dwe::app

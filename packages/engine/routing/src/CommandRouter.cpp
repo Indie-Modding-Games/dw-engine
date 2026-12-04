@@ -37,22 +37,6 @@ void CommandRouter::remove(std::string_view owner) {
   }
 }
 
-std::vector<std::string_view> CommandRouter::owners() const {
-  std::vector<std::string_view> names;
-  for (const Slot& slot : slots_) {
-    if (slot.handler) {
-      names.push_back(slot.handler->owner);
-    }
-    for (const Entry& hold : slot.holds) {
-      names.push_back(hold.owner);
-    }
-  }
-  std::ranges::sort(names);
-  const auto repeated = std::ranges::unique(names);
-  names.erase(repeated.begin(), repeated.end());
-  return names;
-}
-
 std::string_view CommandRouter::handlerOf(std::size_t command) const {
   if (command >= slots_.size() || !slots_[command].handler) {
     return {};

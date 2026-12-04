@@ -3,6 +3,7 @@
 #include <array>
 #include <functional>
 
+#include "core/display/GraphicsOptions.hpp"
 #include "debug/MapOverlay.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"

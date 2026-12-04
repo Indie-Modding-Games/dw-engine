@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <optional>
 
+#include "dev/control/RemoteControl.hpp"
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
 #include "options.hpp"

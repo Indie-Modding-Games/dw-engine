@@ -57,7 +57,7 @@ public:
   // neither moves nor shows.
   void hideWater(FieldScene& scene);
   // The pause menu's fish, the bait menu's choice and the notices' answers.
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(controller_); }
+  core::Result<void> addRoutes(auto& router) { return router.add(controller_); }
 
 private:
   struct Deps {

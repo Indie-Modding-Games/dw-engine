@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <optional>
 
+#include "core/settings/UserSettings.hpp"
 #include "display_settings.hpp"
 #include "options.hpp"
 #include "core/settings/UserSettings.hpp"

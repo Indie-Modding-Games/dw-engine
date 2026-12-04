@@ -44,7 +44,7 @@ La app construye un solo `Composition` por ejecución (`Composition::create({.ui
 planificador del bucle, la pila de pantallas y el router de comandos viven lo que vive la app. Las features de una
 partida (hoy el transporte del pájaro) arrancan con ella en `SessionFeatures` (`composition.session()`): `PlaySession` llama a
 `start(SessionDeps)` con la sesión y los proveedores de la partida, suma las rutas de los controladores que posee con
-`add(controller)` y llama a `end()` antes de irse, que saca esas rutas del router (`CommandRouter::remove`) y deja los
+`add(controller)` (sus pantallas de menú con `addScreenRoutes(composition.session(), ...)`) y llama a `end()` antes de irse, que saca esas rutas del router (`CommandRouter::remove`) y deja los
 puertos en sus objetos nulos. Una partida nueva las arranca otra vez; la raíz nunca se
 reconstruye. Las features de cooperativo, versus y en línea se registran en `Composition::addLinkFeatures`, sobre
 `OptionalPort`s con objetos nulos.
