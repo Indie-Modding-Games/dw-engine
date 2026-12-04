@@ -146,11 +146,11 @@ void SleepScreen::sleepAndSave() {
   follow(saves_.save({.home = session_->homeSlot(), .started = session_->playthroughStarted()}));
 }
 
-bool SleepScreen::handle(const ui::UiCommand& command) {
-  if (phase_ != Phase::Menu || command.name != "dialog_answer" || !dialogShown_) {
+bool SleepScreen::answerDialog(const ui::UiValue& answer) {
+  if (phase_ != Phase::Menu || !dialogShown_) {
     return false;
   }
-  const bool* yes = std::get_if<bool>(&command.value);
+  const bool* yes = std::get_if<bool>(&answer);
   ui_->hide(DialogDocument);
   dialogShown_ = false;
   follow(saves_.answer(yes != nullptr && *yes));

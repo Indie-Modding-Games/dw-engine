@@ -18,6 +18,7 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "core/settings/DisplayApply.hpp"
 #include "discard_screen.hpp"
 #include "egg_box_screen.hpp"
 #include "feed_scene.hpp"
@@ -76,16 +77,12 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "coop_trade_take",
     "dev_menu_close",
     "dev_menu_run",
-    "dialog_answer",
     "ds_select",
     "fish",
     "fishing_notice_ok",
     "item_keeper_action",
     "jukebox_action",
     "merit_shop_action",
-    "naming_accept",
-    "naming_erase",
-    "naming_write",
     "no_bait",
     "online_close",
     "online_code",
@@ -108,8 +105,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "online_retry",
     "online_sample",
     "open_dev_menu",
-    "open_menu",
-    "quit",
     "shop_amount",
     "shop_amount_max",
     "shop_back",
@@ -123,14 +118,8 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "shop_job_rules_close",
     "shop_next",
     "shop_pick",
-    "skin_picker_done",
-    "story_advance",
-    "story_cancel",
-    "story_choose",
-    "title_skin_picker",
     "trade_action",
     "ui_addon_reload",
-    "ui_skin_preview",
     "versus",
     "versus_action",
 });
@@ -174,6 +163,17 @@ void markRoutes(std::vector<std::vector<std::string_view>>& routes) {
       C::routes());
 }
 
+// The display's side of the menu button: the menu shows once no feature held it.
+class MenuShown final : public MenuButtonTarget {
+public:
+  bool pressMenu() override {
+    ++presses;
+    return true;
+  }
+
+  int presses = 0;
+};
+
 bool chained(std::string_view name) {
   return std::ranges::find(ChainCommands, name) != ChainCommands.end();
 }
@@ -192,7 +192,11 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
   CHECK_FALSE(bird.active());
   CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
-  CHECK_FALSE(composition->router().route({.name = "open_menu", .value = {}}));
+  MenuShown menuShown;
+  composition->shared().menu.targets().add(menuShown, MenuButtonOrder::Display);
+  CHECK(composition->router().route({.name = "open_menu", .value = {}}));
+  CHECK(menuShown.presses == 1);
+  composition->shared().menu.targets().remove(menuShown);
   composition->modules().scheduler.tick();
   composition->modules().scheduler.present();
   CHECK(composition->modules().scheduler.newGame().has_value());
@@ -216,6 +220,7 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   std::apply([&routes](auto... controller) { (markRoutes<decltype(controller)>(routes), ...); },
              PlayControllerTypes{});
   markRoutes<std::type_identity<TitleController>>(routes);
+  markRoutes<std::type_identity<DisplayApply>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};

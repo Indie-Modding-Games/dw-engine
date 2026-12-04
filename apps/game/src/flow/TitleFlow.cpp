@@ -30,15 +30,6 @@ TitleFlow::TitleFlow(const Deps& deps)
                                           deps.ui.skins().offered().size()));
 }
 
-bool TitleFlow::handle(const ui::UiCommand& command, CoopLink& coop, GameStarts& starts,
-                       bool saveFigureLoaded) {
-  if (!title_.handle(command)) {
-    return false;
-  }
-  startChosen(coop, starts, saveFigureLoaded);
-  return true;
-}
-
 void TitleFlow::startChosen(CoopLink& coop, GameStarts& starts, bool saveFigureLoaded) {
   const auto start = title_.takeStart();
   if (!start) {

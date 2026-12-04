@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "app_flow.hpp"
+#include "commands/SharedCommandTargets.hpp"
 #include "graphics_options.hpp"
 #include "new_game_interview.hpp"
 #include "new_game_scene_rules.hpp"
@@ -22,7 +23,7 @@ struct Options;
 // A new game asks the opening's questions first (main.c: main: newGameScene); none in an autotest,
 // as the movies, unless its route asks for them. While they are asked the interview is the screen
 // on top: it takes the tick and nothing else runs.
-class NewGameFlow final : public modules::FeatureScreen {
+class NewGameFlow final : public modules::FeatureScreen, public StoryTarget {
 public:
   struct Deps {
     render::Renderer& renderer;
@@ -46,6 +47,8 @@ public:
 
   [[nodiscard]] std::string_view name() const override { return "new_game_interview"; }
   void press(const input::InputState& input) override;
+  // The opening's questions and naming box (StoryOrder::Interview).
+  bool answerStory(const ui::UiCommand& command) override;
 
   // Starts the questions before `start`; false when there are none (the game begins at once).
   [[nodiscard]] bool ask(const PlayStart& start);

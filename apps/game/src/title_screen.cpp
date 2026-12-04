@@ -159,30 +159,36 @@ void TitleScreen::hide() {
 }
 
 bool TitleScreen::handle(const ui::UiCommand& command) {
-  const std::string& name = command.name;
-  const std::optional<contract::CommandId> id = contract::commandIdOf(name);
-  if (name == SkinPickerAskCommand) {
-    // The main menu's language box closed (or there was none): the picker over black, the menu
-    // hidden meanwhile, as each skin it previews may lay the menu out again.
-    if (skinPicker_.show(*ui_)) {
-      ui_->hide(MainMenuDocument);
-    } else {
-      showMenu(true, true);
-    }
-  } else if (skinPicker_.handle(command, *ui_)) {
-    // The skin is the player's now: on to the "Press Start" screen.
-    showMenu(true, true);
-  } else if (id == contract::CommandId::DialogAnswer) {
-    const bool* yes = std::get_if<bool>(&command.value);
-    answer(yes != nullptr && *yes);
-  } else if (id == contract::CommandId::Continue) {
-    // The co-op room's own Continue (net/CoopRooms.cpp) until it calls continueGame.
-    continueGame();
-  } else {
+  // The co-op room's own Continue (net/CoopRooms.cpp) until it calls continueGame.
+  if (contract::commandIdOf(command.name) != contract::CommandId::Continue) {
     return false;
   }
-  core::logInfo(messages::TitleCommand, name);
+  continueGame();
+  core::logInfo(messages::TitleCommand, command.name);
   return true;
+}
+
+void TitleScreen::askSkin() {
+  // The main menu's language box closed (or there was none): the picker over black, the menu
+  // hidden meanwhile, as each skin it previews may lay the menu out again.
+  if (skinPicker_.show(*ui_)) {
+    ui_->hide(MainMenuDocument);
+  } else {
+    showMenu(true, true);
+  }
+}
+
+void TitleScreen::skinChosen() {
+  // The skin is the player's now: on to the "Press Start" screen.
+  if (skinPicker_.handle(ui::UiCommand{.name = std::string{SkinPickerDoneCommand}, .value = {}},
+                         *ui_)) {
+    showMenu(true, true);
+  }
+}
+
+void TitleScreen::answerDialog(const ui::UiValue& answer) {
+  const bool* yes = std::get_if<bool>(&answer);
+  this->answer(yes != nullptr && *yes);
 }
 
 void TitleScreen::setLanding(const ui::UiValue& landing) {

@@ -579,6 +579,25 @@ número de la ranura), `bag_move` (`"<desde> <hasta>"`), `bag_sort` (el orden, 0
 pantalla cuando el `BattleBagPort` de los combates lo toma, y si no a la bolsa del campo. Lo que dibujan lo publica el juego como ajustes con prefijo `battle.` (y `battle.phase`: `intro`,
 `fight`, `victory` o `end`), `partner.` y `bag.`; el contrato está en el [página de packages/screens](../modules/apps/screens.md).
 
+### Comandos compartidos {#shared-commands}
+
+Algunos comandos los contesta la pantalla que preguntó: `dialog_answer` (la caja compartida de sí/no), `open_menu`
+(el botón del menú), `quit` y los comandos de la caja de historia y la de nombres (`story_advance`, `story_choose`,
+`story_cancel`, `naming_write`, `naming_erase`, `naming_accept`). Cada uno tiene un controlador (`apps/game/src/commands/SharedCommands.hpp`) que pregunta
+primero a la pantalla de arriba del `ScreenStack`, si deriva del objetivo del comando (`DialogAnswerTarget`,
+`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma:
+
+| Comando | Orden tras la pantalla de arriba |
+|---|---|
+| `dialog_answer` | la pregunta de guardar al dormir, las preguntas de la partida (aviso de bloqueo, volver al título, salir), el diálogo de guardado del título |
+| `open_menu` | la condición de andar de la partida (deja el menú cerrado, o prepara la página del jugador), luego la pantalla, que muestra el menú |
+| `quit` | la pregunta "¿guardar antes?" de la partida, luego se cierra la app |
+| `story_*`, `naming_*` | las preguntas del comienzo y su caja de nombres, luego la caja de historia y la de nombres de la partida |
+
+Una pantalla nueva que pregunta algo deriva de `DialogAnswerTarget` y se apila en el `ScreenStack` (o se añade a los
+objetivos); el controlador no cambia. Las pantallas que solo dejan el menú cerrado mientras están abiertas retienen
+`open_menu` en sus propias rutas.
+
 En la consola de depuración (y en los pasos `script` de los autotests), `battle("")` empieza un combate contra el
 primer NPC del mapa que puede luchar, o contra los NPC que se le den (`battle("0,2")`), y `give_item("meat 3")` mete
 objetos en la bolsa. `evolve("species_b")` hace evolucionar al compañero a esa forma como lo hace un guion de mapa

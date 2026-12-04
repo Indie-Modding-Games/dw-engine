@@ -1,5 +1,6 @@
 #include "loop/CommandDispatch.hpp"
 
+#include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <dwe/core/log.hpp>
 
@@ -35,14 +36,20 @@ CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{de
   takers_.emplace_back([this](const ui::UiCommand& command) { return runDevMenuLine(command); });
   addGameTakers();
   addTitleTakers();
+  deps_.quit.targets().add(exit_, QuitOrder::App);
+}
+
+CommandDispatch::~CommandDispatch() {
+  deps_.quit.targets().remove(exit_);
+}
+
+bool CommandDispatch::AppExit::quit() {
+  core::logInfo("game: command {}", contract::commandName(contract::CommandId::Quit));
+  state_->running = false;
+  return true;
 }
 
 void CommandDispatch::addGameTakers() {
-  // The opening's questions and naming take the UI API's story commands.
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    NewGameInterview* interview = deps_.newGame.interview();
-    return interview != nullptr && interview->handle(command);
-  });
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.coop.playSync().handle(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
@@ -64,10 +71,6 @@ void CommandDispatch::addTitleTakers() {
   });
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.versus.handle(command); });
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return deps_.flow.playing() == nullptr &&
-           deps_.title.handle(command, deps_.coop, deps_.starts, deps_.figures.saveFigureLoaded());
-  });
 }
 
 bool CommandDispatch::runDevMenuLine(const ui::UiCommand& command) {
@@ -94,7 +97,7 @@ void CommandDispatch::dispatch() {
     if (std::ranges::any_of(takers_, [&command](const Taker& take) { return take(command); })) {
       continue;
     }
-    state_.running = deps_.display.apply(command) && state_.running;
+    deps_.display.apply(command);
   }
 }
 

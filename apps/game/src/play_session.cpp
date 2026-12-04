@@ -571,6 +571,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
       !added) {
     core::logError("game: the play's routes: {}", added.error().message);
   }
+  addSharedTargets();
   storyProps_.setSpecies(species_.table());
   storyProps_.setEffectRules(game_.systems.battle != nullptr ? game_.systems.battle->effectRules()
                                                              : nullptr);
@@ -722,6 +723,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
 }
 
 PlaySession::~PlaySession() {
+  removeSharedTargets();
   storyScenes_.attachBirdTransport(nullptr);
   composition_.session().end();
   context_.ui->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
@@ -1472,29 +1474,8 @@ void PlaySession::goToPlayer(const ui::UiValue& player) {
 }
 
 bool PlaySession::handle(const ui::UiCommand& command) {
-  // The UI API's story and naming commands (story_commands.hpp).
-  if ((storyTextbox_ && storyTextbox_->handle(command)) ||
-      (namingBox_ != nullptr && namingBox_->handle(command))) {
+  if (screensTake(command)) {
     return true;
-  }
-  if (devMenu_.handle(command) || shopJobRules_.handle(command) ||
-      shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
-      itemKeeperScreen_.handle(command) || jukeboxScreen_.handle(command) ||
-      tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
-      meritShopScreen_.handle(command) || sleepScreen_.handle(command) ||
-      awardScreen_.handle(command) || fishingScreen_.handle(command) ||
-      battleScreen_.handle(command) || freeExploration_.handle(command)) {
-    return true;
-  }
-  // The HUD's menu button follows Tab's gate (the walking state's tick, tamer.c:520).
-  if (command.name == "open_menu") {
-    if (const std::string_view shutBy = menuShutBy(); !shutBy.empty()) {
-      core::logDebug("[port:menu] walking state (tamer.c:520): the menu stays shut ({})", shutBy);
-      return true;
-    }
-    // game.cpp's apply shows the menu.
-    preparePauseMenu();
-    return false;
   }
   if (command.name == SmoothMotionSetting) {
     if (const bool* smooth = std::get_if<bool>(&command.value)) {
@@ -1705,39 +1686,92 @@ bool PlaySession::handle(const ui::UiCommand& command) {
     }
     return true;
   }
-  if (command.name == "quit") {
-    // The pause menu's quit entry, before the app's bare quit (game.cpp: apply): the player is
-    // asked to save first; yes writes the quick save and closes the game, no stays in it (the
-    // dialog's cancel also answers no, so it can never quit by accident).
-    if (safeForMenuEntry()) {
-      context_.ui->hide(MenuDocument);
-      screens::publish(
-          *context_.ui,
-          dialogSettings({.text = std::string{quitQuestion(coopGuest_, context_.returnsToLauncher)},
-                          .file = {},
-                          .question = true,
-                          .startOnYes = true}),
-          "dialog.revision");
-      context_.ui->show(DialogDocument, true);
-      quitAsked_ = true;
-      lockNoticeShown_ = false;
-    }
+  return false;
+}
+
+bool PlaySession::screensTake(const ui::UiCommand& command) {
+  return devMenu_.handle(command) || shopJobRules_.handle(command) ||
+         shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
+         itemKeeperScreen_.handle(command) || jukeboxScreen_.handle(command) ||
+         tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
+         meritShopScreen_.handle(command) || awardScreen_.handle(command) ||
+         fishingScreen_.handle(command) || battleScreen_.handle(command) ||
+         freeExploration_.handle(command);
+}
+
+void PlaySession::addSharedTargets() {
+  SharedCommands& shared = composition_.shared();
+  shared.dialog.targets().add(sleepScreen_, DialogAnswerOrder::Sleep);
+  shared.dialog.targets().add(*this, DialogAnswerOrder::Play);
+  shared.menu.targets().add(*this, MenuButtonOrder::Play);
+  shared.quit.targets().add(*this, QuitOrder::Play);
+  shared.story.targets().add(*this, StoryOrder::Play);
+}
+
+void PlaySession::removeSharedTargets() {
+  SharedCommands& shared = composition_.shared();
+  shared.dialog.targets().remove(sleepScreen_);
+  shared.dialog.targets().remove(*this);
+  shared.menu.targets().remove(*this);
+  shared.quit.targets().remove(*this);
+  shared.story.targets().remove(*this);
+}
+
+bool PlaySession::answerStory(const ui::UiCommand& command) {
+  return (storyTextbox_ && storyTextbox_->handle(command)) ||
+         (namingBox_ != nullptr && namingBox_->handle(command));
+}
+
+bool PlaySession::pressMenu() {
+  // The screens the routes do not reach yet keep the menu shut while they are open.
+  if (screensTake({.name = std::string{contract::commandName(contract::CommandId::OpenMenu)},
+                   .value = {}})) {
     return true;
   }
-  if (command.name == "dialog_answer" && lockNoticeShown_) {
+  // The walking state's tick (tamer.c:520).
+  if (const std::string_view shutBy = menuShutBy(); !shutBy.empty()) {
+    core::logDebug("[port:menu] walking state (tamer.c:520): the menu stays shut ({})", shutBy);
+    return true;
+  }
+  preparePauseMenu();
+  return false;
+}
+
+bool PlaySession::quit() {
+  // The pause menu's quit entry, before the app's bare quit (QuitOrder::App): the player is
+  // asked to save first; yes writes the quick save and closes the game, no stays in it (the
+  // dialog's cancel also answers no, so it can never quit by accident).
+  if (safeForMenuEntry()) {
+    context_.ui->hide(MenuDocument);
+    screens::publish(
+        *context_.ui,
+        dialogSettings({.text = std::string{quitQuestion(coopGuest_, context_.returnsToLauncher)},
+                        .file = {},
+                        .question = true,
+                        .startOnYes = true}),
+        "dialog.revision");
+    context_.ui->show(DialogDocument, true);
+    quitAsked_ = true;
+    lockNoticeShown_ = false;
+  }
+  return true;
+}
+
+bool PlaySession::answerDialog(const ui::UiValue& answer) {
+  if (lockNoticeShown_) {
     context_.ui->hide(DialogDocument);
     lockNoticeShown_ = false;
     return true;
   }
-  if (command.name == "dialog_answer" && toTitleAsked_) {
-    const bool* yes = std::get_if<bool>(&command.value);
+  if (toTitleAsked_) {
+    const bool* yes = std::get_if<bool>(&answer);
     context_.ui->hide(DialogDocument);
     toTitleAsked_ = false;
     toTitle_ = yes != nullptr && *yes;
     return true;
   }
-  if (command.name == "dialog_answer" && quitAsked_) {
-    const bool* yes = std::get_if<bool>(&command.value);
+  if (quitAsked_) {
+    const bool* yes = std::get_if<bool>(&answer);
     context_.ui->hide(DialogDocument);
     quitAsked_ = false;
     // Yes: the game writes its save once, and only then the app closes; a failed write shows its

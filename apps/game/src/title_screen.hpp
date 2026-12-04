@@ -76,8 +76,12 @@ public:
   void pickMode(const ui::UiValue& mode);
   void modeBack();
   void randomizerAction(const ui::UiValue& action);
-  // The skin picker's and the save dialog's commands, which other screens share; false when it is
-  // not one of theirs.
+  // The boot's skin picker: asked by the main menu, then closed once a skin is confirmed.
+  void askSkin();
+  void skinChosen();
+  // The save dialog's yes or no.
+  void answerDialog(const ui::UiValue& answer);
+  // The co-op room's Continue, until it calls continueGame; false for any other command.
   bool handle(const ui::UiCommand& command);
 
   // Whether the "Press Start" screen shows and waits for Start (runLandingScreen), as the main

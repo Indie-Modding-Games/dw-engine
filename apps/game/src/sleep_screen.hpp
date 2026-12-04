@@ -11,6 +11,7 @@
 #include <optional>
 #include <string_view>
 
+#include "commands/SharedCommandTargets.hpp"
 #include "field_scene.hpp"
 #include "game_saves.hpp"
 #include "sleep_steps.hpp"
@@ -29,7 +30,7 @@ inline constexpr std::string_view SleepWaitSecondsSetting = "sleep_menu.wait_sec
 // partner standing; the partner wakes up, and may evolve, when the player gets control back. The
 // game time waits meanwhile, and so does the field while the sleep menu is up; the player has no
 // control.
-class SleepScreen {
+class SleepScreen final : public DialogAnswerTarget {
 public:
   // The session and the UI must outlive this object; `transition` is the field's.
   SleepScreen(session::GameSession& session, ui::Ui& ui,
@@ -72,8 +73,8 @@ public:
   void sleepAndSave();
   [[nodiscard]] bool menuUp() const { return phase_ == Phase::Menu; }
   [[nodiscard]] bool shutsMenu() const { return phase_ != Phase::Awake; }
-  // The sleep's save question (dialog_answer) while it is asked; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  // The sleep's save question while it is asked (DialogAnswerOrder::Sleep); false otherwise.
+  bool answerDialog(const ui::UiValue& answer) override;
 
   // Once per frame: tells the pause menu whether the partner can sleep. `fieldIdle` is whether the
   // pause menu could open over the field (tamer.c: no battle, no fade).

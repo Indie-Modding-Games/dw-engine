@@ -6,6 +6,7 @@
 
 #include <string_view>
 
+#include "commands/SharedCommandTargets.hpp"
 #include "flow/PlayFlow.hpp"
 
 namespace dwe::app {
@@ -16,8 +17,8 @@ class MenuFigures;
 class TitleFlow;
 
 // The title documents' commands while no game runs: each goes to the title screen, and a game it
-// chose starts (TitleFlow::startChosen).
-class TitleController {
+// chose starts (TitleFlow::startChosen). The title's save dialog is a DialogAnswerTarget.
+class TitleController final : public DialogAnswerTarget {
 public:
   static constexpr std::string_view Name = "title";
 
@@ -50,7 +51,9 @@ public:
         on<CommandId::NewGameRulesBack>(&C::take<CommandId::NewGameRulesBack>, atTitle),
         on<CommandId::NewGameMode>(&C::take<CommandId::NewGameMode>, atTitle),
         on<CommandId::NewGameModeBack>(&C::take<CommandId::NewGameModeBack>, atTitle),
-        on<CommandId::NewGameRandomizer>(&C::take<CommandId::NewGameRandomizer>, atTitle));
+        on<CommandId::NewGameRandomizer>(&C::take<CommandId::NewGameRandomizer>, atTitle),
+        on<CommandId::TitleSkinPicker>(&C::take<CommandId::TitleSkinPicker>, atTitle),
+        on<CommandId::SkinPickerDone>(&C::take<CommandId::SkinPickerDone>, atTitle));
   }
 
   template <contract::CommandId Id>
@@ -58,6 +61,7 @@ public:
     run(Id, value);
   }
   [[nodiscard]] bool atTitle() const { return deps_.play.playing() == nullptr; }
+  bool answerDialog(const ui::UiValue& answer) override;
 
 private:
   void run(contract::CommandId id, const ui::UiValue& value);

@@ -46,6 +46,7 @@ class InventoryAdapter;
 #include "bug_report.hpp"
 #include "care_commands.hpp"
 #include "chart_requirements.hpp"
+#include "commands/SharedCommandTargets.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
 #include "coop_guest_return.hpp"
@@ -276,8 +277,12 @@ struct SessionCommands {
 
 // What lives as long as one game (apps/docs/architecture/save-and-load.md, 3.1): the session, the
 // field, the battle, the partner's menu and the HUD. It is built whole from a new game or a save
-// and torn down whole.
-class PlaySession {
+// and torn down whole. The game's own questions, its menu gate and its quit answer the shared
+// commands (SharedCommands).
+class PlaySession final : public DialogAnswerTarget,
+                          public MenuButtonTarget,
+                          public QuitTarget,
+                          public StoryTarget {
   // Only create builds a game, which needs make_unique to reach the constructor.
   struct Key {
     explicit Key() = default;
@@ -329,6 +334,14 @@ public:
   void goToPlayer(const ui::UiValue& player);
   // Takes the UI's commands the routes do not take yet; false for any other.
   bool handle(const ui::UiCommand& command);
+  // The lock notice, the to-title and the quit questions (DialogAnswerOrder::Play).
+  bool answerDialog(const ui::UiValue& answer) override;
+  // The HUD's menu button follows Tab's gate; false once the menu may show (MenuButtonOrder::Play).
+  bool pressMenu() override;
+  // The pause menu's quit entry asks to save first (QuitOrder::Play).
+  bool quit() override;
+  // The story box's and the naming box's commands (StoryOrder::Play).
+  bool answerStory(const ui::UiCommand& command) override;
   // The player's page of the pause menu, published just before the menu shows (Tab, Esc, the
   // HUD's button), so it draws it once as it opens (#221).
   void preparePauseMenu() { partnerMenu_.publishPlayer(true); }
@@ -628,6 +641,10 @@ public:
 
 private:
   [[nodiscard]] bool safeForMenuEntry() const;
+  // The screens the routes do not reach yet, in the order they take a command.
+  bool screensTake(const ui::UiCommand& command);
+  void addSharedTargets();
+  void removeSharedTargets();
   // Takes the play options' commands (applyPlayOptions): keeps the value in the settings, saves
   // them and applies it. False for any other command.
   bool handlePlayOption(const ui::UiCommand& command);

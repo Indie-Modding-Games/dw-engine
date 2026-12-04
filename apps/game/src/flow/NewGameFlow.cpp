@@ -18,6 +18,10 @@ NewGameFlow::NewGameFlow(const Deps& deps)
 
 NewGameFlow::~NewGameFlow() = default;
 
+bool NewGameFlow::answerStory(const ui::UiCommand& command) {
+  return interview_ != nullptr && interview_->handle(command);
+}
+
 void NewGameFlow::press(const input::InputState& input) {
   interview_->tick(input);
 }

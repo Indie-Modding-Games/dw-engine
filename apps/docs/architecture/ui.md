@@ -571,6 +571,25 @@ slot number), `bag_move` (`"<from> <to>"`), `bag_sort` (the order, 0 to 2), `par
 screen when the battles' `BattleBagPort` takes it, and to the field's bag otherwise. What they draw is published by the game as settings with the prefix `battle.` (and `battle.phase`: `intro`,
 `fight`, `victory` or `end`), `partner.` and `bag.`; the contract is in the [packages/screens page](../modules/apps/screens.md).
 
+### Shared commands {#shared-commands}
+
+Some commands are answered by whichever screen asked: `dialog_answer` (the shared yes/no box), `open_menu` (the menu
+button), `quit`, and the story box's and naming box's commands (`story_advance`, `story_choose`, `story_cancel`,
+`naming_write`, `naming_erase`, `naming_accept`). Each has one controller (`apps/game/src/commands/SharedCommands.hpp`) that asks the screen on top
+of the `ScreenStack` first, when it derives from the command's target (`DialogAnswerTarget`, `MenuButtonTarget`,
+`QuitTarget`, `StoryTarget`), and then the targets added to it, in a fixed order, until one takes it:
+
+| Command | Order after the top screen |
+|---|---|
+| `dialog_answer` | the sleep's save question, the game's own questions (lock notice, to title, quit), the title's save dialog |
+| `open_menu` | the game's walking gate (it keeps the menu shut, or gets the player's page ready), then the display, which shows the menu |
+| `quit` | the game's "save first?" question, then the app closes |
+| `story_*`, `naming_*` | the opening's questions and naming box, then the game's story box and naming box |
+
+A new screen that asks a question derives from `DialogAnswerTarget` and is pushed on the `ScreenStack` (or added to
+the targets); the controller does not change. Screens that only keep the menu shut while open hold `open_menu` in
+their own routes instead.
+
 In the debug console (and in the autotests' `script` steps), `battle("")` starts a battle against the
 first NPC on the map that can fight, or against the NPCs it is given (`battle("0,2")`), and `give_item("meat 3")` puts
 items in the bag. `evolve("species_b")` makes the partner evolve to that form as a map script does

@@ -55,6 +55,15 @@ void runOn(TitleScreen& title, CommandId id, const ui::UiValue& value) {
   case CommandId::NewGameRandomizer:
     title.randomizerAction(value);
     break;
+  case CommandId::DialogAnswer:
+    title.answerDialog(value);
+    break;
+  case CommandId::TitleSkinPicker:
+    title.askSkin();
+    break;
+  case CommandId::SkinPickerDone:
+    title.skinChosen();
+    break;
   default:
     break;
   }
@@ -74,6 +83,14 @@ void TitleController::run(CommandId id, const ui::UiValue& value) {
     core::logInfo(messages::TitleCommand, contract::commandName(id));
   }
   deps_.title.startChosen(deps_.coop, deps_.starts, deps_.figures.saveFigureLoaded());
+}
+
+bool TitleController::answerDialog(const ui::UiValue& answer) {
+  if (!atTitle()) {
+    return false;
+  }
+  run(CommandId::DialogAnswer, answer);
+  return true;
 }
 
 } // namespace dwe::app

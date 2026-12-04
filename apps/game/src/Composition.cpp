@@ -1,6 +1,7 @@
 #include "Composition.hpp"
 
 #include <CommandId.hpp>
+#include <dwe/core/log.hpp>
 #include <dwe/session/session_system.hpp>
 
 #include <memory>
@@ -11,6 +12,10 @@ namespace dwe::app {
 
 std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
   std::unique_ptr<Composition> composition{new Composition{deps.ui}};
+  if (auto added = composition->shared_.addRoutes(composition->router_); !added) {
+    core::logError("game: the shared commands' routes: {}", added.error().message);
+    return nullptr;
+  }
   composition->addLinkFeatures();
   return composition;
 }
