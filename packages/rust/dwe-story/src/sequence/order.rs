@@ -38,7 +38,7 @@ impl Walker<'_, '_> {
     }
 
     /// Runs a routine of the file inline, under the statement that calls it.
-    pub(super) fn routine_call(&mut self, name: &str, path: &StmtPath) -> bool {
+    fn routine_call(&mut self, name: &str, path: &StmtPath) -> bool {
         let Some(body) = (self.routines)(name) else {
             return true;
         };
@@ -54,7 +54,7 @@ impl Walker<'_, '_> {
     }
 
     /// The orders that take time or end the section. False when the section ended.
-    pub(super) fn flow_order(&mut self, order: &Order) -> bool {
+    fn flow_order(&mut self, order: &Order) -> bool {
         match order.name {
             "show_textbox" | "set_selection" => self.hold(order, Track::Text, TEXT_FRAMES),
             "set_dialog_owner" | "set_textbox_mode" | "set_textbox_size" | "set_textbox_origin" => {
@@ -95,7 +95,7 @@ impl Walker<'_, '_> {
     }
 
     /// `wait_for_entity`: waits until the slots it names are free.
-    pub(super) fn wait_for(&mut self, order: &Order) {
+    fn wait_for(&mut self, order: &Order) {
         let until = match order.arg(0) {
             Some(WAIT_ALL) => self.busy.values().copied().max(),
             Some(WAIT_CAMERA) => self.busy.get(&Track::Camera).copied(),
@@ -108,7 +108,7 @@ impl Walker<'_, '_> {
         self.frame = until;
     }
 
-    pub(super) fn animate(&mut self, order: &Order) {
+    fn animate(&mut self, order: &Order) {
         let Some(who) = order.arg(0) else {
             self.push(order.cue(Track::Story, 0, Hold::Runs));
             return;
@@ -119,7 +119,7 @@ impl Walker<'_, '_> {
     }
 
     /// The walks and moves of a character: where to and at what pace.
-    pub(super) fn walk_order(&mut self, order: &Order) {
+    fn walk_order(&mut self, order: &Order) {
         let arg = |index| order.arg(index);
         let ground = |x: Option<i64>, z: Option<i64>| x.zip(z).map(|(x, z)| ground_point(x, z));
         let (to, pace) = match order.name.trim_end_matches("_with_camera") {
@@ -147,12 +147,7 @@ impl Walker<'_, '_> {
     }
 
     /// Where `entity_move_to_axis` sends a character: its place with one axis changed.
-    pub(super) fn axis_point(
-        &self,
-        who: Option<i64>,
-        at: Option<i64>,
-        axis: Option<i64>,
-    ) -> Option<Vec3> {
+    fn axis_point(&self, who: Option<i64>, at: Option<i64>, axis: Option<i64>) -> Option<Vec3> {
         let (who, at, axis) = (who?, at?, axis?);
         let mut point = self.position(Track::Actor(who))?;
         match axis {
@@ -163,7 +158,7 @@ impl Walker<'_, '_> {
         Some(point)
     }
 
-    pub(super) fn camera_order(&mut self, order: &Order) {
+    fn camera_order(&mut self, order: &Order) {
         let (to, frames) = if order.name == "move_camera_to" {
             let to = order
                 .arg(1)

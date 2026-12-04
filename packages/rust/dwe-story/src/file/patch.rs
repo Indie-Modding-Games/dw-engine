@@ -130,7 +130,7 @@ impl StoryFile {
     }
 
     /// Keeps the routines in name order, as the emitter's offsets order them.
-    pub(super) fn sort_routines(&mut self) {
+    fn sort_routines(&mut self) {
         self.routines.sort_by(|a, b| a.name.cmp(&b.name));
     }
 

@@ -70,7 +70,7 @@ impl StoryFile {
     }
 
     /// `local routines = {}`: the comments between the locals and the table were the preamble's.
-    pub(super) fn open_routines(&mut self) -> Result<()> {
+    fn open_routines(&mut self) -> Result<()> {
         if self.has_routines {
             return Err(Error::Invalid("two `local routines = {}`".to_owned()));
         }
@@ -78,12 +78,7 @@ impl StoryFile {
         Ok(())
     }
 
-    pub(super) fn add_routine(
-        &mut self,
-        table: &str,
-        params: &[String],
-        routine: Routine,
-    ) -> Result<()> {
+    fn add_routine(&mut self, table: &str, params: &[String], routine: Routine) -> Result<()> {
         let name = &routine.name;
         if table != ROUTINES || !self.has_routines {
             return Err(Error::Invalid(format!(
@@ -100,14 +95,14 @@ impl StoryFile {
         Ok(())
     }
 
-    pub(super) fn read_return(&mut self, values: &[Expr]) -> Result<()> {
+    fn read_return(&mut self, values: &[Expr]) -> Result<()> {
         let [Expr::Table(fields)] = values else {
             return Err(Error::Invalid(NO_RETURN.to_owned()));
         };
         self.read_returned(fields)
     }
 
-    pub(super) fn read_returned(&mut self, fields: &[TableField]) -> Result<()> {
+    fn read_returned(&mut self, fields: &[TableField]) -> Result<()> {
         let mut script = None;
         let mut sections = None;
         for field in fields {

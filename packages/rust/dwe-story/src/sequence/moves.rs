@@ -6,7 +6,7 @@ use super::*;
 
 impl Walker<'_, '_> {
     /// Fills a slot: a move there still going ends now where it got to.
-    pub(super) fn take_slot(&mut self, track: Track) {
+    fn take_slot(&mut self, track: Track) {
         if let Some(&end) = self.busy.get(&track)
             && end > self.frame
             && let Some((cue, segment)) = self.moving.remove(&track)

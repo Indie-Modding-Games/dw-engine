@@ -20,7 +20,7 @@ pub fn number(expr: &Expr) -> Option<i64> {
     }
 }
 
-pub(super) fn named(name: &str) -> Option<i64> {
+fn named(name: &str) -> Option<i64> {
     match name {
         "PLAYER" => Some(PLAYER),
         "PARTNER" => Some(PARTNER),
