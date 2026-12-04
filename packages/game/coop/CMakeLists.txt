@@ -5,6 +5,7 @@ dwe_add_module(coop
         src/CoopAuthority.cpp
         src/CoopProfileTransfer.cpp
         src/CoopLink.cpp
+        src/CoopLinkSeat.cpp
         src/CoopMapLead.cpp
         src/CoopSyncWatch.cpp
         src/CoopWorldState.cpp
