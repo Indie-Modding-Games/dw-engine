@@ -111,9 +111,9 @@ the CI of every PR, without a disc: `build/ci/packages/engine/signs/dwe_signs_te
 
 ## In the game
 
-`FieldScene` keeps a copy of the map's images as it read them, paints the patches before
+`FieldFeature` keeps a copy of the map's images as it read them, paints the patches before
 `MapRenderer::setMap` and, if the language (`Catalog::revision`) or the option changes, uploads the background and the
-sprites' textures again with `MapRenderer::updateImages`. It checks this on every frame (`FieldScene::update`), also with
+sprites' textures again with `MapRenderer::updateImages`. It checks this on every frame (`FieldFeature::update`), also with
 the game paused: the language chosen in the pause menu changes the signs seen behind the menu right away. `MapSigns` keeps the patches by map, language and revision, so
 going back to a map paints nothing again.
 

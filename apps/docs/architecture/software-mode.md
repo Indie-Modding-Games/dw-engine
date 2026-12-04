@@ -62,7 +62,7 @@ They are in Options > Graphics in every mode, after vertical sync, and saved in 
 | Option | Values | What it does |
 |---|---|---|
 | Automatic quality (`auto_quality`) | on, off | The tuner above |
-| Render scale (`render_scale`) | 100, 75, 50 | The scene pass draws at that fraction of the window (`FrameDesc::sceneScale`, `sceneTargetExtent`) and the post pass stretches it, nearest texel; the UI stays at the window's size. A frame without a post pass gets the renderer's own (a `SceneGrade` with neutral values). Mouse walking scales the pointer to the scene (`FieldScene::pickGround`) |
+| Render scale (`render_scale`) | 100, 75, 50 | The scene pass draws at that fraction of the window (`FrameDesc::sceneScale`, `sceneTargetExtent`) and the post pass stretches it, nearest texel; the UI stays at the window's size. A frame without a post pass gets the renderer's own (a `SceneGrade` with neutral values). Mouse walking scales the pointer to the scene (`FieldCamera::pickGround`) |
 | Frame limit (`frame_limit`) | off, 60, 30 | The game loop sleeps to keep frames at most that many a second (`FrameLimiter`); a late frame does not make the next ones hurry |
 
 `--graphics scale=100|75|50,fps=off|30|60,auto=on|off` sets them for one run.

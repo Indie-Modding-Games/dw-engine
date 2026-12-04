@@ -99,7 +99,7 @@ Hay una sola búsqueda, por clave, igual en todas partes:
 | Lua de la UI | `t("pause_menu.ui_scale.value", {percent = 150})`; `ui.languages()` da los idiomas que hay |
 | Lua del juego (`ScriptVm`) | `t(clave[, argumentos])` y `texts.language()`, tras `bindTexts(catalog)` |
 | Minimapa | `ui.setMinimap(rejilla, claveDelNombre)`: la UI busca el nombre y lo vuelve a buscar al cambiar de idioma |
-| Nombre del mapa en el cambio de mapa | La app publica la clave en el ajuste `map_title_key` (de `FieldScene::nameKeyOf`, el único sitio que busca el nombre de un mapa) y el HUD la escribe con `t()`, también en su `on_language` |
+| Nombre del mapa en el cambio de mapa | La app publica la clave en el ajuste `map_title_key` (de `FieldQueries::nameKeyOf`, el único sitio que busca el nombre de un mapa) y el HUD la escribe con `t()`, también en su `on_language` |
 
 Una clave que no tiene el idioma elegido sale en inglés. Al cargar, el log avisa de cada tabla que falta y de las
 claves que faltan, con un máximo de cinco claves por aviso. Las claves que el lock de una traducción deja a

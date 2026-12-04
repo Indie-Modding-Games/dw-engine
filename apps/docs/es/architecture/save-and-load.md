@@ -100,7 +100,7 @@ vuelve a la portada (`script_interp.c: 516-520`, `main.c: main: 3522-3524`).
 | `SaveSummary` (cabecera) | `packages/game/save` | Lo que enseña la lista: domador, especie y mote del partner, mapa. Ver [3.3](#33-las-ranuras) |
 | `SaveSlots` | `packages/game/save` (existe) | Lista, carga, carga de la copia, guarda. Sin cambios de comportamiento |
 | `AppFlow` | `apps/game` (`app_flow.hpp`, plantilla sobre la partida para poder probarla sin ventana) | La máquina de estados de la app: `Title` → `Playing` → `Title`. Crea y destruye la partida en juego; la anterior se va antes de crear la nueva |
-| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldScene`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
+| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldFeature`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | La **ranura de la partida** (la que se eligió al empezar o al continuar, o ninguna) y los guardados del jugador: dormir, máquina, fin del juego. Publica el resultado para la interfaz |
 | Documentos | `packages/content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
 | Textos | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
@@ -118,7 +118,7 @@ arranque ──► Title ──(Nueva partida / Continuar)──► Playing ─�
 ```
 
 - **Title**: sin partida. La portada se pinta sobre negro, como el original (`ui.md`, tabla del aspecto original). No
-  hay `GameSession` ni `FieldScene`.
+  hay `GameSession` ni `FieldFeature`.
 - **Playing**: una `PlaySession`. Entrar en `Playing` es siempre construir una `PlaySession` nueva; salir es
   destruirla. Así **recargar en mitad de la partida** es salir a `Title` y entrar otra vez: no hace falta un «warp a
   un sitio cualquiera» ni deshacer estado a mano, y lo que haya dejado la partida anterior (scripts en cola, batalla,
@@ -129,7 +129,7 @@ arranque ──► Title ──(Nueva partida / Continuar)──► Playing ─�
 - `--new-game`, `--load`, `--start` y las rutas sin `main_menu: true` entran directas en `Playing`, sin portada.
   Al entrar desde la portada, el tiempo de la carga no cuenta como tiempo de juego (no hay ráfaga de ticks).
 
-**Volver al campo** al cargar: `FieldScene::create` con el mapa y la posición guardados, como ya hace el arranque con
+**Volver al campo** al cargar: `FieldFeature::create` con el mapa y la posición guardados, como ya hace el arranque con
 `--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). El partner aparece donde estaba. La recolocación del original cuando el
 partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
 
