@@ -2,7 +2,6 @@
 #include <CoopSyncWatch.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <format>
 
 namespace dwe::game::coop {
@@ -31,33 +30,18 @@ SequenceWatch::Arrival SequenceWatch::observe(std::uint32_t number) {
   return gap == 0 ? Arrival::InOrder : Arrival::AfterGap;
 }
 
-namespace {
-
-std::string placeText(const std::string& mapId, std::int32_t x, std::int32_t y, std::int32_t z) {
-  return std::format("{} ({}, {}, {})", mapId.empty() ? std::string{"-"} : mapId, x, y, z);
-}
-
-float distanceOf(const SyncHeld& a, const SyncHeld& b) {
-  const auto dx = static_cast<float>(a.x - b.x);
-  const auto dy = static_cast<float>(a.y - b.y);
-  const auto dz = static_cast<float>(a.z - b.z);
-  return std::sqrt((dx * dx) + (dy * dy) + (dz * dz));
-}
-
-} // namespace
-
-void SyncMonitor::note(std::string text) {
+void SyncEventLog::note(std::string text) {
   events_.push_back(std::format("{} ms, tick {}: {}", now_.count(), worldTick_, text));
 }
 
 void SyncMonitor::authority(std::vector<SyncHeld> players, std::uint32_t worldTick,
                             net::Millis now) {
-  now_ = now;
-  worldTick_ = worldTick;
+  events_.at(now);
+  events_.atTick(worldTick);
   for (const SyncHeld& player : players) {
     const auto known = maps_.find(player.id);
     if (known != maps_.end() && known->second != player.mapId) {
-      note(
+      events_.note(
           std::format("map: player {} went from {} to {}", player.id, known->second, player.mapId));
     }
     maps_[player.id] = player.mapId;
@@ -68,13 +52,13 @@ void SyncMonitor::authority(std::vector<SyncHeld> players, std::uint32_t worldTi
   authority_ = std::move(players);
   for (const auto& [guest, state] : guests_) {
     if (state.newest) {
-      compare(guest, now);
+      compare(guest);
     }
   }
 }
 
 void SyncMonitor::report(PlayerId guest, const SyncReport& report, net::Millis now) {
-  now_ = now;
+  events_.at(now);
   Guest& state = guests_[guest];
   if (const auto arrival = state.reports.observe(report.sequence);
       arrival == SequenceWatch::Arrival::Late || arrival == SequenceWatch::Arrival::Repeat) {
@@ -83,47 +67,48 @@ void SyncMonitor::report(PlayerId guest, const SyncReport& report, net::Millis n
   if (trace_) {
     for (const SyncHeld& held : report.players) {
       const auto truth = std::ranges::find(authority_, held.id, &SyncHeld::id);
-      note(std::format("update: player {} report {} (snapshot tick {}) holds player {} at {}; the "
-                       "host has {}",
-                       guest, report.sequence, report.snapshotTick, held.id,
-                       placeText(held.mapId, held.x, held.y, held.z),
-                       truth == authority_.end()
-                           ? std::string{"nothing"}
-                           : placeText(truth->mapId, truth->x, truth->y, truth->z)));
+      events_.note(std::format(
+          "update: player {} report {} (snapshot tick {}) holds player {} at {}; the "
+          "host has {}",
+          guest, report.sequence, report.snapshotTick, held.id,
+          syncPlaceText(held.mapId, held.x, held.y, held.z),
+          truth == authority_.end() ? std::string{"nothing"}
+                                    : syncPlaceText(truth->mapId, truth->x, truth->y, truth->z)));
     }
   }
   if (report.snapshotsLost > state.snapshotsLost) {
-    note(std::format("lost: player {} missed {} more snapshots ({} in all)", guest,
-                     report.snapshotsLost - state.snapshotsLost, report.snapshotsLost));
+    events_.note(std::format("lost: player {} missed {} more snapshots ({} in all)", guest,
+                             report.snapshotsLost - state.snapshotsLost, report.snapshotsLost));
   }
   if (report.snapshotsLate > state.snapshotsLate) {
-    note(std::format("late: player {} got {} more snapshots out of order ({} in all)", guest,
-                     report.snapshotsLate - state.snapshotsLate, report.snapshotsLate));
+    events_.note(std::format("late: player {} got {} more snapshots out of order ({} in all)",
+                             guest, report.snapshotsLate - state.snapshotsLate,
+                             report.snapshotsLate));
   }
   state.snapshotsLost = report.snapshotsLost;
   state.snapshotsLate = report.snapshotsLate;
   for (const SyncHeld& held : report.players) {
     const auto known = state.heldMaps.find(held.id);
     if (known != state.heldMaps.end() && known->second != held.mapId) {
-      note(std::format("map: player {} now holds player {} on {} (was {})", guest, held.id,
-                       held.mapId, known->second));
+      events_.note(std::format("map: player {} now holds player {} on {} (was {})", guest, held.id,
+                               held.mapId, known->second));
     }
     state.heldMaps[held.id] = held.mapId;
   }
   state.newest = report;
   state.reportedAt = now;
-  compare(guest, now);
+  compare(guest);
 }
 
 void SyncMonitor::states(PlayerId guest, const SequenceWatch& watch) {
   Guest& state = guests_[guest];
   if (watch.lost() > state.statesLost) {
-    note(std::format("lost: the host missed {} more states of player {} ({} in all)",
-                     watch.lost() - state.statesLost, guest, watch.lost()));
+    events_.note(std::format("lost: the host missed {} more states of player {} ({} in all)",
+                             watch.lost() - state.statesLost, guest, watch.lost()));
   }
   if (watch.late() > state.statesLate) {
-    note(std::format("late: the host got {} more states of player {} out of order",
-                     watch.late() - state.statesLate, guest));
+    events_.note(std::format("late: the host got {} more states of player {} out of order",
+                             watch.late() - state.statesLate, guest));
   }
   state.statesLost = watch.lost();
   state.statesLate = watch.late();
@@ -131,84 +116,22 @@ void SyncMonitor::states(PlayerId guest, const SequenceWatch& watch) {
 
 void SyncMonitor::forget(PlayerId guest) {
   guests_.erase(guest);
-  std::erase_if(divergences_, [&](const auto& entry) { return entry.first.first == guest; });
+  divergences_.forget(guest);
 }
 
-void SyncMonitor::compare(PlayerId guest, net::Millis now) {
-  const SyncReport& report = *guests_.at(guest).newest;
-  for (const SyncHeld& held : report.players) {
-    const auto authority = std::ranges::find(authority_, held.id, &SyncHeld::id);
-    std::optional<SyncDivergence> found;
-    if (authority == authority_.end()) {
-      found = SyncDivergence{.guest = guest,
-                             .player = held.id,
-                             .heldMap = held.mapId,
-                             .authorityMap = {},
-                             .distance = -1.0F,
-                             .since = now,
-                             .persistent = false};
-    } else if (authority->mapId != held.mapId) {
-      found = SyncDivergence{.guest = guest,
-                             .player = held.id,
-                             .heldMap = held.mapId,
-                             .authorityMap = authority->mapId,
-                             .distance = -1.0F,
-                             .since = now,
-                             .persistent = false};
-    } else if (const float distance = distanceOf(*authority, held); distance > rules_.tolerance) {
-      found = SyncDivergence{.guest = guest,
-                             .player = held.id,
-                             .heldMap = held.mapId,
-                             .authorityMap = authority->mapId,
-                             .distance = distance,
-                             .since = now,
-                             .persistent = false};
-    }
-    const std::pair key{guest, held.id};
-    const auto open = divergences_.find(key);
-    if (!found) {
-      if (open != divergences_.end()) {
-        if (open->second.persistent) {
-          note(std::format("in sync: player {} holds player {} where the host has it again", guest,
-                           held.id));
-        }
-        divergences_.erase(open);
-      }
-      continue;
-    }
-    if (open != divergences_.end()) {
-      found->since = open->second.since;
-      found->persistent = open->second.persistent;
-    }
-    if (!found->persistent && now - found->since >= rules_.persistAfter) {
-      found->persistent = true;
-      note(std::format(
-          "diverged: player {} holds player {} at {} for {} ms; the host has it on {}{}", guest,
-          held.id, placeText(held.mapId, held.x, held.y, held.z), (now - found->since).count(),
-          found->authorityMap.empty() ? std::string{"nothing (gone)"} : found->authorityMap,
-          found->distance >= 0.0F ? std::format(", {:.0f} units away", found->distance)
-                                  : std::string{}));
-    }
-    divergences_[key] = *found;
+void SyncMonitor::compare(PlayerId guest) {
+  for (std::string& event :
+       divergences_.judge(guest, *guests_.at(guest).newest, authority_, events_.now())) {
+    events_.note(std::move(event));
   }
-  // A player the guest no longer holds is no longer diverging there.
-  std::erase_if(divergences_, [&](const auto& entry) {
-    return entry.first.first == guest &&
-           std::ranges::none_of(
-               report.players, [&](const SyncHeld& held) { return held.id == entry.first.second; });
-  });
 }
 
 std::vector<std::string> SyncMonitor::takeEvents() {
-  return std::exchange(events_, {});
+  return events_.take();
 }
 
 std::vector<SyncDivergence> SyncMonitor::divergences() const {
-  std::vector<SyncDivergence> out;
-  for (const auto& [key, divergence] : divergences_) {
-    out.push_back(divergence);
-  }
-  return out;
+  return divergences_.list();
 }
 
 bool SyncMonitor::converged(net::Millis since) const {
@@ -224,11 +147,11 @@ bool SyncMonitor::converged(net::Millis since) const {
 
 std::vector<std::string> SyncMonitor::lines(net::Millis now) const {
   std::vector<std::string> out;
-  out.push_back(std::format("host world tick {}, {} players, {} guests reporting", worldTick_,
-                            authority_.size(), guests_.size()));
+  out.push_back(std::format("host world tick {}, {} players, {} guests reporting",
+                            events_.worldTick(), authority_.size(), guests_.size()));
   for (const SyncHeld& player : authority_) {
     out.push_back(std::format("  player {}: {}", player.id,
-                              placeText(player.mapId, player.x, player.y, player.z)));
+                              syncPlaceText(player.mapId, player.x, player.y, player.z)));
   }
   for (const auto& [id, guest] : guests_) {
     if (!guest.newest) {
@@ -240,15 +163,16 @@ std::vector<std::string> SyncMonitor::lines(net::Millis now) const {
         "guest {}: report {} ms ago, snapshot tick {} ({} behind), snapshots lost {} late {}, "
         "states lost {} late {}",
         id, (now - guest.reportedAt).count(), report.snapshotTick,
-        static_cast<std::int64_t>(worldTick_) - static_cast<std::int64_t>(report.snapshotTick),
+        static_cast<std::int64_t>(events_.worldTick()) -
+            static_cast<std::int64_t>(report.snapshotTick),
         report.snapshotsLost, report.snapshotsLate, guest.statesLost, guest.statesLate));
     for (const SyncHeld& held : report.players) {
-      const auto open = divergences_.find({id, held.id});
+      const SyncDivergence* open = divergences_.find(id, held.id);
       out.push_back(std::format("    holds player {}: {}{}", held.id,
-                                placeText(held.mapId, held.x, held.y, held.z),
-                                open == divergences_.end() ? std::string{""}
-                                : open->second.persistent  ? std::string{"  DIVERGED"}
-                                                           : std::string{"  (off)"}));
+                                syncPlaceText(held.mapId, held.x, held.y, held.z),
+                                open == nullptr    ? std::string{""}
+                                : open->persistent ? std::string{"  DIVERGED"}
+                                                   : std::string{"  (off)"}));
     }
   }
   return out;

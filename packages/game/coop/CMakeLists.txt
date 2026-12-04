@@ -8,8 +8,10 @@ dwe_add_module(coop
         src/CoopLinkSeat.cpp
         src/CoopMapLead.cpp
         src/CoopSyncWatch.cpp
+        src/CoopSyncDivergences.cpp
         src/CoopWorldState.cpp
         src/CoopTrade.cpp
+        src/CoopTradeParty.cpp
         src/CoopTrainingSession.cpp
         src/CoopDuel.cpp
     DEPS core net protocol)
