@@ -9,7 +9,7 @@ use dwe_map::save::FileChange;
 use dwe_pack::{AssetId, MountedPack, Vfs};
 
 use crate::events::jumps_of;
-use crate::file::StoryFile;
+use crate::file::{Section, StoryFile};
 use crate::script::{LoadedScript, PATCH_FOLDER, StoryPatches};
 use crate::texts::{ENGLISH, read_table_file, split_key, table_id, write_table};
 
@@ -104,59 +104,16 @@ pub fn plan_story_save(
         if draft.file == draft.base {
             continue;
         }
-        let existing = patches
-            .of_script(script)
-            .find(|(source, _)| source.pack == target.id());
-        let (path, on_disk) = match existing {
-            Some((source, file)) => (source.file.clone(), Some(file.clone())),
-            None => (
-                target
-                    .root
-                    .join(format!("{}.lua", new_patch_id(target.id(), script))),
-                None,
-            ),
-        };
-        let new = on_disk.is_none();
-        let mut file = match on_disk {
-            // Nobody changed the file since the editing started: the draft is the file.
-            Some(on_disk) if on_disk != draft.base => merge(on_disk, draft),
-            _ => draft.file.clone(),
-        };
-        if new {
-            // The draft may have started for another pack: the new file names itself.
-            let id = new_patch_id(target.id(), script);
-            file.preamble = StoryFile::new_patch(script, &patch_header(&id)).preamble;
-        }
-        file.drop_unreached_routines();
-        if file.routines.is_empty() {
-            file.has_routines = false;
-        }
+        let (path, on_disk) = patch_of(patches, target, script);
+        let file = saved_file(target, script, draft, on_disk);
         if let Err(error) = file.check_patch() {
             plan.problems
                 .push(StoryProblem::Error(format!("script {script}: {error}")));
             continue;
         }
         let loaded = LoadedScript::load(vfs, patches, script);
-        for section in &file.sections {
-            if let Some(crate::script::SectionOrigin::Patch(index)) = loaded.origin(section.id) {
-                let (source, _) = &loaded.patches[index];
-                if source.pack != target.id() && is_above(vfs, &source.pack, target.id()) {
-                    plan.problems
-                        .push(StoryProblem::Warning(crate::language::say!(
-                            format!(
-                                "script {script} section {:#06x}: the patch {} is above and wins",
-                                section.id,
-                                source.name()
-                            ),
-                            format!(
-                                "script {script} sección {:#06x}: el parche {} está encima y gana",
-                                section.id,
-                                source.name()
-                            )
-                        )));
-                }
-            }
-        }
+        plan.problems
+            .extend(sections_above(vfs, &loaded, &file, target, script));
         if warps_of(&loaded, &file, &draft.base) {
             plan.warps_changed.push(script);
         }
@@ -167,6 +124,79 @@ pub fn plan_story_save(
     }
     plan.changes.extend(text_changes(target, texts, language));
     plan
+}
+
+/// Where the target pack's patch of a script is, and the file there (None: a new patch).
+fn patch_of(
+    patches: &StoryPatches,
+    target: &MountedPack,
+    script: u16,
+) -> (PathBuf, Option<StoryFile>) {
+    let existing = patches
+        .of_script(script)
+        .find(|(source, _)| source.pack == target.id());
+    match existing {
+        Some((source, file)) => (source.file.clone(), Some(file.clone())),
+        None => (
+            target
+                .root
+                .join(format!("{}.lua", new_patch_id(target.id(), script))),
+            None,
+        ),
+    }
+}
+
+/// The patch the save writes: the draft, merged into the file on disk when it changed there.
+fn saved_file(
+    target: &MountedPack,
+    script: u16,
+    draft: &ScriptDraft,
+    on_disk: Option<StoryFile>,
+) -> StoryFile {
+    let new = on_disk.is_none();
+    let mut file = match on_disk {
+        // Nobody changed the file since the editing started: the draft is the file.
+        Some(on_disk) if on_disk != draft.base => merge(on_disk, draft),
+        _ => draft.file.clone(),
+    };
+    if new {
+        // The draft may have started for another pack: the new file names itself.
+        let id = new_patch_id(target.id(), script);
+        file.preamble = StoryFile::new_patch(script, &patch_header(&id)).preamble;
+    }
+    file.drop_unreached_routines();
+    if file.routines.is_empty() {
+        file.has_routines = false;
+    }
+    file
+}
+
+/// A warning for each saved section a patch of a pack above the target wins over.
+fn sections_above(
+    vfs: &Vfs,
+    loaded: &LoadedScript,
+    file: &StoryFile,
+    target: &MountedPack,
+    script: u16,
+) -> Vec<StoryProblem> {
+    let above = |section: &Section| match loaded.origin(section.id) {
+        Some(crate::script::SectionOrigin::Patch(index)) => {
+            let (source, _) = &loaded.patches[index];
+            (source.pack != target.id() && is_above(vfs, &source.pack, target.id()))
+                .then(|| (section.id, source.name()))
+        }
+        _ => None,
+    };
+    file.sections
+        .iter()
+        .filter_map(above)
+        .map(|(id, patch)| {
+            StoryProblem::Warning(crate::language::say!(
+                format!("script {script} section {id:#06x}: the patch {patch} is above and wins"),
+                format!("script {script} sección {id:#06x}: el parche {patch} está encima y gana")
+            ))
+        })
+        .collect()
 }
 
 /// Puts the draft's sections into a file that changed on disk since the editing started, and
