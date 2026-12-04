@@ -1,4 +1,4 @@
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/world_state.hpp>
 #include <dwe/net/datagram.hpp>
 

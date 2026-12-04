@@ -48,10 +48,6 @@ void BattleScreen::showIntro(const EnemyAnchor& anchor) {
   battle_steps::showIntro(state_, anchor);
 }
 
-bool BattleScreen::handle(const ui::UiCommand& command) {
-  return battle_steps::handle(state_, command);
-}
-
 void BattleScreen::pressFinisher() {
   battle_steps::pressFinisher(state_);
 }

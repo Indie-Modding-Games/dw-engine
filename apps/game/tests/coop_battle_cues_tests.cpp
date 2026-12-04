@@ -1,7 +1,7 @@
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/net/datagram.hpp>
 
 #include <doctest/doctest.h>

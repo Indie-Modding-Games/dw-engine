@@ -9,6 +9,7 @@
 #include <cmath>
 #include <vector>
 
+#include "CoopOutgoingSupport.hpp"
 #include "coop/snapshot/CoopSnapshot.hpp"
 #include "coop/world/CoopWorld.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
@@ -16,6 +17,7 @@
 
 using namespace dwe::app;
 namespace coop = dwe::game::coop;
+using dwe::app::test::messagesOf;
 using dwe::game::field::Field;
 using dwe::game::field::PlayedClip;
 using dwe::game::field::testing::originalRules;
@@ -26,17 +28,6 @@ namespace {
 
 dwe::assets::SpawnPoint at(float x, float z) {
   return {.position = {x, 0.0F, z}, .yaw = 0.0F};
-}
-
-template <typename T>
-std::vector<T> messagesOf(const std::vector<CoopOutgoing>& out, coop::PlayerId to) {
-  std::vector<T> found;
-  for (const CoopOutgoing& message : out) {
-    if (const auto* typed = std::get_if<T>(&message.message); typed && message.to == to) {
-      found.push_back(*typed);
-    }
-  }
-  return found;
 }
 
 std::string partnerIn(const coop::Roster& roster, coop::PlayerId id) {

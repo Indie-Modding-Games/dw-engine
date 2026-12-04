@@ -2,49 +2,17 @@
 
 #include <dwe/core/log.hpp>
 
-#include <span>
 #include <string>
 #include <utility>
+
+#include "versus/match/VersusLoopbackLinks.hpp"
 
 namespace dwe::app {
 
 namespace {
 
-using net::Bytes;
-using net::Lane;
 using net::Millis;
-using net::PeerFailure;
 using net::PeerLink;
-using net::PeerState;
-
-// One end of the loopback network, which the network keeps; the flow owns this handle to it.
-class BorrowedLink final : public PeerLink {
-public:
-  explicit BorrowedLink(PeerLink& peer) : peer_{&peer} {}
-  void send(Lane lane, std::span<const std::uint8_t> message) override {
-    peer_->send(lane, message);
-  }
-  std::optional<Bytes> receive(Lane lane) override { return peer_->receive(lane); }
-  void poll(Millis now) override { peer_->poll(now); }
-  [[nodiscard]] PeerState state() const override { return peer_->state(); }
-  [[nodiscard]] PeerFailure failure() const override { return peer_->failure(); }
-  [[nodiscard]] std::optional<Millis> lastHeard() const override { return peer_->lastHeard(); }
-  [[nodiscard]] std::string roomCode() const override { return peer_->roomCode(); }
-
-private:
-  PeerLink* peer_;
-};
-
-// No room but this machine's own: joining one fails as a wrong code does.
-class NoRoomLink final : public PeerLink {
-public:
-  void send(Lane /*lane*/, std::span<const std::uint8_t> /*message*/) override {}
-  std::optional<Bytes> receive(Lane /*lane*/) override { return std::nullopt; }
-  void poll(Millis /*now*/) override {}
-  [[nodiscard]] PeerState state() const override { return PeerState::Failed; }
-  [[nodiscard]] PeerFailure failure() const override { return PeerFailure::WrongCode; }
-  [[nodiscard]] std::optional<Millis> lastHeard() const override { return std::nullopt; }
-};
 
 constexpr std::size_t HostEnd = 0;
 constexpr std::size_t RivalEnd = 1;

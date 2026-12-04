@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CommandRouter.hpp>
+#include <EventBus.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/ui/ui.hpp>
@@ -43,6 +44,9 @@ public:
 
   core::Result<void> addRoutes(routing::CommandRouter& router);
 
+  // What the lobby and the battles tell the app's co-op glue (CoopLobbyEvents.hpp,
+  // CoopBattleEvents.hpp); the glue drains it where it reads them.
+  [[nodiscard]] modules::EventBus& bus();
   [[nodiscard]] CoopScreen& lobby();
   [[nodiscard]] CoopHud& hud();
   [[nodiscard]] CoopWhereabouts& whereabouts();

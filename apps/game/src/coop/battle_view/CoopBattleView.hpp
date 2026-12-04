@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/coop/battle.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
@@ -97,8 +97,9 @@ void closeCoopHudBag(ui::Ui& ui, CoopThrowPick& throwTarget);
 // Empty while the battle has not ended.
 [[nodiscard]] std::string_view coopOutcomeName(std::optional<game::coop::BattleOutcome> outcome);
 
-// The bag's Use (sent once the bag closed, partner_menu/slots.lua) or the battle throw.
-[[nodiscard]] std::optional<std::size_t> coopHudThrownSlot(const ui::UiCommand& command);
+// The bag slot of the bag's Use (sent once the bag closed, partner_menu/slots.lua) or of the
+// battle throw: the command's number.
+[[nodiscard]] std::optional<std::size_t> coopHudThrownSlot(const ui::UiValue& value);
 
 // A guest's camera follows the host's fight: the middle of the fighters shown (world x and z),
 // eased toward over `frames` battle frames from where the camera stands.

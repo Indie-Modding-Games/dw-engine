@@ -352,7 +352,7 @@ A mod tunes it like any other section; `overrides` lets a pack treat a specific 
 | Enemy finisher | `FinisherRules`, enemy fill in the battle tick | `enemy_fill_percent`, 100 by default |
 | Mid-battle change | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, keeping each enemy's HP and MP fraction |
 | Rewards | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Per-partner results (see [co-op combat](coop-combat.md) §6); bits once |
-| Replication | `BattleFrame` (`packages/game/coop/protocol.hpp`) | Already carries each fighter's HP and MP; add max HP so the guests' bars are right |
+| Replication | `BattleFrame` (`packages/protocol/netplay.yaml`) | Already carries each fighter's HP and MP; add max HP so the guests' bars are right |
 
 Everything runs on the host: guests never compute factors, so there is nothing to desync.
 

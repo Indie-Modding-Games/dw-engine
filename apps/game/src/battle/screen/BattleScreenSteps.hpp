@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/battle/battle.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/session_music.hpp>
@@ -35,7 +35,7 @@ void tick(BattleScreenState& s, double seconds);
 // The fighting partner on the field's ground, in world axes.
 [[nodiscard]] glm::vec3 partnerWorld(const BattleScreenState& s);
 // A Folder stance chosen on the strip, which the opening takes.
-[[nodiscard]] bool openingStance(const BattleScreenState& s, const ui::UiCommand& command);
+[[nodiscard]] bool openingStance(const BattleScreenState& s, double command);
 void tickBattle(BattleScreenState& s, double seconds);
 void showEffects(const BattleScreenState& s);
 void showStatusVisuals(const BattleScreenState& s);
@@ -81,7 +81,6 @@ void showIntro(BattleScreenState& s, const BattleEnemyAnchor& anchor);
 void publishIntro(const BattleScreenState& s);
 
 // BattleCommands.cpp.
-bool handle(BattleScreenState& s, const ui::UiCommand& command);
 void pressFinisher(BattleScreenState& s);
 [[nodiscard]] screens::NameKeys names(const BattleScreenState& s);
 void publish(const BattleScreenState& s);

@@ -1,12 +1,12 @@
 // The battle screen's part in a co-op battle (apps/docs/architecture/multiplayer.md, §6 decision
 // 3): an engine addition, the original has no online play. The battle runs here, on the host; the
 // other player's commands, cheers and items arrive from its own game.
+#include <CoopProtocol.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/command_menu.hpp>

@@ -268,6 +268,21 @@ enabling TURN still needs an OK.
 
 ### 5.5 Messages
 
+Every message, its fields and their bounds are in `packages/protocol/netplay.yaml`, from which the build generates the
+structs, the kinds and the codec (`packages/protocol`, `CoopProtocol.hpp`), and the signaling server's room list for the
+game and the server alike. The table below is the first sketch; the schema is the reference. Protocol 21's wire format
+did not change when the hand-written codec gave way to the generated one: the bytes it wrote are kept in
+`packages/protocol/tests/codec/goldens`, and the tests check that the generated codec writes and reads them the same.
+
+The schema also says which part of the game takes each message (`features:`: sync, training, events, world, battles,
+trades, duels; the rest belong to the link). Each gameplay bridge (`CoopGameplayBridge`) routes what it receives by
+`featureOf()` into that feature's queue, and the part reads it with `receive(feature)` or `drain(feature)`, so a new
+message needs its line in the schema and nothing else in the bridge. The parts that talk to the other players take
+them as one `CoopPeerSet` (`coop/bridge/CoopPeerSet.hpp`: each peer's id and bridge), built by `peerSetOf()`. The
+lobby and the battles tell the app's co-op glue what happened as typed events on the co-op feature's own bus
+(`CoopLobbyEvents.hpp`, `CoopBattleEvents.hpp`), and the glue drains it where it used to ask, so the order inside the
+frame stays the same; a battle the guest's story hands over reaches co-op as `StoryBattleHanded` on the game's bus.
+
 A type byte at the start of each message, in the range `0x60–0x6F` (versus uses `0x10–0x14` and lockstep
 `0x40/0x41`).
 
@@ -510,7 +525,7 @@ latest snapshot) say which players stand on a map, for systems that need the oth
 objects).
 
 Tests: `packages/game/coop/tests/authority_tests.cpp`, `packages/game/coop/tests/replication_tests.cpp`,
-`apps/game/tests/coop_world_tests.cpp`, `apps/game/tests/coop_replication_tests.cpp`,
+`apps/game/tests/coop/world/`, `apps/game/tests/coop_replication_tests.cpp`,
 `apps/game/tests/coop_npc_mirror_tests.cpp`,
 `packages/game/coop/tests/pose_track_tests.cpp`,
 `apps/game/tests/coop_snapshot_interpolation_tests.cpp`, `apps/game/tests/player_registry_tests.cpp` and the
@@ -647,7 +662,7 @@ objects), conditions the extraction cannot read (a forget or a loop in the secti
 and content extracted by an older dwx (the NPCs then follow on the next load, as before). Only the map's live edits
 travel otherwise; anything else a script does on screen stays in the game that ran it.
 
-Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop_world_state_tests.cpp` (a host and two
+Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (a host and two
 guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a recruit on either side over a real
 `CoopLink`, the recruiter's own helper and a visitor the count leaves undecided),
 `packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
@@ -710,7 +725,7 @@ lost. Audit: [#359](audits/359-audit.md).
 `coop_fell("<player>")` (same console, host only) fells that player's partner in the host's co-op battle, so the ally
 countdown and the Aim of the bag can be checked without a long fight.
 
-Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop_connection_tests.cpp` (four seats),
+Tests: `packages/game/coop/tests/sync_watch_tests.cpp`, `apps/game/tests/coop/connection/` (four seats),
 `apps/game/tests/coop_sync_tests.cpp` (2, 3 and 4 players headless over lossy links, converging, and one guest cut off
 from the snapshots diverging alone) and the seat tests of
 `apps/versus-signal/test`.
@@ -771,7 +786,7 @@ the ones it took home when its link dropped (§5.6). Rooms of two keep closing t
 start (versus has no game to join).
 
 Tests: `packages/game/coop/tests/protocol_tests.cpp` (fields round trip, admission through real `CoopLink`s),
-`apps/game/tests/coop_connection_tests.cpp` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
+`apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
 window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of `apps/versus-signal/test`.
 
 ## 6. Game decisions
@@ -940,7 +955,7 @@ All of them go on the reliable lane.
 
 Any two players of a room of up to four trade, two guests included: the host's game reads each guest's trade messages
 from that guest's own link (the link says who sent them) and sends the broker's mail on the link of the player it is
-for (`CoopTradeLink`), so two guests trade through the host.
+for (its `CoopPeerSet`), so two guests trade through the host.
 
 Limits: the host trusts a guest's check of its own bag (the guest's game is a copy it runs itself).
 
@@ -1013,8 +1028,7 @@ What is left, as follow-ups:
 - The NPCs that a map's own scripts place or move, and the spawns whose condition stays unknown (a random roll in the
   map head), still follow on the next load (§5.8, «World changes shown at once»).
 
-To pick it up: the protocol's message kinds and what each version added are in
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; the game side starts in `apps/game/src/coop/`
+To pick it up: the protocol's messages and what each version added are in `packages/protocol/netplay.yaml`; the game side starts in `apps/game/src/coop/`
 (`world/CoopWorld.hpp` for the shared world, `lobby/CoopConnection.hpp` for rooms and seats) and the tests named at the
 end of each section. Two games on one PC are the loopback harness of the co-op tests in `apps/game/tests`.
 

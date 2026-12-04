@@ -1,6 +1,6 @@
 #include "coop/lobby/CoopGuestProfile.hpp"
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/modes/game_mode.hpp>
 #include <dwe/game/partner/state_yaml.hpp>
 #include <dwe/game/save/save_file.hpp>

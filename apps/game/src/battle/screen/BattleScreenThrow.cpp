@@ -1,9 +1,9 @@
+#include <CoopProtocol.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/items.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/command_menu.hpp>

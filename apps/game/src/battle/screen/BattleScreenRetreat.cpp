@@ -1,10 +1,10 @@
+#include <CoopProtocol.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>

@@ -1,5 +1,19 @@
 find_package(LibDataChannel CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+# The signaling server's room list, as packages/protocol/netplay.yaml describes it for the server too.
+set(netplay_schema ${PROJECT_SOURCE_DIR}/packages/protocol/netplay.yaml)
+set(netplay_generator ${PROJECT_SOURCE_DIR}/packages/tooling/codegen)
+set(room_listing ${CMAKE_CURRENT_BINARY_DIR}/generated/dwe/net/RoomListing.hpp)
+add_custom_command(
+    OUTPUT ${room_listing}
+    COMMAND Python3::Interpreter -B ${netplay_generator}/netplay.py records --schema ${netplay_schema}
+        --out ${room_listing}
+    DEPENDS ${netplay_schema} ${netplay_generator}/netplay.py ${netplay_generator}/netplay_records.py
+        ${netplay_generator}/netplay_schema.py ${netplay_generator}/netplay_cpp.py ${netplay_generator}/schema_yaml.py
+    COMMENT "Generating the room list records from netplay.yaml"
+    VERBATIM)
 
 dwe_add_module(net
     LAYER base
@@ -13,11 +27,14 @@ dwe_add_module(net
         src/signal.cpp
         src/trusted_roots.cpp
         src/wire.cpp
+        ${room_listing}
     DEPS core
     # WebRTC data channels and the signaling server's WebSocket (MPL-2.0: vendors/vcpkg-ports/
     # libdatachannel builds it with Mbed TLS and lets its C API take the trusted CA certificates).
     PRIVATE_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json
     TEST_LIBS LibDataChannel::LibDataChannel nlohmann_json::nlohmann_json)
+
+target_include_directories(dwe_net PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # The signaling server's transcripts the client replays (SignalLobbyContractTests.cpp).
 if(TARGET dwe_net_tests)

@@ -105,13 +105,13 @@ game::coop::SyncMonitor& CoopSync::watch() {
 
 std::vector<std::string> CoopSync::hostTick(const game::field::Field& field,
                                             std::uint32_t worldTick,
-                                            std::span<const CoopSyncPeer> guests, net::Millis now,
+                                            std::span<const CoopBridgePeer> guests, net::Millis now,
                                             const game::coop::WorldAuthority* authority) {
   std::vector<std::string> out;
   // A guest that went is no longer told nor compared.
   for (auto told = told_.begin(); told != told_.end();) {
     if (std::ranges::none_of(guests,
-                             [&](const CoopSyncPeer& guest) { return guest.id == *told; })) {
+                             [&](const CoopBridgePeer& guest) { return guest.id == *told; })) {
       if (monitor_) {
         monitor_->forget(*told);
       }
@@ -120,7 +120,7 @@ std::vector<std::string> CoopSync::hostTick(const game::field::Field& field,
       ++told;
     }
   }
-  for (const CoopSyncPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     // The watch reaches each guest once (again for one that joins later), on and off alike.
     if (on_ != told_.contains(guest.id)) {
       if (guest.bridge->send(game::coop::SyncWatch{.on = on_})) {
@@ -131,7 +131,8 @@ std::vector<std::string> CoopSync::hostTick(const game::field::Field& field,
         }
       }
     }
-    for (const game::coop::Message& message : guest.bridge->takeSyncMessages()) {
+    for (const game::coop::Message& message :
+         guest.bridge->drain(game::coop::MessageFeature::Sync)) {
       if (const auto* report = std::get_if<game::coop::SyncReport>(&message);
           report != nullptr && on_) {
         watch().report(guest.id, *report, now);
@@ -142,7 +143,7 @@ std::vector<std::string> CoopSync::hostTick(const game::field::Field& field,
     return out;
   }
   watch().authority(coopSyncAuthority(field, authority), worldTick, now);
-  for (const CoopSyncPeer& guest : guests) {
+  for (const CoopBridgePeer& guest : guests) {
     monitor_->states(guest.id, guest.bridge->commandWatch());
   }
   for (std::string& event : monitor_->takeEvents()) {
@@ -160,7 +161,7 @@ std::vector<std::string> CoopSync::hostTick(const game::field::Field& field,
 
 void CoopSync::guestTick(const game::field::Field& field, const PresentedCoopWorld* presented,
                          game::coop::PlayerId self, CoopGameplayBridge& host, std::uint64_t tick) {
-  for (const game::coop::Message& message : host.takeSyncMessages()) {
+  for (const game::coop::Message& message : host.drain(game::coop::MessageFeature::Sync)) {
     if (!built_) {
       continue;
     }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/field/npc_spawns.hpp>
 
 #include <functional>
@@ -19,6 +19,8 @@ namespace dwe::app {
 struct PlayCoop {
   // A battle the story asked for while held (StoryBattleHeld), until co-op takes it.
   void onEvent(const StoryBattleHeld& /*held*/) { battleHeld = true; }
+  // A battle the story handed over (StoryBattleHanded), until co-op asks the host for it.
+  void onEvent(const StoryBattleHanded& handed) { handedBattle = handed.battle; }
 
   std::function<bool(std::string_view to)> coopMapGate;
   std::optional<game::coop::PlayerId> coopGoTo;
@@ -37,6 +39,7 @@ struct PlayCoop {
   CoopNpcMirror coopNpcMirror;
   std::optional<std::vector<game::field::NpcSpawnRule>> npcSpawns;
   bool battleHeld = false;
+  std::optional<HandedStoryBattle> handedBattle;
 };
 
 } // namespace dwe::app

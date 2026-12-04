@@ -1,9 +1,10 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
+#include <EventBus.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/game/coop/map_lead.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -24,9 +25,10 @@ struct HostBattleState {
   std::uint32_t frames = 0;
   game::coop::NpcEngagements* engagements = nullptr;
   std::optional<game::battle::CoopLevel> sessionLevel;
-  // The enemies of the battle this game runs for the others, and those of the last one, once.
+  // The enemies of the battle this game runs for the others.
   std::vector<std::int16_t> runningEnemies;
-  std::optional<std::vector<std::int16_t>> ranHere;
+  // Where it tells the end of one (CoopEnemiesRanHere).
+  modules::EventBus* events = nullptr;
   // What its battle's frames started.
   CoopCueRecorder cues;
   // The running duel and how the last one ended.

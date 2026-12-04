@@ -3,6 +3,5 @@ dwe_add_module(versus
     SOURCES
         src/link.cpp
         src/network.cpp
-        src/protocol.cpp
         src/series.cpp
-    DEPS core assets net)
+    DEPS core assets net protocol)

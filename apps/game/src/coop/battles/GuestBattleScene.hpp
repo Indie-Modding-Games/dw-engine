@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <glm/vec2.hpp>
 

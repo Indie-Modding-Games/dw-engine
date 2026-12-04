@@ -31,6 +31,7 @@
 #include <utility>
 #include <vector>
 
+#include "GamePackUi.hpp"
 #include "core/skins/UiAddonSetting.hpp"
 
 namespace dwe::app {
@@ -146,15 +147,7 @@ struct Installed {
   }
 
   [[nodiscard]] std::unique_ptr<ui::Ui> createUi() const {
-    auto created = ui::Ui::create(ui::UiDesc{.files = files.get(),
-                                             .texts = texts.get(),
-                                             .width = 1280,
-                                             .height = 720,
-                                             .clock = {},
-                                             .scripts = {},
-                                             .cursor = {}});
-    REQUIRE_MESSAGE(created.has_value(), created.error().message);
-    return std::move(*created);
+    return dwe::app::test::createUi(files.get(), texts.get());
   }
 };
 

@@ -1,7 +1,7 @@
 #include "play/session/PlayTick.hpp"
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/log.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
 #include <dwe/session/field_facts.hpp>

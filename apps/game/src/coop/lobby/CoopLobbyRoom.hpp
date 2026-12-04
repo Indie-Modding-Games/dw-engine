@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/net/room_session.hpp>
 
 #include <optional>
@@ -45,9 +45,6 @@ public:
   explicit CoopRoomOptions(CoopLobbyState& state) : s_{&state} {}
 
   void setOpenToJoin(bool open);
-  [[nodiscard]] std::optional<bool> takeOpenToJoinChange() {
-    return std::exchange(s_->choices.openToJoinChange, std::nullopt);
-  }
   // Whether the game under way takes new players (the host's choice, open by default).
   [[nodiscard]] bool openToNewPlayers() const { return lobbyOpenToNewPlayers(*s_); }
   void setCoopDifficulty(game::coop::CoopDifficulty difficulty) {
@@ -58,9 +55,6 @@ public:
   // on a guest, what the host's lobby says (none before it).
   void setCoopRoam(game::coop::CoopRoam roam);
   [[nodiscard]] std::optional<game::coop::CoopRoam> coopRoam() const;
-  [[nodiscard]] std::optional<game::coop::CoopRoam> takeRoamChange() {
-    return std::exchange(s_->choices.roamChange, std::nullopt);
-  }
   // Connect the next rooms through a relay (TURN) only: the other player never learns this
   // machine's address (the online profile's «relay only»).
   void setRelayOnly(bool relayOnly) { s_->rtc->relayOnly = relayOnly; }

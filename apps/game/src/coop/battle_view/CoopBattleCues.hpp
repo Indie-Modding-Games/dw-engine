@@ -1,10 +1,10 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/battle/events.hpp>
 #include <dwe/game/battle/hit_particles.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <cstddef>
 #include <cstdint>

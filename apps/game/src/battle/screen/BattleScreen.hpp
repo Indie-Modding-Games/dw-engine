@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "battle/screen/BattleScreenCommands.hpp"
+#include "battle/screen/BattleScreenController.hpp"
 #include "battle/screen/BattleScreenFacets.hpp"
 #include "battle/screen/BattleScreenState.hpp"
 
@@ -66,9 +67,9 @@ public:
   // Once a drawn frame: places the anger marks of the opening over the enemies, while they show,
   // and hands the opening's frame to its document.
   void showIntro(const EnemyAnchor& anchor);
-  // Takes the battle document's commands; false for any other command. In a visitor's battle this
+  // The battle document's commands (BattleScreenController::routes). In a visitor's battle this
   // player only helps: the strip's commands and the finisher's button do nothing.
-  bool handle(const ui::UiCommand& command);
+  [[nodiscard]] BattleScreenController controller() { return BattleScreenController{state_}; }
   // The original's square button (battle_tick.c: handleCommands): calls the finisher once its
   // gauge is full, whatever command the strip has.
   void pressFinisher();

@@ -338,7 +338,8 @@ void CoopPeerSync::poll(PlaySession* play) {
   ctx_.state.now = net::Millis{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
   for (CoopPeer& peer : ctx_.state.peers) {
     peer.bridge->poll(ctx_.state.now);
-    for (const game::coop::Message& message : peer.bridge->takeWorldMessages()) {
+    for (const game::coop::Message& message :
+         peer.bridge->drain(game::coop::MessageFeature::World)) {
       if (ctx_.state.hostWorld) {
         ctx_.state.hostWorld->receive(peer.id, message, ctx_.state.now);
       } else if (ctx_.state.guestWorld) {

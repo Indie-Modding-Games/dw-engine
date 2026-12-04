@@ -27,13 +27,7 @@ public:
   }
   [[nodiscard]] const std::string& hostVariant() const { return s_->guest.hostVariant; }
   [[nodiscard]] const std::string& ownVariant() const { return s_->guest.ownVariant; }
-  [[nodiscard]] bool takeGuestProfileRequest() {
-    return std::exchange(s_->guestProfileRequest, false);
-  }
   [[nodiscard]] bool selectingGuestProfile() const { return s_->selectingGuestProfile; }
-  [[nodiscard]] std::optional<std::string> takeRemoteStartText() {
-    return std::exchange(s_->guest.remoteStartText, std::nullopt);
-  }
   [[nodiscard]] core::Result<void> provideGuestSave(std::string_view saveText,
                                                     game::save::SlotId slot, bool backup);
   [[nodiscard]] std::optional<CoopGuestHome::Home> broughtHome() const;

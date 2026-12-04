@@ -2,6 +2,7 @@
 
 #include "battle/screen/BattleScreen.hpp"
 #include "play/session/PlaySession.hpp"
+#include "routes/RouteRun.hpp"
 
 namespace dwe::app {
 
@@ -47,7 +48,8 @@ bool PlayBattleCommands::takes(contract::CommandId id) const {
 
 void PlayBattleCommands::act(contract::CommandId id, const ui::UiValue& value) {
   if (PlaySession* play = flow_->playing(); play != nullptr) {
-    static_cast<void>(play->battleScreen().handle(commandOf(id, value)));
+    BattleScreenController battle = play->battleScreen().controller();
+    static_cast<void>(routeCommand(battle, id, value));
   }
 }
 

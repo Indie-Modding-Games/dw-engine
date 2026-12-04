@@ -3,6 +3,8 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace dwe::net {
@@ -117,6 +119,25 @@ std::vector<IceServer> iceServersOf(const json& message) {
     }
   }
   return servers;
+}
+
+// Each field by its JSON name; one missing or of another type keeps its default.
+RoomListing readListing(const json& room) {
+  RoomListing listing;
+  visitFields(listing, [&]<class Field>(std::string_view key, Field& field) {
+    const auto found = room.find(std::string{key});
+    if (found == room.end()) {
+      return;
+    }
+    if constexpr (std::is_same_v<Field, std::string>) {
+      if (found->is_string()) {
+        field = found->get<std::string>();
+      }
+    } else if (found->is_number()) {
+      field = static_cast<Field>(found->get<double>());
+    }
+  });
+  return listing;
 }
 
 } // namespace
@@ -294,7 +315,7 @@ std::optional<ServerInfo> parseServerInfo(std::string_view text) {
   return info;
 }
 
-std::optional<std::vector<PublicRoom>> parseRoomList(std::string_view text) {
+std::optional<std::vector<RoomListing>> parseRoomList(std::string_view text) {
   const json parsed = json::parse(text, nullptr, false);
   if (parsed.is_discarded() || !parsed.is_object()) {
     return std::nullopt;
@@ -303,32 +324,12 @@ std::optional<std::vector<PublicRoom>> parseRoomList(std::string_view text) {
   if (list == parsed.end() || !list->is_array()) {
     return std::nullopt;
   }
-  const auto text_of = [](const json& room, const char* key) {
-    const auto found = room.find(key);
-    return found != room.end() && found->is_string() ? found->get<std::string>() : std::string{};
-  };
-  const auto number_of = [](const json& room, const char* key) {
-    const auto found = room.find(key);
-    return found != room.end() && found->is_number() ? found->get<double>() : 0.0;
-  };
-  std::vector<PublicRoom> rooms;
+  std::vector<RoomListing> rooms;
   for (const json& room : *list) {
     if (!room.is_object()) {
       continue;
     }
-    PublicRoom entry{.roomId = text_of(room, "roomId"),
-                     .joinCode = text_of(room, "joinCode"),
-                     .name = text_of(room, "name"),
-                     .message = text_of(room, "message"),
-                     .players = static_cast<int>(number_of(room, "players")),
-                     .capacity = static_cast<int>(number_of(room, "capacity")),
-                     .createdAt = number_of(room, "createdAt"),
-                     .state = text_of(room, "state"),
-                     .phase = text_of(room, "phase"),
-                     .hostName = text_of(room, "hostName"),
-                     .icon = text_of(room, "icon"),
-                     .compat = text_of(room, "compat"),
-                     .mode = text_of(room, "mode")};
+    RoomListing entry = readListing(room);
     const std::optional<std::string> code = normalizedRoomCode(entry.joinCode);
     if (!code) {
       continue;

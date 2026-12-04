@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "coop/lobby/CoopConnection.hpp"
+#include "coop/lobby/CoopLobbyCommands.hpp"
 #include "coop/lobby/CoopLobbyGuest.hpp"
 #include "coop/lobby/CoopLobbyHost.hpp"
 #include "coop/lobby/CoopLobbyRoom.hpp"
@@ -29,10 +30,13 @@ std::string coopSignalServer(const assets::VirtualFileSystem& files, const Optio
 // the two sides, lobby() the room as the screens show it and options() the host's choices.
 class CoopScreen {
 public:
-  CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui);
+  // It tells the co-op glue what happens on `events` (CoopLobbyEvents.hpp).
+  CoopScreen(const assets::VirtualFileSystem& files, const Options& options, ui::Ui& ui,
+             modules::EventBus& events);
   // The lobby over the rooms `connection` makes (the tests' simulated links) instead of WebRTC.
-  CoopScreen(CoopConnectionDesc connection, ui::Ui& ui);
-  bool handle(const ui::UiCommand& command) { return handleLobbyCommand(state_, command); }
+  CoopScreen(CoopConnectionDesc connection, ui::Ui& ui, modules::EventBus& events);
+  // The lobby's commands (CoopLobbyCommands::routes) and the host's room options.
+  [[nodiscard]] CoopLobbyCommands commands() { return CoopLobbyCommands{state_}; }
   [[nodiscard]] bool takesText() const {
     return state_.active && state_.connection.view() == CoopConnection::View::JoinEntry;
   }
@@ -55,8 +59,8 @@ public:
   [[nodiscard]] CoopRoomOptions options() { return CoopRoomOptions{state_}; }
 
 private:
-  CoopScreen(ui::Ui& ui, const assets::VirtualFileSystem& files, const Options& options,
-             std::shared_ptr<net::RtcSettings> settings);
+  CoopScreen(ui::Ui& ui, modules::EventBus& events, const assets::VirtualFileSystem& files,
+             const Options& options, std::shared_ptr<net::RtcSettings> settings);
 
   CoopLobbyState state_;
 };

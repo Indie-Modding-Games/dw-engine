@@ -17,10 +17,6 @@
 namespace dwe::app {
 
 inline constexpr std::string_view VersusDocument = "versus";
-// The main menu's entry that opens it.
-inline constexpr std::string_view VersusCommand = "versus";
-// Every action of the versus document goes to the game as this.
-inline constexpr std::string_view VersusActionCommand = "versus_action";
 
 // "Online versus" from the title screen: the versus flow (versus_flow.hpp) on the versus
 // document, with the battles read from the command line's ruleset, the saves of the saves folder
@@ -41,8 +37,8 @@ public:
   // log says why): the title stays.
   bool open();
   [[nodiscard]] bool active() const { return state_.active; }
-  // Takes the document's commands while it is open; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  // An action of the versus document (versus_action) while it is open.
+  void act(std::string_view action);
   [[nodiscard]] bool takesText() const {
     return state_.active && state_.flow && state_.flow->takesText();
   }

@@ -30,8 +30,8 @@ enum class ListingState { Waiting, Full, Starting, InProgress };
 
 [[nodiscard]] std::string_view listingStateName(ListingState state);
 
-// A room of the public list, with the fields of the directory's RoomListing (#339:
-// apps/versus-signal/src/room.ts) plus the two the screens show that it does not carry yet.
+// A room of the public list as the screens show it, built from the server's net::RoomListing
+// (packages/protocol/netplay.yaml) plus what it does not carry yet.
 struct RoomListing {
   std::string roomId;
   std::string joinCode;

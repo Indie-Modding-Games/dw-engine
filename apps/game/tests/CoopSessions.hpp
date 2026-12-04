@@ -1,5 +1,6 @@
 #pragma once
 
+#include <EventBus.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/storage.hpp>
 #include <dwe/session/game_session.hpp>
@@ -17,6 +18,7 @@
 #include "CoopLoopbackRoom.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/lobby/CoopGuestReturn.hpp"
+#include "coop/lobby/CoopLobbyEvents.hpp"
 #include "coop/lobby/CoopScreen.hpp"
 #include "session_fixture.hpp"
 
@@ -54,6 +56,7 @@ inline constexpr game::save::SlotId GuestHomeSlot{.kind = game::save::SlotKind::
 
 // The host's machine: its lobby, its game and its bridge to the guest while they play.
 struct CoopHostSide {
+  modules::EventBus events;
   std::unique_ptr<CoopScreen> lobby;
   std::unique_ptr<WindowlessGame> game;
   NetworkFieldController guestCommands;
@@ -64,6 +67,11 @@ struct CoopHostSide {
 // The guest's machine: its lobby, its own game at home and the host's world it plays, the trip
 // that takes its partner and bag home, and its bridge to the host while it plays.
 struct CoopGuestSide {
+  // The host's world its lobby got (CoopHostWorldArrived), until its game starts on it.
+  void onEvent(const CoopHostWorldArrived& arrived) { hostWorld = arrived.saveText; }
+
+  modules::EventBus events;
+  std::optional<std::string> hostWorld;
   std::unique_ptr<CoopScreen> lobby;
   game::save::MemorySaveStorage home;
   std::unique_ptr<WindowlessGame> atHome;

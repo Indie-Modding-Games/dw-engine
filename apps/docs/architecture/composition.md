@@ -93,6 +93,13 @@ static constexpr auto routes() {
   command is done with.
 - A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
 
+The co-op lobby and online rooms (`CoopRooms`), co-op play (`CoopPlaySync`), versus (`VersusLink`) and the battle
+(`BattleFightCommands`) sit behind a `CommandPort`: a `ForwardingController` in `GameplayRoutes` routes their commands to
+the port. Each part behind a port keeps its own route table (`CoopTrades`, `CoopDuels`, `GuestBattleCommands`,
+`CoopLobbyCommands`, `CoopRoomCommands`, `VersusLink`, `BattleScreenController`) and the port runs it with
+`routeTakes`, `routeCommand` or `routeToFirst` (`apps/game/src/routes/RouteRun.hpp`): holds first, then the handler its
+`when<>` allows. No part reads a command's name.
+
 `CommandDispatch` (`apps/game/src/loop`) asks the router first for every command, in and out of a game; while A1 moves
 the remaining screens, the old takers and `PlaySession::handle` get what the router leaves.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
@@ -137,7 +144,7 @@ queue has grown. An event published while delivering goes into the same drain; a
 of events and drops the rest with an error in the log.
 
 Events that used to be `take*()` polls across features live next to their publisher (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryBattleHanded`, `StoryLockNoticed`, `SaveMachineClosed`). The subscriber keeps its own flag and
 reads it at the same point the old poll ran, so the order inside the frame does not change; the story lock's notice
 shows when the bus drains after the tick that changed the map, still before that frame's update.
 

@@ -1,3 +1,5 @@
+#include <CommandId.hpp>
+#include <RouteOutcome.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/session/field_facts.hpp>
@@ -26,13 +28,27 @@
 #include "play/session/PlayInputApi.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
+#include "routes/RouteRun.hpp"
 #include "rule_options.hpp"
 #include "session_start.hpp"
 
 namespace dwe::app {
 
+namespace {
+
+bool routeBattle(BattleScreen& screen, const ui::UiCommand& command) {
+  const auto id = contract::commandIdOf(command.name);
+  if (!id) {
+    return false;
+  }
+  BattleScreenController battle = screen.controller();
+  return routing::consumed(routeCommand(battle, *id, command.value));
+}
+
+} // namespace
+
 bool PlayModes::handle(const ui::UiCommand& command) {
-  return parts_.scenes.battleScreen.handle(command) ||
+  return routeBattle(parts_.scenes.battleScreen, command) ||
          parts_.scenes.freeExploration.handle(command) || settingRoutes_.apply(command);
 }
 
