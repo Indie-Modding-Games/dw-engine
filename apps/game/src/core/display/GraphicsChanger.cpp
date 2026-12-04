@@ -1,5 +1,3 @@
-#include "GraphicsOptions.hpp"
-
 #include <algorithm>
 #include <array>
 #include <optional>
@@ -8,14 +6,16 @@
 #include <utility>
 #include <variant>
 
+#include "GraphicsOptions.hpp"
+
 namespace dwe::app {
 namespace {
 
 // What changing one option does to the options in use and the saved settings: the knobs it takes
 // back from the automatic quality, or nothing when the value is not one of the option's.
 using OptionChange = std::optional<GraphicsKnobs> (*)(const ui::UiValue& value,
-                                                     GraphicsOptions& options,
-                                                     UserSettings& settings);
+                                                      GraphicsOptions& options,
+                                                      UserSettings& settings);
 
 GraphicsKnobs knobsOf(std::initializer_list<GraphicsKnob> knobs) {
   GraphicsKnobs set;
@@ -25,7 +25,7 @@ GraphicsKnobs knobsOf(std::initializer_list<GraphicsKnob> knobs) {
   return set;
 }
 
-template <bool GraphicsOptions::*Option, std::optional<bool> UserSettings::*Saved,
+template <bool GraphicsOptions::* Option, std::optional<bool> UserSettings::* Saved,
           GraphicsKnob... Knob>
 std::optional<GraphicsKnobs> changeFlag(const ui::UiValue& value, GraphicsOptions& options,
                                         UserSettings& settings) {
@@ -38,7 +38,7 @@ std::optional<GraphicsKnobs> changeFlag(const ui::UiValue& value, GraphicsOption
   return knobsOf({Knob...});
 }
 
-template <auto Option, std::optional<std::string> UserSettings::*Saved, auto Parse, auto Name,
+template <auto Option, std::optional<std::string> UserSettings::* Saved, auto Parse, auto Name,
           GraphicsKnob Knob>
 std::optional<GraphicsKnobs> changeNamed(const ui::UiValue& value, GraphicsOptions& options,
                                          UserSettings& settings) {
@@ -75,32 +75,38 @@ std::optional<GraphicsKnobs> changePreset(const ui::UiValue& value, GraphicsOpti
 }
 
 struct OptionRoute {
-  std::string_view setting;
+  contract::OptionId option;
   OptionChange change;
 };
 
 constexpr auto OptionRoutes = std::to_array<OptionRoute>({
-    {ShadowsSetting, &changeNamed<&GraphicsOptions::shadows, &UserSettings::shadows,
-                                  &parseShadowMode, &shadowModeName, GraphicsKnob::Shadows>},
-    {EnhancedLightingSetting, &changeFlag<&GraphicsOptions::enhancedLighting,
-                                          &UserSettings::enhancedLighting,
-                                          GraphicsKnob::EnhancedLighting>},
-    {VividColorsSetting, &changeFlag<&GraphicsOptions::vividColors, &UserSettings::vividColors,
-                                     GraphicsKnob::VividColors>},
-    {SceneryQualitySetting,
+    {contract::OptionId::Shadows,
+     &changeNamed<&GraphicsOptions::shadows, &UserSettings::shadows, &parseShadowMode,
+                  &shadowModeName, GraphicsKnob::Shadows>},
+    {contract::OptionId::EnhancedLighting,
+     &changeFlag<&GraphicsOptions::enhancedLighting, &UserSettings::enhancedLighting,
+                 GraphicsKnob::EnhancedLighting>},
+    {contract::OptionId::VividColors,
+     &changeFlag<&GraphicsOptions::vividColors, &UserSettings::vividColors,
+                 GraphicsKnob::VividColors>},
+    {contract::OptionId::SceneryQuality,
      &changeNamed<&GraphicsOptions::sceneryQuality, &UserSettings::sceneryQuality,
                   &parseSceneryQuality, &sceneryQualityName, GraphicsKnob::SceneryQuality>},
-    {AntialiasingSetting, &changeFlag<&GraphicsOptions::antialiasing, &UserSettings::antialiasing,
-                                      GraphicsKnob::Antialiasing>},
-    {TextureFilterSetting,
+    {contract::OptionId::Antialiasing,
+     &changeFlag<&GraphicsOptions::antialiasing, &UserSettings::antialiasing,
+                 GraphicsKnob::Antialiasing>},
+    {contract::OptionId::TextureFilter,
      &changeNamed<&GraphicsOptions::textureFilter, &UserSettings::textureFilter,
                   &parseTextureFilter, &textureFilterName, GraphicsKnob::TextureFilter>},
-    {RenderScaleSetting, &changeNamed<&GraphicsOptions::renderScale, &UserSettings::renderScale,
-                                      &parseRenderScale, &renderScaleName, GraphicsKnob::RenderScale>},
-    {FrameLimitSetting, &changeNamed<&GraphicsOptions::frameLimit, &UserSettings::frameLimit,
-                                     &parseFrameLimit, &frameLimitName, GraphicsKnob::FrameLimit>},
-    {GraphicsPresetSetting, &changePreset},
-    {AutoQualitySetting, &changeFlag<&GraphicsOptions::autoQuality, &UserSettings::autoQuality>},
+    {contract::OptionId::RenderScale,
+     &changeNamed<&GraphicsOptions::renderScale, &UserSettings::renderScale, &parseRenderScale,
+                  &renderScaleName, GraphicsKnob::RenderScale>},
+    {contract::OptionId::FrameLimit,
+     &changeNamed<&GraphicsOptions::frameLimit, &UserSettings::frameLimit, &parseFrameLimit,
+                  &frameLimitName, GraphicsKnob::FrameLimit>},
+    {contract::OptionId::GraphicsPreset, &changePreset},
+    {contract::OptionId::AutoQuality,
+     &changeFlag<&GraphicsOptions::autoQuality, &UserSettings::autoQuality>},
 });
 
 } // namespace
@@ -110,18 +116,16 @@ GraphicsChanger::GraphicsChanger(UserSettings& settings,
                                  GraphicsOptions start)
     : settings_{&settings}, settingsFile_{std::move(settingsFile)}, options_{start} {}
 
-bool GraphicsChanger::handle(const ui::UiCommand& command, ui::Ui& ui) {
-  const auto route = std::ranges::find(OptionRoutes, std::string_view{command.name},
-                                        &OptionRoute::setting);
+void GraphicsChanger::change(contract::OptionId option, const ui::UiValue& value, ui::Ui& ui) {
+  const auto route = std::ranges::find(OptionRoutes, option, &OptionRoute::option);
   if (route == OptionRoutes.end()) {
-    return false;
+    return;
   }
-  if (const std::optional<GraphicsKnobs> released = route->change(command.value, options_, *settings_)) {
+  if (const std::optional<GraphicsKnobs> released = route->change(value, options_, *settings_)) {
     automatic_ &= ~*released;
     save();
   }
   publish(ui);
-  return true;
 }
 
 void GraphicsChanger::publish(ui::Ui& ui) const {

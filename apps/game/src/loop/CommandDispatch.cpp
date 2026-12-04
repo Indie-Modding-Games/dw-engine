@@ -2,9 +2,11 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <OptionId.hpp>
 #include <dwe/core/log.hpp>
 
 #include <algorithm>
+#include <optional>
 
 #include "play_session.hpp"
 #include "title_options.hpp"
@@ -14,8 +16,10 @@ namespace dwe::app {
 CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.router.route(command); });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.uiShell.addons().handle(command); });
+  takers_.emplace_back([this](const ui::UiCommand& command) {
+    const std::optional<contract::OptionId> option = contract::optionIdOf(command.name);
+    return option && deps_.uiShell.addons().applyOption(*option, command.value);
+  });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     PlaySession* play = deps_.flow.playing();
     return play != nullptr && play->refusesFixedOption(command);

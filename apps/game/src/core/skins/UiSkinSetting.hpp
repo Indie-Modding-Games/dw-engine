@@ -74,8 +74,8 @@ public:
   // Shows the picker while the skin is still to be asked; false when it is not, and the title goes
   // on.
   bool show(ui::Ui& ui) const;
-  // Hides it on its done command, for the title to go on; false for any other command.
-  bool handle(const ui::UiCommand& command, ui::Ui& ui);
+  // Hides it once a skin is confirmed (skin_picker_done), for the title to go on.
+  void done(ui::Ui& ui);
   void hide(ui::Ui& ui) const;
 
 private:

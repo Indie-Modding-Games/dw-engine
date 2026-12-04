@@ -116,6 +116,10 @@ page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiC
 option: add the entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
 `CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
 `OptionId`.
+Options do not go through the command router: each options group (`core/settings/SceneOptions`, `GameRuleOptions`,
+`CoopOptions`) keeps a route table from `OptionId` to its handler (`runRoute`), and the handler calls the changer's
+typed method (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::applyOption`...). No changer
+reads a `UiCommand`.
 
 ## Tick and events
 

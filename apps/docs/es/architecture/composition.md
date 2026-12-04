@@ -119,6 +119,10 @@ página de la API `modding/ui-api.md` y sus gemelos JSON y Lua se comprueban con
 comando o una opción: añade la entrada al YAML de la pantalla, ejecuta
 `python3 -B packages/tooling/codegen/ui_contract.py lua` y dale una ruta. `CommandId` lleva solo los comandos; una
 opción conserva su nombre también como ajuste, así que el juego la compara mediante `OptionId`.
+Las opciones no pasan por el router de comandos: cada grupo de opciones (`core/settings/SceneOptions`,
+`GameRuleOptions`, `CoopOptions`) tiene una tabla de rutas de `OptionId` a su manejador (`runRoute`), y el manejador
+llama al método tipado del cambiador (`GraphicsChanger::change`, `VolumeChanger::changeMusic`,
+`UiAddonChanger::applyOption`...). Ningún cambiador lee un `UiCommand`.
 
 ## Tick y eventos {#tick-and-events}
 

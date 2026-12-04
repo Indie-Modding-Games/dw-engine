@@ -1,7 +1,9 @@
 #include "core/settings/SceneOptions.hpp"
 
 #include <algorithm>
+#include <array>
 #include <string>
+#include <utility>
 
 #include "field/input/MouseSteering.hpp"
 
@@ -32,28 +34,37 @@ void SceneOptions::publish(std::optional<bool> routeWalksWithMouse) {
 }
 
 bool SceneOptions::apply(const ui::UiCommand& command) {
-  if (command.name == ChibiStyleSetting) {
-    const ChibiMode mode = chibiMode_.change(command.value);
-    if (PlaySession* play = context_.flow.playing()) {
-      play->scene().setChibiMode(mode);
-    }
-    context_.ui.setSetting(ChibiStyleSetting, std::string{chibiModeName(mode)});
-    return true;
-  }
-  if (graphics_.handle(command, context_.ui) || volumes_.handle(command, context_.ui)) {
-    return true;
-  }
   return runRoute(*this, routes(), command);
 }
 
 const std::vector<SceneOptions::Route>& SceneOptions::routes() {
-  static const std::vector<Route> table{
-      {contract::OptionId::HdScenery, &SceneOptions::changeHdScenery},
-      {contract::OptionId::WalkControl, &SceneOptions::walkControlOption},
-      {contract::OptionId::Weather, &SceneOptions::weather},
-      {contract::OptionId::Seasons, &SceneOptions::seasons},
-  };
+  static const std::vector<Route> table = [] {
+    std::vector<Route> rows = []<std::size_t... At>(std::index_sequence<At...>) {
+      return std::vector<Route>{
+          {GraphicsOptionIds.at(At), &SceneOptions::graphicsOption<GraphicsOptionIds.at(At)>}...};
+    }(std::make_index_sequence<GraphicsOptionIds.size()>{});
+    rows.append_range(std::to_array<Route>({
+        {contract::OptionId::Reverb, &SceneOptions::volumeOption<&VolumeChanger::changeReverb>},
+        {contract::OptionId::MusicVolume, &SceneOptions::volumeOption<&VolumeChanger::changeMusic>},
+        {contract::OptionId::EffectsVolume,
+         &SceneOptions::volumeOption<&VolumeChanger::changeEffects>},
+        {contract::OptionId::ChibiStyle, &SceneOptions::chibiStyle},
+        {contract::OptionId::HdScenery, &SceneOptions::changeHdScenery},
+        {contract::OptionId::WalkControl, &SceneOptions::walkControlOption},
+        {contract::OptionId::Weather, &SceneOptions::weather},
+        {contract::OptionId::Seasons, &SceneOptions::seasons},
+    }));
+    return rows;
+  }();
   return table;
+}
+
+void SceneOptions::chibiStyle(const ui::UiValue& value) {
+  const ChibiMode mode = chibiMode_.change(value);
+  if (PlaySession* play = context_.flow.playing()) {
+    play->scene().setChibiMode(mode);
+  }
+  context_.ui.setSetting(ChibiStyleSetting, std::string{chibiModeName(mode)});
 }
 
 void SceneOptions::changeHdScenery(const ui::UiValue& value) {

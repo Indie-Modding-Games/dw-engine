@@ -131,7 +131,7 @@ withLeftOutArchives(std::vector<ui::FoundUiAddon> found,
 UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
                                std::optional<std::filesystem::path> settingsFile,
                                std::vector<ui::FoundUiAddon> found, bool safe)
-    : ui_{&ui}, settings_{&settings}, settingsFile_{std::move(settingsFile)}, safe_{safe} {
+    : ui_{&ui}, saved_{.settings = &settings, .file = std::move(settingsFile)}, safe_{safe} {
   catalog_.offered.emplace_back(ui::DefaultUiId);
   for (ui::FoundUiAddon& addon : found) {
     if (!addon.addon) {
@@ -167,47 +167,53 @@ void UiAddonChanger::start() {
     core::logInfo("{}", messages::SafeUiOn);
   }
   notice_.problem.clear();
-  useUi(startUiAddon(safe_, settings_->uiAddon));
-  usePlugins(!safe_ && settings_->uiPlugins.value_or(true));
+  useUi(startUiAddon(safe_, saved_.settings->uiAddon));
+  usePlugins(!safe_ && saved_.settings->uiPlugins.value_or(true));
   finish();
 }
 
-bool UiAddonChanger::handle(const ui::UiCommand& command) {
-  if (command.name == UiAddonReloadCommand) {
-    pending_.ui =
-        ui_->uiAddon().empty() ? std::string{ui::DefaultUiId} : std::string{ui_->uiAddon()};
-    pending_.plugins = pluginsOn_;
-    return true;
+void UiAddonChanger::Saved::save() const {
+  if (file) {
+    saveUserSettings(*file, *settings);
   }
-  if (command.name == UiPluginsSetting && std::holds_alternative<bool>(command.value)) {
+}
+
+bool UiAddonChanger::applyOption(contract::OptionId option, const ui::UiValue& value) {
+  if (const bool* on = std::get_if<bool>(&value);
+      on != nullptr && option == contract::OptionId::UiPlugins) {
     if (safe_) {
       core::logWarning("{}", messages::SafeUiNoPlugins);
       return true;
     }
-    settings_->uiPlugins = std::get<bool>(command.value);
-    if (settingsFile_) {
-      saveUserSettings(*settingsFile_, *settings_);
-    }
-    ui_->setSetting(UiPluginsSetting, *settings_->uiPlugins);
-    pending_.plugins = *settings_->uiPlugins;
+    saved_.settings->uiPlugins = *on;
+    saved_.save();
+    ui_->setSetting(UiPluginsSetting, *on);
+    pending_.plugins = *on;
     return true;
   }
-  if (command.name != UiAddonSetting || !std::holds_alternative<std::string>(command.value)) {
-    return false;
+  if (const std::string* id = std::get_if<std::string>(&value);
+      id != nullptr && option == contract::OptionId::UiAddon) {
+    changeUi(*id);
+    return true;
   }
-  const std::string& id = std::get<std::string>(command.value);
+  return false;
+}
+
+void UiAddonChanger::reload() {
+  pending_.ui = ui_->uiAddon().empty() ? std::string{ui::DefaultUiId} : std::string{ui_->uiAddon()};
+  pending_.plugins = pluginsOn_;
+}
+
+void UiAddonChanger::changeUi(const std::string& id) {
   if (safe_ || std::ranges::find(catalog_.offered, id) == catalog_.offered.end()) {
     core::logWarning(messages::UnknownUiAddon, id);
-    return true;
+    return;
   }
-  settings_->uiAddon = id;
-  if (settingsFile_) {
-    saveUserSettings(*settingsFile_, *settings_);
-  }
+  saved_.settings->uiAddon = id;
+  saved_.save();
   // The row shows the pick at once; it goes on as the menu closes.
   ui_->setSetting(UiAddonSetting, id);
   pending_.ui = id;
-  return true;
 }
 
 void UiAddonChanger::update(double seconds) {

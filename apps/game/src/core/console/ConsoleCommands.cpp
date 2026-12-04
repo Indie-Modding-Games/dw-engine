@@ -19,15 +19,16 @@ void ConsoleCommands::bind(script::ScriptVm& scripts) {
   keepText(scripts, ui::TextFontSetting, textFont_);
   scripts.bindCommand(HdScenerySetting,
                       [this](std::string_view value) { hdScenery_ = value != "off"; });
-  for (const std::string_view name :
-       {SceneryQualitySetting, TextureFilterSetting, RenderScaleSetting, GraphicsPresetSetting}) {
-    scripts.bindCommand(name, [this, name](std::string_view value) {
-      graphics_.push_back({.name = std::string{name}, .value = std::string{value}});
+  for (const contract::OptionId option :
+       {contract::OptionId::SceneryQuality, contract::OptionId::TextureFilter,
+        contract::OptionId::RenderScale, contract::OptionId::GraphicsPreset}) {
+    scripts.bindCommand(contract::optionName(option), [this, option](std::string_view value) {
+      graphics_.push_back({.option = option, .value = std::string{value}});
     });
   }
   scripts.bindCommand(AntialiasingSetting, [this](std::string_view value) {
     graphics_.push_back(
-        {.name = std::string{AntialiasingSetting}, .value = ui::UiValue{value != "off"}});
+        {.option = contract::OptionId::Antialiasing, .value = ui::UiValue{value != "off"}});
   });
   keepText(scripts, BattleSpeedSetting, battleSpeed_);
   keepText(scripts, UiAddonSetting, uiAddon_);
@@ -41,8 +42,7 @@ void ConsoleCommands::applyUi(UiShell& ui) {
     ui.skin().change(*std::exchange(uiSkin_, std::nullopt));
   }
   if (uiAddon_) {
-    ui.addons().handle(ui::UiCommand{.name = std::string{UiAddonSetting},
-                                     .value = *std::exchange(uiAddon_, std::nullopt)});
+    ui.addons().changeUi(*std::exchange(uiAddon_, std::nullopt));
   }
   if (textFont_) {
     ui.textFont().change(*std::exchange(textFont_, std::nullopt));
@@ -51,8 +51,8 @@ void ConsoleCommands::applyUi(UiShell& ui) {
 
 void ConsoleCommands::apply(UiShell& ui, SettingsApply& settings, PlayFlow& flow) {
   applyUi(ui);
-  for (const ui::UiCommand& command : std::exchange(graphics_, {})) {
-    settings.graphics().handle(command, ui.ui());
+  for (const GraphicsChange& change : std::exchange(graphics_, {})) {
+    settings.graphics().change(change.option, change.value, ui.ui());
   }
   if (shopJobMode_) {
     settings.changeShopJobMode(*std::exchange(shopJobMode_, std::nullopt));

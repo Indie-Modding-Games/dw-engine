@@ -170,10 +170,8 @@ void TitleScreen::askSkin() {
 
 void TitleScreen::skinChosen() {
   // The skin is the player's now: on to the "Press Start" screen.
-  if (skinPicker_.handle(ui::UiCommand{.name = std::string{SkinPickerDoneCommand}, .value = {}},
-                         *ui_)) {
-    showMenu(true, true);
-  }
+  skinPicker_.done(*ui_);
+  showMenu(true, true);
 }
 
 void TitleScreen::answerDialog(const ui::UiValue& answer) {

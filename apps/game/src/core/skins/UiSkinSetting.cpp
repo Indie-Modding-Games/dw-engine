@@ -40,13 +40,9 @@ bool SkinPickerStep::show(ui::Ui& ui) const {
   return asks_;
 }
 
-bool SkinPickerStep::handle(const ui::UiCommand& command, ui::Ui& ui) {
-  if (command.name != SkinPickerDoneCommand) {
-    return false;
-  }
+void SkinPickerStep::done(ui::Ui& ui) {
   asks_ = false;
   ui.hide(SkinPickerDocument);
-  return true;
 }
 
 void SkinPickerStep::hide(ui::Ui& ui) const {

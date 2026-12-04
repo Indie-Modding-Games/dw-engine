@@ -32,6 +32,7 @@ struct AppCore;
 struct AppRoutes {
   std::unique_ptr<TitleController> title;
   std::unique_ptr<ToolCommands> tools;
+  std::unique_ptr<BattleFightCommands> battle;
 };
 
 // The game a run plays once its core is open: the input and the scripts, the title, the game's
@@ -53,7 +54,6 @@ struct AppGame {
   std::unique_ptr<TitleFlow> title;
   std::unique_ptr<CoopLink> coop;
   std::unique_ptr<VersusLink> versus;
-  std::unique_ptr<BattleFightCommands> battle;
   std::unique_ptr<SettingsApply> settings;
   std::unique_ptr<DisplayApply> display;
   std::unique_ptr<MovieFlow> movies;

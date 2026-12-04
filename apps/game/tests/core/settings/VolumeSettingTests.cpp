@@ -1,6 +1,7 @@
 // The music's and the effects' volumes (apps/docs/modules/apps/game.md, «Volume»): the options
 // page's rows reach the audio's Music and Effects controls and the user's settings.
 
+#include <OptionId.hpp>
 #include <dwe/audio/audio.hpp>
 #include <dwe/audio/output.hpp>
 #include <dwe/test_support/temp_folder.hpp>
@@ -16,9 +17,9 @@
 #include <tuple>
 #include <vector>
 
-#include "pause_menu_ui.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "core/settings/VolumeSetting.hpp"
+#include "pause_menu_ui.hpp"
 
 namespace dwe::app {
 namespace {
@@ -81,7 +82,14 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
   REQUIRE(menu.ui->callScript("pause_menu", "adjust",
                               std::vector<std::string>{"", "effects-volume", "1"}));
   for (const ui::UiCommand& command : menu.ui->takeCommands()) {
-    CHECK(changer.handle(command, *menu.ui));
+    const std::optional<contract::OptionId> option = contract::optionIdOf(command.name);
+    REQUIRE(option.has_value());
+    if (*option == contract::OptionId::MusicVolume) {
+      changer.changeMusic(command.value, *menu.ui);
+    } else {
+      CHECK(*option == contract::OptionId::EffectsVolume);
+      changer.changeEffects(command.value, *menu.ui);
+    }
   }
   CHECK(changer.musicStep() == 9);
   CHECK(changer.effectsStep() == 0);
@@ -92,16 +100,11 @@ TEST_CASE("the options page's volume rows change the audio at once and save the 
   CHECK(loadUserSettings(file).musicVolume == std::optional<int>{9});
   CHECK(loadUserSettings(file).effectsVolume == std::optional<int>{0});
 
-  // Out of range is clamped, another kind of value changes nothing, and other commands are not
-  // the changer's.
-  CHECK(changer.handle(ui::UiCommand{.name = std::string{MusicVolumeSetting}, .value = 25.0},
-                       *menu.ui));
+  // Out of range is clamped and another kind of value changes nothing.
+  changer.changeMusic(25.0, *menu.ui);
   CHECK(changer.musicStep() == VolumeSteps);
-  CHECK(changer.handle(
-      ui::UiCommand{.name = std::string{EffectsVolumeSetting}, .value = std::string{"loud"}},
-      *menu.ui));
+  changer.changeEffects(std::string{"loud"}, *menu.ui);
   CHECK(changer.effectsStep() == 0);
-  CHECK_FALSE(changer.handle(ui::UiCommand{.name = "shadows", .value = 3.0}, *menu.ui));
 }
 
 TEST_CASE("the reverb starts on, as the original, and its row turns it off and saves it") {
@@ -114,13 +117,12 @@ TEST_CASE("the reverb starts on, as the original, and its row turns it off and s
   CHECK(sound.reverb());
   test::MenuUi menu;
   changer.publish(*menu.ui);
-  CHECK(
-      changer.handle(ui::UiCommand{.name = std::string{ReverbSetting}, .value = false}, *menu.ui));
+  changer.changeReverb(false, *menu.ui);
   CHECK_FALSE(changer.reverb());
   CHECK_FALSE(sound.reverb());
   CHECK(loadUserSettings(file).reverb == std::optional<bool>{false});
   // A value of another kind changes nothing.
-  CHECK(changer.handle(ui::UiCommand{.name = std::string{ReverbSetting}, .value = 1.0}, *menu.ui));
+  changer.changeReverb(1.0, *menu.ui);
   CHECK_FALSE(sound.reverb());
 
   // A saved choice reaches the audio at start.

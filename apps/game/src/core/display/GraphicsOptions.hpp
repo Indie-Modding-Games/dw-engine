@@ -5,6 +5,7 @@
 #include <dwe/render/upscale_cache.hpp>
 #include <dwe/ui/ui.hpp>
 
+#include <array>
 #include <bitset>
 #include <cstddef>
 #include <cstdint>
@@ -152,6 +153,20 @@ struct GraphicsOptions {
 [[nodiscard]] std::optional<GraphicsOptions> withGraphicsFlag(GraphicsOptions options,
                                                               std::string_view text);
 
+// The options GraphicsChanger::change takes.
+inline constexpr auto GraphicsOptionIds = std::to_array<contract::OptionId>({
+    contract::OptionId::Shadows,
+    contract::OptionId::EnhancedLighting,
+    contract::OptionId::VividColors,
+    contract::OptionId::SceneryQuality,
+    contract::OptionId::Antialiasing,
+    contract::OptionId::TextureFilter,
+    contract::OptionId::RenderScale,
+    contract::OptionId::FrameLimit,
+    contract::OptionId::GraphicsPreset,
+    contract::OptionId::AutoQuality,
+});
+
 // Changes the options while the game runs, publishes them to the UI and saves them with the other
 // settings.
 class GraphicsChanger {
@@ -163,9 +178,9 @@ public:
 
   [[nodiscard]] const GraphicsOptions& options() const { return options_; }
 
-  // Takes a command; returns whether it was one of the nine (a value of the wrong kind or an
-  // unknown mode changes nothing but is still taken), and publishes what is in use.
-  bool handle(const ui::UiCommand& command, ui::Ui& ui);
+  // Changes one of the GraphicsOptionIds (a value of the wrong kind or an unknown mode changes
+  // nothing) and publishes what is in use.
+  void change(contract::OptionId option, const ui::UiValue& value, ui::Ui& ui);
   // Publishes the nine settings.
   void publish(ui::Ui& ui) const;
 

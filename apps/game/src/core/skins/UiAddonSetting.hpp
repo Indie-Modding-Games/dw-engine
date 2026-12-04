@@ -90,17 +90,32 @@ public:
   // Puts on the UI the run starts with and publishes the settings. The game's documents must be
   // loaded.
   void start();
-  // The ui_addon, ui_plugins and ui_addon_reload commands; false for any other.
-  bool handle(const ui::UiCommand& command);
+  // The ui_addon option with a text (changeUi) and the ui_plugins option with a boolean (turns the
+  // plugins on or off and saves it; refused, logged, in safe mode); false for any other option or
+  // kind of value.
+  bool applyOption(contract::OptionId option, const ui::UiValue& value);
+  // Puts the UI in use and the plugins on again once the menu closes (ui_addon_reload).
+  void reload();
+  // Picks an offered UI by its id and saves it; it goes on once the menu closes. Any other id, or
+  // any id in safe mode, is logged and changes nothing.
+  void changeUi(const std::string& id);
   // Puts on a pick once no modal screen is shown (the options page itself may be the addon's; a
   // plugin's document must not take the menu's focus), and hides the notice when its time is up.
   // Every frame.
   void update(double seconds);
 
-  // The ids offered, the game's own first.
-  [[nodiscard]] std::span<const std::string> offered() const { return catalog_.offered; }
-  // The plugins the packs offer.
-  [[nodiscard]] std::span<const ui::UiAddon> plugins() const { return catalog_.plugins; }
+  // The addons the packs offer: the UIs, the plugins, the ids offered (the game's own first) and
+  // why each addon that does not read is not offered, by the name of its folder.
+  struct Catalog {
+    std::vector<ui::UiAddon> addons;
+    std::vector<ui::UiAddon> plugins;
+    std::vector<std::string> offered;
+    std::map<std::string, std::string, std::less<>> unreadable;
+
+    [[nodiscard]] const ui::UiAddon* find(std::string_view id) const;
+  };
+
+  [[nodiscard]] const Catalog& catalog() const { return catalog_; }
 
 private:
   void useUi(const std::string& id);
@@ -110,16 +125,6 @@ private:
   void publish();
   [[nodiscard]] const ui::UiAddon* find(std::string_view id) const;
 
-  // The addons the packs offer: the UIs, the plugins, the ids offered and why each addon that does
-  // not read is not offered, by the name of its folder.
-  struct Catalog {
-    std::vector<ui::UiAddon> addons;
-    std::vector<ui::UiAddon> plugins;
-    std::vector<std::string> offered;
-    std::map<std::string, std::string, std::less<>> unreadable;
-
-    [[nodiscard]] const ui::UiAddon* find(std::string_view id) const;
-  };
   // A pick waiting for no modal screen to be shown.
   struct Pending {
     std::optional<std::string> ui;
@@ -131,9 +136,16 @@ private:
     double left = 0.0;
   };
 
+  // The player's settings and where they are saved (nothing: never saved).
+  struct Saved {
+    UserSettings* settings;
+    std::optional<std::filesystem::path> file;
+
+    void save() const;
+  };
+
   ui::Ui* ui_;
-  UserSettings* settings_;
-  std::optional<std::filesystem::path> settingsFile_;
+  Saved saved_;
   Catalog catalog_;
   bool safe_;
   bool pluginsOn_ = false;

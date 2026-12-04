@@ -22,32 +22,24 @@ VolumeChanger::VolumeChanger(UserSettings& settings,
   apply();
 }
 
-bool VolumeChanger::handle(const ui::UiCommand& command, ui::Ui& ui) {
-  if (command.name == ReverbSetting) {
-    if (const bool* on = std::get_if<bool>(&command.value); on != nullptr && *on != reverb()) {
-      settings_->reverb = *on;
-      apply();
-      if (settingsFile_) {
-        saveUserSettings(*settingsFile_, *settings_);
-      }
+void VolumeChanger::changeReverb(const ui::UiValue& value, ui::Ui& ui) {
+  if (const bool* on = std::get_if<bool>(&value); on != nullptr && *on != reverb()) {
+    settings_->reverb = *on;
+    apply();
+    if (settingsFile_) {
+      saveUserSettings(*settingsFile_, *settings_);
     }
-    publish(ui);
-    return true;
   }
-  std::optional<int>* saved = nullptr;
-  if (command.name == MusicVolumeSetting) {
-    saved = &settings_->musicVolume;
-  } else if (command.name == EffectsVolumeSetting) {
-    saved = &settings_->effectsVolume;
-  } else {
-    return false;
-  }
-  if (const double* number = std::get_if<double>(&command.value);
+  publish(ui);
+}
+
+void VolumeChanger::changeStep(std::optional<int>& saved, const ui::UiValue& value, ui::Ui& ui) {
+  if (const double* number = std::get_if<double>(&value);
       number != nullptr && std::isfinite(*number)) {
     const int step =
         static_cast<int>(std::clamp(std::round(*number), 0.0, static_cast<double>(VolumeSteps)));
-    if (step != volumeStep(*saved)) {
-      *saved = step;
+    if (step != volumeStep(saved)) {
+      saved = step;
       apply();
       if (settingsFile_) {
         saveUserSettings(*settingsFile_, *settings_);
@@ -55,7 +47,6 @@ bool VolumeChanger::handle(const ui::UiCommand& command, ui::Ui& ui) {
     }
   }
   publish(ui);
-  return true;
 }
 
 void VolumeChanger::publish(ui::Ui& ui) const {

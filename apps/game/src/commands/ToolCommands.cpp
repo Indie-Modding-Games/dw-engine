@@ -31,9 +31,7 @@ void DevMenuLineController::run(const ui::UiValue& value) {
 }
 
 void UiAddonReloadController::reload() {
-  const ui::UiCommand command{
-      .name = std::string{contract::commandName(contract::CommandId::UiAddonReload)}, .value = {}};
-  static_cast<void>(ui_->addons().handle(command));
+  ui_->addons().reload();
 }
 
 core::Result<void> ToolCommands::addRoutes(routing::CommandRouter& router) {

@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "chibi_style.hpp"
-#include "core/settings/OptionContext.hpp"
 #include "core/display/GraphicsOptions.hpp"
-#include "hd_scenery_setting.hpp"
+#include "core/settings/OptionContext.hpp"
 #include "core/settings/VolumeSetting.hpp"
+#include "hd_scenery_setting.hpp"
 #include "walk_control.hpp"
 
 namespace dwe::app {
@@ -38,6 +38,15 @@ private:
     Handler handler;
   };
 
+  template <contract::OptionId Option>
+  void graphicsOption(const ui::UiValue& value) {
+    graphics_.change(Option, value, context_.ui);
+  }
+  template <void (VolumeChanger::*Change)(const ui::UiValue&, ui::Ui&)>
+  void volumeOption(const ui::UiValue& value) {
+    (volumes_.*Change)(value, context_.ui);
+  }
+  void chibiStyle(const ui::UiValue& value);
   void walkControlOption(const ui::UiValue& value);
   void weather(const ui::UiValue& value);
   void seasons(const ui::UiValue& value);
