@@ -494,13 +494,13 @@ void StoryTournament::frame(BattleScreen& battle, FieldScene& scene, bool confir
           camera_->tickFight(busy, random_);
         }
       }
-    } else if (battle.matchEnding() && seen_ && !timeUpDone_ && seen_->seconds == 0 &&
+    } else if (battle.options().matchEnding() && seen_ && !timeUpDone_ && seen_->seconds == 0 &&
                !seen_->partnerDown && !seen_->rivalDown) {
       // STD_tickBattleResultScreen: the time ran out with both standing.
       const bool draw = seen_->partnerLost == seen_->rivalLost;
       if (!timeUp_) {
         timeUp_.emplace(draw);
-        battle.holdMatchEnd(true);
+        battle.options().holdMatchEnd(true);
         core::logInfo("[port:tournament] STD_tickBattleResultScreen (std_main.c:4690): time up, "
                       "damage dealt {} taken {}",
                       seen_->rivalLost, seen_->partnerLost);
@@ -516,7 +516,7 @@ void StoryTournament::frame(BattleScreen& battle, FieldScene& scene, bool confir
     }
     if (timeUpDone_ &&
         (!letters_ || letters_->ending() != MatchEnding::Drawn || letters_->finished())) {
-      battle.holdMatchEnd(false);
+      battle.options().holdMatchEnd(false);
     }
     if (letters_) {
       letters_->tick();

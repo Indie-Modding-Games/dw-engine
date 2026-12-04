@@ -47,7 +47,7 @@ public:
     return routing::commands(routing::on<contract::CommandId::AwardNoticeOk>(
         &AwardScreen::dismiss, routing::when<&AwardScreen::active>));
   }
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  core::Result<void> addRoutes(auto& router) { return router.add(*this); }
   // The notice's answer: clears both notices and closes the box.
   void dismiss();
 

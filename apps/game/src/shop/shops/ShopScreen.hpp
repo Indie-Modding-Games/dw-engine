@@ -36,7 +36,7 @@ public:
   // description is up (it closes it), so the game's pause box does not open over it.
   [[nodiscard]] bool holdsPause() const;
   // Adds the shop menu's routes (ShopController); the screen lives as long as the router.
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(controller_); }
+  core::Result<void> addRoutes(auto& router) { return router.add(controller_); }
   // Once per engine tick: pause opens and closes the description box.
   void press(const input::InputState& input);
   // Once per frame: opens the document when the story opened a visit, and publishes the screen.

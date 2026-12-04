@@ -39,18 +39,17 @@ bool FreeExploration::handle(const ui::UiCommand& command) {
     desc_.ui->setSetting(FreeExplorationSetting, desc_.scene->field().explores());
     return true;
   }
-  if (command.name == ChooseDestinationCommand) {
-    if (const double* place = std::get_if<double>(&command.value);
-        place != nullptr && *place >= 0.0) {
-      desc_.scene->chooseDestination(static_cast<std::size_t>(*place));
-    }
-    return true;
-  }
-  if (command.name == StayHereCommand) {
-    desc_.scene->chooseDestination(std::nullopt);
-    return true;
-  }
   return false;
+}
+
+void FreeExploration::choose(const ui::UiValue& place) {
+  if (const double* row = std::get_if<double>(&place); row != nullptr && *row >= 0.0) {
+    desc_.scene->chooseDestination(static_cast<std::size_t>(*row));
+  }
+}
+
+void FreeExploration::stay() {
+  desc_.scene->chooseDestination(std::nullopt);
 }
 
 void FreeExploration::pressSettings(bool pressed) const {

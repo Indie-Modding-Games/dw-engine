@@ -27,7 +27,7 @@ public:
                              routing::hold<contract::CommandId::OpenMenu>(whileOpen));
   }
 
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  core::Result<void> addRoutes(auto& router) { return router.add(*this); }
 
   [[nodiscard]] bool open() const { return static_cast<const Menu&>(*this).active(); }
 

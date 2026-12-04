@@ -13,6 +13,7 @@ graph TD
   Feature -->|implements| Port[XPort]
   Port -.->|absent| Null[XPort::Null]
   Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+  Composition --> SessionFeatures[apps/game: SessionFeatures] -->|one game| Feature
 ```
 
 ## Features
@@ -34,6 +35,17 @@ The convention:
 - `static std::unique_ptr<XFeature> create(XDeps deps)` builds the feature; it never reaches for a global.
 - The feature owns its parts and exposes only its port and, when it takes UI commands, `addRoutes`.
 - Code outside the feature holds the port (`XPort&` or `OptionalPort<XPort>`), never the feature's concrete class.
+
+## Lifetime of the root
+
+The app builds one `Composition` per run (`Composition::create({.ui})` in `run/AppGame.cpp`); the loop's scheduler,
+the screen stack and the command router live as long as the app. The features of one game (the bird transport today)
+start with it in `SessionFeatures` (`composition.session()`): `PlaySession` calls `start(SessionDeps)` with the game's
+session and providers, adds the routes of the controllers it owns with `add(controller)` (its menu screens through
+`addScreenRoutes(composition.session(), ...)`), and calls `end()` before it
+goes away, which takes those routes out of the router (`CommandRouter::remove`) and leaves the ports on their null
+objects. A new game starts them again; the root is never rebuilt. The co-op, versus and
+online features are registered in `Composition::addLinkFeatures`, on `OptionalPort`s with null objects.
 
 ## Deps
 
@@ -81,7 +93,8 @@ static constexpr auto routes() {
   command is done with.
 - A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
 
-While A1 moves the remaining screens, `PlaySession::handle` asks the router after the handlers that have no route yet.
+`CommandDispatch` (`apps/game/src/loop`) asks the router first for every command, in and out of a game; while A1 moves
+the remaining screens, the old takers and `PlaySession::handle` get what the router leaves.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
 names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)
 fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty when A1 ends.
@@ -125,7 +138,29 @@ scheduler, so features see the session's lifecycle without the session knowing t
 one registry filled at run time, and only by Lua mods and UI addons (entries by kind and id, removed by owner): the
 game's own features are wired in `Composition.cpp`, never registered.
 
+## The run and its loop
+
+`App::run` (`apps/game/src/App.cpp`) is the program's game run. It opens `AppCore` (the platform and the sound, the
+run's tools, the player's settings, `PlatformShell` with the window, the GPU and the content, the menus' figures, the
+movies and `UiShell`), builds `AppGame` on it (input and scripts, the title, the game's flow, the co-op and versus links,
+the options, the movie and new-game flows and the starts between them), starts the first screen and runs `AppLoop`.
+Everything is created in that order and closed in the reverse one.
+
+```mermaid
+graph LR
+  Pump[EventPump] --> Timing[FrameTiming] --> Ticks[TickScheduler: MenuTick, LinkTick, PlayStep]
+  Ticks --> Dispatch[CommandDispatch] --> Update[FrameUpdate] --> UiFrame --> Presenter[FramePresenter] --> Pacer[FramePacer]
+```
+
+Each frame: `EventPump` takes the autotest's route, the control channel and the window's events; `FrameTiming` turns the
+frame's time into ticks; each tick runs the scheduler, where `MenuTick` (Input) handles the menus and the pause,
+`LinkTick` (Network) the versus and the co-op links, and `PlayStep` (Simulation) the game's own step. A stage that takes
+the tick whole (a movie, the opening's questions, the pause) sets `FrameState::tickHeld` and the later ones skip it.
+The movie and the opening's questions are `FeatureScreen`s on the `ScreenStack`. After the ticks, `CommandDispatch`
+hands the UI's commands to their owners, then `FrameUpdate`, `UiFrame`, `FramePresenter` and `FramePacer` update, draw
+and pace the frame. The debug control channel is `remote/ControlLink`.
+
 ## Status
 
-The bird transport is the first feature on this framework. `runGame` and `PlaySession` still own the other screens and
-do not run the tick scheduler yet; phase A1 moves them onto the composition root.
+The bird transport is the first feature on this framework. The run's loop runs on the tick scheduler and the screen
+stack; `PlaySession` still owns the game's other screens until phase A1 moves them into feature folders.

@@ -16,8 +16,8 @@
 #include <variant>
 #include <vector>
 
+#include "versus/match/VersusFlow.hpp"
 #include "versus_fixture.hpp"
-#include "versus_flow.hpp"
 
 using dwe::app::VersusBattleView;
 using dwe::app::VersusFlow;

@@ -48,10 +48,10 @@ Lo que estorba es solo el pegamento de «el grupo va adonde va el anfitrión»:
 
 | Pegamento | Dónde | Exploración libre |
 |---|---|---|
-| Las salidas del invitado retenidas | `game.cpp`, `Field::holdExits(true)` en el invitado | abiertas |
+| Las salidas del invitado retenidas | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` en el invitado | abiertas |
 | Un estado en otro mapa rechazado | `WorldAuthority::accept`, `StateVerdict::WrongMap` | aceptado: es un cambio de mapa de ese jugador |
 | Cada invitado recolocado cuando cambia el mapa del anfitrión | `CoopHostWorld::tick`, `placed_` vaciado por mapa | solo una recarga del mismo mapa (el reinicio de una sala, #422) recoloca, y solo a los invitados que están en él |
-| El cuerpo de cada invitado en el campo del anfitrión | `game.cpp` añade un cuerpo por par; `Field::placeOtherPlayersNearHost` | solo los invitados del mapa del anfitrión tienen cuerpo allí |
+| El cuerpo de cada invitado en el campo del anfitrión | `net/CoopPeerSync.cpp` añade un cuerpo por par; `Field::placeOtherPlayersNearHost` | solo los invitados del mapa del anfitrión tienen cuerpo allí |
 | El aviso de zona antes de seguir | `CoopGuestWorld::takeZoneChange`, `online.coop.host_changed_zone` | ninguno: nadie sigue a nadie; en su lugar, un aviso de zona por jugador |
 
 ## 2. Quién simula qué
@@ -139,7 +139,7 @@ como hoy.
   (`BattleRefused::NotHere`, hecho). El resultado de su compañero es suyo; sus bits son suyos; los triggers de historia
   que pone el combate (un jefe vencido) llegan al mundo como hechos.
 - **Varios invitados en un mapa sin anfitrión (F4, §13):** el guía del mapa juega el combate con el código de combate
-  del anfitrión (`CoopBattles` en el papel del anfitrión) y el anfitrión reenvía los mensajes de combate entre el guía y
+  del anfitrión (`HostBattles`) y el anfitrión reenvía los mensajes de combate entre el guía y
   los demás de ese mapa (`LeadBattle`). Un enemigo salvaje con el que combate un invitado sigue sin combatirlo otro a la
   vez (F3: el anfitrión responde `Busy` a esa petición), así que nadie tiene un doble.
 - **El combate del anfitrión mientras un invitado está en otra parte:** el invitado no entra (presencia) ni lo ve; su
@@ -245,12 +245,13 @@ la autoridad a otro jugador cuando el anfitrión se va; pantalla partida local.
 - **Mundo del anfitrión.** `CoopHostWorld::setRoam`: en exploración libre el cambio de mapa del anfitrión no recoloca a
   nadie; una recarga del mismo mapa (el reinicio de una sala) recoloca a los invitados que están en él, como hace
   «Juntos». `CoopHostWorld::bodyWanted` dice qué invitados tienen cuerpo en el campo del anfitrión (los que informan del
-  mapa del anfitrión); `game.cpp` quita los cuerpos de los demás y los vuelve a añadir cuando llegan, fuera de los
+  mapa del anfitrión); `net/CoopPeerSync.cpp` quita los cuerpos de los demás y los vuelve a añadir cuando llegan, fuera de los
   combates.
 - **Invitado.** Sus salidas siguen abiertas en exploración libre. Sus propios saltos se mantienen: el anfitrión acepta
   sus estados en el mapa nuevo.
-- **Dónde está cada uno.** `CoopWhereabouts` (`apps/game/src/coop_roam.hpp`) convierte la lista de jugadores (invitado)
-  o los registros de la autoridad (anfitrión) en la lista del HUD de jugadores de otros mapas y en los avisos de zona.
+- **Dónde está cada uno.** `CoopWhereabouts` (`apps/game/src/coop/roam/CoopRoam.hpp`) convierte la lista de jugadores
+  (invitado) o los registros de la autoridad (anfitrión) en la lista del HUD de jugadores de otros mapas y en los avisos
+  de zona.
 - **Mapas de grupo.** `coop_group_maps` en las reglas de la historia (`StorySectionRules::coopGroupMaps`); el
   `StoryFieldLink` del invitado rechaza una salida o un cambio de mapa de script hacia uno mientras la entrada del
   anfitrión en la lista nombra otro mapa, con `online.coop.group_map`.
@@ -271,11 +272,11 @@ reinicio sigue recolocando), `packages/session/tests/story_adapter_tests.cpp` (`
 - **Invitados juntos sin el anfitrión.** El anfitrión guarda el estado más nuevo de cada invitado
   (`CoopHostWorld::receive`) y, al ritmo de la instantánea, manda a cada invitado de un mapa en el que no está los
   estados de los demás que están allí (`CoopHostWorld::mapPlayers`, `MapPlayers`); cuando ya no queda nadie con él, una
-  lista vacía lo dice una vez. En el invitado, `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) pone a cada
-  jugador y compañero en una pista propia, medida con la secuencia de ese jugador, con sus clips (la replicación de
-  w170), y `game.cpp` la presenta en lugar de la instantánea del anfitrión mientras esta nombra otro mapa. Un jugador en
-  una escena propia no se dibuja; uno del que el anfitrión no sabe nada desde hace un segundo (un enlace caído cuyo
-  asiento espera) no se reenvía, así que nunca se queda congelado.
+  lista vacía lo dice una vez. En el invitado, `CoopMapPlayers` (`apps/game/src/coop/roam/CoopMapPlayers.hpp`) pone a
+  cada jugador y compañero en una pista propia, medida con la secuencia de ese jugador, con sus clips (la replicación de
+  w170), y `net/CoopPresent.cpp` la presenta en lugar de la instantánea del anfitrión mientras esta nombra otro mapa. Un
+  jugador en una escena propia no se dibuja; uno del que el anfitrión no sabe nada desde hace un segundo (un enlace
+  caído cuyo asiento espera) no se reenvía, así que nunca se queda congelado.
 - **Ediciones de mapa en vivo por mapa.** En exploración libre el registro acepta las ediciones de puertas y mecanismos
   de un invitado en su propio mapa (`WorldLedger::setRoam`); el cambio nombra ese mapa y solo lo aplican los invitados
   que están allí. El anfitrión lo aplica en su campo solo en su propio mapa. `MapEditLog` guarda las ediciones en vivo
@@ -314,10 +315,10 @@ mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/g
 - **NPC.** La partida del guía manda sus NPC cada 3 ticks mientras otro jugador está allí
   (`CoopGuestWorld::leadNpcs`, `makeCoopLeadNpcs`); el anfitrión solo los toma del guía de ese mapa y en ese mapa, y
   reenvía los más nuevos a los demás de allí. El puente del seguidor los reproduce en una pista propia
-  (`CoopGameplayBridge::presentedLeadNpcs`, que los suelta tras un segundo sin noticias) y `CoopNpcMirror` los refleja
+  (`CoopHostView::presentedLeadNpcs`, que los suelta tras un segundo sin noticias) y `CoopNpcMirror` los refleja
   como refleja la instantánea del anfitrión. El guía no refleja nada: sus NPC son suyos.
 - **Sin dobles.** Un invitado en un mapa sin el anfitrión que comparte con otro invitado también pide sus combates al
-  anfitrión (`CoopBattles::setRoamShared`). En exploración libre una petición desde otro mapa es el combate propio del
+  anfitrión (`GuestBattles::setRoamShared`). En exploración libre una petición desde otro mapa es el combate propio del
   invitado aunque el anfitrión combata (`HostMoment::roamsFree`, `NotHere` antes que `Busy`); el anfitrión anota con
   qué enemigos combate ese invitado (`NpcEngagements`) y rechaza la petición de otro jugador con alguno de ellos
   (`Busy`) hasta que el primero deja de combatir, sale del mapa o no muestra combate en 5 segundos. De todos modos la
@@ -350,12 +351,12 @@ invitado).
 
 ## 13. F4 en detalle
 
-- **Quién juega un combate.** En un invitado, `CoopLeadBattles` (`apps/game/src/coop_lead_battles.hpp`) elige su papel
-  cada tick: en un mapa de juego libre donde no está el anfitrión y que comparte otro invitado, el guía del mapa juega
-  allí los combates y cada otro invitado los sigue. El `CoopBattles` del guía hace el papel del anfitrión con un enlace
-  de relevo por cada otro invitado (`CoopBattleLink`); el de un seguidor hace el del invitado con un solo enlace, hacia
-  su guía. En otra parte los combates van al anfitrión como antes. Un papel tomado mientras corre su combate, o
-  mientras espera una petición, se queda hasta que eso acaba, sea quien sea el guía del mapa entonces.
+- **Quién juega un combate.** En un invitado, `CoopLeadBattles` (`apps/game/src/coop/battle_view/CoopLeadBattles.hpp`)
+  elige su papel cada tick: en un mapa de juego libre donde no está el anfitrión y que comparte otro invitado, el guía
+  del mapa juega allí los combates y cada otro invitado los sigue. El `HostBattles` del guía hace el papel del anfitrión
+  con un enlace de relevo por cada otro invitado (`CoopBattleLink`); el de un seguidor hace el del invitado con un solo
+  enlace, hacia su guía. En otra parte los combates van al anfitrión como antes. Un papel tomado mientras corre su
+  combate, o mientras espera una petición, se queda hasta que eso acaba, sea quien sea el guía del mapa entonces.
 - **Relevo.** Cada mensaje de combate entre ellos viaja en un `LeadBattle` por el anfitrión, que solo lo pasa entre dos
   invitados sentados de una sesión de juego libre. El guía manda justo lo que mandaría el anfitrión (su propio
   compañero con el id del anfitrión); el seguidor cambia el id del anfitrión por el del guía al recibirlo
@@ -363,12 +364,12 @@ invitado).
   Una petición que llega a una partida que ya no guía se rechaza con `NotHere` y quien la pidió lo combate por su cuenta.
 - **Aliados y dificultad.** El guía coloca los compañeros de los otros invitados desde sus cuerpos en su campo, o desde
   sus poses dibujadas cuando no están en su campo (`FieldScene::coopStandingOf`). El combate escala con la dificultad
-  cooperativa del anfitrión (un invitado la toma del lobby, `CoopBattles::setSessionLevel`) y ayudan los invitados de
+  cooperativa del anfitrión (un invitado la toma del lobby, `HostBattles::setSessionLevel`) y ayudan los invitados de
   ese mapa que no combaten, como en el mapa del anfitrión (`CoopGuestWorld::playersOn`).
-- **El guía se va.** Un seguidor deja el combate del guía (`CoopBattles::hostLeft`, como cuando se va el anfitrión) en
+- **El guía se va.** Un seguidor deja el combate del guía (`GuestBattles::hostLeft`, como cuando se va el anfitrión) en
   cuanto el guía dejó la sesión, en cuanto otro invitado guía el mapa y el guía lleva un segundo callado
   (`CoopLeadBattles::LeadQuiet`; cualquier mensaje del guía cuenta como noticia, F5), o tras 10 segundos sin noticias de todos modos (`RunnerQuiet`); vuelve a su campo y
-  el siguiente combate de allí es del nuevo guía. Un guía cuyo seguidor se fue sigue sin él (`CoopBattles::guestLeft`).
+  el siguiente combate de allí es del nuevo guía. Un guía cuyo seguidor se fue sigue sin él (`HostBattles::guestLeft`).
 - **Llega el anfitrión.** El anfitrión guarda los `LeadNpcs` más nuevos de cada mapa sin anfitrión (5 segundos) y los
   NPC que un combate quitó allí (`CoopRoamMaps::handOver`). Cuando su propio mapa cambia a uno de esos, su campo coloca
   cada NPC una vez donde lo tenía la partida del guía y deja fuera los quitados hasta la siguiente carga

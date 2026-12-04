@@ -72,7 +72,7 @@ public:
     return routing::commands(routing::on<CommandId::ShopJobRules>(&ShopJobRulesPanel::show),
                              routing::on<CommandId::ShopJobRulesClose>(&ShopJobRulesPanel::close));
   }
-  core::Result<void> addRoutes(routing::CommandRouter& router) { return router.add(*this); }
+  core::Result<void> addRoutes(auto& router) { return router.add(*this); }
 
   // The keys the document does not get: help opens the panel while `jobRuns` (the HUD bar shows)
   // and nothing else holds the screen but `counterOpen` (the haggle screen); help, Escape and the

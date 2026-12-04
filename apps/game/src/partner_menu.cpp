@@ -181,51 +181,61 @@ void PartnerMenu::publishPlayer(bool withCity) const {
   }
 }
 
-bool PartnerMenu::handle(const ui::UiCommand& command) {
-  const auto* number = std::get_if<double>(&command.value);
-  if (command.name == OpenPartnerMenuCommand) {
-    const auto* page = std::get_if<std::string>(&command.value);
-    std::string_view name = page != nullptr ? std::string_view{*page} : std::string_view{};
-    const bool shortcut = name.starts_with(PartnerMenuShortcutPrefix);
-    if (shortcut) {
-      name.remove_prefix(PartnerMenuShortcutPrefix.size());
-    }
-    const std::string_view startPage =
-        name == PartnerMenuItemsPage ? PartnerMenuItemsPage : PartnerMenuStatusPage;
-    desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{startPage});
-    open();
-    if (shortcut) {
-      desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});
-    }
-  } else if (command.name == "partner_toggle_technique" && number != nullptr) {
-    if (desc_.battle != nullptr && desc_.session->playing() && *number >= 0 && *number < 16 &&
-        *number == static_cast<double>(static_cast<int>(*number))) {
-      const auto result =
-          desc_.battle->toggleTechnique(*desc_.session, static_cast<session::MoveSlot>(*number));
-      desc_.ui->setSetting("partner.technique.result",
-                           std::string{result == session::TechniqueToggle::Full
-                                           ? "partner_menu.tech.full"
-                                       : result == session::TechniqueToggle::Unavailable
-                                           ? "partner_menu.tech.unavailable"
-                                           : ""});
-      publish();
-    }
-  } else if (command.name == BagUseCommand && number != nullptr) {
-    use(*number);
-  } else if (command.name == BagMoveCommand && std::holds_alternative<std::string>(command.value)) {
-    move(std::get<std::string>(command.value));
-  } else if (command.name == BagDropCommand && number != nullptr) {
-    drop(*number);
-  } else if (command.name == BagSortCommand && number != nullptr) {
-    sort(*number);
-  } else if (command.name == PraiseCommand) {
-    care(false);
-  } else if (command.name == ScoldCommand) {
-    care(true);
-  } else {
-    return false;
+void PartnerMenu::open(const ui::UiValue& page) {
+  const auto* name = std::get_if<std::string>(&page);
+  std::string_view start = name != nullptr ? std::string_view{*name} : std::string_view{};
+  const bool shortcut = start.starts_with(PartnerMenuShortcutPrefix);
+  if (shortcut) {
+    start.remove_prefix(PartnerMenuShortcutPrefix.size());
   }
-  return true;
+  const std::string_view startPage =
+      start == PartnerMenuItemsPage ? PartnerMenuItemsPage : PartnerMenuStatusPage;
+  desc_.ui->setSetting(PartnerMenuStartPageSetting, std::string{startPage});
+  show();
+  if (shortcut) {
+    desc_.ui->setSetting(PartnerMenuContextSetting, std::string{PartnerMenuShortcutContext});
+  }
+}
+
+void PartnerMenu::toggleTechnique(const ui::UiValue& slot) {
+  const auto* number = std::get_if<double>(&slot);
+  if (number == nullptr || desc_.battle == nullptr || !desc_.session->playing() || *number < 0 ||
+      *number >= 16 || *number != static_cast<double>(static_cast<int>(*number))) {
+    return;
+  }
+  const auto result =
+      desc_.battle->toggleTechnique(*desc_.session, static_cast<session::MoveSlot>(*number));
+  desc_.ui->setSetting("partner.technique.result",
+                       std::string{result == session::TechniqueToggle::Full
+                                       ? "partner_menu.tech.full"
+                                   : result == session::TechniqueToggle::Unavailable
+                                       ? "partner_menu.tech.unavailable"
+                                       : ""});
+  publish();
+}
+
+void PartnerMenu::use(const ui::UiValue& slot) {
+  if (const auto* number = std::get_if<double>(&slot)) {
+    useSlot(*number);
+  }
+}
+
+void PartnerMenu::move(const ui::UiValue& slots) {
+  if (const auto* text = std::get_if<std::string>(&slots)) {
+    moveSlots(*text);
+  }
+}
+
+void PartnerMenu::drop(const ui::UiValue& slot) {
+  if (const auto* number = std::get_if<double>(&slot)) {
+    dropSlot(*number);
+  }
+}
+
+void PartnerMenu::sort(const ui::UiValue& mode) {
+  if (const auto* number = std::get_if<double>(&mode)) {
+    sortBy(*number);
+  }
 }
 
 void PartnerMenu::press(const input::InputState& input) {
@@ -235,7 +245,7 @@ void PartnerMenu::press(const input::InputState& input) {
   }
 }
 
-void PartnerMenu::open() {
+void PartnerMenu::show() {
   desc_.ui->hide(PauseMenuDocument);
   desc_.ui->setSetting(PartnerMenuContextSetting, std::string{});
   desc_.ui->setSetting(screens::BagResultSetting, std::string{});
@@ -298,7 +308,7 @@ void PartnerMenu::bagResult(std::string_view key, std::optional<assets::ItemHand
   publish();
 }
 
-void PartnerMenu::use(double value) {
+void PartnerMenu::useSlot(double value) {
   const std::optional<assets::ItemHandle> inSlot =
       itemAt(desc_.inventory->inventory().slots(), slotOf(value));
   if (!inSlot) {
@@ -337,7 +347,7 @@ void PartnerMenu::feed(assets::ItemHandle item) {
   bagResult(keyOf(*started), item);
 }
 
-void PartnerMenu::move(const std::string& text) {
+void PartnerMenu::moveSlots(const std::string& text) {
   const std::size_t separator = text.find(MoveSeparator);
   const std::optional<std::size_t> from =
       separator == std::string::npos ? std::nullopt
@@ -360,7 +370,7 @@ void PartnerMenu::move(const std::string& text) {
   bagResult(MovedKey, item);
 }
 
-void PartnerMenu::drop(double value) {
+void PartnerMenu::dropSlot(double value) {
   const std::optional<std::size_t> slot = slotOf(value);
   const std::optional<assets::ItemHandle> inSlot =
       itemAt(desc_.inventory->inventory().slots(), slot);
@@ -380,7 +390,7 @@ void PartnerMenu::drop(double value) {
   bagResult(DroppedKey, item);
 }
 
-void PartnerMenu::sort(double value) {
+void PartnerMenu::sortBy(double value) {
   const std::optional<std::size_t> mode = slotOf(value);
   if (!mode) {
     bagResult(FailedKey, std::nullopt);

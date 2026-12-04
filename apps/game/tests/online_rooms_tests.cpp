@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-#include "online_rooms.hpp"
+#include "online/rooms/OnlineRooms.hpp"
 
 using namespace dwe::app;
 
@@ -18,22 +18,7 @@ class RecordingBackend final : public RoomBackend {
 public:
   void host(bool listed, double /*nowSeconds*/) override {
     hosted = listed;
-    room_ = RoomView{.code = "AB23",
-                     .name = {},
-                     .nameKey = {},
-                     .isHost = true,
-                     .listed = listed,
-                     .phase = RoomPhase::Open,
-                     .capacity = 2,
-                     .members = {unnamedMember(true, false, true)},
-                     .error = {},
-                     .canStart = false,
-                     .canReady = false,
-                     .localReady = false,
-                     .mode = {},
-                     .inProgress = false,
-                     .openToNewPlayers = true,
-                     .coopDifficulty = {}};
+    room_ = hostedRoom("AB23", listed, 2);
   }
   void join(const RoomListing& listing, double /*nowSeconds*/) override { joined = listing.roomId; }
   void joinByCode(std::string_view code, double /*nowSeconds*/) override {

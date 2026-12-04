@@ -2,7 +2,7 @@
 
 #include <limits>
 
-#include "coop_commands.hpp"
+#include "coop/lobby/CoopCommands.hpp"
 
 using namespace dwe::app;
 

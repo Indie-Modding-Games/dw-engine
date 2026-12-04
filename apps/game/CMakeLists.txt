@@ -23,12 +23,18 @@ dwe_add_app_core(game_core
         src/autotest/steps/WindowSteps.cpp
         src/battle_ground.cpp
         src/battle_scene_view.cpp
-        src/battle_screen.cpp
-        src/battle_screen_exit.cpp
-        src/battle_screen_retreat.cpp
-        src/battle_screen_throw.cpp
-        src/battle_screen_coop.cpp
-        src/battle_screen_duel.cpp
+        src/battle/screen/BattleScreen.cpp
+        src/battle/screen/BattleScreenExit.cpp
+        src/battle/screen/BattleScreenRetreat.cpp
+        src/battle/screen/BattleScreenThrow.cpp
+        src/battle/screen/BattleScreenCoop.cpp
+        src/battle/screen/BattleScreenDuel.cpp
+        src/battle/screen/BattleCommands.cpp
+        src/battle/screen/BattleFightTick.cpp
+        src/battle/screen/BattleNumbers.cpp
+        src/battle/screen/BattleOpening.cpp
+        src/battle/screen/BattleStart.cpp
+        src/battle/screen/BattleVictory.cpp
         src/battle_trigger.cpp
         src/care_commands.cpp
         src/chart_requirements.cpp
@@ -37,39 +43,70 @@ dwe_add_app_core(game_core
         src/control_json.cpp
         src/control_log.cpp
         src/control_socket.cpp
-        src/coop_commands.cpp
-        src/coop_connection.cpp
-        src/coop_hud.cpp
-        src/coop_roam.cpp
-        src/coop_battles.cpp
-        src/coop_battle_view.cpp
-        src/coop_battle_cues.cpp
-        src/coop_battle_effects.cpp
-        src/coop_trades.cpp
-        src/coop_trade_bag.cpp
-        src/coop_duels.cpp
-        src/coop_duel_view.cpp
-        src/online_coop_room.cpp
-        src/online_profile.cpp
-        src/online_signal_directory.cpp
-        src/online_rooms.cpp
-        src/coop_guest_profile.cpp
-        src/coop_guest_return.cpp
-        src/coop_screen.cpp
-        src/coop_gameplay_bridge.cpp
-        src/coop_snapshot.cpp
-        src/coop_snapshot_interpolation.cpp
-        src/coop_map_players.cpp
-        src/coop_roam_maps.cpp
-        src/coop_lead_battles.cpp
-        src/coop_world.cpp
-        src/coop_sync.cpp
-        src/coop_training.cpp
-        src/coop_events.cpp
-        src/coop_world_state.cpp
-        src/coop_npc_presence.cpp
-        src/coop_npc_mirror.cpp
-        src/coop_world_scene.cpp
+        src/coop/lobby/CoopCommands.cpp
+        src/coop/lobby/CoopConnection.cpp
+        src/coop/lobby/CoopHostSeats.cpp
+        src/coop/hud/CoopHud.cpp
+        src/coop/roam/CoopRoam.cpp
+        src/coop/battles/BattleFigures.cpp
+        src/coop/battles/BattleOffers.cpp
+        src/coop/battles/BattleSpoils.cpp
+        src/coop/battles/CoopBattlesGateway.cpp
+        src/coop/battles/GuestBattleDocument.cpp
+        src/coop/battles/GuestBattleHud.cpp
+        src/coop/battles/GuestBattleScene.cpp
+        src/coop/battles/GuestBattles.cpp
+        src/coop/battles/HostBattles.cpp
+        src/coop/battles/HostDuels.cpp
+        src/coop/battle_view/CoopBattleView.cpp
+        src/coop/battle_view/CoopBattleFrame.cpp
+        src/coop/battle_view/CoopBattleThrows.cpp
+        src/coop/battle_view/CoopBattleCues.cpp
+        src/coop/battle_view/CoopBattleEffects.cpp
+        src/coop/trades/CoopTrades.cpp
+        src/coop/trades/CoopTradeBag.cpp
+        src/coop/duels/CoopDuels.cpp
+        src/coop/duels/CoopDuelView.cpp
+        src/online/rooms/OnlineCoopRoom.cpp
+        src/online/rooms/OnlineProfile.cpp
+        src/online/rooms/OnlineSignalDirectory.cpp
+        src/online/rooms/OnlineRoomCommands.cpp
+        src/online/rooms/OnlineRooms.cpp
+        src/online/rooms/OnlineRoomsSettings.cpp
+        src/online/rooms/SampleRooms.cpp
+        src/coop/lobby/CoopGuestProfile.cpp
+        src/coop/lobby/CoopGuestReturn.cpp
+        src/coop/lobby/CoopLobbyCommands.cpp
+        src/coop/lobby/CoopLobbyGuest.cpp
+        src/coop/lobby/CoopLobbyHost.cpp
+        src/coop/lobby/CoopLobbyRoom.cpp
+        src/coop/lobby/CoopScreen.cpp
+        src/coop/bridge/CoopGameplayBridge.cpp
+        src/coop/bridge/CoopHostView.cpp
+        src/coop/snapshot/CoopSnapshot.cpp
+        src/coop/snapshot/CoopSnapshotInterpolation.cpp
+        src/coop/roam/CoopMapPlayers.cpp
+        src/coop/roam/CoopRoamMaps.cpp
+        src/coop/battle_view/CoopLeadBattles.cpp
+        src/coop/world/CoopWorld.cpp
+        src/coop/world/CoopGuestShare.cpp
+        src/coop/world/CoopGuestWorld.cpp
+        src/coop/world/CoopHostBodies.cpp
+        src/coop/world/CoopHostRoam.cpp
+        src/coop/world/CoopHostShare.cpp
+        src/coop/world/CoopHostWorld.cpp
+        src/coop/world/CoopSync.cpp
+        src/coop/training/CoopTraining.cpp
+        src/coop/events/CoopEvents.cpp
+        src/coop/world/CoopWorldState.cpp
+        src/coop/roam/CoopNpcPresence.cpp
+        src/coop/roam/CoopNpcMirror.cpp
+        src/coop/world/CoopWorldScene.cpp
+        src/coop/CoopFeature.cpp
+        src/coop/trades/BulkTrades.cpp
+        src/coop/world/CoopContacts.cpp
+        src/online/OnlineFeature.cpp
+        src/versus/VersusFeature.cpp
         src/curling_recruit_bar.cpp
         src/curling/match/CurlingHud.cpp
         src/curling/match/CurlingScreen.cpp
@@ -142,7 +179,59 @@ dwe_add_app_core(game_core
         src/field_scene_fx.cpp
         src/scene_prims.cpp
         src/frame_stats.cpp
-        src/game.cpp
+        src/App.cpp
+        src/core/audio/StuckAudioExit.cpp
+        src/core/console/ConsoleCommands.cpp
+        src/core/input/InputShell.cpp
+        src/core/settings/DisplayApply.cpp
+        src/core/settings/CoopOptions.cpp
+        src/core/settings/GameRuleOptions.cpp
+        src/core/settings/SceneOptions.cpp
+        src/core/settings/SettingsApply.cpp
+        src/core/ui/SkinCursor.cpp
+        src/core/ui/UiDocuments.cpp
+        src/core/ui/UiShell.cpp
+        src/debug/MapOverlay.cpp
+        src/field/camera/MapChangeView.cpp
+        src/field/SpeciesBox.cpp
+        src/field/input/MouseSteering.cpp
+        src/flow/GameStarts.cpp
+        src/flow/MovieFlow.cpp
+        src/flow/NewGameFlow.cpp
+        src/flow/TitleController.cpp
+        src/flow/TitleFlow.cpp
+        src/loop/AppLoop.cpp
+        src/loop/CommandDispatch.cpp
+        src/loop/EventPump.cpp
+        src/loop/FramePacer.cpp
+        src/loop/FramePresenter.cpp
+        src/loop/FrameStages.cpp
+        src/loop/FrameTiming.cpp
+        src/loop/FrameUpdate.cpp
+        src/loop/MenuTick.cpp
+        src/loop/PlayStep.cpp
+        src/loop/TickStages.cpp
+        src/loop/UiFrame.cpp
+        src/net/CoopContext.cpp
+        src/net/CoopLink.cpp
+        src/net/CoopRooms.cpp
+        src/net/CoopPeerSync.cpp
+        src/net/CoopPlaySync.cpp
+        src/net/CoopPresent.cpp
+        src/net/VersusLink.cpp
+        src/platform/AutoQuality.cpp
+        src/platform/GameWindow.cpp
+        src/platform/GraphicsNotice.cpp
+        src/platform/GraphicsStart.cpp
+        src/platform/PlatformShell.cpp
+        src/present/MenuFigures.cpp
+        src/remote/ControlActions.cpp
+        src/remote/ControlLink.cpp
+        src/remote/ControlLoads.cpp
+        src/run/AppCore.cpp
+        src/run/AppGame.cpp
+        src/run/RunTools.cpp
+        src/core/settings/UserConfig.cpp
         src/game_audio.cpp
         src/language.cpp
         src/map_debug_overlay.cpp
@@ -188,6 +277,9 @@ dwe_add_app_core(game_core
         src/story_set_command.cpp
         src/story_state_json.cpp
         src/shop_job_bar.cpp
+        src/play/BattleStart.cpp
+        src/partner/PartnerMenuController.cpp
+        src/play/RulesetSpecies.cpp
         src/play_session.cpp
         src/play_session_report.cpp
         src/play_session_coop.cpp
@@ -229,9 +321,11 @@ dwe_add_app_core(game_core
         src/coop/trades/TradePresenter.cpp
         src/coop/trades/TradeScreen.cpp
         src/core/ui/PlayerName.cpp
-        src/core/ui/SkinCursor.cpp
         src/Composition.cpp
+        src/routes/GameplayRoutes.cpp
+        src/battle/BattleFightCommands.cpp
         src/SessionLifecycle.cpp
+        src/SessionFeatures.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp
@@ -301,10 +395,16 @@ dwe_add_app_core(game_core
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp
         src/core/settings/UserSettingsFields.cpp
-        src/versus_arena.cpp
-        src/versus_flow.cpp
-        src/versus_loopback.cpp
-        src/versus_screen.cpp
+        src/versus/match/VersusArena.cpp
+        src/versus/match/VersusArenaEnd.cpp
+        src/versus/match/VersusArenaFight.cpp
+        src/versus/match/VersusArenaIntro.cpp
+        src/versus/match/VersusFlow.cpp
+        src/versus/match/VersusFlowInput.cpp
+        src/versus/match/VersusFlowSettings.cpp
+        src/versus/match/VersusFlowTick.cpp
+        src/versus/match/VersusLoopback.cpp
+        src/versus/match/VersusScreen.cpp
         src/field_scene_weather.cpp
         src/weather_particles.cpp
         src/weather_drawer.cpp

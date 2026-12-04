@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CommandId.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/game/tournament/tournament.hpp>
@@ -18,6 +19,7 @@
 #include <string_view>
 #include <vector>
 
+#include "core/ui/ActionMenuRoutes.hpp"
 #include "story_text_rows.hpp"
 
 namespace dwe::app {
@@ -41,15 +43,17 @@ struct TournamentScheduleScreenDesc {
 // schedule with the cups the partner may enter, a cup's text with the pause key (the original's
 // Start), and once a cup is picked its text, the receptionist's question and the player's choice
 // to enter. The field and the game time wait meanwhile.
-class TournamentScheduleScreen {
+class TournamentScheduleScreen
+    : public ActionMenuRoutes<TournamentScheduleScreen,
+                              contract::CommandId::TournamentScheduleAction> {
 public:
   explicit TournamentScheduleScreen(TournamentScheduleScreenDesc desc) : desc_(desc) {}
 
   [[nodiscard]] bool active() const { return phase_ != Phase::Closed; }
   // Takes the story's TournamentSchedule screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
-  // Takes the document's commands while it is open; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  // The document sends each button as one action; the game's menu does not open over it.
+  void act(std::string_view action);
   // Once per engine tick: the pause key (P) shows the cup under the cursor.
   void press(const input::InputState& input);
   // Once per frame: publishes the screen, and tells the story once it closed.
@@ -58,7 +62,6 @@ public:
 private:
   enum class Phase : std::uint8_t { Closed, Schedule, Peek, Question, Choice };
 
-  void act(std::string_view action);
   void actInSchedule(std::string_view action);
   void pick();
   void answer(std::size_t option);

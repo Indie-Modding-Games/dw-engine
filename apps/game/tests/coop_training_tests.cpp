@@ -16,8 +16,8 @@
 #include <string_view>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_training.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/training/CoopTraining.hpp"
 #include "session_fixture.hpp"
 
 using namespace dwe::app;

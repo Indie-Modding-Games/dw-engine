@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>
@@ -52,8 +54,25 @@ public:
   // and gives the two back to the field with the player's control.
   void tickField(FieldScene& scene, float seconds, const std::optional<session::SoundCue>& arrived);
 
-  // Takes the pause menu's sleep, and the sleep menu's and its dialog's commands while asleep;
-  // false for any other command.
+  static constexpr std::string_view Name = "sleep";
+  // The pause menu's sleep, the early wake, and the sleep menu's choices while it is up; the game's
+  // menu stays shut until the fade in ends (fade.c: FADE_PROTECTION).
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = SleepScreen;
+    return routing::commands(
+        routing::on<CommandId::Sleep>(&S::sleep), routing::on<CommandId::SleepWake>(&S::wake),
+        routing::on<CommandId::SleepOnly>(&S::sleepOnly, routing::when<&S::menuUp>),
+        routing::on<CommandId::SleepAndSave>(&S::sleepAndSave, routing::when<&S::menuUp>),
+        routing::hold<CommandId::OpenMenu>(routing::when<&S::shutsMenu>));
+  }
+  void sleep();
+  void wake();
+  void sleepOnly();
+  void sleepAndSave();
+  [[nodiscard]] bool menuUp() const { return phase_ == Phase::Menu; }
+  [[nodiscard]] bool shutsMenu() const { return phase_ != Phase::Awake; }
+  // The sleep's save question (dialog_answer) while it is asked; false for any other command.
   bool handle(const ui::UiCommand& command);
 
   // Once per frame: tells the pause menu whether the partner can sleep. `fieldIdle` is whether the

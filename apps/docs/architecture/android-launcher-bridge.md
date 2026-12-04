@@ -62,7 +62,7 @@ processes).
 
 `launchGame` (`GamePlugin.kt`) starts `DweActivity` through the contract of ADR 0027 (the action `org.indiemoddinggames.dwe.action.PLAY` of this package, the command line in the string-array extra `org.indiemoddinggames.dwe.extra.ARGS`, which `DweActivity.getArguments()` hands to the game), inside the app, in the launcher's task. The game
 starts, copies the packs if the APK is newer, and **if the content is missing or of another extractor version it asks
-`restartToLauncher` and ends** (`game.cpp`, `needsFirstRun`): the ImGui first-run screen (`first_run_screen`) is
+`restartToLauncher` and ends** (`platform/PlatformShell.cpp`, `needsFirstRun`): the ImGui first-run screen (`first_run_screen`) is
 not reached on Android, only on the desktop, and the game has no launcher screen of its own. Quitting from the
 pause menu calls `restartToLauncher` as before. `RestartActivity` waits for the `:game` process to be gone and starts the
 app's launch intent with `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_REORDER_TO_FRONT` (not `CLEAR_TASK`: the launcher's

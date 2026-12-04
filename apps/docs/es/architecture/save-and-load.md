@@ -130,7 +130,7 @@ arranque ──► Title ──(Nueva partida / Continuar)──► Playing ─�
   Al entrar desde la portada, el tiempo de la carga no cuenta como tiempo de juego (no hay ráfaga de ticks).
 
 **Volver al campo** al cargar: `FieldScene::create` con el mapa y la posición guardados, como ya hace el arranque con
-`--load` (`apps/game/src/game.cpp: runGame`). El partner aparece donde estaba. La recolocación del original cuando el
+`--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). El partner aparece donde estaba. La recolocación del original cuando el
 partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
 
 ### 3.3 Las ranuras

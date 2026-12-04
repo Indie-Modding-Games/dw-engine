@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "field_scene.hpp"
 #include "tournament_bracket_screen.hpp"
 #include "tournament_match_screen.hpp"

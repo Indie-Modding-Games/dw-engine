@@ -194,7 +194,7 @@ Paquete nuevo, al lado de `game/versus` y con la misma forma:
 | `CoopLink` | los dos | Implementado: saludo, validación de identidad, dirección permitida por rol, 10 s para responder, 8 s de silencio y salida sobre un `PeerLink` inyectado. La primera forma en que termina un enlace (rechazo, fallo o salida) es la que conserva: un `Leave` del anfitrión que llega junto con el cierre de su transporte sigue contando como que el anfitrión se fue, no como una caída. |
 | `RemoteCommandBuffer` | host | Implementado: acepta secuencias nuevas con rollover y entrega entrada neutral tras 250 ms sin comandos. |
 | `ProfileAssembler` | host / cliente | Implementado: reensambla `ProfileChunk` desordenados con límite de tamaño y reintentos idénticos. |
-| `CoopGameplayBridge` | los dos | Integrado al loop para enviar comandos del invitado, recibirlos en el controlador del host y enviar snapshots a 20 Hz. Reparte cada mensaje a la cola de la parte del juego que lo lee y descarta los demás (`ignored()`); los guardados viajan por el lobby (`CoopScreen`), no por el puente. |
+| `CoopGameplayBridge` | los dos | Integrado al loop para enviar comandos del invitado, recibirlos en el controlador del host y enviar snapshots a 20 Hz. Reparte cada mensaje a la cola de la parte del juego que lo lee y descarta los demás (`ignored()`) y muestra el mundo del anfitrión en `hostView()` (`CoopHostView`); los guardados viajan por el lobby (`CoopScreen`), no por el puente. |
 | `CoopSnapshotBuilder` | host | Implementado para jugador host, compañero host e invitado; la captura de NPCs y aplicación del espejo cliente siguen pendientes. |
 | `CoopGuestPartnerProfile` | host | Implementado en `apps/game`: valida y parsea el guardado completo (como mucho `MaxProfileBytes`, lo que cabe en una transferencia), migra solo `partner` y extrae especie, apodo y estado. No carga otras secciones; conectar el `ProfileAssembler` al flujo de unión y crear/replicar el actor del compañero invitado sigue pendiente. |
 | `CoopHost` / `CoopClient` | los dos | Pendiente: ciclo de vida de sesión, replicación del mundo y aplicación de snapshots, sin acoplar transporte a Field. |
@@ -436,9 +436,9 @@ El invitado jugó con su propia bolsa y sus bits desde el principio, así que ll
 que sale; el dinero del anfitrión nunca está en ella. Los bits que da una batalla en el anfitrión van al mundo del
 anfitrión, como antes (§6.1).
 
-**Cuándo se escribe** (`CoopGuestHome`, `apps/game/src/coop_guest_return.hpp`). La aplicación mira la partida del
-invitado una vez por segundo en un punto seguro (nada ocupado, ningún guardado esperando, ningún intercambio abierto:
-`PlaySession::coopGuestSave`) y se queda con el más nuevo:
+**Cuándo se escribe** (`CoopGuestHome`, `apps/game/src/coop/lobby/CoopGuestReturn.hpp`). La aplicación mira la partida
+del invitado una vez por segundo en un punto seguro (nada ocupado, ningún guardado esperando, ningún intercambio
+abierto: `PlaySession::coopGuestSave`) y se queda con el más nuevo:
 
 - **cambió la bolsa** (un intercambio, un reclamo, una compra): se escribe enseguida, para que un cierre inesperado no
   deje un objeto intercambiado en dos partidas;
@@ -606,7 +606,7 @@ la despedida llegue, en vez de que los demás vean un enlace caído e intenten v
 repite el estado de su sala al directorio cada minuto (`net::RoomRefreshEvery`), así que la entrada de un anfitrión que
 se colgó o perdió la línea sale de la lista en menos de tres minutos.
 
-**Presencia.** `WorldAuthority::playersOn(map)` (anfitrión) y `CoopGameplayBridge::playersOn(map)` (invitado, desde la
+**Presencia.** `WorldAuthority::playersOn(map)` (anfitrión) y `CoopHostView::playersOn(map)` (invitado, el `hostView()` del puente, desde la
 última instantánea) dicen qué jugadores están en un mapa, para los sistemas que necesitan a los demás cerca
 (batallas, objetos compartidos).
 
@@ -1203,7 +1203,7 @@ Archivos candidatos, sujetos al inventario del paso 1 (no significa que todos de
 |---|---|---|
 | Estado del campo | `packages/game/field/include/dwe/game/field/field.hpp`, `src/field.cpp`, `src/motion/`, `src/partner_follow.cpp`, `src/field_positions.cpp`, `src/player_trail.cpp`, `src/npcs.cpp` | Separar datos/operaciones por jugador manteniendo un solo mapa y una sola colección de NPCs; conservar envoltorios de id 0 mientras migra la app. |
 | Integración de escena | `apps/game/src/field_scene.hpp/.cpp`, `field_camera_follow.hpp`, `field_scene_npcs.cpp` | Preparar vista local por jugador y cerrar el ciclo actual donde `followPixel` escribe el reposo de cámara en `Field`; evaluar vista espejo en spike aislado. |
-| Bucle de entrada/sesión | `apps/game/src/game.cpp`, `play_session.hpp/.cpp` | Adaptador de comandos y tick host que recoge entradas antes de avanzar; mantener UI personal local. |
+| Bucle de entrada/sesión | `apps/game/src/loop/CommandDispatch.cpp`, `play_session.hpp/.cpp` | Adaptador de comandos y tick host que recoge entradas antes de avanzar; mantener UI personal local. |
 | Historia/sesión | `packages/session/src/story_adapter*.cpp`, `game_session.cpp` y cabeceras públicas correspondientes | Pasar el jugador iniciador por los puertos de historia y decidir arbitraje; tocar solo tras inventariar consumidores, ya que `session` junta muchos módulos. |
 | Cooperativo | `packages/game/CMakeLists.txt`, nuevo `packages/game/coop/{CMakeLists.txt,include,src,tests}` y `apps/game/CMakeLists.txt` | Añadir módulo de protocolo independiente (solo `core`/`net`) y composición en la app; no hacer que el paquete de juego coop enlace `field` o `versus`. |
 | Regresión | `packages/game/field/tests/field_tests.cpp`, `route_tests.cpp`, `packages/session/tests/`, `apps/game/tests/` | Extender pruebas cercanas a cada dueño; sumar luego loopback y dos procesos de juego. |
@@ -1290,9 +1290,10 @@ Lo que falta, como seguimiento:
   al azar en la cabecera del mapa), siguen apareciendo en la siguiente carga (§5.8, «Cambios del mundo al momento»).
 
 Para retomarlo: los tipos de mensaje del protocolo y lo que añade cada versión están en
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop_*.{hpp,cpp}`
-(`coop_world.hpp` para el mundo compartido, `coop_connection.hpp` para salas y plazas) y en las pruebas citadas al final
-de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de `apps/game/tests`.
+`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop/`
+(`world/CoopWorld.hpp` para el mundo compartido, `lobby/CoopConnection.hpp` para salas y plazas) y en las pruebas
+citadas al final de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de
+`apps/game/tests`.
 
 ## 11. Documentos relacionados
 

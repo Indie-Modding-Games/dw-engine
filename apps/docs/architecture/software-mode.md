@@ -81,7 +81,7 @@ Vulkan 1.2 path (`software_notice.kind`).
 ## Weak graphics cards and presets
 
 A graphics card that runs the game but may struggle, an integrated one or one on the compatible Vulkan 1.2 path
-(`game.cpp`, `weakGpu`), starts the options the player has not chosen from the **Balanced** preset and turns
+(`platform/AutoQuality.cpp`, `weakGpu`), starts the options the player has not chosen from the **Balanced** preset and turns
 automatic quality on unless the player turned it off. `SlowFrameWatch` (`software_mode.hpp`) then looks at 5 s
 windows while a field is on screen: when most frames take longer than 25 ms (under 40 fps) it steps one preset
 lighter, waits 3 s and never steps back up. A discrete card on the Vulkan 1.3 or 1.4 path starts exactly as before,

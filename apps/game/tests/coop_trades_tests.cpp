@@ -20,8 +20,8 @@
 #include <vector>
 
 #include "adapter_fixture.hpp"
-#include "coop_gameplay_bridge.hpp"
-#include "coop_trade_bag.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/trades/CoopTradeBag.hpp"
 #include "packages/game/evolution/tests/fixture.hpp"
 #include "packages/game/inventory/tests/fixture.hpp"
 #include "session_fixture.hpp"

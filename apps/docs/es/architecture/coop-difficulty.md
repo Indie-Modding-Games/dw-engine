@@ -451,7 +451,7 @@ nada de lo que hay hoy en el juego. La regla cero sigue vigente: con un jugador 
 ### 12.1 Cómo se cuenta `P`
 
 `P` = jugadores con entidad en el campo del mapa actual del anfitrión: el anfitrión más cada invitado en
-`coopPlayerHere` cuyo jugador se añadió con `Field::addPlayerNearHost` (`apps/game/src/coop_world.cpp`,
+`coopPlayerHere` cuyo jugador se añadió con `Field::addPlayerNearHost` (`apps/game/src/coop/world/CoopWorld.cpp`,
 `packages/game/field/src/motion/OtherPlayers.cpp`). Los jugadores conectados en otro mapa no cuentan: `coopPlayerHere`
 ya comprueba el mapa y un cambio de mapa pendiente. `P` cuenta domadores, no compañeros Digimon.
 

@@ -14,8 +14,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view OpenMenuCommand = "open_menu";
-
 const session::ToiletWalkRules* toiletWalkOf(const session::FieldItemsAdapter& fieldItems) {
   const auto& rules = fieldItems.rules();
   if (rules.has_value() && rules->toiletWalk.has_value()) {
@@ -40,10 +38,6 @@ const assets::MapToilet* toiletOf(const assets::MapTable* table, std::string_vie
 FieldToilet::FieldToilet(session::GameSession& session,
                          const session::FieldItemsAdapter& fieldItems, FieldScene& scene)
     : session_{&session}, fieldItems_{&fieldItems}, scene_{&scene} {}
-
-bool FieldToilet::handle(const ui::UiCommand& command) const {
-  return command.name == OpenMenuCommand && active();
-}
 
 float FieldToilet::frames(std::int32_t count) const {
   return static_cast<float>(count) * scene_->field().rules().transition.frameSeconds;

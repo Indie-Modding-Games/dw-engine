@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-#include "coop_world.hpp"
+#include "coop/world/CoopWorld.hpp"
 #include "death_scene.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
@@ -334,7 +334,7 @@ TEST_CASE("a guest follows the host's corrections and reports with their epoch")
                                        .z = 0,
                                        .yaw = 0});
   // The zone notice comes first, and the move waits for its lead.
-  for (std::uint32_t tick = 0; tick < CoopGuestWorld::ZoneLeadTicks; ++tick) {
+  for (std::uint32_t tick = 0; tick < CoopZoneLeadTicks; ++tick) {
     REQUIRE_FALSE(guest.apply(field, false));
     CHECK(guest.leadingToZone());
     CHECK_FALSE(guest.report(field, false, 9));
@@ -385,7 +385,7 @@ TEST_CASE("a guest that asked «Go to» lands beside the other player, not on it
   // Asked for a player on "next": the host's correction there is that player's spot.
   guest.askedToGo("next");
   guest.receive(correction(2, "next"));
-  for (std::uint32_t tick = 0; tick < CoopGuestWorld::ZoneLeadTicks; ++tick) {
+  for (std::uint32_t tick = 0; tick < CoopZoneLeadTicks; ++tick) {
     REQUIRE_FALSE(guest.apply(field, false));
   }
   const auto change = guest.apply(field, false);
@@ -496,7 +496,7 @@ TEST_CASE("only the host's lead to another map tells the guest the zone changed 
   guest.receive(correction(3, "room3", 1));
   CHECK_FALSE(guest.apply(field, true));
   CHECK_FALSE(guest.takeZoneChange());
-  for (std::uint32_t tick = 0; tick < CoopGuestWorld::ZoneLeadTicks; ++tick) {
+  for (std::uint32_t tick = 0; tick < CoopZoneLeadTicks; ++tick) {
     REQUIRE_FALSE(guest.apply(field, false));
   }
   REQUIRE(guest.takeZoneChange());
@@ -528,25 +528,25 @@ TEST_CASE("only the host's lead to another map tells the guest the zone changed 
 
 TEST_CASE("a guest keeps the newest roster and knows who is in the session") {
   CoopGuestWorld guest{coop::GuestPlayerId};
-  CHECK(guest.inSession(coop::HostPlayerId));
+  CHECK(guest.session().inSession(coop::HostPlayerId));
   guest.receive(coop::Roster{
       .revision = 3,
       .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
                   {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}},
                   {.id = 2, .name = "Other", .partnerSpecies = "patamon", .mapId = {}}}});
-  CHECK(guest.inSession(2));
-  CHECK(guest.partnerOf(2) == "patamon");
+  CHECK(guest.session().inSession(2));
+  CHECK(guest.session().partnerOf(2) == "patamon");
   // An older roster arriving late changes nothing; a newer one drops the player that left.
   guest.receive(coop::Roster{
       .revision = 2,
       .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}}}});
-  CHECK(guest.inSession(2));
+  CHECK(guest.session().inSession(2));
   guest.receive(
       coop::Roster{.revision = 4,
                    .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
                                {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}}}});
-  CHECK_FALSE(guest.inSession(2));
-  CHECK(guest.partnerOf(2).empty());
+  CHECK_FALSE(guest.session().inSession(2));
+  CHECK(guest.session().partnerOf(2).empty());
 }
 
 TEST_CASE("a guest keeps another guest's bodies that left while its partner still fights (#352)") {
@@ -568,9 +568,9 @@ TEST_CASE("a guest keeps another guest's bodies that left while its partner stil
                    .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
                                {.id = 1, .name = "Other", .partnerSpecies = "elecmon", .mapId = {}},
                                {.id = 3, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}}}});
-  CHECK_FALSE(guest.inSession(2));
-  CHECK(guest.keepsBodies(2, mirror.fighting()));
-  CHECK(guest.keepsBodies(1, mirror.fighting()));
+  CHECK_FALSE(guest.session().inSession(2));
+  CHECK(guest.session().keepsBodies(2, mirror.fighting()));
+  CHECK(guest.session().keepsBodies(1, mirror.fighting()));
   // Once the battle ends nothing holds them.
   mirror.receive(coop::BattleEnd{.battle = 5,
                                  .outcome = coop::BattleOutcome::Victory,
@@ -578,7 +578,7 @@ TEST_CASE("a guest keeps another guest's bodies that left while its partner stil
                                  .bits = 0,
                                  .spoils = std::nullopt});
   CHECK(mirror.fighting().empty());
-  CHECK_FALSE(guest.keepsBodies(2, mirror.fighting()));
+  CHECK_FALSE(guest.session().keepsBodies(2, mirror.fighting()));
 }
 
 TEST_CASE("shared battles see a player here only on this map and not between maps (#351)") {
@@ -865,10 +865,10 @@ TEST_CASE("a guest that leads its map sends its NPCs while another player stands
                     {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = std::move(otherMap)}}};
   };
   guest.receive(rosterWith(false, "cave"));
-  CHECK_FALSE(guest.leads("cave"));
+  CHECK_FALSE(guest.session().leads("cave"));
   CHECK_FALSE(guest.leadNpcs(field, 3));
   guest.receive(rosterWith(true, "cave"));
-  REQUIRE(guest.leads("cave"));
+  REQUIRE(guest.session().leads("cave"));
   const auto npcs = guest.leadNpcs(field, 3);
   REQUIRE(npcs);
   CHECK(npcs->mapId == "cave");
@@ -943,7 +943,7 @@ TEST_CASE("in free roam a guest back in its seat is put back on its map, not a g
     auto session = std::make_unique<HostSession>();
     session->host.setRoam(coop::CoopRoam::Free);
     if (groupCave) {
-      session->host.setGroupMaps([](std::string_view map) { return map == "cave"; });
+      session->host.freeRoam().setGroupMaps([](std::string_view map) { return map == "cave"; });
     }
     session->host.receive(
         coop::GuestPlayerId,
@@ -952,7 +952,7 @@ TEST_CASE("in free roam a guest back in its seat is put back on its map, not a g
     session->host.leave(coop::GuestPlayerId);
     const std::vector<coop::PlayerId> seats =
         held ? std::vector{coop::GuestPlayerId} : std::vector<coop::PlayerId>{};
-    session->host.keepSeats(seats);
+    session->host.freeRoam().keepSeats(seats);
     REQUIRE(session->host.join("Guest", "gabumon", Millis{100}, coop::GuestPlayerId) ==
             coop::GuestPlayerId);
     const auto out = session->host.tick(session->field, session->serial, std::nullopt, Millis{120});
@@ -1004,9 +1004,9 @@ TEST_CASE("in free roam «Go to» puts a guest where the other player stands, by
 
   // Not to itself, nor to the map it is on, nor in a group map without the host.
   CHECK(ask(coop::GuestPlayerId, coop::GuestPlayerId, Millis{60}).empty());
-  session.host.setGroupMaps([](std::string_view map) { return map == "lake"; });
+  session.host.freeRoam().setGroupMaps([](std::string_view map) { return map == "lake"; });
   CHECK(ask(coop::GuestPlayerId, Second, Millis{70}).empty());
-  session.host.setGroupMaps({});
+  session.host.freeRoam().setGroupMaps({});
   // Nor while it fights.
   auto fighting = stateOf(coop::GuestPlayerId, 4, session.placed.epoch, 100, 0, "cave");
   fighting.fighting = true;

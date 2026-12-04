@@ -28,6 +28,9 @@ public:
   // gets a second handler or is no command of the contract.
   template <RouteController C>
   core::Result<void> add(C& controller);
+  // Takes out every route of the controllers named `owner` (C::Name), before a session-scoped
+  // controller goes away.
+  void remove(std::string_view owner);
   void observe(RouteTrace& trace);
 
   RouteOutcome dispatch(const ui::UiCommand& command);

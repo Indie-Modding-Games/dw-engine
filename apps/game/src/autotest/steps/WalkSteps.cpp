@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "autotest/steps/Steps.hpp"
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "field_items_screen.hpp"
 #include "story_text_rows.hpp"
 #include "tournament_bracket_screen.hpp"

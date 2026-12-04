@@ -59,7 +59,25 @@ public:
   // Hides every document of the title screen, for a movie.
   void hide();
 
-  // Handles a command of the title screen's documents; false when it is not one of theirs.
+  // The title documents' commands (TitleController routes them): the "Press Start" screen's
+  // landing, the options page, the main menu's entries, the slot list, the new game's mode, rules
+  // and randomizer. A value of the wrong kind does nothing.
+  void setLanding(const ui::UiValue& landing);
+  void openOptions();
+  void closeOptions();
+  void play();
+  void continueGame();
+  void erase();
+  void slotsBack();
+  void chooseSlot(const ui::UiValue& entry);
+  void playWithoutSaving();
+  void chooseRules(const ui::UiValue& ruleset);
+  void rulesBack();
+  void pickMode(const ui::UiValue& mode);
+  void modeBack();
+  void randomizerAction(const ui::UiValue& action);
+  // The skin picker's and the save dialog's commands, which other screens share; false when it is
+  // not one of theirs.
   bool handle(const ui::UiCommand& command);
 
   // Whether the "Press Start" screen shows and waits for Start (runLandingScreen), as the main
@@ -105,6 +123,8 @@ private:
   // the row a question or the rules came back to.
   void showList(SlotListMode mode, bool fresh = false);
   void showDialog(const SaveDialog& dialog);
+  // The save dialog's answer: an erase goes on or back, a chosen game starts or goes back.
+  void answer(bool yes);
   // Back from a dialog that started nothing: to the list, or to the main menu without one.
   void back();
   // A chosen game starts, or a new one asks its mode and rules first.

@@ -12,7 +12,6 @@ namespace {
 
 using game::inventory::UseOutcome;
 
-constexpr std::string_view OpenMenuCommand = "open_menu";
 constexpr std::string_view NoFeedRules = "the ruleset has no field_items.feed";
 
 const session::FeedRules* feedRulesOf(const session::FieldItemsAdapter& fieldItems) {
@@ -28,10 +27,6 @@ const session::FeedRules* feedRulesOf(const session::FieldItemsAdapter& fieldIte
 FeedScene::FeedScene(session::GameSession& session, session::InventoryAdapter& inventory,
                      const session::FieldItemsAdapter& fieldItems, FieldScene& scene)
     : session_{&session}, inventory_{&inventory}, fieldItems_{&fieldItems}, scene_{&scene} {}
-
-bool FeedScene::handle(const ui::UiCommand& command) const {
-  return command.name == OpenMenuCommand && active();
-}
 
 bool FeedScene::canStart() const {
   return fieldIdle_ && !active() && feedRulesOf(*fieldItems_) != nullptr && session_->playing() &&

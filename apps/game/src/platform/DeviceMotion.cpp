@@ -6,7 +6,7 @@
 #include <string>
 
 #include "android/device_sensors.hpp"
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "play_session.hpp"
 
 namespace dwe::app {

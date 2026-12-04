@@ -105,22 +105,28 @@ public:
   // empty with no game. The autotest reads it to check what the care commands did.
   [[nodiscard]] screens::ScreenSettings statusSettings() const;
 
-  // Takes the partner menu's commands (and the pause menu's entry to it); false for any other
-  // command.
-  bool handle(const ui::UiCommand& command);
+  // The partner menu's commands (PartnerMenuController routes them): the pause menu's entry to it
+  // at a page, the tech page's toggle of a technique slot, the bag's use, move ("from:to"), drop
+  // and sort, and the care commands. A value of the wrong kind does nothing.
+  void open(const ui::UiValue& page);
+  void toggleTechnique(const ui::UiValue& slot);
+  void use(const ui::UiValue& slot);
+  void move(const ui::UiValue& slots);
+  void drop(const ui::UiValue& slot);
+  void sort(const ui::UiValue& mode);
+  void care(bool scold);
 
   // Passes the `extra` presses on to the open menu (ExtraPressesSetting); once per tick.
   void press(const input::InputState& input);
 
 private:
-  void open();
+  void show();
   void publish() const;
-  void use(double value);
+  void useSlot(double value);
   void feed(assets::ItemHandle item);
-  void move(const std::string& text);
-  void drop(double value);
-  void sort(double value);
-  void care(bool scold);
+  void moveSlots(const std::string& text);
+  void dropSlot(double value);
+  void sortBy(double value);
   void bagResult(std::string_view key, std::optional<assets::ItemHandle> item) const;
 
   PartnerMenuDesc desc_;

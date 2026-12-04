@@ -18,7 +18,7 @@ With `--load` the option changes nothing: the loaded game continues with the sta
 The game's mode is its [variant](../../architecture/game-variants.md). `PlaySession` builds a `ModeOptions`
 (`src/mode_options.{hpp,cpp}`) from it: `playSettings()` is the player's settings with the mode's fixed options on top,
 which the play options, the rare items and free exploration read; it publishes `options.variant` and
-`options.locked.<option>` while the game lives, and `runGame` drops the commands that would change a fixed option
+`options.locked.<option>` while the game lives, and `CommandDispatch` drops the commands that would change a fixed option
 (`PlaySession::refusesFixedOption`). The player's settings file is never written for it.
 
 ## The partner on the field
@@ -333,7 +333,7 @@ protocol 17), which sets each ally's `AllySetup::startStance`.
 An optional improvement, standard by default, for co-op only ([co-op difficulty](../../architecture/coop-difficulty.md)):
 the original has no online play, so off keeps its numbers. The `coop_difficulty` setting (row "Co-op difficulty",
 "Dificultad cooperativa" in Spanish, Game tab, values `off`, `standard` and `hard`, saved in the user's settings) is read
-by `PlaySession::applyPlayOptions` into `PlaySession::coopLevel()`. On the host, `CoopBattles` hands it to
+by `PlaySession::applyPlayOptions` into `PlaySession::coopLevel()`. On the host, `HostBattles` hands it to
 `BattleScreen::setCoopScaling` with the number of helpers (players on the map whose partner does not fight), and the
 battle request carries it to `game::battle::BattleSetup::coopScaling`. A battle with one partner and no helper is the
 original's whatever the setting. Only the host's value counts: its game runs every co-op battle.
@@ -2350,7 +2350,7 @@ An optional improvement, off by default: the `battle_speed` setting (row "Quick 
 the Game tab of the pause menu's options and the title's, saved in the user's settings) has three
 values: `normal` (the original), `key` (each battle starts at its speed and the `battle_speed` action, `R` or the
 gamepad's right trigger, switches the double on and off) and `fast` (starts at double and the same key turns it off). It is carried by
-`BattleSpeedChanger` (`battle_speed.hpp`) in the loop of `game.cpp`.
+`BattleSpeedChanger` (`battle_speed.hpp`) in the loop's `FrameTiming` (`loop/FrameTiming.cpp`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
@@ -2559,7 +2559,7 @@ co-op lobby that lived inside the main menu is now these screens.
 - **Profile** (`ui/online_profile`): the online name (typed in place; Enter or the pad's confirm saves it, cancel
   erases a letter, and an empty field ends the edit), the icon from a fixed list (egg, device, crown, swords, tree,
   dumbbell; left and right pick it), the connection (Direct, or Relay only: confirm, left or right switch it) and the
-  versus record (wins and losses). `OnlineProfile` (`online_profile.hpp`) keeps it in the game's settings
+  versus record (wins and losses). `OnlineProfile` (`online/rooms/OnlineProfile.hpp`) keeps it in the game's settings
   (`settings.yaml`, `online_relay_only` for the connection), not in a save, and its name is the player's name in every
   room (12 letters at most; until one is typed, the language's `online.profile.default_name`, «Player» in English).
   Relay only connects co-op and versus rooms through the
@@ -2580,13 +2580,13 @@ co-op lobby that lived inside the main menu is now these screens.
   the code chip on both, Leave room and a notice of what happens next. The host has no ready mark: it starts. Cancel
   goes to Leave room first, so a stray cancel does not drop the room.
 
-`OnlineRooms` (`online_rooms.hpp`) publishes the `online.*` settings and takes the screens' steps. Two seams keep the
-network side apart: `RoomDirectory` lists public rooms and `RoomBackend` hosts, joins and runs the room. The room
-steps are the co-op lobby's own commands (`coop_host` with public or private, `coop_join` with a code, `coop_ready`,
-`coop_start`), which `CoopRoomBackend` (`online_coop_room.hpp`) hands to `CoopScreen`; `online_leave` drops the link
-(the lobby's `coop_close` keeps a connected peer for the save step). `RoomListing` carries the fields of the
-directory's listing (room id, join code, name, message, host name, mode, players, capacity, created at, state waiting,
-full or starting) plus the ping, which the directory does not send yet.
+`OnlineRooms` (`online/rooms/OnlineRooms.hpp`) publishes the `online.*` settings and takes the screens' steps. Two seams
+keep the network side apart: `RoomDirectory` lists public rooms and `RoomBackend` hosts, joins and runs the room. The
+room steps are the co-op lobby's own commands (`coop_host` with public or private, `coop_join` with a code,
+`coop_ready`, `coop_start`), which `CoopRoomBackend` (`online/rooms/OnlineCoopRoom.hpp`) hands to `CoopScreen`;
+`online_leave` drops the link (the lobby's `coop_close` keeps a connected peer for the save step). `RoomListing` carries
+the fields of the directory's listing (room id, join code, name, message, host name, mode, players, capacity, created
+at, state waiting, full or starting) plus the ping, which the directory does not send yet.
 
 The room's phase is a `net::RoomSession` (`dwe/net/room_session.hpp`): Connecting, Open (the host has its code),
 Connected (the other player arrived), Ready, Playing and Closed. It follows the link, and the lobby says the rest: the
@@ -2597,23 +2597,23 @@ so the list shows the room full and drops it once it plays; a notice that fails 
 server. The host's name reaches the guest at the end of the co-op welcome, so the guest's Room screen and name tag show
 it (an older host sends none: «Host»). `VersusFlow` keeps a room session too, from the code to the series' end.
 
-With a signaling server configured, `SignalRoomDirectory` (`online_signal_directory.hpp`) first asks the server what it
-can do (`/v1/info`; one without public rooms leaves the list unavailable), then lists the public rooms of this game's
-compatibility key (`/v1/rooms?compat=`, from the co-op protocol's game version and content sum: `net::compatKey`). A
-room created as Public is hosted with `public=1` and the host's name, icon, key and mode, so it shows in that list; a
-Private one is reached by its code only. Rooms already playing are not listed, and a list refreshed too often says so
-(`list_limit`). Without a server the list says so and points to the code. The server sends no ping, so a listed room
-shows no ping bars. A co-op room holds the host and one guest, so its
-rooms say capacity 2 and only Campaign is playable. With the developer tools on
-(or `--online-sample`), the menu key switches to the sample source (`SampleDirectory`, `SampleRoomBackend`): seven
-sample rooms of up to four players, a hosted room that two sample guests join and ready, marked «Sample data» on screen; it
-never starts a game. Tests: `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
+With a signaling server configured, `SignalRoomDirectory` (`online/rooms/OnlineSignalDirectory.hpp`) first asks the
+server what it can do (`/v1/info`; one without public rooms leaves the list unavailable), then lists the public rooms of
+this game's compatibility key (`/v1/rooms?compat=`, from the co-op protocol's game version and content sum:
+`net::compatKey`). A room created as Public is hosted with `public=1` and the host's name, icon, key and mode, so it
+shows in that list; a Private one is reached by its code only. Rooms already playing are not listed, and a list
+refreshed too often says so (`list_limit`). Without a server the list says so and points to the code. The server sends
+no ping, so a listed room shows no ping bars. A co-op room holds the host and one guest, so its rooms say capacity 2 and
+only Campaign is playable. With the developer tools on (or `--online-sample`), the menu key switches to the sample
+source (`SampleDirectory`, `SampleRoomBackend`): seven sample rooms of up to four players, a hosted room that two sample
+guests join and ready, marked «Sample data» on screen; it never starts a game. Tests:
+`apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
 `packages/engine/ui/tests/online_screens_tests.cpp`.
 
 ### In the co-op game
 
-`CoopHud` (`coop_hud.hpp`) shows the `coop_hud` document, with its own look in every skin, while it has something to
-show:
+`CoopHud` (`coop/hud/CoopHud.hpp`) shows the `coop_hud` document, with its own look in every skin, while it has
+something to show:
 
 - **Name tag**: the other player's name floats over their head while the field runs (it hides with the HUD's panels in
   menus, talks and battles, and off the window). It is the other player's online name: the guest's from the `Hello` of
@@ -2625,38 +2625,38 @@ show:
 - **The host left**: when the host's link closes during play, the guest's game ends (it was the host's world), the
   main menu comes back and the notice «The host closed the room. You are back at the menu.» shows over it.
 
-The game loop (`game.cpp`) hooks both where it drops the gameplay bridge (`coopLinkLoss`). Tests:
+The co-op peer sync (`net/CoopPeerSync.cpp`) hooks both where it drops the gameplay bridge (`coopLinkLoss`). Tests:
 `apps/game/tests/coop_hud_tests.cpp`.
 
-**Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattles` (`coop_battles.hpp`) runs
+**Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) runs
 one battle at a time on the host's game. On the guest, `StorySceneGlue::handBattlesOver` hands every battle its story
 asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleReferee`), starts it with the guest's
 partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
 draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3
 ticks, `BattleEnd`). The guest's field holds (`PlaySession::holdForCoopBattle`) and its actors take the frames'
 figures (`FieldScene::holdFighter`; the host's partner is `BattlePartner::CoopHost`). The `battle` document draws the
-fight as the host's own HUD in the player's skin (`coopBattleViewOf`, `CoopBattles::publishHud`): its own partner's
+fight as the host's own HUD in the player's skin (`coopBattleViewOf`, `GuestBattleHud::publish`): its own partner's
 card, the other partners as ally rows, the foes and its strip; the strip orders its partner, the charge cheers and the
 bag throws from its own bag. The `coop_battle` document is only the end box the starter closes. On the host,
 `BattleScreen::visiting` blocks its own orders and finisher and takes the guest's (`commandFromPlayer`, `cheer`,
 `throwLentItem`, `closeEnd`). When both partners are on the battle's map, the guest's partner joins as an ally
-(`CoopBattles` reads the guest's `BattleOffer`; `BattleScreen::setCoopAllies`): each game commands its own partner
+(`HostBattles` reads the guest's `BattleOffer`; `BattleScreen::setCoopAllies`): each game commands its own partner
 (`BattleScreen::fighterOf`), the battle screen shows the other's card (`battle.allies`) and the ally's result goes back
 in the spoils (`BattleScreen::takeAllyResults`); `BattleAdapter::finishVisitor` keeps the bits and drops in the host's world, and the partner's part goes
 back as `BattleSpoils`, which the guest's `BattleAdapter::finish` applies. The `extra` button orders the finisher for a
 player whose partner fights and cheers for a helper. Tests: `packages/game/coop/tests/battle_tests.cpp`,
 `packages/session/tests/battle_adapter_tests.cpp`.
 
-**Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop_trades.hpp`) runs the
-host's `game::coop::TradeBroker` and every player's own `TradeParty`. The `trade` action (T) asks the nearest player
-within `CoopTradeReach`; each tag of the co-op HUD shows the key's hint (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`)
-while that player can be asked.
-The `coop_trade` document shows the ask, then the player's bag, both offers and both ready marks, and sends
-`coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` and `coop_trade_cancel`. Each game swaps
-its own bag through `InventoryTradeBag` (`Inventory::canSwap` and `Inventory::swap`, all or nothing; its undo swaps
-back), and only items the original lets the player throw away can be given. Each guest's bridge hands its trade messages
-over as they come (`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` names the player at each link's other end, so the
-host routes any two players' trade, two guests included. Tests: `packages/game/coop/tests/trade_tests.cpp`,
+**Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop/trades/CoopTrades.hpp`)
+runs the host's `game::coop::TradeBroker` and every player's own `TradeParty`. The `trade` action (T) asks the nearest
+player within `CoopTradeReach`; each tag of the co-op HUD shows the key's hint (`coop_hud.tag.trade`,
+`coop_hud.tag.<n>.trade`) while that player can be asked. The `coop_trade` document shows the ask, then the player's
+bag, both offers and both ready marks, and sends `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`,
+`coop_trade_confirm` and `coop_trade_cancel`. Each game swaps its own bag through `InventoryTradeBag`
+(`Inventory::canSwap` and `Inventory::swap`, all or nothing; its undo swaps back), and only items the original lets the
+player throw away can be given. Each guest's bridge hands its trade messages over as they come
+(`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` names the player at each link's other end, so the host routes any
+two players' trade, two guests included. Tests: `packages/game/coop/tests/trade_tests.cpp`,
 `apps/game/tests/coop_trades_tests.cpp`.
 
 ## Online versus
@@ -2667,10 +2667,10 @@ two machines: each player brings the partners they registered in their game's re
 runs on both at once in lockstep ([versus](../game/versus.md), [net](../engine/net.md)). The title
 demo does not change: it uses no network.
 
-`VersusFlow` (`versus_flow.hpp`) is the flow without UI and `VersusScreen` puts it in the `ui/versus` document with real
-WebRTC links (`net::RtcPeerLink`, with the signaling server from `versus/network.yaml` or from
-`--versus-server wss://…`); the tests use two flows over `net::LoopbackNetwork`. None of this writes the game: the original
-does not save anything from versus either.
+`VersusFlow` (`versus/match/VersusFlow.hpp`) is the flow without UI and `VersusScreen` puts it in the `ui/versus`
+document with real WebRTC links (`net::RtcPeerLink`, with the signaling server from `versus/network.yaml` or from
+`--versus-server wss://…`); the tests use two flows over `net::LoopbackNetwork`. None of this writes the game: the
+original does not save anything from versus either.
 
 To try it with a single machine, `--versus-loopback` (a development option, `VersusLoopback`) puts the other player in
 the same process: the two flows talk through a `net::LoopbackNetwork` with its own clock, and the other player joins
@@ -2712,4 +2712,4 @@ does not cut the series for silence.
 | Abandoning and network failures | — (one console) | Messages by reason, timeouts of 10 s and 8 s, 30 s to open the route and rooms of 5 minutes | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Improvement (online) |
 | Versus demo | `VS_playDemo` only exists in the Japanese trial version | The title demo stays as it was, without network | — | Does not apply |
 | Arena loading | — (the original loads versus before its menu) | The versus screen opens without loading the arena (35 ms in Release; before, 1.7 s all at once). `VersusScreen` builds it while the players connect, one tick after the wait is seen (1.5 to 3 s in Release), and during the wait it loads the models of the other arenas, one per tick, so the battle does not wait for its own | — | Improvement (loading) |
-| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus_arena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh
+| Battle in the arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Measured in the original (state `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, the first cup's arena; in 40 vblanks the two entities change animation (46 → 40 and 34 → 40) and place | `VersusArena` (`versus/match/VersusArena.hpp`) draws the chosen arena in its own `FieldScene`, that of the story battles: the host's fighter as partner and the guest's as the stage fighter, with their clips, technique effects, statuses and sparks (`battle_scene_view.hpp`) and the versus camera (`game::tournament::MatchCamera`). Before the first frame it prepares each battle the same on both machines, with what only the content gives (the models' clips and the effect scripts' flights); the camera pulls on its own numbers and the attacker's sparks are not sh

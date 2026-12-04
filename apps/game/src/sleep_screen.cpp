@@ -121,44 +121,39 @@ void SleepScreen::tick(double seconds) {
   }
 }
 
+void SleepScreen::sleep() {
+  if (canSleep(fieldIdle_)) {
+    ui_->hide(MenuDocument);
+    setPhase(Phase::WalkingUp);
+    holdPending_ = true;
+  }
+}
+
+void SleepScreen::wake() {
+  if (phase_ == Phase::WaitingWorld) {
+    session_->wakeEarly();
+    wakeNow();
+  }
+}
+
+void SleepScreen::sleepOnly() {
+  ui_->hide(SleepMenuDocument);
+  startFadeIn();
+}
+
+void SleepScreen::sleepAndSave() {
+  ui_->hide(SleepMenuDocument);
+  follow(saves_.save({.home = session_->homeSlot(), .started = session_->playthroughStarted()}));
+}
+
 bool SleepScreen::handle(const ui::UiCommand& command) {
-  const std::string& name = command.name;
-  if (name == "sleep") {
-    if (canSleep(fieldIdle_)) {
-      ui_->hide(MenuDocument);
-      setPhase(Phase::WalkingUp);
-      holdPending_ = true;
-    }
-    return true;
-  }
-  if (name == "sleep_wake") {
-    if (phase_ == Phase::WaitingWorld) {
-      session_->wakeEarly();
-      wakeNow();
-    }
-    return true;
-  }
-  if (name == "open_menu") {
-    // fade.c: FADE_PROTECTION keeps the menu shut until the fade in ends.
-    return phase_ != Phase::Awake;
-  }
-  if (phase_ != Phase::Menu) {
+  if (phase_ != Phase::Menu || command.name != "dialog_answer" || !dialogShown_) {
     return false;
   }
-  if (name == "sleep_only") {
-    ui_->hide(SleepMenuDocument);
-    startFadeIn();
-  } else if (name == "sleep_and_save") {
-    ui_->hide(SleepMenuDocument);
-    follow(saves_.save({.home = session_->homeSlot(), .started = session_->playthroughStarted()}));
-  } else if (name == "dialog_answer" && dialogShown_) {
-    const bool* yes = std::get_if<bool>(&command.value);
-    ui_->hide(DialogDocument);
-    dialogShown_ = false;
-    follow(saves_.answer(yes != nullptr && *yes));
-  } else {
-    return false;
-  }
+  const bool* yes = std::get_if<bool>(&command.value);
+  ui_->hide(DialogDocument);
+  dialogShown_ = false;
+  follow(saves_.answer(yes != nullptr && *yes));
   return true;
 }
 

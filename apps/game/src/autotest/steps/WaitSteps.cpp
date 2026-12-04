@@ -5,7 +5,7 @@
 #include <string>
 
 #include "autotest/steps/Steps.hpp"
-#include "battle_screen.hpp"
+#include "battle/screen/BattleScreen.hpp"
 #include "messages.hpp"
 #include "shop/shops/ShopHaggleScreen.hpp"
 #include "shop_job/job/ShopJobRulesPanel.hpp"

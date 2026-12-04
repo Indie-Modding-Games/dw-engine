@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/session/field_items_adapter.hpp>
@@ -30,8 +32,12 @@ public:
 
   [[nodiscard]] bool active() const { return step_ != Step::None; }
 
-  // Keeps the pause menu shut while the partner goes; false for any other command.
-  [[nodiscard]] bool handle(const ui::UiCommand& command) const;
+  // Keeps the pause menu shut while the partner goes.
+  static constexpr std::string_view Name = "field_toilet";
+  static constexpr auto routes() {
+    return routing::commands(
+        routing::hold<contract::CommandId::OpenMenu>(routing::when<&FieldToilet::active>));
+  }
 
   // While the field is idle: starts the walk when the player stands on a toilet cell and the
   // partner needs it. Returns whether the partner went at once (no walk).

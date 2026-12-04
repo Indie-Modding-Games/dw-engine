@@ -50,7 +50,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
                                                    const std::vector<std::int32_t>& npcs,
                                                    session::VisitingPartner visitor,
                                                    bool fixedFight, bool predefined) {
-  if (!species_) {
+  if (species_.table() == nullptr) {
     return core::fail("no species table for the battle");
   }
   const game::field::Field& field = scene_->field();
@@ -62,7 +62,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   if (slots.empty()) {
     return core::fail("no enemy of the map's NPCs");
   }
-  auto battle = mapBattleRequest(field, scene_->map(), *species_, slots);
+  auto battle = mapBattleRequest(field, scene_->map(), *species_.table(), slots);
   if (!battle) {
     return std::unexpected{battle.error()};
   }
@@ -71,7 +71,7 @@ core::Result<void> PlaySession::startVisitorBattle(game::field::PlayerId owner,
   battle->request.predefined = predefined;
   battle->request.visitor = std::move(visitor);
   scene_->setBattlePartner(owner);
-  battleScreen_.setVisitorOwner(owner);
+  battleScreen_.coop().setVisitorOwner(owner);
   auto started =
       battleScreen_.start(std::move(battle->request), std::move(battle->enemyNpcs), fixedFight);
   if (!started) {
@@ -164,8 +164,7 @@ std::vector<std::pair<std::string, std::int32_t>> PlaySession::coopThrowableItem
 
 screens::NameKeys PlaySession::coopNameKeys() const {
   const session::InventoryAdapter* inventory = game_.systems.inventory;
-  return {species_ ? &*species_ : nullptr, inventory != nullptr ? &inventory->items() : nullptr,
-          coopMoves()};
+  return {species_.table(), inventory != nullptr ? &inventory->items() : nullptr, coopMoves()};
 }
 
 session::InventoryAdapter* PlaySession::coopInventory() {

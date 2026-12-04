@@ -17,7 +17,6 @@ namespace dwe::app {
 
 namespace {
 
-constexpr std::string_view OpenMenuCommand = "open_menu";
 // A co-op guest's eat waits this long for the host's word, then is dropped (as an item's take).
 constexpr float EatWaitSeconds = 10.0F;
 
@@ -45,10 +44,6 @@ const session::EatPoopRules* eatOf(const session::PoopAdapter& poop) {
 
 FieldPoop::FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldScene& scene)
     : session_{&session}, poop_{&poop}, scene_{&scene} {}
-
-bool FieldPoop::handle(const ui::UiCommand& command) const {
-  return command.name == OpenMenuCommand && active();
-}
 
 void FieldPoop::placeOne() {
   const game::field::Field& field = scene_->field();

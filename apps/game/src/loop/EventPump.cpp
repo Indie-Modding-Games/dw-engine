@@ -1,0 +1,194 @@
+#include "loop/EventPump.hpp"
+
+#include <dwe/core/log.hpp>
+#include <dwe/debug/debug_ui.hpp>
+#include <dwe/input/keys.hpp>
+#include <dwe/rhi/device.hpp>
+
+#include <SDL3/SDL_events.h>
+
+#include <algorithm>
+
+#include "common.hpp"
+#include "core/settings/SettingsApply.hpp"
+#include "field/input/MouseSteering.hpp"
+#include "flow/NewGameFlow.hpp"
+#include "frame_stats.hpp"
+#include "net/CoopLink.hpp"
+#include "net/VersusLink.hpp"
+#include "platform/TouchControls.hpp"
+#include "play_session.hpp"
+#include "title_screen.hpp"
+#include "walk_control.hpp"
+
+namespace dwe::app {
+
+namespace {
+
+bool isPointerOrKeyEvent(const SDL_Event& event) {
+  switch (event.type) {
+  case SDL_EVENT_KEY_DOWN:
+  case SDL_EVENT_KEY_UP:
+  case SDL_EVENT_TEXT_INPUT:
+  case SDL_EVENT_MOUSE_MOTION:
+  case SDL_EVENT_MOUSE_BUTTON_DOWN:
+  case SDL_EVENT_MOUSE_BUTTON_UP:
+  case SDL_EVENT_MOUSE_WHEEL:
+    return true;
+  default:
+    return false;
+  }
+}
+
+bool isPointerOrKey(const platform::Event& event) {
+  return std::holds_alternative<platform::KeyChanged>(event) ||
+         std::holds_alternative<platform::MouseMoved>(event) ||
+         std::holds_alternative<platform::MouseButtonChanged>(event) ||
+         std::holds_alternative<platform::MouseWheelMoved>(event);
+}
+
+} // namespace
+
+EventPump::EventPump(const Deps& deps, FrameState& state)
+    : deps_{deps}, state_{state}, host_{.platform = &deps.platform,
+                                        .window = &deps.window,
+                                        .renderer = &deps.renderer,
+                                        .device = &deps.device,
+                                        .scene = nullptr,
+                                        .ui = &deps.ui,
+                                        .input = &deps.input,
+                                        .stats = &deps.frameStats,
+                                        .scripts = &deps.scripts,
+                                        .partner = &deps.partnerStatus,
+                                        .story = nullptr,
+                                        .saves = deps.options.saves} {}
+
+bool EventPump::routeFrame(bool routeContinues) {
+  events_.clear();
+  if (deps_.autotest && !state_.routeOver) {
+    const PlaySession* play = deps_.flow.playing();
+    deps_.partnerStatus = play != nullptr ? play->partnerStatus() : screens::ScreenSettings{};
+    host_.scene = play != nullptr ? &play->scene() : nullptr;
+    host_.story = play != nullptr ? play->storyState() : nullptr;
+    deps_.autotest->frame(host_, state_.ticksRun, deps_.platform.nowSeconds(), events_);
+    if (deps_.autotest->finished()) {
+      if (!routeContinues) {
+        return false;
+      }
+      state_.routeOver = true;
+      core::logInfo("control: the route is over; the game stays up for the control channel");
+    }
+  }
+  return true;
+}
+
+void EventPump::poll() {
+  // During an autotest the route is the only player: the desktop's own mouse and keyboard
+  // (someone using the computer, the pointer resting over the window) would move the pointer
+  // under a click or a hold.
+  const std::size_t injected = events_.size();
+  const platform::PixelSize windowPixels = deps_.window.pixelSize();
+  deps_.touch.motion.update(deps_.flow.playing());
+  deps_.touch.dsPanel.measure(windowPixels);
+  deps_.touch.hud.prepare({.ds = deps_.touch.dsPanel,
+                           .window = windowPixels,
+                           .nowSeconds = deps_.platform.nowSeconds(),
+                           .events = events_});
+  deps_.platform.pollEvents(events_, [&](const SDL_Event& raw) {
+    if (!deps_.autotest || !isPointerOrKeyEvent(raw)) {
+      deps_.debugUi.handleRawEvent(raw);
+    }
+    deps_.touch.hud.handleRaw(raw, events_);
+    if (deps_.touch.hud.visible()) {
+      textInputFocus_.noteTouch(raw);
+    }
+  });
+  deps_.touch.hud.update(
+      {.events = events_, .input = deps_.input, .ui = deps_.ui, .play = deps_.flow.playing()});
+  if (deps_.autotest) {
+    const auto real = std::ranges::remove_if(
+        events_.begin() + static_cast<std::ptrdiff_t>(injected), events_.end(), isPointerOrKey);
+    events_.erase(real.begin(), real.end());
+  }
+}
+
+EventPump::Typed EventPump::handleEvents() {
+  Typed typed;
+  for (const platform::Event& event : events_) {
+    if (const auto* text = std::get_if<platform::TextTyped>(&event)) {
+      typed.text += text->text;
+      continue;
+    }
+    if (const auto* key = std::get_if<platform::KeyChanged>(&event);
+        key != nullptr && key->key == input::keys::Return && key->down && !key->repeat) {
+      typed.enter = true;
+    }
+    if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
+      deps_.mouse.pointerMoved(*moved);
+    }
+    deps_.touch.minimapTap.handle(event, deps_.ui, deps_.flow.playing() != nullptr, deps_.input);
+    if (std::holds_alternative<platform::QuitRequested>(event)) {
+      state_.running = false;
+      if (deps_.autotest) {
+        deps_.autotest->fail("the window was closed");
+      }
+    }
+    const auto* key = std::get_if<platform::KeyChanged>(&event);
+    if (key != nullptr && key->down && deps_.debugUi.capturesKeyboard() &&
+        !togglesConsole(deps_.input.actionMap(), key->key)) {
+      continue;
+    }
+    const auto* button = std::get_if<platform::MouseButtonChanged>(&event);
+    if (button != nullptr && button->down && deps_.debugUi.capturesMouse()) {
+      continue;
+    }
+    if (deps_.ui.handleEvent(event)) {
+      if (button != nullptr) {
+        deps_.mouse.release();
+      }
+      // The input still knows where the pointer is, for the textboxes' and the naming box's
+      // clicks.
+      if (const auto* moved = std::get_if<platform::MouseMoved>(&event)) {
+        deps_.input.notePointer(*moved);
+      }
+      continue;
+    }
+    deps_.input.handle(event);
+    if (!deps_.ui.capturesInput() && deps_.flow.playing() != nullptr) {
+      deps_.mouse.handle(event, deps_.flow.playing()->scene(),
+                         deps_.settings.walkControl().control() == WalkControl::Mouse &&
+                             deps_.flow.playing()->walksByPointer());
+    }
+  }
+  return typed;
+}
+
+void EventPump::type(const Typed& typed) {
+  NewGameInterview* interview = deps_.newGame.interview();
+  PlaySession* play = deps_.flow.playing();
+  TitleScreen& title = deps_.title;
+  // A naming box open takes the keyboard's text as well as its keys.
+  const bool takesText = (interview != nullptr && interview->takesText()) ||
+                         (play != nullptr && play->takesText()) || deps_.versus.takesText() ||
+                         deps_.coop.rooms().takesText() || (play == nullptr && title.takesText());
+  // With a real gamepad the naming box keeps its own letters' grid
+  // (apps/docs/architecture/controls.md).
+  const bool gamepadPlay = deps_.touch.hud.available() && !deps_.touch.hud.visible();
+  if (auto switched = textInputFocus_.update(deps_.window, deps_.ui, takesText, gamepadPlay);
+      !switched) {
+    core::logDebug("game: {}", switched.error().message);
+  }
+  if (interview != nullptr && interview->takesText()) {
+    interview->type(typed.text, typed.enter);
+  } else if (play != nullptr && play->takesText()) {
+    play->type(typed.text, typed.enter);
+  } else if (deps_.versus.takesText()) {
+    deps_.versus.screen().type(typed.text, typed.enter);
+  } else if (deps_.coop.rooms().takesText()) {
+    deps_.coop.rooms().type(typed.text, typed.enter);
+  } else if (play == nullptr && title.takesText()) {
+    title.type(typed.text, typed.enter);
+  }
+}
+
+} // namespace dwe::app

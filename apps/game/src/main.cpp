@@ -9,8 +9,8 @@
 #include <optional>
 #include <span>
 
+#include "App.hpp"
 #include "dev_views.hpp"
-#include "game.hpp"
 #include "options.hpp"
 #include "saves.hpp"
 #include "sign_dump.hpp"
@@ -62,5 +62,5 @@ int main(int argc, char** argv) {
     }
     return runUiDemo(demo);
   }
-  return wantsDevView(*options) ? runDevView(*options) : runGame(*options);
+  return wantsDevView(*options) ? runDevView(*options) : App::run(*options);
 }

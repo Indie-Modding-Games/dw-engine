@@ -14,8 +14,8 @@
 #include <optional>
 #include <string>
 
-#include "coop_npc_mirror.hpp"
-#include "coop_world_state.hpp"
+#include "coop/roam/CoopNpcMirror.hpp"
+#include "coop/world/CoopWorldState.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 
 namespace dwe::app::test {

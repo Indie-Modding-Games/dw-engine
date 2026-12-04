@@ -11,8 +11,8 @@
 #include <memory>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
-#include "coop_training.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
+#include "coop/training/CoopTraining.hpp"
 #include "packages/game/coop/tests/support/coop_pair.hpp"
 #include "packages/game/field/tests/fixture.hpp"
 #include "session_fixture.hpp"

@@ -44,10 +44,10 @@ What stands in the way is only the "group goes where the host goes" glue:
 
 | Glue | Where | Free roam |
 |---|---|---|
-| The guest's exits held | `game.cpp`, `Field::holdExits(true)` on the guest | open |
+| The guest's exits held | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` on the guest | open |
 | A state on another map refused | `WorldAuthority::accept`, `StateVerdict::WrongMap` | accepted: a map change of that player |
 | Every guest relocated when the host's map changes | `CoopHostWorld::tick`, `placed_` cleared per map | only a reload of the same map (a room reset, #422) relocates, and only the guests on it |
-| Every guest's body in the host's field | `game.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
+| Every guest's body in the host's field | `net/CoopPeerSync.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
 | The zone notice before following | `CoopGuestWorld::takeZoneChange`, `online.coop.host_changed_zone` | none: nobody follows; a zone notice per player instead |
 
 ## 2. Who simulates what
@@ -129,7 +129,7 @@ skips), joining and the room's options stay the host's, as today.
 - **A guest alone on a host-less map** fights solo in its own game (`BattleRefused::NotHere`, built). Its partner's
   result is its own; its bits are its own; story triggers the battle sets (a boss beaten) go to the world as facts.
 - **Several guests on a host-less map (F4, §13):** the map's lead runs the battle with the host's battle code
-  (`CoopBattles` in the host's role) and the host relays the battle messages between the lead and the others on that
+  (`HostBattles`) and the host relays the battle messages between the lead and the others on that
   map (`LeadBattle`). A wild enemy one guest fights is still not fought by another at the same time (F3: the host
   answers that ask `Busy`), so nobody gets a double.
 - **The host's battle while a guest is elsewhere:** the guest is not in it (presence) and does not see it; its marker
@@ -229,10 +229,10 @@ another player when the host leaves; local split screen.
   (`WorldAuthority::accept`, `setHostPose`, `relocate`), so every game learns where everyone is.
 - **Host world.** `CoopHostWorld::setRoam`: in free roam the host's map change relocates nobody; a reload of the same
   map (a room reset) relocates the guests on it, as «Together» does. `CoopHostWorld::bodyWanted` says which guests have
-  a body in the host's field (those reporting the host's map); `game.cpp` removes the others' bodies and adds them
+  a body in the host's field (those reporting the host's map); `net/CoopPeerSync.cpp` removes the others' bodies and adds them
   back when they arrive, outside battles.
 - **Guest.** Its exits stay open in free roam. Its own warps stand: the host takes its states on the new map.
-- **Where everyone is.** `CoopWhereabouts` (`apps/game/src/coop_roam.hpp`) turns the roster (guest) or the
+- **Where everyone is.** `CoopWhereabouts` (`apps/game/src/coop/roam/CoopRoam.hpp`) turns the roster (guest) or the
   authority's records (host) into the HUD's list of players on other maps and the zone notices.
 - **Group maps.** `coop_group_maps` in the story rules (`StorySectionRules::coopGroupMaps`); the guest's
   `StoryFieldLink` refuses an exit or a script's map change into one while the host's roster entry names another map,
@@ -254,10 +254,10 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
 - **Guests together without the host.** The host keeps each guest's newest state (`CoopHostWorld::receive`) and, at
   the snapshot's cadence, sends every guest on a map the host is not on the states of the others there
   (`CoopHostWorld::mapPlayers`, `MapPlayers`); once nobody is left with it, one empty list says so. On the guest,
-  `CoopMapPlayers` (`apps/game/src/coop_map_players.hpp`) puts each player and partner on a track of its own, timed by
-  that player's own sequence, with its clips (the w170 replication), and `game.cpp` presents it instead of the host's
-  snapshot while the snapshot names another map. A player in a scene of its own is not drawn; one the host has not
-  heard for a second (a dropped link whose seat waits) is not relayed, so it never stands frozen.
+  `CoopMapPlayers` (`apps/game/src/coop/roam/CoopMapPlayers.hpp`) puts each player and partner on a track of its own,
+  timed by that player's own sequence, with its clips (the w170 replication), and `net/CoopPresent.cpp` presents it
+  instead of the host's snapshot while the snapshot names another map. A player in a scene of its own is not drawn; one
+  the host has not heard for a second (a dropped link whose seat waits) is not relayed, so it never stands frozen.
 - **Live map edits per map.** In free roam the ledger takes a guest's door or mechanism edits on the asker's own map
   (`WorldLedger::setRoam`); the change names that map and only the guests standing there move it. The host moves it
   in its own field only on its own map. `MapEditLog` keeps each occupied map's live edits (a door's newest flag, a
@@ -293,10 +293,10 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
 - **NPCs.** The lead's game sends its NPCs every 3 ticks while another player stands there
   (`CoopGuestWorld::leadNpcs`, `makeCoopLeadNpcs`); the host takes them only from that map's lead on that map and
   relays the newest to the others there. A follower's bridge plays them on a track of their own
-  (`CoopGameplayBridge::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
+  (`CoopHostView::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
   it mirrors the host's snapshot. The lead itself mirrors nothing: its NPCs are its own.
 - **No double.** A guest on a host-less map shared with another guest asks the host for its battles too
-  (`CoopBattles::setRoamShared`). In free roam an ask from another map is the guest's own battle even while the host
+  (`GuestBattles::setRoamShared`). In free roam an ask from another map is the guest's own battle even while the host
   fights (`HostMoment::roamsFree`, `NotHere` before `Busy`); the host notes which enemies that guest fights
   (`NpcEngagements`) and refuses another player's ask with one of them (`Busy`) until the first stops fighting,
   leaves the map or never shows a fight within 5 seconds. An NPC section another player's event holds is dropped
@@ -326,12 +326,12 @@ hand-over, arrivals, empty map; a guest tells only its fought enemies and takes 
 
 ## 13. F4 in detail
 
-- **Who runs a battle.** On a guest, `CoopLeadBattles` (`apps/game/src/coop_lead_battles.hpp`) picks its part each
-  tick: on a free-roam map the host is not on and another guest shares, the map's lead runs the battles there and
-  every other guest follows them. The lead's `CoopBattles` plays the host's role with one relay link per other guest
+- **Who runs a battle.** On a guest, `CoopLeadBattles` (`apps/game/src/coop/battle_view/CoopLeadBattles.hpp`) picks its
+  part each tick: on a free-roam map the host is not on and another guest shares, the map's lead runs the battles there
+  and every other guest follows them. The lead's `HostBattles` plays the host's role with one relay link per other guest
   (`CoopBattleLink`); a follower's plays the guest's role with one link, to its lead. Elsewhere the battles go to the
-  host as before. A part held while its battle runs, or while an ask waits, stays until that ends, whoever leads the
-  map by then.
+  host as before. A part held while its battle runs, or while an ask waits, stays until that ends, whoever leads the map
+  by then.
 - **Relay.** Every battle message between them travels in a `LeadBattle` through the host, which passes it on only
   between two seated guests of a free-roam session. The lead sends exactly what the host would send (its own partner
   under the host's id); the follower swaps the host's id and the lead's on receipt (`swapBattlePlayers`), so the
@@ -339,12 +339,12 @@ hand-over, arrivals, empty map; a guest tells only its fought enemies and takes 
   leads is refused `NotHere` and the asker fights it on its own.
 - **Allies and difficulty.** The lead places the other guests' partners from its field bodies, or from their drawn
   poses when they are not in its field (`FieldScene::coopStandingOf`). The battle scales with the host's co-op
-  difficulty (a guest takes it from the lobby, `CoopBattles::setSessionLevel`) and the guests on that map who do not
+  difficulty (a guest takes it from the lobby, `HostBattles::setSessionLevel`) and the guests on that map who do not
   fight help, as on the host's map (`CoopGuestWorld::playersOn`).
-- **The lead goes.** A follower drops the lead's battle (`CoopBattles::hostLeft`, as when the host leaves) once the
+- **The lead goes.** A follower drops the lead's battle (`GuestBattles::hostLeft`, as when the host leaves) once the
   lead left the session, once another guest leads the map and the lead has been quiet for a second
   (`CoopLeadBattles::LeadQuiet`; any message of the lead counts as word, F5), or after 10 seconds without word anyway (`RunnerQuiet`); it is back in its field and
-  the next battle there is the new lead's. A lead whose follower left goes on without it (`CoopBattles::guestLeft`).
+  the next battle there is the new lead's. A lead whose follower left goes on without it (`HostBattles::guestLeft`).
 - **The host comes.** The host keeps each host-less map's newest `LeadNpcs` (5 seconds) and the NPCs a battle took
   off there (`CoopRoamMaps::handOver`). When its own map changes onto such a map, its field places each NPC once
   where the lead's game had it and keeps the gone ones off until the next load (`CoopHostWorld`, 60 ticks); then the

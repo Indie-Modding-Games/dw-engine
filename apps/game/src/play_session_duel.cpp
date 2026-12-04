@@ -45,9 +45,9 @@ core::Result<void> PlaySession::startDuelBattle(std::optional<DuelFighter> visit
   if (visitor) {
     request.visitor = std::move(visitor->partner);
     scene_->setBattlePartner(visitor->owner);
-    battleScreen_.setVisitorOwner(visitor->owner);
+    battleScreen_.coop().setVisitorOwner(visitor->owner);
   }
-  battleScreen_.setCoopAllies({});
+  battleScreen_.coop().setCoopAllies({});
   auto started = battleScreen_.start(std::move(request), {}, false);
   if (!started) {
     scene_->setBattlePartner(std::nullopt);

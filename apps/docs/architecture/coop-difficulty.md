@@ -429,7 +429,7 @@ the game today. Rule zero still applies: with one player on the map, every value
 ### 12.1 Counting `P`
 
 `P` = players with a field entity on the host's current map: the host plus every guest in `coopPlayerHere` whose player
-was added with `Field::addPlayerNearHost` (`apps/game/src/coop_world.cpp`,
+was added with `Field::addPlayerNearHost` (`apps/game/src/coop/world/CoopWorld.cpp`,
 `packages/game/field/src/motion/OtherPlayers.cpp`). Connected players on another map do not count: `coopPlayerHere`
 already checks the map id and a pending map change.
 `P` counts tamers, not Digimon partners.

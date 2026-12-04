@@ -9,7 +9,7 @@
 #include <memory>
 #include <vector>
 
-#include "coop_gameplay_bridge.hpp"
+#include "coop/bridge/CoopGameplayBridge.hpp"
 #include "packages/game/coop/tests/support/coop_room.hpp"
 
 namespace dwe::app::test {

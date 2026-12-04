@@ -14,6 +14,7 @@ graph TD
   Feature -->|implementa| Port[XPort]
   Port -.->|ausente| Null[XPort::Null]
   Session[session: SessionSystem] --> Lifecycle[apps/game: SessionLifecycle] --> Modules
+  Composition --> SessionFeatures[apps/game: SessionFeatures] -->|una partida| Feature
 ```
 
 ## Features {#features}
@@ -36,6 +37,17 @@ La convención:
 - `static std::unique_ptr<XFeature> create(XDeps deps)` construye la feature; nunca busca un global.
 - La feature es dueña de sus partes y solo expone su puerto y, si recibe comandos de la UI, `addRoutes`.
 - El código de fuera guarda el puerto (`XPort&` u `OptionalPort<XPort>`), nunca la clase concreta de la feature.
+
+## Vida de la raíz {#lifetime-of-the-root}
+
+La app construye un solo `Composition` por ejecución (`Composition::create({.ui})` en `run/AppGame.cpp`); el
+planificador del bucle, la pila de pantallas y el router de comandos viven lo que vive la app. Las features de una
+partida (hoy el transporte del pájaro) arrancan con ella en `SessionFeatures` (`composition.session()`): `PlaySession` llama a
+`start(SessionDeps)` con la sesión y los proveedores de la partida, suma las rutas de los controladores que posee con
+`add(controller)` (sus pantallas de menú con `addScreenRoutes(composition.session(), ...)`) y llama a `end()` antes de irse, que saca esas rutas del router (`CommandRouter::remove`) y deja los
+puertos en sus objetos nulos. Una partida nueva las arranca otra vez; la raíz nunca se
+reconstruye. Las features de cooperativo, versus y en línea se registran en `Composition::addLinkFeatures`, sobre
+`OptionalPort`s con objetos nulos.
 
 ## Deps {#deps}
 
@@ -82,8 +94,9 @@ static constexpr auto routes() {
   comando quedó atendido.
 - Un `RouteTrace` ve cada comando despachado, para el autotest y el oráculo.
 
-Mientras A1 mueve las pantallas que quedan, `PlaySession::handle` pregunta al router después de los manejadores que aún
-no tienen ruta. El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
+`CommandDispatch` (`apps/game/src/loop`) pregunta primero al router por cada comando, dentro y fuera de una partida;
+mientras A1 mueve las pantallas que quedan, los receptores viejos y `PlaySession::handle` reciben lo que el router deja.
+El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
 ruta o uno de los nombres que aún atiende la cadena antigua. Esa lista pendiente (`ChainCommands` en
 `apps/game/tests/CompositionTests.cpp`) hace fallar el test en cuanto uno de sus nombres recibe una ruta, así que solo se
 acorta a medida que se mueven pantallas; queda vacía al terminar A1.
@@ -128,7 +141,31 @@ scheduler, así las features ven el ciclo de vida de la sesión sin que la sesi�
 es el único registro que se llena en tiempo de ejecución, y solo desde mods de Lua y addons de UI (entradas por tipo e
 id, que se quitan por dueño): las features propias del juego se conectan en `Composition.cpp`, nunca se registran.
 
+## La ejecución y su bucle {#the-run-and-its-loop}
+
+`App::run` (`apps/game/src/App.cpp`) es la ejecución del juego. Abre `AppCore` (la plataforma y el sonido, las
+herramientas de la ejecución, los ajustes del jugador, `PlatformShell` con la ventana, la GPU y el contenido, las
+figuras de los menús, las películas y `UiShell`), construye `AppGame` encima (entrada y scripts, el título, el flujo de
+la partida, los enlaces de co-op y versus, las opciones, los flujos de película y de partida nueva y los arranques entre
+ellos), arranca la primera pantalla y ejecuta `AppLoop`. Todo se crea en ese orden y se cierra en el inverso.
+
+```mermaid
+graph LR
+  Pump[EventPump] --> Timing[FrameTiming] --> Ticks[TickScheduler: MenuTick, LinkTick, PlayStep]
+  Ticks --> Dispatch[CommandDispatch] --> Update[FrameUpdate] --> UiFrame --> Presenter[FramePresenter] --> Pacer[FramePacer]
+```
+
+En cada fotograma: `EventPump` toma la ruta del autotest, el canal de control y los eventos de la ventana;
+`FrameTiming` convierte el tiempo del fotograma en ticks; cada tick ejecuta el scheduler, donde `MenuTick` (Input)
+atiende los menús y la pausa, `LinkTick` (Network) los enlaces de versus y co-op, y `PlayStep` (Simulation) el paso
+propio de la partida. Una etapa que se queda con el tick entero (una película, las preguntas del comienzo, la pausa)
+marca `FrameState::tickHeld` y las siguientes lo saltan. La película y las preguntas del comienzo son `FeatureScreen`
+en la `ScreenStack`. Tras los ticks, `CommandDispatch` reparte los comandos de la UI a sus dueños, y luego
+`FrameUpdate`, `UiFrame`, `FramePresenter` y `FramePacer` actualizan, dibujan y marcan el ritmo del fotograma. El canal
+de control de depuración es `remote/ControlLink`.
+
 ## Estado {#status}
 
-El transporte en pájaro es la primera feature sobre este marco. `runGame` y `PlaySession` aún llevan las demás
-pantallas y todavía no ejecutan el scheduler de ticks; la fase A1 las mueve a la raíz de composición.
+El transporte en pájaro es la primera feature sobre este marco. El bucle de la ejecución corre sobre el scheduler de
+ticks y la pila de pantallas; `PlaySession` aún lleva las demás pantallas de la partida hasta que la fase A1 las mueva
+a carpetas de feature.
