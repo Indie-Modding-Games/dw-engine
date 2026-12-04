@@ -4,15 +4,15 @@
 
 #include <algorithm>
 
+#include "coop/battle_view/CoopLeadBattles.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"
 #include "coop/duels/CoopDuels.hpp"
 #include "coop/events/CoopEvents.hpp"
-#include "coop/battle_view/CoopLeadBattles.hpp"
-#include "coop/roam/CoopRoam.hpp"
 #include "coop/lobby/CoopScreen.hpp"
-#include "coop/world/CoopSync.hpp"
+#include "coop/roam/CoopRoam.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
+#include "coop/world/CoopSync.hpp"
 #include "play_session.hpp"
 
 namespace dwe::app {
@@ -39,7 +39,8 @@ bool CoopPeerSync::gone(const CoopPeer& peer, const PlaySession* play,
     return true;
   }
   if (!ctx_.lobby.isHost()) {
-    return ctx_.lobby.connection().link() == nullptr || ctx_.lobby.connection().handover().linkGeneration() != peer.link;
+    return ctx_.lobby.connection().link() == nullptr ||
+           ctx_.lobby.connection().handover().linkGeneration() != peer.link;
   }
   return std::ranges::none_of(
       guestsIn, [&](const CoopConnection::Guest& guest) { return guest.generation == peer.link; });
@@ -172,7 +173,8 @@ void CoopPeerSync::join(PlaySession* play, const Guests& guestsIn) {
 void CoopPeerSync::hostJoins(PlaySession* play, const Guests& guestsIn, net::Millis joinedAt) {
   if (!ctx_.state.hostWorld) {
     ctx_.state.hostWorld.emplace(ctx_.online.profile().name(), std::string{});
-    ctx_.state.hostWorld->setRoam(ctx_.lobby.options().coopRoam().value_or(game::coop::CoopRoam::Free));
+    ctx_.state.hostWorld->setRoam(
+        ctx_.lobby.options().coopRoam().value_or(game::coop::CoopRoam::Free));
     ctx_.state.hostWorld->freeRoam().restoreSeats(std::exchange(ctx_.state.seatsKept, {}));
     play->gameSession().setRoamsFree(ctx_.state.hostWorld->roam() == game::coop::CoopRoam::Free);
   }
@@ -260,7 +262,8 @@ void CoopPeerSync::guestJoins(PlaySession* play) {
                 .partner = std::string{ctx_.lobby.guest().remotePartnerSpecies()},
                 .controller = raw,
                 .ownController = std::move(controller),
-                .bridge = std::make_unique<CoopGameplayBridge>(*ctx_.lobby.connection().link(), *raw),
+                .bridge =
+                    std::make_unique<CoopGameplayBridge>(*ctx_.lobby.connection().link(), *raw),
                 .label = coopPeerLabel(false, ctx_.lobby.connection().seating().remoteName()),
                 .attachFailed = nullptr};
   ctx_.state.guestWorld.emplace(ctx_.lobby.connection().link()->localPlayer());
@@ -274,7 +277,8 @@ void CoopPeerSync::guestJoins(PlaySession* play) {
       return coopMapOpenToGuest(play->coopGroupMap(to), roster ? &*roster : nullptr, to);
     });
   }
-  core::logInfo("coop: joined the host's session as player {}", ctx_.lobby.connection().link()->localPlayer());
+  core::logInfo("coop: joined the host's session as player {}",
+                ctx_.lobby.connection().link()->localPlayer());
   ctx_.lobby.connection().handover().handLinkToPlay();
   ctx_.state.peers.push_back(std::move(peer));
 }
@@ -342,8 +346,9 @@ void CoopPeerSync::poll(PlaySession* play) {
   // A guest whose host went quiet (a long load there) says it waits for it, not a frozen
   // screen.
   if (play != nullptr && !ctx_.lobby.isHost() && !ctx_.state.peers.empty() &&
-      ctx_.state.hostWait.due(ctx_.state.peers.front().bridge->worldQuietFor(ctx_.state.now),
-                              ctx_.state.now)) {
+      ctx_.state.hostWait.due(
+          ctx_.state.peers.front().bridge->hostView().worldQuietFor(ctx_.state.now),
+          ctx_.state.now)) {
     ctx_.hud.notice(CoopWaitingHostText, ctx_.state.peers.front().label);
   }
   if (play != nullptr && ctx_.state.fieldNotice && !play->fadeProtected()) {

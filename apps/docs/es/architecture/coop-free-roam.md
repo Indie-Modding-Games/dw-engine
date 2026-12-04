@@ -315,7 +315,7 @@ mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/g
 - **NPC.** La partida del guía manda sus NPC cada 3 ticks mientras otro jugador está allí
   (`CoopGuestWorld::leadNpcs`, `makeCoopLeadNpcs`); el anfitrión solo los toma del guía de ese mapa y en ese mapa, y
   reenvía los más nuevos a los demás de allí. El puente del seguidor los reproduce en una pista propia
-  (`CoopGameplayBridge::presentedLeadNpcs`, que los suelta tras un segundo sin noticias) y `CoopNpcMirror` los refleja
+  (`CoopHostView::presentedLeadNpcs`, que los suelta tras un segundo sin noticias) y `CoopNpcMirror` los refleja
   como refleja la instantánea del anfitrión. El guía no refleja nada: sus NPC son suyos.
 - **Sin dobles.** Un invitado en un mapa sin el anfitrión que comparte con otro invitado también pide sus combates al
   anfitrión (`GuestBattles::setRoamShared`). En exploración libre una petición desde otro mapa es el combate propio del

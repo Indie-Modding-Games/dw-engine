@@ -64,28 +64,36 @@ public:
   [[nodiscard]] const game::coop::GroundItems* groundOf(std::string_view mapId) const;
 
 private:
-  [[nodiscard]] std::vector<game::coop::PlayerId> othersOn(std::string_view mapId,
-                                                           game::coop::PlayerId but) const;
+  struct LeadSeen {
+    game::coop::LeadNpcs npcs;
+    net::Millis at{0};
+  };
+  // The leads' NPCs: the newest for each guest on a lead's map, the newest of each map (for a
+  // hand-over), the NPCs a battle took off each map and the news of them not shared yet.
+  struct NpcShare {
+    std::map<game::coop::PlayerId, game::coop::LeadNpcs> relays;
+    std::map<std::string, LeadSeen, std::less<>> seen;
+    std::map<std::string, std::set<std::int16_t>, std::less<>> gone;
+    std::vector<std::pair<game::coop::PlayerId, game::coop::NpcsGone>> goneNews;
+  };
+  struct LeadGround {
+    game::coop::PlayerId lead = game::coop::GuestPlayerId;
+    game::coop::GroundItems list;
+  };
+  // The leads' ground per map and the maps whose list changed since the last share.
+  struct GroundShare {
+    std::map<std::string, LeadGround, std::less<>> kept;
+    std::set<std::string, std::less<>> news;
+  };
+
   void sendGround(std::string_view mapId, std::vector<CoopOutgoing>& out) const;
 
   game::coop::MapLeads leads_;
   game::coop::NpcEngagements engagements_;
   std::vector<Guest> guests_;
   std::string hostMap_;
-  std::map<game::coop::PlayerId, game::coop::LeadNpcs> npcRelays_;
-  std::map<std::string, std::set<std::int16_t>, std::less<>> gone_;
-  struct LeadSeen {
-    game::coop::LeadNpcs npcs;
-    net::Millis at{0};
-  };
-  std::map<std::string, LeadSeen, std::less<>> leadSeen_;
-  std::vector<std::pair<game::coop::PlayerId, game::coop::NpcsGone>> goneNews_;
-  struct LeadGround {
-    game::coop::PlayerId lead = game::coop::GuestPlayerId;
-    game::coop::GroundItems list;
-  };
-  std::map<std::string, LeadGround, std::less<>> ground_;
-  std::set<std::string, std::less<>> groundNews_;
+  NpcShare npcs_;
+  GroundShare ground_;
   std::map<game::coop::PlayerId, std::string> arrivedOn_;
 };
 

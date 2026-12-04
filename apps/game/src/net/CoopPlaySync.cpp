@@ -142,7 +142,7 @@ void CoopPlaySync::syncWorld(PlaySession* play, std::uint64_t ticksRun) {
       core::logInfo("coop sync: {}", line);
     }
   } else if (linked_ && ctx_.state.guestWorld) {
-    const auto presented = bridgeOf(ctx_.state)->presentedWorld(ctx_.state.now);
+    const auto presented = bridgeOf(ctx_.state)->hostView().presentedWorld(ctx_.state.now);
     ctx_.sync.guestTick(play->scene().field(), presented ? &*presented : nullptr,
                         ctx_.state.guestWorld->self(), *bridgeOf(ctx_.state), ticksRun);
   }
@@ -240,10 +240,10 @@ CoopLeadBattles::Part CoopPlaySync::leadBattles(PlaySession* play, const std::st
 void CoopPlaySync::shareBattles(PlaySession* play) {
   // Who stands on this game's map: the host's authority, or a guest's newest snapshot.
   const std::string& coopMap = play->scene().field().mapId();
-  std::vector<game::coop::PlayerId> coopHere = !linked_ ? std::vector<game::coop::PlayerId>{}
-                                               : ctx_.state.hostWorld
-                                                   ? ctx_.state.hostWorld->playersOn(coopMap)
-                                                   : bridgeOf(ctx_.state)->playersOn(coopMap);
+  std::vector<game::coop::PlayerId> coopHere =
+      !linked_               ? std::vector<game::coop::PlayerId>{}
+      : ctx_.state.hostWorld ? ctx_.state.hostWorld->playersOn(coopMap)
+                             : bridgeOf(ctx_.state)->hostView().playersOn(coopMap);
   const CoopLeadBattles::Part leadPart = leadBattles(play, coopMap, coopHere);
   if (const auto fell = std::exchange(ctx_.state.fell, std::nullopt)) {
     if (!linked_ || !ctx_.lobby.isHost()) {

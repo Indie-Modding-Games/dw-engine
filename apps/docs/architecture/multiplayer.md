@@ -505,7 +505,7 @@ goodbye gets through instead of the others seeing a dropped link and trying to r
 its room's state to the directory every minute (`net::RoomRefreshEvery`), so the entry of a host that crashed or lost
 its line leaves the list within three minutes.
 
-**Presence.** `WorldAuthority::playersOn(map)` (host) and `CoopGameplayBridge::playersOn(map)` (guest, from the
+**Presence.** `WorldAuthority::playersOn(map)` (host) and `CoopHostView::playersOn(map)` (guest, the bridge's `hostView()`, from the
 latest snapshot) say which players stand on a map, for systems that need the others nearby (battles, shared
 objects).
 

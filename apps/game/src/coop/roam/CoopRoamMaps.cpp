@@ -25,6 +25,17 @@ std::vector<coop::NpcsGone> goneMessages(std::string_view mapId,
   return messages;
 }
 
+std::vector<coop::PlayerId> othersOn(std::span<const CoopRoamMaps::Guest> guests,
+                                     std::string_view mapId, coop::PlayerId but) {
+  std::vector<coop::PlayerId> others;
+  for (const CoopRoamMaps::Guest& guest : guests) {
+    if (guest.id != but && guest.mapId == mapId) {
+      others.push_back(guest.id);
+    }
+  }
+  return others;
+}
+
 } // namespace
 
 bool CoopRoamMaps::update(std::span<const Guest> guests, std::string_view hostMap,
@@ -48,12 +59,12 @@ bool CoopRoamMaps::update(std::span<const Guest> guests, std::string_view hostMa
     return mapId == hostMap ||
            std::ranges::none_of(guests_, [&](const Guest& guest) { return guest.mapId == mapId; });
   };
-  std::erase_if(gone_, [&](const auto& entry) { return vacant(entry.first); });
-  std::erase_if(leadSeen_, [&](const auto& entry) { return now - entry.second.at > HandOverAge; });
-  std::erase_if(ground_, [&](const auto& entry) {
+  std::erase_if(npcs_.gone, [&](const auto& entry) { return vacant(entry.first); });
+  std::erase_if(npcs_.seen, [&](const auto& entry) { return now - entry.second.at > HandOverAge; });
+  std::erase_if(ground_.kept, [&](const auto& entry) {
     return vacant(entry.first) || leads_.leadOf(entry.first) != entry.second.lead;
   });
-  std::erase_if(npcRelays_, [&](const auto& entry) {
+  std::erase_if(npcs_.relays, [&](const auto& entry) {
     return std::ranges::none_of(guests_,
                                 [&](const Guest& guest) { return guest.id == entry.first; });
   });
@@ -63,11 +74,11 @@ bool CoopRoamMaps::update(std::span<const Guest> guests, std::string_view hostMa
 std::optional<CoopRoamMaps::HandOver> CoopRoamMaps::handOver(std::string_view mapId,
                                                              net::Millis now) const {
   HandOver taken;
-  if (const auto seen = leadSeen_.find(mapId);
-      seen != leadSeen_.end() && now - seen->second.at <= HandOverAge) {
+  if (const auto seen = npcs_.seen.find(mapId);
+      seen != npcs_.seen.end() && now - seen->second.at <= HandOverAge) {
     taken.npcs = seen->second.npcs.npcs;
   }
-  if (const auto gone = gone_.find(mapId); gone != gone_.end()) {
+  if (const auto gone = npcs_.gone.find(mapId); gone != npcs_.gone.end()) {
     taken.gone.assign(gone->second.begin(), gone->second.end());
   }
   if (taken.npcs.empty() && taken.gone.empty()) {
@@ -76,26 +87,15 @@ std::optional<CoopRoamMaps::HandOver> CoopRoamMaps::handOver(std::string_view ma
   return taken;
 }
 
-std::vector<coop::PlayerId> CoopRoamMaps::othersOn(std::string_view mapId,
-                                                   coop::PlayerId but) const {
-  std::vector<coop::PlayerId> others;
-  for (const Guest& guest : guests_) {
-    if (guest.id != but && guest.mapId == mapId) {
-      others.push_back(guest.id);
-    }
-  }
-  return others;
-}
-
 void CoopRoamMaps::receive(coop::PlayerId from, std::string_view fromMap,
                            const coop::Message& message, net::Millis now) {
   if (const auto* npcs = std::get_if<coop::LeadNpcs>(&message)) {
     if (npcs->lead != from || npcs->mapId != fromMap || leads_.leadOf(fromMap) != from) {
       return;
     }
-    leadSeen_[std::string{fromMap}] = {.npcs = *npcs, .at = now};
-    for (const coop::PlayerId other : othersOn(fromMap, from)) {
-      npcRelays_[other] = *npcs;
+    npcs_.seen[std::string{fromMap}] = {.npcs = *npcs, .at = now};
+    for (const coop::PlayerId other : othersOn(guests_, fromMap, from)) {
+      npcs_.relays[other] = *npcs;
     }
     return;
   }
@@ -103,7 +103,7 @@ void CoopRoamMaps::receive(coop::PlayerId from, std::string_view fromMap,
     if (gone->mapId != fromMap || fromMap.empty() || fromMap == hostMap_) {
       return;
     }
-    std::set<std::int16_t>& known = gone_[std::string{fromMap}];
+    std::set<std::int16_t>& known = npcs_.gone[std::string{fromMap}];
     coop::NpcsGone news{.mapId = gone->mapId, .slots = {}};
     for (const std::int16_t slot : gone->slots) {
       if (known.insert(slot).second) {
@@ -112,7 +112,7 @@ void CoopRoamMaps::receive(coop::PlayerId from, std::string_view fromMap,
     }
     if (!news.slots.empty()) {
       core::logInfo("coop: player {} took {} NPCs off {}", from, news.slots.size(), news.mapId);
-      goneNews_.emplace_back(from, std::move(news));
+      npcs_.goneNews.emplace_back(from, std::move(news));
     }
     return;
   }
@@ -120,17 +120,17 @@ void CoopRoamMaps::receive(coop::PlayerId from, std::string_view fromMap,
     if (ground->mapId != fromMap || leads_.leadOf(fromMap) != from) {
       return;
     }
-    LeadGround& kept = ground_[std::string{fromMap}];
+    LeadGround& kept = ground_.kept[std::string{fromMap}];
     if (kept.lead != from || kept.list != *ground) {
       kept = {.lead = from, .list = *ground};
-      groundNews_.insert(std::string{fromMap});
+      ground_.news.insert(std::string{fromMap});
     }
   }
 }
 
 std::vector<CoopOutgoing> CoopRoamMaps::takeNpcRelays() {
   std::vector<CoopOutgoing> out;
-  for (auto& [to, npcs] : std::exchange(npcRelays_, {})) {
+  for (auto& [to, npcs] : std::exchange(npcs_.relays, {})) {
     const auto guest = std::ranges::find(guests_, to, &Guest::id);
     if (guest != guests_.end() && guest->mapId == npcs.mapId) {
       out.push_back({.to = to, .message = std::move(npcs)});
@@ -144,18 +144,18 @@ void CoopRoamMaps::sendGround(std::string_view mapId, std::vector<CoopOutgoing>&
   if (list == nullptr) {
     return;
   }
-  for (const coop::PlayerId other : othersOn(mapId, *leads_.leadOf(mapId))) {
+  for (const coop::PlayerId other : othersOn(guests_, mapId, *leads_.leadOf(mapId))) {
     out.push_back({.to = other, .message = *list});
   }
 }
 
 void CoopRoamMaps::share(std::vector<CoopOutgoing>& out) {
-  for (auto& [from, gone] : std::exchange(goneNews_, {})) {
-    for (const coop::PlayerId other : othersOn(gone.mapId, from)) {
+  for (auto& [from, gone] : std::exchange(npcs_.goneNews, {})) {
+    for (const coop::PlayerId other : othersOn(guests_, gone.mapId, from)) {
       out.push_back({.to = other, .message = gone});
     }
   }
-  for (const std::string& mapId : std::exchange(groundNews_, {})) {
+  for (const std::string& mapId : std::exchange(ground_.news, {})) {
     sendGround(mapId, out);
   }
   // A guest that came to a host-less map: the NPCs gone there and the lead's ground.
@@ -165,7 +165,7 @@ void CoopRoamMaps::share(std::vector<CoopOutgoing>& out) {
       continue;
     }
     arrived = guest.mapId;
-    if (const auto gone = gone_.find(guest.mapId); gone != gone_.end()) {
+    if (const auto gone = npcs_.gone.find(guest.mapId); gone != npcs_.gone.end()) {
       for (coop::NpcsGone& message : goneMessages(guest.mapId, gone->second)) {
         out.push_back({.to = guest.id, .message = std::move(message)});
       }
@@ -180,8 +180,8 @@ void CoopRoamMaps::share(std::vector<CoopOutgoing>& out) {
 bool CoopRoamMaps::grant(coop::PlayerId from, const coop::ItemClaim& claim,
                          std::vector<CoopOutgoing>& out) {
   const std::optional<coop::PlayerId> lead = leads_.leadOf(claim.mapId);
-  const auto kept = ground_.find(claim.mapId);
-  if (!lead || kept == ground_.end() || kept->second.lead != *lead) {
+  const auto kept = ground_.kept.find(claim.mapId);
+  if (!lead || kept == ground_.kept.end() || kept->second.lead != *lead) {
     return false;
   }
   std::vector<coop::GroundEntry>& items = kept->second.list.items;
@@ -204,14 +204,14 @@ bool CoopRoamMaps::grant(coop::PlayerId from, const coop::ItemClaim& claim,
 
 void CoopRoamMaps::leave(coop::PlayerId id) {
   engagements_.leave(id);
-  npcRelays_.erase(id);
+  npcs_.relays.erase(id);
   arrivedOn_.erase(id);
   std::erase_if(guests_, [id](const Guest& guest) { return guest.id == id; });
 }
 
 const coop::GroundItems* CoopRoamMaps::groundOf(std::string_view mapId) const {
-  const auto kept = ground_.find(mapId);
-  if (kept == ground_.end() || leads_.leadOf(mapId) != kept->second.lead) {
+  const auto kept = ground_.kept.find(mapId);
+  if (kept == ground_.kept.end() || leads_.leadOf(mapId) != kept->second.lead) {
     return nullptr;
   }
   return &kept->second.list;

@@ -6,8 +6,8 @@
 #include <functional>
 
 #include "coop/battles/CoopBattlesGateway.hpp"
-#include "coop/roam/CoopRoam.hpp"
 #include "coop/lobby/CoopScreen.hpp"
+#include "coop/roam/CoopRoam.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "play_session.hpp"
@@ -17,7 +17,7 @@ namespace dwe::app {
 void CoopPresent::beforeUpdate(PlaySession* play) {
   if (!ctx_.state.peers.empty() && ctx_.lobby.connected() && ctx_.state.guestWorld) {
     const net::Millis drawnAt{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
-    auto presented = bridgeOf(ctx_.state)->presentedWorld(drawnAt);
+    auto presented = bridgeOf(ctx_.state)->hostView().presentedWorld(drawnAt);
     // A duel this guest does not watch takes both partners into the host's battle.
     if (const auto hidden = ctx_.battles.guest().hiddenPartners(); presented && !hidden.empty()) {
       std::erase_if(presented->entities, [&](const PresentedCoopEntity& entity) {
@@ -28,8 +28,9 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
     // Free roam: on a map the host is not on, the others there as the host relays them.
     std::optional<PresentedCoopWorld> mapPlayers;
     if (const std::string& here = play->scene().field().mapId();
-        (!presented || presented->mapId != here) && bridgeOf(ctx_.state)->mapPlayersMap() == here) {
-      mapPlayers = bridgeOf(ctx_.state)->presentedMapPlayers(drawnAt);
+        (!presented || presented->mapId != here) &&
+        bridgeOf(ctx_.state)->hostView().mapPlayersMap() == here) {
+      mapPlayers = bridgeOf(ctx_.state)->hostView().presentedMapPlayers(drawnAt);
     }
     const PresentedCoopWorld* shown = mapPlayers ? &*mapPlayers : presented ? &*presented : nullptr;
     presentCoopPlayers(play->scene(), shown, *ctx_.state.guestWorld,
@@ -39,7 +40,7 @@ void CoopPresent::beforeUpdate(PlaySession* play) {
     std::optional<PresentedCoopWorld> leadNpcs;
     if (const std::string& here = play->scene().field().mapId();
         (!presented || presented->mapId != here) && !ctx_.state.guestWorld->session().leads(here)) {
-      leadNpcs = bridgeOf(ctx_.state)->presentedLeadNpcs(drawnAt);
+      leadNpcs = bridgeOf(ctx_.state)->hostView().presentedLeadNpcs(drawnAt);
     }
     play->mirrorCoopNpcs(leadNpcs ? &*leadNpcs : presented ? &*presented : nullptr, drawnAt);
   } else {

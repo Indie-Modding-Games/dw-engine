@@ -157,7 +157,7 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   REQUIRE(host.sendHostSnapshot(snapshot));
   frame();
   CHECK(guestOnHost.next(0).field.stick.y == -1.0F);
-  const auto world = guest.presentedWorld(network.now());
+  const auto world = guest.hostView().presentedWorld(network.now());
   REQUIRE(world);
   CHECK(world.value_or(dwe::app::PresentedCoopWorld{}).entities.size() == 2);
 

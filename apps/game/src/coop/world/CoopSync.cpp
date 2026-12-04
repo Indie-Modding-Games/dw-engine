@@ -176,7 +176,7 @@ void CoopSync::guestTick(const game::field::Field& field, const PresentedCoopWor
     return;
   }
   const game::coop::SyncReport report =
-      coopSyncReport(field, presented, self, host.snapshotWatch(), ++reports_);
+      coopSyncReport(field, presented, self, host.hostView().snapshotWatch(), ++reports_);
   if (auto sent = host.send(report); !sent) {
     core::logWarning("coop sync: could not send the report: {}", sent.error().message);
   }

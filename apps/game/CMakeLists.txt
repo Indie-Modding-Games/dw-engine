@@ -64,6 +64,7 @@ dwe_add_app_core(game_core
         src/coop/lobby/CoopLobbyRoom.cpp
         src/coop/lobby/CoopScreen.cpp
         src/coop/bridge/CoopGameplayBridge.cpp
+        src/coop/bridge/CoopHostView.cpp
         src/coop/snapshot/CoopSnapshot.cpp
         src/coop/snapshot/CoopSnapshotInterpolation.cpp
         src/coop/roam/CoopMapPlayers.cpp

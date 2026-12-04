@@ -293,7 +293,7 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
 - **NPCs.** The lead's game sends its NPCs every 3 ticks while another player stands there
   (`CoopGuestWorld::leadNpcs`, `makeCoopLeadNpcs`); the host takes them only from that map's lead on that map and
   relays the newest to the others there. A follower's bridge plays them on a track of their own
-  (`CoopGameplayBridge::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
+  (`CoopHostView::presentedLeadNpcs`, dropped after a second without word) and `CoopNpcMirror` mirrors them as
   it mirrors the host's snapshot. The lead itself mirrors nothing: its NPCs are its own.
 - **No double.** A guest on a host-less map shared with another guest asks the host for its battles too
   (`GuestBattles::setRoamShared`). In free roam an ask from another map is the guest's own battle even while the host
