@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/session/battle_adapter.hpp>
@@ -60,9 +62,18 @@ public:
   // given, and the save's question asked; with no slot the machine closes at once.
   void openClearSave();
 
-  // The document's answers (save_machine_choose with the row, save_machine_cancel); false for any
-  // other command.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "save_machine";
+  // The document's answers while the machine is on screen: save_machine_choose with the row and
+  // save_machine_cancel.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = SaveMachine;
+    return routing::commands(
+        routing::on<CommandId::SaveMachineChoose>(&S::choose, routing::when<&S::active>),
+        routing::on<CommandId::SaveMachineCancel>(&S::cancel, routing::when<&S::active>));
+  }
+  void choose(const ui::UiValue& row);
+  void cancel();
   // Counts the original's frames, 20 a second, for the notice that closes by itself; opens a
   // waiting machine once the care scene is over.
   void tick(double seconds);

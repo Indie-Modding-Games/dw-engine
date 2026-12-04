@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/input/input_state.hpp>
@@ -88,8 +90,16 @@ public:
   // (tamerTickTakeChest: POLLED_INPUT & CONFIRM_BUTTON).
   void press(const input::InputState& input);
 
-  // Takes the notice's answer and its box's end; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "field_item_notice";
+  // The notice's answer and its box's end.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = FieldItemsScreen;
+    return routing::commands(routing::on<CommandId::FieldItemNoticeOk>(&S::confirmNotice),
+                             routing::on<CommandId::FieldItemNoticeClosed>(&S::noticeClosed));
+  }
+  void confirmNotice();
+  void noticeClosed();
 
   // Hands the scene the items on the ground of the map shown, once a frame: those with an icon
   // (ItemEntry::icon) are drawn (item.c: renderDroppedItem), and the chests.

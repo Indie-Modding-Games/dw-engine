@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/game/tournament/tournament.hpp>
@@ -48,8 +50,16 @@ public:
   [[nodiscard]] bool active() const { return phase_ != Phase::Closed; }
   // Takes the story's TournamentSchedule screen; false for any other screen.
   bool take(const session::StoryScreenRequest& request, const FieldScene& scene);
-  // Takes the document's commands while it is open; false for any other command.
-  bool handle(const ui::UiCommand& command);
+  static constexpr std::string_view Name = "tournament_schedule";
+  // The document's buttons while it is open; the game's menu does not open over it.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = TournamentScheduleScreen;
+    return routing::commands(routing::on<CommandId::TournamentScheduleAction>(
+                                 &S::pressButton, routing::when<&S::active>),
+                             routing::hold<CommandId::OpenMenu>(routing::when<&S::active>));
+  }
+  void pressButton(const ui::UiValue& action);
   // Once per engine tick: the pause key (P) shows the cup under the cursor.
   void press(const input::InputState& input);
   // Once per frame: publishes the screen, and tells the story once it closed.

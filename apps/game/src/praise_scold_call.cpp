@@ -10,24 +10,17 @@ namespace dwe::app {
 PraiseScoldCall::PraiseScoldCall(session::GameSession& session, ui::Ui& ui)
     : session_{&session}, ui_{&ui} {}
 
-bool PraiseScoldCall::handle(const ui::UiCommand& command) {
-  if (command.name == "open_menu") {
-    return active();
+void PraiseScoldCall::call(bool scold) {
+  if (!fieldIdle_ || active()) {
+    return;
   }
-  const bool praise = command.name == FieldPraiseCommand;
-  if (!praise && command.name != FieldScoldCommand) {
-    return false;
-  }
-  if (fieldIdle_ && !active()) {
-    ui_->hide(MenuDocument);
-    scold_ = !praise;
-    walkUp_.start();
-    step_ = Step::Walk;
-    core::logDebug("[port:partner_call] tickTriangleMenu (game_menu.c:2190-2210): {}: partner "
-                   "state {}",
-                   praise ? "praise" : "scold", praise ? 15 : 4);
-  }
-  return true;
+  ui_->hide(MenuDocument);
+  scold_ = scold;
+  walkUp_.start();
+  step_ = Step::Walk;
+  core::logDebug("[port:partner_call] tickTriangleMenu (game_menu.c:2190-2210): {}: partner "
+                 "state {}",
+                 scold ? "scold" : "praise", scold ? 4 : 15);
 }
 
 void PraiseScoldCall::update(bool fieldIdle) {

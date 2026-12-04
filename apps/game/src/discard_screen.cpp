@@ -83,21 +83,10 @@ bool DiscardScreen::take(const session::StoryScreenRequest& request) {
   return true;
 }
 
-bool DiscardScreen::handle(const ui::UiCommand& command) {
-  if (phase_ == Phase::Closed) {
-    return false;
+void DiscardScreen::pressButton(const ui::UiValue& action) {
+  if (const auto* name = std::get_if<std::string>(&action)) {
+    act(*name);
   }
-  if (command.name == "open_menu") {
-    // The game's menu does not open over the item menu.
-    return true;
-  }
-  if (command.name != "discard_action") {
-    return command.name.starts_with("discard_");
-  }
-  if (const auto* action = std::get_if<std::string>(&command.value)) {
-    act(*action);
-  }
-  return true;
 }
 
 void DiscardScreen::press(const input::InputState& input) {

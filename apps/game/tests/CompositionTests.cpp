@@ -11,13 +11,24 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <type_traits>
+#include <vector>
 
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "discard_screen.hpp"
+#include "egg_box_screen.hpp"
+#include "field_items_screen.hpp"
+#include "free_exploration.hpp"
 #include "partner/PartnerMenuController.hpp"
-#include "partner_menu.hpp"
 #include "pause_menu_ui.hpp"
+#include "play/PlayRoutes.hpp"
+#include "praise_scold_call.hpp"
+#include "save_machine.hpp"
+#include "sleep_screen.hpp"
+#include "tournament_schedule_screen.hpp"
 
 namespace dwe::app {
 namespace {
@@ -38,7 +49,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "battle_throw",
     "card_shop_action",
     "choose_bait",
-    "choose_destination",
     "choose_slot",
     "continue",
     "coop_battle_cheer",
@@ -64,14 +74,8 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "dev_menu_close",
     "dev_menu_run",
     "dialog_answer",
-    "discard_action",
     "ds_select",
-    "egg_box_choose",
-    "egg_box_closed",
-    "egg_box_move",
     "erase",
-    "field_item_notice_closed",
-    "field_item_notice_ok",
     "fish",
     "fishing_notice_ok",
     "item_keeper_action",
@@ -110,12 +114,8 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "open_menu",
     "play",
     "play_without_saving",
-    "praise",
     "quick_save",
     "quit",
-    "save_machine_cancel",
-    "save_machine_choose",
-    "scold",
     "shop_amount",
     "shop_amount_max",
     "shop_back",
@@ -130,12 +130,7 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "shop_next",
     "shop_pick",
     "skin_picker_done",
-    "sleep",
-    "sleep_and_save",
-    "sleep_only",
-    "sleep_wake",
     "slots_back",
-    "stay_here",
     "story_advance",
     "story_cancel",
     "story_choose",
@@ -144,7 +139,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "title_options_back",
     "title_skin_picker",
     "to_title",
-    "tournament_schedule_action",
     "trade_action",
     "ui_addon_reload",
     "ui_skin_preview",
@@ -168,6 +162,30 @@ public:
   int newGames = 0;
   int loads = 0;
 };
+
+// The play's controllers as empty tags, to read their route tables without a game.
+template <class... C>
+std::tuple<std::type_identity<C>...> tagsOf(std::tuple<C...>* /*types*/) {
+  return {};
+}
+using PlayControllerTypes = decltype(tagsOf(static_cast<PlayControllers*>(nullptr)));
+
+template <class Row>
+void markRoute(std::vector<std::vector<std::string_view>>& routes, std::string_view owner) {
+  if constexpr (Row::Kind == routing::RouteKind::Handler) {
+    routes.at(Row::Command).push_back(owner);
+  }
+}
+
+template <class Tag>
+void markRoutes(std::vector<std::vector<std::string_view>>& routes) {
+  using C = typename Tag::type;
+  std::apply(
+      [&routes](const auto&... route) {
+        (markRoute<std::remove_cvref_t<decltype(route)>>(routes, C::Name), ...);
+      },
+      C::routes());
+}
 
 bool chained(std::string_view name) {
   return std::ranges::find(ChainCommands, name) != ChainCommands.end();
@@ -200,18 +218,25 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   session::BirdTransport transport{{}};
   const auto composition = Composition::create({.ui = *menu.ui});
   composition->session().start({.session = *session, .birdTransport = &transport});
-  PartnerMenu partnerMenu{{}};
-  PartnerMenuController partnerMenuRoutes{
-      {.menu = partnerMenu, .battleBag = composition->battleBag(), .changed = {}}};
-  REQUIRE(composition->session().add(partnerMenuRoutes).has_value());
   REQUIRE(composition->modules().report.notes().empty());
   const routing::CommandRouter& router = composition->router();
-  for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
+  std::vector<std::vector<std::string_view>> routes(contract::CommandNames.size());
+  for (std::size_t command = 0; command < routes.size(); ++command) {
+    if (const std::string_view owner = router.handlerOf(command); !owner.empty()) {
+      routes.at(command).push_back(owner);
+    }
+  }
+  std::apply([&routes](auto... controller) { (markRoutes<decltype(controller)>(routes), ...); },
+             PlayControllerTypes{});
+  for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
-    const std::string_view route = router.handlerOf(command);
-    CHECK_MESSAGE(route.empty() == chained(name),
-                  std::format("{} has {} handlers: the route of {} and the chain {}", name,
-                              int{!route.empty()} + int{chained(name)}, route, chained(name)));
+    const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};
+    std::string owners;
+    for (const std::string_view owner : routes.at(command)) {
+      owners += std::format(" {}", owner);
+    }
+    CHECK_MESSAGE(handlers == 1, std::format("{} has {} handlers: the routes of{} and the chain {}",
+                                             name, handlers, owners, chained(name)));
   }
   for (const std::string_view name : ChainCommands) {
     CHECK_MESSAGE(contract::commandIdOf(name).has_value(),

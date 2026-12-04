@@ -17,7 +17,6 @@ namespace dwe::app {
 namespace {
 
 constexpr std::string_view Revision = "tournament_schedule.revision";
-constexpr std::string_view ActionCommand = "tournament_schedule_action";
 constexpr std::string_view Prefix = "tournament_schedule.";
 // The names the cups' texts and the questions fill ({tournament:pstat=3}: tournament_names).
 constexpr std::string_view TournamentNamesBlock = "tournament_names";
@@ -98,20 +97,10 @@ bool TournamentScheduleScreen::take(const session::StoryScreenRequest& request,
   return true;
 }
 
-bool TournamentScheduleScreen::handle(const ui::UiCommand& command) {
-  if (phase_ == Phase::Closed) {
-    return false;
+void TournamentScheduleScreen::pressButton(const ui::UiValue& action) {
+  if (const auto* name = std::get_if<std::string>(&action)) {
+    act(*name);
   }
-  if (command.name == "open_menu") {
-    return true;
-  }
-  if (command.name != ActionCommand) {
-    return command.name.starts_with("tournament_schedule_");
-  }
-  if (const auto* action = std::get_if<std::string>(&command.value)) {
-    act(*action);
-  }
-  return true;
 }
 
 void TournamentScheduleScreen::press(const input::InputState& input) {

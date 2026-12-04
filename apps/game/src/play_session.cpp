@@ -67,6 +67,7 @@
 #include "pause_box.hpp"
 #include "place_command.hpp"
 #include "play/BattleStart.hpp"
+#include "play/PlayRoutes.hpp"
 #include "player_chart.hpp"
 #include "story_map_edits.hpp"
 #include "story_set_command.hpp"
@@ -563,8 +564,11 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
        .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
        .species = species_.table()});
   storyScenes_.attachBirdTransport(&composition_.session().birdTransport());
-  if (auto added = composition_.session().add(partnerMenuRoutes_); !added) {
-    core::logError("game: the partner menu's routes: {}", added.error().message);
+  if (auto added = addPlayRoutes(composition_.session(), partnerMenuRoutes_, eggBoxScreen_,
+                                 discardScreen_, fieldItemsScreen_, saveMachine_, sleepScreen_,
+                                 scheduleScreen_, freeExploration_, praiseScold_);
+      !added) {
+    core::logError("game: the play's routes: {}", added.error().message);
   }
   storyProps_.setSpecies(species_.table());
   storyProps_.setEffectRules(game_.systems.battle != nullptr ? game_.systems.battle->effectRules()
@@ -1424,17 +1428,14 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       (namingBox_ != nullptr && namingBox_->handle(command))) {
     return true;
   }
-  if (devMenu_.handle(command) || eggBoxScreen_.handle(command) || shopJobRules_.handle(command) ||
+  if (devMenu_.handle(command) || shopJobRules_.handle(command) ||
       shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
-      itemKeeperScreen_.handle(command) || discardScreen_.handle(command) ||
-      jukeboxScreen_.handle(command) || scheduleScreen_.handle(command) ||
+      itemKeeperScreen_.handle(command) || jukeboxScreen_.handle(command) ||
       tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
       meritShopScreen_.handle(command) || sleepScreen_.handle(command) ||
-      saveMachine_.handle(command) || praiseScold_.handle(command) || feedScene_.handle(command) ||
-      fieldToilet_.handle(command) || fieldPoop_.handle(command) ||
-      fieldItemsScreen_.handle(command) || awardScreen_.handle(command) ||
-      fishingScreen_.handle(command) || battleScreen_.handle(command) ||
-      freeExploration_.handle(command)) {
+      feedScene_.handle(command) || fieldToilet_.handle(command) || fieldPoop_.handle(command) ||
+      awardScreen_.handle(command) || fishingScreen_.handle(command) ||
+      battleScreen_.handle(command) || freeExploration_.handle(command)) {
     return true;
   }
   // The HUD's menu button follows Tab's gate (the walking state's tick, tamer.c:520).
