@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/battle/battle.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/session_music.hpp>

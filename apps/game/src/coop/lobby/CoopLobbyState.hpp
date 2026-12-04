@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/coop/profile_transfer.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/net/rtc_peer_link.hpp>
 #include <dwe/ui/ui.hpp>

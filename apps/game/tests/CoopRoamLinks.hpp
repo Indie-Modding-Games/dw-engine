@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 
 #include <doctest/doctest.h>
 

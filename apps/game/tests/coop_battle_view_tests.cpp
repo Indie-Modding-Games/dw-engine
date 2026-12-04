@@ -1,4 +1,4 @@
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/scene/world.hpp>
 #include <dwe/session/session_sound.hpp>

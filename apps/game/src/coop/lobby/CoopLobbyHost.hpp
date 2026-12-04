@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/core/error.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <string>
 #include <string_view>

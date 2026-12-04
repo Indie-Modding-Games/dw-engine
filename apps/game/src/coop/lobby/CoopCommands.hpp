@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include "player_commands.hpp"
 

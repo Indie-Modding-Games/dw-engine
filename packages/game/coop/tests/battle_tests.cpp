@@ -1,6 +1,6 @@
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/battle.hpp>
 #include <dwe/game/coop/link.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/net/loopback.hpp>
 
 #include <doctest/doctest.h>

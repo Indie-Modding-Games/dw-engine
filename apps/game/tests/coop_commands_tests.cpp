@@ -24,8 +24,8 @@ TEST_CASE("application field commands map to and from the quantized coop protoco
   CHECK(encoded->field.cancelTarget);
   CHECK(encoded->field.confirm);
   REQUIRE(encoded->field.moveTarget);
-  CHECK(encoded->field.moveTarget->first == 123);
-  CHECK(encoded->field.moveTarget->second == -88);
+  CHECK(encoded->field.moveTarget->x == 123);
+  CHECK(encoded->field.moveTarget->z == -88);
 
   const PlayerCommands restored = fromCoopCommand(*encoded);
   CHECK(restored.sequence == local.sequence);

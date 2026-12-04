@@ -1,3 +1,4 @@
+#include <CoopProtocol.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
 #include <dwe/game/battle/text_keys.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/inventory/use.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/localization/catalog.hpp>

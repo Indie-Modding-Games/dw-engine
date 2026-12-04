@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <CoopProtocol.hpp>
 #include <RouteTable.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/coop/trade.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/input/input_state.hpp>

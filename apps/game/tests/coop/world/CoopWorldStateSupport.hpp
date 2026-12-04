@@ -3,7 +3,7 @@
 // The co-op shared world's interactions (#357): a host game and guest games, each with its own
 // story and ground, talking through encoded messages as over the link.
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/field/npcs.hpp>
 #include <dwe/game/story/story_state.hpp>

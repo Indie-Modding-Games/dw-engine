@@ -1,6 +1,6 @@
 #include "online/rooms/OnlineCoopRoom.hpp"
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 
 #include <string>
 #include <string_view>

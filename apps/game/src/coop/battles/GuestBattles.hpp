@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/ui/ui.hpp>
 

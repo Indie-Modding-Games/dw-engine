@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <CoopProtocol.hpp>
 #include <RouteTable.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <string_view>

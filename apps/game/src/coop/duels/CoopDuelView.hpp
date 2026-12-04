@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/duel.hpp>
-#include <dwe/game/coop/protocol.hpp>
 
 #include <glm/vec3.hpp>
 

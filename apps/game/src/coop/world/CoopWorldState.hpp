@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoopProtocol.hpp>
 #include <dwe/assets/item_table.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/game/coop/world_state.hpp>
 #include <dwe/game/field/field_items.hpp>
 #include <dwe/game/field/npcs.hpp>

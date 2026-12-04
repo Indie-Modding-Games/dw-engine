@@ -10,8 +10,6 @@ namespace dwe::game::coop {
 namespace {
 
 constexpr float YawUnitsToRadians = 6.2831853071795864769F / 65536.0F;
-// Names and species longer than the roster carries are cut (protocol.cpp checks the same bound).
-constexpr std::size_t MaxRosterText = 64;
 
 std::string clipped(std::string text) {
   if (text.size() > MaxRosterText) {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/protocol.hpp>
+#include <CoopProtocol.hpp>
 #include <dwe/game/coop/training_session.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/session/game_session.hpp>

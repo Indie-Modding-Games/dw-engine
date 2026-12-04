@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <CoopProtocol.hpp>
 #include <RouteTable.hpp>
 #include <dwe/game/coop/duel.hpp>
-#include <dwe/game/coop/protocol.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/ui/ui.hpp>
 
