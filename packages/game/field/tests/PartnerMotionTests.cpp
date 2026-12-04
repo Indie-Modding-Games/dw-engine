@@ -11,7 +11,7 @@
 namespace dwe::game::field::testing {
 
 TEST_CASE("a placed partner stays where it was put, close to the player") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   // A script let go: the partner would make room.
@@ -25,7 +25,7 @@ TEST_CASE("a placed partner stays where it was put, close to the player") {
 }
 
 TEST_CASE("the partner follows, keeps its distance and stops") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   const MapDocument map = roomMap("room");
   field.enterMapAt(map, at(-1500.0F, 0.0F, Pi / 2.0F));
@@ -48,10 +48,8 @@ TEST_CASE("the partner follows, keeps its distance and stops") {
   CHECK(partnerDistance(field) < (field.rules().partner.walkDistance * radius) + 1.0F);
   CHECK(partnerDistance(field) > (field.rules().partner.walkDistance * radius) - 50.0F);
   // While waiting it looks at the player.
-  const glm::vec3 toPlayer = field.player().position - field.partner().position;
   // The original's _atan is good to about one of its 4096ths of a turn.
-  const float off =
-      std::remainder(field.partner().yaw - dwe::assets::yawOfDirection(toPlayer), 2.0F * Pi);
+  const float off = std::remainder(field.partner().yaw - yawToPlayer(field), 2.0F * Pi);
   CHECK(std::abs(off) <= 2.0F * 2.0F * Pi / 4096.0F);
   CHECK(field.partnerTeleports() == 0);
 }
@@ -60,7 +58,7 @@ TEST_CASE("the partner follows the player's trail around a wall") {
   auto map = roomMap("room");
   // A wall across the room at z 0 to 100 with a door at its east end (x 1500 to 2000).
   fill(map, {.column = 30, .row = 50}, {.column = 64, .row = 50}, Blocked);
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(-1000.0F, -1000.0F));
 
@@ -75,8 +73,7 @@ TEST_CASE("the partner follows the player's trail around a wall") {
   field.setInput({});
   run(field, 6.0F);
   CHECK(field.partner().position.z > 100.0F); // on the player's side of the wall
-  CHECK(partnerDistance(field) <
-        (field.rules().partner.walkDistance * field.rules().partner.mover.radius) + 1.0F);
+  CHECK(partnerDistance(field) < partnerWalkRange(field) + 1.0F);
   CHECK(field.partnerTeleports() == 0);
 }
 
@@ -86,26 +83,22 @@ TEST_CASE("a partner in a closed pocket walks through its wall to the player, as
   auto map = roomMap("room");
   fill(map, {.column = 35, .row = 35}, {.column = 41, .row = 41}, Blocked);
   fill(map, {.column = 37, .row = 37}, {.column = 39, .row = 39}, 0); // a closed pocket
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
-  dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
-                    {-1150.0F, 0.0F, -1150.0F}, 0.0F);
+  placeAt(world, field.partnerEntity(), -1150.0F, -1150.0F);
   run(field, 3.0F);
   CHECK(field.partnerTeleports() == 0);
-  CHECK(partnerDistance(field) <
-        (field.rules().partner.walkDistance * field.rules().partner.mover.radius) + 1.0F);
+  CHECK(partnerDistance(field) < partnerWalkRange(field) + 1.0F);
 }
 
 TEST_CASE("a partner that cannot step for a second is placed behind the player") {
   // The engine's rescue: the original's goes by its camera (isTileOffScreen).
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
-  field.setPartnerClips(
-      {{2, {.steps = {{}, {}}, .repeatFrom = 1}}, {4, {.steps = {{}, {}}, .repeatFrom = 1}}});
-  dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
-                    {-1150.0F, 0.0F, -1150.0F}, 0.0F);
+  field.setPartnerClips(stillPartnerClips());
+  placeAt(world, field.partnerEntity(), -1150.0F, -1150.0F);
   run(field, 1.5F);
   CHECK(field.partnerTeleports() >= 1);
   CHECK(partnerDistance(field) < 400.0F);
@@ -116,20 +109,18 @@ TEST_CASE("a partner that cannot step for a second is placed behind the player")
 TEST_CASE("a partner left too far comes back from the first cell out of view toward it") {
   // map.c: getClosestTileOffScreen: the original brings its partner from off screen; a sulking one
   // walks while the player runs and falls behind, and it must not be seen to jump.
-  dwe::scene::World world;
-  dwe::game::field::FieldRules rules = originalRules();
+  scene::World world;
+  FieldRules rules = originalRules();
   rules.partner.teleportDistance = 1500.0F;
   Field field{world, rules};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
-  field.setPartnerClips(
-      {{2, {.steps = {{}, {}}, .repeatFrom = 1}}, {4, {.steps = {{}, {}}, .repeatFrom = 1}}});
+  field.setPartnerClips(stillPartnerClips());
   // A view 650 units around the player.
   field.setOffScreenTest([&field](glm::vec3 point) {
     return glm::distance(glm::vec2{point.x, point.z},
                          glm::vec2{field.player().position.x, field.player().position.z}) > 650.0F;
   });
-  dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
-                    {1850.0F, 0.0F, 0.0F}, 0.0F);
+  placeAt(world, field.partnerEntity(), 1850.0F, 0.0F);
   run(field, 0.1F);
   CHECK(field.partnerTeleports() == 1);
   // The first cell out of view on the partner's side, not behind the player.
@@ -139,8 +130,7 @@ TEST_CASE("a partner left too far comes back from the first cell out of view tow
 
   // Far but in view, it is left where it is.
   field.setOffScreenTest([](glm::vec3) { return false; });
-  dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
-                    {1850.0F, 0.0F, 0.0F}, 0.0F);
+  placeAt(world, field.partnerEntity(), 1850.0F, 0.0F);
   run(field, 0.1F);
   CHECK(field.partnerTeleports() == 1);
   CHECK(field.partner().position.x > 1800.0F);
@@ -151,7 +141,7 @@ TEST_CASE("a script's hold stands the partner on its idle clip until it lets go"
   // partner.c: partnerTickIdle starts its clip 0 once and nothing else runs. Measured on the
   // original (04_jijimon_house_interior, talking to Tokomon while Agumon ran up): state 11 and
   // animation 0 at once, still on it and in place 400 frames later with a direction held.
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(-1500.0F, 0.0F, Pi / 2.0F));
   field.setInput({.stick = {1.0F, 0.0F}, .run = true});
@@ -177,7 +167,7 @@ TEST_CASE("a script's hold stands the partner on its idle clip until it lets go"
 }
 
 TEST_CASE("after a script the partner makes room by the player, then stops") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   const auto& rules = field.rules();
@@ -189,8 +179,7 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
 
   const auto releaseWithPartnerAt = [&](float x, float z) {
     field.holdForScript(true);
-    dwe::scene::place(world.registry().get<dwe::scene::Transform>(field.partnerEntity()),
-                      {x, 0.0F, z}, 0.0F);
+    placeAt(world, field.partnerEntity(), x, z);
     run(field, 0.5F);
     CHECK(partnerDistance(field) == doctest::Approx(std::hypot(x, z)));
     field.holdForScript(false);
@@ -201,9 +190,7 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
     CHECK(partnerDistance(field) > touching);
     CHECK(partnerDistance(field) < stops);
     // Then it looks back at the player.
-    const glm::vec3 toPlayer = field.player().position - field.partner().position;
-    CHECK(field.partner().yaw ==
-          doctest::Approx(dwe::assets::yawOfDirection(toPlayer)).epsilon(1e-3));
+    CHECK(field.partner().yaw == doctest::Approx(yawToPlayer(field)).epsilon(1e-3));
   };
 
   SUBCASE("left against the player's side, it steps straight away") {
@@ -221,7 +208,7 @@ TEST_CASE("after a script the partner makes room by the player, then stops") {
 
 TEST_CASE(
     "the partner's size follows its species: follow distances, and a release check if bigger") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   // Standing still 260 away: within 2.5 radii of 120 (300).

@@ -18,11 +18,22 @@
 
 namespace dwe::game::field::testing {
 
+namespace {
+
+// Free exploration over the warps, the story's triggers read and written live.
+ScriptWarpSetup exploring(TestStory& story, std::vector<ScriptWarp> warps) {
+  return {.warps = std::move(warps),
+          .facts = story.reader(),
+          .writeTrigger = story.writer(),
+          .explore = true};
+}
+
+} // namespace
+
 TEST_CASE("free exploration opens a cell the story keeps closed, and logs it") {
   const LogLines logged;
-  MapDocument house = roomMap("house");
-  fill(house, {.column = 46, .row = 65}, {.column = 53, .row = 66}, 51);
-  dwe::scene::World world;
+  MapDocument house = houseWithDoor();
+  scene::World world;
   Field field{world,
               originalRules(),
               {.warps = {houseDoor()}, .facts = triggersSet({203}), .explore = true}};
@@ -39,7 +50,7 @@ TEST_CASE("free exploration opens a cell the story keeps closed, and logs it") {
   CHECK(logged.contains("free exploration opens"));
 
   // A place without data is not offered.
-  dwe::scene::World filtered;
+  scene::World filtered;
   Field noTown{filtered,
                originalRules(),
                {.warps = {houseDoor()},
@@ -56,7 +67,7 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   constexpr std::int32_t BandRow = 64;
   MapDocument snowfield = roomMap("house");
   fill(snowfield, {.column = 30, .row = BandRow}, {.column = 69, .row = BandRow}, 51);
-  dwe::scene::World world;
+  scene::World world;
   Field field{world,
               originalRules(),
               {.warps = {houseDoor()}, .facts = triggersSet({203}), .explore = true}};
@@ -80,10 +91,10 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
   }
   CHECK_FALSE(change.has_value());
   CHECK_FALSE(field.destinationChoice().has_value());
-  CHECK(dwe::assets::originalCellAt(field.player().position).row > BandRow);
+  CHECK(assets::originalCellAt(field.player().position).row > BandRow);
 
   // Back north over the band and south over it again: no second question, no warp.
-  const auto rowNow = [&field] { return dwe::assets::originalCellAt(field.player().position).row; };
+  const auto rowNow = [&field] { return assets::originalCellAt(field.player().position).row; };
   const auto walkUntil = [&](float stick, const auto& there) {
     field.setInput({.stick = {0.0F, stick}});
     for (int i = 0; i < 300 && !there() && !change && !field.destinationChoice(); ++i) {
@@ -105,16 +116,10 @@ TEST_CASE("free exploration asks on a closed step band once a map: staying walks
 
 TEST_CASE(
     "free exploration lets the player choose among a cell's places, starting on the story's, or stay") {
-  MapDocument house = roomMap("house");
-  fill(house, {.column = 46, .row = 65}, {.column = 53, .row = 66}, 51);
+  MapDocument house = houseWithDoor();
   TestStory story;
-  dwe::scene::World world;
-  Field field{world,
-              originalRules(),
-              {.warps = {castleDoor(), houseDoor()},
-               .facts = story.reader(),
-               .writeTrigger = story.writer(),
-               .explore = true}};
+  scene::World world;
+  Field field{world, originalRules(), exploring(story, {castleDoor(), houseDoor()})};
   CHECK_FALSE(walkSouth(field, house).has_value());
   const auto& found = field.destinationChoice();
   if (!found) {
@@ -155,9 +160,8 @@ TEST_CASE(
 
 TEST_CASE(
     "free exploration turns on and off while playing, and the story's conditions decide again") {
-  MapDocument house = roomMap("house");
-  fill(house, {.column = 46, .row = 65}, {.column = 53, .row = 66}, 51);
-  dwe::scene::World world;
+  MapDocument house = houseWithDoor();
+  scene::World world;
   Field field{world, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({203})}};
   field.enterMapAt(house, at(0.0F, 1000.0F));
   CHECK_FALSE(field.explores());
@@ -170,26 +174,18 @@ TEST_CASE(
 }
 
 TEST_CASE("free exploration takes the story's place by the original's warp, with its triggers") {
-  using dwe::game::field::GuardBranch;
-  using dwe::game::field::GuardTest;
-  MapDocument house = roomMap("house");
-  fill(house, {.column = 46, .row = 65}, {.column = 53, .row = 66}, 51);
+  MapDocument house = houseWithDoor();
   // Two paths to the town: the first, which the chooser shows, behind trigger 7, which is clear;
   // the second the original takes.
-  dwe::game::field::ScriptWarp blocked = houseDoor();
+  ScriptWarp blocked = houseDoor();
   blocked.guard.terms = {
       GuardBranch{.tests = {GuardTest{.test = "trigger", .trigger = 7}}, .holds = true}};
   blocked.setsFlags = {{.trigger = 11, .set = true}};
-  dwe::game::field::ScriptWarp original = houseDoor();
+  ScriptWarp original = houseDoor();
   original.setsFlags = {{.trigger = 12, .set = true}};
   TestStory story;
-  dwe::scene::World world;
-  Field field{world,
-              originalRules(),
-              {.warps = {castleDoor(), blocked, original},
-               .facts = story.reader(),
-               .writeTrigger = story.writer(),
-               .explore = true}};
+  scene::World world;
+  Field field{world, originalRules(), exploring(story, {castleDoor(), blocked, original})};
   CHECK_FALSE(walkSouth(field, house).has_value());
   const auto& found = field.destinationChoice();
   if (!found) {

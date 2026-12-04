@@ -7,6 +7,8 @@
 #include <dwe/scene/components.hpp>
 #include <dwe/scene/world.hpp>
 
+#include <doctest/doctest.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -65,6 +67,73 @@ private:
   std::shared_ptr<std::vector<std::string>> lines_ = std::make_shared<std::vector<std::string>>();
 };
 
+// A field on the plain room, its player at the origin.
+struct RoomField {
+  RoomField() { field.enterMapAt(map, at(0.0F, 0.0F)); }
+
+  scene::World world;
+  Field field{world, originalRules()};
+  const MapDocument map = roomMap("room");
+};
+
+struct PartnerWalk {
+  bool ran = false;
+  bool walked = false;
+};
+
+// Ticks while the partner walks, up to a number of frames, and tells how it moved.
+inline PartnerWalk tickWhileWalking(Field& field, int frames) {
+  PartnerWalk walk;
+  for (int i = 0; i < frames && field.partnerWalking(); ++i) {
+    field.tick(Tick);
+    walk.ran = walk.ran || field.partner().motion == Motion::Run;
+    walk.walked = walk.walked || field.partner().motion == Motion::Walk;
+  }
+  return walk;
+}
+
+// A town whose exit 2 leads to exit 0 of the house, with no cells of that exit yet.
+inline MapDocument houseBoundTown() {
+  MapDocument town = roomMap("town");
+  town.warps[2].targetMapId = "house";
+  town.warps[2].targetExit = 0;
+  return town;
+}
+
+// The town with the cells of exit 2 at z -1000 to -800.
+inline MapDocument townWithExit() {
+  MapDocument town = houseBoundTown();
+  fill(town, {.column = 50, .row = 40}, {.column = 52, .row = 41}, 112);
+  return town;
+}
+
+// The same town, entered through exit 2 at the original's (0, 0, 300), facing world +Z.
+inline MapDocument townWithSpawnExit() {
+  MapDocument town = townWithExit();
+  town.warps[2].spawn = {0, 0, 300};
+  town.warps[2].targetMap = 218;
+  return town;
+}
+
+// Walk and run clips that never move the partner.
+inline assets::ClipMotions stillPartnerClips() {
+  return {{2, {.steps = {{}, {}}, .repeatFrom = 1}}, {4, {.steps = {{}, {}}, .repeatFrom = 1}}};
+}
+
+// How near the partner stops when it walks, and when it runs, up to the player.
+inline float partnerWalkRange(const Field& field) {
+  return field.rules().partner.walkDistance * field.rules().partner.mover.radius;
+}
+
+inline float partnerRunRange(const Field& field) {
+  return field.rules().partner.runDistance * field.rules().partner.mover.radius;
+}
+
+// The yaw that faces the partner to the player.
+inline float yawToPlayer(const Field& field) {
+  return assets::yawOfDirection(field.player().position - field.partner().position);
+}
+
 inline float partnerDistance(const Field& field) {
   const glm::vec3 delta = field.partner().position - field.player().position;
   return std::hypot(delta.x, delta.z);
@@ -91,18 +160,6 @@ inline TriggerState triggersSet(std::vector<std::int32_t> set) {
   return [set = std::move(set)](std::int32_t trigger) -> std::optional<bool> {
     return std::ranges::contains(set, trigger);
   };
-}
-
-// Walks toward the camera (world +Z) from the middle of the house until a map change or 5 seconds.
-inline std::optional<MapChange> walkSouth(Field& field, const assets::MapDocument& house) {
-  field.enterMapAt(house, at(0.0F, 1200.0F));
-  field.setInput({.stick = {0.0F, -1.0F}});
-  std::optional<MapChange> change;
-  for (int i = 0; i < 300 && !change; ++i) {
-    field.tick(Tick);
-    change = field.takeMapChange();
-  }
-  return change;
 }
 
 // A story's triggers the tests write and the field reads, live.
@@ -136,14 +193,38 @@ inline ScriptWarp castleDoor() {
   return door;
 }
 
-// Ticks until a map change or 5 seconds.
-inline std::optional<MapChange> tickToChange(Field& field) {
+// Ticks until a map change or a number of frames (5 seconds by default).
+inline std::optional<MapChange> tickToChange(Field& field, int frames = 300) {
   std::optional<MapChange> change;
-  for (int i = 0; i < 300 && !change; ++i) {
+  for (int i = 0; i < frames && !change; ++i) {
     field.tick(Tick);
     change = field.takeMapChange();
   }
   return change;
+}
+
+// The house, whose door cells (value 51) are by its south wall.
+inline MapDocument houseWithDoor() {
+  MapDocument house = roomMap("house");
+  fill(house, {.column = 46, .row = 65}, {.column = 53, .row = 66}, 51);
+  return house;
+}
+
+// Walks toward the camera (world +Z) from the middle of the house until a map change or 5 seconds.
+inline std::optional<MapChange> walkSouth(Field& field, const assets::MapDocument& house) {
+  field.enterMapAt(house, at(0.0F, 1200.0F));
+  field.setInput({.stick = {0.0F, -1.0F}});
+  return tickToChange(field);
+}
+
+// Ticks a number of frames and gives the trigger steps taken on them.
+inline std::vector<TriggerStep> tickSteps(Field& field, int frames) {
+  std::vector<TriggerStep> steps;
+  for (int i = 0; i < frames; ++i) {
+    field.tick(Tick);
+    steps.insert(steps.end(), field.triggerSteps().begin(), field.triggerSteps().end());
+  }
+  return steps;
 }
 
 // Adds an NPC record standing at world (x, z) to the map; its slot is the record's index.
@@ -158,6 +239,13 @@ inline std::size_t addNpc(assets::MapDocument& map, float x, float z, std::int32
   return map.npcs.size() - 1;
 }
 
+// The room with a pillar of 3 x 3 wall cells around world (1050, 1050).
+inline MapDocument pillarRoom() {
+  MapDocument map = roomMap("room");
+  fill(map, {.column = 59, .row = 59}, {.column = 61, .row = 61}, Blocked);
+  return map;
+}
+
 inline float groundDistance(glm::vec3 a, glm::vec3 b) {
   return std::hypot(a.x - b.x, a.z - b.z);
 }
@@ -166,6 +254,37 @@ inline bool spawnNpc(Field& field, std::size_t slot) {
   return field.npcs().spawn(
       {.slot = slot, .species = 1, .autotalk = false, .model = "npc", .radius = 100.0F});
 }
+
+// A field on the pillar room with NPC 6 standing in the pillar's middle, the player at
+// world (-1000, -1000).
+struct PillarNpcField {
+  PillarNpcField() {
+    MapDocument map = pillarRoom();
+    const std::size_t slot = addNpc(map, 1050.0F, 1050.0F, 6);
+    field.enterMapAt(map, at(-1000.0F, -1000.0F));
+    REQUIRE(spawnNpc(field, slot));
+  }
+
+  scene::World world;
+  Field field{world, originalRules()};
+};
+
+// A field on the room with NPC 7 at world (1000, 0), whose path has more parts than its one
+// waypoint, the player at world (-1500, 1500).
+struct PathNpcField {
+  PathNpcField() {
+    MapDocument map = roomMap("room");
+    slot = addNpc(map, 1000.0F, 0.0F, 7);
+    map.npcs[slot].aiSections = {0, 0, 1, -1, -1, -1, -1, -1};
+    map.npcs[slot].waypoints = {{1, 0, 0}};
+    field.enterMapAt(map, at(-1500.0F, 0.0F, 1500.0F));
+    REQUIRE(spawnNpc(field, slot));
+  }
+
+  scene::World world;
+  Field field{world, originalRules()};
+  std::size_t slot = 0;
+};
 
 inline GroundSquare squareAt(glm::vec3 position, float half) {
   return {.centre = {position.x, position.z}, .half = half};

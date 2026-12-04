@@ -10,13 +10,27 @@
 
 namespace dwe::game::field::testing {
 
-TEST_CASE("the player and the partner are drawn gliding over a frame's ticks") {
-  dwe::scene::World world;
+namespace {
+
+// A field on the room with NPC 3 standing at world (600, 0).
+struct NpcField {
+  NpcField() {
+    MapDocument map = roomMap("room");
+    const std::size_t slot = addNpc(map, 600.0F, 0.0F, 3);
+    field.enterMapAt(map, at(0.0F, 0.0F));
+    REQUIRE(spawnNpc(field, slot));
+  }
+
+  scene::World world;
   Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+};
+
+} // namespace
+
+TEST_CASE_FIXTURE(RoomField, "the player and the partner are drawn gliding over a frame's ticks") {
   field.setInput({.stick = {1.0F, 0.0F}, .run = true});
   run(field, 4.0F * Tick); // the press's frame and the first step's
-  const dwe::scene::Entity player = field.playerEntity();
+  const scene::Entity player = field.playerEntity();
   REQUIRE(field.player().position.x == doctest::Approx(50.0F));
   // The step's tick draws from where the last frame left it to a third of the way.
   CHECK(field.drawnPose(player, 0.0F).position.x == doctest::Approx(0.0F));
@@ -34,10 +48,8 @@ TEST_CASE("the player and the partner are drawn gliding over a frame's ticks") {
   CHECK(field.drawnPose(player, 0.5F).position.x == doctest::Approx(300.0F));
 }
 
-TEST_CASE("the game's ticks, each starting with settle, keep the frame's glide going") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
+TEST_CASE_FIXTURE(RoomField,
+                  "the game's ticks, each starting with settle, keep the frame's glide going") {
   field.setInput({.stick = {1.0F, 0.0F}, .run = true});
   // As PlaySession::tick: settle, then the field's tick.
   const auto gameTick = [&] {
@@ -47,8 +59,8 @@ TEST_CASE("the game's ticks, each starting with settle, keep the frame's glide g
   for (int i = 0; i < 4; ++i) {
     gameTick(); // the press's frame and the first step's
   }
-  const dwe::scene::Entity player = field.playerEntity();
-  const dwe::scene::Entity partner = field.partnerEntity();
+  const scene::Entity player = field.playerEntity();
+  const scene::Entity partner = field.partnerEntity();
   REQUIRE(field.player().position.x == doctest::Approx(50.0F));
   // Drawn at 120 Hz over three frames of steps: the same advance every draw, 50 a frame of 1/20 s.
   std::vector<float> drawn;
@@ -66,7 +78,7 @@ TEST_CASE("the game's ticks, each starting with settle, keep the frame's glide g
   for (int i = 0; i < 90; ++i) {
     gameTick();
     partnerDrawn.push_back(field.drawnPose(partner, 0.0F).position);
-    partnerAt.push_back(world.registry().get<dwe::scene::Transform>(partner).position);
+    partnerAt.push_back(world.registry().get<scene::Transform>(partner).position);
   }
   int walking = 0;
   for (std::size_t i = 0; i + 3 < partnerAt.size(); ++i) {
@@ -85,14 +97,14 @@ TEST_CASE("the game's ticks, each starting with settle, keep the frame's glide g
 }
 
 TEST_CASE("with smooth motion off the characters are drawn where their tick left them") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   CHECK(field.smoothMotion());
   field.setSmoothMotion(false);
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   field.setInput({.stick = {1.0F, 0.0F}, .run = true});
   run(field, 4.0F * Tick);
-  const dwe::scene::Entity player = field.playerEntity();
+  const scene::Entity player = field.playerEntity();
   // The step's tick: the whole step at once, whatever the alpha, as the original's frame.
   CHECK(field.drawnPose(player, 0.0F).position.x == doctest::Approx(50.0F));
   CHECK(field.drawnPose(player, 0.5F).position.x == doctest::Approx(50.0F));
@@ -103,17 +115,11 @@ TEST_CASE("with smooth motion off the characters are drawn where their tick left
   CHECK(field.player().position.x == doctest::Approx(100.0F));
 }
 
-TEST_CASE("a script's jump is drawn at once, its small moves over the tick") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  const std::size_t slot = addNpc(map, 600.0F, 0.0F, 3);
-  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
-  REQUIRE(spawnNpc(field, slot));
+TEST_CASE_FIXTURE(NpcField, "a script's jump is drawn at once, its small moves over the tick") {
   field.holdForScript(true);
   field.tick(Tick);
-  const dwe::scene::Entity npc = *field.npcs().entityOf(3);
-  const auto& transform = world.registry().get<dwe::scene::Transform>(npc);
+  const scene::Entity npc = *field.npcs().entityOf(3);
+  const auto& transform = world.registry().get<scene::Transform>(npc);
   field.placeByScript(npc, {610.0F, 0.0F, 0.0F});
   CHECK(transform.previousPosition.x == doctest::Approx(600.0F));
   field.tick(Tick);
@@ -126,19 +132,14 @@ TEST_CASE("a script's jump is drawn at once, its small moves over the tick") {
   CHECK(transform.previousYaw == transform.yaw);
   // The player turns to the partner at once.
   field.playerFacePartner();
-  const auto& player = world.registry().get<dwe::scene::Transform>(field.playerEntity());
+  const auto& player = world.registry().get<scene::Transform>(field.playerEntity());
   CHECK(player.previousYaw == player.yaw);
 }
 
-TEST_CASE("settling, or a tick the field holds still, draws every character where it stands") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  const std::size_t slot = addNpc(map, 600.0F, 0.0F, 3);
-  field.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
-  REQUIRE(spawnNpc(field, slot));
-  auto& npc = world.registry().get<dwe::scene::Transform>(*field.npcs().entityOf(3));
-  auto& partner = world.registry().get<dwe::scene::Transform>(field.partnerEntity());
+TEST_CASE_FIXTURE(
+    NpcField, "settling, or a tick the field holds still, draws every character where it stands") {
+  auto& npc = world.registry().get<scene::Transform>(*field.npcs().entityOf(3));
+  auto& partner = world.registry().get<scene::Transform>(field.partnerEntity());
   // Something outside the field moved them during an earlier tick.
   npc.position.x += 30.0F;
   partner.position.x += 30.0F;

@@ -10,13 +10,29 @@
 
 namespace dwe::game::field::testing {
 
+namespace {
+
+// Lets go of the stick and walks to the clicked target, with no map change on the way.
+void walkToTarget(Field& field, glm::vec3 target, int frames) {
+  field.setInput({});
+  for (int i = 0; i < frames && field.hasMoveTarget(); ++i) {
+    field.tick(Tick);
+    CHECK_FALSE(field.mapChangePending());
+  }
+  CHECK_FALSE(field.hasMoveTarget());
+  CHECK(glm::distance(field.player().position, target) <=
+        field.rules().input.arriveDistance + 1.0F);
+}
+
+} // namespace
+
 TEST_CASE("click-to-move walks around walls to the target") {
   auto map = roomMap("room");
   fill(map, {.column = 50, .row = 30}, {.column = 50, .row = 65}, Blocked); // gap at z 1600 to 2000
   fill(map, {.column = 45, .row = 68}, {.column = 46, .row = 69},
        113); // an unrelated warp near the gap
   map.warps[3].targetMapId = "elsewhere";
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(-1000.0F, 0.0F));
 
@@ -24,14 +40,7 @@ TEST_CASE("click-to-move walks around walls to the target") {
   field.setInput({.moveTarget = target});
   CHECK(field.hasMoveTarget());
   CHECK_FALSE(field.path().empty());
-  field.setInput({});
-  for (int i = 0; i < 60 * 20 && field.hasMoveTarget(); ++i) {
-    field.tick(Tick);
-    CHECK_FALSE(field.mapChangePending());
-  }
-  CHECK_FALSE(field.hasMoveTarget());
-  CHECK(glm::distance(field.player().position, target) <=
-        field.rules().input.arriveDistance + 1.0F);
+  walkToTarget(field, target, 60 * 20);
   run(field, 0.2F);
   CHECK(field.player().motion == Motion::Idle);
 
@@ -50,7 +59,7 @@ TEST_CASE("click-to-move walks around walls to the target") {
 
 TEST_CASE("a click-to-move target never outlives a hold of the player") {
   auto map = roomMap("room");
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(-1000.0F, 0.0F));
   const glm::vec3 target{1000.0F, 0.0F, 0.0F};
@@ -95,21 +104,14 @@ TEST_CASE("a click-to-move target never outlives a hold of the player") {
 }
 
 TEST_CASE("a click on a warp walks onto it") {
-  MapDocument town = roomMap("town");
-  fill(town, {.column = 50, .row = 40}, {.column = 52, .row = 41}, 112);
-  town.warps[2].targetMapId = "house";
-  town.warps[2].targetExit = 0;
-  dwe::scene::World world;
+  const MapDocument town = townWithExit();
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(town, at(-1000.0F, 1000.0F));
   field.setInput(
-      {.run = true, .moveTarget = dwe::assets::collisionCellCenter({.column = 51, .row = 40})});
+      {.run = true, .moveTarget = assets::collisionCellCenter({.column = 51, .row = 40})});
   field.setInput({.run = true});
-  std::optional<MapChange> change;
-  for (int i = 0; i < 60 * 10 && !change; ++i) {
-    field.tick(Tick);
-    change = field.takeMapChange();
-  }
+  std::optional<MapChange> change = tickToChange(field, 60 * 10);
   if (!change) {
     FAIL("no map change");
     return;
@@ -124,21 +126,14 @@ TEST_CASE(
   // The player arrives inside a block of step cells whose warp is on: every cell around is the same
   // warp.
   fill(house, {.column = 47, .row = 47}, {.column = 53, .row = 53}, ScriptStep);
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({})}};
-  field.enterMapAt(house, {.position = dwe::assets::collisionCellCenter({.column = 50, .row = 50}),
-                           .yaw = 0.0F});
-  const glm::vec3 target = dwe::assets::collisionCellCenter({.column = 50, .row = 40});
+  field.enterMapAt(
+      house, {.position = assets::collisionCellCenter({.column = 50, .row = 50}), .yaw = 0.0F});
+  const glm::vec3 target = assets::collisionCellCenter({.column = 50, .row = 40});
   field.setInput({.moveTarget = target});
   REQUIRE(field.hasMoveTarget());
-  field.setInput({});
-  for (int i = 0; i < 60 * 10 && field.hasMoveTarget(); ++i) {
-    field.tick(Tick);
-    CHECK_FALSE(field.mapChangePending());
-  }
-  CHECK_FALSE(field.hasMoveTarget());
-  CHECK(glm::distance(field.player().position, target) <=
-        field.rules().input.arriveDistance + 1.0F);
+  walkToTarget(field, target, 60 * 10);
 }
 
 } // namespace dwe::game::field::testing

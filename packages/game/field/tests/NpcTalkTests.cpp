@@ -16,7 +16,7 @@ TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree")
   // mayo04a: Etemon waits 1000 units up over the tree's door until the story drops him; off screen
   // (entity.isOnScreen 0) the original's collision skips him (utils2.c: isInvisible), so the
   // player walks over his spot to the door.
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t slot = addNpc(map, 600.0F, 0.0F, 5);
@@ -44,17 +44,10 @@ TEST_CASE("an NPC off screen is out of the collision, as Etemon up in his tree")
   }
 }
 
-TEST_CASE("an NPC path past its map's waypoints uses the zeroed slots, as the original") {
+TEST_CASE_FIXTURE(PathNpcField,
+                  "an NPC path past its map's waypoints uses the zeroed slots, as the original") {
   // dgha02's script id 7 has more path parts than waypoints: the original reads the table's slots
   // that loadMap cleared, so it waits 0 frames and walks to the map's origin.
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  const std::size_t slot = addNpc(map, 1000.0F, 0.0F, 7);
-  map.npcs[slot].aiSections = {0, 0, 1, -1, -1, -1, -1, -1};
-  map.npcs[slot].waypoints = {{1, 0, 0}};
-  field.enterMapAt(map, at(-1500.0F, 0.0F, 1500.0F));
-  REQUIRE(spawnNpc(field, slot));
   run(field, 3.0F);
   CHECK(groundDistance(*field.npcs().positionOf(7), glm::vec3{0.0F}) < 900.0F);
 }
@@ -67,7 +60,7 @@ TEST_CASE("a confirm talks to an NPC the player's square reaches, 50 further the
   constexpr float East = Pi / 2.0F;
   constexpr float West = -Pi / 2.0F;
   const auto talks = [](float gap, float yaw, bool generous) {
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, originalRules()};
     field.setGenerousTalk(generous);
     MapDocument map = roomMap("room");
@@ -80,7 +73,7 @@ TEST_CASE("a confirm talks to an NPC the player's square reaches, 50 further the
     field.setInput({.confirm = true});
     field.tick(Tick);
     return std::ranges::any_of(field.npcContacts(), [](const auto& contact) {
-      return contact.scriptId == 7 && contact.cause == dwe::game::field::NpcContactCause::Confirm;
+      return contact.scriptId == 7 && contact.cause == NpcContactCause::Confirm;
     });
   };
   // Facing it: the original's reach.
@@ -103,7 +96,7 @@ TEST_CASE("with the generous talk range a confirm reads the sign's cell in front
     MapDocument house = roomMap("house");
     // A confirm cell row east of the player, who stands one cell short of it, facing it.
     fill(house, {.column = 52, .row = 45}, {.column = 52, .row = 55}, 80);
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, originalRules()};
     field.setGenerousTalk(generous);
     field.enterMapAt(house, at(150.0F, 0.0F, Pi / 2.0F));
@@ -140,7 +133,7 @@ TEST_CASE(
       fill(map, {.column = 57, .row = 45}, {.column = 59, .row = 55}, 82);
     }
     const std::size_t slot = addNpc(map, 1439.0F, 0.0F, 7);
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, originalRules()};
     field.setGenerousTalk(generous);
     field.enterMapAt(map, at(x, 0.0F, East));
@@ -178,7 +171,7 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
   fill(room, {.column = 59, .row = 59}, {.column = 59, .row = 59}, Blocked);
   fill(room, {.column = 60, .row = 61}, {.column = 60, .row = 61}, 110);
   const MapDocument hall = roomMap("hall");
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.setExtraToilets(
       {ExtraToilet{.map = "room", .position = {1000, -1000}, .facing = 0, .model = "props/booth"}});
@@ -229,17 +222,10 @@ TEST_CASE("an extra toilet's booth is solid and its front takes the toilet trigg
   CHECK(field.extraToiletsHere().empty());
 }
 
-TEST_CASE("an NPC on a wall cell stays there when it appears and after a talk") {
+TEST_CASE_FIXTURE(PillarNpcField,
+                  "an NPC on a wall cell stays there when it appears and after a talk") {
   // Kunemon's bed in mayo02 is a wall cell: the original keeps it at (143, -1000) through a talk
   // and 300 frames after (DuckStation, e1-cp28).
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  // A pillar of 3 x 3 cells around world (1050, 1050), the NPC in its middle.
-  fill(map, {.column = 59, .row = 59}, {.column = 61, .row = 61}, Blocked);
-  const std::size_t slot = addNpc(map, 1050.0F, 1050.0F, 6);
-  field.enterMapAt(map, at(-1000.0F, -1000.0F, 0.0F));
-  REQUIRE(spawnNpc(field, slot));
   const glm::vec3 home{1050.0F, 0.0F, 1050.0F};
   run(field, 0.5F);
   CHECK(*field.npcs().positionOf(6) == home);
@@ -262,11 +248,10 @@ TEST_CASE("an autotalk NPC walking into the co-op guest's body runs no section o
     const std::size_t slot = addNpc(map, 1200.0F, 0.0F, 7);
     map.npcs[slot].aiSections = {1, 0, -1, 0, 0, 0, 0, 0};
     map.npcs[slot].waypoints = {glm::ivec3{-1200, 0, 0}, glm::ivec3{600, 0, 0}};
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, originalRules()};
     field.enterMapAt(map, guestInTheWay ? at(0.0F, -1500.0F) : at(0.0F, 0.0F));
-    REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId,
-                            guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
+    REQUIRE(field.addPlayer(GuestPlayerId, guestInTheWay ? at(0.0F, 0.0F) : at(0.0F, -1500.0F)));
     REQUIRE(field.npcs().spawn(
         {.slot = slot, .species = 1, .autotalk = true, .model = "npc", .radius = 100.0F}));
     bool touched = false;

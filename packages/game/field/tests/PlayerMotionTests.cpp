@@ -13,7 +13,7 @@
 namespace dwe::game::field::testing {
 
 TEST_CASE("the stick moves the player relative to the map's camera") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   const MapDocument map = roomMap("room");
   field.enterMapAt(map, at(0.0F, 0.0F));
@@ -42,15 +42,13 @@ TEST_CASE("the stick moves the player relative to the map's camera") {
   CHECK(field.player().motion == Motion::Idle);
 
   // The scene components follow.
-  const auto& transform = world.registry().get<dwe::scene::Transform>(field.playerEntity());
+  const auto& transform = world.registry().get<scene::Transform>(field.playerEntity());
   CHECK(transform.position == field.player().position);
-  CHECK(world.registry().get<dwe::scene::ModelRef>(field.playerEntity()).asset ==
+  CHECK(world.registry().get<scene::ModelRef>(field.playerEntity()).asset ==
         "digimon/species_g/model");
-  CHECK(world.first<dwe::scene::PartnerTag>() == field.partnerEntity());
-  CHECK(world.registry().get<dwe::scene::PlayerTag>(field.playerEntity()).player ==
-        dwe::game::field::HostPlayerId);
-  CHECK(world.registry().get<dwe::scene::PartnerTag>(field.partnerEntity()).player ==
-        dwe::game::field::HostPlayerId);
+  CHECK(world.first<scene::PartnerTag>() == field.partnerEntity());
+  CHECK(world.registry().get<scene::PlayerTag>(field.playerEntity()).player == HostPlayerId);
+  CHECK(world.registry().get<scene::PartnerTag>(field.partnerEntity()).player == HostPlayerId);
 }
 
 TEST_CASE("the same input gives the same move at any tick rate") {
@@ -60,7 +58,7 @@ TEST_CASE("the same input gives the same move at any tick rate") {
   bool first = true;
   for (const float tick :
        {1.0F / 20.0F, 1.0F / 30.0F, 1.0F / 60.0F, 1.0F / 120.0F, 1.0F / 240.0F}) {
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, originalRules()};
     field.enterMapAt(map, at(0.0F, 0.0F));
     field.setInput(
@@ -80,7 +78,7 @@ TEST_CASE("the same input gives the same move at any tick rate") {
 
 TEST_CASE(
     "the player steps on the original's frames, turning on the press and stopping on release") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
   field.tick(Tick);
@@ -111,7 +109,7 @@ TEST_CASE("against a wall straight ahead the player turns 0x50 aside and slides"
   auto map = roomMap("room");
   // A wall across the way up (world -Z), from z -500 to -600.
   fill(map, {.column = 30, .row = 44}, {.column = 70, .row = 44}, Blocked);
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(0.0F, 0.0F, Pi)); // the partner behind, out of the way
   field.setInput({.stick = {0.0F, 1.0F}, .run = true});
@@ -121,7 +119,7 @@ TEST_CASE("against a wall straight ahead the player turns 0x50 aside and slides"
   CHECK(field.player().position.z == doctest::Approx(-400.0F));
   // map.c: collisionGrace: up (0x800) is blocked, 0xC00 (right) is free: the player turns 0x50
   // toward it and moves the step's part along the wall, 50 * sin(0x50) a frame.
-  CHECK(dwe::assets::yawToOriginal(field.player().yaw) == 0x850);
+  CHECK(assets::yawToOriginal(field.player().yaw) == 0x850);
   const float x = field.player().position.x;
   CHECK(x > 0.0F);
   run(field, 0.3F);
@@ -136,9 +134,9 @@ TEST_CASE("a step aside of a wall's edge goes on along the turned facing, not al
   fill(map, {.column = 55, .row = 38}, {.column = 61, .row = 43}, Blocked);
   fill(map, {.column = 55, .row = 44}, {.column = 57, .row = 44}, Blocked);
   const glm::vec3 start{788.0F, 0.0F, -506.0F};
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
-  field.enterMapAt(map, at(start.x, start.z, dwe::assets::yawFromOriginal(0xEEB)));
+  field.enterMapAt(map, at(start.x, start.z, assets::yawFromOriginal(0xEEB)));
   field.placeAt(field.partnerEntity(), {1300.0F, 0.0F, -300.0F}, Pi);
   field.setInput({.stick = {std::numbers::sqrt2_v<float> / 2.0F,
                             std::numbers::sqrt2_v<float> / 2.0F}}); // up and right: 0xA00
@@ -147,7 +145,7 @@ TEST_CASE("a step aside of a wall's edge goes on along the turned facing, not al
   // it. anim.c: applyRootMomentum moves it along 0xA50 and tests the map no more, so it walks into
   // the overhang until every side is blocked; it does not slide along the wall (measured in the
   // original: 0xA50 and (+78, +61) in 30 frames).
-  CHECK(dwe::assets::yawToOriginal(field.player().yaw) == 0xA50);
+  CHECK(assets::yawToOriginal(field.player().yaw) == 0xA50);
   const glm::vec3 moved = field.player().position - start;
   CHECK(moved.x == doctest::Approx(63.0F).epsilon(0.02));
   CHECK(moved.z == doctest::Approx(-49.0F).epsilon(0.02));
@@ -156,9 +154,9 @@ TEST_CASE("a step aside of a wall's edge goes on along the turned facing, not al
 }
 
 TEST_CASE("the game clock counts minutes while the player plays and wraps at midnight") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
-  dwe::ruleset::GameClock clock{dwe::ruleset::ClockRules{}};
+  ruleset::GameClock clock{ruleset::ClockRules{}};
   // The owner of the game loop advances the clock by the ticks that ran game time.
   const auto play = [&](float seconds) {
     const int ticks = static_cast<int>(std::lround(seconds / Tick));
@@ -188,7 +186,7 @@ TEST_CASE("up on the stick follows the map's camera rounded to an eighth of a tu
   // A camera looking a little to the side of straight ahead (-Z in the world).
   map.camera.viewpoint = {100, -2000, 4000};
   map.camera.reference = {0, 0, 0};
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(map, at(0.0F, 0.0F));
   CHECK(std::abs(field.cameraForward().x) < 1e-5F);

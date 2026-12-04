@@ -13,7 +13,7 @@
 namespace dwe::game::field::testing {
 
 TEST_CASE("the release rule leaves characters standing apart where they are") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   run(field, 0.5F);
@@ -26,7 +26,7 @@ TEST_CASE("the release rule leaves characters standing apart where they are") {
 }
 
 TEST_CASE("the release rule puts a partner left on the player on the nearest free spot") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   const auto& rules = field.rules();
@@ -34,13 +34,12 @@ TEST_CASE("the release rule puts a partner left on the player on the nearest fre
   CHECK(field.separateActors("test") == 1);
   // The player stays; the partner touches it no more, close by and on the side it was.
   CHECK(field.player().position == glm::vec3{0.0F});
-  CHECK_FALSE(dwe::game::field::squaresOverlap(
-      squareAt(field.player().position, rules.player.radius),
-      squareAt(field.partner().position, rules.partner.mover.radius)));
+  CHECK_FALSE(squaresOverlap(squareAt(field.player().position, rules.player.radius),
+                             squareAt(field.partner().position, rules.partner.mover.radius)));
   CHECK(partnerDistance(field) < rules.partner.walkDistance * rules.partner.mover.radius);
   CHECK(field.partner().position.x > 0.0F);
   // Snapped, not slid: nothing to draw between two places.
-  const auto& transform = world.registry().get<dwe::scene::Transform>(field.partnerEntity());
+  const auto& transform = world.registry().get<scene::Transform>(field.partnerEntity());
   CHECK(transform.previousPosition == transform.position);
 }
 
@@ -48,21 +47,21 @@ TEST_CASE("a scripted walk bumps on its clip's step, into what lies ahead or, th
   // map.c: entityCheckCollision steps the walker by its clip's momentum (entityMoveForward);
   // entityCheckEntityCollision then tests the edges it moves toward, or the player's whole square.
   // The partner stands against the player, east of it.
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   constexpr std::int32_t Walk = 4;
-  dwe::assets::ClipMotions clips;
+  assets::ClipMotions clips;
   clips[Walk].steps = {{}, {.forward = 12}};
   clips[Walk].repeatFrom = 1;
-  field.setPartnerClips(dwe::assets::ClipMotions{clips});
+  field.setPartnerClips(assets::ClipMotions{clips});
   auto& registry = world.registry();
-  registry.emplace<dwe::game::field::CharacterClipMotions>(
-      field.playerEntity(), std::make_shared<const dwe::assets::ClipMotions>(clips));
-  const auto walk = [&](dwe::scene::Entity entity, glm::vec3 toward, std::size_t frame) {
-    registry.get<dwe::scene::Transform>(entity).yaw = dwe::assets::yawOfDirection(toward);
-    registry.emplace_or_replace<dwe::game::field::ClipRootMotion>(
-        entity, dwe::game::field::ClipRootMotion{.clip = Walk, .frame = frame});
+  registry.emplace<CharacterClipMotions>(field.playerEntity(),
+                                         std::make_shared<const assets::ClipMotions>(clips));
+  const auto walk = [&](scene::Entity entity, glm::vec3 toward, std::size_t frame) {
+    registry.get<scene::Transform>(entity).yaw = assets::yawOfDirection(toward);
+    registry.emplace_or_replace<ClipRootMotion>(entity,
+                                                ClipRootMotion{.clip = Walk, .frame = frame});
     return field.scriptWalkBumps(entity);
   };
   const glm::vec3 east{1.0F, 0.0F, 0.0F};
@@ -86,8 +85,6 @@ TEST_CASE("a scripted walk bumps on its clip's step, into what lies ahead or, th
 }
 
 TEST_CASE("a step under one unit moves no edge into the collision test") {
-  using dwe::game::field::GroundSquare;
-  using dwe::game::field::leadingEdgesTouch;
   const GroundSquare walker{.centre = {0.0F, 0.0F}, .half = 100.0F};
   // Above it and overlapping: only a step north (+z) reaches it.
   const GroundSquare above{.centre = {0.0F, 150.0F}, .half = 100.0F};
@@ -105,22 +102,19 @@ TEST_CASE("a step under one unit moves no edge into the collision test") {
 }
 
 TEST_CASE("the release rule takes a character out of a wall, and the player only out of one") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  // A pillar of 3 x 3 cells around world (1050, 1050).
-  fill(map, {.column = 59, .row = 59}, {.column = 61, .row = 61}, Blocked);
+  MapDocument map = pillarRoom();
   field.enterMapAt(map, at(-1000.0F, -1000.0F, 0.0F));
   const MapCollision& grid = field.collision();
   const auto blockedAt = [&](glm::vec3 position) {
-    return grid.isBlocked(dwe::assets::collisionCellAt(position));
+    return grid.isBlocked(assets::collisionCellAt(position));
   };
   SUBCASE("the partner") {
     placeAt(world, field.partnerEntity(), 1050.0F, 1050.0F);
     CHECK(field.separateActors("test") == 1);
     CHECK_FALSE(blockedAt(field.partner().position));
-    CHECK(dwe::game::field::fitsOnGrid(grid, field.partner().position,
-                                       field.rules().partner.mover.radius));
+    CHECK(fitsOnGrid(grid, field.partner().position, field.rules().partner.mover.radius));
   }
   SUBCASE("the player") {
     placeAt(world, field.playerEntity(), 1050.0F, 1050.0F);
@@ -132,7 +126,7 @@ TEST_CASE("the release rule takes a character out of a wall, and the player only
 }
 
 TEST_CASE("a partner placed by the player keeps off the NPCs, and a map entry checks them too") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   // Right where the partner appears, spawnDistance behind the player facing +Z.
@@ -148,7 +142,7 @@ TEST_CASE("a partner placed by the player keeps off the NPCs, and a map entry ch
 }
 
 TEST_CASE("a care scene or a script let go with the partner on the player sets them apart") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   run(field, 0.2F);
@@ -192,7 +186,7 @@ TEST_CASE("a care scene or a script let go with the partner on the player sets t
 }
 
 TEST_CASE("the overlap watch logs a player standing on the partner once per episode") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   run(field, 0.2F);

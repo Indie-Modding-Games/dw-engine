@@ -14,11 +14,9 @@ namespace dwe::game::field::testing {
 
 namespace {
 
-dwe::game::field::FieldRules chasingRules() {
-  using dwe::game::field::NpcReaction;
-  using dwe::game::field::NpcSpot;
-  dwe::game::field::FieldRules rules = originalRules();
-  rules.npc.tracking = dwe::game::field::NpcTrackingRules{
+FieldRules chasingRules() {
+  FieldRules rules = originalRules();
+  rules.npc.tracking = NpcTrackingRules{
       .radiusTenths = 6,
       .chaseWaitFrames = 40,
       .followWaitFrames = 80,
@@ -30,7 +28,7 @@ dwe::game::field::FieldRules chasingRules() {
 } // namespace
 
 TEST_CASE("a script id names the spawned NPC's record when the map has several with it") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   // A shop's keepers: two records with script id 5, the second of another species.
@@ -48,7 +46,7 @@ TEST_CASE("a script id names the spawned NPC's record when the map has several w
 TEST_CASE("NPCs that share a script id are told apart by slot") {
   // gcan08_1's three wild NPCs of one species share script id 5; the battle fights each from where
   // it stands (btl.c: handleBattleStart fills COMBAT_DATA.player.entityIds with entities).
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t first = addNpc(map, 300.0F, 0.0F, 5);
@@ -63,7 +61,7 @@ TEST_CASE("NPCs that share a script id are told apart by slot") {
   CHECK(home != *field.npcs().positionAt(third));
   // By script id the first by slot answers (script_value.c: scriptIdToEntityId).
   CHECK(*field.npcs().positionOf(5) == *field.npcs().positionAt(first));
-  CHECK(*field.npcs().instanceOf(5) == dwe::game::field::FirstNpcInstance + first);
+  CHECK(*field.npcs().instanceOf(5) == FirstNpcInstance + first);
   const auto entity = field.npcs().entityAt(second);
   REQUIRE(entity.has_value());
   CHECK(field.npcs().slotOf(*entity) == second);
@@ -77,7 +75,7 @@ TEST_CASE("NPCs that share a script id are told apart by slot") {
 }
 
 TEST_CASE("an NPC put on the player stays where it was put; the player walks off it") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t slot = addNpc(map, 30.0F, 0.0F, 7);
@@ -101,44 +99,44 @@ TEST_CASE(
     "co-op: a wild enemy goes after the nearest player on its map, not only the host (#434)") {
   for (const std::int32_t followMode : {3, 8}) {
     CAPTURE(followMode);
-    dwe::scene::World world;
+    scene::World world;
     Field field{world, chasingRules()};
     MapDocument map = roomMap("room");
     const std::size_t slot = addNpc(map, 400.0F, 0.0F, 7);
     map.npcs[slot].followMode = followMode;
     map.npcs[slot].trackingRange = 1500;
     field.enterMapAt(map, at(-700.0F, 0.0F), at(-700.0F, 900.0F));
-    REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(1100.0F, 0.0F, Pi)));
+    REQUIRE(field.addPlayer(GuestPlayerId, at(1100.0F, 0.0F, Pi)));
     REQUIRE(spawnNpc(field, slot));
     run(field, 1.0F);
     const glm::vec3 enemy = *field.npcs().positionOf(7);
     CHECK(enemy.x > 600.0F);
-    CHECK(groundDistance(enemy, field.player(dwe::game::field::GuestPlayerId)->position) <
+    CHECK(groundDistance(enemy, field.player(GuestPlayerId)->position) <
           groundDistance(enemy, field.player().position));
   }
 }
 
 TEST_CASE("co-op: an enemy only the guest's spot reaches goes after the guest (#434)") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, chasingRules()};
   MapDocument map = roomMap("room");
   const std::size_t slot = addNpc(map, 400.0F, 0.0F, 7);
   map.npcs[slot].followMode = 3;
   map.npcs[slot].trackingRange = 600;
   field.enterMapAt(map, at(-1500.0F, 0.0F), at(-1500.0F, 900.0F));
-  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(900.0F, 0.0F, Pi)));
+  REQUIRE(field.addPlayer(GuestPlayerId, at(900.0F, 0.0F, Pi)));
   REQUIRE(spawnNpc(field, slot));
   run(field, 1.0F);
   CHECK(field.npcs().positionOf(7)->x > 600.0F);
 }
 
 TEST_CASE("co-op: a player still stops at an NPC with another player beside it (#438)") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t slot = addNpc(map, 700.0F, 0.0F, 7);
   field.enterMapAt(map, at(0.0F, 0.0F, 0.0F), at(-300.0F, 0.0F));
-  REQUIRE(field.addPlayer(dwe::game::field::GuestPlayerId, at(150.0F, 0.0F, Pi)));
+  REQUIRE(field.addPlayer(GuestPlayerId, at(150.0F, 0.0F, Pi)));
   run(field, 0.2F);
   REQUIRE(spawnNpc(field, slot));
   field.setInput({.stick = {1.0F, 0.0F}, .run = true});
@@ -152,7 +150,7 @@ TEST_CASE("co-op: a player still stops at an NPC with another player beside it (
 TEST_CASE("after a load the player steps off an enemy the map spawns on him, until he plays") {
   // dwe saves anywhere (the original only at save points, where no enemy stands): a wild enemy
   // the loaded map spawns where the player was saved must not start a battle by itself.
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t loadSpawn = addNpc(map, 30.0F, 0.0F, 7);
@@ -185,7 +183,7 @@ TEST_CASE("after a load the player steps off an enemy the map spawns on him, unt
 }
 
 TEST_CASE("the player's load rule ends with a map change") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   field.enterMapAt(roomMap("room"), at(0.0F, 0.0F, 0.0F));
   field.yieldPlayerToNpcsOnLoad();
@@ -196,7 +194,7 @@ TEST_CASE("the player's load rule ends with a map change") {
 }
 
 TEST_CASE("an NPC a battle took off stays off through a save until the map loads again") {
-  dwe::scene::World world;
+  scene::World world;
   Field field{world, originalRules()};
   MapDocument map = roomMap("room");
   const std::size_t beaten = addNpc(map, 600.0F, 0.0F, 5);
@@ -211,7 +209,7 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   CHECK_FALSE(field.npcs().positionAt(beaten).has_value());
 
   // The save's list on a fresh load of the same map: the map's script spawns it in vain.
-  dwe::scene::World loadedWorld;
+  scene::World loadedWorld;
   Field loaded{loadedWorld, originalRules()};
   loaded.enterMapAt(map, at(0.0F, 0.0F, 0.0F));
   const std::vector<std::size_t> saved{beaten, 99};
@@ -226,16 +224,9 @@ TEST_CASE("an NPC a battle took off stays off through a save until the map loads
   REQUIRE(spawnNpc(loaded, beaten));
 }
 
-TEST_CASE("an NPC another game's field places stands as told instead of walking its path") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  MapDocument map = roomMap("room");
-  const std::size_t slot = addNpc(map, 1000.0F, 0.0F, 7);
-  map.npcs[slot].aiSections = {0, 0, 1, -1, -1, -1, -1, -1};
-  map.npcs[slot].waypoints = {{1, 0, 0}};
-  field.enterMapAt(map, at(-1500.0F, 0.0F, 1500.0F));
-  REQUIRE(spawnNpc(field, slot));
-  const dwe::game::field::NpcPose told{
+TEST_CASE_FIXTURE(PathNpcField,
+                  "an NPC another game's field places stands as told instead of walking its path") {
+  const NpcPose told{
       .slot = slot, .position = {400.0F, 0.0F, -300.0F}, .yaw = 1.0F, .motion = Motion::Walk};
   CHECK_FALSE(field.npcs().mirror({.slot = slot + 1}));
   REQUIRE(field.npcs().mirror(told));
