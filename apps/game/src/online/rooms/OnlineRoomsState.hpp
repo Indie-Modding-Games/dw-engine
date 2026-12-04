@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CommandId.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <array>
@@ -96,7 +97,7 @@ void quickMatch(OnlineRoomsState& s, double nowSeconds);
 void keepCode(OnlineRoomsState& s, std::string_view text);
 // An online_* command or a room step of the co-op lobby (coop_host, coop_join with a code,
 // coop_ready, coop_start); false for any other (OnlineRoomCommands.cpp).
-bool handleRoomCommand(OnlineRoomsState& s, std::string_view name, const std::string& text,
+bool handleRoomCommand(OnlineRoomsState& s, contract::CommandId id, const std::string& text,
                        bool flag, double nowSeconds);
 [[nodiscard]] screens::ScreenSettings roomSettings(const OnlineRoomsState& s);
 

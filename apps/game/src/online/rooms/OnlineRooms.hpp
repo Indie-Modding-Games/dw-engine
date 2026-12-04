@@ -23,8 +23,13 @@ public:
   explicit OnlineRooms(Desc desc) : state_{std::move(desc)} {}
 
   // Handles an online_* command; false for any other.
+  bool handle(contract::CommandId id, const std::string& text, bool flag, double nowSeconds) {
+    return handleRoomCommand(state_, id, text, flag, nowSeconds);
+  }
+  // The same by the command's name, as the co-op rooms' port passes it.
   bool handle(std::string_view name, const std::string& text, bool flag, double nowSeconds) {
-    return handleRoomCommand(state_, name, text, flag, nowSeconds);
+    const auto id = contract::commandIdOf(name);
+    return id && handle(*id, text, flag, nowSeconds);
   }
   void tick(double nowSeconds);
   // The keyboard's letters, while a field takes them; Enter submits the code field.
