@@ -183,7 +183,7 @@ core::Result<void> PartnerSave::read(const YamlNode& state) {
   if (!partner) {
     return std::unexpected{partner.error()};
   }
-  return state_->partner.restore(std::move(*partner));
+  return state_->partner.restore(std::move(*partner), state_->rules.newGame.partner);
 }
 
 core::Result<YamlNode> TamerSave::write() const {

@@ -55,22 +55,28 @@ core::Result<void> Partner::start(std::string_view species, const PartnerStats& 
   return {};
 }
 
-std::optional<PartnerStandIn> Partner::standInFor(PartnerState& state) const {
+std::optional<PartnerStandIn> Partner::standInFor(PartnerState& state,
+                                                  std::string_view lastResort) const {
+  PartnerStandIn standIn{.species = state.species, .line = state.line};
   for (auto form = state.line.rbegin(); form != state.line.rend(); ++form) {
     if (table_->find(*form) != nullptr) {
-      PartnerStandIn standIn{.species = state.species, .line = state.line};
       state.species = *form;
       state.line.erase(std::next(form).base(), state.line.end());
       return standIn;
     }
   }
+  if (!lastResort.empty() && table_->find(lastResort) != nullptr) {
+    state.species = std::string{lastResort};
+    state.line = {state.species};
+    return standIn;
+  }
   return std::nullopt;
 }
 
-core::Result<void> Partner::restore(PartnerState state) {
+core::Result<void> Partner::restore(PartnerState state, std::string_view lastResort) {
   std::optional<PartnerStandIn> standIn;
   if (table_->find(state.species) == nullptr) {
-    standIn = standInFor(state);
+    standIn = standInFor(state, lastResort);
   }
   auto found = findSpecies(state.species);
   if (!found) {

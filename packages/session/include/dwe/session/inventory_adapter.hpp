@@ -3,6 +3,7 @@
 #include <dwe/assets/item_effect_table.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/game/inventory/inventory.hpp>
+#include <dwe/game/inventory/inventory_yaml.hpp>
 #include <dwe/game/inventory/item_effects.hpp>
 #include <dwe/game/inventory/rules.hpp>
 #include <dwe/game/inventory/shop.hpp>
@@ -27,6 +28,7 @@ class VirtualFileSystem;
 namespace dwe::session {
 
 class EvolutionAdapter;
+class ItemsSetAside;
 
 // The save section of the bag and the money.
 inline constexpr std::string_view InventorySaveName = "inventory";
@@ -88,6 +90,8 @@ public:
   [[nodiscard]] const game::inventory::Inventory& inventory() const;
   [[nodiscard]] const assets::ItemTable& items() const;
   [[nodiscard]] const ItemUseRules& itemUseRules() const { return itemUse_; }
+  // The loaded save's stacks whose items no mounted pack has: kept in the save until they are back.
+  [[nodiscard]] const std::vector<game::inventory::DroppedStack>& itemsSetAside() const;
   // The items a randomized run may place or drop, sorted: the original's, without key items and
   // the ones the run keeps or excludes.
   [[nodiscard]] std::vector<std::string>
@@ -120,6 +124,7 @@ private:
   std::optional<game::inventory::ItemEffects> effects_;
   ItemUseRules itemUse_;
   std::unique_ptr<Serializer> serializer_;
+  std::unique_ptr<ItemsSetAside> setAside_;
   std::function<void(const std::vector<game::inventory::Stack>&)> lossListener_;
   std::optional<game::inventory::HealingParticles> pendingHealing_;
   std::optional<std::int32_t> pendingSection_;
