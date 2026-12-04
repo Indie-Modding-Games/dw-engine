@@ -39,7 +39,7 @@ public:
   // The boot's skin picker: asked by the main menu, then closed once a skin is confirmed.
   void askSkin();
   void skinChosen();
-  // The pause menu's options page over the title (TitleOptionsCommand), and back from it.
+  // The pause menu's options page over the title (title_options), and back from it.
   void openOptions();
   void closeOptions();
 

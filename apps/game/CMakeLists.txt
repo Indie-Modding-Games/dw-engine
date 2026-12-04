@@ -196,6 +196,7 @@ dwe_add_app_core(game_core
         src/core/console/ConsoleCommands.cpp
         src/core/input/InputShell.cpp
         src/core/settings/DisplayApply.cpp
+        src/core/settings/DisplayOptions.cpp
         src/core/settings/CoopOptions.cpp
         src/core/settings/GameRuleOptions.cpp
         src/core/settings/SceneOptions.cpp

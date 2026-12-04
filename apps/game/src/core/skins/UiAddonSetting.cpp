@@ -179,25 +179,15 @@ void UiAddonChanger::Saved::save() const {
   }
 }
 
-bool UiAddonChanger::applyOption(contract::OptionId option, const ui::UiValue& value) {
-  if (const bool* on = std::get_if<bool>(&value);
-      on != nullptr && option == contract::OptionId::UiPlugins) {
-    if (safe_) {
-      core::logWarning("{}", messages::SafeUiNoPlugins);
-      return true;
-    }
-    saved_.settings->uiPlugins = *on;
-    saved_.save();
-    ui_->setSetting(UiPluginsSetting, *on);
-    pending_.plugins = *on;
-    return true;
+void UiAddonChanger::changePlugins(bool on) {
+  if (safe_) {
+    core::logWarning("{}", messages::SafeUiNoPlugins);
+    return;
   }
-  if (const std::string* id = std::get_if<std::string>(&value);
-      id != nullptr && option == contract::OptionId::UiAddon) {
-    changeUi(*id);
-    return true;
-  }
-  return false;
+  saved_.settings->uiPlugins = on;
+  saved_.save();
+  ui_->setSetting(UiPluginsSetting, on);
+  pending_.plugins = on;
 }
 
 void UiAddonChanger::reload() {

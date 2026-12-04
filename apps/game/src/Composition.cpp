@@ -1,6 +1,7 @@
 #include "Composition.hpp"
 
 #include <CommandId.hpp>
+#include <OptionId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/session/session_system.hpp>
 
@@ -22,7 +23,8 @@ std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
 }
 
 Composition::Composition(ui::Ui& ui)
-    : router_(contract::CommandNames), session_(ui, router_, modules_.report) {}
+    : router_(contract::CommandNames), options_(contract::OptionNames),
+      session_(ui, router_, options_, modules_.report) {}
 
 Composition::~Composition() {
   session_.end();

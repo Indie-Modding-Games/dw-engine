@@ -15,7 +15,6 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "chart_requirements.hpp"
 #include "core/ui/Messages.hpp"
-#include "dev/tools/FreeExploration.hpp"
 #include "mode_options.hpp"
 #include "play/BattleStart.hpp"
 #include "play/PlayRoutes.hpp"
@@ -31,10 +30,6 @@
 
 namespace dwe::app {
 
-bool PlayModes::handle(const ui::UiCommand& command) {
-  return parts_.scenes.freeExploration.handle(command) || settingRoutes_.apply(command);
-}
-
 const std::string& PlayModes::modeId() const {
   return parts_.core.game.session->mode();
 }
@@ -42,6 +37,10 @@ const std::string& PlayModes::modeId() const {
 void PlayModes::followOwnVariant(const game::modes::GameMode* own) {
   parts_.core.modeOptions.follow(ChooseEggAfterLivesLostSetting, own);
   playing::applyPlayOptions(parts_);
+}
+
+void PlayModes::setAutosaveEnabled(bool on) {
+  parts_.core.game.session->setAutosaveEnabled(on);
 }
 
 bool PlayModes::refusesFixedOption(const ui::UiCommand& command) {

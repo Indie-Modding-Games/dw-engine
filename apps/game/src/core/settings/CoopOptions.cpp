@@ -1,7 +1,5 @@
 #include "core/settings/CoopOptions.hpp"
 
-#include <algorithm>
-#include <array>
 #include <string>
 
 #include "coop/lobby/CoopScreen.hpp"
@@ -14,19 +12,6 @@ void CoopOptions::publish() {
   context_.ui.setSetting(
       CoopDifficultySetting,
       std::string{coopLevelName(coopLevelOf(context_.config.settings.coopDifficulty))});
-}
-
-bool CoopOptions::apply(const ui::UiCommand& command) {
-  struct Route {
-    contract::OptionId option;
-    void (CoopOptions::*handler)(const ui::UiValue&);
-  };
-  static constexpr std::array<Route, 3> Routes{{
-      {contract::OptionId::CoopOpenToJoin, &CoopOptions::coopOpenToJoin},
-      {contract::OptionId::CoopRoam, &CoopOptions::coopRoam},
-      {contract::OptionId::CoopDifficulty, &CoopOptions::coopDifficulty},
-  }};
-  return runRoute(*this, Routes, command);
 }
 
 void CoopOptions::coopOpenToJoin(const ui::UiValue& value) {

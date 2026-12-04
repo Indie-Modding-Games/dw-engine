@@ -3,7 +3,6 @@
 #include <dwe/core/log.hpp>
 #include <dwe/game/field/field.hpp>
 
-#include <array>
 #include <cstddef>
 #include <format>
 #include <optional>
@@ -11,23 +10,9 @@
 #include <utility>
 #include <variant>
 
-#include "core/settings/OptionContext.hpp"
 #include "core/ui/Messages.hpp"
 
 namespace dwe::app {
-
-namespace {
-
-struct OptionRoute {
-  contract::OptionId option;
-  void (FreeExploration::*handler)(const ui::UiValue&);
-};
-
-constexpr std::array OptionRoutes{
-    OptionRoute{.option = contract::OptionId::FreeExploration, .handler = &FreeExploration::change},
-};
-
-} // namespace
 
 bool startFreeExploration(bool option, const std::optional<bool>& saved) {
   return option || saved.value_or(false);
@@ -39,10 +24,6 @@ FreeExploration::FreeExploration(FreeExplorationDesc desc, bool explore) : desc_
   if (explore) {
     core::logInfo("{}", messages::FreeExplorationAtStart);
   }
-}
-
-bool FreeExploration::handle(const ui::UiCommand& command) {
-  return runRoute(*this, OptionRoutes, command);
 }
 
 void FreeExploration::change(const ui::UiValue& value) {

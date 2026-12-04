@@ -1,6 +1,7 @@
 // The player's UI addon (UiAddonSetting.hpp, apps/docs/modding/ui-addons.md): the start pick,
 // safe mode, the commands an addon may send and the game's own UI back, with a notice, when the
 // pick cannot go on.
+#include <CommandRouter.hpp>
 #include <OptionId.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/core/error.hpp>
@@ -23,6 +24,15 @@
 
 namespace dwe::app {
 namespace {
+
+// One of the changer's options, as the app's option router gives it.
+routing::RouteOutcome pickOption(UiAddonChanger& changer, contract::OptionId option,
+                                 ui::UiValue value) {
+  routing::CommandRouter options{contract::OptionNames};
+  REQUIRE(options.add(changer));
+  return options.dispatch(
+      {.name = std::string{contract::optionName(option)}, .value = std::move(value)});
+}
 
 // An addon whose document the packs do not have, and one whose manifest does not read.
 std::vector<ui::FoundUiAddon> brokenAddons() {
@@ -149,12 +159,14 @@ TEST_CASE("a UI addon that cannot go on gives the game's own UI back, with a not
   changer.update(UiNoticeSeconds + 1.0);
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
   // The player's pick is saved and goes on once no modal screen is shown.
-  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{ui::DefaultUiId}));
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{ui::DefaultUiId}) ==
+        routing::RouteOutcome::Handled);
   CHECK(settings.uiAddon == std::optional<std::string>{ui::DefaultUiId});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiAddonProblemSetting) == ui::UiValue{std::string{}});
-  CHECK_FALSE(changer.applyOption(contract::OptionId::UiSkin, std::string{"modern"}));
-  CHECK_FALSE(changer.applyOption(contract::OptionId::UiAddon, true));
+  CHECK(pickOption(changer, contract::OptionId::UiSkin, std::string{"modern"}) ==
+        routing::RouteOutcome::Unrouted);
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, true) == routing::RouteOutcome::Invalid);
 }
 
 TEST_CASE("a saved UI addon whose .zip gives none brings the game's own UI back, saying why") {
@@ -191,7 +203,8 @@ TEST_CASE("safe mode keeps the game's own UI, whatever was saved or picked") {
   changer.start();
   CHECK(menu.ui->setting(UiAddonSafeSetting) == ui::UiValue{true});
   CHECK_FALSE(menu.ui->isVisible(UiNoticeDocument));
-  CHECK(changer.applyOption(contract::OptionId::UiAddon, std::string{"broken"}));
+  CHECK(pickOption(changer, contract::OptionId::UiAddon, std::string{"broken"}) ==
+        routing::RouteOutcome::Handled);
   CHECK(settings.uiAddon == std::optional<std::string>{"broken"});
   changer.update(0.0);
   CHECK(menu.ui->uiAddon().empty());
@@ -215,7 +228,8 @@ TEST_CASE("the plugins go on with the game, all of them, and a broken one is lef
   CHECK(menu.ui->uiPlugins().empty());
   CHECK(menu.ui->isVisible(UiNoticeDocument));
   // Turned off: saved, and no notice the next time.
-  CHECK(changer.applyOption(contract::OptionId::UiPlugins, false));
+  CHECK(pickOption(changer, contract::OptionId::UiPlugins, false) ==
+        routing::RouteOutcome::Handled);
   CHECK(settings.uiPlugins == std::optional<bool>{false});
   changer.update(0.0);
   CHECK(menu.ui->setting(UiPluginsSetting) == ui::UiValue{false});

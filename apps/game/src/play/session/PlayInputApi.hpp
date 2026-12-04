@@ -9,9 +9,9 @@
 
 #include "dev/control/ControlHost.hpp"
 #include "dev/control/ControlRequest.hpp"
+#include "play/session/PlayChoices.hpp"
 #include "play/session/PlayParts.hpp"
 #include "play/session/PlayQueries.hpp"
-#include "play/session/PlaySettingRoutes.hpp"
 #include "player_commands.hpp"
 #include "state_trace.hpp"
 #include "story_set_command.hpp"
@@ -103,10 +103,8 @@ private:
 // The game's mode, its options and the movies it asks for.
 class PlayModes {
 public:
-  explicit PlayModes(PlayParts& parts) : parts_(parts), settingRoutes_(parts) {}
+  explicit PlayModes(PlayParts& parts) : parts_(parts) {}
 
-  // Takes the UI's commands the routes do not take yet; false for any other.
-  bool handle(const ui::UiCommand& command);
   // Applies the play options of the user's settings (quick battle start, skip the evolution, a
   // cancel closes a choice and the rules' options: rule_options.hpp) after one of them changed.
   void applyPlayOptions() { playing::applyPlayOptions(parts_); }
@@ -114,6 +112,8 @@ public:
   // variant, as in its own game, not the host's.
   void followOwnVariant(const game::modes::GameMode* own);
   void changeBattleSystem(std::string_view name);
+  // Whether the session autosaves (the autosave option, GameRuleOptions).
+  void setAutosaveEnabled(bool on);
   bool refusesFixedOption(const ui::UiCommand& command);
   [[nodiscard]] UserSettings playSettings() const { return playing::playSettings(parts_); }
   [[nodiscard]] const std::string& modeId() const;
@@ -132,7 +132,6 @@ public:
 
 private:
   PlayParts& parts_;
-  PlaySettingRoutes settingRoutes_;
 };
 
 } // namespace dwe::app

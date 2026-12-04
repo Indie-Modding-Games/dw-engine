@@ -42,8 +42,9 @@ struct CompositionModules {
 
 // The app's single composition root (plan D1, apps/docs/architecture/composition.md), built once
 // per run: builds each feature with XFeature::create(XDeps), adds its controller's routes to the
-// command router and gives the game its ports. The features of one game start and end with it
-// (session()). The ticks call the features directly; nothing is looked up by type.
+// command router (and its options' to the option router) and gives the game its ports. The features
+// of one game start and end with it (session()). The ticks call the features directly; nothing is
+// looked up by type.
 class Composition {
 public:
   [[nodiscard]] static std::unique_ptr<Composition> create(const CompositionDeps& deps);
@@ -54,6 +55,9 @@ public:
   Composition& operator=(Composition&&) = delete;
 
   [[nodiscard]] routing::CommandRouter& router() { return router_; }
+  // The options' router (contract::OptionNames): each option of the options pages to its one
+  // handler, in a game and out of one.
+  [[nodiscard]] routing::CommandRouter& options() { return options_; }
   [[nodiscard]] CompositionModules& modules() { return modules_; }
   [[nodiscard]] SessionFeatures& session() { return session_; }
   // The commands several screens answer (dialog_answer, open_menu, quit) and their targets.
@@ -71,6 +75,7 @@ private:
 
   CompositionModules modules_;
   routing::CommandRouter router_;
+  routing::CommandRouter options_;
   SessionFeatures session_;
   std::unique_ptr<GameplayRoutes> gameplay_;
   modules::OptionalPort<BattleBagPort> battleBag_;

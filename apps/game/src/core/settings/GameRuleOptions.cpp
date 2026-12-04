@@ -33,24 +33,6 @@ void GameRuleOptions::publish() {
   publishGameToggles(ui, settings);
 }
 
-bool GameRuleOptions::apply(const ui::UiCommand& command) {
-  return runRoute(*this, routes(), command);
-}
-
-const std::vector<GameRuleOptions::Route>& GameRuleOptions::routes() {
-  static const std::vector<Route> table{
-      {contract::OptionId::Autosave, &GameRuleOptions::autosave},
-      {contract::OptionId::BattleSpeed, &GameRuleOptions::changeBattleSpeed},
-      {contract::OptionId::GymSessions, &GameRuleOptions::gymSessions},
-      {contract::OptionId::Difficulty, &GameRuleOptions::difficulty},
-      {contract::OptionId::ShopJobMode, &GameRuleOptions::shopJobMode},
-      {contract::OptionId::BattleSystem, &GameRuleOptions::battleSystem},
-      {contract::OptionId::RoamingRareChance, &GameRuleOptions::roamingRareChance},
-      {contract::OptionId::BattleStartStance, &GameRuleOptions::battleStartStance},
-  };
-  return table;
-}
-
 void GameRuleOptions::changeBattleSpeed(const ui::UiValue& value) {
   battleSpeed_.change(value);
   context_.ui.setSetting(BattleSpeedSetting, std::string{battleSpeedName(battleSpeed_.speed())});
@@ -65,7 +47,11 @@ void GameRuleOptions::showBattleFast() {
 }
 
 void GameRuleOptions::autosave(const ui::UiValue& value) {
-  changeAutosave(value, context_.ui, context_.config.settings, context_.config.file);
+  const std::optional<bool> autosave =
+      changeAutosave(value, context_.ui, context_.config.settings, context_.config.file);
+  if (PlaySession* play = context_.flow.playing(); play != nullptr && autosave) {
+    play->setAutosaveEnabled(*autosave);
+  }
 }
 
 int GameRuleOptions::gymSessionCount() const {

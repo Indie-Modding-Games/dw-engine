@@ -36,12 +36,9 @@ EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
 CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
   return {.ui = core.ui.ui(),
           .router = game.composition->router(),
-          .config = core.config,
-          .uiShell = core.ui,
+          .options = game.composition->options(),
           .flow = game.flow,
           .title = *game.title,
-          .settings = *game.settings,
-          .display = *game.display,
           .quit = game.composition->shared().quit};
 }
 

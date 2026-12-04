@@ -7,15 +7,14 @@
 #include <optional>
 #include <string_view>
 #include <variant>
-#include <vector>
 
 #include "Composition.hpp"
+#include "SessionFeatures.hpp"
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
-#include "core/settings/OptionContext.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "field_care.hpp"
@@ -41,51 +40,8 @@
 
 namespace dwe::app {
 
-bool PlaySettingRoutes::apply(const ui::UiCommand& command) {
-  return runRoute(*this, routes(), command);
-}
-
-const std::vector<PlaySettingRoutes::Route>& PlaySettingRoutes::routes() {
-  using contract::OptionId;
-  using S = PlaySettingRoutes;
-  static const std::vector<Route> table{
-      {OptionId::SmoothMotion, &S::smoothMotion},
-      {OptionId::WorldMap, &S::shownFlag<OptionId::WorldMap, &UserSettings::worldMap>},
-      {OptionId::MinimapEnemies, &S::minimapEnemies},
-      {OptionId::MinimapItems, &S::minimapItems},
-      {OptionId::QuickBattleStart, &S::playOption<OptionId::QuickBattleStart>},
-      {OptionId::SkipEvolution, &S::playOption<OptionId::SkipEvolution>},
-      {OptionId::HoldToCancelEvolution, &S::playOption<OptionId::HoldToCancelEvolution>},
-      {OptionId::EvolutionTimerInfo, &S::playOption<OptionId::EvolutionTimerInfo>},
-      {OptionId::ChooseEggAfterLivesLost, &S::playOption<OptionId::ChooseEggAfterLivesLost>},
-      {OptionId::RandomEligibleEvolution, &S::playOption<OptionId::RandomEligibleEvolution>},
-      {OptionId::GenerousTalk, &S::playOption<OptionId::GenerousTalk>},
-      {OptionId::ExtraToilets, &S::playOption<OptionId::ExtraToilets>},
-      {OptionId::PoopCleanup, &S::playOption<OptionId::PoopCleanup>},
-      {OptionId::AngemonEventZone, &S::playOption<OptionId::AngemonEventZone>},
-      {OptionId::WhamonInWater, &S::playOption<OptionId::WhamonInWater>},
-      {OptionId::BoostedTechniques, &S::playOption<OptionId::BoostedTechniques>},
-      {OptionId::EnemyHpBars, &S::enemyHpBars},
-      {OptionId::NeedBubbleStack,
-       &S::shownFlag<OptionId::NeedBubbleStack, &UserSettings::needBubbleStack>},
-      {OptionId::ShopJobBar, &S::shownFlag<OptionId::ShopJobBar, &UserSettings::shopJobBar>},
-      {OptionId::NameSpacing, &S::shownFlag<OptionId::NameSpacing, &UserSettings::nameSpacing>},
-      {OptionId::ContinuousMusic, &S::continuousMusic},
-      {OptionId::DigitalTime, &S::shownFlag<OptionId::DigitalTime, &UserSettings::digitalTime>},
-      {OptionId::BulkTrades, &S::bulkTrades},
-      {OptionId::EvolutionRequirements,
-       &S::shownFlag<OptionId::EvolutionRequirements, &UserSettings::evolutionRequirements>},
-      {OptionId::CanonicalStages,
-       &S::shownFlag<OptionId::CanonicalStages, &UserSettings::canonicalStages>},
-      {OptionId::RareItems, &S::rareItems},
-      {OptionId::LongNames, &S::longNames},
-      {OptionId::StatusExtras, &S::shownFlag<OptionId::StatusExtras, &UserSettings::statusExtras>},
-      {OptionId::ModelCharacters, &S::modelCharacters},
-      {OptionId::TranslatedSigns, &S::translatedSigns},
-      {OptionId::Autosave, &S::autosave},
-      {OptionId::SaveNotice, &S::saveNotice},
-  };
-  return table;
+core::Result<void> PlaySettingRoutes::addTo(SessionFeatures& session) {
+  return session.addOptions(*this);
 }
 
 void PlaySettingRoutes::keep(std::optional<bool> UserSettings::* saved, bool on) {
@@ -102,6 +58,10 @@ void PlaySettingRoutes::shownFlag(const ui::UiValue& value) {
     parts_.core.context.ui->setSetting(contract::optionName(Option), *on);
     keep(Saved, *on);
   }
+}
+
+void PlaySettingRoutes::freeExploration(const ui::UiValue& value) {
+  parts_.scenes.freeExploration.change(value);
 }
 
 void PlaySettingRoutes::smoothMotion(const ui::UiValue& value) {
@@ -176,14 +136,6 @@ void PlaySettingRoutes::translatedSigns(const ui::UiValue& value) {
   if (const bool* translated = std::get_if<bool>(&value)) {
     parts_.core.scene->setTranslatedSigns(*translated);
     shownFlag<contract::OptionId::TranslatedSigns, &UserSettings::translatedSigns>(value);
-  }
-}
-
-void PlaySettingRoutes::autosave(const ui::UiValue& value) {
-  const PlayContext& context = parts_.core.context;
-  if (const auto autosave =
-          changeAutosave(value, *context.ui, *context.userSettings, context.settingsFile)) {
-    parts_.core.game.session->setAutosaveEnabled(*autosave);
   }
 }
 

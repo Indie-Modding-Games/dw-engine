@@ -1,8 +1,10 @@
 #pragma once
 
+#include <OptionId.hpp>
+#include <RouteTable.hpp>
+
 #include <optional>
 #include <string_view>
-#include <vector>
 
 #include "battle_speed.hpp"
 #include "core/settings/OptionContext.hpp"
@@ -13,10 +15,23 @@ namespace dwe::app {
 // the difficulty, the shop job's mode, the roaming rare chance and the battle's starting stance.
 class GameRuleOptions {
 public:
+  static constexpr std::string_view Name = "game_rule_options";
+  static constexpr auto routes() {
+    using contract::OptionId;
+    using S = GameRuleOptions;
+    return routing::commands(routing::on<OptionId::Autosave>(&S::autosave),
+                             routing::on<OptionId::BattleSpeed>(&S::changeBattleSpeed),
+                             routing::on<OptionId::GymSessions>(&S::gymSessions),
+                             routing::on<OptionId::Difficulty>(&S::difficulty),
+                             routing::on<OptionId::ShopJobMode>(&S::shopJobMode),
+                             routing::on<OptionId::BattleSystem>(&S::battleSystem),
+                             routing::on<OptionId::RoamingRareChance>(&S::roamingRareChance),
+                             routing::on<OptionId::BattleStartStance>(&S::battleStartStance));
+  }
+
   explicit GameRuleOptions(const OptionContext& context);
 
   void publish();
-  bool apply(const ui::UiCommand& command);
 
   [[nodiscard]] BattleSpeedChanger& battleSpeed() { return battleSpeed_; }
   void changeBattleSpeed(const ui::UiValue& value);
@@ -27,12 +42,6 @@ public:
   void showBattleFast();
 
 private:
-  using Handler = void (GameRuleOptions::*)(const ui::UiValue&);
-  struct Route {
-    contract::OptionId option;
-    Handler handler;
-  };
-
   void autosave(const ui::UiValue& value);
   void gymSessions(const ui::UiValue& value);
   void difficulty(const ui::UiValue& value);
@@ -41,7 +50,6 @@ private:
   void roamingRareChance(const ui::UiValue& value);
   void battleStartStance(const ui::UiValue& value);
   [[nodiscard]] int gymSessionCount() const;
-  [[nodiscard]] static const std::vector<Route>& routes();
 
   OptionContext context_;
   BattleSpeedChanger battleSpeed_;

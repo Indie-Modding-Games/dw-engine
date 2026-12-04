@@ -2,36 +2,16 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
-#include <OptionId.hpp>
 #include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
 
-#include <algorithm>
-#include <optional>
-
+#include "core/ui/Messages.hpp"
 #include "flow/TitleFlow.hpp"
-#include "flow/title/TitleOptions.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
 
 CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.router.route(command); });
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    const std::optional<contract::OptionId> option = contract::optionIdOf(command.name);
-    return option && deps_.uiShell.addons().applyOption(*option, command.value);
-  });
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    PlaySession* play = deps_.flow.playing();
-    return play != nullptr && play->refusesFixedOption(command);
-  });
-  // The options the documents apply by themselves: shop extras, art fixes, widescreen pictures
-  // (the movies read it as each starts), developer tools.
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return changeUiToggle(command, deps_.ui, deps_.config.settings, deps_.config.file);
-  });
-  addGameTakers();
-  addTitleTakers();
   deps_.quit.targets().add(exit_, QuitOrder::App);
 }
 
@@ -45,32 +25,28 @@ bool CommandDispatch::AppExit::quit() {
   return true;
 }
 
-void CommandDispatch::addGameTakers() {
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    PlaySession* play = deps_.flow.playing();
-    return play != nullptr && play->handle(command);
-  });
-  takers_.emplace_back(
-      [this](const ui::UiCommand& command) { return deps_.settings.apply(command); });
+bool CommandDispatch::refusesFixedOption(const ui::UiCommand& command) {
+  PlaySession* play = deps_.flow.playing();
+  return play != nullptr && play->refusesFixedOption(command);
 }
 
-void CommandDispatch::addTitleTakers() {
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return deps_.flow.playing() == nullptr && deps_.title.routeDevMenu(command);
-  });
-  // With no game the options page's rows that only a game applies are kept for the next one.
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return deps_.flow.playing() == nullptr &&
-           changeGameToggle(command, deps_.ui, deps_.config.settings, deps_.config.file);
-  });
+bool CommandDispatch::take(const ui::UiCommand& command) {
+  if (deps_.router.route(command) || refusesFixedOption(command)) {
+    return true;
+  }
+  if (const routing::RouteOutcome option = deps_.options.dispatch(command);
+      option == routing::RouteOutcome::Handled || option == routing::RouteOutcome::Held) {
+    return true;
+  }
+  return deps_.flow.playing() == nullptr && deps_.title.routeDevMenu(command);
 }
 
 void CommandDispatch::dispatch() {
   for (const ui::UiCommand& command : deps_.ui.takeCommands()) {
-    if (std::ranges::any_of(takers_, [&command](const Taker& take) { return take(command); })) {
-      continue;
+    if (!take(command)) {
+      core::logWarning("{}", core::formatMessage(messages::UiCommandUnhandled, command.name,
+                                                 ui::valueText(command.value)));
     }
-    deps_.display.apply(command);
   }
 }
 

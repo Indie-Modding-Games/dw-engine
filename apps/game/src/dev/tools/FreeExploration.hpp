@@ -56,9 +56,7 @@ public:
   }
   void choose(const ui::UiValue& place);
   void stay();
-  // Takes the pause menu's switch (its option route); false for any other command.
-  bool handle(const ui::UiCommand& command);
-  // The pause menu's switch: true or false.
+  // The pause menu's switch, true or false (its option route: PlaySettingRoutes).
   void change(const ui::UiValue& value);
 
   // Shows the chooser while the field waits for a choice, and hides it once answered.

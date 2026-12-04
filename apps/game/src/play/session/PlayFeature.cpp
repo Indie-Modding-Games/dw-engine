@@ -162,7 +162,7 @@ void wireStory(PlayParts& parts) {
   parts.scenes.storyScenes.attachBirdTransport(&parts.core.composition.session().birdTransport());
 }
 
-void addRoutes(PlayParts& parts, PlayController& controller) {
+void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& settings) {
   if (auto added = addPlayRoutes(
           parts.core.composition.session(), controller, parts.hud.partnerMenuRoutes,
           parts.story.eggBoxScreen, parts.menus.discardScreen, parts.field.fieldItemsScreen,
@@ -179,6 +179,9 @@ void addRoutes(PlayParts& parts, PlayController& controller) {
           parts.venues.meritShopScreen, parts.field.awardScreen, parts.field.fishingScreen);
       !added) {
     core::logError("game: the play's screen routes: {}", added.error().message);
+  }
+  if (auto added = settings.addTo(parts.core.composition.session()); !added) {
+    core::logError("game: the play's option routes: {}", added.error().message);
   }
   controller.attach();
 }
@@ -306,9 +309,9 @@ PlaySession::PlaySession(Key /*key*/, std::unique_ptr<PlayParts> parts)
     : PlayView(*parts), PlayHolds(*parts), PlayReports(*parts), PlayInputs(*parts),
       PlayControls(*parts), PlayModes(*parts), PlayCoopWorld(*parts), PlayCoopPresence(*parts),
       PlayCoopBattles(*parts), PlayCoopItems(*parts), owned_(std::move(parts)), tick_(*owned_),
-      presenter_(*owned_), controller_(*owned_) {
+      presenter_(*owned_), controller_(*owned_), settingRoutes_(*owned_) {
   wireStory(*owned_);
-  addRoutes(*owned_, controller_);
+  addRoutes(*owned_, controller_, settingRoutes_);
   wireScreens(*owned_);
   playing::applyStartSettings(*owned_);
   playing::startWorld(*owned_);

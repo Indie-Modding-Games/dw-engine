@@ -131,6 +131,18 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
                          .autotest = autotest});
 }
 
+// The options' routes for the whole run, and the title's toggles while no game runs.
+core::Result<void> addOptionRoutes(AppGame& game, AppCore& core) {
+  routing::CommandRouter& options = game.composition->options();
+  if (auto added = game.settings->addRoutes(options, game.composition->session()); !added) {
+    return added;
+  }
+  if (auto added = options.add(game.display->options()); !added) {
+    return added;
+  }
+  return options.add(core.ui.addons());
+}
+
 // The title's and the display's routes, and their sides of the shared commands, for the whole run.
 core::Result<void> addAppRoutes(AppGame& game) {
   SharedCommands& shared = game.composition->shared();
@@ -209,7 +221,8 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
       .devMenuLine = DevMenuLineController{{.scripts = game->input.scripts(), .flow = game->flow}},
       .addonReload = UiAddonReloadController{core.ui},
   });
-  if (auto added = addAppRoutes(*game); !added) {
+  if (auto added = addAppRoutes(*game).and_then([&] { return addOptionRoutes(*game, core); });
+      !added) {
     core::logError("game: the app's routes: {}", added.error().message);
     return std::unexpected{1};
   }
