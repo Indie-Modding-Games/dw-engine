@@ -12,10 +12,15 @@ dwe_add_module(audio
         src/mixer.cpp
         src/music_player.cpp
         src/null_output.cpp
+        src/orders/MixControls.cpp
+        src/orders/MusicHold.cpp
+        src/orders/OrderSender.cpp
         src/sdl_output.cpp
         src/SoundFont.cpp
         src/tsf.cpp
         src/voice_player.cpp
+        src/voices/ClipCursor.cpp
+        src/voices/VoiceBook.cpp
     DEPS core platform assets)
 
 target_include_directories(dwe_audio SYSTEM PRIVATE ${TSF_INCLUDE_DIR})
