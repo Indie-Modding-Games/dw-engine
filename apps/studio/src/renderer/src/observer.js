@@ -131,6 +131,18 @@ export function toggleGameObservation() {
   else beginGameObservation()
 }
 
+/** Starts both captures and the loop when both windows are picked; true once the loop runs. */
+async function startLoopWhenReady() {
+  await refreshCaptureSources()
+  if (!document.querySelector('#duckstation-source').value || !document.querySelector('#engine-source').value) return false
+  for (const kind of ['duckstation', 'engine']) {
+    if (!state.captureStreams.has(kind)) await startWindowCapture(kind, { automatic: true })
+  }
+  if (!state.captureStreams.has('duckstation') || !state.captureStreams.has('engine')) return false
+  beginGameObservation({ automatic: true })
+  return true
+}
+
 export async function initializeGameObservation() {
   if (localStorage.getItem('dwe-studio-loop') === 'off') return
   let attemptBusy = false
@@ -139,14 +151,7 @@ export async function initializeGameObservation() {
     if (attemptBusy) return false
     attemptBusy = true
     try {
-      await refreshCaptureSources()
-      if (!document.querySelector('#duckstation-source').value || !document.querySelector('#engine-source').value) return false
-      for (const kind of ['duckstation', 'engine']) {
-        if (!state.captureStreams.has(kind)) await startWindowCapture(kind, { automatic: true })
-      }
-      if (!state.captureStreams.has('duckstation') || !state.captureStreams.has('engine')) return false
-      beginGameObservation({ automatic: true })
-      return true
+      return await startLoopWhenReady()
     } finally {
       attemptBusy = false
     }
