@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -311,8 +313,21 @@ public:
   // The fishing holds the player (its rod is out or a notice is up).
   [[nodiscard]] bool fishing() const { return fishingScreen_.active(); }
 
-  // Takes the UI's commands for the game (the battle, free exploration, the partner's menu); false
-  // for any other.
+  static constexpr std::string_view Name = "play";
+  // The pause menu's save and back-to-title entries and the island map's answers.
+  static constexpr auto routes() {
+    using contract::CommandId;
+    using S = PlaySession;
+    return routing::commands(routing::on<CommandId::QuickSave>(&S::quickSaveFromMenu),
+                             routing::on<CommandId::ToTitle>(&S::askToTitle),
+                             routing::on<CommandId::WorldMapAction>(&S::worldMapAction),
+                             routing::on<CommandId::WorldMapGoTo>(&S::goToPlayer));
+  }
+  void quickSaveFromMenu();
+  void askToTitle();
+  void worldMapAction(const ui::UiValue& action);
+  void goToPlayer(const ui::UiValue& player);
+  // Takes the UI's commands the routes do not take yet; false for any other.
   bool handle(const ui::UiCommand& command);
   // The player's page of the pause menu, published just before the menu shows (Tab, Esc, the
   // HUD's button), so it draws it once as it opens (#221).
@@ -612,6 +627,7 @@ public:
   [[nodiscard]] const session::InventoryAdapter* coopInventory() const;
 
 private:
+  [[nodiscard]] bool safeForMenuEntry() const;
   // Takes the play options' commands (applyPlayOptions): keeps the value in the settings, saves
   // them and applies it. False for any other command.
   bool handlePlayOption(const ui::UiCommand& command);

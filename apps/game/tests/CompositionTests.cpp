@@ -20,11 +20,15 @@
 #include "adapter_fixture.hpp"
 #include "discard_screen.hpp"
 #include "egg_box_screen.hpp"
+#include "feed_scene.hpp"
 #include "field_items_screen.hpp"
+#include "field_poop.hpp"
+#include "field_toilet.hpp"
 #include "free_exploration.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "pause_menu_ui.hpp"
 #include "play/PlayRoutes.hpp"
+#include "play_session.hpp"
 #include "praise_scold_call.hpp"
 #include "save_machine.hpp"
 #include "sleep_screen.hpp"
@@ -114,7 +118,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "open_menu",
     "play",
     "play_without_saving",
-    "quick_save",
     "quit",
     "shop_amount",
     "shop_amount_max",
@@ -138,14 +141,11 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "title_options",
     "title_options_back",
     "title_skin_picker",
-    "to_title",
     "trade_action",
     "ui_addon_reload",
     "ui_skin_preview",
     "versus",
     "versus_action",
-    "world_map_action",
-    "world_map_go_to",
 });
 
 class CountedFeature final : public modules::FeatureLifecycle {

@@ -10,10 +10,14 @@
 namespace dwe::app {
 
 class DiscardScreen;
+class FeedScene;
+class FieldPoop;
+class FieldToilet;
 class EggBoxScreen;
 class FieldItemsScreen;
 class FreeExploration;
 class PartnerMenuController;
+class PlaySession;
 class PraiseScoldCall;
 class SaveMachine;
 class SleepScreen;
@@ -22,8 +26,9 @@ class TournamentScheduleScreen;
 // The controllers of a game whose routes the game adds to the composition when it starts, in this
 // order; the contract test reads their tables from this list.
 using PlayControllers =
-    std::tuple<PartnerMenuController, EggBoxScreen, DiscardScreen, FieldItemsScreen, SaveMachine,
-               SleepScreen, TournamentScheduleScreen, FreeExploration, PraiseScoldCall>;
+    std::tuple<PlaySession, PartnerMenuController, EggBoxScreen, DiscardScreen, FieldItemsScreen,
+               SaveMachine, SleepScreen, TournamentScheduleScreen, FreeExploration, PraiseScoldCall,
+               FeedScene, FieldPoop, FieldToilet>;
 
 template <class... C>
   requires std::same_as<std::tuple<C...>, PlayControllers>

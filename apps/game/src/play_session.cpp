@@ -564,9 +564,10 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
        .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
        .species = species_.table()});
   storyScenes_.attachBirdTransport(&composition_.session().birdTransport());
-  if (auto added = addPlayRoutes(composition_.session(), partnerMenuRoutes_, eggBoxScreen_,
+  if (auto added = addPlayRoutes(composition_.session(), *this, partnerMenuRoutes_, eggBoxScreen_,
                                  discardScreen_, fieldItemsScreen_, saveMachine_, sleepScreen_,
-                                 scheduleScreen_, freeExploration_, praiseScold_);
+                                 scheduleScreen_, freeExploration_, praiseScold_, feedScene_,
+                                 fieldPoop_, fieldToilet_);
       !added) {
     core::logError("game: the play's routes: {}", added.error().message);
   }
@@ -1422,6 +1423,54 @@ bool PlaySession::handlePlayOption(const ui::UiCommand& command) {
   return true;
 }
 
+// Not over a sleep, a battle, the save machine or a care scene, whose state a later save would not
+// see whole.
+bool PlaySession::safeForMenuEntry() const {
+  return !sleepScreen_.active() && !battleScreen_.active() && !saveMachine_.active() &&
+         !praiseScold_.active() && !feedScene_.active() && !fieldToilet_.active() &&
+         !fieldPoop_.active();
+}
+
+void PlaySession::quickSaveFromMenu() {
+  // The pause menu's save entry: writes the game at once, in any safe moment (the menu itself only
+  // opens there, but the guard keeps scripts and routes honest, as to_title's does).
+  if (safeForMenuEntry()) {
+    context_.ui->hide(MenuDocument);
+    quickSave();
+  }
+}
+
+void PlaySession::askToTitle() {
+  if (!safeForMenuEntry()) {
+    return;
+  }
+  context_.ui->hide(MenuDocument);
+  screens::publish(*context_.ui,
+                   dialogSettings({.text = coopGuest_ ? "save.coop_guest_to_title_confirm"
+                                                      : "save.to_title_confirm",
+                                   .file = {},
+                                   .question = true,
+                                   .startOnYes = false}),
+                   "dialog.revision");
+  context_.ui->show(DialogDocument, true);
+  toTitleAsked_ = true;
+  lockNoticeShown_ = false;
+}
+
+void PlaySession::worldMapAction(const ui::UiValue& action) {
+  if (const auto* name = std::get_if<std::string>(&action); name != nullptr && *name == "cancel") {
+    worldMapScreen_.close();
+  }
+}
+
+void PlaySession::goToPlayer(const ui::UiValue& player) {
+  if (const double* id = std::get_if<double>(&player);
+      id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
+    coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
+    worldMapScreen_.close();
+  }
+}
+
 bool PlaySession::handle(const ui::UiCommand& command) {
   // The UI API's story and naming commands (story_commands.hpp).
   if ((storyTextbox_ && storyTextbox_->handle(command)) ||
@@ -1433,7 +1482,6 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       itemKeeperScreen_.handle(command) || jukeboxScreen_.handle(command) ||
       tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
       meritShopScreen_.handle(command) || sleepScreen_.handle(command) ||
-      feedScene_.handle(command) || fieldToilet_.handle(command) || fieldPoop_.handle(command) ||
       awardScreen_.handle(command) || fishingScreen_.handle(command) ||
       battleScreen_.handle(command) || freeExploration_.handle(command)) {
     return true;
@@ -1457,21 +1505,6 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       }
     }
     context_.ui->setSetting(SmoothMotionSetting, scene_->field().smoothMotion());
-    return true;
-  }
-  if (command.name == "world_map_action") {
-    if (const auto* action = std::get_if<std::string>(&command.value);
-        action != nullptr && *action == "cancel") {
-      worldMapScreen_.close();
-    }
-    return true;
-  }
-  if (command.name == "world_map_go_to") {
-    if (const double* id = std::get_if<double>(&command.value);
-        id != nullptr && *id >= 0.0 && *id < static_cast<double>(game::coop::MaxPlayers)) {
-      coopGoTo_ = static_cast<game::coop::PlayerId>(*id);
-      worldMapScreen_.close();
-    }
     return true;
   }
   if (command.name == WorldMapSetting) {
@@ -1672,24 +1705,11 @@ bool PlaySession::handle(const ui::UiCommand& command) {
     }
     return true;
   }
-  if (command.name == "quick_save") {
-    // The pause menu's save entry: writes the game at once, in any safe moment (the menu itself
-    // only opens there, but the guard keeps scripts and routes honest, as to_title's does).
-    if (!sleepScreen_.active() && !battleScreen_.active() && !saveMachine_.active() &&
-        !praiseScold_.active() && !feedScene_.active() && !fieldToilet_.active() &&
-        !fieldPoop_.active()) {
-      context_.ui->hide(MenuDocument);
-      quickSave();
-    }
-    return true;
-  }
   if (command.name == "quit") {
     // The pause menu's quit entry, before the app's bare quit (game.cpp: apply): the player is
     // asked to save first; yes writes the quick save and closes the game, no stays in it (the
     // dialog's cancel also answers no, so it can never quit by accident).
-    if (!sleepScreen_.active() && !battleScreen_.active() && !saveMachine_.active() &&
-        !praiseScold_.active() && !feedScene_.active() && !fieldToilet_.active() &&
-        !fieldPoop_.active()) {
+    if (safeForMenuEntry()) {
       context_.ui->hide(MenuDocument);
       screens::publish(
           *context_.ui,
@@ -1700,25 +1720,6 @@ bool PlaySession::handle(const ui::UiCommand& command) {
           "dialog.revision");
       context_.ui->show(DialogDocument, true);
       quitAsked_ = true;
-      lockNoticeShown_ = false;
-    }
-    return true;
-  }
-  if (command.name == "to_title") {
-    // Not over a sleep or a battle, whose state a later save would not see whole.
-    if (!sleepScreen_.active() && !battleScreen_.active() && !saveMachine_.active() &&
-        !praiseScold_.active() && !feedScene_.active() && !fieldToilet_.active() &&
-        !fieldPoop_.active()) {
-      context_.ui->hide(MenuDocument);
-      screens::publish(*context_.ui,
-                       dialogSettings({.text = coopGuest_ ? "save.coop_guest_to_title_confirm"
-                                                          : "save.to_title_confirm",
-                                       .file = {},
-                                       .question = true,
-                                       .startOnYes = false}),
-                       "dialog.revision");
-      context_.ui->show(DialogDocument, true);
-      toTitleAsked_ = true;
       lockNoticeShown_ = false;
     }
     return true;

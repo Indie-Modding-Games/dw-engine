@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/core/error.hpp>
 #include <dwe/game/inventory/use.hpp>
@@ -31,8 +33,12 @@ public:
 
   [[nodiscard]] bool active() const { return step_ != Step::None; }
 
-  // Keeps the pause menu shut while the scene plays; false for any other command.
-  [[nodiscard]] bool handle(const ui::UiCommand& command) const;
+  // Keeps the pause menu shut while the scene plays.
+  static constexpr std::string_view Name = "feed_scene";
+  static constexpr auto routes() {
+    return routing::commands(
+        routing::hold<contract::CommandId::OpenMenu>(routing::when<&FeedScene::active>));
+  }
 
   // Once per frame: whether the bag's Use could start the scene, which needs the field idle.
   void update(bool fieldIdle) { fieldIdle_ = fieldIdle; }

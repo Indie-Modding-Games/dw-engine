@@ -1,5 +1,7 @@
 #pragma once
 
+#include <CommandId.hpp>
+#include <RouteTable.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
@@ -34,8 +36,12 @@ public:
   // The poop cleanup learns of each pile the partner leaves.
   void setCare(session::PoopCareAdapter* care) { care_ = care; }
 
-  // Keeps the pause menu shut during a scene; false for any other command.
-  [[nodiscard]] bool handle(const ui::UiCommand& command) const;
+  // Keeps the pause menu shut during a scene.
+  static constexpr std::string_view Name = "field_poop";
+  static constexpr auto routes() {
+    return routing::commands(
+        routing::hold<contract::CommandId::OpenMenu>(routing::when<&FieldPoop::active>));
+  }
 
   // While the field is idle on a map: places the piles the partner left, a pile on the field with
   // its scene, or sends a partner that eats piles to one near the player.
