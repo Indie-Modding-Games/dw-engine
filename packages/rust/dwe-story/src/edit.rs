@@ -158,7 +158,7 @@ pub fn new_command(command: &Command) -> Stmt {
         .iter()
         .map(|operand| match operand.kind {
             OperandKind::Entity => Expr::name("PLAYER"),
-            OperandKind::Text => Expr::Str(String::new()),
+            OperandKind::Text | OperandKind::Species => Expr::Str(String::new()),
             OperandKind::Section => Expr::Number(255),
             _ => Expr::Number(0),
         })

@@ -54,8 +54,10 @@ struct LuaListing {
 // offset, every offset is on such a line, a function at_<hex> starts at that offset and two lines
 // with one offset run the same instruction), instructions that the emitter copied into several
 // places are one instruction again, as in the listing. Fails on Lua the reader does not know, with
-// the line.
-core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* lines = nullptr);
+// the line. A species named by its id takes its number from `species` (ids by number, as the
+// emitter's LuaModuleName::species), or -1 when it has none there: the walks never read it.
+core::Result<LuaListing> readLuaModule(std::string_view code, const LuaLineMap* lines = nullptr,
+                                       std::span<const std::string> species = {});
 
 // A story patch (story/patches/*.lua, apps/docs/modding/story.md) read for the walks: the sections
 // it gives, as code the module can take in. Only the shape the reader can follow: at the top,

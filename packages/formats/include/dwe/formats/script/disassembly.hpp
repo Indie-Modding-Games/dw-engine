@@ -29,6 +29,7 @@ enum class ArgumentKind : std::uint8_t {
   Pstat,   // the index of a script variable (ScriptState.pstats)
   Trigger, // the number of a flag bit (ScriptState.triggers)
   Entity,  // an NPC's script id, 0xFD the tamer or 0xFC the partner (scriptIdToEntityId)
+  Species, // a species' number on the disc (the index of DIGIMON_DATA)
   Label,   // a jump target
 };
 

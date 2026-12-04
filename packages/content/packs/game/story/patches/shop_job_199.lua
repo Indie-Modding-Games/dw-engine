@@ -11,7 +11,7 @@ local routines = {}
 -- The customer comes in and asks for the item the line gives it.
 function routines.customer()
   story.add_to_var(123, 1) -- var, value
-  story.load_species_model(80)
+  story.load_species_model("gobr")
   story.spawn_npc(80, 1, 0) -- species, slot, autotalk
   story.delay(20)
   story.entity_walk_to(6, -501, -508, 0, 0) -- entity, x, z, animation, unknown07
@@ -274,7 +274,7 @@ function routines.walk_out()
   story.entity_walk_to(6, -109, -853, 0, 0) -- entity, x, z, animation, unknown07
   story.wait_for_entity(6)
   story.unload_entity(6)
-  story.unload_species_model(80)
+  story.unload_species_model("gobr")
   story.delay(40)
   story.set_dialog_owner(PLAYER)
   story.show_textbox("story_199.text.0ef6")
@@ -289,7 +289,7 @@ function routines.leave()
   story.entity_walk_to(6, -109, -853, 0, 0) -- entity, x, z, animation, unknown07
   story.wait_for_entity(6)
   story.unload_entity(6)
-  story.unload_species_model(80)
+  story.unload_species_model("gobr")
   story.delay(20)
 end
 

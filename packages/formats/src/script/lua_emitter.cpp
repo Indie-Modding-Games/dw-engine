@@ -11,6 +11,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -254,8 +255,8 @@ private:
     }
   }
 
-  // The operands of a call: pads and labels left out, an entity by its name.
-  static std::string operands(const ListingInstruction& instruction) {
+  // The operands of a call: pads and labels left out, an entity by its name, a species by its id.
+  [[nodiscard]] std::string operands(const ListingInstruction& instruction) const {
     std::string out;
     for (const Argument& argument : instruction.arguments) {
       if (argument.kind == ArgumentKind::Pad || argument.kind == ArgumentKind::Label) {
@@ -269,11 +270,22 @@ private:
       } else if (argument.kind == ArgumentKind::Entity &&
                  argument.value == vocabulary::PartnerEntity) {
         out += "PARTNER";
+      } else if (argument.kind == ArgumentKind::Species) {
+        out += speciesOperand(argument.value);
       } else {
         out += std::to_string(argument.value);
       }
     }
     return out;
+  }
+
+  [[nodiscard]] std::string speciesOperand(std::int32_t number) const {
+    const std::span<const std::string> ids = name_->species;
+    if (number < 0 || std::cmp_greater_equal(number, ids.size()) ||
+        ids[static_cast<std::size_t>(number)].empty()) {
+      return std::to_string(number);
+    }
+    return std::format("\"{}\"", ids[static_cast<std::size_t>(number)]);
   }
 
   // The operand names after a call with more than one, so the line reads without the listing.
@@ -294,7 +306,7 @@ private:
     return out;
   }
 
-  static std::string call(const ListingInstruction& instruction) {
+  [[nodiscard]] std::string call(const ListingInstruction& instruction) const {
     return std::format("story.{}({})", storyFunctionName(instruction.op), operands(instruction));
   }
 

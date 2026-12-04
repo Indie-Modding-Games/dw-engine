@@ -1,3 +1,4 @@
+#include <OriginalIndex.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
 #include <dwe/core/assert.hpp>
@@ -21,6 +22,8 @@
 #include <set>
 #include <utility>
 #include <vector>
+
+#include "StoryOriginalSpecies.hpp"
 
 namespace dwe::session {
 
@@ -484,7 +487,8 @@ private:
 };
 
 StoryAdapter::StoryAdapter(StoryAdapterDesc desc)
-    : desc_(desc), serializer_(std::make_unique<Serializer>(*this)) {}
+    : desc_(desc), originals_(std::make_unique<species::OriginalIndex>()),
+      serializer_(std::make_unique<Serializer>(*this)) {}
 
 StoryAdapter::~StoryAdapter() = default;
 
@@ -555,6 +559,7 @@ core::Result<void> StoryAdapter::readRules(const ruleset::Ruleset& rules) {
       digimon_ = std::move(*digimon);
     }
   }
+  *originals_ = digimon_ ? storyOriginalIndex(*digimon_) : species::OriginalIndex{};
   return {};
 }
 

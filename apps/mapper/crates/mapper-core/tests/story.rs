@@ -28,7 +28,7 @@ fn map_yaml() -> String {
          tiles:\n  width: 1\n  height: 1\n  rows: [\"0\"]\n\
          warps:\n\
          - exit: 0\n  spawn: {{x: 0, y: 0, z: -300}}\n  rotation: 0\n  target_map: 1\n  target_map_id: \"area_b\"\n  target_exit: 0\n\
-         npcs:\n- type_id: 3\n  follow_mode: 1\n  position: {{x: 100, y: 0, z: 100}}\n  rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 300\n  script_id: 2\n  hp: 5\n  waypoints: []\n\
+         npcs:\n- type_id: 3\n  follow_mode: 1\n  position: {{x: 100, y: 0, z: 100}}\n  rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 300\n  script_id: 2\n  hp: 5\n  digimon: \"agum\"\n  waypoints: []\n\
          collision:\n  width: 100\n  height: 100\n  encoding: \"legend\"\n  legend:\n\
          \x20 - {{cell: \".\", value: 0}}\n  - {{cell: \"A\", value: 51}}\n  - {{cell: \"D\", value: 110}}\n\
          \x20 rows:\n{rows}"
@@ -321,7 +321,7 @@ fn a_new_npc_slot_is_spawned_and_the_map_saves_whole() {
     let entry = map.drafts.scripts.get(&0).unwrap().file.write();
     // Right after set_script, before the guard that ends the section early.
     let load = entry.find(
-        "story.set_script(1, 0) -- script, map\n      story.load_species_model(3)\n      story.spawn_npc(3, 1, 1) -- species, slot, autotalk",
+        "story.set_script(1, 0) -- script, map\n      story.load_species_model(\"agum\")\n      story.spawn_npc(3, 1, 1) -- species, slot, autotalk",
     );
     assert!(
         load.is_some_and(|at| at < entry.find("if story.trigger(20)").unwrap()),

@@ -36,6 +36,10 @@ namespace dwe::game::story {
 class StoryRunner;
 } // namespace dwe::game::story
 
+namespace dwe::species {
+class OriginalIndex;
+} // namespace dwe::species
+
 namespace dwe::script {
 class ScriptVm;
 } // namespace dwe::script
@@ -143,9 +147,11 @@ public:
   // which must outlive every script call of the VM.
   core::Result<void> publishApi(game::story::StoryStatePort& state,
                                 game::story::StoryOrders& orders, game::story::SoundPort& sound);
-  // The NPC orders (story_npcs.hpp: story_api::NpcPublished), once per VM; the orders must outlive
-  // every script call of the VM.
-  core::Result<void> publishNpcApi(game::story::NpcOrders& orders);
+  // The NPC orders (story_npcs.hpp: story_api::NpcPublished), once per VM; the orders and the
+  // numbers a species order may still be given (the original's) must outlive every script call of
+  // the VM.
+  core::Result<void> publishNpcApi(game::story::NpcOrders& orders,
+                                   const species::OriginalIndex& originals);
   // The script flow orders (story_flow.hpp: story_api::FlowPublished), once per VM: set_script and
   // section_on_exit go to the runner `runner` gives (none yet: the order fails), warp_to and
   // teleport end the section with a map change. The orders must outlive every script call.

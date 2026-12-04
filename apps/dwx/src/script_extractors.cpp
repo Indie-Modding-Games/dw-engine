@@ -73,8 +73,11 @@ core::Result<OutputFile> yamlOutput(const core::Result<assets::AssetId>& id,
 // texts: story/<n>, story/<n>_lines and text/en/story_<n>. A script that does not convert is an
 // unknown; its listing is still written.
 core::Result<void> addStory(Extraction& extraction, Totals& totals, std::optional<std::size_t> id,
-                            const formats::script::Disassembly& disassembly) {
-  const formats::script::LuaModuleName name = storyModuleName(id);
+                            const formats::script::Disassembly& disassembly, const Disc& disc) {
+  formats::script::LuaModuleName name = storyModuleName(id);
+  if (const GameTables* tables = disc.tables(); tables != nullptr) {
+    name.species = tables->ids.digimon;
+  }
   const auto module =
       formats::script::convertScriptToLua(formats::script::listingOf(disassembly), name);
   if (!module) {
@@ -111,8 +114,9 @@ core::Result<void> addStory(Extraction& extraction, Totals& totals, std::optiona
 
 // Disassembles one script and adds its listing. Every byte up to the end of the code must decode;
 // what follows it is the padding of the script's sectors, which nothing reads.
-core::Result<void> addScript(Extraction& extraction, Totals& totals, std::string_view volumePath,
-                             std::optional<std::size_t> id, std::span<const std::byte> script) {
+core::Result<void> addScript(Extraction& extraction, Totals& totals, const Disc& disc,
+                             std::string_view volumePath, std::optional<std::size_t> id,
+                             std::span<const std::byte> script) {
   const std::string name = id ? std::format("script {}", *id) : std::string{"the script"};
   auto disassembly = formats::script::disassembleScript(script);
   if (!disassembly) {
@@ -128,7 +132,7 @@ core::Result<void> addScript(Extraction& extraction, Totals& totals, std::string
     return std::unexpected{output.error()};
   }
   extraction.outputs.push_back(std::move(*output));
-  if (auto added = addStory(extraction, totals, id, *disassembly); !added) {
+  if (auto added = addStory(extraction, totals, id, *disassembly, disc); !added) {
     return added;
   }
   ++totals.scripts;
@@ -435,7 +439,7 @@ core::Result<Extraction> extractScriptPack(const Disc& disc, std::span<const std
                       MapHeadPath));
       continue;
     }
-    if (auto added = addScript(extraction, totals, ScriptPackPath, id, script); !added) {
+    if (auto added = addScript(extraction, totals, disc, ScriptPackPath, id, script); !added) {
       return std::unexpected{added.error()};
     }
     if (id == formats::script::NewGameScript) {
@@ -467,7 +471,7 @@ core::Result<Extraction> extractScriptFile(const Disc& disc, const formats::disc
   }
   Extraction extraction;
   Totals totals;
-  if (auto added = addScript(extraction, totals, file.path, std::nullopt, *bytes); !added) {
+  if (auto added = addScript(extraction, totals, disc, file.path, std::nullopt, *bytes); !added) {
     return std::unexpected{added.error()};
   }
   noteTotals(extraction, totals);

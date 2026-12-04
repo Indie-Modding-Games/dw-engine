@@ -99,6 +99,12 @@ impl Names<'_> {
             }
             (OperandKind::Item, Some(n), _) => say!(format!("item {n}"), format!("objeto {n}")),
             (OperandKind::Text, _, Expr::Str(key)) => self.text(key),
+            (OperandKind::Species, _, Expr::Str(id)) => {
+                say!(format!("species {id}"), format!("especie {id}"))
+            }
+            (OperandKind::Species, Some(n), _) => {
+                say!(format!("species {n}"), format!("especie {n}"))
+            }
             _ => expr_text(expr),
         }
     }

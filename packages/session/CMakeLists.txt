@@ -57,6 +57,7 @@ dwe_add_module(session
         src/story_lua.cpp
         src/story_dialogue.cpp
         src/story_lua_flow.cpp
+        src/StoryOriginalSpecies.cpp
         src/story_lua_npc.cpp
         src/story_npcs.cpp
         src/story_stage_link.cpp
@@ -115,7 +116,7 @@ dwe_add_module(session
         src/story_routines/routine_trade_shop.cpp
         src/story_routines/routine_variable_at_start.cpp
         src/story_routines/screen_routines.cpp
-    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job carer weather modes randomizer versus net
+    DEPS core assets audio scene ruleset field partner save evolution inventory battle story gym script fishing tournament curling shop_job carer weather modes randomizer versus net species
     # The story tests check the API against the Lua emitter and run its listings' reference.
     TEST_LIBS dwe::formats ${LUA_LIBRARIES})
 

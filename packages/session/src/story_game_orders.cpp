@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "StoryOriginalSpecies.hpp"
 #include "story_game_context.hpp"
 #include "story_game_messages.hpp"
 
@@ -209,6 +210,8 @@ core::Result<void> StoryGameOrders::readRules(const ruleset::Ruleset& rules) {
       context_->digimon = std::move(*digimon);
     }
   }
+  context_->originals =
+      context_->digimon ? storyOriginalIndex(*context_->digimon) : species::OriginalIndex{};
   return {};
 }
 

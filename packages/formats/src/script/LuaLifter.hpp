@@ -29,8 +29,9 @@ struct Function {
 // The statements of the functions' bodies.
 class StatementLifter {
 public:
-  StatementLifter(std::span<const Function> functions, ListingBuilder& builder, LiftErrors& errors)
-      : functions_(functions), builder_(&builder), errors_(&errors), calls_(errors) {}
+  StatementLifter(std::span<const Function> functions, ListingBuilder& builder, LiftErrors& errors,
+                  std::span<const std::string> species)
+      : functions_(functions), builder_(&builder), errors_(&errors), calls_(errors, species) {}
 
   void liftBlock(const LuaBlock& block, StatementList& out);
 
@@ -61,8 +62,8 @@ private:
 // A whole module: its functions, the returned table and the listing they make.
 class Lifter {
 public:
-  Lifter(const LuaBlock& chunk, const LuaLineMap* lines)
-      : chunk_(&chunk), lines_(lines), builder_(lines) {}
+  Lifter(const LuaBlock& chunk, const LuaLineMap* lines, std::span<const std::string> species)
+      : chunk_(&chunk), lines_(lines), species_(species), builder_(lines) {}
 
   core::Result<LuaListing> lift();
   // Why the line map does not match the module, if it does not.
@@ -76,6 +77,7 @@ private:
 
   const LuaBlock* chunk_;
   const LuaLineMap* lines_;
+  std::span<const std::string> species_;
   std::vector<Function> functions_;
   ListingBuilder builder_;
   LiftErrors errors_;

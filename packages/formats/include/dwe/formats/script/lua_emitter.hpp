@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -65,6 +66,9 @@ struct LuaModuleName {
   std::string source;     // where the listing came from, for the first line ("script/dg/049")
   std::string textSource; // the source of its text keys and catalog: story_<script id in 3 digits>
                           // ("story_049")
+  // The species' ids by their number on the disc: a species operand is written as its id
+  // (story.load_species_model("agum")), or as the number when it has none.
+  std::span<const std::string> species{};
 };
 
 // A line of the module and the offset of the instruction it runs.

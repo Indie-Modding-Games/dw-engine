@@ -1,3 +1,4 @@
+#include <OriginalIndex.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/session/messages.hpp>
 #include <dwe/session/story_adapter.hpp>
@@ -19,7 +20,7 @@ core::Result<void> StoryAdapter::wireNpcs() {
       runner_->freezeWorld();
     }
   });
-  if (auto published = host_->publishNpcApi(*npcOrders_); !published) {
+  if (auto published = host_->publishNpcApi(*npcOrders_, *originals_); !published) {
     return core::fail(messages::formatMessage(messages::StoryApiFailed, published.error().message));
   }
   return {};

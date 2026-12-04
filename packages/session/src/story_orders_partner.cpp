@@ -12,6 +12,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -278,24 +279,16 @@ core::Result<ApiValue> knowsMove(const StoryGameContext& context, std::int64_t m
   return ApiValue{*known};
 }
 
-const assets::DigimonRow* speciesByNumber(const StoryGameContext& context, std::int64_t number) {
-  if (!context.digimon) {
-    return nullptr;
-  }
-  const auto found =
-      std::ranges::find(context.digimon->digimon, number, &assets::DigimonRow::index);
-  return found == context.digimon->digimon.end() ? nullptr : &*found;
-}
-
+// The scripts compare the disc's numbers (`var(103) == 6`), so the species go in as theirs.
 core::Result<ApiValue> storePartnerSpecies(const StoryGameContext& context, std::int64_t variable) {
   const std::string& species = context.game().partner().state().species;
-  const assets::DigimonRow* row = context.digimon ? context.digimon->find(species) : nullptr;
-  if (row == nullptr) {
+  const std::optional<std::int32_t> number = context.originals.numberOf(species);
+  if (!number) {
     return core::fail(msg::formatMessage(msg::PartnerUnnumbered, species));
   }
   core::logDebug("[port:story] store_partner_species (script_interp.c:811): {} is {}", species,
-                 row->index);
-  return done(context.setVariable(variable, row->index));
+                 *number);
+  return done(context.setVariable(variable, *number));
 }
 
 core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::int64_t source,
@@ -304,7 +297,8 @@ core::Result<ApiValue> storeSpeciesType(const StoryGameContext& context, std::in
   if (!number) {
     return std::unexpected{number.error()};
   }
-  const assets::DigimonRow* row = speciesByNumber(context, *number);
+  const std::optional<std::string_view> id = context.originals.idOf(*number);
+  const assets::DigimonRow* row = id && context.digimon ? context.digimon->find(*id) : nullptr;
   if (row == nullptr) {
     return core::fail(msg::formatMessage(msg::NoSuchSpecies, *number));
   }
