@@ -814,12 +814,17 @@ core::Result<BattleRules> readBattleRules(const ruleset::Ruleset& ruleset) {
   return readBattleRules(**section);
 }
 
-core::Result<void> checkBattleSection(const ruleset::Section& section) {
+core::Result<void> checkBattleSectionWith(const ruleset::Section& section,
+                                          const BattleStrategyRegistries& registries) {
   auto rules = readBattleRules(section);
   if (!rules) {
     return std::unexpected{rules.error()};
   }
-  return checkStrategyNames(section);
+  return checkStrategyNames(registries, section);
+}
+
+core::Result<void> checkBattleSection(const ruleset::Section& section) {
+  return checkBattleSectionWith(section, BattleStrategyRegistries{});
 }
 
 std::int32_t affinityOf(const AffinityRules& affinity, std::int32_t moveSpecial,

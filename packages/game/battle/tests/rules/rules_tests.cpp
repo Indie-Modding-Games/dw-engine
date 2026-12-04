@@ -72,10 +72,12 @@ public:
 } // namespace
 
 TEST_CASE("a ruleset switches a strategy by name") {
-  damageStrategies().add("seven", [] { return std::make_unique<SevenDamage>(); });
+  BattleStrategyRegistries registries;
+  registries.damage.add("seven", [] { return std::make_unique<SevenDamage>(); });
   const auto section = sectionOf(originalWith("damage: original", "damage: seven"));
-  REQUIRE(checkBattleSection(section));
-  auto strategies = createStrategies(section);
+  REQUIRE(checkBattleSectionWith(section, registries));
+  CHECK_FALSE(checkBattleSection(section));
+  auto strategies = createStrategies(registries, section);
   REQUIRE_MESSAGE(strategies, errorOf(strategies));
   auto battle = Battle::start(duel(evenStats(100, 100), evenStats(100, 100)), originalRules(),
                               testCatalog(), std::move(*strategies), 5);
