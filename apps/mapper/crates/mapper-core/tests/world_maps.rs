@@ -7,15 +7,8 @@ use dwe_map::new_map::{Connection, NewMap, Template};
 use mapper_core::{Action, Connect, Mapper, Message};
 
 mod world_fixture;
+use mapper_core::testing::add_mod_pack;
 use world_fixture::*;
-
-fn mod_target(mapper: &mut Mapper, root: &Path) {
-    mapper.apply(Action::CreateModPack {
-        folder: root.join("mods"),
-        id: "mine".into(),
-    });
-    assert!(mapper.current_target().is_some(), "{:?}", mapper.messages);
-}
 
 fn errors(mapper: &Mapper) -> Vec<&String> {
     mapper
@@ -43,7 +36,7 @@ impl WorldEdgeLabel for mapper_core::WorldEdge {
 /// connected to `area_d`'s exit 0.
 fn new_meadow(dir: &Path) -> Mapper {
     let mut mapper = opened(dir);
-    mod_target(&mut mapper, dir);
+    add_mod_pack(&mut mapper, dir);
     mapper.apply(Action::NewMap(NewMap {
         name: "meadow".into(),
         title: "Prado".into(),
@@ -153,7 +146,7 @@ fn a_map_led_to_is_kept_renamed_with_its_exits_and_deleted_once_free() {
 fn only_the_targets_own_maps_may_be_deleted() {
     let dir = tempfile::tempdir().unwrap();
     let mut mapper = opened(dir.path());
-    mod_target(&mut mapper, dir.path());
+    add_mod_pack(&mut mapper, dir.path());
     mapper.apply(Action::DeleteMap("area_d".into()));
     assert_eq!(errors(&mapper).len(), 1);
     assert!(

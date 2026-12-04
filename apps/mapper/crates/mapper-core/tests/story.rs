@@ -199,11 +199,7 @@ fn plans_an_event_test() {
 #[test]
 fn an_event_test_reaches_the_chosen_line() {
     let dir = tempfile::tempdir().unwrap();
-    let mut mapper = opened(dir.path());
-    mapper.apply(Action::OpenSection {
-        script: 1,
-        section: 0x33,
-    });
+    let mut mapper = at_step_section(dir.path());
     // The warp inside `if story.var(3) >= 2`.
     mapper.apply(Action::SelectStmt(Some(StmtPath::top(2).child(0, 0))));
     let events = mapper.events();

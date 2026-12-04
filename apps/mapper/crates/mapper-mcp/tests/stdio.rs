@@ -6,53 +6,35 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
+use mapper_core::testing::{Grid, TableMap, TestContent, TestMap, TestWarp};
 use serde_json::{Value, json};
 
-fn write(path: &Path, text: &str) {
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(path, text).unwrap();
-}
-
 /// A map with walls on row 0 and exit 0's two cells on row 50, leading to `target`'s exit 0.
-fn map_yaml(target_index: i32, target: &str) -> String {
-    let mut rows = vec![".".repeat(100); 100];
-    rows[0] = "#".repeat(100);
-    rows[50] = format!("{}00{}", ".".repeat(10), ".".repeat(88));
-    let rows: String = rows.iter().map(|row| format!("  - \"{row}\"\n")).collect();
-    format!(
-        "camera:\n  viewpoint: {{x: 0, y: -3000, z: -4000}}\n  reference: {{x: 0, y: 0, z: 0}}\n  projection: 1000\n\
-         tiles:\n  width: 3\n  height: 2\n  rows: [\"0 1 2\", \"3 4 5\"]\n\
-         warps:\n- exit: 0\n  spawn: {{x: 0, y: 0, z: -1050}}\n  rotation: 0\n  target_map: {target_index}\n  target_map_id: \"{target}\"\n  target_exit: 0\n\
-         npcs: []\n\
-         collision:\n  width: 100\n  height: 100\n  encoding: \"legend\"\n  legend:\n\
-         \x20 - {{cell: \".\", value: 0}}\n  - {{cell: \"#\", value: 128}}\n  - {{cell: \"0\", value: 110}}\n\
-         \x20 rows:\n{rows}"
-    )
+fn area_map(target_index: i32, target: &'static str) -> TestMap {
+    TestMap {
+        wide: true,
+        warps: vec![TestWarp {
+            spawn: [0, 0, -1050],
+            ..TestWarp::to(0, target_index, target, 0)
+        }],
+        npcs: Vec::new(),
+        legend: vec![('#', 128), ('0', 110)],
+        grid: Grid::floor().walls(0).cells(50, 10, "00"),
+    }
 }
 
 fn content(root: &Path) {
-    let base = root.join("content/base");
-    write(
-        &base.join("pack.yaml"),
-        "id: base\nversion: 1.0.0\nlayer: base\n",
-    );
-    write(
-        &base.join("data/maps.yaml"),
-        "maps:\n\
-         - {id: area_a, index: 0, filename: AREA_A, doors: null, toilet: null, loading_name: 0}\n\
-         - {id: area_b, index: 1, filename: AREA_B, doors: null, toilet: null, loading_name: 0}\n\
-         map_names: [' Plains ']\n",
-    );
-    write(
-        &base.join("field/warps.yaml"),
-        "start:\n  map: area_a\n  exit: 0\n",
-    );
-    write(&base.join("map/area_a/data.yaml"), &map_yaml(1, "area_b"));
-    write(&base.join("map/area_b/data.yaml"), &map_yaml(0, "area_a"));
-    for map in ["area_a", "area_b"] {
-        write(&base.join(format!("map/{map}/background_day.png")), "day");
-    }
-    std::fs::create_dir_all(root.join("mods")).unwrap();
+    let maps = [
+        TableMap::plain("area_a", 0, 0),
+        TableMap::plain("area_b", 1, 0),
+    ];
+    let content = TestContent::new(root, &maps, "", &["Plains"]);
+    content
+        .start_at("area_a", 0)
+        .map("area_a", &area_map(1, "area_b"))
+        .map("area_b", &area_map(0, "area_a"))
+        .backgrounds(&["area_a", "area_b"]);
+    content.folders(true);
 }
 
 struct Session {

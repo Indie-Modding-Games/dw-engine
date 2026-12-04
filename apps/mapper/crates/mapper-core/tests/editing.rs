@@ -317,7 +317,7 @@ fn saves_a_patch_into_a_new_mod_pack_and_reads_it_back() {
     // The base is untouched.
     let base =
         std::fs::read_to_string(dir.path().join("content/base/map/area_a/data.yaml")).unwrap();
-    assert_eq!(base, map_yaml("area_b", 1));
+    assert_eq!(base, area_map("area_b", 1).yaml());
 
     // A dead warp is refused and nothing is written.
     mapper.apply(Action::SetPaintValue(111));

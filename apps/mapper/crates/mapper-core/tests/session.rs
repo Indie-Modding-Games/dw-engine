@@ -8,6 +8,7 @@ use glam::Vec2;
 use mapper_core::{Action, ExitTarget, GroupBy, Layer, Mapper, Message};
 
 mod session_fixture;
+use mapper_core::testing::write;
 use session_fixture::*;
 
 /// The content of `content()` with a mods folder: one mod that patches area_a's exit 0 and
