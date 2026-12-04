@@ -249,16 +249,7 @@ private:
 };
 
 std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::format("{}", *number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
+  return ui::valueText(value);
 }
 
 // The menu's settings, published to the UI so its pages show the current state.

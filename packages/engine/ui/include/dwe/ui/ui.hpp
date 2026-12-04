@@ -35,6 +35,9 @@ struct UiAddon;
 // A value passed between the menus and the app: nothing, a switch, a number or a text.
 using UiValue = std::variant<std::monostate, bool, double, std::string>;
 
+// A value as text, for logs and checks: true or false, the number, the text, or `none` for nothing.
+[[nodiscard]] std::string valueText(const UiValue& value, std::string_view none = "-");
+
 // What a document is shown with (ui.show's third argument): its on_show handler gets them as a
 // table, so one menu can tell the next where to start without a setting in between.
 using UiArguments = std::map<std::string, UiValue, std::less<>>;

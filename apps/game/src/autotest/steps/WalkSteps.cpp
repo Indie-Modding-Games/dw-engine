@@ -46,12 +46,9 @@ std::vector<assets::CollisionCell> goalCells(const assets::MapCollision& collisi
     goals.push_back(assets::collisionCellAt({step.point->x, 0.0F, step.point->y}));
     return goals;
   }
-  for (std::int32_t row = 0; row < assets::MapCollision::Size; ++row) {
-    for (std::int32_t column = 0; column < assets::MapCollision::Size; ++column) {
-      const assets::CollisionCell cell{.column = column, .row = row};
-      if (collision.trigger(cell) == step.walkTo.trigger) {
-        goals.push_back(cell);
-      }
+  for (const assets::CollisionCell cell : assets::MapCollision::cells()) {
+    if (collision.trigger(cell) == step.walkTo.trigger) {
+      goals.push_back(cell);
     }
   }
   return goals;

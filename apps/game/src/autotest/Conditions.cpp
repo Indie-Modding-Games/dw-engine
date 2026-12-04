@@ -53,19 +53,6 @@ std::optional<std::int32_t> wholeNumber(std::string_view digits) {
   return number;
 }
 
-std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return std::string{truth(*flag)};
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::format("{}", *number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
-}
-
 std::optional<std::string> storySettingText(const game::story::StoryState& story,
                                             std::string_view name) {
   const bool trigger = name.starts_with(StoryTriggerSetting);
@@ -220,10 +207,10 @@ std::string autotestSetting(const AutotestHost& host, std::string_view name) {
   if (host.partner != nullptr) {
     const auto found = std::ranges::find(*host.partner, name, &screens::ScreenSetting::name);
     if (found != host.partner->end()) {
-      return describe(found->value);
+      return ui::valueText(found->value);
     }
   }
-  return describe(host.ui->setting(name));
+  return ui::valueText(host.ui->setting(name));
 }
 
 std::string unmetCondition(const AutotestHost& host, const AutotestCondition& until) {

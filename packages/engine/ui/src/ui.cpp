@@ -11,6 +11,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -31,6 +32,19 @@ namespace {
 bool uiAlive = false;
 
 } // namespace
+
+std::string valueText(const UiValue& value, std::string_view none) {
+  if (const auto* flag = std::get_if<bool>(&value)) {
+    return *flag ? "true" : "false";
+  }
+  if (const auto* number = std::get_if<double>(&value)) {
+    return std::format("{}", *number);
+  }
+  if (const auto* text = std::get_if<std::string>(&value)) {
+    return *text;
+  }
+  return std::string{none};
+}
 
 core::Result<std::unique_ptr<Ui>> Ui::create(const UiDesc& desc) {
   if (desc.files == nullptr) {

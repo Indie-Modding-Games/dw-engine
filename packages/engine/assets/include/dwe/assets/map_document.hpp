@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -179,6 +180,14 @@ public:
 
   // A grid of free cells.
   MapCollision();
+
+  // Every cell of the grid, row by row.
+  [[nodiscard]] static auto cells() {
+    return std::views::iota(std::int32_t{0}, Size * Size) |
+           std::views::transform([](std::int32_t index) {
+             return CollisionCell{.column = index % Size, .row = index / Size};
+           });
+  }
 
   // A grid from Size * Size raw values, row by row. Returns nothing if the size is wrong.
   static std::optional<MapCollision> fromValues(std::vector<std::uint8_t> values);

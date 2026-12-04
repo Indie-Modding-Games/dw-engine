@@ -367,16 +367,7 @@ void logMenuLayout(const ui::Ui& ui) {
 }
 
 std::string describe(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::to_string(*number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return "-";
+  return ui::valueText(value);
 }
 
 // What the UI costs the CPU each frame (markers, layout and recording its draws), logged every few
