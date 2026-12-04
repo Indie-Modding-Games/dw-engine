@@ -22,6 +22,7 @@ dwe_add_module(dwx
         src/asset_names.cpp
         src/audio_cooker.cpp
         src/audio_extractors.cpp
+        src/SpeciesFolders.cpp
         src/base_pack.cpp
         src/cook.cpp
         src/cook_pak.cpp

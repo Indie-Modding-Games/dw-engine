@@ -196,13 +196,18 @@ core::Result<OriginalTablesView> joinOriginalTables(std::span<const OriginalSpec
     addNames(*one, view.names);
   }
   view.digimon = tableOf(DigimonSection, std::move(lists.digimon));
-  view.raise = tableOf(RaiseSection, std::move(lists.raise));
-  view.evolution = tableOf(RequirementsSection, std::move(lists.requirements));
-  view.evolution.set(std::string{StatsGainsSection}, std::move(lists.statsGains));
-  view.evolution.set(std::string{PathsSection}, std::move(lists.paths));
-  view.chart = YamlNode::mapping();
-  view.chart.set(std::string{ImageKey}, quotedText(lists.chartImage));
-  view.chart.set(std::string{ChartEntries}, std::move(lists.cells));
+  if (!lists.raise.items().empty()) {
+    view.raise = tableOf(RaiseSection, std::move(lists.raise));
+  }
+  if (!lists.requirements.items().empty() || !lists.paths.items().empty()) {
+    view.evolution = tableOf(RequirementsSection, std::move(lists.requirements));
+    view.evolution.set(std::string{StatsGainsSection}, std::move(lists.statsGains));
+    view.evolution.set(std::string{PathsSection}, std::move(lists.paths));
+  }
+  if (!lists.cells.items().empty()) {
+    view.chart.set(std::string{ImageKey}, quotedText(lists.chartImage));
+    view.chart.set(std::string{ChartEntries}, std::move(lists.cells));
+  }
   return view;
 }
 

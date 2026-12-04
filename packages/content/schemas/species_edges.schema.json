@@ -1,19 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Species edges",
-  "description": "<author.name>/evolution.yaml of an installed species folder: the evolutions into it (from) and out of it (to). An edge whose other end is not installed is left out (D11).",
+  "description": "<author.name>/evolution.yaml of an installed species folder: the evolutions into it (from) and out of it (to). An edge whose other end is not installed is left out (D11). A disc species' folder has its original row instead: requirement (EVOLUTION_REQS) and paths (the original's from and to slots).",
   "type": "object",
   "additionalProperties": false,
   "$defs": {
-    "reference": { "description": "author.name of an installed species, or a base species id.", "type": "string", "pattern": "^([a-z0-9_]{1,64}\\.)?[a-z0-9_]{1,64}$" },
-    "stat": { "type": "integer", "minimum": -1 },
+    "reference": {
+      "description": "author.name of an installed species, or a base species id.",
+      "type": "string",
+      "pattern": "^([a-z0-9_]{1,64}\\.)?[a-z0-9_]{1,64}$"
+    },
+    "stat": {
+      "type": "integer",
+      "minimum": -1
+    },
     "edge": {
       "type": "object",
-      "required": ["species"],
+      "required": [
+        "species"
+      ],
       "additionalProperties": false,
       "properties": {
-        "species": { "$ref": "#/$defs/reference" },
-        "priority": { "description": "Higher edges take the earlier slots.", "type": "integer" },
+        "species": {
+          "$ref": "#/$defs/reference"
+        },
+        "priority": {
+          "description": "Higher edges take the earlier slots.",
+          "type": "integer"
+        },
         "requires": {
           "type": "object",
           "additionalProperties": false,
@@ -22,23 +36,121 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "hp": { "$ref": "#/$defs/stat" }, "mp": { "$ref": "#/$defs/stat" }, "offense": { "$ref": "#/$defs/stat" },
-                "defense": { "$ref": "#/$defs/stat" }, "speed": { "$ref": "#/$defs/stat" }, "brains": { "$ref": "#/$defs/stat" }
+                "hp": {
+                  "$ref": "#/$defs/stat"
+                },
+                "mp": {
+                  "$ref": "#/$defs/stat"
+                },
+                "offense": {
+                  "$ref": "#/$defs/stat"
+                },
+                "defense": {
+                  "$ref": "#/$defs/stat"
+                },
+                "speed": {
+                  "$ref": "#/$defs/stat"
+                },
+                "brains": {
+                  "$ref": "#/$defs/stat"
+                }
               }
             },
-            "care_mistakes": { "type": "object", "additionalProperties": false, "properties": { "max": { "type": "integer", "minimum": 0 } } },
-            "weight": { "type": "integer", "minimum": 0 },
-            "discipline": { "type": "integer", "minimum": 0 },
-            "happiness": { "type": "integer" },
-            "battles": { "type": "object", "additionalProperties": false, "maxProperties": 1, "properties": { "min": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 } } },
-            "techniques": { "type": "integer", "minimum": 0 }
+            "care_mistakes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "discipline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "happiness": {
+              "type": "integer"
+            },
+            "battles": {
+              "type": "object",
+              "additionalProperties": false,
+              "maxProperties": 1,
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "techniques": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       }
     }
   },
   "properties": {
-    "from": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
-    "to": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+    "from": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "to": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "requirement": {
+      "description": "A disc species' row of EVOLUTION_REQS.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "string",
+          "null"
+        ]
+      }
+    },
+    "paths": {
+      "description": "A disc species' evolution slots.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    }
   }
 }

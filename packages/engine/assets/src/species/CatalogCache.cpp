@@ -1,4 +1,5 @@
 #include <dwe/assets/CatalogCache.hpp>
+#include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/core/log.hpp>
 
@@ -15,6 +16,16 @@ constexpr std::string_view CookedManifest = "pack.yaml";
 
 std::string textOf(const std::vector<std::byte>& bytes) {
   return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+}
+
+constexpr std::string_view SpeciesFileName = "/species.yaml";
+
+// Whether a pack has a species folder, so a stack without one is not mounted twice.
+bool hasSpeciesFile(const PackLocation& location) {
+  const auto listed = location.fileSystem->listFiles(location.root / SpeciesFolder);
+  return listed && std::ranges::any_of(*listed, [](std::string_view file) {
+           return file.ends_with(SpeciesFileName);
+         });
 }
 
 } // namespace
@@ -89,6 +100,9 @@ core::Result<CookedCatalog> CatalogCache::cook(const VirtualFileSystem& files) c
 core::Result<CatalogMount> addCatalogPack(std::vector<PackLocation>& locations,
                                           std::vector<std::unique_ptr<FileSystem>>& owner,
                                           const CatalogCache& cache) {
+  if (std::ranges::none_of(locations, hasSpeciesFile)) {
+    return CatalogMount{};
+  }
   // Packs that do not mount on their own (a test's partial stack) make no species pack; their
   // mount says why later.
   auto alone = VirtualFileSystem::mount(locations);

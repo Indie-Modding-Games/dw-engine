@@ -43,7 +43,8 @@ struct OriginalSpecies {
 };
 
 // The typed tables' documents made again from the disc species' folders, for the systems that
-// read them (the view the catalog pack serves; the folders stay the only source).
+// read them (the view the catalog pack serves; the folders stay the only source). A table no
+// species has rows of is an empty mapping.
 struct OriginalTablesView {
   core::YamlNode digimon = core::YamlNode::mapping();
   core::YamlNode raise = core::YamlNode::mapping();

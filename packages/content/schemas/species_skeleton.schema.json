@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Species skeleton",
+  "description": "digimon/<id>/skeleton.yaml of a disc species folder: its row of DIGIMON_SKELETONS (model.h: SkeletonBone). The bone count is species.yaml's original.bone_count.",
+  "type": "object",
+  "required": ["bones"],
+  "additionalProperties": false,
+  "properties": {
+    "bones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["object", "parent"],
+        "additionalProperties": false,
+        "properties": {
+          "object": { "description": "Object of the TMD drawn by this bone; -1 = none.", "type": "integer" },
+          "parent": { "description": "Index of the parent bone; -1 = root.", "type": "integer" }
+        }
+      }
+    }
+  }
+}

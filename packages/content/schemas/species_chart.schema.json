@@ -1,10 +1,39 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Species chart hint",
-  "description": "<author.name>/chart.yaml of an installed species folder: where its evolution chart cell goes. The cell takes the free place of its level's box nearest to the species it names.",
+  "description": "<author.name>/chart.yaml of an installed species folder: where its evolution chart cell goes. The cell takes the free place of its level's box nearest to the species it names. A disc species' folder has its original cell instead.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "near": { "description": "author.name of an installed species, or a base species id.", "type": "string", "pattern": "^([a-z0-9_]{1,64}\\.)?[a-z0-9_]{1,64}$" }
+    "near": {
+      "description": "author.name of an installed species, or a base species id.",
+      "type": "string",
+      "pattern": "^([a-z0-9_]{1,64}\\.)?[a-z0-9_]{1,64}$"
+    },
+    "cell": {
+      "description": "A disc species' cell of the original chart.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "type": "string"
+        },
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        },
+        "u": {
+          "type": "integer"
+        },
+        "v": {
+          "type": "integer"
+        },
+        "palette": {
+          "type": "integer"
+        }
+      }
+    }
   }
 }

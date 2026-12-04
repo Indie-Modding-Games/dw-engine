@@ -149,6 +149,9 @@ core::Result<PackFileTexts> speciesTablesPackFiles(std::span<const OriginalSpeci
   }
   const YamlNode pack = manifest();
   for (const auto& [path, node] : documents) {
+    if (node != nullptr && node->entries().empty()) {
+      continue;
+    }
     if (auto emitted = emitInto(files, path, node == nullptr ? pack : *node); !emitted) {
       return std::unexpected{emitted.error()};
     }
