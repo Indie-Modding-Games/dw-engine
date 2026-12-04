@@ -183,10 +183,13 @@ bool chained(std::string_view name) {
 
 TEST_CASE("the game composes with every optional feature left out, each on its null object") {
   const test::MenuUi menu;
+  const session::testing::TestPacks packs;
+  const auto session = session::testing::newGameWith(packs, {});
   const auto composition = Composition::create({.ui = *menu.ui});
   REQUIRE(composition != nullptr);
+  composition->session().start({.session = *session});
   CHECK(composition->modules().report.disabled("bird_transport"));
-  features::bird_transport::BirdTransportPort& bird = composition->birdTransport();
+  features::bird_transport::BirdTransportPort& bird = composition->session().birdTransport();
   bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
   CHECK_FALSE(bird.active());
   CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
@@ -201,8 +204,8 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
   session::BirdTransport transport{{}};
-  const auto composition =
-      Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
+  const auto composition = Composition::create({.ui = *menu.ui});
+  composition->session().start({.session = *session, .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
@@ -216,6 +219,25 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
     CHECK_MESSAGE(contract::commandIdOf(name).has_value(),
                   std::format("{} is no command of contract.yaml", name));
   }
+}
+
+TEST_CASE("the app's composition outlives each game: a game's routes come and go with it") {
+  const test::MenuUi menu;
+  const session::testing::TestPacks packs;
+  const auto composition = Composition::create({.ui = *menu.ui});
+  const ui::UiCommand birdAction{.name = "bird_action", .value = std::string{"up"}};
+  const auto birdActionId = static_cast<std::size_t>(*contract::commandIdOf("bird_action"));
+  CHECK_FALSE(composition->router().route(birdAction));
+  for (int game = 0; game < 2; ++game) {
+    const auto session = session::testing::newGameWith(packs, {});
+    session::BirdTransport transport{{}};
+    composition->session().start({.session = *session, .birdTransport = &transport});
+    CHECK_FALSE(composition->router().handlerOf(birdActionId).empty());
+    composition->session().end();
+    CHECK_FALSE(composition->session().birdTransport().active());
+    CHECK(composition->router().handlerOf(birdActionId).empty());
+  }
+  CHECK(composition->modules().report.notes().empty());
 }
 
 TEST_CASE("the session's new game and loaded save reach the features in the scheduler") {

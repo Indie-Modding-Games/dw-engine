@@ -38,7 +38,7 @@ struct AppGame {
   ConsoleCommands console;
   MapOverlay overlay;
   game::modes::ModeCatalog modes;
-  CompositionModules modules;
+  std::unique_ptr<Composition> composition;
   PlayFlow flow;
   FrameClock clock;
   std::unique_ptr<TitleFlow> title;

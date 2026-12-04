@@ -1,5 +1,6 @@
 #include "loop/CommandDispatch.hpp"
 
+#include <CommandRouter.hpp>
 #include <dwe/core/log.hpp>
 
 #include <algorithm>
@@ -12,6 +13,8 @@
 namespace dwe::app {
 
 CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
+  takers_.emplace_back(
+      [this](const ui::UiCommand& command) { return deps_.router.route(command); });
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return handleDsPanelCommand(
         command.name, {.ui = deps_.ui, .input = deps_.input, .play = deps_.flow.playing()});

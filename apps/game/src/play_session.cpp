@@ -505,13 +505,7 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                    .ui = *context.ui,
                    .settings = *context.userSettings,
                    .settingsFile = context_.settingsFile}),
-      composition_(Composition::create(
-          {.ui = *context.ui,
-           .session = game_.session.get(),
-           .birdTransport = game_.systems.birdTransport,
-           .sound = game_.session->sound(),
-           .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
-           .species = species_.table()})),
+      composition_(*context.composition),
       worldMapScreen_({.ui = context.ui, .files = context.files}),
       cardShopScreen_({.shop = game_.systems.cardShop, .ui = context.ui}),
       meritShopScreen_(
@@ -559,7 +553,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
   storyScenes_.attachTournamentMatch(&matchScreen_, game_.systems.battle, species_.table());
   storyScenes_.attachTrade(&tradeScreen_);
   tradeScreen_.setSpecies(species_.table());
-  storyScenes_.attachBirdTransport(&composition_->birdTransport());
+  composition_.session().start(
+      {.session = *game_.session,
+       .birdTransport = game_.systems.birdTransport,
+       .sound = game_.session->sound(),
+       .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
+       .species = species_.table()});
+  storyScenes_.attachBirdTransport(&composition_.session().birdTransport());
   storyProps_.setSpecies(species_.table());
   storyProps_.setEffectRules(game_.systems.battle != nullptr ? game_.systems.battle->effectRules()
                                                              : nullptr);
@@ -711,6 +711,8 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
 }
 
 PlaySession::~PlaySession() {
+  storyScenes_.attachBirdTransport(nullptr);
+  composition_.session().end();
   context_.ui->setSetting(BattleSystemSetting, std::string{game::modes::DefaultBattle});
   context_.ui->setSetting(std::string{OptionsLockedPrefix} + std::string{BattleSystemSetting},
                           true);
@@ -889,7 +891,7 @@ void PlaySession::pressItemKeeper(const input::InputState& input) {
   jukeboxScreen_.press(input);
   scheduleScreen_.press(input);
   tradeScreen_.press(input);
-  composition_->birdTransport().press(input);
+  composition_.session().birdTransport().press(input);
   cardShopScreen_.press(input);
   meritShopScreen_.press(input);
   fieldItemsScreen_.press(input);
@@ -1420,13 +1422,13 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
       itemKeeperScreen_.handle(command) || discardScreen_.handle(command) ||
       jukeboxScreen_.handle(command) || scheduleScreen_.handle(command) ||
-      tradeScreen_.handle(command) || composition_->router().route(command) ||
-      cardShopScreen_.handle(command) || meritShopScreen_.handle(command) ||
-      sleepScreen_.handle(command) || saveMachine_.handle(command) ||
-      praiseScold_.handle(command) || feedScene_.handle(command) || fieldToilet_.handle(command) ||
-      fieldPoop_.handle(command) || fieldItemsScreen_.handle(command) ||
-      awardScreen_.handle(command) || fishingScreen_.handle(command) ||
-      battleScreen_.handle(command) || freeExploration_.handle(command)) {
+      tradeScreen_.handle(command) || cardShopScreen_.handle(command) ||
+      meritShopScreen_.handle(command) || sleepScreen_.handle(command) ||
+      saveMachine_.handle(command) || praiseScold_.handle(command) || feedScene_.handle(command) ||
+      fieldToilet_.handle(command) || fieldPoop_.handle(command) ||
+      fieldItemsScreen_.handle(command) || awardScreen_.handle(command) ||
+      fishingScreen_.handle(command) || battleScreen_.handle(command) ||
+      freeExploration_.handle(command)) {
     return true;
   }
   // The HUD's menu button follows Tab's gate (the walking state's tick, tamer.c:520).
@@ -2072,8 +2074,8 @@ void PlaySession::update(SessionCommands& commands, Autotest* autotest, FrameSta
     // "regular or recycled") leaves the screen as the shop opens.
     storyTextbox_->cover(shopScreen_.active() || jukeboxScreen_.active() ||
                          scheduleScreen_.active() || tradeScreen_.active() ||
-                         composition_->birdTransport().active() || cardShopScreen_.active() ||
-                         meritShopScreen_.active());
+                         composition_.session().birdTransport().active() ||
+                         cardShopScreen_.active() || meritShopScreen_.active());
     storyTextbox_->putAside(coopBattleHold_);
     storyTextbox_->update(*scene_, species);
   }
@@ -2448,7 +2450,7 @@ bool PlaySession::otherScreenStops() const {
 bool PlaySession::heldScreenOpen() const {
   return shopScreen_.active() || devMenu_.isOpen() || itemKeeperScreen_.active() ||
          discardScreen_.active() || jukeboxScreen_.active() || tradeScreen_.active() ||
-         composition_->birdTransport().active() || cardShopScreen_.active() ||
+         composition_.session().birdTransport().active() || cardShopScreen_.active() ||
          meritShopScreen_.active() || scheduleScreen_.active() || worldMapScreen_.isOpen();
 }
 

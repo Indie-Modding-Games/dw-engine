@@ -1,33 +1,18 @@
 #pragma once
 
-#include <BirdTransportPort.hpp>
 #include <CommandRouter.hpp>
 #include <DynamicRegistry.hpp>
 #include <EventBus.hpp>
 #include <LoadReport.hpp>
-#include <OptionalPort.hpp>
 #include <ScreenStack.hpp>
 #include <TickScheduler.hpp>
 
 #include <memory>
 
-namespace dwe::assets {
-struct DigimonTable;
-} // namespace dwe::assets
-
-namespace dwe::features::bird_transport {
-class BirdTransportFeature;
-} // namespace dwe::features::bird_transport
-
-namespace dwe::game::story {
-class SoundPort;
-} // namespace dwe::game::story
+#include "SessionFeatures.hpp"
 
 namespace dwe::session {
-class BirdTransport;
-class GameSession;
 class SessionSystem;
-class StoryLock;
 } // namespace dwe::session
 
 namespace dwe::ui {
@@ -36,15 +21,9 @@ class Ui;
 
 namespace dwe::app {
 
-// What the composition root builds the features from: the UI, and the providers of the optional
-// features, which a nullptr leaves out (their null object stands in and the load report says why).
+// What the composition root builds the app's features from.
 struct CompositionDeps {
   ui::Ui& ui;
-  const session::GameSession* session = nullptr;
-  session::BirdTransport* birdTransport = nullptr;
-  game::story::SoundPort* sound = nullptr;
-  const session::StoryLock* storyLock = nullptr;
-  const assets::DigimonTable* species = nullptr;
 };
 
 // The engine's pieces the features and the game's flows share.
@@ -56,9 +35,10 @@ struct CompositionModules {
   modules::LoadReport report;
 };
 
-// The composition root (plan D1, apps/docs/architecture/composition.md): builds each feature once
-// with XFeature::create(XDeps), adds its controller's routes to the command router and gives the
-// game its ports. The ticks call the features directly; nothing is looked up by type.
+// The app's single composition root (plan D1, apps/docs/architecture/composition.md), built once
+// per run: builds each feature with XFeature::create(XDeps), adds its controller's routes to the
+// command router and gives the game its ports. The features of one game start and end with it
+// (session()). The ticks call the features directly; nothing is looked up by type.
 class Composition {
 public:
   [[nodiscard]] static std::unique_ptr<Composition> create(const CompositionDeps& deps);
@@ -70,20 +50,17 @@ public:
 
   [[nodiscard]] routing::CommandRouter& router() { return router_; }
   [[nodiscard]] CompositionModules& modules() { return modules_; }
-  [[nodiscard]] features::bird_transport::BirdTransportPort& birdTransport() {
-    return birdTransport_.get();
-  }
+  [[nodiscard]] SessionFeatures& session() { return session_; }
   // The features' lifecycle for the session's systems (SessionLifecycle).
   [[nodiscard]] std::unique_ptr<session::SessionSystem> sessionLifecycle();
 
 private:
-  Composition();
-  void addBirdTransport(const CompositionDeps& deps);
+  explicit Composition(ui::Ui& ui);
+  void addLinkFeatures();
 
   CompositionModules modules_;
   routing::CommandRouter router_;
-  std::unique_ptr<features::bird_transport::BirdTransportFeature> birdFeature_;
-  modules::OptionalPort<features::bird_transport::BirdTransportPort> birdTransport_;
+  SessionFeatures session_;
 };
 
 } // namespace dwe::app

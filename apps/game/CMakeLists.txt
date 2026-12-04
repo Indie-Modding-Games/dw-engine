@@ -251,6 +251,7 @@ dwe_add_app_core(game_core
         src/trade_screen.cpp
         src/Composition.cpp
         src/SessionLifecycle.cpp
+        src/SessionFeatures.cpp
         src/StoryBirdTransport.cpp
         src/world_map.cpp
         src/world_map_screen.cpp

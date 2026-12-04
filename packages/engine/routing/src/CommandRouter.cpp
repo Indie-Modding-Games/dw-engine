@@ -28,6 +28,15 @@ RouteOutcome CommandRouter::dispatch(const ui::UiCommand& command) {
   return outcome;
 }
 
+void CommandRouter::remove(std::string_view owner) {
+  for (Slot& slot : slots_) {
+    if (slot.handler && slot.handler->owner == owner) {
+      slot.handler.reset();
+    }
+    std::erase_if(slot.holds, [owner](const Entry& entry) { return entry.owner == owner; });
+  }
+}
+
 std::string_view CommandRouter::handlerOf(std::size_t command) const {
   if (command >= slots_.size() || !slots_[command].handler) {
     return {};

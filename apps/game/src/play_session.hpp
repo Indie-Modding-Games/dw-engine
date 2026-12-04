@@ -224,6 +224,8 @@ struct PlayContext {
   // Where the player's settings are saved; nothing for runs that must not touch them (autotests).
   std::optional<std::filesystem::path> settingsFile;
   const game::modes::ModeCatalog* modes = nullptr;
+  // The app's composition root; the game starts its own features there and stops them when it ends.
+  Composition* composition = nullptr;
   // Where HD scenery's upscaler keeps what it made; nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
   // The run began at the Android launcher: the pause menu's quit asks to save and go back to it
@@ -725,8 +727,7 @@ private:
   TournamentMatchScreen matchScreen_;
   TradeScreen tradeScreen_;
   BulkTrades bulkTrades_;
-  // The composition root of the features moved so far (bird transport); A1 grows it.
-  std::unique_ptr<Composition> composition_;
+  Composition& composition_;
   WorldMapScreen worldMapScreen_;
   std::optional<game::coop::PlayerId> coopGoTo_;
   // The rain's and the wind's sound under the weather (an engine improvement).

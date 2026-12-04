@@ -78,7 +78,7 @@ void AppLoop::runTicks() {
   input::InputState& input = game_.input.input();
   for (int tick = 0; tick < state_.ticks; ++tick) {
     state_.tickHeld = false;
-    game_.modules.scheduler.tick();
+    game_.composition->modules().scheduler.tick();
     input.endTick();
     ++state_.ticksRun;
   }

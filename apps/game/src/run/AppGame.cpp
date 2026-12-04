@@ -16,8 +16,9 @@ namespace dwe::app {
 
 namespace {
 
-PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes) {
-  return [&core, &modes](const PlayStart& start) {
+PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes,
+                            Composition& composition) {
+  return [&core, &modes, &composition](const PlayStart& start) {
     PlatformShell& shell = core.shell;
     return PlaySession::create({.options = &core.options,
                                 .keepsSaves = !core.tools.autotest,
@@ -30,6 +31,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
                                 .userSettings = &core.config.settings,
                                 .settingsFile = core.config.file,
                                 .modes = &modes,
+                                .composition = &composition,
                                 .upscaleCache = core.graphicsStart->upscaleCache(),
                                 .returnsToLauncher = core.launcherRun},
                                start);
@@ -70,7 +72,7 @@ void buildLinks(AppGame& game, AppCore& core) {
 
 void buildFlows(AppGame& game, AppCore& core) {
   PlatformShell& shell = core.shell;
-  modules::ScreenStack& screens = game.modules.screens;
+  modules::ScreenStack& screens = game.composition->modules().screens;
   game.movies = std::make_unique<MovieFlow>(MovieFlow::Deps{.player = *core.movies,
                                                             .files = shell.files(),
                                                             .settings = core.config.settings,
@@ -120,8 +122,9 @@ std::expected<void, int> publish(AppGame& game, AppCore& core) {
 } // namespace
 
 AppGame::AppGame(AppCore& core)
-    : modes{game::modes::ModeCatalog::load(core.shell.files())}, flow{starterOf(core, modes)},
-      clock{*core.platform} {}
+    : modes{game::modes::ModeCatalog::load(core.shell.files())},
+      composition{Composition::create({.ui = core.ui.ui()})},
+      flow{starterOf(core, modes, *composition)}, clock{*core.platform} {}
 
 AppGame::~AppGame() = default;
 
