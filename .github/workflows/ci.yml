@@ -266,6 +266,14 @@ jobs:
           [[ -z "$FILTERS" ]] || filters+=(--no-tests=ignore)
           packages/tooling/dev.sh test "${filters[@]}" -j "$(nproc)"
 
+      # D11: optional content removed or broken at random; the game still mounts, loads a save
+      # and plays (apps/docs/architecture/optional-content.md). Whenever the game's tests were built.
+      - name: Chaos test
+        if: >-
+          ${{ !cancelled() && steps.build.outcome == 'success'
+          && hashFiles('build/ci/apps/game/dwe_game_tests') != '' }}
+        run: packages/tooling/dev.sh test -R '^game\.chaos$'
+
   # Required. The same sources cross-compiled for Windows with clang-cl and the MSVC library, the
   # release's toolchain: built, tests included, but not run (platform-check.yml runs them on
   # Windows).

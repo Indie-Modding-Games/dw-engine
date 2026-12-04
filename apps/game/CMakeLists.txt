@@ -40,6 +40,10 @@ dwe_add_app_core(game_core
         src/chart_requirements.cpp
         src/common.cpp
         src/content_mount.cpp
+        src/core/content/EssentialContent.cpp
+        src/core/content/MapSpawnCheck.cpp
+        src/core/content/ModProbe.cpp
+        src/core/content/MountReport.cpp
         src/control_json.cpp
         src/control_log.cpp
         src/control_socket.cpp
@@ -611,6 +615,9 @@ if(BUILD_TESTING)
         # Every pack and test mod, whose skins the contract test walks.
         DWE_PACKS_DIR="${PROJECT_SOURCE_DIR}/packages/content/packs"
         DWE_TEST_MODS_DIR="${PROJECT_SOURCE_DIR}/packages/testing/mods"
+        # The chaos test's optional content and its stand-in base tables (tests/core/content).
+        DWE_SPECIES_EXAMPLES="${PROJECT_SOURCE_DIR}/packages/content/examples/species"
+        DWE_STAND_IN_TABLES="${PROJECT_SOURCE_DIR}/apps/sim/tests/stand-in"
         # The autotest routes, which the route parser's test reads.
         DWE_AUTOTEST_ROUTES_DIR="${PROJECT_SOURCE_DIR}/packages/testing/autotest"
         DWE_UI_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/packages/content/examples/ui-addons"
@@ -621,4 +628,7 @@ if(BUILD_TESTING)
     dwe_apply_options(dwe_game_tests)
     dwe_add_to_package(dwe_game_tests)
     _dwe_add_tests(game dwe_game_tests 4 ${game_test_sources})
+    # The chaos test on its own too, for CI's named step (D11).
+    add_test(NAME game.chaos COMMAND dwe_game_tests "--test-case=chaos:*")
+    dwe_label_tests(game.chaos)
 endif()
