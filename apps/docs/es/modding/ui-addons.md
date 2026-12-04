@@ -60,6 +60,9 @@ motivo sale en el registro; si era la interfaz elegida, vuelve la del juego y el
 - Si la interfaz elegida o un complemento no se pueden usar (está rota, es para otra versión del juego o le falta un archivo), vuelve
   la del juego y un aviso arriba de la pantalla dice por qué durante unos segundos, en el idioma del jugador (no está
   instalada, no se puede leer, tiene un error). Las palabras del propio error, para el autor del addon, van al registro.
+- Si la interfaz elegida carga pero sus scripts siguen fallando mientras el juego corre (tres errores), vuelve la del
+  juego de la misma forma, con un aviso de que siguió fallando. La elección se queda guardada: la interfaz se
+  vuelve a probar en el próximo arranque ([Contenido opcional](../architecture/optional-content.md)).
 - **Modo seguro:** mantén pulsada **Mayús** mientras arranca el juego, o arráncalo con `--safe-ui`. Se usa solo la
   interfaz del juego y no se lee la carpeta de interfaces del usuario. Sirve para volver a un juego que funciona y
   elegir otra interfaz.

@@ -42,8 +42,9 @@ game with `--species <data>/species`. The game can also be started by hand with 
 
 ## When something is missing
 
-Every species is optional and can be removed without breaking a save (plan D11). At start the game writes
-`<data>/species/load_report.yaml`, which the launcher's tab shows:
+Every species is optional and can be removed without breaking a save (plan D11). At start the game writes the load
+report (`--load-report`, the launcher's `<data>/load_report.yaml`), which the launcher's tab shows; every kind of
+reference and its plan B is in [Optional content](../architecture/optional-content.md):
 
 | Missing | What the game does | Note kind |
 |---|---|---|

@@ -751,10 +751,15 @@ build that is not a version).
 - **The list:** `species_list` gives each species' name in the launcher's language (`text/<lang>.yaml`, else English),
   level, place in the order, `requires`, what it requires that is off or missing and which installed species need it;
   removing or turning off one that others need asks first and names them.
-- **Load report:** the game writes `load_report.yaml` (`notes` of kind `pruned`, `disabled`, `conflict` or `fallback`,
-  with what and why) each time it starts; the section shows it as is.
+- **Load report:** the launcher starts the game with `--load-report <data>/load_report.yaml` next to `--species`; the
+  game writes it each time it starts (format 2: `notes` with reference, kind, what, why and plan B, and `essentials`,
+  [Optional content](../../architecture/optional-content.md)). The section shows the notes with their plan B; a species
+  the report lists as essential has a "Needed by the game" chip and can be neither removed nor turned off
+  (`species-essential`). A report in `<data>/species/` from an older game is still read.
+- **Android:** the file picker gives a `content://` address; `species_install` copies it into the species folder
+  first (`android::open_picked`) and removes the copy after the install.
 
-The tests: `species/tests/` and `the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag` in
+The tests: `species/tests/` and `the_species_folder_is_mounted_with_its_load_report_when_there_is_one_and_the_game_knows_the_flags` in
 `launch.rs`.
 
 ## To do
