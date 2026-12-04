@@ -18,6 +18,7 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "discard_screen.hpp"
 #include "egg_box_screen.hpp"
@@ -76,8 +77,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "coop_trade_confirm",
     "coop_trade_take",
     "dev_menu_close",
-    "dev_menu_run",
-    "ds_select",
     "fish",
     "fishing_notice_ok",
     "item_keeper_action",
@@ -104,7 +103,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "online_refresh",
     "online_retry",
     "online_sample",
-    "open_dev_menu",
     "shop_amount",
     "shop_amount_max",
     "shop_back",
@@ -119,7 +117,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "shop_next",
     "shop_pick",
     "trade_action",
-    "ui_addon_reload",
     "versus",
     "versus_action",
 });
@@ -221,6 +218,9 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
              PlayControllerTypes{});
   markRoutes<std::type_identity<TitleController>>(routes);
   markRoutes<std::type_identity<DisplayApply>>(routes);
+  markRoutes<std::type_identity<DsPanelController>>(routes);
+  markRoutes<std::type_identity<DevMenuLineController>>(routes);
+  markRoutes<std::type_identity<UiAddonReloadController>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};

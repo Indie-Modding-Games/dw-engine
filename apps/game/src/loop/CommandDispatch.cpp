@@ -6,8 +6,6 @@
 
 #include <algorithm>
 
-#include "dev_tools.hpp"
-#include "ds_panel/ds_panel_commands.hpp"
 #include "play_session.hpp"
 #include "title_options.hpp"
 
@@ -16,10 +14,6 @@ namespace dwe::app {
 CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.router.route(command); });
-  takers_.emplace_back([this](const ui::UiCommand& command) {
-    return handleDsPanelCommand(
-        command.name, {.ui = deps_.ui, .input = deps_.input, .play = deps_.flow.playing()});
-  });
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.coop.rooms().handle(command); });
   takers_.emplace_back(
@@ -33,7 +27,6 @@ CommandDispatch::CommandDispatch(const Deps& deps, FrameState& state) : deps_{de
   takers_.emplace_back([this](const ui::UiCommand& command) {
     return changeUiToggle(command, deps_.ui, deps_.config.settings, deps_.config.file);
   });
-  takers_.emplace_back([this](const ui::UiCommand& command) { return runDevMenuLine(command); });
   addGameTakers();
   addTitleTakers();
   deps_.quit.targets().add(exit_, QuitOrder::App);
@@ -71,25 +64,6 @@ void CommandDispatch::addTitleTakers() {
   });
   takers_.emplace_back(
       [this](const ui::UiCommand& command) { return deps_.versus.handle(command); });
-}
-
-bool CommandDispatch::runDevMenuLine(const ui::UiCommand& command) {
-  if (command.name != DevMenuRunCommand) {
-    return false;
-  }
-  // The developer menu's console line, only while that menu is open over a game and only the
-  // commands the menu offers.
-  const std::string* line = std::get_if<std::string>(&command.value);
-  const PlaySession* play = deps_.flow.playing();
-  if (line == nullptr || play == nullptr || !play->devMenuOpen() || !devMenuLineAllowed(*line)) {
-    core::logWarning("game: developer menu: refused {}",
-                     line != nullptr ? *line : std::string{"?"});
-  } else if (auto ran = deps_.scripts.runString(*line, "dev_menu"); !ran) {
-    core::logWarning("game: developer menu: {}", ran.error().message);
-  } else {
-    core::logInfo("game: developer menu: {}", *line);
-  }
-  return true;
 }
 
 void CommandDispatch::dispatch() {

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <dwe/script/script_vm.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <functional>
@@ -21,17 +20,15 @@ class CommandRouter;
 namespace dwe::app {
 
 // The UI's commands of the frame, each to the first part that takes it, in a fixed order: the
-// composition's command router, in and out of a game, then the touch panel, the rooms, the addons,
-// the options a game refuses, the documents' own toggles, the developer menu, the co-op game, the
-// game, the game's options, the title's parts and last the window and the UI themselves. A quit
-// nothing in the game took ends the run (QuitOrder::App).
+// composition's command router, in and out of a game, then the rooms, the addons' options, the
+// options a game refuses, the documents' own toggles, the co-op game, the game, the game's options,
+// the title's developer menu and toggles, the versus, and last the window and the UI themselves. A
+// quit nothing in the game took ends the run (QuitOrder::App).
 class CommandDispatch {
 public:
   struct Deps {
     ui::Ui& ui;
     routing::CommandRouter& router;
-    input::InputState& input;
-    script::ScriptVm& scripts;
     UserConfig& config;
     UiShell& uiShell;
     PlayFlow& flow;
@@ -66,7 +63,6 @@ private:
 
   void addGameTakers();
   void addTitleTakers();
-  bool runDevMenuLine(const ui::UiCommand& command);
 
   Deps deps_;
   FrameState& state_;

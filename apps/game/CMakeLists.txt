@@ -147,6 +147,7 @@ dwe_add_app_core(game_core
         src/flow/MovieFlow.cpp
         src/flow/NewGameFlow.cpp
         src/commands/SharedCommands.cpp
+        src/commands/ToolCommands.cpp
         src/flow/TitleController.cpp
         src/flow/TitleFlow.cpp
         src/loop/AppLoop.cpp
