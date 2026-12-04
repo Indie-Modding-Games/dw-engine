@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include <utility>
 
+#include "motion/CollisionGrace.hpp"
+
 namespace dwe::game::field {
 
 namespace {
@@ -34,19 +36,6 @@ constexpr std::uint8_t NoStepTowardMinusX = 0x10;
 constexpr std::uint8_t NoStepTowardPlusZ = 0x20;
 constexpr std::uint8_t NoStepTowardPlusX = 0x40;
 
-// map.c: COLLISION_GRACE_ROTATION: the cardinal rotations collisionGrace tries, by the eighth of a
-// turn the partner faces.
-constexpr std::array<std::array<std::int32_t, 4>, 8> GraceRotations{{{0x000, 0x400, 0xC00, 0x800},
-                                                                     {0x400, 0x000, 0x800, 0xC00},
-                                                                     {0x400, 0x800, 0x000, 0xC00},
-                                                                     {0x800, 0x400, 0xC00, 0x000},
-                                                                     {0x800, 0xC00, 0x400, 0x000},
-                                                                     {0xC00, 0x800, 0x000, 0x400},
-                                                                     {0xC00, 0x000, 0x800, 0x400},
-                                                                     {0x000, 0xC00, 0x400, 0x800}}};
-// collisionGrace: the largest turn a frame toward a free side, and the nudge with none free.
-constexpr std::int32_t GraceTurn = 0x50;
-constexpr std::int32_t StuckTurn = 32;
 // map.c: isFiveTileWidePathBlocked tests the line and two parallel ones to each side.
 constexpr std::int32_t SightSpread = 2;
 

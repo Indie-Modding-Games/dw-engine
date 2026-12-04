@@ -24,7 +24,6 @@
 #include <memory>
 #include <string>
 #include <string_view>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -74,6 +73,31 @@ inline std::string indexedMeta(unsigned width, unsigned height) {
   return meta;
 }
 
+// The drawings dwx extracts that the original skin draws its sprites from, at their sizes on the
+// disc: the skin is offered only when the packs have them.
+struct ArtStandIn {
+  std::string_view path;
+  unsigned width;
+  unsigned height;
+};
+
+inline constexpr std::array<ArtStandIn, 14> OriginalArt{{
+    {.path = "texture/etcdat/system_w.png", .width = 256, .height = 128},
+    {.path = "texture/etcdat/fi_info.png", .width = 256, .height = 64},
+    {.path = "texture/etcdat/sboy.png", .width = 256, .height = 256},
+    {.path = "texture/etcdat/bi_in.png", .width = 256, .height = 64},
+    {.path = "texture/etcdat/feel_ef.png", .width = 256, .height = 64},
+    {.path = "texture/etcdat/btlcomnd.png", .width = 256, .height = 64},
+    {.path = "texture/etcna/title2.png", .width = 320, .height = 240},
+    {.path = "texture/etcna/title256.png", .width = 320, .height = 256},
+    {.path = "texture/stddat/time.png", .width = 66, .height = 29},
+    {.path = "texture/stddat/stdtim/002.png", .width = 256, .height = 120},
+    {.path = "texture/stddat/stdtim/003.png", .width = 256, .height = 256},
+    {.path = "texture/stddat/taisen1.png", .width = 256, .height = 256},
+    {.path = "texture/stddat/taisen2.png", .width = 128, .height = 144},
+    {.path = "texture/stddat/16taisen.png", .width = 256, .height = 256},
+}};
+
 // The team pack from the source tree and a stand-in base pack, in memory, built once.
 inline const assets::MemoryFileSystem& packsInMemory() {
   static const std::unique_ptr<assets::MemoryFileSystem> packs = [] {
@@ -81,22 +105,9 @@ inline const assets::MemoryFileSystem& packsInMemory() {
         std::make_unique<assets::MemoryFileSystem>(sourceFolder(DWE_GAME_PACK, "packs/game"));
     memory->addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Stand-ins for the drawings dwx extracts, which the original skin needs to be offered.
-    for (const auto& [path, width, height] :
-         {std::tuple{"texture/etcdat/system_w.png", 256U, 128U},
-          std::tuple{"texture/etcdat/fi_info.png", 256U, 64U},
-          std::tuple{"texture/etcdat/sboy.png", 256U, 256U},
-          std::tuple{"texture/etcdat/bi_in.png", 256U, 64U},
-          std::tuple{"texture/etcdat/feel_ef.png", 256U, 64U},
-          std::tuple{"texture/etcdat/btlcomnd.png", 256U, 64U},
-          std::tuple{"texture/etcna/title2.png", 320U, 240U},
-          std::tuple{"texture/etcna/title256.png", 320U, 256U},
-          std::tuple{"texture/stddat/time.png", 66U, 29U},
-          std::tuple{"texture/stddat/stdtim/002.png", 256U, 120U},
-          std::tuple{"texture/stddat/stdtim/003.png", 256U, 256U},
-          std::tuple{"texture/stddat/taisen1.png", 256U, 256U},
-          std::tuple{"texture/stddat/taisen2.png", 128U, 144U},
-          std::tuple{"texture/stddat/16taisen.png", 256U, 256U}}) {
-      memory->addFile(std::filesystem::path{"packs/base"} / path, whitePng(width, height));
+    for (const ArtStandIn& art : OriginalArt) {
+      memory->addFile(std::filesystem::path{"packs/base"} / art.path,
+                      whitePng(art.width, art.height));
     }
     memory->addFile("packs/base/map/trai00/texture4/001.png", indexedPng(256, 256));
     memory->addFile("packs/base/map/trai00/texture4/001_meta.yaml", indexedMeta(256, 256));

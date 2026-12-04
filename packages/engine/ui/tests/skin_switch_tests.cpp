@@ -10,7 +10,6 @@
 #include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
-#include <lodepng.h>
 
 #include <algorithm>
 #include <array>
@@ -29,6 +28,8 @@
 #include <variant>
 #include <vector>
 
+#include "UiTestFixture.hpp"
+#include "game_pack_fixture.hpp"
 #include "source_files.hpp"
 
 namespace dwe::ui {
@@ -63,11 +64,8 @@ assets::AssetId idOf(std::string_view text) {
 // pack for the tests' own files and an empty mod pack, all in memory. Base, game and tests are the
 // engine's own packs (PackOrigin::Engine), whose documents run their Lua; test_contrast and mod are
 // mods, whose documents do not.
-struct Content {
-  assets::MemoryFileSystem memory;
-  std::unique_ptr<assets::VirtualFileSystem> files;
-
-  Content() : memory{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
+struct Content : uitest::PackFiles {
+  Content() : PackFiles{fixture::sourceFolder(DWE_GAME_PACK, "packs/game")} {
     fixture::copyFolder(memory, DWE_SKIN_TEST_PACK, "packs/test_contrast");
     memory.addFile("packs/base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\npriority: 0\n");
     // Above the game pack, so the tests' files override its own.
@@ -75,14 +73,6 @@ struct Content {
                    "id: tests\nversion: 0.1.0\nlayer: base\npriority: 2\n");
     memory.addFile("packs/mod/pack.yaml",
                    "id: mod\nversion: 0.1.0\nlayer: mods\npriority: 1\napi: \"1.x\"\n");
-  }
-
-  void add(std::string_view path, std::string_view text) {
-    memory.addFile(std::filesystem::path{"packs/tests"} / path, text);
-  }
-
-  void addToMod(std::string_view path, std::string_view text) {
-    memory.addFile(std::filesystem::path{"packs/mod"} / path, text);
   }
 
   assets::VirtualFileSystem& mount() {
@@ -96,79 +86,33 @@ struct Content {
         location("packs/test_contrast", assets::PackOrigin::Mod),
         location("packs/tests", assets::PackOrigin::Engine),
         location("packs/mod", assets::PackOrigin::Mod)};
-    auto mounted = assets::VirtualFileSystem::mount(locations);
-    REQUIRE_MESSAGE(mounted.has_value(), mounted.error().message);
-    files = std::make_unique<assets::VirtualFileSystem>(std::move(*mounted));
-    return *files;
+    return mountAt(locations);
   }
 };
 
-localization::Catalog catalogIn(const assets::VirtualFileSystem& files, std::string_view language) {
-  auto catalog = localization::Catalog::load(files, language);
-  REQUIRE_MESSAGE(catalog.has_value(), catalog.error().message);
-  return std::move(*catalog);
-}
-
-// A clock the tests move by hand, for hot reload.
-struct FakeClock {
-  double now = 0.0;
-};
+using uitest::catalogIn;
+using uitest::FakeClock;
+using uitest::frame;
+using uitest::press;
 
 std::unique_ptr<Ui> createUi(const assets::VirtualFileSystem& files,
                              const localization::Catalog& texts,
                              FakeClock* hotReloadClock = nullptr) {
-  UiDesc desc{.files = &files,
-              .texts = &texts,
-              .width = 1280,
-              .height = 720,
-              .clock = {},
-              .scripts = {},
-              .cursor = {}};
+  UiDesc desc = uitest::testUiDesc(files);
+  desc.texts = &texts;
   if (hotReloadClock != nullptr) {
     desc.hotReload = true;
-    desc.clock = [hotReloadClock] { return hotReloadClock->now; };
+    uitest::followClock(desc, *hotReloadClock);
   }
-  auto ui = Ui::create(desc);
-  REQUIRE_MESSAGE(ui.has_value(), ui.error().message);
-  return std::move(*ui);
+  return uitest::createUi(desc);
 }
 
-// An opaque white RGBA PNG, for sprite sheets.
-std::vector<std::byte> whitePng(unsigned width, unsigned height) {
-  const std::vector<unsigned char> pixels(std::size_t{width} * height * 4, 255);
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, pixels, width, height) == 0);
-  const auto* begin = reinterpret_cast<const std::byte*>(png.data());
-  return {begin, begin + png.size()};
-}
-
-// White stand-ins, of the disc's sizes, for the images dwx extracts that the original skin draws
-// its sprites from: the skin is offered only when the packs have them.
 void addOriginalArt(Content& content) {
-  struct Stand {
-    std::string_view path;
-    unsigned width;
-    unsigned height;
-  };
-  for (const Stand& image :
-       {Stand{.path = "texture/etcdat/system_w.png", .width = 256, .height = 128},
-        Stand{.path = "texture/etcdat/fi_info.png", .width = 256, .height = 64},
-        Stand{.path = "texture/etcdat/sboy.png", .width = 256, .height = 256},
-        Stand{.path = "texture/etcdat/bi_in.png", .width = 256, .height = 64},
-        Stand{.path = "texture/etcdat/feel_ef.png", .width = 256, .height = 64},
-        Stand{.path = "texture/etcdat/btlcomnd.png", .width = 256, .height = 64},
-        Stand{.path = "texture/etcna/title2.png", .width = 320, .height = 240},
-        Stand{.path = "texture/etcna/title256.png", .width = 320, .height = 256},
-        Stand{.path = "texture/stddat/time.png", .width = 66, .height = 29},
-        Stand{.path = "texture/stddat/stdtim/002.png", .width = 256, .height = 120},
-        Stand{.path = "texture/stddat/stdtim/003.png", .width = 256, .height = 256},
-        Stand{.path = "texture/stddat/taisen1.png", .width = 256, .height = 256},
-        Stand{.path = "texture/stddat/taisen2.png", .width = 128, .height = 144},
-        Stand{.path = "texture/stddat/16taisen.png", .width = 256, .height = 256},
-        Stand{.path = "map/trai00/texture4/001.png", .width = 256, .height = 256}}) {
-    content.memory.addFile(std::filesystem::path{"packs/base"} / image.path,
-                           whitePng(image.width, image.height));
+  for (const fixture::ArtStandIn& art : fixture::OriginalArt) {
+    content.memory.addFile(std::filesystem::path{"packs/base"} / art.path,
+                           fixture::whitePng(art.width, art.height));
   }
+  content.memory.addFile("packs/base/map/trai00/texture4/001.png", fixture::whitePng(256, 256));
 }
 
 void loadScreens(Ui& ui) {
@@ -177,24 +121,9 @@ void loadScreens(Ui& ui) {
   }
 }
 
-void frame(Ui& ui, input::InputState& input) {
-  ui.tick(input, Tick);
-  input.endTick();
-  ui.update();
-}
-
-void press(Ui& ui, input::InputState& input, platform::KeyCode key) {
-  input.handle(platform::KeyChanged{.key = key, .down = true, .repeat = false});
-  frame(ui, input);
-  input.handle(platform::KeyChanged{.key = key, .down = false, .repeat = false});
-  frame(ui, input);
-}
-
 // Clicks an element with the mouse; whether the UI took the press and the release.
 bool clickElement(Ui& ui, std::string_view document, std::string_view element) {
-  const auto found = ui.elementCenter(document, element);
-  REQUIRE_MESSAGE(found.has_value(), element);
-  const Ui::Point center = found.value_or(Ui::Point{});
+  const Ui::Point center = uitest::centerOf(ui, document, element);
   static_cast<void>(ui.handleEvent(platform::MouseMoved{.x = center.x, .y = center.y}));
   const bool down = ui.handleEvent(
       platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = true});
@@ -424,10 +353,7 @@ void showFieldStatus(Ui& ui, double happiness, double area) {
   ui.setSetting("hud.meter.0.max", 100.0);
   ui.setSetting("hud.meter.0.mood", std::string{happiness < 0.0 ? "low" : "high"});
   ui.setSetting("hud.partner.area", area);
-  const UiValue current = ui.setting("hud.revision");
-  const double* count = std::get_if<double>(&current);
-  ui.setSetting("hud.revision", (count == nullptr ? 0.0 : *count) + 1.0);
-  ui.update();
+  uitest::bumpFieldRevision(ui);
 }
 
 } // namespace
@@ -938,7 +864,7 @@ TEST_CASE("the options' skin entry sends the next skin the packs offer and shows
 
 TEST_CASE("sprite sheets fold along extends: the nearest skin's sheet and sprite win") {
   Content content;
-  content.memory.addFile("packs/tests/ui/test/sheet.png", whitePng(32, 32));
+  content.memory.addFile("packs/tests/ui/test/sheet.png", fixture::whitePng(32, 32));
   content.add("ui/skins/sprites_base/skin.yaml",
               "id: sprites_base\nname: ui_skin.modern\nsprite_sheets:\n"
               "- {name: frames, image: ui/test/sheet, "

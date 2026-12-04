@@ -8,12 +8,31 @@ find_package(Freetype REQUIRED)
 dwe_add_module(ui
     LAYER services
     SOURCES
+        src/addons/UiAddons.cpp
         src/bitmap_font.cpp
         src/code_trust.cpp
         src/composed_glyphs.cpp
+        src/document/CommandQueue.cpp
+        src/document/DocumentLoader.cpp
+        src/document/Documents.cpp
+        src/document/DpScale.cpp
+        src/document/ElementQueries.cpp
+        src/document/HotReload.cpp
+        src/document/RmlRuntime.cpp
+        src/document/ScriptBridge.cpp
+        src/document/SkinSwitch.cpp
+        src/document/TextKeys.cpp
+        src/document/UiSettings.cpp
         src/font_engine.cpp
+        src/fonts/UiFonts.cpp
         src/glyph_art.cpp
         src/image_reference.cpp
+        src/input/MenuNavigation.cpp
+        src/input/PointerInput.cpp
+        src/markers/DotLayer.cpp
+        src/markers/MarkerLayer.cpp
+        src/markers/MarkerState.cpp
+        src/markers/MinimapDecorator.cpp
         src/minimap.cpp
         src/minimap_disc.cpp
         src/navigation.cpp
@@ -32,6 +51,7 @@ dwe_add_module(ui
         src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
         src/ui.cpp
+        src/UiCore.cpp
         src/ui_contract.cpp
         src/ui_renderer.cpp
         src/whole_words.cpp

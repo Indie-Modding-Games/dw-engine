@@ -17,19 +17,23 @@ assets::CollisionCell clampToGrid(assets::CollisionCell cell) {
 
 bool isCellLineBlocked(const assets::MapCollision& collision, assets::CollisionCell from,
                        assets::CollisionCell to) {
-  from = clampToGrid(from);
-  to = clampToGrid(to);
-  if (from == to) {
-    return false;
-  }
+  return walkCellLine(clampToGrid(from), clampToGrid(to),
+                      [&](assets::CollisionCell cell) { return collision.isBlocked(cell); })
+      .has_value();
+}
+
+std::optional<assets::CollisionCell>
+walkCellLine(assets::CollisionCell from, assets::CollisionCell to,
+             const std::function<bool(assets::CollisionCell)>& stop) {
   const std::int32_t dx = to.column - from.column;
   const std::int32_t dy = to.row - from.row;
-  // The longer axis steps one cell at a time; the other follows by the remainder of the division,
-  // as the original's integer stepping does.
   const bool alongX = std::abs(dx) >= std::abs(dy);
   const std::int32_t along = alongX ? dx : dy;
   const std::int32_t across = alongX ? dy : dx;
   const std::int32_t distance = std::abs(along);
+  if (distance == 0) {
+    return std::nullopt;
+  }
   const std::int32_t quotient = across / distance;
   const std::int32_t remainder = std::abs(across % distance);
   const std::int32_t sign = across % distance < 0 ? -1 : 1;
@@ -37,24 +41,24 @@ bool isCellLineBlocked(const assets::MapCollision& collision, assets::CollisionC
   std::int32_t mainAxis = alongX ? from.column : from.row;
   std::int32_t sideAxis = alongX ? from.row : from.column;
   for (std::int32_t step = 0; step < distance; ++step) {
-    if (remainder != 0) {
+    if (remainder == 0) {
+      sideAxis += quotient;
+    } else {
       accumulator -= remainder;
       if (accumulator <= 0) {
         sideAxis += sign;
         accumulator += distance;
       }
-    } else {
-      sideAxis += quotient;
     }
     mainAxis += along > 0 ? 1 : -1;
     const assets::CollisionCell cell =
         alongX ? assets::CollisionCell{.column = mainAxis, .row = sideAxis}
                : assets::CollisionCell{.column = sideAxis, .row = mainAxis};
-    if (collision.isBlocked(cell)) {
-      return true;
+    if (stop(cell)) {
+      return cell;
     }
   }
-  return false;
+  return std::nullopt;
 }
 
 // map.c: initializeTamerWaypoints.

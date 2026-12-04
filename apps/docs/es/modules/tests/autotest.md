@@ -2,8 +2,9 @@
 
 `packages/testing/autotest/` guarda las rutas: recorridos del juego escritos en YAML que `dwe-game --autotest <ruta.yaml>` juega
 con los mismos eventos que un jugador (teclado, ratón o un mando virtual), así que pasan por el mapa de acciones, la UI
-y el campo de verdad. No es un módulo de CMake: el ejecutor vive en `apps/game` (`autotest.hpp`, `autotest.cpp`) y las
-rutas necesitan el contenido extraído de un disco, así que no corren en la CI.
+y el campo de verdad. No es un módulo de CMake: el ejecutor vive en `apps/game/src/autotest/` ([el ejecutor](#el-ejecutor)) y
+las rutas necesitan el contenido extraído de un disco, así que no corren en la CI. Solo su lectura: los tests del juego
+leen cada ruta de la carpeta (`AutotestRouteTests.cpp`).
 
 - El formato de una ruta (cabecera, pasos y condiciones de `wait`): [formato de una
   ruta](../../guides/vertical-slice.md#formato-de-una-ruta).
@@ -49,3 +50,29 @@ packages/tooling/dev.sh run --content <carpeta extraída> --lang es --autotest p
     --shots <carpeta de capturas>
 packages/tooling/dev.sh training-check --content <carpeta extraída>   # las de training/, sin ventana, con su resumen
 ```
+
+## El ejecutor
+
+`apps/game/src/autotest/` guarda el conductor, un archivo por parte, y `steps/` un archivo por familia de pasos.
+
+- `Autotest.hpp`: lo que el juego llama en cada frame (`frame`, `feedTick`, `verdict`) y cómo arranca la ruta
+  (`RouteStart.hpp`); `AutotestHost.hpp` es lo que lee y maneja.
+- `AutotestRoute.hpp`: la ruta como datos; `RouteParser.cpp`, `StepParser.cpp` y `StepReaders.cpp` leen su YAML.
+- `Conditions.cpp`: los ajustes que lee una ruta y las condiciones de `wait`.
+- `Controls.cpp`, `ActionQueue.cpp`, `VirtualGamepad.cpp` y `HoldSchedule.cpp`: el teclado, el ratón y el mando virtual,
+  en cola por tick de lógica.
+- `RunLog.cpp`: el resultado, el resumen y el código de salida.
+- `steps/`: `WalkSteps`, `MouseSteps`, `MenuSteps`, `WindowSteps`, `WaitSteps`, `CheckSteps` y `ControlSteps`, cada uno
+  con una función por paso sobre un `StepContext` (el frame, el progreso del paso y las partes que comparte la corrida).
+
+```mermaid
+graph LR
+  Game[bucle del juego] -->|frame, feedTick| Autotest
+  Autotest --> RouteParser --> StepParser --> StepReaders
+  Autotest -->|StepContext| Steps[steps/*Steps]
+  Steps --> Conditions
+  Steps --> Controls --> ActionQueue
+  Controls --> VirtualGamepad
+  Steps --> RunLog
+```
+

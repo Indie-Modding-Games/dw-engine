@@ -32,16 +32,7 @@ namespace {
 constexpr double SnapshotSeconds = 5.0;
 
 std::string valueText(const ui::UiValue& value) {
-  if (const auto* flag = std::get_if<bool>(&value)) {
-    return *flag ? "true" : "false";
-  }
-  if (const auto* number = std::get_if<double>(&value)) {
-    return std::format("{}", *number);
-  }
-  if (const auto* text = std::get_if<std::string>(&value)) {
-    return *text;
-  }
-  return {};
+  return ui::valueText(value, {});
 }
 
 ReportPose poseOf(const game::field::CharacterState& state) {

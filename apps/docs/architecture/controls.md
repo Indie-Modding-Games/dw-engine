@@ -102,7 +102,7 @@ There are two paths. The full map matters for understanding where to make change
 
 ### 1. The UI (modal documents)
 
-`packages/engine/ui/src/ui.cpp:Ui::takeCommands` converts the actions `move_left/right/up/down`, `confirm`, `cancel`
+`packages/engine/ui/src/input/MenuNavigation.cpp:MenuNavigation::step` converts the actions `move_left/right/up/down`, `confirm`, `cancel`
 and `menu` into navigation commands (`up`, `down`, `left`, `right`, `confirm`, `cancel`, `menu`) and delivers them
 to the modal document on top through its `on_action(document, action)`. If it returns `true`, the UI does not
 apply the default action (move focus, confirm the focused element, go back, open the game menu).

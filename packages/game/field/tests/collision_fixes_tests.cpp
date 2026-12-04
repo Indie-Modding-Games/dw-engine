@@ -12,6 +12,7 @@
 #include <string>
 #include <utility>
 
+#include "FieldTestSupport.hpp"
 #include "content_fixture.hpp"
 #include "fixture.hpp"
 
@@ -20,6 +21,7 @@ using dwe::assets::MapCollision;
 using dwe::game::field::CollisionFix;
 using dwe::game::field::Field;
 using dwe::game::field::testing::fill;
+using dwe::game::field::testing::LogLines;
 using dwe::game::field::testing::mountContent;
 using dwe::game::field::testing::originalRules;
 using dwe::game::field::testing::roomMap;
@@ -86,6 +88,20 @@ TEST_CASE("a map entry applies its collision fixes only over the value each was 
   field.setCollisionFixes({});
   field.enterMapAt(room, spawnAt(-1000.0F, -1000.0F));
   CHECK(field.collision().value(Pocket) == 0);
+}
+
+TEST_CASE("fixing a map's collision applies its fixes and warns of each cell that differs") {
+  dwe::assets::MapDocument room = roomMap("room");
+  fill(room, Edge, Edge, MapCollision::BlockedBit);
+  fill(room, Taken, Taken, 90);
+  const LogLines logged;
+  dwe::game::field::fixMapCollision(room.collision, "room", roomFixes());
+  CHECK(room.collision.value(Pocket) == 128);
+  CHECK(room.collision.trigger(Edge) == ExitTrigger);
+  CHECK(room.collision.value(Taken) == 90);
+  CHECK(logged.count("field: collision fix (46, 50) on room skipped: the cell holds 90, not 0") ==
+        1);
+  CHECK(logged.count("field: collision fix") == 1);
 }
 
 TEST_CASE("a collision put in place again gets the fixes") {

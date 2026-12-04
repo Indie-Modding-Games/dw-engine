@@ -8,10 +8,11 @@
 #include <array>
 #include <cmath>
 #include <format>
-#include <numbers>
 #include <optional>
 #include <utility>
 #include <vector>
+
+#include "motion/GroundMath.hpp"
 
 // Where the characters stand against each other (apps/docs/modules/game/field.md, "Posiciones"):
 // the overlap watch and the release rule, both the engine's.
@@ -31,15 +32,10 @@ constexpr float OverlapGraceSeconds = 1.0F;
 // many (six cells).
 constexpr float SpotStep = 25.0F;
 constexpr int SpotRings = 24;
-constexpr float Turn = 2.0F * std::numbers::pi_v<float>;
 // Body::who: the player, the partner, then the NPCs (script id + 2).
 constexpr std::int64_t PlayerWho = 0;
 constexpr std::int64_t PartnerWho = 1;
 constexpr std::int64_t FirstNpcWho = 2;
-
-glm::vec2 ground(glm::vec3 v) {
-  return {v.x, v.z};
-}
 
 } // namespace
 
@@ -160,23 +156,14 @@ void Field::setPartnerRadius(float radius) {
   requestSeparation("partner size");
 }
 
-namespace {
-
-OriginalPoint fieldPointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(-world.z))};
-}
-
-} // namespace
-
 void Field::startBattleTrail(glm::vec3 partner) {
-  follow_.startBattleTrail(fieldPointOf(partner));
+  follow_.startBattleTrail(originalPointOf(partner));
   battleTrail_ = true;
 }
 
 void Field::tickBattleTrail(glm::vec3 partner) {
   const glm::vec3 player = world_->registry().get<Transform>(player_).position;
-  follow_.tickBattleTrail(collision_, fieldPointOf(player), fieldPointOf(partner));
+  follow_.tickBattleTrail(collision_, originalPointOf(player), originalPointOf(partner));
 }
 
 void Field::releaseHandoff(std::string_view why) {
@@ -185,7 +172,7 @@ void Field::releaseHandoff(std::string_view why) {
   // partner left (battle_main.c: BTL_tickPartnerWaypointTrail), which the partner walks back.
   const glm::vec3 player = world_->registry().get<Transform>(player_).position;
   if (!std::exchange(battleTrail_, false)) {
-    follow_.forgetTrail(fieldPointOf(player));
+    follow_.forgetTrail(originalPointOf(player));
   }
   partnerStuckSeconds_ = 0.0F;
   lastPlayerCell_ = assets::collisionCellAt(player);

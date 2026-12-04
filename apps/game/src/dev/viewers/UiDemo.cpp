@@ -35,7 +35,6 @@
 #include "UiDemoFixtures.hpp"
 #include "UiDemoMenu.hpp"
 #include "core/ui/SkinCursor.hpp"
-#include "core/ui/UiValueText.hpp"
 #include "medal_sheet.hpp"
 #include "menu_portraits.hpp"
 #include "partner_portrait.hpp"
@@ -248,7 +247,7 @@ void runTicks(DemoParts& parts, input::InputState& input, int ticks) {
 bool applyCommands(DemoParts& parts, routing::CommandRouter& router,
                    const DemoMenuRoutes& menuRoutes) {
   for (const ui::UiCommand& command : parts.ui.takeCommands()) {
-    core::logInfo("ui demo: command {} = {}", command.name, uiValueText(command.value));
+    core::logInfo("ui demo: command {} = {}", command.name, ui::valueText(command.value));
     if (!router.route(command)) {
       applyDemoOption(command, parts.ui, parts.window, parts.settings);
     }

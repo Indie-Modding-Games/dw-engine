@@ -60,7 +60,7 @@ Los modos de `clear`:
 ## Ajuste
 
 Una sola regla da el tamaño de todos los carteles, en todos los idiomas (`layOutSignText` y
-`layOutSigns` en `sign_painter.cpp`):
+`layOutSigns` en `sign_painter.cpp`, la regla en sí en `painter/TextLayout.cpp`):
 
 1. **Márgenes.** A lo largo del texto, cada lado deja libre un 15% (`SignMarginRatio`) del alto de
    una línea (el alto de la caja dividido entre sus líneas; en texto vertical, del ancho de la

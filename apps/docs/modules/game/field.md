@@ -317,10 +317,12 @@ All three can be changed from a mod pack with the same id.
 
 ## Tests
 
-`grid_tests.cpp` (collision with fixed trajectories, sliding, not walking through walls, paths), `field_tests.cpp`
-(movement, warps with their fade and their name frame by frame, following, unsticking and place after a partner
-script; the release rule, the overlap watchdog, interpolation, the partner's size and the NPCs after a
-script) and
+`grid_tests.cpp` (collision with fixed trajectories, sliding, not walking through walls, paths), the field's tests by
+subsystem, which share `FieldTestSupport.hpp` (`PlayerMotionTests.cpp`, `ClickToMoveTests.cpp`, `OtherPlayersTests.cpp`,
+`PartnerMotionTests.cpp`, `PartnerCareTests.cpp`, `MapEntryTests.cpp` for warps with their fade and their name frame by
+frame, `WarpTriggerTests.cpp`, `ScriptWarpStoryTests.cpp`, `ExplorationTests.cpp`, `ReleaseRuleTests.cpp` for the
+release rule and the overlap watchdog, `NpcTests.cpp`, `NpcTalkTests.cpp`, `ClipMotionTests.cpp` and `DrawnPoseTests.cpp`
+for interpolation) and
 `rules_tests.cpp` (reading the YAML files, including those of the `game` pack, and the fade curve),
 `trigger_bands_tests.cpp` (the `game` pack's bands are the original's, value by value, and the errors) use test maps. `route_tests.cpp` walks the phase 2 route in the extracted content if
 `DWE_CONTENT` points to it: File City (`twna01`) → old man's house (`room08`) → File City, with the stick and with clicks.

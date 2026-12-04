@@ -2,8 +2,9 @@
 
 `packages/testing/autotest/` holds the routes: game playthroughs written in YAML that `dwe-game --autotest <route.yaml>` plays
 with the same events as a player (keyboard, mouse or a virtual gamepad), so they go through the action map, the UI
-and the real field. It is not a CMake module: the runner lives in `apps/game` (`autotest.hpp`, `autotest.cpp`) and the
-routes need content extracted from a disc, so they do not run in CI.
+and the real field. It is not a CMake module: the runner lives in `apps/game/src/autotest/` ([the runner](#the-runner)) and
+the routes need content extracted from a disc, so they do not run in CI. Only their parsing does: the game's tests read
+every route of the folder (`AutotestRouteTests.cpp`).
 
 - The format of a route (header, steps and `wait` conditions): [route
   format](../../guides/vertical-slice.md#route-format).
@@ -49,3 +50,29 @@ packages/tooling/dev.sh run --content <extracted folder> --lang es --autotest pa
     --shots <screenshots folder>
 packages/tooling/dev.sh training-check --content <extracted folder>   # the ones in training/, no window, with their summary
 ```
+
+## The runner
+
+`apps/game/src/autotest/` holds the driver, one file per part, and `steps/` one file per family of steps.
+
+- `Autotest.hpp`: what the game calls each frame (`frame`, `feedTick`, `verdict`) and the route's start choices
+  (`RouteStart.hpp`); `AutotestHost.hpp` is what it reads and drives.
+- `AutotestRoute.hpp`: the route as data; `RouteParser.cpp`, `StepParser.cpp` and `StepReaders.cpp` read its YAML.
+- `Conditions.cpp`: the settings a route reads and the `wait` conditions.
+- `Controls.cpp`, `ActionQueue.cpp`, `VirtualGamepad.cpp` and `HoldSchedule.cpp`: the keys, the mouse and the
+  virtual gamepad, queued by logic tick.
+- `RunLog.cpp`: the result, the summary and the exit code.
+- `steps/`: `WalkSteps`, `MouseSteps`, `MenuSteps`, `WindowSteps`, `WaitSteps`, `CheckSteps` and `ControlSteps`, each
+  a function per step on a `StepContext` (the frame, the step's progress and the run's shared parts).
+
+```mermaid
+graph LR
+  Game[game loop] -->|frame, feedTick| Autotest
+  Autotest --> RouteParser --> StepParser --> StepReaders
+  Autotest -->|StepContext| Steps[steps/*Steps]
+  Steps --> Conditions
+  Steps --> Controls --> ActionQueue
+  Controls --> VirtualGamepad
+  Steps --> RunLog
+```
+
