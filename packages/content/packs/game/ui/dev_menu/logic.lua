@@ -51,7 +51,7 @@ local Pages = {
         lines = { 'learn_all("")' },
       },
       { label = "dev_menu.warp", page = "maps" },
-      { label = "dev_menu.save", send = "quick_save" },
+      { label = "dev_menu.save", send = commands.QuickSave },
     },
   },
   settings = {

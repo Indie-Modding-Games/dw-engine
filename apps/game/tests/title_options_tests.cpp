@@ -2,6 +2,7 @@
 // running, the options page's on/off rows that only a game applies are kept in the user's settings
 // and shown back, so the next game starts with them.
 
+#include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <OptionId.hpp>
 #include <dwe/test_support/temp_folder.hpp>
@@ -172,7 +173,8 @@ TEST_CASE("a game option's route keeps a true or false and leaves other options 
   CHECK(router.change("world_map", std::string{"on"}) == routing::RouteOutcome::Handled);
   CHECK(router.config.settings.worldMap == std::optional<bool>{false});
   CHECK(router.change("shadows", 3.0) == routing::RouteOutcome::Unrouted);
-  CHECK(router.change("quit", true) == routing::RouteOutcome::Unrouted);
+  CHECK(router.change(contract::commandName(contract::CommandId::Quit), true) ==
+        routing::RouteOutcome::Unrouted);
 }
 
 TEST_CASE("the title keeps the minimap items for the next game, on until turned off") {

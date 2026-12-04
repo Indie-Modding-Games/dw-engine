@@ -8,7 +8,7 @@
 #include <filesystem>
 #include <optional>
 
-#include "UiDemoMenu.hpp"
+#include "UiDemoState.hpp"
 #include "partner_portrait.hpp"
 
 namespace dwe::app {

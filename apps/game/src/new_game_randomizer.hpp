@@ -12,7 +12,6 @@
 namespace dwe::app {
 
 inline constexpr std::string_view NewGameRandomizerDocument = "new_game_randomizer";
-inline constexpr std::string_view NewGameRandomizerCommand = "new_game_randomizer";
 
 // The randomizer's setup screen (ui/new_game_randomizer, apps/docs/modules/game/randomizer.md):
 // after a new game's mode and rules, for a mode that offers it. Each option toggles, the learning

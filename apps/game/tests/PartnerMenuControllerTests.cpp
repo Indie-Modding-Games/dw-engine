@@ -36,13 +36,15 @@ TEST_CASE("bag_use goes to the battle when its port takes it, and to the field's
   REQUIRE(router.add(controller).has_value());
 
   battle.inBattle = true;
-  CHECK(router.route({.name = "bag_use", .value = 2.0}));
+  CHECK(router.route(
+      {.name = std::string{contract::commandName(contract::CommandId::BagUse)}, .value = 2.0}));
   REQUIRE(battle.uses.size() == 1);
   CHECK(std::get<double>(battle.uses.front()) == 2.0);
   CHECK(changes == 0);
 
   battle.inBattle = false;
-  CHECK(router.route({.name = "bag_use", .value = std::string{"not a slot"}}));
+  CHECK(router.route({.name = std::string{contract::commandName(contract::CommandId::BagUse)},
+                      .value = std::string{"not a slot"}}));
   CHECK(battle.uses.size() == 1);
   CHECK(changes == 1);
 }
@@ -55,7 +57,8 @@ TEST_CASE("without battles every bag use is the field's") {
       {.menu = menu, .battleBag = none, .changed = [&changes] { ++changes; }}};
   routing::CommandRouter router{contract::CommandNames};
   REQUIRE(router.add(controller).has_value());
-  CHECK(router.route({.name = "bag_use", .value = std::string{"not a slot"}}));
+  CHECK(router.route({.name = std::string{contract::commandName(contract::CommandId::BagUse)},
+                      .value = std::string{"not a slot"}}));
   CHECK(changes == 1);
 }
 

@@ -30,12 +30,7 @@ class PartnerBag;
 
 // The partner's menu document and the commands it sends.
 inline constexpr std::string_view PartnerMenuDocument = "partner_menu";
-// The pause menu's entry that opens it.
-inline constexpr std::string_view OpenPartnerMenuCommand = "open_partner_menu";
 inline constexpr std::string_view BagUseCommand = "bag_use";
-inline constexpr std::string_view BagMoveCommand = "bag_move";
-inline constexpr std::string_view BagDropCommand = "bag_drop";
-inline constexpr std::string_view BagSortCommand = "bag_sort";
 // The page the menu opens on ("items" or "status") and where it is open: "battle" for the player's
 // bag in battle (battle_tick.c: tamerTickBattle), empty in the field.
 inline constexpr std::string_view PartnerMenuStartPageSetting = "partner_menu.start_page";
@@ -47,11 +42,6 @@ inline constexpr std::string_view PartnerMenuShortcutPrefix = "shortcut:";
 inline constexpr std::string_view PartnerMenuShortcutContext = "shortcut";
 inline constexpr std::string_view PartnerMenuContextSetting = "partner_menu.context";
 inline constexpr std::string_view PartnerMenuBattleContext = "battle";
-// TODO(phase 4): praise and scold are field-only in the original (partner.c:
-// partnerTickPraiseScold); remove this tab once the field interaction with the partner exists
-// (design owner, 2026-10-21).
-inline constexpr std::string_view PraiseCommand = "partner_praise";
-inline constexpr std::string_view ScoldCommand = "partner_scold";
 // The console's and the scripts' give_item("<item id> <count>"): puts items in the bag, as a debug
 // aid until the field's chests and shops exist (the original's new game starts with an empty bag).
 inline constexpr std::string_view GiveItemCommand = "give_item";

@@ -446,6 +446,8 @@ dwe_add_app_core(game_core
         src/dev/viewers/UiDemoContent.cpp
         src/dev/viewers/UiDemoFixtures.cpp
         src/dev/viewers/UiDemoMenu.cpp
+        src/dev/viewers/UiDemoOptions.cpp
+        src/dev/viewers/UiDemoState.cpp
         src/core/skins/UiAddonSetting.cpp
         src/core/skins/UiSkinSetting.cpp
         src/core/settings/UserSettings.cpp

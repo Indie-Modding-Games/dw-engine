@@ -11,10 +11,16 @@
 
 namespace dwe::app {
 
-void DsPanelController::run(contract::CommandId id) {
-  static_cast<void>(
-      handleDsPanelCommand(contract::commandName(id),
-                           {.ui = deps_.ui, .input = deps_.input, .play = deps_.flow.playing()}));
+DsPanelCommandContext DsPanelController::context() const {
+  return {.ui = deps_.ui, .input = deps_.input, .play = deps_.flow.playing()};
+}
+
+void DsPanelController::select() {
+  pressDsSelect(context());
+}
+
+void DsPanelController::openDevMenu() {
+  openDevMenuFromDsPanel(context());
 }
 
 void DevMenuLineController::run(const ui::UiValue& value) {

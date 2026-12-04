@@ -176,10 +176,13 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   features::bird_transport::BirdTransportPort& bird = composition->session().birdTransport();
   bird.open({.waits = true, .carrierSpecies = {}, .maps = nullptr});
   CHECK_FALSE(bird.active());
-  CHECK_FALSE(composition->router().route({.name = "bird_action", .value = std::string{"up"}}));
+  CHECK_FALSE(composition->router().route(
+      {.name = std::string{contract::commandName(contract::CommandId::BirdAction)},
+       .value = std::string{"up"}}));
   MenuShown menuShown;
   composition->shared().menu.targets().add(menuShown, MenuButtonOrder::Display);
-  CHECK(composition->router().route({.name = "open_menu", .value = {}}));
+  CHECK(composition->router().route(
+      {.name = std::string{contract::commandName(contract::CommandId::OpenMenu)}, .value = {}}));
   CHECK(menuShown.presses == 1);
   composition->shared().menu.targets().remove(menuShown);
   composition->modules().scheduler.tick();
@@ -282,8 +285,10 @@ TEST_CASE("the app's composition outlives each game: a game's routes come and go
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
   const auto composition = Composition::create({.ui = *menu.ui});
-  const ui::UiCommand birdAction{.name = "bird_action", .value = std::string{"up"}};
-  const auto birdActionId = static_cast<std::size_t>(*contract::commandIdOf("bird_action"));
+  const ui::UiCommand birdAction{
+      .name = std::string{contract::commandName(contract::CommandId::BirdAction)},
+      .value = std::string{"up"}};
+  const auto birdActionId = static_cast<std::size_t>(contract::CommandId::BirdAction);
   CHECK_FALSE(composition->router().route(birdAction));
   for (int game = 0; game < 2; ++game) {
     const auto session = session::testing::newGameWith(packs, {});

@@ -1,5 +1,6 @@
 #include "partner/menu/PartnerBag.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
@@ -124,8 +125,9 @@ void PartnerBag::use(double value) const {
   }
   auto used = desc_->inventory->use(*desc_->session, item);
   if (!used) {
-    core::logWarning(
-        "{}", core::formatMessage(messages::BagCommandFailed, BagUseCommand, used.error().message));
+    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
+                                               contract::commandName(contract::CommandId::BagUse),
+                                               used.error().message));
     result(FailedKey, item);
     return;
   }
@@ -135,7 +137,8 @@ void PartnerBag::use(double value) const {
 void PartnerBag::feed(assets::ItemHandle item) const {
   auto started = desc_->feed->start(item);
   if (!started) {
-    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed, BagUseCommand,
+    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
+                                               contract::commandName(contract::CommandId::BagUse),
                                                started.error().message));
     result(FailedKey, item);
     return;
@@ -165,7 +168,8 @@ void PartnerBag::move(const std::string& text) const {
   const std::optional<assets::ItemHandle> item =
       itemAt(desc_->inventory->inventory().slots(), from);
   if (auto moved = desc_->inventory->inventory().move(*from, *to); !moved) {
-    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed, BagMoveCommand,
+    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
+                                               contract::commandName(contract::CommandId::BagMove),
                                                moved.error().message));
     result(FailedKey, item);
     return;
@@ -185,7 +189,8 @@ void PartnerBag::drop(double value) const {
   if (auto dropped = desc_->inventory->inventory().discard(*slot, desc_->inventory->items(),
                                                            game::inventory::UseContext::Field);
       !dropped) {
-    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed, BagDropCommand,
+    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
+                                               contract::commandName(contract::CommandId::BagDrop),
                                                dropped.error().message));
     result(FailedKey, item);
     return;
@@ -200,7 +205,8 @@ void PartnerBag::sort(double value) const {
     return;
   }
   if (auto sorted = desc_->inventory->inventory().sort(*mode, desc_->inventory->items()); !sorted) {
-    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed, BagSortCommand,
+    core::logWarning("{}", core::formatMessage(messages::BagCommandFailed,
+                                               contract::commandName(contract::CommandId::BagSort),
                                                sorted.error().message));
     result(FailedKey, std::nullopt);
     return;

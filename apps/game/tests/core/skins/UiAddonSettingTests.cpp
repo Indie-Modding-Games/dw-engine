@@ -1,6 +1,7 @@
 // The player's UI addon (UiAddonSetting.hpp, apps/docs/modding/ui-addons.md): the start pick,
 // safe mode, the commands an addon may send and the game's own UI back, with a notice, when the
 // pick cannot go on.
+#include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <OptionId.hpp>
 #include <dwe/content/user_ui_addons.hpp>
@@ -24,6 +25,11 @@
 
 namespace dwe::app {
 namespace {
+
+using contract::CommandId;
+using contract::commandName;
+using contract::OptionId;
+using contract::optionName;
 
 // One of the changer's options, as the app's option router gives it.
 routing::RouteOutcome pickOption(UiAddonChanger& changer, contract::OptionId option,
@@ -82,14 +88,16 @@ TEST_CASE("the run starts with the saved UI addon, or the game's own in safe mod
 }
 
 TEST_CASE("an addon may send only the commands and options of the UI contract") {
-  CHECK(addonMaySend("ui_skin"));
+  CHECK(addonMaySend(optionName(OptionId::UiSkin)));
   CHECK(addonMaySend(UiAddonSetting));
   CHECK(addonMaySend(UiAddonReloadCommand));
   CHECK_FALSE(addonMaySend("ui_addon.problem"));
   CHECK_FALSE(addonMaySend("not_a_command"));
   // The hidden developer menu's commands and switches stay the game's own.
   for (const std::string_view name :
-       {"open_dev_menu", "dev_menu_run", "dev_menu_close", "dev_tools", "free_exploration"}) {
+       {commandName(CommandId::OpenDevMenu), commandName(CommandId::DevMenuRun),
+        commandName(CommandId::DevMenuClose), optionName(OptionId::DevTools),
+        optionName(OptionId::FreeExploration)}) {
     CAPTURE(name);
     CHECK_FALSE(addonMaySend(name));
   }
@@ -97,27 +105,29 @@ TEST_CASE("an addon may send only the commands and options of the UI contract") 
 
 TEST_CASE("an addon may send a battle's commands only in the window the battle takes them") {
   // Out of a battle none goes through.
-  for (const std::string_view command :
-       {"battle_command", "battle_charge", "battle_bag_open", "battle_bag_close", "battle_close",
-        "battle_end_count", "battle_end_counted"}) {
+  for (const CommandId id :
+       {CommandId::BattleCommand, CommandId::BattleCharge, CommandId::BattleBagOpen,
+        CommandId::BattleBagClose, CommandId::BattleClose, CommandId::BattleEndCount,
+        CommandId::BattleEndCounted}) {
+    const std::string_view command = commandName(id);
     CAPTURE(command);
     CHECK_FALSE(addonMaySend(command));
   }
   const BattleWindows fight{.fight = true};
-  CHECK(addonMaySend("battle_command", fight));
-  CHECK(addonMaySend("battle_charge", fight));
-  CHECK(addonMaySend("battle_bag_open", fight));
-  CHECK_FALSE(addonMaySend("battle_bag_close", fight));
-  CHECK_FALSE(addonMaySend("battle_close", fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleCommand), fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleCharge), fight));
+  CHECK(addonMaySend(commandName(CommandId::BattleBagOpen), fight));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleBagClose), fight));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleClose), fight));
   const BattleWindows bag{.fight = true, .bag = true};
-  CHECK(addonMaySend("battle_bag_close", bag));
+  CHECK(addonMaySend(commandName(CommandId::BattleBagClose), bag));
   const BattleWindows end{.end = true};
-  CHECK(addonMaySend("battle_close", end));
-  CHECK(addonMaySend("battle_end_count", end));
-  CHECK(addonMaySend("battle_end_counted", end));
-  CHECK_FALSE(addonMaySend("battle_command", end));
+  CHECK(addonMaySend(commandName(CommandId::BattleClose), end));
+  CHECK(addonMaySend(commandName(CommandId::BattleEndCount), end));
+  CHECK(addonMaySend(commandName(CommandId::BattleEndCounted), end));
+  CHECK_FALSE(addonMaySend(commandName(CommandId::BattleCommand), end));
   // The other commands do not depend on a battle.
-  CHECK(addonMaySend("ui_skin", end));
+  CHECK(addonMaySend(optionName(OptionId::UiSkin), end));
 
   // The windows come from what the battle publishes.
   test::MenuUi menu;
