@@ -67,15 +67,16 @@ void stamp(Coverage& fill, const TextLine& line, std::int32_t originX, std::int3
 }
 
 void addEffects(Upright& upright, const Sign& sign, float scale) {
-  if (sign.outline) {
-    upright.outline =
-        dilate(upright.fill, static_cast<std::int32_t>(std::lround(sign.outline->width * scale)));
+  if (sign.style.outline) {
+    upright.outline = dilate(
+        upright.fill, static_cast<std::int32_t>(std::lround(sign.style.outline->width * scale)));
   }
-  if (sign.glow) {
-    Coverage glow = blur(upright.outline.width > 0 ? upright.outline : upright.fill,
-                         static_cast<std::int32_t>(std::lround(sign.glow->radius * scale / 2.0F)));
+  if (sign.style.glow) {
+    Coverage glow =
+        blur(upright.outline.width > 0 ? upright.outline : upright.fill,
+             static_cast<std::int32_t>(std::lround(sign.style.glow->radius * scale / 2.0F)));
     for (float& value : glow.values) {
-      value = std::min(1.0F, value * GlowGain) * sign.glow->strength;
+      value = std::min(1.0F, value * GlowGain) * sign.style.glow->strength;
     }
     upright.glow = std::move(glow);
   }
@@ -86,8 +87,8 @@ void addEffects(Upright& upright, const Sign& sign, float scale) {
 Upright drawUpright(const Sign& sign, const SignTextLayout& layout, const SignFont& font) {
   const PixelPoint box = layout.box;
   const auto scale = static_cast<float>(Supersample);
-  const float outlineWidth = sign.outline ? sign.outline->width : 0.0F;
-  const float glowRadius = sign.glow ? sign.glow->radius : 0.0F;
+  const float outlineWidth = sign.style.outline ? sign.style.outline->width : 0.0F;
+  const float glowRadius = sign.style.glow ? sign.style.glow->radius : 0.0F;
   Upright upright;
   upright.pad = std::ceil(outlineWidth + (glowRadius * 2.0F) + 1.0F);
   const auto width = static_cast<std::int32_t>(std::ceil((box.x + (2.0F * upright.pad)) * scale));

@@ -120,6 +120,17 @@ enum class SignColors : std::uint8_t {
   Region,
 };
 
+// How the letters are coloured: their fill, an outline and a halo, and the palette colours the
+// painted pixels may take.
+struct SignStyle {
+  assets::PaletteColor color{.red = 255, .green = 255, .blue = 255, .alpha = 255};
+  std::optional<SignOutline> outline;
+  std::optional<SignGlow> glow;
+  SignColors colors = SignColors::All;
+
+  friend bool operator==(const SignStyle&, const SignStyle&) = default;
+};
+
 struct Sign {
   std::string id;
   SignTarget target;
@@ -155,10 +166,7 @@ struct Sign {
   bool vertical = false;
   // Shrinks the text until it fits the box.
   bool fit = true;
-  assets::PaletteColor color{.red = 255, .green = 255, .blue = 255, .alpha = 255};
-  std::optional<SignOutline> outline;
-  std::optional<SignGlow> glow;
-  SignColors colors = SignColors::All;
+  SignStyle style;
 
   friend bool operator==(const Sign&, const Sign&) = default;
 };
