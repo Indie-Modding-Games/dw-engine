@@ -104,8 +104,9 @@ motor se rechaza.
 
 En el juego, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publica `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` y `ui_plugins.count`; las filas «Interfaz» y
-«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que se guardan en los ajustes del usuario y
-se aplican al cerrar el menú. La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
+«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que le llegan por el router de opciones (sus
+rutas, [composición](composition.md#contract)), se guardan en los ajustes del usuario y se aplican al cerrar el menú.
+La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
 vuelve la interfaz del juego y `ui/ui_notice` lo avisa unos segundos. **Modo seguro:** `--safe-ui` o Mayús pulsada al
 arrancar dejan la interfaz del juego y no montan la carpeta de addons del usuario.
 

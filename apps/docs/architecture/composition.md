@@ -93,11 +93,12 @@ static constexpr auto routes() {
   command is done with.
 - A `RouteTrace` sees every dispatched command, for the autotest and the oracle.
 
-`CommandDispatch` (`apps/game/src/loop`) asks the router first for every command, in and out of a game; while A1 moves
-the remaining screens, the old takers and `PlaySession::handle` get what the router leaves.
+`CommandDispatch` (`apps/game/src/loop`) gives every command to the command router, in and out of a game, then to the
+option router (behind the gate of the options the game's mode fixes, `PlaySession::refusesFixedOption`), then, with no
+game, to the title's developer menu (a router of its own); what none of them takes is logged as unhandled.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
 names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)
-fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty when A1 ends.
+fails the test as soon as one of its names gets a route, so it only shrinks as screens move; it is empty since A1.
 
 ## Contract
 
@@ -117,10 +118,17 @@ page `modding/ui-api.md` and its JSON and Lua twins are checked against `gameUiC
 option: add the entry to the screen's YAML, run `python3 -B packages/tooling/codegen/ui_contract.py lua`, then route it.
 `CommandId` holds the commands only; an option keeps its name as a setting too, so the game compares it through
 `OptionId`.
-Options do not go through the command router: each options group (`core/settings/SceneOptions`, `GameRuleOptions`,
-`CoopOptions`) keeps a route table from `OptionId` to its handler (`runRoute`), and the handler calls the changer's
-typed method (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::applyOption`...). No changer
-reads a `UiCommand`.
+Options have a router of their own over `OptionNames` (`Composition::options()`), with the same route tables keyed by
+`OptionId`. For the whole run its controllers are the options groups (`core/settings/SceneOptions`, `GameRuleOptions`,
+`CoopOptions`), the UI's own toggles (`UiToggleOptions`), the display's options (`DisplayOptions`: language, minimap,
+window, scale, font, skin) and the UI addons (`UiAddonChanger`: `ui_addon`, `ui_plugins`). The options only a game
+applies have two owners that never overlap: `PlaySettingRoutes` while a game runs (`SessionFeatures::addOptions`, free
+exploration's switch among them) and, while none does, `TitleToggleOptions`, which keeps them in the settings for the
+next game (`SessionFeatures::addIdleOptions`: a game's start takes it out of the router and its end puts it back).
+Autosave has one owner in both states, `GameRuleOptions`, which also tells the running game. The handlers call the
+changers' typed methods (`GraphicsChanger::change`, `VolumeChanger::changeMusic`, `UiAddonChanger::changeUi`...); no
+changer reads a `UiCommand`. The test "every option of the UI contract has one handler, in a game and with none" reads
+both states' tables; `UnroutedOptions` would list a deliberate exception (none today).
 
 ## Tick and events
 

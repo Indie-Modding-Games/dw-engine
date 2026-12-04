@@ -104,8 +104,9 @@ is rejected.
 
 In the game, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publishes `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` and `ui_plugins.count`; the "Interface" and
-"Plugins" rows of Options → Interface send `ui_addon` and `ui_plugins`, which are stored in the user's settings and
-applied when the menu closes. The console and the routes use `ui_addon("id")`. If the addon cannot be set,
+"Plugins" rows of Options → Interface send `ui_addon` and `ui_plugins`, which reach it through the option router
+(its routes, [composition](composition.md#contract)), are stored in the user's settings and applied when the menu
+closes. The console and the routes use `ui_addon("id")`. If the addon cannot be set,
 the game's interface returns and `ui/ui_notice` shows a notice for a few seconds. **Safe mode:** `--safe-ui` or Shift held at
 startup leave the game's interface and do not mount the user's addons folder.
 
