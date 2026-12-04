@@ -1,0 +1,1378 @@
+# The network's messages, the one source for both ends (plan D3): packages/tooling/codegen/netplay.py turns it into
+# the C++ structs, codecs and round-trip samples of each protocol (packages/protocol) and the TypeScript types of the
+# signaling server (apps/versus-signal/src/generated/netplay.ts). The format is described in packages/protocol/README.md.
+#
+# A field is `name: TYPE attributes`. TYPE: u8..u64, i8..i64, bool, text (one length byte), bytes (the rest of the
+# message), bits (a u16 count and the bits packed eight to a byte), a named enum, alias or struct, list<T>,
+# array<T,N>, optional<T> (a flag byte, then the value) or variant<Union> (a whole message of the union).
+# Attributes: init=EXPR (the C++ default), count=u16 (a list's count width), items=EXPR (a list's most entries),
+# nonempty, len=EXPR (a text's most bytes), min=EXPR, max=EXPR, below=EXPR (a number's bounds), coord (within
+# MaxWorldCoordinate), player and guest (a valid player id, a valid guest id), unique or unique=FIELD (no entry
+# twice), item.ATTRIBUTE (the attribute of each entry), none=EXPR (an optional as one value, EXPR for none),
+# always=EXPR (an optional whose flag and value, EXPR when none, are always written), when=FIELD:VALUE (written only
+# while FIELD is VALUE), since=N (a trailing group a peer of an older version leaves out; read when bytes remain) and
+# wire=motion, wire=packed (the motion byte, MotionPacking.cpp).
+# A struct with `check: true` has a hand-written valid() as well (packages/protocol/src/codec/MessageValidation.cpp);
+# one with `datagram: true` must fit an unreliable datagram; `trim: true` leaves out trailing since groups that hold
+# only defaults, and `tailWhen: FIELD` writes and reads them only while that flag is set.
+
+schema: 1
+
+protocols:
+  - protocol: coop
+    namespace: dwe::game::coop
+    header: CoopMessages
+    describe: cooperative
+    firstKind: "0x60"
+    lastKind: "0xD4"
+    doc: >
+      Co-op play between a host and up to three guests (apps/docs/architecture/multiplayer.md). Kinds below 0x60
+      belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
+      another version's and is ignored.
+    version: 21
+    history: >
+      3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
+      #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
+      to four players and the sync diagnostics (#352, #359). 8: item trades (#360). 9: every guest's partner fights
+      (#351, #361, #362). 10: a game in progress takes players: seat keys, the lobby's game under way (#352, #356).
+      11: the world's clock and who trains (#365). 12: thrown items in the battle frames and the co-op difficulty.
+      13: the folder battle mode. 14: world ask revisions, scripted clips, held partners, partner forms and map NPCs
+      in the snapshots. 15: poop piles and the guests' battle HUD. 16: a fighter that ran off a battle. 17: the
+      host's weather (#455), robust training sessions (#460), battle cues and sparks, friendly duels (#458), pile
+      scoops (#461), the Folder starting stance (#406). 18: free roam's map leads (#450). 20: the lobby's free roam.
+      21: teleport counts in the entity and player states (#439).
+
+    constants:
+      - TeleportWrap: std::uint8_t 32
+        doc: The teleport counts wrap at this (they ride in the motion byte's free bits).
+      - HostPlayerId: PlayerId 0
+      - GuestPlayerId: PlayerId 1
+        doc: >
+          The first guest's id. Guests take the lowest free id up to MaxPlayers - 1 (the host gives it in its
+          welcome); nothing in the protocol is fixed to two players.
+      - MaxPlayers: std::size_t 4
+      - MaxSnapshotEntities: std::size_t 48
+        doc: >
+          A worst-case 255-byte map id plus 48 entities fits in one 1200-byte unreliable datagram, including
+          ChannelPeerLink's one-byte lane tag. JoinState travels reliably and can carry more.
+      - NpcNetworkBase: std::uint16_t 0x100
+        doc: A map NPC's id in the snapshots is this plus its slot; the players' and partners' stay under it.
+      - MaxJoinEntities: std::size_t 128
+      - MaxWorldCoordinate: std::int32_t 1'000'000
+      - MaxViewCoordinate: std::int32_t 1'000'000
+      - MaxProfileChunkBytes: std::size_t 1000
+      - MaxProfileChunks: std::uint16_t 128
+      - MaxProfileBytes: std::size_t MaxProfileChunkBytes*MaxProfileChunks
+      - MaxRosterText: std::size_t 64
+        doc: A roster name or partner species longer than this is damaged.
+      - MaxBattleEnemies: std::size_t 3
+        doc: >
+          A battle's fighters and figures are few: the partner, up to three enemies and the other players' partners,
+          and the NPCs the battle holds on the map (those that run off as it opens and walk away after it).
+      - MaxBattleFighters: std::size_t MaxBattleEnemies+MaxPlayers
+      - MaxBattleFigures: std::size_t 24
+      - MaxBattleMoves: std::size_t 64
+      - MaxBattleLeavers: std::size_t 64
+      - MaxBattleText: std::size_t 64
+      - MaxEquippedSlot: std::int8_t 15
+      - MaxStartStance: std::uint8_t 3
+      - LastBattleCommand: std::uint8_t 11
+      - LastMenuEntry: std::uint8_t 8
+      - LastDeparture: std::uint8_t 2
+      - MaxSparkType: std::uint8_t 2
+      - NoBattleFighter: std::uint8_t 0xFF
+        doc: A fighter of a battle in one byte, this for none.
+      - PartnerFigureSlot: std::int16_t -1
+        doc: A map NPC slot, or this for the fighting partner, or allyFigureSlot for an ally.
+      - MaxBattleThrows: std::size_t MaxPlayers
+      - MaxBattleQueue: std::size_t 2
+        doc: >
+          The Folder battle's orders and plate (apps/docs/architecture/folder-battle.md); an order's target is none
+          when its move needs none.
+      - LastOrderPhase: std::uint8_t 5
+      - LastOrderEnd: std::uint8_t 4
+      - LastOrderProblem: std::uint8_t 8
+      - CueFrames: std::uint32_t 8
+        doc: A frame lists the cues of the last CueFrames battle frames, so a lost frame loses none.
+      - MaxBattleCues: std::size_t 24
+      - MaxBattleSparks: std::size_t 8
+      - OrderSlots: std::int32_t 4
+        doc: "An order's slot and target in one value: (target + 1) x OrderSlots + slot, target 0 for none."
+      - LastStance: std::int32_t 3
+      - LastBattleStatus: std::uint8_t 4
+      - MaxGoneNpcs: std::size_t 16
+      - MaxWorldEdits: std::size_t 64
+        doc: A reliable message holds at most this many edits (each a few bytes, under the 1200-byte limit).
+      - MaxSyncTriggers: std::size_t 4096
+      - MaxSyncVariables: std::size_t 128
+      - MaxGroundEntries: std::size_t 16
+      - MaxGroundItemId: std::size_t 32
+      - MaxMapPiles: std::size_t 64
+      - MaxPileMapText: std::size_t 64
+      - MaxTradeItems: std::size_t 8
+      - MaxTradeCount: std::uint16_t 999
+      - MaxTradeItemText: std::size_t 64
+      - DuelAskSeconds: std::uint16_t 15
+      - DuelSeconds: std::int32_t 90
+      - MaxCourseText: std::size_t 32
+        doc: A course id longer than this is damaged.
+      - MaxEventMapText: std::size_t 64
+        doc: A map id longer than this is damaged.
+      - MaxLeadMinutes: std::int32_t 60*24*7
+        doc: A lead or a wait of more than a few days is damaged.
+
+    aliases:
+      - PlayerId: u8
+      - BattleMoveIds: array<text,4>
+        doc: A fighter's equipped move ids, "" for an empty place.
+      - TradeItems: list<TradeItem> items=MaxTradeItems unique=item
+        doc: A side's items on a trade's table, no id twice.
+      - PlayerPair: array<PlayerId,2> player unique
+        doc: Two different players of the session.
+
+    enums:
+      - enum: RejectReason
+        values: [None, ProtocolMismatch, VersionMismatch, ContentMismatch, RoomFull, Busy, Closed]
+        notes:
+          Closed: The game is under way and its host closed it to new players (a returning one still gets in).
+      - enum: Motion
+        values: [Idle, Walk, Run]
+      - enum: EntityRole
+        values: [Player, Partner, Npc]
+      - enum: ProfilePayloadKind
+        values: [GuestSave, HostSave]
+      - enum: BattleRefusal
+        doc: Why the host did not run the battle the guest asked for.
+        values: [Busy, NotHere, Failed, PartnerDying]
+        notes:
+          Busy: >
+            Another battle runs in the world (the guest watches that one instead), or the guest's wild enemies are
+            already gone from the host's map: no battle.
+          NotHere: "The guest is not on the host's map, or its enemies are not there: the guest's game runs it solo."
+          Failed: >
+            The host's game could not start it (a screen, a scene or a script holds it, or the start failed): the
+            guest's game runs it solo.
+          PartnerDying: "A partner on the host's map dies or waits to be reborn: no battle starts until it is back."
+      - enum: BattlePhase
+        doc: What the battle screen shows, as the original's battle steps it.
+        values: [Intro, Fight, Victory, End, Closing]
+      - enum: BattleThrowStage
+        values: [Hand, Flight, Landed]
+      - enum: BattleCueKind
+        values: [Attack, Landed, Struck]
+      - enum: BattleOutcome
+        values: [Victory, Fled, Defeat]
+      - enum: BattleActionKind
+        values: [Command, ThrowItem, Cheer, CloseEnd, Order, Stance]
+      - enum: WorldEditKind
+        values: [Trigger, Variable, MapObject, MapBlock]
+        notes:
+          Trigger: >
+            A story trigger: `key` the trigger, `value` 1 set or 0 clear (chests, recruits, doors, shops, story
+            events: the original keeps them all as triggers).
+          Variable: "A story variable: `key` the variable, `value` its value."
+          MapObject: >
+            A live edit of the map in front of the players (a door or mechanism a script moves): object `key` takes
+            flag `value` (set_obj_visibility).
+          MapBlock: "A live edit of the map: the cells from column `key`, row `value`, `width` by `height`, closed."
+      - enum: ClaimKind
+        doc: "What a guest's player takes: a chest's item (`key` the chest's trigger) or an item on the ground."
+        values: [Chest, GroundItem]
+      - enum: PileAction
+        values: [Leave, Eat, Scoop]
+      - enum: TradePhase
+        doc: >
+          Asked: waiting for the asked player's answer. Open: both put items on the table. Executing: both confirmed;
+          the offers are frozen while each side swaps.
+        values: [Asked, Open, Executing]
+      - enum: TradeCheck
+        doc: >
+          How a side's bag takes the swap: fine, it no longer holds what it gives, something it gives cannot be
+          traded (the original's rule for throwing away), or it has no room for what it gets.
+        values: [Ok, Missing, Untradeable, NoRoom]
+      - enum: TradeStep
+        values: [Prepared, Applied]
+      - enum: TradeOutcome
+        values: [Done, Refused, Cancelled, Left, Busy, Apart, Missing, Untradeable, NoRoom]
+        notes:
+          Left: A player left the session, or the other dropped.
+          Busy: The other player is in another trade or a battle.
+          Apart: The two players are not on the same map.
+      - enum: DuelPhase
+        doc: "Asked: waiting for the answer. Fighting: the duel's battle runs on the host."
+        values: [Asked, Fighting]
+      - enum: DuelOutcome
+        values: [Won, Draw, Refused, Expired, Cancelled, Left, Failed, Apart, Battling, Busy, Asleep, Reborn]
+        notes:
+          Won: "`by` won (a knockout, the other's Run, the clock, or the other left)."
+          Expired: The challenge got no answer in DuelAskSeconds.
+          Left: "`by` left the session or the duel's map."
+          Failed: The host's game could not start the battle.
+          Apart: >
+            Why `by` cannot duel now: not on the same map as the other (the host's), in a battle, busy (a menu, a
+            dialog, a scene, a training course), its partner asleep, its partner dying or being reborn.
+      - enum: LeaveReason
+        values: [Quit, Disconnected, SessionEnded]
+      - enum: SeatState
+        values: [Connected, Ready]
+        notes:
+          Connected: In the room, its link open, its save not picked yet.
+          Ready: It picked its save and waits for the host to start.
+      - enum: CoopDifficulty
+        values: [Off, Standard, Hard]
+      - enum: CoopRoam
+        doc: >
+          Whether the group goes where the host goes (Together) or each player goes its own way on the same world
+          (Free, apps/docs/architecture/coop-free-roam.md).
+        values: [Together, Free]
+      - enum: TrainingPhase
+        values: [Idle, Requested, Granted, Running, Awarding, Releasing, Aborted]
+      - enum: TrainingRefusal
+        values: [None, Exhausted, NoSpot, Busy]
+      - enum: TrainingEnd
+        values: [Released, Cancelled, Watchdog, LinkLost, MapChanged, Interrupted, Replaced]
+
+    unions:
+      - union: LeadBattleMessage
+        doc: The battle messages a host-less map's lead and the other guests there send each other through the host.
+        of: [BattleAsk, BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleEnd, BattleOffer]
+
+    structs:
+      - struct: Identity
+        fields:
+          protocol: u32 init=ProtocolVersion
+          gameVersion: text nonempty
+          contentHash: text nonempty
+
+      - struct: Hello
+        kind: "0x60"
+        trim: true
+        fields:
+          identity: Identity
+          playerName: text nonempty
+          rejoinKey: u64 since=10
+        notes:
+          rejoinKey: >
+            A guest coming back to a room it dropped from: the seat key the host's welcome gave it there (0 for a new
+            player). The host gives it its seat and player id back.
+
+      - struct: Welcome
+        kind: "0x61"
+        trim: true
+        tailWhen: accepted
+        check: true
+        fields:
+          identity: Identity
+          accepted: bool
+          assignedPlayer: PlayerId init=GuestPlayerId
+          reason: RejectReason
+          sessionId: u64
+          hostName: text since=2
+          seatKey: u64 since=10
+        notes:
+          hostName: >
+            The host's name (its online profile), so the guest can show it. Only an accepted welcome carries it, at
+            its end: a rejected one stays as the first protocol had it, so an older guest still reads why it was
+            rejected. Empty from an older host.
+          seatKey: >
+            The guest's key to its seat: given back in its hello (Hello::rejoinKey), it returns to the same seat and
+            player id after a drop. Accepted welcomes only; 0 from an older host.
+
+      - struct: Ready
+        kind: "0x6E"
+        doc: The guest's lobby readiness; it never grants authority to select or start the shared world.
+        fields:
+          ready: bool
+
+      - struct: FieldCommand
+        doc: Input values use signed 15-bit stick coordinates. A click target is in integral world units.
+        fields:
+          stickX: i16 min=-32767
+          stickY: i16 min=-32767
+          run: bool
+          cancelTarget: bool
+          confirm: bool
+          moveTarget: optional<WorldPoint>
+
+      - struct: WorldPoint
+        doc: A place on the map's ground in integral world units.
+        fields:
+          x: i32 coord
+          z: i32 coord
+
+      - struct: Commands
+        kind: "0x63"
+        fields:
+          sequence: u32
+          field: FieldCommand
+
+      - struct: ActionClip
+        doc: >
+          A script's clip instead of the motion's: the original's animation id and a start count, so the same clip
+          started again plays again on the other machines.
+        fields:
+          clip: u16
+          starts: u8
+
+      - struct: EntityState
+        doc: >
+          Positions are signed integral world units and yaw covers one turn in 16 bits. Quantization is part of the
+          protocol so the host and guests do not exchange native floats.
+        fields:
+          networkId: u16
+          owner: PlayerId init=HostPlayerId player
+          role: EntityRole init=EntityRole::Npc
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+          yaw: u16
+          motion: Motion wire=motion
+          action: optional<ActionClip> wire=packed
+          teleports: u8 wire=packed
+        notes:
+          teleports: Bumped (mod TeleportWrap) each time the sender put the entity somewhere without a move.
+
+      - struct: Snapshot
+        kind: "0x66"
+        datagram: true
+        doc: >
+          `npcsWhole`: every NPC of the map is listed (none, when it has none); false when some were left out to fit
+          the datagram, so a guest takes no missing one for gone.
+        fields:
+          mapId: text nonempty
+          worldTick: u32
+          acknowledgedCommand: u32
+          entities: list<EntityState> count=u16 items=MaxSnapshotEntities unique=networkId
+          npcsWhole: bool
+
+      - struct: JoinState
+        kind: "0x62"
+        fields:
+          formatVersion: u32 init=1 min=1 max=1
+          mapId: text nonempty
+          worldTick: u32
+          saveTransferId: u32 min=1
+          saveChunkCount: u16 min=1 max=MaxProfileChunks
+          entities: list<EntityState> count=u16 items=MaxJoinEntities unique=networkId
+
+      - struct: ViewState
+        kind: "0x6C"
+        check: true
+        fields:
+          player: PlayerId init=GuestPlayerId player
+          sequence: u32
+          mapId: text nonempty
+          left: i32
+          top: i32
+          right: i32
+          bottom: i32
+
+      - struct: ProfileChunk
+        kind: "0x6D"
+        doc: >
+          A reliable, bounded piece of the guest's full save profile. The app assembles the complete save and
+          extracts only the visitor data approved by the session rules; this protocol layer does not depend on save,
+          partner, session, or field modules.
+        check: true
+        fields:
+          transferId: u32 min=1
+          index: u16
+          count: u16 min=1 max=MaxProfileChunks
+          kind: ProfilePayloadKind
+          bytes: bytes nonempty len=MaxProfileChunkBytes
+
+      - struct: BattleFighterProfile
+        doc: >
+          The visiting partner as the guest's game has it, for the host to build its fighter from its own tables
+          (session::VisitingPartner): its species, the stats in the original's order (HP, MP, offense, defense,
+          speed, brain), HP and MP now, charge mode, the move slots of its species' row equipped in the four places
+          (-1 for none), the care values the battle reads, what it knows and the stance its player starts a Folder
+          battle in (game::battle::Stance).
+        fields:
+          species: text nonempty len=MaxBattleText
+          stats: array<i32,6> min=0
+          hp: i32 min=0
+          mp: i32 min=0
+          chargeMode: u8 init=1 max=2
+          equipped: array<i8,4> init={-1,-1,-1,-1} min=-1 max=MaxEquippedSlot
+          discipline: i32
+          tiredness: i32
+          sick: bool
+          injured: bool
+          knownMoves: list<text> items=MaxBattleMoves item.nonempty item.len=MaxBattleText
+          startStance: u8 max=MaxStartStance
+
+      - struct: BattleAsk
+        kind: "0x64"
+        doc: >
+          The guest touched an enemy (its map's script started a battle): it asks the host to run it with its
+          partner. `ask` is the guest's own count, which the answer names.
+        fields:
+          ask: u32 min=1
+          mapId: text nonempty
+          enemyNpcs: list<i16> items=MaxBattleEnemies nonempty min=0
+          fixedFight: bool
+          predefined: bool
+          fighter: BattleFighterProfile
+        notes:
+          enemyNpcs: The map NPC slots the enemies are, in their order, joiners included.
+
+      - struct: BattleOffer
+        kind: "0x80"
+        doc: >
+          Whether the guest's partner is free to join a battle the host starts on its map, and as what fighter (sent
+          when either changes): not while the guest is in a menu, a scene or a battle of its own
+          (apps/docs/architecture/coop-combat.md §3). `partnerDying` blocks co-op battles on its map.
+        fields:
+          available: bool
+          fighter: BattleFighterProfile
+          partnerDying: bool
+
+      - struct: BattleBegin
+        kind: "0x65"
+        check: true
+        doc: >
+          A battle began on the host: who started it (that player's partner fights), the guest's ask it answers (0
+          when the host started it), the map, the NPC slot of each enemy, each fighter's species (the partner's
+          first, then the enemies', then the allies'), the player of each ally and whether it plays the Folder battle
+          system. `moves` holds each fighter's equipped move ids in the same order ("" for an empty place, all empty
+          for an enemy); none from an older host.
+        fields:
+          battle: u32 min=1
+          starter: PlayerId init=HostPlayerId player
+          ask: u32
+          mapId: text nonempty
+          enemyNpcs: list<i16> items=MaxBattleEnemies nonempty min=LowestFigureSlot
+          species: list<text> items=MaxBattleFighters item.nonempty item.len=MaxBattleText
+          fixedFight: bool
+          allies: list<PlayerId> items=MaxPlayers-1 player
+          folder: bool
+          moves: list<BattleMoveIds> items=MaxBattleFighters item.len=MaxBattleText
+          duelRival: optional<PlayerId> always=HostPlayerId
+        notes:
+          duelRival: >
+            A friendly duel (protocol version 17): the one enemy is this player's partner, which it commands (its
+            figure slot is allyFigureSlot of it); the starter's partner is its opponent.
+
+      - struct: BattleRefused
+        kind: "0x67"
+        fields:
+          ask: u32 min=1
+          reason: BattleRefusal
+
+      - struct: BattleFighterState
+        doc: >
+          A fighter's bars: HP and MP, their maxima, whether it is down and, for a partner down, the whole seconds
+          its revive countdown shows (0: none shown). `order`: in the Classic battle its command's number, in a
+          Folder battle its active order's move place + 1 (0: none, the row names `stance`). `status` is the
+          game::battle::StatusEffect its row shows; `hpBarShown` follows Battle::hpBarShown; `ranOff`: a co-op ally
+          that left the battle (game::battle::Departure::Fled).
+        fields:
+          hp: i32
+          mp: i32
+          maxHp: i32
+          maxMp: i32
+          down: bool
+          reviveSeconds: u8
+          order: u8 max=LastBattleCommand
+          stance: u8 max=LastStance
+          status: u8 max=LastBattleStatus
+          hpBarShown: bool init=true
+          ranOff: bool
+
+      - struct: BattleFigure
+        doc: >
+          A body the battle holds on the map (app::FighterFigure): the partner or an NPC slot, where it stands
+          (integral world units) and faces, the clip it plays and how often it started, whether it stands frozen on
+          its first frame, and its clip's pace in sixteenths.
+        fields:
+          slot: i16 init=PartnerFigureSlot min=LowestFigureSlot
+          x: i32 coord
+          z: i32 coord
+          yaw: u16
+          clip: u16
+          starts: u32
+          frozen: bool
+          pace: u8 init=16
+
+      - struct: BattleThrow
+        fields:
+          serial: u16
+          thrower: PlayerId init=HostPlayerId player
+          item: text nonempty len=MaxBattleText
+          stage: BattleThrowStage
+          x: i32 coord
+          z: i32 coord
+          height: i32 coord
+          target: u8 below=MaxBattleFighters
+
+      - struct: BattleOrderShown
+        fields:
+          slot: u8 below=OrderSlots
+          target: optional<u8> none=NoBattleFighter below=MaxBattleFighters
+
+      - struct: BattleOrderNotice
+        doc: >
+          An order that ended other than done (game::battle::OrderNotice): its move place, how and why it ended
+          (OrderEnd, OrderProblem) and the move place of the order that replaced it.
+        fields:
+          slot: u8 below=OrderSlots
+          end: u8 max=LastOrderEnd
+          problem: u8 max=LastOrderProblem
+          by: optional<u8> none=NoBattleFighter below=OrderSlots
+
+      - struct: BattleFolderPlate
+        doc: >
+          The Folder plate of a frame's partner (game::battle::FolderFighter as the HUD reads it); `brokenSeconds` is
+          0 when not broken.
+        fields:
+          active: optional<BattleOrderShown>
+          phase: u8 max=LastOrderPhase
+          phasePercent: u8 max=100
+          committed: bool
+          queue: list<BattleOrderShown> items=MaxBattleQueue
+          target: optional<u8> none=NoBattleFighter below=MaxBattleFighters
+          stance: u8 max=LastStance
+          bar: u16
+          barMax: u16
+          brokenSeconds: u8
+          notice: optional<BattleOrderNotice>
+
+      - struct: BattleCue
+        doc: >
+          What a battle frame of the host started that the guests' views play themselves
+          (apps/docs/architecture/coop-combat.md §7.2): an attack of `fighter` with move `move` (its number in the
+          move table) at `other`; an attack of `fighter` that touched `other` (its effect learns the hit); `fighter`
+          hit or blocking (it loses its own effect). `tick` is the battle frame it happened on.
+        fields:
+          tick: u32
+          kind: BattleCueKind
+          fighter: u8 below=MaxBattleFighters
+          other: optional<u8> none=NoBattleFighter below=MaxBattleFighters
+          move: u16
+
+      - struct: BattleSpark
+        doc: >
+          A hit spark the battle made (game::battle::HitParticles::spawn): its kind of spark and colour, where it
+          burst (the original's axes), on whom and its lifetime.
+        fields:
+          tick: u32
+          spark: u8 max=MaxSparkType
+          kind: u8
+          fighter: u8 below=MaxBattleFighters
+          at: array<i32,3> coord
+          lifetime: i16
+
+      - struct: BattleFrame
+        kind: "0x68"
+        datagram: true
+        doc: >
+          One battle frame as the host shows it (20 a second, unreliable: a lost one is followed by the next).
+          `command` is the current command of the partner the guest commands (the fighting one when it has none in
+          the battle) and `menu` the battle command numbers the strip offers it now, in the strip's order;
+          `bagAvailable`, the finisher gauge's progress and goal (0 without a finisher) and the Folder plate (in a
+          Folder battle) are that partner's too; `finisherCharging` is the battle's. `outcome`: how the battle ended,
+          once it has. `tick` counts the battle's frames.
+        fields:
+          battle: u32 min=1
+          frame: u32
+          phase: BattlePhase
+          command: u8 max=LastBattleCommand
+          menu: list<u8> items=LastBattleCommand min=1 max=LastBattleCommand
+          bagAvailable: bool
+          finisherCharging: bool
+          fighters: list<BattleFighterState> items=MaxBattleFighters
+          figures: list<BattleFigure> items=MaxBattleFigures
+          throws: list<BattleThrow> items=MaxBattleThrows
+          finisherProgress: u16
+          finisherGoal: u16
+          folder: optional<BattleFolderPlate>
+          outcome: optional<BattleOutcome>
+          tick: u32
+          cues: list<BattleCue> items=MaxBattleCues
+          sparks: list<BattleSpark> items=MaxBattleSparks
+
+      - struct: BattleAction
+        kind: "0x69"
+        kindName: BattleActionMessageKind
+        check: true
+        doc: >
+          What the guest does in a battle: with a partner in it, a command of the strip for that partner (`value`,
+          the battle's command number); as its starter the end box's close; in any role an item of its own bag thrown
+          (`item`, an item id; `value` the fighter it flies to plus one, 0 for the thrower's own partner or the
+          fighting one) and a cheer (a press of the finisher's charge). In a Folder battle
+          (apps/docs/architecture/folder-battle.md) its partner takes orders instead of commands: an order (`value`,
+          battleOrderValue's slot and target) and a stance (`value`, the Stance).
+        fields:
+          battle: u32 min=1
+          kind: BattleActionKind
+          value: i32
+          item: text
+
+      - struct: BattleSpoils
+        doc: >
+          What the battle left the visiting partner (game::battle::BattleResult's partner side), for the guest's game
+          to apply to it: HP and MP at the end, the stat raises, the moves learned, the care and time it costs, the
+          lives lost, what its brain opened and what the partner did.
+        fields:
+          hp: i32 min=0
+          mp: i32 min=0
+          statGains: array<i32,6>
+          learnedMoves: list<text> items=MaxBattleMoves item.nonempty item.len=MaxBattleText
+          injured: bool
+          care: array<i32,4>
+          food: i32
+          livesLost: i32
+          elapsedMinutes: i32
+          hourCrossed: bool
+          lifetimeHoursLost: i32
+          departure: u8 max=LastDeparture
+          commandsLearned: list<u8> items=LastMenuEntry+1 max=LastMenuEntry
+          mpDiscountLearned: i32
+          counters: array<i32,4>
+          anyoneHit: bool
+          partnerHit: bool
+          frames: i64 min=0
+        notes:
+          care: happiness, discipline, tiredness, battles
+          departure: >
+            How the partner left a co-op battle the team's outcome is not its own (game::battle::Departure: 0 none, 1
+            ran off, 2 knocked out).
+          counters: attacks, big hits, blocks, statuses taken
+
+      - struct: BattleEnd
+        kind: "0x6B"
+        doc: >
+          The battle is over on the host (its end box closed and the beaten enemies gone): how it ended, the NPC
+          slots that left the map after it, the bits it gave the host's bag and, when the guest's partner fought in
+          it, what it left that partner.
+        fields:
+          battle: u32 min=1
+          outcome: BattleOutcome
+          leftMap: list<i16> items=MaxBattleLeavers min=0
+          bits: i32
+          spoils: optional<BattleSpoils>
+
+      - struct: HeldPartner
+        doc: >
+          The guest's partner while its own game holds it (a gym course, a care scene, a script): where it stands and
+          what it plays. The host draws it there instead of letting it follow the player.
+        fields:
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+          yaw: u16
+          motion: Motion wire=motion
+          action: optional<ActionClip> wire=packed
+
+      - struct: PlayerState
+        kind: "0x70"
+        doc: >
+          A player's own transform, sent by the guest that owns it (unreliable, about 20 per second). The host keeps
+          the newest valid one per player (authority.hpp) and drops stale ones: `sequence` is the sender's tick count
+          (60 per second), so it also times the movement, and `epoch` is the newest host correction the guest
+          applied, so states sent before it are told apart.
+        fields:
+          player: PlayerId init=GuestPlayerId guest
+          sequence: u32
+          epoch: u16
+          mapId: text nonempty
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+          yaw: u16
+          motion: Motion wire=motion
+          action: optional<ActionClip> wire=packed
+          teleports: u8 wire=packed
+          partner: optional<HeldPartner>
+          away: bool
+          fighting: bool
+        notes:
+          teleports: As EntityState::teleports, for the player's body.
+          away: >
+            The player is in a scene of its own (its partner's death or rebirth, an evolution): the others do not
+            draw it, and the host takes no pose from it.
+          fighting: The player's partner fights a battle of its own game (free roam's markers, #450).
+
+      - struct: PlayerCorrection
+        kind: "0x71"
+        doc: >
+          The host puts a guest's player somewhere (it joined, the group changed map, or the host refused its
+          state): the guest goes there, on that map, and sends its states with that epoch from then on. `exit` is the
+          exit the host's map was entered by, when the guest has to change map; none keeps the guest's own map change
+          rules out of it (it enters at the place).
+        fields:
+          player: PlayerId init=GuestPlayerId guest
+          epoch: u16
+          mapId: text nonempty
+          exit: optional<i32> min=0
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+          yaw: u16
+
+      - struct: RosterEntry
+        fields:
+          id: PlayerId init=HostPlayerId player
+          name: text len=MaxRosterText
+          partnerSpecies: text len=MaxRosterText
+          mapId: text len=MaxEventMapText
+          fighting: bool
+          lead: bool
+        notes:
+          partnerSpecies: The species of the player's partner (empty when it has none).
+          mapId: The map the player stands on, as the host last took it (empty before its first place).
+          fighting: The player's partner fights (a battle of the host's or of its own game, #450).
+          lead: The player's game runs its host-less map for the others there (#450, the map's lead).
+
+      - struct: Roster
+        kind: "0x72"
+        check: true
+        doc: >
+          Who is in the session, from the host, on every change (reliable). A guest shows exactly these players and
+          drops whatever it drew for one that is gone.
+        fields:
+          revision: u32
+          players: list<RosterEntry> items=MaxPlayers nonempty unique=id
+
+      - struct: MapPlayers
+        kind: "0x74"
+        doc: >
+          Co-op free roam (#450): the other players on a map the host is not on, as their own games last reported
+          them, for a guest on that map (unreliable, about 20 a second while it shares the map with another player;
+          once empty when it no longer does).
+        fields:
+          mapId: text nonempty len=MaxEventMapText
+          players: list<PlayerState> items=MaxPlayers-1 unique=player
+
+      - struct: PartnerForm
+        kind: "0x73"
+        doc: >
+          A guest's partner as its own game has it now (it evolved, or a load gave it another form). The host takes
+          it as the link's player's, never the one named here, and lists it in the roster.
+        fields:
+          player: PlayerId init=GuestPlayerId guest
+          species: text len=MaxRosterText
+
+      - struct: WorldEdit
+        doc: One change of the shared world, as a new value (setting it twice is setting it once).
+        check: true
+        fields:
+          kind: WorldEditKind
+          key: i32
+          value: i32
+          width: i16 when=kind:MapBlock
+          height: i16 when=kind:MapBlock
+        notes:
+          width: MapBlock only.
+
+      - struct: MapEdits
+        kind: "0x76"
+        doc: >
+          Co-op free roam (#450): the live map edits of a map since it was loaded, for a player that comes to it
+          while others stand there (reliable; one message per MaxWorldEdits edits).
+        fields:
+          mapId: text nonempty len=MaxEventMapText
+          edits: list<WorldEdit> items=MaxWorldEdits
+
+      - struct: LeadNpcs
+        kind: "0xD0"
+        datagram: true
+        check: true
+        doc: >
+          Co-op free roam (#450): the NPCs of a host-less map as its lead's game runs them (the snapshot's NPC
+          entities), from the lead to the host and from the host to the others there (unreliable, about 20 a
+          second). `tick` counts the lead's sends.
+        fields:
+          mapId: text nonempty len=MaxEventMapText
+          lead: PlayerId init=GuestPlayerId guest
+          tick: u32
+          npcs: list<EntityState> count=u16 items=MaxSnapshotEntities unique=networkId
+          npcsWhole: bool
+
+      - struct: NpcsGone
+        kind: "0xD1"
+        doc: >
+          Co-op free roam (#450): the NPC slots a battle took off a host-less map until it loads again, from the game
+          that fought to the host and from the host to the others there (reliable).
+        fields:
+          mapId: text nonempty len=MaxEventMapText
+          slots: list<i16> items=MaxGoneNpcs nonempty min=0 unique
+
+      - struct: GroundTaken
+        kind: "0xD2"
+        doc: >
+          Co-op free roam (#450): another player took the item in `slot` (id `id` of the lead's GroundItems) off a
+          host-less map's ground; for that map's lead (reliable).
+        fields:
+          mapId: text nonempty len=MaxEventMapText
+          slot: i16 min=0
+          id: u32 min=1
+
+      - struct: LeadBattle
+        kind: "0xD3"
+        doc: >
+          Co-op free roam (#450): a battle of a host-less map runs on its lead's game, and its messages go between the
+          lead and the other guests through the host, each in this envelope. `peer` is the player it is for on its
+          way to the host, and the one it came from on its way on (reliable, or unreliable for a frame).
+        fields:
+          peer: PlayerId init=GuestPlayerId guest
+          message: variant<LeadBattleMessage>
+
+      - struct: TravelAsk
+        kind: "0xD4"
+        doc: >
+          Co-op free roam (#450): a guest asks to go where player `to` stands («Go to»); the host answers with a
+          PlayerCorrection to that player's map and place, or not at all (reliable).
+        fields:
+          to: PlayerId init=HostPlayerId player
+
+      - struct: WorldAsk
+        kind: "0x90"
+        doc: >
+          The shared world (#357, multiplayer.md "Shared world interactions"): a guest's game changed the shared
+          world (its script set a trigger, a door moved) and the host takes what is shared. `ask` is the guest's own
+          count, `seen` the newest host revision its game had taken when it made the edits, `mapId` the map the guest
+          was on.
+        fields:
+          ask: u32
+          seen: u32
+          mapId: text nonempty
+          edits: list<WorldEdit> items=MaxWorldEdits
+
+      - struct: WorldChange
+        kind: "0x91"
+        doc: >
+          The shared world changed on the host: its revision (one more than the last change), the player whose
+          interaction it was and the ask it answers (0 for the host's own), the map the map edits belong to, and the
+          new values.
+        fields:
+          revision: u32 min=1
+          origin: PlayerId init=HostPlayerId player
+          ask: u32
+          mapId: text
+          edits: list<WorldEdit> items=MaxWorldEdits
+
+      - struct: WorldSync
+        kind: "0x92"
+        check: true
+        doc: >
+          The whole of the shared story at the host's `revision`, in `parts` messages: triggers from `firstTrigger`
+          and variables from `firstVariable` on, each part the next run of them.
+        fields:
+          revision: u32
+          part: u16
+          parts: u16 init=1 min=1
+          firstTrigger: i32 min=0
+          triggers: bits items=MaxSyncTriggers
+          firstVariable: i32 min=0
+          variables: list<i32> count=u16 items=MaxSyncVariables
+
+      - struct: GroundEntry
+        doc: >
+          An item on the host's ground: its id (new each time an item comes to lie there), its slot, the item's id,
+          its cell and its place in integral world units.
+        fields:
+          id: u32 min=1
+          slot: u8
+          item: text nonempty len=MaxGroundItemId
+          column: i16
+          row: i16
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+
+      - struct: GroundItems
+        kind: "0x93"
+        doc: >
+          What lies on the ground of the host's map, sent when it changes and to a guest arriving there: on that map
+          a guest's ground is the host's.
+        fields:
+          mapId: text nonempty
+          mapSerial: u32
+          items: list<GroundEntry> items=MaxGroundEntries unique=slot
+
+      - struct: ItemClaim
+        kind: "0x94"
+        check: true
+        doc: >
+          A guest's player confirmed taking an item another player could take too: its game gives it only once the
+          host answers that it was still there (ClaimAnswer), so one item has one taker. `claim` is the guest's own
+          count; `mapId` the map the guest stands on; `key` the chest's trigger or the ground item's slot, `id` the
+          ground item's id in GroundItems.
+        fields:
+          claim: u32 min=1
+          kind: ClaimKind
+          key: i32 min=0
+          id: u32
+          mapId: text nonempty
+
+      - struct: ClaimAnswer
+        kind: "0x95"
+        doc: >
+          The host's answer to a claim: granted, the item is the guest's and the world shows it taken (WorldChange,
+          GroundItems); refused, someone took it first.
+        fields:
+          claim: u32 min=1
+          granted: bool
+
+      - struct: PileEntry
+        doc: "A poop pile on a map of the host's world: its tile and its size (partner_impl.c: WORLD_POOP)."
+        fields:
+          x: i16
+          y: i16
+          size: i32 min=1
+
+      - struct: PoopPiles
+        kind: "0x96"
+        check: true
+        doc: >
+          One map's piles of the host's world, sent to every guest when they change. A `restart` list (on join and
+          map change) clears the guest's piles on every map first; its map may be empty.
+        fields:
+          mapId: text len=MaxPileMapText
+          restart: bool
+          piles: list<PileEntry> items=MaxMapPiles
+
+      - struct: PileAsk
+        kind: "0x97"
+        check: true
+        doc: >
+          `ask` is the guest's own count; an eat or a scoop waits for the host's PileAnswer so a pile is never taken
+          twice.
+        fields:
+          ask: u32 min=1
+          action: PileAction
+          mapId: text nonempty len=MaxPileMapText
+          x: i16
+          y: i16
+          size: i32
+
+      - struct: PileAnswer
+        kind: "0x98"
+        check: true
+        doc: "The host's answer to an eat or a scoop: granted with the pile's size, or refused (it was gone)."
+        fields:
+          ask: u32 min=1
+          granted: bool
+          size: i32
+
+      - struct: TradeItem
+        doc: Some of one item (its id in data/items) on the table.
+        fields:
+          item: text nonempty len=MaxTradeItemText
+          count: u16 min=1 max=MaxTradeCount
+
+      - struct: TradeAsk
+        kind: "0xB0"
+        doc: >
+          Item trades between two players of the session (#360; apps/docs/architecture/multiplayer.md, "Item
+          trades"). A player asks `with` for a trade (to the host).
+        fields:
+          with: PlayerId init=HostPlayerId player
+
+      - struct: TradeAnswer
+        kind: "0xB1"
+        doc: The asked player's yes or no (to the host).
+        fields:
+          trade: u32 min=1
+          accept: bool
+
+      - struct: TradeOffer
+        kind: "0xB2"
+        doc: A player's whole offer, replacing its last one (to the host).
+        fields:
+          trade: u32 min=1
+          items: TradeItems
+
+      - struct: TradeConfirm
+        kind: "0xB3"
+        doc: >
+          A player confirms (or takes back its confirmation of) the table as the state `revision` showed it (to the
+          host).
+        fields:
+          trade: u32 min=1
+          revision: u32
+          confirmed: bool
+
+      - struct: TradeCancel
+        kind: "0xB4"
+        doc: A player calls the trade off, or takes back its ask (to the host).
+        fields:
+          trade: u32 min=1
+
+      - struct: TradeState
+        kind: "0xB5"
+        doc: >
+          The table as the host holds it, to both players on every change. Index 0 is the asker's side, 1 the asked
+          player's. Any change of an offer counts `revision` up and clears both confirmations.
+        fields:
+          trade: u32 min=1
+          players: PlayerPair init={HostPlayerId,GuestPlayerId}
+          phase: TradePhase
+          revision: u32
+          offers: array<TradeItems,2>
+          confirmed: array<bool,2> init={false,false}
+
+      - struct: TradePrepare
+        kind: "0xB6"
+        doc: "The host asks one side to check the swap on its bag: what it gives and what it gets."
+        fields:
+          trade: u32 min=1
+          give: TradeItems
+          get: TradeItems
+
+      - struct: TradeCommit
+        kind: "0xB7"
+        doc: "Both sides can swap: apply it (the swap the prepare named)."
+        fields:
+          trade: u32 min=1
+
+      - struct: TradeRevert
+        kind: "0xB8"
+        doc: "The other side could not apply it or left before it did: undo the swap if it was applied."
+        fields:
+          trade: u32 min=1
+
+      - struct: TradeReply
+        kind: "0xB9"
+        doc: A side's answer to a prepare or a commit (to the host).
+        fields:
+          trade: u32 min=1
+          step: TradeStep
+          check: TradeCheck
+
+      - struct: TradeClosed
+        kind: "0xBA"
+        doc: >
+          The trade is over, and why; `by` is the player it is about (who refused, cancelled, left or failed the
+          check). Both bags are as the outcome says: swapped when done, untouched otherwise.
+        fields:
+          trade: u32 min=1
+          outcome: TradeOutcome
+          by: PlayerId init=HostPlayerId player
+
+      - struct: DuelAsk
+        kind: "0x81"
+        doc: >
+          Friendly duels between two players of the session (#458; apps/docs/architecture/coop-combat.md, "Friendly
+          duels"): a player challenges `with` (to the host), which the host referees (duel.hpp).
+        fields:
+          with: PlayerId init=HostPlayerId player
+
+      - struct: DuelAnswer
+        kind: "0x82"
+        check: true
+        doc: >
+          The challenged player's yes or no (to the host); a no its own game gave because the player cannot duel now
+          says why (Battling, Busy, Asleep or Reborn), the player's own is Refused.
+        fields:
+          duel: u32 min=1
+          accept: bool
+          reason: DuelOutcome init=DuelOutcome::Refused
+
+      - struct: DuelCancel
+        kind: "0x83"
+        doc: The challenger calls its challenge off (to the host).
+        fields:
+          duel: u32 min=1
+
+      - struct: DuelState
+        kind: "0x84"
+        doc: "The duel as the host holds it, to both players on every change: index 0 is the challenger."
+        fields:
+          duel: u32 min=1
+          players: PlayerPair init={HostPlayerId,GuestPlayerId}
+          phase: DuelPhase
+          secondsLeft: u16 max=DuelAskSeconds
+
+      - struct: DuelClosed
+        kind: "0x85"
+        doc: "The duel is over, and why; `by` is the player the outcome is about. `players` as in DuelState."
+        fields:
+          duel: u32 min=1
+          outcome: DuelOutcome init=DuelOutcome::Refused
+          by: PlayerId init=HostPlayerId player
+          players: PlayerPair init={HostPlayerId,GuestPlayerId}
+
+      - struct: Leave
+        kind: "0x6A"
+        fields:
+          reason: LeaveReason
+
+      - struct: LobbySeat
+        fields:
+          id: PlayerId init=HostPlayerId player
+          name: text len=MaxRosterText
+          state: SeatState
+
+      - struct: Lobby
+        kind: "0xA0"
+        check: true
+        doc: >
+          The room before its game, as the host keeps it (#352): every seat taken, so that each guest shows all of
+          them, not only the host and itself. Reliable, on every change.
+        fields:
+          capacity: u8 init=2 min=2 max=MaxPlayers
+          seats: list<LobbySeat> items=MaxPlayers nonempty unique=id
+          playing: bool since=10
+          open: bool init=true since=10
+          difficulty: CoopDifficulty init=CoopDifficulty::Standard since=12
+          roam: CoopRoam since=20
+        notes:
+          capacity: How many players the room seats, host included (2 to MaxPlayers).
+          seats: The host first, then the guests by id.
+          playing: >
+            The game is under way (#356): a guest that picks its save joins it at once. `open`: the host takes new
+            players while it plays (a returning one gets in either way).
+
+      - struct: SyncWatch
+        kind: "0xA1"
+        doc: >
+          The sync diagnostics (#359), developer tools only: the host asks every guest to report what it holds of the
+          shared world (on) or to stop (off). Reliable.
+        fields:
+          on: bool
+
+      - struct: SyncHeld
+        doc: "One player as a guest holds it: where it draws it now (its own player, where it stands)."
+        fields:
+          id: PlayerId init=HostPlayerId player
+          mapId: text
+          x: i32 coord
+          y: i32 coord
+          z: i32 coord
+
+      - struct: SyncReport
+        kind: "0xA2"
+        doc: >
+          A guest's report while the host watches (unreliable, a few per second): what it holds of every player, and
+          what it saw of the host's snapshots (the newest world tick, how many it missed and how many came late or
+          twice).
+        fields:
+          sequence: u32
+          snapshotTick: u32
+          snapshotsLost: u32
+          snapshotsLate: u32
+          players: list<SyncHeld> items=MaxPlayers unique=id
+
+      - struct: WorldClock
+        kind: "0xC0"
+        doc: >
+          The world's clock, the host's (apps/docs/architecture/coop-training.md): its time in frames since year 0,
+          whether it runs now and at what speed (the tuning panel's multiplier, in thousandths). The host tells every
+          guest about once a second and at once when it stops, starts or jumps; a guest's clock follows it. With it
+          the host's weather (#455): its playthrough's weather seed and whether the seasons weigh its rolls, so a
+          guest's field rolls the host's weather on every map.
+        fields:
+          elapsedFrames: i64 min=0
+          running: bool
+          speedThousandths: u32 init=1000
+          weatherSeed: u64
+          seasonalWeather: bool
+
+      - struct: TrainingStatus
+        kind: "0xC1"
+        doc: >
+          Who trains (#365): a player's course while it runs, empty once it ends. A guest tells the host about its
+          own; the host tells every guest about everyone's, its own included.
+        fields:
+          player: PlayerId init=HostPlayerId player
+          course: text len=MaxCourseText
+
+      - struct: EventStatus
+        kind: "0xC2"
+        doc: The NPC whose event a player's game plays (empty map once it ends), so the event starts once.
+        fields:
+          player: PlayerId init=HostPlayerId player
+          mapId: text len=MaxEventMapText
+          npc: u16
+
+      - struct: TrainingAsk
+        kind: "0xC8"
+        doc: >
+          Robust training sessions (#460, protocol 17; coop-training.md "Robust sessions"). A player's game asks the
+          host for a course, the host grants a spot of the machine or refuses, the game reports its phases and the
+          host tells everyone the table. Every word names its session, so a repeated, late or out-of-order one
+          changes nothing.
+        fields:
+          player: PlayerId init=HostPlayerId player
+          session: u32
+          course: text len=MaxCourseText
+          leadMinutes: i32 min=0 max=MaxLeadMinutes
+
+      - struct: TrainingAnswer
+        kind: "0xC9"
+        fields:
+          player: PlayerId init=HostPlayerId player
+          session: u32
+          refusal: TrainingRefusal
+          spot: u8 below=MaxPlayers
+          waitMinutes: i32 min=0 max=MaxLeadMinutes
+
+      - struct: TrainingReport
+        kind: "0xCA"
+        fields:
+          player: PlayerId init=HostPlayerId player
+          session: u32
+          phase: TrainingPhase
+          leadMinutes: i32 min=0 max=MaxLeadMinutes
+          asleep: bool
+
+      - struct: TrainingSeat
+        fields:
+          phase: TrainingPhase
+          session: u32
+          course: text len=MaxCourseText
+          spot: u8 below=MaxPlayers
+          leadMinutes: i32 min=0 max=MaxLeadMinutes
+          asleep: bool
+          ended: TrainingEnd
+
+      - struct: TrainingTable
+        kind: "0xCB"
+        fields:
+          revision: u32
+          seats: array<TrainingSeat,MaxPlayers>
+
+    messages: [Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave, ProfileChunk, BattleAsk,
+      BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleEnd, PlayerState, PlayerCorrection, Roster,
+      WorldAsk, WorldChange, WorldSync, GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch,
+      SyncReport, TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState, TradePrepare,
+      TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock, TrainingStatus, PartnerForm, EventStatus,
+      PoopPiles, PileAsk, PileAnswer, TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk,
+      DuelAnswer, DuelCancel, DuelState, DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken,
+      LeadBattle, TravelAsk]
+
+  - protocol: versus
+    namespace: dwe::game::versus
+    header: VersusMessages
+    describe: versus
+    firstKind: "0x10"
+    lastKind: "0x14"
+    doc: >
+      A versus series between two machines (apps/docs/architecture/versus.md): the handshake, the lineups and each
+      battle's end; the battles themselves run in lockstep (0x40, 0x41).
+    version: 3
+    history: The version of these messages and of the lockstep's; two machines talk only with the same one.
+
+    constants:
+      - DefaultInputDelay: std::uint32_t 3
+        doc: >
+          The battle frames each side's commands are scheduled ahead: a 150 ms delay at 20 frames a second, which
+          hides most of a home connection's round trip.
+      - MaxLineup: std::uint8_t 16
+        doc: "More partners than any series takes: a lineup longer than this is damaged."
+
+    enums:
+      - enum: LeaveReason
+        doc: Why a machine refuses the other or leaves.
+        values: [Quit, ProtocolMismatch, VersionMismatch, ContentMismatch, BadLineup, Desync]
+
+    structs:
+      - struct: VersusFighter
+        doc: >
+          A partner a player brings to a versus series: its registered record (main_menu.c: registerBattleData),
+          which is all the other machine needs to build the same fighter from its own copy of the game's content
+          (vs_combat.c: VS_loadFighterEntities). Ids, not data: the species and the techniques by their ids in the
+          tables.
+        fields:
+          name: text
+          species: text
+          hp: i32
+          mp: i32
+          offense: i32
+          defense: i32
+          speed: i32
+          brains: i32
+          discipline: i32
+          techniques: array<optional<text>,3>
+
+      - struct: Identity
+        doc: >
+          Who a machine is: both must run the same protocol, the same game version and the same content (the hash
+          of what the battle reads), or the battles would not play alike.
+        fields:
+          protocol: u32 init=ProtocolVersion
+          gameVersion: text
+          contentHash: text
+
+      - struct: SeriesSetup
+        doc: What the host decides for the whole series.
+        fields:
+          battles: i32 init=1
+          arena: i32
+          seed: u64
+          inputDelay: u32
+          boostedMoves: bool
+        notes:
+          battles: The battles of the series (one of the rules' series).
+          arena: The arena, by its place in the arenas both machines read from the same content.
+          seed: The seed of the first battle; each next one adds its number.
+          inputDelay: The frames each side's commands are scheduled ahead.
+          boostedMoves: "Whether the partners fight with their boosted techniques: the host's option."
+
+      - struct: Hello
+        kind: "0x10"
+        doc: The guest's first message.
+        fields:
+          identity: Identity
+
+      - struct: Welcome
+        kind: "0x11"
+        doc: "The host's answer: its identity and the series."
+        fields:
+          identity: Identity
+          setup: SeriesSetup
+
+      - struct: Lineup
+        kind: "0x12"
+        doc: The partners a side fights with, in the order of the battles.
+        fields:
+          fighters: list<VersusFighter> items=MaxLineup
+
+      - struct: RoundOver
+        kind: "0x13"
+        doc: A battle of the series ended this way on the sender's machine.
+        fields:
+          round: i32
+          result: i32
+          checksum: u64
+        notes:
+          result: "1 the host won, -1 the guest won, 2 both lost (vs_combat.c: VS__combatMain's results)."
+
+      - struct: Leave
+        kind: "0x14"
+        fields:
+          reason: LeaveReason
+
+    messages: [Hello, Welcome, Lineup, RoundOver, Leave]
+
+# The signaling server's public room list (GET /v1/rooms, apps/versus-signal), as JSON: the game reads it
+# (packages/engine/net, signal.hpp) and the worker writes it.
+records:
+  - record: RoomListing
+    doc: A room as the public list shows it (GET /v1/rooms).
+    fields:
+      roomId: string
+      joinCode: string
+      name: string
+      message: string
+      players: int
+      capacity: int
+      createdAt: number
+      state: string waiting|full
+      phase: string open|connected|ready|playing
+      hostName: string
+      icon: string
+      compat: string
+      mode: string
+      updatedAt: number
+    notes:
+      state: "The first protocol's two states, kept for its readers: waiting (open) or full."
+      phase: >
+        The room's state as the directory and the game name it: open (waiting for a guest), connected (both in,
+        opening their route), ready (both picked what they play), playing (hidden from the list). A closed room
+        leaves the directory. Empty from a first-protocol server: then `state` says it.
+      hostName: The host's nickname and profile icon ("" when it gave none).
+      compat: Games only see rooms of their own compatibility key (protocol and content).
