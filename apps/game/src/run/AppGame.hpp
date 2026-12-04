@@ -22,6 +22,7 @@ class GameStarts;
 class MovieFlow;
 class NewGameFlow;
 class SettingsApply;
+class TitleController;
 class VersusLink;
 struct AppCore;
 
@@ -49,6 +50,7 @@ struct AppGame {
   std::unique_ptr<MovieFlow> movies;
   std::unique_ptr<NewGameFlow> newGame;
   std::unique_ptr<GameStarts> starts;
+  std::unique_ptr<TitleController> titleRoutes;
 };
 
 } // namespace dwe::app

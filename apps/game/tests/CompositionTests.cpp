@@ -24,6 +24,7 @@
 #include "field_items_screen.hpp"
 #include "field_poop.hpp"
 #include "field_toilet.hpp"
+#include "flow/TitleController.hpp"
 #include "free_exploration.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "pause_menu_ui.hpp"
@@ -53,8 +54,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "battle_throw",
     "card_shop_action",
     "choose_bait",
-    "choose_slot",
-    "continue",
     "coop_battle_cheer",
     "coop_battle_close",
     "coop_battle_item",
@@ -79,7 +78,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "dev_menu_run",
     "dialog_answer",
     "ds_select",
-    "erase",
     "fish",
     "fishing_notice_ok",
     "item_keeper_action",
@@ -88,11 +86,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "naming_accept",
     "naming_erase",
     "naming_write",
-    "new_game_mode",
-    "new_game_mode_back",
-    "new_game_randomizer",
-    "new_game_rules",
-    "new_game_rules_back",
     "no_bait",
     "online_close",
     "online_code",
@@ -116,8 +109,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "online_sample",
     "open_dev_menu",
     "open_menu",
-    "play",
-    "play_without_saving",
     "quit",
     "shop_amount",
     "shop_amount_max",
@@ -133,13 +124,9 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "shop_next",
     "shop_pick",
     "skin_picker_done",
-    "slots_back",
     "story_advance",
     "story_cancel",
     "story_choose",
-    "title_landing",
-    "title_options",
-    "title_options_back",
     "title_skin_picker",
     "trade_action",
     "ui_addon_reload",
@@ -228,6 +215,7 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   }
   std::apply([&routes](auto... controller) { (markRoutes<decltype(controller)>(routes), ...); },
              PlayControllerTypes{});
+  markRoutes<std::type_identity<TitleController>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};
