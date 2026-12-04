@@ -273,6 +273,10 @@ dwe_add_app_core(game_core
         src/movie_screen.cpp
         src/hangul_input.cpp
         src/flow/options/NamingBox.cpp
+        src/flow/options/NamingGrid.cpp
+        src/flow/options/NamingCursor.cpp
+        src/flow/options/NamingLetters.cpp
+        src/flow/options/NamingEditor.cpp
         src/flow/new_game/NewGameInterview.cpp
         src/new_game_scene_rules.cpp
         src/options.cpp
