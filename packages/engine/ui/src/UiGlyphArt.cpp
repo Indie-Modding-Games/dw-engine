@@ -1,5 +1,5 @@
+#include <GamepadSymbols.hpp>
 #include <UiGlyphArt.hpp>
-#include <dwe/input/gamepad/symbols.hpp>
 
 #include <algorithm>
 #include <array>

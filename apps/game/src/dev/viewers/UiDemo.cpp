@@ -1,9 +1,11 @@
 #include "UiDemo.hpp"
 
+#include <ActionMap.hpp>
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreLog.hpp>
 #include <FixedStep.hpp>
+#include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
 #include <Platform.hpp>
@@ -16,8 +18,6 @@
 #include <UiRenderer.hpp>
 #include <UiSkin.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <array>
 #include <chrono>

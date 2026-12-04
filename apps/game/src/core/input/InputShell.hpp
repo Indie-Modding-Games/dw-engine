@@ -1,8 +1,8 @@
 #pragma once
 
+#include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <expected>

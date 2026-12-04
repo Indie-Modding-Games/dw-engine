@@ -3,10 +3,10 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <InputState.hpp>
 #include <RouteTable.hpp>
 #include <ScriptVm.hpp>
 #include <Ui.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <string_view>
 

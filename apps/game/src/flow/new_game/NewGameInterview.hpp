@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <InputState.hpp>
 #include <Renderer.hpp>
 #include <RhiTypes.hpp>
 #include <Ui.hpp>
-#include <dwe/input/input_state.hpp>
 #include <dwe/session/game_session.hpp>
 
 #include <functional>

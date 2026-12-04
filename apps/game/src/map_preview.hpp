@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <InputState.hpp>
 #include <MapRenderer.hpp>
 #include <PlatformEvents.hpp>
 #include <RenderDrawer.hpp>
@@ -10,7 +11,6 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <filesystem>
 #include <memory>

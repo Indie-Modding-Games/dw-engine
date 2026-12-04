@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
+#include <InputState.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_scenes.hpp>
 

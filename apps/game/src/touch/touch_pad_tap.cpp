@@ -1,6 +1,6 @@
 #include "touch_pad_tap.hpp"
 
-#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <TouchPad.hpp>
 
 namespace dwe::app::touch {
 

@@ -2,10 +2,10 @@
 
 #include <CommandId.hpp>
 #include <CoopProtocol.hpp>
+#include <InputState.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
 #include <dwe/game/coop/duel.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <functional>
 #include <optional>

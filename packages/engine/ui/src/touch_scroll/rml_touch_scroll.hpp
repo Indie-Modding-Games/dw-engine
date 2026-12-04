@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/input/touch/scroll/drag_step.hpp>
-#include <dwe/input/touch/scroll/fling_scroller.hpp>
+#include <DragStep.hpp>
+#include <FlingScroller.hpp>
 
 #include <RmlUi/Core/Element.h>
 

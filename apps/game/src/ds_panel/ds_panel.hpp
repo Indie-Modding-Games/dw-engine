@@ -1,10 +1,10 @@
 #pragma once
 
+#include <DsLayout.hpp>
 #include <PlatformWindow.hpp>
 #include <RhiTypes.hpp>
+#include <TouchControls.hpp>
 #include <Ui.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/input/touch/ds/ds_layout.hpp>
 
 #include <optional>
 

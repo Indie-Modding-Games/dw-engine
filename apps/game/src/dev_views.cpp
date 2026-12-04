@@ -1,8 +1,10 @@
 #include "dev_views.hpp"
 
+#include <ActionMap.hpp>
 #include <CoreLog.hpp>
 #include <DebugUi.hpp>
 #include <FixedStep.hpp>
+#include <InputState.hpp>
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
 #include <Renderer.hpp>
@@ -13,8 +15,6 @@
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/team_packs.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <array>
 #include <cstddef>

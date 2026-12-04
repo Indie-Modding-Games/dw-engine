@@ -1,4 +1,6 @@
+#include <ActionMap.hpp>
 #include <CommandId.hpp>
+#include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
 #include <Ui.hpp>
@@ -6,8 +8,6 @@
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

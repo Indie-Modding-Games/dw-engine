@@ -1,9 +1,9 @@
 #pragma once
 
+#include <InputState.hpp>
 #include <PlatformEvents.hpp>
 #include <PlatformWindow.hpp>
 #include <Ui.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <vector>
 

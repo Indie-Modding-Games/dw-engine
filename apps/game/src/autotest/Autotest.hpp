@@ -2,8 +2,8 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <InputState.hpp>
 #include <PlatformEvents.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <cstdint>
 #include <filesystem>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
+#include <InputState.hpp>
 #include <dwe/screens/screen_settings.hpp>
 
 #include <cstddef>

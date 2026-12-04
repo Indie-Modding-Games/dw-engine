@@ -3,14 +3,14 @@
 // The team's game pack from the source tree, with white stand-ins for the drawings dwx extracts,
 // and one of its documents shown at 1280x720: what the tests of the game's menus share.
 
+#include <ActionMap.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
 #include <Ui.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

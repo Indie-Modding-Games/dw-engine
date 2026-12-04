@@ -2,7 +2,7 @@
 // 10 of the original's frames at 20 a second, Cancel closes it at once, and closing sounds the
 // confirm cue (playSound(0, 3)); an early Confirm is silent.
 
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
 
 #include <doctest/doctest.h>
 

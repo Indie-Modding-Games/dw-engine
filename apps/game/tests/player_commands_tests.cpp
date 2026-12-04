@@ -1,5 +1,5 @@
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
+#include <ActionMap.hpp>
+#include <InputKeys.hpp>
 
 #include <doctest/doctest.h>
 

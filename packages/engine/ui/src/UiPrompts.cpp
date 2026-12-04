@@ -1,7 +1,7 @@
+#include <GamepadFamilies.hpp>
+#include <InputActionIds.hpp>
 #include <UiGlyphArt.hpp>
 #include <UiPrompts.hpp>
-#include <dwe/input/action_ids.hpp>
-#include <dwe/input/gamepad/families.hpp>
 
 #include <algorithm>
 #include <array>

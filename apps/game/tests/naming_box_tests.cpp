@@ -1,12 +1,12 @@
+#include <ActionMap.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
 #include <Ui.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
 
 #include <doctest/doctest.h>
 

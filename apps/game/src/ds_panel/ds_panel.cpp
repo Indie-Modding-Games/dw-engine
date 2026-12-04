@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/input/touch/ds/ds_format.hpp>
+#include <TouchDsFormat.hpp>
 
 #include <cstdint>
 

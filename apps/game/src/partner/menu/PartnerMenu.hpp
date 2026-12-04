@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <InputState.hpp>
 #include <Ui.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
-#include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/city_adapter.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/input/input_state.hpp>
+#include <InputState.hpp>
 
 #include <optional>
 #include <string>

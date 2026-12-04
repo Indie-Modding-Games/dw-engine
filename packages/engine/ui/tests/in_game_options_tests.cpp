@@ -5,8 +5,8 @@
 // left and right change a row's value both ways, a panel under the list says what the focused row
 // does and «Reset to defaults» puts a tab's options back after a question.
 
+#include <InputKeys.hpp>
 #include <UiMinimap.hpp>
-#include <dwe/input/keys.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,4 +1,4 @@
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
 
 #include <doctest/doctest.h>
 

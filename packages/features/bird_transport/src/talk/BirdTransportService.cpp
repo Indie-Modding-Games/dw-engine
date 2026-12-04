@@ -1,7 +1,7 @@
 #include "talk/BirdTransportService.hpp"
 
+#include <InputState.hpp>
 #include <dwe/assets/map_table.hpp>
-#include <dwe/input/input_state.hpp>
 #include <dwe/session/bird_transport.hpp>
 #include <dwe/session/story_lock.hpp>
 

@@ -77,7 +77,7 @@ Cada tipo de dispositivo es su propio paquete en `packages/engine/`, e `input` l
 
 | Paquete | Atiende | Contiene |
 |---|---|---|
-| [`input`](../modules/engine/input.md) | Acciones | `ActionMap`, `defaultActionMap`, los ids de acción (`dwe/input/action_ids.hpp`), los códigos de tecla, `InputState` |
+| [`input`](../modules/engine/input.md) | Acciones | `ActionMap`, `defaultActionMap`, los ids de acción (`InputActionIds.hpp`), los códigos de tecla, `InputState` |
 | [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Teclado y ratón | Teclas y botones del ratón pulsados, dónde está el puntero y si el jugador lo movió |
 | [`input_gamepad`](../modules/engine/input_gamepad.md) | Mandos | Mandos conectados, sus botones y ejes, la zona muerta, un mando perdido, y la tabla de familias de mando |
 | `input_touch` | Pantallas táctiles | Los controles táctiles, que juegan como un mando virtual de la familia táctil |

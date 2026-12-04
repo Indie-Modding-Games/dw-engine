@@ -1,7 +1,7 @@
 #pragma once
 
+#include <InputState.hpp>
 #include <PlatformEvents.hpp>
-#include <dwe/input/input_state.hpp>
 
 namespace dwe::app::touch {
 

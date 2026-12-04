@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CoreMath.hpp>
-#include <dwe/input/touch/controls/control_shape.hpp>
 
 #include <vector>
 
+#include "controls/ControlShape.hpp"
 #include "layout_frame.hpp"
 
 namespace dwe::input::touch {

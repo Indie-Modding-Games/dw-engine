@@ -1,7 +1,7 @@
 #include "device_names.hpp"
 
-#include <dwe/input/gamepad/family_table.hpp>
-#include <dwe/input/keys.hpp>
+#include <GamepadFamilyTable.hpp>
+#include <InputKeys.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,8 +1,8 @@
 #include <BirdTransportFeature.hpp>
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <InputKeys.hpp>
 #include <Ui.hpp>
-#include <dwe/input/keys.hpp>
 
 #include <doctest/doctest.h>
 

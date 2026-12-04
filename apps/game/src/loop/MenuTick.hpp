@@ -2,7 +2,7 @@
 
 #include <FeatureLifecycle.hpp>
 #include <PlatformEvents.hpp>
-#include <dwe/input/touch/report_chord/report_chord.hpp>
+#include <ReportChord.hpp>
 
 #include <vector>
 

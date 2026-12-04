@@ -10,7 +10,7 @@ An axis binding is one half of an axis: `direction` 1 for the positive half (rig
 
 ## The family table
 
-`gamepad::FamilyTable` (`dwe/input/gamepad/family_table.hpp`) has one row per `platform::GamepadFamily`, in its order, and is the only place that says what the engine knows about a family; `familyInfo(family)` reads a row (the generic one for an unknown value) and `buttonSymbol(family, button)` what a family prints on a button.
+`gamepad::FamilyTable` (`GamepadFamilyTable.hpp`) has one row per `platform::GamepadFamily`, in its order, and is the only place that says what the engine knows about a family; `familyInfo(family)` reads a row (the generic one for an unknown value) and `buttonSymbol(family, button)` what a family prints on a button.
 
 | Column | Use |
 |---|---|
@@ -21,4 +21,4 @@ An axis binding is one half of an axis: `direction` 1 for the positive half (rig
 | `usedOnConnect` | In use as soon as it connects: the touch controls are the device of a touch screen before the first finger lands |
 | `buttonSymbols` | What it prints on a button: Start and Select's own marks, and the touch controls' confirm (`@accept`, a check) and back (`@back`, an arrow) on the south and east face buttons |
 
-The prompts (`ui/src/prompts.cpp`), the drawn glyphs (`ui/src/glyph_art.cpp`, the symbols of `dwe/input/gamepad/symbols.hpp`), the debug UI and the scripts read the table. A new family is a new `GamepadFamily` value and a new row. `InputState` reads `usedOnConnect` when a pad connects. The USB ids a virtual gamepad of a family borrows (`Platform::attachVirtualGamepad`) stay in `platform`: it attaches the pad and sits below this package, and nothing else uses them.
+The prompts (`ui/src/prompts.cpp`), the drawn glyphs (`ui/src/glyph_art.cpp`, the symbols of `GamepadSymbols.hpp`), the debug UI and the scripts read the table. A new family is a new `GamepadFamily` value and a new row. `InputState` reads `usedOnConnect` when a pad connects. The USB ids a virtual gamepad of a family borrows (`Platform::attachVirtualGamepad`) stay in `platform`: it attaches the pad and sits below this package, and nothing else uses them.

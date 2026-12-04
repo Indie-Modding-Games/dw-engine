@@ -1,5 +1,5 @@
+#include <InputState.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,9 @@
+#include <ActionMap.hpp>
+#include <InputKeys.hpp>
 #include <UiGlyphArt.hpp>
 #include <UiPrompts.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
 
 #include <doctest/doctest.h>
 

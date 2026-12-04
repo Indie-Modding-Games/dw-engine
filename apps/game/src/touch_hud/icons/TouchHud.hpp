@@ -2,9 +2,9 @@
 
 #include <PlatformEvents.hpp>
 #include <Renderer.hpp>
+#include <TouchControls.hpp>
 #include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
 
 #include <array>
 #include <optional>

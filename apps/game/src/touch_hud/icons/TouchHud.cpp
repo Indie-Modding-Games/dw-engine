@@ -4,8 +4,8 @@
 #include <CommandRouter.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/input/touch/controls/menu_action_buttons.hpp>
-#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <TouchMenuActionButtons.hpp>
+#include <TouchPad.hpp>
 
 #include <glm/vec4.hpp>
 

@@ -1,6 +1,6 @@
-#include <dwe/input/action_ids.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
+#include <ActionMap.hpp>
+#include <InputActionIds.hpp>
+#include <InputKeys.hpp>
 
 namespace dwe::input {
 

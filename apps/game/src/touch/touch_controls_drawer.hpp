@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <DsLayout.hpp>
 #include <QuadBatch.hpp>
 #include <RenderDrawer.hpp>
 #include <Renderer.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/input/touch/ds/ds_layout.hpp>
+#include <TouchControls.hpp>
 
 #include "touch_glyphs.hpp"
 #include "touch_icon_set.hpp"

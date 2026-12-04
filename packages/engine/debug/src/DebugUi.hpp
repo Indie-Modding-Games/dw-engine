@@ -2,11 +2,11 @@
 
 #include <CoreError.hpp>
 #include <DebugTuning.hpp>
+#include <InputState.hpp>
 #include <OverlayShapes.hpp>
 #include <PlatformWindow.hpp>
 #include <RhiDevice.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <filesystem>
 #include <memory>
