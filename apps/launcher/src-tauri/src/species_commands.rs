@@ -30,6 +30,7 @@ pub fn species_list(state: State<'_, AppState>, language: String) -> SpeciesView
 
 /// What the Android file picker gives: an address the game cannot open, copied in first.
 const PICKED_PREFIX: &str = "content://";
+#[cfg(target_os = "android")]
 const PICKED_COPY: &str = ".picked.zip";
 
 #[cfg(target_os = "android")]
