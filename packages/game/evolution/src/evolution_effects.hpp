@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/game/evolution/inputs.hpp>
-#include <dwe/game/evolution/result.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/state.hpp>
-#include <dwe/game/evolution/tables.hpp>
+#include <EvolutionInputs.hpp>
+#include <EvolutionResult.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionState.hpp>
+#include <EvolutionTables.hpp>
 
 #include <cstdint>
 #include <optional>

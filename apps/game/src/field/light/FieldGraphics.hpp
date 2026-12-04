@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/scene_grade.hpp>
-#include <dwe/render/scene_light.hpp>
+#include <RenderDrawer.hpp>
+#include <RenderSceneLight.hpp>
+#include <SceneGrade.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <vector>

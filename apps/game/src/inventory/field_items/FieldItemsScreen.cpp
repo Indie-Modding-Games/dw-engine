@@ -1,15 +1,15 @@
 #include "inventory/field_items/FieldItemsScreen.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/game/field/field_items.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AssetId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <FieldItems.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <InventoryAdapter.hpp>
+#include <MapDocument.hpp>
+#include <NameKeys.hpp>
+#include <StoryPorts.hpp>
+#include <Ui.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

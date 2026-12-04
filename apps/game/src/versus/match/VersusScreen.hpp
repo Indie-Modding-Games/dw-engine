@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Audio.hpp>
+#include <Renderer.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <optional>
 #include <string_view>

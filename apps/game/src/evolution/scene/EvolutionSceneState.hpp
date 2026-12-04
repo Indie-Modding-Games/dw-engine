@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/evolution/rules.hpp>
+#include <EvolutionRules.hpp>
 
 #include <glm/glm.hpp>
 

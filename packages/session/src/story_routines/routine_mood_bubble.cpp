@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/story_props.hpp>
+#include <CoreLog.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <cstdint>
 #include <optional>

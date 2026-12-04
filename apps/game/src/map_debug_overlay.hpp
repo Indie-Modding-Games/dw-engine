@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/debug/overlay_shapes.hpp>
-#include <dwe/game/field/trigger_bands.hpp>
+#include <MapDocument.hpp>
+#include <OverlayShapes.hpp>
+#include <TriggerBands.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

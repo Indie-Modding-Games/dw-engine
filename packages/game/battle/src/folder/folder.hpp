@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/folder/state.hpp>
+#include <BattleFolderState.hpp>
+#include <CoreError.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/session/shop_counter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <ShopCounter.hpp>
+#include <StoryScenes.hpp>
 
 #include "field/FieldFeature.hpp"
 

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/ui/ui.hpp>
+#include <InputState.hpp>
+#include <StoryPorts.hpp>
+#include <Ui.hpp>
 
 #include <cstddef>
 #include <optional>

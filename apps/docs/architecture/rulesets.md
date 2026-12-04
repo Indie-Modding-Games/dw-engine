@@ -90,7 +90,7 @@ sections: [care]             # its care.yaml replaces original's; the clock and 
 repository. A ruleset that adds partners (the [hidden content](../modules/game/evolution.md#hidden-content)) says
 only what it adds in the `species_extra` section (schema `ruleset_species_extra`), by species id, and
 `dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table`
-(`packages/engine/ruleset/include/dwe/ruleset/species_extra.hpp`) applies it on top of the tables the ruleset names:
+(`packages/engine/ruleset/src/SpeciesExtra.hpp`) applies it on top of the tables the ruleset names:
 
 | Field | What it does |
 |---|---|

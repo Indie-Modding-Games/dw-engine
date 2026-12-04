@@ -1,11 +1,11 @@
-#include <dwe/localization/catalog.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/partner_view.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <GameSession.hpp>
+#include <LocalizationCatalog.hpp>
+#include <NameKeys.hpp>
+#include <PartnerView.hpp>
+#include <ScreenSettings.hpp>
+#include <StoryAdapter.hpp>
+#include <TournamentAdapter.hpp>
+#include <Ui.hpp>
 
 #include <array>
 #include <format>

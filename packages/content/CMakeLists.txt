@@ -5,17 +5,17 @@ find_package(lodepng CONFIG REQUIRED)
 dwe_add_module(content
     LAYER apps
     SOURCES
-        src/dev_assets.cpp
-        src/dev_disc.cpp
-        src/disc_image/cue_sheet.cpp
-        src/disc_image/picked_image.cpp
-        src/disc_install.cpp
+        src/ContentDevAssets.cpp
+        src/ContentDevDisc.cpp
+        src/disc_image/ContentCueSheet.cpp
+        src/disc_image/ContentPickedImage.cpp
+        src/DiscInstall.cpp
         src/folder.cpp
-        src/game_content.cpp
-        src/team_packs/team_packs.cpp
+        src/GameContent.cpp
+        src/team_packs/ContentTeamPacks.cpp
         src/text.cpp
-        src/user_ui_addons.cpp
-        src/zip_archive.cpp
+        src/ContentUserUiAddons.cpp
+        src/ZipArchive.cpp
     DEPS core assets platform species
     # The player's UI addons may come as .zip archives: lodepng inflates their files.
     PRIVATE_LIBS lodepng

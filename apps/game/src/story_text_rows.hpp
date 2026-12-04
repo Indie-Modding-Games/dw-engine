@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScreenSettings.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 

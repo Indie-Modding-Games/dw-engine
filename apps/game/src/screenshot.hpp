@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/rhi/frame_capture.hpp>
+#include <CoreError.hpp>
+#include <FrameCapture.hpp>
 
 #include <filesystem>
 

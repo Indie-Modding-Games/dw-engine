@@ -1,8 +1,8 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <MapCamera.hpp>
 
 #include <string_view>
 #include <vector>

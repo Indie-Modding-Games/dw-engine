@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/signs/sign_font.hpp>
+#include <SignFont.hpp>
 
 #include <cstdint>
 #include <span>

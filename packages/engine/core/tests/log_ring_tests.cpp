@@ -1,4 +1,4 @@
-#include <dwe/core/log_ring.hpp>
+#include <LogRing.hpp>
 
 #include <doctest/doctest.h>
 

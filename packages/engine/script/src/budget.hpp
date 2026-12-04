@@ -1,7 +1,6 @@
 #pragma once
 
-#include <dwe/script/budget_stop.hpp>
-
+#include <BudgetStop.hpp>
 #include <lua.hpp>
 
 #include <chrono>

@@ -1,7 +1,7 @@
 #include "GymPorts.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <CoreLog.hpp>
+#include <MapCamera.hpp>
 
 #include <cmath>
 #include <cstddef>

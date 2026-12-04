@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <NetLoopback.hpp>
+#include <NetSignal.hpp>
+#include <PeerLink.hpp>
 
 #include <cstddef>
 #include <functional>

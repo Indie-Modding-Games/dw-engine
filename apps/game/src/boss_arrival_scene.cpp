@@ -1,12 +1,12 @@
 #include "boss_arrival_scene.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/scene/components.hpp>
+#include <AssetId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <Field.hpp>
+#include <MapDocument.hpp>
+#include <SceneComponents.hpp>
+#include <StoryPorts.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -250,7 +250,9 @@ void addWiredBoss(FieldStage& stage, const StagePaint& paint, scene::Entity enti
                    .grey = grey,
                    .shade =
                        [&paint](const BodyFace& face) {
-                         return glm::vec4{paint.scene.parts().overlays.sceneImages.modelLight(face.normal), 1.0F};
+                         return glm::vec4{
+                             paint.scene.parts().overlays.sceneImages.modelLight(face.normal),
+                             1.0F};
                        }},
                   paint.frame, paint.scene.parts().overlays.sceneImages.whiteTexture(), wired);
     first = last;
@@ -281,8 +283,9 @@ void addParticleLines(FieldStage& stage, const StagePaint& paint,
     if (!shown(from) || !shown(to)) {
       continue;
     }
-    ScenePrim line{
-        .shape = ScenePrim::Shape::Line, .color = colour, .texture = paint.scene.parts().overlays.sceneImages.whiteTexture()};
+    ScenePrim line{.shape = ScenePrim::Shape::Line,
+                   .color = colour,
+                   .texture = paint.scene.parts().overlays.sceneImages.whiteTexture()};
     line.corners[0].clip = clipBehind(paint.frame.clip(from));
     line.corners[1].clip = clipBehind(paint.frame.clip(to));
     stage.prims.push_back(line);
@@ -303,7 +306,8 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
   if (arrival.flashes().empty()) {
     return;
   }
-  const std::optional<rhi::TextureId> glow = paint.scene.parts().overlays.sceneImages.sceneImage(GlowImage);
+  const std::optional<rhi::TextureId> glow =
+      paint.scene.parts().overlays.sceneImages.sceneImage(GlowImage);
   if (!glow) {
     return;
   }
@@ -318,7 +322,8 @@ void addFlashes(FieldStage& stage, const StagePaint& paint,
                                  .colorFrom = glm::ivec3{game::field::BossFlashGreyFrom},
                                  .colorTo = glm::ivec3{game::field::BossFlashGreyTo},
                                  .progress = flash.progress},
-                  paint.frame, paint.scene.parts().view.camera.mapCamera().desc().focalLength, *glow, flashes);
+                  paint.frame, paint.scene.parts().view.camera.mapCamera().desc().focalLength,
+                  *glow, flashes);
   }
   std::vector<ScenePrim> sorted = sortedPrims(std::move(flashes));
   stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());

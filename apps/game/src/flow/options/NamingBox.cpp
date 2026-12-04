@@ -1,6 +1,6 @@
 #include "flow/options/NamingBox.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstdint>
 #include <utility>

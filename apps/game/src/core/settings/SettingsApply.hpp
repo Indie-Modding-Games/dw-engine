@@ -1,9 +1,9 @@
 #pragma once
 
+#include <AudioOutput.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/audio/output.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 #include <string_view>

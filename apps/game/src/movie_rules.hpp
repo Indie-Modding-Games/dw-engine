@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreError.hpp>
+#include <Ruleset.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,14 +1,14 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/lua_api.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/text_table.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/image/png.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetId.hpp>
+#include <AssetsLuaApi.hpp>
+#include <AssetsPak.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <ImagePng.hpp>
+#include <JsonSchema.hpp>
+#include <PackManifest.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <TextTable.hpp>
 
 #include <doctest/doctest.h>
 

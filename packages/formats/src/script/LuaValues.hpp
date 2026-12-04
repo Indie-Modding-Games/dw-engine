@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/script_listing.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
 
 #include <cstddef>
 #include <cstdint>

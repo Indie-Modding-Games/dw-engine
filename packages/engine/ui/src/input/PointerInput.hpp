@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/platform/events.hpp>
-#include <dwe/ui/navigation.hpp>
+#include <PlatformEvents.hpp>
+#include <UiNavigation.hpp>
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>

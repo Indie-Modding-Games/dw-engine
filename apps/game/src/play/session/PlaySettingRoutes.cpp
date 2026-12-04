@@ -1,7 +1,7 @@
 #include "play/session/PlaySettingRoutes.hpp"
 
-#include <dwe/session/session_music.hpp>
-#include <dwe/ui/ui.hpp>
+#include <SessionMusic.hpp>
+#include <Ui.hpp>
 
 #include <memory>
 #include <optional>

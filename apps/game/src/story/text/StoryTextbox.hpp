@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <InputState.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryDialogue.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <optional>

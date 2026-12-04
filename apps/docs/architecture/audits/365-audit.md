@@ -28,7 +28,7 @@ facilities) holds.
 |---|---|---|---|
 | The original's training time is documented | Done | Done | §1. |
 | Alternatives for simultaneous training are evaluated | Done | Done | §3. |
-| One authoritative clock is defined | Done | Done | §4.1; `WorldClockTeller`, `WorldClockFollower` (`packages/session/src/shared_clock.cpp`). |
+| One authoritative clock is defined | Done | Done | §4.1; `WorldClockTeller`, `WorldClockFollower` (`packages/session/src/SessionSharedClock.cpp`). |
 | Simultaneous sessions do not multiply time | Done | Done | Test `four players training at once never move the world's clock more than its own time` (`shared_clock_tests.cpp`); `four players train at once…` (`apps/game/tests/coop_training_tests.cpp`). |
 | Individual gains are computed and synchronised | Partial | Done | Computed per game (§4.2); how they reach the others and who owns them was undocumented, now §4.7. |
 | Disconnections and interruptions are documented | Partial | Done | §5 and its table (a guest or the host leaving mid-course, latency, a course waiting on a stopped host clock). |

@@ -2,8 +2,8 @@
 // sends them.
 #include "coop/lobby/CoopLobbyHost.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/save/save_file.hpp>
+#include <CoreLog.hpp>
+#include <SaveFile.hpp>
 
 #include <algorithm>
 #include <span>

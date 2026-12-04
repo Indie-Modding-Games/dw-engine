@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/screen_fade.hpp>
+#include <ScreenFade.hpp>
 
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"

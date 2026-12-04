@@ -1,6 +1,6 @@
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/exe/overlay.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <ExeOverlay.hpp>
 
 #include <doctest/doctest.h>
 

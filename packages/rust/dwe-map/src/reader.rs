@@ -1,4 +1,4 @@
-//! Checks of a YAML tree with the engine's words (packages/engine/assets/src/yaml_reader.cpp), for
+//! Checks of a YAML tree with the engine's words (packages/engine/assets/src/YamlReader.cpp), for
 //! the documents the tools check key by key as the engine does: map patches and the field's
 //! trigger bands. A problem is its message; the first one stops the reading, as in the engine.
 

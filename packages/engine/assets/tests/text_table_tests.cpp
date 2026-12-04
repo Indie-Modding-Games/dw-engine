@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/text_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <FileSystem.hpp>
+#include <TextTable.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

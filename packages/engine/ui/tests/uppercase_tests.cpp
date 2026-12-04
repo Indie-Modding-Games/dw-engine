@@ -1,4 +1,4 @@
-#include <dwe/ui/text_font.hpp>
+#include <UiTextFont.hpp>
 
 #include <doctest/doctest.h>
 

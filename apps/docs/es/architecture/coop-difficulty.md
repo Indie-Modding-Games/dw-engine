@@ -32,7 +32,7 @@ los rulesets de dwe (`packages/content/packs/game/rules/original/battle.yaml`), 
   que llama a `START_BATTLE` → `startBattle` → `handleBattleStart` → `BTL_battleMain`.
 - **Las estadísticas del enemigo salen de la colocación, no de la especie.** HP, MP, Atq, Def, Vel, Int, técnicas, pesos
   de las técnicas (`movesPrio`) y la recompensa de bits son por colocación; solo el objeto que suelta y su probabilidad
-  salen de la tabla de especies. dwe los lee igual (`enemyFromMap` en `packages/game/battle/src/core/combatant.cpp`).
+  salen de la tabla de especies. dwe los lee igual (`enemyFromMap` en `packages/game/battle/src/core/BattleCombatant.cpp`).
 - **La curva es regional, no adaptativa.** Nada escala con el nivel ni el progreso del compañero. Mediana del Atq enemigo
   por región: Bosque Nativo 150, Sabana Engranaje 340, Pueblo Factorial 530, Mt. Infinity 680, Back Dimension 700
   (HP 3400–6100).
@@ -360,7 +360,7 @@ Un mod lo ajusta como cualquier otra sección; `overrides` permite que un pack t
 | Qué | Dónde | Cambio |
 |---|---|---|
 | Factores | `packages/game/battle` | Función pura `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/battle_adapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
+| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
 | Copia sin escalar | `Combatant` (`combatant.hpp`) | `rewardStats`: las estadísticas originales del enemigo, que lee `statGains` en `settleBattle` (`aftermath.cpp`) |
 | Tirada de unión | La tirada de unión de `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, reglas `joining`) | Sumar `join_roll[N]`; nunca más de `limits.max_enemies` |
 | Remate enemigo | `FinisherRules`, llenado enemigo en el tick del combate | `enemy_fill_percent`, 100 por defecto |
@@ -489,7 +489,7 @@ alcance de contacto solo decide quién inicia el combate. Torneos, arena y versu
 
 `Field::touchNpcs` construye la caja del jugador con `rules_.player.radius` (100 en
 `packages/content/packs/game/field/rules.yaml`) un fotograma por delante, y `FieldNpcs::touchFromPlayer`
-(`packages/game/field/src/npcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
+(`packages/game/field/src/FieldNpcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
 anfitrión, o un invitado cerca de un enemigo en el mapa del anfitrión, inicie antes el combate y pueda alcanzar un NPC
 que antes quedaba fuera de rango; no aumenta el número de enemigos del combate. Ese número sale de
 `rollJoiningEnemies` (`packages/game/battle/src/joining.cpp`), que lee `joining.chances` (3×3, más `untypedChance`) y se

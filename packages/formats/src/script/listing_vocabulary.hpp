@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/formats/script/disassembly.hpp>
+#include <ScriptDisassembly.hpp>
 
 #include <array>
 #include <cstdint>

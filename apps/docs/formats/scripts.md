@@ -251,7 +251,7 @@ No C code sets the stats the partner starts with: script 193 of `DG.SCN` sets th
 introduction. It stores the partner's type in a variable (`store_digimon_type`), asks with an `if` whether it is a specific type
 and, in each branch, a series of `set_stat` sets the eight values (attack, defense, speed, brains, max HP and
 MP, current HP and MP); the first branch ends with a `jump_to` that skips the other. `findNewGameStats`
-(`formats/script/new_game_stats.hpp`) finds that block in the listing and `dwx` writes it to `data/new_game_stats`
+(`formats/src/NewGameStats.hpp`) finds that block in the listing and `dwx` writes it to `data/new_game_stats`
 ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/new_game_stats.schema.json)): `script`, `at` (the offset of the `if`), `partners` (the
 Digimon it asks about, by its id, and its stats) and `others` (those of any other partner). If the script does not have the
 block, it is noted and the document is not written. The session reads it when starting a game (`packages/session`).

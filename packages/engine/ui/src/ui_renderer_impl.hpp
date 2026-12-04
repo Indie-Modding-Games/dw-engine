@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/buffer.hpp>
-#include <dwe/rhi/pipeline.hpp>
-#include <dwe/rhi/types.hpp>
-#include <dwe/ui/ui_renderer.hpp>
+#include <CoreMath.hpp>
+#include <Renderer.hpp>
+#include <RhiBuffer.hpp>
+#include <RhiPipeline.hpp>
+#include <RhiTypes.hpp>
+#include <UiRenderer.hpp>
 
 #include <RmlUi/Core/Vertex.h>
 

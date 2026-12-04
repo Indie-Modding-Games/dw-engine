@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/chibi.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/render/renderer.hpp>
+#include <AnimationChibi.hpp>
+#include <AnimationPlayer.hpp>
+#include <CharacterModel.hpp>
+#include <CoreError.hpp>
+#include <ModelData.hpp>
+#include <ModelRenderer.hpp>
+#include <Renderer.hpp>
 
 #include <filesystem>
 #include <memory>

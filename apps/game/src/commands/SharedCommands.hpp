@@ -2,10 +2,10 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <RouteTable.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <string_view>

@@ -5,8 +5,8 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <OptionId.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
+#include <TempFolder.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

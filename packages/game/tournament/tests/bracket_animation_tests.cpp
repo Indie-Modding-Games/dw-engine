@@ -1,5 +1,5 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/tournament/bracket_animation.hpp>
+#include <BracketAnimation.hpp>
+#include <CoreYaml.hpp>
 
 #include <doctest/doctest.h>
 

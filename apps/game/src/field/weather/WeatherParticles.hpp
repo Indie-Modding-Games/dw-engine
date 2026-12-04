@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/weather/look.hpp>
+#include <WeatherLook.hpp>
 
 #include <glm/glm.hpp>
 

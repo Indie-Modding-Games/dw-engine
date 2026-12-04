@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoopMapLead.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/map_lead.hpp>
-#include <dwe/net/peer_link.hpp>
+#include <PeerLink.hpp>
 
 #include <cstdint>
 #include <map>

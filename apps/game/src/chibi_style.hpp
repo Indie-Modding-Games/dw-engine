@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/chibi.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AnimationChibi.hpp>
+#include <AnimationPlayer.hpp>
+#include <AssetId.hpp>
+#include <CoreMath.hpp>
+#include <ModelData.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <filesystem>

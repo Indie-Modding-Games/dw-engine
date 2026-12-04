@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/ui/bitmap_font.hpp>
-#include <dwe/ui/text_font.hpp>
+#include <BitmapFont.hpp>
+#include <UiTextFont.hpp>
 
 #include <RmlUi/Core/CallbackTexture.h>
 #include <RmlUi/Core/FontEngineInterface.h>

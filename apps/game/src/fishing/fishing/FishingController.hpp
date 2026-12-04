@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <FishingAdapter.hpp>
+#include <InventoryAdapter.hpp>
 #include <RouteTable.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 #include <vector>

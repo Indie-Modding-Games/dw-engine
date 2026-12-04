@@ -1,5 +1,5 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <YamlReader.hpp>
 
 #include <format>
 

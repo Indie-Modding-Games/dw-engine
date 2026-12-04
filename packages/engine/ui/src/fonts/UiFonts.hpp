@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ui/text_font.hpp>
+#include <CoreError.hpp>
+#include <UiTextFont.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <string_view>

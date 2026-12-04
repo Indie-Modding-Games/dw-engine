@@ -1,6 +1,6 @@
 #include "flow/TitleController.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "core/ui/Messages.hpp"
 #include "flow/TitleFlow.hpp"

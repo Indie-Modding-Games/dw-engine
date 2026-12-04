@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/debug/debug_ui.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <DebugUi.hpp>
+#include <ScriptVm.hpp>
 
 #include <optional>
 

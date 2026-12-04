@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/signs/sign_font.hpp>
-#include <dwe/signs/sign_painter.hpp>
+#include <IndexedImage.hpp>
+#include <SignFont.hpp>
+#include <SignsSignPainter.hpp>
 
 #include <span>
 

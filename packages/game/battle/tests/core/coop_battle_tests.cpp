@@ -1,7 +1,7 @@
 // Co-op battles (apps/docs/architecture/coop-combat.md §4): another player's partner fights beside
 // the partner, after the enemies in the fighter list.
 
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
 
 #include <doctest/doctest.h>
 

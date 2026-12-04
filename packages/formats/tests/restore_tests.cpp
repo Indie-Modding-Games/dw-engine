@@ -1,4 +1,4 @@
-#include <dwe/formats/video/restore.hpp>
+#include <VideoRestore.hpp>
 
 #include <doctest/doctest.h>
 

@@ -2,8 +2,8 @@ dwe_add_module(carer
     LAYER game
     SOURCES
         src/rules.cpp
-        src/carer.cpp
-        src/bins.cpp
+        src/Carer.cpp
+        src/CarerBins.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

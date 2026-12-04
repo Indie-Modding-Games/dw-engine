@@ -1,6 +1,6 @@
 #include "texture_cooker.hpp"
 
-#include <dwe/assets/png_only_images.hpp>
+#include <AssetsPngOnlyImages.hpp>
 
 #include <ktx.h>
 

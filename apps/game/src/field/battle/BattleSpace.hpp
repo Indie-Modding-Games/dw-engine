@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/status_visuals.hpp>
+#include <EffectRunner.hpp>
+#include <StatusVisuals.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>

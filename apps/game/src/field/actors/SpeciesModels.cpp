@@ -1,19 +1,19 @@
 #include "field/actors/SpeciesModels.hpp"
 
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/clip_sampling.hpp>
-#include <dwe/animation/clip_synthesis.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/scene/world.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AnimationPlayer.hpp>
+#include <AssetId.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <CharacterModel.hpp>
+#include <ContentId.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <FieldRules.hpp>
+#include <ModelData.hpp>
+#include <SceneWorld.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <expected>

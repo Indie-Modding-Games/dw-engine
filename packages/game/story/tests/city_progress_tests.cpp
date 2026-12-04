@@ -1,6 +1,6 @@
-#include <dwe/game/story/medals.hpp>
-#include <dwe/game/story/prosperity.hpp>
-#include <dwe/game/story/story_state.hpp>
+#include <StoryMedals.hpp>
+#include <StoryProsperity.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #include <CoopMessagesSamples.hpp>
 #include <CoopProtocol.hpp>
+#include <NetWire.hpp>
 #include <VersusMessagesSamples.hpp>
 #include <VersusProtocol.hpp>
-#include <dwe/net/wire.hpp>
 
 #include <doctest/doctest.h>
 

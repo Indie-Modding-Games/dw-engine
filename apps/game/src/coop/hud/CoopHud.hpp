@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/ui/ui.hpp>
+#include <FieldHudView.hpp>
+#include <Ui.hpp>
 
 #include <array>
 #include <chrono>

@@ -1,13 +1,13 @@
 dwe_add_module(evolution
     LAYER game
     SOURCES
-        src/rules.cpp
-        src/tables.cpp
-        src/strategies.cpp
-        src/state.cpp
+        src/EvolutionRules.cpp
+        src/EvolutionTables.cpp
+        src/EvolutionStrategies.cpp
+        src/EvolutionState.cpp
         src/evolution_effects.cpp
-        src/evolution.cpp
-        src/simulation.cpp
+        src/Evolution.cpp
+        src/EvolutionSimulation.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

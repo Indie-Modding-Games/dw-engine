@@ -10,7 +10,7 @@ Una vinculación de eje es una mitad del eje: `direction` 1 para la mitad positi
 
 ## La tabla de familias
 
-`gamepad::FamilyTable` (`dwe/input/gamepad/family_table.hpp`) tiene una fila por cada `platform::GamepadFamily`, en su orden, y es el único sitio que dice lo que el motor sabe de una familia; `familyInfo(family)` lee una fila (la genérica para un valor desconocido) y `buttonSymbol(family, button)` lo que una familia imprime en un botón.
+`gamepad::FamilyTable` (`GamepadFamilyTable.hpp`) tiene una fila por cada `platform::GamepadFamily`, en su orden, y es el único sitio que dice lo que el motor sabe de una familia; `familyInfo(family)` lee una fila (la genérica para un valor desconocido) y `buttonSymbol(family, button)` lo que una familia imprime en un botón.
 
 | Columna | Uso |
 |---|---|
@@ -21,4 +21,4 @@ Una vinculación de eje es una mitad del eje: `direction` 1 para la mitad positi
 | `usedOnConnect` | En uso nada más conectarse: los controles táctiles son el dispositivo de una pantalla táctil antes de que se apoye el primer dedo |
 | `buttonSymbols` | Lo que imprime en un botón: las marcas propias de Start y Select, y el confirmar (`@accept`, una marca de visto) y el atrás (`@back`, una flecha) de los controles táctiles en los botones frontales sur y este |
 
-Los avisos (`ui/src/prompts.cpp`), los glifos dibujados (`ui/src/glyph_art.cpp`, los símbolos de `dwe/input/gamepad/symbols.hpp`), la UI de depuración y los scripts leen la tabla. Una familia nueva es un valor nuevo de `GamepadFamily` y una fila nueva. `InputState` lee `usedOnConnect` cuando se conecta un mando. Los ids USB que toma prestados un mando virtual de una familia (`Platform::attachVirtualGamepad`) se quedan en `platform`: conecta el mando y está por debajo de este paquete, y nada más los usa.
+Los avisos (`ui/src/UiPrompts.cpp`), los glifos dibujados (`ui/src/UiGlyphArt.cpp`, los símbolos de `GamepadSymbols.hpp`), la UI de depuración y los scripts leen la tabla. Una familia nueva es un valor nuevo de `GamepadFamily` y una fila nueva. `InputState` lee `usedOnConnect` cuando se conecta un mando. Los ids USB que toma prestados un mando virtual de una familia (`Platform::attachVirtualGamepad`) se quedan en `platform`: conecta el mando y está por debajo de este paquete, y nada más los usa.

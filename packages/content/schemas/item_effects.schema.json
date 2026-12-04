@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Item effects",
-  "description": "item_effects.yaml: what using each item does, as far as the executable says it: the function ITEM_FUNCTIONS names for it, HEALING_VALUES, EVOLUTION_ITEM_TARGET and the constants of the food and chip cases of handleFood and handleChips (formats/exe/item_effects.hpp). Status items, revives, battle disks and the special cases are logic the ruleset describes (rules/<id>/inventory.yaml).",
+  "description": "item_effects.yaml: what using each item does, as far as the executable says it: the function ITEM_FUNCTIONS names for it, HEALING_VALUES, EVOLUTION_ITEM_TARGET and the constants of the food and chip cases of handleFood and handleChips (formats/src/exe/ExeItemEffects.hpp). Status items, revives, battle disks and the special cases are logic the ruleset describes (rules/<id>/inventory.yaml).",
   "type": "object",
   "required": ["item_effects"],
   "additionalProperties": false,

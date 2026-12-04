@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/save/slots.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <SaveSlots.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -2,11 +2,11 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
+#include <InputState.hpp>
 #include <RouteTable.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ScriptVm.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 

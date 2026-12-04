@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <AnimationPlayer.hpp>
+#include <ModelData.hpp>
+#include <ModelRenderer.hpp>
+#include <RaiseTable.hpp>
 
 #include <array>
 #include <cstdint>

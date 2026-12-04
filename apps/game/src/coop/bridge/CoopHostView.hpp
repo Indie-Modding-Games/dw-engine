@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/sync_watch.hpp>
-#include <dwe/net/peer_link.hpp>
+#include <CoopSyncWatch.hpp>
+#include <PeerLink.hpp>
 
 #include <optional>
 #include <string>

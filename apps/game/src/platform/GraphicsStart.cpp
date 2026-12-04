@@ -1,9 +1,9 @@
 #include "platform/GraphicsStart.hpp"
 
-#include <dwe/content/user_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/rhi/system_check.hpp>
+#include <ContentUserData.hpp>
+#include <CoreLog.hpp>
+#include <Platform.hpp>
+#include <SystemCheck.hpp>
 
 #include <algorithm>
 #include <cstdlib>

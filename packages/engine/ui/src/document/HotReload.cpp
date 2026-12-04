@@ -1,7 +1,7 @@
 #include "document/HotReload.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 
 #include <algorithm>
 #include <cstddef>

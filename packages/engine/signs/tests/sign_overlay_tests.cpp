@@ -1,4 +1,4 @@
-#include <dwe/signs/sign_overlay.hpp>
+#include <SignOverlay.hpp>
 
 #include <doctest/doctest.h>
 

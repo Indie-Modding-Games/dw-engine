@@ -7,7 +7,7 @@ cambia sin reiniciar.
 ## Dónde vive
 
 `packages/engine/localization`, en la capa de **sistemas**, junto a `assets`, del que depende (y de `core`). La lectura y la
-comprobación de las tablas (`dwe/assets/text_table.hpp`) están en `assets`.
+comprobación de las tablas (`TextTable.hpp`) están en `assets`.
 
 - Tiene que estar por debajo de `ui` y `script` (servicios), que la usan, y al alcance de `packages/game/*`, que podrá pedir
   textos sin conocer la UI. Por eso no puede ser un servicio.
@@ -85,7 +85,7 @@ puede cambiar entre idiomas sin tocar el código.
 
 Un script de la UI escribe un texto en mayúsculas con `ui.upper` (y en minúsculas con `ui.lower`), porque el
 `string.upper` de Lua solo conoce ASCII. Cubren el latín con sus tildes (Latin-1 y Latin Extended-A), el griego y el
-cirílico (`dwe/localization/text_case.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
+cirílico (`LocalizationTextCase.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
 que no son UTF-8 válido quedan como están.
 
 ## Cómo se pide un texto

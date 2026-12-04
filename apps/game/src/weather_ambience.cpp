@@ -1,8 +1,8 @@
 #include "weather_ambience.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/sound.hpp>
-#include <dwe/core/log.hpp>
+#include <AssetId.hpp>
+#include <AssetsSound.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <RaiseTable.hpp>
+#include <ScreenSettings.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <optional>
 #include <string>

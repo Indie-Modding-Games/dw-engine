@@ -1,5 +1,5 @@
-#include <dwe/render/scenery_upscale.hpp>
-#include <dwe/render/texture_upscale_job.hpp>
+#include <RenderSceneryUpscale.hpp>
+#include <TextureUpscaleJob.hpp>
 
 #include <doctest/doctest.h>
 

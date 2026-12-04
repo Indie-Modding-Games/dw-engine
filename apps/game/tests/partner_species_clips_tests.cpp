@@ -1,15 +1,15 @@
-#include <dwe/animation/clip_synthesis.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <CharacterModel.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <RaiseTable.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

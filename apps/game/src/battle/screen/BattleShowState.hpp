@@ -1,14 +1,14 @@
 #pragma once
 
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/player_retreat.hpp>
-#include <dwe/screens/battle_intro.hpp>
-#include <dwe/screens/command_menu.hpp>
-#include <dwe/screens/command_shout.hpp>
-#include <dwe/screens/damage_numbers.hpp>
-#include <dwe/screens/partner_bars.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/session_music.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleCombatant.hpp>
+#include <BattleIntro.hpp>
+#include <CommandShout.hpp>
+#include <DamageNumbers.hpp>
+#include <PlayerRetreat.hpp>
+#include <ScreensCommandMenu.hpp>
+#include <ScreensPartnerBars.hpp>
+#include <SessionMusic.hpp>
 
 #include <cstdint>
 #include <functional>

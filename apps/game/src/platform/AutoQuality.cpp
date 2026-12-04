@@ -1,6 +1,6 @@
 #include "platform/AutoQuality.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "play/session/PlaySession.hpp"
 

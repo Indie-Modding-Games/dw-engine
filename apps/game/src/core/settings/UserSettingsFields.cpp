@@ -1,6 +1,6 @@
 #include "UserSettingsFields.hpp"
 
-#include <dwe/ui/skin.hpp>
+#include <UiSkin.hpp>
 
 #include <array>
 

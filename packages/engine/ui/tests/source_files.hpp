@@ -3,7 +3,7 @@
 // Folders of the source tree (the team pack, a test mod) that the tests put in memory. Each one is
 // read from disk once per run; every copy after that shares the bytes read.
 
-#include <dwe/assets/file_system.hpp>
+#include <FileSystem.hpp>
 
 #include <doctest/doctest.h>
 

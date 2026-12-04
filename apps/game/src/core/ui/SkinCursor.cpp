@@ -1,6 +1,6 @@
 #include "SkinCursor.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstddef>
 #include <span>

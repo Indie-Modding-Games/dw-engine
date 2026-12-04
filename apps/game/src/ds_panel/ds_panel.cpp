@@ -1,8 +1,8 @@
 #include "ds_panel.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/input/touch/ds/ds_format.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <TouchDsFormat.hpp>
 
 #include <cstdint>
 

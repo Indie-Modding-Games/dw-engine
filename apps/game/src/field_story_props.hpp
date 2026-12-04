@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/field/white_fade.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/story_props.hpp>
+#include <BattleRules.hpp>
+#include <SceneWorld.hpp>
+#include <SessionStoryProps.hpp>
+#include <WhiteFade.hpp>
 
 #include <cstdint>
 #include <optional>

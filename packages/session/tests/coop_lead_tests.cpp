@@ -1,6 +1,6 @@
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/shared_clock.hpp>
+#include <GameSession.hpp>
+#include <SaveStorage.hpp>
+#include <SessionSharedClock.hpp>
 
 #include <doctest/doctest.h>
 

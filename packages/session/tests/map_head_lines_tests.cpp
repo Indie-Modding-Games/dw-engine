@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/session/map_head_lines.hpp>
+#include <FileSystem.hpp>
+#include <SessionMapHeadLines.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

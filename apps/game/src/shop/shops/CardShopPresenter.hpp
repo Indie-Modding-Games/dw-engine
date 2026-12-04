@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/card_shop.hpp>
+#include <CardShop.hpp>
+#include <DigimonTable.hpp>
+#include <ScreenSettings.hpp>
 
 #include <optional>
 #include <vector>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoopLink.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <functional>
 #include <memory>

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/pipeline.hpp>
+#include <CoreError.hpp>
+#include <QuadBatch.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
+#include <RhiPipeline.hpp>
 
 #include <vector>
 

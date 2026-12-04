@@ -1,4 +1,4 @@
-#include <dwe/assets/medal_table.hpp>
+#include <MedalTable.hpp>
 
 #include <doctest/doctest.h>
 

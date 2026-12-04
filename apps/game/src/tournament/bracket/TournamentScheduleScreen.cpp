@@ -1,12 +1,12 @@
 #include "tournament/bracket/TournamentScheduleScreen.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <InputState.hpp>
+#include <StoryPorts.hpp>
+#include <StoryScenes.hpp>
+#include <TournamentAdapter.hpp>
+#include <Ui.hpp>
 
 #include "field/FieldFeature.hpp"
 

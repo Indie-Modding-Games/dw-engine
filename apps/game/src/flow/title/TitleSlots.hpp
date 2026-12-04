@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ModeCatalog.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <ScreenSettings.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <optional>

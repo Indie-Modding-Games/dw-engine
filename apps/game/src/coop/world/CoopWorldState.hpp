@@ -1,13 +1,13 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/coop/world_state.hpp>
-#include <dwe/game/field/field_items.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <CoopWorldState.hpp>
+#include <FieldItems.hpp>
+#include <FieldNpcs.hpp>
+#include <ItemTable.hpp>
+#include <PoopPiles.hpp>
+#include <RulesetRandom.hpp>
+#include <StoryState.hpp>
 
 #include <cstdint>
 #include <functional>

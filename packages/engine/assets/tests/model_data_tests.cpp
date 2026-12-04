@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

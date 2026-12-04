@@ -1,5 +1,5 @@
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/script/mod_environment.hpp>
+#include <ModEnvironment.hpp>
+#include <PackManifest.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>

@@ -1,6 +1,6 @@
 #include "bug_report.hpp"
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 
 #include <cctype>
 #include <format>

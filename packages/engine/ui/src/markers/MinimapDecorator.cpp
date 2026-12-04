@@ -1,6 +1,6 @@
 #include "markers/MinimapDecorator.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Factory.h>

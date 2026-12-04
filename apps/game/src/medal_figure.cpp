@@ -1,8 +1,8 @@
 #include "medal_figure.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/render/camera.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <RenderCamera.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

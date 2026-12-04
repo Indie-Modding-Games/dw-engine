@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <optional>

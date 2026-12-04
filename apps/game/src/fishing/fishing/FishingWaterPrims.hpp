@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/session/fishing_adapter.hpp>
+#include <Fishing.hpp>
+#include <FishingAdapter.hpp>
+#include <ItemTable.hpp>
 
 #include "field/FieldFeature.hpp"
 

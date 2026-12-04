@@ -1,5 +1,5 @@
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <Fishing.hpp>
+#include <RulesetRandom.hpp>
 
 #include <doctest/doctest.h>
 

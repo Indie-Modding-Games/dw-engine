@@ -74,10 +74,10 @@ camera_vectors() {
     apt-get update -qq >/dev/null && apt-get install -y -qq libglm-dev >/dev/null
     cd /src
     clang++ -std=c++2c -O1 -DGLM_FORCE_RADIANS -DGLM_FORCE_DEPTH_ZERO_TO_ONE \
-      -Ipackages/engine/render/include -Ipackages/engine/assets/include \
-      -Ipackages/engine/core/include \
+      -Ipackages/engine/render/src -Ipackages/engine/assets/src \
+      -Ipackages/engine/core/src \
       packages/rust/dwe-map/tests/cpp/camera_vectors.cpp \
-      packages/engine/render/src/map_camera.cpp -o /tmp/camera_vectors
+      packages/engine/render/src/MapCamera.cpp -o /tmp/camera_vectors
     /tmp/camera_vectors < "$1/camera_vectors.txt"' -- "$data" >"$root/$data/camera_vectors.expected"
   echo "mapper.sh: $data/camera_vectors.expected"
 }

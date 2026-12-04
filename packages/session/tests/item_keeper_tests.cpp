@@ -1,9 +1,9 @@
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_keeper.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemKeeper.hpp>
+#include <ItemTable.hpp>
 
 #include <doctest/doctest.h>
 

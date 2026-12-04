@@ -19,7 +19,7 @@ never `vk*` functions. The exception is `debug`, which initializes Dear ImGui wi
 `Renderer::createSceneTexture(extent)` creates a sampleable color compatible with the scene pipelines and an
 independent depth. `createScreenSceneTexture(shape)` does the same for a scene that shows a whole original screen
 (320×240, the 3D figures of the menus: the player, the partner, the medal): each frame it draws it at the window's
-size (`screenTargetExtent` of `<dwe/render/screen_target.hpp>`: the window's height and the width from the shape), and
+size (`screenTargetExtent` of `<RenderScreenTarget.hpp>`: the window's height and the width from the shape), and
 when the window changes it rebuilds it with the same identifier (the UI keeps it), waiting for the GPU and pointing
 the bindless table entry at the new image (`BindlessTable::replace`). This way the figure stays sharp at any size;
 before, it was drawn at 320×240 and the page enlarged it, pixelated. `FrameDesc::textureScenes` receives the
@@ -317,7 +317,7 @@ way around; mixing the two leaves the containers' annotations out of sync and AS
 do not exist (it happened in `assets::DiskFileSystem::listFiles`). Changing the link order only moves the problem to
 vk-bootstrap's code, and instrumenting it would require another vcpkg triplet.
 
-That is why `rhi/src/device.cpp` defines `__asan_default_options` with `detect_container_overflow=0` in ASan builds:
+That is why `rhi/src/RhiDevice.cpp` defines `__asan_default_options` with `detect_container_overflow=0` in ASan builds:
 only the executables that link `Device` (and with it vk-bootstrap) carry it, that is, the game and the `render` tests.
 The other suites keep the detection. `ASAN_OPTIONS` can turn it back on. `render/tests/link_test.cpp` reproduces the
 case with the bad link order.

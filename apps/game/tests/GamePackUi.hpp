@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

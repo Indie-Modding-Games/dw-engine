@@ -1,7 +1,7 @@
 #include "MeritShopPresenter.hpp"
 
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <BagView.hpp>
+#include <NameKeys.hpp>
 
 #include <array>
 #include <cstddef>

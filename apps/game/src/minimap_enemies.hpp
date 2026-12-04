@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreMath.hpp>
+#include <CoreYaml.hpp>
+#include <MapDocument.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <functional>

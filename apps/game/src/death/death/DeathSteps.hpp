@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/screens/lives_box.hpp>
+#include <LivesBox.hpp>
 
 #include "death/death/DeathCamera.hpp"
 #include "death/death/DeathEffects.hpp"

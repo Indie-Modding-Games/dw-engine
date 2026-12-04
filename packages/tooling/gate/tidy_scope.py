@@ -20,6 +20,8 @@ FULL_TIDY_MAX_AGE = timedelta(hours=24)
 SOURCE_SUFFIXES = (".cpp",)
 HEADER_SUFFIXES = (".hpp", ".h")
 PUBLIC_INCLUDE_DIR = "include"
+# A package's public headers sit at the root of its src/, named in PascalCase (D14).
+PUBLIC_SOURCE_DIR = "src"
 TIDY_CONFIG_FILE = ".clang-tidy"
 BUILD_FILE = "CMakeLists.txt"
 # Changes to these affect the flags or the tools of every translation unit; packages/tooling/dev.sh runs clang-tidy.
@@ -110,7 +112,9 @@ def is_cpp(path: str) -> bool:
 
 
 def is_public_header(path: str) -> bool:
-    return path.endswith(HEADER_SUFFIXES) and PUBLIC_INCLUDE_DIR in PurePosixPath(path).parts[:-1]
+    parts = PurePosixPath(path).parts
+    at_src_root = len(parts) > 1 and parts[-2] == PUBLIC_SOURCE_DIR and parts[-1][:1].isupper()
+    return path.endswith(HEADER_SUFFIXES) and (PUBLIC_INCLUDE_DIR in parts[:-1] or at_src_root)
 
 
 def full_tidy_trigger(changed: Iterable[str]) -> str | None:

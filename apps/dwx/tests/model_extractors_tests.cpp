@@ -1,8 +1,8 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/formats/exe/tables.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/model/tmd.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <ExeTables.hpp>
+#include <FileSystem.hpp>
+#include <ImageTim.hpp>
+#include <ModelTmd.hpp>
+#include <TempFolder.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/gym/brain_learning.hpp>
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/session/gym_field_ports.hpp>
+#include <GymBrainLearning.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
 
 #include <vector>
 

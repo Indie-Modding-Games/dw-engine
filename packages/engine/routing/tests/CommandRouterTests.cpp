@@ -2,7 +2,7 @@
 #include <MenuAction.hpp>
 #include <RouteTable.hpp>
 #include <RouteTrace.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

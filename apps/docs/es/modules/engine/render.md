@@ -7,7 +7,7 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
   depuración. `createPipeline` hace pipelines para un pase. Las texturas se crean y actualizan esperando
   (`createTexture`, `updateTexture`, en la carga) o en cola para el siguiente frame (`queueTexture`,
   `queueTextureUpdate`, con el juego en marcha). Las copias en cola dejan libre una cuarta parte de la memoria de
-  subidas del frame (`DrawUploadShare`, `textureCopyFits` en `<dwe/render/upload_budget.hpp>`): los pases suben sus
+  subidas del frame (`DrawUploadShare`, `textureCopyFits` en `<RenderUploadBudget.hpp>`): los pases suben sus
   vértices y matrices después de ellas, y antes un mapa recién cargado llenaba los 16 MiB con sus texturas y el
   primer frame no podía subir los vértices del mapa («upload ring is out of room»). Lo que no cabe espera al frame
   siguiente; una copia mayor que lo que queda sin la reserva va sola, la primera de su frame.
@@ -36,7 +36,7 @@ El render del juego, encima de `rhi`. Ver [render.md](../../architecture/render.
   del cambio de mapa del original (`fade.c: renderFade`); `setWhiteness` suma el mismo gris (mezcla `Additive`,
   `FADE_MODE` 1) para el fundido a blanco de la historia.
 
-- `SceneGrade` (`<dwe/render/scene_grade.hpp>`): el paso de luz y color del campo (mejora, opción): dibuja la escena
+- `SceneGrade` (`<SceneGrade.hpp>`): el paso de luz y color del campo (mejora, opción): dibuja la escena
   en la ventana con el tinte de la hora, luces puntuales, vibrance, contraste y brillo, como `FrameDesc::post`
   (`Pass::Post`), antes de la UI. `scene_light.hpp`: la tabla de luces por mapa (`parseMapLights`), el tinte por hora
   (`daylightAt`), el sol de las sombras (`sunAt`) y la intensidad de cada luz (`lightStrength`). `ground_shadows.hpp`:
@@ -56,7 +56,7 @@ inicialice, lo que es indefinido y pierde el dispositivo en drivers con imágene
 Cómo dibuja el original un mapa está en [Mapas: cómo se dibuja](../../formats/maps.md#cómo-se-dibuja); la
 política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera-and-depth-layers.md).
 
-- `MapCamera` (`<dwe/render/map_camera.hpp>`, solo CPU): la cámara fija del mapa y una proyección perspectiva
+- `MapCamera` (`<MapCamera.hpp>`, solo CPU): la cámara fija del mapa y una proyección perspectiva
   descentrada con la distancia focal `H` en píxeles del fondo y el centro óptico en el centro del fondo. Con
   `setViewport` y `follow` da la vista, la proyección (profundidad de Vulkan, 0 en el plano cercano de 100 y 1 a
   65 536) y la ventana del fondo que se ve: escala `min(ancho / 320, alto / 240)`, centrada en el jugador y sujeta a
@@ -68,16 +68,16 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   pantalla de la historia (`map.c: tickMeramonShake`, que mueve `DRAWING_OFFSET_X`).
 - Los tests comparan las proyecciones con el cálculo en coma fija del original (rotación 4.12, RTPS, división por
   `SZ` y `cameraX` sujeto a los bordes) en mapas reales: coinciden a un píxel y cuarto en el fondo.
-- `loadMapSceneData` (`<dwe/render/map_scene.hpp>`) lee un mapa por su id a través del VFS: el `MapDocument`, su
+- `loadMapSceneData` (`<RenderMapScene.hpp>`) lee un mapa por su id a través del VFS: el `MapDocument`, su
   cámara y sus imágenes (`assets::loadMapImages`: el fondo como índices con una paleta por variante y la hoja de
   sprites ya resuelta). Las reglas de VRAM del original (páginas, filas de CLUT, límites del orden) viven en `assets`,
   no aquí ([ADR 0020](../../adr/0020-map-camera-and-depth-layers.md)). `timeOfDayAt` y
   `backgroundVariant` eligen la variante como `updateTimeOfDay`.
-- `MapDepthLayers` (`<dwe/render/map_layers.hpp>`): las capas de profundidad. Cada instancia de sprite toma su
+- `MapDepthLayers` (`<RenderMapLayers.hpp>`): las capas de profundidad. Cada instancia de sprite toma su
   entrada de la tabla de orden (`assets::mapSpriteOrderValue` con la profundidad de la cámara) y se dibuja como un
   plano a `orderValue · 16` de distancia; sus animaciones van a 20 fotogramas por segundo, como el campo del
   original. El orden de dibujo se calcula una vez al cargar; `quads()` solo rellena un búfer que guarda.
-- `MapRenderer` (`<dwe/render/map_renderer.hpp>`): dibuja un mapa con todo lo anterior en el pase de escena. Sube
+- `MapRenderer` (`<MapRenderer.hpp>`): dibuja un mapa con todo lo anterior en el pase de escena. Sube
   el fondo como índices a su resolución nativa, una textura de paletas con una fila por variante y otra para congelar
   un fundido interrumpido, y una textura por textura de la hoja de sprites (en la carga, con `createTexture`: así
   están en el primer frame del mapa sin pasar por la memoria de subidas),
@@ -96,7 +96,7 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   bordes a la resolución de la ventana (`SamplingSmooth`); el fondo y los sprites que siguen la hora se leen como
   texturas RGBA con la paleta que se ve (`resolveBackgroundColors`, rehechas solo cuando cambia la paleta).
   `hdSceneryScene()` da el pase del fondo para `FrameDesc::textureScenes`: guarda el fondo filtrado en una textura
-  del tamaño de la ventana que da la vuelta al desplazarse la cámara (`<dwe/render/hd_scenery_wrap.hpp>`), así que
+  del tamaño de la ventana que da la vuelta al desplazarse la cámara (`<RenderHdSceneryWrap.hpp>`), así que
   cada frame filtra solo la franja que el desplazamiento descubre, y entera cuando cambian los colores, el tamaño de
   la ventana o el mapa. El fondo (`SamplingScreen`) y los recortes (`SamplingCutoutScreen`) la leen con una lectura
   por píxel; sin el pase filtran al vuelo, con el mismo resultado. Apagado, cada cuadro usa `SamplingSharp` y la
@@ -105,7 +105,7 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   remuestrea el fondo doblado por `upscaleScenery` (`SamplingUpscaledPrefilter`), hecho en un hilo al cargar el mapa
   y guardado en la caché (`setUpscaleCache`); hasta que está subido, y si no se puede hacer, se usa el filtro de
   siempre. Ver [Nitidez](../../architecture/high-definition.md#nitidez).
-- `MapCutouts` (`<dwe/render/map_cutouts.hpp>`, solo CPU): dice, por sprite y posición, si un sprite de las capas es
+- `MapCutouts` (`<MapCutouts.hpp>`, solo CPU): dice, por sprite y posición, si un sprite de las capas es
   un recorte exacto del fondo (`clut` −1, píxel entero, cada texel dibujado igual al índice del fondo debajo). Los
   recortes se dibujan en `SamplingCutout` (o `SamplingCutoutScreen`): su máscara y su clase son las del sprite, el
   color el del fondo filtrado.

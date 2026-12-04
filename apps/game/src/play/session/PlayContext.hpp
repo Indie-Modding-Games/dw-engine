@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/debug/debug_ui.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Audio.hpp>
+#include <DebugUi.hpp>
+#include <ModeCatalog.hpp>
+#include <Renderer.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <memory>

@@ -4,10 +4,10 @@
 // selection the option it returns; and the game takes them from a UI addon only in their window.
 
 #include <CommandId.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <BirdTransportOpening.hpp>
-#include <dwe/game/story/section_host.hpp>
+#include <SectionHost.hpp>
 
 #include <cstdint>
 #include <optional>

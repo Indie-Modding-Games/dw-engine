@@ -1,8 +1,8 @@
 #pragma once
 
+#include <BattleFolderState.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/coop_scaling.hpp>
-#include <dwe/game/battle/folder/state.hpp>
+#include <CoopScaling.hpp>
 
 #include <optional>
 #include <string>

@@ -1,13 +1,13 @@
 #pragma once
 
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/chibi.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <AnimationChibi.hpp>
+#include <AnimationPlayer.hpp>
+#include <CharacterModel.hpp>
+#include <Field.hpp>
+#include <ModelData.hpp>
+#include <ModelRenderer.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

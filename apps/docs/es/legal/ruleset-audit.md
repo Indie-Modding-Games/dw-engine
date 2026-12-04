@@ -741,43 +741,43 @@ ejecutable del usuario; no contienen sus datos. Son (a), como `ExecutableLayout`
 
 ### Cómo localiza `dwx` las tablas por versión
 
-La versión sale del SHA-1 del ejecutable (`packages/formats/src/disc/known_releases.cpp`: us, eu, jp, jp_rev1). Con ella,
-`formats::exe::findExecutableLayout` (`packages/formats/src/exe/executable_layout.cpp`) da la dirección y el número de entradas
+La versión sale del SHA-1 del ejecutable (`packages/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1). Con ella,
+`formats::exe::findExecutableLayout` (`packages/formats/src/exe/ExecutableLayout.cpp`) da la dirección y el número de entradas
 de cada tabla (`TableLocation`), y `apps/dwx/src/game_tables.cpp: readGameTables` las lee. Los valores que están en el
 código y no en una tabla de datos se leen ejecutando un switch de constantes (`ConstantSwitch`,
-`packages/formats/include/dwe/formats/exe/constant_switch.hpp`: `handleFood`, `handleChips`). Los overlays tienen su propio
-layout (`packages/formats/src/exe/overlay.cpp`, `overlay_tables.cpp`). Solo la versión americana está localizada; las otras
+`packages/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). Los overlays tienen su propio
+layout (`packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Solo la versión americana está localizada; las otras
 fallan con un error claro hasta que alguien rellene sus direcciones desde `config/<versión>/symbols.txt` del decomp.
 
 | Dónde | Qué | Clase | Motivo |
 |---|---|---|---|
-| `packages/formats/src/exe/executable_layout.cpp` | direcciones y número de entradas de unas 37 tablas, 9 manejadores de objetos y los índices del primer objeto de cada tabla de efectos (US) | a | Formato (D9). |
-| `packages/formats/src/exe/executable_layout.cpp: UsFoodValues, UsChipValues` | dónde están los valores locales de `handleFood` y `handleChips` (18 y 7 registros o huecos de pila) | a | Formato (D9): dice dónde leer, no qué vale. |
-| `packages/formats/src/exe/tables.cpp` | tamaño de cada registro (DigimonPara, Move, Item, EvoRequirements...) | a | Formato. |
-| `packages/formats/src/exe/overlay.cpp`, `overlay_tables.cpp` | cabeceras, direcciones de carga, rangos de `SHOP_REL.BIN`, tablas de los overlays (US) | a | Formato (D9). |
-| `packages/formats/src/disc/file_table.cpp`, `packages/formats/src/video/movie.cpp`, `packages/formats/src/text/font.cpp`, `packages/formats/src/image/tim_packs.cpp`, `packages/formats/src/audio/vhb.cpp` | direcciones, capacidades y pasos de tablas de ficheros, vídeos, fuente, TIM y sonido | a | Formato. |
-| `packages/formats/src/effect/efe_script.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes y 0x61 subórdenes de efectos con sus argumentos; disposición de VRAM | a | Formato del lenguaje de efectos. |
-| `packages/formats/src/script/disassembly.cpp` | 105 opcodes de guion con sus operandos | a | Formato del lenguaje de guiones. |
-| `packages/formats/src/script/new_game_stats.cpp` | el guion 193 y 4 opcodes | a | Formato: dónde leer los stats iniciales (los valores salen del disco). |
-| `packages/formats/src/text/game_text.cpp` | bytes de control del texto | a | Formato. |
-| `packages/formats/src/map/map_file.cpp` | topes de un mapa (35 tiles, 188 instancias, 8 NPC) y la ruta `MAP<id/15+1>` | a | Formato. |
-| `packages/formats/src/text/string_manifest.cpp` | US: 25 bloques de cadenas y unas 24 listas de direcciones de mensajes concretos | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por mensaje (formato). |
-| `packages/formats/src/text/charset.cpp: NonKanjiRows` | tabla cp932 | a | Estándar de codificación, no del juego. |
-| `packages/formats/include/dwe/formats/exe/item_effects.hpp` y sus copias en `packages/engine/assets`, `packages/game/inventory` | nombres de 10 manejadores, 18 valores de comida y 7 de chip | a | Nombres propios de campos (esquema). |
+| `packages/formats/src/exe/ExecutableLayout.cpp` | direcciones y número de entradas de unas 37 tablas, 9 manejadores de objetos y los índices del primer objeto de cada tabla de efectos (US) | a | Formato (D9). |
+| `packages/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | dónde están los valores locales de `handleFood` y `handleChips` (18 y 7 registros o huecos de pila) | a | Formato (D9): dice dónde leer, no qué vale. |
+| `packages/formats/src/exe/ExeTables.cpp` | tamaño de cada registro (DigimonPara, Move, Item, EvoRequirements...) | a | Formato. |
+| `packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | cabeceras, direcciones de carga, rangos de `SHOP_REL.BIN`, tablas de los overlays (US) | a | Formato (D9). |
+| `packages/formats/src/disc/DiscFileTable.cpp`, `packages/formats/src/video/VideoMovie.cpp`, `packages/formats/src/text/TextFont.cpp`, `packages/formats/src/image/ImageTimPacks.cpp`, `packages/formats/src/audio/AudioVhb.cpp` | direcciones, capacidades y pasos de tablas de ficheros, vídeos, fuente, TIM y sonido | a | Formato. |
+| `packages/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes y 0x61 subórdenes de efectos con sus argumentos; disposición de VRAM | a | Formato del lenguaje de efectos. |
+| `packages/formats/src/script/ScriptDisassembly.cpp` | 105 opcodes de guion con sus operandos | a | Formato del lenguaje de guiones. |
+| `packages/formats/src/script/NewGameStats.cpp` | el guion 193 y 4 opcodes | a | Formato: dónde leer los stats iniciales (los valores salen del disco). |
+| `packages/formats/src/text/TextGameText.cpp` | bytes de control del texto | a | Formato. |
+| `packages/formats/src/map/MapFile.cpp` | topes de un mapa (35 tiles, 188 instancias, 8 NPC) y la ruta `MAP<id/15+1>` | a | Formato. |
+| `packages/formats/src/text/StringManifest.cpp` | US: 25 bloques de cadenas y unas 24 listas de direcciones de mensajes concretos | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por mensaje (formato). |
+| `packages/formats/src/text/TextCharset.cpp: NonKanjiRows` | tabla cp932 | a | Estándar de codificación, no del juego. |
+| `packages/formats/src/exe/ExeItemEffects.hpp` y sus copias en `packages/engine/assets`, `packages/game/inventory` | nombres de 10 manejadores, 18 valores de comida y 7 de chip | a | Nombres propios de campos (esquema). |
 | `apps/dwx/src/audio_extractors.cpp` | huecos VAB, nota base, tipos con música de enemigo, pistas que suenan una vez | a | Formato del sonido. |
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | unos 30 modelos → TIM, mapa o rutina donde los muestra el original | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por fichero (formato). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | filas de CLUT, sectores por modelo, TIM apilados, rangos de relleno de `MMM.DAT` | a | Formato. |
-| `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
-| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
-| `packages/engine/render/include/dwe/render/map_camera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
-| `packages/engine/ruleset/include/dwe/ruleset/game_clock.hpp: ClockRules` | 20 fps, 20 fotogramas por minuto, 30 días, 100 años, 8:00 | a | Repite `clock.yaml` como valores por defecto. |
-| `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | radio y velocidades de andar y correr por defecto | **b** | D11. «Decidido por el coordinador (2026-10-21)»: valores de una especie; la cabecera entra en el paso de D11 de la migración. |
-| `packages/game/field/include/dwe/game/field/rules.hpp` (el resto) | distancias en radios, fundidos, horas del día, luces por defecto | a | Repite la parte (a) de `field/rules.yaml`. |
+| `packages/engine/assets/src/MapImages.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
+| `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
+| `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
+| `packages/engine/ruleset/src/GameClock.hpp: ClockRules` | 20 fps, 20 fotogramas por minuto, 30 días, 100 años, 8:00 | a | Repite `clock.yaml` como valores por defecto. |
+| `packages/game/field/src/FieldRules.hpp:27-29` | radio y velocidades de andar y correr por defecto | **b** | D11. «Decidido por el coordinador (2026-10-21)»: valores de una especie; la cabecera entra en el paso de D11 de la migración. |
+| `packages/game/field/src/FieldRules.hpp` (el resto) | distancias en radios, fundidos, horas del día, luces por defecto | a | Repite la parte (a) de `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 ranuras, 16 técnicas por especie, animación 0x2E, numeración de órdenes, bits de técnica, 7 especialidades, centinelas | a | Estructura y mecánica. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
-| `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
-| `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
-| `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
+| `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | bandas de orientación | a | Mecánica. |
+| `packages/game/evolution/src/EvolutionTables.hpp` | centinela de requisito y bits 0x01/0x10 | a | Formato. |
+| `packages/screens/src/PartnerStatusView.cpp`, `bag_view.cpp`; `apps/game/src/field/light/TimeOfDayLight.cpp` | topes de barra 999 y 9999, color 255, luz ambiente 0,5 | a | Mecánica de presentación. |
+| `packages/session/src/BattleAdapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF al renacer; topes 9999/999 | a | Estructura; los topes vienen de `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | la energía y el peso que da la carne del original | **b** | Efecto de un objeto concreto copiado en C++ (`handleFood`). Destino: leerlo de `data/item_effects` o usar valores inventados. |
 | `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | especies y técnicas inventadas, con ids e índices del original | a | Inventados. «Decidido por el coordinador (2026-10-21)»: una prueba con disco comprueba que ningún valor de un fixture coincide con la tabla real de su entidad. |
 | `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radio y velocidades del partner inicial y del jugador | **b** | D11. «Decidido por el coordinador (2026-10-21)»: radio de `data/digimon`, velocidades del movimiento raíz del modelo. |
@@ -880,7 +880,7 @@ localizadores.
 | `inventory.yaml: effects.double_floppy` (D6) | ejecutable principal | `handleDoubleFloppy` (item.c) | constantes de código | `data/item_effects`, junto a `HEALING_VALUES` |
 | `inventory.yaml: effects.chip.tamer_level.items` (D7) | ejecutable principal | `handleChips` (item.c) | switch de constantes | `data/item_effects`: `chip_effect` |
 | ~~`field/warps.yaml: scripted_warps`~~ (D10) | el guion del mapa | — | `field/script_warps` (dwx) | borrado en p4-scripted-warps |
-| `field/rules.yaml` y `packages/game/field/include/dwe/game/field/rules.hpp:27-29`: radio y velocidades (D11) | ejecutable principal y los modelos | `DIGIMON_DATA.radius`; movimiento raíz de las animaciones | ya extraído | `data/digimon` y los modelos |
+| `field/rules.yaml` y `packages/game/field/src/FieldRules.hpp:27-29`: radio y velocidades (D11) | ejecutable principal y los modelos | `DIGIMON_DATA.radius`; movimiento raíz de las animaciones | ya extraído | `data/digimon` y los modelos |
 | Asserts de tests que repiten valores (b) (ver «Otras constantes») | — | — | — | valores inventados en los paquetes de sustitución, o pruebas con disco |
 
 Los símbolos y funciones de estas tablas se nombran solo para localizar los datos en el disco del usuario: ni el
@@ -941,8 +941,8 @@ Objetivo: que ninguna tabla (b) esté en git, sin cambiar el juego.
 
 Tres mecanismos, todos por versión. Las direcciones salen de `config/<versión>/symbols*.txt` del decomp; los valores,
 del disco del usuario. Lo que está en el ejecutable principal se localiza con `ExecutableLayout`
-(`packages/formats/src/exe/executable_layout.cpp`); lo que está en un overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), con el layout
-de overlays de `packages/formats/src/exe/overlay_tables.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
+(`packages/formats/src/exe/ExecutableLayout.cpp`); lo que está en un overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), con el layout
+de overlays de `packages/formats/src/exe/ExeOverlayTables.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
 BTL_REL. Una versión sin localizar falla con un error claro, como hoy.
 
 1. **Tabla de datos** (`TableLocation`, ya existe): `REINCARNATE_BABY_TYPE` y (D3) `TYPE_FACTORS`,
@@ -1083,7 +1083,7 @@ commits**, como tarde en el segundo, porque el segundo borra las claves del YAML
 7. `apps/sim`: la carne del escenario de cuidado sale de `data/item_effects`.
 8. `data/maps: no_drops` (criterio 2).
 9. Las decisiones D1 a D11, de la más barata a la más cara: D4 (derivar), D3 (tablas de datos), D6, D7, D5 (primero
-   comprobar si `meals` se deriva), D2, D11 (también `packages/game/field/include/dwe/game/field/rules.hpp:27-29`), D1; D10
+   comprobar si `meals` se deriva), D2, D11 (también `packages/game/field/src/FieldRules.hpp:27-29`), D1; D10
    con los scripts Lua.
 10. Repaso final de los asserts de tests: ninguno repite ya un valor (b); los que queden pasan a valores inventados o a
     pruebas con disco.

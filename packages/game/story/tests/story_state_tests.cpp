@@ -1,6 +1,6 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/game/story/story_state_yaml.hpp>
+#include <CoreYaml.hpp>
+#include <StoryState.hpp>
+#include <StoryStateYaml.hpp>
 
 #include <doctest/doctest.h>
 

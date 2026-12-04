@@ -1,6 +1,6 @@
-#include <dwe/assets/evolution_chart.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/ruleset/species_extra.hpp>
+#include <EvolutionChart.hpp>
+#include <EvolutionTable.hpp>
+#include <SpeciesExtra.hpp>
 
 #include <doctest/doctest.h>
 

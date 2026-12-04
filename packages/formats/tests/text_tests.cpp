@@ -1,8 +1,7 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/text/charset.hpp>
-#include <dwe/formats/text/font.hpp>
-#include <dwe/formats/text/game_text.hpp>
-#include <dwe/formats/text/string_manifest.hpp>
+#include <CoreYaml.hpp>
+#include <StringManifest.hpp>
+#include <TextFont.hpp>
+#include <TextGameText.hpp>
 
 #include <doctest/doctest.h>
 
@@ -15,6 +14,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "text/TextCharset.hpp"
 
 using dwe::formats::text::appendUtf8;
 using dwe::formats::text::asciiOf;

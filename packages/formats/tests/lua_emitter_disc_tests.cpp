@@ -1,17 +1,17 @@
 // Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
 // never has one. Nothing read from the disc is printed but counts.
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptStoryApiNames.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptYaml.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

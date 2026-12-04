@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/rhi/types.hpp>
+#include <RhiTypes.hpp>
 
 #include <cstdint>
 

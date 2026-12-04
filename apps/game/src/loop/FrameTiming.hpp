@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/audio/audio.hpp>
-#include <dwe/platform/platform.hpp>
+#include <Audio.hpp>
+#include <Platform.hpp>
 
 #include "flow/PlayFlow.hpp"
 #include "frame_stats.hpp"

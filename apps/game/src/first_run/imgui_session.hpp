@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/rhi/device.hpp>
+#include <CoreError.hpp>
+#include <PlatformWindow.hpp>
+#include <RhiDevice.hpp>
 
 #include <memory>
 #include <string_view>

@@ -1,8 +1,8 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/field.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <CoreMessage.hpp>
+#include <Field.hpp>
+#include <MapDocument.hpp>
 
 #include <cstddef>
 #include <optional>

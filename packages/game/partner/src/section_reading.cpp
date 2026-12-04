@@ -1,7 +1,7 @@
 #include "section_reading.hpp"
 
-#include <dwe/game/partner/messages.hpp>
-#include <dwe/game/partner/training_rules.hpp>
+#include <PartnerMessages.hpp>
+#include <TrainingRules.hpp>
 
 #include <algorithm>
 

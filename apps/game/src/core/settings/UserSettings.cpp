@@ -1,10 +1,10 @@
 #include "UserSettings.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/platform/platform.hpp>
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <Platform.hpp>
+#include <YamlReader.hpp>
 
 #include <format>
 #include <fstream>

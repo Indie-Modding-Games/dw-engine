@@ -2,8 +2,8 @@
 // decision 3).
 #include "coop/battles/GuestBattleDocument.hpp"
 
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <NameKeys.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <cstddef>

@@ -1,14 +1,14 @@
 #include "field/actors/MapNpcActors.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <AssetId.hpp>
+#include <ClipMotion.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
+#include <FieldRules.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <algorithm>
 #include <cstddef>

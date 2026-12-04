@@ -1,14 +1,14 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_addon.hpp>
-#include <dwe/ui/ui_contract.hpp>
+#include <ActionMap.hpp>
+#include <AssetsImage.hpp>
+#include <CoreLog.hpp>
+#include <FileSystem.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
+#include <UiAddon.hpp>
+#include <UiContractEntry.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

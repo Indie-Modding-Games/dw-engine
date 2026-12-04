@@ -1,8 +1,8 @@
 #pragma once
 
+#include <AudioOutput.hpp>
 #include <OptionId.hpp>
 #include <RouteTable.hpp>
-#include <dwe/audio/output.hpp>
 
 #include <cstddef>
 #include <optional>

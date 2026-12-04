@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/effect_bank.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Audio.hpp>
+#include <EffectBank.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <cstdint>

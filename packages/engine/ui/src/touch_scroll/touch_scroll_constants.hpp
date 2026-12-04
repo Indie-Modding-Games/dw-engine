@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/input/touch/scroll/fling_tuning.hpp>
+#include <FlingTuning.hpp>
 
 #include <array>
 #include <limits>

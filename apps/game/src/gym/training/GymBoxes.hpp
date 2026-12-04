@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/growing_box.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <GrowingBox.hpp>
+#include <GymCourseFlow.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>

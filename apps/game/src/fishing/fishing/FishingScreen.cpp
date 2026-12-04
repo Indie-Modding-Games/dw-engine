@@ -1,9 +1,9 @@
 #include "FishingScreen.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CoreLog.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
+#include <StoryAdapter.hpp>
 
 #include <algorithm>
 #include <string>

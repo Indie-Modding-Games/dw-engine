@@ -1,5 +1,5 @@
-#include <dwe/platform/app_folders.hpp>
-#include <dwe/platform/process.hpp>
+#include <PlatformAppFolders.hpp>
+#include <PlatformProcess.hpp>
 
 #ifdef __APPLE__
 #include <mach-o/dyld.h>

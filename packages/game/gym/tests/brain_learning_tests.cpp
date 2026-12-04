@@ -1,4 +1,4 @@
-#include <dwe/game/gym/brain_learning.hpp>
+#include <GymBrainLearning.hpp>
 
 #include <doctest/doctest.h>
 

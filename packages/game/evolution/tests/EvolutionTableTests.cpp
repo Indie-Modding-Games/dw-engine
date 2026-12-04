@@ -1,5 +1,5 @@
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/state.hpp>
+#include <Evolution.hpp>
+#include <EvolutionState.hpp>
 
 #include <doctest/doctest.h>
 

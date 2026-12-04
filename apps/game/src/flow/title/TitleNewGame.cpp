@@ -1,9 +1,9 @@
 #include "flow/title/TitleNewGame.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/ruleset_values.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <CoreLog.hpp>
+#include <Ruleset.hpp>
+#include <RulesetValues.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <random>

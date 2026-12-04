@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptYaml.hpp>
 
 #include <charconv>
 #include <cstdint>

@@ -1,7 +1,7 @@
 #include "coop/battle_view/CoopLeadBattles.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/coop/battle.hpp>
+#include <CoopBattle.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <type_traits>

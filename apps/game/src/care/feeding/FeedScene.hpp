@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <CoreError.hpp>
+#include <InventoryUse.hpp>
+#include <ItemTable.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/inventory/use.hpp>
 
 #include <cstdint>
 #include <optional>

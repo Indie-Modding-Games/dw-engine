@@ -13,7 +13,7 @@ A PNG is converted unless the game reads it from its PNG or chooses its palette 
 texture would lose the indices or the exact pixels and the engine's reader could no longer use it.
 
 First, by asset type: the IDs in the `assets::PngOnlyImages` list
-(`packages/engine/assets/include/dwe/assets/png_only_images.hpp`) are always copied as PNG. The rule is a single
+(`packages/engine/assets/src/AssetsPngOnlyImages.hpp`) are always copied as PNG. The rule is a single
 function, `assets::pngReadingOf(id, meta)`, shared by `dwx cook`, `dwx validate` and `dwe-game --check-content`: a
 new type is one more entry in the table, and what an image's `_meta` declares can only exempt an image that the table
 names (today nothing exempts it), never add one. They are the map backgrounds (`map/<id>/background_*`, with no

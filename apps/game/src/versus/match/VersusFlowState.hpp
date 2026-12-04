@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/tournament/match_show.hpp>
-#include <dwe/net/room_session.hpp>
-#include <dwe/session/versus_series.hpp>
+#include <BattleState.hpp>
+#include <RoomSession.hpp>
+#include <SessionVersusSeries.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <cstdint>
 #include <deque>

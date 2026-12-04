@@ -1,5 +1,5 @@
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/training_session.hpp>
+#include <CoopTrainingSession.hpp>
 
 #include <doctest/doctest.h>
 

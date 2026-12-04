@@ -1,14 +1,14 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/game/story/screen_history.hpp>
-#include <dwe/game/story/story_battle.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/story/story_routines.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_props.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <DigimonTable.hpp>
+#include <PartnerRoutines.hpp>
+#include <ScreenHistory.hpp>
+#include <SessionStoryLua.hpp>
+#include <SessionStoryProps.hpp>
+#include <StoryBattle.hpp>
+#include <StoryPorts.hpp>
+#include <StoryRoutines.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

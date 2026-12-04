@@ -29,7 +29,7 @@ The rules that do not change ([dependencies](dependency-rules.md), [asset pipeli
 
 ```
 formats/
-├─ include/dwe/formats/
+├─ src/            public headers at the root, named after their folder (DiscImage.hpp, ImageTim.hpp, ModelTmd.hpp)
 │  ├─ disc/        image (BIN/CUE, ISO), ISO9660, file table, sector reading
 │  ├─ image/       TIM, TIM packs
 │  ├─ model/       TMD, MMD, animations, skeletons
@@ -39,8 +39,8 @@ formats/
 │  ├─ effect/      EFE
 │  ├─ audio/       VHB (VH+VB), packed banks, SEQ
 │  ├─ video/       STR (MDEC + XA)
-│  └─ exe/         PS-X EXE, executable tables, overlays
-├─ src/
+│  ├─ exe/         PS-X EXE, executable tables, overlays
+│  └─ yaml/, bytes/ shared readers and writers
 └─ tests/
 ```
 

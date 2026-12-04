@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
+#include <FileSystem.hpp>
+#include <GameMode.hpp>
+#include <ModeCatalog.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

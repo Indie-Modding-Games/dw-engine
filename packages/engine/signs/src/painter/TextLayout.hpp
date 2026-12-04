@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/signs/sign_font.hpp>
-#include <dwe/signs/sign_painter.hpp>
+#include <SignFont.hpp>
+#include <SignsSignPainter.hpp>
 
 #include <cstdint>
 #include <span>

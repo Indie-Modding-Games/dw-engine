@@ -285,7 +285,7 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
 
 ## 12. F3 in detail
 
-- **Election and hand-over.** `MapLeads` (`packages/game/coop/include/dwe/game/coop/map_lead.hpp`) keeps every guest
+- **Election and hand-over.** `MapLeads` (`packages/game/coop/src/CoopMapLead.hpp`) keeps every guest
   heard within a second in the order it came to its map; the first on a map the host is not on leads it. A lead that
   leaves the map, leaves the session or goes quiet (`CoopHostWorld::MapPlayersQuiet`) hands it to the next by arrival;
   coming back it queues behind. The host's map has no guest lead. The host elects at the snapshots' pace

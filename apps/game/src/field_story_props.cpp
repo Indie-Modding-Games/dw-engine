@@ -1,17 +1,17 @@
 #include "field_story_props.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/story/script_motion.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <AssetId.hpp>
+#include <ContentId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <DigimonTable.hpp>
+#include <Field.hpp>
+#include <MapCamera.hpp>
+#include <MapDocument.hpp>
+#include <RenderMapLayers.hpp>
+#include <SceneComponents.hpp>
+#include <ScriptMotion.hpp>
+#include <StoryScenes.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

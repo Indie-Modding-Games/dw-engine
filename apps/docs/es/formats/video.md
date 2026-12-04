@@ -143,7 +143,7 @@ lecturas vacías, así que la película que se ve puede acabar antes que el fich
 
 ## Restauración
 
-Una mejora del motor (`packages/formats/src/video/restore.cpp`): `dwx` limpia cada frame decodificado con precisión
+Una mejora del motor (`packages/formats/src/video/VideoRestore.cpp`): `dwx` limpia cada frame decodificado con precisión
 antes de escribirlo. Las películas están muy cuantizadas (escala 2 a 12 según el frame) y se ven los bordes de los
 bloques de 8 × 8 en degradados y cielos, y halos alrededor de los bordes fuertes. La escala del MDEC tiene el sentido
 del cuantizador de MPEG (un paso de AC de `escala · peso / 8`), así que sirven los filtros posteriores de MPEG-4
@@ -201,7 +201,7 @@ bytes. Lee Y4M de 8 bits (`C420jpeg`) y de 10 (`C420p10`); otra profundidad se r
 `assets::readIvfHeader` comprueba la cabecera (`dwx validate`, `dwe-game --check-content`) y `video::Av1Reader` la
 decodifica frame a frame. Los motivos y las medidas están en [películas](../architecture/movies.md#formato-cocinado-y-trabajo-posterior).
 
-`packages/formats/src/video/mdec.cpp` y `restore.cpp` se compilan optimizados también en los builds de debug (como
+`packages/formats/src/video/VideoMdec.cpp` y `restore.cpp` se compilan optimizados también en los builds de debug (como
 `sha1.cpp`): sin eso, la extracción en `ci` (debug con sanitizers) llevaba casi 9 minutos con la decodificación del
 hardware. Al extraer, cada frame solo pasa por la etapa VLC (`decodeBitstream`, que comprueba su bitstream y su
 tamaño); la decodificación precisa y la restauración corren una sola vez, al escribir el Y4M. Con ellas, la

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <CoreMath.hpp>
+#include <ModelRenderer.hpp>
 
 #include <glm/vec3.hpp>
 

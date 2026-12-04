@@ -1,11 +1,11 @@
 // The music's and the effects' volumes (apps/docs/modules/apps/game.md, «Volume»): the options
 // page's rows reach the audio's Music and Effects controls and the user's settings.
 
+#include <Audio.hpp>
+#include <AudioOutput.hpp>
 #include <OptionId.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/output.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
+#include <TempFolder.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

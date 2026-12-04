@@ -1,13 +1,13 @@
 #pragma once
 
+#include <Audio.hpp>
+#include <CoreError.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <LoadReport.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 #include <optional>

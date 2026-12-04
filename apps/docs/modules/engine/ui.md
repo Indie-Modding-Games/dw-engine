@@ -36,7 +36,7 @@ tests: `tests/image_replacement_tests.cpp`. Details in
 The HUD shows the minimap as a disc around the player, with north up: the `minimap-disc` decorator
 (`src/minimap_disc.*`, registered as `original-box`) paints the disc with the image from `buildMinimap` and its ring, plain
 with a shine (`plain`, modern skin) or with the border stripes of the original's windows (`original`); the
-computation of the window and the markers (`minimapDiscView`, `locateOnDisc`) is in `dwe/ui/minimap.hpp`
+computation of the window and the markers (`minimapDiscView`, `locateOnDisc`) is in `UiMinimap.hpp`
 ([ui.md](../../architecture/ui.md#minimap)). The N for north sits on the ring in an opaque badge in both skins
 (black with a light cyan border in the original), so it can be read and does not cross the ring (`hud_fit_tests.cpp`).
 

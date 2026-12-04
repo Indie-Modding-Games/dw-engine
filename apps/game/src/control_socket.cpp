@@ -1,6 +1,6 @@
 #include "control_socket.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <array>

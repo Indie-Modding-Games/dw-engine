@@ -1,5 +1,5 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/story/script_motion.hpp>
+#include <MapDocument.hpp>
+#include <ScriptMotion.hpp>
 
 #include <doctest/doctest.h>
 

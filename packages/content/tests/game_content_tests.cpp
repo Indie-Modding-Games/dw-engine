@@ -1,10 +1,10 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/dev_asset_sources.hpp>
-#include <dwe/content/dev_assets.hpp>
-#include <dwe/content/game_content.hpp>
-#include <dwe/content/user_ui_addons.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetId.hpp>
+#include <ContentDevAssets.hpp>
+#include <ContentUserUiAddons.hpp>
+#include <DevAssetSources.hpp>
+#include <GameContent.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

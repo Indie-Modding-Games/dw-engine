@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/render/map_scene.hpp>
+#include <Field.hpp>
+#include <FieldRules.hpp>
+#include <RenderMapScene.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::app {
 

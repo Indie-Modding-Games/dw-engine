@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Audio.hpp>
 #include <OptionId.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <optional>

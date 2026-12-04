@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/rhi/bindless.hpp>
+#include <RhiBindless.hpp>
 
 #include <glm/glm.hpp>
 

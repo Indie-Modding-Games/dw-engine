@@ -1,20 +1,20 @@
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/boosted_moves.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_clear.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/partner_moves.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleBoostedMoves.hpp>
+#include <BattleRegistry.hpp>
+#include <CatalogCache.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionAdapter.hpp>
+#include <FileSystem.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerMoves.hpp>
+#include <PartnerState.hpp>
+#include <SaveAutosave.hpp>
+#include <SessionGameClear.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

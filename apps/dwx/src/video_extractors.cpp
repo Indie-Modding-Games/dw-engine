@@ -1,13 +1,13 @@
 #include "video_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/video/mdec.hpp>
-#include <dwe/formats/video/media_files.hpp>
-#include <dwe/formats/video/movie.hpp>
-#include <dwe/formats/video/restore.hpp>
-#include <dwe/formats/video/str.hpp>
-#include <dwe/formats/video/xa_adpcm.hpp>
+#include <CoreYaml.hpp>
+#include <MemoryImage.hpp>
+#include <VideoMdec.hpp>
+#include <VideoMediaFiles.hpp>
+#include <VideoMovie.hpp>
+#include <VideoRestore.hpp>
+#include <VideoStr.hpp>
+#include <VideoXaAdpcm.hpp>
 
 #include <algorithm>
 #include <cmath>

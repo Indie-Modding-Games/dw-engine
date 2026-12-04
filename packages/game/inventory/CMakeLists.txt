@@ -1,16 +1,16 @@
 dwe_add_module(inventory
     LAYER game
     SOURCES
-        src/rules.cpp
-        src/stacking.cpp
-        src/inventory.cpp
-        src/item_effects.cpp
-        src/use.cpp
-        src/shop.cpp
-        src/inventory_yaml.cpp
-        src/cards.cpp
-        src/card_shop.cpp
-        src/merit_shop.cpp
+        src/InventoryRules.cpp
+        src/InventoryStacking.cpp
+        src/Inventory.cpp
+        src/ItemEffects.cpp
+        src/InventoryUse.cpp
+        src/InventoryShop.cpp
+        src/InventoryYaml.cpp
+        src/InventoryCards.cpp
+        src/InventoryCardShop.cpp
+        src/InventoryMeritShop.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

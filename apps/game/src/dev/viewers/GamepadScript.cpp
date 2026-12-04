@@ -1,6 +1,6 @@
 #include "GamepadScript.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <fstream>
 #include <sstream>

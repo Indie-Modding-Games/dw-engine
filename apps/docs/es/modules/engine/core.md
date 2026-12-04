@@ -1,7 +1,7 @@
 # core
 
 Lo que usan todos los módulos: `Result` y errores sin excepciones ([ADR 0007](../../adr/0007-no-exceptions.md)), log (y `LogRing`/`keepLogTail`, las últimas líneas en memoria para los reportes de bug), `formatMessage` para las plantillas de mensajes de cada `messages.hpp`, `DWE_ASSERT`, `FixedStep`, el reloj de ticks fijos de la lógica, SHA-1, YAML (`parseYaml`/`emitYaml`, [ADR 0016](../../adr/0016-yaml-with-libyaml.md)) y `JsonSchema`, que comprueba documentos YAML contra un JSON Schema
-([subconjunto admitido](../../architecture/json-schema.md)), y las matemáticas (GLM, a través de `<dwe/core/math.hpp>`, con los ejes del [espacio del mundo](../../architecture/world-space.md)). Depende de GLM, público, y de libyaml, que no sale de `src/`.
+([subconjunto admitido](../../architecture/json-schema.md)), y las matemáticas (GLM, a través de `<CoreMath.hpp>`, con los ejes del [espacio del mundo](../../architecture/world-space.md)). Depende de GLM, público, y de libyaml, que no sale de `src/`.
 
 El log escribe cada línea en stderr y luego en sus destinos (`addLogSink`). Los destinos del propio sistema están desde
 la primera línea (`systemLogSinks`): en Android, donde el stderr de una app no llega a ningún sitio,
@@ -9,7 +9,7 @@ la primera línea (`systemLogSinks`): en Android, donde el stderr de una app no 
 
 ## Trigonometría del original
 
-`<dwe/core/original_math.hpp>` (`dwe::core::original`) tiene las cuentas enteras del original para lo que debe caer
+`<CoreOriginalMath.hpp>` (`dwe::core::original`) tiene las cuentas enteras del original para lo que debe caer
 en sus números (orientaciones, pasos, anillos y partículas): `atan4096` (`math.c: _atan`), `sin512` y `cos512`
 (`math.c: _sin`, `_cos`), `rsin`, `rcos`, `ratan2` y `squareRoot0` (las de la biblioteca de la consola) y `lerp`
 (`effect_common.c`). Batalla, efectos del campo, muerte, evolución y la aparición del jefe usan estas y no una copia

@@ -1,13 +1,13 @@
 #pragma once
 
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <MapFile.hpp>
+#include <MapTable.hpp>
+#include <MapYaml.hpp>
+#include <PackManifest.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptYaml.hpp>
 
 #include <doctest/doctest.h>
 

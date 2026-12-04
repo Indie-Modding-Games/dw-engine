@@ -1,7 +1,7 @@
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/poop_adapter.hpp>
+#include <GameSession.hpp>
+#include <PartnerEvents.hpp>
+#include <PoopAdapter.hpp>
+#include <PoopPiles.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/messages.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CoreLog.hpp>
+#include <SessionMessages.hpp>
+#include <StoryAdapter.hpp>
 
 #include <algorithm>
 #include <cstdint>

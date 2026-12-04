@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/coop/sync_watch.hpp>
+#include <CoopSyncWatch.hpp>
 
 #include <array>
 #include <cstddef>

@@ -3,10 +3,10 @@
 // audio; the shortest one is also decoded to the last frame, into a sink that only counts the bytes
 // (decoding all four takes minutes in a sanitizer build).
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

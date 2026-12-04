@@ -1,12 +1,12 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/table_composition.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemTable.hpp>
+#include <MapTable.hpp>
+#include <RaiseTable.hpp>
+#include <TableComposition.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

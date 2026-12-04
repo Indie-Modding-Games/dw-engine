@@ -1,6 +1,6 @@
-#include <dwe/assets/effect_script.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
+#include <CoreYaml.hpp>
+#include <EffectRunner.hpp>
+#include <EffectScript.hpp>
 
 #include <doctest/doctest.h>
 

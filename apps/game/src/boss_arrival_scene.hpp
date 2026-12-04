@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/game/field/boss_arrival.hpp>
-#include <dwe/render/camera.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/story_props.hpp>
+#include <BossArrival.hpp>
+#include <RenderCamera.hpp>
+#include <RulesetRandom.hpp>
+#include <SceneWorld.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <cstdint>
 #include <optional>

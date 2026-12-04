@@ -1,12 +1,12 @@
 #pragma once
 
+#include <CoopProfileTransfer.hpp>
 #include <CoopProtocol.hpp>
+#include <CoreError.hpp>
 #include <EventBus.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/coop/profile_transfer.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/ui/ui.hpp>
+#include <RtcPeerLink.hpp>
+#include <SaveSlots.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <map>

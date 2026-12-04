@@ -1,8 +1,8 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreYaml.hpp>
+#include <GameSession.hpp>
+#include <PartnerState.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SaveFile.hpp>
 
 #include <doctest/doctest.h>
 

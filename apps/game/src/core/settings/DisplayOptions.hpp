@@ -3,7 +3,7 @@
 #include <ArgumentConversion.hpp>
 #include <OptionId.hpp>
 #include <RouteTable.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string>
 #include <string_view>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/game/story/story_state.hpp>
+#include <SectionHost.hpp>
+#include <StoryRunner.hpp>
+#include <StoryState.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

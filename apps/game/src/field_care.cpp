@@ -1,9 +1,9 @@
 #include "field_care.hpp"
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/carer/carer.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <Carer.hpp>
+#include <CoreLog.hpp>
+#include <MapDocument.hpp>
+#include <NameKeys.hpp>
 
 #include <algorithm>
 #include <cmath>

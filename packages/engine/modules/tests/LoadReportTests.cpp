@@ -1,6 +1,6 @@
+#include <CoreYaml.hpp>
 #include <LoadReport.hpp>
 #include <ReferenceFallback.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <doctest/doctest.h>
 

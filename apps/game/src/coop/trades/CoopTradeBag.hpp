@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/coop/trade.hpp>
-#include <dwe/game/inventory/inventory.hpp>
+#include <CoopTrade.hpp>
+#include <Inventory.hpp>
 
 #include <optional>
 #include <span>

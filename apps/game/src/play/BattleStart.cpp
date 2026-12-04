@@ -1,9 +1,9 @@
 #include "play/BattleStart.hpp"
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/battle/combatant.hpp>
+#include <BattleCombatant.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <MapDocument.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>

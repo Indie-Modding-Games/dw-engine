@@ -1,6 +1,6 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

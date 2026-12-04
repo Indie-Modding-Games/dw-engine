@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/field.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <Field.hpp>
 
 #include <algorithm>
 #include <cmath>

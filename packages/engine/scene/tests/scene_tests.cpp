@@ -1,5 +1,5 @@
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 

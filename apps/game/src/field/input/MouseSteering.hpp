@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/events.hpp>
+#include <PlatformEvents.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

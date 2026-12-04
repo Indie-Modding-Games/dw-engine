@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/tournament/match_show.hpp>
-#include <dwe/screens/battle_intro.hpp>
+#include <BattleIntro.hpp>
+#include <TournamentMatchShow.hpp>
 
 #include <array>
 #include <cstddef>

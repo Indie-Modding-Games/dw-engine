@@ -1,8 +1,8 @@
-#include <dwe/assets/effect_script.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/session/effect_fixes.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreYaml.hpp>
+#include <EffectRunner.hpp>
+#include <EffectScript.hpp>
+#include <SessionEffectFixes.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,5 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/game/curling/curling.hpp>
+#include <Curling.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <format>

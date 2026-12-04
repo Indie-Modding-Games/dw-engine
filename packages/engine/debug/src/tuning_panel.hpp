@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/debug/tuning.hpp>
+#include <DebugTuning.hpp>
 
 #include <array>
 #include <cstdint>

@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <RouteTable.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string>
 #include <string_view>

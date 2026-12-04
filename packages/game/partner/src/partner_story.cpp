@@ -1,6 +1,6 @@
-#include <dwe/core/assert.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/partner/partner.hpp>
+#include <CoreAssert.hpp>
+#include <CoreLog.hpp>
+#include <Partner.hpp>
 
 #include <algorithm>
 #include <utility>

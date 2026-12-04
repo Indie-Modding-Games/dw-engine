@@ -1,6 +1,6 @@
 #include "index_scale.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <algorithm>
 #include <array>

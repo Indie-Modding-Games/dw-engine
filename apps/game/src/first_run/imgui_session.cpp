@@ -1,8 +1,8 @@
 #include "imgui_session.hpp"
 
-#include <dwe/content/team_packs.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <ContentTeamPacks.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>

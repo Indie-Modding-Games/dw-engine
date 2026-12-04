@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Chibi profile",
-  "description": "The models/chibi_profile.yaml document of the game pack: the original models' proportions per body shape, the reference of the chibi style. A test writes it from the extracted content (packages/engine/animation/src/chibi.cpp: parseChibiProfile applies the same rules).",
+  "description": "The models/chibi_profile.yaml document of the game pack: the original models' proportions per body shape, the reference of the chibi style. A test writes it from the extracted content (packages/engine/animation/src/AnimationChibi.cpp: parseChibiProfile applies the same rules).",
   "type": "object",
   "required": ["shapes"],
   "additionalProperties": false,

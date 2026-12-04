@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/platform/events.hpp>
+#include <CoreError.hpp>
+#include <PlatformEvents.hpp>
 
 #include <cstdint>
 #include <filesystem>

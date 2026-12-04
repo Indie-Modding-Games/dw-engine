@@ -297,7 +297,7 @@ está respecto al jugador (`locateOnDisc`) y, si queda fuera de la vista, en el 
 dirección, con la clase `pinned`. `setMinimapMarkers` se llama en cada frame, pero la UI guarda los elementos de los
 marcadores y lo que muestran: solo los vuelve a buscar cuando se cargan documentos, y solo les cambia las propiedades
 cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la ventana cambia. El cálculo
-(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `dwe/ui/minimap.hpp`, sin nada del
+(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
 HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
 
 ### Contrato del HUD

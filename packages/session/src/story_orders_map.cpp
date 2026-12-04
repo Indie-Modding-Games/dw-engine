@@ -1,6 +1,6 @@
-#include <dwe/core/log.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_map_edits.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <SessionStoryMapEdits.hpp>
 
 #include <array>
 #include <cstdint>

@@ -1,8 +1,8 @@
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/grid.hpp>
+#include <ClipMotion.hpp>
+#include <CoreLog.hpp>
+#include <Field.hpp>
+#include <FieldGrid.hpp>
+#include <MapDocument.hpp>
 
 #include <algorithm>
 #include <array>

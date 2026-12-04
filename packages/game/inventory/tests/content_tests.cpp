@@ -1,16 +1,16 @@
 // Runs only when DWE_CONTENT names a content folder extracted with dwx (packages/tooling/dev.sh
 // mounts it).
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/item_effect_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/shop_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/item_effects.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <Inventory.hpp>
+#include <ItemEffectTable.hpp>
+#include <ItemEffects.hpp>
+#include <ItemTable.hpp>
+#include <Ruleset.hpp>
+#include <ShopTable.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

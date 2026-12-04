@@ -1,4 +1,4 @@
-#include <dwe/audio/sound_font.hpp>
+#include <SoundFont.hpp>
 
 #include <doctest/doctest.h>
 

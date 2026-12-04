@@ -1,17 +1,17 @@
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/new_game_stats.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/partner_view.hpp>
-#include <dwe/session/slot_names.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsNewGameStats.hpp>
+#include <CatalogCache.hpp>
+#include <FileSystem.hpp>
+#include <GameClock.hpp>
+#include <GameSession.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerState.hpp>
+#include <PartnerView.hpp>
+#include <SaveFile.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <SessionSlotNames.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

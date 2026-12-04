@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/ruleset/game_clock.hpp>
+#include <Field.hpp>
+#include <FieldScriptWarps.hpp>
+#include <GameClock.hpp>
+#include <MapDocument.hpp>
+#include <RenderMapScene.hpp>
+#include <UpscaleCache.hpp>
 
 #include <cstdint>
 #include <memory>

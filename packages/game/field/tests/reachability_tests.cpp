@@ -1,12 +1,12 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/new_game_story.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/collision_triggers.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
+#include <CoreCollisionTriggers.hpp>
+#include <CoreMessage.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <NewGameStory.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

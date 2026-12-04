@@ -1,5 +1,5 @@
-#include <dwe/game/partner/messages.hpp>
-#include <dwe/game/partner/partner.hpp>
+#include <Partner.hpp>
+#include <PartnerMessages.hpp>
 
 #include <doctest/doctest.h>
 

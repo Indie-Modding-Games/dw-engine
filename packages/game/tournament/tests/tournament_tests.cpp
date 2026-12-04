@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <Tournament.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,14 +1,14 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/game/carer/bins.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/poop_adapter.hpp>
-#include <dwe/session/poop_care_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CarerBins.hpp>
+#include <DigimonTable.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
+#include <ItemTable.hpp>
+#include <PoopAdapter.hpp>
+#include <PoopCareAdapter.hpp>
+#include <StoryPorts.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 

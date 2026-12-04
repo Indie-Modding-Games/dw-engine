@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionTable.hpp>
 
 #include <filesystem>
 #include <string>

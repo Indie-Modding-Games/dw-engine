@@ -1,4 +1,4 @@
-#include <dwe/core/number_text.hpp>
+#include <CoreNumberText.hpp>
 
 #include <doctest/doctest.h>
 

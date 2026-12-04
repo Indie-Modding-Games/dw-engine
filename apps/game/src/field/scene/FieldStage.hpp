@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/render/camera.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/scene/world.hpp>
+#include <MapCamera.hpp>
+#include <MapDocument.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderCamera.hpp>
+#include <SceneWorld.hpp>
 
 #include <glm/vec3.hpp>
 

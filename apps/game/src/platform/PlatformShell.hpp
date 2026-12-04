@@ -1,12 +1,12 @@
 #pragma once
 
+#include <DebugUi.hpp>
+#include <GameContent.hpp>
 #include <LoadReport.hpp>
-#include <dwe/content/game_content.hpp>
-#include <dwe/debug/debug_ui.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/device.hpp>
-#include <dwe/ui/ui_renderer.hpp>
+#include <PlatformWindow.hpp>
+#include <Renderer.hpp>
+#include <RhiDevice.hpp>
+#include <UiRenderer.hpp>
 
 #include <expected>
 #include <memory>

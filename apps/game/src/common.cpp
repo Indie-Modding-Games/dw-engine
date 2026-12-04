@@ -1,6 +1,6 @@
 #include "common.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <SDL3/SDL_gamepad.h>
 

@@ -1,8 +1,8 @@
 #include "CoopSessions.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/session/session_system.hpp>
+#include <CoreYaml.hpp>
+#include <SaveFile.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,8 @@
-#include <dwe/game/battle/enemy_difficulty.hpp>
-
 #include <algorithm>
 #include <cstddef>
 
 #include "mechanics/strategies/original_strategies.hpp"
+#include "rules/BattleEnemyDifficulty.hpp"
 
 namespace dwe::game::battle {
 

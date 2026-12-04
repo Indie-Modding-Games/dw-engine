@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
 
 #include <concepts>
 #include <string>

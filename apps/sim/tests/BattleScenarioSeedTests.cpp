@@ -1,7 +1,7 @@
-#include <dwe/content/game_content.hpp>
-#include <dwe/sim/scenario.hpp>
-#include <dwe/sim/sim_options.hpp>
-#include <dwe/sim/simulation.hpp>
+#include <GameContent.hpp>
+#include <SimOptions.hpp>
+#include <SimScenario.hpp>
+#include <Simulation.hpp>
 
 #include <doctest/doctest.h>
 

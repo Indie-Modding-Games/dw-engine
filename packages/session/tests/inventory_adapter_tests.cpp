@@ -1,16 +1,16 @@
-#include <dwe/assets/item_table.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/shop.hpp>
-#include <dwe/game/inventory/use.hpp>
-#include <dwe/game/partner/effects.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_use_rules.hpp>
+#include <CoreYaml.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <InventoryShop.hpp>
+#include <InventoryUse.hpp>
+#include <ItemTable.hpp>
+#include <ItemUseRules.hpp>
+#include <PartnerEffects.hpp>
+#include <PartnerState.hpp>
+#include <SaveAutosave.hpp>
+#include <SaveFile.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DigimonTable.hpp>
+#include <InputState.hpp>
+#include <ItemKeeper.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 

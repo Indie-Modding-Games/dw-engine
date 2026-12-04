@@ -1,8 +1,8 @@
 #include "world_map.hpp"
 
-#include <dwe/core/collision_triggers.hpp>
-#include <dwe/core/number_text.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreCollisionTriggers.hpp>
+#include <CoreNumberText.hpp>
+#include <CoreYaml.hpp>
 
 #include <algorithm>
 #include <array>

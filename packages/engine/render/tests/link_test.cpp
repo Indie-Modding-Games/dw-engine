@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/rhi/device.hpp>
+#include <FileSystem.hpp>
+#include <RhiDevice.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,12 +1,12 @@
 #include "play/session/PlayController.hpp"
 
 #include <CoopProtocol.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionFieldFacts.hpp>
+#include <Ui.hpp>
 
 #include <cstddef>
 #include <format>

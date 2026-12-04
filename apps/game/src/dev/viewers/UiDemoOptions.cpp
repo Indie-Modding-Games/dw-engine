@@ -1,6 +1,6 @@
 #include "UiDemoOptions.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "minimap_setting.hpp"
 

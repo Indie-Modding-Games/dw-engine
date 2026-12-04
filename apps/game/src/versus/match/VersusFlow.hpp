@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/net/peer_link.hpp>
-#include <dwe/net/room_session.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/versus_series.hpp>
+#include <PeerLink.hpp>
+#include <RoomSession.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionVersusSeries.hpp>
 
 #include <optional>
 #include <string_view>

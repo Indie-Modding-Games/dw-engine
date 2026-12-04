@@ -1,5 +1,5 @@
-#include <dwe/core/message.hpp>
-#include <dwe/platform/process.hpp>
+#include <CoreMessage.hpp>
+#include <PlatformProcess.hpp>
 
 #include <SDL3/SDL.h>
 

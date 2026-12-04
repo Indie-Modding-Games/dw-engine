@@ -1,13 +1,13 @@
 #include "play/session/PlayQueries.hpp"
 
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CardsAdapter.hpp>
+#include <EvolutionAdapter.hpp>
+#include <SessionFieldFacts.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryGameOrders.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <algorithm>
 #include <cstddef>

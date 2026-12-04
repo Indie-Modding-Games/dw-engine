@@ -35,7 +35,7 @@ needed for them.
     about 27 MB.
 - **Images that the game reads from their PNG, as is.** Those that an engine reader decodes itself, and not as a
   texture, are copied as PNG: the list `assets::PngOnlyImages` says so, by asset type and not by the sidecar YAML
-  (`packages/engine/assets/include/dwe/assets/png_only_images.hpp`). Today they are the map backgrounds
+  (`packages/engine/assets/src/AssetsPngOnlyImages.hpp`). Today they are the map backgrounds
   (`map/<id>/background_*`) and the texture pages (`map/<id>/texture8/NNN`, `texture4/NNN`), from which
   `loadMapImages` reads the indexes and the palette (the time of day chooses the background's palette, and sprites
   with `clut` −1 are drawn with it), and the bitmap font atlas (`font/<name>`), from which `ui::BitmapFont` reads the

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <FileSystem.hpp>
 #include <SpeciesFolder.hpp>
-#include <dwe/assets/file_system.hpp>
 
 #include <filesystem>
 #include <span>

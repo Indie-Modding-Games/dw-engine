@@ -1,8 +1,8 @@
 #include "field/map/MapPreviewer.hpp"
 
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
+#include <AssetsMapPatch.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 
 #include <expected>
 #include <format>

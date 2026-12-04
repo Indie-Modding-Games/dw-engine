@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <EventBus.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <memory>
 

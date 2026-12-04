@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <CoreError.hpp>
+#include <ScriptVm.hpp>
 
 #include <filesystem>
 #include <optional>
@@ -10,7 +10,6 @@
 #include "flow/PlayFlow.hpp"
 #include "loop/FrameState.hpp"
 #include "options.hpp"
-#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 

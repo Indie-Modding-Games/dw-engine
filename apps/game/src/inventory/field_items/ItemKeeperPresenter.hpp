@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/item_keeper.hpp>
+#include <DigimonTable.hpp>
+#include <ItemKeeper.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -70,7 +70,7 @@ button {
 	transform: scale(0);
 }
 
-/* Button glyphs (dwe/ui/prompts.hpp; apps/docs/architecture/ui.md, «Button glyphs»): element:set_prompt(action) puts
+/* Button glyphs (UiPrompts.hpp; apps/docs/architecture/ui.md, «Button glyphs»): element:set_prompt(action) puts
    on a prompt's element the classes of the control the device in use has for that action (glyph-key, glyph-face with
    family-letters, family-shapes or family-positions, face-south..., shape-cross...) and its parts: the label
    (.glyph-label), the original font's character of a shape (.glyph-char, the classic skin draws it) and the drawn

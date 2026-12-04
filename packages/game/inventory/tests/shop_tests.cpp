@@ -1,4 +1,4 @@
-#include <dwe/game/inventory/shop.hpp>
+#include <InventoryShop.hpp>
 
 #include <doctest/doctest.h>
 

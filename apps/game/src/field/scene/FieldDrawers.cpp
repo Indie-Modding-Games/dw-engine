@@ -1,9 +1,9 @@
 #include "field/scene/FieldDrawers.hpp"
 
-#include <dwe/render/camera.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <MapCamera.hpp>
+#include <MapRenderer.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderCamera.hpp>
 
 #include <optional>
 #include <span>

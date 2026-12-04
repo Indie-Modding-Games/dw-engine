@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/game/field/partner_follow.hpp>
-#include <dwe/game/partner/field_animation.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/scene/components.hpp>
+#include <FieldAnimation.hpp>
+#include <PartnerFollow.hpp>
+#include <PartnerState.hpp>
+#include <RulesetRandom.hpp>
+#include <SceneComponents.hpp>
 
 #include <cstdint>
 #include <optional>

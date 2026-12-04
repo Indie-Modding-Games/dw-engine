@@ -1,9 +1,9 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <OptionalPort.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/story_lock.hpp>
+#include <StoryLock.hpp>
+#include <StoryPorts.hpp>
 
 #include <cstdint>
 

@@ -1,8 +1,8 @@
 #include "world_map_screen.hpp"
 
-#include <dwe/assets/content_id.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <ContentId.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
 
 #include <optional>
 #include <string>

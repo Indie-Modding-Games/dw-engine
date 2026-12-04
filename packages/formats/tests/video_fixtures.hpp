@@ -3,8 +3,8 @@
 // Synthetic video fixtures built by the tests: hand-written bitstreams and STR sectors. Nothing
 // here comes from a real disc.
 
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/video/str.hpp>
+#include <DiscSector.hpp>
+#include <VideoStr.hpp>
 
 #include <cstddef>
 #include <cstdint>

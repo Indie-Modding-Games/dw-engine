@@ -1,14 +1,14 @@
 #include "session_start.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <BattleAdapter.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <GameMode.hpp>
+#include <InventoryAdapter.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
 
 #include <chrono>
 #include <cstdint>

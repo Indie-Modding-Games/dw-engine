@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <string>
 #include <vector>

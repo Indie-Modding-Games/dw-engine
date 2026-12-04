@@ -1,5 +1,5 @@
-#include <dwe/game/battle/battle_system_id.hpp>
-#include <dwe/game/battle/state.hpp>
+#include <BattleState.hpp>
+#include <BattleSystemId.hpp>
 
 #include <doctest/doctest.h>
 

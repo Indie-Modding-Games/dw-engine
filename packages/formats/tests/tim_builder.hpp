@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/formats/image/tim.hpp>
+#include <ImageTim.hpp>
 
 #include <cstddef>
 #include <cstdint>

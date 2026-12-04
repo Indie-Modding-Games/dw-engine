@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/rhi/bindless.hpp>
+#include <EffectRunner.hpp>
+#include <MapCamera.hpp>
+#include <RhiBindless.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>

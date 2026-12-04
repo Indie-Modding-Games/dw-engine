@@ -1,7 +1,7 @@
 dwe_add_module(versus
     LAYER game
     SOURCES
-        src/link.cpp
-        src/network.cpp
-        src/series.cpp
+        src/VersusLink.cpp
+        src/VersusNetwork.cpp
+        src/VersusSeries.cpp
     DEPS core assets net protocol)

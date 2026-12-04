@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <CoreLog.hpp>
+#include <MapCamera.hpp>
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"

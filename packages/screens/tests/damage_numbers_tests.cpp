@@ -1,4 +1,4 @@
-#include <dwe/screens/damage_numbers.hpp>
+#include <DamageNumbers.hpp>
 
 #include <doctest/doctest.h>
 

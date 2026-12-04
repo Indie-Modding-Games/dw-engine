@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/render/frame_compare.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <GameSession.hpp>
+#include <PlatformEvents.hpp>
+#include <PlatformWindow.hpp>
+#include <RenderFrameCompare.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

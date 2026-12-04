@@ -1,4 +1,4 @@
-#include <dwe/render/model_renderer.hpp>
+#include <ModelRenderer.hpp>
 
 #include <doctest/doctest.h>
 

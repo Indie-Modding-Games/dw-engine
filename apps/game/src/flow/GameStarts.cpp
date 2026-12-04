@@ -1,6 +1,6 @@
 #include "flow/GameStarts.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "autotest/Autotest.hpp"
 #include "net/CoopLink.hpp"

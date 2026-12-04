@@ -1,8 +1,7 @@
 #pragma once
 
-#include <dwe/input/touch/controls/control.hpp>
-
 #include "control_scene.hpp"
+#include "controls/TouchControl.hpp"
 
 namespace dwe::input::touch {
 

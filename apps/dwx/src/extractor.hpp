@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 
 #include <algorithm>
 #include <cstddef>

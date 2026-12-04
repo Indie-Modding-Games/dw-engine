@@ -1,7 +1,7 @@
 #include "GymRewards.hpp"
 
-#include <dwe/game/partner/state.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
+#include <PartnerState.hpp>
 
 #include <algorithm>
 #include <array>

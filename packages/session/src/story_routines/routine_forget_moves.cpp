@@ -1,10 +1,10 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/map_head_lines.hpp>
-#include <dwe/session/partner_moves.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <BattleAdapter.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <PartnerMoves.hpp>
+#include <SessionMapHeadLines.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryDialogue.hpp>
 
 #include <cstddef>
 #include <cstdint>

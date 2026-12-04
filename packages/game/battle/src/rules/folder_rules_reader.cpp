@@ -1,5 +1,5 @@
-#include <dwe/game/battle/messages.hpp>
-#include <dwe/game/battle/rules.hpp>
+#include <BattleMessages.hpp>
+#include <BattleRules.hpp>
 
 #include <array>
 #include <cstddef>

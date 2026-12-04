@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 namespace dwe::app {
 

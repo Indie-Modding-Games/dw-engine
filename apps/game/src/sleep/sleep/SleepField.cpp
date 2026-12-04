@@ -1,8 +1,8 @@
 #include "sleep/sleep/SleepField.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreLog.hpp>
+#include <Field.hpp>
+#include <GameSession.hpp>
 
 #include <utility>
 

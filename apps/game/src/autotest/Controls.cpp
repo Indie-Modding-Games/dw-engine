@@ -1,6 +1,6 @@
 #include "autotest/Controls.hpp"
 
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
 
 #include <algorithm>
 #include <array>

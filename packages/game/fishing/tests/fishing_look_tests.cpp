@@ -1,5 +1,5 @@
-#include <dwe/game/fishing/look.hpp>
-#include <dwe/game/fishing/view.hpp>
+#include <FishingLook.hpp>
+#include <FishingView.hpp>
 
 #include <doctest/doctest.h>
 

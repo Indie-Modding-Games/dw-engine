@@ -1,13 +1,13 @@
 #pragma once
 
+#include <BattleEffects.hpp>
+#include <BattleMoves.hpp>
+#include <BattleRules.hpp>
+#include <BattleState.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/battle_effects.hpp>
+#include <EffectRunner.hpp>
+#include <HitParticles.hpp>
+#include <StoryPorts.hpp>
 
 #include <cstdint>
 #include <optional>

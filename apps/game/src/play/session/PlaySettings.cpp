@@ -1,11 +1,11 @@
 #include "play/session/PlaySettings.hpp"
 
+#include <BattleView.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <ModeCatalog.hpp>
+#include <SessionFieldFacts.hpp>
 
 #include <cstddef>
 #include <format>

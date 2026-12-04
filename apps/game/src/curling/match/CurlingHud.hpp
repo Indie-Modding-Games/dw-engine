@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/session/curling_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CurlingAdapter.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 #include <string_view>

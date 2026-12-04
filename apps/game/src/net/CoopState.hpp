@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/net/signal.hpp>
+#include <NetSignal.hpp>
+#include <SaveFile.hpp>
 
 #include <cstdint>
 #include <map>
@@ -11,10 +11,10 @@
 #include <string>
 #include <vector>
 
-#include "coop/lobby/CoopCommands.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
-#include "coop/lobby/CoopGuestReturn.hpp"
 #include "coop/hud/CoopHud.hpp"
+#include "coop/lobby/CoopCommands.hpp"
+#include "coop/lobby/CoopGuestReturn.hpp"
 #include "coop/world/CoopWorld.hpp"
 
 namespace dwe::app {

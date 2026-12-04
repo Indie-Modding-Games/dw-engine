@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <InputState.hpp>
 #include <RouteTable.hpp>
-#include <dwe/input/input_state.hpp>
 
 #include <optional>
 #include <string_view>

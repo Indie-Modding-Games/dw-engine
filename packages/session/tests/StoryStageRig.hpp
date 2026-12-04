@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_lock.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <GameSession.hpp>
+#include <PartnerSpecies.hpp>
+#include <SaveStorage.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryLock.hpp>
+#include <StoryScenes.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

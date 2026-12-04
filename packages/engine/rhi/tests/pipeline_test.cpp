@@ -1,5 +1,5 @@
-#include <dwe/rhi/image.hpp>
-#include <dwe/rhi/pipeline.hpp>
+#include <RhiImage.hpp>
+#include <RhiPipeline.hpp>
 
 #include <doctest/doctest.h>
 

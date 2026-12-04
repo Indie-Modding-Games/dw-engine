@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/fishing/fishing.hpp>
+#include <CoreLog.hpp>
+#include <Fishing.hpp>
 
 #include <algorithm>
 #include <array>

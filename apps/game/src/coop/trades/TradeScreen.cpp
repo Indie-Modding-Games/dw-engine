@@ -1,7 +1,7 @@
 #include "TradeScreen.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <CoreLog.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <utility>

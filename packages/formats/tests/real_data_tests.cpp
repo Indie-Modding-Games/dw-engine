@@ -1,10 +1,10 @@
+#include <ExeTables.hpp>
+#include <MapFile.hpp>
+#include <MapYaml.hpp>
+#include <MemoryImage.hpp>
+#include <TablesYaml.hpp>
 #include <TestSkip.hpp>
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/exe/tables.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
-#include <dwe/formats/map/map_file.hpp>
-#include <dwe/formats/map/map_yaml.hpp>
-#include <dwe/formats/map/tfs_file.hpp>
+#include <TfsFile.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Chibi overrides",
-  "description": "The models/chibi.yaml document of the game pack: per species, the corrections to the chibi style's detection (packages/engine/animation/src/chibi.cpp: parseChibiOverrides applies the same rules).",
+  "description": "The models/chibi.yaml document of the game pack: per species, the corrections to the chibi style's detection (packages/engine/animation/src/AnimationChibi.cpp: parseChibiOverrides applies the same rules).",
   "type": "object",
   "required": ["species"],
   "additionalProperties": false,

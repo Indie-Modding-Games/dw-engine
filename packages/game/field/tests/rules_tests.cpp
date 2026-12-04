@@ -1,9 +1,9 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
-#include <dwe/game/field/rules.hpp>
+#include <AssetId.hpp>
+#include <FieldExtraToilets.hpp>
+#include <FieldRules.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

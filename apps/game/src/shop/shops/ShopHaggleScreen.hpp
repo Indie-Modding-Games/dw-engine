@@ -2,14 +2,14 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <ItemTable.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/shop_job/shop_job.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ScreenSettings.hpp>
+#include <ShopJob.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <cstddef>
 #include <cstdint>

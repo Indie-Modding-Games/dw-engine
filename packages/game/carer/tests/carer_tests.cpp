@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/carer/carer.hpp>
+#include <Carer.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CommandRouter.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
+#include <CoreError.hpp>
+#include <Fishing.hpp>
+#include <FishingAdapter.hpp>
+#include <GameSession.hpp>
+#include <StoryPorts.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/ui/glyph_art.hpp>
-#include <dwe/ui/prompts.hpp>
+#include <ActionMap.hpp>
+#include <FileSystem.hpp>
+#include <InputKeys.hpp>
+#include <UiGlyphArt.hpp>
+#include <UiPrompts.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

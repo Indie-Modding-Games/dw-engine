@@ -1,6 +1,6 @@
 #include "core/input/InputShell.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <cstdlib>
 

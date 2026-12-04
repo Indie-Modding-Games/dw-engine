@@ -1,7 +1,7 @@
 #include "document/DocumentLoader.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Factory.h>

@@ -4,22 +4,22 @@
 dwe_add_module(screens
     LAYER presentation
     SOURCES
-        src/bag_view.cpp
-        src/command_menu.cpp
-        src/command_shout.cpp
-        src/battle_intro.cpp
-        src/battle_view.cpp
-        src/damage_numbers.cpp
-        src/death_countdown.cpp
-        src/enemy_hp_bars.cpp
-        src/field_hud_view.cpp
-        src/finisher_gauge.cpp
-        src/lives_box.cpp
-        src/name_keys.cpp
-        src/partner_bars.cpp
-        src/partner_status_view.cpp
-        src/screen_settings.cpp
-        src/stun_signs.cpp
+        src/BagView.cpp
+        src/ScreensCommandMenu.cpp
+        src/CommandShout.cpp
+        src/BattleIntro.cpp
+        src/BattleView.cpp
+        src/DamageNumbers.cpp
+        src/ScreensDeathCountdown.cpp
+        src/ScreensEnemyHpBars.cpp
+        src/FieldHudView.cpp
+        src/ScreensFinisherGauge.cpp
+        src/LivesBox.cpp
+        src/NameKeys.cpp
+        src/ScreensPartnerBars.cpp
+        src/PartnerStatusView.cpp
+        src/ScreenSettings.cpp
+        src/ScreensStunSigns.cpp
     DEPS core assets species localization ruleset ui battle inventory partner session)
 
 if(TARGET dwe_screens_tests)

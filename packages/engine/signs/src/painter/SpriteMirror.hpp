@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/map_images.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/signs/sign_painter.hpp>
+#include <CoreMath.hpp>
+#include <MapImages.hpp>
+#include <SignsSignPainter.hpp>
 
 #include <vector>
 

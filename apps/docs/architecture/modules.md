@@ -43,9 +43,8 @@ A feature's package is named `<feature>_feature` (`packages/features/battle` is 
 A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BattleFeature.hpp`,
 `BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include <BattleStarter.hpp>`.
 Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other package includes them.
-Its test doubles go in `src/testing/`, and only tests include them. A package that has not moved yet exports the headers
-under its `include/` folder (`include/dwe/<module>/` or `include/dwe/game/<system>/`). Another package only includes the
-exports, and lists the package in its `DEPS`:
+Its test doubles go in `src/testing/`, and only tests include them. Another package only includes the exports, and
+lists the package in its `DEPS`:
 
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
@@ -63,7 +62,7 @@ error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/f
 
 ## Platform
 
-Only `platform` includes or links SDL. Everything else uses the `platform` module's API (`dwe/platform/...`); what is
+Only `platform` includes or links SDL. Everything else uses the `platform` module's API (`Platform.hpp`, `PlatformWindow.hpp`...); what is
 missing there is added to it. The files that included SDL before the rule are listed in the lint's baseline and leave
 it as they move.
 
@@ -75,7 +74,7 @@ its data, `packages/testing` the test support and `packages/tooling` the build a
 third-party code. Besides them only configuration files sit at the root; anything else fails the lint.
 
 A package (D14) is a folder with a `CMakeLists.txt`, one `src/` and its `tests/`, which repeats the subsystem folders of
-`src/`. There is no `include/dwe/` and no `src/` inside `src/` in moved code. A subsystem folder holds about 12 files.
+`src/`. There is no `include/` folder and no `src/` inside `src/`. A subsystem folder holds about 12 files.
 Every package has a `README.md` of a fixed form, so a reader knows where to start:
 
 ````markdown
@@ -173,7 +172,7 @@ fixed form.
 ## Tests that need the user's assets
 
 A test that needs the user's disc or extracted content (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) gets the path from
-`dwe/test_support/user_assets.hpp`. Without it, the test case is marked skipped (`dwe::test_support::skipCase`) and
+`TestSupportUserAssets.hpp`. Without it, the test case is marked skipped (`dwe::test_support::skipCase`) and
 returns; a case that checks nothing after being marked counts as skipped, and a run whose every case skipped exits with
 77, which ctest shows as skipped (`SKIP_RETURN_CODE`). Name such a case "the user's disc…" so it gets a ctest entry of
 its own. A test that returns early without marking itself is what the limit "tests that pass without checking

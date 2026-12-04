@@ -1,7 +1,7 @@
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleMoves.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
 
 #include <cstddef>
 #include <cstdint>

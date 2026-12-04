@@ -1,4 +1,4 @@
-#include <dwe/assets/content_id.hpp>
+#include <ContentId.hpp>
 
 #include <doctest/doctest.h>
 

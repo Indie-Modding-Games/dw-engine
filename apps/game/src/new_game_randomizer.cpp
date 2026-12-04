@@ -1,6 +1,6 @@
 #include "new_game_randomizer.hpp"
 
-#include <dwe/game/randomizer/run_settings.hpp>
+#include <RunSettings.hpp>
 
 #include <algorithm>
 #include <cstddef>

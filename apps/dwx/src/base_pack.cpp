@@ -1,10 +1,10 @@
 #include "base_pack.hpp"
 
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/core/yaml.hpp>
+#include <AssetsContentCheck.hpp>
+#include <CoreSha1.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>

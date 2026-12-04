@@ -1,6 +1,6 @@
 // The sample rooms and list (development): fixed rooms with text-key names, a sample guest that
 // joins a hosted room and readies, and the shared parts of the list and room types.
-#include <dwe/net/room_session.hpp>
+#include <RoomSession.hpp>
 
 #include <algorithm>
 #include <cctype>

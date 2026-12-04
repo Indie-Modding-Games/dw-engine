@@ -109,8 +109,7 @@ All packages with C++ code, whether engine, game or apps, have the same shape:
 packages/engine/render/
 ├─ CMakeLists.txt           dwe_add_module(render LAYER systems DEPS core rhi)
 ├─ README.md                what it is, what it depends on and the commands to build and test it on its own
-├─ include/dwe/render/      public API: the only thing the other modules see
-├─ src/                     implementation and private headers
+├─ src/                     public headers at the root (MapRenderer.hpp, RenderCamera.hpp), the rest in subsystem folders
 └─ tests/                   the module's unit tests
 ```
 
@@ -118,7 +117,8 @@ packages/engine/render/
   programs and tests, and a ctest label `render` with its tests.
 - Its long documentation is a page of the site, `apps/docs/modules/<group>/<module>.md` (here
   `apps/docs/modules/engine/render.md`); the folder's README is short and links to it.
-- Another module can only include `<dwe/render/...>`. What is in `src/` is private.
+- Another module can only include the headers at the root of `src/` (`#include <MapRenderer.hpp>`). The subsystem
+  folders inside `src/` are private.
 - Namespaces follow the module: `dwe::render`, `dwe::game::battle`.
 - A new module is declared with `dwe_add_module`, which applies the warnings, the sanitizers and the dependency
   check; a program, with `dwe_add_app`.

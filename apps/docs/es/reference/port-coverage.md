@@ -225,7 +225,7 @@ Portado 41, parcial 4, falta 60.
 | `VS_tickCameraIntro` | `vs/vs_camera.c:658` | falta | Avanza la secuencia de cámara de la presentación del versus. | — |
 | `VS_startCameraIntro` | `vs/vs_camera.c:683` | falta | Inicia el recorrido de cámara entre los luchadores del versus. | — |
 | `VS_applyEntityViewpoint` | `vs/vs_camera.c:755` | falta | Cámara del versus anclada a la vista del luchador. | — |
-| `VS__combatInit` | `vs/vs_combat.c:280` | parcial | Prepara el combate versus: daño, reloj, marcas y fichas de ambos luchadores. | `packages/game/battle/src/core/battle.cpp:152` · sin las marcas de jugador ni las fichas del HUD 3D; el versus en línea se enseña como panel |
+| `VS__combatInit` | `vs/vs_combat.c:280` | parcial | Prepara el combate versus: daño, reloj, marcas y fichas de ambos luchadores. | `packages/game/battle/src/core/Battle.cpp:152` · sin las marcas de jugador ni las fichas del HUD 3D; el versus en línea se enseña como panel |
 | `VS_setupDemoCombat` | `vs/vs_combat.c:449` | falta | Prepara el combate automático de la demostración. | demostración del título: solo la llama el main de la versión de prueba; el de esta versión pone la película |
 | `VS_checkDemoEndCondition` | `vs/vs_combat.c:552` | falta | Comprueba si la demostración termina por KO, tiempo o botón. | demostración del título: solo la llama el main de la versión de prueba; el de esta versión pone la película |
 | `VS_cleanupDemoCombat` | `vs/vs_combat.c:750` | falta | Cierra el combate de demostración y libera sus objetos. | demostración del título: solo la llama el main de la versión de prueba; el de esta versión pone la película |

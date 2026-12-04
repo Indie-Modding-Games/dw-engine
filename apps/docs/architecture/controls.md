@@ -69,7 +69,7 @@ one the prompts show.
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). The glyph the player sees (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) is decided by the family's row in the gamepad family table ([below](#input-packages)),
-which `packages/engine/ui/src/prompts.cpp` reads.
+which `packages/engine/ui/src/UiPrompts.cpp` reads.
 
 ## Input packages
 
@@ -77,7 +77,7 @@ Each kind of device is its own package under `packages/engine/`, and `input` put
 
 | Package | Handles | Owns |
 |---|---|---|
-| [`input`](../modules/engine/input.md) | Actions | `ActionMap`, `defaultActionMap`, the action ids (`dwe/input/action_ids.hpp`), the key codes, `InputState` |
+| [`input`](../modules/engine/input.md) | Actions | `ActionMap`, `defaultActionMap`, the action ids (`InputActionIds.hpp`), the key codes, `InputState` |
 | [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Keyboard and mouse | Keys and mouse buttons held, the pointer's place and whether the player moved it |
 | [`input_gamepad`](../modules/engine/input_gamepad.md) | Gamepads | Connected pads, their buttons and axes, the deadzone, a lost pad, and the gamepad family table |
 | `input_touch` | Touch screens | The touch controls, which play as a virtual gamepad of the touch family |

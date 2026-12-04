@@ -36,26 +36,26 @@ The UI images go through `ui::loadDrawnImage` ([ui](ui.md)) with the same rules.
 
 ## Maps
 
-`MapDocument` (`<dwe/assets/map_document.hpp>`) is the `map/<id>/data` of a field map
+`MapDocument` (`<MapDocument.hpp>`) is the `map/<id>/data` of a field map
 ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/map.schema.json), [format](../../formats/maps.md#in-the-engine)), with all the
 fields typed and the numbers as the extractor wrote them: camera, lights, regions, tile grid, images,
 sprites and instances, warps, NPCs and the 100 × 100 collision grid (`MapCollision`: free, blocked or trigger).
 `parseMapDocument` reads the text and `loadMapDocument(vfs, id)` reads it from the VFS, applies the packs'
-[patches](../../formats/maps.md#patches) to it (`<dwe/assets/map_patch.hpp>`: `patchMapDocument`,
+[patches](../../formats/maps.md#patches) to it (`<AssetsMapPatch.hpp>`: `patchMapDocument`,
 `mapPatchSources`) and adds the id and its assets: the backgrounds (`map/<id>/background_<variant>`, in the order day, evening,
 night, `palette3`...) and the textures (`texture8/<nnn>`, `texture4/<nnn>` and their `_meta`). `patches` says which packs
 patched the map and `exitPatch(exit)`, which pack changed an exit.
 
-`MapTable` (`<dwe/assets/map_table.hpp>`) is `data/maps` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/maps.schema.json)): per map,
+`MapTable` (`<MapTable.hpp>`) is `data/maps` ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/maps.schema.json)): per map,
 its id, its index in the original (the one the warps use), the file, the flags (fixed time, NPCs), the doors, the bathroom and
 the name that is seen when it loads (`displayName`, without the space padding). A map that a pack adds carries the
 index the engine gives it (`originalIndex` false), so `findByOriginalIndex` only finds the original's.
-`resolveWarpTargets` (`<dwe/assets/map_warps.hpp>`) decides where each exit of a map leads with the tolerant rule from
+`resolveWarpTargets` (`<AssetsMapWarps.hpp>`) decides where each exit of a map leads with the tolerant rule from
 [maps](../../formats/maps.md#destination-of-an-exit) and returns its problems, such as the dead warp.
 
-`DigimonTable` (`<dwe/assets/digimon_table.hpp>`) is `data/digimon`
+`DigimonTable` (`<DigimonTable.hpp>`) is `data/digimon`
 ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/digimon.schema.json)): per species, its id, name, model, level, specials, item
-it drops and techniques. `RaiseTable` (`<dwe/assets/raise_table.hpp>`) is `data/raise`
+it drops and techniques. `RaiseTable` (`<RaiseTable.hpp>`) is `data/raise`
 ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/raise.schema.json)): the care data of each partner (meal schedule, energy,
 bathroom, favorite food, sleep pattern, training aptitude and weight). Both are read with a strict reader (an
 extra or missing key is an error) and [`packages/game/partner`](../game/partner.md) reads them by the ruleset's
@@ -83,14 +83,14 @@ pack brings it. [`packages/session`](../apps/session.md) uses it.
 
 ## Content IDs and tables by entries
 
-`ContentId` (`<dwe/assets/content_id.hpp>`) is the id of an entry in a content table (a Digimon, a map, an
+`ContentId` (`<ContentId.hpp>`) is the id of an entry in a content table (a Digimon, a map, an
 item): the stable name of an original (`species_a`, `twna01`) or, for what a pack adds, `<pack id>:<name>`.
 `assetPath` converts it to folders (`example_mod:meadow` → `example_mod/meadow`), so the asset IDs do not
-change grammar. `composeTable` and `readComposedTable` (`<dwe/assets/table_composition.hpp>`) compose the file
+change grammar. `composeTable` and `readComposedTable` (`<TableComposition.hpp>`) compose the file
 of a table from all the packs that have it, from bottom to top: an entry with an id that already exists replaces it in
 its place, a new one goes at the end with the next free `index` and a section that is not made of entries is replaced whole.
 Each table says which sections are made of entries with its `…Composition` (`DigimonComposition`, `MapComposition`…), and its
-reader reads it composed. `composedTableKinds` and `composedTablesOf` (`<dwe/assets/table_kinds.hpp>`) say which of the packs' tables
+reader reads it composed. `composedTableKinds` and `composedTablesOf` (`<AssetsTableKinds.hpp>`) say which of the packs' tables
 are composed and of what kind they are (the usual ones and those that the rulesets name by role), so that `checkContent` composes
 the same ones as the game. `requireNewSpeciesContracts` (`digimon_table.hpp`) requires the model contract of each Digimon
 that a pack adds. The rules are in [tables by entries](../../architecture/vfs.md#tables-by-entries).
@@ -103,7 +103,7 @@ game (given by the base pack) and that of an entry that a pack adds is set by th
 free one), so it changes depending on the mounted packs. `ComposedTableText::engineNumbered` says which entries the
 engine numbered and `ItemEntry::originalIndex` / `MoveEntry::originalIndex` keep it in each entry.
 
-Inside the session the game keeps a *handle* (`ItemHandle`, `MoveHandle`; `<dwe/assets/table_handle.hpp>`): the place
+Inside the session the game keeps a *handle* (`ItemHandle`, `MoveHandle`; `<TableHandle.hpp>`): the place
 of the entry in the composed table. They are distinct types for each table and only the table creates them
 (`ItemTable::handleOf(id)`), never from a number; a handle never leaves the session. The composition is
 immutable during the session: mounting other packs means starting a new session from the ids. Each composed table
@@ -112,12 +112,12 @@ another composition is a programming error (`DWE_ASSERT`), and `owns(handle)` as
 `findByOriginalIndex` searches by the original's number and is only used by the migration of old saved games and the
 checking of the rulesets' ranges.
 
-`EntryClass` (`<dwe/assets/entry_class.hpp>`) is a class of entries that a ruleset names (the foods, the
+`EntryClass` (`<EntryClass.hpp>`) is a class of entries that a ruleset names (the foods, the
 finishers): ranges and thresholds of original numbers, which only cover original entries, plus a list of ids, through
 which the mods' entries get in. `checkEntryClass` checks on loading that each number in a range is an original
 entry and that each id exists ([ranges and ids](../../architecture/rulesets.md#ranges-and-ids)).
 
-`YamlReader` (`<dwe/assets/yaml_reader.hpp>`) reads typed values from a YAML document and keeps the first error with
+`YamlReader` (`<YamlReader.hpp>`) reads typed values from a YAML document and keeps the first error with
 its line and column; the engine's document readers use it.
 
 The tests in `map_content_tests.cpp` read all the maps of the extracted content if `DWE_CONTENT` points to it.
@@ -128,14 +128,14 @@ Alongside `DigimonTable` and `RaiseTable`, two more tables that `dwx` extracts f
 same strict reader (each row with exactly its keys, each id only once); their schemas are in
 `packages/content/schemas` and [`packages/game/evolution`](../game/evolution.md) and battle read them:
 
-- `MoveTable` (`<dwe/assets/move_table.hpp>`, `data/moves`): each technique with its index, power, cost and other fields;
+- `MoveTable` (`<MoveTable.hpp>`, `data/moves`): each technique with its index, power, cost and other fields;
   `unknown_0d` is read as `flags` (bit 0: needs a target; bit 1: shares cooldown) and, if present,
   `learn_chances` (the probability of learning it in combat per specialty slot). A repeated index is also
   an error.
-- `EvolutionTable` (`<dwe/assets/evolution_table.hpp>`, `data/evolution`): requirements, reference stat rows,
+- `EvolutionTable` (`<EvolutionTable.hpp>`, `data/evolution`): requirements, reference stat rows,
   evolution cards and, if present, hand-written evolution item destinations (`item_targets`, which `dwx` does not
   write: it extracts them into `evolves_to` of `data/item_effects`, and `item_targets` replaces them item by item).
 
 Each one has `parse…Table(text)` and `load…Table(vfs, id)`. References to other rows (`TableReference`,
-`<dwe/assets/table_reference.hpp>`) remain as text: an id, nothing, or a raw number that the extractor could not
+`<TableReference.hpp>`) remain as text: an id, nothing, or a raw number that the extractor could not
 resolve; whoever uses them resolves them.

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/rhi/device.hpp>
-#include <dwe/rhi/gpu_report.hpp>
-#include <dwe/rhi/system_check.hpp>
-#include <dwe/ui/ui.hpp>
+#include <RhiDevice.hpp>
+#include <RhiGpuReport.hpp>
+#include <SystemCheck.hpp>
+#include <Ui.hpp>
+#include <UpscaleCache.hpp>
 
 #include <functional>
 #include <memory>
@@ -12,10 +12,10 @@
 #include <string>
 
 #include "core/display/GraphicsOptions.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "options.hpp"
 #include "platform/AutoQuality.hpp"
 #include "software_mode.hpp"
-#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 

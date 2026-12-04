@@ -1,8 +1,8 @@
 // The game pack's HUD in both looks: what it writes stays inside the boxes drawn round it
 // (Ui::overflowingTexts, apps/docs/modules/engine/ui.md).
 
-#include <dwe/ui/minimap.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UiMinimap.hpp>
 
 #include <doctest/doctest.h>
 

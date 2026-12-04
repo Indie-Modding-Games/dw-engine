@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
+#include <AssetsImage.hpp>
+#include <CoreError.hpp>
+#include <EffectRunner.hpp>
+#include <IndexedImage.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <cstdint>

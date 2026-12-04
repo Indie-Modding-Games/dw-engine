@@ -1,8 +1,8 @@
 #include "care_commands.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/number_text.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <CoreNumberText.hpp>
 
 #include <charconv>
 #include <string>

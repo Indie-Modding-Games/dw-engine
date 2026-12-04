@@ -1,14 +1,14 @@
+#include <ActionMap.hpp>
+#include <AssetsImage.hpp>
 #include <CommandId.hpp>
+#include <FileSystem.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/skin.hpp>
-#include <dwe/ui/ui.hpp>
+#include <TempFolder.hpp>
+#include <Ui.hpp>
+#include <UiSkin.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

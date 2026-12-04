@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui_types.hpp>
+#include <UiTypes.hpp>
 
 #include <optional>
 #include <string>

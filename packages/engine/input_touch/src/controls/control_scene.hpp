@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/input/touch/controls/touch_action.hpp>
+#include <TouchAction.hpp>
 
 #include <cstddef>
 

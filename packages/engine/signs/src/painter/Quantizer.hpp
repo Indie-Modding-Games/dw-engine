@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/signs/sign_overlay.hpp>
+#include <IndexedImage.hpp>
+#include <SignOverlay.hpp>
 
 #include <cstdint>
 #include <span>

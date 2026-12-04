@@ -1,10 +1,10 @@
 #include "tuning_model.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/number_text.hpp>
-#include <dwe/debug/messages.hpp>
-#include <dwe/ruleset/section_file.hpp>
+#include <CoreLog.hpp>
+#include <CoreNumberText.hpp>
+#include <DebugMessages.hpp>
+#include <FileSystem.hpp>
+#include <RulesetSectionFile.hpp>
 
 #include <charconv>
 #include <cstddef>

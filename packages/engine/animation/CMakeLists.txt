@@ -1,10 +1,10 @@
 dwe_add_module(animation
     LAYER systems
     SOURCES
-        src/clip_sampling.cpp
-        src/animation_player.cpp
-        src/chibi.cpp
-        src/clip_synthesis.cpp
+        src/AnimationClipSampling.cpp
+        src/AnimationPlayer.cpp
+        src/AnimationChibi.cpp
+        src/AnimationClipSynthesis.cpp
     DEPS core assets)
 
 # The tests check the game pack's character models against the extracted ones.

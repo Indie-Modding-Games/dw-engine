@@ -2,8 +2,8 @@
 // "Friendly duels"): an engine addition, the original has no online play.
 #include "coop/duels/CoopDuels.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <CoreLog.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <utility>

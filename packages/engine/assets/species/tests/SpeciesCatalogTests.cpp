@@ -1,6 +1,6 @@
+#include <DigimonTable.hpp>
 #include <SpeciesCatalog.hpp>
 #include <SpeciesEdges.hpp>
-#include <dwe/assets/digimon_table.hpp>
 
 #include <doctest/doctest.h>
 

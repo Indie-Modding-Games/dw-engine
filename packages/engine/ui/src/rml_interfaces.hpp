@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/image_reference.hpp>
+#include <AssetsImage.hpp>
+#include <ImageReference.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <RmlUi/Core/FileInterface.h>
 #include <RmlUi/Core/SystemInterface.h>

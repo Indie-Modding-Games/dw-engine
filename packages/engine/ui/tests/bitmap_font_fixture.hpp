@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
+#include <AssetsImage.hpp>
 
 #include <cstddef>
 #include <cstdint>

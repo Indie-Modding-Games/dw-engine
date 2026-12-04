@@ -1,5 +1,5 @@
-#include <dwe/localization/catalog.hpp>
-#include <dwe/script/script_vm.hpp>
+#include <LocalizationCatalog.hpp>
+#include <ScriptVm.hpp>
 
 #include <sol/sol.hpp>
 

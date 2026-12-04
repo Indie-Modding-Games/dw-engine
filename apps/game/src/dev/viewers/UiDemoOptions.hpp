@@ -2,9 +2,9 @@
 
 #include <ArgumentConversion.hpp>
 #include <OptionId.hpp>
+#include <PlatformWindow.hpp>
 #include <RouteTable.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string>
 #include <string_view>

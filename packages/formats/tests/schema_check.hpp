@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
 
 #include <array>
 #include <format>

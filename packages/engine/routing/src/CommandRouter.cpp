@@ -1,5 +1,5 @@
 #include <CommandRouter.hpp>
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <algorithm>
 

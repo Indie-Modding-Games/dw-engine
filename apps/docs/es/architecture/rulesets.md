@@ -88,7 +88,7 @@ sections: [care]             # su care.yaml sustituye al de original; el reloj y
 `extends` sustituye tablas enteras, y una tabla de evolución o de crianza entera es dato del disco que no se puede
 subir al repositorio. Un ruleset que añade compañeros (el [contenido oculto](../modules/game/evolution.md#contenido-oculto))
 dice solo lo que añade en la sección `species_extra` (esquema `ruleset_species_extra`), por id de especie, y
-`dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table` (`packages/engine/ruleset/include/dwe/ruleset/species_extra.hpp`)
+`dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table` (`packages/engine/ruleset/src/SpeciesExtra.hpp`)
 lo aplica sobre las tablas que el ruleset nombra:
 
 | Campo | Qué hace |

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <ModelData.hpp>
+#include <ModelRenderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <cstdint>

@@ -1,14 +1,14 @@
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/game/partner/effects.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/migration.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/game/story/story_state_yaml.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <FieldNpcs.hpp>
+#include <GameSession.hpp>
+#include <Partner.hpp>
+#include <PartnerEffects.hpp>
+#include <PartnerRoutines.hpp>
+#include <PartnerState.hpp>
+#include <SaveMigration.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryRunner.hpp>
+#include <StoryScenes.hpp>
+#include <StoryStateYaml.hpp>
 
 #include <doctest/doctest.h>
 

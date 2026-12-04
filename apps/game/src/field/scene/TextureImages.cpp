@@ -1,7 +1,7 @@
 #include "field/scene/TextureImages.hpp"
 
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/renderer.hpp>
+#include <MapRenderer.hpp>
+#include <Renderer.hpp>
 
 #include <expected>
 

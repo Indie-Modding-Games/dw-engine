@@ -1,4 +1,4 @@
-#include <dwe/game/story/story_orders.hpp>
+#include <StoryOrders.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 # World space
 
 The coordinates shared by the field, the renderer, the models and the UI. The math is GLM, through
-`<dwe/core/math.hpp>`: no module includes GLM directly, so that all of them use the same configuration (angles in
+`<CoreMath.hpp>`: no module includes GLM directly, so that all of them use the same configuration (angles in
 radians and clip depth from 0 to 1, Vulkan's).
 
 ## Axes and units

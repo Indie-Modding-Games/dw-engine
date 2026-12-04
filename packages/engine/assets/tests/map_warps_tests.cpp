@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsMapWarps.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

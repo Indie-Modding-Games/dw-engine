@@ -1,16 +1,16 @@
 #include "field/actors/SpriteStandIns.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <AssetId.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <FieldRules.hpp>
+#include <MapCamera.hpp>
+#include <ModelData.hpp>
+#include <RenderMapLayers.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

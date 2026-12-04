@@ -1,14 +1,14 @@
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
-#include <dwe/formats/exe/tables_yaml.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsPak.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
+#include <TablesYaml.hpp>
+#include <TempFolder.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopMessages.hpp>
-#include <dwe/net/wire.hpp>
+#include <NetWire.hpp>
 
 #include <cstdint>
 #include <optional>

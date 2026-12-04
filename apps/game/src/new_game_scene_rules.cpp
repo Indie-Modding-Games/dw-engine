@@ -1,7 +1,7 @@
 #include "new_game_scene_rules.hpp"
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
+#include <YamlReader.hpp>
 
 #include <glm/vec3.hpp>
 

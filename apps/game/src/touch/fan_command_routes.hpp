@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <dwe/input/touch/controls/fan_commands.hpp>
+#include <TouchFanCommands.hpp>
 
 #include <array>
 #include <string_view>

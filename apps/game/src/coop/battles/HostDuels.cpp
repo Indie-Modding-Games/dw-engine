@@ -1,6 +1,6 @@
 // An engine addition: the original has no online play (apps/docs/architecture/multiplayer.md, §6
 // decision 3).
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <optional>
 #include <string>

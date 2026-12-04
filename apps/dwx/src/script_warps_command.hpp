@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
 #include <filesystem>

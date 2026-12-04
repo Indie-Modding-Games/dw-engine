@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/messages.hpp>
-#include <dwe/game/battle/rules.hpp>
+#include <BattleMessages.hpp>
+#include <BattleRules.hpp>
+#include <CoreYaml.hpp>
+#include <YamlReader.hpp>
 
 #include <array>
 #include <cstddef>

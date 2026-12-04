@@ -1,17 +1,17 @@
 #include "versus/match/VersusScreen.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/save/settings.hpp>
-#include <dwe/game/save/slots.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/game/versus/network.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/slot_names.hpp>
-#include <dwe/session/tournament_adapter.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <BattleAdapter.hpp>
+#include <CoreLog.hpp>
+#include <RtcPeerLink.hpp>
+#include <Ruleset.hpp>
+#include <SaveSettings.hpp>
+#include <SaveSlots.hpp>
+#include <SaveStorage.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionSlotNames.hpp>
+#include <SessionVersusMatch.hpp>
+#include <TournamentAdapter.hpp>
+#include <VersusNetwork.hpp>
 
 #include <algorithm>
 #include <chrono>

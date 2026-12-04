@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/inventory/inventory_yaml.hpp>
-#include <dwe/game/save/sections.hpp>
+#include <CoreError.hpp>
+#include <CoreYaml.hpp>
+#include <InventoryYaml.hpp>
+#include <SaveSections.hpp>
 
 #include <string_view>
 #include <utility>

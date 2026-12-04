@@ -1,6 +1,6 @@
 #include "text_font_setting.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 

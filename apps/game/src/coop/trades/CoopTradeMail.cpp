@@ -1,6 +1,6 @@
 // The trade messages between the players' sides and the host's broker (CoopTrades): the host's
 // own side talks to the broker at once, the others through their links.
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <algorithm>
 #include <optional>

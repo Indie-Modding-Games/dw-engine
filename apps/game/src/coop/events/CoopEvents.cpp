@@ -1,6 +1,6 @@
 #include "coop/events/CoopEvents.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <variant>
 

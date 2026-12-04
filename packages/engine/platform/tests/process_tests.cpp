@@ -1,4 +1,4 @@
-#include <dwe/platform/process.hpp>
+#include <PlatformProcess.hpp>
 
 #include <doctest/doctest.h>
 

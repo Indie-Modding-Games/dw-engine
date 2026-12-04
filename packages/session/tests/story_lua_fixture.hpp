@@ -1,15 +1,15 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/section_host.hpp>
-#include <dwe/game/story/story_orders.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/story_lua.hpp>
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <ScriptVm.hpp>
+#include <SectionHost.hpp>
+#include <SessionStoryLua.hpp>
+#include <StoryOrders.hpp>
+#include <StoryPorts.hpp>
+#include <StoryRunner.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

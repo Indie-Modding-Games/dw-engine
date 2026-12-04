@@ -1,8 +1,8 @@
+#include <ModelAnimation.hpp>
+#include <ModelGltf.hpp>
+#include <ModelMmd.hpp>
+#include <ModelSkeleton.hpp>
 #include <TestSkip.hpp>
-#include <dwe/formats/model/animation.hpp>
-#include <dwe/formats/model/gltf.hpp>
-#include <dwe/formats/model/mmd.hpp>
-#include <dwe/formats/model/skeleton.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

@@ -1,6 +1,6 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
-#include <dwe/game/randomizer/run_settings.hpp>
+#include <CoreYaml.hpp>
+#include <Randomizer.hpp>
+#include <RunSettings.hpp>
 
 #include <doctest/doctest.h>
 

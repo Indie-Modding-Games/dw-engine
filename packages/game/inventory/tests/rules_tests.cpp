@@ -1,7 +1,7 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/game/inventory/rules.hpp>
-#include <dwe/game/inventory/stacking.hpp>
+#include <CoreYaml.hpp>
+#include <Inventory.hpp>
+#include <InventoryRules.hpp>
+#include <InventoryStacking.hpp>
 
 #include <doctest/doctest.h>
 

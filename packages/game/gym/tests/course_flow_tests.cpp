@@ -1,6 +1,6 @@
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/growing_box.hpp>
-#include <dwe/game/gym/stat_countup.hpp>
+#include <GrowingBox.hpp>
+#include <GymCourseFlow.hpp>
+#include <StatCountup.hpp>
 
 #include <doctest/doctest.h>
 

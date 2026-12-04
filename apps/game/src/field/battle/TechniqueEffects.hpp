@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/render/map_renderer.hpp>
+#include <EffectRunner.hpp>
+#include <MapRenderer.hpp>
 
 #include <cstdint>
 #include <vector>

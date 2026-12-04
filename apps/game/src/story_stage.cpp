@@ -1,11 +1,11 @@
 #include "story_stage.hpp"
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/scene/components.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <Field.hpp>
+#include <FieldNpcs.hpp>
+#include <MapDocument.hpp>
+#include <SceneComponents.hpp>
 
 #include <cstdint>
 #include <string_view>

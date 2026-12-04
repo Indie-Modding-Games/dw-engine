@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/audio/clip.hpp>
+#include <AudioClip.hpp>
 
 #include <cstdint>
 #include <memory>

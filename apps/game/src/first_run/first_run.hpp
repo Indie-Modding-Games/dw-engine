@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/platform/window.hpp>
-#include <dwe/rhi/device.hpp>
+#include <CoreError.hpp>
+#include <Platform.hpp>
+#include <PlatformWindow.hpp>
+#include <RhiDevice.hpp>
 
 #include <filesystem>
 #include <optional>

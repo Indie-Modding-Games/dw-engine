@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <CoopBattle.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/coop/battle.hpp>
-#include <dwe/game/story/story_battle.hpp>
-#include <dwe/session/battle_adapter.hpp>
+#include <StoryBattle.hpp>
 
 #include <string>
 

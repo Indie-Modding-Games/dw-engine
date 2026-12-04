@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/battle/battle.hpp>
+#include <Battle.hpp>
 
 namespace dwe::game::battle {
 

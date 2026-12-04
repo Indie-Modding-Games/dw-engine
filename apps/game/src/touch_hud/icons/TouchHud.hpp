@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/ui/ui.hpp>
+#include <PlatformEvents.hpp>
+#include <Renderer.hpp>
+#include <TouchControls.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <optional>
@@ -18,7 +18,7 @@
 #include "touch/touch_frame.hpp"
 #include "touch/touch_icon_catalog.hpp"
 
-// The platform's raw event, as dwe/platform/platform.hpp declares it.
+// The platform's raw event, as Platform.hpp declares it.
 union SDL_Event;
 
 namespace dwe::app::touch {

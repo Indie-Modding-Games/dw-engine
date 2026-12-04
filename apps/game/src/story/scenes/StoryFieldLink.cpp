@@ -1,11 +1,11 @@
 #include "story/scenes/StoryFieldLink.hpp"
 
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/story/screen_history.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_lock.hpp>
+#include <CoreLog.hpp>
+#include <Field.hpp>
+#include <MapTable.hpp>
+#include <ScreenHistory.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryLock.hpp>
 
 #include <algorithm>
 #include <string_view>

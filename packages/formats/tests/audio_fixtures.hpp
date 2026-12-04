@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/formats/audio/adpcm.hpp>
-#include <dwe/formats/audio/vab.hpp>
+#include <AudioAdpcm.hpp>
+#include <AudioVab.hpp>
 
 #include <array>
 #include <cstddef>

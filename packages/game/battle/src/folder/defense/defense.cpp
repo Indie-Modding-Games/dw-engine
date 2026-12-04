@@ -1,17 +1,16 @@
 #include "folder/defense/defense.hpp"
 
-#include <dwe/game/battle/enemy_difficulty.hpp>
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <algorithm>
 #include <cstdint>
 #include <optional>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "mechanics/actions/actions.hpp"
 #include "mechanics/attacks/attacks.hpp"
 #include "mechanics/decisions/decisions.hpp"
 #include "mechanics/movement/movement.hpp"
+#include "rules/BattleEnemyDifficulty.hpp"
 
 namespace dwe::game::battle {
 

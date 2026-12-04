@@ -1,4 +1,4 @@
-#include <dwe/audio/mixing.hpp>
+#include <AudioMixing.hpp>
 
 #include <doctest/doctest.h>
 

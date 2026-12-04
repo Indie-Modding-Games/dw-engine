@@ -1,13 +1,13 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/ground.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleGround.hpp>
+#include <DigimonTable.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 namespace dwe::modules {
 class EventBus;

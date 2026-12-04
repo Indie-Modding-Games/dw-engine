@@ -1,6 +1,6 @@
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
+#include <ContentId.hpp>
+#include <CoreYaml.hpp>
+#include <YamlReader.hpp>
 
 #include <format>
 

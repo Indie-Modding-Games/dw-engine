@@ -1,7 +1,7 @@
 #include "audio_cooker.hpp"
 
-#include <dwe/assets/sound.hpp>
-#include <dwe/formats/audio/wav.hpp>
+#include <AssetsSound.hpp>
+#include <AudioWav.hpp>
 
 #include <opusenc.h>
 

@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <Field.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
+#include <MapTable.hpp>
 #include <RouteTable.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec3.hpp>
 

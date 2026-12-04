@@ -1,7 +1,7 @@
-#include <dwe/net/channel_peer_link.hpp>
-#include <dwe/net/loopback.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <ChannelPeerLink.hpp>
+#include <NetLoopback.hpp>
+#include <NetSignal.hpp>
+#include <RtcPeerLink.hpp>
 
 #include <doctest/doctest.h>
 

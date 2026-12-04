@@ -1,6 +1,6 @@
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/weather/climate.hpp>
+#include <CoreYaml.hpp>
+#include <JsonSchema.hpp>
+#include <WeatherClimate.hpp>
 
 #include <doctest/doctest.h>
 

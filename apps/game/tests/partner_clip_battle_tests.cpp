@@ -1,18 +1,18 @@
-#include <dwe/animation/clip_synthesis.hpp>
-#include <dwe/assets/character_model.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/partner_clips.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/game/battle/strategies.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AnimationClipSynthesis.hpp>
+#include <AssetsPak.hpp>
+#include <AssetsPartnerClips.hpp>
+#include <Battle.hpp>
+#include <BattleSimulation.hpp>
+#include <BattleStrategies.hpp>
+#include <CharacterModel.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <MoveTable.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

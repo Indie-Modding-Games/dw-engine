@@ -13,7 +13,7 @@ that extracting the same disc twice gives the same files. Everything is built wi
 ## Decision
 
 - **libyaml** is used (C, vcpkg `libyaml` port), only inside `packages/engine/core/src`. The public header
-  `<dwe/core/yaml.hpp>` exposes a tree of its own (`YamlNode`), `parseYaml` and `emitYaml`, and does not include
+  `<CoreYaml.hpp>` exposes a tree of its own (`YamlNode`), `parseYaml` and `emitYaml`, and does not include
   `yaml.h`.
 - Only a subset is accepted: one document per file, no anchors, aliases or tags, no repeated keys and with scalar
   keys. There is a limit on size and on nesting.

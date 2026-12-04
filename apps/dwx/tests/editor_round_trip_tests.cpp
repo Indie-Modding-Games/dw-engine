@@ -1,6 +1,6 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreYaml.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #include "loop/MenuTick.hpp"
 
+#include <CoreLog.hpp>
+#include <DebugUi.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/debug/debug_ui.hpp>
 
 #include "common.hpp"
 #include "debug/MapOverlay.hpp"

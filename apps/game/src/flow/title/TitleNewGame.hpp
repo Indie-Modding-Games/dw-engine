@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ModeCatalog.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <optional>

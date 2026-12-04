@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/session/battle_effects.hpp>
+#include <Battle.hpp>
+#include <BattleEffects.hpp>
+#include <DigimonTable.hpp>
+#include <EffectRunner.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <functional>

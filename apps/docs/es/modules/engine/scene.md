@@ -4,7 +4,7 @@ Las entidades del mundo y sus componentes, con EnTT ([ADR 0012](../../adr/0012-e
 el dueño del `entt::registry`; los sistemas de `packages/game/` añaden y leen componentes con `registry()`, y `first<Tag>()`
 encuentra, por ejemplo, al jugador.
 
-Los componentes compartidos (`<dwe/scene/components.hpp>`) son los que la app necesita para dibujar, en el
+Los componentes compartidos (`<SceneComponents.hpp>`) son los que la app necesita para dibujar, en el
 [espacio del mundo](../../architecture/world-space.md):
 
 | Componente | Qué es |

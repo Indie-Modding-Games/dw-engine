@@ -1,4 +1,4 @@
-#include <dwe/platform/platform.hpp>
+#include <Platform.hpp>
 
 #include <SDL3/SDL_hints.h>
 #include <doctest/doctest.h>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/save/migration.hpp>
-#include <dwe/game/save/sections.hpp>
+#include <CoreYaml.hpp>
+#include <SaveMigration.hpp>
+#include <SaveSections.hpp>
 
 #include <charconv>
 #include <filesystem>

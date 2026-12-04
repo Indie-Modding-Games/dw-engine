@@ -2,7 +2,7 @@
 
 #include <BirdTransportPort.hpp>
 #include <FieldQueries.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 namespace dwe::app {
 

@@ -1,12 +1,12 @@
 #include "sign_dump.hpp"
 
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/signs/map_signs.hpp>
+#include <AssetsImage.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <MapCamera.hpp>
+#include <MapImages.hpp>
+#include <MapSigns.hpp>
+#include <RenderMapScene.hpp>
 
 #include <array>
 #include <cmath>

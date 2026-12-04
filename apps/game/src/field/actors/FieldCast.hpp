@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/scene/world.hpp>
+#include <Field.hpp>
+#include <SceneWorld.hpp>
 
 #include <cstdint>
 #include <map>

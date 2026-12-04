@@ -6,25 +6,25 @@ find_package(nlohmann_json CONFIG REQUIRED)
 dwe_add_module(rhi
     LAYER base
     SOURCES
-        src/bindless.cpp
-        src/buffer.cpp
-        src/command_list.cpp
-        src/device.cpp
-        src/frame_capture.cpp
-        src/gpu_diagnosis.cpp
-        src/gpu_report.cpp
-        src/image.cpp
-        src/pipeline.cpp
+        src/RhiBindless.cpp
+        src/RhiBuffer.cpp
+        src/CommandList.cpp
+        src/RhiDevice.cpp
+        src/FrameCapture.cpp
+        src/RhiGpuDiagnosis.cpp
+        src/RhiGpuReport.cpp
+        src/RhiImage.cpp
+        src/RhiPipeline.cpp
         src/swapchain/swapchain.cpp
         src/swapchain/swapchain_results.cpp
-        src/system_check.cpp
+        src/SystemCheck.cpp
         src/system_facts.cpp
-        src/texture.cpp
-        src/upload_ring.cpp
+        src/RhiTexture.cpp
+        src/UploadRing.cpp
         src/vma.cpp
         src/vulkan_calls.cpp
-        src/vulkan_path.cpp
-        src/vulkan_util.cpp
+        src/VulkanPath.cpp
+        src/VulkanCalls.cpp
     DEPS core platform
     PUBLIC_LIBS Vulkan::Vulkan
     PRIVATE_LIBS vk-bootstrap::vk-bootstrap GPUOpen::VulkanMemoryAllocator nlohmann_json::nlohmann_json)

@@ -1,4 +1,4 @@
-#include <dwe/game/story/story_state.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 

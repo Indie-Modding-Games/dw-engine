@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/log_ring.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/ui/ui.hpp>
+#include <LogRing.hpp>
+#include <Renderer.hpp>
+#include <Ui.hpp>
 
 #include <filesystem>
 #include <memory>

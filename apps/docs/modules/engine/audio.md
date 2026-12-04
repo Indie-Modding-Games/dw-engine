@@ -9,13 +9,13 @@ or a script is, it only plays clips on buses. The complete design, the stretches
 
 | Header | What it provides |
 |---|---|
-| `dwe/audio/audio.hpp` | `Audio`, the game thread's facade: `play` and `playAll` (all or nothing), `stop`, the music (`playMusic`, `stopMusic`), the volumes and `update` |
-| `dwe/audio/clip.hpp` | `Clip` (16-bit PCM, frequency, channels and loop) and `checkClip` |
-| `dwe/audio/voice.hpp` | `VoiceId` (slot and generation), `PlayRequest` (clip, bus, gain, pan and pitch) and `ChipEnvelope` |
-| `dwe/audio/mixing.hpp` | `Bus`, `VolumeControl`, the mix format and the limits (`MaxVoices`, `CommandQueueCapacity`) |
-| `dwe/audio/output.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
-| `dwe/audio/effect_bank.hpp` | `EffectBank`: a bank of effects with their samples, each effect one voice per pitch |
-| `dwe/audio/sound_font.hpp` | `SoundFont`: an SF2 loaded into the music synthesizer (`SoundFont::load`), which `playMusic` plays on the `Music` bus |
+| `Audio.hpp` | `Audio`, the game thread's facade: `play` and `playAll` (all or nothing), `stop`, the music (`playMusic`, `stopMusic`), the volumes and `update` |
+| `AudioClip.hpp` | `Clip` (16-bit PCM, frequency, channels and loop) and `checkClip` |
+| `AudioVoice.hpp` | `VoiceId` (slot and generation), `PlayRequest` (clip, bus, gain, pan and pitch) and `ChipEnvelope` |
+| `AudioMixing.hpp` | `Bus`, `VolumeControl`, the mix format and the limits (`MaxVoices`, `CommandQueueCapacity`) |
+| `AudioOutput.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
+| `EffectBank.hpp` | `EffectBank`: a bank of effects with their samples, each effect one voice per pitch |
+| `SoundFont.hpp` | `SoundFont`: an SF2 loaded into the music synthesizer (`SoundFont::load`), which `playMusic` plays on the `Music` bus |
 
 No public header includes SDL: the SDL output is private (`src/sdl_output.cpp`) and opens its own audio
 subsystem.

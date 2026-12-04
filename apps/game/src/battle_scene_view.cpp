@@ -1,8 +1,8 @@
 #include "battle_scene_view.hpp"
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <MapCamera.hpp>
+#include <MapDocument.hpp>
+#include <SessionSound.hpp>
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/rhi/device.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <RhiDevice.hpp>
 
 #include <cstddef>
 #include <cstdint>

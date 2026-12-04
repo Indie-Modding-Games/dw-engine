@@ -1,4 +1,4 @@
-#include <dwe/render/slot_map.hpp>
+#include <SlotMap.hpp>
 
 #include <doctest/doctest.h>
 

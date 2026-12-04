@@ -1,5 +1,5 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/screens/bag_view.hpp>
+#include <BagView.hpp>
+#include <DigimonTable.hpp>
 
 #include <doctest/doctest.h>
 

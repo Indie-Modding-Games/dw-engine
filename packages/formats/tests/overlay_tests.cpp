@@ -1,4 +1,4 @@
-#include <dwe/formats/exe/overlay.hpp>
+#include <ExeOverlay.hpp>
 
 #include <doctest/doctest.h>
 

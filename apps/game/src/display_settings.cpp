@@ -1,6 +1,6 @@
 #include "display_settings.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 #include <variant>

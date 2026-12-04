@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/ui/world_map.hpp>
+#include <CoreError.hpp>
+#include <FieldScriptWarps.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <UiWorldMap.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -1,4 +1,4 @@
-#include <dwe/input/keyboard_mouse/keyboard_mouse.hpp>
+#include <KeyboardMouse.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/session/card_shop.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CardShop.hpp>
+#include <CoreLog.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryDialogue.hpp>
 
 #include <memory>
 #include <optional>

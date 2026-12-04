@@ -6,14 +6,14 @@
 // --param changes each habit. The scenario runs no evolution: the partner keeps its species until
 // it dies, and is then reborn as a baby.
 
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/training_rules.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/session/session_rules.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <GameClock.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <SessionRules.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
+#include <TrainingRules.hpp>
 
 #include <algorithm>
 #include <array>

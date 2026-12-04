@@ -3,9 +3,9 @@
 // advancing the same frames at once. The same days at any speed: what the rules that run every hour
 // or every day count on (apps/docs/architecture/rulesets.md, "Reloj de juego").
 
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <GameClock.hpp>
+#include <RulesetRandom.hpp>
+#include <SimScenario.hpp>
 
 #include <cmath>
 #include <cstdint>

@@ -1,6 +1,6 @@
 #include "story_naming.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <string>
 #include <utility>

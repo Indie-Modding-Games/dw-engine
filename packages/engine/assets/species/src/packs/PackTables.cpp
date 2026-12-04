@@ -1,7 +1,7 @@
 #include "packs/PackTables.hpp"
 
-#include <dwe/assets/lua_api.hpp>
-#include <dwe/core/yaml.hpp>
+#include <AssetsLuaApi.hpp>
+#include <CoreYaml.hpp>
 
 #include <format>
 #include <set>

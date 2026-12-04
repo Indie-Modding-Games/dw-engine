@@ -43,9 +43,8 @@ igual.
 Un paquete plano (D14) exporta los headers de la raíz de su `src/`, con el nombre de su sistema adelante
 (`BattleFeature.hpp`, `BattleStarter.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
 `#include <BattleStarter.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/rules/`, `src/turns/`), y
-son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/testing/` y solo los incluyen los tests. Un
-paquete que todavía no se mudó exporta los headers de su carpeta `include/` (`include/dwe/<módulo>/` o
-`include/dwe/game/<sistema>/`). Otro paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
+son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/testing/` y solo los incluyen los tests. Otro
+paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
 
 ```
 error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/field/src/field_scene.hpp
@@ -64,7 +63,7 @@ error: packages/game/battle/src/battle_controller.cpp:3 includes packages/game/f
 
 ## Plataforma {#platform}
 
-Solo `platform` incluye o enlaza SDL. Todo lo demás usa la API del módulo `platform` (`dwe/platform/...`); lo que falte
+Solo `platform` incluye o enlaza SDL. Todo lo demás usa la API del módulo `platform` (`Platform.hpp`, `PlatformWindow.hpp`...); lo que falte
 se le agrega. Los archivos que incluían SDL antes de la regla están en la lista base del lint y salen de ella al
 moverse.
 
@@ -77,7 +76,7 @@ documentación es `apps/docs`), `packages/` para las librerías y los datos (`pa
 cosa hace fallar el lint.
 
 Un paquete (D14) es una carpeta con un `CMakeLists.txt`, un solo `src/` y sus `tests/`, que repite las carpetas de
-subsistema de `src/`. En el código mudado no hay `include/dwe/` ni un `src/` dentro de `src/`. Una carpeta de
+subsistema de `src/`. No hay carpeta `include/` ni un `src/` dentro de `src/`. Una carpeta de
 subsistema tiene unos 12 archivos. Cada paquete tiene un `README.md` de forma fija, para que el lector sepa por dónde
 empezar:
 
@@ -179,7 +178,7 @@ archivo de build es nuevo es un paquete nuevo, y su README tiene que tener la fo
 ## Tests que necesitan los assets del usuario {#tests-that-need-the-users-assets}
 
 Un test que necesita el disco del usuario o el contenido extraído (`DWE_DISC`, `DWE_CONTENT`, `DWE_DECOMP`) toma la
-ruta de `dwe/test_support/user_assets.hpp`. Sin ella, el caso queda marcado como omitido
+ruta de `TestSupportUserAssets.hpp`. Sin ella, el caso queda marcado como omitido
 (`dwe::test_support::skipCase`) y vuelve; un caso que no comprueba nada después de marcarse cuenta como omitido, y una
 corrida en la que todos los casos se omitieron sale con 77, que ctest muestra como omitido (`SKIP_RETURN_CODE`). Nombra
 ese caso «the user's disc…» para que tenga su propia entrada de ctest. Un test que vuelve antes sin marcarse es lo que

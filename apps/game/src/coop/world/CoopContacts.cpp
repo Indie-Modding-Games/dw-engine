@@ -1,6 +1,6 @@
 #include "coop/world/CoopContacts.hpp"
 
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include "coop/battle_view/CoopBattleView.hpp"
 

@@ -1,4 +1,4 @@
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "../story_scenes_context.hpp"
 #include "routines.hpp"

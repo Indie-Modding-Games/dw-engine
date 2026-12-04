@@ -1,13 +1,13 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsPak.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <RaiseTable.hpp>
+#include <Ruleset.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

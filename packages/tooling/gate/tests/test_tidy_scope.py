@@ -57,6 +57,8 @@ class ReferenceTests(unittest.TestCase):
 class FullTriggerTests(unittest.TestCase):
     def test_a_public_header_needs_a_full_tidy(self):
         self.assertIn("public header", tidy_scope.full_tidy_trigger(["engine/core/include/dwe/core/log.hpp"]))
+        self.assertIn("public header", tidy_scope.full_tidy_trigger(["packages/engine/core/src/CoreLog.hpp"]))
+        self.assertIsNone(tidy_scope.full_tidy_trigger(["packages/engine/core/src/sinks/sink_list.hpp"]))
 
     def test_the_tidy_configuration_needs_a_full_tidy(self):
         self.assertIsNotNone(tidy_scope.full_tidy_trigger([".clang-tidy"]))

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/modes/mode_catalog.hpp>
+#include <ModeCatalog.hpp>
 
 #include <expected>
 #include <memory>

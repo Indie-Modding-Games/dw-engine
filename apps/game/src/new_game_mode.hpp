@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ModeCatalog.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>

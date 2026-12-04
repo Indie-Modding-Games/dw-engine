@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/formats/script/disassembly.hpp>
+#include <CoreError.hpp>
+#include <ScriptDisassembly.hpp>
 
 #include <cstdint>
 #include <span>

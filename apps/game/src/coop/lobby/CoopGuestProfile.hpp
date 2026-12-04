@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <CoreError.hpp>
+#include <PartnerState.hpp>
 
 #include <array>
 #include <string>

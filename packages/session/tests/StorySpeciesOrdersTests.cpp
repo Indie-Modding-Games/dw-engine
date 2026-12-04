@@ -1,8 +1,8 @@
+#include <FileSystem.hpp>
+#include <NpcOrders.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/story/npc_orders.hpp>
-#include <dwe/session/story_lua.hpp>
+#include <SessionStoryLua.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

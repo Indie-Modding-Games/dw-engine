@@ -1,4 +1,4 @@
-#include <dwe/screens/enemy_hp_bars.hpp>
+#include <ScreensEnemyHpBars.hpp>
 
 #include <doctest/doctest.h>
 

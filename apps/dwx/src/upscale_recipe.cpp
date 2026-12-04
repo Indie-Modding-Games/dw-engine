@@ -1,8 +1,8 @@
 #include "upscale_recipe.hpp"
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <array>

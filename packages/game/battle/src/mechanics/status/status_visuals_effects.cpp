@@ -1,4 +1,4 @@
-#include <dwe/game/battle/status_visuals.hpp>
+#include <StatusVisuals.hpp>
 
 #include <algorithm>
 #include <cstdlib>

@@ -1,13 +1,11 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/guarded_walk.hpp>
-#include <dwe/formats/script/map_changes.hpp>
-#include <dwe/formats/script/routine_writes.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_warps.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/script_warp_fixtures.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptGuardedWalk.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptWarps.hpp>
+#include <ScriptYaml.hpp>
+#include <TestSupportScriptWarpFixtures.hpp>
 
 #include <doctest/doctest.h>
 
@@ -26,6 +24,8 @@
 #include <vector>
 
 #include "schema_check.hpp"
+#include "script/RoutineWrites.hpp"
+#include "script/ScriptMapChanges.hpp"
 #include "script_builder.hpp"
 
 using dwe::formats::script::BranchTerm;

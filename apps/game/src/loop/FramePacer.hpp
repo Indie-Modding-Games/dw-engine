@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/platform/platform.hpp>
+#include <Platform.hpp>
 
 #include "flow/PlayFlow.hpp"
 #include "frame_rate_cap.hpp"

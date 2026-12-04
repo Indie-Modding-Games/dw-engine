@@ -1,13 +1,12 @@
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/guarded_walk.hpp>
-#include <dwe/formats/script/map_changes.hpp>
-#include <dwe/formats/script/scn_file.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_warps.hpp>
-#include <dwe/formats/script/structuring.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptGuardedWalk.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptScnFile.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptWarps.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 
@@ -29,6 +28,8 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+
+#include "script/ScriptMapChanges.hpp"
 
 // The proof that summarizing routines (WalkOptions::maximumRoutineWalks) finds what walking them in
 // full finds, on the user's disc. Opt-in, and not part of the gate: the full walk of some scripts

@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
+#include <CoreLog.hpp>
+#include <Field.hpp>
 
 #include <algorithm>
 #include <utility>

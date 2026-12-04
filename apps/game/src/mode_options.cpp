@@ -1,7 +1,7 @@
 #include "mode_options.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
 
 #include <algorithm>
 #include <charconv>

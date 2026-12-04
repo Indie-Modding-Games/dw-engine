@@ -1,6 +1,6 @@
 #include "run/AppGame.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "battle/PlayBattleOrders.hpp"
 #include "commands/ToolCommands.hpp"

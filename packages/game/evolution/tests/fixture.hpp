@@ -1,15 +1,15 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/rules.hpp>
-#include <dwe/game/evolution/tables.hpp>
-#include <dwe/ruleset/ruleset.hpp>
+#include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
+#include <Evolution.hpp>
+#include <EvolutionRules.hpp>
+#include <EvolutionTable.hpp>
+#include <EvolutionTables.hpp>
+#include <FileSystem.hpp>
+#include <MoveTable.hpp>
+#include <RaiseTable.hpp>
+#include <Ruleset.hpp>
 
 #include <doctest/doctest.h>
 

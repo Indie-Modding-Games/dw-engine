@@ -1,9 +1,9 @@
 #pragma once
 
 #include <FeatureScreen.hpp>
+#include <ScreenFade.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/render/screen_fade.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <SessionSound.hpp>
 
 #include <memory>
 #include <optional>

@@ -1,21 +1,21 @@
 dwe_add_module(story
     LAYER game
     SOURCES
-        src/story_state.cpp
-        src/story_state_yaml.cpp
-        src/story_orders.cpp
+        src/StoryState.cpp
+        src/StoryStateYaml.cpp
+        src/StoryOrders.cpp
         src/orders_npc.cpp
-        src/story_runner.cpp
-        src/dialogue.cpp
-        src/script_motion.cpp
-        src/story_routines.cpp
-        src/story_battle.cpp
-        src/screen_history.cpp
-        src/partner_routines.cpp
-        src/new_day.cpp
-        src/prosperity.cpp
-        src/medals.cpp
-        src/story_names.cpp
+        src/StoryRunner.cpp
+        src/StoryDialogue.cpp
+        src/ScriptMotion.cpp
+        src/StoryRoutines.cpp
+        src/StoryBattle.cpp
+        src/ScreenHistory.cpp
+        src/PartnerRoutines.cpp
+        src/StoryNewDay.cpp
+        src/StoryProsperity.cpp
+        src/StoryMedals.cpp
+        src/StoryNames.cpp
     DEPS core assets)
 
 # The tests read the game pack from the source tree.

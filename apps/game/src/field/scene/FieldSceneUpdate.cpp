@@ -1,6 +1,6 @@
-#include <dwe/game/field/field.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <Field.hpp>
+#include <MapRenderer.hpp>
+#include <ModelRenderer.hpp>
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

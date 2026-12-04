@@ -5,7 +5,7 @@ table. Everything can be checked with `dwx extract --list`.
 
 ## Reading bytes
 
-All readers use `ByteReader` (`packages/formats/include/dwe/formats/byte_reader.hpp`): it reads little-endian fields at an
+All readers use `ByteReader` (`packages/formats/src/ByteReader.hpp`): it reads little-endian fields at an
 offset and returns `std::nullopt` if the field does not fit in the buffer. Structs are never `reinterpret_cast` and
 nothing is ever read out of range: a malformed file gives an error with the reason.
 

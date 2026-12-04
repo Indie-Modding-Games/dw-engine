@@ -1,15 +1,15 @@
 #include "audio_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/audio/adpcm.hpp>
-#include <dwe/formats/audio/midi.hpp>
-#include <dwe/formats/audio/seq.hpp>
-#include <dwe/formats/audio/sf2.hpp>
-#include <dwe/formats/audio/vab.hpp>
-#include <dwe/formats/audio/vab_sf2.hpp>
-#include <dwe/formats/audio/vhb.hpp>
-#include <dwe/formats/audio/wav.hpp>
-#include <dwe/formats/exe/tables.hpp>
+#include <AudioAdpcm.hpp>
+#include <AudioMidi.hpp>
+#include <AudioSeq.hpp>
+#include <AudioSf2.hpp>
+#include <AudioVab.hpp>
+#include <AudioVabSf2.hpp>
+#include <AudioVhb.hpp>
+#include <AudioWav.hpp>
+#include <CoreYaml.hpp>
+#include <ExeTables.hpp>
 
 #include <algorithm>
 #include <array>

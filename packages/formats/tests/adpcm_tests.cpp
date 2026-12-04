@@ -1,4 +1,4 @@
-#include <dwe/formats/audio/adpcm.hpp>
+#include <AudioAdpcm.hpp>
 
 #include <doctest/doctest.h>
 

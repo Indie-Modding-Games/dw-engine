@@ -1,7 +1,7 @@
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/output.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
+#include <AudioMixing.hpp>
+#include <AudioOutput.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 
 #include <SDL3/SDL.h>
 

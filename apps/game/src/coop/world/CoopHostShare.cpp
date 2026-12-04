@@ -1,7 +1,7 @@
 // The host's share of the world's interactions (#357): its own changes for every guest, the guests'
 // asks and claims judged in the order they came, their poop piles, and the whole story to a guest
 // that joined.
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <span>
 #include <utility>

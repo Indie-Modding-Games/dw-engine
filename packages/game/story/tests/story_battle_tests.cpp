@@ -1,6 +1,6 @@
-#include <dwe/game/story/screen_history.hpp>
-#include <dwe/game/story/story_battle.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <ScreenHistory.hpp>
+#include <StoryBattle.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 

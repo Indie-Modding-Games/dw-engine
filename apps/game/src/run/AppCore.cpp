@@ -1,7 +1,7 @@
 #include "run/AppCore.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/log_ring.hpp>
+#include <CoreLog.hpp>
+#include <LogRing.hpp>
 
 #include "bug_report.hpp"
 #include "flow/MovieFlow.hpp"

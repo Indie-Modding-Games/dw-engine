@@ -1,22 +1,22 @@
 #include "field/map/MapEntry.hpp"
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/assets/map_warps.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/field/collision_fixes.hpp>
-#include <dwe/game/field/extra_toilets.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/model_renderer.hpp>
+#include <AssetsMapPatch.hpp>
+#include <AssetsMapWarps.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <CoreMessage.hpp>
+#include <Field.hpp>
+#include <FieldCollisionFixes.hpp>
+#include <FieldExtraToilets.hpp>
+#include <FieldRules.hpp>
+#include <FieldScriptWarps.hpp>
+#include <LocalizationCatalog.hpp>
+#include <MapDocument.hpp>
+#include <MapTable.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderMapScene.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <glm/vec3.hpp>
 

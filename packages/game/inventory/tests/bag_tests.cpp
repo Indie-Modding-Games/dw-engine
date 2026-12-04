@@ -1,5 +1,5 @@
-#include <dwe/game/inventory/inventory.hpp>
-#include <dwe/ruleset/random.hpp>
+#include <Inventory.hpp>
+#include <RulesetRandom.hpp>
 
 #include <doctest/doctest.h>
 

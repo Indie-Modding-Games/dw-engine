@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <CoreLog.hpp>
+#include <NameKeys.hpp>
 
 #include <algorithm>
 #include <cstddef>

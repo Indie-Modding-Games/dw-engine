@@ -1,7 +1,7 @@
 #pragma once
 
 #include <FeatureLifecycle.hpp>
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
 
 #include "core/settings/SettingsApply.hpp"
 #include "field/input/MouseSteering.hpp"

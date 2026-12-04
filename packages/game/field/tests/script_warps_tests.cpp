@@ -1,6 +1,6 @@
-#include <dwe/assets/new_game_story.hpp>
-#include <dwe/game/field/script_warps.hpp>
-#include <dwe/test_support/script_warp_fixtures.hpp>
+#include <FieldScriptWarps.hpp>
+#include <NewGameStory.hpp>
+#include <TestSupportScriptWarpFixtures.hpp>
 
 #include <doctest/doctest.h>
 

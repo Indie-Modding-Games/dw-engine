@@ -1,6 +1,6 @@
 #include "flow/new_game/NewGameInterview.hpp"
 
-#include <dwe/session/map_head_lines.hpp>
+#include <SessionMapHeadLines.hpp>
 
 #include <format>
 #include <utility>

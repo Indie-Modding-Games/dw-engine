@@ -1,10 +1,10 @@
 #include "save_sections.hpp"
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/number_text.hpp>
-#include <dwe/game/partner/state_yaml.hpp>
-#include <dwe/session/messages.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <CoreNumberText.hpp>
+#include <PartnerStateYaml.hpp>
+#include <SessionMessages.hpp>
+#include <SessionSlotNames.hpp>
+#include <YamlReader.hpp>
 
 #include <charconv>
 #include <cstdint>

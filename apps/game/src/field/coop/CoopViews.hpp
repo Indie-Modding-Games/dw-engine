@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
+#include <Field.hpp>
+#include <MapDocument.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

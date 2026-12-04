@@ -1,7 +1,7 @@
 #include "UiSkinSetting.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/ui/skin.hpp>
+#include <CoreLog.hpp>
+#include <UiSkin.hpp>
 
 #include <utility>
 

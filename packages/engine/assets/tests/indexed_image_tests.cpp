@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <AssetsImage.hpp>
+#include <FileSystem.hpp>
+#include <IndexedImage.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

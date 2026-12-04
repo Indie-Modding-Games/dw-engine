@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/game/field/partner_follow.hpp>
+#include <CoreMath.hpp>
+#include <PartnerFollow.hpp>
 
 #include <cmath>
 #include <cstdint>

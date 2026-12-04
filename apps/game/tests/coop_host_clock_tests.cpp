@@ -1,8 +1,8 @@
 // The world's clock while the co-op host is held (apps/docs/architecture/coop-training.md T7, T9).
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/game_session.hpp>
+#include <Field.hpp>
+#include <GameSession.hpp>
+#include <SaveStorage.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 

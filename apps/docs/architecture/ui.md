@@ -290,7 +290,7 @@ is relative to the player (`locateOnDisc`) and, if it is out of view, at the edg
 direction, with the `pinned` class. `setMinimapMarkers` is called every frame, but the UI keeps the markers'
 elements and what they show: it only looks them up again when documents are loaded, and only changes their properties
 when the marker has moved; the decorator rebuilds the fan only when the window changes. The calculation
-(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) is in `dwe/ui/minimap.hpp`, with nothing from the
+(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) is in `UiMinimap.hpp`, with nothing from the
 HUD, so that another view of the map (a large map) can use it the same way.
 
 ### HUD contract

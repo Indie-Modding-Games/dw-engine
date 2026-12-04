@@ -1,9 +1,9 @@
-#include <dwe/assets/fishing_table.hpp>
-#include <dwe/game/inventory/stacking.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <FishingAdapter.hpp>
+#include <FishingTable.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <InventoryStacking.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

@@ -3,7 +3,7 @@
 #include <BirdTransportDeps.hpp>
 #include <BirdTransportPort.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 
 #include <memory>
 

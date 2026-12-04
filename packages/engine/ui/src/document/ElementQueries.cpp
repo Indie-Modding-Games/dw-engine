@@ -1,7 +1,7 @@
 // The Ui's questions about the documents' elements: where they are, what they show and how they are
 // styled, for the tests, the autotest routes and the app's touch and text input.
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

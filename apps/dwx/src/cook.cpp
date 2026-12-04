@@ -1,10 +1,10 @@
 #include "cook.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/sha1.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreSha1.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>

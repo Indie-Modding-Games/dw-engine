@@ -2,7 +2,7 @@
 
 Entrada por acciones ([ADR 0014](../../adr/0014-gamepads-and-input.md)). El juego pregunta por acciones (`confirm`, `move_left`…), nunca por teclas o botones. `ActionMap` dice qué entradas producen cada acción; `InputState` guarda su valor en cada tick y qué dispositivo se usó por última vez.
 
-`input` es la cabeza de la familia de entrada ([Controles, «Paquetes de entrada»](../../architecture/controls.md#paquetes-de-entrada)): `InputState` pasa cada evento de la plataforma al paquete de dispositivo dueño de él, [input_keyboard_mouse](input_keyboard_mouse.md) o [input_gamepad](input_gamepad.md), y convierte lo que estos informan en acciones. Los ids de acción de `defaultActionMap` son constantes en `dwe/input/action_ids.hpp` (`actions::Confirm`, `actions::Walk`…), y los códigos de tecla están en `dwe/input/keys.hpp`.
+`input` es la cabeza de la familia de entrada ([Controles, «Paquetes de entrada»](../../architecture/controls.md#paquetes-de-entrada)): `InputState` pasa cada evento de la plataforma al paquete de dispositivo dueño de él, [input_keyboard_mouse](input_keyboard_mouse.md) o [input_gamepad](input_gamepad.md), y convierte lo que estos informan en acciones. Los ids de acción de `defaultActionMap` son constantes en `InputActionIds.hpp` (`actions::Confirm`, `actions::Walk`…), y los códigos de tecla están en `InputKeys.hpp`.
 
 En el campo se corre por defecto, como en el original; `walk` (Mayúsculas, o en el mando el botón superior derecho R1) se mantiene para andar. El cuadrado del mando ya no anda: es solo `extra`, así que mantenerlo no mueve al jugador (apps/docs/architecture/controls.md).
 

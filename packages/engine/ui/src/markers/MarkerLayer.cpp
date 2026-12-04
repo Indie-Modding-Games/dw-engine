@@ -1,6 +1,6 @@
 #include "markers/MarkerLayer.hpp"
 
-#include <dwe/ui/minimap.hpp>
+#include <UiMinimap.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 

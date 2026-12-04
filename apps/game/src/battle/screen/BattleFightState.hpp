@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/flights.hpp>
-#include <dwe/session/battle_effects.hpp>
+#include <Battle.hpp>
+#include <BattleEffects.hpp>
+#include <BattleFlights.hpp>
 
 #include <cstdint>
 #include <optional>

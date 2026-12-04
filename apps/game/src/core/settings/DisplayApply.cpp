@@ -1,7 +1,7 @@
 #include "core/settings/DisplayApply.hpp"
 
 #include <CommandId.hpp>
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <string>
 

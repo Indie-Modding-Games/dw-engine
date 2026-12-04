@@ -1,12 +1,12 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/audio/audio.hpp>
-#include <dwe/audio/clip.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/video/movie_player.hpp>
+#include <Audio.hpp>
+#include <AudioClip.hpp>
+#include <CoreError.hpp>
+#include <InputState.hpp>
+#include <MoviePlayer.hpp>
+#include <Renderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cstdint>
 #include <memory>

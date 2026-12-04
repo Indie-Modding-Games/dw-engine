@@ -1,13 +1,13 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/item_trader.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <GameSession.hpp>
+#include <InputState.hpp>
+#include <ItemTrader.hpp>
+#include <StoryPorts.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 

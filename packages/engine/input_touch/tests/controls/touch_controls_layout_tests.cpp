@@ -1,6 +1,6 @@
-#include <dwe/input/touch/controls/menu_action_buttons.hpp>
-#include <dwe/input/touch/controls/touch_controls.hpp>
-#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <TouchControls.hpp>
+#include <TouchMenuActionButtons.hpp>
+#include <TouchPad.hpp>
 
 #include <doctest/doctest.h>
 

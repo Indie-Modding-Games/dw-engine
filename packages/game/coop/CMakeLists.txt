@@ -1,14 +1,14 @@
 dwe_add_module(coop
     LAYER game
     SOURCES
-        src/battle.cpp
-        src/authority.cpp
-        src/profile_transfer.cpp
-        src/link.cpp
-        src/map_lead.cpp
-        src/sync_watch.cpp
-        src/world_state.cpp
-        src/trade.cpp
-        src/training_session.cpp
-        src/duel.cpp
+        src/CoopBattle.cpp
+        src/CoopAuthority.cpp
+        src/CoopProfileTransfer.cpp
+        src/CoopLink.cpp
+        src/CoopMapLead.cpp
+        src/CoopSyncWatch.cpp
+        src/CoopWorldState.cpp
+        src/CoopTrade.cpp
+        src/CoopTrainingSession.cpp
+        src/CoopDuel.cpp
     DEPS core net protocol)

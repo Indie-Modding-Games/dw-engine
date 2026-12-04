@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SpeciesPacks.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <array>
 #include <format>

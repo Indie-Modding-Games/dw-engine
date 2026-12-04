@@ -1,5 +1,5 @@
-#include <dwe/assets/sound.hpp>
-#include <dwe/assets/sound_bank.hpp>
+#include <AssetsSound.hpp>
+#include <SoundBank.hpp>
 
 #include <doctest/doctest.h>
 

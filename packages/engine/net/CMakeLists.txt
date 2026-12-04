@@ -18,15 +18,15 @@ add_custom_command(
 dwe_add_module(net
     LAYER base
     SOURCES
-        src/channel_peer_link.cpp
-        src/lockstep.cpp
-        src/loopback.cpp
-        src/reliable_channel.cpp
-        src/room_session.cpp
-        src/rtc_peer_link.cpp
-        src/signal.cpp
-        src/trusted_roots.cpp
-        src/wire.cpp
+        src/ChannelPeerLink.cpp
+        src/NetLockstep.cpp
+        src/NetLoopback.cpp
+        src/ReliableChannel.cpp
+        src/RoomSession.cpp
+        src/RtcPeerLink.cpp
+        src/NetSignal.cpp
+        src/NetTrustedRoots.cpp
+        src/NetWire.cpp
         ${room_listing}
     DEPS core
     # WebRTC data channels and the signaling server's WebSocket (MPL-2.0: vendors/vcpkg-ports/
@@ -41,7 +41,7 @@ if(TARGET dwe_net_tests)
     target_link_libraries(dwe_net_tests PRIVATE dwe_signal_replay)
 endif()
 
-# The system's root certificates (src/trusted_roots.cpp).
+# The system's root certificates (src/NetTrustedRoots.cpp).
 if(WIN32)
     target_link_libraries(dwe_net PRIVATE crypt32)
 endif()

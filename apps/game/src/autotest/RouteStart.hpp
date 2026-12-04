@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <CoreMath.hpp>
+#include <GameSession.hpp>
+#include <StoryScenes.hpp>
 
 #include <filesystem>
 #include <optional>

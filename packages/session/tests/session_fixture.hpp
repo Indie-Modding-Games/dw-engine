@@ -1,13 +1,13 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <FileSystem.hpp>
+#include <GameSession.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
+#include <SaveStorage.hpp>
 #include <StandInBasePacks.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/storage.hpp>
-#include <dwe/session/game_session.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

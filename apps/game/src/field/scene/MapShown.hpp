@@ -1,7 +1,7 @@
 #pragma once
 
+#include <AssetsMapPatch.hpp>
 #include <FieldQueries.hpp>
-#include <dwe/assets/map_patch.hpp>
 
 #include <cstdint>
 #include <optional>

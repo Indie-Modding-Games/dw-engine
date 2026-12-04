@@ -88,13 +88,13 @@ Notes:
 
 ## Item effects
 
-`readItemEffects` (`formats/exe/item_effects.hpp`) gathers what the executable says about each item. `ITEM_FUNCTIONS`
+`readItemEffects` (`formats/src/exe/ExeItemEffects.hpp`) gathers what the executable says about each item. `ITEM_FUNCTIONS`
 gives each one's function, which is recognized by its address (`ItemCodeLayout::handlers`); `HEALING_VALUES` and
 `EVOLUTION_ITEM_TARGET` give the numbers for healing and evolution. The values of food and chips are not in data:
 each item is a case of a `switch` in `handleFood` or `handleChips` that only puts constants into local variables and
 jumps to the common end.
 
-`evaluateConstantSwitch` (`formats/exe/constant_switch.hpp`) reads them without copying code: it executes the function
+`evaluateConstantSwitch` (`formats/src/exe/ConstantSwitch.hpp`) reads them without copying code: it executes the function
 from its entry with the item number in `a0` up to the address of the common end (`join`) and returns the values of the
 variables the version gives (`ValueLocation`: a register or a stack slot). It only understands the instructions of
 such a `switch` (additions, comparisons, loads and stores, jumps with their *delay slot* and jump tables); a

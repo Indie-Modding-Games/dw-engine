@@ -1,9 +1,9 @@
 #pragma once
 
 #include <EventBus.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/platform/platform.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Platform.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include "coop/CoopFeature.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"

@@ -2,7 +2,7 @@
 
 #include <CoopProtocol.hpp>
 #include <EventBus.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <span>

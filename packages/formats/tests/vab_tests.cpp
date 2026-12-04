@@ -1,5 +1,5 @@
-#include <dwe/formats/audio/vab.hpp>
-#include <dwe/formats/audio/vhb.hpp>
+#include <AudioVab.hpp>
+#include <AudioVhb.hpp>
 
 #include <doctest/doctest.h>
 

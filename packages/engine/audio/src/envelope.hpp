@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/audio/voice.hpp>
+#include <AudioVoice.hpp>
 
 #include <cstdint>
 

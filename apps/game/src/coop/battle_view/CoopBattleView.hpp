@@ -1,14 +1,14 @@
 #pragma once
 
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
+#include <BattleView.hpp>
+#include <CoopBattle.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/game/coop/battle.hpp>
-#include <dwe/game/field/npcs.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
+#include <FieldNpcs.hpp>
+#include <NameKeys.hpp>
+#include <ScreenSettings.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 

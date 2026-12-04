@@ -1,7 +1,7 @@
 #include "run/RunTools.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/save/slots.hpp>
+#include <CoreLog.hpp>
+#include <SaveSlots.hpp>
 
 #include <chrono>
 #include <format>

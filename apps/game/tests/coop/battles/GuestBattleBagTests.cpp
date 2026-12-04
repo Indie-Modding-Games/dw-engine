@@ -1,6 +1,6 @@
 // A guest's battle bag: the ally its items fly to, the bag over the HUD and its throws.
 
-#include <dwe/screens/bag_view.hpp>
+#include <BagView.hpp>
 
 #include <doctest/doctest.h>
 

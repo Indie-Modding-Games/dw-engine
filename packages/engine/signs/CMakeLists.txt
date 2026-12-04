@@ -3,7 +3,7 @@ find_package(Freetype REQUIRED)
 dwe_add_module(signs
     LAYER systems
     SOURCES
-        src/map_signs.cpp
+        src/MapSigns.cpp
         src/painter/Blur.cpp
         src/painter/Canvas.cpp
         src/painter/Clear.cpp
@@ -18,9 +18,9 @@ dwe_add_module(signs
         src/painter/TextBlock.cpp
         src/painter/TextLayout.cpp
         src/painter/Upright.cpp
-        src/sign_font.cpp
-        src/sign_overlay.cpp
-        src/sign_painter.cpp
+        src/SignFont.cpp
+        src/SignOverlay.cpp
+        src/SignsSignPainter.cpp
     DEPS core assets
     PRIVATE_LIBS Freetype::Freetype)
 

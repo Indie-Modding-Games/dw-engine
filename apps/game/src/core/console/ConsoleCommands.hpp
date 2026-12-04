@@ -1,8 +1,8 @@
 #pragma once
 
 #include <OptionId.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ScriptVm.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 #include <string>

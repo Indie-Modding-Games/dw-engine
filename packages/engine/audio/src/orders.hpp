@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/music.hpp>
-#include <dwe/audio/clip.hpp>
-#include <dwe/audio/mixing.hpp>
-#include <dwe/audio/voice.hpp>
+#include <AssetsMusic.hpp>
+#include <AudioClip.hpp>
+#include <AudioMixing.hpp>
+#include <AudioVoice.hpp>
 
 #include <algorithm>
 #include <array>

@@ -1,14 +1,14 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <functional>
 #include <optional>
 #include <string>
 
 #include "core/display/GraphicsOptions.hpp"
-#include "software_mode.hpp"
 #include "core/settings/UserSettings.hpp"
+#include "software_mode.hpp"
 
 namespace dwe::app {
 

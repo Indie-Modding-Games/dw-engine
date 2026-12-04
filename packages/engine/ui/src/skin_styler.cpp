@@ -1,10 +1,10 @@
 #include "skin_styler.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/ui/image_reference.hpp>
-#include <dwe/ui/sprite_sheet_rcss.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <FileSystem.hpp>
+#include <ImageReference.hpp>
+#include <UiSpriteSheetRcss.hpp>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

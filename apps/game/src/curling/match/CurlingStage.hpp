@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/curling/curling.hpp>
-#include <dwe/session/curling_adapter.hpp>
+#include <Curling.hpp>
+#include <CurlingAdapter.hpp>
 
 #include <cstdint>
 

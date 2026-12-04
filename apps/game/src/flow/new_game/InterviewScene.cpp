@@ -1,11 +1,11 @@
 #include "flow/new_game/InterviewScene.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/render/camera.hpp>
+#include <AssetId.hpp>
+#include <ContentId.hpp>
+#include <CoreLog.hpp>
+#include <CoreMath.hpp>
+#include <MapDocument.hpp>
+#include <RenderCamera.hpp>
 
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

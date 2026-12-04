@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
+#include <CoreError.hpp>
+#include <DiscIso9660.hpp>
 
 #include <cstddef>
 #include <span>

@@ -1,11 +1,11 @@
-#include <dwe/game/evolution/result.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/game/save/autosave.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <EvolutionAdapter.hpp>
+#include <EvolutionResult.hpp>
+#include <GameSession.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerState.hpp>
+#include <SaveAutosave.hpp>
+#include <SessionFieldFacts.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

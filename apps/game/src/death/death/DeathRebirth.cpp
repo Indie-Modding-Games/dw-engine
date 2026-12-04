@@ -1,7 +1,7 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <GameSession.hpp>
+#include <MapDocument.hpp>
 
 #include <algorithm>
 #include <string_view>

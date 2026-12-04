@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <NetDatagram.hpp>
 #include <VersusMessages.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/net/datagram.hpp>
 
 #include <optional>
 #include <span>

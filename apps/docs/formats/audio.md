@@ -7,7 +7,7 @@ decomp uses (`VabHdr`, `ProgAtr`, `VagAtr`); reserved fields are called `reserve
 ## Files
 
 The original loads seven files into nine VAB slots (`sound.c`, `VHB_HEADER_ADDR`). The table is in
-`formats/audio/vhb.hpp` (`soundFiles`):
+`formats/src/AudioVhb.hpp` (`soundFiles`):
 
 | File | Layout | Slots | Loaded by |
 |---|---|---|---|

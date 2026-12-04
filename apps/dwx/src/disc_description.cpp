@@ -1,9 +1,9 @@
 #include "disc_description.hpp"
 
-#include <dwe/core/sha1.hpp>
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
-#include <dwe/formats/exe/executable_layout.hpp>
+#include <CoreSha1.hpp>
+#include <DiscBoot.hpp>
+#include <DiscKnownReleases.hpp>
+#include <ExecutableLayout.hpp>
 
 #include <format>
 #include <utility>

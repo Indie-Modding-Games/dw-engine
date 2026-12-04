@@ -1,8 +1,8 @@
 #pragma once
 
+#include <CoreError.hpp>
+#include <FileSystem.hpp>
 #include <SpeciesDefinition.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/error.hpp>
 
 #include <array>
 #include <cstdint>

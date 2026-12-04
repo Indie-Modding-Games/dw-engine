@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
+#include <CoreError.hpp>
+#include <ScriptLuaReader.hpp>
 
 #include <cstddef>
 #include <cstdint>

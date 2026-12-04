@@ -1,9 +1,9 @@
 #include "GymBoxes.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/gym_field_ports.hpp>
+#include <CoreLog.hpp>
+#include <GymFieldPorts.hpp>
+#include <MapCamera.hpp>
+#include <NameKeys.hpp>
 
 #include <array>
 #include <cmath>

@@ -1,6 +1,6 @@
 #include "video_cooker.hpp"
 
-#include <dwe/assets/media_headers.hpp>
+#include <AssetsMediaHeaders.hpp>
 
 #include <aom/aom_encoder.h>
 #include <aom/aomcx.h>

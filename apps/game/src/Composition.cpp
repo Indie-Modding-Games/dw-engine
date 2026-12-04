@@ -1,9 +1,9 @@
 #include "Composition.hpp"
 
 #include <CommandId.hpp>
+#include <CoreLog.hpp>
 #include <OptionId.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/session/session_system.hpp>
+#include <SessionSystem.hpp>
 
 #include <memory>
 

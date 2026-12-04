@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/formats/image/tim.hpp>
-#include <dwe/formats/model/gltf.hpp>
-#include <dwe/formats/model/tmd.hpp>
+#include <CoreError.hpp>
+#include <ImageTim.hpp>
+#include <ModelGltf.hpp>
+#include <ModelTmd.hpp>
 
 #include <cstddef>
 #include <cstdint>

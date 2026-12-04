@@ -1,5 +1,5 @@
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 
 #include <doctest/doctest.h>
 

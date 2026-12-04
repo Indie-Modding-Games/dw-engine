@@ -1,8 +1,8 @@
 #include "partner_tab.hpp"
 
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <PartnerSpecies.hpp>
+#include <PartnerState.hpp>
+#include <PartnerView.hpp>
 
 #include <array>
 #include <cstddef>

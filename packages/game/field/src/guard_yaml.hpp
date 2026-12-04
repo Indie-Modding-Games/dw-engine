@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/field/script_warps.hpp>
+#include <CoreYaml.hpp>
+#include <FieldScriptWarps.hpp>
+#include <YamlReader.hpp>
 
 namespace dwe::game::field {
 

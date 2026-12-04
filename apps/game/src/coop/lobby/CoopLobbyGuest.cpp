@@ -2,8 +2,8 @@
 // come in chunks, the host's lobby and where the host's world starts.
 #include "coop/lobby/CoopLobbyGuest.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/save/save_file.hpp>
+#include <CoreLog.hpp>
+#include <SaveFile.hpp>
 
 #include <string>
 #include <utility>

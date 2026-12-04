@@ -306,7 +306,7 @@ mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/g
 
 ## 12. F3 en detalle
 
-- **Elección y relevo.** `MapLeads` (`packages/game/coop/include/dwe/game/coop/map_lead.hpp`) guarda a cada invitado
+- **Elección y relevo.** `MapLeads` (`packages/game/coop/src/CoopMapLead.hpp`) guarda a cada invitado
   oído en el último segundo en el orden en que llegó a su mapa; el primero de un mapa sin el anfitrión es su guía. Un
   guía que deja el mapa, deja la sesión o deja de oírse (`CoopHostWorld::MapPlayersQuiet`) pasa el puesto al siguiente
   por llegada; al volver se pone a la cola. El mapa del anfitrión no tiene guía invitado. El anfitrión elige al ritmo

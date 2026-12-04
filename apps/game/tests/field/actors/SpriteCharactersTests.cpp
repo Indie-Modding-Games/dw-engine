@@ -1,9 +1,9 @@
 // 3D characters (apps/docs/modules/apps/game.md, «3D characters»): the table of the characters the
 // maps draw as sprites, where their models stand, and which sprites the models replace.
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
+#include <MapCamera.hpp>
+#include <MapDocument.hpp>
+#include <RenderMapLayers.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/session/battle_registry.hpp>
+#include <BattleRegistry.hpp>
+#include <CoreError.hpp>
 
 #include <cstddef>
 #include <cstdint>

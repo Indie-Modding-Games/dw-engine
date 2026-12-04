@@ -1,9 +1,9 @@
 #include "coop/battle_view/CoopBattleEffects.hpp"
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <DigimonTable.hpp>
+#include <MapCamera.hpp>
+#include <ModelData.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <cmath>
 #include <span>

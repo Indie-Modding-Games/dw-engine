@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
+#include <AssetsPak.hpp>
+#include <CoreError.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <string>

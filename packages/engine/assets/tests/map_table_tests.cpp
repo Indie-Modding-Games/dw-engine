@@ -1,4 +1,4 @@
-#include <dwe/assets/map_table.hpp>
+#include <MapTable.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,10 +1,10 @@
 #include "sleep/sleep/SleepRun.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CareRules.hpp>
+#include <CoreLog.hpp>
+#include <FieldRules.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <array>

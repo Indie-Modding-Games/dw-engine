@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/field/field.hpp>
+#include <CoreError.hpp>
+#include <Field.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,6 @@
-#include <dwe/net/room_session.hpp>
-#include <dwe/net/rtc_peer_link.hpp>
-#include <dwe/net/signal.hpp>
+#include <NetSignal.hpp>
+#include <RoomSession.hpp>
+#include <RtcPeerLink.hpp>
 
 #include <doctest/doctest.h>
 

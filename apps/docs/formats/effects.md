@@ -255,7 +255,7 @@ unjoined argument is `null`. The data area goes element by element with its type
 padding (a variable with no initial value) is `null`. Unused data goes as `kind: unused` with its bytes and the
 reason (`reason`); a CLUT row with a computed index carries `row_starts` and all the colors it can read.
 
-At game time it is read by `assets::readEffectScript` (`packages/engine/assets/include/dwe/assets/effect_script.hpp`), without
+At game time it is read by `assets::readEffectScript` (`packages/engine/assets/src/EffectScript.hpp`), without
 going through `formats`: together with `effect.yaml` it gives an `EffectScript` with the technique (`move`), the number of sub-effects,
 the instructions of the two scripts and the image of the data area, from the base to the start script, with the values
 of variables, tables, instances and numeric arguments; what only drawing reads (bones, sprites, UVs, CLUTs, tile

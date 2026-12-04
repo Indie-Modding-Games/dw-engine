@@ -1,6 +1,6 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/sector.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscSector.hpp>
 
 #include <doctest/doctest.h>
 

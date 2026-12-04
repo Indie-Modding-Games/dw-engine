@@ -2,9 +2,9 @@
 // sets TEXTBOX_CLOSE_MODE 0; its initializeTextbox, script_textbox.c:412, clears AUTOCLOSE_FRAMES),
 // whatever mode the last section left (apps/docs/modules/game/story.md).
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <CoreError.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 

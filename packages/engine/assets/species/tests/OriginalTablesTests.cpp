@@ -1,11 +1,11 @@
+#include <CatalogCache.hpp>
+#include <DigimonTable.hpp>
+#include <EvolutionChart.hpp>
+#include <EvolutionTable.hpp>
 #include <OriginalIndex.hpp>
+#include <RaiseTable.hpp>
 #include <SpeciesCatalog.hpp>
-#include <dwe/assets/CatalogCache.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/evolution_chart.hpp>
-#include <dwe/assets/evolution_table.hpp>
-#include <dwe/assets/raise_table.hpp>
-#include <dwe/test_support/temp_folder.hpp>
+#include <TempFolder.hpp>
 
 #include <doctest/doctest.h>
 

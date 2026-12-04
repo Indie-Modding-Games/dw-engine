@@ -2,9 +2,9 @@
 // picks it, and the pointer moving onto an option takes the cursor there without a sound
 // (apps/docs/modules/game/story.md, "The pointer in dialogues").
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/game/story/story_ports.hpp>
+#include <CoreError.hpp>
+#include <StoryDialogue.hpp>
+#include <StoryPorts.hpp>
 
 #include <doctest/doctest.h>
 

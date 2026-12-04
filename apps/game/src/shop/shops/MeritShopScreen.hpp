@@ -1,12 +1,12 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/merit_shop.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <GameSession.hpp>
+#include <InputState.hpp>
+#include <MeritShop.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <string_view>

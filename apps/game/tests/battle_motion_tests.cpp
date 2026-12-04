@@ -1,6 +1,6 @@
-#include <dwe/assets/model_data.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/motion.hpp>
+#include <BattleMotion.hpp>
+#include <EffectRunner.hpp>
+#include <ModelData.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/ext/quaternion_trigonometric.hpp>

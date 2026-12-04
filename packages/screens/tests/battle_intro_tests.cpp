@@ -1,4 +1,4 @@
-#include <dwe/screens/battle_intro.hpp>
+#include <BattleIntro.hpp>
 
 #include <doctest/doctest.h>
 

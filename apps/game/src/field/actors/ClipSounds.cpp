@@ -1,9 +1,9 @@
 #include "field/actors/ClipSounds.hpp"
 
-#include <dwe/assets/model_data.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <CoreLog.hpp>
+#include <ModelData.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

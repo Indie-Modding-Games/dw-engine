@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/game/fishing/look.hpp>
+#include <Fishing.hpp>
+#include <FishingLook.hpp>
 
 #include <optional>
 #include <vector>

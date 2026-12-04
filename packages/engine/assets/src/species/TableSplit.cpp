@@ -1,4 +1,4 @@
-#include <dwe/assets/OriginalSpeciesTables.hpp>
+#include <AssetsOriginalSpeciesTables.hpp>
 
 #include <format>
 #include <span>

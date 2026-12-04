@@ -1,4 +1,4 @@
-#include <dwe/screens/lives_box.hpp>
+#include <LivesBox.hpp>
 
 #include <doctest/doctest.h>
 

@@ -2,9 +2,9 @@
 
 #include <BirdTransportPort.hpp>
 #include <CommandRouter.hpp>
+#include <CoreError.hpp>
 #include <LoadReport.hpp>
 #include <OptionalPort.hpp>
-#include <dwe/core/error.hpp>
 
 #include <functional>
 #include <memory>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/assets/model_data.hpp>
+#include <ModelData.hpp>
 
 #include <glm/vec2.hpp>
 

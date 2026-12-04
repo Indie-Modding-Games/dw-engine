@@ -3,17 +3,17 @@
 // (apps/docs/guides/simulations.md). The mean of each outcome is its rate over the runs. The
 // fighters' stats are made up from their level unless the parameters give them.
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/move_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/battle/simulation.hpp>
-#include <dwe/game/battle/strategies.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <Battle.hpp>
+#include <BattleCombatant.hpp>
+#include <BattleMoves.hpp>
+#include <BattleRules.hpp>
+#include <BattleSimulation.hpp>
+#include <BattleStrategies.hpp>
+#include <CoreError.hpp>
+#include <DigimonTable.hpp>
+#include <MoveTable.hpp>
+#include <Ruleset.hpp>
+#include <SimScenario.hpp>
 
 #include <algorithm>
 #include <charconv>

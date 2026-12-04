@@ -1,8 +1,8 @@
 dwe_add_module(weather
     LAYER game
     SOURCES
-        src/climate.cpp
-        src/look.cpp
+        src/WeatherClimate.cpp
+        src/WeatherLook.cpp
     DEPS core assets)
 
 # The tests read the game pack and its schemas from the source tree.

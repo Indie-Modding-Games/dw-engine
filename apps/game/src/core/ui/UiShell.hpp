@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <expected>
 #include <memory>
@@ -12,8 +12,6 @@
 #include "game_audio.hpp"
 #include "language.hpp"
 #include "text_font_setting.hpp"
-#include "core/skins/UiAddonSetting.hpp"
-#include "core/skins/UiSkinSetting.hpp"
 
 namespace dwe::platform {
 class Platform;

@@ -1,4 +1,4 @@
-#include <dwe/game/curling/curling.hpp>
+#include <Curling.hpp>
 
 #include <array>
 #include <cstdlib>

@@ -4,12 +4,12 @@
 // random, not a model of how a player raises: it shows which forms the rules and tables can reach
 // and how often under even odds, and how a tuned value moves that.
 
-#include <dwe/game/evolution/evolution.hpp>
-#include <dwe/game/evolution/state.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/sim/messages.hpp>
-#include <dwe/sim/scenario.hpp>
+#include <Evolution.hpp>
+#include <EvolutionState.hpp>
+#include <GameClock.hpp>
+#include <RulesetRandom.hpp>
+#include <SimMessages.hpp>
+#include <SimScenario.hpp>
 
 #include <algorithm>
 #include <charconv>

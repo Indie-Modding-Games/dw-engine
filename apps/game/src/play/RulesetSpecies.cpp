@@ -1,12 +1,12 @@
 #include "play/RulesetSpecies.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/randomizer/map_enemies.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/ruleset/species_extra.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <RandomizerMapEnemies.hpp>
+#include <Ruleset.hpp>
+#include <SpeciesExtra.hpp>
 
 #include <algorithm>
 #include <iterator>

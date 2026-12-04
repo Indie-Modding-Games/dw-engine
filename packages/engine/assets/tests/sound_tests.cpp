@@ -1,4 +1,4 @@
-#include <dwe/assets/sound.hpp>
+#include <AssetsSound.hpp>
 
 #include <doctest/doctest.h>
 #include <opus.h>

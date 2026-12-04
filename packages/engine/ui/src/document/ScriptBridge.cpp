@@ -1,6 +1,6 @@
 #include "document/ScriptBridge.hpp"
 
-#include <dwe/ui/prompts.hpp>
+#include <UiPrompts.hpp>
 
 #include <format>
 #include <span>

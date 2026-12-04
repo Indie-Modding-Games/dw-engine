@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/session/session_music.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <GameClock.hpp>
+#include <SessionMusic.hpp>
+#include <SessionSound.hpp>
 
 #include <array>
 #include <cstddef>

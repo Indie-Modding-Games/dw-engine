@@ -1,4 +1,4 @@
-#include <dwe/assets/map_document.hpp>
+#include <MapDocument.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/ruleset/ruleset.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <CoreYaml.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <FileSystem.hpp>
+#include <JsonSchema.hpp>
+#include <Ruleset.hpp>
+#include <SessionRules.hpp>
 
 #include <doctest/doctest.h>
 

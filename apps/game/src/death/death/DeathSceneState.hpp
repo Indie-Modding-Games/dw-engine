@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/field/rules.hpp>
-#include <dwe/game/partner/life_rules.hpp>
+#include <FieldRules.hpp>
+#include <LifeRules.hpp>
 
 #include <glm/glm.hpp>
 

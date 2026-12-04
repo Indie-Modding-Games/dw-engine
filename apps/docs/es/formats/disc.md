@@ -5,7 +5,7 @@ ficheros del ejecutable. Todo se puede comprobar con `dwx extract --list`.
 
 ## Lectura de bytes
 
-Todos los lectores usan `ByteReader` (`packages/formats/include/dwe/formats/byte_reader.hpp`): lee campos little-endian en un
+Todos los lectores usan `ByteReader` (`packages/formats/src/ByteReader.hpp`): lee campos little-endian en un
 offset y devuelve `std::nullopt` si el campo no cabe en el buffer. Nunca se hace `reinterpret_cast` de structs y nunca
 se lee fuera de rango: un fichero malformado da un error con el motivo.
 

@@ -1,9 +1,9 @@
 #include "cook_pak.hpp"
 
-#include <dwe/assets/content_check.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsContentCheck.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <array>

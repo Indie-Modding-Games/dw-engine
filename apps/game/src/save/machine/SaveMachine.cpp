@@ -1,15 +1,15 @@
 #include "save/machine/SaveMachine.hpp"
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/game_clear.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <BattleAdapter.hpp>
+#include <CityAdapter.hpp>
+#include <CoreLog.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <MapTable.hpp>
+#include <NameKeys.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionGameClear.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

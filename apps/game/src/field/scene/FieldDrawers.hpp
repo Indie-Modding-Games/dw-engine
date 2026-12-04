@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/renderer.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
 
 #include <array>
 #include <optional>

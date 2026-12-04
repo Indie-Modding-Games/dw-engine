@@ -1,7 +1,7 @@
-#include <dwe/game/save/save_file.hpp>
-#include <dwe/game/weather/climate.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/weather_seed.hpp>
+#include <GameSession.hpp>
+#include <SaveFile.hpp>
+#include <WeatherClimate.hpp>
+#include <WeatherSeed.hpp>
 
 #include <doctest/doctest.h>
 

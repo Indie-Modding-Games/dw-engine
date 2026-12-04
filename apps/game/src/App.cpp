@@ -1,6 +1,6 @@
 #include "App.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "autotest/Autotest.hpp"
 #include "flow/GameStarts.hpp"

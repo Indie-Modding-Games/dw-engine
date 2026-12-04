@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include "field/FieldFeature.hpp"
 

@@ -286,7 +286,7 @@ machine is open. The boxes are the original's, where the original draws them (`u
 looks). The registered ones fight in versus mode (`BattleRegistry`). The end-of-game
 save (routine 54, `gameClearSave`) is done: it marks the game as finished (`cleared: true` in the `field` section,
 the `MAIN_STATE` 2), saves it with the city from `getFileCityTopMap` as the return map and the player's position, and when
-it is loaded the ED2 movie plays before the field (`packages/session/include/dwe/session/game_clear.hpp`, `SaveMachine::openClearSave`); the
+it is loaded the ED2 movie plays before the field (`packages/session/src/SessionGameClear.hpp`, `SaveMachine::openClearSave`); the
 machine and the sleep menu go back to `MAIN_STATE` 1.
 
 ### 3.8 Save, return to the title screen and quit the game

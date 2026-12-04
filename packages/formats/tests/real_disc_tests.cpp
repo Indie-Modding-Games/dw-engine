@@ -1,13 +1,13 @@
 // Runs only when DWE_DISC names the user's disc image (packages/tooling/dev.sh mounts it); the CI
 // never has one.
 
-#include <dwe/core/sha1.hpp>
-#include <dwe/formats/disc/boot.hpp>
-#include <dwe/formats/disc/disc_image.hpp>
-#include <dwe/formats/disc/file_table.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/disc/known_releases.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <CoreSha1.hpp>
+#include <DiscBoot.hpp>
+#include <DiscFileTable.hpp>
+#include <DiscImage.hpp>
+#include <DiscIso9660.hpp>
+#include <DiscKnownReleases.hpp>
+#include <TestSupportUserAssets.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,12 +1,12 @@
 #pragma once
 
+#include <BattleAdapter.hpp>
 #include <BirdTransportPort.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/shop_counter.hpp>
-#include <dwe/session/tournament_adapter.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <ItemKeeper.hpp>
+#include <ShopCounter.hpp>
+#include <TournamentAdapter.hpp>
 
 namespace dwe::app {
 

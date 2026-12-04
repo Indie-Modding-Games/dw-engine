@@ -1,9 +1,8 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <algorithm>
 #include <cstddef>
 #include <utility>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/orders/orders.hpp"
 
 namespace dwe::game::battle::folder {

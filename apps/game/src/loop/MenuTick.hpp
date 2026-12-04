@@ -1,8 +1,8 @@
 #pragma once
 
 #include <FeatureLifecycle.hpp>
-#include <dwe/input/touch/report_chord/report_chord.hpp>
-#include <dwe/platform/events.hpp>
+#include <PlatformEvents.hpp>
+#include <ReportChord.hpp>
 
 #include <vector>
 

@@ -1,7 +1,7 @@
-#include <dwe/core/log.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/session/calendar_adapter.hpp>
-#include <dwe/session/game_session.hpp>
+#include <CalendarAdapter.hpp>
+#include <CoreLog.hpp>
+#include <GameClock.hpp>
+#include <GameSession.hpp>
 
 #include <array>
 #include <cstdint>

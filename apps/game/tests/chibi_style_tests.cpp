@@ -1,9 +1,9 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/animation/chibi.hpp>
-#include <dwe/animation/clip_sampling.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AnimationChibi.hpp>
+#include <AnimationClipSampling.hpp>
+#include <AnimationPlayer.hpp>
+#include <FileSystem.hpp>
+#include <ModelData.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

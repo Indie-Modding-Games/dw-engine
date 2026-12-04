@@ -2,7 +2,7 @@
 
 Input by actions ([ADR 0014](../../adr/0014-gamepads-and-input.md)). The game asks about actions (`confirm`, `move_left`…), never about keys or buttons. `ActionMap` says which inputs produce each action; `InputState` keeps its value on each tick and which device was used last.
 
-`input` is the top of the input family ([Controls, «Input packages»](../../architecture/controls.md#input-packages)): `InputState` hands each platform event to the device package that owns it, [input_keyboard_mouse](input_keyboard_mouse.md) or [input_gamepad](input_gamepad.md), and turns what they report into actions. The action ids of `defaultActionMap` are constants in `dwe/input/action_ids.hpp` (`actions::Confirm`, `actions::Walk`…), and the key codes in `dwe/input/keys.hpp`.
+`input` is the top of the input family ([Controls, «Input packages»](../../architecture/controls.md#input-packages)): `InputState` hands each platform event to the device package that owns it, [input_keyboard_mouse](input_keyboard_mouse.md) or [input_gamepad](input_gamepad.md), and turns what they report into actions. The action ids of `defaultActionMap` are constants in `InputActionIds.hpp` (`actions::Confirm`, `actions::Walk`…), and the key codes in `InputKeys.hpp`.
 
 On the field you run by default, as in the original; `walk` (Shift, or on the gamepad the top right button R1) is held to walk. The gamepad's square no longer walks: it is only `extra`, so holding it does not move the player (apps/docs/architecture/controls.md).
 

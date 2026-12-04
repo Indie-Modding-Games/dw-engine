@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/item_table.hpp>
-#include <dwe/session/item_keeper.hpp>
+#include <ItemKeeper.hpp>
+#include <ItemTable.hpp>
 
 #include <cstdint>
 #include <optional>

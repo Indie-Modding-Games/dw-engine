@@ -1,7 +1,7 @@
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <JsonSchema.hpp>
 #include <SpeciesFolder.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/json_schema.hpp>
-#include <dwe/core/yaml.hpp>
 
 #include <doctest/doctest.h>
 

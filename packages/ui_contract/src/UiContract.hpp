@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/ui_contract.hpp>
+#include <UiContractEntry.hpp>
 
 #include <span>
 #include <string_view>

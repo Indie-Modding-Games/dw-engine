@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/partner/state.hpp>
+#include <CareRules.hpp>
+#include <CoreYaml.hpp>
+#include <PartnerState.hpp>
+#include <YamlReader.hpp>
 
 #include <cstdint>
 #include <initializer_list>

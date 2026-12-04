@@ -142,7 +142,7 @@ empty reads, so the movie that is seen can end before the file. Addresses: US `0
 
 ## Restoration
 
-An engine improvement (`packages/formats/src/video/restore.cpp`): `dwx` cleans each frame decoded with precision
+An engine improvement (`packages/formats/src/video/VideoRestore.cpp`): `dwx` cleans each frame decoded with precision
 before writing it. The movies are heavily quantized (scale 2 to 12 depending on the frame) and the edges of the
 8 × 8 blocks show in gradients and skies, along with halos around strong edges. The MDEC scale has the meaning
 of an MPEG quantizer (an AC step of `scale · weight / 8`), so MPEG-4's post-filters
@@ -200,7 +200,7 @@ bytes. It reads 8-bit (`C420jpeg`) and 10-bit (`C420p10`) Y4M; another depth is 
 `assets::readIvfHeader` checks the header (`dwx validate`, `dwe-game --check-content`) and `video::Av1Reader`
 decodes it frame by frame. The reasons and measurements are in [movies](../architecture/movies.md#cooked-format-and-later-work).
 
-`packages/formats/src/video/mdec.cpp` and `restore.cpp` are compiled optimized in debug builds too (like
+`packages/formats/src/video/VideoMdec.cpp` and `restore.cpp` are compiled optimized in debug builds too (like
 `sha1.cpp`): without that, the extraction in `ci` (debug with sanitizers) took almost 9 minutes with the hardware
 decoding. When extracting, each frame only goes through the VLC stage (`decodeBitstream`, which checks its bitstream and its
 size); precise decoding and restoration run only once, when writing the Y4M. With them, the whole

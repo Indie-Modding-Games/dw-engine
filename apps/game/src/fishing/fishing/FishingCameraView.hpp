@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/fishing/fishing.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <Fishing.hpp>
+#include <MapCamera.hpp>
 
 #include <optional>
 

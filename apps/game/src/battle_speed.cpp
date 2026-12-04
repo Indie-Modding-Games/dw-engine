@@ -1,6 +1,6 @@
 #include "battle_speed.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <utility>
 #include <variant>

@@ -1,6 +1,6 @@
 #include "field/weather/FieldMist.hpp"
 
-#include <dwe/assets/indexed_image.hpp>
+#include <IndexedImage.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <dwe/game/story/dialogue.hpp>
-#include <dwe/ui/ui.hpp>
+#include <StoryDialogue.hpp>
+#include <Ui.hpp>
 
 #include <cstdint>
 #include <optional>

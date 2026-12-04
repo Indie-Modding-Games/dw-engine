@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include "field/FieldFeature.hpp"
 #include "play/PlayEvents.hpp"

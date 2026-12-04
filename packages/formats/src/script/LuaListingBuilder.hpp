@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/formats/script/script_listing.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaReader.hpp>
 
 #include <cstddef>
 #include <cstdint>

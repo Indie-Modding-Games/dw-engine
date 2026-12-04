@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/net/signal.hpp>
+#include <NetSignal.hpp>
 
 #include <nlohmann/json.hpp>
 

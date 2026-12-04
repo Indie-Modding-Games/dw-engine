@@ -1,13 +1,13 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/partner/events.hpp>
-#include <dwe/game/story/partner_routines.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
+#include <DigimonTable.hpp>
+#include <FishingAdapter.hpp>
+#include <GameSession.hpp>
+#include <PartnerEvents.hpp>
+#include <PartnerRoutines.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
+#include <Ui.hpp>
 
 #include <deque>
 #include <span>

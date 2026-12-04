@@ -1,6 +1,6 @@
 #include "flow/title/TitleOptions.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <span>
 #include <variant>

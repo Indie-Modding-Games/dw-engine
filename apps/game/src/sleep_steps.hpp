@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/partner/care_rules.hpp>
+#include <CareRules.hpp>
 
 #include <cstdint>
 #include <optional>

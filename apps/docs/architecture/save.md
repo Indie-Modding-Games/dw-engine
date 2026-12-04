@@ -232,7 +232,7 @@ if (auto reasons = autosaves.takeRequest()) {
 ```
 
 The texts the player sees (the "saved" notice, the name of each reason) are localization keys from
-`dwe/game/save/text_keys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<name>`); the texts are
+`SaveTextKeys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<name>`); the texts are
 added by the interface and the localization.
 
 - **Atomic write**: `<file>.tmp` is written, the previous file is copied to `<file>.bak` and the temporary is renamed

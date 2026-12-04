@@ -1,6 +1,6 @@
-#include <dwe/animation/animation_player.hpp>
-#include <dwe/assets/model_data.hpp>
-#include <dwe/game/battle/items.hpp>
+#include <AnimationPlayer.hpp>
+#include <BattleItems.hpp>
+#include <ModelData.hpp>
 
 #include <doctest/doctest.h>
 

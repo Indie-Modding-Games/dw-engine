@@ -1,6 +1,6 @@
 #include "ShopVisit.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <array>
 #include <cstddef>

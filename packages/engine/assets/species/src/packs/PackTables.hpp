@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <SpeciesFolder.hpp>
-#include <dwe/core/error.hpp>
 
 #include <map>
 #include <span>

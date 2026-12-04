@@ -1,9 +1,7 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/control_flow.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_yaml.hpp>
-#include <dwe/formats/script/structure_statistics.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptYaml.hpp>
 
 #include <doctest/doctest.h>
 
@@ -16,6 +14,8 @@
 #include <variant>
 #include <vector>
 
+#include "script/ScriptControlFlow.hpp"
+#include "script/StructureStatistics.hpp"
 #include "structure_parity.hpp"
 
 using dwe::core::YamlNode;

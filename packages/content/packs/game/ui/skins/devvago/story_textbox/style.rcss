@@ -58,7 +58,7 @@ body .row.barred .run {
    4 frames each of the field's 20 a second (TEXTBOX_OPEN_TIMER / 4 % 3): a turn every 0.6 s, the button's top sinking
    a pixel a drawing. It is the glyph of the device in use (element:set_prompt("confirm", true)): with the original's
    pad, the original's own button (the confirm-icon sprites, the cross); with another device, the engine's drawing of
-   its key or button in the same style and animation (/glyph/classic/..., dwe/ui/glyph_art.hpp). A key cap wider than
+   its key or button in the same style and animation (/glyph/classic/..., UiGlyphArt.hpp). A key cap wider than
    the button grows to the left from the button's right side. The drawings are stacked and each shows for its third of
    the turn (a decorator does not blend between two images). The .glyph class makes these rules outweigh the modern
    badge's (../../../story_textbox/structure.rcss). */

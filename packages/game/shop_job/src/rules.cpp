@@ -1,6 +1,6 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/game/shop_job/messages.hpp>
-#include <dwe/game/shop_job/shop_job.hpp>
+#include <ShopJob.hpp>
+#include <ShopJobMessages.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <array>

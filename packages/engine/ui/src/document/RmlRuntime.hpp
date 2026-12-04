@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/assets/image.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/ui/ui.hpp>
+#include <AssetsImage.hpp>
+#include <ScriptVm.hpp>
+#include <Ui.hpp>
 
 #include <RmlUi/Core/Context.h>
 

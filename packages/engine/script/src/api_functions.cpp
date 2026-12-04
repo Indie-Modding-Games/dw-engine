@@ -1,6 +1,6 @@
 #include "api_functions.hpp"
 
-#include <dwe/core/message.hpp>
+#include <CoreMessage.hpp>
 
 #include <chrono>
 #include <string>

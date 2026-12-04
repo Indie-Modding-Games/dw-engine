@@ -1,11 +1,11 @@
 #pragma once
 
+#include <ApiRegistry.hpp>
+#include <CoreError.hpp>
+#include <DigimonTable.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_map_edits.hpp>
+#include <SessionStoryMapEdits.hpp>
+#include <StoryGameOrders.hpp>
 
 #include <array>
 #include <cstddef>

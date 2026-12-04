@@ -1,6 +1,6 @@
 #include "document/Documents.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 

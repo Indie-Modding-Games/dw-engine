@@ -1,5 +1,5 @@
-#include <dwe/ui/ui_addon.hpp>
-#include <dwe/ui/ui_contract.hpp>
+#include <UiAddon.hpp>
+#include <UiContractEntry.hpp>
 
 #include <doctest/doctest.h>
 

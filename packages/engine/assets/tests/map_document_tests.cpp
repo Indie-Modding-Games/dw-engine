@@ -1,6 +1,6 @@
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_patch.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
+#include <AssetsMapPatch.hpp>
+#include <MapDocument.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

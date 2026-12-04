@@ -230,7 +230,7 @@ if (auto reasons = autosaves.takeRequest()) {
 ```
 
 Los textos que ve el jugador (el aviso de «guardado», el nombre de cada motivo) son claves de localización de
-`dwe/game/save/text_keys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<nombre>`); los textos
+`SaveTextKeys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<nombre>`); los textos
 los añaden la interfaz y la localización.
 
 - **Escritura atómica**: se escribe `<fichero>.tmp`, se copia el fichero anterior a `<fichero>.bak` y se renombra el

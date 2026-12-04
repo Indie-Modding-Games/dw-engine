@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/bindless.hpp>
-#include <dwe/rhi/pipeline.hpp>
+#include <CoreError.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
+#include <RhiBindless.hpp>
+#include <RhiPipeline.hpp>
 
 #include <glm/glm.hpp>
 

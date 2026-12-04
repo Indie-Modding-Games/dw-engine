@@ -1,6 +1,6 @@
 #include "tuning_panel.hpp"
 
-#include <dwe/ruleset/ruleset_values.hpp>
+#include <RulesetValues.hpp>
 
 #include <imgui.h>
 

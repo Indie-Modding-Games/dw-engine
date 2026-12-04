@@ -1,11 +1,11 @@
 #include "versus/match/VersusArena.hpp"
 
+#include <AssetId.hpp>
+#include <CoreError.hpp>
+#include <CoreLog.hpp>
 #include <FieldClock.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <LocalizationCatalog.hpp>
+#include <NameKeys.hpp>
 
 #include <glm/mat4x4.hpp>
 

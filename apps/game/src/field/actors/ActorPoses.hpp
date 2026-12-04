@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>

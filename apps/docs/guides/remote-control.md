@@ -235,7 +235,7 @@ differences.
 - `apps/game/src/control_log.*`: the warnings and errors `log_tail` gives.
 - `apps/game/src/story_state_json.*`: the JSON of `story_state`.
 - `apps/game/src/map_debug_overlay.*`: the shapes of the map debug layer, which `debug::DebugUi::setShapes` draws
-  (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
+  (`packages/engine/debug/src/OverlayShapes.hpp`).
 - `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` and `assets::VirtualFileSystem::rescan`: the reload.
 - `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,

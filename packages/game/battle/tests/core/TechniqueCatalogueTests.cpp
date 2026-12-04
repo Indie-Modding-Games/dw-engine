@@ -1,5 +1,5 @@
-#include <dwe/assets/move_table.hpp>
-#include <dwe/game/battle/moves.hpp>
+#include <BattleMoves.hpp>
+#include <MoveTable.hpp>
 
 #include <doctest/doctest.h>
 

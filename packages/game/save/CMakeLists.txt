@@ -1,14 +1,14 @@
 dwe_add_module(save
     LAYER game
     SOURCES
-        src/migration.cpp
-        src/save_file.cpp
-        src/sections.cpp
-        src/storage.cpp
-        src/settings.cpp
-        src/autosave.cpp
-        src/text_keys.cpp
-        src/slots.cpp
+        src/SaveMigration.cpp
+        src/SaveFile.cpp
+        src/SaveSections.cpp
+        src/SaveStorage.cpp
+        src/SaveSettings.cpp
+        src/SaveAutosave.cpp
+        src/SaveTextKeys.cpp
+        src/SaveSlots.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack and the fixtures from the source tree.

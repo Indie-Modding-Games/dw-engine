@@ -1,10 +1,10 @@
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/guarded_walk.hpp>
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/script_warps.hpp>
-#include <dwe/formats/script/structuring.hpp>
+#include <CoreYaml.hpp>
+#include <ScriptGuardedWalk.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptLuaReader.hpp>
+#include <ScriptStructuring.hpp>
+#include <ScriptWarps.hpp>
 
 #include <doctest/doctest.h>
 

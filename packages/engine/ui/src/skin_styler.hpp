@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/skin_catalog.hpp>
+#include <SkinCatalog.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/StyleSheetContainer.h>

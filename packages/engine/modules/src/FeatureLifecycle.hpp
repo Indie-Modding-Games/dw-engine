@@ -1,7 +1,7 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <TickPhase.hpp>
-#include <dwe/core/error.hpp>
 
 namespace dwe::modules {
 

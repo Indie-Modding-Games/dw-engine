@@ -1,5 +1,5 @@
-#include <dwe/game/coop/link.hpp>
-#include <dwe/net/loopback.hpp>
+#include <CoopLink.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 

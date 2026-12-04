@@ -2,7 +2,7 @@
 
 The 16 `*_REL.BIN` files at the disc root are code and data that the executable loads whole at a fixed address
 when a scene needs them (`utils2.c: loadDynamicLibrary`, which does not look at the file). How they are laid out
-inside comes from the decomp's build (`config/<ver>/<overlay>.yaml` and `overlay.ld`); `formats/exe/overlay.hpp`
+inside comes from the decomp's build (`config/<ver>/<overlay>.yaml` and `overlay.ld`); `formats/src/ExeOverlay.hpp`
 stores it per version, without data. The load addresses are in [Tables](tables.md).
 
 ## Structure

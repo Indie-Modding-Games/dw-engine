@@ -1,12 +1,12 @@
 dwe_add_module(fishing
     LAYER game
     SOURCES
-        src/rules.cpp
+        src/FishingRules.cpp
         src/pond.cpp
         src/rod.cpp
-        src/view.cpp
-        src/effects.cpp
-        src/look.cpp
+        src/FishingView.cpp
+        src/FishingEffects.cpp
+        src/FishingLook.cpp
     DEPS core assets ruleset)
 
 # The tests read the game pack from the source tree.

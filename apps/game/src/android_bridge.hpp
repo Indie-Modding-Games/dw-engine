@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
+#include <CoreError.hpp>
 
 // What the game asks of Android itself, through its activity (DweActivity.java, over JNI, the way
 // android/device_sensors.cpp reads the hinge). Off Android there is no activity: every call says so

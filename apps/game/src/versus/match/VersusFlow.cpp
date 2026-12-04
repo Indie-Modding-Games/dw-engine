@@ -1,8 +1,8 @@
 #include "versus/match/VersusFlow.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/net/signal.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <CoreLog.hpp>
+#include <NetSignal.hpp>
+#include <SessionVersusMatch.hpp>
 
 #include <algorithm>
 #include <cstddef>

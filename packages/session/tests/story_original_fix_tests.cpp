@@ -1,6 +1,6 @@
-#include <dwe/game/story/story_runner.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryRunner.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 

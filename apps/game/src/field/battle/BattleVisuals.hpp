@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/game/battle/status_visuals.hpp>
+#include <HitParticles.hpp>
+#include <StatusVisuals.hpp>
 
 #include <cstddef>
 #include <optional>

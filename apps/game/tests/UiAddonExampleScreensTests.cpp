@@ -1,20 +1,20 @@
 // The example addons on the game's screens (apps/docs/modding/ui-addons.md): the battle's HP and
 // the story log examples, and what an addon may send (the story, dialog and naming actions, the
 // developer menu).
+#include <AssetId.hpp>
 #include <CommandId.hpp>
+#include <ContentUserUiAddons.hpp>
+#include <CoreLog.hpp>
+#include <FileSystem.hpp>
+#include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
+#include <TempFolder.hpp>
+#include <TestSupportZipWriter.hpp>
+#include <Ui.hpp>
+#include <UiAddon.hpp>
 #include <UiContract.hpp>
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/content/user_ui_addons.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/test_support/temp_folder.hpp>
-#include <dwe/test_support/zip_writer.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_addon.hpp>
-#include <dwe/ui/ui_contract.hpp>
+#include <UiContractEntry.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

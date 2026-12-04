@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <ScreenSettings.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,5 +1,5 @@
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/game_session.hpp>
+#include <BattleRegistry.hpp>
+#include <GameSession.hpp>
 
 #include <doctest/doctest.h>
 

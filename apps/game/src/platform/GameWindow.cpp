@@ -1,6 +1,6 @@
 #include "platform/GameWindow.hpp"
 
-#include <dwe/core/log.hpp>
+#include <CoreLog.hpp>
 
 #include "options.hpp"
 

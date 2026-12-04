@@ -1,13 +1,13 @@
-#include <dwe/assets/clip_motion.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/gym/course_flow.hpp>
-#include <dwe/game/gym/gym_rules.hpp>
-#include <dwe/game/partner/state.hpp>
-#include <dwe/scene/world.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/gym_adapter.hpp>
-#include <dwe/session/gym_field_ports.hpp>
+#include <ClipMotion.hpp>
+#include <Field.hpp>
+#include <GameSession.hpp>
+#include <GymAdapter.hpp>
+#include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
+#include <GymRules.hpp>
+#include <MapDocument.hpp>
+#include <PartnerState.hpp>
+#include <SceneWorld.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/geometric.hpp>

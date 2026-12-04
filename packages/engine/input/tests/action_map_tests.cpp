@@ -1,7 +1,7 @@
 // The default bindings the engine adds to the original's pad (apps/docs/modules/engine/input.md).
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
 
 #include <doctest/doctest.h>
 

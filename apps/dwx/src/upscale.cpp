@@ -1,14 +1,14 @@
 #include "upscale.hpp"
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/image_palettes.hpp>
-#include <dwe/assets/indexed_image.hpp>
-#include <dwe/assets/pack_manifest.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/image/png.hpp>
+#include <AssetsImagePalettes.hpp>
+#include <AssetsPak.hpp>
+#include <CoreMessage.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <ImagePng.hpp>
+#include <IndexedImage.hpp>
+#include <PackManifest.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <algorithm>
 #include <print>

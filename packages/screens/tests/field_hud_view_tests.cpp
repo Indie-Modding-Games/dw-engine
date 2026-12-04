@@ -1,4 +1,4 @@
-#include <dwe/screens/field_hud_view.hpp>
+#include <FieldHudView.hpp>
 
 #include <doctest/doctest.h>
 

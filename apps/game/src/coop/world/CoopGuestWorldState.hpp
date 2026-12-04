@@ -1,9 +1,9 @@
 #pragma once
 
+#include <CoopAuthority.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/game/coop/authority.hpp>
-#include <dwe/game/field/field.hpp>
+#include <Field.hpp>
+#include <MapDocument.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,6 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/tournament/cup_extras.hpp>
+#include <CoreYaml.hpp>
+#include <FileSystem.hpp>
+#include <TournamentCupExtras.hpp>
 
 #include <doctest/doctest.h>
 

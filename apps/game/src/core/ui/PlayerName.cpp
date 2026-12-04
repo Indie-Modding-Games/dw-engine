@@ -1,6 +1,6 @@
 #include "PlayerName.hpp"
 
-#include <dwe/localization/catalog.hpp>
+#include <LocalizationCatalog.hpp>
 
 namespace dwe::app {
 

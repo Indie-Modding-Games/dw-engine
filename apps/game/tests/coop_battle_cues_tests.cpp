@@ -1,8 +1,8 @@
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/battle/hit_particles.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/net/datagram.hpp>
+#include <HitParticles.hpp>
+#include <NetDatagram.hpp>
 
 #include <doctest/doctest.h>
 

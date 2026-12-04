@@ -1,10 +1,10 @@
 #include "UiDemoContent.hpp"
 
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/map_table.hpp>
-#include <dwe/content/team_packs.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
+#include <ContentId.hpp>
+#include <ContentTeamPacks.hpp>
+#include <CoreLog.hpp>
+#include <LocalizationCatalog.hpp>
+#include <MapTable.hpp>
 
 #include <optional>
 #include <string_view>

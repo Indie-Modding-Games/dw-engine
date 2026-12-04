@@ -4,16 +4,16 @@ find_path(TSF_INCLUDE_DIR tsf.h REQUIRED)
 dwe_add_module(audio
     LAYER systems
     SOURCES
-        src/audio.cpp
+        src/Audio.cpp
         src/chip_reverb.cpp
-        src/clip.cpp
-        src/effect_bank.cpp
+        src/AudioClip.cpp
+        src/EffectBank.cpp
         src/envelope.cpp
         src/mixer.cpp
         src/music_player.cpp
         src/null_output.cpp
         src/sdl_output.cpp
-        src/sound_font.cpp
+        src/SoundFont.cpp
         src/tsf.cpp
         src/voice_player.cpp
     DEPS core platform assets)

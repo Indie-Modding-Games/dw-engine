@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/session/tournament_adapter.hpp>
+#include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <DigimonTable.hpp>
+#include <StoryScenes.hpp>
+#include <TournamentAdapter.hpp>
 
 #include "battle/screen/BattleScreen.hpp"
 #include "field/FieldFeature.hpp"

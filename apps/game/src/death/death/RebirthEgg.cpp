@@ -1,6 +1,6 @@
 #include "death/death/RebirthEgg.hpp"
 
-#include <dwe/core/math.hpp>
+#include <CoreMath.hpp>
 
 #include <algorithm>
 #include <cmath>

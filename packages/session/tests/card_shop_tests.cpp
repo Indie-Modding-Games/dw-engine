@@ -1,11 +1,11 @@
-#include <dwe/assets/card_table.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/game/inventory/card_shop.hpp>
-#include <dwe/session/card_shop.hpp>
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <CardShop.hpp>
+#include <CardTable.hpp>
+#include <CardsAdapter.hpp>
+#include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <InventoryCardShop.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

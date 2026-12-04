@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/formats/byte_reader.hpp>
+#include <ByteReader.hpp>
 
 #include <cstddef>
 #include <cstdint>

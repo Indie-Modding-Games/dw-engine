@@ -1,4 +1,4 @@
-#include <dwe/rhi/vulkan_path.hpp>
+#include <VulkanPath.hpp>
 
 #include <doctest/doctest.h>
 #include <vulkan/vulkan.h>

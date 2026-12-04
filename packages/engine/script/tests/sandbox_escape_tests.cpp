@@ -1,4 +1,4 @@
-#include <dwe/script/script_vm.hpp>
+#include <ScriptVm.hpp>
 
 #include <doctest/doctest.h>
 #include <sol/sol.hpp>

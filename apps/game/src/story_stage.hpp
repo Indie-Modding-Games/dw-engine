@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/game/story/script_motion.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
+#include <ScriptMotion.hpp>
+#include <StoryPorts.hpp>
 
 #include <optional>
 

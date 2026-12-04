@@ -1,7 +1,7 @@
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/item_table.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/inventory/inventory_yaml.hpp>
+#include <ContentId.hpp>
+#include <CoreYaml.hpp>
+#include <InventoryYaml.hpp>
+#include <ItemTable.hpp>
 
 #include <doctest/doctest.h>
 

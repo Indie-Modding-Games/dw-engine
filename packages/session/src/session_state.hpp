@@ -1,15 +1,15 @@
 #pragma once
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/modes/game_mode.hpp>
-#include <dwe/game/partner/partner.hpp>
-#include <dwe/game/partner/rules.hpp>
-#include <dwe/game/partner/species.hpp>
-#include <dwe/game/randomizer/randomizer.hpp>
-#include <dwe/ruleset/game_clock.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <Field.hpp>
+#include <GameClock.hpp>
+#include <GameMode.hpp>
+#include <GameSession.hpp>
+#include <Partner.hpp>
+#include <PartnerRules.hpp>
+#include <PartnerSpecies.hpp>
+#include <Randomizer.hpp>
+#include <RulesetRandom.hpp>
+#include <SessionRules.hpp>
 
 #include <cstdint>
 #include <optional>

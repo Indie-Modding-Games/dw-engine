@@ -1,6 +1,6 @@
 #include "core/ui/UiDocuments.hpp"
 
-#include <dwe/ui/ui_addon.hpp>
+#include <UiAddon.hpp>
 
 namespace dwe::app {
 

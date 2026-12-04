@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/battle/state.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <BattleMoves.hpp>
+#include <BattleState.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
 
 #include <cstdint>
 #include <functional>

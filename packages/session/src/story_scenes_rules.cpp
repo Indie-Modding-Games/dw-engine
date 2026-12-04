@@ -1,6 +1,6 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <CoreYaml.hpp>
+#include <StoryScenes.hpp>
+#include <YamlReader.hpp>
 
 #include <cstddef>
 #include <cstdint>

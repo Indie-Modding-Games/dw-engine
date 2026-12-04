@@ -1,5 +1,5 @@
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <format>

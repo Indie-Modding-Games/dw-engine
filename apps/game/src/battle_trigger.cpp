@@ -1,9 +1,9 @@
 #include "battle_trigger.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/game/battle/combatant.hpp>
-#include <dwe/game/evolution/tables.hpp>
+#include <BattleCombatant.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <EvolutionTables.hpp>
 
 #include <glm/vec3.hpp>
 

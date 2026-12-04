@@ -1,16 +1,16 @@
 #pragma once
 
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/error.hpp>
-#include <dwe/core/math.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/renderer.hpp>
+#include <AssetsPak.hpp>
+#include <CoreError.hpp>
+#include <CoreMath.hpp>
+#include <FileSystem.hpp>
+#include <InputState.hpp>
+#include <MapRenderer.hpp>
+#include <PlatformEvents.hpp>
+#include <RenderDrawer.hpp>
+#include <RenderMapScene.hpp>
+#include <Renderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <filesystem>
 #include <memory>

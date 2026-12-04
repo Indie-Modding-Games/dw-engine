@@ -1,10 +1,10 @@
 #pragma once
 
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/map_images.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/signs/map_signs.hpp>
+#include <MapDocument.hpp>
+#include <MapImages.hpp>
+#include <MapSigns.hpp>
+#include <RenderMapScene.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <string>
 

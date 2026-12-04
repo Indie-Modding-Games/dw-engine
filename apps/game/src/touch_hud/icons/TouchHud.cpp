@@ -2,10 +2,10 @@
 
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/input/touch/controls/menu_action_buttons.hpp>
-#include <dwe/input/touch/controls/touch_pad.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <TouchMenuActionButtons.hpp>
+#include <TouchPad.hpp>
 
 #include <glm/vec4.hpp>
 

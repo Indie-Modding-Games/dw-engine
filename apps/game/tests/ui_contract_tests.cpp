@@ -1,6 +1,6 @@
 #include <UiContract.hpp>
-#include <dwe/ui/skin.hpp>
-#include <dwe/ui/ui_contract.hpp>
+#include <UiContractEntry.hpp>
+#include <UiSkin.hpp>
 
 #include <doctest/doctest.h>
 

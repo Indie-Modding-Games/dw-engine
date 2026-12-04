@@ -1,12 +1,12 @@
 #include "effect_extractors.hpp"
 
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/disc/iso9660.hpp>
-#include <dwe/formats/effect/efe_analysis.hpp>
-#include <dwe/formats/effect/efe_file.hpp>
-#include <dwe/formats/effect/efe_script.hpp>
-#include <dwe/formats/effect/efe_yaml.hpp>
-#include <dwe/formats/image/tim.hpp>
+#include <CoreYaml.hpp>
+#include <DiscIso9660.hpp>
+#include <EfeAnalysis.hpp>
+#include <EffectEfeFile.hpp>
+#include <EffectEfeScript.hpp>
+#include <EffectEfeYaml.hpp>
+#include <ImageTim.hpp>
 
 #include <algorithm>
 #include <cstdint>

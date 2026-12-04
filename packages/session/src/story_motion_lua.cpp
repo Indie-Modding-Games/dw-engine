@@ -1,7 +1,7 @@
-#include <dwe/script/api_registry.hpp>
-#include <dwe/script/script_vm.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_motion_api.hpp>
+#include <ApiRegistry.hpp>
+#include <ScriptVm.hpp>
+#include <SessionStoryLua.hpp>
+#include <SessionStoryMotionApi.hpp>
 
 #include <algorithm>
 #include <array>

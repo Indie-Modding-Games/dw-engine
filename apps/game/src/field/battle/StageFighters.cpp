@@ -1,14 +1,14 @@
 #include "field/battle/StageFighters.hpp"
 
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/content_id.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/field/rules.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/scene/components.hpp>
-#include <dwe/scene/world.hpp>
+#include <AssetId.hpp>
+#include <ContentId.hpp>
+#include <CoreLog.hpp>
+#include <DigimonTable.hpp>
+#include <Field.hpp>
+#include <FieldRules.hpp>
+#include <ModelRenderer.hpp>
+#include <SceneComponents.hpp>
+#include <SceneWorld.hpp>
 
 #include <format>
 #include <string>

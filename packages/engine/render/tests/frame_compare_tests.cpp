@@ -1,4 +1,4 @@
-#include <dwe/render/frame_compare.hpp>
+#include <RenderFrameCompare.hpp>
 
 #include <doctest/doctest.h>
 

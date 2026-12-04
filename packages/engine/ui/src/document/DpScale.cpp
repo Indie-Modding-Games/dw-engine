@@ -1,6 +1,6 @@
 #include "document/DpScale.hpp"
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <algorithm>
 #include <cmath>

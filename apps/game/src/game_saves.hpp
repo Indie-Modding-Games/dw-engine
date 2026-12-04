@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/core/error.hpp>
-#include <dwe/game/save/slots.hpp>
+#include <CoreError.hpp>
+#include <SaveSlots.hpp>
 
 #include <chrono>
 #include <cstdint>

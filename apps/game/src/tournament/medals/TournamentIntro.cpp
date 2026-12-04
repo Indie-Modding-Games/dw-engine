@@ -1,8 +1,8 @@
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <CoreLog.hpp>
+#include <DigimonTable.hpp>
+#include <LocalizationCatalog.hpp>
+#include <MapDocument.hpp>
+#include <NameKeys.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

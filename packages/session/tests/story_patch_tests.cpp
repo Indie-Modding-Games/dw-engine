@@ -1,7 +1,7 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/formats/script/lua_reader.hpp>
-#include <dwe/session/story_lua.hpp>
+#include <FileSystem.hpp>
+#include <ScriptLuaReader.hpp>
+#include <SessionStoryLua.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

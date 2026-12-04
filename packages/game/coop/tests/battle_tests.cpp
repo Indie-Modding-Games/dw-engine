@@ -1,7 +1,7 @@
+#include <CoopBattle.hpp>
+#include <CoopLink.hpp>
 #include <CoopProtocol.hpp>
-#include <dwe/game/coop/battle.hpp>
-#include <dwe/game/coop/link.hpp>
-#include <dwe/net/loopback.hpp>
+#include <NetLoopback.hpp>
 
 #include <doctest/doctest.h>
 

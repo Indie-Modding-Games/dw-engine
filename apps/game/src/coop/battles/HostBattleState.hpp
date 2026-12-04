@@ -1,10 +1,10 @@
 #pragma once
 
+#include <Battle.hpp>
+#include <CoopBattle.hpp>
+#include <CoopMapLead.hpp>
 #include <CoopProtocol.hpp>
 #include <EventBus.hpp>
-#include <dwe/game/battle/battle.hpp>
-#include <dwe/game/coop/battle.hpp>
-#include <dwe/game/coop/map_lead.hpp>
 
 #include <cstdint>
 #include <optional>

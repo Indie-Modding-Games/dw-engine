@@ -1,11 +1,11 @@
 #pragma once
 
-#include <dwe/game/field/field.hpp>
-#include <dwe/game/partner/care_rules.hpp>
-#include <dwe/game/partner/poop_piles.hpp>
-#include <dwe/game/story/story_state.hpp>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/scene/world.hpp>
+#include <CareRules.hpp>
+#include <Field.hpp>
+#include <PoopPiles.hpp>
+#include <RulesetRandom.hpp>
+#include <SceneWorld.hpp>
+#include <StoryState.hpp>
 
 #include <doctest/doctest.h>
 

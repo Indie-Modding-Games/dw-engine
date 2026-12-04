@@ -1,9 +1,9 @@
 #pragma once
 
+#include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <InputState.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 #include <initializer_list>

@@ -1,11 +1,11 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/game/battle/effect_runner.hpp>
-#include <dwe/game/battle/events.hpp>
-#include <dwe/game/battle/moves.hpp>
-#include <dwe/game/story/story_ports.hpp>
-#include <dwe/session/battle_effects.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <BattleEffects.hpp>
+#include <BattleEvents.hpp>
+#include <BattleMoves.hpp>
+#include <EffectRunner.hpp>
+#include <FileSystem.hpp>
+#include <StoryPorts.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

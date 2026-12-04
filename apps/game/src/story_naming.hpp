@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/input/input_state.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <GameSession.hpp>
+#include <InputState.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 

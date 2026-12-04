@@ -1,8 +1,8 @@
 #include "field/actors/FlameTexture.hpp"
 
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/core/log.hpp>
-#include <dwe/core/yaml.hpp>
+#include <CoreLog.hpp>
+#include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
 
 #include <charconv>
 #include <format>

@@ -1,5 +1,5 @@
-#include <dwe/formats/exe/memory_image.hpp>
-#include <dwe/formats/exe/tables.hpp>
+#include <ExeTables.hpp>
+#include <MemoryImage.hpp>
 
 #include <doctest/doctest.h>
 

@@ -9,18 +9,18 @@
 // other op that runs code of the original elsewhere) is a recorded call with no nested execution,
 // in Lua and in the reference alike.
 
+#include <ApiRegistry.hpp>
+#include <AssetsPak.hpp>
+#include <CoreYaml.hpp>
+#include <DigimonTable.hpp>
+#include <FileSystem.hpp>
 #include <OriginalIndex.hpp>
-#include <dwe/assets/digimon_table.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/formats/script/disassembly.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
-#include <dwe/script/api_registry.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/test_support/user_assets.hpp>
+#include <ScriptDisassembly.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptStoryApiNames.hpp>
+#include <SessionStoryLua.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

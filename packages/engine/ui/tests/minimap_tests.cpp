@@ -1,9 +1,9 @@
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/map_document.hpp>
-#include <dwe/assets/pak.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/test_support/user_assets.hpp>
-#include <dwe/ui/minimap.hpp>
+#include <AssetsPak.hpp>
+#include <FileSystem.hpp>
+#include <MapDocument.hpp>
+#include <TestSupportUserAssets.hpp>
+#include <UiMinimap.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

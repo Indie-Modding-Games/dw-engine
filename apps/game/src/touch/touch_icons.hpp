@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <optional>
 

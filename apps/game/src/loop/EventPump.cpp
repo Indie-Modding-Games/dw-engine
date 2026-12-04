@@ -1,9 +1,9 @@
 #include "loop/EventPump.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/debug/debug_ui.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/rhi/device.hpp>
+#include <CoreLog.hpp>
+#include <DebugUi.hpp>
+#include <InputKeys.hpp>
+#include <RhiDevice.hpp>
 
 #include <SDL3/SDL_events.h>
 

@@ -1,8 +1,7 @@
-#include <dwe/game/battle/folder/formulas.hpp>
-
 #include <cstdint>
 #include <optional>
 
+#include "folder/BattleFormulas.hpp"
 #include "folder/fighters.hpp"
 #include "folder/folder.hpp"
 #include "folder/orders/orders.hpp"

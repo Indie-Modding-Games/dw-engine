@@ -1,12 +1,12 @@
-#include <dwe/assets/asset_id.hpp>
-#include <dwe/assets/file_system.hpp>
-#include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/input/action_map.hpp>
-#include <dwe/input/input_state.hpp>
-#include <dwe/input/keys.hpp>
-#include <dwe/localization/catalog.hpp>
-#include <dwe/platform/events.hpp>
-#include <dwe/ui/ui.hpp>
+#include <ActionMap.hpp>
+#include <AssetId.hpp>
+#include <FileSystem.hpp>
+#include <InputKeys.hpp>
+#include <InputState.hpp>
+#include <LocalizationCatalog.hpp>
+#include <PlatformEvents.hpp>
+#include <Ui.hpp>
+#include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
 

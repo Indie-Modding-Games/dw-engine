@@ -1,6 +1,6 @@
-#include <dwe/formats/model/animation.hpp>
-#include <dwe/formats/model/gltf.hpp>
-#include <dwe/formats/model/tmd.hpp>
+#include <ModelAnimation.hpp>
+#include <ModelGltf.hpp>
+#include <ModelTmd.hpp>
 
 #include <cgltf.h>
 #include <doctest/doctest.h>

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <dwe/core/math.hpp>
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/rhi/types.hpp>
-#include <dwe/ui/ui_renderer.hpp>
+#include <CoreMath.hpp>
+#include <RhiTypes.hpp>
+#include <UiRenderer.hpp>
+#include <UpscaleCache.hpp>
 
 #include <RmlUi/Core/RenderInterface.h>
 

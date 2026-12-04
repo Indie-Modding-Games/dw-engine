@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/game/tournament/tournament.hpp>
+#include <Tournament.hpp>
 
 #include <cstddef>
 #include <cstdint>

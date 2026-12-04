@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Battle.hpp>
 #include <EventBus.hpp>
-#include <dwe/game/battle/battle.hpp>
 
 #include <cstdint>
 #include <string>

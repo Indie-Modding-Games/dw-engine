@@ -1,8 +1,8 @@
 #include "swapchain.hpp"
 
-#include <dwe/core/log.hpp>
-#include <dwe/core/message.hpp>
-#include <dwe/rhi/gpu_report.hpp>
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
+#include <RhiGpuReport.hpp>
 
 #include <cstdint>
 

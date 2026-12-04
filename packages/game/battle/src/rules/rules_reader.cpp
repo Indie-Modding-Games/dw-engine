@@ -1,9 +1,9 @@
-#include <dwe/assets/entry_class.hpp>
-#include <dwe/assets/yaml_reader.hpp>
-#include <dwe/core/yaml.hpp>
-#include <dwe/game/battle/messages.hpp>
-#include <dwe/game/battle/rules.hpp>
-#include <dwe/game/battle/strategies.hpp>
+#include <BattleMessages.hpp>
+#include <BattleRules.hpp>
+#include <BattleStrategies.hpp>
+#include <CoreYaml.hpp>
+#include <EntryClass.hpp>
+#include <YamlReader.hpp>
 
 #include <algorithm>
 #include <charconv>

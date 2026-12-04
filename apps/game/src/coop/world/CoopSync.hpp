@@ -1,8 +1,8 @@
 #pragma once
 
-#include <dwe/game/coop/authority.hpp>
-#include <dwe/game/coop/sync_watch.hpp>
-#include <dwe/game/field/field.hpp>
+#include <CoopAuthority.hpp>
+#include <CoopSyncWatch.hpp>
+#include <Field.hpp>
 
 #include <cstdint>
 #include <optional>

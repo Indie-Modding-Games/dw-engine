@@ -1,5 +1,5 @@
 // How a viewer draws another player's states: late and lost states, and teleports drawn as jumps.
-#include <dwe/game/coop/authority.hpp>
+#include <CoopAuthority.hpp>
 
 #include <doctest/doctest.h>
 

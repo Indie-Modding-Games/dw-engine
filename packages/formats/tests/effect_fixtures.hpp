@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/formats/effect/efe_file.hpp>
-#include <dwe/formats/effect/efe_script.hpp>
+#include <EffectEfeFile.hpp>
+#include <EffectEfeScript.hpp>
 
 #include <cstddef>
 #include <cstdint>

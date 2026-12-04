@@ -1,5 +1,5 @@
-#include <dwe/core/log.hpp>
-#include <dwe/render/frame_compare.hpp>
+#include <CoreLog.hpp>
+#include <RenderFrameCompare.hpp>
 
 #include <filesystem>
 #include <format>

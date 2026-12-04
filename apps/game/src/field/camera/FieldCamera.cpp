@@ -1,7 +1,7 @@
 #include "field/camera/FieldCamera.hpp"
 
-#include <dwe/render/map_camera.hpp>
-#include <dwe/ui/ui.hpp>
+#include <MapCamera.hpp>
+#include <Ui.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

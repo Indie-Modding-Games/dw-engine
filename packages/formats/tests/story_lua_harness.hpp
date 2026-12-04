@@ -6,9 +6,9 @@
 // fake `story` API. Both read the same fixed world and the same selection picks, and give the calls
 // they made in order ("play_sound(1,2)") and how the run ended.
 
-#include <dwe/formats/script/lua_emitter.hpp>
-#include <dwe/formats/script/script_listing.hpp>
-#include <dwe/formats/script/story_api_names.hpp>
+#include <ScriptListing.hpp>
+#include <ScriptLuaEmitter.hpp>
+#include <ScriptStoryApiNames.hpp>
 #include <lua.hpp>
 
 #include <algorithm>

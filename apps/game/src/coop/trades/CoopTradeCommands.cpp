@@ -1,6 +1,6 @@
 // The trade document's commands (CoopTrades::routes): the answer to an ask, the offer on the
 // table, the confirmation and calling the trade off.
-#include <dwe/session/inventory_adapter.hpp>
+#include <InventoryAdapter.hpp>
 
 #include <algorithm>
 #include <cstdint>
