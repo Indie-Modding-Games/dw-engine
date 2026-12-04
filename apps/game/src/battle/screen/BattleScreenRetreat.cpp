@@ -36,6 +36,7 @@
 #include <utility>
 #include <vector>
 
+#include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "field_scene.hpp"
 
@@ -46,11 +47,6 @@ namespace {
 // its animation 1, its battle stance.
 constexpr std::uint32_t PlayerRunClip = 3;
 constexpr std::uint32_t PlayerStandClip = 1;
-
-game::battle::Point battlePointOf(glm::vec3 world) {
-  return {.x = static_cast<std::int32_t>(std::lround(world.x)),
-          .z = static_cast<std::int32_t>(std::lround(world.z))};
-}
 
 game::battle::Facing facingOfYaw(float yaw) {
   const glm::vec3 forward = assets::forwardOfYaw(yaw);

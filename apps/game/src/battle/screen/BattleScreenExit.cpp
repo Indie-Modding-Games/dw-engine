@@ -35,6 +35,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <ranges>
 #include <span>
 #include <string>
 #include <string_view>
@@ -71,6 +72,25 @@ const assets::MapNpc* recordOf(const FieldScene& scene, std::int32_t npc) {
 
 std::optional<glm::vec3> positionOf(const FieldScene& scene, std::int32_t npc) {
   return npc >= 0 ? scene.field().npcs().positionAt(static_cast<std::size_t>(npc)) : std::nullopt;
+}
+
+auto npcSlots(const FieldScene& scene) {
+  return std::views::iota(std::int32_t{0}, static_cast<std::int32_t>(scene.map().npcs.size()));
+}
+
+// battle_main.c:944 and battle_setup.c:238: a leaver turns toward its record's flee point.
+void faceFleePoint(const FieldScene& scene, Leaver& leaver) {
+  if (const assets::MapNpc* record = recordOf(scene, leaver.npc); record != nullptr) {
+    const glm::vec3 flee = assets::toWorldPosition(record->flee);
+    leaver.figure.yaw =
+        assets::yawOfDirection({flee.x - leaver.figure.x, 0.0F, flee.z - leaver.figure.z});
+  }
+}
+
+void walkForward(FighterFigure& figure, float step) {
+  const glm::vec3 forward = assets::forwardOfYaw(figure.yaw);
+  figure.x += forward.x * step;
+  figure.z += forward.z * step;
 }
 
 // Every NPC a battle takes off stays off until the map loads again (isOnMap 0).
@@ -117,9 +137,7 @@ std::vector<std::int32_t> npcsOnScreen(const BattleScreenState& s) {
   if (s.desc.scene == nullptr || s.desc.scene->stage().sceneryHidden) {
     return shown;
   }
-  const std::size_t slots = s.desc.scene->map().npcs.size();
-  for (std::size_t slot = 0; slot < slots; ++slot) {
-    const auto npc = static_cast<std::int32_t>(slot);
+  for (const std::int32_t npc : npcSlots(*s.desc.scene)) {
     const std::optional<glm::vec3> position = positionOf(*s.desc.scene, npc);
     if (position && !offScreen(s, npc, position->x, position->z)) {
       shown.push_back(npc);
@@ -209,12 +227,7 @@ float walkSpeed(const BattleScreenState& s, std::int32_t npc) {
 // battle_main.c:944-949: the leaver plays its walk, which moves it (animFlag 4), facing its flee
 // point.
 void startWalk(const BattleScreenState& s, Leaver& leaver) {
-  const assets::MapNpc* record = recordOf(*s.desc.scene, leaver.npc);
-  if (record != nullptr) {
-    const glm::vec3 flee = assets::toWorldPosition(record->flee);
-    leaver.figure.yaw =
-        assets::yawOfDirection({flee.x - leaver.figure.x, 0.0F, flee.z - leaver.figure.z});
-  }
+  faceFleePoint(*s.desc.scene, leaver);
   leaver.figure.clip = WalkClip;
   ++leaver.figure.starts;
   leaver.figure.frozen = false;
@@ -273,9 +286,7 @@ void startFlight(BattleScreenState& s) {
   // and keeps them.
   if (!s.desc.scene->stage().sceneryHidden && !s.coop.npcsMirrored) {
     std::int32_t gone = 0;
-    const std::size_t slots = s.desc.scene->map().npcs.size();
-    for (std::size_t slot = 0; slot < slots; ++slot) {
-      const auto npc = static_cast<std::int32_t>(slot);
+    for (const std::int32_t npc : npcSlots(*s.desc.scene)) {
       if (std::ranges::contains(s.leave.onScreenAtStart, npc) ||
           std::ranges::contains(s.fight.enemyNpcs, npc)) {
         continue;
@@ -301,12 +312,7 @@ void startFlight(BattleScreenState& s) {
                              .starts = 0,
                              .frozen = false},
                   .walking = false};
-    const assets::MapNpc* record = recordOf(*s.desc.scene, npc);
-    if (record != nullptr) {
-      const glm::vec3 flee = assets::toWorldPosition(record->flee);
-      leaver.figure.yaw =
-          assets::yawOfDirection({flee.x - leaver.figure.x, 0.0F, flee.z - leaver.figure.z});
-    }
+    faceFleePoint(*s.desc.scene, leaver);
     leaver.figure.starts = 1;
     leaver.figure.pace = RunOffPace;
     leaver.walking = true;
@@ -356,10 +362,8 @@ bool stepFlight(BattleScreenState& s, double seconds) {
   s.leave.fleeSeconds += seconds;
   bool allOff = true;
   for (Leaver& leaver : s.leave.fleers) {
-    const float step = walkSpeed(s, leaver.npc) * leaver.figure.pace * static_cast<float>(seconds);
-    const glm::vec3 forward = assets::forwardOfYaw(leaver.figure.yaw);
-    leaver.figure.x += forward.x * step;
-    leaver.figure.z += forward.z * step;
+    walkForward(leaver.figure,
+                walkSpeed(s, leaver.npc) * leaver.figure.pace * static_cast<float>(seconds));
     if (!offScreen(s, leaver.npc, leaver.figure.x, leaver.figure.z)) {
       allOff = false;
     }
@@ -399,10 +403,7 @@ void tickExit(BattleScreenState& s, double seconds) {
         startWalk(s, leaver);
       }
     } else {
-      const float step = walkSpeed(s, leaver.npc) * static_cast<float>(seconds);
-      const glm::vec3 forward = assets::forwardOfYaw(leaver.figure.yaw);
-      leaver.figure.x += forward.x * step;
-      leaver.figure.z += forward.z * step;
+      walkForward(leaver.figure, walkSpeed(s, leaver.npc) * static_cast<float>(seconds));
     }
     if (!offScreen(s, leaver.npc, leaver.figure.x, leaver.figure.z)) {
       allOff = false;
