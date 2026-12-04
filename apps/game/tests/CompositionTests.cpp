@@ -169,7 +169,8 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
-  const auto composition = Composition::create({.ui = *menu.ui});
+  modules::LoadReport report;
+  const auto composition = Composition::create({.ui = *menu.ui, .report = report});
   REQUIRE(composition != nullptr);
   composition->session().start({.session = *session});
   CHECK(composition->modules().report.disabled("bird_transport"));
@@ -195,7 +196,8 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
   session::BirdTransport transport{{}};
-  const auto composition = Composition::create({.ui = *menu.ui});
+  modules::LoadReport report;
+  const auto composition = Composition::create({.ui = *menu.ui, .report = report});
   composition->session().start({.session = *session, .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
   session::GameSystems systems = session::createGameSystems(packs.files());
@@ -262,7 +264,8 @@ TEST_CASE("every option of the UI contract has one handler, in a game and with n
 TEST_CASE("the title's toggles leave the option router while a game runs and come back after") {
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
-  const auto composition = Composition::create({.ui = *menu.ui});
+  modules::LoadReport report;
+  const auto composition = Composition::create({.ui = *menu.ui, .report = report});
   UserConfig config;
   TitleToggleOptions toggles{*menu.ui, config};
   REQUIRE(composition->session().addIdleOptions(toggles));
@@ -284,7 +287,8 @@ TEST_CASE("the title's toggles leave the option router while a game runs and com
 TEST_CASE("the app's composition outlives each game: a game's routes come and go with it") {
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
-  const auto composition = Composition::create({.ui = *menu.ui});
+  modules::LoadReport report;
+  const auto composition = Composition::create({.ui = *menu.ui, .report = report});
   const ui::UiCommand birdAction{
       .name = std::string{contract::commandName(contract::CommandId::BirdAction)},
       .value = std::string{"up"}};

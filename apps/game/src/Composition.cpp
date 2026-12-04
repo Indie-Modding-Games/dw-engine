@@ -13,7 +13,7 @@
 namespace dwe::app {
 
 std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
-  std::unique_ptr<Composition> composition{new Composition{deps.ui}};
+  std::unique_ptr<Composition> composition{new Composition{deps}};
   if (auto added = composition->shared_.addRoutes(composition->router_); !added) {
     core::logError("game: the shared commands' routes: {}", added.error().message);
     return nullptr;
@@ -22,9 +22,9 @@ std::unique_ptr<Composition> Composition::create(const CompositionDeps& deps) {
   return composition;
 }
 
-Composition::Composition(ui::Ui& ui)
-    : router_(contract::CommandNames), options_(contract::OptionNames),
-      session_(ui, router_, options_, modules_.report) {}
+Composition::Composition(const CompositionDeps& deps)
+    : modules_(deps.report), router_(contract::CommandNames), options_(contract::OptionNames),
+      session_(deps.ui, router_, options_, deps.report) {}
 
 Composition::~Composition() {
   session_.end();
@@ -40,7 +40,7 @@ void Composition::addLinkFeatures() {
   gameplay_ = std::make_unique<GameplayRoutes>();
   battleBag_ = modules::OptionalPort<BattleBagPort>{gameplay_->battleBag()};
   if (auto added = gameplay_->addTo(router_); !added) {
-    modules_.report.disable("gameplay", added.error().message);
+    modules_.report.add(modules::Reference::OptionalFeature, "gameplay", added.error().message);
   }
 }
 

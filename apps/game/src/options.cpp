@@ -118,6 +118,10 @@ std::optional<bool> readSourceOption(Options& options, std::string_view argument
     options.species = value;
     return !value.empty();
   }
+  if (argument == "--load-report") {
+    options.loadReport = value;
+    return !value.empty();
+  }
   if (argument == RulesetOption) {
     options.ruleset = value;
     return !value.empty();

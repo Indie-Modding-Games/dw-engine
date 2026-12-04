@@ -29,15 +29,20 @@ class GameplayRoutes;
 // What the composition root builds the app's features from.
 struct CompositionDeps {
   ui::Ui& ui;
+  // The run's load report (D11), which the content mount started: the features note there what
+  // they leave out.
+  modules::LoadReport& report;
 };
 
 // The engine's pieces the features and the game's flows share.
 struct CompositionModules {
+  explicit CompositionModules(modules::LoadReport& loadReport) : report(loadReport) {}
+
   modules::EventBus events;
   modules::TickScheduler scheduler{events};
   modules::ScreenStack screens;
   modules::DynamicRegistry registry;
-  modules::LoadReport report;
+  modules::LoadReport& report;
 };
 
 // The app's single composition root (plan D1, apps/docs/architecture/composition.md), built once
@@ -70,7 +75,7 @@ public:
   [[nodiscard]] std::unique_ptr<session::SessionSystem> sessionLifecycle();
 
 private:
-  explicit Composition(ui::Ui& ui);
+  explicit Composition(const CompositionDeps& deps);
   void addLinkFeatures();
 
   CompositionModules modules_;
