@@ -421,6 +421,9 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                                            .city = game_.systems.city,
                                            .evolution = game_.systems.evolution,
                                            .feed = &feedScene_}),
+      partnerMenuRoutes_({.menu = partnerMenu_,
+                          .battleBag = context.composition->battleBag(),
+                          .changed = [this] { guardFactsChanged_ = true; }}),
       chartRequirements_(*context.ui, game_.systems.evolution),
       fieldHud_(*context.ui, *game_.session),
       shopJobBar_(game_.systems.scenes != nullptr ? game_.systems.scenes->rules().shopJob
@@ -560,6 +563,9 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
        .storyLock = game_.systems.story != nullptr ? &game_.systems.story->lock() : nullptr,
        .species = species_.table()});
   storyScenes_.attachBirdTransport(&composition_.session().birdTransport());
+  if (auto added = composition_.session().add(partnerMenuRoutes_); !added) {
+    core::logError("game: the partner menu's routes: {}", added.error().message);
+  }
   storyProps_.setSpecies(species_.table());
   storyProps_.setEffectRules(game_.systems.battle != nullptr ? game_.systems.battle->effectRules()
                                                              : nullptr);
@@ -1738,10 +1744,6 @@ bool PlaySession::handle(const ui::UiCommand& command) {
     if (yes != nullptr && *yes && (coopGuest_ || quickSave())) {
       quitGame_ = true;
     }
-    return true;
-  }
-  if (partnerMenu_.handle(command)) {
-    guardFactsChanged_ = true;
     return true;
   }
   return false;

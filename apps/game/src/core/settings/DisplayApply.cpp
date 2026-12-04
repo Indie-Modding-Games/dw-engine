@@ -1,5 +1,6 @@
 #include "core/settings/DisplayApply.hpp"
 
+#include <CommandId.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/core/message.hpp>
 
@@ -31,10 +32,10 @@ bool DisplayApply::apply(const ui::UiCommand& command) {
   const std::string* text = std::get_if<std::string>(&command.value);
   const bool* flag = std::get_if<bool>(&command.value);
   const double* number = std::get_if<double>(&command.value);
-  if (command.name == "quit") {
+  if (contract::commandIdOf(command.name) == contract::CommandId::Quit) {
     return false;
   }
-  if (command.name == "open_menu") {
+  if (contract::commandIdOf(command.name) == contract::CommandId::OpenMenu) {
     ui.show(MenuDocument, true);
   } else if (command.name == LanguageCommand && text != nullptr) {
     ui_.language().change(*text);

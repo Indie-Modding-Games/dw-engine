@@ -575,7 +575,8 @@ toca sus sonidos),
 `battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). El menú de
 pausa abre el del compañero con `open_partner_menu`, y este (`ui/partner_menu`) envía `bag_use`, `bag_drop` (el
 número de la ranura), `bag_move` (`"<desde> <hasta>"`), `bag_sort` (el orden, 0 a 2), `partner_praise` y
-`partner_scold`. Lo que dibujan lo publica el juego como ajustes con prefijo `battle.` (y `battle.phase`: `intro`,
+`partner_scold`, todos con ruta en `PartnerMenuController` (`apps/game/src/partner`): `bag_use` va al combate en
+pantalla cuando el `BattleBagPort` de los combates lo toma, y si no a la bolsa del campo. Lo que dibujan lo publica el juego como ajustes con prefijo `battle.` (y `battle.phase`: `intro`,
 `fight`, `victory` o `end`), `partner.` y `bag.`; el contrato está en el [página de packages/screens](../modules/apps/screens.md).
 
 En la consola de depuración (y en los pasos `script` de los autotests), `battle("")` empieza un combate contra el

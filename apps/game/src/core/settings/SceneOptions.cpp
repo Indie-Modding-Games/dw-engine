@@ -48,10 +48,10 @@ bool SceneOptions::apply(const ui::UiCommand& command) {
 
 const std::vector<SceneOptions::Route>& SceneOptions::routes() {
   static const std::vector<Route> table{
-      {HdScenerySetting, &SceneOptions::changeHdScenery},
-      {WalkControlSetting, &SceneOptions::walkControlOption},
-      {WeatherSetting, &SceneOptions::weather},
-      {SeasonsSetting, &SceneOptions::seasons},
+      {contract::OptionId::HdScenery, &SceneOptions::changeHdScenery},
+      {contract::OptionId::WalkControl, &SceneOptions::walkControlOption},
+      {contract::OptionId::Weather, &SceneOptions::weather},
+      {contract::OptionId::Seasons, &SceneOptions::seasons},
   };
   return table;
 }

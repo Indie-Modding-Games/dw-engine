@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "battle_trigger.hpp"
+#include "field/SpeciesBox.hpp"
 #include "field_scene.hpp"
 #include "messages.hpp"
 
@@ -96,13 +97,8 @@ void RulesetSpecies::attachTo(FieldScene& scene, const session::EvolutionAdapter
       game::randomizer::randomizeMapEnemies(session_.randomizer(), map, npcs, *table_, pools);
     });
   }
-  scene.attachSound(session_.sound(), [this](std::string_view species) {
-    const auto* row = table_ ? table_->find(species) : nullptr;
-    return row != nullptr
-               ? std::optional{FieldScene::SpeciesBox{.radius = static_cast<float>(row->radius),
-                                                      .height = static_cast<float>(row->height)}}
-               : std::nullopt;
-  });
+  scene.attachSound(session_.sound(),
+                    [this](std::string_view species) { return speciesBoxOf(table(), species); });
 }
 
 void RulesetSpecies::attachShapes(FieldScene& scene) const {

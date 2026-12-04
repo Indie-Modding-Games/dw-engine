@@ -39,14 +39,14 @@ bool GameRuleOptions::apply(const ui::UiCommand& command) {
 
 const std::vector<GameRuleOptions::Route>& GameRuleOptions::routes() {
   static const std::vector<Route> table{
-      {AutosaveSetting, &GameRuleOptions::autosave},
-      {BattleSpeedSetting, &GameRuleOptions::changeBattleSpeed},
-      {GymSessionsSetting, &GameRuleOptions::gymSessions},
-      {DifficultySetting, &GameRuleOptions::difficulty},
-      {ShopJobModeSetting, &GameRuleOptions::shopJobMode},
-      {BattleSystemSetting, &GameRuleOptions::battleSystem},
-      {RoamingRareChanceSetting, &GameRuleOptions::roamingRareChance},
-      {BattleStartStanceSetting, &GameRuleOptions::battleStartStance},
+      {contract::OptionId::Autosave, &GameRuleOptions::autosave},
+      {contract::OptionId::BattleSpeed, &GameRuleOptions::changeBattleSpeed},
+      {contract::OptionId::GymSessions, &GameRuleOptions::gymSessions},
+      {contract::OptionId::Difficulty, &GameRuleOptions::difficulty},
+      {contract::OptionId::ShopJobMode, &GameRuleOptions::shopJobMode},
+      {contract::OptionId::BattleSystem, &GameRuleOptions::battleSystem},
+      {contract::OptionId::RoamingRareChance, &GameRuleOptions::roamingRareChance},
+      {contract::OptionId::BattleStartStance, &GameRuleOptions::battleStartStance},
   };
   return table;
 }

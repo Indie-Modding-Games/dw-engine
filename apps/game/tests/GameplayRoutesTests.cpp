@@ -11,8 +11,12 @@
 #include <utility>
 #include <vector>
 
+#include "Composition.hpp"
 #include "battle/BattleFightCommands.hpp"
 #include "flow/PlayFlow.hpp"
+#include "partner/PartnerMenuController.hpp"
+#include "partner_menu.hpp"
+#include "pause_menu_ui.hpp"
 #include "play_session.hpp"
 #include "routes/GameplayRoutes.hpp"
 
@@ -105,20 +109,59 @@ TEST_CASE("a bound part gets its commands with their values while it takes them"
 }
 
 TEST_CASE("the watched co-op battle takes the battle's commands before the play's own") {
-  PlayFlow flow{noGame};
+  FakePort play;
   FakePort watched;
-  BattleFightCommands battle{flow, &watched};
+  BattleFightCommands battle{play, &watched};
   CHECK(battle.takes(CommandId::BattleCharge));
   battle.act(CommandId::BattleCharge, {});
   CHECK(watched.acted == std::vector<std::string>{"battle_charge"});
-  CHECK(battle.takesBagUse());
-  battle.useInBattle(3.0);
-  CHECK(watched.acted.back() == "bag_use");
+  CHECK(play.acted.empty());
   watched.open = false;
+  battle.act(CommandId::BattleCharge, {});
+  CHECK(play.acted == std::vector<std::string>{"battle_charge"});
+  play.open = false;
   CHECK_FALSE(battle.takes(CommandId::BattleCharge));
   CHECK_FALSE(battle.takesBagUse());
-  BattleFightCommands alone{flow, nullptr};
-  CHECK_FALSE(alone.takes(CommandId::BattleCommand));
+}
+
+TEST_CASE("without a game the play's battle takes nothing, not even a bag use") {
+  PlayFlow flow{noGame};
+  const auto battle = BattleFightCommands::create(flow, nullptr);
+  CHECK_FALSE(battle->takes(CommandId::BattleCommand));
+  CHECK_FALSE(battle->takesBagUse());
+}
+
+TEST_CASE(
+    "a bag use in a battle reaches the battle on screen through the composition, not the bag") {
+  const test::MenuUi ui;
+  const auto composition = Composition::create({.ui = *ui.ui});
+  FakePort play;
+  FakePort watched;
+  BattleFightCommands battle{play, &watched};
+  composition->gameplay().bind({.battle = &battle, .battleBag = &battle});
+  PartnerMenu menu{{}};
+  int fieldUses = 0;
+  PartnerMenuController controller{{.menu = menu,
+                                    .battleBag = composition->battleBag(),
+                                    .changed = [&fieldUses] { ++fieldUses; }}};
+  routing::CommandRouter router{contract::CommandNames};
+  REQUIRE(router.add(controller).has_value());
+
+  // The guest's watched HUD takes the use as a throw.
+  CHECK(router.route(commandNamed("bag_use", 2.0)));
+  CHECK(watched.acted == std::vector<std::string>{"bag_use"});
+  CHECK(play.acted.empty());
+  // The host's own battle screen takes it while its fight runs.
+  watched.open = false;
+  CHECK(router.route(commandNamed("bag_use", 1.0)));
+  CHECK(play.acted == std::vector<std::string>{"bag_use"});
+  CHECK(std::get<double>(play.last) == 1.0);
+  CHECK(fieldUses == 0);
+  // Out of battle it is the field bag's.
+  play.open = false;
+  CHECK(router.route(commandNamed("bag_use", std::string{"not a slot"})));
+  CHECK(fieldUses == 1);
+  composition->gameplay().bind({});
 }
 
 } // namespace dwe::app

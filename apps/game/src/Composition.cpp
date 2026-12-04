@@ -31,6 +31,7 @@ std::unique_ptr<session::SessionSystem> Composition::sessionLifecycle() {
 // behind it: a run without co-op or versus routes their commands to nothing.
 void Composition::addLinkFeatures() {
   gameplay_ = std::make_unique<GameplayRoutes>();
+  battleBag_ = modules::OptionalPort<BattleBagPort>{gameplay_->battleBag()};
   if (auto added = gameplay_->addTo(router_); !added) {
     modules_.report.disable("gameplay", added.error().message);
   }

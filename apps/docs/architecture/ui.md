@@ -567,7 +567,8 @@ plays its sounds),
 `battle_throw` (the number of the slot whose item is thrown at the partner, for the console and tests). The pause
 menu opens the partner's with `open_partner_menu`, and this one (`ui/partner_menu`) sends `bag_use`, `bag_drop` (the
 slot number), `bag_move` (`"<from> <to>"`), `bag_sort` (the order, 0 to 2), `partner_praise` and
-`partner_scold`. What they draw is published by the game as settings with the prefix `battle.` (and `battle.phase`: `intro`,
+`partner_scold`, all routed by `PartnerMenuController` (`apps/game/src/partner`): `bag_use` goes to the battle on
+screen when the battles' `BattleBagPort` takes it, and to the field's bag otherwise. What they draw is published by the game as settings with the prefix `battle.` (and `battle.phase`: `intro`,
 `fight`, `victory` or `end`), `partner.` and `bag.`; the contract is in the [packages/screens page](../modules/apps/screens.md).
 
 In the debug console (and in the autotests' `script` steps), `battle("")` starts a battle against the

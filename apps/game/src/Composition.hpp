@@ -4,12 +4,14 @@
 #include <DynamicRegistry.hpp>
 #include <EventBus.hpp>
 #include <LoadReport.hpp>
+#include <OptionalPort.hpp>
 #include <ScreenStack.hpp>
 #include <TickScheduler.hpp>
 
 #include <memory>
 
 #include "SessionFeatures.hpp"
+#include "battle/BattleBagPort.hpp"
 
 namespace dwe::session {
 class SessionSystem;
@@ -55,6 +57,8 @@ public:
   [[nodiscard]] SessionFeatures& session() { return session_; }
   // The co-op, online, versus and battle routes, whose ports the run binds (AppGame).
   [[nodiscard]] GameplayRoutes& gameplay() { return *gameplay_; }
+  // The battles' side of the bag_use route; the null object until the battles bind theirs.
+  [[nodiscard]] const modules::OptionalPort<BattleBagPort>& battleBag() const { return battleBag_; }
   // The features' lifecycle for the session's systems (SessionLifecycle).
   [[nodiscard]] std::unique_ptr<session::SessionSystem> sessionLifecycle();
 
@@ -66,6 +70,7 @@ private:
   routing::CommandRouter router_;
   SessionFeatures session_;
   std::unique_ptr<GameplayRoutes> gameplay_;
+  modules::OptionalPort<BattleBagPort> battleBag_;
 };
 
 } // namespace dwe::app

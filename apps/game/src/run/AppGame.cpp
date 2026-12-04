@@ -70,7 +70,7 @@ void buildLinks(AppGame& game, AppCore& core) {
                                                               .title = game.title->screen(),
                                                               .coop = *game.coop},
                                              std::move(versus));
-  game.battle = std::make_unique<BattleFightCommands>(game.flow, &game.coop->watchedBattle());
+  game.battle = BattleFightCommands::create(game.flow, &game.coop->watchedBattle());
   game.composition->gameplay().bind({.coopLobby = &game.coop->rooms(),
                                      .onlineRooms = &game.coop->rooms(),
                                      .coopPlay = &game.coop->playSync(),

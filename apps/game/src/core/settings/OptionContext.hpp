@@ -1,9 +1,11 @@
 #pragma once
 
+#include <OptionId.hpp>
 #include <dwe/ui/ui.hpp>
 
 #include <algorithm>
 #include <functional>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -30,9 +32,14 @@ struct OptionContext {
 };
 
 // Runs the owner's handler of the command's option in its route table; false when no route has it.
-template <class Owner, class Route>
-bool runRoute(Owner& owner, const std::vector<Route>& table, const ui::UiCommand& command) {
-  const auto route = std::ranges::find(table, command.name, &Route::option);
+template <class Owner, class Table>
+bool runRoute(Owner& owner, const Table& table, const ui::UiCommand& command) {
+  using Route = typename Table::value_type;
+  const std::optional<contract::OptionId> option = contract::optionIdOf(command.name);
+  if (!option) {
+    return false;
+  }
+  const auto route = std::ranges::find(table, *option, &Route::option);
   if (route == table.end()) {
     return false;
   }
