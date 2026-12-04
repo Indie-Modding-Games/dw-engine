@@ -6,10 +6,10 @@
 #include <DigimonTable.hpp>
 #include <ItemTable.hpp>
 #include <RouteTable.hpp>
+#include <ScreenSettings.hpp>
 #include <ShopJob.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

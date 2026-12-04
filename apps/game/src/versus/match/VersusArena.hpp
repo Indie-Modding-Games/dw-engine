@@ -2,7 +2,7 @@
 
 #include <Battle.hpp>
 #include <CoreError.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>

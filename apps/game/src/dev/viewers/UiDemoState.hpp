@@ -4,9 +4,9 @@
 #include <DigimonTable.hpp>
 #include <Inventory.hpp>
 #include <ItemTable.hpp>
+#include <PartnerMoves.hpp>
+#include <PartnerStatusView.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/partner_status_view.hpp>
-#include <dwe/session/partner_moves.hpp>
 
 namespace dwe::app {
 

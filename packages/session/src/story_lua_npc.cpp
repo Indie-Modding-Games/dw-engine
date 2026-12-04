@@ -2,8 +2,8 @@
 #include <CoreLog.hpp>
 #include <OriginalIndex.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_npcs.hpp>
+#include <SessionStoryLua.hpp>
+#include <StoryNpcs.hpp>
 
 #include <algorithm>
 #include <array>

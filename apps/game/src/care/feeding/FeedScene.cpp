@@ -1,10 +1,10 @@
 #include "care/feeding/FeedScene.hpp"
 
 #include <CoreLog.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
 #include <PartnerEvents.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <algorithm>
 #include <string>

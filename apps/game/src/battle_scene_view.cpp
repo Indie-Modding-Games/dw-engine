@@ -2,7 +2,7 @@
 
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <SessionSound.hpp>
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>

@@ -1,6 +1,6 @@
 #include <SaveSections.hpp>
 #include <ScreenHistory.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 

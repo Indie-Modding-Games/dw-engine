@@ -3,10 +3,10 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <Fishing.hpp>
+#include <FishingAdapter.hpp>
+#include <GameSession.hpp>
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <optional>

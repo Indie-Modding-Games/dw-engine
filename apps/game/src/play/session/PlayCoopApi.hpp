@@ -2,8 +2,8 @@
 
 #include <BattleMoves.hpp>
 #include <BattleState.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
 
 #include <cstdint>
 #include <functional>

@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <utility>
 

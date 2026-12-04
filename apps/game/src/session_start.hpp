@@ -2,12 +2,12 @@
 
 #include <Audio.hpp>
 #include <CoreError.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <LoadReport.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
 
 #include <memory>
 #include <optional>

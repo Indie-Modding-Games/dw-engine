@@ -2,11 +2,11 @@
 
 #include <CommandId.hpp>
 #include <Field.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
 #include <MapTable.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <glm/vec3.hpp>
 

@@ -1,8 +1,8 @@
 #include "inventory/bag/DiscardScreen.hpp"
 
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <BagView.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
 
 #include <algorithm>
 #include <array>

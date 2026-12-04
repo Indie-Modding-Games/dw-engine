@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <string_view>

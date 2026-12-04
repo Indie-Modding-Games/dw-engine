@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/session_music.hpp>
+#include <NameKeys.hpp>
+#include <SessionMusic.hpp>
 
 #include <algorithm>
 #include <array>

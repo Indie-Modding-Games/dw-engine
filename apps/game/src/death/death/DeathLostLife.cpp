@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
 #include <FieldRules.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include "death/death/DeathSteps.hpp"
 

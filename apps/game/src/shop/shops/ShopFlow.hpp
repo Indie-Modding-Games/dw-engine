@@ -1,10 +1,10 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <ShopCounter.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/shop_counter.hpp>
 
 #include <cstdint>
 #include <string_view>

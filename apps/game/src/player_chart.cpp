@@ -5,10 +5,10 @@
 #include <CoreLog.hpp>
 #include <EvolutionTable.hpp>
 #include <MedalTable.hpp>
+#include <NameKeys.hpp>
 #include <SpeciesCatalog.hpp>
 #include <SpeciesExtra.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>
 #include <format>

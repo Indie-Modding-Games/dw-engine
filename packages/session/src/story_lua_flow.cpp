@@ -1,9 +1,9 @@
 #include <ApiRegistry.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
+#include <SessionStoryFlow.hpp>
+#include <SessionStoryLua.hpp>
 #include <StoryRunner.hpp>
-#include <dwe/session/story_flow.hpp>
-#include <dwe/session/story_lua.hpp>
 
 #include <algorithm>
 #include <array>

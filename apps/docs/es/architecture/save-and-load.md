@@ -287,7 +287,7 @@ máquina está abierta. Las cajas son las del original, donde el original las di
 aspectos). Los registrados luchan en el modo versus (`BattleRegistry`). El guardado del fin del
 juego (rutina 54, `gameClearSave`) está hecho: marca la partida terminada (`cleared: true` en la sección `field`,
 el `MAIN_STATE` 2), la guarda con la ciudad de `getFileCityTopMap` como mapa de vuelta y la posición del jugador, y al
-cargarla suena la película ED2 antes del campo (`packages/session/include/dwe/session/game_clear.hpp`, `SaveMachine::openClearSave`); la
+cargarla suena la película ED2 antes del campo (`packages/session/src/SessionGameClear.hpp`, `SaveMachine::openClearSave`); la
 máquina y el menú de dormir vuelven a `MAIN_STATE` 1.
 
 ### 3.8 Guardar, volver a la portada y salir del juego

@@ -2,8 +2,8 @@
 
 #include <DigimonTable.hpp>
 #include <OptionalPort.hpp>
+#include <StoryLock.hpp>
 #include <StoryPorts.hpp>
-#include <dwe/session/story_lock.hpp>
 
 #include <cstdint>
 

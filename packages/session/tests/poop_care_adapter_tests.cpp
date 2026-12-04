@@ -1,11 +1,11 @@
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
 #include <PartnerEvents.hpp>
+#include <PoopAdapter.hpp>
+#include <PoopCareAdapter.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/poop_adapter.hpp>
-#include <dwe/session/poop_care_adapter.hpp>
 
 #include <doctest/doctest.h>
 

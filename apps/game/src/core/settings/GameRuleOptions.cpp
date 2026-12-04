@@ -1,6 +1,6 @@
 #include "core/settings/GameRuleOptions.hpp"
 
-#include <dwe/screens/battle_view.hpp>
+#include <BattleView.hpp>
 
 #include <algorithm>
 #include <cmath>

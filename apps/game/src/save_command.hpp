@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameSession.hpp>
 #include <SaveSlots.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <optional>
 #include <string>

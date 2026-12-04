@@ -3,7 +3,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <cstddef>
 #include <format>

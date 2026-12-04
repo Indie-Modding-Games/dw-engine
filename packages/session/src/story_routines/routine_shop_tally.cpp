@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <cstdint>
 

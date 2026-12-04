@@ -1,13 +1,13 @@
 #include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleRegistry.hpp>
+#include <GameSession.hpp>
 #include <NetLoopback.hpp>
 #include <SaveFile.hpp>
 #include <SaveSections.hpp>
+#include <SessionVersusMatch.hpp>
+#include <SessionVersusSeries.hpp>
 #include <VersusLink.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/versus_match.hpp>
-#include <dwe/session/versus_series.hpp>
 
 #include <doctest/doctest.h>
 

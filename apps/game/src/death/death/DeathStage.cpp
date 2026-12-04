@@ -3,10 +3,10 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
 #include <MapCamera.hpp>
 #include <MapDocument.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <cmath>
 #include <string_view>

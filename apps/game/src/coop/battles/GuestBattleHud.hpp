@@ -1,9 +1,9 @@
 #pragma once
 
+#include <BattleView.hpp>
+#include <ScreensCommandMenu.hpp>
+#include <ScreensPartnerBars.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/command_menu.hpp>
-#include <dwe/screens/partner_bars.hpp>
 
 #include <cstdint>
 #include <optional>

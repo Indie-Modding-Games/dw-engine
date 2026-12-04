@@ -1,7 +1,7 @@
 #include "UiDemoState.hpp"
 
+#include <BagView.hpp>
 #include <CoreLog.hpp>
-#include <dwe/screens/bag_view.hpp>
 
 #include <cstddef>
 #include <string>

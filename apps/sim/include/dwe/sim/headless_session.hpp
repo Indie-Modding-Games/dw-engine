@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <PartnerSpecies.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
 #include <dwe/sim/scenario.hpp>
 
 #include <cstdint>

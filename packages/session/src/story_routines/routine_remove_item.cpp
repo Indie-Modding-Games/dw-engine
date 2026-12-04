@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <array>
 

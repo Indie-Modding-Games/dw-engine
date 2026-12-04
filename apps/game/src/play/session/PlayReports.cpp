@@ -3,14 +3,14 @@
 #include <CoreError.hpp>
 #include <Field.hpp>
 #include <FieldNpcs.hpp>
+#include <GameSession.hpp>
 #include <MapDocument.hpp>
 #include <SaveFile.hpp>
 #include <SceneComponents.hpp>
+#include <ScreenSettings.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <cstddef>
 #include <cstdint>

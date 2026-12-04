@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <GameSession.hpp>
 #include <InputState.hpp>
 #include <Renderer.hpp>
 #include <RhiTypes.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <functional>
 #include <memory>

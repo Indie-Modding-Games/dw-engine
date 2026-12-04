@@ -2,11 +2,11 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 #include <RandomizerMapEnemies.hpp>
 #include <Ruleset.hpp>
 #include <SpeciesExtra.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <algorithm>
 #include <iterator>

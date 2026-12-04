@@ -1,16 +1,16 @@
 #include "play/session/PlayChoices.hpp"
 
+#include <BattleAdapter.hpp>
+#include <BattleView.hpp>
+#include <CardsAdapter.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <SessionFieldFacts.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryGameOrders.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <algorithm>
 #include <array>

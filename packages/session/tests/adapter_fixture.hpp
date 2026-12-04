@@ -1,10 +1,10 @@
 #pragma once
 
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 #include <PartnerSpecies.hpp>
 #include <SaveStorage.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/session_system.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

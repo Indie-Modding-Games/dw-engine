@@ -1,9 +1,9 @@
 #include "ShopJobRulesPanel.hpp"
 
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <BagView.hpp>
+#include <NameKeys.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryScenes.hpp>
 
 #include <optional>
 

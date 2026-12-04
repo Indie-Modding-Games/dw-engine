@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/session/card_shop.hpp>
+#include <CardShop.hpp>
 
 #include <cstdint>
 #include <optional>

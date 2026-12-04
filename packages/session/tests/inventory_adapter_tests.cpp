@@ -1,16 +1,16 @@
 #include <CoreYaml.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <InventoryShop.hpp>
 #include <InventoryUse.hpp>
 #include <ItemTable.hpp>
+#include <ItemUseRules.hpp>
 #include <PartnerEffects.hpp>
 #include <PartnerState.hpp>
 #include <SaveAutosave.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_use_rules.hpp>
 
 #include <doctest/doctest.h>
 

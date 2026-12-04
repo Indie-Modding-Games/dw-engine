@@ -1,9 +1,9 @@
 #include <AssetId.hpp>
+#include <DamageNumbers.hpp>
 #include <FileSystem.hpp>
 #include <LocalizationCatalog.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/damage_numbers.hpp>
 
 #include <doctest/doctest.h>
 

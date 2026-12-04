@@ -3,12 +3,12 @@
 #include <DigimonTable.hpp>
 #include <PartnerRoutines.hpp>
 #include <ScreenHistory.hpp>
+#include <SessionStoryLua.hpp>
+#include <SessionStoryProps.hpp>
 #include <StoryBattle.hpp>
 #include <StoryPorts.hpp>
 #include <StoryRoutines.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_props.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

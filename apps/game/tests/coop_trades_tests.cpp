@@ -3,11 +3,11 @@
 #include <CoopLink.hpp>
 #include <CoopProtocol.hpp>
 #include <CoopTrade.hpp>
+#include <GameSession.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <NetLoopback.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/session_system.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

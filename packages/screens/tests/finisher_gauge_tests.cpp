@@ -1,4 +1,4 @@
-#include <dwe/screens/finisher_gauge.hpp>
+#include <ScreensFinisherGauge.hpp>
 
 #include <doctest/doctest.h>
 

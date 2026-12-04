@@ -1,7 +1,7 @@
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/jukebox.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
+#include <SessionJukebox.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

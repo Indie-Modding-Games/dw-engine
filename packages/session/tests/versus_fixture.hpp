@@ -1,10 +1,10 @@
 #pragma once
 
+#include <BattleAdapter.hpp>
+#include <BattleRegistry.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <GameSession.hpp>
+#include <SessionVersusMatch.hpp>
 
 #include <cstdint>
 #include <memory>

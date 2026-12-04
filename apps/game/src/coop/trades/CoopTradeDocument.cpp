@@ -1,9 +1,9 @@
 // The trade document (packages/content/packs/game/ui/coop_trade): the ask, the bag, both offers
 // and both confirmations, as CoopTrades publishes them.
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <BagView.hpp>
+#include <InventoryAdapter.hpp>
+#include <NameKeys.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <cstddef>

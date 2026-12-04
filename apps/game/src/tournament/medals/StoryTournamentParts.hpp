@@ -1,10 +1,10 @@
 #pragma once
 
+#include <BattleAdapter.hpp>
 #include <ChampionShow.hpp>
 #include <RulesetRandom.hpp>
+#include <TournamentAdapter.hpp>
 #include <TournamentMatchShow.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/tournament_adapter.hpp>
 
 #include <array>
 #include <cstdint>

@@ -3,13 +3,13 @@
 #include <Field.hpp>
 #include <GameClock.hpp>
 #include <GameMode.hpp>
+#include <GameSession.hpp>
 #include <Partner.hpp>
 #include <PartnerRules.hpp>
 #include <PartnerSpecies.hpp>
 #include <Randomizer.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <SessionRules.hpp>
 
 #include <cstdint>
 #include <optional>

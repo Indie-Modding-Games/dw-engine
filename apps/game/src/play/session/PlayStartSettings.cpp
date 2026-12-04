@@ -1,14 +1,14 @@
 #include "play/session/PlayStartSettings.hpp"
 
 #include <DebugUi.hpp>
+#include <GameSession.hpp>
+#include <SessionFieldFacts.hpp>
+#include <SessionMapHeadLines.hpp>
+#include <SessionMusic.hpp>
+#include <StoryGameOrders.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/map_head_lines.hpp>
-#include <dwe/session/session_music.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_scenes.hpp>
-#include <dwe/session/weather_seed.hpp>
+#include <WeatherSeed.hpp>
 
 #include <cstddef>
 #include <memory>

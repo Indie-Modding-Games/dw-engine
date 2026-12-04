@@ -1,10 +1,10 @@
+#include <DiscardMenu.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
-#include <dwe/session/discard_menu.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

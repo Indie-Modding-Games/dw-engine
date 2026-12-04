@@ -1,8 +1,8 @@
 #include <CoreYaml.hpp>
+#include <GameSession.hpp>
 #include <PartnerState.hpp>
 #include <PartnerStateYaml.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>
 

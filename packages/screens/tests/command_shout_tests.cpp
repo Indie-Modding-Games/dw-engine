@@ -1,5 +1,5 @@
+#include <CommandShout.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/screens/command_shout.hpp>
 
 #include <doctest/doctest.h>
 

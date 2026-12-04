@@ -346,7 +346,7 @@ A mod tunes it like any other section; `overrides` lets a pack treat a specific 
 | What | Where | Change |
 |---|---|---|
 | Factors | `packages/game/battle` | Pure function `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Enemy stats | `BattleAdapter::start` (`packages/session/src/battle_adapter.cpp`) | After the enemies are built and before `Battle::start`: scale `hp`, `mp` and `off` of `request.enemies`. One place covers map, story and scripted fights. Tournaments are skipped |
+| Enemy stats | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | After the enemies are built and before `Battle::start`: scale `hp`, `mp` and `off` of `request.enemies`. One place covers map, story and scripted fights. Tournaments are skipped |
 | Unscaled copy | `Combatant` (`combatant.hpp`) | `rewardStats`: the enemy's original stats, read by `statGains` in `settleBattle` (`aftermath.cpp`) |
 | Join roll | The join roll of `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, `joining` rules) | Add `join_roll[N]`; never more than `limits.max_enemies` |
 | Enemy finisher | `FinisherRules`, enemy fill in the battle tick | `enemy_fill_percent`, 100 by default |

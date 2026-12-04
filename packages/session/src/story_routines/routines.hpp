@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <StoryRoutines.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 #include <optional>

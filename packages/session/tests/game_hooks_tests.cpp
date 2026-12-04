@@ -1,12 +1,12 @@
 // The game events mods handle (game_hooks.hpp) and the mods' entry scripts (mod_scripts.hpp).
 #include <FileSystem.hpp>
+#include <GameHooks.hpp>
+#include <GameSession.hpp>
+#include <ModScripts.hpp>
 #include <ScriptApiVersion.hpp>
 #include <ScriptVm.hpp>
+#include <StoryAdapter.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/game_hooks.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/mod_scripts.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>
 

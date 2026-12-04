@@ -1,8 +1,8 @@
 #include "JukeboxScreen.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/session_music.hpp>
+#include <NameKeys.hpp>
+#include <SessionMusic.hpp>
 
 #include <array>
 #include <cstddef>

@@ -2,8 +2,8 @@
 
 #include <CoopProtocol.hpp>
 #include <CoopTrainingSession.hpp>
+#include <SessionSharedClock.hpp>
 #include <WeatherClimate.hpp>
-#include <dwe/session/shared_clock.hpp>
 
 #include <array>
 #include <cstdint>

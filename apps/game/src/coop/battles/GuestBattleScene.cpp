@@ -2,8 +2,8 @@
 // decision 3).
 #include "coop/battles/GuestBattleScene.hpp"
 
+#include <InventoryAdapter.hpp>
 #include <MapCamera.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <algorithm>
 #include <cstddef>

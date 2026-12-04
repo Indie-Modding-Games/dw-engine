@@ -2,11 +2,11 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
+#include <GameSession.hpp>
 #include <PlatformEvents.hpp>
 #include <PlatformWindow.hpp>
 #include <RenderFrameCompare.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

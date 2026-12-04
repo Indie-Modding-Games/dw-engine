@@ -1,9 +1,9 @@
 #pragma once
 
 #include <DigimonTable.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/merit_shop.hpp>
+#include <GameSession.hpp>
+#include <MeritShop.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstdint>
 

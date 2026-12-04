@@ -11,7 +11,7 @@
 #include <RenderMapLayers.hpp>
 #include <SceneComponents.hpp>
 #include <ScriptMotion.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

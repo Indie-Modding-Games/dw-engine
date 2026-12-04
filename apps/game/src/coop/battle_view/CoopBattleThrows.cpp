@@ -1,4 +1,4 @@
-#include <dwe/screens/bag_view.hpp>
+#include <BagView.hpp>
 
 #include <string>
 #include <variant>

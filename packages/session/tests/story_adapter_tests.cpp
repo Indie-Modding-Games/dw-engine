@@ -1,14 +1,14 @@
 #include <FieldNpcs.hpp>
+#include <GameSession.hpp>
 #include <Partner.hpp>
 #include <PartnerEffects.hpp>
 #include <PartnerRoutines.hpp>
 #include <PartnerState.hpp>
 #include <SaveMigration.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
+#include <StoryScenes.hpp>
 #include <StoryStateYaml.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <doctest/doctest.h>
 

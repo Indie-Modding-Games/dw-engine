@@ -5,7 +5,7 @@
 #include <CoreLog.hpp>
 #include <FieldClock.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
 
 #include <glm/mat4x4.hpp>
 

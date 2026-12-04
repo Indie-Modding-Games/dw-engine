@@ -1,8 +1,8 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
 #include <PartnerRoutines.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <vector>

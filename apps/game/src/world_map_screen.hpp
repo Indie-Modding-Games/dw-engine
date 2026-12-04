@@ -1,9 +1,9 @@
 #pragma once
 
 #include <FieldScriptWarps.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <functional>
 #include <optional>

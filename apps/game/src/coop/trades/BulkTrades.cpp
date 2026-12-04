@@ -1,8 +1,8 @@
 #include "coop/trades/BulkTrades.hpp"
 
+#include <CardShop.hpp>
+#include <GameSystems.hpp>
 #include <Ui.hpp>
-#include <dwe/session/card_shop.hpp>
-#include <dwe/session/game_systems.hpp>
 
 #include "bulk_amount.hpp"
 #include "coop/trades/TradeScreen.hpp"

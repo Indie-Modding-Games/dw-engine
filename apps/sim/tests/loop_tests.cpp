@@ -4,8 +4,10 @@
 // species, the evolution charts and the map's fighters are the original's.
 
 #include <Battle.hpp>
+#include <BattleAdapter.hpp>
 #include <BattleCombatant.hpp>
 #include <DigimonTable.hpp>
+#include <EvolutionAdapter.hpp>
 #include <EvolutionInputs.hpp>
 #include <EvolutionResult.hpp>
 #include <EvolutionRules.hpp>
@@ -14,6 +16,7 @@
 #include <GameClock.hpp>
 #include <GameContent.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <InventoryUse.hpp>
 #include <ItemEffect.hpp>
 #include <ItemEffects.hpp>
@@ -25,9 +28,6 @@
 #include <PartnerState.hpp>
 #include <RulesetStore.hpp>
 #include <TrainingRules.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 #include <dwe/sim/headless_session.hpp>
 #include <dwe/test_support/user_assets.hpp>
 

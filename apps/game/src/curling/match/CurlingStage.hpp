@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Curling.hpp>
-#include <dwe/session/curling_adapter.hpp>
+#include <CurlingAdapter.hpp>
 
 #include <cstdint>
 

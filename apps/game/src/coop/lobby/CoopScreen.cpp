@@ -4,8 +4,8 @@
 #include <CoreLog.hpp>
 #include <RtcPeerLink.hpp>
 #include <Ruleset.hpp>
+#include <SessionVersusMatch.hpp>
 #include <VersusNetwork.hpp>
-#include <dwe/session/versus_match.hpp>
 
 #include <algorithm>
 #include <chrono>

@@ -360,7 +360,7 @@ Un mod lo ajusta como cualquier otra sección; `overrides` permite que un pack t
 | Qué | Dónde | Cambio |
 |---|---|---|
 | Factores | `packages/game/battle` | Función pura `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/battle_adapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
+| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
 | Copia sin escalar | `Combatant` (`combatant.hpp`) | `rewardStats`: las estadísticas originales del enemigo, que lee `statGains` en `settleBattle` (`aftermath.cpp`) |
 | Tirada de unión | La tirada de unión de `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, reglas `joining`) | Sumar `join_roll[N]`; nunca más de `limits.max_enemies` |
 | Remate enemigo | `FinisherRules`, llenado enemigo en el tick del combate | `enemy_fill_percent`, 100 por defecto |

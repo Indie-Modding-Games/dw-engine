@@ -1,8 +1,8 @@
 #include <ApiRegistry.hpp>
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/session/messages.hpp>
-#include <dwe/session/story_lua.hpp>
+#include <SessionMessages.hpp>
+#include <SessionStoryLua.hpp>
 
 #include <algorithm>
 #include <array>

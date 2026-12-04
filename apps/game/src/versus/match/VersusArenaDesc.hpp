@@ -4,9 +4,9 @@
 #include <DigimonTable.hpp>
 #include <GameClock.hpp>
 #include <Renderer.hpp>
+#include <TournamentAdapter.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/tournament_adapter.hpp>
 
 #include <cstdint>
 #include <vector>

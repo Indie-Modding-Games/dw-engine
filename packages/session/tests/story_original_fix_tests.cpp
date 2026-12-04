@@ -1,6 +1,6 @@
+#include <StoryAdapter.hpp>
 #include <StoryRunner.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 

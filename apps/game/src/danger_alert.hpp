@@ -1,9 +1,9 @@
 #pragma once
 
+#include <FieldHudView.hpp>
 #include <MapDocument.hpp>
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <PartnerView.hpp>
+#include <ScreenSettings.hpp>
 
 #include <array>
 #include <cstddef>

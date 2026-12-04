@@ -1,9 +1,9 @@
 #include "ModProbe.hpp"
 
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <Ruleset.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
 
 #include <algorithm>
 #include <format>

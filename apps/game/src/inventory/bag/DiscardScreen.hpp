@@ -2,11 +2,11 @@
 
 #include <CommandId.hpp>
 #include <DigimonTable.hpp>
+#include <DiscardMenu.hpp>
 #include <InputState.hpp>
+#include <ScreenSettings.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/discard_menu.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>
 #include <optional>

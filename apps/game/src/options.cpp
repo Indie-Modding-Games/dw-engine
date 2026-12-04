@@ -4,7 +4,7 @@
 #include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
 #include <GameMode.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <algorithm>
 #include <array>

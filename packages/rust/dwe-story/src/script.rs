@@ -1,5 +1,5 @@
 //! A script as the game runs it: its module (`story/<nnn>`, the file that wins) and the story
-//! patches of the stack, applied like `StoryLuaHost` does (packages/session/src/story_lua.cpp:
+//! patches of the stack, applied like `StoryLuaHost` does (packages/session/src/SessionStoryLua.cpp:
 //! patches from the bottom of the stack up and by id within a pack; the last one that gives a
 //! section wins it; `original` is always the module's section).
 

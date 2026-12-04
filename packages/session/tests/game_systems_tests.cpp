@@ -1,7 +1,7 @@
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
-#include <dwe/session/gym_adapter.hpp>
+#include <CardsAdapter.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
+#include <GymAdapter.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/session/field_items_adapter.hpp>
+#include <FieldItemsAdapter.hpp>
 
 #include <cstdint>
 #include <optional>

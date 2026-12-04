@@ -2,7 +2,7 @@
 
 #include <GymBrainLearning.hpp>
 #include <GymCourseFlow.hpp>
-#include <dwe/session/gym_field_ports.hpp>
+#include <GymFieldPorts.hpp>
 
 #include <vector>
 

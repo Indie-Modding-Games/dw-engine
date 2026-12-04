@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <string>
 #include <string_view>

@@ -1,9 +1,9 @@
 #include <CoreYaml.hpp>
+#include <FieldItemsAdapter.hpp>
 #include <FileSystem.hpp>
 #include <JsonSchema.hpp>
 #include <Ruleset.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <SessionRules.hpp>
 
 #include <doctest/doctest.h>
 

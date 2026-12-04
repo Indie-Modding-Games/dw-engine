@@ -1,8 +1,8 @@
 #include "ItemsSetAside.hpp"
 
 #include <CoreLog.hpp>
+#include <InventoryAdapter.hpp>
 #include <YamlReader.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <cstdint>
 #include <optional>

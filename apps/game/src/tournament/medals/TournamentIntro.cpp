@@ -2,7 +2,7 @@
 #include <DigimonTable.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapDocument.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

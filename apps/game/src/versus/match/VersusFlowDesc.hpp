@@ -1,11 +1,11 @@
 #pragma once
 
 #include <BattleEvents.hpp>
+#include <BattleRegistry.hpp>
 #include <PeerLink.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionVersusSeries.hpp>
 #include <VersusProtocol.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/battle_registry.hpp>
-#include <dwe/session/versus_series.hpp>
 
 #include <cstdint>
 #include <functional>

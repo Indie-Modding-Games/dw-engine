@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
+#include <NameKeys.hpp>
 
 #include <string>
 

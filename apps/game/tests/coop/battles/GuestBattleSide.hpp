@@ -3,11 +3,11 @@
 // A guest's side of a battle over a real link (coop-combat.md §7.1): the host's battle, the
 // guest's mirror of it and what the guest's HUD reads from it.
 
+#include <BattleView.hpp>
 #include <CoopBattle.hpp>
 #include <CoopProtocol.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <BattleEffects.hpp>
 #include <BattleMoves.hpp>
 #include <BattleRules.hpp>
 #include <BattleState.hpp>
@@ -7,7 +8,6 @@
 #include <EffectRunner.hpp>
 #include <HitParticles.hpp>
 #include <StoryPorts.hpp>
-#include <dwe/session/battle_effects.hpp>
 
 #include <cstdint>
 #include <optional>

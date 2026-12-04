@@ -2,13 +2,13 @@
 
 #include <CarerBins.hpp>
 #include <DigimonTable.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
 #include <ItemTable.hpp>
+#include <PoopAdapter.hpp>
+#include <PoopCareAdapter.hpp>
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/poop_adapter.hpp>
-#include <dwe/session/poop_care_adapter.hpp>
 
 #include <glm/vec2.hpp>
 

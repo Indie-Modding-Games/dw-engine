@@ -7,7 +7,7 @@
 #include <SaveSettings.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <cstdlib>
 #include <string>

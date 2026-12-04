@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <array>
 #include <cstddef>

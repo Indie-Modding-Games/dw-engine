@@ -3,10 +3,10 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionFieldFacts.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstddef>
 #include <format>

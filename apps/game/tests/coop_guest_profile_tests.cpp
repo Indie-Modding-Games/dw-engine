@@ -1,7 +1,7 @@
 #include <PartnerStateYaml.hpp>
 #include <SaveFile.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryStateYaml.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>
 

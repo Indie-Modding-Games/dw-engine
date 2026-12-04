@@ -1,7 +1,7 @@
 #include "flow/options/NamingEditor.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <format>
 

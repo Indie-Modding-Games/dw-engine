@@ -1,6 +1,6 @@
 #include "flow/title/RandomizerStep.hpp"
 
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 namespace dwe::app {
 

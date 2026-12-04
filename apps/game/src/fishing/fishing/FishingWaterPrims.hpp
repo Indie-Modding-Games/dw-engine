@@ -1,8 +1,8 @@
 #pragma once
 
 #include <Fishing.hpp>
+#include <FishingAdapter.hpp>
 #include <ItemTable.hpp>
-#include <dwe/session/fishing_adapter.hpp>
 
 #include "field/FieldFeature.hpp"
 

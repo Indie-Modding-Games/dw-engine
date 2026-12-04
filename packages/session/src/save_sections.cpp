@@ -2,9 +2,9 @@
 
 #include <CoreNumberText.hpp>
 #include <PartnerStateYaml.hpp>
+#include <SessionMessages.hpp>
+#include <SessionSlotNames.hpp>
 #include <YamlReader.hpp>
-#include <dwe/session/messages.hpp>
-#include <dwe/session/slot_names.hpp>
 
 #include <charconv>
 #include <cstdint>

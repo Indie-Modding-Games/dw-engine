@@ -1,9 +1,9 @@
 #include "chart_requirements.hpp"
 
+#include <EvolutionAdapter.hpp>
 #include <EvolutionTables.hpp>
+#include <GameSession.hpp>
 #include <Ui.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <algorithm>
 #include <array>

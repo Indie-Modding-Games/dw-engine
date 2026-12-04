@@ -1,10 +1,10 @@
 #include <CoreError.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
 #include <SaveFile.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/session_system.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

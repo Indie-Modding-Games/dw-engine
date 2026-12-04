@@ -1,10 +1,10 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <BattleAdapter.hpp>
 #include <BattleItems.hpp>
 #include <CoopProtocol.hpp>
 #include <CoopScaling.hpp>
-#include <dwe/session/battle_adapter.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -1,7 +1,7 @@
 #include "story_set_command.hpp"
 
+#include <CardsAdapter.hpp>
 #include <StoryState.hpp>
-#include <dwe/session/cards_adapter.hpp>
 
 #include <charconv>
 #include <format>

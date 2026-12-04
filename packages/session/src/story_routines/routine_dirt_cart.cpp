@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/session/story_props.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <SessionStoryProps.hpp>
+#include <StoryScenes.hpp>
 
 #include <array>
 

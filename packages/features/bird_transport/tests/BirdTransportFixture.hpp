@@ -1,12 +1,12 @@
 #pragma once
 
+#include <BirdTransport.hpp>
 #include <BirdTransportFeature.hpp>
+#include <GameSession.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryState.hpp>
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>
 

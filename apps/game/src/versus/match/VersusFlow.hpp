@@ -2,8 +2,8 @@
 
 #include <PeerLink.hpp>
 #include <RoomSession.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/versus_series.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionVersusSeries.hpp>
 
 #include <optional>
 #include <string_view>

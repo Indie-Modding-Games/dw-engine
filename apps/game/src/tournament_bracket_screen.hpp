@@ -2,10 +2,10 @@
 
 #include <BracketAnimation.hpp>
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
+#include <TournamentAdapter.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/tournament_adapter.hpp>
 
 #include <array>
 #include <cstddef>

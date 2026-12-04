@@ -1,9 +1,9 @@
+#include <BattleAdapter.hpp>
 #include <BattleMoves.hpp>
 #include <BattleState.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <Field.hpp>
-#include <dwe/session/battle_adapter.hpp>
 
 #include <cmath>
 #include <cstddef>

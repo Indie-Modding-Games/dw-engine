@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <GameSession.hpp>
 #include <MapDocument.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <algorithm>
 #include <string_view>

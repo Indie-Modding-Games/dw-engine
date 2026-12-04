@@ -1,9 +1,9 @@
+#include <BirdTransport.hpp>
 #include <CommandId.hpp>
 #include <FeatureLifecycle.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <OptionId.hpp>
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
 
 #include <doctest/doctest.h>
 

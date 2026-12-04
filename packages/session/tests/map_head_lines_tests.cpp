@@ -1,6 +1,6 @@
 #include <FileSystem.hpp>
+#include <SessionMapHeadLines.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/map_head_lines.hpp>
 
 #include <doctest/doctest.h>
 

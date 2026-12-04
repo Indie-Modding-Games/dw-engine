@@ -1,10 +1,10 @@
 #pragma once
 
+#include <GameSession.hpp>
 #include <InputState.hpp>
 #include <StoryDialogue.hpp>
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <optional>

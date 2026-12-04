@@ -2,11 +2,11 @@
 // decision 3).
 #include "coop/battles/GuestBattleHud.hpp"
 
+#include <BagView.hpp>
+#include <InventoryAdapter.hpp>
 #include <MapCamera.hpp>
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/enemy_hp_bars.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/inventory_adapter.hpp>
+#include <ScreenSettings.hpp>
+#include <ScreensEnemyHpBars.hpp>
 
 #include <algorithm>
 #include <cstddef>

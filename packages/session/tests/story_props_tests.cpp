@@ -1,10 +1,10 @@
 #include <CoreYaml.hpp>
 #include <FileSystem.hpp>
+#include <SessionStoryLua.hpp>
+#include <SessionStoryProps.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryState.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_lua.hpp>
-#include <dwe/session/story_props.hpp>
 
 #include <doctest/doctest.h>
 

@@ -4,7 +4,7 @@
 #include <RenderCamera.hpp>
 #include <RulesetRandom.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/session/story_props.hpp>
+#include <SessionStoryProps.hpp>
 
 #include <cstdint>
 #include <optional>

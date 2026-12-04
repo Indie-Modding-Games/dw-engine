@@ -1,16 +1,16 @@
 #include "partner/menu/PartnerMenu.hpp"
 
+#include <BagView.hpp>
+#include <CardsAdapter.hpp>
+#include <CityAdapter.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <Inventory.hpp>
 #include <InventoryUse.hpp>
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/partner_status_view.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <NameKeys.hpp>
+#include <PartnerStatusView.hpp>
+#include <ScreenSettings.hpp>
+#include <StoryAdapter.hpp>
 
 #include <charconv>
 #include <cstddef>

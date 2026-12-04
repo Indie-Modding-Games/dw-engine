@@ -3,7 +3,7 @@
 #include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
 #include <InputState.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 #include <initializer_list>

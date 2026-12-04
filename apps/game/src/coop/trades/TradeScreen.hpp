@@ -2,12 +2,12 @@
 
 #include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
+#include <GameSession.hpp>
 #include <InputState.hpp>
+#include <ItemTrader.hpp>
 #include <StoryPorts.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/item_trader.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <string_view>
 

@@ -2,13 +2,13 @@
 
 #include <BattleMoves.hpp>
 #include <BattleState.hpp>
+#include <BattleView.hpp>
 #include <CoopBattle.hpp>
 #include <CoopProtocol.hpp>
 #include <FieldNpcs.hpp>
+#include <NameKeys.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <glm/vec2.hpp>
 

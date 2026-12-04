@@ -1,10 +1,10 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <EvolutionAdapter.hpp>
+#include <FishingAdapter.hpp>
+#include <GameSession.hpp>
 #include <PartnerEvents.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/fishing_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <optional>

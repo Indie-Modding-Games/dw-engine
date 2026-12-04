@@ -3,8 +3,8 @@
 #include <CareRules.hpp>
 #include <CoreLog.hpp>
 #include <FieldRules.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <array>

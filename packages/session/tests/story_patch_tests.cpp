@@ -1,7 +1,7 @@
 #include <FileSystem.hpp>
 #include <ScriptLuaReader.hpp>
+#include <SessionStoryLua.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/story_lua.hpp>
 
 #include <doctest/doctest.h>
 

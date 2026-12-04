@@ -2,7 +2,7 @@
 
 #include <CoreYaml.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/session_system.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #include <CoreYaml.hpp>
+#include <FieldHudView.hpp>
 #include <MapDocument.hpp>
 #include <PartnerState.hpp>
-#include <dwe/screens/field_hud_view.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <PartnerView.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,9 +1,9 @@
+#include <CityAdapter.hpp>
+#include <GameSession.hpp>
+#include <MedalsAdapter.hpp>
 #include <PartnerState.hpp>
 #include <SaveStorage.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/medals_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
 #include <MapCamera.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <string_view>
 #include <vector>

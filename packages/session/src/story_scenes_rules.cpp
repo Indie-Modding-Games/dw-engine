@@ -1,6 +1,6 @@
 #include <CoreYaml.hpp>
+#include <StoryScenes.hpp>
 #include <YamlReader.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

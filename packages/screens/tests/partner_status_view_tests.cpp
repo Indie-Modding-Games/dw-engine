@@ -1,6 +1,6 @@
 #include <BattleBoostedMoves.hpp>
 #include <DigimonTable.hpp>
-#include <dwe/screens/partner_status_view.hpp>
+#include <PartnerStatusView.hpp>
 
 #include <doctest/doctest.h>
 

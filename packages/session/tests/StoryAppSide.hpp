@@ -1,12 +1,12 @@
 #pragma once
 
+#include <GameSession.hpp>
 #include <PartnerRoutines.hpp>
 #include <SaveAutosave.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryBattle.hpp>
 #include <StoryDialogue.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstdint>
 #include <optional>

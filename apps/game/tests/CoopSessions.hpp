@@ -1,11 +1,11 @@
 #pragma once
 
 #include <EventBus.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
 #include <SaveSettings.hpp>
 #include <SaveStorage.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <cstddef>
 #include <cstdint>

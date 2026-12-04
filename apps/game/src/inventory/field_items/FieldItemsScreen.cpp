@@ -4,12 +4,12 @@
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
 #include <FieldItems.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
+#include <NameKeys.hpp>
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

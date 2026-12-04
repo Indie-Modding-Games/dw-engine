@@ -4,76 +4,76 @@
 dwe_add_module(session
     LAYER session
     SOURCES
-        src/battle_adapter.cpp
-        src/battle_registry.cpp
-        src/calendar_adapter.cpp
-        src/city_adapter.cpp
-        src/medals_adapter.cpp
-        src/evolution_adapter.cpp
-        src/field_facts.cpp
-        src/field_items_adapter.cpp
-        src/fishing_adapter.cpp
-        src/game_hooks.cpp
-        src/tournament_adapter.cpp
-        src/versus_match.cpp
-        src/versus_series.cpp
-        src/curling_adapter.cpp
-        src/shop_job_adapter.cpp
-        src/poop_adapter.cpp
-        src/poop_care_adapter.cpp
-        src/cards_adapter.cpp
-        src/game_clear.cpp
-        src/game_session.cpp
-        src/game_systems.cpp
-        src/gym_adapter.cpp
-        src/gym_field_ports.cpp
-        src/inventory_adapter.cpp
+        src/BattleAdapter.cpp
+        src/BattleRegistry.cpp
+        src/CalendarAdapter.cpp
+        src/CityAdapter.cpp
+        src/MedalsAdapter.cpp
+        src/EvolutionAdapter.cpp
+        src/SessionFieldFacts.cpp
+        src/FieldItemsAdapter.cpp
+        src/FishingAdapter.cpp
+        src/GameHooks.cpp
+        src/TournamentAdapter.cpp
+        src/SessionVersusMatch.cpp
+        src/SessionVersusSeries.cpp
+        src/CurlingAdapter.cpp
+        src/ShopJobAdapter.cpp
+        src/PoopAdapter.cpp
+        src/PoopCareAdapter.cpp
+        src/CardsAdapter.cpp
+        src/SessionGameClear.cpp
+        src/GameSession.cpp
+        src/GameSystems.cpp
+        src/GymAdapter.cpp
+        src/GymFieldPorts.cpp
+        src/InventoryAdapter.cpp
         src/ItemsSetAside.cpp
-        src/item_use_rules.cpp
-        src/map_head_lines.cpp
-        src/map_visits.cpp
-        src/weather_seed.cpp
-        src/partner_moves.cpp
-        src/partner_view.cpp
+        src/ItemUseRules.cpp
+        src/SessionMapHeadLines.cpp
+        src/MapVisits.cpp
+        src/WeatherSeed.cpp
+        src/PartnerMoves.cpp
+        src/PartnerView.cpp
         src/save_sections.cpp
-        src/session_rules.cpp
-        src/session_music.cpp
-        src/session_sound.cpp
-        src/shared_clock.cpp
-        src/battle_effects.cpp
-        src/effect_fixes.cpp
-        src/discard_menu.cpp
-        src/item_trader.cpp
-        src/bird_transport.cpp
-        src/item_keeper.cpp
-        src/jukebox.cpp
-        src/card_shop.cpp
-        src/merit_shop.cpp
-        src/mod_scripts.cpp
-        src/shop_counter.cpp
-        src/slot_names.cpp
-        src/story_adapter.cpp
+        src/SessionRules.cpp
+        src/SessionMusic.cpp
+        src/SessionSound.cpp
+        src/SessionSharedClock.cpp
+        src/BattleEffects.cpp
+        src/SessionEffectFixes.cpp
+        src/DiscardMenu.cpp
+        src/ItemTrader.cpp
+        src/BirdTransport.cpp
+        src/ItemKeeper.cpp
+        src/SessionJukebox.cpp
+        src/CardShop.cpp
+        src/MeritShop.cpp
+        src/ModScripts.cpp
+        src/ShopCounter.cpp
+        src/SessionSlotNames.cpp
+        src/StoryAdapter.cpp
         src/story_adapter_flow.cpp
         src/story_adapter_npc.cpp
-        src/story_lua.cpp
-        src/story_dialogue.cpp
+        src/SessionStoryLua.cpp
+        src/SessionStoryDialogue.cpp
         src/story_lua_flow.cpp
         src/story_lua_npc.cpp
-        src/story_npcs.cpp
-        src/story_stage_link.cpp
-        src/story_music_api.cpp
+        src/StoryNpcs.cpp
+        src/SessionStoryStageLink.cpp
+        src/SessionStoryMusicApi.cpp
         src/story_motion_lua.cpp
-        src/story_game_orders.cpp
-        src/story_lock.cpp
+        src/StoryGameOrders.cpp
+        src/StoryLock.cpp
         src/story_orders_bag.cpp
         src/story_orders_cards.cpp
         src/story_orders_date.cpp
         src/story_orders_field_items.cpp
         src/story_orders_map.cpp
         src/story_orders_partner.cpp
-        src/story_props.cpp
+        src/SessionStoryProps.cpp
         src/story_scene_api.cpp
-        src/story_scenes.cpp
+        src/StoryScenes.cpp
         src/story_scenes_rules.cpp
         src/story_routines/opening_routines.cpp
         src/story_routines/routine_angemon_pedestal.cpp

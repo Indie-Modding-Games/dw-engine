@@ -2,7 +2,7 @@
 // the game's own lobby, gameplay bridges, guest return and battle referee over loopback links.
 #include <CoreYaml.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/session_rules.hpp>
+#include <SessionRules.hpp>
 
 #include <doctest/doctest.h>
 

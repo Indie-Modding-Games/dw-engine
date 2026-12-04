@@ -2,8 +2,8 @@
 
 #include <InputState.hpp>
 #include <LocalizationCatalog.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <glm/vec2.hpp>
 

@@ -1,7 +1,7 @@
 #include <CoopProtocol.hpp>
 #include <FieldNpcs.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <SessionSound.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/vec2.hpp>

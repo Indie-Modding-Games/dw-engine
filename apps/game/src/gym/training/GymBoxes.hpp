@@ -2,7 +2,7 @@
 
 #include <GrowingBox.hpp>
 #include <GymCourseFlow.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstddef>
 #include <cstdint>

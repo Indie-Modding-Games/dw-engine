@@ -2,12 +2,12 @@
 
 #include <CoreError.hpp>
 #include <FileSystem.hpp>
+#include <GameSession.hpp>
 #include <PartnerSpecies.hpp>
 #include <PartnerState.hpp>
 #include <SaveStorage.hpp>
 #include <StandInBasePacks.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>
 

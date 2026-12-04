@@ -2,8 +2,8 @@
 #include <AudioOutput.hpp>
 #include <CoreLog.hpp>
 #include <FileSystem.hpp>
+#include <SessionSound.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/session_sound.hpp>
 
 #include <doctest/doctest.h>
 

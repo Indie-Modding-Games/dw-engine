@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <string_view>
 #include <utility>

@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <Field.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include <utility>
 

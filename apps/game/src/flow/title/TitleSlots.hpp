@@ -3,9 +3,9 @@
 #include <ModeCatalog.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <memory>
 #include <optional>

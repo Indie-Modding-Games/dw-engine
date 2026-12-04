@@ -1,10 +1,10 @@
+#include <BattleEffects.hpp>
 #include <BattleEvents.hpp>
 #include <BattleMoves.hpp>
 #include <EffectRunner.hpp>
 #include <FileSystem.hpp>
 #include <StoryPorts.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/battle_effects.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

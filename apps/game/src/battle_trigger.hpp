@@ -1,13 +1,13 @@
 #pragma once
 
+#include <BattleAdapter.hpp>
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
 #include <Field.hpp>
 #include <MapDocument.hpp>
 #include <Ruleset.hpp>
+#include <SessionMusic.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/session_music.hpp>
 
 #include <cstddef>
 #include <cstdint>

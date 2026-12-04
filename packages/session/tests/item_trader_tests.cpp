@@ -1,11 +1,11 @@
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 #include <Inventory.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
+#include <ItemTrader.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryState.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_trader.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <doctest/doctest.h>
 

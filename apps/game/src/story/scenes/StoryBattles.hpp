@@ -2,7 +2,7 @@
 
 #include <DigimonTable.hpp>
 #include <EventBus.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <cstddef>
 #include <cstdint>

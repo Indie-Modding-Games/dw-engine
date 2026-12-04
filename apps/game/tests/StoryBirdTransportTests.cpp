@@ -1,6 +1,6 @@
 #include <BirdTransportPort.hpp>
 #include <MapDocument.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 #include <testing/FakeFieldQueries.hpp>

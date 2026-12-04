@@ -1,5 +1,5 @@
 // What the online screens read (the UI API's online.* settings).
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <string>
 #include <utility>

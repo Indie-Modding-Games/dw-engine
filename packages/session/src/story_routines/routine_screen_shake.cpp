@@ -1,4 +1,4 @@
-#include <dwe/session/story_props.hpp>
+#include <SessionStoryProps.hpp>
 
 #include "../story_scenes_context.hpp"
 #include "routines.hpp"

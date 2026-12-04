@@ -1,7 +1,7 @@
 #pragma once
 
 #include <BirdTransportPort.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <cstdint>
 #include <string>

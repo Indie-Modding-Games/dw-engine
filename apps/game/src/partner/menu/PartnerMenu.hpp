@@ -1,14 +1,14 @@
 #pragma once
 
+#include <BattleAdapter.hpp>
+#include <CityAdapter.hpp>
 #include <CoreError.hpp>
+#include <GameSession.hpp>
 #include <InputState.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemEffect.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/city_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
 
 #include <string_view>
 

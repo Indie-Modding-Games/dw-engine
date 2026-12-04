@@ -4,10 +4,10 @@
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
 #include <Renderer.hpp>
+#include <ScreenSettings.hpp>
 #include <ScriptVm.hpp>
 #include <StoryState.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <filesystem>
 #include <optional>

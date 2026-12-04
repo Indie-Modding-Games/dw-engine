@@ -3,7 +3,7 @@
 #include <FeatureScreen.hpp>
 #include <ScreenFade.hpp>
 #include <ScreenStack.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <SessionSound.hpp>
 
 #include <memory>
 #include <optional>

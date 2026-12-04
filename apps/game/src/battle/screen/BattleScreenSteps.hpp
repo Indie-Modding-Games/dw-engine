@@ -1,12 +1,12 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleView.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
+#include <SessionMusic.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/session_music.hpp>
 
 #include <cstdint>
 #include <optional>

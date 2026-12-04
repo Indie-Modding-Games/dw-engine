@@ -10,8 +10,8 @@
 #include <Partner.hpp>
 #include <PartnerRules.hpp>
 #include <PartnerSpecies.hpp>
+#include <SessionRules.hpp>
 #include <TrainingRules.hpp>
-#include <dwe/session/session_rules.hpp>
 #include <dwe/sim/messages.hpp>
 #include <dwe/sim/scenario.hpp>
 

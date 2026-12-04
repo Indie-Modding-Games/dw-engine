@@ -1,14 +1,14 @@
 #include "partner/menu/PartnerBag.hpp"
 
+#include <BagView.hpp>
 #include <CommandId.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DigimonTable.hpp>
+#include <EvolutionAdapter.hpp>
 #include <Inventory.hpp>
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/screens/partner_status_view.hpp>
-#include <dwe/session/evolution_adapter.hpp>
+#include <NameKeys.hpp>
+#include <PartnerStatusView.hpp>
 
 #include <charconv>
 #include <cstdint>

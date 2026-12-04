@@ -2,8 +2,8 @@
 
 #include <BattleState.hpp>
 #include <RoomSession.hpp>
+#include <SessionVersusSeries.hpp>
 #include <TournamentMatchShow.hpp>
-#include <dwe/session/versus_series.hpp>
 
 #include <cstdint>
 #include <deque>

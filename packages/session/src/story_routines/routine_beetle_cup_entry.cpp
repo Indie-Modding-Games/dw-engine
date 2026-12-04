@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include <array>
 

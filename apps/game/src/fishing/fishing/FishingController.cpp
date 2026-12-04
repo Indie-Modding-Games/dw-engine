@@ -1,7 +1,7 @@
 #include "FishingController.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
 
 #include <cstddef>
 #include <format>

@@ -1,8 +1,8 @@
 #include "story_map_edits.hpp"
 
 #include <MapDocument.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_map_edits.hpp>
+#include <SessionStoryMapEdits.hpp>
+#include <StoryGameOrders.hpp>
 
 #include <cstdint>
 #include <utility>

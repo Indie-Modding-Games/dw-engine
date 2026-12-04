@@ -1,20 +1,20 @@
+#include <BattleAdapter.hpp>
+#include <CardsAdapter.hpp>
 #include <CoreError.hpp>
 #include <DigimonTable.hpp>
+#include <EvolutionAdapter.hpp>
 #include <FieldNpcSpawns.hpp>
+#include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
 #include <RaiseTable.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionFieldFacts.hpp>
+#include <SessionMapHeadLines.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryGameOrders.hpp>
+#include <StoryScenes.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/cards_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/field_facts.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/map_head_lines.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_game_orders.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
 

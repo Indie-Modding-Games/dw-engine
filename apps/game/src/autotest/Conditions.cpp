@@ -2,7 +2,7 @@
 
 #include <CoreMessage.hpp>
 #include <CoreNumberText.hpp>
-#include <dwe/screens/partner_status_view.hpp>
+#include <PartnerStatusView.hpp>
 
 #include <algorithm>
 #include <charconv>

@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include <cstddef>
 #include <string_view>

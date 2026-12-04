@@ -3,11 +3,11 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <GameSession.hpp>
+#include <MedalsAdapter.hpp>
 #include <RouteTable.hpp>
 #include <StoryPorts.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/medals_adapter.hpp>
 
 #include <optional>
 #include <string>

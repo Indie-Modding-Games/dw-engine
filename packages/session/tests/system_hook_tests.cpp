@@ -1,5 +1,5 @@
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/session_system.hpp>
+#include <GameSession.hpp>
+#include <SessionSystem.hpp>
 
 #include <doctest/doctest.h>
 

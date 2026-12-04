@@ -1,9 +1,9 @@
 #include "talk/BirdTransportService.hpp"
 
+#include <BirdTransport.hpp>
 #include <InputState.hpp>
 #include <MapTable.hpp>
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/story_lock.hpp>
+#include <StoryLock.hpp>
 
 #include <cstddef>
 #include <cstdint>

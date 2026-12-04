@@ -1,7 +1,7 @@
 #include <CoreLog.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryDialogue.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/tournament_adapter.hpp>
+#include <TournamentAdapter.hpp>
 
 #include <memory>
 #include <string>

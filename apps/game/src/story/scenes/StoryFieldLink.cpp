@@ -4,8 +4,8 @@
 #include <Field.hpp>
 #include <MapTable.hpp>
 #include <ScreenHistory.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_lock.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryLock.hpp>
 
 #include <algorithm>
 #include <string_view>

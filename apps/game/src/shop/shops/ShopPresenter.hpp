@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/shop_counter.hpp>
+#include <ScreenSettings.hpp>
+#include <ShopCounter.hpp>
 
 #include <cstdint>
 #include <vector>

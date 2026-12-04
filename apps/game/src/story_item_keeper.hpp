@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <ItemKeeper.hpp>
+#include <StoryScenes.hpp>
 
 #include "field/FieldFeature.hpp"
 

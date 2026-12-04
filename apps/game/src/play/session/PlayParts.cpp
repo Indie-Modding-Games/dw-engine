@@ -1,6 +1,6 @@
 #include "play/session/PlayParts.hpp"
 
-#include <dwe/session/inventory_adapter.hpp>
+#include <InventoryAdapter.hpp>
 
 #include <functional>
 #include <memory>

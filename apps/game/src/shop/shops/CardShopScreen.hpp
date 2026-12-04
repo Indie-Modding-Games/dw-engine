@@ -1,11 +1,11 @@
 #pragma once
 
+#include <CardShop.hpp>
 #include <DigimonTable.hpp>
 #include <FieldQueries.hpp>
 #include <InputState.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/session/card_shop.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>
 #include <optional>

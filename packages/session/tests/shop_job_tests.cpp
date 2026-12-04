@@ -1,11 +1,11 @@
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
+#include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
 #include <SaveFile.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/item_keeper.hpp>
-#include <dwe/session/shop_job_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <ShopJobAdapter.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryScenes.hpp>
 
 #include <doctest/doctest.h>
 

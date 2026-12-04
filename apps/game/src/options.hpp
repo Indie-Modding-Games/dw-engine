@@ -4,9 +4,9 @@
 #include <RenderMapScene.hpp>
 #include <Ruleset.hpp>
 #include <SaveSlots.hpp>
+#include <StoryScenes.hpp>
 #include <UiTextFont.hpp>
 #include <WeatherClimate.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>
 #include <filesystem>

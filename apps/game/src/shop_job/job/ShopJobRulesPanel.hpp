@@ -5,9 +5,9 @@
 #include <CoreError.hpp>
 #include <ItemTable.hpp>
 #include <RouteTable.hpp>
+#include <ScreenSettings.hpp>
 #include <ShopJob.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <cstdint>
 #include <functional>

@@ -18,8 +18,8 @@
 #include <ScriptDisassembly.hpp>
 #include <ScriptListing.hpp>
 #include <ScriptStoryApiNames.hpp>
+#include <SessionStoryLua.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/story_lua.hpp>
 #include <dwe/test_support/user_assets.hpp>
 
 #include <doctest/doctest.h>

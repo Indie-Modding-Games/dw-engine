@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <NetSignal.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <SessionVersusMatch.hpp>
 
 #include <algorithm>
 #include <cstddef>

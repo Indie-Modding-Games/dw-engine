@@ -1,4 +1,4 @@
-#include <dwe/screens/stun_signs.hpp>
+#include <ScreensStunSigns.hpp>
 
 #include <doctest/doctest.h>
 

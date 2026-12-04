@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <MapDocument.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <glm/vec2.hpp>
 

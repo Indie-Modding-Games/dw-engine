@@ -1,13 +1,13 @@
 #include <CoreYaml.hpp>
+#include <FieldItemsAdapter.hpp>
 #include <FileSystem.hpp>
+#include <InventoryAdapter.hpp>
 #include <ItemTable.hpp>
 #include <JsonSchema.hpp>
 #include <MapDocument.hpp>
 #include <Ruleset.hpp>
 #include <RulesetRandom.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/story_adapter.hpp>
+#include <StoryAdapter.hpp>
 
 #include <doctest/doctest.h>
 

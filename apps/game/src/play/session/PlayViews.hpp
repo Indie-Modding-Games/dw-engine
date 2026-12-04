@@ -1,8 +1,8 @@
 #pragma once
 
 #include <RaiseTable.hpp>
+#include <ScreenSettings.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <optional>
 #include <string>

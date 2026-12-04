@@ -2,28 +2,28 @@
 // 3): an engine addition, the original has no online play. The battle runs here, on the host; the
 // other player's commands, cheers and items arrive from its own game.
 #include <Battle.hpp>
+#include <BattleAdapter.hpp>
+#include <BattleEffects.hpp>
+#include <BattleIntro.hpp>
+#include <BattleView.hpp>
+#include <CommandShout.hpp>
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <DamageNumbers.hpp>
 #include <DigimonTable.hpp>
+#include <FieldItemsAdapter.hpp>
+#include <GameSession.hpp>
+#include <InventoryAdapter.hpp>
 #include <PlayerRetreat.hpp>
+#include <ScreensCommandMenu.hpp>
+#include <ScreensDeathCountdown.hpp>
+#include <ScreensEnemyHpBars.hpp>
+#include <ScreensFinisherGauge.hpp>
+#include <ScreensPartnerBars.hpp>
+#include <ScreensStunSigns.hpp>
+#include <SessionMusic.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_intro.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/command_menu.hpp>
-#include <dwe/screens/command_shout.hpp>
-#include <dwe/screens/damage_numbers.hpp>
-#include <dwe/screens/death_countdown.hpp>
-#include <dwe/screens/enemy_hp_bars.hpp>
-#include <dwe/screens/finisher_gauge.hpp>
-#include <dwe/screens/partner_bars.hpp>
-#include <dwe/screens/stun_signs.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/battle_effects.hpp>
-#include <dwe/session/field_items_adapter.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/session_music.hpp>
 
 #include <cmath>
 #include <cstdint>

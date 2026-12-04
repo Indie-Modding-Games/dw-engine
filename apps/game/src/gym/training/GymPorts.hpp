@@ -1,8 +1,8 @@
 #pragma once
 
 #include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
 #include <GymRules.hpp>
-#include <dwe/session/gym_field_ports.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -3,10 +3,10 @@
 #include <CoreLog.hpp>
 #include <DigimonTable.hpp>
 #include <MapTable.hpp>
+#include <NameKeys.hpp>
 #include <Ruleset.hpp>
 #include <SaveSettings.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/slot_names.hpp>
+#include <SessionSlotNames.hpp>
 
 #include <algorithm>
 #include <cstddef>

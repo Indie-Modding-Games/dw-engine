@@ -1,10 +1,10 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <GameSession.hpp>
 #include <RouteTable.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstddef>
 #include <optional>

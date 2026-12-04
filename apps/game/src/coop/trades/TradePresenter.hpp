@@ -1,9 +1,9 @@
 #pragma once
 
 #include <DigimonTable.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/item_trader.hpp>
+#include <GameSession.hpp>
+#include <ItemTrader.hpp>
+#include <ScreenSettings.hpp>
 
 #include "TradeVisit.hpp"
 

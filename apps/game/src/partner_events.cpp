@@ -3,7 +3,7 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/screens/name_keys.hpp>
+#include <NameKeys.hpp>
 
 #include <algorithm>
 #include <string>

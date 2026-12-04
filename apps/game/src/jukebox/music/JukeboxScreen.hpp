@@ -1,12 +1,12 @@
 #pragma once
 
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
 #include <InputState.hpp>
+#include <ScreenSettings.hpp>
+#include <SessionJukebox.hpp>
+#include <StoryScenes.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/jukebox.hpp>
-#include <dwe/session/story_scenes.hpp>
 
 #include <cstdint>
 #include <string>

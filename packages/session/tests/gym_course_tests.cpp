@@ -1,13 +1,13 @@
 #include <ClipMotion.hpp>
 #include <Field.hpp>
+#include <GameSession.hpp>
+#include <GymAdapter.hpp>
 #include <GymCourseFlow.hpp>
+#include <GymFieldPorts.hpp>
 #include <GymRules.hpp>
 #include <MapDocument.hpp>
 #include <PartnerState.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/gym_adapter.hpp>
-#include <dwe/session/gym_field_ports.hpp>
 
 #include <doctest/doctest.h>
 #include <glm/geometric.hpp>

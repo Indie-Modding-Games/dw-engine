@@ -2,8 +2,8 @@
 
 #include <BattleRules.hpp>
 #include <SceneWorld.hpp>
+#include <SessionStoryProps.hpp>
 #include <WhiteFade.hpp>
-#include <dwe/session/story_props.hpp>
 
 #include <cstdint>
 #include <optional>

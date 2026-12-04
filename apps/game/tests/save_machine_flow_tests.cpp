@@ -1,8 +1,8 @@
+#include <BattleRegistry.hpp>
 #include <CoreError.hpp>
 #include <SaveFile.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
-#include <dwe/session/battle_registry.hpp>
 
 #include <doctest/doctest.h>
 

@@ -5,11 +5,11 @@
 #include <CoreLog.hpp>
 #include <ScriptVm.hpp>
 #include <SectionHost.hpp>
+#include <SessionStoryLua.hpp>
 #include <StoryOrders.hpp>
 #include <StoryPorts.hpp>
 #include <StoryRunner.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/story_lua.hpp>
 
 #include <doctest/doctest.h>
 

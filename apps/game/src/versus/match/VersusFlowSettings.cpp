@@ -1,8 +1,8 @@
 #include <BattleMoves.hpp>
+#include <BattleView.hpp>
 #include <DigimonTable.hpp>
+#include <NameKeys.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>
 #include <cstddef>

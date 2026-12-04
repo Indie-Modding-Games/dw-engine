@@ -1,7 +1,7 @@
+#include <BattleView.hpp>
 #include <DigimonTable.hpp>
 #include <ItemTable.hpp>
-#include <dwe/screens/battle_view.hpp>
-#include <dwe/screens/death_countdown.hpp>
+#include <ScreensDeathCountdown.hpp>
 
 #include <doctest/doctest.h>
 

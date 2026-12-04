@@ -2,8 +2,8 @@
 
 #include <CoopProtocol.hpp>
 #include <CoopTrainingSession.hpp>
+#include <GameSession.hpp>
 #include <WeatherClimate.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <optional>

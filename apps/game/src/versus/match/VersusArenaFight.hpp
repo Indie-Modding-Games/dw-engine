@@ -1,10 +1,10 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <BattleEffects.hpp>
 #include <BattleFlights.hpp>
 #include <RulesetRandom.hpp>
 #include <TournamentMatchShow.hpp>
-#include <dwe/session/battle_effects.hpp>
 
 #include <array>
 #include <cstdint>

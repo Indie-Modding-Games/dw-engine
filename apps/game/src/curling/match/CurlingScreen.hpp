@@ -1,9 +1,9 @@
 #pragma once
 
 #include <Curling.hpp>
+#include <CurlingAdapter.hpp>
+#include <GameSession.hpp>
 #include <StoryPorts.hpp>
-#include <dwe/session/curling_adapter.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstdint>
 #include <optional>

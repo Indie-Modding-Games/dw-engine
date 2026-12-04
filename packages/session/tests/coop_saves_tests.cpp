@@ -3,11 +3,11 @@
 // that save, so the save loads in a single-player game as if the guest had never been there.
 
 #include <Field.hpp>
+#include <GameSession.hpp>
 #include <MapDocument.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
 #include <SceneWorld.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <doctest/doctest.h>
 

@@ -2,7 +2,7 @@
 
 #include <PartnerSpecies.hpp>
 #include <PartnerState.hpp>
-#include <dwe/session/partner_view.hpp>
+#include <PartnerView.hpp>
 
 #include <array>
 #include <cstddef>

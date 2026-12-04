@@ -2,8 +2,8 @@
 #include <SaveSettings.hpp>
 #include <SaveSlots.hpp>
 #include <SaveStorage.hpp>
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <doctest/doctest.h>
 

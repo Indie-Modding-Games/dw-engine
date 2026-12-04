@@ -1,6 +1,6 @@
 #include <CoreLog.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/game_session.hpp>
+#include <EvolutionAdapter.hpp>
+#include <GameSession.hpp>
 
 #include <algorithm>
 #include <utility>

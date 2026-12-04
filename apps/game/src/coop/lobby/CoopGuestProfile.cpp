@@ -1,15 +1,15 @@
 #include "coop/lobby/CoopGuestProfile.hpp"
 
+#include <BattleAdapter.hpp>
 #include <CoopProtocol.hpp>
+#include <EvolutionAdapter.hpp>
 #include <GameMode.hpp>
+#include <InventoryAdapter.hpp>
 #include <PartnerStateYaml.hpp>
 #include <SaveFile.hpp>
+#include <SessionRules.hpp>
+#include <StoryAdapter.hpp>
 #include <StoryStateYaml.hpp>
-#include <dwe/session/battle_adapter.hpp>
-#include <dwe/session/evolution_adapter.hpp>
-#include <dwe/session/inventory_adapter.hpp>
-#include <dwe/session/session_rules.hpp>
-#include <dwe/session/story_adapter.hpp>
 
 #include <algorithm>
 #include <array>

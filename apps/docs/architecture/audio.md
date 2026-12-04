@@ -293,7 +293,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 
 | Original function | Where it lives now |
 |---|---|
-| `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D and 0x5E) | `packages/session/src/story_music_api.cpp`: `story.set_bgm(source)`, `story.stop_bgm(operand)` |
+| `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D and 0x5E) | `packages/session/src/SessionStoryMusicApi.cpp`: `story.set_bgm(source)`, `story.stop_bgm(operand)` |
 | `playBGM` (`script_interp.c:2587`), `resetBGM` (`:2377`), `handleMusicOverride` (`:1584`, modes 0 and 1) | `SessionMusic` (`packages/session`), behind the `MusicPort` port of `packages/game/story` |
 | `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `SessionMusic::playMusic`, `stopBgm` and `load` |
 | `seqPlay` (`sound.c:488`) and the sound library's sequencer | `audio::Audio::playMusic` → `MusicPlayer` (audio thread) with TinySoundFont |

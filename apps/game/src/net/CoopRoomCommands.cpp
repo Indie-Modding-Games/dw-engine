@@ -1,6 +1,6 @@
 #include "net/CoopRoomCommands.hpp"
 
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <optional>
 #include <string>

@@ -1,5 +1,5 @@
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/story_lock.hpp>
+#include <BirdTransport.hpp>
+#include <StoryLock.hpp>
 
 #include <doctest/doctest.h>
 

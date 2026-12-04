@@ -1,7 +1,7 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 
 #include <BattleTextKeys.hpp>
-#include <dwe/session/session_sound.hpp>
+#include <SessionSound.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -1,5 +1,5 @@
 #include <BirdTransportFeature.hpp>
-#include <dwe/session/story_scenes.hpp>
+#include <StoryScenes.hpp>
 
 #include <memory>
 #include <utility>

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <SessionSystem.hpp>
 #include <TickScheduler.hpp>
-#include <dwe/session/session_system.hpp>
 
 namespace dwe::app {
 

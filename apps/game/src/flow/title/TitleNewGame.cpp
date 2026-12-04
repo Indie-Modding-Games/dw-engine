@@ -3,7 +3,7 @@
 #include <CoreLog.hpp>
 #include <Ruleset.hpp>
 #include <RulesetValues.hpp>
-#include <dwe/screens/screen_settings.hpp>
+#include <ScreenSettings.hpp>
 
 #include <algorithm>
 #include <random>

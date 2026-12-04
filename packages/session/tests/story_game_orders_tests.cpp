@@ -1,8 +1,8 @@
+#include <GameSession.hpp>
 #include <PartnerState.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/story_adapter.hpp>
-#include <dwe/session/story_game_orders.hpp>
+#include <StoryAdapter.hpp>
+#include <StoryGameOrders.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CommandId.hpp>
+#include <GameSession.hpp>
+#include <PoopAdapter.hpp>
+#include <PoopCareAdapter.hpp>
 #include <PoopPiles.hpp>
 #include <RouteTable.hpp>
 #include <Ui.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/poop_adapter.hpp>
-#include <dwe/session/poop_care_adapter.hpp>
 
 #include <cstdint>
 

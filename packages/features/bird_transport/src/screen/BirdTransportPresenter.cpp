@@ -1,12 +1,12 @@
 #include "screen/BirdTransportPresenter.hpp"
 
+#include <BirdTransport.hpp>
 #include <DigimonTable.hpp>
+#include <GameSession.hpp>
 #include <LocalizationCatalog.hpp>
 #include <MapTable.hpp>
+#include <NameKeys.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/name_keys.hpp>
-#include <dwe/session/bird_transport.hpp>
-#include <dwe/session/game_session.hpp>
 
 #include <cstddef>
 #include <string>

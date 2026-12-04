@@ -6,7 +6,7 @@
 #include <BattleFlights.hpp>
 #include <NetLoopback.hpp>
 #include <PeerLink.hpp>
-#include <dwe/session/versus_match.hpp>
+#include <SessionVersusMatch.hpp>
 
 #include <doctest/doctest.h>
 

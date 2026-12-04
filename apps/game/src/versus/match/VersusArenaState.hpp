@@ -1,9 +1,9 @@
 #pragma once
 
 #include <Battle.hpp>
+#include <ScreenSettings.hpp>
+#include <TournamentAdapter.hpp>
 #include <TournamentMatchShow.hpp>
-#include <dwe/screens/screen_settings.hpp>
-#include <dwe/session/tournament_adapter.hpp>
 
 #include <cstddef>
 #include <cstdint>

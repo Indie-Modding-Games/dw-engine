@@ -7,6 +7,8 @@
 #include <DigimonTable.hpp>
 #include <Field.hpp>
 #include <FileSystem.hpp>
+#include <GameSession.hpp>
+#include <GameSystems.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <Ruleset.hpp>
@@ -16,8 +18,6 @@
 #include <SpeciesPacks.hpp>
 #include <TextTable.hpp>
 #include <VirtualFileSystem.hpp>
-#include <dwe/session/game_session.hpp>
-#include <dwe/session/game_systems.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/user_assets.hpp>
 

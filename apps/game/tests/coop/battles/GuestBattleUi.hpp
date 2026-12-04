@@ -3,10 +3,10 @@
 // The game pack's battle and partner menu documents in a windowless UI, as a guest's battle HUD
 // shows them.
 
+#include <BagView.hpp>
+#include <BattleView.hpp>
 #include <InputState.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/bag_view.hpp>
-#include <dwe/screens/battle_view.hpp>
 
 #include <doctest/doctest.h>
 

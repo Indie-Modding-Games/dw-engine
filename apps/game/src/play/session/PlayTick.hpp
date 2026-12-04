@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Field.hpp>
-#include <dwe/session/game_session.hpp>
+#include <GameSession.hpp>
 
 #include <span>
 

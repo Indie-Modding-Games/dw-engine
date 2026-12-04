@@ -1,7 +1,7 @@
 #pragma once
 
+#include <ScreenSettings.hpp>
 #include <Ui.hpp>
-#include <dwe/screens/screen_settings.hpp>
 
 #include <cstddef>
 #include <cstdint>
