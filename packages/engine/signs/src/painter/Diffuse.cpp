@@ -90,12 +90,10 @@ std::optional<Color> neighbourMean(Canvas& canvas, const PixelRect& rect,
   return count > 0.0F ? std::optional{sum / count} : std::nullopt;
 }
 
-using Filled = std::vector<std::pair<std::size_t, Color>>;
-
 // The missing pixels next to known ones, each with the mean colour of those neighbours.
-Filled nextRing(Canvas& canvas, const PixelRect& rect, const std::vector<bool>& area,
-                const std::vector<bool>& missing) {
-  Filled filled;
+SlotColors nextRing(Canvas& canvas, const PixelRect& rect, const std::vector<bool>& area,
+                    const std::vector<bool>& missing) {
+  SlotColors filled;
   forEachPixel(rect, [&](std::int32_t x, std::int32_t y) {
     if (!missing[slotIn(rect, x, y)]) {
       return;
@@ -122,15 +120,13 @@ void fillInward(Canvas& canvas, const PixelRect& rect, const std::vector<bool>& 
                 std::vector<bool> missing, const Color& key) {
   bool left = true;
   while (left) {
-    const Filled filled = nextRing(canvas, rect, area, missing);
+    const SlotColors filled = nextRing(canvas, rect, area, missing);
     if (filled.empty()) {
       paintMissing(canvas, rect, missing, key);
       return;
     }
+    setSlots(canvas, rect, filled);
     for (const auto& [at, color] : filled) {
-      canvas.set(rect.x + static_cast<std::int32_t>(at % static_cast<std::size_t>(rect.width)),
-                 rect.y + static_cast<std::int32_t>(at / static_cast<std::size_t>(rect.width)),
-                 color);
       missing[at] = false;
     }
     left = std::ranges::contains(missing, true);

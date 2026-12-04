@@ -103,4 +103,12 @@ void Canvas::setOpaque(std::int32_t x, std::int32_t y, const Color& color) {
   clear_[slotIn(rect_, x, y)] = false;
 }
 
+void setSlots(Canvas& canvas, const PixelRect& rect, const SlotColors& colors) {
+  for (const auto& [at, color] : colors) {
+    canvas.set(rect.x + static_cast<std::int32_t>(at % static_cast<std::size_t>(rect.width)),
+               rect.y + static_cast<std::int32_t>(at / static_cast<std::size_t>(rect.width)),
+               color);
+  }
+}
+
 } // namespace dwe::signs::painter

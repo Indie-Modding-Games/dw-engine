@@ -50,7 +50,7 @@ void addGrain(Canvas& canvas, const PixelRect& rect, const std::vector<bool>& ar
     return;
   }
   mean = mean / static_cast<float>(board.size());
-  std::vector<std::pair<std::size_t, Color>> changes;
+  SlotColors changes;
   forEachPixel(rect, [&](std::int32_t x, std::int32_t y) {
     const std::size_t at = slotIn(rect, x, y);
     if (!removed[at]) {
@@ -63,11 +63,7 @@ void addGrain(Canvas& canvas, const PixelRect& rect, const std::vector<bool>& ar
     }
     changes.emplace_back(at, grained(canvas.at(x, y), sample, mean));
   });
-  for (const auto& [at, color] : changes) {
-    canvas.set(rect.x + static_cast<std::int32_t>(at % static_cast<std::size_t>(rect.width)),
-               rect.y + static_cast<std::int32_t>(at / static_cast<std::size_t>(rect.width)),
-               color);
-  }
+  setSlots(canvas, rect, changes);
 }
 
 } // namespace dwe::signs::painter

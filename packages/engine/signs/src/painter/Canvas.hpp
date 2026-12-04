@@ -3,10 +3,12 @@
 #include <dwe/assets/indexed_image.hpp>
 #include <dwe/signs/sign_overlay.hpp>
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -34,15 +36,6 @@ bool empty(const PixelRect& rect);
 PixelRect boundsOf(const assets::IndexedImage& image);
 
 // Runs visit(x, y) on each pixel of the rectangle, row by row.
-template <typename Visit>
-void forEachPixel(const PixelRect& rect, Visit&& visit) {
-  for (std::int32_t y = rect.y; y < rect.y + rect.height; ++y) {
-    for (std::int32_t x = rect.x; x < rect.x + rect.width; ++x) {
-      visit(x, y);
-    }
-  }
-}
-
 // The first pixel of the rectangle, row by row, where test(x, y) holds.
 template <typename Test>
 std::optional<std::pair<std::int32_t, std::int32_t>> findPixel(const PixelRect& rect, Test&& test) {
@@ -56,6 +49,15 @@ std::optional<std::pair<std::int32_t, std::int32_t>> findPixel(const PixelRect& 
   return std::nullopt;
 }
 
+// Runs visit(x, y) on each pixel of the rectangle, row by row.
+template <typename Visit>
+void forEachPixel(const PixelRect& rect, Visit&& visit) {
+  findPixel(rect, [&](std::int32_t x, std::int32_t y) {
+    visit(x, y);
+    return false;
+  });
+}
+
 // A pixel's place in a row-major buffer over a rectangle.
 inline std::size_t slotIn(const PixelRect& rect, std::int32_t x, std::int32_t y) {
   return (static_cast<std::size_t>(y - rect.y) * static_cast<std::size_t>(rect.width)) +
@@ -67,13 +69,14 @@ inline bool inImage(const assets::IndexedImage& image, std::int32_t x, std::int3
 }
 
 // A pixel's index in an image.
-inline std::uint8_t& indexAt(assets::IndexedImage& image, std::int32_t x, std::int32_t y) {
+template <typename Image>
+  requires std::same_as<std::remove_const_t<Image>, assets::IndexedImage>
+auto& indexAt(Image& image, std::int32_t x, std::int32_t y) {
   return image.indices[(static_cast<std::size_t>(y) * image.width) + static_cast<std::size_t>(x)];
 }
 
-inline std::uint8_t indexAt(const assets::IndexedImage& image, std::int32_t x, std::int32_t y) {
-  return image.indices[(static_cast<std::size_t>(y) * image.width) + static_cast<std::size_t>(x)];
-}
+// Pixels of a rectangle by their place in it (slotIn), with their new colours.
+using SlotColors = std::vector<std::pair<std::size_t, Color>>;
 
 // Colours of the image as floats over a rectangle, with the pixels a sign changed.
 class Canvas {
@@ -103,5 +106,7 @@ private:
   std::vector<bool> changed_;
   std::vector<bool> clear_;
 };
+
+void setSlots(Canvas& canvas, const PixelRect& rect, const SlotColors& colors);
 
 } // namespace dwe::signs::painter
