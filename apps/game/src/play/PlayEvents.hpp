@@ -3,6 +3,7 @@
 #include <EventBus.hpp>
 
 #include <cstdint>
+#include <string>
 
 namespace dwe::app {
 
@@ -23,6 +24,15 @@ enum class GameExit : std::uint8_t { ToTitle, Quit };
 
 struct GameExitChosen {
   GameExit exit;
+};
+
+// A battle the story asked for while a partner's death held the battles (co-op), refused.
+struct StoryBattleHeld {};
+
+// Something the story lock (or the co-op group map gate) keeps closed was asked for: the text key
+// of its message.
+struct StoryLockNoticed {
+  std::string textKey;
 };
 
 // Publishes on the bus when there is one (a screen built by a test has none).

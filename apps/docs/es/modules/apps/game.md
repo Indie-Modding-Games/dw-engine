@@ -2658,7 +2658,7 @@ La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde
 `apps/game/tests/coop_hud_tests.cpp`.
 
 **Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) corre
-un combate a la vez en el juego del anfitrión. En el invitado, `StorySceneGlue::handBattlesOver` pasa al anfitrión cada
+un combate a la vez en el juego del anfitrión. En el invitado, `StoryBattles::handBattlesOver` pasa al anfitrión cada
 combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`game::coop::BattleReferee`), lo empieza
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
 `FieldScene::BattlePartner::CoopGuest` lo dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate

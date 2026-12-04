@@ -121,7 +121,7 @@ In the field:
   directly to the options page, and closes it if it was already open on it.
 - `cancel` (`Ctrl` on the keyboard, East on the gamepad) closes the menu.
 
-In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/game/src/play/session/PlaySession.cpp:pressBattle`):
+In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/game/src/play/session/PlayInputs.cpp:pressBattle`):
 
 - `confirm` chooses the focused command, charges the finisher meter while the aura lasts (`charging` phase) and
   advances the result text boxes.

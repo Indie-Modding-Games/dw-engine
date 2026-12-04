@@ -139,8 +139,9 @@ memoria por evento cuando la cola ya creció. Un evento publicado durante la ent
 (`MaxEventsPerDrain`) corta un bucle de eventos y descarta el resto con un error en el log.
 
 Los eventos que antes eran sondeos `take*()` entre features viven junto a quien los publica (`play/PlayEvents.hpp`:
-`PartnerSceneEnded`, `GameExitChosen`). El suscriptor guarda su propia bandera y la lee en el mismo punto donde corría
-el sondeo viejo, así el orden dentro del frame no cambia.
+`PartnerSceneEnded`, `GameExitChosen`, `StoryBattleHeld`, `StoryLockNoticed`). El suscriptor guarda su propia bandera y
+la lee en el mismo punto donde corría el sondeo viejo, así el orden dentro del frame no cambia; el aviso del candado de
+la historia sale cuando el bus se vacía tras el tick que cambió de mapa, aún antes del update de ese frame.
 
 `SessionLifecycle` (`apps/game`) es el `session::SessionSystem` que pasa la partida nueva y la carga de la sesión al
 scheduler, así las features ven el ciclo de vida de la sesión sin que la sesión las conozca.

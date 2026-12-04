@@ -376,13 +376,13 @@ findEFEDATFile = { status = "no-aplica", note = "disc read", what = "Finds the e
 initializeEFE = { status = "no-aplica", note = "setup of the original", what = "Sets up the effects system." }
 getEFEDATEntry = { status = "no-aplica", note = "disc read", what = "Gives an entry of the effects file." }
 fillEFEXTable = { status = "no-aplica", note = "jump table of the original", what = "Fills the effect command table." }
-translateConditionFXToEntity = { status = "portado", dwe = "apps/game/src/field_scene_status.cpp", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play/session/PlaySession.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
+translateConditionFXToEntity = { status = "portado", dwe = "apps/game/src/field_scene_status.cpp", note = "the partner's butterfly and the battle's poison and confusion (CONDITION_FX_OFFSETS in the species table: condition_fx); the field's need bubble takes the point's x and z (renderConditionBubble, apps/game/src/play/session/PlayPresenter.cpp partnerBubbleOf)", what = "Attaches a status effect to a character's position." }
 doSomethingWithSomePoints = { status = "portado", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:705", what = "Tests whether an in-line hit crosses a fighter's box." }
 DOOA_storeDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Stores the creature's height for the rebirth scene." }
 DOOA_getStoredDigimonY = { status = "no-aplica", note = "auxiliary data for the rebirth scene", what = "Reads the stored height for the rebirth scene." }
 tickHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.cpp", note = "particle 0's ring divides by zero: the processor gives -1 (Equal)", what = "Moves the healing particles when an item is used." }
 initializeHealingParticles = { status = "portado", dwe = "apps/game/src/field_effects.hpp", what = "Sets up the healing particles." }
-addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (BattleFightTick.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
+addHealingParticleEffect = { status = "portado", dwe = "apps/game/src/play/session/PlayPresenter.cpp", note = "which items have a ring: inventory.yaml effects.healing_particles; in battle, the thrown item (BattleFightTick.cpp, HealingShown)", what = "Launches the healing particles over the partner." }
 
 # --- Field
 findAABBHitEntity = { status = "portado", note = "only in the effects' hit checks; the field collides with its grid", dwe = "packages/game/battle/src/mechanics/effects/effect_runner_subops.cpp:719", what = "Finds the entity whose box touches another." }
@@ -411,7 +411,7 @@ cleanupGame = { status = "no-aplica", note = "cleanup of the original", what = "
 getFileCityTopMap = { status = "portado", dwe = "packages/session/src/game_session.cpp", what = "Chooses which version of the city map to load depending on how much it has grown.", note = "CityAdapter::clearedMap chooses it; the ending save (routine 0x36) stores it in clearedMap and the game continues from there" }
 loadMapCollisionData = { status = "no-aplica", note = "disc read; dwx extracts the collision", what = "Reads the map's collision grid." }
 setupTamerOnWarp = { status = "portado", dwe = "packages/game/field/src/field.cpp", what = "Places the player on arriving through a warp." }
-tamerTick = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp", what = "Moves the player every frame according to its state." }
+tamerTick = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp", what = "Moves the player every frame according to its state." }
 checkMedalConditions = { status = "portado", dwe = "packages/game/story/src/medals.cpp", what = "Awards the field medals (moves, stats, money, year, raised, fish, cards) and announces them." }
 checkPendingAwards = { status = "portado", dwe = "apps/game/src/tournament/medals/AwardScreen.cpp", what = "Starts the pending announcement of an award (medal or player level)." }
 getEntityFromScriptId = { status = "portado", dwe = "apps/game/src/story_stage.cpp", what = "Gives the character for a script id." }
@@ -422,7 +422,7 @@ tamerTickAwardSomething = { status = "portado", dwe = "apps/game/src/tournament/
 calculatePosition = { status = "portado", dwe = "packages/game/battle/src/mechanics/animation/bone_matrix.cpp", what = "Calculates a position with a matrix.", note = "for the effects bone, in 4.12 fixed point like the original" }
 
 # --- Partner
-partnerTick = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp:400", what = "Moves the partner every frame according to its state." }
+partnerTick = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp", what = "Moves the partner every frame according to its state." }
 partnerGetState = { status = "no-aplica", note = "internal query", what = "Returns the partner's state." }
 
 # --- NPCs and map objects
@@ -433,9 +433,9 @@ tickAnimation = { status = "portado", note = "Clip sounds (0x4000) in the field,
 animHandleKeyFrameInstruction = { status = "portado", dwe = "apps/docs/formats/models.md:113", what = "Runs an animation keyframe command." }
 initializeConditionBubbles = { status = "portado", dwe = "packages/content/packs/game/ui/hud/logic.lua", what = "Sets up the partner's need bubbles." }
 initializeButterfly = { status = "portado", dwe = "apps/game/src/field_effects.hpp", note = "no butterfly at the start and after clear()", what = "Sets up the butterfly that distracts the unhappy partner." }
-setButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
+setButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlayHudMarks.cpp", what = "Spawns the butterfly that chases the unhappy partner (distracted condition)." }
 tickButterfly = { status = "portado", dwe = "apps/game/src/field_effects.cpp", what = "Makes the butterfly fly." }
-unsetButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp", note = "removed as soon as the partner leaves its normal state or has another condition", what = "Removes the butterfly." }
+unsetButterfly = { status = "portado", dwe = "apps/game/src/play/session/PlayHudMarks.cpp", note = "removed as soon as the partner leaves its normal state or has another condition", what = "Removes the butterfly." }
 clearChests = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", note = "FieldItems::clear", what = "Empties the map's chests on exit." }
 loadDirtCartModel = { status = "portado", dwe = "packages/session/src/story_routines/routine_dirt_cart.cpp", what = "Loads the mine's dirt cart." }
 initializeChest = { status = "portado", dwe = "packages/game/field/src/field_items.cpp", what = "Sets up the chests of the save." }
@@ -770,7 +770,7 @@ FISH_waterTestStub2 = { status = "no-aplica", what = "Empty water test of the se
 FISH_getBoneTransform = { status = "portado", dwe = "apps/game/src/fishing/fishing/FishingScreen.cpp:224", what = "Gives the position of the tamer's hand bone for the rod and bait." }
 FISH_endFishing = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:403", what = "Stores the rod, returns the camera and leaves the tamer still." }
 FISH_init = { status = "portado", dwe = "packages/session/src/fishing_adapter.cpp:153", what = "Prepares the map's fishing on entering a map with water." }
-FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play/session/PlaySession.cpp:758", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
+FISH_tickFishingWorld = { status = "portado", dwe = "apps/game/src/play/session/PlayTick.cpp:106", what = "Moves a fishing map's water (ripples, markers, fish, serpent) every frame.", note = "From entering the map, with the rod stored, with the menu open and in battle, after the field; still with fishing off, a notice open or the partner evolving; the partner's natural death removes it (deinitializeFishing)." }
 FISH_deinitialize = { status = "portado", dwe = "packages/session/src/fishing_adapter.cpp:144", what = "Closes fishing when leaving the map.", note = "When the map changes the water (Fishing) is destroyed and the screen closes the bait menu, the notice and the meter." }
 FISH_scrollCameraTo = { status = "portado", dwe = "packages/game/fishing/src/view.cpp:28", what = "Scrolls the map background to a point on the screen.", note = "The app centers the map camera on that background pixel (MapRenderer::setFocusPixel)." }
 FISH_enableCameraControl = { status = "portado", dwe = "packages/game/fishing/src/rod.cpp:148", what = "Saves the view when the rod comes out to restore it at the end.", note = "The view starts where the field left it." }

@@ -17,7 +17,7 @@ class EggBoxScreen;
 class FieldItemsScreen;
 class FreeExploration;
 class PartnerMenuController;
-class PlaySession;
+class PlayController;
 class PraiseScoldCall;
 class SaveMachine;
 class SleepScreen;
@@ -26,7 +26,7 @@ class TournamentScheduleScreen;
 // The controllers of a game whose routes the game adds to the composition when it starts, in this
 // order; the contract test reads their tables from this list.
 using PlayControllers =
-    std::tuple<PlaySession, PartnerMenuController, EggBoxScreen, DiscardScreen, FieldItemsScreen,
+    std::tuple<PlayController, PartnerMenuController, EggBoxScreen, DiscardScreen, FieldItemsScreen,
                SaveMachine, SleepScreen, TournamentScheduleScreen, FreeExploration, PraiseScoldCall,
                FeedScene, FieldPoop, FieldToilet>;
 
