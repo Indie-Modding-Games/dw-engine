@@ -14,7 +14,9 @@
 # wire=motion, wire=packed (the motion byte, MotionPacking.cpp).
 # A struct with `check: true` has a hand-written valid() as well (packages/protocol/src/codec/MessageValidation.cpp);
 # one with `datagram: true` must fit an unreliable datagram; `trim: true` leaves out trailing since groups that hold
-# only defaults, and `tailWhen: FIELD` writes and reads them only while that flag is set.
+# only defaults, and `tailWhen: FIELD` writes and reads them only while that flag is set. A struct's `samples:` gives
+# the C++ value of some of its fields in the round-trip tests' sample (one that passes its checks). A protocol's
+# `features:` names the part of the game that takes each message (MessageTraits<T>::feature, featureOf()).
 
 schema: 1
 
@@ -257,6 +259,10 @@ protocols:
             player). The host gives it its seat and player id back.
 
       - struct: Welcome
+        samples:
+          accepted: true
+          assignedPlayer: GuestPlayerId
+          reason: RejectReason::None
         kind: "0x61"
         trim: true
         tailWhen: accepted
@@ -328,7 +334,7 @@ protocols:
           yaw: u16
           motion: Motion wire=motion
           action: optional<ActionClip> wire=packed
-          teleports: u8 wire=packed
+          teleports: u8 wire=packed max=TeleportWrap-1
         notes:
           teleports: Bumped (mod TeleportWrap) each time the sender put the entity somewhere without a move.
 
@@ -356,6 +362,11 @@ protocols:
           entities: list<EntityState> count=u16 items=MaxJoinEntities unique=networkId
 
       - struct: ViewState
+        samples:
+          left: -10
+          top: -20
+          right: 30
+          bottom: 40
         kind: "0x6C"
         check: true
         fields:
@@ -368,6 +379,9 @@ protocols:
           bottom: i32
 
       - struct: ProfileChunk
+        samples:
+          index: 1
+          count: 2
         kind: "0x6D"
         doc: >
           A reliable, bounded piece of the guest's full save profile. The app assembles the complete save and
@@ -429,6 +443,14 @@ protocols:
           partnerDying: bool
 
       - struct: BattleBegin
+        samples:
+          starter: GuestPlayerId
+          ask: 7
+          enemyNpcs: std::vector<std::int16_t>{2}
+          species: std::vector<std::string>{"partner", "enemy", "ally"}
+          allies: std::vector<PlayerId>{2}
+          moves: std::vector<BattleMoveIds>(3, BattleMoveIds{"m1", "", "m3", ""})
+          duelRival: std::nullopt
         kind: "0x65"
         check: true
         doc: >
@@ -593,6 +615,8 @@ protocols:
           sparks: list<BattleSpark> items=MaxBattleSparks
 
       - struct: BattleAction
+        samples:
+          value: 2
         kind: "0x69"
         kindName: BattleActionMessageKind
         check: true
@@ -683,7 +707,7 @@ protocols:
           yaw: u16
           motion: Motion wire=motion
           action: optional<ActionClip> wire=packed
-          teleports: u8 wire=packed
+          teleports: u8 wire=packed max=TeleportWrap-1
           partner: optional<HeldPartner>
           away: bool
           fighting: bool
@@ -726,6 +750,8 @@ protocols:
           lead: The player's game runs its host-less map for the others there (#450, the map's lead).
 
       - struct: Roster
+        samples:
+          players: std::vector<RosterEntry>{RosterEntry{.id = HostPlayerId, .name = "host", .partnerSpecies = "p", .mapId = "m", .fighting = true, .lead = false}}
         kind: "0x72"
         check: true
         doc: >
@@ -776,6 +802,8 @@ protocols:
           edits: list<WorldEdit> items=MaxWorldEdits
 
       - struct: LeadNpcs
+        samples:
+          npcs: std::vector<EntityState>{EntityState{.networkId = NpcNetworkBase + 1, .owner = HostPlayerId, .role = EntityRole::Npc, .x = 1, .y = -2, .z = 3, .yaw = 4, .motion = Motion::Walk, .action = ActionClip{.clip = 5, .starts = 6}, .teleports = 7}}
         kind: "0xD0"
         datagram: true
         check: true
@@ -1107,6 +1135,8 @@ protocols:
           state: SeatState
 
       - struct: Lobby
+        samples:
+          seats: std::vector<LobbySeat>{LobbySeat{.id = HostPlayerId, .name = "host", .state = SeatState::Ready}}
         kind: "0xA0"
         check: true
         doc: >
@@ -1235,6 +1265,17 @@ protocols:
           revision: u32
           seats: array<TrainingSeat,MaxPlayers>
 
+    features:
+      sync: [SyncWatch, SyncReport]
+      training: [WorldClock, TrainingStatus, TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable]
+      events: [EventStatus]
+      world: [PlayerState, PlayerCorrection, Roster, PartnerForm, WorldAsk, WorldChange, WorldSync, MapEdits,
+        LeadNpcs, NpcsGone, GroundTaken, LeadBattle, TravelAsk, GroundItems, ItemClaim, ClaimAnswer, PoopPiles,
+        PileAsk, PileAnswer]
+      battles: [BattleAsk, BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleOffer, BattleEnd]
+      trades: [TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState, TradePrepare, TradeCommit,
+        TradeRevert, TradeReply, TradeClosed]
+      duels: [DuelAsk, DuelAnswer, DuelCancel, DuelState, DuelClosed]
     messages: [Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave, ProfileChunk, BattleAsk,
       BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleEnd, PlayerState, PlayerCorrection, Roster,
       WorldAsk, WorldChange, WorldSync, GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch,
@@ -1362,7 +1403,7 @@ records:
       capacity: int
       createdAt: number
       state: string waiting|full
-      phase: string open|connected|ready|playing
+      phase: string open|connected|ready|playing named=RoomPhase
       hostName: string
       icon: string
       compat: string

@@ -1,6 +1,7 @@
 # The libraries, in dependency order: a module is declared before its users (packages/tooling/cmake/DweModule.cmake).
 # The build wrappers for external libraries are in vendors/, added before this folder.
 add_subdirectory(engine)
+add_subdirectory(protocol)
 add_subdirectory(game)
 add_subdirectory(formats)
 add_subdirectory(content)

@@ -268,6 +268,12 @@ enabling TURN still needs an OK.
 
 ### 5.5 Messages
 
+Every message, its fields and their bounds are in `packages/protocol/netplay.yaml`, from which the build generates the
+structs, the kinds and the codec (`packages/protocol`, `CoopProtocol.hpp`), and the signaling server's room list for the
+game and the server alike. The table below is the first sketch; the schema is the reference. Protocol 21's wire format
+did not change when the hand-written codec gave way to the generated one: the bytes it wrote are kept in
+`packages/protocol/tests/codec/goldens`, and the tests check that the generated codec writes and reads them the same.
+
 A type byte at the start of each message, in the range `0x60–0x6F` (versus uses `0x10–0x14` and lockstep
 `0x40/0x41`).
 
@@ -1013,8 +1019,7 @@ What is left, as follow-ups:
 - The NPCs that a map's own scripts place or move, and the spawns whose condition stays unknown (a random roll in the
   map head), still follow on the next load (§5.8, «World changes shown at once»).
 
-To pick it up: the protocol's message kinds and what each version added are in
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; the game side starts in `apps/game/src/coop/`
+To pick it up: the protocol's messages and what each version added are in `packages/protocol/netplay.yaml`; the game side starts in `apps/game/src/coop/`
 (`world/CoopWorld.hpp` for the shared world, `lobby/CoopConnection.hpp` for rooms and seats) and the tests named at the
 end of each section. Two games on one PC are the loopback harness of the co-op tests in `apps/game/tests`.
 

@@ -334,6 +334,13 @@ activar TURN sigue necesitando OK.
 
 ### 5.5 Mensajes
 
+Cada mensaje, sus campos y sus límites están en `packages/protocol/netplay.yaml`, del que la compilación genera los
+structs, los tipos y el códec (`packages/protocol`, `CoopProtocol.hpp`), y la lista de salas del servidor de
+señalización, igual para el juego que para el servidor. La tabla de abajo es el primer boceto; el esquema es la
+referencia. El formato en el cable del protocolo 21 no cambió al pasar del códec escrito a mano al generado: los bytes
+que escribía se guardan en `packages/protocol/tests/codec/goldens`, y las pruebas comprueban que el códec generado los
+escribe y los lee igual.
+
 Un byte de tipo al principio de cada mensaje, en el rango `0x60–0x6F` (el versus usa `0x10–0x14` y el lockstep
 `0x40/0x41`).
 
@@ -1289,8 +1296,7 @@ Lo que falta, como seguimiento:
 - Los NPCs que colocan o mueven los scripts propios de un mapa, y los que tienen una condición desconocida (una tirada
   al azar en la cabecera del mapa), siguen apareciendo en la siguiente carga (§5.8, «Cambios del mundo al momento»).
 
-Para retomarlo: los tipos de mensaje del protocolo y lo que añade cada versión están en
-`packages/game/coop/include/dwe/game/coop/protocol.hpp`; el lado del juego empieza en `apps/game/src/coop/`
+Para retomarlo: los mensajes del protocolo y lo que añade cada versión están en `packages/protocol/netplay.yaml`; el lado del juego empieza en `apps/game/src/coop/`
 (`world/CoopWorld.hpp` para el mundo compartido, `lobby/CoopConnection.hpp` para salas y plazas) y en las pruebas
 citadas al final de cada sección. Dos partidas en un PC son el arnés en bucle local de las pruebas cooperativas de
 `apps/game/tests`.

@@ -4,7 +4,8 @@ every build host can generate the protocol.
 Blocks only, indented with spaces: mappings (`key: value`, or `key:` followed by a more indented block), sequences
 (`- value`, or `- key: value` opening a mapping whose next keys line up with the first), flow sequences of scalars
 (`[a, b]`) and folded text (`key: >` followed by more indented lines, joined with spaces). A scalar is a plain word or
-a double-quoted string with JSON's escapes. `#` starts a comment at the start of a line or after a space.
+a double-quoted string with JSON's escapes. `#` starts a comment at the start of a line or after a space, except in
+folded text.
 Mappings keep their order.
 """
 
@@ -27,6 +28,7 @@ class Line:
     number: int
     indent: int
     text: str
+    raw: str
 
 
 def without_comment(text: str) -> str:
@@ -64,6 +66,11 @@ class Reader:
         return SchemaYamlError(f"{self.path}:{line.number}: {why}")
 
     def peek(self) -> Line | None:
+        while self.at < len(self.lines) and not self.lines[self.at].text:
+            self.at += 1
+        return self.lines[self.at] if self.at < len(self.lines) else None
+
+    def peek_raw(self) -> Line | None:
         return self.lines[self.at] if self.at < len(self.lines) else None
 
     def block(self, indent: int):
@@ -76,8 +83,8 @@ class Reader:
 
     def folded(self, indent: int) -> str:
         parts = []
-        while (line := self.peek()) is not None and line.indent > indent:
-            parts.append(line.text)
+        while (line := self.peek_raw()) is not None and line.indent > indent:
+            parts.append(line.raw)
             self.at += 1
         return " ".join(parts)
 
@@ -144,13 +151,12 @@ def parse(text: str, path: Path):
     for number, raw in enumerate(text.splitlines(), start=1):
         if "\t" in raw:
             raise SchemaYamlError(f"{path}:{number}: indent with spaces")
-        content = without_comment(raw)
-        if content.strip():
-            lines.append(Line(number, len(content) - len(content.lstrip(" ")), content.strip()))
-    if not lines:
+        if raw.strip():
+            lines.append(Line(number, len(raw) - len(raw.lstrip(" ")), without_comment(raw).strip(), raw.strip()))
+    if not any(line.text for line in lines):
         return {}
     reader = Reader(lines, path)
-    document = reader.block(lines[0].indent)
+    document = reader.block(reader.peek().indent)
     if reader.peek() is not None:
         raise reader.fail(reader.peek(), "this line is not under the block above it")
     return document

@@ -31,7 +31,7 @@ public:
   [[nodiscard]] std::string_view error() const override { return error_; }
 
   // A snapshot of the list as the screens show it (also for the tests).
-  [[nodiscard]] static std::vector<RoomListing> listings(std::span<const net::PublicRoom> rooms);
+  [[nodiscard]] static std::vector<RoomListing> listings(std::span<const net::RoomListing> rooms);
 
 private:
   void askList();

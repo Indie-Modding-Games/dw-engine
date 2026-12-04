@@ -26,7 +26,7 @@ std::string queryValue(std::string_view url, std::string_view name) {
              : std::string{url.substr(at + key.size(), url.find('&', at) - at - key.size())};
 }
 
-void checkListed(const PublicRoom& room, const nlohmann::json& listed) {
+void checkListed(const RoomListing& room, const nlohmann::json& listed) {
   CHECK(room.roomId == listed.at("roomId").get<std::string>());
   CHECK(room.joinCode == listed.at("joinCode").get<std::string>());
   CHECK(room.name == listed.at("name").get<std::string>());
@@ -146,7 +146,7 @@ private:
       return;
     }
     CHECK(request.rooms().has_value());
-    const std::vector<PublicRoom> listed = request.rooms().value_or(std::vector<PublicRoom>{});
+    const std::vector<RoomListing> listed = request.rooms().value_or(std::vector<RoomListing>{});
     const nlohmann::json& rooms = step.value.at("rooms");
     REQUIRE(listed.size() == rooms.size());
     for (std::size_t i = 0; i < rooms.size(); ++i) {
