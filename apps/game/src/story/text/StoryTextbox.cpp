@@ -100,15 +100,13 @@ void StoryTextbox::press(const StoryButtons& buttons, const input::InputState& p
   story_->dialogue().press(keys, confirmHeld_);
 }
 
-bool StoryTextbox::handle(const ui::UiCommand& command) {
-  if (!isStoryCommand(command.name)) {
-    return false;
-  }
+bool StoryTextbox::press(const StoryPress& press) {
   game::story::Dialogue& dialogue = story_->dialogue();
   const StoryInput input = display_.shown ? storyInputOf(dialogue.input()) : StoryInput::None;
-  const auto keys = storyKeysOf(command, input, dialogue.optionCount());
+  const auto keys = storyKeysOf(press, input, dialogue.optionCount());
   if (!keys) {
-    core::logDebug("[dialogue] {} refused: the box waits for {}", command.name,
+    core::logDebug("[dialogue] {} refused: the box waits for {}",
+                   contract::commandName(storyCommandOf(press.key)),
                    input == StoryInput::None ? "nothing" : storyInputName(input));
     return true;
   }

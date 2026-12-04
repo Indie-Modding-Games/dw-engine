@@ -152,8 +152,9 @@ UiAddonChanger::UiAddonChanger(ui::Ui& ui, UserSettings& settings,
   // The battle's commands only in their windows; the story's, the naming box's and the dialog's
   // only while their box waits for them.
   ui_->setAddonCommandFilter([ui = ui_](std::string_view command) {
+    const std::optional<contract::CommandId> id = contract::commandIdOf(command);
     return addonMaySend(command, battleWindowsOf(*ui)) &&
-           storyCommandInWindow(command, storyWindowsOf(*ui));
+           (!id || storyCommandInWindow(*id, storyWindowsOf(*ui)));
   });
 }
 

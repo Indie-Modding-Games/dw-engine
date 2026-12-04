@@ -81,23 +81,28 @@ public:
     using contract::CommandId;
     using C = StoryController;
     using routing::on;
-    return routing::commands(on<CommandId::StoryAdvance>(&C::forward<CommandId::StoryAdvance>),
-                             on<CommandId::StoryChoose>(&C::forward<CommandId::StoryChoose>),
-                             on<CommandId::StoryCancel>(&C::forward<CommandId::StoryCancel>),
-                             on<CommandId::NamingWrite>(&C::forward<CommandId::NamingWrite>),
-                             on<CommandId::NamingErase>(&C::forward<CommandId::NamingErase>),
-                             on<CommandId::NamingAccept>(&C::forward<CommandId::NamingAccept>));
+    return routing::commands(
+        on<CommandId::StoryAdvance>(&C::advance), on<CommandId::StoryChoose>(&C::choose),
+        on<CommandId::StoryCancel>(&C::cancel), on<CommandId::NamingWrite>(&C::write),
+        on<CommandId::NamingErase>(&C::erase), on<CommandId::NamingAccept>(&C::accept));
   }
 
   explicit StoryController(const modules::ScreenStack& screens) : targets_{screens} {}
-  template <contract::CommandId Id>
-  void forward(const ui::UiValue& value) {
-    ask(Id, value);
+  void advance() { press({.key = StoryKey::Advance, .option = {}}); }
+  void choose(const ui::UiValue& option) { press({.key = StoryKey::Choose, .option = option}); }
+  void cancel() { press({.key = StoryKey::Cancel, .option = {}}); }
+  void write(const ui::UiValue& text);
+  void erase() {
+    ask(contract::CommandId::NamingErase, {.text = {}, .erase = true, .accept = false});
+  }
+  void accept() {
+    ask(contract::CommandId::NamingAccept, {.text = {}, .erase = false, .accept = true});
   }
   [[nodiscard]] ScreenTargets<StoryTarget, StoryOrder>& targets() { return targets_; }
 
 private:
-  void ask(contract::CommandId id, const ui::UiValue& value);
+  void press(const StoryPress& press);
+  void ask(contract::CommandId id, const NamingAsk& naming);
 
   ScreenTargets<StoryTarget, StoryOrder> targets_;
 };

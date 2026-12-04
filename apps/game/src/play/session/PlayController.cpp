@@ -118,9 +118,12 @@ void PlayController::detach() {
   shared.story.targets().remove(*this);
 }
 
-bool PlayController::answerStory(const ui::UiCommand& command) {
-  return (parts_.story.storyTextbox && parts_.story.storyTextbox->handle(command)) ||
-         (parts_.scenes.namingBox != nullptr && parts_.scenes.namingBox->handle(command));
+bool PlayController::pressStory(const StoryPress& press) {
+  return parts_.story.storyTextbox && parts_.story.storyTextbox->press(press);
+}
+
+bool PlayController::askNaming(const NamingAsk& ask) {
+  return parts_.scenes.namingBox != nullptr && parts_.scenes.namingBox->ask(ask);
 }
 
 bool PlayController::pressMenu() {

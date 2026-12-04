@@ -577,7 +577,9 @@ Some commands are answered by whichever screen asked: `dialog_answer` (the share
 button), `quit`, and the story box's and naming box's commands (`story_advance`, `story_choose`, `story_cancel`,
 `naming_write`, `naming_erase`, `naming_accept`). Each has one controller (`apps/game/src/commands/SharedCommands.hpp`) that asks the screen on top
 of the `ScreenStack` first, when it derives from the command's target (`DialogAnswerTarget`, `MenuButtonTarget`,
-`QuitTarget`, `StoryTarget`), and then the targets added to it, in a fixed order, until one takes it:
+`QuitTarget`, `StoryTarget`), and then the targets added to it, in a fixed order, until one takes it. The story controller hands its targets typed asks, not
+the command: a `StoryPress` (advance, choose with its option, cancel) and a `NamingAsk` (letters, erase, accept), from
+`apps/game/src/story/commands/StoryCommands.hpp`.
 
 | Command | Order after the top screen |
 |---|---|

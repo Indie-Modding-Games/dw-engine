@@ -50,8 +50,9 @@ public:
   bool pressMenu() override;
   // The pause menu's quit entry asks to save first (QuitOrder::Play).
   bool quit() override;
-  // The story box's and the naming box's commands (StoryOrder::Play).
-  bool answerStory(const ui::UiCommand& command) override;
+  // The story box's presses and the naming box's asks (StoryOrder::Play).
+  bool pressStory(const StoryPress& press) override;
+  bool askNaming(const NamingAsk& ask) override;
 
 private:
   // Shows the story lock's message in the dialog, unless the dialog is on screen already.

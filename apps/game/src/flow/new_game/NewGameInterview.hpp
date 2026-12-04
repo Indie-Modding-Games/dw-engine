@@ -43,8 +43,9 @@ public:
   // What the keyboard typed, for the naming box while it is open (takesText).
   [[nodiscard]] bool takesText() const { return script_.naming().isOpen(); }
   void type(std::string_view text, bool enter) { script_.naming().type(text, enter); }
-  // The UI API's story and naming commands (InterviewScript::handle).
-  bool handle(const ui::UiCommand& command) { return script_.handle(command); }
+  // The UI API's story presses and naming asks (InterviewScript::press, NamingBox::ask).
+  bool pressStory(const StoryPress& press) { return script_.press(press); }
+  bool askNaming(const NamingAsk& ask) { return script_.naming().ask(ask); }
   // Once per frame: the host's animation and the camera.
   void update(double frameSeconds, rhi::Extent extent);
   [[nodiscard]] std::span<render::Drawer* const> drawers() const { return scene_.drawers(); }

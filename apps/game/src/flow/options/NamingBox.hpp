@@ -12,6 +12,7 @@
 #include "flow/options/NamingEditor.hpp"
 #include "flow/options/NamingTypes.hpp"
 #include "new_game_scene_rules.hpp"
+#include "story/commands/StoryCommands.hpp"
 
 namespace dwe::app {
 
@@ -71,11 +72,11 @@ public:
   // What the keyboard typed since the last tick (UTF-8), and whether Return was pressed; the next
   // press() takes it.
   void type(std::string_view text, bool enter);
-  // The UI API's naming commands (story/commands/StoryCommands.hpp: naming_write, naming_erase,
+  // The UI API's naming asks (story/commands/StoryCommands.hpp: naming_write, naming_erase,
   // naming_accept), which the next press() takes before the buttons: the letters are written as
-  // typed ones (a letter the grid lacks is refused), then the erases, then OK. False for another
-  // command or with the box closed.
-  bool handle(const ui::UiCommand& command);
+  // typed ones (a letter the grid lacks is refused), then the erases, then OK. False with the box
+  // closed.
+  bool ask(const NamingAsk& ask);
   // One engine tick of the player's buttons; true once OK took the name.
   bool press(const input::InputState& input);
   // The name typed, as one text.

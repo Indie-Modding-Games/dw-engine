@@ -36,19 +36,18 @@ StoryInput storyInputOf(game::story::DialogueInput input) {
   return StoryInput::None;
 }
 
-std::optional<game::story::DialogueKeys> storyKeysOf(const ui::UiCommand& command, StoryInput input,
+std::optional<game::story::DialogueKeys> storyKeysOf(const StoryPress& press, StoryInput input,
                                                      std::int64_t options) {
-  if (!isStoryCommand(command.name) || input == StoryInput::None) {
+  if (input == StoryInput::None) {
     return std::nullopt;
   }
-  if (command.name == StoryAdvanceCommand) {
+  if (press.key == StoryKey::Advance) {
     return game::story::DialogueKeys{.confirm = true};
   }
-  if (command.name == StoryCancelCommand) {
+  if (press.key == StoryKey::Cancel) {
     return game::story::DialogueKeys{.cancel = true};
   }
-  // story_choose: a whole option of the selection on show.
-  const double* option = std::get_if<double>(&command.value);
+  const double* option = std::get_if<double>(&press.option);
   if (input != StoryInput::Choice || option == nullptr || *option != std::floor(*option) ||
       *option < 0.0 || *option >= static_cast<double>(options)) {
     return std::nullopt;
@@ -56,25 +55,17 @@ std::optional<game::story::DialogueKeys> storyKeysOf(const ui::UiCommand& comman
   return game::story::DialogueKeys{.clicked = static_cast<std::int64_t>(*option)};
 }
 
-bool isStoryCommand(std::string_view name) {
-  return name == StoryAdvanceCommand || name == StoryChooseCommand || name == StoryCancelCommand;
-}
-
-std::optional<NamingAsk> namingAskOf(const ui::UiCommand& command) {
-  if (command.name == NamingWriteCommand) {
-    const std::string* text = std::get_if<std::string>(&command.value);
-    if (text == nullptr) {
-      return std::nullopt;
-    }
-    return NamingAsk{.text = *text, .erase = false, .accept = false};
+contract::CommandId storyCommandOf(StoryKey key) {
+  using contract::CommandId;
+  switch (key) {
+  case StoryKey::Choose:
+    return CommandId::StoryChoose;
+  case StoryKey::Cancel:
+    return CommandId::StoryCancel;
+  case StoryKey::Advance:
+    break;
   }
-  if (command.name == NamingEraseCommand) {
-    return NamingAsk{.text = {}, .erase = true, .accept = false};
-  }
-  if (command.name == NamingAcceptCommand) {
-    return NamingAsk{.text = {}, .erase = false, .accept = true};
-  }
-  return std::nullopt;
+  return CommandId::StoryAdvance;
 }
 
 StoryWindows storyWindowsOf(const ui::Ui& ui) {
@@ -90,21 +81,23 @@ StoryWindows storyWindowsOf(const ui::Ui& ui) {
   return windows;
 }
 
-bool storyCommandInWindow(std::string_view command, StoryWindows windows) {
-  if (command == StoryChooseCommand) {
+bool storyCommandInWindow(contract::CommandId command, StoryWindows windows) {
+  using contract::CommandId;
+  switch (command) {
+  case CommandId::StoryChoose:
     return windows.input == StoryInput::Choice;
-  }
-  if (isStoryCommand(command)) {
+  case CommandId::StoryAdvance:
+  case CommandId::StoryCancel:
     return windows.input != StoryInput::None;
-  }
-  if (command == NamingWriteCommand || command == NamingEraseCommand ||
-      command == NamingAcceptCommand) {
+  case CommandId::NamingWrite:
+  case CommandId::NamingErase:
+  case CommandId::NamingAccept:
     return windows.naming;
-  }
-  if (command == DialogAnswerCommand) {
+  case CommandId::DialogAnswer:
     return windows.dialog;
+  default:
+    return true;
   }
-  return true;
 }
 
 } // namespace dwe::app

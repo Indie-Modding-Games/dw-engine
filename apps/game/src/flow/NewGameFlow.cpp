@@ -18,8 +18,12 @@ NewGameFlow::NewGameFlow(const Deps& deps)
 
 NewGameFlow::~NewGameFlow() = default;
 
-bool NewGameFlow::answerStory(const ui::UiCommand& command) {
-  return interview_ != nullptr && interview_->handle(command);
+bool NewGameFlow::pressStory(const StoryPress& press) {
+  return interview_ != nullptr && interview_->pressStory(press);
+}
+
+bool NewGameFlow::askNaming(const NamingAsk& ask) {
+  return interview_ != nullptr && interview_->askNaming(ask);
 }
 
 void NewGameFlow::press(const input::InputState& input) {

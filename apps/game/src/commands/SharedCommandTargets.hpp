@@ -2,6 +2,8 @@
 
 #include <dwe/ui/ui.hpp>
 
+#include "story/commands/StoryCommands.hpp"
+
 namespace dwe::app {
 
 // The sides of the commands several screens share (SharedCommands): a screen or a part of the game
@@ -28,12 +30,13 @@ public:
   virtual bool pressMenu() = 0;
 };
 
-// The story box's and the naming box's commands (story_advance, story_choose, story_cancel,
-// naming_write, naming_erase, naming_accept), as the boxes read them
+// The story box's presses (story_advance, story_choose, story_cancel) and the naming box's asks
+// (naming_write, naming_erase, naming_accept), typed as the boxes read them
 // (story/commands/StoryCommands.hpp).
 class StoryTarget : public SharedCommandTarget {
 public:
-  virtual bool answerStory(const ui::UiCommand& command) = 0;
+  virtual bool pressStory(const StoryPress& press) = 0;
+  virtual bool askNaming(const NamingAsk& ask) = 0;
 };
 
 // quit: the menus' quit entry.

@@ -585,7 +585,9 @@ Algunos comandos los contesta la pantalla que preguntó: `dialog_answer` (la caj
 (el botón del menú), `quit` y los comandos de la caja de historia y la de nombres (`story_advance`, `story_choose`,
 `story_cancel`, `naming_write`, `naming_erase`, `naming_accept`). Cada uno tiene un controlador (`apps/game/src/commands/SharedCommands.hpp`) que pregunta
 primero a la pantalla de arriba del `ScreenStack`, si deriva del objetivo del comando (`DialogAnswerTarget`,
-`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma:
+`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma. El controlador de la historia les da a sus objetivos pedidos tipados, no el comando: un
+`StoryPress` (avanzar, elegir con su opción, cancelar) y un `NamingAsk` (letras, borrar, aceptar), de
+`apps/game/src/story/commands/StoryCommands.hpp`.
 
 | Comando | Orden tras la pantalla de arriba |
 |---|---|
