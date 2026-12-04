@@ -18,7 +18,7 @@ class CoopLink;
 
 // "Online versus" from the title's menu (versus_screen.hpp): no game behind it. Its tick, its
 // commands and its arena while no game is played.
-class VersusLink final : public CommandPort {
+class VersusLink final : public HandledCommandPort {
 public:
   struct Deps {
     const platform::Platform& platform;
@@ -33,12 +33,9 @@ public:
 
   [[nodiscard]] VersusScreen& screen() { return feature_->screen(); }
   void tick(const input::InputState& input);
-  bool handle(const ui::UiCommand& command);
+  bool handle(const ui::UiCommand& command) override;
   // versus opens the screens and versus_action plays on them, while no game plays.
   [[nodiscard]] bool takes(contract::CommandId id) const override;
-  void act(contract::CommandId id, const ui::UiValue& value) override {
-    static_cast<void>(handle(commandOf(id, value)));
-  }
   void update(double gameSeconds, float drawAlpha, const GraphicsOptions& graphics);
   [[nodiscard]] bool takesText();
 

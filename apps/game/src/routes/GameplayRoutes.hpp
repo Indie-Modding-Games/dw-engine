@@ -5,9 +5,11 @@
 #include <OptionalPort.hpp>
 #include <dwe/core/error.hpp>
 
+#include <memory>
 #include <string_view>
 
 #include "battle/BattleBagPort.hpp"
+#include "battle/BattleFightCommands.hpp"
 #include "routes/CommandPort.hpp"
 #include "routes/ForwardingController.hpp"
 
@@ -85,6 +87,8 @@ public:
 
   [[nodiscard]] core::Result<void> addTo(routing::CommandRouter& router);
   void bind(const Ports& ports);
+  // Keeps the run's battle commands and binds the battle and the bag use to them (nullptr unbinds).
+  void bindBattle(std::unique_ptr<BattleFightCommands> battle);
   [[nodiscard]] BattleBagPort& battleBag() { return bag_; }
 
 private:
@@ -94,6 +98,7 @@ private:
   VersusController versus_;
   BattleController battle_;
   BattleBagRelay bag_;
+  std::unique_ptr<BattleFightCommands> ownedBattle_;
 };
 
 } // namespace dwe::app

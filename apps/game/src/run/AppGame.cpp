@@ -73,13 +73,12 @@ void buildLinks(AppGame& game, AppCore& core) {
                                                               .title = game.title->screen(),
                                                               .coop = *game.coop},
                                              std::move(versus));
-  game.battle = BattleFightCommands::create(game.flow, &game.coop->watchedBattle());
   game.composition->gameplay().bind({.coopLobby = &game.coop->rooms(),
                                      .onlineRooms = &game.coop->rooms(),
                                      .coopPlay = &game.coop->playSync(),
-                                     .versus = game.versus.get(),
-                                     .battle = game.battle.get(),
-                                     .battleBag = game.battle.get()});
+                                     .versus = game.versus.get()});
+  game.composition->gameplay().bindBattle(
+      BattleFightCommands::create(game.flow, &game.coop->watchedBattle()));
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
@@ -141,6 +140,7 @@ AppGame::AppGame(AppCore& core)
 AppGame::~AppGame() {
   if (composition) {
     composition->gameplay().bind({});
+    composition->gameplay().bindBattle(nullptr);
   }
 }
 

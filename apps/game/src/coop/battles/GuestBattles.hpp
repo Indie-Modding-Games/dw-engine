@@ -56,7 +56,7 @@ struct GuestBattleState {
 // field holds while a battle on its map runs, its fighters drawn where the frames put them, and the
 // guest's own script gets the outcome when it ends. The guest offers its partner for the others'
 // battles while it stands free on their map.
-class GuestBattles final : public CommandPort {
+class GuestBattles final : public HandledCommandPort {
 public:
   explicit GuestBattles(ui::Ui& ui) : state_{ui} {}
 
@@ -87,11 +87,10 @@ public:
   [[nodiscard]] std::optional<std::string_view> takeNotice() {
     return std::exchange(state_.notice, std::nullopt);
   }
-  bool handle(const ui::UiCommand& command) { return state_.document.handle(command); }
+  bool handle(const ui::UiCommand& command) override { return state_.document.handle(command); }
   // The battle document's commands and the bag's Use while this player watches a battle on its
   // HUD.
   [[nodiscard]] bool takes(contract::CommandId id) const override;
-  void act(contract::CommandId id, const ui::UiValue& value) override;
   void press(const input::InputState& input) { state_.document.press(input); }
   void reset();
 
