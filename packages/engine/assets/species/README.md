@@ -15,6 +15,7 @@ evolution edges they declare, pruning the ones whose other end is not installed 
 - `SpeciesCatalog.hpp`: the mounted species and their edges, conflicts by load order, a hash
 - `SpeciesEdges.hpp`: puts the catalog's edges into an evolution table, pruning the missing ones
 - `SpeciesLoadReport.hpp`: what loading left out and why, written for the launcher
+- `ChartLayout.hpp`: places the installed species' cells on the evolution chart by level and hint
 - `SpeciesHandle.hpp`: a species by its place in the catalog
 - `CatalogNote.hpp`: what was pruned, left out or overridden, for the load report
 
@@ -25,6 +26,7 @@ graph LR
   Folder[species folder] --> SpeciesFolder --> SpeciesPacks -->|packs| VFS[virtual file system]
   VFS --> SpeciesCatalog --> SpeciesEdges -->|edges| Evolution[evolution table]
   SpeciesPacks & SpeciesCatalog & SpeciesEdges -->|notes| Report[load report]
+  SpeciesCatalog --> ChartLayout -->|cells| Chart[evolution chart]
 ```
 
 Build and test only this package: `packages/tooling/dev.sh test --filter species`.

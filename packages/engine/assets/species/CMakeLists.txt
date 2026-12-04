@@ -9,8 +9,15 @@ dwe_add_module(species
         src/SpeciesLoadReport.cpp
         src/SpeciesPacks.cpp
         src/catalog/EvolutionEdges.cpp
+        src/chart/ChartLayout.cpp
         src/folder/EdgesYaml.cpp
         src/folder/SpeciesYaml.cpp
         src/packs/LoadOrder.cpp
         src/packs/PackTables.cpp
     DEPS core assets)
+
+# The tests check the sample species against the schemas.
+if(TARGET dwe_species_tests)
+    target_compile_definitions(dwe_species_tests PRIVATE DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
+                                                         DWE_SPECIES_EXAMPLES="${PROJECT_SOURCE_DIR}/packages/content/examples/species")
+endif()
