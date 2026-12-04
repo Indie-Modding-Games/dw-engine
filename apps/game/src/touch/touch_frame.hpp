@@ -7,6 +7,10 @@
 
 #include <vector>
 
+namespace dwe::routing {
+class CommandRouter;
+} // namespace dwe::routing
+
 namespace dwe::app {
 class DsPanel;
 class PlaySession;
@@ -27,6 +31,8 @@ struct TouchFrame {
   std::vector<platform::Event>& events;
   const input::InputState& input;
   ui::Ui& ui;
+  // The fan's commands go through the game's routes while a game plays.
+  routing::CommandRouter& router;
   PlaySession* play = nullptr;
 };
 

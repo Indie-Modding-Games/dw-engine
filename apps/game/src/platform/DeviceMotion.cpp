@@ -1,9 +1,6 @@
 #include "DeviceMotion.hpp"
 
-#include <CommandId.hpp>
-
 #include <algorithm>
-#include <string>
 
 #include "android/device_sensors.hpp"
 #include "battle/screen/BattleScreen.hpp"
@@ -24,9 +21,7 @@ void DeviceMotion::update(PlaySession* play) {
     return;
   }
   for (int i = 0; i < fresh; ++i) {
-    play->battleScreen().handle(
-        ui::UiCommand{.name = std::string{contract::commandName(contract::CommandId::BattleCharge)},
-                      .value = {}});
+    play->battleScreen().orders().charge();
   }
 }
 

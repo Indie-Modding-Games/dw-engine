@@ -564,7 +564,10 @@ The battle screen (`ui/battle`) sends `battle_command` (the command's number, `g
 plays its sounds),
 `battle_bag_open` and `battle_bag_close` (the tamer's bag, which the `menu` action opens; the game then shows
 `ui/partner_menu` on its items page with `partner_menu.context = battle`, and its `bag_use` throws the item) and
-`battle_throw` (the number of the slot whose item is thrown at the partner, for the console and tests). The pause
+`battle_throw` (the number of the slot whose item is thrown at the partner, for the console and tests). One controller
+routes them all (`apps/game/src/battle/BattleController.hpp`): the co-op battle this player watches takes them while
+its view is up, else the play's own battle screen through `BattleOrderPort` (`PlayBattleOrders`, which calls
+`BattleScreen::orders()`). The pause
 menu opens the partner's with `open_partner_menu`, and this one (`ui/partner_menu`) sends `bag_use`, `bag_drop` (the
 slot number), `bag_move` (`"<from> <to>"`), `bag_sort` (the order, 0 to 2), `partner_praise` and
 `partner_scold`, all routed by `PartnerMenuController` (`apps/game/src/partner`): `bag_use` goes to the battle on

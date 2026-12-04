@@ -48,7 +48,10 @@ de un botón para que no pase sus eventos de puntero.
   central bajo el pulgar y el central el de la burbuja) o `Menu` (sobre un menú, un combate, la pesca o un título todos
   los botones bajan a la fila inferior de la ventana, lejos de las listas y la barra de ayuda del menú). Las órdenes
   del abanico (`PraiseCommand`, `ScoldCommand`, `SleepCommand`, `BagCommand`, `PartnerCommand`) se nombran una vez en
-  `fan_commands.hpp`; `takeCommands()` da las pedidas desde la última llamada.
+  `fan_commands.hpp`; `takeCommands()` da las pedidas desde la última llamada. Son los nombres propios del abanico, no comandos de UI:
+  el juego traduce cada uno a su comando del contrato (`apps/game/src/touch/fan_command_routes.hpp`: `praise`, `scold`,
+  `sleep`, y `open_partner_menu` en la página de objetos o de estado) y lo manda por el router de comandos mientras hay
+  una partida.
 - **Disposición.** `touch_layout.cpp` es una tabla de datos: una fila por control fijo (tipo, botón, tinte, tamaño y
   un ancla: el botón central, la fila inferior o el centro de arriba, más un desplazamiento en unidades), luego la fila
   generada de acciones de menú y el arco del abanico. Una unidad es el lado de un botón; `touch_constants.hpp` guarda

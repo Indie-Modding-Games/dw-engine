@@ -32,8 +32,7 @@
 namespace dwe::app {
 
 bool PlayModes::handle(const ui::UiCommand& command) {
-  return parts_.scenes.battleScreen.handle(command) ||
-         parts_.scenes.freeExploration.handle(command) || settingRoutes_.apply(command);
+  return parts_.scenes.freeExploration.handle(command) || settingRoutes_.apply(command);
 }
 
 const std::string& PlayModes::modeId() const {

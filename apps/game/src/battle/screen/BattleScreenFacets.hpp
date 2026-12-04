@@ -3,6 +3,7 @@
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/coop_scaling.hpp>
 #include <dwe/game/coop/protocol.hpp>
+#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -13,6 +14,37 @@
 #include "battle/screen/BattleScreenState.hpp"
 
 namespace dwe::app {
+
+// The battle document's orders (contract battle.yaml: battle_command and the rest) and the bag's
+// Use in a fight. The opening takes none that start something (BTL_handleBattleIntro reads no
+// buttons) but a Folder battle's stance. In a visitor's battle this player only helps: the strip's
+// commands and the finisher's button do nothing.
+class BattleOrders {
+public:
+  explicit BattleOrders(BattleScreenState& state) : state_(&state) {}
+
+  // The strip's command by its number (1 run... 8 to 10 the moves, 11 the finisher).
+  void command(const ui::UiValue& number);
+  // The finisher's charge, or a cheer for another player's.
+  void charge();
+  // The tamer's bag (battle_tick.c: tamerTickBattle opens it with its own button): open, close,
+  // and throw the item of a slot to the partner. The bag is the field's own (inventory.c:
+  // addInventoryUI, the partner menu's items page).
+  void openBag();
+  void closeBag();
+  void throwItem(const ui::UiValue& slot);
+  // The bag's Use throws the item while a fight runs.
+  void useBag(const ui::UiValue& slot);
+  // Closes the end box.
+  void close();
+  // The end box's count: a point or a bit counted, and the bits all in (the sounds of
+  // battle_ui.c).
+  void endCount() const;
+  void endCounted() const;
+
+private:
+  BattleScreenState* state_;
+};
 
 // The battle screen's settings from the game's options and the cups.
 class BattleOptions {

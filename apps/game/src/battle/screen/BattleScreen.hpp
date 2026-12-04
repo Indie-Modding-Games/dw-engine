@@ -66,13 +66,11 @@ public:
   // Once a drawn frame: places the anger marks of the opening over the enemies, while they show,
   // and hands the opening's frame to its document.
   void showIntro(const EnemyAnchor& anchor);
-  // Takes the battle document's commands; false for any other command. In a visitor's battle this
-  // player only helps: the strip's commands and the finisher's button do nothing.
-  bool handle(const ui::UiCommand& command);
   // The original's square button (battle_tick.c: handleCommands): calls the finisher once its
   // gauge is full, whatever command the strip has.
   void pressFinisher();
 
+  [[nodiscard]] BattleOrders orders() { return BattleOrders{state_}; }
   [[nodiscard]] BattleOptions options() { return BattleOptions{state_}; }
   [[nodiscard]] BattleDebug debug() { return BattleDebug{state_}; }
   [[nodiscard]] BattleCoopControls coop() { return BattleCoopControls{state_}; }

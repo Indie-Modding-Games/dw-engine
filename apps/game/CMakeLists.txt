@@ -364,7 +364,8 @@ dwe_add_app_core(game_core
         src/core/ui/SkinCursor.cpp
         src/Composition.cpp
         src/routes/GameplayRoutes.cpp
-        src/battle/BattleFightCommands.cpp
+        src/battle/BattleController.cpp
+        src/battle/PlayBattleOrders.cpp
         src/SessionLifecycle.cpp
         src/SessionFeatures.cpp
         src/StoryBirdTransport.cpp

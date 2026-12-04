@@ -2,7 +2,7 @@
 
 #include <dwe/core/log.hpp>
 
-#include "battle/BattleFightCommands.hpp"
+#include "battle/PlayBattleOrders.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/SettingsApply.hpp"
@@ -78,8 +78,8 @@ void buildLinks(AppGame& game, AppCore& core) {
                                      .onlineRooms = &game.coop->rooms(),
                                      .coopPlay = &game.coop->playSync(),
                                      .versus = game.versus.get()});
-  game.composition->gameplay().bindBattle(
-      BattleFightCommands::create(game.flow, &game.coop->watchedBattle()));
+  game.composition->gameplay().bindBattle(std::make_unique<PlayBattleOrders>(game.flow),
+                                          &game.coop->watchedBattle());
 }
 
 void buildFlows(AppGame& game, AppCore& core) {
@@ -158,7 +158,7 @@ AppGame::~AppGame() {
     return;
   }
   composition->gameplay().bind({});
-  composition->gameplay().bindBattle(nullptr);
+  composition->gameplay().bindBattle(nullptr, nullptr);
   if (routes.title) {
     composition->shared().dialog.targets().remove(*routes.title);
   }

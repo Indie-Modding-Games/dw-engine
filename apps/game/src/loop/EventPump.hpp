@@ -18,6 +18,10 @@ namespace dwe::rhi {
 class Device;
 }
 
+namespace dwe::routing {
+class CommandRouter;
+}
+
 namespace dwe::app {
 
 class CoopLink;
@@ -54,6 +58,7 @@ public:
     VersusLink& versus;
     CoopLink& coop;
     TitleScreen& title;
+    routing::CommandRouter& router;
   };
   // The keyboard's text this frame, for a naming box (Window::setTextInput).
   struct Typed {

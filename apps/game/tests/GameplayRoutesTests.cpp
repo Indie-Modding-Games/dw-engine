@@ -12,7 +12,8 @@
 #include <vector>
 
 #include "Composition.hpp"
-#include "battle/BattleFightCommands.hpp"
+#include "battle/BattleController.hpp"
+#include "battle/PlayBattleOrders.hpp"
 #include "flow/PlayFlow.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "partner/menu/PartnerMenu.hpp"
@@ -29,25 +30,43 @@ class FakePort final : public CommandPort {
 public:
   [[nodiscard]] bool takes(CommandId /*id*/) const override { return open; }
   void act(CommandId id, const ui::UiValue& value) override {
-    acted.push_back(std::string{contract::commandName(id)});
+    acted.push_back(id);
     last = value;
   }
 
   bool open = true;
-  std::vector<std::string> acted;
+  std::vector<CommandId> acted;
   ui::UiValue last;
 };
 
-class FakeBag final : public BattleBagPort {
+// The play's battle screen: records the orders it gets.
+class FakeOrders final : public BattleOrderPort {
 public:
-  [[nodiscard]] bool takesBagUse() const override { return true; }
-  void useInBattle(const ui::UiValue& /*value*/) override { ++uses; }
+  [[nodiscard]] bool ready() const override { return open; }
+  [[nodiscard]] bool fighting() const override { return open; }
+  void command(const ui::UiValue& number) override { take(CommandId::BattleCommand, number); }
+  void charge() override { take(CommandId::BattleCharge, {}); }
+  void openBag() override { take(CommandId::BattleBagOpen, {}); }
+  void closeBag() override { take(CommandId::BattleBagClose, {}); }
+  void throwItem(const ui::UiValue& slot) override { take(CommandId::BattleThrow, slot); }
+  void useBag(const ui::UiValue& slot) override { take(CommandId::BagUse, slot); }
+  void close() override { take(CommandId::BattleClose, {}); }
+  void endCount() override { take(CommandId::BattleEndCount, {}); }
+  void endCounted() override { take(CommandId::BattleEndCounted, {}); }
 
-  int uses = 0;
+  bool open = true;
+  std::vector<CommandId> acted;
+  ui::UiValue last;
+
+private:
+  void take(CommandId id, const ui::UiValue& value) {
+    acted.push_back(id);
+    last = value;
+  }
 };
 
-ui::UiCommand commandNamed(std::string_view name, ui::UiValue value = {}) {
-  return ui::UiCommand{.name = std::string{name}, .value = std::move(value)};
+ui::UiCommand sent(CommandId id, ui::UiValue value = {}) {
+  return ui::UiCommand{.name = std::string{contract::commandName(id)}, .value = std::move(value)};
 }
 
 std::string_view ownerOf(const routing::CommandRouter& router, CommandId id) {
@@ -78,9 +97,9 @@ TEST_CASE(
   routing::CommandRouter router{contract::CommandNames};
   GameplayRoutes routes;
   REQUIRE(routes.addTo(router).has_value());
-  for (const std::string_view name :
-       {"coop_open", "online_open", "coop_battle_order", "versus", "battle_command"}) {
-    CHECK_FALSE(router.route(commandNamed(name)));
+  for (const CommandId id : {CommandId::CoopOpen, CommandId::OnlineOpen, CommandId::CoopBattleOrder,
+                             CommandId::Versus, CommandId::BattleCommand}) {
+    CHECK_FALSE(router.route(sent(id)));
   }
   CHECK_FALSE(routes.battleBag().takesBagUse());
 }
@@ -91,54 +110,52 @@ TEST_CASE("a bound part gets its commands with their values while it takes them"
   REQUIRE(routes.addTo(router).has_value());
   FakePort lobby;
   FakePort play;
-  FakeBag bag;
-  routes.bind({.coopLobby = &lobby, .coopPlay = &play, .battleBag = &bag});
-  CHECK(router.route(commandNamed("coop_host", true)));
-  CHECK(lobby.acted == std::vector<std::string>{"coop_host"});
+  routes.bind({.coopLobby = &lobby, .coopPlay = &play});
+  CHECK(router.route(sent(CommandId::CoopHost, true)));
+  CHECK(lobby.acted == std::vector<CommandId>{CommandId::CoopHost});
   CHECK(std::get<bool>(lobby.last));
   play.open = false;
-  CHECK_FALSE(router.route(commandNamed("coop_trade_add", std::string{"meat"})));
+  CHECK_FALSE(router.route(sent(CommandId::CoopTradeAdd, std::string{"meat"})));
   CHECK(play.acted.empty());
-  CHECK_FALSE(router.route(commandNamed("online_open")));
-  CHECK(routes.battleBag().takesBagUse());
-  routes.battleBag().useInBattle(2.0);
-  CHECK(bag.uses == 1);
+  CHECK_FALSE(router.route(sent(CommandId::OnlineOpen)));
   routes.bind({});
-  CHECK_FALSE(router.route(commandNamed("coop_host")));
-  CHECK_FALSE(routes.battleBag().takesBagUse());
+  CHECK_FALSE(router.route(sent(CommandId::CoopHost)));
 }
 
 TEST_CASE("the watched co-op battle takes the battle's commands before the play's own") {
-  FakePort play;
+  routing::CommandRouter router{contract::CommandNames};
+  BattleController battle;
+  REQUIRE(router.add(battle).has_value());
+  FakeOrders own;
   FakePort watched;
-  BattleFightCommands battle{play, &watched};
-  CHECK(battle.takes(CommandId::BattleCharge));
-  battle.act(CommandId::BattleCharge, {});
-  CHECK(watched.acted == std::vector<std::string>{"battle_charge"});
-  CHECK(play.acted.empty());
+  battle.bind(&own, &watched);
+  CHECK(router.route(sent(CommandId::BattleCharge)));
+  CHECK(watched.acted == std::vector<CommandId>{CommandId::BattleCharge});
+  CHECK(own.acted.empty());
   watched.open = false;
-  battle.act(CommandId::BattleCharge, {});
-  CHECK(play.acted == std::vector<std::string>{"battle_charge"});
-  play.open = false;
-  CHECK_FALSE(battle.takes(CommandId::BattleCharge));
+  CHECK(router.route(sent(CommandId::BattleThrow, 2.0)));
+  CHECK(router.route(sent(CommandId::BattleEndCounted)));
+  CHECK(own.acted == std::vector<CommandId>{CommandId::BattleThrow, CommandId::BattleEndCounted});
+  own.open = false;
+  CHECK_FALSE(router.route(sent(CommandId::BattleCharge)));
   CHECK_FALSE(battle.takesBagUse());
 }
 
 TEST_CASE("without a game the play's battle takes nothing, not even a bag use") {
   PlayFlow flow{noGame};
-  const auto battle = BattleFightCommands::create(flow, nullptr);
-  CHECK_FALSE(battle->takes(CommandId::BattleCommand));
-  CHECK_FALSE(battle->takesBagUse());
+  const PlayBattleOrders orders{flow};
+  CHECK_FALSE(orders.ready());
+  CHECK_FALSE(orders.fighting());
 }
 
 TEST_CASE(
     "a bag use in a battle reaches the battle on screen through the composition, not the bag") {
   const test::MenuUi ui;
   const auto composition = Composition::create({.ui = *ui.ui});
-  FakePort play;
+  auto own = std::make_unique<FakeOrders>();
+  FakeOrders& play = *own;
   FakePort watched;
-  BattleFightCommands battle{play, &watched};
-  composition->gameplay().bind({.battle = &battle, .battleBag = &battle});
+  composition->gameplay().bindBattle(std::move(own), &watched);
   PartnerMenu menu{{}};
   int fieldUses = 0;
   PartnerMenuController controller{{.menu = menu,
@@ -148,20 +165,20 @@ TEST_CASE(
   REQUIRE(router.add(controller).has_value());
 
   // The guest's watched HUD takes the use as a throw.
-  CHECK(router.route(commandNamed("bag_use", 2.0)));
-  CHECK(watched.acted == std::vector<std::string>{"bag_use"});
+  CHECK(router.route(sent(CommandId::BagUse, 2.0)));
+  CHECK(watched.acted == std::vector<CommandId>{CommandId::BagUse});
   CHECK(play.acted.empty());
   // The host's own battle screen takes it while its fight runs.
   watched.open = false;
-  CHECK(router.route(commandNamed("bag_use", 1.0)));
-  CHECK(play.acted == std::vector<std::string>{"bag_use"});
+  CHECK(router.route(sent(CommandId::BagUse, 1.0)));
+  CHECK(play.acted == std::vector<CommandId>{CommandId::BagUse});
   CHECK(std::get<double>(play.last) == 1.0);
   CHECK(fieldUses == 0);
   // Out of battle it is the field bag's.
   play.open = false;
-  CHECK(router.route(commandNamed("bag_use", std::string{"not a slot"})));
+  CHECK(router.route(sent(CommandId::BagUse, std::string{"not a slot"})));
   CHECK(fieldUses == 1);
-  composition->gameplay().bind({});
+  composition->gameplay().bindBattle(nullptr, nullptr);
 }
 
 } // namespace dwe::app

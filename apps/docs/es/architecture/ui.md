@@ -572,7 +572,10 @@ La pantalla de combate (`ui/battle`) envía `battle_command` (el número del com
 toca sus sonidos),
 `battle_bag_open` y `battle_bag_close` (la bolsa del domador, que abre la acción `menu`; el juego muestra entonces
 `ui/partner_menu` en su página de objetos con `partner_menu.context = battle`, y su `bag_use` lanza el objeto) y
-`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). El menú de
+`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). Un solo controlador los enruta todos
+(`apps/game/src/battle/BattleController.hpp`): el combate co-op que este jugador mira los toma mientras su vista está
+arriba, y si no la pantalla de combate de la propia partida por `BattleOrderPort` (`PlayBattleOrders`, que llama a
+`BattleScreen::orders()`). El menú de
 pausa abre el del compañero con `open_partner_menu`, y este (`ui/partner_menu`) envía `bag_use`, `bag_drop` (el
 número de la ranura), `bag_move` (`"<desde> <hasta>"`), `bag_sort` (el orden, 0 a 2), `partner_praise` y
 `partner_scold`, todos con ruta en `PartnerMenuController` (`apps/game/src/partner`): `bag_use` va al combate en
