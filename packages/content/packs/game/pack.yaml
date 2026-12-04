@@ -166,3 +166,5 @@ schemas:
     - digimon/*/animations
   species_flame:
     - digimon/*/flame
+  save_figure:
+    - ui/save_indicator/figure
