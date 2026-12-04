@@ -12,15 +12,12 @@
 using namespace dwe::app::test::guest_battle;
 
 TEST_CASE("a guest's battle HUD names the partners' orders and fills its finisher gauge") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   static_cast<void>(battle.command(dwe::game::battle::Command::Technique2));
   for (int step = 0; step < 90; ++step) {
     battle.step();
   }
-  GuestSide guest;
   guest.begin(beginOf(battle));
   const BattleView host = dwe::screens::battleViewOf(battle, names, ally);
   const BattleView seen = guest.see(battle, ally, names);
@@ -32,10 +29,8 @@ TEST_CASE("a guest's battle HUD names the partners' orders and fills its finishe
 }
 
 TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host reads it") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Folder);
-  const FighterId ally = battle.state().allies.front().id;
+  AllyFight fight{BattleSystemId::Folder};
+  auto& [species, names, battle, ally, guest] = fight;
   REQUIRE(battle.order(1, 1, ally));
   REQUIRE(battle.order(0, 1, ally));
   REQUIRE(battle.order(1, 1, ally));
@@ -43,7 +38,6 @@ TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host rea
   for (int step = 0; step < 12; ++step) {
     battle.step();
   }
-  GuestSide guest;
   guest.begin(beginOf(battle));
   BattleView host = dwe::screens::battleViewOf(battle, names, ally);
   BattleView seen = guest.see(battle, ally, names);
@@ -56,11 +50,8 @@ TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host rea
     const auto* on = std::get_if<bool>(&setting.value);
     return setting.name == dwe::screens::FolderActiveSetting && on != nullptr && *on;
   }));
-  REQUIRE(seen.fighters.size() == host.fighters.size());
-  for (std::size_t index = 0; index < host.fighters.size(); ++index) {
-    CHECK(seen.fighters[index].targeted == host.fighters[index].targeted);
-    CHECK(seen.fighters[index].queued == host.fighters[index].queued);
-  }
+  checkSameFighters(seen, host, [](const auto& fighter) { return fighter.targeted; });
+  checkSameFighters(seen, host, [](const auto& fighter) { return fighter.queued; });
   checkSameOrders(seen, host);
   checkSameGauge(seen, host);
 
@@ -74,19 +65,13 @@ TEST_CASE("a guest's battle HUD shows its partner's Folder plate as the host rea
 }
 
 TEST_CASE("a guest's battle HUD shows each foe's HP bar only when the host's shows it") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   const auto checkSameBars = [&] {
     const BattleView host = dwe::screens::battleViewOf(battle, names, ally);
     const BattleView seen = guest.see(battle, ally, names);
-    REQUIRE(seen.fighters.size() == host.fighters.size());
-    for (std::size_t index = 0; index < host.fighters.size(); ++index) {
-      CHECK(seen.fighters[index].hpBarShown == host.fighters[index].hpBarShown);
-    }
+    checkSameFighters(seen, host, [](const auto& fighter) { return fighter.hpBarShown; });
     return host.fighters.back().hpBarShown;
   };
   CHECK_FALSE(checkSameBars());
@@ -110,11 +95,8 @@ TEST_CASE("a guest's battle HUD shows from the host's intro and leaves the end b
 }
 
 TEST_CASE("a guest's ally rows name each partner's status as the host's rows do") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   BattleView seen = guest.see(battle, ally, names);
   REQUIRE(seen.allies.size() == 1);
@@ -173,24 +155,17 @@ TEST_CASE("a guest's end box says how the battle ended and whom it waits on") {
 }
 
 TEST_CASE("a guest's strip names its partner's techniques and finisher as the host's does") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
   for (const BattleSystemId system : {BattleSystemId::Classic, BattleSystemId::Folder}) {
     CAPTURE(static_cast<int>(system));
-    Battle battle = allyBattle(system);
-    const FighterId ally = battle.state().allies.front().id;
-    GuestSide guest;
+    AllyFight fight{system};
+    auto& [species, names, battle, ally, guest] = fight;
     guest.begin(beginOf(battle));
     const BattleView host = dwe::screens::battleViewOf(battle, names, ally);
     const BattleView seen = guest.see(battle, ally, names);
-    REQUIRE(seen.menu.size() == host.menu.size());
     CHECK(std::ranges::any_of(host.menu, [](const dwe::screens::CommandEntry& entry) {
       return entry.command == dwe::game::battle::Command::Finisher;
     }));
-    for (std::size_t index = 0; index < host.menu.size(); ++index) {
-      CAPTURE(index);
-      CHECK(seen.menu[index].labelKey == host.menu[index].labelKey);
-    }
+    checkSameMenu(seen, host);
   }
 }
 
@@ -202,12 +177,9 @@ TEST_CASE("a guest's strip stays the host's while its partner lies fallen") {
                         {"punch", "shot", "", "big_finish"});
   setup.system = BattleSystemId::Folder;
   setup.allies.push_back(
-      {.partner = battle_test::fighterWith("buddy", battle_test::evenStats(800, 10),
-                                           {"punch", "shot", "", "big_finish"}, {.x = 0, .z = 400}),
-       .condition =
-           {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-       .tamer = {.x = 300, .z = -800},
-       .owner = Guest});
+      coopAlly(battle_test::fighterWith("buddy", battle_test::evenStats(800, 10),
+                                        {"punch", "shot", "", "big_finish"}, {.x = 0, .z = 400}),
+               Guest));
   setup.allies.back().partner.hp = 1;
   Battle battle = battle_test::startBattle(std::move(setup), 9);
   const FighterId ally = battle.state().allies.front().id;
@@ -223,9 +195,5 @@ TEST_CASE("a guest's strip stays the host's while its partner lies fallen") {
   REQUIRE(seen.folder.has_value());
   CHECK_FALSE(host.folder->targetKey.empty());
   CHECK(seen.folder == host.folder);
-  REQUIRE(seen.menu.size() == host.menu.size());
-  for (std::size_t index = 0; index < host.menu.size(); ++index) {
-    CAPTURE(index);
-    CHECK(seen.menu[index].labelKey == host.menu[index].labelKey);
-  }
+  checkSameMenu(seen, host);
 }

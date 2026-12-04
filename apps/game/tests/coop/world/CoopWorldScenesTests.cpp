@@ -26,33 +26,20 @@ TEST_CASE("shared battles see a player here only on this map and not between map
 TEST_CASE("a guest that walks to another map under a battle is no longer here for it, though the "
           "authority keeps its pose until it is put back") {
   HostSession session;
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 500, 0), Millis{50});
+  session.hear(3, 1, 500, 0, Millis{50});
   CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 0, 0, "next"),
-                       Millis{100});
+  session.hear(6, 1, 0, 0, Millis{100}, "next");
   CHECK(std::ranges::contains(session.host.authority().playersOn("room"), coop::GuestPlayerId));
   CHECK_FALSE(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
   CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::HostPlayerId));
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 520, 0),
-                       Millis{150});
+  session.hear(9, 1, 520, 0, Millis{150});
   CHECK(coopPlayerHere(session.field, session.host.playersOn("room"), coop::GuestPlayerId));
 }
 
 TEST_CASE(
     "a guest's partner dies and is reborn on its wake map, then follows the host and fights") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
-  guest.receive(coop::PlayerCorrection{.player = coop::GuestPlayerId,
-                                       .epoch = 1,
-                                       .mapId = "room",
-                                       .exit = std::nullopt,
-                                       .x = 0,
-                                       .y = 0,
-                                       .z = 0,
-                                       .yaw = 0});
-  CHECK_FALSE(guest.apply(field, false));
+  PlacedGuest placed;
+  auto& [world, field, guest] = placed;
   coop::BattleMirror mirror{coop::GuestPlayerId};
   coop::BattleReferee referee;
   referee.guestJoined(coop::GuestPlayerId);
@@ -105,19 +92,8 @@ TEST_CASE(
 }
 
 TEST_CASE("a guest reports what its own scenes play on its player and partner (#456)") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
-  guest.receive(coop::PlayerCorrection{.player = coop::GuestPlayerId,
-                                       .epoch = 1,
-                                       .mapId = "room",
-                                       .exit = std::nullopt,
-                                       .x = 0,
-                                       .y = 0,
-                                       .z = 0,
-                                       .yaw = 0});
-  CHECK_FALSE(guest.apply(field, false));
+  PlacedGuest placed;
+  auto& [world, field, guest] = placed;
   // The partner eats (a scene's clip), the player holds a rod.
   const CoopSceneClips eating{.player = dwe::game::field::PlayedClip{.clip = 0x21, .starts = 2},
                               .partner = dwe::game::field::PlayedClip{.clip = 0x0B, .starts = 5}};

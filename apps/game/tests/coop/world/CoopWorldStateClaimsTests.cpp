@@ -15,12 +15,12 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
     session.firstGame.claimTake(true, 0);
     session.exchange();
     CHECK(session.firstGame.claimed() == State::Sent);
-    const auto claims = sent<coop::ItemClaim>(session.lastFirst.out, coop::HostPlayerId);
+    const auto claims = messagesOf<coop::ItemClaim>(session.lastFirst.out, coop::HostPlayerId);
     REQUIRE(claims.size() == 1);
     CHECK(claims.front().kind == coop::ClaimKind::Chest);
     CHECK(claims.front().key == ChestTrigger);
     const CoopWorldShare answered = session.exchange();
-    const auto answers = sent<coop::ClaimAnswer>(answered.out, 1);
+    const auto answers = messagesOf<coop::ClaimAnswer>(answered.out, 1);
     REQUIRE(answers.size() == 1);
     CHECK_FALSE(answers.front().granted);
     CHECK(session.firstGame.claimed() == State::Refused);
@@ -48,22 +48,19 @@ TEST_CASE("a chest taken by two players within one round trip gives its item to 
                                          .id = 0,
                                          .mapId = "room"},
                          Millis{0});
-    CHECK(sent<coop::ClaimAnswer>(session.host.share(hostView).out, 1).empty());
+    CHECK(messagesOf<coop::ClaimAnswer>(session.host.share(hostView).out, 1).empty());
   }
 }
 
 TEST_CASE("an item on the ground goes to the one player who picks it up, once") {
   using State = FieldItemClaim::State;
   Session session;
-  REQUIRE(session.hostGame.items.spawn(itemTable().handleOf(itemTable().entries().front()),
-                                       {.column = 4, .row = 5}, 0.0F));
-  REQUIRE(session.hostGame.items.spawn(itemTable().handleOf(itemTable().entries().back()),
-                                       {.column = 6, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
   session.exchange();
   REQUIRE(session.firstGame.lying(0));
   REQUIRE(session.secondGame.lying(1));
-  CHECK(session.firstGame.items.ground()[0]->item ==
-        itemTable().handleOf(itemTable().entries().front()));
+  CHECK(session.firstGame.items.ground()[0]->item == meatItem());
 
   // The host and a guest take the same item within one round trip: the host's pick-up is at once
   // and the guest's claim is refused; the item stays on the guest's ground until the host's list.
@@ -83,7 +80,7 @@ TEST_CASE("an item on the ground goes to the one player who picks it up, once") 
   CHECK(session.firstGame.claimed() == State::Granted);
   CHECK(session.secondGame.claimed() == State::Refused);
   CHECK_FALSE(session.hostGame.lying(1));
-  const auto groundAfter = sent<coop::GroundItems>(after.out, 2);
+  const auto groundAfter = messagesOf<coop::GroundItems>(after.out, 2);
   REQUIRE_FALSE(groundAfter.empty());
   CHECK(groundAfter.back().items.empty());
   session.exchange();
@@ -94,21 +91,19 @@ TEST_CASE("an item on the ground goes to the one player who picks it up, once") 
   session.firstGame.mapId = "elsewhere";
   session.firstGame.serial = 5;
   session.firstGame.items.enterMap("elsewhere");
-  REQUIRE(session.firstGame.items.spawn(itemTable().handleOf(itemTable().entries().back()),
-                                        {.column = 1, .row = 1}, 0.0F));
+  REQUIRE(session.firstGame.items.spawn(medicineItem(), {.column = 1, .row = 1}, 0.0F));
   session.exchange();
   CHECK(session.firstGame.lying(0));
   session.firstGame.claimTake(false, 0);
   session.exchange();
   CHECK(session.firstGame.claimed() == State::Granted);
-  CHECK(sent<coop::ItemClaim>(session.lastFirst.out, coop::HostPlayerId).empty());
+  CHECK(messagesOf<coop::ItemClaim>(session.lastFirst.out, coop::HostPlayerId).empty());
 }
 
 TEST_CASE("a guest's granted pick-up of the last item on the ground leaves its slot readable") {
   using State = FieldItemClaim::State;
   Session session;
-  REQUIRE(session.hostGame.items.spawn(itemTable().handleOf(itemTable().entries().front()),
-                                       {.column = 4, .row = 5}, 0.0F));
+  REQUIRE(session.hostGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
   session.exchange();
   REQUIRE(session.firstGame.items.groundAt(0));
   session.firstGame.claimTake(false, 0);

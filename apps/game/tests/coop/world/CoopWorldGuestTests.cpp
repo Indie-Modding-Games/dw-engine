@@ -9,10 +9,8 @@ using namespace dwe::app;
 using namespace dwe::app::test::coop_world;
 
 TEST_CASE("a guest follows the host's corrections and reports with their epoch") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
+  GuestField fixture;
+  auto& [world, field, guest] = fixture;
   // Nothing to report before the host placed it.
   CHECK_FALSE(guest.report(field, false, 3));
 
@@ -84,10 +82,8 @@ TEST_CASE("a guest follows the host's corrections and reports with their epoch")
 }
 
 TEST_CASE("a guest that asked «Go to» lands beside the other player, not on it (#450)") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
+  GuestField fixture;
+  auto& [world, field, guest] = fixture;
   const auto correction = [](std::uint16_t epoch, std::string map) {
     return coop::PlayerCorrection{.player = coop::GuestPlayerId,
                                   .epoch = epoch,
@@ -136,10 +132,8 @@ TEST_CASE("a guest that asked «Go to» lands beside the other player, not on it
 }
 
 TEST_CASE("a room the host's warp reset is loaded again by the guest, not kept as it was") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
+  GuestField fixture;
+  auto& [world, field, guest] = fixture;
   const auto correction = [](std::uint16_t epoch, std::optional<std::int32_t> exit,
                              std::int32_t x) {
     return coop::PlayerCorrection{.player = coop::GuestPlayerId,
@@ -183,10 +177,8 @@ TEST_CASE("a room the host's warp reset is loaded again by the guest, not kept a
 }
 
 TEST_CASE("only the host's lead to another map tells the guest the zone changed (#356)") {
-  dwe::scene::World world;
-  Field field{world, originalRules()};
-  field.enterMapAt(roomMap("room"), at(0.0F, 0.0F));
-  CoopGuestWorld guest{coop::GuestPlayerId};
+  GuestField fixture;
+  auto& [world, field, guest] = fixture;
   const auto correction = [](std::uint16_t epoch, std::string map,
                              std::optional<std::int32_t> exit) {
     return coop::PlayerCorrection{.player = coop::GuestPlayerId,
@@ -252,22 +244,16 @@ TEST_CASE("only the host's lead to another map tells the guest the zone changed 
 TEST_CASE("a guest keeps the newest roster and knows who is in the session") {
   CoopGuestWorld guest{coop::GuestPlayerId};
   CHECK(guest.session().inSession(coop::HostPlayerId));
-  guest.receive(coop::Roster{
-      .revision = 3,
-      .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
-                  {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}},
-                  {.id = 2, .name = "Other", .partnerSpecies = "patamon", .mapId = {}}}});
+  const coop::RosterEntry host{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}};
+  const coop::RosterEntry me{.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}};
+  const coop::RosterEntry other{.id = 2, .name = "Other", .partnerSpecies = "patamon", .mapId = {}};
+  guest.receive(coop::Roster{.revision = 3, .players = {host, me, other}});
   CHECK(guest.session().inSession(2));
   CHECK(guest.session().partnerOf(2) == "patamon");
   // An older roster arriving late changes nothing; a newer one drops the player that left.
-  guest.receive(coop::Roster{
-      .revision = 2,
-      .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}}}});
+  guest.receive(coop::Roster{.revision = 2, .players = {host}});
   CHECK(guest.session().inSession(2));
-  guest.receive(
-      coop::Roster{.revision = 4,
-                   .players = {{.id = 0, .name = "Host", .partnerSpecies = "agumon", .mapId = {}},
-                               {.id = 1, .name = "Me", .partnerSpecies = "gabumon", .mapId = {}}}});
+  guest.receive(coop::Roster{.revision = 4, .players = {host, me}});
   CHECK_FALSE(guest.session().inSession(2));
   CHECK(guest.session().partnerOf(2).empty());
 }

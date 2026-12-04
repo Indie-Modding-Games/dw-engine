@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "versus/match/VersusFlow.hpp"
+#include "versus/match/VersusLoopbackLinks.hpp"
 #include "versus_fixture.hpp"
 
 namespace dwe::app::test::versus_flow {
@@ -46,35 +47,6 @@ using View = dwe::app::VersusFlow::View;
 
 // A game tick, as the flow is ticked: 60 a second.
 constexpr Millis Tick{17};
-
-// One of the loopback network's peer links handed to a flow, which owns its link.
-class BorrowedLink final : public PeerLink {
-public:
-  explicit BorrowedLink(PeerLink& peer) : peer_{&peer} {}
-  void send(Lane lane, std::span<const std::uint8_t> message) override {
-    peer_->send(lane, message);
-  }
-  std::optional<Bytes> receive(Lane lane) override { return peer_->receive(lane); }
-  void poll(Millis now) override { peer_->poll(now); }
-  [[nodiscard]] PeerState state() const override { return peer_->state(); }
-  [[nodiscard]] PeerFailure failure() const override { return peer_->failure(); }
-  [[nodiscard]] std::optional<Millis> lastHeard() const override { return peer_->lastHeard(); }
-  [[nodiscard]] std::string roomCode() const override { return peer_->roomCode(); }
-
-private:
-  PeerLink* peer_;
-};
-
-// What the signaling server answers to a code no room has.
-class NoRoomLink final : public PeerLink {
-public:
-  void send(Lane /*lane*/, std::span<const std::uint8_t> /*message*/) override {}
-  std::optional<Bytes> receive(Lane /*lane*/) override { return std::nullopt; }
-  void poll(Millis /*now*/) override {}
-  [[nodiscard]] PeerState state() const override { return PeerState::Failed; }
-  [[nodiscard]] PeerFailure failure() const override { return PeerFailure::WrongCode; }
-  [[nodiscard]] std::optional<Millis> lastHeard() const override { return std::nullopt; }
-};
 
 inline std::vector<VersusSave> savesOf(std::vector<dwe::session::RegisteredPartner> partners) {
   std::vector<VersusSave> saves;
@@ -208,6 +180,38 @@ inline void pickLineup(Player& player, std::array<int, 3> rows) {
     player.flow->act("pick:" + std::to_string(row));
   }
   CHECK(player.flow->view() == View::WaitingLineup);
+}
+
+// Plays until both machines show `view`, for `ticks` at most.
+inline void playTo(LoopbackNetwork& network, Player& host, Player& guest, View view, int ticks) {
+  play(network, host, guest, ticks,
+       [&] { return host.flow->view() == view && guest.flow->view() == view; });
+}
+
+// Both pick their lineups, the host its first three partners, and play to the first battle.
+inline void pickAndPlayToMatch(LoopbackNetwork& network, Player& host, Player& guest) {
+  pickLineup(host, {0, 1, 2});
+  pickLineup(guest, {1, 0, 2});
+  playTo(network, host, guest, View::Match, 600);
+}
+
+inline void connectAndPlayToMatch(LoopbackNetwork& network, Player& host, Player& guest) {
+  connect(network, host, guest);
+  pickAndPlayToMatch(network, host, guest);
+}
+
+// Plays the series to its result on both machines, naming the error that stopped either.
+inline void playToResult(LoopbackNetwork& network, Player& host, Player& guest, int ticks) {
+  playTo(network, host, guest, View::Result, ticks);
+  INFO("host error: " << text(*host.flow, "versus.error_key"));
+  INFO("guest error: " << text(*guest.flow, "versus.error_key"));
+  REQUIRE(host.flow->view() == View::Result);
+  REQUIRE(guest.flow->view() == View::Result);
+}
+
+inline void checkSameWins(const Player& host, const Player& guest) {
+  CHECK(number(*host.flow, "versus.wins.0") == number(*guest.flow, "versus.wins.0"));
+  CHECK(number(*host.flow, "versus.wins.1") == number(*guest.flow, "versus.wins.1"));
 }
 
 inline std::vector<dwe::session::RegisteredPartner> hostPartners() {

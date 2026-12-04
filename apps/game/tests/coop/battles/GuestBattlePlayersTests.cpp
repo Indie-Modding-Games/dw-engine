@@ -14,12 +14,9 @@ TEST_CASE("an ally whose player left runs off, then no HUD lists it nor takes it
       battle_test::duel(battle_test::evenStats(400, 100), battle_test::evenStats(400, 100));
   for (const coop::PlayerId owner : {Guest, Leaver}) {
     setup.allies.push_back(
-        {.partner = battle_test::fighterWith("buddy", battle_test::evenStats(400, 100), {"punch"},
-                                             {.x = 300, .z = 0}),
-         .condition =
-             {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-         .tamer = {.x = 300, .z = -800},
-         .owner = owner});
+        coopAlly(battle_test::fighterWith("buddy", battle_test::evenStats(400, 100), {"punch"},
+                                          {.x = 300, .z = 0}),
+                 owner));
   }
   Battle battle = battle_test::startBattle(std::move(setup), 5);
   const FighterId own = battle.state().allies.front().id;

@@ -9,11 +9,7 @@ using namespace dwe::app::test::coop_connection;
 
 TEST_CASE("cooperative connection host and guest complete the room handshake") {
   dwe::net::LoopbackNetwork network{{}};
-  CoopConnection host{roomDesc(
-      [&](const std::optional<dwe::net::PublicHost>&) {
-        return std::make_unique<BorrowedPeer>(network.link(0));
-      },
-      {})};
+  CoopConnection host{hostingOn(network.link(0))};
   CoopConnection guest{roomDesc({}, [&](std::string_view code) {
     CHECK(code == "TEST");
     return std::make_unique<BorrowedPeer>(network.link(1));
@@ -27,11 +23,7 @@ TEST_CASE("cooperative connection host and guest complete the room handshake") {
   guest.entry().type("st", true);
   CHECK(guest.view() == CoopConnection::View::Joining);
 
-  for (std::uint32_t tick = 0; tick < 20 && (!host.connected() || !guest.connected()); ++tick) {
-    network.advance(dwe::net::Millis{10});
-    host.tick(network.now());
-    guest.tick(network.now());
-  }
+  connectRooms(network, host, guest);
   CHECK(host.view() == CoopConnection::View::Connected);
   CHECK(guest.view() == CoopConnection::View::Connected);
   REQUIRE(host.link() != nullptr);
@@ -56,13 +48,8 @@ TEST_CASE("the lobby leaves the link to the gameplay bridge once play owns it") 
   // command.
   using namespace dwe::game::coop;
   dwe::net::LoopbackNetwork network{{}};
-  CoopConnection hostRoom{roomDesc(
-      [&](const std::optional<dwe::net::PublicHost>&) {
-        return std::make_unique<BorrowedPeer>(network.link(0));
-      },
-      {})};
-  CoopConnection guestRoom{roomDesc(
-      {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
+  CoopConnection hostRoom{hostingOn(network.link(0))};
+  CoopConnection guestRoom{joiningOn(network.link(1))};
   hostRoom.open();
   guestRoom.open();
   REQUIRE(hostRoom.host());
@@ -140,8 +127,7 @@ TEST_CASE("the cooperative room's phase follows the link, the lobby and leaving"
         return std::make_unique<BorrowedPeer>(network.link(0));
       },
       {})};
-  CoopConnection guest{roomDesc(
-      {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
+  CoopConnection guest{joiningOn(network.link(1))};
   host.player().setPlayerName("  Ana*  ");
   host.player().setPlayerIcon("crown");
   guest.player().setPlayerName("Mika");
@@ -161,11 +147,7 @@ TEST_CASE("the cooperative room's phase follows the link, the lobby and leaving"
   CHECK(guest.room()->phase() == RoomPhase::Connecting);
   CHECK(guest.room()->code() == "TEST");
   CHECK(guest.code() == "TEST");
-  for (std::uint32_t tick = 0; tick < 20 && (!host.connected() || !guest.connected()); ++tick) {
-    network.advance(dwe::net::Millis{10});
-    host.tick(network.now());
-    guest.tick(network.now());
-  }
+  connectRooms(network, host, guest);
   REQUIRE(host.room() != nullptr);
   CHECK(host.room()->hosting());
   CHECK(host.room()->code() == "TEST");
@@ -199,11 +181,7 @@ TEST_CASE("a host that leaves or closes its game is heard leaving, not as a drop
     guest.open();
     REQUIRE(host.host());
     REQUIRE(guest.join("TEST"));
-    for (std::uint32_t tick = 0; tick < 400 && (!host.connected() || !guest.connected()); ++tick) {
-      network.advance(dwe::net::Millis{10});
-      host.tick(network.now());
-      guest.tick(network.now());
-    }
+    connectRooms(network, host, guest, 400);
     REQUIRE(host.connected());
     REQUIRE(guest.connected());
   };
@@ -215,8 +193,7 @@ TEST_CASE("a host that leaves or closes its game is heard leaving, not as a drop
           return std::make_unique<ClosingPeer>(network, 0);
         },
         {})};
-    CoopConnection guest{roomDesc(
-        {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
+    CoopConnection guest{joiningOn(network.link(1))};
     connect(network, host, guest);
     const dwe::game::coop::CoopLink* heard = guest.link();
     host.close();
@@ -238,14 +215,8 @@ TEST_CASE("a host that leaves or closes its game is heard leaving, not as a drop
   // A game that closes without leaving its room still says goodbye.
   {
     dwe::net::LoopbackNetwork network{{}};
-    std::optional<CoopConnection> host{std::in_place,
-                                       roomDesc(
-                                           [&](const std::optional<dwe::net::PublicHost>&) {
-                                             return std::make_unique<BorrowedPeer>(network.link(0));
-                                           },
-                                           {})};
-    CoopConnection guest{roomDesc(
-        {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
+    std::optional<CoopConnection> host{std::in_place, hostingOn(network.link(0))};
+    CoopConnection guest{joiningOn(network.link(1))};
     connect(network, *host, guest);
     const dwe::game::coop::CoopLink* heard = guest.link();
     host.reset();

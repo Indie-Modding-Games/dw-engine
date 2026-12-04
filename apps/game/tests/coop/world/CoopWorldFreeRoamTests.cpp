@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include "CoopWorldSupport.hpp"
+#include "NpcRowSupport.hpp"
 
 using namespace dwe::app;
 using namespace dwe::app::test::coop_world;
@@ -11,23 +12,19 @@ TEST_CASE(
     "in free roam the host's map change takes nobody, and a guest's own map is taken (#450)") {
   HostSession session;
   session.host.setRoam(coop::CoopRoam::Free);
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 550, 0), Millis{50});
+  session.hear(3, 1, 550, 0, Millis{50});
   CHECK(session.host.bodyWanted(coop::GuestPlayerId, "room"));
-  session.field.enterMapAt(roomMap("next"), at(-300.0F, 0.0F));
-  const auto out = session.host.tick(session.field, session.serial + 1, 2, Millis{100});
+  const auto out = session.hostToNext();
   CHECK(messagesOf<coop::PlayerCorrection>(out, coop::GuestPlayerId).empty());
   CHECK_FALSE(session.host.bodyWanted(coop::GuestPlayerId, "next"));
   // The guest walks on where it was, then through an exit of its own.
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 600, 0),
-                       Millis{150});
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 0, 0, "cave"),
-                       Millis{200});
+  session.hear(6, 1, 600, 0, Millis{150});
+  session.hear(9, 1, 0, 0, Millis{200}, "cave");
   CHECK(session.host.authority().find(coop::GuestPlayerId)->pose->mapId == "cave");
   CHECK(session.host.playersOn("cave") == std::vector<coop::PlayerId>{coop::GuestPlayerId});
   CHECK(session.host.away("next") == std::vector<coop::PlayerId>{coop::GuestPlayerId});
   // Coming to the host's map, it has a body there again, and is driven, not put back.
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 12, 1, -200, 0, "next"),
-                       Millis{250});
+  session.hear(12, 1, -200, 0, Millis{250}, "next");
   CHECK(session.host.bodyWanted(coop::GuestPlayerId, "next"));
   const auto back = session.host.tick(session.field, session.serial + 1, 2, Millis{400});
   CHECK(messagesOf<coop::PlayerCorrection>(back, coop::GuestPlayerId).empty());
@@ -39,7 +36,7 @@ TEST_CASE(
 TEST_CASE("in free roam a room reset still puts the guests on that map back at the host (#450)") {
   HostSession session;
   session.host.setRoam(coop::CoopRoam::Free);
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 3, 1, 550, 0), Millis{50});
+  session.hear(3, 1, 550, 0, Millis{50});
   session.field.enterMapAt(roomMap("room"), at(-300.0F, 0.0F));
   const auto reset = session.host.tick(session.field, session.serial + 1, 2, Millis{100});
   const auto corrections = messagesOf<coop::PlayerCorrection>(reset, coop::GuestPlayerId);
@@ -60,9 +57,7 @@ TEST_CASE("in free roam two guests on a map the host is not on are told of each 
   HostSession session;
   session.host.setRoam(coop::CoopRoam::Free);
   constexpr coop::PlayerId Second = 2;
-  REQUIRE(session.host.join("Other", "patamon", Millis{0}) == Second);
-  REQUIRE(session.field.addPlayer(Second, at(-500.0F, 0.0F)));
-  const auto placed = session.host.tick(session.field, session.serial, std::nullopt, Millis{10});
+  const auto placed = session.seatSecond(Second);
   const auto second = messagesOf<coop::PlayerCorrection>(placed, Second);
   REQUIRE(second.size() == 1);
   const std::uint16_t secondEpoch = second.front().epoch;
@@ -94,8 +89,7 @@ TEST_CASE("in free roam two guests on a map the host is not on are told of each 
   CHECK(fighter->fighting);
 
   // The first walks to the host's map: both are told once that nobody is with them any more.
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 6, 1, 0, 0, "room"),
-                       Millis{150});
+  session.hear(6, 1, 0, 0, Millis{150}, "room");
   const auto apart = session.host.mapPlayers(Millis{160});
   REQUIRE(messagesOf<coop::MapPlayers>(apart, coop::GuestPlayerId).size() == 1);
   CHECK(messagesOf<coop::MapPlayers>(apart, coop::GuestPlayerId).front().players.empty());
@@ -104,8 +98,7 @@ TEST_CASE("in free roam two guests on a map the host is not on are told of each 
   CHECK(session.host.mapPlayers(Millis{170}).empty());
 
   // Back together on the cave, then the second leaves the session: the first is alone again.
-  session.host.receive(coop::GuestPlayerId, stateOf(coop::GuestPlayerId, 9, 1, 100, 0, "cave"),
-                       Millis{200});
+  session.hear(9, 1, 100, 0, Millis{200}, "cave");
   session.host.receive(Second, stateOf(Second, 6, secondEpoch, -100, 60, "cave"), Millis{200});
   CHECK(messagesOf<coop::MapPlayers>(session.host.mapPlayers(Millis{210}), coop::GuestPlayerId)
             .front()
@@ -136,16 +129,7 @@ TEST_CASE("a guest that leads its map sends its NPCs while another player stands
   CoopGuestWorld guest{coop::GuestPlayerId};
   CHECK_FALSE(guest.leadNpcs(field, 3));
   const auto rosterWith = [](bool lead, std::string otherMap) {
-    return coop::Roster{
-        .revision = lead ? 7U : 6U,
-        .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = "room"},
-                    {.id = 1,
-                     .name = "One",
-                     .partnerSpecies = {},
-                     .mapId = "cave",
-                     .fighting = false,
-                     .lead = lead},
-                    {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = std::move(otherMap)}}};
+    return dwe::app::test::rosterOfThree(lead ? 7U : 6U, "room", lead, std::move(otherMap));
   };
   guest.receive(rosterWith(false, "cave"));
   CHECK_FALSE(guest.session().leads("cave"));
@@ -170,9 +154,7 @@ TEST_CASE("the host that comes to a map a guest led finds its NPCs where the lea
   namespace field = dwe::game::field;
   HostSession session;
   session.host.setRoam(coop::CoopRoam::Free);
-  session.host.receive(coop::GuestPlayerId,
-                       stateOf(coop::GuestPlayerId, 3, session.placed.epoch, 100, 0, "cave"),
-                       Millis{50});
+  session.hear(3, session.placed.epoch, 100, 0, Millis{50}, "cave");
   static_cast<void>(session.host.mapPlayers(Millis{60}));
   REQUIRE(session.host.roamMaps().leadOf("cave") == coop::GuestPlayerId);
   const coop::EntityState moved{.networkId = coop::NpcNetworkBase + 1,
@@ -194,18 +176,8 @@ TEST_CASE("the host that comes to a map a guest led finds its NPCs where the lea
                        Millis{70});
 
   session.field.enterMapAt(roomMap("cave"), at(0.0F, 0.0F));
-  std::vector<dwe::assets::MapNpc> records(3);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    records[slot].typeId = 75;
-    records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
-    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
-  }
   field::FieldNpcs& npcs = session.field.npcs();
-  npcs.enterMap(records);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    REQUIRE(npcs.spawn(
-        {.slot = slot, .species = 75, .autotalk = true, .model = "npc", .radius = 100.0F}));
-  }
+  dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(3, 75, 5), 75);
   static_cast<void>(session.host.tick(session.field, 2, std::nullopt, Millis{100}));
   const auto pose = [&npcs](std::size_t slot) -> std::optional<field::NpcPose> {
     const auto poses = npcs.poses();
@@ -270,14 +242,10 @@ TEST_CASE("in free roam «Go to» puts a guest where the other player stands, by
   HostSession session;
   session.host.setRoam(coop::CoopRoam::Free);
   constexpr coop::PlayerId Second = 2;
-  REQUIRE(session.host.join("Other", "patamon", Millis{0}) == Second);
-  REQUIRE(session.field.addPlayer(Second, at(-500.0F, 0.0F)));
-  const auto placed = session.host.tick(session.field, session.serial, std::nullopt, Millis{10});
+  const auto placed = session.seatSecond(Second);
   const std::uint16_t secondEpoch =
       messagesOf<coop::PlayerCorrection>(placed, Second).front().epoch;
-  session.host.receive(coop::GuestPlayerId,
-                       stateOf(coop::GuestPlayerId, 3, session.placed.epoch, 100, 0, "cave"),
-                       Millis{50});
+  session.hear(3, session.placed.epoch, 100, 0, Millis{50}, "cave");
   session.host.receive(Second, stateOf(Second, 3, secondEpoch, -100, 40, "lake"), Millis{50});
   const auto ask = [&](coop::PlayerId from, coop::PlayerId to, Millis now) {
     session.host.receive(from, coop::TravelAsk{.to = to}, now);
@@ -295,9 +263,7 @@ TEST_CASE("in free roam «Go to» puts a guest where the other player stands, by
   fighting.fighting = true;
   session.host.receive(coop::GuestPlayerId, fighting, Millis{80});
   CHECK(ask(coop::GuestPlayerId, Second, Millis{90}).empty());
-  session.host.receive(coop::GuestPlayerId,
-                       stateOf(coop::GuestPlayerId, 5, session.placed.epoch, 100, 0, "cave"),
-                       Millis{100});
+  session.hear(5, session.placed.epoch, 100, 0, Millis{100}, "cave");
 
   const auto there = ask(coop::GuestPlayerId, Second, Millis{110});
   REQUIRE(there.size() == 1);
@@ -307,9 +273,7 @@ TEST_CASE("in free roam «Go to» puts a guest where the other player stands, by
   CHECK(session.host.away("room") == std::vector<coop::PlayerId>{coop::GuestPlayerId, Second});
   // One move at a time: until it reports from there, another ask waits for nothing.
   CHECK(ask(coop::GuestPlayerId, coop::HostPlayerId, Millis{120}).empty());
-  session.host.receive(coop::GuestPlayerId,
-                       stateOf(coop::GuestPlayerId, 8, there.front().epoch, -100, 40, "lake"),
-                       Millis{150});
+  session.hear(8, there.front().epoch, -100, 40, Millis{150}, "lake");
   CHECK(session.host.playersOn("lake") == std::vector<coop::PlayerId>{coop::GuestPlayerId, Second});
 
   // To the host: at the host's place, with a body in its field again.

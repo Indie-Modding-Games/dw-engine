@@ -63,15 +63,8 @@ void CoopLobbyCommands::host(bool listed) {
 }
 
 void CoopLobbyCommands::join() {
-  CoopLobbyState& s = *s_;
-  openLobby(s);
-  s.isHost = false;
-  s.localReady = false;
-  s.remoteReady = false;
-  s.localError.clear();
-  s.selectingGuestProfile = false;
-  s.connection.entry().beginJoin();
-  publishLobby(s);
+  openLobbyToJoin(*s_);
+  publishLobby(*s_);
 }
 
 void CoopLobbyCommands::connect() {

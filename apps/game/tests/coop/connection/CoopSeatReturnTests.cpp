@@ -111,13 +111,8 @@ TEST_CASE("a seat held past the grace is free again, and a room of two still clo
 
   // A room of two (no seats to open) still ends once its game started and its guest went.
   dwe::net::LoopbackNetwork network{{}};
-  CoopConnection two{roomDesc(
-      [&](const std::optional<dwe::net::PublicHost>&) {
-        return std::make_unique<BorrowedPeer>(network.link(0));
-      },
-      {})};
-  CoopConnection guest{roomDesc(
-      {}, [&](std::string_view) { return std::make_unique<BorrowedPeer>(network.link(1)); })};
+  CoopConnection two{hostingOn(network.link(0))};
+  CoopConnection guest{joiningOn(network.link(1))};
   two.open();
   REQUIRE(two.host());
   REQUIRE(guest.join("TEST"));

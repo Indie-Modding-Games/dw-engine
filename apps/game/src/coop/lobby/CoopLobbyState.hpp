@@ -116,6 +116,8 @@ struct CoopLobbyState {
 void publishLobby(CoopLobbyState& s);
 // The lobby opens (if it was not) for a host or a join intent.
 void openLobby(CoopLobbyState& s);
+// Opens the lobby as a guest about to enter a room code.
+void openLobbyToJoin(CoopLobbyState& s);
 [[nodiscard]] std::vector<CoopLobbyMember> lobbyMembersOf(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGuestsReady(const CoopLobbyState& s);
 [[nodiscard]] bool lobbyGameUnderway(const CoopLobbyState& s);

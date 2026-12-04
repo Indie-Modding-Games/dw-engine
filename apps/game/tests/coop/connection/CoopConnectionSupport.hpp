@@ -9,11 +9,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <format>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <utility>
 
 #include "CoopLoopbackRoom.hpp"
@@ -23,6 +25,29 @@
 namespace dwe::app::test::coop_connection {
 
 using namespace dwe::app::test;
+
+// A room whose host's link, or whose guest's, is this end of a loopback network.
+inline CoopConnectionDesc hostingOn(dwe::net::PeerLink& link) {
+  return roomDesc(
+      [&link](const std::optional<dwe::net::PublicHost>&) {
+        return std::make_unique<BorrowedPeer>(link);
+      },
+      {});
+}
+
+inline CoopConnectionDesc joiningOn(dwe::net::PeerLink& link) {
+  return roomDesc({}, [&link](std::string_view) { return std::make_unique<BorrowedPeer>(link); });
+}
+
+// The network and both rooms ticked 10 ms at a time until both connect, `ticks` at most.
+inline void connectRooms(dwe::net::LoopbackNetwork& network, CoopConnection& host,
+                         CoopConnection& guest, std::uint32_t ticks = 20) {
+  for (std::uint32_t tick = 0; tick < ticks && (!host.connected() || !guest.connected()); ++tick) {
+    network.advance(dwe::net::Millis{10});
+    host.tick(network.now());
+    guest.tick(network.now());
+  }
+}
 
 // Closes its route when it goes, as a WebRTC link does.
 class ClosingPeer final : public dwe::net::PeerLink {

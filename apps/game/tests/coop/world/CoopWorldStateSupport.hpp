@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "CoopOutgoingSupport.hpp"
 #include "coop/world/CoopWorld.hpp"
 #include "coop/world/CoopWorldState.hpp"
 #include "packages/game/field/tests/fixture.hpp"
@@ -21,6 +22,7 @@
 namespace dwe::app::test::coop_world_state {
 
 namespace coop = dwe::game::coop;
+using dwe::app::test::messagesOf;
 using dwe::game::field::Chest;
 using dwe::game::field::ChestTrayOut;
 using dwe::game::field::FieldItems;
@@ -41,6 +43,19 @@ inline const dwe::assets::ItemTable& itemTable() {
     return dwe::assets::ItemTable{std::vector{meat, disk}};
   }();
   return items;
+}
+
+// The table's meat and medicine, as a field spawns them.
+inline auto meatItem() {
+  return itemTable().handleOf(itemTable().entries().front());
+}
+inline auto medicineItem() {
+  return itemTable().handleOf(itemTable().entries().back());
+}
+
+// A script's move of the map's door 3.
+inline coop::WorldEdit doorEdit() {
+  return {.kind = coop::WorldEditKind::MapObject, .key = 3, .value = 1};
 }
 
 inline bool sharedRule(const coop::WorldEdit& edit) {
@@ -112,18 +127,6 @@ inline coop::Message wire(const coop::Message& message) {
   REQUIRE(decoded);
   REQUIRE(decoded->has_value());
   return **decoded;
-}
-
-template <typename T>
-std::vector<T> sent(const std::vector<CoopOutgoing>& out, coop::PlayerId to) {
-  std::vector<T> found;
-  for (const CoopOutgoing& message : out) {
-    if (const auto* typed = std::get_if<T>(&message.message);
-        typed != nullptr && message.to == to) {
-      found.push_back(*typed);
-    }
-  }
-  return found;
 }
 
 inline void deliver(const std::vector<CoopOutgoing>& out, coop::PlayerId to,

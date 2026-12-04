@@ -48,18 +48,27 @@ inline dwe::assets::DigimonTable speciesTable() {
   return table;
 }
 
+// An ally of `owner`'s by its tamer, its discipline halfway.
+inline dwe::game::battle::AllySetup coopAlly(dwe::game::battle::Combatant partner,
+                                             coop::PlayerId owner) {
+  dwe::game::battle::PartnerCondition condition;
+  condition.discipline = 50;
+  return {.partner = std::move(partner),
+          .condition = std::move(condition),
+          .tamer = {.x = 300, .z = -800},
+          .owner = owner,
+          .startStance = dwe::game::battle::Stance::Aggressive};
+}
+
 inline Battle allyBattle(BattleSystemId system) {
   using namespace battle_test;
   BattleSetup setup =
       duel(evenStats(900, 100), evenStats(700, 80), {"punch", "shot", "", "big_finish"});
   setup.system = system;
   setup.allies.push_back(
-      {.partner = fighterWith("buddy", evenStats(800, 300), {"punch", "shot", "", "big_finish"},
-                              {.x = 300, .z = 0}),
-       .condition =
-           {.discipline = 50, .tiredness = 0, .sick = false, .injured = false, .knownMoves = {}},
-       .tamer = {.x = 300, .z = -800},
-       .owner = Guest});
+      coopAlly(fighterWith("buddy", evenStats(800, 300), {"punch", "shot", "", "big_finish"},
+                           {.x = 300, .z = 0}),
+               Guest));
   return startBattle(std::move(setup), 9);
 }
 
@@ -97,6 +106,14 @@ struct GuestSide {
 
   GuestSide() { REQUIRE(room.connect()); }
 
+  // This guest's action as the host's room takes it.
+  std::optional<coop::BattleAction> toHost(const std::optional<coop::BattleAction>& action) {
+    REQUIRE(action);
+    REQUIRE(room.guest(Guest).send(coop::Message{*action}));
+    room.pump();
+    return receiveOf<coop::BattleAction>(room.host(Guest));
+  }
+
   void begin(const coop::BattleBegin& begin) {
     REQUIRE(room.host(Guest).send(coop::Message{begin}));
     room.pump();
@@ -133,6 +150,38 @@ struct GuestSide {
                                       names);
   }
 };
+
+// A battle of the system with the guest's ally, the names its views take and the guest's side,
+// which begins on it when the test says. It stays where it is made: the names point at the table.
+struct AllyFight {
+  dwe::assets::DigimonTable species = speciesTable();
+  NameKeys names{&species, nullptr, &battle_test::testCatalog()};
+  Battle battle;
+  FighterId ally;
+  GuestSide guest;
+
+  explicit AllyFight(BattleSystemId system = BattleSystemId::Classic)
+      : battle{allyBattle(system)}, ally{battle.state().allies.front().id} {}
+};
+
+// The menu as the guest sees it and as the host does, row by row.
+inline void checkSameMenu(const BattleView& guest, const BattleView& host) {
+  REQUIRE(guest.menu.size() == host.menu.size());
+  for (std::size_t index = 0; index < host.menu.size(); ++index) {
+    CAPTURE(index);
+    CHECK(guest.menu[index].labelKey == host.menu[index].labelKey);
+  }
+}
+
+// Each fighter as the guest sees it and as the host does, by what `field` reads of it.
+template <typename Field>
+void checkSameFighters(const BattleView& guest, const BattleView& host, Field field) {
+  REQUIRE(guest.fighters.size() == host.fighters.size());
+  for (std::size_t index = 0; index < host.fighters.size(); ++index) {
+    CAPTURE(index);
+    CHECK(field(guest.fighters[index]) == field(host.fighters[index]));
+  }
+}
 
 inline void checkSameOrders(const BattleView& guest, const BattleView& host) {
   REQUIRE(guest.allies.size() == host.allies.size());

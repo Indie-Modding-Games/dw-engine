@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include "CoopWorldStateSupport.hpp"
+#include "NpcRowSupport.hpp"
 
 using namespace dwe::app;
 using namespace dwe::app::test::coop_world_state;
@@ -28,7 +29,7 @@ TEST_CASE("in free roam a door moved where the host is not reaches the players t
   session.exchange();
   session.exchange();
 
-  const coop::WorldEdit door{.kind = coop::WorldEditKind::MapObject, .key = 3, .value = 1};
+  const coop::WorldEdit door = doorEdit();
   session.firstGame.mapEdits = {door};
   session.exchange();
   // The host stands elsewhere: its field keeps its own map; the other guest there moves it.
@@ -40,12 +41,12 @@ TEST_CASE("in free roam a door moved where the host is not reaches the players t
   session.exchange();
   standOn(2, session.secondGame, "cave");
   const CoopWorldShare back = session.exchange();
-  const auto edits = sent<coop::MapEdits>(back.out, 2);
+  const auto edits = messagesOf<coop::MapEdits>(back.out, 2);
   REQUIRE(edits.size() == 1);
   CHECK(edits.front().mapId == "cave");
   CHECK(edits.front().edits == std::vector{door});
   CHECK(session.lastSecond.mapEdits == std::vector{door});
-  CHECK(sent<coop::MapEdits>(session.exchange().out, 2).empty());
+  CHECK(messagesOf<coop::MapEdits>(session.exchange().out, 2).empty());
 
   // The host comes to the guests' map: its field takes the door too.
   session.hostGame.mapId = "cave";
@@ -59,7 +60,7 @@ TEST_CASE("in free roam a door moved where the host is not reaches the players t
   standOn(2, session.secondGame, "plains");
   session.exchange();
   standOn(1, session.firstGame, "cave");
-  CHECK(sent<coop::MapEdits>(session.exchange().out, 1).empty());
+  CHECK(messagesOf<coop::MapEdits>(session.exchange().out, 1).empty());
 }
 
 namespace {
@@ -101,16 +102,7 @@ struct CaveLead {
     CHECK(session.host.authority().find(1)->lead);
     CHECK_FALSE(session.host.authority().find(2)->lead);
     CHECK_FALSE(session.host.roamMaps().leadOf("room"));
-    const coop::Roster roster{
-        .revision = 100,
-        .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = "room"},
-                    {.id = 1,
-                     .name = "One",
-                     .partnerSpecies = {},
-                     .mapId = "cave",
-                     .fighting = false,
-                     .lead = true},
-                    {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = "cave"}}};
+    const coop::Roster roster = dwe::app::test::rosterOfThree(100, "room", true, "cave");
     session.first.receive(wire(roster));
     session.second.receive(wire(roster));
     CHECK(session.first.session().leads("cave"));
@@ -127,8 +119,8 @@ struct CaveLead {
     notLead.lead = 2;
     session.host.receive(2, wire(notLead), Millis{60});
     const auto relayed = session.host.mapPlayers(Millis{70});
-    CHECK(sent<coop::LeadNpcs>(relayed, 2) == std::vector{npcs});
-    CHECK(sent<coop::LeadNpcs>(relayed, 1).empty());
+    CHECK(messagesOf<coop::LeadNpcs>(relayed, 2) == std::vector{npcs});
+    CHECK(messagesOf<coop::LeadNpcs>(relayed, 1).empty());
   }
 
   // An enemy a battle of the second guest's took off goes off the lead's map too (told as its
@@ -145,15 +137,14 @@ struct CaveLead {
                          Millis{75});
     session.host.receive(2, wire(coop::NpcsGone{.mapId = "cave", .slots = {3}}), Millis{80});
     const CoopWorldShare gone = session.exchange();
-    CHECK(sent<coop::NpcsGone>(gone.out, 1) ==
+    CHECK(messagesOf<coop::NpcsGone>(gone.out, 1) ==
           std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
-    CHECK(sent<coop::NpcsGone>(gone.out, 2).empty());
+    CHECK(messagesOf<coop::NpcsGone>(gone.out, 2).empty());
   }
 
   // The lead's ground is the other guest's too; a pick-up there is claimed through the host.
   void sharesGround() {
-    REQUIRE(session.firstGame.items.spawn(itemTable().handleOf(itemTable().entries().front()),
-                                          {.column = 4, .row = 5}, 0.0F));
+    REQUIRE(session.firstGame.items.spawn(meatItem(), {.column = 4, .row = 5}, 0.0F));
     session.exchange();
     session.exchange();
     CHECK(session.secondGame.lying(0));
@@ -161,8 +152,8 @@ struct CaveLead {
     session.exchange();
     CHECK(session.secondGame.claimed() == State::Sent);
     const CoopWorldShare taken = session.exchange();
-    REQUIRE(sent<coop::GroundTaken>(taken.out, 1).size() == 1);
-    CHECK(sent<coop::GroundTaken>(taken.out, 1).front().slot == 0);
+    REQUIRE(messagesOf<coop::GroundTaken>(taken.out, 1).size() == 1);
+    CHECK(messagesOf<coop::GroundTaken>(taken.out, 1).front().slot == 0);
     CHECK(session.secondGame.claimed() == State::Granted);
     CHECK_FALSE(session.firstGame.lying(0));
     session.exchange();
@@ -171,8 +162,7 @@ struct CaveLead {
 
   // Both reach for the same item: the first claim the host takes gets it, the lead's included.
   void racesForAnItem() {
-    REQUIRE(session.firstGame.items.spawn(itemTable().handleOf(itemTable().entries().back()),
-                                          {.column = 6, .row = 5}, 0.0F));
+    REQUIRE(session.firstGame.items.spawn(medicineItem(), {.column = 6, .row = 5}, 0.0F));
     session.exchange();
     session.exchange();
     REQUIRE(session.secondGame.lying(0));
@@ -211,7 +201,7 @@ struct CaveLead {
     session.exchange();
     standOn(2, session.secondGame, "cave", Millis{5020});
     static_cast<void>(session.host.mapPlayers(Millis{5030}));
-    CHECK(sent<coop::NpcsGone>(session.exchange().out, 2) ==
+    CHECK(messagesOf<coop::NpcsGone>(session.exchange().out, 2) ==
           std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
     CHECK(session.host.roamMaps().leadOf("cave") == coop::PlayerId{1});
   }
@@ -223,7 +213,7 @@ struct CaveLead {
     session.exchange();
     standOn(2, session.secondGame, "cave", Millis{5060});
     static_cast<void>(session.host.mapPlayers(Millis{5070}));
-    CHECK(sent<coop::NpcsGone>(session.exchange().out, 2).empty());
+    CHECK(messagesOf<coop::NpcsGone>(session.exchange().out, 2).empty());
   }
 };
 
@@ -251,31 +241,12 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   game.items.enterMap("cave");
   dwe::scene::World world;
   field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
-  std::vector<dwe::assets::MapNpc> records(4);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    records[slot].typeId = 75;
-    records[slot].scriptId = static_cast<std::int32_t>(slot) + 5;
-    records[slot].position = {static_cast<std::int32_t>(slot) * 400, 0, 0};
-  }
-  npcs.enterMap(records);
-  for (std::size_t slot = 0; slot < records.size(); ++slot) {
-    REQUIRE(npcs.spawn(
-        {.slot = slot, .species = 75, .autotalk = true, .model = "npc", .radius = 100.0F}));
-  }
+  dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(4, 75, 5), 75);
   const auto standing = [&npcs](std::size_t slot) {
     return std::ranges::contains(npcs.poses(), slot, &field::NpcPose::slot);
   };
   const auto rosterWithHostOn = [](std::string hostMap, std::uint32_t revision) {
-    return coop::Roster{
-        .revision = revision,
-        .players = {{.id = 0, .name = "Host", .partnerSpecies = {}, .mapId = std::move(hostMap)},
-                    {.id = 1,
-                     .name = "One",
-                     .partnerSpecies = {},
-                     .mapId = "cave",
-                     .fighting = false,
-                     .lead = true},
-                    {.id = 2, .name = "Two", .partnerSpecies = {}, .mapId = "cave"}}};
+    return dwe::app::test::rosterOfThree(revision, std::move(hostMap), true, "cave");
   };
   CoopGuestWorld guest{2};
   guest.receive(wire(rosterWithHostOn("room", 5)));
@@ -291,14 +262,14 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   for (const std::size_t slot : {1U, 2U}) {
     REQUIRE(npcs.takeOffUntilReload(slot));
   }
-  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId) ==
+  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId) ==
         std::vector{coop::NpcsGone{.mapId = "cave", .slots = {2}}});
-  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
 
   // Another guest's battle there: its enemy goes off this map too, and is not told back.
   guest.receive(wire(coop::NpcsGone{.mapId = "cave", .slots = {0}}));
   guest.receive(wire(coop::NpcsGone{.mapId = "plains", .slots = {3}}));
-  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
   CHECK_FALSE(standing(0));
   CHECK(standing(3));
 
@@ -306,5 +277,5 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   guest.receive(wire(rosterWithHostOn("cave", 6)));
   guest.noteFought(std::vector<std::int16_t>{3});
   REQUIRE(npcs.takeOffUntilReload(3));
-  CHECK(sent<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
 }

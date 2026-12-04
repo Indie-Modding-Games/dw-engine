@@ -9,36 +9,18 @@
 #include <functional>
 #include <memory>
 #include <optional>
-#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 #include "coop/lobby/CoopConnection.hpp"
+#include "versus/match/VersusLoopbackLinks.hpp"
 
 // Co-op rooms in one process: the signaling server's pairing played by loopback networks.
 namespace dwe::app::test {
 
-class BorrowedPeer : public net::PeerLink {
-public:
-  explicit BorrowedPeer(net::PeerLink& peer) : peer_{&peer} {}
-  void send(net::Lane lane, std::span<const std::uint8_t> bytes) override {
-    peer_->send(lane, bytes);
-  }
-  std::optional<net::Bytes> receive(net::Lane lane) override { return peer_->receive(lane); }
-  void poll(net::Millis now) override { peer_->poll(now); }
-  [[nodiscard]] net::PeerState state() const override { return peer_->state(); }
-  [[nodiscard]] net::PeerFailure failure() const override { return peer_->failure(); }
-  [[nodiscard]] std::optional<net::Millis> lastHeard() const override { return peer_->lastHeard(); }
-  [[nodiscard]] std::string roomCode() const override { return peer_->roomCode(); }
-
-protected:
-  [[nodiscard]] const net::PeerLink& borrowed() const { return *peer_; }
-
-private:
-  net::PeerLink* peer_;
-};
+using BorrowedPeer = BorrowedLink;
 
 // A host's link in a room of more seats: it carries the room's token, as the signaling server's
 // room message does.

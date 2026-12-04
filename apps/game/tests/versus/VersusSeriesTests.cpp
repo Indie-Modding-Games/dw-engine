@@ -22,10 +22,7 @@ TEST_CASE("two machines play an online versus series from the menus to the resul
   CHECK(host.flow->room()->phase() == RoomPhase::Connected);
   CHECK(guest.flow->room()->phase() == RoomPhase::Connected);
 
-  pickLineup(host, {0, 1, 2});
-  pickLineup(guest, {1, 0, 2});
-  play(network, host, guest, 600,
-       [&] { return host.flow->view() == View::Match && guest.flow->view() == View::Match; });
+  pickAndPlayToMatch(network, host, guest);
   REQUIRE(host.flow->view() == View::Match);
   REQUIRE(guest.flow->view() == View::Match);
   CHECK(host.flow->room()->phase() == RoomPhase::Playing);
@@ -42,19 +39,13 @@ TEST_CASE("two machines play an online versus series from the menus to the resul
   // vs_main.c: VS_COMMAND_NAMES: the hovered command goes by the versus' own name.
   CHECK(text(*host.flow, "versus.f.0.command_name").starts_with("versus.command."));
 
-  play(network, host, guest, 60 * 60 * 20,
-       [&] { return host.flow->view() == View::Result && guest.flow->view() == View::Result; });
-  INFO("host error: " << text(*host.flow, "versus.error_key"));
-  INFO("guest error: " << text(*guest.flow, "versus.error_key"));
-  REQUIRE(host.flow->view() == View::Result);
-  REQUIRE(guest.flow->view() == View::Result);
+  playToResult(network, host, guest, 60 * 60 * 20);
   // The series ended: its room closed, with no error.
   CHECK(host.flow->room()->phase() == RoomPhase::Closed);
   CHECK(host.flow->room()->closeReason().empty());
   CHECK(guest.flow->room()->phase() == RoomPhase::Closed);
   CHECK(number(*host.flow, "versus.results") == 3);
-  CHECK(number(*host.flow, "versus.wins.0") == number(*guest.flow, "versus.wins.0"));
-  CHECK(number(*host.flow, "versus.wins.1") == number(*guest.flow, "versus.wins.1"));
+  checkSameWins(host, guest);
   const std::string hostSays = text(*host.flow, "versus.winner");
   const std::string guestSays = text(*guest.flow, "versus.winner");
   CHECK(hostSays == (guestSays == "you" ? "rival" : guestSays == "rival" ? "you" : "draw"));
@@ -128,11 +119,7 @@ TEST_CASE("a player who leaves a battle ends the series for the other one") {
   LoopbackNetwork network{{.latency = Millis{20}}, 5};
   Player host{packs, network, 0, hostPartners()};
   Player guest{packs, network, 1, guestPartners()};
-  connect(network, host, guest);
-  pickLineup(host, {0, 1, 2});
-  pickLineup(guest, {1, 0, 2});
-  play(network, host, guest, 600,
-       [&] { return host.flow->view() == View::Match && guest.flow->view() == View::Match; });
+  connectAndPlayToMatch(network, host, guest);
   REQUIRE(guest.flow->view() == View::Match);
 
   // A first cancel only asks; a second one leaves.

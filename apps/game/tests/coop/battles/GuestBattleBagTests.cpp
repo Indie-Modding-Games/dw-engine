@@ -12,11 +12,8 @@
 using namespace dwe::app::test::guest_battle;
 
 TEST_CASE("a guest picks the partner its items fly to, and its throw names it to the host") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   const coop::BattleBegin& begin = *guest.mirror.running();
   const coop::BattleRole role = *guest.mirror.role();
@@ -41,22 +38,15 @@ TEST_CASE("a guest picks the partner its items fly to, and its throw names it to
     return setting.name == "battle.ally.0.throw_target" && on != nullptr && *on;
   }));
 
-  const auto thrown = guest.mirror.action(coop::BattleActionKind::ThrowItem,
-                                          static_cast<std::int32_t>(*host) + 1, "meat");
-  REQUIRE(thrown);
-  REQUIRE(guest.room.guest(Guest).send(coop::Message{*thrown}));
-  guest.room.pump();
-  const auto taken = receiveOf<coop::BattleAction>(guest.room.host(Guest));
+  const auto taken = guest.toHost(guest.mirror.action(
+      coop::BattleActionKind::ThrowItem, static_cast<std::int32_t>(*host) + 1, "meat"));
   REQUIRE(taken);
   CHECK(taken->value == static_cast<std::int32_t>(dwe::game::battle::PartnerId) + 1);
 }
 
 TEST_CASE("a guest's bag opens over its battle HUD with the focus, as the host's does") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   BattleUi screen;
   BattleView hud = guest.see(battle, ally, names);
@@ -90,11 +80,8 @@ TEST_CASE("a guest's bag opens over its battle HUD with the focus, as the host's
 }
 
 TEST_CASE("the ally a guest picked to throw to goes dark once its battle bag closes") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  const FighterId ally = battle.state().allies.front().id;
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   BattleUi screen;
   dwe::app::CoopThrowPick target;
@@ -117,10 +104,8 @@ TEST_CASE("the ally a guest picked to throw to goes dark once its battle bag clo
 }
 
 TEST_CASE("a guest's item used after its bag closed still flies to the ally it picked") {
-  const auto species = speciesTable();
-  const NameKeys names{&species, nullptr, &battle_test::testCatalog()};
-  Battle battle = allyBattle(BattleSystemId::Classic);
-  GuestSide guest;
+  AllyFight fight;
+  auto& [species, names, battle, ally, guest] = fight;
   guest.begin(beginOf(battle));
   BattleUi screen;
   dwe::app::CoopThrowPick target;
@@ -132,11 +117,8 @@ TEST_CASE("a guest's item used after its bag closed still flies to the ally it p
   // partner_menu/slots.lua closes the bag and only then sends its Use.
   dwe::app::closeCoopHudBag(*screen.ui, target);
   CHECK_FALSE(target.lit().has_value());
-  const auto thrown = guest.mirror.action(coop::BattleActionKind::ThrowItem, target.take(), "meat");
-  REQUIRE(thrown);
-  REQUIRE(guest.room.guest(Guest).send(coop::Message{*thrown}));
-  guest.room.pump();
-  const auto taken = receiveOf<coop::BattleAction>(guest.room.host(Guest));
+  const auto taken =
+      guest.toHost(guest.mirror.action(coop::BattleActionKind::ThrowItem, target.take(), "meat"));
   REQUIRE(taken);
   CHECK(taken->value == static_cast<std::int32_t>(dwe::game::battle::PartnerId) + 1);
 

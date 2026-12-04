@@ -133,8 +133,7 @@ void openLobby(CoopLobbyState& s) {
   }
 }
 
-void CoopScreen::joinCode(std::string_view code) {
-  CoopLobbyState& s = state_;
+void openLobbyToJoin(CoopLobbyState& s) {
   openLobby(s);
   s.isHost = false;
   s.localReady = false;
@@ -142,6 +141,11 @@ void CoopScreen::joinCode(std::string_view code) {
   s.localError.clear();
   s.selectingGuestProfile = false;
   s.connection.entry().beginJoin();
+}
+
+void CoopScreen::joinCode(std::string_view code) {
+  CoopLobbyState& s = state_;
+  openLobbyToJoin(s);
   (void)s.connection.join(code);
   publishLobby(s);
 }

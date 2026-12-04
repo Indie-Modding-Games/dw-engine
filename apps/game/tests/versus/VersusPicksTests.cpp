@@ -48,15 +48,9 @@ TEST_CASE("vs_scene.c: VS_initializeVS: both machines show and ready each battle
   pickLineup(host, {0, 1, 2});
   pickLineup(guest, {1, 0, 2});
 
-  play(network, host, guest, 60 * 60 * 20,
-       [&] { return host.flow->view() == View::Result && guest.flow->view() == View::Result; });
-  INFO("host error: " << text(*host.flow, "versus.error_key"));
-  INFO("guest error: " << text(*guest.flow, "versus.error_key"));
+  playToResult(network, host, guest, 60 * 60 * 20);
   // The readied battles stay in step: no checksum tells them apart.
-  REQUIRE(host.flow->view() == View::Result);
-  REQUIRE(guest.flow->view() == View::Result);
-  CHECK(number(*host.flow, "versus.wins.0") == number(*guest.flow, "versus.wins.0"));
-  CHECK(number(*host.flow, "versus.wins.1") == number(*guest.flow, "versus.wins.1"));
+  checkSameWins(host, guest);
   // Each battle is readied before its first frame (BATTLE_FRAME_COUNT starts at 1), once on each
   // machine.
   CHECK(hostView.startFrames == std::vector<std::int64_t>{1, 1, 1});
@@ -85,12 +79,7 @@ TEST_CASE("vs_select.c: the host's arena and each battle's entrance and score, o
   pickLineup(host, {0, 1, 2});
   pickLineup(guest, {1, 0, 2});
 
-  play(network, host, guest, 60 * 60 * 30,
-       [&] { return host.flow->view() == View::Result && guest.flow->view() == View::Result; });
-  INFO("host error: " << text(*host.flow, "versus.error_key"));
-  INFO("guest error: " << text(*guest.flow, "versus.error_key"));
-  REQUIRE(host.flow->view() == View::Result);
-  REQUIRE(guest.flow->view() == View::Result);
+  playToResult(network, host, guest, 60 * 60 * 30);
   // Both fight on the host's pick, the third arena, for the whole series.
   CHECK(hostView.arenas == std::vector<std::int32_t>{2, 2, 2, 2});
   CHECK(guestView.arenas == hostView.arenas);
@@ -101,8 +90,7 @@ TEST_CASE("vs_select.c: the host's arena and each battle's entrance and score, o
   // Each machine holds its battles while it presents, however long, and they stay in step.
   CHECK(hostView.framesWhilePresenting == 0);
   CHECK(guestView.framesWhilePresenting == 0);
-  CHECK(number(*host.flow, "versus.wins.0") == number(*guest.flow, "versus.wins.0"));
-  CHECK(number(*host.flow, "versus.wins.1") == number(*guest.flow, "versus.wins.1"));
+  checkSameWins(host, guest);
 }
 
 TEST_CASE("vs_combat.c: VS__tickInput: left and right go round the commands past the finisher") {
@@ -110,11 +98,7 @@ TEST_CASE("vs_combat.c: VS__tickInput: left and right go round the commands past
   LoopbackNetwork network{{}, 3};
   Player host{packs, network, 0, hostPartners()};
   Player guest{packs, network, 1, guestPartners()};
-  connect(network, host, guest);
-  pickLineup(host, {0, 1, 2});
-  pickLineup(guest, {1, 0, 2});
-  play(network, host, guest, 600,
-       [&] { return host.flow->view() == View::Match && guest.flow->view() == View::Match; });
+  connectAndPlayToMatch(network, host, guest);
   REQUIRE(host.flow->view() == View::Match);
   const double count = number(*host.flow, "versus.f.0.menu");
   REQUIRE(count > 2);
