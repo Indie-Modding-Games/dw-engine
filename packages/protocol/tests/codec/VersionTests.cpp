@@ -62,18 +62,27 @@ std::string_view nameOf(const Message& message) {
 
 template <template <class> class Traits, class Message>
 void checkRelease(std::string_view file, const std::vector<Message>& samples, auto encode,
-                  auto decode) {
+                  auto decode, auto asReleased) {
   const std::vector<Golden> release = goldens(file);
   REQUIRE(release.size() == samples.size());
   for (std::size_t at = 0; at < samples.size(); ++at) {
     CAPTURE(release[at].name);
-    CHECK(release[at].name == nameOf<Traits>(samples[at]));
-    CHECK(encode(samples[at]) == release[at].bytes);
+    const Message sample = asReleased(samples[at]);
+    CHECK(release[at].name == nameOf<Traits>(sample));
+    CHECK(encode(sample) == release[at].bytes);
     const auto decoded = decode(std::span<const std::uint8_t>{release[at].bytes});
     REQUIRE(decoded);
     REQUIRE(decoded->has_value());
-    CHECK(**decoded == samples[at]);
+    CHECK(**decoded == sample);
   }
+}
+
+// A sample as protocol 21 had it: no catalog hash in the hello.
+coop::Message withoutCatalog(coop::Message message) {
+  if (auto* hello = std::get_if<coop::Hello>(&message)) {
+    hello->catalogHash.clear();
+  }
+  return message;
 }
 
 void putIdentity(net::WireWriter& out) {
@@ -107,15 +116,16 @@ net::Bytes lobbyBefore(std::size_t version) {
 TEST_CASE("the co-op messages without a catalog hash are byte for byte what protocol 21 wrote") {
   checkRelease<coop::MessageTraits>(
       "coop-v21.txt", coop::samples::sampleMessages(),
-      [](const auto& m) { return coop::encode(m); },
-      [](auto bytes) { return coop::decode(bytes); });
+      [](const auto& m) { return coop::encode(m); }, [](auto bytes) { return coop::decode(bytes); },
+      withoutCatalog);
 }
 
 TEST_CASE("the versus messages are byte for byte what protocol 3 wrote, and read back") {
   checkRelease<versus::MessageTraits>(
       "versus-v3.txt", versus::samples::sampleMessages(),
       [](const auto& m) { return versus::encode(m); },
-      [](auto bytes) { return versus::decode(bytes); });
+      [](auto bytes) { return versus::decode(bytes); },
+      [](const versus::Message& message) { return message; });
 }
 
 TEST_CASE("an older peer's handshake reads with the defaults of what it leaves out") {

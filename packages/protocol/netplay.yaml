@@ -255,7 +255,7 @@ protocols:
           rejoinKey: u64 since=10
           catalogHash: text since=22
         samples:
-          catalogHash: std::string{}
+          catalogHash: std::string{"catalog"}
         notes:
           rejoinKey: >
             A guest coming back to a room it dropped from: the seat key the host's welcome gave it there (0 for a new
