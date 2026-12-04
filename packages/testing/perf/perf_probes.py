@@ -170,7 +170,8 @@ def _menu_seconds(command: list[str], environment: dict[str, str]) -> float:
 
 
 def startup_runner(programs: Programs):
-    """A function that measures one start of the game to its main menu, with the Xvfb display it needs."""
+    """A function that measures one start of the game to its main menu, with the Xvfb display it needs. The content is
+    --content's, else the simulator's stand-in content (the CI has no extracted content)."""
     if programs.game is None:
         raise ProbeSkipped("no game given")
     server, display = _start_xvfb()
@@ -178,8 +179,9 @@ def startup_runner(programs: Programs):
     environment = _game_environment(home, display)
     command = [str(programs.game), "--autotest", str(STARTUP_ROUTE), "--saves", str(home / "saves")]
     command += ["--reports", str(home / "reports"), "--no-vsync"]
-    if programs.content is not None:
-        command += ["--content", str(programs.content)]
+    content = programs.content or programs.stand_in
+    if content is not None:
+        command += ["--content", str(content)]
 
     def measure() -> float:
         return _menu_seconds(command, environment)

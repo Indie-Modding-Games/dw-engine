@@ -96,7 +96,7 @@ def write_folders(out: Path, all_species: list[Species]) -> None:
     for species in all_species:
         write_folder(out, species)
     enabled = "".join(f"  - {species.folder_id}\n" for species in all_species)
-    (out / "load_order.yaml").write_text(f"enabled:\n{enabled}", encoding="utf-8")
+    (out / "load_order.yaml").write_text(f"format: 1\nenabled:\n{enabled}", encoding="utf-8")
 
 
 def digimon_row(species: Species) -> str:
@@ -121,7 +121,7 @@ def raise_row(species: Species) -> str:
 
 def write_pack(out: Path, all_species: list[Species]) -> None:
     (out / "data").mkdir(parents=True, exist_ok=True)
-    manifest = f'id: "{AUTHOR}"\nversion: "1.0.0"\nlayer: "mods"\nname:\n  en: "Species by {AUTHOR}"\n'
+    manifest = f'id: "{AUTHOR}"\nversion: "1.0.0"\nlayer: "mods"\napi: "1.4"\nname:\n  en: "Species by {AUTHOR}"\n'
     manifest += 'dependencies:\n- id: "base"\n  min_version: "0.1.0"\n'
     (out / "pack.yaml").write_text(manifest, encoding="utf-8")
     rows = "".join(digimon_row(species) for species in all_species)
