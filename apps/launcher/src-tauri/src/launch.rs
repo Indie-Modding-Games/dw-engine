@@ -12,6 +12,7 @@ use crate::custom_images::CustomImages;
 use crate::failure::{code, Failure, Result};
 use crate::graphics_step::GraphicsStep;
 use crate::log::logs_folder;
+use crate::species::species_folder;
 use crate::store::Game;
 
 pub fn game_log(data: &Path) -> PathBuf {
@@ -30,9 +31,11 @@ pub struct GraphicsFlags {
 pub const COMPATIBLE_FLAG: &str = "--compatible";
 pub const LOW_PERFORMANCE_FLAG: &str = "--low-performance";
 pub const VULKAN13_FLAG: &str = "--vulkan13";
+pub const SPECIES_FLAG: &str = "--species";
 /// The first releases whose game knows each flag; an older game refuses the whole command line.
 const FIRST_WITH_MODES: &str = "0.1.0-beta.1127";
 const FIRST_WITH_VULKAN13: &str = "0.1.0-beta.1136";
+const FIRST_WITH_SPECIES: &str = "0.1.0-beta.1157";
 
 /// A development build ("dev", or anything that is not a version) knows every flag.
 fn knows(game: &Game, since: &str) -> bool {
@@ -115,6 +118,10 @@ pub fn command(game: &Game, data: &Path, own_data_folder: bool, graphics: Graphi
     }
     if let Some(pack) = CustomImages::new(data).active_pack() {
         command.arg("--mods").arg(pack);
+    }
+    let species = species_folder(data);
+    if species.is_dir() && knows(game, FIRST_WITH_SPECIES) {
+        command.arg(SPECIES_FLAG).arg(species);
     }
     command.current_dir(&game.dir);
     command
@@ -239,14 +246,16 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair == ["--compatible", "--manual"]));
     }
 
+    fn plain_args(version: &str, data: &Path) -> Vec<String> {
+        let game = Game { dir: "/g".into(), version: version.into(), commit: String::new(), extractor_version: None };
+        command(&game, data, true, GraphicsFlags::default(), &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
+    }
+
     #[test]
     fn the_players_images_are_mounted_while_they_are_on() {
-        let game = Game { dir: "/g".into(), version: "1.0.0".into(), commit: String::new(), extractor_version: None };
         let data = tempfile::tempdir().unwrap();
         let images = CustomImages::new(data.path());
-        let args = || -> Vec<String> {
-            command(&game, data.path(), true, GraphicsFlags::default(), &[]).get_args().map(|a| a.to_string_lossy().into_owned()).collect()
-        };
+        let args = || plain_args("1.0.0", data.path());
         assert_eq!(args().len(), 2, "no pack, no --mods");
         let image = images.pack().join("map/mayo01/background_day.png");
         fs::create_dir_all(image.parent().unwrap()).unwrap();
@@ -254,6 +263,17 @@ mod tests {
         assert_eq!(args()[2..], ["--mods".to_string(), images.pack().to_string_lossy().into_owned()]);
         images.set_enabled(false).unwrap();
         assert_eq!(args().len(), 2, "turned off");
+    }
+
+    #[test]
+    fn the_species_folder_is_mounted_when_there_is_one_and_the_game_knows_the_flag() {
+        let data = tempfile::tempdir().unwrap();
+        let args = |version: &str| plain_args(version, data.path());
+        assert_eq!(args("dev").len(), 2, "no species folder, no --species");
+        fs::create_dir_all(species_folder(data.path())).unwrap();
+        assert_eq!(args("dev")[2..], [SPECIES_FLAG.to_string(), species_folder(data.path()).to_string_lossy().into_owned()]);
+        assert_eq!(args(FIRST_WITH_SPECIES).len(), 4);
+        assert_eq!(args("0.1.0-beta.1156").len(), 2, "an older game refuses the flag");
     }
 
     #[test]
