@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-#include "../user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 #include "first_run_constants.hpp"
 #include "install_driver.hpp"
 #include "language_choice.hpp"

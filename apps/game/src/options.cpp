@@ -13,7 +13,7 @@
 #include <ranges>
 #include <system_error>
 
-#include "graphics_options.hpp"
+#include "core/display/GraphicsOptions.hpp"
 #include "messages.hpp"
 #include "software_mode.hpp"
 

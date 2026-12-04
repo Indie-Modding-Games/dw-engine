@@ -62,7 +62,7 @@ allow 'psx-spx|psx\.exe' '*'
 allow 'playstation|nintendo' 'packages/engine/platform/*' 'packages/engine/input/*' \
   'packages/engine/input_gamepad/*' 'packages/engine/ui/*' \
   packages/engine/script/src/input_bindings.cpp packages/engine/debug/src/debug_ui.cpp \
-  'apps/game/src/device_names.*' apps/game/src/ui_demo.cpp \
+  'apps/game/src/device_names.*' apps/game/src/dev/viewers/UiDemo.cpp \
   'packages/content/packs/*/localization/*/prompt.yaml' apps/docs/adr/0014-gamepads-and-input.md \
   apps/docs/architecture/ui.md apps/docs/guides/edit-menus.md apps/docs/guides/vertical-slice.md
 # The Windows toolchain and third-party sources name their vendor: vcpkg's repository, the Windows

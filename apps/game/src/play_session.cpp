@@ -58,6 +58,7 @@
 #include "common.hpp"
 #include "condition_point.hpp"
 #include "coop_battle_view.hpp"
+#include "core/ui/ScreenRoutes.hpp"
 #include "evolving_bubble.hpp"
 #include "gym_box_close.hpp"
 #include "hd_scenery_setting.hpp"
@@ -626,6 +627,13 @@ PlaySession::PlaySession(Key /*key*/, const PlayContext& context, GameStart game
                      game_.session->sound(), game_.systems.story),
       curlingScreen_(*game_.systems.curling, *game_.session, *context.ui, game_.session->sound()) {
   session::GameSession& session = *game_.session;
+  if (auto added =
+          addScreenRoutes(composition_->router(), devMenu_, shopJobRules_, shopHaggleScreen_,
+                          shopScreen_, itemKeeperScreen_, jukeboxScreen_, tradeScreen_,
+                          cardShopScreen_, meritShopScreen_, awardScreen_, fishingScreen_);
+      !added) {
+    core::logError("play: {}", added.error().message);
+  }
   if (game_.systems.story != nullptr) {
     storyTextbox_.emplace(*context.ui, *game_.systems.story, session);
   }
@@ -1557,16 +1565,11 @@ bool PlaySession::handle(const ui::UiCommand& command) {
       (namingBox_ != nullptr && namingBox_->handle(command))) {
     return true;
   }
-  if (devMenu_.handle(command) || eggBoxScreen_.handle(command) || shopJobRules_.handle(command) ||
-      shopHaggleScreen_.handle(command) || shopScreen_.handle(command) ||
-      itemKeeperScreen_.handle(command) || discardScreen_.handle(command) ||
-      jukeboxScreen_.handle(command) || scheduleScreen_.handle(command) ||
-      tradeScreen_.handle(command) || composition_->router().route(command) ||
-      cardShopScreen_.handle(command) || meritShopScreen_.handle(command) ||
+  if (eggBoxScreen_.handle(command) || discardScreen_.handle(command) ||
+      scheduleScreen_.handle(command) || composition_->router().route(command) ||
       sleepScreen_.handle(command) || saveMachine_.handle(command) ||
       praiseScold_.handle(command) || feedScene_.handle(command) || fieldToilet_.handle(command) ||
       fieldPoop_.handle(command) || fieldItemsScreen_.handle(command) ||
-      awardScreen_.handle(command) || fishingScreen_.handle(command) ||
       battleScreen_.handle(command) || freeExploration_.handle(command)) {
     return true;
   }

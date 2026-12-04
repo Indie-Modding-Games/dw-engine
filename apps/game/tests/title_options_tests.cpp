@@ -20,7 +20,7 @@
 #include "field_hud.hpp"
 #include "pause_menu_ui.hpp"
 #include "title_options.hpp"
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {

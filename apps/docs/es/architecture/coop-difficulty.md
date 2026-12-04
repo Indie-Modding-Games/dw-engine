@@ -314,7 +314,7 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.1 Ajuste
 
-- `UserSettings::coopDifficulty` en `apps/game/src/user_settings.hpp` (la propuesta lo llamaba `coopScaling`) con los
+- `UserSettings::coopDifficulty` en `apps/game/src/core/settings/UserSettings.hpp` (la propuesta lo llamaba `coopScaling`) con los
   valores `off`, `standard` (el valor por defecto) y `hard` (HP +25 puntos sobre cada tabla). Se muestra en las opciones de
   juego y en la sala. Solo cuenta el valor del anfitrión; los invitados lo ven, y el invitado cuya opción es otra ve las
   dos.

@@ -2,6 +2,7 @@
 #include <FeatureLifecycle.hpp>
 #include <dwe/session/bird_transport.hpp>
 #include <dwe/session/game_session.hpp>
+#include <dwe/session/game_systems.hpp>
 
 #include <doctest/doctest.h>
 
@@ -15,7 +16,19 @@
 #include "Composition.hpp"
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
+#include "coop/trades/TradeScreen.hpp"
+#include "core/ui/ScreenRoutes.hpp"
+#include "dev/tools/DevMenuScreen.hpp"
+#include "fishing/fishing/FishingScreen.hpp"
+#include "inventory/field_items/ItemKeeperScreen.hpp"
+#include "jukebox/music/JukeboxScreen.hpp"
 #include "pause_menu_ui.hpp"
+#include "shop/shops/CardShopScreen.hpp"
+#include "shop/shops/MeritShopScreen.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "shop/shops/ShopScreen.hpp"
+#include "shop_job/job/ShopJobRulesPanel.hpp"
+#include "tournament/medals/AwardScreen.hpp"
 
 namespace dwe::app {
 namespace {
@@ -25,7 +38,6 @@ namespace {
 // off this list; a name here that has a route fails the test below, so it only shrinks, and it is
 // empty when A1 ends.
 constexpr auto ChainCommands = std::to_array<std::string_view>({
-    "award_notice_ok",
     "bag_drop",
     "bag_move",
     "bag_sort",
@@ -38,8 +50,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "battle_end_count",
     "battle_end_counted",
     "battle_throw",
-    "card_shop_action",
-    "choose_bait",
     "choose_destination",
     "choose_slot",
     "continue",
@@ -63,7 +73,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "coop_trade_cancel",
     "coop_trade_confirm",
     "coop_trade_take",
-    "dev_menu_close",
     "dev_menu_run",
     "dialog_answer",
     "discard_action",
@@ -74,11 +83,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "erase",
     "field_item_notice_closed",
     "field_item_notice_ok",
-    "fish",
-    "fishing_notice_ok",
-    "item_keeper_action",
-    "jukebox_action",
-    "merit_shop_action",
     "naming_accept",
     "naming_erase",
     "naming_write",
@@ -87,7 +91,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "new_game_randomizer",
     "new_game_rules",
     "new_game_rules_back",
-    "no_bait",
     "online_close",
     "online_code",
     "online_coop_roam",
@@ -122,19 +125,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "save_machine_cancel",
     "save_machine_choose",
     "scold",
-    "shop_amount",
-    "shop_amount_max",
-    "shop_back",
-    "shop_choice",
-    "shop_confirm",
-    "shop_cursor",
-    "shop_haggle_dismiss",
-    "shop_haggle_offer",
-    "shop_haggle_talk",
-    "shop_job_rules",
-    "shop_job_rules_close",
-    "shop_next",
-    "shop_pick",
     "skin_picker_done",
     "sleep",
     "sleep_and_save",
@@ -151,7 +141,6 @@ constexpr auto ChainCommands = std::to_array<std::string_view>({
     "title_skin_picker",
     "to_title",
     "tournament_schedule_action",
-    "trade_action",
     "ui_addon_reload",
     "ui_skin_preview",
     "versus",
@@ -175,6 +164,30 @@ public:
   int loads = 0;
 };
 
+// The play session's menu screens, whose routes it adds to the composition's router.
+struct SessionScreens {
+  DevMenuScreen devMenu;
+  ShopJobRulesPanel shopJobRules{{}};
+  ShopHaggleScreen shopHaggle{{}};
+  ShopScreen shop{{}};
+  ItemKeeperScreen itemKeeper{{}};
+  JukeboxScreen jukebox{{}};
+  TradeScreen trade{{}};
+  CardShopScreen cardShop{{}};
+  MeritShopScreen meritShop{{}};
+  AwardScreen award;
+  FishingScreen fishing;
+
+  SessionScreens(ui::Ui& ui, session::GameSession& session, session::GameSystems& systems)
+      : devMenu(ui), award(nullptr, session, ui, nullptr),
+        fishing(*systems.fishing, *systems.inventory, session, ui, nullptr, nullptr) {}
+
+  core::Result<void> addRoutes(routing::CommandRouter& router) {
+    return addScreenRoutes(router, devMenu, shopJobRules, shopHaggle, shop, itemKeeper, jukebox,
+                           trade, cardShop, meritShop, award, fishing);
+  }
+};
+
 bool chained(std::string_view name) {
   return std::ranges::find(ChainCommands, name) != ChainCommands.end();
 }
@@ -196,7 +209,7 @@ TEST_CASE("the game composes with every optional feature left out, each on its n
   CHECK(composition->modules().scheduler.newGame().has_value());
 }
 
-TEST_CASE("every command of the UI contract has one handler: a feature's route or the chain") {
+TEST_CASE("every command of the UI contract has one handler: a route or the chain") {
   const test::MenuUi menu;
   const session::testing::TestPacks packs;
   const auto session = session::testing::newGameWith(packs, {});
@@ -204,6 +217,11 @@ TEST_CASE("every command of the UI contract has one handler: a feature's route o
   const auto composition =
       Composition::create({.ui = *menu.ui, .session = session.get(), .birdTransport = &transport});
   REQUIRE(composition->modules().report.notes().empty());
+  session::GameSystems systems = session::createGameSystems(packs.files());
+  REQUIRE(systems.fishing != nullptr);
+  REQUIRE(systems.inventory != nullptr);
+  SessionScreens screens{*menu.ui, *session, systems};
+  REQUIRE(screens.addRoutes(composition->router()).has_value());
   const routing::CommandRouter& router = composition->router();
   for (std::size_t command = 0; command < contract::CommandNames.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);

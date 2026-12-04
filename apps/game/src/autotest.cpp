@@ -36,8 +36,8 @@
 #include "messages.hpp"
 #include "options.hpp"
 #include "screenshot.hpp"
-#include "shop_haggle_screen.hpp"
-#include "shop_job_rules_panel.hpp"
+#include "shop/shops/ShopHaggleScreen.hpp"
+#include "shop_job/job/ShopJobRulesPanel.hpp"
 #include "story_text_rows.hpp"
 #include "tournament_bracket_screen.hpp"
 

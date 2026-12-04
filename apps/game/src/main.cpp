@@ -14,7 +14,7 @@
 #include "options.hpp"
 #include "saves.hpp"
 #include "sign_dump.hpp"
-#include "ui_demo.hpp"
+#include "dev/viewers/UiDemo.hpp"
 
 int main(int argc, char** argv) {
   using namespace dwe::app;

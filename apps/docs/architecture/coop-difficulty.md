@@ -301,7 +301,7 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.1 Setting
 
-- `UserSettings::coopDifficulty` in `apps/game/src/user_settings.hpp` (the proposal called it `coopScaling`) with the
+- `UserSettings::coopDifficulty` in `apps/game/src/core/settings/UserSettings.hpp` (the proposal called it `coopScaling`) with the
   values `off`, `standard` (the default) and `hard` (HP +25 points on top of each table). Shown in the Game options
   and in the room lobby. Only the host's value counts; guests see it, and a guest whose own option differs sees both.
 - It is applied the same way as the existing difficulty (`RuleOptions` in `apps/game/src/rule_options.hpp`, changes

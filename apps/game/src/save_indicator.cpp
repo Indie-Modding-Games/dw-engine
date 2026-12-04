@@ -8,7 +8,7 @@
 #include <variant>
 #include <vector>
 
-#include "user_settings.hpp"
+#include "core/settings/UserSettings.hpp"
 
 namespace dwe::app {
 namespace {
