@@ -1,5 +1,5 @@
 //! The Rust map camera against the engine's: tests/data/camera_vectors.expected is what
-//! packages/engine/render/src/map_camera.cpp printed for tests/data/camera_vectors.txt
+//! packages/engine/render/src/MapCamera.cpp printed for tests/data/camera_vectors.txt
 //! (packages/tooling/mapper.sh camera-vectors writes it again). Both use 32-bit floats; the tolerances
 //! only absorb the order of their operations. With `DWE_CAMERA_VECTORS=<path>` set, the pair
 //! `<path>.txt` / `<path>.expected` is checked as well: a local run over the cameras of the

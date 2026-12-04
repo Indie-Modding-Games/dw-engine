@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
 
 namespace dwe::app::touch {
 

@@ -1,9 +1,9 @@
 #include "save_figure.hpp"
 
 #include <CoreYaml.hpp>
+#include <RenderCamera.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/game/field/partner_follow.hpp>
-#include <dwe/render/camera.hpp>
 
 #include <cmath>
 #include <format>

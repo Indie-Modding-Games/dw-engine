@@ -5,6 +5,8 @@
 #include <FixedStep.hpp>
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
+#include <Renderer.hpp>
+#include <RhiDevice.hpp>
 #include <ScriptVm.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/file_system.hpp>
@@ -13,8 +15,6 @@
 #include <dwe/content/team_packs.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/device.hpp>
 
 #include <array>
 #include <cstddef>

@@ -1,8 +1,8 @@
 // The options that set up the screen (display_settings.hpp): the window mode, vsync, the UI's
 // scale and the minimap's size are saved like the other choices and the next run starts with them.
 
+#include <Ui.hpp>
 #include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

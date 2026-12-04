@@ -1,9 +1,9 @@
+#include <Ui.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/game/save/settings.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/save/storage.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

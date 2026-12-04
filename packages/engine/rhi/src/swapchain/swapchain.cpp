@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
-#include <dwe/rhi/gpu_report.hpp>
+#include <RhiGpuReport.hpp>
 
 #include <cstdint>
 

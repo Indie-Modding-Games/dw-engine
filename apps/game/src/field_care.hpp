@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/game/carer/bins.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
 #include <dwe/session/poop_care_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <glm/vec2.hpp>
 

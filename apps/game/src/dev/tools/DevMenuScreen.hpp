@@ -4,9 +4,9 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <functional>
 #include <span>

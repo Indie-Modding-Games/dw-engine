@@ -1,4 +1,4 @@
-#include <dwe/rhi/gpu_diagnosis.hpp>
+#include <RhiGpuDiagnosis.hpp>
 
 #include <VkBootstrap.h>
 #include <nlohmann/json.hpp>
@@ -17,8 +17,8 @@
 #include <system_error>
 #include <vector>
 
+#include "VulkanCalls.hpp"
 #include "renderer_requirements.hpp"
-#include "vulkan_util.hpp"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN

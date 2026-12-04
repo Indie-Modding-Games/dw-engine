@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/ui/text_font.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UiTextFont.hpp>
 
 #include <filesystem>
 #include <optional>

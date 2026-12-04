@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <optional>

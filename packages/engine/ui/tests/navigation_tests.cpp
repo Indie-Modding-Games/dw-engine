@@ -1,7 +1,7 @@
+#include <UiNavigation.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
-#include <dwe/ui/navigation.hpp>
 
 #include <doctest/doctest.h>
 

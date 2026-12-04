@@ -4,12 +4,12 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/game/shop_job/shop_job.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <cstdint>

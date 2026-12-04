@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <RhiBindless.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/rhi/bindless.hpp>
 
 #include <cstddef>
 

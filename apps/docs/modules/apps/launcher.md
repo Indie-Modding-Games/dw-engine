@@ -342,7 +342,7 @@ slow; Options › Graphics shows the mode, the card and why the level was picked
 ([software mode](../../architecture/software-mode.md#weak-graphics-cards-and-presets)). A strong card starts as
 before. Without a card, the minimum is a 64-bit processor with 4 threads at 3 GHz and AVX2 and 4 GB of memory.
 
-**`dwe-game --check-system`** (`packages/engine/rhi/include/dwe/rhi/system_check.hpp`) creates a Vulkan instance and picks a
+**`dwe-game --check-system`** (`packages/engine/rhi/src/SystemCheck.hpp`) creates a Vulkan instance and picks a
 GPU with the same version (1.3) and the same features as `Device::create` (`renderer_requirements.hpp`), with no window,
 no content and without creating the device; it takes less than a second with a normal driver. It writes to standard
 output `key=value` lines under the header `dwe-check-system 1`: `result` (`ok`, `no-vulkan`, `no-device`,

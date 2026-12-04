@@ -1,10 +1,10 @@
 #include "field/light/TimeOfDayLight.hpp"
 
 #include <CoreMath.hpp>
+#include <MapRenderer.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderMapScene.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/model_renderer.hpp>
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

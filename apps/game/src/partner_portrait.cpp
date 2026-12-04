@@ -1,8 +1,8 @@
 #include "partner_portrait.hpp"
 
+#include <RenderCamera.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/render/camera.hpp>
 
 #include <cmath>
 #include <format>

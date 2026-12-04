@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/ui/minimap.hpp>
+#include <UiMinimap.hpp>
 
 #include <RmlUi/Core/Decorator.h>
 

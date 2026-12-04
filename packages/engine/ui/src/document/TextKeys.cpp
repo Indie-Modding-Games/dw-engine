@@ -1,6 +1,6 @@
 #include "document/TextKeys.hpp"
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <RmlUi/Core/StringUtilities.h>
 

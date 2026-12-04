@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <PlatformWindow.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <SDL3/SDL_events.h>
 

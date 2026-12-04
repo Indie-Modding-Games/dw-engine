@@ -5,6 +5,7 @@
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/player_retreat.hpp>
@@ -25,7 +26,6 @@
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/session_music.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <functional>

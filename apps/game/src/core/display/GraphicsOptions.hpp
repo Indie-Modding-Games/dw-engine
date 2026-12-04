@@ -1,9 +1,9 @@
 #pragma once
 
+#include <ModelRenderer.hpp>
 #include <OptionId.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UpscaleCache.hpp>
 
 #include <array>
 #include <bitset>

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <LocalizationCatalog.hpp>
-#include <dwe/ui/minimap.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UiMinimap.hpp>
 
 #include <RmlUi/Core/ElementDocument.h>
 

@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <LocalizationCatalog.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <RmlUi/Core/Element.h>
 

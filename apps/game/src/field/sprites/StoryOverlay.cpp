@@ -1,7 +1,7 @@
 #include "field/sprites/StoryOverlay.hpp"
 
-#include <dwe/render/map_camera.hpp>
-#include <dwe/rhi/bindless.hpp>
+#include <MapCamera.hpp>
+#include <RhiBindless.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>

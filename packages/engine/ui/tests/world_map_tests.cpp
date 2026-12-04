@@ -1,4 +1,4 @@
-#include <dwe/ui/world_map.hpp>
+#include <UiWorldMap.hpp>
 
 #include <doctest/doctest.h>
 

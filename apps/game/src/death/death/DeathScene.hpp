@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/partner/events.hpp>
 #include <dwe/game/story/partner_routines.hpp>
@@ -7,7 +8,6 @@
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <deque>
 #include <span>

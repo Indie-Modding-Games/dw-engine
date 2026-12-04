@@ -1,7 +1,7 @@
 #include "field/battle/BattleVisualModels.hpp"
 
+#include <MapRenderer.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/render/map_renderer.hpp>
 
 #include <glm/common.hpp>
 #include <glm/gtc/matrix_transform.hpp>

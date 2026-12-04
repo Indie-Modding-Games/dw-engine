@@ -2,7 +2,7 @@
 
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <array>
 #include <filesystem>

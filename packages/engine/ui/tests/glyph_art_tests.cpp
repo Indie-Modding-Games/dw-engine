@@ -1,4 +1,4 @@
-#include <dwe/ui/glyph_art.hpp>
+#include <UiGlyphArt.hpp>
 
 #include <doctest/doctest.h>
 

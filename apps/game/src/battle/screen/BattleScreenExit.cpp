@@ -2,6 +2,7 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/battle.hpp>
@@ -26,7 +27,6 @@
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/session_music.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <algorithm>
 #include <array>

@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <CoreMath.hpp>
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <cstddef>
 #include <cstdint>

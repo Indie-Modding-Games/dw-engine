@@ -3,7 +3,7 @@
 // width, cut at most to a 16:9 window's rows, mirrored past their sides beyond that, and the boxes
 // over them kept off the logo.
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

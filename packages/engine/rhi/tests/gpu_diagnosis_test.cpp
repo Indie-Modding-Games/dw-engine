@@ -1,4 +1,4 @@
-#include <dwe/rhi/gpu_diagnosis.hpp>
+#include <RhiGpuDiagnosis.hpp>
 
 #include <doctest/doctest.h>
 #include <vulkan/vulkan.h>

@@ -1,7 +1,7 @@
 #include "platform/GraphicsNotice.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/rhi/system_check.hpp>
+#include <SystemCheck.hpp>
 
 #include <algorithm>
 #include <cstdlib>

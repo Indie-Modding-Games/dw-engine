@@ -1773,7 +1773,7 @@ isla», «Island map» en inglés, de las opciones; guardado en los ajustes del 
 cerrando un mapa abierto.
 
 - **El dibujo**: el original no trae ninguna imagen de la isla, así que el motor la pinta al abrirla
-  (`ui::paintWorldMap`, `dwe/ui/world_map.hpp`) desde `ui/world_map/layout.yaml` del paquete del juego (esquema
+  (`ui::paintWorldMap`, `UiWorldMap.hpp`) desde `ui/world_map/layout.yaml` del paquete del juego (esquema
   `world_map_layout`): cada zona con su centro, su radio y su color en un lienzo de 1000 × 640, y los caminos entre
   zonas. La tierra es la unión suave de las zonas con una costa ondulada y entintada; cada punto de tierra es de la zona
   más cercana (bordes punteados), con bajíos, ondas en el mar y caminos a trazos. Las zonas sin visitar se pintan

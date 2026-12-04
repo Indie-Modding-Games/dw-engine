@@ -3,6 +3,8 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreYaml.hpp>
+#include <MapCamera.hpp>
+#include <MapRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/image.hpp>
@@ -13,8 +15,6 @@
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/battle/status_visuals.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_renderer.hpp>
 
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>

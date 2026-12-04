@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/game/field/field_items.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <functional>
 #include <optional>

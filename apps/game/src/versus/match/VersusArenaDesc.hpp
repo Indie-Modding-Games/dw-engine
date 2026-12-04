@@ -2,11 +2,11 @@
 
 #include <Audio.hpp>
 #include <GameClock.hpp>
+#include <Renderer.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/renderer.hpp>
 #include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <vector>

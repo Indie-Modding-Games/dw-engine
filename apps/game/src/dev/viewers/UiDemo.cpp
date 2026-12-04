@@ -9,15 +9,15 @@
 #include <Platform.hpp>
 #include <PlatformLocale.hpp>
 #include <PlatformWindow.hpp>
+#include <Renderer.hpp>
+#include <RhiDevice.hpp>
+#include <Ui.hpp>
+#include <UiMinimap.hpp>
+#include <UiRenderer.hpp>
+#include <UiSkin.hpp>
 #include <dwe/assets/raise_table.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/device.hpp>
-#include <dwe/ui/minimap.hpp>
-#include <dwe/ui/skin.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_renderer.hpp>
 
 #include <array>
 #include <chrono>

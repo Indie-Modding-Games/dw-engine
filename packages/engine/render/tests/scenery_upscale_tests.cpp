@@ -2,9 +2,9 @@
 // render::UpscaleCache; apps/docs/architecture/high-definition.md, «Sharpness»): synthetic pictures
 // with a known right answer.
 
+#include <RenderSceneryUpscale.hpp>
+#include <UpscaleCache.hpp>
 #include <dwe/assets/indexed_image.hpp>
-#include <dwe/render/scenery_upscale.hpp>
-#include <dwe/render/upscale_cache.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 
 #include <doctest/doctest.h>

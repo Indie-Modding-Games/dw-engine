@@ -2,11 +2,11 @@
 
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/game/fishing/fishing.hpp>
 #include <dwe/game/story/story_ports.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>

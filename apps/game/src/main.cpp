@@ -1,8 +1,8 @@
 #include <Platform.hpp>
+#include <RhiGpuReport.hpp>
+#include <SystemCheck.hpp>
 #include <dwe/content/disc_install.hpp>
 #include <dwe/content/user_data.hpp>
-#include <dwe/rhi/gpu_report.hpp>
-#include <dwe/rhi/system_check.hpp>
 
 #include <cstdio>
 #include <cstdlib>

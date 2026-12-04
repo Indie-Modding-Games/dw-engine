@@ -1,10 +1,10 @@
 #include "field/actors/SpriteCharacters.hpp"
 
 #include <CoreYaml.hpp>
+#include <MapCamera.hpp>
+#include <RenderMapLayers.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/yaml_reader.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
 
 #include <cmath>
 #include <utility>

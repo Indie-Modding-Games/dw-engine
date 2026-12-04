@@ -1,4 +1,4 @@
-#include <dwe/ui/ui_contract.hpp>
+#include <UiContractEntry.hpp>
 
 #include <doctest/doctest.h>
 

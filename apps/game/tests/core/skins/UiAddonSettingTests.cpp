@@ -5,10 +5,10 @@
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <OptionId.hpp>
+#include <Ui.hpp>
+#include <UiAddon.hpp>
+#include <UiContractEntry.hpp>
 #include <dwe/content/user_ui_addons.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_addon.hpp>
-#include <dwe/ui/ui_contract.hpp>
 
 #include <doctest/doctest.h>
 

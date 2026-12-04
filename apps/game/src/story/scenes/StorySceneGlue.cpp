@@ -1,7 +1,7 @@
 #include "story/scenes/StorySceneGlue.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/render/map_layers.hpp>
+#include <RenderMapLayers.hpp>
 
 #include <algorithm>
 #include <cstddef>

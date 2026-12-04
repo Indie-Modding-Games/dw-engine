@@ -1,6 +1,7 @@
 #include "play/session/PlayStartSettings.hpp"
 
 #include <DebugUi.hpp>
+#include <Ui.hpp>
 #include <dwe/session/field_facts.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/map_head_lines.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/session/story_game_orders.hpp>
 #include <dwe/session/story_scenes.hpp>
 #include <dwe/session/weather_seed.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <memory>

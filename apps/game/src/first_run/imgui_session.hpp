@@ -2,7 +2,7 @@
 
 #include <CoreError.hpp>
 #include <PlatformWindow.hpp>
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <memory>
 #include <string_view>

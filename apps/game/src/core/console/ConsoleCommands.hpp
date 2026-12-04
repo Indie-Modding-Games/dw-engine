@@ -2,7 +2,7 @@
 
 #include <OptionId.hpp>
 #include <ScriptVm.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 #include <string>

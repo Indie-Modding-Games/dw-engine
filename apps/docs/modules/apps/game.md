@@ -1757,7 +1757,7 @@ map" of the options; saved in the user's settings) turns the key off; off, M sti
 closes an open map.
 
 - **The drawing**: the original brings no image of the island, so the engine paints it on opening
-  (`ui::paintWorldMap`, `dwe/ui/world_map.hpp`) from `ui/world_map/layout.yaml` of the game pack (schema
+  (`ui::paintWorldMap`, `UiWorldMap.hpp`) from `ui/world_map/layout.yaml` of the game pack (schema
   `world_map_layout`): each area with its center, its radius and its color on a 1000 × 640 canvas, and the paths between
   areas. The land is the smooth union of the areas with a wavy, inked coast; each land point belongs to the nearest
   area (dotted borders), with shallows, waves in the sea and dashed paths. Unvisited areas are painted

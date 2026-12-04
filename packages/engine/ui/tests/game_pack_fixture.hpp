@@ -5,12 +5,12 @@
 
 #include <LocalizationCatalog.hpp>
 #include <PlatformEvents.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/input/keys.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 #include <lodepng.h>

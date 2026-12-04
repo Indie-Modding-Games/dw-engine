@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
-#include <dwe/render/camera.hpp>
+#include <RenderCamera.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

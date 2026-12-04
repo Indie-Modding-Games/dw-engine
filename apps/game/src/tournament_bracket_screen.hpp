@@ -1,11 +1,11 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/tournament/bracket_animation.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/tournament_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <array>
 #include <cstddef>

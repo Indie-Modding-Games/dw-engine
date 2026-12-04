@@ -1,8 +1,8 @@
 #include "CurlingStage.hpp"
 
 #include <CoreMath.hpp>
+#include <MapCamera.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/render/map_camera.hpp>
 
 #include <cmath>
 #include <cstddef>

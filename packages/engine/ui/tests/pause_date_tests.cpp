@@ -1,4 +1,4 @@
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

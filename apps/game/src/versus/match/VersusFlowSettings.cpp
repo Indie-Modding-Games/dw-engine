@@ -1,8 +1,8 @@
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <algorithm>
 #include <cstddef>

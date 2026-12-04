@@ -2,12 +2,12 @@
 
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
+#include <Renderer.hpp>
 #include <ScriptVm.hpp>
+#include <Ui.hpp>
 #include <dwe/game/story/story_state.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/render/renderer.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <filesystem>
 #include <optional>

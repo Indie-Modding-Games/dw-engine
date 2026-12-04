@@ -2,11 +2,11 @@
 
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
+#include <MapCamera.hpp>
 #include <MapSigns.hpp>
+#include <RenderMapScene.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_scene.hpp>
 
 #include <array>
 #include <cmath>

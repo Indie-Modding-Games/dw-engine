@@ -2,12 +2,12 @@
 
 #include <AnimationChibi.hpp>
 #include <AnimationPlayer.hpp>
+#include <ModelRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/render/model_renderer.hpp>
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

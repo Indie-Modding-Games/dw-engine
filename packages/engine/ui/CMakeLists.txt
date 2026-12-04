@@ -9,7 +9,7 @@ dwe_add_module(ui
     LAYER services
     SOURCES
         src/addons/UiAddons.cpp
-        src/bitmap_font.cpp
+        src/BitmapFont.cpp
         src/code_trust.cpp
         src/composed_glyphs.cpp
         src/document/CommandQueue.cpp
@@ -25,37 +25,37 @@ dwe_add_module(ui
         src/document/UiSettings.cpp
         src/font_engine.cpp
         src/fonts/UiFonts.cpp
-        src/glyph_art.cpp
-        src/image_reference.cpp
+        src/UiGlyphArt.cpp
+        src/ImageReference.cpp
         src/input/MenuNavigation.cpp
         src/input/PointerInput.cpp
         src/markers/DotLayer.cpp
         src/markers/MarkerLayer.cpp
         src/markers/MarkerState.cpp
         src/markers/MinimapDecorator.cpp
-        src/minimap.cpp
+        src/UiMinimap.cpp
         src/minimap_disc.cpp
-        src/navigation.cpp
+        src/UiNavigation.cpp
         src/original_box.cpp
-        src/prompts.cpp
+        src/UiPrompts.cpp
         src/render_bridge.cpp
         src/rml_interfaces.cpp
         src/scripting.cpp
-        src/skin.cpp
-        src/skin_catalog.cpp
+        src/UiSkin.cpp
+        src/SkinCatalog.cpp
         src/skin_styler.cpp
-        src/sprite_sheet_rcss.cpp
+        src/UiSpriteSheetRcss.cpp
         src/text_fit.cpp
-        src/text_font.cpp
-        src/ui_addon.cpp
+        src/UiTextFont.cpp
+        src/UiAddon.cpp
         src/split_layout/split_layout.cpp
         src/touch_scroll/rml_touch_scroll.cpp
-        src/ui.cpp
+        src/Ui.cpp
         src/UiCore.cpp
-        src/ui_contract.cpp
-        src/ui_renderer.cpp
+        src/UiContractEntry.cpp
+        src/UiRenderer.cpp
         src/whole_words.cpp
-        src/world_map.cpp
+        src/UiWorldMap.cpp
     DEPS core platform input input_gamepad input_touch assets render script
     # FreeType reads which characters each loaded font has (font_engine.cpp: the fallback chains).
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype ${LUA_LIBRARIES}

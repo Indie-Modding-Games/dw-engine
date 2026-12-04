@@ -1,9 +1,9 @@
 #pragma once
 
 #include <Audio.hpp>
+#include <Renderer.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <optional>
 #include <string_view>

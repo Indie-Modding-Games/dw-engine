@@ -2,11 +2,11 @@
 
 #include <CommandId.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/game/partner/poop_piles.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/poop_adapter.hpp>
 #include <dwe/session/poop_care_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 

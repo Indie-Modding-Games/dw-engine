@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/session/fishing_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <string_view>
 #include <vector>

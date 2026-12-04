@@ -1,8 +1,8 @@
 #include "render_bridge.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/render/scenery_upscale.hpp>
-#include <dwe/ui/image_reference.hpp>
+#include <ImageReference.hpp>
+#include <RenderSceneryUpscale.hpp>
 
 #include <algorithm>
 #include <array>

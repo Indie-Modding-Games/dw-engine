@@ -1,12 +1,12 @@
 #include "field/light/FieldGraphics.hpp"
 
 #include <CoreLog.hpp>
+#include <MapRenderer.hpp>
+#include <RenderDrawer.hpp>
+#include <RenderSceneLight.hpp>
+#include <SceneGrade.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/scene_grade.hpp>
-#include <dwe/render/scene_light.hpp>
 
 #include <cstddef>
 #include <string_view>

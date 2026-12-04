@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Renderer.hpp>
+#include <ScreenFade.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/raise_table.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/render/screen_fade.hpp>
 
 #include <expected>
 #include <functional>

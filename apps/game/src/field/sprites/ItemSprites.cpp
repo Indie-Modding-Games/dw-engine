@@ -2,11 +2,11 @@
 
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <ImageReference.hpp>
+#include <MapRenderer.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/ui/image_reference.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

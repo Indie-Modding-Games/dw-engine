@@ -768,8 +768,8 @@ others fail with a clear error until someone fills in their addresses from the d
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | some 30 models → TIM, map or routine where the original shows them | a | D9. "Decided by the coordinator (2026-10-21)": per-file locators (format). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | CLUT rows, sectors per model, stacked TIMs, padding ranges of `MMM.DAT` | a | Format. |
 | `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | VRAM pages and rows, map order, 100 × 100 collision, 3 lights, 10 warps | a | Format. |
-| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
-| `packages/engine/render/include/dwe/render/map_camera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
+| `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/Triggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
+| `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
 | `packages/engine/ruleset/src/GameClock.hpp: ClockRules` | 20 fps, 20 frames per minute, 30 days, 100 years, 8:00 | a | Repeats `clock.yaml` as default values. |
 | `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
 | `packages/game/field/include/dwe/game/field/rules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |

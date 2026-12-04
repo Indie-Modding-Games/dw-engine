@@ -1,5 +1,5 @@
+#include <UiTextFont.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/ui/text_font.hpp>
 
 #include <doctest/doctest.h>
 

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <PlatformEvents.hpp>
+#include <Ui.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <glm/vec2.hpp>
 

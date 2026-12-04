@@ -2,7 +2,7 @@
 // decision 3).
 #include "coop/battles/GuestBattleHud.hpp"
 
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/enemy_hp_bars.hpp>
 #include <dwe/screens/screen_settings.hpp>

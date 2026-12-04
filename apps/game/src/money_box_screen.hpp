@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/shop_counter.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <string>

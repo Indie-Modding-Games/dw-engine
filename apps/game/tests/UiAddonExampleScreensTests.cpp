@@ -5,16 +5,16 @@
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
+#include <Ui.hpp>
+#include <UiAddon.hpp>
 #include <UiContract.hpp>
+#include <UiContractEntry.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/content/user_ui_addons.hpp>
 #include <dwe/test_support/temp_folder.hpp>
 #include <dwe/test_support/zip_writer.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_addon.hpp>
-#include <dwe/ui/ui_contract.hpp>
 
 #include <doctest/doctest.h>
 

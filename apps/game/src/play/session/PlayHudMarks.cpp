@@ -1,6 +1,8 @@
 #include "play/session/PlayHudMarks.hpp"
 
 #include <CoreError.hpp>
+#include <Ui.hpp>
+#include <UiMinimap.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/combatant.hpp>
@@ -16,8 +18,6 @@
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_game_orders.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/minimap.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <array>
 #include <cstddef>

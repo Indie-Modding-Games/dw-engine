@@ -2,11 +2,11 @@
 
 #include <CoopProtocol.hpp>
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/session_music.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>

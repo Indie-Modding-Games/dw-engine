@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_renderer.hpp>
+#include <MapCamera.hpp>
+#include <MapRenderer.hpp>
 
 #include <cstddef>
 #include <cstdint>

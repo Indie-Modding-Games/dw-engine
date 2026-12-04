@@ -4,6 +4,8 @@
 #include <CoreMessage.hpp>
 #include <CoreYaml.hpp>
 #include <LocalizationCatalog.hpp>
+#include <MapCamera.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
@@ -12,7 +14,6 @@
 #include <dwe/game/battle/text_keys.hpp>
 #include <dwe/game/inventory/use.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/render/map_camera.hpp>
 #include <dwe/screens/bag_view.hpp>
 #include <dwe/screens/battle_intro.hpp>
 #include <dwe/screens/battle_view.hpp>
@@ -30,7 +31,6 @@
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
 #include <dwe/session/session_music.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <glm/common.hpp>
 

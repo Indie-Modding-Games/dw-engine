@@ -1,11 +1,11 @@
 #include "field/light/CharacterShadows.hpp"
 
+#include <MapRenderer.hpp>
+#include <RenderGroundShadows.hpp>
+#include <RenderSceneLight.hpp>
 #include <SceneWorld.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/npcs.hpp>
-#include <dwe/render/ground_shadows.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/scene_light.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

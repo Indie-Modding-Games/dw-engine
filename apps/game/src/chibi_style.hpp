@@ -3,10 +3,10 @@
 #include <AnimationChibi.hpp>
 #include <AnimationPlayer.hpp>
 #include <CoreMath.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <filesystem>

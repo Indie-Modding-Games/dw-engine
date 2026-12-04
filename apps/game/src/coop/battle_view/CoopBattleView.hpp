@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
+#include <Ui.hpp>
 #include <dwe/game/battle/moves.hpp>
 #include <dwe/game/battle/state.hpp>
 #include <dwe/game/coop/battle.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/screens/battle_view.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <glm/vec2.hpp>
 

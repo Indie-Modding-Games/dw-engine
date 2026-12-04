@@ -1,8 +1,8 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <SkinCatalog.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/skin_catalog.hpp>
 
 #include <cstddef>
 #include <string>

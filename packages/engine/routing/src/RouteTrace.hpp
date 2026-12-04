@@ -1,7 +1,7 @@
 #pragma once
 
 #include <RouteOutcome.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 namespace dwe::routing {
 

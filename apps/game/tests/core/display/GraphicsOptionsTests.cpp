@@ -1,10 +1,10 @@
 #include <LocalizationCatalog.hpp>
 #include <OptionId.hpp>
+#include <RenderSceneLight.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/scene_light.hpp>
 #include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

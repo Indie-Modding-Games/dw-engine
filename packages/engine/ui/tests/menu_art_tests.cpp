@@ -1,7 +1,7 @@
 // The original's word pictures (MENU, COUNT, ITEM...) are English: a document's body has
 // MenuArtClass while the language is English, and the skin draws the text key's words without it.
 
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <doctest/doctest.h>
 

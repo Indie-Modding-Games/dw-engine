@@ -5,23 +5,23 @@ find_package(zstd CONFIG REQUIRED)
 dwe_add_module(render
     LAYER systems
     SOURCES
-        src/camera.cpp
-        src/model_renderer.cpp
-        src/quad_batch.cpp
-        src/screen_fade.cpp
-        src/renderer.cpp
-        src/map_camera.cpp
-        src/map_layers.cpp
-        src/map_scene.cpp
-        src/map_cutouts.cpp
-        src/scenery_upscale.cpp
-        src/upscale_cache.cpp
-        src/texture_upscale_job.cpp
-        src/map_renderer.cpp
-        src/scene_light.cpp
-        src/scene_grade.cpp
-        src/ground_shadows.cpp
-        src/frame_compare.cpp
+        src/RenderCamera.cpp
+        src/ModelRenderer.cpp
+        src/QuadBatch.cpp
+        src/ScreenFade.cpp
+        src/Renderer.cpp
+        src/MapCamera.cpp
+        src/RenderMapLayers.cpp
+        src/RenderMapScene.cpp
+        src/MapCutouts.cpp
+        src/RenderSceneryUpscale.cpp
+        src/UpscaleCache.cpp
+        src/TextureUpscaleJob.cpp
+        src/MapRenderer.cpp
+        src/RenderSceneLight.cpp
+        src/SceneGrade.cpp
+        src/RenderGroundShadows.cpp
+        src/RenderFrameCompare.cpp
     DEPS core rhi assets
     PRIVATE_LIBS zstd::libzstd
     # tests/link_test.cpp: vk-bootstrap is loaded before assets, the link order that once made AddressSanitizer report

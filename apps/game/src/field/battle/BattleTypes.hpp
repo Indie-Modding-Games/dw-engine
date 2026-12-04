@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/model_renderer.hpp>
+#include <ModelRenderer.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

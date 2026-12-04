@@ -1,12 +1,12 @@
 #pragma once
 
 #include <CoreMath.hpp>
+#include <RenderMapScene.hpp>
 #include <Ruleset.hpp>
+#include <UiTextFont.hpp>
 #include <dwe/game/save/slots.hpp>
 #include <dwe/game/weather/climate.hpp>
-#include <dwe/render/map_scene.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/text_font.hpp>
 
 #include <cstdint>
 #include <filesystem>

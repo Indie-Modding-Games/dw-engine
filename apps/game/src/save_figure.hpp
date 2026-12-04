@@ -1,9 +1,9 @@
 #pragma once
 
 #include <AnimationPlayer.hpp>
+#include <ModelRenderer.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/model_renderer.hpp>
 
 #include <array>
 #include <cstdint>

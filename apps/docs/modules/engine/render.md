@@ -7,7 +7,7 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
   `createPipeline` makes pipelines for a pass. Textures are created and updated waiting
   (`createTexture`, `updateTexture`, at load) or queued for the next frame (`queueTexture`,
   `queueTextureUpdate`, with the game running). Queued copies leave a quarter of the frame's upload memory free
-  (`DrawUploadShare`, `textureCopyFits` in `<dwe/render/upload_budget.hpp>`): the passes upload their
+  (`DrawUploadShare`, `textureCopyFits` in `<RenderUploadBudget.hpp>`): the passes upload their
   vertices and matrices after them, and before, a freshly loaded map filled the 16 MiB with its textures and the
   first frame could not upload the map's vertices ("upload ring is out of room"). What does not fit waits for the next
   frame; a copy larger than what is left without the reserve goes alone, the first of its frame.
@@ -36,7 +36,7 @@ The game's render, on top of `rhi`. See [render.md](../../architecture/render.md
   fade of the original (`fade.c: renderFade`); `setWhiteness` adds the same gray (`Additive` blend,
   `FADE_MODE` 1) for the story's fade to white.
 
-- `SceneGrade` (`<dwe/render/scene_grade.hpp>`): the field's light and color step (an improvement, an option): it draws the scene
+- `SceneGrade` (`<SceneGrade.hpp>`): the field's light and color step (an improvement, an option): it draws the scene
   to the window with the time-of-day tint, point lights, vibrance, contrast and brightness, as `FrameDesc::post`
   (`Pass::Post`), before the UI. `scene_light.hpp`: the per-map light table (`parseMapLights`), the tint by hour
   (`daylightAt`), the sun for shadows (`sunAt`) and the intensity of each light (`lightStrength`). `ground_shadows.hpp`:
@@ -56,7 +56,7 @@ drivers with compressed images (Mali's AFBC, AMD's DCC).
 How the original draws a map is in [Maps: how they are drawn](../../formats/maps.md#how-it-is-drawn); the
 policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-layers.md).
 
-- `MapCamera` (`<dwe/render/map_camera.hpp>`, CPU only): the map's fixed camera and an off-center perspective
+- `MapCamera` (`<MapCamera.hpp>`, CPU only): the map's fixed camera and an off-center perspective
   projection with the focal length `H` in background pixels and the optical center at the center of the background. With
   `setViewport` and `follow` it gives the view, the projection (Vulkan depth, 0 at the near plane of 100 and 1 at
   65,536) and the window of the background that is seen: scale `min(width / 320, height / 240)`, centered on the player and clamped to
@@ -68,16 +68,16 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   shake (`map.c: tickMeramonShake`, which moves `DRAWING_OFFSET_X`).
 - The tests compare the projections with the original's fixed-point calculation (4.12 rotation, RTPS, division by
   `SZ` and `cameraX` clamped to the edges) on real maps: they agree to a pixel and a quarter on the background.
-- `loadMapSceneData` (`<dwe/render/map_scene.hpp>`) reads a map by its id through the VFS: the `MapDocument`, its
+- `loadMapSceneData` (`<RenderMapScene.hpp>`) reads a map by its id through the VFS: the `MapDocument`, its
   camera and its images (`assets::loadMapImages`: the background as indices with one palette per variant and the
   already-resolved sprite sheet). The original's VRAM rules (pages, CLUT rows, ordering limits) live in `assets`,
   not here ([ADR 0020](../../adr/0020-map-camera-and-depth-layers.md)). `timeOfDayAt` and
   `backgroundVariant` choose the variant like `updateTimeOfDay`.
-- `MapDepthLayers` (`<dwe/render/map_layers.hpp>`): the depth layers. Each sprite instance takes its
+- `MapDepthLayers` (`<RenderMapLayers.hpp>`): the depth layers. Each sprite instance takes its
   entry from the order table (`assets::mapSpriteOrderValue` with the camera's depth) and is drawn as a
   plane at `orderValue · 16` distance; their animations run at 20 frames per second, like the original's
   field. The draw order is computed once at load; `quads()` only fills a buffer that it keeps.
-- `MapRenderer` (`<dwe/render/map_renderer.hpp>`): draws a map with all of the above in the scene pass. It uploads
+- `MapRenderer` (`<MapRenderer.hpp>`): draws a map with all of the above in the scene pass. It uploads
   the background as indices at its native resolution, a palette texture with one row per variant and another for freezing
   an interrupted fade, and one texture per texture of the sprite sheet (at load, with `createTexture`: so
   they are there on the map's first frame without going through the upload memory),
@@ -96,7 +96,7 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   the edges at the window's resolution (`SamplingSmooth`); the background and the sprites that follow the hour are read
   as RGBA textures with the palette that is seen (`resolveBackgroundColors`, redone only when the palette changes).
   `hdSceneryScene()` gives the background pass for `FrameDesc::textureScenes`: it keeps the filtered background in a texture
-  the size of the window that wraps around as the camera scrolls (`<dwe/render/hd_scenery_wrap.hpp>`), so
+  the size of the window that wraps around as the camera scrolls (`<RenderHdSceneryWrap.hpp>`), so
   each frame filters only the strip that the scrolling uncovers, and the whole thing when the colors, the window size
   or the map change. The background (`SamplingScreen`) and the cutouts (`SamplingCutoutScreen`) read it with a single read
   per pixel; without the pass they filter on the fly, with the same result. Off, each quad uses `SamplingSharp` and the
@@ -105,7 +105,7 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   resamples the background doubled by `upscaleScenery` (`SamplingUpscaledPrefilter`), made in a thread when the map loads
   and kept in the cache (`setUpscaleCache`); until it is uploaded, and if it cannot be made, the usual
   filter is used. See [Sharpness](../../architecture/high-definition.md#sharpness).
-- `MapCutouts` (`<dwe/render/map_cutouts.hpp>`, CPU only): says, per sprite and position, whether a layer sprite is
+- `MapCutouts` (`<MapCutouts.hpp>`, CPU only): says, per sprite and position, whether a layer sprite is
   an exact cutout of the background (`clut` −1, whole pixel, each texel drawn equal to the background index underneath). The
   cutouts are drawn in `SamplingCutout` (or `SamplingCutoutScreen`): their mask and class are the sprite's, the
   color the filtered background's.

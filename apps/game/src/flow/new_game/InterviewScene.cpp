@@ -2,10 +2,10 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <RenderCamera.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/content_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/render/camera.hpp>
 
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

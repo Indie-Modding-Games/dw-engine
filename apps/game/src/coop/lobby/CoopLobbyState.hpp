@@ -4,9 +4,9 @@
 #include <CoreError.hpp>
 #include <EventBus.hpp>
 #include <RtcPeerLink.hpp>
+#include <Ui.hpp>
 #include <dwe/game/coop/profile_transfer.hpp>
 #include <dwe/game/save/slots.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <map>

@@ -19,7 +19,7 @@ never `vk*` functions. The exception is `debug`, which initializes Dear ImGui wi
 `Renderer::createSceneTexture(extent)` creates a sampleable color compatible with the scene pipelines and an
 independent depth. `createScreenSceneTexture(shape)` does the same for a scene that shows a whole original screen
 (320×240, the 3D figures of the menus: the player, the partner, the medal): each frame it draws it at the window's
-size (`screenTargetExtent` of `<dwe/render/screen_target.hpp>`: the window's height and the width from the shape), and
+size (`screenTargetExtent` of `<RenderScreenTarget.hpp>`: the window's height and the width from the shape), and
 when the window changes it rebuilds it with the same identifier (the UI keeps it), waiting for the GPU and pointing
 the bindless table entry at the new image (`BindlessTable::replace`). This way the figure stays sharp at any size;
 before, it was drawn at 320×240 and the page enlarged it, pixelated. `FrameDesc::textureScenes` receives the

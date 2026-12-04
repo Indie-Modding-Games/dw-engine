@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <DebugUi.hpp>
+#include <RhiDevice.hpp>
 #include <dwe/input/keys.hpp>
-#include <dwe/rhi/device.hpp>
 
 #include <SDL3/SDL_events.h>
 

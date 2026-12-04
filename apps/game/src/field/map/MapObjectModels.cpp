@@ -2,11 +2,11 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <RenderMapLayers.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/game/field/field.hpp>
-#include <dwe/render/map_layers.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

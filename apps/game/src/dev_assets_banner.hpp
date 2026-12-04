@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string_view>
 

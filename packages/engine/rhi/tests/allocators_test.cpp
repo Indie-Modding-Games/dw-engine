@@ -1,5 +1,5 @@
-#include <dwe/rhi/linear_allocator.hpp>
-#include <dwe/rhi/slot_allocator.hpp>
+#include <LinearAllocator.hpp>
+#include <SlotAllocator.hpp>
 
 #include <doctest/doctest.h>
 

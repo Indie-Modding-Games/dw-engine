@@ -4,9 +4,9 @@
 #include <AudioClip.hpp>
 #include <CoreError.hpp>
 #include <MoviePlayer.hpp>
+#include <Renderer.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/render/renderer.hpp>
 
 #include <cstdint>
 #include <memory>

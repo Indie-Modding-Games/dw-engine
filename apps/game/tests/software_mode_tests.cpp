@@ -1,5 +1,5 @@
 #include <OptionId.hpp>
-#include <dwe/render/screen_target.hpp>
+#include <RenderScreenTarget.hpp>
 
 #include <doctest/doctest.h>
 

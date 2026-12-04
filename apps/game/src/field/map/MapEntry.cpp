@@ -5,6 +5,8 @@
 #include <CoreMath.hpp>
 #include <CoreMessage.hpp>
 #include <LocalizationCatalog.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderMapScene.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/assets/map_patch.hpp>
 #include <dwe/assets/map_table.hpp>
@@ -15,8 +17,6 @@
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
-#include <dwe/render/map_scene.hpp>
-#include <dwe/render/model_renderer.hpp>
 
 #include <glm/vec3.hpp>
 

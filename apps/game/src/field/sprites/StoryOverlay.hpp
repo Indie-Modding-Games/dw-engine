@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/map_renderer.hpp>
+#include <MapRenderer.hpp>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

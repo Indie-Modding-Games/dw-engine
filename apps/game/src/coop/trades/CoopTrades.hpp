@@ -3,10 +3,10 @@
 #include <CommandId.hpp>
 #include <CoopProtocol.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/game/coop/trade.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <functional>
 #include <optional>

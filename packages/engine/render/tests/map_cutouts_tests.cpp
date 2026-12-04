@@ -2,8 +2,8 @@
 // background under them (apps/docs/architecture/high-definition.md, «High definition in the
 // engine»).
 
+#include <MapCutouts.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/render/map_cutouts.hpp>
 
 #include <doctest/doctest.h>
 

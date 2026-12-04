@@ -1,7 +1,7 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/game/modes/game_mode.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <array>
 #include <string>

@@ -3,7 +3,7 @@
 #include <AudioOutput.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 #include <string_view>

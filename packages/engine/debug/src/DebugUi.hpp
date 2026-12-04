@@ -4,9 +4,9 @@
 #include <DebugTuning.hpp>
 #include <OverlayShapes.hpp>
 #include <PlatformWindow.hpp>
+#include <RhiDevice.hpp>
 #include <ScriptVm.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/rhi/device.hpp>
 
 #include <filesystem>
 #include <memory>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoopProtocol.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <string>
 

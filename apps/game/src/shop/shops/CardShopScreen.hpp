@@ -1,11 +1,11 @@
 #pragma once
 
 #include <FieldQueries.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/session/card_shop.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>

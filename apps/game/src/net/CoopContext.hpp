@@ -2,8 +2,8 @@
 
 #include <EventBus.hpp>
 #include <Platform.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include "coop/CoopFeature.hpp"
 #include "coop/battles/CoopBattlesGateway.hpp"

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/screens/partner_status_view.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <filesystem>
 #include <optional>

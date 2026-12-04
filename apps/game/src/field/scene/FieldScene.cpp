@@ -1,7 +1,11 @@
 #include "field/scene/FieldScene.hpp"
 
 #include <CoreLog.hpp>
+#include <MapRenderer.hpp>
+#include <ModelRenderer.hpp>
+#include <RenderSceneLight.hpp>
 #include <SceneComponents.hpp>
+#include <SceneGrade.hpp>
 #include <dwe/assets/map_table.hpp>
 #include <dwe/assets/map_warps.hpp>
 #include <dwe/game/field/collision_fixes.hpp>
@@ -9,10 +13,6 @@
 #include <dwe/game/field/rules.hpp>
 #include <dwe/game/field/script_warps.hpp>
 #include <dwe/game/weather/climate.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/render/scene_grade.hpp>
-#include <dwe/render/scene_light.hpp>
 
 #include <format>
 #include <memory>

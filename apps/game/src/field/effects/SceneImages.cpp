@@ -2,6 +2,10 @@
 
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
+#include <ImageReference.hpp>
+#include <ModelRenderer.hpp>
+#include <RhiBindless.hpp>
+#include <RhiTypes.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <dwe/assets/asset_id.hpp>
@@ -11,10 +15,6 @@
 #include <dwe/assets/map_images.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/rhi/bindless.hpp>
-#include <dwe/rhi/types.hpp>
-#include <dwe/ui/image_reference.hpp>
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>

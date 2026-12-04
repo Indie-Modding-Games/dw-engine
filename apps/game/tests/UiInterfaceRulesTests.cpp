@@ -1,4 +1,4 @@
-#include <dwe/ui/skin.hpp>
+#include <UiSkin.hpp>
 
 #include <doctest/doctest.h>
 

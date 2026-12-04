@@ -2,8 +2,8 @@
 
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <ImageReference.hpp>
 #include <dwe/assets/asset_id.hpp>
-#include <dwe/ui/image_reference.hpp>
 
 #include <algorithm>
 #include <cstddef>

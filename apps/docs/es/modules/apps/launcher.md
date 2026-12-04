@@ -349,7 +349,7 @@ fotogramas siguen lentos; Opciones › Gráficos muestra el modo, la tarjeta y p
 tarjeta potente arranca como antes. Sin tarjeta, el mínimo es un procesador de 64 bits con 4 hilos a 3 GHz y AVX2 y
 4 GB de memoria.
 
-**`dwe-game --check-system`** (`packages/engine/rhi/include/dwe/rhi/system_check.hpp`) crea una instancia de Vulkan y elige
+**`dwe-game --check-system`** (`packages/engine/rhi/src/SystemCheck.hpp`) crea una instancia de Vulkan y elige
 GPU con la misma versión (1.3) y las mismas funciones que `Device::create` (`renderer_requirements.hpp`), sin ventana,
 sin contenido y sin crear el dispositivo; tarda menos de un segundo con un controlador normal. Escribe en la salida
 estándar líneas `clave=valor` bajo la cabecera `dwe-check-system 1`: `result` (`ok`, `no-vulkan`, `no-device`,

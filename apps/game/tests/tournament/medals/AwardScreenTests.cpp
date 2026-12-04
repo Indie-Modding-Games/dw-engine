@@ -1,11 +1,11 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <LocalizationCatalog.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/save/storage.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

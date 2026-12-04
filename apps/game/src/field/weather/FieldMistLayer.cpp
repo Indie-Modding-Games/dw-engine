@@ -1,8 +1,8 @@
 #include "field/weather/FieldMistLayer.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/rhi/bindless.hpp>
+#include <MapCamera.hpp>
+#include <RhiBindless.hpp>
 
 #include <glm/vec2.hpp>
 

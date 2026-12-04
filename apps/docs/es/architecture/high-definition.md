@@ -81,7 +81,7 @@ Cómo son los datos del original, y dónde los tienen en cuenta el motor y `dwx`
   funciona sin tocar la malla.
 - **Límites de imagen de la UI.** Las imágenes de la UI miden como mucho 4096 por lado (`MaxUiImageSide`), 64 MiB de
   archivo (`MaxUiImageFileBytes`) y unos 85,3 MiB descomprimidas con todos sus niveles (`MaxUiImageBytes`), en
-  `packages/engine/ui/include/dwe/ui/image_reference.hpp`. La UI pinta las imágenes indexadas con `?palette=N` desde
+  `packages/engine/ui/src/ImageReference.hpp`. La UI pinta las imágenes indexadas con `?palette=N` desde
   `<id>_meta.yaml`, y pedir una paleta a un KTX2 es un error (`PaletteNeedsPng`; [UI](ui.md#imágenes)); por eso el
   paquete `ui_original` conserva PNG indexados.
 
@@ -137,7 +137,7 @@ mismo escalón del fundido que el fondo (`timeOfDayFadeShown`); antes usaban el 
 colores se adelantaban un poco a los del fondo.
 
 **Capas de profundidad alineadas: recortes.** Casi todos los sprites de las capas son recortes del fondo que se
-dibujan delante de los personajes. `MapCutouts` (`<dwe/render/map_cutouts.hpp>`, solo CPU) comprueba, por sprite y
+dibujan delante de los personajes. `MapCutouts` (`<MapCutouts.hpp>`, solo CPU) comprueba, por sprite y
 posición (y lo recuerda), si es un recorte: sigue las paletas del fondo (`clut` −1), está en un píxel entero y cada
 texel que alguna variante dibuja tiene debajo el mismo índice del fondo. Un recorte se dibuja en modo
 `SamplingCutout`: su texel más cercano dice si se dibuja y su clase, y el **color sale del fondo filtrado debajo**,
@@ -162,7 +162,7 @@ la clase de cada píxel en el alfa. El fondo (`SamplingScreen`) y los recortes (
 sola lectura por píxel, así que un recorte ya no repite el filtro. La textura no se filtra entera cada frame: guarda el
 fondo ampliado a la escala de la ventana con su píxel `u` en `u` módulo el tamaño de la ventana, así que al
 desplazarse la cámara lo ya filtrado sigue donde estaba y el frame solo filtra la franja que el desplazamiento
-descubre (`<dwe/render/hd_scenery_wrap.hpp>`; el pase dibuja encima de lo que había, `TextureScene::keep`). Se filtra
+descubre (`<RenderHdSceneryWrap.hpp>`; el pase dibuja encima de lo que había, `TextureScene::keep`). Se filtra
 entera al cambiar los colores (variante, escalones del fundido, carteles), el tamaño de la ventana o el mapa, y otra
 vez en el frame siguiente si los colores nuevos no cupieron en la memoria de subidas del suyo. El desplazamiento se
 redondea a píxeles de la ventana: lo que se ve queda como mucho a medio píxel de la ventana de donde cae el cuadro.
@@ -202,7 +202,7 @@ alta definición» encendida y apagada, y recortes ampliados.
 | Interfaz | El HUD de la piel original, el polígono del minimapa y la fuente del nombre del mapa son pixel art ampliado | Fuera de esta mejora (UI) |
 
 **El fondo ampliado** (`scenery_quality: upscaled`, por defecto). Al cargar un mapa, un hilo dobla el fondo en cada
-variante de paleta con un escalador escrito para dwe (`<dwe/render/scenery_upscale.hpp>`; de lo publicado solo toma
+variante de paleta con un escalador escrito para dwe (`<RenderSceneryUpscale.hpp>`; de lo publicado solo toma
 la idea de la interpolación cúbica direccional, nada de código), y el pase del fondo HD remuestrea lo doblado a la
 ventana:
 
@@ -255,7 +255,7 @@ muestras por píxel.
 ## La caché
 
 Los resultados del escalador se guardan para que cada fondo y cada textura de modelo se haga una sola vez
-(`render::UpscaleCache`, `<dwe/render/upscale_cache.hpp>`).
+(`render::UpscaleCache`, `<UpscaleCache.hpp>`).
 
 - **Dónde.** `<datos del usuario>/cache/upscale`, en la carpeta de datos del usuario, junto a los ajustes. Una ejecución
   que no guarda ajustes (autotests) no guarda nada: la caché no tiene carpeta y cada llamada vuelve a ampliar.

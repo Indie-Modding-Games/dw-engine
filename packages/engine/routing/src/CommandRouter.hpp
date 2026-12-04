@@ -4,7 +4,7 @@
 #include <RouteOutcome.hpp>
 #include <RouteTable.hpp>
 #include <RouteTrace.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <cstddef>
 #include <cstdint>

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/session/battle_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <optional>

@@ -2,12 +2,12 @@
 
 #include <CoreLog.hpp>
 #include <Platform.hpp>
+#include <Ui.hpp>
+#include <UiRenderer.hpp>
+#include <UpscaleCache.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/partner/field_animation.hpp>
-#include <dwe/render/upscale_cache.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_renderer.hpp>
 
 #include <cstdlib>
 #include <utility>

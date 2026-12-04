@@ -10,4 +10,4 @@ sdl	apps/game/src/touch/finger_events.hpp	SDL3/SDL_events.h
 sdl	apps/game/src/touch/touch_controls_drawer.cpp	SDL3/SDL_timer.h
 sdl	apps/game/src/touch/touch_hud.hpp	SDL3/SDL_events.h
 sdl	packages/engine/audio/src/sdl_output.cpp	SDL3/SDL.h
-sdl	packages/engine/rhi/src/device.cpp	SDL3/SDL_vulkan.h
+sdl	packages/engine/rhi/src/RhiDevice.cpp	SDL3/SDL_vulkan.h

@@ -2,9 +2,9 @@
 
 #include <CoreMath.hpp>
 #include <CoreOriginalMath.hpp>
+#include <MapCamera.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
-#include <dwe/render/map_camera.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

@@ -1,11 +1,11 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/render/drawer.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/buffer.hpp>
-#include <dwe/rhi/pipeline.hpp>
+#include <QuadBatch.hpp>
+#include <RenderDrawer.hpp>
+#include <Renderer.hpp>
+#include <RhiBuffer.hpp>
+#include <RhiPipeline.hpp>
 
 #include <cstdint>
 #include <memory>

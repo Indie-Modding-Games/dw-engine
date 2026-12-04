@@ -2,9 +2,9 @@
 
 #include <CommandId.hpp>
 #include <RouteTable.hpp>
+#include <Ui.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/game_session.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstdint>
 #include <string_view>

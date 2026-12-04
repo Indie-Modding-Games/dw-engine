@@ -1,6 +1,7 @@
 #include "field/battle/StageFighters.hpp"
 
 #include <CoreLog.hpp>
+#include <ModelRenderer.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <dwe/assets/asset_id.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/field/field.hpp>
 #include <dwe/game/field/rules.hpp>
-#include <dwe/render/model_renderer.hpp>
 
 #include <format>
 #include <string>

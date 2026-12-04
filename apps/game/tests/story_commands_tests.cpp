@@ -5,9 +5,9 @@
 
 #include <CommandId.hpp>
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/game/story/dialogue.hpp>
 #include <dwe/game/story/story_ports.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

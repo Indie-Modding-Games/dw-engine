@@ -2,11 +2,11 @@
 
 #include <CoreLog.hpp>
 #include <GameClock.hpp>
+#include <MapCamera.hpp>
+#include <MapRenderer.hpp>
+#include <RenderMapScene.hpp>
 #include <dwe/game/weather/climate.hpp>
 #include <dwe/game/weather/look.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_renderer.hpp>
-#include <dwe/render/map_scene.hpp>
 
 #include <algorithm>
 #include <cstdint>

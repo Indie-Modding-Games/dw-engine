@@ -2,6 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/field/field_items.hpp>
@@ -9,7 +10,6 @@
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/field_items_adapter.hpp>
 #include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 

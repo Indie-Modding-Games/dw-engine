@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 
 #include "scene_prims.hpp"
 

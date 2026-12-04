@@ -2,10 +2,10 @@
 // and a load report note (D11, apps/docs/architecture/optional-content.md).
 
 #include <LoadReport.hpp>
+#include <Ui.hpp>
+#include <UiAddon.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
-#include <dwe/ui/ui_addon.hpp>
 
 #include <doctest/doctest.h>
 

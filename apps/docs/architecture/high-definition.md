@@ -78,7 +78,7 @@ What the original data is like, and where the engine and `dwx` take it into acco
   touching the mesh.
 - **UI image limits.** Images of the UI are at most 4096 per side (`MaxUiImageSide`), 64 MiB of file
   (`MaxUiImageFileBytes`) and about 85.3 MiB decoded with all their levels (`MaxUiImageBytes`), in
-  `packages/engine/ui/include/dwe/ui/image_reference.hpp`. The UI paints indexed images with `?palette=N` from
+  `packages/engine/ui/src/ImageReference.hpp`. The UI paints indexed images with `?palette=N` from
   `<id>_meta.yaml`, and asking a KTX2 for a palette is an error (`PaletteNeedsPng`; [UI](ui.md#images)); that is why the
   `ui_original` pack keeps indexed PNGs.
 
@@ -134,7 +134,7 @@ same blend step as the background (`timeOfDayFadeShown`); before they used linea
 colors were a little ahead of the background's.
 
 **Aligned depth layers: cutouts.** Almost all the layers' sprites are crops of the background that are
-drawn in front of the characters. `MapCutouts` (`<dwe/render/map_cutouts.hpp>`, CPU only) checks, per sprite and
+drawn in front of the characters. `MapCutouts` (`<MapCutouts.hpp>`, CPU only) checks, per sprite and
 position (and remembers it), whether it is a cutout: it follows the background's palettes (`clut` −1), is at an integer pixel and each
 texel that some variant draws has the same background index underneath. A cutout is drawn in
 `SamplingCutout` mode: its nearest texel says whether it is drawn and its class, and the **color comes from the filtered background underneath**,
@@ -159,7 +159,7 @@ each pixel's class in the alpha. The background (`SamplingScreen`) and the cutou
 single read per pixel, so a cutout no longer repeats the filter. The texture is not entirely filtered every frame: it stores the
 background enlarged to the window's scale with its pixel `u` at `u` modulo the window size, so when
 the camera scrolls what was already filtered stays where it was and the frame only filters the strip that the scroll
-uncovers (`<dwe/render/hd_scenery_wrap.hpp>`; the pass draws on top of what was there, `TextureScene::keep`). It is filtered
+uncovers (`<RenderHdSceneryWrap.hpp>`; the pass draws on top of what was there, `TextureScene::keep`). It is filtered
 entirely when the colors change (variant, blend steps, signs), the window size or the map, and again
 in the next frame if the new colors did not fit in that frame's upload memory. The scroll is
 rounded to window pixels: what is seen ends up at most half a window pixel from where the frame lands.
@@ -199,7 +199,7 @@ scenery" on and off, and enlarged crops.
 | Interface | The original skin's HUD, the minimap polygon and the map name font are enlarged pixel art | Outside this improvement (UI) |
 
 **The enlarged background** (`scenery_quality: upscaled`, the default). When a map loads, a thread doubles the background in each
-palette variant with a scaler written for dwe (`<dwe/render/scenery_upscale.hpp>`; from published work it takes only
+palette variant with a scaler written for dwe (`<RenderSceneryUpscale.hpp>`; from published work it takes only
 the idea of directional cubic interpolation, no code), and the HD background pass resamples the doubled result to the
 window:
 
@@ -252,7 +252,7 @@ samples per pixel.
 ## The cache
 
 The upscaler's results are kept so each background and each model texture is made once (`render::UpscaleCache`,
-`<dwe/render/upscale_cache.hpp>`).
+`<UpscaleCache.hpp>`).
 
 - **Where.** `<user data>/cache/upscale`, in the user's data folder, next to the settings. A run that does not keep settings
   (autotests) keeps nothing: the cache has no folder and every call upscales again.

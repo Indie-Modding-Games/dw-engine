@@ -1,5 +1,5 @@
-#include <dwe/ui/skin.hpp>
-#include <dwe/ui/sprite_sheet_rcss.hpp>
+#include <UiSkin.hpp>
+#include <UiSpriteSheetRcss.hpp>
 
 #include <doctest/doctest.h>
 

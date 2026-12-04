@@ -1,8 +1,8 @@
 #pragma once
 
+#include <RhiBindless.hpp>
 #include <dwe/assets/image.hpp>
 #include <dwe/assets/map_images.hpp>
-#include <dwe/rhi/bindless.hpp>
 
 #include <glm/glm.hpp>
 

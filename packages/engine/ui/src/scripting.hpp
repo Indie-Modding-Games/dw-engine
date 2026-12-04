@@ -4,9 +4,9 @@
 #include <CoreLog.hpp>
 #include <LocalizationCatalog.hpp>
 #include <ScriptVm.hpp>
+#include <Ui.hpp>
+#include <UiPrompts.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/prompts.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>

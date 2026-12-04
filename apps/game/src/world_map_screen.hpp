@@ -1,9 +1,9 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/field/script_warps.hpp>
 #include <dwe/screens/screen_settings.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <functional>
 #include <optional>

@@ -1,5 +1,5 @@
+#include <BitmapFont.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/ui/bitmap_font.hpp>
 
 #include <doctest/doctest.h>
 

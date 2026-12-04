@@ -3,10 +3,10 @@
 #include <AnimationChibi.hpp>
 #include <AnimationPlayer.hpp>
 #include <CoreError.hpp>
+#include <ModelRenderer.hpp>
+#include <Renderer.hpp>
 #include <dwe/assets/character_model.hpp>
 #include <dwe/assets/model_data.hpp>
-#include <dwe/render/model_renderer.hpp>
-#include <dwe/render/renderer.hpp>
 
 #include <filesystem>
 #include <memory>

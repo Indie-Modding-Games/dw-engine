@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Platform.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <functional>
 #include <optional>

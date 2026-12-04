@@ -1,6 +1,7 @@
 #include "play/session/PlayPresenter.hpp"
 
 #include <CoreLog.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/game/battle/combatant.hpp>
 #include <dwe/session/battle_adapter.hpp>
@@ -13,7 +14,6 @@
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_game_orders.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <algorithm>
 #include <cmath>

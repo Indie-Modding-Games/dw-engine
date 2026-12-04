@@ -2,8 +2,9 @@
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <DebugUi.hpp>
+#include <RhiDevice.hpp>
 #include <Ruleset.hpp>
-#include <dwe/rhi/device.hpp>
+#include <Ui.hpp>
 #include <dwe/session/battle_adapter.hpp>
 #include <dwe/session/cards_adapter.hpp>
 #include <dwe/session/evolution_adapter.hpp>
@@ -14,7 +15,6 @@
 #include <dwe/session/story_adapter.hpp>
 #include <dwe/session/story_game_orders.hpp>
 #include <dwe/session/story_scenes.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <array>
 #include <cstddef>

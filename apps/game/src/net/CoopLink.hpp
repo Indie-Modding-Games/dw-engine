@@ -1,8 +1,8 @@
 #pragma once
 
+#include <ScreenFade.hpp>
 #include <ScriptVm.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/render/screen_fade.hpp>
 
 #include <functional>
 #include <memory>

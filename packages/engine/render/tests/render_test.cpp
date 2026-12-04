@@ -1,9 +1,9 @@
-#include <dwe/render/camera.hpp>
-#include <dwe/render/hd_scenery_wrap.hpp>
-#include <dwe/render/quad_batch.hpp>
-#include <dwe/render/screen_fade.hpp>
-#include <dwe/render/screen_target.hpp>
-#include <dwe/render/upload_budget.hpp>
+#include <QuadBatch.hpp>
+#include <RenderCamera.hpp>
+#include <RenderHdSceneryWrap.hpp>
+#include <RenderScreenTarget.hpp>
+#include <RenderUploadBudget.hpp>
+#include <ScreenFade.hpp>
 
 #include <doctest/doctest.h>
 

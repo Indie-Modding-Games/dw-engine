@@ -9,7 +9,7 @@
 //   pick <window x y> <ground height>
 // Output: the same lines, each followed by its results.
 
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 
 #include <cstdio>
 #include <iostream>

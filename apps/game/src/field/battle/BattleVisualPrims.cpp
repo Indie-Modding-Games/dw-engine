@@ -1,7 +1,7 @@
 #include "field/battle/BattleVisualPrims.hpp"
 
-#include <dwe/render/map_camera.hpp>
-#include <dwe/rhi/bindless.hpp>
+#include <MapCamera.hpp>
+#include <RhiBindless.hpp>
 
 #include <glm/common.hpp>
 #include <glm/vec2.hpp>

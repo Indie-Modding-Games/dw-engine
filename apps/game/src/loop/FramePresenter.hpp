@@ -2,7 +2,7 @@
 
 #include <DebugUi.hpp>
 #include <Platform.hpp>
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
 
 #include <span>
 #include <vector>

@@ -36,7 +36,7 @@ tests: `tests/image_replacement_tests.cpp`. Detalles en
 El HUD enseña el minimapa como un disco alrededor del jugador, con el norte arriba: el decorador `minimap-disc`
 (`src/minimap_disc.*`, registrado como `original-box`) pinta el disco con la imagen de `buildMinimap` y su aro, liso
 con brillo (`plain`, aspecto moderno) o con las franjas del borde de las ventanas del original (`original`); el
-cálculo de la ventana y de los marcadores (`minimapDiscView`, `locateOnDisc`) está en `dwe/ui/minimap.hpp`
+cálculo de la ventana y de los marcadores (`minimapDiscView`, `locateOnDisc`) está en `UiMinimap.hpp`
 ([ui.md](../../architecture/ui.md#minimapa)). La N del norte va sobre el aro en una insignia opaca en los dos aspectos
 (negra con borde cian claro en el original), así que se lee y no cruza el aro (`hud_fit_tests.cpp`).
 

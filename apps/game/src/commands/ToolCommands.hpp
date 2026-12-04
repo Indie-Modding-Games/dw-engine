@@ -5,8 +5,8 @@
 #include <CoreError.hpp>
 #include <RouteTable.hpp>
 #include <ScriptVm.hpp>
+#include <Ui.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <string_view>
 

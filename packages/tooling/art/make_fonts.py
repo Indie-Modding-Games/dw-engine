@@ -349,7 +349,7 @@ def check(_arguments):
     for key in CJK:
         smooth |= cmap_of(FONTS / "cjk" / f"noto_sans_cjk_{key}.otf")
         pixel |= cmap_of(FONTS / "cjk" / f"pixel_cjk_{key}.otf")
-    # The story's button marks (○ △ □) are drawn as button prompts, not as letters (dwe/ui/prompts.hpp).
+    # The story's button marks (○ △ □) are drawn as button prompts, not as letters (UiPrompts.hpp).
     ignored = {0x09, 0x0A, 0x0D, 0x200B, 0xFEFF, 0x25A1, 0x25B3, 0x25CB}
     problems = 0
     for language in languages():

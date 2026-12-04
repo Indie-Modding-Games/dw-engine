@@ -2,8 +2,8 @@
 
 #include <CoreMath.hpp>
 #include <CoreOriginalMath.hpp>
-#include <dwe/render/camera.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
+#include <RenderCamera.hpp>
 
 #include <cmath>
 #include <numbers>

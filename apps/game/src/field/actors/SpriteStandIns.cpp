@@ -3,14 +3,14 @@
 #include <CoreError.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
+#include <MapCamera.hpp>
+#include <RenderMapLayers.hpp>
 #include <SceneComponents.hpp>
 #include <SceneWorld.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/model_data.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/field/rules.hpp>
-#include <dwe/render/map_camera.hpp>
-#include <dwe/render/map_layers.hpp>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>

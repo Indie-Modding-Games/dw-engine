@@ -1,8 +1,8 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/game/modes/mode_catalog.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <optional>
 #include <string_view>

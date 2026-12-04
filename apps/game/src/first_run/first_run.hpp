@@ -3,7 +3,7 @@
 #include <CoreError.hpp>
 #include <Platform.hpp>
 #include <PlatformWindow.hpp>
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <filesystem>
 #include <optional>

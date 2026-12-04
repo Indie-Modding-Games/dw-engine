@@ -1,4 +1,4 @@
-#include <dwe/ui/bitmap_font.hpp>
+#include <BitmapFont.hpp>
 
 #include <algorithm>
 #include <array>

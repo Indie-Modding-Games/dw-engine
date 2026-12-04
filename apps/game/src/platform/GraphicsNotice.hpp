@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/rhi/gpu_diagnosis.hpp>
-#include <dwe/ui/ui.hpp>
+#include <RhiGpuDiagnosis.hpp>
+#include <Ui.hpp>
 
 #include <optional>
 

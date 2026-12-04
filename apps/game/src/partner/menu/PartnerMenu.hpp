@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Ui.hpp>
 #include <dwe/game/inventory/item_effect.hpp>
 #include <dwe/input/input_state.hpp>
 #include <dwe/screens/screen_settings.hpp>
@@ -8,7 +9,6 @@
 #include <dwe/session/city_adapter.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/inventory_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <string_view>
 

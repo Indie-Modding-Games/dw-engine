@@ -1,5 +1,5 @@
 #include <CoreLog.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 
 #include "arena_letters.hpp"
 #include "arena_lighting.hpp"

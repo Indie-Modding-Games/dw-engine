@@ -4,8 +4,8 @@
 #include <Audio.hpp>
 #include <AudioOutput.hpp>
 #include <OptionId.hpp>
+#include <Ui.hpp>
 #include <dwe/test_support/temp_folder.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <doctest/doctest.h>
 

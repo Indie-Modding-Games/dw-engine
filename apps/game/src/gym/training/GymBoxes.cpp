@@ -1,7 +1,7 @@
 #include "GymBoxes.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/render/map_camera.hpp>
+#include <MapCamera.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/gym_field_ports.hpp>
 

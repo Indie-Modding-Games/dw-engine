@@ -1,12 +1,12 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/story/dialogue.hpp>
 #include <dwe/screens/name_keys.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <cstdint>

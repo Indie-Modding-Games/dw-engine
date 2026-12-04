@@ -1,9 +1,9 @@
 #pragma once
 
 #include <PlatformEvents.hpp>
+#include <UiNavigation.hpp>
 #include <dwe/input/action_map.hpp>
 #include <dwe/input/input_state.hpp>
-#include <dwe/ui/navigation.hpp>
 
 #include <RmlUi/Core/Context.h>
 

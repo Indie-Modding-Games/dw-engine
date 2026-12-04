@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CommandId.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 namespace dwe::app {
 

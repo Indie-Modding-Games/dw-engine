@@ -2,8 +2,8 @@
 
 #include <Audio.hpp>
 #include <EffectBank.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <array>
 #include <cstdint>

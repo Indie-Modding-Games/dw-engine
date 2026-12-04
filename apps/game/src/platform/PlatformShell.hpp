@@ -3,10 +3,10 @@
 #include <DebugUi.hpp>
 #include <LoadReport.hpp>
 #include <PlatformWindow.hpp>
+#include <Renderer.hpp>
+#include <RhiDevice.hpp>
+#include <UiRenderer.hpp>
 #include <dwe/content/game_content.hpp>
-#include <dwe/render/renderer.hpp>
-#include <dwe/rhi/device.hpp>
-#include <dwe/ui/ui_renderer.hpp>
 
 #include <expected>
 #include <memory>

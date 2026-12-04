@@ -2,7 +2,7 @@
 
 #include <CoreLog.hpp>
 #include <CoreMath.hpp>
-#include <dwe/render/camera.hpp>
+#include <RenderCamera.hpp>
 #include <dwe/shaders/test_scene.hpp>
 
 #include <array>

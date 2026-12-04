@@ -77,7 +77,7 @@ camera_vectors() {
       -Ipackages/engine/render/include -Ipackages/engine/assets/include \
       -Ipackages/engine/core/include \
       packages/rust/dwe-map/tests/cpp/camera_vectors.cpp \
-      packages/engine/render/src/map_camera.cpp -o /tmp/camera_vectors
+      packages/engine/render/src/MapCamera.cpp -o /tmp/camera_vectors
     /tmp/camera_vectors < "$1/camera_vectors.txt"' -- "$data" >"$root/$data/camera_vectors.expected"
   echo "mapper.sh: $data/camera_vectors.expected"
 }

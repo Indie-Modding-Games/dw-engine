@@ -3,7 +3,7 @@
 #include <CommandId.hpp>
 #include <CoreError.hpp>
 #include <RouteTable.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
 
 #include <cstddef>
 #include <string_view>

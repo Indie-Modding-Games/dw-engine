@@ -1,12 +1,12 @@
 #pragma once
 
+#include <Ui.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/item_table.hpp>
 #include <dwe/game/battle/rules.hpp>
 #include <dwe/game/inventory/inventory.hpp>
 #include <dwe/screens/partner_status_view.hpp>
 #include <dwe/session/partner_moves.hpp>
-#include <dwe/ui/ui.hpp>
 
 namespace dwe::app {
 

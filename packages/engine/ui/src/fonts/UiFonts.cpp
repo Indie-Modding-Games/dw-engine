@@ -1,9 +1,9 @@
 #include "fonts/UiFonts.hpp"
 
+#include <BitmapFont.hpp>
 #include <CoreLog.hpp>
 #include <CoreMessage.hpp>
 #include <dwe/assets/image.hpp>
-#include <dwe/ui/bitmap_font.hpp>
 
 #include <RmlUi/Core/Core.h>
 

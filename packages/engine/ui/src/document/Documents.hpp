@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dwe/ui/navigation.hpp>
-#include <dwe/ui/ui.hpp>
+#include <Ui.hpp>
+#include <UiNavigation.hpp>
 
 #include <cstddef>
 #include <functional>

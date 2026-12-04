@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/render/renderer.hpp>
+#include <Renderer.hpp>
 
 #include "touch_glyphs.hpp"
 

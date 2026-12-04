@@ -1,4 +1,4 @@
-#include <dwe/rhi/system_check.hpp>
+#include <SystemCheck.hpp>
 
 #include <doctest/doctest.h>
 #include <vulkan/vulkan.h>

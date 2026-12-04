@@ -1,5 +1,6 @@
 #include <CoreError.hpp>
 #include <SceneComponents.hpp>
+#include <Ui.hpp>
 #include <dwe/assets/map_document.hpp>
 #include <dwe/game/battle/battle.hpp>
 #include <dwe/game/battle/state.hpp>
@@ -10,7 +11,6 @@
 #include <dwe/screens/screen_settings.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_adapter.hpp>
-#include <dwe/ui/ui.hpp>
 
 #include <cstddef>
 #include <cstdint>

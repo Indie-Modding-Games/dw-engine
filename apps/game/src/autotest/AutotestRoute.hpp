@@ -4,7 +4,7 @@
 #include <CoreMath.hpp>
 #include <PlatformEvents.hpp>
 #include <PlatformWindow.hpp>
-#include <dwe/render/frame_compare.hpp>
+#include <RenderFrameCompare.hpp>
 #include <dwe/session/game_session.hpp>
 #include <dwe/session/story_scenes.hpp>
 

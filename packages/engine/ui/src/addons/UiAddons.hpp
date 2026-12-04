@@ -1,7 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
-#include <dwe/ui/ui_addon.hpp>
+#include <UiAddon.hpp>
 
 #include <functional>
 #include <string>

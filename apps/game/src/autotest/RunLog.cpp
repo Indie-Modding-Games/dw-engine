@@ -1,7 +1,7 @@
 #include "autotest/RunLog.hpp"
 
 #include <CoreLog.hpp>
-#include <dwe/rhi/device.hpp>
+#include <RhiDevice.hpp>
 
 #include <algorithm>
 #include <cstdlib>
