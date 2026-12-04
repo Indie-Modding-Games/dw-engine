@@ -1,6 +1,5 @@
-#include "tuning_model.hpp"
+#include "TuningModel.hpp"
 
-#include <CoreLog.hpp>
 #include <CoreNumberText.hpp>
 #include <DebugMessages.hpp>
 #include <FileSystem.hpp>
@@ -140,23 +139,24 @@ const std::vector<TuningSection>& TuningModel::sections() {
 
 bool TuningModel::select(std::string_view id) {
   reloadChanges_.clear();
-  return record(target_.store->select(id), messages::formatMessage(messages::Selected, id));
+  return outcome_.record(target_.store->select(id),
+                         messages::formatMessage(messages::Selected, id));
 }
 
 bool TuningModel::edit(std::string_view section, const TuningNode& node, std::string_view input) {
   auto yaml = yamlOfEdit(node, input);
   if (!yaml) {
-    return record(std::unexpected{yaml.error()}, {});
+    return outcome_.record(std::unexpected{yaml.error()}, {});
   }
-  return record(target_.store->setValue(section, node.path, *yaml),
-                messages::formatMessage(messages::Tuned, section, node.path, *yaml));
+  return outcome_.record(target_.store->setValue(section, node.path, *yaml),
+                         messages::formatMessage(messages::Tuned, section, node.path, *yaml));
 }
 
 bool TuningModel::previewReload() {
   auto files = ruleset::loadRuleset(*target_.files, active().id);
   if (!files) {
     reloadChanges_.clear();
-    return record(std::unexpected{files.error()}, {});
+    return outcome_.record(std::unexpected{files.error()}, {});
   }
   reloadChanges_ = ruleset::diffValues(target_.store->current(), *files);
   return true;
@@ -164,31 +164,21 @@ bool TuningModel::previewReload() {
 
 bool TuningModel::reload() {
   reloadChanges_.clear();
-  return record(target_.store->reload(), messages::formatMessage(messages::Reloaded, active().id));
+  return outcome_.record(target_.store->reload(),
+                         messages::formatMessage(messages::Reloaded, active().id));
 }
 
 bool TuningModel::save(std::string_view section) {
   const ruleset::Section* found = target_.store->current().section(section);
   if (found == nullptr) {
-    return record(core::fail(messages::formatMessage(messages::NoSection, section)), {});
+    return outcome_.record(core::fail(messages::formatMessage(messages::NoSection, section)), {});
   }
   auto saved = ruleset::saveSection(*target_.files, *found);
   if (!saved) {
-    return record(std::unexpected{saved.error()}, {});
+    return outcome_.record(std::unexpected{saved.error()}, {});
   }
-  return record({}, messages::formatMessage(messages::Saved, section, assets::pathText(*saved)));
-}
-
-bool TuningModel::record(const core::Result<void>& outcome, std::string status) {
-  if (!outcome) {
-    error_ = outcome.error().message;
-    core::logWarning("{}", messages::formatMessage(messages::TuningLog, error_));
-    return false;
-  }
-  error_.clear();
-  status_ = std::move(status);
-  core::logInfo("{}", messages::formatMessage(messages::TuningLog, status_));
-  return true;
+  return outcome_.record(
+      {}, messages::formatMessage(messages::Saved, section, assets::pathText(*saved)));
 }
 
 } // namespace dwe::debug

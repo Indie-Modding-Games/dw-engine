@@ -14,8 +14,7 @@
 #include <mutex>
 #include <string>
 
-#include "asset_viewer.hpp"
-#include "tuning_panel.hpp"
+#include "assets/AssetViewer.hpp"
 
 namespace dwe::debug {
 namespace {
@@ -28,7 +27,6 @@ constexpr std::uint32_t TextureDescriptors = 16;
 // A console line that starts with this is a command of the overlay, not Lua.
 constexpr char CommandPrefix = '/';
 constexpr std::string_view TuningCommand = "/tuning";
-constexpr const char* TuningCheckboxLabel = "tuning panel";
 
 struct ConsoleLine {
   core::LogLevel level;
@@ -71,8 +69,7 @@ struct DebugUi::Impl {
   bool scrollToBottom = true;
   std::unique_ptr<AssetViewer> assets;
   bool assetsOpen = false;
-  std::unique_ptr<TuningPanel> tuning;
-  bool tuningOpen = false;
+  TuningDock tuning;
   OverlayShapes shapes;
 
   void drawStats(const FrameStats& stats);
@@ -175,23 +172,13 @@ void DebugUi::toggle() {
   impl_->scrollToBottom = true;
 }
 
-void DebugUi::attachTuning(const TuningTarget& target) {
-  impl_->tuning = std::make_unique<TuningPanel>(target);
-}
-
-void DebugUi::addTuningTab(TuningTab tab) {
-  if (impl_->tuning) {
-    impl_->tuning->addTab(std::move(tab));
-  }
-}
-
-void DebugUi::detachTuning() {
-  impl_->tuning.reset();
+TuningDock& DebugUi::tuning() {
+  return impl_->tuning;
 }
 
 void DebugUi::openTuning() {
   impl_->visible = true;
-  impl_->tuningOpen = true;
+  impl_->tuning.open();
 }
 
 void DebugUi::draw(const rhi::Frame& frame, const FrameStats& stats, const input::InputState& input,
@@ -211,9 +198,7 @@ void DebugUi::draw(const rhi::Frame& frame, const FrameStats& stats, const input
     if (impl_->assetsOpen) {
       impl_->assets->draw(impl_->assetsOpen);
     }
-    if (impl_->tuningOpen && impl_->tuning) {
-      impl_->tuning->draw(impl_->tuningOpen);
-    }
+    impl_->tuning.draw();
   }
   ImGui::Render();
   ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), frame.commands);
@@ -274,9 +259,7 @@ void DebugUi::Impl::drawStats(const FrameStats& stats) {
           .c_str());
   ImGui::TextUnformatted(std::format("logic ticks this frame: {}", stats.ticksThisFrame).c_str());
   ImGui::Checkbox("asset viewer", &assetsOpen);
-  if (tuning) {
-    ImGui::Checkbox(TuningCheckboxLabel, &tuningOpen);
-  }
+  tuning.drawToggle();
   ImGui::End();
 }
 
@@ -354,8 +337,8 @@ void DebugUi::Impl::runConsoleLine(const std::string& line, script::ScriptVm& sc
 }
 
 void DebugUi::Impl::runCommand(std::string_view name) {
-  if (name == TuningCommand && tuning) {
-    tuningOpen = true;
+  if (name == TuningCommand && tuning.attached()) {
+    tuning.open();
     return;
   }
   core::logError("{}", messages::formatMessage(messages::UnknownCommand, name, TuningCommand));

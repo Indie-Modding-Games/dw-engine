@@ -6,7 +6,7 @@ Development tools with Dear ImGui: a console with the log and a Lua command line
 
 The **Tuning** panel changes the ruleset while the game is running. It is opened with the `tuning panel` checkbox of the Frame window,
 with the `/tuning` command in the console (lines that start with `/` are overlay commands, not Lua) or by starting the
-game with `--tuning`. The app gives it the packs, the `RulesetStore` and the `GameClock` with `DebugUi::attachTuning`.
+game with `--tuning`. The app gives it the packs, the `RulesetStore` and the `GameClock` with `DebugUi::tuning().attach`.
 
 - **Ruleset:** chooses the ruleset among those of the packs (`RulesetStore::select`) and shows its revision. Each section is
   a tree of its values: numbers and texts (strategy names included) are edited in their field and
@@ -18,10 +18,10 @@ game with `--tuning`. The app gives it the packs, the `RulesetStore` and the `Ga
 - **Clock:** the game time, running or stopped, the speed (slider and buttons 0, 1, 10, 60 and 3600) and the jump to
   a time as when sleeping (`GameClock::jumpTo`).
 - **Systems:** the active sections, which ruleset each one comes from and its file, with the revision. A system adds its
-  own tab with `DebugUi::addTuningTab({name, rows})`: each row is a name and a value, or a gauge from 0 to 1.
+  own tab with `DebugUi::tuning().addTab({name, rows})`: each row is a name and a value, or a gauge from 0 to 1.
 
-The logic without widgets is in `src/tuning_model.hpp` (`TuningModel`, `buildTuningTree`, `yamlOfEdit`) and is tested in
-`tests/tuning_model_tests.cpp`; the widgets, in `src/tuning_panel.cpp`.
+The logic without widgets is in `src/tuning/TuningModel.hpp` (`TuningModel`, `buildTuningTree`, `yamlOfEdit`) and is tested in
+`tests/tuning_model_tests.cpp`; the widgets, in `src/tuning/TuningPanel.cpp`.
 
 ### Manual test
 

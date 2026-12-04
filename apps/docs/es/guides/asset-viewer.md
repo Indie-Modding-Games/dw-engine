@@ -2,7 +2,7 @@
 
 El overlay de depuración tiene un visor para ver lo que hay en los paquetes sin escribir código: qué IDs existen, qué
 paquete da cada uno, qué sobrescribe y, si es una textura PNG o KTX2, cómo se ve. El código está en
-`packages/engine/debug/src/asset_viewer.cpp`.
+`packages/engine/debug/src/assets/AssetViewer.cpp`.
 
 ## Abrirlo
 

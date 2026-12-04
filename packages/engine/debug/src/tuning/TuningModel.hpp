@@ -13,6 +13,8 @@
 #include <string_view>
 #include <vector>
 
+#include "TuningOutcome.hpp"
+
 namespace dwe::debug {
 
 // The speeds the panel offers as buttons: stopped, the original's, and fast-forwards up to an hour
@@ -65,8 +67,8 @@ std::string describeTime(const ruleset::GameTime& time);
 
 // The tuning panel without its widgets: the ruleset store and the packs seen as lists and trees,
 // and the changes the panel asks for. Each change says whether it was accepted; one that is refused
-// leaves its error in error() and the store as it was, and one that is accepted says what it did in
-// status().
+// leaves its error in outcome() and the store as it was, and one that is accepted says what it did
+// there.
 class TuningModel {
 public:
   explicit TuningModel(const TuningTarget& target);
@@ -103,26 +105,20 @@ public:
   // Reloads the active ruleset from its files.
   bool reload();
 
-  // Writes a section of the active ruleset back to its pack file, keeping its comments; status()
+  // Writes a section of the active ruleset back to its pack file, keeping its comments; the outcome
   // names the file.
   bool save(std::string_view section);
 
-  // The last refused change, or empty since the last accepted one.
-  [[nodiscard]] const std::string& error() const { return error_; }
-  // What the last accepted change did.
-  [[nodiscard]] const std::string& status() const { return status_; }
+  // What became of the last change.
+  [[nodiscard]] const TuningOutcome& outcome() const { return outcome_; }
 
 private:
-  // Records the outcome of a change: its status, or its error. Whether it was accepted.
-  bool record(const core::Result<void>& outcome, std::string status);
-
   TuningTarget target_;
   std::vector<std::string> rulesets_;
   std::vector<TuningSection> sections_;
   std::uint64_t sectionsRevision_ = 0;
   std::vector<ruleset::ValueDifference> reloadChanges_;
-  std::string error_;
-  std::string status_;
+  TuningOutcome outcome_;
 };
 
 } // namespace dwe::debug
