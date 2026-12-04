@@ -7,7 +7,9 @@
 [![Docs](https://img.shields.io/badge/docs-online-2f855a)](https://indie-modding-games.github.io/dw-engine/)
 [![License: MIT](https://img.shields.io/github/license/Indie-Modding-Games/dw-engine)](LICENSE)
 
-<!-- showcase -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Indie-Modding-Games/dw-engine/bb1f653547528de798cfee205558278092851b40/launcher.png" alt="The dwe launcher" width="800">
+</p>
 
 dwe is a native C++26 reimplementation of the game, built for PC and modding. It keeps the original game's look and
 behavior on a new engine, with editable content packs and Lua scripting. The whole original story is playable from the
