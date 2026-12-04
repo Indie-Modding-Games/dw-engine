@@ -337,6 +337,7 @@ core::Result<EvolutionTables> EvolutionTables::load(const assets::VirtualFileSys
   if (!extra) {
     return std::unexpected{extra.error()};
   }
+  ruleset::pruneAbsentSpecies(*extra, *digimon);
   if (auto used = tables->useExtra(*extra); !used) {
     return std::unexpected{used.error()};
   }
