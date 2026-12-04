@@ -13,6 +13,8 @@ enum class CatalogNoteKind : std::uint8_t {
   Disabled,
   // Two species declare the same edge differently: the one that loads later wins.
   Conflict,
+  // A saved partner whose species is not installed, played by the last installed form of its line.
+  Fallback,
 };
 
 struct CatalogNote {

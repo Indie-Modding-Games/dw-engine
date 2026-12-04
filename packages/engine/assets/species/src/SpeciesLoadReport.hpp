@@ -25,4 +25,8 @@ std::vector<CatalogNote> speciesLoadNotes(const SpeciesPacks& packs,
 core::Result<void> writeSpeciesLoadReport(const std::filesystem::path& folder,
                                           std::span<const CatalogNote> notes);
 
+// Adds a note to the report the mount wrote, such as a partner a save loaded as a stand-in.
+core::Result<void> appendSpeciesLoadReport(const std::filesystem::path& folder,
+                                           const CatalogNote& note);
+
 } // namespace dwe::species

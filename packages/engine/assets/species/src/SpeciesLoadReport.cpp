@@ -5,6 +5,8 @@
 
 #include <format>
 #include <fstream>
+#include <iterator>
+#include <string>
 
 namespace dwe::species {
 
@@ -20,12 +22,53 @@ std::string_view kindName(CatalogNoteKind kind) {
     return "disabled";
   case CatalogNoteKind::Conflict:
     return "conflict";
+  case CatalogNoteKind::Fallback:
+    return "fallback";
   }
   return "pruned";
 }
 
 YamlNode quotedScalar(std::string_view text) {
   return YamlNode::scalar(std::string{text}, YamlNode::ScalarStyle::Quoted);
+}
+
+YamlNode noteNode(const CatalogNote& note) {
+  YamlNode item = YamlNode::mapping();
+  item.set("kind", YamlNode::scalar(std::string{kindName(note.kind)}));
+  item.set("what", quotedScalar(note.what));
+  item.set("why", quotedScalar(note.why));
+  return item;
+}
+
+core::Result<void> writeReport(const std::filesystem::path& folder, YamlNode notes) {
+  YamlNode root = YamlNode::mapping();
+  root.set("format", YamlNode::scalar("1"));
+  root.set("notes", std::move(notes));
+  auto text = core::emitYaml(root);
+  if (!text) {
+    return std::unexpected{text.error()};
+  }
+  const std::filesystem::path file = folder / SpeciesLoadReportFile;
+  std::ofstream stream{file, std::ios::binary | std::ios::trunc};
+  stream << *text;
+  if (!stream) {
+    return core::fail(std::format("{}: could not write the load report", file.string()));
+  }
+  return {};
+}
+
+YamlNode writtenNotes(const std::filesystem::path& file) {
+  YamlNode notes = YamlNode::sequence();
+  std::ifstream stream{file, std::ios::binary};
+  const std::string text{std::istreambuf_iterator<char>{stream}, {}};
+  auto root = core::parseYaml(text);
+  const YamlNode* written = root && root->isMapping() ? root->find("notes") : nullptr;
+  if (written != nullptr && written->isSequence()) {
+    for (const YamlNode& item : written->items()) {
+      notes.append(item);
+    }
+  }
+  return notes;
 }
 
 } // namespace
@@ -59,26 +102,16 @@ core::Result<void> writeSpeciesLoadReport(const std::filesystem::path& folder,
                                           std::span<const CatalogNote> notes) {
   YamlNode list = YamlNode::sequence();
   for (const CatalogNote& note : notes) {
-    YamlNode item = YamlNode::mapping();
-    item.set("kind", YamlNode::scalar(std::string{kindName(note.kind)}));
-    item.set("what", quotedScalar(note.what));
-    item.set("why", quotedScalar(note.why));
-    list.append(std::move(item));
+    list.append(noteNode(note));
   }
-  YamlNode root = YamlNode::mapping();
-  root.set("format", YamlNode::scalar("1"));
-  root.set("notes", std::move(list));
-  auto text = core::emitYaml(root);
-  if (!text) {
-    return std::unexpected{text.error()};
-  }
-  const std::filesystem::path file = folder / SpeciesLoadReportFile;
-  std::ofstream stream{file, std::ios::binary | std::ios::trunc};
-  stream << *text;
-  if (!stream) {
-    return core::fail(std::format("{}: could not write the load report", file.string()));
-  }
-  return {};
+  return writeReport(folder, std::move(list));
+}
+
+core::Result<void> appendSpeciesLoadReport(const std::filesystem::path& folder,
+                                           const CatalogNote& note) {
+  YamlNode list = writtenNotes(folder / SpeciesLoadReportFile);
+  list.append(noteNode(note));
+  return writeReport(folder, std::move(list));
 }
 
 } // namespace dwe::species

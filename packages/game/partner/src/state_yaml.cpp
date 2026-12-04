@@ -43,6 +43,7 @@ constexpr std::string_view EvolutionKey = "evolution";
 constexpr std::string_view TrainingKey = "training";
 constexpr std::string_view WeightKey = "weight";
 constexpr std::string_view VirusBackupKey = "virus_backup";
+constexpr std::string_view LineKey = "line";
 constexpr std::string_view VirusBackupStatsKey = "stats";
 
 constexpr std::string_view SleepyHourKey = "sleepy_hour";
@@ -487,6 +488,13 @@ YamlNode toYaml(const PartnerState& state) {
   root.set(std::string{TrainingKey}, trainingNode(state.training));
   put(root, WeightKey, state.weight);
   root.set(std::string{VirusBackupKey}, virusBackupNode(state.virusBackup));
+  if (!state.line.empty()) {
+    YamlNode line = YamlNode::sequence();
+    for (const std::string& form : state.line) {
+      line.append(text(form));
+    }
+    root.set(std::string{LineKey}, std::move(line));
+  }
   return root;
 }
 
@@ -495,7 +503,8 @@ core::Result<PartnerState> fromYaml(const YamlNode& node) {
   if (!reader.expectKeys(node, messages::StateText,
                          {VersionKey, SpeciesKey, StatsKey, ConditionsKey, SleepKey, HungerKey,
                           ToiletKey, HealthKey, MoodKey, LifeKey, EvolutionKey, TrainingKey,
-                          WeightKey, VirusBackupKey})) {
+                          WeightKey, VirusBackupKey},
+                         {LineKey})) {
     return std::unexpected{reader.error(messages::StateText)};
   }
   const std::int32_t version = integer(reader, node, VersionKey);
@@ -518,6 +527,11 @@ core::Result<PartnerState> fromYaml(const YamlNode& node) {
   state.training = readTraining(reader, node);
   state.weight = integer(reader, node, WeightKey);
   state.virusBackup = readVirusBackup(reader, node);
+  if (const YamlNode* line = node.find(LineKey); line != nullptr) {
+    for (const YamlNode& form : reader.sequence(*line, LineKey)) {
+      state.line.push_back(reader.text(form));
+    }
+  }
   return reader.finish(std::move(state), messages::StateText);
 }
 
