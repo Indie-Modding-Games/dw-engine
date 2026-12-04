@@ -114,8 +114,6 @@ core::Result<std::vector<PakEntry>> writePak(const FileSystem& fileSystem,
 struct OpenedPacks {
   // Open while this lives: a VirtualFileSystem mounted from locations must not outlive it.
   std::vector<std::unique_ptr<PakFileSystem>> archives;
-  // Packs made at run time from the others (the species pack, species::addCatalogPack).
-  std::vector<std::unique_ptr<FileSystem>> generated;
   // One per pack, in the order given.
   std::vector<PackLocation> locations;
 };

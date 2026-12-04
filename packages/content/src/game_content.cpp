@@ -313,7 +313,7 @@ GameContent::mount(const std::filesystem::path& content,
   const assets::CatalogCache cache{userData.empty()
                                        ? std::filesystem::path{}
                                        : userData / std::filesystem::path{SpeciesCacheFolder}};
-  if (auto catalog = assets::addCatalogPack(*game, mounted->packs_.generated, cache); !catalog) {
+  if (auto catalog = assets::addCatalogPack(*game, cache); !catalog) {
     return std::unexpected{catalog.error()};
   }
   // The game's own packs, with the dev packs that fill their gaps, must mount on their own: a mod

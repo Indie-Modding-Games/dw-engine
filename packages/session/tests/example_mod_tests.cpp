@@ -3,6 +3,7 @@
 // code of their own. With the sample species of packages/content/examples/species installed too, a
 // partner evolves into it from the base rookie, and its save still loads once it is removed.
 #include <SpeciesPacks.hpp>
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/map_document.hpp>
@@ -283,7 +284,7 @@ TEST_CASE(
     return;
   }
   const dwe::assets::DiskFileSystem disk;
-  const std::array<dwe::assets::PackLocation, 3> locations{
+  std::vector<dwe::assets::PackLocation> locations{
       dwe::assets::PackLocation{.fileSystem = &disk,
                                 .root = *content / "base",
                                 .fillsGaps = false,
@@ -293,6 +294,9 @@ TEST_CASE(
                                 .fillsGaps = false,
                                 .origin = dwe::assets::PackOrigin::Engine},
       dwe::assets::PackLocation{.fileSystem = &disk, .root = DWE_EXAMPLE_MOD}};
+  // The disc species' tables, as the game makes them from their folders.
+  const auto species = dwe::assets::addCatalogPack(locations);
+  REQUIRE_MESSAGE(species.has_value(), errorOf(species));
   auto files = VirtualFileSystem::mount(locations);
   REQUIRE_MESSAGE(files.has_value(), errorOf(files));
   dwe::session::GameSystems systems = dwe::session::createGameSystems(*files);

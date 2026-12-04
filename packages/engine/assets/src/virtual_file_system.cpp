@@ -25,7 +25,8 @@ core::Result<MountedPack> readPack(const PackLocation& location) {
                      .root = location.root,
                      .fileSystem = location.fileSystem,
                      .fillsGaps = location.fillsGaps,
-                     .origin = location.origin};
+                     .origin = location.origin,
+                     .owner = location.owner};
 }
 
 } // namespace

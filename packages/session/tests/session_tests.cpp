@@ -1,3 +1,4 @@
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/new_game_stats.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -228,7 +229,7 @@ TEST_CASE(
   }
   const std::filesystem::path& folder = *mountedFolder;
   const dwe::assets::DiskFileSystem disk;
-  const std::array<dwe::assets::PackLocation, 2> locations{
+  std::vector<dwe::assets::PackLocation> locations{
       dwe::assets::PackLocation{.fileSystem = &disk,
                                 .root = folder / "base",
                                 .fillsGaps = false,
@@ -237,6 +238,9 @@ TEST_CASE(
                                 .root = DWE_GAME_PACK,
                                 .fillsGaps = false,
                                 .origin = dwe::assets::PackOrigin::Engine}};
+  // The disc species' tables, as the game makes them from their folders.
+  const auto species = dwe::assets::addCatalogPack(locations);
+  REQUIRE_MESSAGE(species.has_value(), errorOf(species));
   auto files = dwe::assets::VirtualFileSystem::mount(locations);
   REQUIRE_MESSAGE(files.has_value(), errorOf(files));
   const auto table = dwe::assets::loadNewGameStats(*files);

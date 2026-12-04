@@ -46,13 +46,12 @@ struct CatalogMount {
 };
 
 // Adds the species pack to packs about to mount: their disc species' tables, cooked (or read
-// from the cache), as one more location whose file system goes to `owner`. Nothing is added when
+// from the cache), as one more location that owns its file system. Nothing is added when
 // they have no disc species (an old extraction, a test's packs) or have the pack already.
 core::Result<CatalogMount> addCatalogPack(std::vector<PackLocation>& locations,
-                                          std::vector<std::unique_ptr<FileSystem>>& owner,
                                           const CatalogCache& cache = {});
 
-// The same for opened packs, which keep the pack's file system.
+// The same for opened packs.
 core::Result<CatalogMount> addCatalogPack(OpenedPacks& opened, const CatalogCache& cache = {});
 
 } // namespace dwe::assets

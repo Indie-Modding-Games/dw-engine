@@ -98,7 +98,6 @@ core::Result<CookedCatalog> CatalogCache::cook(const VirtualFileSystem& files) c
 }
 
 core::Result<CatalogMount> addCatalogPack(std::vector<PackLocation>& locations,
-                                          std::vector<std::unique_ptr<FileSystem>>& owner,
                                           const CatalogCache& cache) {
   if (std::ranges::none_of(locations, hasSpeciesFile)) {
     return CatalogMount{};
@@ -124,19 +123,21 @@ core::Result<CatalogMount> addCatalogPack(std::vector<PackLocation>& locations,
   if (!mount.added) {
     return mount;
   }
-  auto files = std::make_unique<MemoryFileSystem>();
+  auto files = std::make_shared<MemoryFileSystem>();
   const std::filesystem::path root{SpeciesTablesPackId};
   for (const auto& [path, text] : cooked->files) {
     files->addFile(root / path, std::string_view{text});
   }
-  locations.push_back(PackLocation{
-      .fileSystem = files.get(), .root = root, .fillsGaps = false, .origin = PackOrigin::Engine});
-  owner.push_back(std::move(files));
+  locations.push_back(PackLocation{.fileSystem = files.get(),
+                                   .root = root,
+                                   .fillsGaps = false,
+                                   .origin = PackOrigin::Engine,
+                                   .owner = files});
   return mount;
 }
 
 core::Result<CatalogMount> addCatalogPack(OpenedPacks& opened, const CatalogCache& cache) {
-  return addCatalogPack(opened.locations, opened.generated, cache);
+  return addCatalogPack(opened.locations, cache);
 }
 
 } // namespace dwe::assets
