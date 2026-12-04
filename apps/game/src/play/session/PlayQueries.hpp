@@ -1,8 +1,9 @@
 #pragma once
 
+#include <FieldClock.hpp>
+
 #include <string_view>
 
-#include "field_clock.hpp"
 #include "shared_pause.hpp"
 
 namespace dwe::app {
@@ -31,8 +32,8 @@ namespace dwe::app::playing {
 void putAwayFieldMenus(PlayParts& parts);
 [[nodiscard]] bool paused(const PlayParts& parts);
 // How the field animates: running, resting behind the game menu, in a battle or frozen
-// (field_clock.hpp).
-[[nodiscard]] FieldClock fieldClock(const PlayParts& parts);
+// (FieldClock.hpp).
+[[nodiscard]] features::field::FieldClock fieldClock(const PlayParts& parts);
 // A screen, a scene or a battle that stops the field, the menus aside.
 [[nodiscard]] bool screenStops(const PlayParts& parts);
 // The screens besides a battle that stop the field.

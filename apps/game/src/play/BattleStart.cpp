@@ -18,12 +18,13 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
 void startMapBattle(BattleScreen& screen, const assets::DigimonTable* species,
-                    const FieldScene& scene, std::string_view npcs) {
+                    const FieldFeature& scene, std::string_view npcs) {
   auto started = [&]() -> core::Result<void> {
     if (species == nullptr) {
       return core::fail(std::string{messages::NoSpeciesTable});
@@ -36,7 +37,7 @@ void startMapBattle(BattleScreen& screen, const assets::DigimonTable* species,
     if (!chosen) {
       return std::unexpected{chosen.error()};
     }
-    auto request = mapBattleRequest(scene.field(), scene.map(), *species, *chosen);
+    auto request = mapBattleRequest(scene.field(), scene.queries().map(), *species, *chosen);
     if (!request) {
       return std::unexpected{request.error()};
     }
@@ -48,7 +49,7 @@ void startMapBattle(BattleScreen& screen, const assets::DigimonTable* species,
       for (const std::int32_t joiner : screen.joiningNpcs(touched, false)) {
         indices.push_back(static_cast<std::size_t>(joiner));
       }
-      request = mapBattleRequest(scene.field(), scene.map(), *species, indices);
+      request = mapBattleRequest(scene.field(), scene.queries().map(), *species, indices);
       if (!request) {
         return std::unexpected{request.error()};
       }
@@ -62,14 +63,14 @@ void startMapBattle(BattleScreen& screen, const assets::DigimonTable* species,
   }
 }
 
-screens::AngerAnchor angerAnchorOf(const FieldScene& fieldScene,
+screens::AngerAnchor angerAnchorOf(const FieldFeature& fieldScene,
                                    const assets::DigimonTable* species,
                                    const game::battle::Combatant& enemy, float lift) {
   // The battle starts each enemy where its NPC stands, in world axes (mapBattleRequest): its NPC
   // is the one of its species nearest that place.
   const glm::vec2 start{static_cast<float>(enemy.position.x), static_cast<float>(enemy.position.z)};
   std::optional<glm::vec3> nearest;
-  for (const assets::MapNpc& npc : fieldScene.map().npcs) {
+  for (const assets::MapNpc& npc : fieldScene.queries().map().npcs) {
     if (npc.digimon != enemy.species) {
       continue;
     }
@@ -88,7 +89,8 @@ screens::AngerAnchor angerAnchorOf(const FieldScene& fieldScene,
   glm::vec3 position = *nearest;
   const assets::DigimonRow* row = species != nullptr ? species->find(enemy.species) : nullptr;
   position.y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + lift;
-  const std::optional<glm::vec2> fraction = fieldScene.worldToWindowFraction(position);
+  const std::optional<glm::vec2> fraction =
+      fieldScene.parts().view.camera.worldToWindowFraction(position);
   if (!fraction) {
     return std::nullopt;
   }

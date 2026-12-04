@@ -3,6 +3,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
@@ -70,7 +71,7 @@ void battleFrame(VersusArenaState& s, const game::battle::Battle& battle,
   }
   s.fight.lastFrame = state.frame;
   if (s.fight.effects) {
-    if (const render::MapCamera* camera = s.world.scene->camera()) {
+    if (const render::MapCamera* camera = s.world.scene->parts().view.camera.camera()) {
       s.fight.effects->setView(effectViewOf(*camera));
     }
     for (const game::battle::BattleEvents& events : ticks) {
@@ -79,7 +80,7 @@ void battleFrame(VersusArenaState& s, const game::battle::Battle& battle,
     }
   }
   // BTL_battleTickFrame: tickObjects, the field's effects among them.
-  s.world.scene->fieldEffects().tickFrame();
+  s.world.scene->parts().overlays.fx.fieldEffects().tickFrame();
   s.fight.figures = fighterFiguresOf(state, PartnerSoundSlot);
   if (state.fighters.size() > 1) {
     for (std::size_t i = 0; i < 2; ++i) {

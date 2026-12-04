@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "arena_view.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -39,7 +40,7 @@ glm::mat3 originalRotation(std::int32_t x, std::int32_t y) {
 
 } // namespace
 
-void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, LetterModel shown,
+void showLetterModel(FieldFeature& scene, std::span<const LetterModel> models, LetterModel shown,
                      const std::optional<game::tournament::LetterScene>& letters,
                      const game::tournament::ShowView& view) {
   for (const LetterModel& model : models) {
@@ -47,7 +48,7 @@ void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, Let
       continue;
     }
     if (auto id = assets::AssetId::parse(model.model)) {
-      scene.setPosedProps(*id, {});
+      scene.parts().maps.props.setPosedProps(*id, {});
     }
   }
   if (!letters) {
@@ -70,10 +71,10 @@ void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, Let
                                                    : 1.0F;
   // One place per gleam column: a letter whose face shows another column of the gold strip is
   // drawn on its own, its texel coordinates moved, the other letters collapsed.
-  std::vector<FieldScene::PropPlace> places;
+  std::vector<PropPlace> places;
   const auto placeOf = [&](std::int32_t gleamShift) -> std::vector<glm::mat4>& {
     const glm::vec2 offset{-static_cast<float>(gleamShift), 0.0F};
-    for (FieldScene::PropPlace& place : places) {
+    for (PropPlace& place : places) {
       if (place.texelOffset == offset) {
         return place.joints;
       }
@@ -99,7 +100,7 @@ void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, Let
     joint[3] = glm::vec4{eye + (eyeAxes * at * LetterNear), 1.0F};
     placeOf(letter.gleamShift).at(letter.object) = joint;
   }
-  scene.setPosedProps(*id, std::move(places));
+  scene.parts().maps.props.setPosedProps(*id, std::move(places));
 }
 
 } // namespace dwe::app

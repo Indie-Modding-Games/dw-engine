@@ -43,8 +43,9 @@
 #include "danger_alert.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
 #include "evolution_notice.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
@@ -129,8 +130,8 @@ std::vector<ui::MinimapMarker> minimapEnemyMarkers(PlayParts& parts) {
   const std::set<std::int32_t>& fighting =
       parts.hud.minimapEnemies->sectionsOf(runner != nullptr ? runner->mapScript() : std::nullopt);
   const game::field::FieldNpcs& npcs = parts.core.scene->field().npcs();
-  return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->map().npcs, fighting,
-                        [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
+  return minimapEnemies(parts.hud.minimapEnemiesShown, parts.core.scene->queries().map().npcs,
+                        fighting, [&](std::int32_t scriptId) { return npcs.positionOf(scriptId); });
 }
 
 void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::DigimonTable* species) {
@@ -143,9 +144,10 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
                                                  : nullptr;
     const std::set<std::int32_t>& wild = parts.hud.minimapEnemies->wildSectionsOf(
         runner != nullptr ? runner->mapScript() : std::nullopt);
-    const FieldScene& fieldScene = *parts.core.scene;
+    const FieldFeature& fieldScene = *parts.core.scene;
     marks = dangerMarksOf(
-        true, fieldScene.map().npcs, wild, strengthOf(parts.core.game.session->partnerView()),
+        true, fieldScene.queries().map().npcs, wild,
+        strengthOf(parts.core.game.session->partnerView()),
         [&](std::size_t slot, const assets::MapNpc& npc) -> std::optional<screens::WindowFraction> {
           std::optional<glm::vec3> at = fieldScene.field().npcs().positionAt(slot);
           if (!at) {
@@ -154,7 +156,8 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
           const assets::DigimonRow* row =
               species != nullptr && npc.digimon ? species->find(*npc.digimon) : nullptr;
           at->y += (row != nullptr ? static_cast<float>(row->height) : 0.0F) + DangerMarkLift;
-          const std::optional<glm::vec2> fraction = fieldScene.worldToWindowFraction(*at);
+          const std::optional<glm::vec2> fraction =
+              fieldScene.parts().view.camera.worldToWindowFraction(*at);
           if (!fraction) {
             return std::nullopt;
           }
@@ -171,8 +174,8 @@ void publishDangerMarks(PlayParts& parts, bool fieldRunning, const assets::Digim
 void refreshMinimap(PlayParts& parts) {
   const std::span<const std::int32_t> stepExits = parts.core.scene->field().stepExits();
   parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
-  parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->map(), stepExits),
-                                    parts.core.scene->mapNameKey());
+  parts.core.context.ui->setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
+                                    parts.core.scene->queries().mapNameKey());
 }
 
 std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {
@@ -241,7 +244,7 @@ void publishShopJob(PlayParts& parts) {
 // condition takes it away (unsetButterfly from partnerTick, tamerTick, handlePraiseScold and
 // handleConditionBubble). It flies round the point of CONDITION_FX_OFFSETS of the species.
 void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSession& session) {
-  FieldEffects& effects = parts.core.scene->fieldEffects();
+  FieldEffects& effects = parts.core.scene->parts().overlays.fx.fieldEffects();
   const game::partner::PartnerState& partner = session.partner().state();
   if (!partnerNormal || !partner.conditions.only(game::partner::Condition::Sulking)) {
     effects.unsetButterfly();
@@ -257,11 +260,11 @@ void showButterfly(PlayParts& parts, bool partnerNormal, const session::GameSess
           : nullptr;
   if (row == nullptr || !row->conditionFx) {
     effects.unsetButterfly();
-    parts.core.scene->setPartnerConditionPoint(std::nullopt);
+    parts.core.scene->parts().overlays.fx.setPartnerConditionPoint(std::nullopt);
     return;
   }
   const auto& offset = row->conditionFx->offset;
-  parts.core.scene->setPartnerConditionPoint(
+  parts.core.scene->parts().overlays.fx.setPartnerConditionPoint(
       std::pair{row->conditionFx->node,
                 glm::vec3{static_cast<float>(offset[0]), static_cast<float>(offset[1]),
                           static_cast<float>(offset[2])}});

@@ -64,7 +64,7 @@ Por qué no el anfitrión fuera de pantalla:
 
 | | Lo ejecuta el invitado (elegido) | El anfitrión ejecuta todos los mapas ocupados |
 |---|---|---|
-| Coste | Nada nuevo en el anfitrión; el invitado ya ejecuta su mapa | Un segundo `Field`, escenario de `StoryAdapter` y conjunto de NPC por mapa ocupado en el anfitrión; `FieldScene` y la historia son de un solo mapa |
+| Coste | Nada nuevo en el anfitrión; el invitado ya ejecuta su mapa | Un segundo `Field`, escenario de `StoryAdapter` y conjunto de NPC por mapa ocupado en el anfitrión; `FieldFeature` y la historia son de un solo mapa |
 | Latencia | Las charlas, toques y combates del invitado son locales | Cada charla y toque del invitado espera un viaje de ida y vuelta, como una pantalla remota |
 | Trampas | El invitado podría falsificar hechos, como ya puede hoy en el mapa del anfitrión; el registro solo toma hechos compartidos | Más difícil de falsificar, pero ya se confía en el invitado para su compañero, su bolsa y su entrenamiento (ADR 0024) |
 | Determinismo | No hace falta: una partida guía cada mapa | Tampoco, pero el anfitrión tendría que ejecutar scripts que no muestra |
@@ -363,7 +363,7 @@ invitado).
   (`swapBattlePlayers`), así que el compañero del guía se ve como del guía. Los fotogramas se recortan a un datagrama.
   Una petición que llega a una partida que ya no guía se rechaza con `NotHere` y quien la pidió lo combate por su cuenta.
 - **Aliados y dificultad.** El guía coloca los compañeros de los otros invitados desde sus cuerpos en su campo, o desde
-  sus poses dibujadas cuando no están en su campo (`FieldScene::coopStandingOf`). El combate escala con la dificultad
+  sus poses dibujadas cuando no están en su campo (`CoopViews::coopStandingOf`). El combate escala con la dificultad
   cooperativa del anfitrión (un invitado la toma del lobby, `HostBattles::setSessionLevel`) y ayudan los invitados de
   ese mapa que no combaten, como en el mapa del anfitrión (`CoopGuestWorld::playersOn`).
 - **El guía se va.** Un seguidor deja el combate del guía (`GuestBattles::hostLeft`, como cuando se va el anfitrión) en
@@ -401,7 +401,7 @@ guía).
   (`WorldMapPlayer::canGo`): este jugador está en el campo libre (sin combate, sin cambio de mapa, sin escena de
   muerte) y `coopTravelOpen` dice que ese jugador está en otro mapa abierto para él (uno de grupo solo con el anfitrión
   allí; el anfitrión va a cualquiera). La elección manda `world_map_go_to` con el id; `PlaySession` cierra el mapa y lo
-  guarda para `takeCoopGoTo`. El anfitrión va él mismo (`FieldScene::moveCoopSelf` a la pose más nueva de ese
+  guarda para `takeCoopGoTo`. El anfitrión va él mismo (`CoopViews::moveCoopSelf` a la pose más nueva de ese
   jugador); un invitado manda `TravelAsk` y el anfitrión, tras revisar las mismas reglas con sus propios registros (el
   que pide informa de campo libre y no tiene un traslado pendiente), lo pone allí con una corrección
   (`CoopHostWorld::travel`). Un rechazo muestra `online.coop.go_to_closed`. En los dos casos la partida que llega se

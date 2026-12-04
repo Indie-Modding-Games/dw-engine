@@ -49,7 +49,7 @@ partner before the water); this way the fish's rolls come after the field's on e
 ## Camera, line and sea serpent
 
 The fishing camera is the original's: `Fishing` keeps the view's center in background pixels
-(`cameraCentre`) and the app centers the map camera there (`FieldScene::setCameraPixel`). The pure functions are in
+(`cameraCentre`) and the app centers the map camera there (`FieldCamera::setCameraPixel`). The pure functions are in
 `view.hpp`; the app draws the line and the serpent with `ScenePrim` (`FishingScreen::showPrims`).
 
 | Rule | Decomp | Here | Test | Status |

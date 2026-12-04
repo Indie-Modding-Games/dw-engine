@@ -37,7 +37,8 @@ public:
   core::Result<void> start(std::string_view species, const PartnerStats& stats,
                            const ruleset::GameClock& clock);
 
-  // Takes a loaded state.
+  // Takes a loaded state. A species that is not installed any more is played by the last
+  // installed form of its line, and the save keeps the original (D11).
   core::Result<void> restore(PartnerState state);
 
   // New rules after a ruleset change; the state stays.
@@ -49,6 +50,9 @@ public:
   void restoreRandomState(std::uint64_t state) { random_.restoreState(state); }
 
   [[nodiscard]] const PartnerState& state() const { return state_; }
+  // The state to save: the one restored when the partner is standing in for a missing species.
+  [[nodiscard]] PartnerState savedState() const;
+  [[nodiscard]] const std::optional<PartnerStandIn>& standingInFor() const { return standIn_; }
   [[nodiscard]] const SpeciesCare& species() const { return *species_; }
   [[nodiscard]] bool alive() const { return state_.life.phase == LifePhase::Alive; }
 
@@ -204,6 +208,7 @@ private:
   [[nodiscard]] const SleepyPenalty& sleepyPenalty() const;
   [[nodiscard]] bool inProtectedHour(std::int32_t hour) const;
   [[nodiscard]] core::Result<const SpeciesCare*> findSpecies(std::string_view species) const;
+  [[nodiscard]] std::optional<PartnerStandIn> standInFor(PartnerState& state) const;
   void useClock(const ruleset::GameClock& clock) { clockRules_ = clock.rules(); }
 
   void emit(EventKind kind, std::int32_t value = 0);
@@ -289,6 +294,7 @@ private:
   ruleset::ClockRules clockRules_;
   ruleset::Random random_;
   PartnerState state_;
+  std::optional<PartnerStandIn> standIn_;
   std::vector<PartnerEvent> events_;
 };
 

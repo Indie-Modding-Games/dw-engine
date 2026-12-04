@@ -12,6 +12,7 @@
 #include "coop/battles/HostBattles.hpp"
 #include "coop/bridge/CoopGameplayBridge.hpp"
 #include "coop/duels/CoopDuelView.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -147,16 +148,17 @@ void hostTick(CoopDuelState& s, PlaySession& play) {
 }
 
 std::optional<coop::PlayerId> nearest(const CoopDuelState& s, const PlaySession& play) {
-  const FieldScene& scene = play.scene();
+  const FieldFeature& scene = play.scene();
   std::vector<DuelCandidate> others;
-  for (const game::field::PlayerId id : scene.coopPlayers()) {
+  const CoopViews& views = scene.parts().coop.coopViews;
+  for (const game::field::PlayerId id : views.coopPlayers()) {
     if (s.party && id == s.party->self()) {
       continue;
     }
-    const auto pose = scene.coopDrawnPose(id);
+    const auto pose = views.coopDrawnPose(id);
     others.push_back({.player = id,
                       .body = pose ? std::optional{pose->position} : std::nullopt,
-                      .partner = scene.coopDrawnPartnerAt(id)});
+                      .partner = views.coopDrawnPartnerAt(id)});
   }
   return nearestDuelist(scene.field().player().position, others);
 }

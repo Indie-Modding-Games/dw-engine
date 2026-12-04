@@ -1,16 +1,20 @@
 #include "player_chart.hpp"
 
+#include <ChartLayout.hpp>
+#include <SpeciesCatalog.hpp>
 #include <dwe/assets/card_table.hpp>
 #include <dwe/assets/evolution_table.hpp>
 #include <dwe/assets/medal_table.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/ruleset/species_extra.hpp>
+#include <dwe/screens/name_keys.hpp>
 
 #include <algorithm>
 #include <format>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace dwe::app {
 void publishChartDetailLayout(ui::Ui& ui, const assets::ChartDetailLayout& detail) {
@@ -27,6 +31,39 @@ void publishChartDetailLayout(ui::Ui& ui, const assets::ChartDetailLayout& detai
   ui.setSetting("player.chart.detail.layout_ready", true);
 }
 
+namespace {
+
+// An installed species' name is a text key, in every language its folder has; the original's
+// names stay as the chart has them.
+std::string nameOf(std::string_view id, const assets::DigimonRow* row,
+                   const assets::DigimonTable* species) {
+  if (row == nullptr) {
+    return std::string{id};
+  }
+  if (id.contains(':')) {
+    return screens::NameKeys{species, nullptr, nullptr}.species(id);
+  }
+  return row->name;
+}
+
+std::size_t pathSlots(const assets::EvolutionTable& evolution) {
+  std::size_t slots = 6;
+  for (const auto& path : evolution.paths) {
+    slots = std::max({slots, path.from.size(), path.to.size()});
+  }
+  return slots;
+}
+
+bool reachedBy(const assets::EvolutionTable& evolution, const ruleset::SpeciesExtra& extra,
+               std::string_view id) {
+  return std::ranges::contains(extra.specialTargets, id) ||
+         std::ranges::any_of(evolution.paths, [&](const auto& path) {
+           return std::ranges::contains(path.to, std::optional<std::string>{id});
+         });
+}
+
+} // namespace
+
 void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
                         const assets::DigimonTable* species) {
   for (std::size_t i = 0; i < chart.entries.size(); ++i) {
@@ -39,19 +76,22 @@ void publishPlayerChart(ui::Ui& ui, const assets::EvolutionChart& chart,
                                      {"palette", cell.palette},
                                      {"index", cell.index}})
       ui.setSetting(base + key, static_cast<double>(value));
-    ui.setSetting(base + "source", std::format("{}?palette={}", chart.image, cell.palette));
+    ui.setSetting(base + "source", cell.image.empty()
+                                       ? std::format("{}?palette={}", chart.image, cell.palette)
+                                       : cell.image);
     const auto* row = species ? species->find(cell.digimon) : nullptr;
     ui.setSetting(base + "id", cell.digimon);
-    ui.setSetting(base + "name", row ? row->name : cell.digimon);
+    ui.setSetting(base + "name", nameOf(cell.digimon, row, species));
     ui.setSetting(base + "level", static_cast<double>(row ? row->level : 0));
   }
   ui.setSetting("player.chart.count", static_cast<double>(chart.entries.size()));
 }
 void publishChartPaths(ui::Ui& ui, const assets::EvolutionChart& chart,
                        const assets::EvolutionTable& evolution) {
+  const std::size_t slots = pathSlots(evolution);
   for (std::size_t i = 0; i < chart.entries.size(); ++i) {
     // A cell with no path row (a new species with none) has no arrows.
-    for (std::size_t j = 0; j < 6; ++j) {
+    for (std::size_t j = 0; j < slots; ++j) {
       ui.setSetting(std::format("player.chart.{}.from.{}", i, j), -1.0);
       ui.setSetting(std::format("player.chart.{}.to.{}", i, j), -1.0);
     }
@@ -107,11 +147,7 @@ assets::EvolutionChart chartWithExtraCells(const assets::EvolutionChart& chart,
     const bool onChart = std::ranges::any_of(
         result.entries, [&](const assets::ChartCell& cell) { return cell.digimon == id; });
     // Only a form some path or special leads to: a patch that adds none leaves the chart alone.
-    const bool reached =
-        std::ranges::contains(extra.specialTargets, id) ||
-        std::ranges::any_of(evolution.paths, [&](const auto& path) {
-          return std::ranges::find(path.to, std::optional<std::string>{id}) != path.to.end();
-        });
+    const bool reached = reachedBy(evolution, extra, id);
     const auto icon =
         std::ranges::find(chart.entries, patch.chart->icon, &assets::ChartCell::digimon);
     if (onChart || !reached || icon == chart.entries.end()) {
@@ -152,7 +188,17 @@ void publishRulesetChart(ui::Ui& ui, const assets::VirtualFileSystem& files,
   }
   auto species = ruleset::loadPatchedDigimonTable(files, rules);
   const assets::DigimonTable* table = species ? &*species : nullptr;
-  const assets::EvolutionChart cells = chartWithExtraCells(*chart, *extra, *evolution, table);
+  auto catalog = dwe::species::SpeciesCatalog::read(files);
+  const assets::EvolutionChart cells = dwe::species::layoutChart(
+      chartWithExtraCells(*chart, *extra, *evolution, table),
+      {.catalog = catalog ? &*catalog : nullptr,
+       .species = table,
+       .reached = [&](std::string_view id) { return reachedBy(*evolution, *extra, id); },
+       .hasAsset =
+           [&](std::string_view asset) {
+             const auto id = assets::AssetId::parse(asset);
+             return id && files.resolve(*id) != nullptr;
+           }});
   publishPlayerChart(ui, cells, table);
   publishChartPaths(ui, cells, *evolution);
   // The Mega step's Megas (its mega list): the chart draws them in a Mega box of their own.

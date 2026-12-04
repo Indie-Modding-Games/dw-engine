@@ -2,13 +2,14 @@
 
 #include <dwe/game/story/script_motion.hpp>
 #include <dwe/game/story/story_ports.hpp>
+#include <dwe/scene/components.hpp>
 #include <dwe/scene/world.hpp>
 
 #include <optional>
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The story's stage on the field: the characters and the camera its scripted moves drive
 // (game::story::ScriptMotion), and the hold a script keeps on the player (script_interp.c:
@@ -18,7 +19,7 @@ class StoryStage final : public game::story::ScriptActorsPort,
                          public game::story::FieldControlPort {
 public:
   // The scene must outlive the stage.
-  explicit StoryStage(FieldScene& scene) : scene_{&scene} {}
+  explicit StoryStage(FieldFeature& scene) : scene_{&scene} {}
 
   void freeze() override;
   void release() override;
@@ -44,8 +45,10 @@ public:
 private:
   // The entity of a character on the map.
   [[nodiscard]] std::optional<scene::Entity> entityOf(std::int64_t character) const;
+  // An NPC's place in the world (the player and the partner have theirs in the field).
+  [[nodiscard]] std::optional<scene::Transform> npcTransform(std::int64_t character) const;
 
-  FieldScene* scene_;
+  FieldFeature* scene_;
 };
 
 } // namespace dwe::app

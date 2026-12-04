@@ -36,7 +36,8 @@
 
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 // The player's throw in battle and the item on its way to the partner (main.c: startThrowingItem,
 // addThrownItem, tickThrownItem, renderThrownItem).
@@ -73,9 +74,9 @@ void startThrow(BattleScreenState& s, assets::ItemHandle item, game::battle::Fig
     return;
   }
   if (!hand) {
-    s.desc.scene->playPlayerSceneClip(PlayerThrowClip);
+    s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerThrowClip);
     s.throws.playerThrowing = true;
-  } else if (s.desc.scene->playCoopPlayerClip(*hand, PlayerThrowClip) &&
+  } else if (s.desc.scene->parts().coop.coopBodies.playCoopPlayerClip(*hand, PlayerThrowClip) &&
              !std::ranges::contains(s.throws.coopThrowing, *hand)) {
     // Co-op: the other player's body throws on this game as this player's own does.
     s.throws.coopThrowing.push_back(*hand);
@@ -102,15 +103,16 @@ void stepThrow(BattleScreenState& s) {
     return;
   }
   // The throw's clip played through: back to the battle stance.
-  if (s.throws.playerThrowing && s.desc.scene->playerClipPlayedThrough()) {
+  if (s.throws.playerThrowing &&
+      s.desc.scene->parts().actors.playerSceneClip.playerClipPlayedThrough()) {
     s.throws.playerThrowing = false;
     standPlayer(s);
   }
   std::erase_if(s.throws.coopThrowing, [&s](game::coop::PlayerId id) {
-    if (!s.desc.scene->coopPlayerClipPlayedThrough(id)) {
+    if (!s.desc.scene->parts().coop.coopBodies.coopPlayerClipPlayedThrough(id)) {
       return false;
     }
-    static_cast<void>(s.desc.scene->playCoopPlayerClip(id, std::nullopt));
+    static_cast<void>(s.desc.scene->parts().coop.coopBodies.playCoopPlayerClip(id, std::nullopt));
     return true;
   });
   for (BattleLandedThrow& landed : s.throws.landedThrows) {
@@ -151,9 +153,10 @@ void holdThrown(BattleScreenState& s) {
     return;
   }
   const std::optional<glm::vec3> hand =
-      s.throws.thrown->hand ? s.desc.scene->coopPlayerNodePoint(*s.throws.thrown->hand,
-                                                                ThrowHandNode, glm::vec3{0.0F})
-                            : s.desc.scene->playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
+      s.throws.thrown->hand
+          ? s.desc.scene->parts().coop.coopViews.coopPlayerNodePoint(*s.throws.thrown->hand,
+                                                                     ThrowHandNode, glm::vec3{0.0F})
+          : s.desc.scene->parts().actors.actorPoses.playerNodePoint(ThrowHandNode, glm::vec3{0.0F});
   if (!hand) {
     return;
   }
@@ -163,15 +166,15 @@ void holdThrown(BattleScreenState& s) {
 
 void showThrown(const BattleScreenState& s) {
   if (!s.throws.thrown || !s.throws.thrown->flight) {
-    s.desc.scene->setFlyingItem(std::nullopt);
+    s.desc.scene->parts().overlays.itemSprites.setFlyingItem(std::nullopt);
     return;
   }
   const game::battle::ItemFlight& flight = *s.throws.thrown->flight;
-  s.desc.scene->setFlyingItem(FlyingItemSprite{.position = {static_cast<float>(flight.point.x),
-                                                            static_cast<float>(flight.height),
-                                                            static_cast<float>(flight.point.z)},
-                                               .icon = s.throws.thrown->icon,
-                                               .palette = s.throws.thrown->palette});
+  s.desc.scene->parts().overlays.itemSprites.setFlyingItem(FlyingItemSprite{
+      .position = {static_cast<float>(flight.point.x), static_cast<float>(flight.height),
+                   static_cast<float>(flight.point.z)},
+      .icon = s.throws.thrown->icon,
+      .palette = s.throws.thrown->palette});
 }
 
 std::vector<game::coop::BattleThrow> coopThrows(const BattleScreenState& s) {
@@ -202,9 +205,9 @@ void endThrow(BattleScreenState& s) {
   s.throws.landedThrows.clear();
   s.throws.playerThrowing = false;
   if (s.desc.scene != nullptr) {
-    s.desc.scene->setFlyingItem(std::nullopt);
+    s.desc.scene->parts().overlays.itemSprites.setFlyingItem(std::nullopt);
     for (const game::coop::PlayerId id : s.throws.coopThrowing) {
-      static_cast<void>(s.desc.scene->playCoopPlayerClip(id, std::nullopt));
+      static_cast<void>(s.desc.scene->parts().coop.coopBodies.playCoopPlayerClip(id, std::nullopt));
     }
   }
   s.throws.coopThrowing.clear();

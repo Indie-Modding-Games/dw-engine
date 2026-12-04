@@ -12,6 +12,13 @@
 
 namespace dwe::game::weather {
 
+std::uint64_t splitmix(std::uint64_t value) {
+  value += 0x9E3779B97F4A7C15ULL;
+  value = (value ^ (value >> 30U)) * 0xBF58476D1CE4E5B9ULL;
+  value = (value ^ (value >> 27U)) * 0x94D049BB133111EBULL;
+  return value ^ (value >> 31U);
+}
+
 namespace {
 
 using assets::YamlReader;
@@ -47,13 +54,6 @@ constexpr std::uint64_t SpreadSalt = 3;
 // The most areas a front can cross, and the longest it can take to cross one.
 constexpr std::int32_t LongestReach = 16;
 constexpr std::int32_t LongestDelay = 240;
-
-std::uint64_t splitmix(std::uint64_t value) {
-  value += 0x9E3779B97F4A7C15ULL;
-  value = (value ^ (value >> 30U)) * 0xBF58476D1CE4E5B9ULL;
-  value = (value ^ (value >> 27U)) * 0x94D049BB133111EBULL;
-  return value ^ (value >> 31U);
-}
 
 std::uint64_t fnv1a(std::string_view text) {
   std::uint64_t hash = 0xCBF29CE484222325ULL;

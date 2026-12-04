@@ -239,9 +239,9 @@ devuelve solo las diferencias.
 - `apps/game/src/story_state_json.*`: el JSON de `story_state`.
 - `apps/game/src/map_debug_overlay.*`: las formas de la capa de depuración del mapa, que dibuja
   `debug::DebugUi::setShapes` (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
-- `PlaySession::reloadMap`, `FieldScene::reloadMap`, `game::field::Field::reloadData`,
+- `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` y `assets::VirtualFileSystem::rescan`: la recarga.
-- `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
+- `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` y `assets::loadMapDocument` con parches de más: la vista previa.
 - `PlaySession::live`: el estado en vivo.
 - `apps/game/src/remote/ControlLink.cpp`: une el canal al bucle del juego.

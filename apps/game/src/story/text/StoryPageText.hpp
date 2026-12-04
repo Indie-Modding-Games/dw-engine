@@ -19,7 +19,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The rows of the story's textbox (script_textbox.c: showTextbox): the speaker's name in its
 // colour, then the page with the names and numbers its codes ask for.
@@ -29,12 +29,12 @@ public:
       : ui_{&ui}, story_{&story}, session_{&session} {}
 
   [[nodiscard]] std::vector<TextRow> rowsOf(const game::story::DialogueView& view,
-                                            const FieldScene& scene,
+                                            const FieldFeature& scene,
                                             const assets::DigimonTable* species) const;
 
 private:
   [[nodiscard]] std::string speakerName(const game::story::Speaker& speaker,
-                                        const FieldScene& scene,
+                                        const FieldFeature& scene,
                                         const assets::DigimonTable* species) const;
   [[nodiscard]] std::int64_t nameColor(const game::story::Speaker& speaker) const;
   [[nodiscard]] std::string tamerName() const;
@@ -53,6 +53,7 @@ private:
 
 // The character's record: the NPC on the map with that script id (script_value.c:
 // scriptIdToEntityId), else the map's first record with it.
-[[nodiscard]] const assets::MapNpc* storyCharacterOf(const FieldScene& scene, std::int64_t script);
+[[nodiscard]] const assets::MapNpc* storyCharacterOf(const FieldFeature& scene,
+                                                     std::int64_t script);
 
 } // namespace dwe::app

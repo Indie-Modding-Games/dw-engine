@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
@@ -125,7 +126,7 @@ void tickBattle(BattleScreenState& s, double seconds) {
     }
     if (s.fight.effects) {
       if (const render::MapCamera* camera =
-              s.desc.scene != nullptr ? s.desc.scene->camera() : nullptr) {
+              s.desc.scene != nullptr ? s.desc.scene->parts().view.camera.camera() : nullptr) {
         s.fight.effects->setView(effectViewOf(*camera));
       }
       s.fight.effects->frame(frame, s.fight.battle->moves());
@@ -173,7 +174,7 @@ void stepFieldEffects(const BattleScreenState& s, const game::battle::BattleEven
   if (s.desc.scene == nullptr) {
     return;
   }
-  FieldEffects& effects = s.desc.scene->fieldEffects();
+  FieldEffects& effects = s.desc.scene->parts().overlays.fx.fieldEffects();
   effects.tickFrame();
   for (const game::battle::BattleEvent& event : frame) {
     if (event.kind != game::battle::EventKind::HealingShown) {
@@ -221,12 +222,13 @@ void showFighters(BattleScreenState& s, double seconds) {
       }
       npc = s.fight.fighterNpcs[index - 1];
     }
-    if (!s.desc.scene->holdFighter(npc, s.fight.figures[index]) && seconds == 0.0) {
+    if (!s.desc.scene->parts().battle.fighters.holdFighter(npc, s.fight.figures[index]) &&
+        seconds == 0.0) {
       core::logWarning("{}",
                        core::formatMessage(messages::FighterNotShown, index, npc.value_or(-1)));
     }
   }
-  s.desc.scene->runFighters(seconds);
+  s.desc.scene->parts().battle.fighters.runFighters(seconds);
 }
 
 // The partner stands again (BTL_handleVictorySequence restarts its stance around the poses).

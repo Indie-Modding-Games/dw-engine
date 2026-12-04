@@ -43,10 +43,11 @@
 #include "death/death/DeathScene.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
 #include "evolving_bubble.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_hud.hpp"
 #include "field_numbers.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "frame_stats.hpp"
@@ -92,20 +93,21 @@ namespace {
 // the next frames.
 constexpr int MapChangeSettleFrames = 5;
 // Where the partner's need bubble settles in the window; nothing off the map's camera.
-std::optional<screens::WindowFraction> partnerBubbleOf(const FieldScene& scene,
+std::optional<screens::WindowFraction> partnerBubbleOf(const FieldFeature& scene,
                                                        const assets::DigimonTable* species,
                                                        std::string_view partnerSpecies,
                                                        float fieldScale) {
   const assets::DigimonRow* row = species != nullptr ? species->find(partnerSpecies) : nullptr;
   glm::vec3 bubble = scene.field().partner().position;
   // renderConditionBubble: translateConditionFXToEntity's x and z.
-  if (const std::optional<glm::vec3> condition = scene.partnerConditionPoint()) {
+  if (const std::optional<glm::vec3> condition =
+          scene.parts().overlays.fx.partnerConditionPoint()) {
     bubble.x = condition->x;
     bubble.z = condition->z;
   }
   bubble.y += row != nullptr ? partnerBubbleLift(static_cast<float>(row->height), fieldScale)
                              : PartnerBubbleRise;
-  const std::optional<glm::vec2> fraction = scene.worldToWindowFraction(bubble);
+  const std::optional<glm::vec2> fraction = scene.parts().view.camera.worldToWindowFraction(bubble);
   if (!fraction) {
     return std::nullopt;
   }
@@ -132,7 +134,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   // every frame.
   bool guardFactsChanged = std::exchange(parts_.flags.guardFactsChanged, false);
   guardFactsChanged = console_.apply(commands, autotest, species) || guardFactsChanged;
-  if (parts_.core.scene->mapSerial() != parts_.flags.mapSerial) {
+  if (parts_.core.scene->queries().mapSerial() != parts_.flags.mapSerial) {
     enterMap(autotest, stats);
   }
   const game::field::Field& field = parts_.core.scene->field();
@@ -144,7 +146,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   showItemEffects();
   guardFactsChanged = followPartnerEvents() || guardFactsChanged;
   if (guardFactsChanged) {
-    parts_.core.scene->refreshScriptWarps();
+    parts_.core.scene->field().refreshScriptWarps();
     if (!std::ranges::equal(parts_.core.scene->field().stepExits(), parts_.hud.minimapStepExits)) {
       playing::refreshMinimap(parts_);
     }
@@ -154,15 +156,16 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
 }
 
 void PlayPresenter::enterMap(Autotest* autotest, FrameStats& stats) {
-  parts_.flags.mapSerial = parts_.core.scene->mapSerial();
-  parts_.core.scene->showExtraToilets();
+  parts_.flags.mapSerial = parts_.core.scene->queries().mapSerial();
+  parts_.core.scene->parts().maps.props.showExtraToilets();
   if (parts_.field.fieldCare != nullptr) {
     parts_.field.fieldCare->setResidents(recruitedResidents());
     parts_.field.fieldCare->enterMap(*parts_.core.scene);
   }
   playing::refreshMinimap(parts_);
   parts_.field.fishingScreen.enterMap(*parts_.core.scene, parts_.core.scene->field().mapId());
-  if (const auto& change = parts_.core.scene->lastMapChange(); change && autotest != nullptr) {
+  if (const auto& change = parts_.core.scene->queries().lastMapChange();
+      change && autotest != nullptr) {
     autotest->mapChanged(*change);
   }
   stats.skipNext(MapChangeSettleFrames);
@@ -262,13 +265,14 @@ void PlayPresenter::showItemEffects() {
           ? parts_.core.species.table()->find(session.partnerView().species)
           : nullptr;
   const glm::vec3 feet = parts_.core.scene->field().partner().position;
-  const float size = playing::speciesScale(
-      parts_, parts_.core.scene->drawnSpeciesOf(session.partnerView().species));
+  const float size =
+      playing::speciesScale(parts_, parts_.core.scene->parts().actors.speciesModels.drawnSpeciesOf(
+                                        session.partnerView().species));
   const auto sized = [size](std::int32_t length) {
     return static_cast<std::int32_t>(static_cast<float>(length) * size);
   };
   // The original's axes: y and z point the other way.
-  parts_.core.scene->fieldEffects().addHealing(
+  parts_.core.scene->parts().overlays.fx.fieldEffects().addHealing(
       {static_cast<std::int32_t>(feet.x), static_cast<std::int32_t>(-feet.y),
        static_cast<std::int32_t>(-feet.z)},
       row != nullptr ? sized(row->height) : 0, row != nullptr ? sized(row->radius) : 0,
@@ -331,7 +335,9 @@ void PlayPresenter::publishHud(bool fieldIdle, const assets::DigimonTable* speci
                           parts_.coop.worldShared && playing::localMenusOpen(parts_))
           ? partnerBubbleOf(
                 *parts_.core.scene, species, bubbleSpecies,
-                playing::speciesScale(parts_, parts_.core.scene->drawnSpeciesOf(bubbleSpecies)))
+                playing::speciesScale(
+                    parts_,
+                    parts_.core.scene->parts().actors.speciesModels.drawnSpeciesOf(bubbleSpecies)))
           : std::nullopt,
       evolution.bubbleFrame());
   playing::publishShopJob(parts_);
@@ -383,12 +389,14 @@ void PlayPresenter::advanceField(double frameSeconds, float alpha) {
     parts_.field.fieldCare->show(*parts_.core.scene);
   }
   const game::partner::PartnerState& partner = session.partner().state();
-  parts_.core.scene->setPartnerMood(partner.conditions, partner.mood.happiness);
+  parts_.core.scene->parts().actors.partnerFollowLook.setPartnerMood(partner.conditions,
+                                                                     partner.mood.happiness);
   parts_.core.scene->update(frameSeconds, alpha, playing::fieldClock(parts_));
-  parts_.venues.weatherAmbience->update(parts_.core.scene->weather(), frameSeconds,
-                                        parts_.core.scene->weatherSeconds());
+  parts_.venues.weatherAmbience->update(parts_.core.scene->parts().look.weather.weather(),
+                                        frameSeconds,
+                                        parts_.core.scene->parts().look.weather.weatherSeconds());
   // The season's name next to the day in the menu, when it changes.
-  const auto season = parts_.core.scene->season();
+  const auto season = parts_.core.scene->parts().look.seasons.season();
   const std::string_view seasonName =
       season ? game::weather::seasonName(*season) : std::string_view{};
   if (parts_.venues.seasonShown != seasonName) {

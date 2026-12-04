@@ -18,7 +18,7 @@ namespace dwe::app {
 // built and, backwards, torn down. The play session's facets, its tick, its presenter and its
 // controller all work on it.
 struct PlayParts {
-  PlayParts(const PlayContext& context, GameStart game, std::unique_ptr<FieldScene> scene);
+  PlayParts(const PlayContext& context, GameStart game, std::unique_ptr<FieldFeature> scene);
   PlayParts(const PlayParts&) = delete;
   PlayParts& operator=(const PlayParts&) = delete;
   PlayParts(PlayParts&&) = delete;

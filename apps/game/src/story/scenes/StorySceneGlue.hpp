@@ -33,7 +33,7 @@ public:
   explicit StorySceneGlue(modules::EventBus* events = nullptr) : battles_(events) {}
 
   void update(session::StoryScenes& scenes, BattleScreen& battle,
-              const assets::DigimonTable* species, FieldScene& scene);
+              const assets::DigimonTable* species, FieldFeature& scene);
   // A partner scene's end, kept until the next update reads it while the story waits on it.
   void onEvent(const PartnerSceneEnded& event) { partners_.onEvent(event); }
   // The save machine's close, kept until the next update reads it.
@@ -57,9 +57,9 @@ public:
 
 private:
   void updateScreens(session::StoryScenes& scenes);
-  void takeScreens(session::StoryScenes& scenes, FieldScene& scene);
+  void takeScreens(session::StoryScenes& scenes, FieldFeature& scene);
   bool takeScreen(const session::StoryScreenRequest& screen, session::StoryScenes& scenes,
-                  FieldScene& scene);
+                  FieldFeature& scene);
   bool takeSaveMachine(const session::StoryScreenRequest& request);
 
   struct Menus {

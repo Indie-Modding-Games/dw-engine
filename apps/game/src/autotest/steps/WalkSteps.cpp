@@ -80,7 +80,7 @@ std::optional<bool> walkOver(const StepContext& context) {
   const game::field::Field& field = fieldOf(context);
   const AutotestStep& step = context.step;
   const AutotestWalk& walk = step.walkTo;
-  bool arrived = context.host.scene->mapSerial() != context.progress.mapSerial;
+  bool arrived = context.host.scene->queries().mapSerial() != context.progress.mapSerial;
   if (!walk.trigger && step.point) {
     // A walk to a point stays on its map: the same point on the map behind an exit is not it.
     if (arrived) {

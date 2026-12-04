@@ -38,7 +38,8 @@
 
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -70,7 +71,7 @@ void startRetreat(BattleScreenState& s) {
   const game::field::CharacterState player = field.player();
   s.opening.retreat.emplace(trail.newestFirst(), trail.start(), battlePointOf(player.position),
                             facingOfYaw(player.yaw), s.fight.battle->rules().timing);
-  s.desc.scene->playPlayerSceneClip(PlayerRunClip);
+  s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerRunClip);
   core::logDebug("[port:battle] BTL_handleBattleIntro (battle_setup.c:254): the player runs back "
                  "over {} kept cells; startAnimation(3)",
                  trail.newestFirst().size());
@@ -111,7 +112,7 @@ void endRetreat(BattleScreenState& s) {
 // through the fight (the original's battle frame ticks the player's animation as well) while the
 // field stands still; the field takes it back when the battle ends (endExit).
 void standPlayer(const BattleScreenState& s) {
-  s.desc.scene->playPlayerSceneClip(PlayerStandClip);
+  s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerStandClip);
 }
 
 void placePlayer(const BattleScreenState& s, game::battle::Point at, game::battle::Facing facing) {
@@ -149,8 +150,8 @@ void startEscape(BattleScreenState& s) {
   const game::field::CharacterState player = field.player();
   const game::battle::BattleRules& rules = s.fight.battle->rules();
   std::optional<game::battle::Point> away;
-  if (const std::optional<std::int32_t> exit = s.desc.scene->mapArrival().exit) {
-    if (const assets::MapWarp* warp = s.desc.scene->map().warp(*exit)) {
+  if (const std::optional<std::int32_t> exit = s.desc.scene->queries().mapArrival().exit) {
+    if (const assets::MapWarp* warp = s.desc.scene->queries().map().warp(*exit)) {
       const assets::SpawnPoint spawn = assets::warpSpawn(*warp);
       away = game::battle::wayOut(battlePointOf(spawn.position), facingOfYaw(spawn.yaw),
                                   rules.ending.fleeWayOut);
@@ -159,7 +160,7 @@ void startEscape(BattleScreenState& s) {
   s.opening.escape.emplace(trail.newestFirst(), trail.start(), away, battlePointOf(player.position),
                            facingOfYaw(player.yaw), rules.timing);
   s.opening.escapeShadeFrom.reset();
-  s.desc.scene->playPlayerSceneClip(PlayerRunClip);
+  s.desc.scene->parts().actors.playerSceneClip.playPlayerSceneClip(PlayerRunClip);
   placePlayer(s, s.opening.escape->position(), s.opening.escape->facing());
   core::logDebug("[port:battle] handleCommands (battle_tick.c:54): the partner is called back; the "
                  "player runs over {} kept cells, startAnimation(3){}",

@@ -16,6 +16,7 @@
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/BattleSpoils.hpp"
 #include "coop/world/CoopWorld.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -186,9 +187,10 @@ void startShowing(GuestBattleState& s, PlaySession& play, const coop::BattleBegi
                                : "helps");
   play.holdForCoopBattle(true);
   // The fighting partner is the starter's: this player's own, or the one this scene draws for it.
-  play.scene().setBattlePartner(begin.starter == s.followed.mirror.self()
-                                    ? std::nullopt
-                                    : std::optional<game::field::PlayerId>{begin.starter});
+  play.scene().parts().battle.fighters.setBattlePartner(
+      begin.starter == s.followed.mirror.self()
+          ? std::nullopt
+          : std::optional<game::field::PlayerId>{begin.starter});
   s.followed.fighters.clear();
   s.scene.start(play, begin);
   s.document.publish();
@@ -196,7 +198,7 @@ void startShowing(GuestBattleState& s, PlaySession& play, const coop::BattleBegi
 
 void takeOffBeaten(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& end) {
   for (const std::size_t npc : coopBeatenNpcsHere(end, s.battleMap, play.scene().field().mapId())) {
-    static_cast<void>(play.scene().npcs().takeOffUntilReload(npc));
+    static_cast<void>(play.scene().field().npcs().takeOffUntilReload(npc));
   }
   play.endEventOfGoneNpc();
   s.battleMap.clear();
@@ -223,11 +225,11 @@ void applySpoils(const GuestBattleState& s, PlaySession& play, const coop::Battl
 
 void stopShowing(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& end) {
   s.scene.stop(play);
-  play.scene().releaseFighters(s.followed.fixedFight);
+  play.scene().parts().battle.fighters.releaseFighters(s.followed.fixedFight);
   s.scene.lookBack(play);
   takeOffBeaten(s, play, end);
   play.holdForCoopBattle(false);
-  play.scene().setBattlePartner(std::nullopt);
+  play.scene().parts().battle.fighters.setBattlePartner(std::nullopt);
   applySpoils(s, play, end);
   if (s.ownBattle) {
     play.finishHandedBattle(storyOutcomeOf(end.outcome));
@@ -245,10 +247,10 @@ void stopShowing(GuestBattleState& s, PlaySession& play, const coop::BattleEnd& 
 void walkAway(GuestBattleState& s, PlaySession& play) {
   core::logInfo("coop: this player left the host's battle for another map");
   s.scene.stop(play);
-  play.scene().releaseFighters(s.followed.fixedFight);
+  play.scene().parts().battle.fighters.releaseFighters(s.followed.fixedFight);
   s.scene.lookBack(play);
   play.holdForCoopBattle(false);
-  play.scene().setBattlePartner(std::nullopt);
+  play.scene().parts().battle.fighters.setBattlePartner(std::nullopt);
   forgetShown(s);
   s.followed.actions.clear();
   s.document.hide();
@@ -369,9 +371,9 @@ void GuestBattles::hostLeft(PlaySession* play) {
     s.scene.lookBack(*play);
     if ((dropped.battle && s.followed.watching) || play->heldForCoopBattle()) {
       s.scene.stop(*play);
-      play->scene().releaseFighters();
+      play->scene().parts().battle.fighters.releaseFighters();
       play->holdForCoopBattle(false);
-      play->scene().setBattlePartner(std::nullopt);
+      play->scene().parts().battle.fighters.setBattlePartner(std::nullopt);
     }
     if (s.ownBattle) {
       // Its battle went with the host's game: the story goes on as if none began.

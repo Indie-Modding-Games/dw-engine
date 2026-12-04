@@ -148,7 +148,7 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
   puts it in `effects.original_types`). Its model is an enemy's and has no care or gym clips: `clips` says which one
   plays in place of each (walks badly → walks, happy → victory, eating → technique 0, sleeping and statuses → idle in a
   bad mood, tired → battle tiredness, gyms → guard and block; the finisher, clip 51, plays technique 0).
-  `FieldScene::loadActor` adds them when loading the partner with `assets::addClipStandIns`, which copies the clip that
+  `PartnerFollowLook::loadActor` adds them when loading the partner with `assets::addClipStandIns`, which copies the clip that
   exists under the missing id and never overwrites one of its own; this way loading the partner still refuses a model
   that lacks a clip (`MissingClips::Refuse`).
 - **Raised.** Species from 0x3f on do not fit in the original's raised triggers (200 + species up to 0x3e):

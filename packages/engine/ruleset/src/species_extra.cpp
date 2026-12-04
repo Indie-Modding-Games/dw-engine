@@ -10,6 +10,8 @@
 #include <utility>
 #include <variant>
 
+#include "InstalledEdges.hpp"
+
 namespace dwe::ruleset {
 
 namespace {
@@ -681,7 +683,15 @@ core::Result<assets::RaiseTable> loadPatchedRaiseTable(const assets::VirtualFile
 
 core::Result<assets::EvolutionTable> loadPatchedEvolutionTable(const assets::VirtualFileSystem& vfs,
                                                                const Ruleset& ruleset) {
-  return loadPatched<assets::EvolutionTable>(vfs, ruleset, "evolution", assets::loadEvolutionTable);
+  auto table =
+      loadPatched<assets::EvolutionTable>(vfs, ruleset, "evolution", assets::loadEvolutionTable);
+  if (!table) {
+    return table;
+  }
+  if (auto added = addInstalledEdges(vfs, ruleset, *table); !added) {
+    return std::unexpected{added.error()};
+  }
+  return table;
 }
 
 } // namespace dwe::ruleset

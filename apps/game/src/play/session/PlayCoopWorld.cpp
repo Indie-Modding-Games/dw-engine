@@ -37,8 +37,9 @@
 #include "coop/world/CoopContacts.hpp"
 #include "coop/world/CoopWorldState.hpp"
 #include "curling/match/CurlingScreen.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -80,11 +81,12 @@ bool PlayCoopWorld::coopGroupMap(std::string_view mapId) const {
 void PlayCoopWorld::mirrorCoopNpcs(const PresentedCoopWorld* world, net::Millis now) {
   const game::field::Field& field = parts_.core.scene->field();
   const bool sameMap = world != nullptr && world->mapId == field.mapId() &&
-                       !field.mapChangePending() && !parts_.core.scene->movingCoopSelf();
+                       !field.mapChangePending() &&
+                       !parts_.core.scene->parts().coop.coopViews.movingCoopSelf();
   const session::StoryAdapter* story = parts_.core.game.systems.story;
-  (void)parts_.coop.coopNpcMirror.show(parts_.core.scene->npcs(),
+  (void)parts_.coop.coopNpcMirror.show(parts_.core.scene->field().npcs(),
                                        {.world = sameMap ? world : nullptr,
-                                        .mapSerial = parts_.core.scene->mapSerial(),
+                                        .mapSerial = parts_.core.scene->queries().mapSerial(),
                                         .ready = story == nullptr || !story->scriptRunning(),
                                         .battling = parts_.scenes.battleScreen.active(),
                                         .watching = parts_.coop.coopBattleHold},
@@ -97,8 +99,9 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
   if (story == nullptr) {
     return;
   }
-  parts_.coop.coopNpcs.note(parts_.core.scene->mapSerial(), facts);
-  parts_.coop.coopNpcs.note(parts_.core.scene->mapSerial(), ownFacts, CoopNpcPresence::Origin::Own);
+  parts_.coop.coopNpcs.note(parts_.core.scene->queries().mapSerial(), facts);
+  parts_.coop.coopNpcs.note(parts_.core.scene->queries().mapSerial(), ownFacts,
+                            CoopNpcPresence::Origin::Own);
   if (!parts_.coop.coopNpcs.pending()) {
     return;
   }
@@ -121,8 +124,8 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
     return value ? std::optional<std::int64_t>{*value} : std::nullopt;
   };
   (void)parts_.coop.coopNpcs.follow(
-      *parts_.coop.npcSpawns, field.mapId(), parts_.core.scene->mapSerial(), ready, now,
-      {.npcs = &parts_.core.scene->npcs(),
+      *parts_.coop.npcSpawns, field.mapId(), parts_.core.scene->queries().mapSerial(), ready, now,
+      {.npcs = &parts_.core.scene->field().npcs(),
        .spawn = [story](const game::field::NpcSpawnRule& spawn) {
          return story->spawnNpc(spawn.species, static_cast<std::int64_t>(spawn.slot),
                                 spawn.autotalk);
@@ -137,12 +140,12 @@ CoopWorldView PlayCoopWorld::takeCoopWorld() {
       .items = parts_.core.game.systems.fieldItems != nullptr
                    ? &parts_.core.game.systems.fieldItems->items()
                    : nullptr,
-      .npcs = &parts_.core.scene->npcs(),
+      .npcs = &parts_.core.scene->field().npcs(),
       .itemTable = parts_.core.game.systems.inventory != nullptr
                        ? &parts_.core.game.systems.inventory->items()
                        : nullptr,
       .mapId = field.mapId(),
-      .mapSerial = parts_.core.scene->mapSerial(),
+      .mapSerial = parts_.core.scene->queries().mapSerial(),
       .settled = !field.mapId().empty() && !field.mapChangePending(),
       .mapEdits = std::exchange(parts_.coop.coopMapEdits, {}),
       .shared = {},
@@ -174,7 +177,7 @@ void PlayCoopPresence::holdForCoopBattle(bool on) {
   if (on && !parts_.coop.coopBattleHold) {
     closeFieldBag(*parts_.core.context.ui);
     parts_.field.awardScreen.putAway();
-    parts_.core.scene->matchClock();
+    parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }
   parts_.coop.coopBattleHold = on;
 }

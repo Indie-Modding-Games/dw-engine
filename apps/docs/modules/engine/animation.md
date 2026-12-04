@@ -54,8 +54,8 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
   copied.
 - **Effects.** The techniques use the donor's effect points (the species' `effect_type`), which name bones of
   its skeleton: the field takes them to the model bone that the map ties to it, or to the nearest mapped ancestor
-  (`PartnerClipsMade::effectJoints`, `FieldScene::fighterEffectJoint`).
-- **Partner only.** The field makes them in `FieldScene::loadActor` when it loads the partner model of
+  (`PartnerClipsMade::effectJoints`, `FighterViews::fighterEffectJoint`).
+- **Partner only.** The field makes them in `PartnerFollowLook::loadActor` when it loads the partner model of
   a species with a recipe, before the stand-in clips (`MissingClips::StandIn`); the characters in scenes keep
   their model and their clips. `keep` leaves the own clips that the partner keeps (its idle, its walk).
 - **Enemy models** (`keep: all`). The 49 enemy and boss models that enter as a partner have their own idle, walk,

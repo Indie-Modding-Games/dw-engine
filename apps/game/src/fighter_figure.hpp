@@ -9,7 +9,7 @@
 
 namespace dwe::app {
 
-// A battle's fighter as the field draws it (BattleScreen to FieldScene::holdFighter): where it
+// A battle's fighter as the field draws it (BattleScreen to FieldFighters::holdFighter): where it
 // stands and faces, in world axes, and the clip it plays (the original's animation id), started
 // again whenever `starts` changes and standing on its frame while frozen. `soundSlot` is the slot
 // that holds its species' bank, where its clips' own sounds play (stats.current.vabId: 4 for the

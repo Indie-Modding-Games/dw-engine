@@ -12,11 +12,11 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct EndingSceneDesc {
   session::GameSession* session = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // The player's bone count is the species table's first row (the player's model); nullptr takes
   // the original's.
   const assets::DigimonTable* species = nullptr;
@@ -48,7 +48,7 @@ private:
                                                    std::int32_t scale) const;
 
   session::GameSession* session_;
-  FieldScene* scene_;
+  FieldFeature* scene_;
   double frameSeconds_;
   EndingEffects effects_;
   modules::EventBus* events_;

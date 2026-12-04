@@ -18,6 +18,7 @@
 #include "battle_trigger.hpp"
 #include "care_commands.hpp"
 #include "core/ui/Messages.hpp"
+#include "field/actors/SpriteCharacters.hpp"
 #include "gym/training/GymScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
 #include "partner/menu/PartnerMenu.hpp"

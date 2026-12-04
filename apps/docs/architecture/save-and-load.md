@@ -100,7 +100,7 @@ returns to the title screen (`script_interp.c: 516-520`, `main.c: main: 3522-352
 | `SaveSummary` (header) | `packages/game/save` | What the list shows: tamer, partner species and nickname, map. See [3.3](#33-the-slots) |
 | `SaveSlots` | `packages/game/save` (exists) | List, load, load from the copy, save. No behavior changes |
 | `AppFlow` | `apps/game` (`app_flow.hpp`, a template over the game so it can be tested without a window) | The app's state machine: `Title` → `Playing` → `Title`. It creates and destroys the game in play; the previous one goes away before the new one is created |
-| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldScene`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
+| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldFeature`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | The **game's slot** (the one chosen when starting or continuing, or none) and the player's saves: sleep, machine, end of the game. It publishes the result for the interface |
 | Documents | `packages/content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
 | Texts | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
@@ -118,7 +118,7 @@ startup ──► Title ──(New game / Continue)──► Playing ──(Back
 ```
 
 - **Title**: no game. The title screen is drawn over black, like the original (`ui.md`, table of the original look). There
-  is no `GameSession` or `FieldScene`.
+  is no `GameSession` or `FieldFeature`.
 - **Playing**: one `PlaySession`. Entering `Playing` is always building a new `PlaySession`; leaving is
   destroying it. That way **reloading in the middle of a game** is leaving to `Title` and entering again: there is no need for a "warp to
   any place" or to undo state by hand, and whatever the previous game left (queued scripts, battle,
@@ -129,7 +129,7 @@ startup ──► Title ──(New game / Continue)──► Playing ──(Back
 - `--new-game`, `--load`, `--start` and routes without `main_menu: true` go straight into `Playing`, with no title screen.
   When entering from the title screen, the loading time does not count as play time (there is no burst of ticks).
 
-**Returning to the field** when loading: `FieldScene::create` with the saved map and position, as startup already does
+**Returning to the field** when loading: `FieldFeature::create` with the saved map and position, as startup already does
 with `--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). The partner appears where it was. The original's repositioning when the
 partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not done.
 

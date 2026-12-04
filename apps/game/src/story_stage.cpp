@@ -11,7 +11,8 @@
 #include <string_view>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -73,23 +74,30 @@ std::optional<scene::Entity> StoryStage::entityOf(std::int64_t character) const 
   return field.npcs().entityOf(static_cast<std::int32_t>(character));
 }
 
-glm::vec3 StoryStage::position(std::int64_t character) const {
-  const game::field::Field& field = scene_->field();
-  if (character != PlayerScriptId && character != PartnerScriptId) {
-    if (const auto entity = entityOf(character)) {
-      return scene_->world().registry().get<scene::Transform>(*entity).position;
-    }
+std::optional<scene::Transform> StoryStage::npcTransform(std::int64_t character) const {
+  if (character == PlayerScriptId || character == PartnerScriptId) {
+    return std::nullopt;
   }
+  const auto entity = entityOf(character);
+  if (!entity) {
+    return std::nullopt;
+  }
+  return scene_->queries().world().registry().get<scene::Transform>(*entity);
+}
+
+glm::vec3 StoryStage::position(std::int64_t character) const {
+  if (const auto placed = npcTransform(character)) {
+    return placed->position;
+  }
+  const game::field::Field& field = scene_->field();
   return character == PartnerScriptId ? field.partner().position : field.player().position;
 }
 
 float StoryStage::yaw(std::int64_t character) const {
-  const game::field::Field& field = scene_->field();
-  if (character != PlayerScriptId && character != PartnerScriptId) {
-    if (const auto entity = entityOf(character)) {
-      return scene_->world().registry().get<scene::Transform>(*entity).yaw;
-    }
+  if (const auto placed = npcTransform(character)) {
+    return placed->yaw;
   }
+  const game::field::Field& field = scene_->field();
   return character == PartnerScriptId ? field.partner().yaw : field.player().yaw;
 }
 
@@ -143,12 +151,13 @@ float StoryStage::groundSpeed(std::int64_t character, std::int64_t animation) co
   if (!entity || animation < 0) {
     return 0.0F;
   }
-  return scene_->clipGroundSpeed(*entity, static_cast<std::uint32_t>(animation));
+  return scene_->parts().actors.actorAnimation.clipGroundSpeed(
+      *entity, static_cast<std::uint32_t>(animation));
 }
 
 float StoryStage::fieldSpeed(std::int64_t character, bool running) const {
   const auto entity = entityOf(character);
-  return entity ? scene_->moverSpeed(*entity, running) : 0.0F;
+  return entity ? scene_->parts().actors.actorAnimation.moverSpeed(*entity, running) : 0.0F;
 }
 
 bool StoryStage::wouldTouchCharacter(std::int64_t character) const {
@@ -183,7 +192,7 @@ std::optional<glm::ivec2> StoryStage::mapSpritePosition(std::int64_t object) con
     return std::nullopt;
   }
   const std::optional<glm::vec2> position =
-      scene_->mapLayers().position(static_cast<std::size_t>(object));
+      scene_->parts().view.camera.mapLayers().position(static_cast<std::size_t>(object));
   if (!position) {
     return std::nullopt;
   }
@@ -192,7 +201,8 @@ std::optional<glm::ivec2> StoryStage::mapSpritePosition(std::int64_t object) con
 
 void StoryStage::placeMapSprite(std::int64_t object, glm::ivec2 position) {
   if (object >= 0) {
-    scene_->mapLayers().setPosition(static_cast<std::size_t>(object), glm::vec2{position});
+    scene_->parts().view.camera.mapLayers().setPosition(static_cast<std::size_t>(object),
+                                                        glm::vec2{position});
   }
 }
 

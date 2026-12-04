@@ -1,6 +1,8 @@
 #include "versus/match/VersusArena.hpp"
 
+#include <FieldClock.hpp>
 #include <dwe/assets/asset_id.hpp>
+#include <dwe/core/error.hpp>
 #include <dwe/core/log.hpp>
 #include <dwe/localization/catalog.hpp>
 #include <dwe/screens/name_keys.hpp>
@@ -8,11 +10,13 @@
 #include <glm/mat4x4.hpp>
 
 #include <algorithm>
+#include <expected>
 #include <utility>
+#include <vector>
 
 #include "battle_motion.hpp"
 #include "field/SpeciesBox.hpp"
-#include "field_clock.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app::versus_arena {
 
@@ -29,18 +33,29 @@ void hideBattleOverlays(VersusArenaState& s) {
                    &s.world.shotColumns);
 }
 
+// The arena's model, drawn or put away; refused when its id is no asset.
+core::Result<void> showArena(VersusArenaState& s, bool shown) {
+  auto model = assets::AssetId::parse(arena(s).model);
+  if (!model) {
+    return std::unexpected{model.error()};
+  }
+  s.world.scene->parts().maps.props.setProps(*model, shown ? std::vector<glm::mat4>{glm::mat4{1.0F}}
+                                                           : std::vector<glm::mat4>{});
+  return {};
+}
+
 } // namespace
 
 void setUp(VersusArenaState& s) {
   const assets::DigimonTable* species = s.world.desc.species;
-  s.world.scene->attachSpeciesRadius([species](std::string_view id) {
+  s.world.scene->parts().actors.speciesModels.attachSpeciesRadius([species](std::string_view id) {
     const auto* row = species != nullptr ? species->find(id) : nullptr;
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   });
   if (s.world.desc.audio != nullptr) {
     s.world.sound.emplace(*s.world.desc.audio, *s.world.desc.files);
     s.world.sound->attachPartner([&s] { return s.world.drawn[0]; });
-    s.world.scene->attachSound(
+    s.world.scene->parts().actors.clipSounds.attachSound(
         &*s.world.sound, [species](std::string_view id) { return speciesBoxOf(species, id); });
   }
   if (s.world.desc.audio != nullptr) {
@@ -49,11 +64,9 @@ void setUp(VersusArenaState& s) {
   if (s.world.desc.ui != nullptr) {
     s.world.matchScreen.emplace(s.world.desc.ui);
   }
-  if (auto model = assets::AssetId::parse(arena(s).model)) {
-    s.world.scene->setProps(*model, {glm::mat4{1.0F}});
-  } else {
+  if (const auto shown = showArena(s, true); !shown) {
     core::logWarning("versus: the arena {} is not drawn: {}", arena(s).model,
-                     model.error().message);
+                     shown.error().message);
   }
   showStage(s, game::tournament::MatchCamera{arena(s).camera}.view(
                    arena(s).start.partner, arena(s).start.rival, std::nullopt));
@@ -67,7 +80,8 @@ bool showFighters(VersusArenaState& s, const game::battle::BattleState& state) {
   const std::string& rival = state.fighters[1].combatant.species;
   bool shown = true;
   if (s.world.drawn[0] != partner) {
-    if (auto loaded = s.world.scene->showPartnerSpecies(partner); loaded) {
+    if (auto loaded = s.world.scene->parts().actors.speciesModels.showPartnerSpecies(partner);
+        loaded) {
       s.world.drawn[0] = partner;
     } else {
       core::logWarning("versus: the host's fighter {} is not drawn: {}", partner,
@@ -76,13 +90,13 @@ bool showFighters(VersusArenaState& s, const game::battle::BattleState& state) {
     }
   }
   if (s.world.drawn[1] != rival) {
-    s.world.scene->clearStageFighters();
+    s.world.scene->parts().battle.stageFighters.clearStageFighters();
     hideBattleOverlays(s);
     s.world.drawn[1].clear();
     const game::battle::Point at = state.fighters[1].position;
-    if (s.world.scene->addStageFighter(VersusRivalFighter, rival,
-                                       {static_cast<float>(at.x), static_cast<float>(at.z)},
-                                       assets::yawFromOriginal(arena(s).rivalYaw))) {
+    if (s.world.scene->parts().battle.stageFighters.addStageFighter(
+            VersusRivalFighter, rival, {static_cast<float>(at.x), static_cast<float>(at.z)},
+            assets::yawFromOriginal(arena(s).rivalYaw))) {
       s.world.drawn[1] = rival;
     } else {
       shown = false;
@@ -157,7 +171,7 @@ void battlesOver(VersusArenaState& s) {
     s.world.music->stopSong();
   }
   hideBattleOverlays(s);
-  s.world.scene->releaseFighters();
+  s.world.scene->parts().battle.fighters.releaseFighters();
   s.world.drawn = {};
   showStage(s, s.show.view);
 }
@@ -168,13 +182,9 @@ void useArena(VersusArenaState& s, std::int32_t index) {
   if (wanted == s.world.arenaIndex) {
     return;
   }
-  if (auto model = assets::AssetId::parse(arena(s).model)) {
-    s.world.scene->setProps(*model, {});
-  }
+  static_cast<void>(showArena(s, false));
   s.world.arenaIndex = wanted;
-  if (auto model = assets::AssetId::parse(arena(s).model)) {
-    s.world.scene->setProps(*model, {glm::mat4{1.0F}});
-  }
+  static_cast<void>(showArena(s, true));
   s.show.view = game::tournament::MatchCamera{arena(s).camera}.view(
       arena(s).start.partner, arena(s).start.rival, std::nullopt);
   showStage(s, s.show.view);
@@ -189,8 +199,8 @@ bool preloadArena(VersusArenaState& s) {
     }
     if (auto id = assets::AssetId::parse(model)) {
       // Drawn once and hidden again: the scene keeps the loaded model for when it is used.
-      s.world.scene->setProps(*id, {glm::mat4{1.0F}});
-      s.world.scene->setProps(*id, {});
+      s.world.scene->parts().maps.props.setProps(*id, {glm::mat4{1.0F}});
+      s.world.scene->parts().maps.props.setProps(*id, {});
       return true;
     }
   }
@@ -224,7 +234,7 @@ void playSound(VersusArenaState& s, std::int32_t sound) {
 
 void tick(VersusArenaState& s, double seconds) {
   // The fighters start each tick where they stand (PlaySession::tickSystems does the same).
-  s.world.scene->settleActors(seconds);
+  s.world.scene->parts().battle.fighters.settleActors(seconds);
   if (s.fight.shown == nullptr) {
     return;
   }
@@ -246,15 +256,15 @@ void tick(VersusArenaState& s, double seconds) {
   for (std::size_t index = 0; index < s.fight.figures.size() && index < 2; ++index) {
     const std::optional<std::int32_t> npc =
         index == 0 ? std::nullopt : std::optional<std::int32_t>{VersusRivalFighter};
-    s.world.scene->holdFighter(npc, s.fight.figures[index]);
+    s.world.scene->parts().battle.fighters.holdFighter(npc, s.fight.figures[index]);
   }
-  s.world.scene->runFighters(seconds);
+  s.world.scene->parts().battle.fighters.runFighters(seconds);
 }
 
 void update(VersusArenaState& s, double frameSeconds, float alpha,
             const GraphicsOptions& graphics) {
-  s.world.scene->setGraphics(graphics);
-  s.world.scene->update(frameSeconds, alpha, FieldClock::Frozen);
+  s.world.scene->parts().look.graphics.setGraphics(graphics);
+  s.world.scene->update(frameSeconds, alpha, features::field::FieldClock::Frozen);
 }
 
 } // namespace dwe::app::versus_arena
@@ -270,7 +280,7 @@ core::Result<std::unique_ptr<VersusArena>> VersusArena::create(VersusArenaDesc d
   // tournament's arena is drawn the same way over its cup's map).
   FieldSceneDesc field;
   field.clock = clock.get();
-  auto scene = FieldScene::create(*desc.renderer, *desc.files, field);
+  auto scene = FieldFeature::create(*desc.renderer, *desc.files, field);
   if (!scene) {
     return std::unexpected{scene.error()};
   }
@@ -279,7 +289,7 @@ core::Result<std::unique_ptr<VersusArena>> VersusArena::create(VersusArenaDesc d
 }
 
 VersusArena::VersusArena(VersusArenaDesc desc, std::unique_ptr<ruleset::GameClock> clock,
-                         std::unique_ptr<FieldScene> scene) {
+                         std::unique_ptr<FieldFeature> scene) {
   state_.world.desc = std::move(desc);
   state_.world.clock = std::move(clock);
   state_.world.scene = std::move(scene);

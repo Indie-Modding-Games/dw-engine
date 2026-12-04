@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <set>
+#include <string>
 
 namespace dwe::game::evolution {
 
@@ -22,6 +23,9 @@ struct EvolutionState {
   // The forms raised at least once (setDigimonRaised), which the scoring prefers to leave for new
   // ones.
   std::set<Species> raised;
+  // The raised forms of installed species that are not installed now: kept as they are so the
+  // save still has them when the species comes back (D11).
+  std::set<std::string> absent;
 
   friend bool operator==(const EvolutionState&, const EvolutionState&) = default;
 };

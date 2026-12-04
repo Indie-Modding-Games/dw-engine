@@ -8,7 +8,8 @@
 #include <variant>
 
 #include "GymRewards.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -38,19 +39,19 @@ GymPorts::GymPorts(const GymScreenDesc& desc, const game::gym::GymRules& rules,
 
 bool GymPorts::animationEnded(Actor actor) {
   const std::optional<scene::Entity> entity = anyEntityOf(actor);
-  return !entity || desc_->scene->clipPlayedThrough(*entity);
+  return !entity || desc_->scene->parts().actors.actorAnimation.clipPlayedThrough(*entity);
 }
 
 void GymPorts::storeObjects(const ObjectGroup& group) {
   stored_.clear();
-  render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   for (std::int32_t index = 0; index < group.count; ++index) {
     stored_.push_back(layers.offset(objectOf(group, index)));
   }
 }
 
 void GymPorts::restoreObjects(const ObjectGroup& group) {
-  render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   for (std::size_t index = 0; index < stored_.size(); ++index) {
     layers.setOffset(static_cast<std::size_t>(group.first) + index, stored_.at(index));
   }
@@ -58,7 +59,7 @@ void GymPorts::restoreObjects(const ObjectGroup& group) {
 }
 
 void GymPorts::moveObjects(const ObjectGroup& group, ObjectMove move) {
-  render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   const glm::vec2 step{static_cast<float>(move.x), static_cast<float>(move.y)};
   for (std::int32_t index = 0; index < group.count; ++index) {
     const std::size_t instance = objectOf(group, index);
@@ -67,21 +68,21 @@ void GymPorts::moveObjects(const ObjectGroup& group, ObjectMove move) {
 }
 
 void GymPorts::showObjects(const ObjectGroup& group, bool shown) {
-  render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   for (std::int32_t index = 0; index < group.count; ++index) {
     layers.setHidden(objectOf(group, index), !shown);
   }
 }
 
 void GymPorts::restartObjects(const ObjectGroup& group) {
-  render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   for (std::int32_t index = 0; index < group.count; ++index) {
     layers.restartAnimation(objectOf(group, index));
   }
 }
 
 std::optional<std::int32_t> GymPorts::objectRow(std::int32_t object) {
-  const render::MapDepthLayers& layers = desc_->scene->mapLayers();
+  const render::MapDepthLayers& layers = desc_->scene->parts().view.camera.mapLayers();
   const auto instance = static_cast<std::size_t>(object);
   const std::optional<glm::vec2> at = layers.position(instance);
   if (!at) {
@@ -94,7 +95,7 @@ std::optional<std::int32_t> GymPorts::partnerHeadRow() {
   // overworld.c: getDrawPosition of the partner's location raised by its species' height: the
   // background row the map's objects are placed in.
   game::field::Field& field = desc_->scene->field();
-  const render::MapCamera* camera = desc_->scene->camera();
+  const render::MapCamera* camera = desc_->scene->parts().view.camera.camera();
   const assets::DigimonRow* row =
       desc_->species != nullptr ? desc_->species->find(partnerSpecies()) : nullptr;
   if (camera == nullptr || row == nullptr) {
@@ -111,7 +112,8 @@ std::optional<std::int32_t> GymPorts::partnerHeadRow() {
 }
 
 void GymPorts::addCloud(Point at) {
-  desc_->scene->fieldEffects().addCloud(at.x, at.z, FieldEffects::Birth::InObjects);
+  desc_->scene->parts().overlays.fx.fieldEffects().addCloud(at.x, at.z,
+                                                            FieldEffectBirth::InObjects);
 }
 
 void GymPorts::addParticle(Point3 at) {
@@ -119,15 +121,16 @@ void GymPorts::addParticle(Point3 at) {
   const std::int32_t y =
       at.atPartnerHeight ? -static_cast<std::int32_t>(desc_->scene->field().partner().position.y)
                          : at.y;
-  desc_->scene->fieldEffects().addSpark(0, 0, {at.x, y, at.z}, 0, FieldEffects::Birth::InObjects);
+  desc_->scene->parts().overlays.fx.fieldEffects().addSpark(0, 0, {at.x, y, at.z}, 0,
+                                                            FieldEffectBirth::InObjects);
 }
 
 void GymPorts::removeClouds() {
-  desc_->scene->fieldEffects().removeClouds();
+  desc_->scene->parts().overlays.fx.fieldEffects().removeClouds();
 }
 
 float GymPorts::clipGroundSpeed(scene::Entity entity, std::uint32_t clip) const {
-  return desc_->scene->clipGroundSpeed(entity, clip);
+  return desc_->scene->parts().actors.actorAnimation.clipGroundSpeed(entity, clip);
 }
 
 void GymPorts::awarded(const CourseRules& course, const Award& award) {

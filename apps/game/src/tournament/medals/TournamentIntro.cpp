@@ -13,6 +13,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "tournament/medals/StoryTournamentParts.hpp"
 #include "tournament_bracket_screen.hpp"
@@ -35,7 +36,7 @@ std::string speciesName(const TournamentParts& parts, const std::string& id) {
 
 } // namespace
 
-bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldScene& scene) {
+bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldFeature& scene) {
   TournamentShow& show = parts.show;
   const TournamentPorts& ports = parts.ports;
   show.request = std::move(request);
@@ -58,17 +59,19 @@ bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldSce
   const game::tournament::ArenaPoint rivalStart{.x = arena.start.rival.x - walk,
                                                 .z = arena.start.rival.z};
   const game::battle::Point rivalGround = battlePointOf(rivalStart);
-  if (!scene.addStageFighter(TournamentRivalFighter, rival.species,
-                             {static_cast<float>(rivalGround.x), static_cast<float>(rivalGround.z)},
-                             assets::yawFromOriginal(arena.rivalYaw))) {
+  if (!scene.parts().battle.stageFighters.addStageFighter(
+          TournamentRivalFighter, rival.species,
+          {static_cast<float>(rivalGround.x), static_cast<float>(rivalGround.z)},
+          assets::yawFromOriginal(arena.rivalYaw))) {
     return false;
   }
   show.partnerName = speciesName(parts, partner->species);
   show.rivalName = speciesName(parts, rival.species);
-  show.intro.emplace(introFighterOf(*partner, show.partnerName, partnerStart, arena.partnerYaw,
-                                    walk, scene.fighterModel(std::nullopt)),
-                     introFighterOf(rival, show.rivalName, rivalStart, arena.rivalYaw, -walk,
-                                    scene.fighterModel(TournamentRivalFighter)));
+  show.intro.emplace(
+      introFighterOf(*partner, show.partnerName, partnerStart, arena.partnerYaw, walk,
+                     scene.parts().battle.fighterViews.fighterModel(std::nullopt)),
+      introFighterOf(rival, show.rivalName, rivalStart, arena.rivalYaw, -walk,
+                     scene.parts().battle.fighterViews.fighterModel(TournamentRivalFighter)));
   show.frameSeconds = 0.0;
   show.confirm = false;
   core::logInfo("[port:tournament] STD_runIntro (std_setup.c:263): {} against {}", show.partnerName,
@@ -100,11 +103,12 @@ bool startChampion(TournamentParts& parts) {
   return true;
 }
 
-void championFrame(TournamentParts& parts, FieldScene& scene) {
+void championFrame(TournamentParts& parts, FieldFeature& scene) {
   TournamentChampion& champion = parts.champion;
   game::tournament::ChampionShow& show = *champion.show;
   const bool wasShown = show.podiumShown();
-  show.tick(wasShown && scene.fighterPlayedThrough(std::nullopt, champion.figure));
+  show.tick(wasShown &&
+            scene.parts().battle.fighterViews.fighterPlayedThrough(std::nullopt, champion.figure));
   if (!show.podiumShown()) {
     return;
   }
@@ -119,15 +123,15 @@ void championFrame(TournamentParts& parts, FieldScene& scene) {
                                   .clip = partner.clip,
                                   .starts = partner.starts,
                                   .rise = static_cast<float>(-partner.y)};
-  scene.holdFighter(std::nullopt, champion.figure);
-  scene.runFighters(TournamentShowFrameSeconds);
+  scene.parts().battle.fighters.holdFighter(std::nullopt, champion.figure);
+  scene.parts().battle.fighters.runFighters(TournamentShowFrameSeconds);
   showArena(parts, scene, show.view());
   if (auto podium = assets::AssetId::parse(champion.podiumModel)) {
     const glm::vec3 at = worldOf({0, show.podiumY(), 0});
-    scene.setPosedProps(*podium,
-                        {FieldScene::PropPlace{.world = glm::mat4{1.0F},
-                                               .joints = {glm::translate(glm::mat4{1.0F}, at)},
-                                               .tint = glm::vec4{1.0F}}});
+    scene.parts().maps.props.setPosedProps(
+        *podium, {PropPlace{.world = glm::mat4{1.0F},
+                            .joints = {glm::translate(glm::mat4{1.0F}, at)},
+                            .tint = glm::vec4{1.0F}}});
   }
 }
 

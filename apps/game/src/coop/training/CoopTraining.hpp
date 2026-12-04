@@ -54,7 +54,7 @@ public:
                  game::coop::PlayerId self, CoopGameplayBridge& host, double realSeconds,
                  bool asleep);
 
-  // The host's weather roll, told with its clock (FieldScene::weatherRoll).
+  // The host's weather roll, told with its clock (FieldWeather::weatherRoll).
   void shareWeather(game::weather::WeatherRoll roll) { weather_.weather = roll; }
   // A guest's side: the host's roll once heard.
   [[nodiscard]] std::optional<game::weather::WeatherRoll> hostWeather() const {

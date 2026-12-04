@@ -7,27 +7,28 @@
 #include <algorithm>
 #include <variant>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
-void MouseSteering::handle(const platform::Event& event, const FieldScene& scene, bool orders) {
+void MouseSteering::handle(const platform::Event& event, const FieldFeature& scene, bool orders) {
   if (const auto* button = std::get_if<platform::MouseButtonChanged>(&event);
       button != nullptr && button->button == platform::MouseButton::Left) {
     held_ = button->down && orders;
     heldTicks_ = 0;
     // The release keeps the press's target: a click is a press and a release in the same frame.
     if (button->down) {
-      target_ = held_ ? scene.pickGround(pointer_) : std::nullopt;
+      target_ = held_ ? scene.parts().view.camera.pickGround(pointer_) : std::nullopt;
     }
   }
 }
 
-std::optional<glm::vec2> MouseSteering::steer(const FieldScene& scene, glm::vec2 windowSize) {
+std::optional<glm::vec2> MouseSteering::steer(const FieldFeature& scene, glm::vec2 windowSize) {
   if (!held_ || ++heldTicks_ < HoldTicks) {
     return std::nullopt;
   }
-  const auto ground = scene.pickGround(pointer_);
+  const auto ground = scene.parts().view.camera.pickGround(pointer_);
   if (!ground) {
     return std::nullopt;
   }
@@ -38,7 +39,8 @@ std::optional<glm::vec2> MouseSteering::steer(const FieldScene& scene, glm::vec2
   const float band = EdgeBand * std::min(windowSize.x, windowSize.y);
   const bool atEdge = pointer_.x < band || pointer_.y < band || pointer_.x > windowSize.x - band ||
                       pointer_.y > windowSize.y - band;
-  if (const auto centre = scene.pickGround(windowSize * 0.5F); atEdge && centre) {
+  if (const auto centre = scene.parts().view.camera.pickGround(windowSize * 0.5F);
+      atEdge && centre) {
     toPointer = *ground - *centre;
   }
   const float length = std::hypot(toPointer.x, toPointer.z);

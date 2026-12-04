@@ -12,6 +12,30 @@
 
 namespace dwe::game::battle {
 
+// efe.c: createParticleFX's rolls: each flash is offset by rand() % 200 - 100 on each axis and
+// sized rand() % 170 + 250; a hit's third flash rand() % 200 + 300.
+struct SparkRolls {
+  static constexpr std::int32_t SpreadRoll = 200;
+  static constexpr std::int32_t SpreadHalf = 100;
+  static constexpr std::int32_t FlashSizeRoll = 170;
+  static constexpr std::int32_t FlashSizeFrom = 250;
+  static constexpr std::int32_t HitSizeRoll = 200;
+  static constexpr std::int32_t HitSizeFrom = 300;
+};
+
+// efe.c: tickCloudFX ends a cloud on its 14th frame; renderCloudFX's tables by frame (CLOUD_FX_U,
+// CLOUD_FX_Y: the height in the world, CLOUD_FX_SCALE in 4096ths, CLOUD_FX_COLOR with 0x80 for 1).
+inline constexpr std::int32_t CloudFxFrames = 14;
+inline constexpr std::array<std::int32_t, CloudFxFrames> CloudFxU = {
+    0x00, 0x00, 0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x40, 0x60, 0x60, 0x60, 0x60};
+inline constexpr std::array<std::int32_t, CloudFxFrames> CloudFxY = {
+    -50, -54, -58, -62, -66, -70, -74, -78, -82, -86, -90, -93, -96, -99};
+inline constexpr std::array<std::int32_t, CloudFxFrames> CloudFxScale = {
+    0x2000, 0x2ee0, 0x3840, 0x4000, 0x4000, 0x5000, 0x5000,
+    0x5000, 0x5000, 0x5400, 0x5800, 0x5c00, 0x6000, 0x6400};
+inline constexpr std::array<std::int32_t, CloudFxFrames> CloudFxShade = {
+    0x80, 0x80, 0x80, 0x80, 0x79, 0x73, 0x6c, 0x66, 0x60, 0x59, 0x53, 0x4c, 0x46, 0x40};
+
 // The original's hit sparks and what they leave (efe.c): the spark of light that bursts into
 // particles where a technique touches a fighter (createParticleFX, tickParticleFX,
 // renderParticleFX), the small particles it leaves on the fighter's nodes (addEntityParticleFX,

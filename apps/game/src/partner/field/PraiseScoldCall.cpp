@@ -4,6 +4,7 @@
 #include <dwe/game/partner/partner.hpp>
 
 #include "common.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -27,7 +28,7 @@ void PraiseScoldCall::update(bool fieldIdle) {
   fieldIdle_ = fieldIdle;
 }
 
-void PraiseScoldCall::gesture(FieldScene& scene, const session::FieldItemsRules* rules) {
+void PraiseScoldCall::gesture(FieldFeature& scene, const session::FieldItemsRules* rules) {
   if (rules != nullptr && session_->sound() != nullptr) {
     // partner.c:389 plays the praise's sound, tamer.c:1646 the scold's.
     const session::SoundCue& cue = scold_ ? rules->scoldSound : rules->praiseSound;
@@ -48,12 +49,13 @@ void PraiseScoldCall::gesture(FieldScene& scene, const session::FieldItemsRules*
   const game::partner::Partner& partner = session_->partner();
   if (scold_) {
     const bool boosted = partner.state().mood.scoldBoost == game::partner::ScoldBoost::Ready;
-    scene.setPlayerClip(clips->scoldPlayerClip);
-    scene.playPartnerClip(boosted ? clips->boostedScoldPartnerClip : clips->scoldPartnerClip);
+    scene.parts().actors.playerSceneClip.setPlayerClip(clips->scoldPlayerClip);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(boosted ? clips->boostedScoldPartnerClip
+                                                                  : clips->scoldPartnerClip);
   } else {
-    scene.setPlayerClip(clips->praisePlayerClipFor(
+    scene.parts().actors.playerSceneClip.setPlayerClip(clips->praisePlayerClipFor(
         static_cast<std::int32_t>(partner.species().level), partner.species().id));
-    scene.playPartnerClip(clips->praisePartnerClip);
+    scene.parts().actors.partnerSceneClip.playPartnerClip(clips->praisePartnerClip);
   }
   scene.field().holdForCare(true);
   step_ = Step::Gesture;
@@ -72,16 +74,16 @@ void PraiseScoldCall::apply() {
   }
 }
 
-void PraiseScoldCall::finish(FieldScene& scene) {
-  scene.setPlayerClip(std::nullopt);
-  scene.playPartnerClip(std::nullopt);
+void PraiseScoldCall::finish(FieldFeature& scene) {
+  scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+  scene.parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   scene.field().holdForCare(false);
   step_ = Step::None;
   core::logDebug("[port:partner_call] partnerTickPraiseScold (partner.c:412): the partner's clip "
                  "ended");
 }
 
-bool PraiseScoldCall::tick(FieldScene& scene, float seconds,
+bool PraiseScoldCall::tick(FieldFeature& scene, float seconds,
                            const session::FieldItemsAdapter& fieldItems) {
   switch (step_) {
   case Step::None:
@@ -102,17 +104,17 @@ bool PraiseScoldCall::tick(FieldScene& scene, float seconds,
   if (step_ == Step::Gesture) {
     // tamer.c: tamerTickPraiseScold sub state 1: past the end of the gesture the player stands
     // (tamer state 6, the idle clip), and partner.c: partnerTickPraiseScold sub state 2 counts it.
-    if (!scene.playerClipPlayedThrough()) {
+    if (!scene.parts().actors.playerSceneClip.playerClipPlayedThrough()) {
       return false;
     }
-    scene.setPlayerClip(std::nullopt);
+    scene.parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
     apply();
     step_ = Step::Answer;
     return true;
   }
   // Sub state 3: the partner's answer ends after its first pass, one that repeats too (loopCount
   // 255 set to 1); then the partner follows again and the camera the player.
-  if (scene.partnerClipFinished()) {
+  if (scene.parts().actors.partnerSceneClip.partnerClipFinished()) {
     finish(scene);
   }
   return false;

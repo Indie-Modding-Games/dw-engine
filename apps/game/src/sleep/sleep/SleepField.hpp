@@ -13,7 +13,7 @@ class GameSession;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // Settling: the player's and the partner's clips before the fade out (SleepSteps). FadeTail: the
 // player has control back, and the fade in draws its last frames. WaitingWorld: a co-op guest's
@@ -52,7 +52,7 @@ public:
 
   // Ticks the field with no input and the game time stopped for `phase`, with `arrived`'s sound
   // once the partner is beside the player.
-  Change tick(FieldScene& scene, float seconds, SleepPhase phase,
+  Change tick(FieldFeature& scene, float seconds, SleepPhase phase,
               const std::optional<session::SoundCue>& arrived, session::GameSession& session);
 
 private:
@@ -62,7 +62,7 @@ private:
     bool release = false;
   };
 
-  Change walkUp(FieldScene& scene, float seconds, const std::optional<session::SoundCue>& arrived,
+  Change walkUp(FieldFeature& scene, float seconds, const std::optional<session::SoundCue>& arrived,
                 session::GameSession& session);
 
   SleepSteps steps_;

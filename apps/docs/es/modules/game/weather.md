@@ -184,7 +184,7 @@ zona o a un mapa sin clima, al cambiar la opción y con `--weather`.
 
 ## Dibujo (`apps/game`)
 
-- `FieldScene` (`field_scene_weather.cpp`) elige la zona al cargar cada mapa, avanza el fundido cada fotograma (la
+- `FieldWeather` (`field/weather/FieldWeather.cpp`) elige la zona al cargar cada mapa, avanza el fundido cada fotograma (la
   animación se para con la pausa, no en un combate: `sceneryMoves`) y pasa los quads a `WeatherDrawer`.
 - `weatherQuads` (`weather_particles.cpp`) genera los quads sin estado, por hash del número de partícula y su ciclo:
   velo gris oscuro del nublado y la lluvia, sombras de nubes que pasan (textura de ruido que se repite), calor del sol
@@ -214,7 +214,7 @@ zona o a un mapa sin clima, al cambiar la opción y con `--weather`.
   la niebla, los destellos, los fundidos de la historia y la UI.
 - No se dibuja con el mapa oculto, en escenas de cámara de la historia ni con el escenario escondido.
 - Donde el mapa dibuja su propia niebla (Árboles Brumosos, `overworld.c: renderMist`, `field_mist.cpp`), la niebla
-  del tiempo no añade nada: ni bruma ni el escenario más apagado y pálido (`FieldScene::weather` deja su `fog` en 0).
+  del tiempo no añade nada: ni bruma ni el escenario más apagado y pálido (`FieldWeather::weather` deja su `fog` en 0).
   La niebla del original ya es todo lo espesa que se pone la zona, y con las dos el campo y sus combates se leían mal.
   El resto de un tiempo con niebla (sus nubes) sigue viéndose.
 
@@ -227,15 +227,15 @@ bancos extraídos; usa sustitutos que se leen en tiempo de ejecución (nada de a
 `sound/esall/011/sample_004`, cada 3 a 8 s (hasta la mitad con viento fuerte), y trueno `sound/esall/005/sample_006`,
 un retumbo largo y grave, algo más lento. Cada trueno sale del mismo relámpago que se ve (`lightningStrike`), entre
 0,4 y 3,5 s después: los cercanos antes, más fuertes y menos graves. Va con los segundos de animación del clima
-(`FieldScene::weatherSeconds`), así que se para con la pausa y un salto (otro mapa, una carga) no suelta truenos
+(`FieldWeather::weatherSeconds`), así que se para con la pausa y un salto (otro mapa, una carga) no suelta truenos
 viejos. La API de audio no cambia el volumen de una voz sonando, así que el bucle
 de lluvia se reinicia en escalones de volumen (`RainStep`). Un paquete puede cambiar esos clips por otros.
 
 ## Interfaz para la iluminación
 
-`FieldScene::weather()` devuelve el `WeatherLook` fundido de este fotograma (solo lectura): `cloudCover`, `rain`,
+`FieldWeather::weather()` devuelve el `WeatherLook` fundido de este fotograma (solo lectura): `cloudCover`, `rain`,
 `snow`, `sunshine`, `fog`, `storm`, `wind`, `intensity()`. Una pasada de luz puede usarlo para bajar el sol o apagar las sombras con nubes sin
-conocer el módulo ni sus reglas. `FieldScene::weatherArea()` dice la zona (`nullptr` sin clima).
+conocer el módulo ni sus reglas. `FieldWeather::weatherArea()` dice la zona (`nullptr` sin clima).
 
 ## Opción y depuración
 

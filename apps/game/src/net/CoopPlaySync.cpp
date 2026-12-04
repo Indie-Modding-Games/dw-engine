@@ -14,6 +14,7 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 #include "routes/RouteRun.hpp"
 
@@ -29,7 +30,8 @@ CoopSceneClips sceneClipsOf(PlaySession& play, bool fighting) {
   if (fighting) {
     return {};
   }
-  return {.player = play.scene().playerHeldClip(), .partner = play.scene().partnerSceneClip()};
+  return {.player = play.scene().parts().actors.playerSceneClip.playerHeldClip(),
+          .partner = play.scene().parts().actors.partnerSceneClip.partnerSceneClip()};
 }
 
 } // namespace
@@ -84,17 +86,19 @@ void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
         fighters.push_back(game::coop::HostPlayerId);
       }
       ctx_.state.hostWorld->setBattle(std::move(fighters));
-      outgoing = ctx_.state.hostWorld->tick(play->scene().field(), play->scene().mapSerial(),
-                                            play->scene().mapArrival().exit, ctx_.state.now);
+      outgoing =
+          ctx_.state.hostWorld->tick(play->scene().field(), play->scene().queries().mapSerial(),
+                                     play->scene().queries().mapArrival().exit, ctx_.state.now);
       const auto away = ctx_.state.hostWorld->away(play->scene().field().mapId());
-      for (const game::field::PlayerId id : play->scene().coopPlayers()) {
-        play->scene().showCoopGuest(id, !std::ranges::contains(away, id));
+      for (const game::field::PlayerId id : play->scene().parts().coop.coopViews.coopPlayers()) {
+        play->scene().parts().coop.coopBodies.showCoopGuest(id, !std::ranges::contains(away, id));
       }
     } else if (ctx_.state.guestWorld) {
       ctx_.state.guestWorld->setFighting(play->battleScreen().active());
       if (auto state = ctx_.state.guestWorld->report(
-              play->scene().field(), play->scene().movingCoopSelf(), ticksRun,
-              play->ownDeathHoldsMap() || play->scene().stage().sceneryHidden,
+              play->scene().field(), play->scene().parts().coop.coopViews.movingCoopSelf(),
+              ticksRun,
+              play->ownDeathHoldsMap() || play->scene().parts().queries.stage().sceneryHidden,
               sceneClipsOf(*play, play->heldForCoopBattle()))) {
         outgoing.push_back({.to = game::coop::HostPlayerId, .message = std::move(*state)});
       }
@@ -154,14 +158,14 @@ void CoopPlaySync::syncWorld(PlaySession* play, std::uint64_t ticksRun) {
     for (CoopPeer& peer : ctx_.state.peers) {
       trainees.push_back({.id = peer.id, .bridge = peer.bridge.get()});
     }
-    ctx_.training.shareWeather(play->scene().weatherRoll());
+    ctx_.training.shareWeather(play->scene().parts().look.weather.weatherRoll());
     ctx_.training.hostTick(play->gameSession(), play->trainingCourse(), trainees, TickSeconds,
                            play->asleep());
   } else if (linked_ && ctx_.state.guestWorld) {
     ctx_.training.guestTick(play->gameSession(), play->trainingCourse(),
                             ctx_.state.guestWorld->self(), *bridgeOf(ctx_.state), TickSeconds,
                             play->asleep());
-    play->scene().followWeather(ctx_.training.hostWeather());
+    play->scene().parts().look.weather.followWeather(ctx_.training.hostWeather());
   }
 }
 

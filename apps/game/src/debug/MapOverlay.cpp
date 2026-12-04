@@ -2,7 +2,8 @@
 
 #include <dwe/core/log.hpp>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "map_debug_overlay.hpp"
 #include "play/session/PlaySession.hpp"
 
@@ -24,11 +25,14 @@ bool MapOverlay::show(std::optional<bool> on) {
 
 void MapOverlay::draw(const PlaySession* play, bool showingMovie, debug::DebugUi& debugUi) {
   shapes_.clear();
-  if (shown_ && !showingMovie && play != nullptr && play->scene().camera()) {
-    const FieldScene& scene = play->scene();
+  if (shown_ && !showingMovie && play != nullptr && play->scene().parts().view.camera.camera()) {
+    const FieldFeature& scene = play->scene();
     buildMapOverlay(
-        scene.map(), scene.field().collision(), scene.field().rules().triggers,
-        [&scene](glm::vec3 world) { return scene.worldToWindowFraction(world); }, shapes_);
+        scene.queries().map(), scene.field().collision(), scene.field().rules().triggers,
+        [&scene](glm::vec3 world) {
+          return scene.parts().view.camera.worldToWindowFraction(world);
+        },
+        shapes_);
   }
   debugUi.setShapes(shapes_);
 }

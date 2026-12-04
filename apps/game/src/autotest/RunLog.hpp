@@ -9,7 +9,8 @@
 #include <vector>
 
 #include "autotest/AutotestRoute.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/MapShown.hpp"
 #include "frame_stats.hpp"
 
 namespace dwe::app {

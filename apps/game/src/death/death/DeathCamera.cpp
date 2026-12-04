@@ -10,7 +10,8 @@
 
 #include "death/death/DeathStage.hpp"
 #include "evolution/scene/EvolutionEffects.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -41,22 +42,23 @@ glm::mat4 centredProjection(const render::MapCamera& map, float focalLength, std
                              render::MapFarClip);
 }
 
-} // namespace
-
-void DeathCamera::captureMap(const FieldScene& scene) {
-  const render::MapCamera& map = scene.mapCamera();
-  start_ = {.eye = map.desc().eye,
-            .target = map.desc().target,
-            .projection = map.projection(),
-            .focalLength = map.desc().focalLength};
+DeathCameraView viewOf(const render::MapCamera& map, const glm::mat4& projection) {
+  return {.eye = map.desc().eye,
+          .target = map.desc().target,
+          .projection = projection,
+          .focalLength = map.desc().focalLength};
 }
 
-void DeathCamera::captureCentred(const FieldScene& scene, std::int32_t offsetX) {
-  const render::MapCamera& map = scene.mapCamera();
-  start_ = {.eye = map.desc().eye,
-            .target = map.desc().target,
-            .projection = centredProjection(map, map.desc().focalLength, offsetX, 0.0F),
-            .focalLength = map.desc().focalLength};
+} // namespace
+
+void DeathCamera::captureMap(const FieldFeature& scene) {
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
+  start_ = viewOf(map, map.projection());
+}
+
+void DeathCamera::captureCentred(const FieldFeature& scene, std::int32_t offsetX) {
+  const render::MapCamera& map = scene.parts().view.camera.mapCamera();
+  start_ = viewOf(map, centredProjection(map, map.desc().focalLength, offsetX, 0.0F));
 }
 
 void DeathCamera::lookFromStart(DeathStage& stage) {
@@ -103,8 +105,8 @@ void DeathCamera::move(DeathStage& stage, glm::vec3 feet, float yaw, std::int32_
     drop = static_cast<float>(originalLerp(0, lower, mid, end, frame));
     shown.focalLength = glm::mix(start_.focalLength, OrbitFocalLength, t);
   }
-  const glm::mat4 centred =
-      centredProjection(stage.desc().scene->mapCamera(), shown.focalLength, 0, drop);
+  const glm::mat4 centred = centredProjection(stage.desc().scene->parts().view.camera.mapCamera(),
+                                              shown.focalLength, 0, drop);
   const glm::mat4 projection = (start_.projection * (1.0F - recentre)) + (centred * recentre);
   const glm::mat4 view = glm::lookAt(shown.eye, shown.target, glm::vec3{0.0F, 1.0F, 0.0F});
   stage.stage().camera = render::Camera{.view = view, .projection = projection, .viewport = {}};

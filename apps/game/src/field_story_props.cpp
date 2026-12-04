@@ -29,7 +29,8 @@
 
 #include "boss_arrival_scene.hpp"
 #include "condition_point.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "scene_prims.hpp"
 
 namespace dwe::app {
@@ -98,15 +99,15 @@ std::optional<assets::AssetId> modelId(std::string_view id) {
   return parsed ? std::optional{std::move(*parsed)} : std::nullopt;
 }
 
-void setProps(FieldScene& scene, std::string_view model, std::vector<glm::mat4> places) {
+void setProps(FieldFeature& scene, std::string_view model, std::vector<glm::mat4> places) {
   if (const auto id = modelId(model)) {
-    scene.setProps(*id, std::move(places));
+    scene.parts().maps.props.setProps(*id, std::move(places));
   }
 }
 
 } // namespace
 
-FieldStoryProps::FieldStoryProps(FieldScene& scene) : scene_{&scene} {}
+FieldStoryProps::FieldStoryProps(FieldFeature& scene) : scene_{&scene} {}
 
 void FieldStoryProps::update(session::StoryScenes& scenes) {
   const std::string& mapId = scene_->field().mapId();
@@ -130,12 +131,12 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
   }
   // renderMapOverlays draws the mist on its screens, with the palettes the story leaves.
   std::optional<MistPalettesShown> mist;
-  if (const std::optional<std::int32_t> screen = scene_->screenNumber()) {
+  if (const std::optional<std::int32_t> screen = scene_->parts().overlays.fx.screenNumber()) {
     if (const std::optional<session::MistLook> look = scenes.mistOn(*screen)) {
       mist = MistPalettesShown{.back = look->backPalette, .front = look->frontPalette};
     }
   }
-  scene_->setMist(mist);
+  scene_->parts().look.mistLayer.setMist(mist);
 }
 
 void FieldStoryProps::clearMapParts() {
@@ -244,15 +245,15 @@ void FieldStoryProps::showMoodBubble() {
         speciesId ? conditionPointRow(*species_, effects_, *speciesId) : nullptr;
     if (row != nullptr && row->conditionFx) {
       const auto& offset = row->conditionFx->offset;
-      const std::optional<glm::vec3> point = scene_->entityNodePoint(
+      const std::optional<glm::vec3> point = scene_->parts().actors.actorPoses.entityNodePoint(
           *entity, row->conditionFx->node,
           glm::vec3{static_cast<float>(offset[0]), static_cast<float>(offset[1]),
                     static_cast<float>(offset[2])});
       if (point) {
         sprites.push_back(
             {.point = *point,
-             .image = std::format(MoodBubbleImage,
-                                  assets::contentAssetPath(assets::mapAssetsOf(scene_->map()))),
+             .image = std::format(MoodBubbleImage, assets::contentAssetPath(assets::mapAssetsOf(
+                                                       scene_->queries().map()))),
              .palette = MoodBubblePalette,
              .imageSize = MoodBubbleImageSize,
              .texel = {static_cast<float>(moodBubble_.firstU()), 0.0F},
@@ -262,14 +263,16 @@ void FieldStoryProps::showMoodBubble() {
       }
     }
   }
-  scene_->setStorySprites(std::move(sprites));
+  scene_->parts().overlays.storyOverlay.setStorySprites(std::move(sprites));
 }
 
 void FieldStoryProps::showShakeSquare() {
   std::vector<ScenePrim> prims;
-  const render::MapCamera* camera = scene_->camera();
+  const render::MapCamera* camera = scene_->parts().view.camera.camera();
   const std::optional<rhi::TextureId> texture =
-      shake_.squareShown() && camera != nullptr ? scene_->sceneImage(ShakeImage) : std::nullopt;
+      shake_.squareShown() && camera != nullptr
+          ? scene_->parts().overlays.sceneImages.sceneImage(ShakeImage)
+          : std::nullopt;
   if (texture) {
     // The square is placed against the drawing offset, so it shakes with the picture. On a screen
     // wider (or taller) than the original's it grows by as much, so the red reaches the edges as
@@ -295,7 +298,7 @@ void FieldStoryProps::showShakeSquare() {
     prim.corners[3] = {.clip = screenCentre, .offset = centre + glm::vec2{half, half}, .uv = to};
     prims.push_back(prim);
   }
-  scene_->setStoryScreenPrims(std::move(prims));
+  scene_->parts().overlays.storyOverlay.setStoryScreenPrims(std::move(prims));
 }
 
 void FieldStoryProps::startWhiteFade(const session::WhiteFadeStarted& fade) {
@@ -320,15 +323,15 @@ void FieldStoryProps::placeSprite(const session::SpriteAtCharacter& sprite) {
   } else if (std::in_range<std::int32_t>(sprite.character)) {
     entity = field.npcs().entityOf(static_cast<std::int32_t>(sprite.character));
   }
-  const render::MapCamera* camera = scene_->camera();
+  const render::MapCamera* camera = scene_->parts().view.camera.camera();
   const auto object = static_cast<std::size_t>(sprite.object);
-  const std::optional<glm::vec3> point =
-      entity && sprite.node >= 0
-          ? scene_->entityNodePoint(*entity, static_cast<std::uint32_t>(sprite.node))
-          : std::nullopt;
+  const std::optional<glm::vec3> point = entity && sprite.node >= 0
+                                             ? scene_->parts().actors.actorPoses.entityNodePoint(
+                                                   *entity, static_cast<std::uint32_t>(sprite.node))
+                                             : std::nullopt;
   const auto pixel =
       point && camera != nullptr ? camera->projectToBackground(*point) : std::nullopt;
-  const std::optional<glm::vec2> size = scene_->mapLayers().spriteSize(object);
+  const std::optional<glm::vec2> size = scene_->parts().view.camera.mapLayers().spriteSize(object);
   if (!pixel || !size) {
     core::logDebug("[port:story] spawn_sprite_at_entity (overworld.c:992): no node {} of {} or "
                    "no sprite {} on the map; nothing moves",
@@ -337,7 +340,7 @@ void FieldStoryProps::placeSprite(const session::SpriteAtCharacter& sprite) {
   }
   // spawnSpriteAtLocation centres the sprite on the point, in whole pixels.
   const glm::vec2 corner = glm::floor(pixel->pixel) - glm::floor(*size / 2.0F);
-  scene_->mapLayers().setPosition(object, corner);
+  scene_->parts().view.camera.mapLayers().setPosition(object, corner);
   core::logDebug("[port:story] spawn_sprite_at_entity (overworld.c:992): sprite {} at background "
                  "({}, {}), node {} of {} at ({:.0f}, {:.0f}, {:.0f})",
                  sprite.object, corner.x, corner.y, sprite.node, sprite.character, point->x,
@@ -396,7 +399,7 @@ void FieldStoryProps::show() {
       const game::field::CharacterState& partner = field.partner();
       const glm::mat4 turn = glm::rotate(glm::mat4{1.0F}, partner.yaw, glm::vec3{0.0F, 1.0F, 0.0F});
       const float reach = field.rules().partner.mover.radius + CartReach;
-      // The original's +z ahead is the world's -z (FieldScene::nodePoint).
+      // The original's +z ahead is the world's -z (ActorPoses::nodePoint).
       const glm::vec3 ahead = glm::vec3{turn * glm::vec4{0.0F, 0.0F, -reach, 0.0F}};
       const glm::vec3 place{partner.position.x + ahead.x, 0.0F, partner.position.z + ahead.z};
       places.push_back(glm::translate(glm::mat4{1.0F}, place) * turn);
@@ -436,7 +439,7 @@ void FieldStoryProps::show() {
   // renderToyTownBoxes: each box at its place, its lid (the second object, linked to the box)
   // turned about its x axis by its progress.
   const auto box = [this](const glm::ivec3 location, std::int32_t lid) {
-    std::vector<FieldScene::PropPlace> places;
+    std::vector<PropPlace> places;
     if (toyBoxes_) {
       places.push_back({.world = glm::translate(glm::mat4{1.0F}, assets::toWorldPosition(location)),
                         .joints = {glm::mat4{1.0F}, glm::rotate(glm::mat4{1.0F}, radiansOf(lid),
@@ -446,10 +449,10 @@ void FieldStoryProps::show() {
     return places;
   };
   if (const auto id = modelId(BigBoxModel)) {
-    scene_->setPosedProps(*id, box(BigBoxLocation, bigLid_));
+    scene_->parts().maps.props.setPosedProps(*id, box(BigBoxLocation, bigLid_));
   }
   if (const auto id = modelId(SmallBoxModel)) {
-    scene_->setPosedProps(*id, box(SmallBoxLocation, smallLid_));
+    scene_->parts().maps.props.setPosedProps(*id, box(SmallBoxLocation, smallLid_));
   }
   // renderTrainingPoop: drawn on its map while the map layer is (FieldScene leaves props out when
   // the scenery is hidden).
@@ -461,7 +464,7 @@ void FieldStoryProps::show() {
   setProps(*scene_, TrainingPoopModel, std::move(poop));
   // renderWarpCrystals: each crystal unturned at its place, its second object (linked to the first)
   // WarpCrystalHeight further on (the original's y is down: core::fromOriginalAxes).
-  std::vector<FieldScene::PropPlace> crystals;
+  std::vector<PropPlace> crystals;
   for (const session::WarpCrystal& crystal : session::warpCrystalsOn(field.mapId())) {
     const glm::ivec3 place{crystal.x, session::WarpCrystalHeight, crystal.z};
     const glm::vec3 above =
@@ -471,9 +474,9 @@ void FieldStoryProps::show() {
                         .tint = glm::vec4{1.0F}});
   }
   if (const auto id = modelId(WarpCrystalModel)) {
-    scene_->setPosedProps(*id, std::move(crystals));
+    scene_->parts().maps.props.setPosedProps(*id, std::move(crystals));
   }
-  scene_->setScreenShake({static_cast<float>(shake_.offset()), 0.0F});
+  scene_->parts().overlays.fx.setScreenShake({static_cast<float>(shake_.offset()), 0.0F});
   showShakeSquare();
   showMoodBubble();
 }

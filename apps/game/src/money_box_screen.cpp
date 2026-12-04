@@ -20,7 +20,7 @@ screens::ScreenSettings moneyBoxSettings(std::string bitsKey, std::int64_t money
 
 MoneyBoxScreen::MoneyBoxScreen(MoneyBoxScreenDesc desc) : desc_(desc) {}
 
-bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const FieldFeature& scene) {
   if (request.screen == session::StoryScreen::CloseTextBox) {
     // triggerBoxCloseFlag(2): the second text box is the money box.
     close();
@@ -33,7 +33,7 @@ bool MoneyBoxScreen::take(const session::StoryScreenRequest& request, const Fiel
   // the map's NPC with that script id, by its species.
   session::ShopVisit keeper{
       .ownerless = request.first == NoOwner, .keeperSpecies = {}, .recycle = false};
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : scene.queries().map().npcs) {
     if (!keeper.ownerless && npc.scriptId == request.first && npc.digimon) {
       keeper.keeperSpecies = *npc.digimon;
     }

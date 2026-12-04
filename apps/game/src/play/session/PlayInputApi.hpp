@@ -66,7 +66,7 @@ public:
   // Where the characters and the battle's fighters stand after this tick, and the buttons held in
   // it, for --trace (state_trace.hpp).
   [[nodiscard]] TraceFrame traceFrame(std::uint64_t tick, const input::InputState& input) const;
-  // The control channel's reload_map (FieldScene::reloadMap): the current map read again from the
+  // The control channel's reload_map (MapEntry::reloadMap): the current map read again from the
   // packs and entered again, by `exit` or where the player stands, and the story's modules and
   // patches read again on its next section (the story's state kept). Refused during a battle or
   // while a story section runs (mapEditable).
@@ -76,12 +76,12 @@ public:
   [[nodiscard]] core::Result<void> mapEditable() const;
   // Whether a story script or section runs or is about to start.
   [[nodiscard]] bool storyBusy() const { return playing::storyBusy(parts_); }
-  // The control channel's preview_map (FieldScene::previewMap): `text` over the map's data and
+  // The control channel's preview_map (MapPreviewer::previewMap): `text` over the map's data and
   // patches, with the rights of `pack` when it names a mounted pack (no base rights otherwise).
   // Refused as mapEditable says. True when the map was entered again.
   core::Result<bool> previewMap(const std::string& mapId, std::string text,
                                 const std::optional<std::string>& pack);
-  // The control channel's preview_clear (FieldScene::clearPreview); false without a preview.
+  // The control channel's preview_clear (MapPreviewer::clearPreview); false without a preview.
   core::Result<bool> clearPreview();
   // The control channel's story_set: a trigger or a variable written; refused while a story script
   // runs.

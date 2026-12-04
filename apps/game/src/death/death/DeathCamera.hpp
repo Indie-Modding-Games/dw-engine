@@ -7,7 +7,7 @@
 namespace dwe::app {
 
 class DeathStage;
-class FieldScene;
+class FieldFeature;
 
 // A camera of the death's scene: its eye and target, the projection and its distance.
 struct DeathCameraView {
@@ -22,9 +22,9 @@ struct DeathCameraView {
 class DeathCamera {
 public:
   // The map's camera as it is (DOOA_CAMERA_START_VIEW).
-  void captureMap(const FieldScene& scene);
+  void captureMap(const FieldFeature& scene);
   // The map's camera with the picture centred and moved right by `offsetX` original pixels.
-  void captureCentred(const FieldScene& scene, std::int32_t offsetX);
+  void captureCentred(const FieldFeature& scene, std::int32_t offsetX);
   // The stage seen from where the captured camera stands.
   void lookFromStart(DeathStage& stage);
   // DOOA_updateCutsceneCamera: from the start view to round the partner standing at `feet` facing

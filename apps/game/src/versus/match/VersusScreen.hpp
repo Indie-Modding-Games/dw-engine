@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "core/display/GraphicsOptions.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "options.hpp"
 #include "versus/match/VersusScreenState.hpp"
 
@@ -54,7 +54,7 @@ public:
   [[nodiscard]] bool takeClosed();
   // The arena's scene while a battle shows on it, for the game to draw under the document; null
   // otherwise.
-  [[nodiscard]] FieldScene* arenaScene();
+  [[nodiscard]] FieldFeature* arenaScene();
   // Once per drawn frame, before the arena is drawn: alpha between the last two ticks.
   void update(double frameSeconds, float alpha, const GraphicsOptions& graphics);
   // The smooth_motion setting (game::field::Field::setSmoothMotion) for the arena's drawing, now

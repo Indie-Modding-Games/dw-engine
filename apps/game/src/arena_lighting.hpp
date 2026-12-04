@@ -11,7 +11,7 @@ namespace dwe::app {
 
 // The tournament arena's light (std_setup.c: STD_initializeLighting): three flat lights (where they
 // travel, in the original's axes, with 8-bit colours where 256 is full) and the ambient 0x400, a
-// quarter of the GTE's 4096, where a map keeps 0x800 (field_scene.cpp: mapLighting).
+// quarter of the GTE's 4096, where a map keeps 0x800 (TimeOfDayLight.cpp: mapLighting).
 [[nodiscard]] inline render::ModelLighting arenaLighting() {
   constexpr float Ambient = 0.25F;
   constexpr float Far = 1000.0F;

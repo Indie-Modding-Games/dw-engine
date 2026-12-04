@@ -19,7 +19,8 @@
 #include <vector>
 
 #include "evolution/scene/EvolutionEffects.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "scene_prims.hpp"
 
 namespace dwe::app {
@@ -51,7 +52,7 @@ constexpr std::size_t FirstNpc = 0;
 
 } // namespace
 
-BossArrivalScene::BossArrivalScene(FieldScene& scene) : scene_{&scene} {}
+BossArrivalScene::BossArrivalScene(FieldFeature& scene) : scene_{&scene} {}
 
 void BossArrivalScene::startBuildup(const session::BossBuildupStarted& request) {
   leaveMapIfChanged();
@@ -69,8 +70,8 @@ std::optional<scene::Entity> BossArrivalScene::boss() const {
 
 void BossArrivalScene::startArrival() {
   leaveMapIfChanged();
-  if (!character_ && !scene_->map().npcs.empty()) {
-    character_ = scene_->map().npcs.at(FirstNpc).scriptId;
+  if (!character_ && !scene_->queries().map().npcs.empty()) {
+    character_ = scene_->queries().map().npcs.at(FirstNpc).scriptId;
   }
   waiting_ = true;
   play(arrival_.startArrival());
@@ -110,7 +111,8 @@ void BossArrivalScene::advance(double seconds) {
   }
   const std::optional<scene::Entity> entity = boss();
   const glm::vec3 point =
-      entity ? scene_->world().registry().get<scene::Transform>(*entity).position : glm::vec3{0.0F};
+      entity ? scene_->queries().world().registry().get<scene::Transform>(*entity).position
+             : glm::vec3{0.0F};
   seconds_ += seconds;
   while (seconds_ >= OriginalFrameSeconds) {
     seconds_ -= OriginalFrameSeconds;
@@ -120,7 +122,7 @@ void BossArrivalScene::advance(double seconds) {
 
 std::optional<std::int32_t> BossArrivalScene::finishedAnimation() const {
   const std::optional<scene::Entity> entity = boss();
-  if (!entity || !character_ || !scene_->clipPlayedThrough(*entity)) {
+  if (!entity || !character_ || !scene_->parts().actors.actorAnimation.clipPlayedThrough(*entity)) {
     return std::nullopt;
   }
   return scene_->field().npcs().scriptedAnimationOf(static_cast<std::int32_t>(*character_));
@@ -142,7 +144,7 @@ void BossArrivalScene::play(const game::field::BossArrivalCues& cues) {
   }
   if (cues.bossSoundSlot) {
     if (const std::optional<scene::Entity> entity = boss()) {
-      scene_->setNpcSoundSlot(*entity, *cues.bossSoundSlot);
+      scene_->parts().actors.clipSounds.setNpcSoundSlot(*entity, *cues.bossSoundSlot);
     }
   }
   if (sound_ == nullptr) {
@@ -169,11 +171,12 @@ void BossArrivalScene::show() {
   if (entity && arrival_.bossHidden()) {
     hidden.push_back(*entity);
   }
-  scene_->setHiddenNpcs(std::move(hidden));
+  scene_->parts().actors.mapNpcActors.setHiddenNpcs(std::move(hidden));
   // EAB_renderBuildupRing and EAB_renderSpawnRing: turned half a turn, at the boss's place.
-  std::vector<FieldScene::PropPlace> rings;
+  std::vector<PropPlace> rings;
   if (entity) {
-    const glm::vec3 place = scene_->world().registry().get<scene::Transform>(*entity).position;
+    const glm::vec3 place =
+        scene_->queries().world().registry().get<scene::Transform>(*entity).position;
     const glm::mat4 turned = glm::rotate(glm::translate(glm::mat4{1.0F}, place),
                                          std::numbers::pi_v<float>, glm::vec3{0.0F, 1.0F, 0.0F});
     for (const auto& ring : arrival_.rings()) {
@@ -190,7 +193,7 @@ void BossArrivalScene::show() {
     }
   }
   if (auto id = assets::AssetId::parse(RingModel)) {
-    scene_->setPosedProps(*id, std::move(rings));
+    scene_->parts().maps.props.setPosedProps(*id, std::move(rings));
   }
   showStage(entity);
 }
@@ -202,8 +205,10 @@ std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity
   }
   // EAB_calculateCameraOrbit in the original's axes (y down), turned into world space: the boss's
   // root bone 100 up, the eye `distance` away at the angle plus the boss's facing, `height` up.
-  const scene::Transform& transform = scene_->world().registry().get<scene::Transform>(entity);
-  const glm::vec3 root = scene_->entityNodePoint(entity, 0).value_or(transform.position);
+  const scene::Transform& transform =
+      scene_->queries().world().registry().get<scene::Transform>(entity);
+  const glm::vec3 root =
+      scene_->parts().actors.actorPoses.entityNodePoint(entity, 0).value_or(transform.position);
   const glm::vec3 target = root + glm::vec3{0.0F, OrbitLookUp, 0.0F};
   const float angle = (static_cast<float>(orbit->angle) * 2.0F * std::numbers::pi_v<float> /
                        static_cast<float>(core::OriginalAnglePerTurn)) -
@@ -214,7 +219,7 @@ std::optional<render::Camera> BossArrivalScene::orbitCamera(scene::Entity entity
       core::fromOriginalAxes({distance * std::sin(angle), 0.0F, distance * std::cos(angle)}) +
       glm::vec3{0.0F, static_cast<float>(orbit->height), 0.0F};
   return render::Camera{.view = glm::lookAt(eye, target, glm::vec3{0.0F, 1.0F, 0.0F}),
-                        .projection = scene_->mapCamera().projection(),
+                        .projection = scene_->parts().view.camera.mapCamera().projection(),
                         .viewport = {}};
 }
 
@@ -233,19 +238,20 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
     stage.shownProps = {std::string{RingModel}};
   }
   stage.camera = entity ? orbitCamera(*entity) : std::nullopt;
-  const render::Camera seen =
-      stage.camera.value_or(render::Camera{.view = scene_->mapCamera().view(),
-                                           .projection = scene_->mapCamera().projection(),
-                                           .viewport = {}});
-  const ScenePrimFrame frame{
-      .view = seen.view, .projection = seen.projection, .pixelScale = scene_->mapCamera().scale()};
+  const render::Camera seen = stage.camera.value_or(
+      render::Camera{.view = scene_->parts().view.camera.mapCamera().view(),
+                     .projection = scene_->parts().view.camera.mapCamera().projection(),
+                     .viewport = {}});
+  const ScenePrimFrame frame{.view = seen.view,
+                             .projection = seen.projection,
+                             .pixelScale = scene_->parts().view.camera.mapCamera().scale()};
   // model.c: renderDigimon draws the boss (entity 2) with renderWireframed while
   // ENTITY1_WIREFRAME_TOTAL is not 16: of its faces, those of the solid shares textured, the
   // others as lines of one grey an object.
   if (entity && arrival_.othersHidden() &&
       arrival_.solidShares() != game::field::BossArrival::SolidShares) {
     stage.shownNpcWired = true;
-    const std::vector<BodyFace> faces = scene_->npcFaces(*entity);
+    const std::vector<BodyFace> faces = scene_->parts().overlays.sceneImages.npcFaces(*entity);
     std::vector<SortedPrim> wired;
     for (auto first = faces.begin(); first != faces.end();) {
       const auto last = std::find_if(
@@ -258,9 +264,10 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
                      .grey = grey,
                      .shade =
                          [this](const BodyFace& face) {
-                           return glm::vec4{scene_->modelLight(face.normal), 1.0F};
+                           return glm::vec4{
+                               scene_->parts().overlays.sceneImages.modelLight(face.normal), 1.0F};
                          }},
-                    frame, scene_->whiteTexture(), wired);
+                    frame, scene_->parts().overlays.sceneImages.whiteTexture(), wired);
       first = last;
     }
     std::vector<ScenePrim> sorted = sortedPrims(std::move(wired));
@@ -287,8 +294,9 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
       if (!shown(from) || !shown(to)) {
         continue;
       }
-      ScenePrim line{
-          .shape = ScenePrim::Shape::Line, .color = colour, .texture = scene_->whiteTexture()};
+      ScenePrim line{.shape = ScenePrim::Shape::Line,
+                     .color = colour,
+                     .texture = scene_->parts().overlays.sceneImages.whiteTexture()};
       line.corners[0].clip = clipBehind(frame.clip(from));
       line.corners[1].clip = clipBehind(frame.clip(to));
       stage.prims.push_back(line);
@@ -297,7 +305,8 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   // renderEFEFlash: EAB_tick's nine dark flashes, the glow's first half subtracted from the screen,
   // in front of everything (ordering-table entry 0x22).
   if (!arrival_.flashes().empty()) {
-    if (const std::optional<rhi::TextureId> glow = scene_->sceneImage(GlowImage)) {
+    if (const std::optional<rhi::TextureId> glow =
+            scene_->parts().overlays.sceneImages.sceneImage(GlowImage)) {
       std::vector<SortedPrim> flashes;
       for (const game::field::BossFlash& flash : arrival_.flashes()) {
         addFlashPrims(EvolutionFlash{.position = core::fromOriginalAxes(glm::vec3{flash.point}),
@@ -309,7 +318,8 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
                                      .colorFrom = glm::ivec3{game::field::BossFlashGreyFrom},
                                      .colorTo = glm::ivec3{game::field::BossFlashGreyTo},
                                      .progress = flash.progress},
-                      frame, scene_->mapCamera().desc().focalLength, *glow, flashes);
+                      frame, scene_->parts().view.camera.mapCamera().desc().focalLength, *glow,
+                      flashes);
       }
       std::vector<ScenePrim> sorted = sortedPrims(std::move(flashes));
       stage.prims.insert(stage.prims.end(), sorted.begin(), sorted.end());
@@ -319,7 +329,7 @@ void BossArrivalScene::showStage(std::optional<scene::Entity> entity) {
   if (const std::optional<std::int32_t> blackout = arrival_.blackout(); blackout && *blackout > 0) {
     ScenePrim quad{.shape = ScenePrim::Shape::Quad,
                    .color = glm::vec4{glm::vec3{static_cast<float>(*blackout) / ChannelMax}, 1.0F},
-                   .texture = scene_->whiteTexture(),
+                   .texture = scene_->parts().overlays.sceneImages.whiteTexture(),
                    .blend = ScenePrimBlend::Subtractive};
     quad.corners[0].clip = {-1.0F, -1.0F, 0.0F, 1.0F};
     quad.corners[1].clip = {1.0F, -1.0F, 0.0F, 1.0F};

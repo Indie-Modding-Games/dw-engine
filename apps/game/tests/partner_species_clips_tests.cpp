@@ -74,7 +74,7 @@ std::optional<assets::ModelData> modelOf(const Content& content, std::string_vie
   return model ? std::optional{std::move(*model)} : std::nullopt;
 }
 
-// What the field gives a partner drawn as `species` (FieldScene::loadActor): its recipe's clips,
+// What the field gives a partner drawn as `species` (SpeciesModels::loadActor): its recipe's clips,
 // the ruleset's stand-ins, then the walk or idle for any partner animation still missing. Returns
 // the clips that last step had to fill.
 std::map<std::uint32_t, std::uint32_t>

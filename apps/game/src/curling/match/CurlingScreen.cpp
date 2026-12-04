@@ -5,7 +5,7 @@
 
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -23,7 +23,7 @@ CurlingScreen::CurlingScreen(session::CurlingAdapter& curling, session::GameSess
     : curling_{&curling}, session_{&session}, sound_{sound}, stage_{curling}, hud_{ui},
       events_{events} {}
 
-bool CurlingScreen::start(FieldScene& scene) {
+bool CurlingScreen::start(FieldFeature& scene) {
   if (auto begun = curling_->begin(*session_); !begun) {
     core::logWarning("[port:curling] KAR_start (kar.c:778): {}; the scene ends at once",
                      begun.error().message);
@@ -53,7 +53,7 @@ void CurlingScreen::press(const input::InputState& input) {
   buttons_.confirmPressed = buttons_.confirmPressed || input.wasPressed("confirm");
 }
 
-void CurlingScreen::tick(FieldScene& scene, double seconds) {
+void CurlingScreen::tick(FieldFeature& scene, double seconds) {
   if (!running_) {
     return;
   }
@@ -64,7 +64,7 @@ void CurlingScreen::tick(FieldScene& scene, double seconds) {
   }
 }
 
-void CurlingScreen::frame(FieldScene& scene) {
+void CurlingScreen::frame(FieldFeature& scene) {
   stage_.placeHands(scene);
   const game::curling::CurlingButtons buttons = buttons_;
   buttons_.upPressed = false;
@@ -86,7 +86,7 @@ void CurlingScreen::frame(FieldScene& scene) {
   hud_.update(*curling_);
 }
 
-void CurlingScreen::follow(FieldScene& scene, const CurlingEvent& event) {
+void CurlingScreen::follow(FieldFeature& scene, const CurlingEvent& event) {
   switch (event.kind) {
   case CurlingEvent::Kind::Sound:
     if (sound_ != nullptr) {
@@ -115,7 +115,7 @@ void CurlingScreen::stopRolling() {
   rolling_.reset();
 }
 
-void CurlingScreen::end(FieldScene& scene) {
+void CurlingScreen::end(FieldFeature& scene) {
   running_ = false;
   stopRolling();
   stage_.end(scene);

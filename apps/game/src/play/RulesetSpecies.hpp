@@ -18,7 +18,7 @@ class GameSession;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The species of the session's ruleset: its species table, its raise table with the stand-ins'
 // rows, and the patches (the hidden content) the field draws a species with.
@@ -34,10 +34,10 @@ public:
   [[nodiscard]] float scale(std::string_view species) const;
   // The field asks the species for their radius, drawn form, clips, scale, map enemies and sound
   // box.
-  void attachTo(FieldScene& scene, const session::EvolutionAdapter* evolution) const;
+  void attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution) const;
 
 private:
-  void attachShapes(FieldScene& scene) const;
+  void attachShapes(FieldFeature& scene) const;
 
   session::GameSession& session_;
   std::optional<assets::DigimonTable> table_;

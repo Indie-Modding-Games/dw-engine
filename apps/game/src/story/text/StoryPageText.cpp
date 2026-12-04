@@ -9,7 +9,7 @@
 #include <system_error>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -59,14 +59,14 @@ std::optional<std::int32_t> numberAfter(std::string_view tag, std::string_view p
 
 } // namespace
 
-const assets::MapNpc* storyCharacterOf(const FieldScene& scene, std::int64_t script) {
+const assets::MapNpc* storyCharacterOf(const FieldFeature& scene, std::int64_t script) {
   if (std::in_range<std::int32_t>(script)) {
     if (const assets::MapNpc* spawned =
             scene.field().npcs().recordOf(static_cast<std::int32_t>(script))) {
       return spawned;
     }
   }
-  for (const assets::MapNpc& npc : scene.map().npcs) {
+  for (const assets::MapNpc& npc : scene.queries().map().npcs) {
     if (npc.scriptId == script) {
       return &npc;
     }
@@ -74,7 +74,7 @@ const assets::MapNpc* storyCharacterOf(const FieldScene& scene, std::int64_t scr
   return nullptr;
 }
 
-std::vector<TextRow> StoryPageText::rowsOf(const DialogueView& view, const FieldScene& scene,
+std::vector<TextRow> StoryPageText::rowsOf(const DialogueView& view, const FieldFeature& scene,
                                            const assets::DigimonTable* species) const {
   std::vector<TextRow> rows;
   if (!view.open || view.text.empty()) {
@@ -89,7 +89,7 @@ std::vector<TextRow> StoryPageText::rowsOf(const DialogueView& view, const Field
   return rows;
 }
 
-std::string StoryPageText::speakerName(const Speaker& speaker, const FieldScene& scene,
+std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeature& scene,
                                        const assets::DigimonTable* species) const {
   const screens::NameKeys names{species, nullptr, nullptr};
   switch (speaker.kind) {

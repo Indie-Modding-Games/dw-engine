@@ -4,7 +4,8 @@
 
 #include <cmath>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -73,7 +74,7 @@ void EndingScene::step() {
 }
 
 void EndingScene::show() {
-  FieldStage stage = scene_->stage();
+  FieldStage stage = scene_->parts().queries.stage();
   stage.playerAdditive = true;
   stage.playerFade = effects_.fade();
   stage.playerScale =
@@ -83,7 +84,7 @@ void EndingScene::show() {
                                           std::int32_t scale) {
     return place(bone, offset, scale);
   };
-  scene_->fieldEffects().setGlows(effects_.glows(placer));
+  scene_->parts().overlays.fx.fieldEffects().setGlows(effects_.glows(placer));
 }
 
 void EndingScene::playSounds() {
@@ -110,8 +111,8 @@ void EndingScene::playSounds() {
 // already scaled once, takes again (ENDI_renderParticles).
 std::optional<OriginalPoint> EndingScene::place(std::int32_t bone, OriginalPoint offset,
                                                 std::int32_t scale) const {
-  const std::optional<glm::vec3> point =
-      scene_->playerNodePoint(static_cast<std::uint32_t>(bone), glm::vec3{offset});
+  const std::optional<glm::vec3> point = scene_->parts().actors.actorPoses.playerNodePoint(
+      static_cast<std::uint32_t>(bone), glm::vec3{offset});
   if (!point) {
     return std::nullopt;
   }

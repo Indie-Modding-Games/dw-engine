@@ -7,7 +7,7 @@
 #include <span>
 #include <string_view>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -31,7 +31,7 @@ inline constexpr LetterModel VersusWinModel{.model = "model/stddat/1p2pwin",
 // Poses `letters` with `shown` 1000 in front of the eye of `view` (STD_MODEL_SCENE_MATRIX), seen
 // with the letters' projection, and poses nothing of the other `models`; without letters, none
 // shows.
-void showLetterModel(FieldScene& scene, std::span<const LetterModel> models, LetterModel shown,
+void showLetterModel(FieldFeature& scene, std::span<const LetterModel> models, LetterModel shown,
                      const std::optional<game::tournament::LetterScene>& letters,
                      const game::tournament::ShowView& view);
 

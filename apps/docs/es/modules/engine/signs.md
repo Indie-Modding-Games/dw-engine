@@ -111,9 +111,9 @@ corre solo esta.
 
 ## En el juego
 
-`FieldScene` guarda una copia de las imágenes del mapa tal como las leyó, pinta los parches antes de
+`FieldFeature` guarda una copia de las imágenes del mapa tal como las leyó, pinta los parches antes de
 `MapRenderer::setMap` y, si cambian el idioma (`Catalog::revision`) o la opción, vuelve a subir el fondo y las
-texturas de los sprites con `MapRenderer::updateImages`. Lo mira en cada fotograma (`FieldScene::update`), también con
+texturas de los sprites con `MapRenderer::updateImages`. Lo mira en cada fotograma (`FieldFeature::update`), también con
 el juego en pausa: el idioma elegido en el menú de pausa cambia los carteles que se ven detrás del menú al momento. `MapSigns` guarda los parches por mapa, idioma y revisión, así
 que volver a un mapa no pinta nada otra vez.
 

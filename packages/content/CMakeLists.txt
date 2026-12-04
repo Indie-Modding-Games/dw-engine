@@ -16,7 +16,7 @@ dwe_add_module(content
         src/text.cpp
         src/user_ui_addons.cpp
         src/zip_archive.cpp
-    DEPS core assets platform
+    DEPS core assets platform species
     # The player's UI addons may come as .zip archives: lodepng inflates their files.
     PRIVATE_LIBS lodepng
     TEST_LIBS lodepng)

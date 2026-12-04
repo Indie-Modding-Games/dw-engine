@@ -16,7 +16,7 @@
 
 #include "common.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "flow/title/TitleScreen.hpp"
 #include "sleep/sleep/SleepScreen.hpp"
 
@@ -110,7 +110,7 @@ float SleepRun::fadeLevel() const {
   return 0.0F;
 }
 
-void SleepRun::tickField(FieldScene& scene, float seconds,
+void SleepRun::tickField(FieldFeature& scene, float seconds,
                          const std::optional<session::SoundCue>& arrived) {
   switch (field_.tick(scene, seconds, state_.phase, arrived, *deps_.session)) {
   case SleepField::Change::Settling:

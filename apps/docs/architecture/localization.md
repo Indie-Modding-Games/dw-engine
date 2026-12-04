@@ -100,7 +100,7 @@ There is a single lookup, by key, the same everywhere:
 | UI Lua | `t("pause_menu.ui_scale.value", {percent = 150})`; `ui.languages()` gives the available languages |
 | Game Lua (`ScriptVm`) | `t(key[, arguments])` and `texts.language()`, after `bindTexts(catalog)` |
 | Minimap | `ui.setMinimap(grid, nameKey)`: the UI looks up the name and looks it up again when the language changes |
-| Map name on a map change | The app publishes the key in the `map_title_key` setting (from `FieldScene::nameKeyOf`, the only place that looks up a map's name) and the HUD writes it with `t()`, also in its `on_language` |
+| Map name on a map change | The app publishes the key in the `map_title_key` setting (from `FieldQueries::nameKeyOf`, the only place that looks up a map's name) and the HUD writes it with `t()`, also in its `on_language` |
 
 A key that the chosen language does not have comes out in English. On load, the log warns about each missing table
 and about the missing keys, with a maximum of five keys per warning. The keys that a translation's lock deliberately

@@ -13,7 +13,7 @@ void sendPartnerToPlayer(game::field::Field& field) {
   }
 }
 
-bool PartnerWalkUp::tick(FieldScene& scene, float seconds, session::GameSession* clock) {
+bool PartnerWalkUp::tick(FieldFeature& scene, float seconds, session::GameSession* clock) {
   if (!walking_) {
     return false;
   }
