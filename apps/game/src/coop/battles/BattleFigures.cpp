@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <numbers>
 
+#include "field/battle/FieldFighters.hpp"
+
 namespace dwe::app {
 namespace {
 
@@ -31,7 +33,7 @@ float radiansOf(std::uint16_t yaw) {
 
 } // namespace
 
-coop::BattleFigure figureOf(const FieldScene::HeldFigure& held) {
+coop::BattleFigure figureOf(const HeldFigure& held) {
   const FighterFigure& figure = held.figure;
   return {.slot = held.npc ? static_cast<std::int16_t>(*held.npc) : coop::PartnerFigureSlot,
           .x = static_cast<std::int32_t>(std::lround(figure.x)),

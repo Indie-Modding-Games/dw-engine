@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "common.hpp"
+#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 namespace {

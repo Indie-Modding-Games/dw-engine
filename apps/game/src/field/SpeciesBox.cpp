@@ -4,14 +4,14 @@
 
 namespace dwe::app {
 
-std::optional<FieldScene::SpeciesBox> speciesBoxOf(const assets::DigimonTable* table,
-                                                   std::string_view species) {
+std::optional<SpeciesBox> speciesBoxOf(const assets::DigimonTable* table,
+                                       std::string_view species) {
   const assets::DigimonRow* row = table != nullptr ? table->find(species) : nullptr;
   if (row == nullptr) {
     return std::nullopt;
   }
-  return FieldScene::SpeciesBox{.radius = static_cast<float>(row->radius),
-                                .height = static_cast<float>(row->height)};
+  return SpeciesBox{.radius = static_cast<float>(row->radius),
+                    .height = static_cast<float>(row->height)};
 }
 
 } // namespace dwe::app

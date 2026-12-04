@@ -10,6 +10,7 @@
 #include "coop/roam/CoopRoam.hpp"
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "play/session/PlaySession.hpp"
 
 namespace dwe::app {
@@ -87,7 +88,7 @@ void CoopPresent::showTags(PlaySession* play) {
   const auto coopOthers = others();
   std::vector<CoopTagView> coopTags;
   for (const auto& [id, label] : coopOthers) {
-    const std::optional<glm::vec2> head = play->scene().coopHeadInWindow(id);
+    const std::optional<glm::vec2> head = play->scene().parts().coop.coopViews.coopHeadInWindow(id);
     coopTags.push_back(coopTagViewOf(
         label,
         head ? std::optional{screens::WindowFraction{.x = head->x, .y = head->y}} : std::nullopt,
@@ -119,9 +120,9 @@ void CoopPresent::showAway(PlaySession* play) {
       coopGroupMapOf = [play](std::string_view to) { return play->coopGroupMap(to); };
     }
     const std::string& selfMap = play->scene().field().mapId();
-    const bool selfFree = !play->battleScreen().active() &&
-                          !play->scene().field().mapChangePending() &&
-                          !play->scene().movingCoopSelf() && !play->ownDeathHoldsMap();
+    const bool selfFree =
+        !play->battleScreen().active() && !play->scene().field().mapChangePending() &&
+        !play->scene().parts().coop.coopViews.movingCoopSelf() && !play->ownDeathHoldsMap();
     for (const CoopZoneNotice& notice :
          ctx_.whereabouts.update(others, selfMap, ctx_.platform.nowSeconds())) {
       ctx_.hud.noticeNext(notice.zoneKey.empty() ? CoopCameHereText : CoopEnteredZoneText,
@@ -149,8 +150,8 @@ void CoopPresent::showAway(PlaySession* play) {
         ctx_.hud.notice(CoopGoToClosedText, labelOf(ctx_, *goTo));
       } else if (ctx_.state.hostWorld) {
         core::logInfo("coop: the host goes to player {} on {}", *goTo, target->pose->mapId);
-        play->scene().moveCoopSelf(target->pose->mapId, std::nullopt, coopSpawnOf(*target->pose),
-                                   false, true);
+        play->scene().parts().coop.coopViews.moveCoopSelf(target->pose->mapId, std::nullopt,
+                                                          coopSpawnOf(*target->pose), false, true);
       } else if (auto sent = ctx_.state.peers.front().bridge->send(
                      game::coop::Message{game::coop::TravelAsk{.to = *goTo}});
                  !sent) {

@@ -8,7 +8,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // frzl17's NPCs (script 131): the opponent the story spawns has script id 5, both of them.
 inline constexpr std::int32_t CurlingOpponentScriptId = 5;
@@ -23,7 +23,7 @@ inline constexpr std::uint32_t CurlingSecondOpponentHandNode = 4;
 
 // KAR_renderScene: the stones (on the ice, in a hand or in the racks) and KAR_renderAimArrow's
 // arrow; a null match clears them.
-void showCurlingStones(FieldScene& scene, const game::curling::Match* match);
-void clearCurlingStones(FieldScene& scene);
+void showCurlingStones(FieldFeature& scene, const game::curling::Match* match);
+void clearCurlingStones(FieldFeature& scene);
 
 } // namespace dwe::app

@@ -32,20 +32,20 @@ struct EvolutionMapView {
 class EvolutionCamera {
 public:
   // The map's camera as the scenery goes: the scene's camera starts there.
-  void captureMap(const FieldScene& scene);
+  void captureMap(const FieldFeature& scene);
   // EVL_updateEvoCamera (evl.c:702) while closing: aim at the partner, move in, then circle it.
-  void close(const EvolutionRun& run, EvolutionSize size, const FieldScene& scene);
+  void close(const EvolutionRun& run, EvolutionSize size, const FieldFeature& scene);
   // Turns round the partner by `step` and stands on the orbit.
   void turn(std::int32_t step, const EvolutionRun& run, EvolutionSize size,
-            const FieldScene& scene);
+            const FieldFeature& scene);
   // Puts the camera on the stage.
-  void show(FieldStage& stage, const FieldScene& scene) const;
+  void show(FieldStage& stage, const FieldFeature& scene) const;
   [[nodiscard]] float focalLength() const { return focalLength_; }
 
 private:
   // EVL_calculateCameraVectors: the camera circling the partner at the current angle.
   [[nodiscard]] EvolutionOrbit orbitAt(const game::evolution::EvolutionSceneCamera& rules,
-                                       EvolutionSize size, const FieldScene& scene) const;
+                                       EvolutionSize size, const FieldFeature& scene) const;
 
   EvolutionMapView map_;
   EvolutionOrbit camera_;

@@ -34,8 +34,8 @@
 #include "coop/trades/BulkTrades.hpp"
 #include "coop/world/CoopContacts.hpp"
 #include "curling/match/CurlingScreen.hpp"
+#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "inventory/field_items/FieldItemsScreen.hpp"
@@ -68,9 +68,9 @@ ReportPose poseOf(const game::field::CharacterState& state) {
   return {.position = state.position, .yaw = state.yaw};
 }
 
-ReportNpc reportNpc(const FieldScene& scene, entt::entity entity, const game::field::NpcTag& tag,
+ReportNpc reportNpc(const FieldFeature& scene, entt::entity entity, const game::field::NpcTag& tag,
                     const scene::Transform& transform) {
-  const auto& registry = scene.world().registry();
+  const auto& registry = scene.queries().world().registry();
   const game::field::FieldNpcs& npcs = scene.field().npcs();
   ReportNpc npc;
   npc.scriptId = tag.scriptId;
@@ -91,9 +91,9 @@ ReportNpc reportNpc(const FieldScene& scene, entt::entity entity, const game::fi
   return npc;
 }
 
-std::vector<ReportNpc> reportNpcs(const FieldScene& scene) {
+std::vector<ReportNpc> reportNpcs(const FieldFeature& scene) {
   std::vector<ReportNpc> reported;
-  const auto& registry = scene.world().registry();
+  const auto& registry = scene.queries().world().registry();
   for (const auto [entity, tag, transform] :
        registry.view<const game::field::NpcTag, const scene::Transform>().each()) {
     reported.push_back(reportNpc(scene, entity, tag, transform));
@@ -114,7 +114,7 @@ ReportFighter reportFighter(const game::battle::Fighter& fighter) {
 }
 
 std::vector<ReportFighter> reportFighters(const BattleScreen& battleScreen,
-                                          const FieldScene& scene) {
+                                          const FieldFeature& scene) {
   std::vector<ReportFighter> reported;
   const game::battle::Battle* battle = battleScreen.battle();
   if (battle == nullptr) {
@@ -122,7 +122,7 @@ std::vector<ReportFighter> reportFighters(const BattleScreen& battleScreen,
   }
   const auto& fighters = battle->state().fighters;
   const auto enemyNpcs = battleScreen.enemyNpcs();
-  const auto& records = scene.map().npcs;
+  const auto& records = scene.queries().map().npcs;
   for (std::size_t index = 0; index < fighters.size(); ++index) {
     ReportFighter fighter = reportFighter(fighters[index]);
     // The battle names its NPCs by slot; the report by script id, as the story does.

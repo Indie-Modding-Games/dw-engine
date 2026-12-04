@@ -9,7 +9,7 @@
 #include <string_view>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {
@@ -28,10 +28,10 @@ double percent(float unit) {
 
 // The name of the map the player is on: a pack's map has a name of its own (mapNameKeyOf), an
 // original one the place name of its entry.
-std::string hereKey(const FieldScene& scene, std::optional<std::int32_t> herePlace) {
+std::string hereKey(const FieldFeature& scene, std::optional<std::int32_t> herePlace) {
   const auto id = assets::ContentId::parse(scene.field().mapId());
   if (id && id->isNamespaced()) {
-    return scene.nameKeyOf(scene.field().mapId());
+    return scene.queries().nameKeyOf(scene.field().mapId());
   }
   return herePlace ? localization::mapNameKey(*herePlace) : std::string{};
 }
@@ -67,9 +67,9 @@ bool WorldMapScreen::load() {
   return true;
 }
 
-bool WorldMapScreen::open(const FieldScene& scene,
+bool WorldMapScreen::open(const FieldFeature& scene,
                           const std::set<std::string, std::less<>>& visited) {
-  const assets::MapTable* maps = scene.mapTable();
+  const assets::MapTable* maps = scene.queries().mapTable();
   if (maps == nullptr || !load()) {
     return false;
   }
@@ -90,12 +90,12 @@ bool WorldMapScreen::open(const FieldScene& scene,
   return true;
 }
 
-void WorldMapScreen::setPlayers(const FieldScene& scene, std::vector<WorldMapPlayer> players) {
+void WorldMapScreen::setPlayers(const FieldFeature& scene, std::vector<WorldMapPlayer> players) {
   if (players == players_) {
     return;
   }
   players_ = std::move(players);
-  if (open_ && scene.mapTable() != nullptr) {
+  if (open_ && scene.queries().mapTable() != nullptr) {
     screens::publish(*desc_.ui, settings(scene, paintedKnown_), Revision);
   }
 }
@@ -107,17 +107,17 @@ void WorldMapScreen::close() {
   }
 }
 
-screens::ScreenSettings WorldMapScreen::settings(const FieldScene& scene,
+screens::ScreenSettings WorldMapScreen::settings(const FieldFeature& scene,
                                                  const std::vector<bool>& known) const {
   const WorldMapLayout& layout = *layout_;
-  const assets::MapTable& maps = *scene.mapTable();
+  const assets::MapTable& maps = *scene.queries().mapTable();
   const std::string& mapId = scene.field().mapId();
   const assets::MapEntry* entry = maps.find(mapId);
   const std::optional<std::int32_t> herePlace =
       entry != nullptr ? std::optional{entry->loadingName} : std::nullopt;
   const std::optional<std::size_t> here = layout.regionOfMap(maps, mapId);
-  const std::vector<WorldMapExit> exits =
-      worldMapExits(layout, maps, exitMapsOf(scene.map(), mapId, scriptWarps_), herePlace);
+  const std::vector<WorldMapExit> exits = worldMapExits(
+      layout, maps, exitMapsOf(scene.queries().map(), mapId, scriptWarps_), herePlace);
   const std::optional<ui::WorldMapPoint> marker = worldMapMarker(layout, here);
 
   screens::ScreenSettings out{

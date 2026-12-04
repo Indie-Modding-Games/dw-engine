@@ -11,7 +11,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The mouse on the ground (R2.2): a click walks to the point around walls (click-to-move), and
 // holding the button walks towards the pointer for as long as it is held, like a stick, which also
@@ -26,14 +26,14 @@ public:
   // (PlaySession::walksByPointer): a press while a textbox, a scene or a screen holds the player is
   // theirs (the confirm that closes a page), and neither walks to where it fell nor steers while
   // held, then or once they let go.
-  void handle(const platform::Event& event, const FieldScene& scene, bool orders);
+  void handle(const platform::Event& event, const FieldFeature& scene, bool orders);
 
   // The click-to-move target set since the last call.
   std::optional<glm::vec3> take() { return std::exchange(target_, std::nullopt); }
 
   // Once per logic tick: while the button has been held for a moment, the direction towards the
   // pointer, as a stick (game::field::FieldInput).
-  std::optional<glm::vec2> steer(const FieldScene& scene, glm::vec2 windowSize);
+  std::optional<glm::vec2> steer(const FieldFeature& scene, glm::vec2 windowSize);
 
   // A press taken by the UI (a click on the menu) must not leave the ground held.
   void release() {

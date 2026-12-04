@@ -11,7 +11,8 @@
 #include <optional>
 #include <string>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "fighter_figure.hpp"
 
 namespace dwe::assets {
 struct DigimonTable;
@@ -109,30 +110,31 @@ struct TournamentParts {
   TournamentChampion champion;
 };
 
-// The id the battle holds the rival under (FieldScene::addStageFighter), past any script id.
+// The id the battle holds the rival under (StageFighters::addStageFighter), past any script id.
 inline constexpr std::int32_t TournamentRivalFighter = 0x1000;
 // The match's show runs at the original's 20 frames a second (STD_tickFrames).
 inline constexpr double TournamentShowFrameSeconds = 1.0 / 20.0;
 
 // Enters the arena (STD_initializeTournament) and leaves it for the map as it was.
-void enterArena(TournamentParts& parts, FieldScene& scene);
-void leaveArena(TournamentParts& parts, FieldScene& scene);
+void enterArena(TournamentParts& parts, FieldFeature& scene);
+void leaveArena(TournamentParts& parts, FieldFeature& scene);
 // The arena's stage with the orbit camera across these fighters (original axes).
-void showArena(TournamentParts& parts, FieldScene& scene, game::tournament::ArenaPoint partner,
+void showArena(TournamentParts& parts, FieldFeature& scene, game::tournament::ArenaPoint partner,
                game::tournament::ArenaPoint rival);
 // The arena's stage seen from this camera, with the letters' model when they show.
-void showArena(TournamentParts& parts, FieldScene& scene, const game::tournament::ShowView& view);
-void showLetters(TournamentParts& parts, FieldScene& scene, const game::tournament::ShowView& view);
+void showArena(TournamentParts& parts, FieldFeature& scene, const game::tournament::ShowView& view);
+void showLetters(TournamentParts& parts, FieldFeature& scene,
+                 const game::tournament::ShowView& view);
 // STD_removeWinScene and STD_removeLoseScene: the match's show is over.
-void clearShow(TournamentParts& parts, FieldScene& scene);
+void clearShow(TournamentParts& parts, FieldFeature& scene);
 
 // STD_runIntro before the match: the rival on its start, the intro's fighters.
-bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldScene& scene);
+bool startIntro(TournamentParts& parts, session::BattleRequest request, FieldFeature& scene);
 // STD_loadChampionModels, STD_initializeChampionScene once the champion's climb is over.
 bool startChampion(TournamentParts& parts);
-void championFrame(TournamentParts& parts, FieldScene& scene);
+void championFrame(TournamentParts& parts, FieldFeature& scene);
 
 // One frame of the match's show at 20 a second.
-void showFrame(TournamentParts& parts, BattleScreen& battle, FieldScene& scene, bool confirm);
+void showFrame(TournamentParts& parts, BattleScreen& battle, FieldFeature& scene, bool confirm);
 
 } // namespace dwe::app

@@ -23,7 +23,7 @@ class ScreenHistory;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // Joins the story to the field it plays on (map.c: changeMap, scriptTickChangeMap; tamer.c:
 // checkMapInteraction): every map entered runs its map-head section, the cells of a map whose
@@ -37,7 +37,7 @@ class FieldScene;
 // closed map (a save from further on) stays and may leave by any exit into an open map.
 class StoryFieldLink {
 public:
-  StoryFieldLink(session::StoryAdapter& story, FieldScene& scene, modules::EventBus* events);
+  StoryFieldLink(session::StoryAdapter& story, FieldFeature& scene, modules::EventBus* events);
   ~StoryFieldLink();
 
   // After the field's tick: the sections the player's cell asked for.
@@ -84,7 +84,7 @@ private:
   };
 
   session::StoryAdapter* story_;
-  FieldScene* scene_;
+  FieldFeature* scene_;
   modules::EventBus* events_;
   // The characters and the camera the story's scripts move, and the hold on the player.
   std::unique_ptr<StoryStage> stage_;

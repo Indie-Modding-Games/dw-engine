@@ -46,7 +46,7 @@ struct ScenePrim {
   rhi::TextureId texture{};
   ScenePrimBlend blend = ScenePrimBlend::Alpha;
   // The original's semi-transparency per texel: only the texels with STP (alpha 128 in an image
-  // that keeps it, FieldScene::stpSceneImage) mix by `blend`; the others are drawn opaque.
+  // that keeps it, SceneImages::stpSceneImage) mix by `blend`; the others are drawn opaque.
   bool stpMask = false;
 };
 

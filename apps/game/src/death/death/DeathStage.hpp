@@ -8,7 +8,8 @@
 #include <vector>
 
 #include "death/death/DeathSceneState.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldStage.hpp"
 #include "scene_prims.hpp"
 #include "scene_sounds.hpp"
 

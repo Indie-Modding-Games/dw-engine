@@ -101,7 +101,7 @@ The field asks for animations by name (`idle`, `walk`, `run`) and `CharacterMode
 
 The partner's ids are the same for any Digimon: changing partner is changing `model`. This is what the game does when
 the partner changes species (evolution, virus form or rebirth, and when loading a save):
-`FieldScene::showPartnerSpecies` draws it with `digimon/<species>/model` from the base package and the animations of
+`SpeciesModels::showPartnerSpecies` draws it with `digimon/<species>/model` from the base package and the animations of
 `models/partner` (see the [apps/game page](../modules/apps/game.md)).
 
 In the original, movement comes from the animation (root motion). Measured on the extracted models (checked by the

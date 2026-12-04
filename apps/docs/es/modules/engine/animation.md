@@ -54,8 +54,8 @@ usuario extrajo de su disco: en git solo están las recetas, `animations/partner
   copian.
 - **Efectos.** Las técnicas usan los puntos de efecto del donante (`effect_type` de la especie), que nombran huesos de
   su esqueleto: el campo los lleva al hueso del modelo que el mapa le ata, o al antepasado mapeado más cercano
-  (`PartnerClipsMade::effectJoints`, `FieldScene::fighterEffectJoint`).
-- **Solo el compañero.** El campo los hace en `FieldScene::loadActor` cuando carga el modelo del compañero de una
+  (`PartnerClipsMade::effectJoints`, `FighterViews::fighterEffectJoint`).
+- **Solo el compañero.** El campo los hace en `PartnerFollowLook::loadActor` cuando carga el modelo del compañero de una
   especie con receta, antes de los clips sustitutos (`MissingClips::StandIn`); los personajes de las escenas siguen
   con su modelo y sus clips. `keep` deja los clips propios que el compañero conserva (su espera, su caminar).
 - **Modelos de enemigo** (`keep: all`). Los 49 modelos de enemigo y de jefe que entran como compañero traen su espera,

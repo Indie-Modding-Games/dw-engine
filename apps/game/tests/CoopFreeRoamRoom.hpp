@@ -38,7 +38,7 @@ public:
     }
   }
 
-  // FieldScene::moveCoopSelf: a place on its map or a map change to the one the host said.
+  // CoopViews::moveCoopSelf: a place on its map or a map change to the one the host said.
   void move() {
     const auto move = world_.apply(game_.field, false);
     if (!move) {

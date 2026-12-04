@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "field_effects.hpp"
+#include "field/effects/FieldEffects.hpp"
 
 namespace dwe::app {
 

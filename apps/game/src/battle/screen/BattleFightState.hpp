@@ -28,7 +28,7 @@ struct BattleFight {
   std::optional<FighterGround> ground;
   std::optional<session::BattleEffects> effects;
   // The effects' frames so far, for the scene to tell a new frame from the same one shown again
-  // (FieldScene::setEffects).
+  // (TechniqueEffects::setEffects).
   std::uint64_t effectFrames = 0;
   // When the techniques' effects reach their targets (game::battle::ScriptedFlights), from the
   // effect scripts and the bodies.
@@ -46,7 +46,7 @@ struct BattleFight {
   std::vector<FighterFigure> figures;
   std::vector<std::int32_t> enemyNpcs;
   // Who each fighter after the partner is drawn on: the enemies' NPCs, then the co-op allies'
-  // slots (FieldScene::allyFighterSlot). The beaten enemies' figures are let go as they get up.
+  // slots (allyFighterSlot). The beaten enemies' figures are let go as they get up.
   std::vector<std::int32_t> fighterNpcs;
   std::uint32_t partnerStance = 0;
   // FLEE_DISABLED.

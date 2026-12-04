@@ -10,6 +10,7 @@
 
 #include "arena_view.hpp"
 #include "battle/BattlePoint.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -21,7 +22,7 @@ constexpr std::int32_t RivalDistance = 1000;
 } // namespace
 
 bool StoryTournament::take(const session::StoryScreenRequest& request, session::StoryScenes& scenes,
-                           FieldScene& scene) {
+                           FieldFeature& scene) {
   if (request.screen != session::StoryScreen::Tournament) {
     return false;
   }
@@ -70,7 +71,7 @@ void StoryTournament::matchOver(game::battle::Outcome outcome) {
   }
 }
 
-void StoryTournament::followFight(BattleScreen& battle, FieldScene& scene) {
+void StoryTournament::followFight(BattleScreen& battle, FieldFeature& scene) {
   if (const game::battle::Battle* fight = battle.battle();
       fight != nullptr && fight->state().fighters.size() > 1) {
     showArena(parts_, scene, arenaPointOf(fight->state().partner().position),
@@ -79,7 +80,7 @@ void StoryTournament::followFight(BattleScreen& battle, FieldScene& scene) {
 }
 
 void StoryTournament::update(session::StoryScenes& scenes, BattleScreen& battle,
-                             FieldScene& scene) {
+                             FieldFeature& scene) {
   TournamentFlow& flow = parts_.flow;
   if (flow.running && parts_.arena.stage && !parts_.show.camera) {
     followFight(battle, scene);
@@ -105,14 +106,14 @@ void StoryTournament::update(session::StoryScenes& scenes, BattleScreen& battle,
   // removeMapEntities after each match: the beaten (or winning) rival leaves the arena;
   // STD_removeWinScene and STD_removeLoseScene after STD_runMatch.
   clearShow(parts_, scene);
-  scene.clearStageFighters();
+  scene.parts().battle.stageFighters.clearStageFighters();
   if (betweenMatches(scenes, scene)) {
     return;
   }
   startNextMatch(scenes, battle, scene);
 }
 
-bool StoryTournament::betweenMatches(session::StoryScenes& scenes, FieldScene& scene) {
+bool StoryTournament::betweenMatches(session::StoryScenes& scenes, FieldFeature& scene) {
   TournamentFlow& flow = parts_.flow;
   TournamentBracketScreen* bracket = parts_.ports.bracket;
   if (bracket != nullptr && bracket->playing()) {
@@ -144,7 +145,7 @@ bool StoryTournament::betweenMatches(session::StoryScenes& scenes, FieldScene& s
 }
 
 void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen& battle,
-                                     FieldScene& scene) {
+                                     FieldFeature& scene) {
   const game::field::Field& field = scene.field();
   game::battle::Point partner = battlePointOf(field.partner().position);
   game::battle::Point rival{.x = partner.x - RivalDistance, .z = partner.z};
@@ -172,7 +173,7 @@ void StoryTournament::startNextMatch(session::StoryScenes& scenes, BattleScreen&
 }
 
 void StoryTournament::startMatch(session::StoryScenes& scenes, BattleScreen& battle,
-                                 FieldScene& scene) {
+                                 FieldFeature& scene) {
   TournamentShow& show = parts_.show;
   const std::optional<session::TournamentAdapter::ArenaStage>& arena = parts_.arena.stage;
   if (!show.request) {
@@ -190,10 +191,11 @@ void StoryTournament::startMatch(session::StoryScenes& scenes, BattleScreen& bat
   const game::battle::Point rival =
       request.enemies.empty() ? game::battle::Point{} : request.enemies.front().position;
   if (arena && !request.enemies.empty() &&
-      (scene.fighterModel(TournamentRivalFighter) != nullptr ||
-       scene.addStageFighter(TournamentRivalFighter, request.enemies.front().species,
-                             {static_cast<float>(rival.x), static_cast<float>(rival.z)},
-                             assets::yawFromOriginal(arena->rivalYaw)))) {
+      (scene.parts().battle.fighterViews.fighterModel(TournamentRivalFighter) != nullptr ||
+       scene.parts().battle.stageFighters.addStageFighter(
+           TournamentRivalFighter, request.enemies.front().species,
+           {static_cast<float>(rival.x), static_cast<float>(rival.z)},
+           assets::yawFromOriginal(arena->rivalYaw)))) {
     fighters.push_back(TournamentRivalFighter);
   }
   auto started = battle.start(std::move(request), std::move(fighters), true);
@@ -213,7 +215,7 @@ void StoryTournament::startMatch(session::StoryScenes& scenes, BattleScreen& bat
   show.timeUpDone = false;
 }
 
-void StoryTournament::tick(double seconds, BattleScreen& battle, FieldScene& scene) {
+void StoryTournament::tick(double seconds, BattleScreen& battle, FieldFeature& scene) {
   TournamentShow& show = parts_.show;
   const bool running = parts_.flow.running;
   const bool showing = show.intro || show.camera || parts_.champion.show;
@@ -243,7 +245,7 @@ void StoryTournament::tick(double seconds, BattleScreen& battle, FieldScene& sce
   }
 }
 
-void StoryTournament::end(session::StoryScenes& scenes, FieldScene& scene) {
+void StoryTournament::end(session::StoryScenes& scenes, FieldFeature& scene) {
   TournamentFlow& flow = parts_.flow;
   flow.running = false;
   flow.matchDue = false;
@@ -252,10 +254,10 @@ void StoryTournament::end(session::StoryScenes& scenes, FieldScene& scene) {
   if (parts_.champion.show) {
     parts_.champion.show.reset();
     if (auto podium = assets::AssetId::parse(parts_.champion.podiumModel)) {
-      scene.setPosedProps(*podium, {});
+      scene.parts().maps.props.setPosedProps(*podium, {});
     }
     showLetters(parts_, scene, {});
-    scene.releaseFighters();
+    scene.parts().battle.fighters.releaseFighters();
   }
   parts_.show.request.reset();
   clearShow(parts_, scene);

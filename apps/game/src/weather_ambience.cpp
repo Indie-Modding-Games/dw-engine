@@ -8,7 +8,7 @@
 #include <cmath>
 #include <string_view>
 
-#include "weather_particles.hpp"
+#include "field/weather/WeatherParticles.hpp"
 
 namespace dwe::app {
 
@@ -78,15 +78,8 @@ void loopWithCrossfade(audio::Clip& clip) {
   clip.loop = audio::ClipLoop{.start = 0, .length = kept};
 }
 
-std::uint64_t mix(std::uint64_t value) {
-  value += 0x9E3779B97F4A7C15ULL;
-  value = (value ^ (value >> 30U)) * 0xBF58476D1CE4E5B9ULL;
-  value = (value ^ (value >> 27U)) * 0x94D049BB133111EBULL;
-  return value ^ (value >> 31U);
-}
-
 float unit(std::uint64_t value) {
-  return static_cast<float>(mix(value) >> 40U) / static_cast<float>(1U << 24U);
+  return static_cast<float>(game::weather::splitmix(value) >> 40U) / static_cast<float>(1U << 24U);
 }
 
 } // namespace

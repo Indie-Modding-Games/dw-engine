@@ -152,7 +152,7 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
   de `species_r` (`BattleAdapter` lo pone en `effects.original_types`). Su modelo es de enemigo y no tiene los clips de
   cuidado ni de gimnasio: `clips` dice cuál juega en lugar de cada uno (anda mal → anda, contento → victoria,
   comer → técnica 0, dormir y estados → quieto de mal humor, cansado → cansancio del combate, gimnasios → guardia y
-  bloqueo; el remate, clip 51, juega la técnica 0). `FieldScene::loadActor` los añade al cargar al compañero con
+  bloqueo; el remate, clip 51, juega la técnica 0). `PartnerFollowLook::loadActor` los añade al cargar al compañero con
   `assets::addClipStandIns`, que copia el clip que existe con el id que falta y nunca pisa uno propio; así la carga
   del compañero sigue negándose a un modelo al que le falte un clip (`MissingClips::Refuse`).
 - **Criadas.** Las especies desde 0x3f no caben en los disparadores de criado del original (200 + especie hasta

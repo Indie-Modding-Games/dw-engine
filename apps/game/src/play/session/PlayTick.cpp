@@ -33,9 +33,10 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "death/death/DeathScene.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
 #include "field_numbers.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -71,8 +72,9 @@ namespace dwe::app {
 void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIntent> guests) {
   parts_.flags.fieldWalks = false;
   parts_.flags.fieldTookConfirm = false;
-  if (parts_.core.scene->stage().othersHidden != parts_.field.curlingScreen.active()) {
-    FieldStage stage = parts_.core.scene->stage();
+  if (parts_.core.scene->parts().queries.stage().othersHidden !=
+      parts_.field.curlingScreen.active()) {
+    FieldStage stage = parts_.core.scene->parts().queries.stage();
     stage.othersHidden = parts_.field.curlingScreen.active();
     parts_.core.scene->setStage(stage);
   }
@@ -84,7 +86,7 @@ void PlayTick::tick(const PlayerCommands& commands, std::span<const GuestFieldIn
     playing::putAwayFieldMenus(parts_);
   }
   if (parts_.core.game.session->takeWorldJump()) {
-    parts_.core.scene->matchClock();
+    parts_.core.scene->parts().look.timeOfDayLight.matchClock();
   }
   tickWater();
   parts_.story.deathScript = deathHoldsWakeMap(
@@ -121,7 +123,7 @@ void PlayTick::tickSystems(const game::field::FieldInput& intent, const FishingB
   if (careSceneHolds(session) || partnerSceneHolds(session)) {
     return;
   }
-  parts_.core.scene->holdCamera(parts_.scenes.battleScreen.active());
+  parts_.core.scene->parts().view.camera.holdCamera(parts_.scenes.battleScreen.active());
   const LocalScreens open = playing::localScreens(parts_);
   if (parts_.scenes.battleScreen.active()) {
     // fade.c: a fade in the battle started under runs on with the drawing.
@@ -141,7 +143,7 @@ bool PlayTick::tickBesideField() {
   // Every tick starts with the characters where they stand: the screens below that run instead of
   // the field (a battle, the evolution, a sleep, the fishing, a menu) move them themselves or not
   // at all, and none is drawn sliding from where an older tick left it.
-  parts_.core.scene->settleActors(TickSeconds);
+  parts_.core.scene->parts().battle.fighters.settleActors(TickSeconds);
   // The menus pause the field and the game time; a sleep or a battle runs instead of the field.
   parts_.story.sleepScreen.tick(TickSeconds);
   parts_.story.saveMachine.tick(TickSeconds);
@@ -233,8 +235,8 @@ bool PlayTick::partnerSceneHolds(session::GameSession& session) {
   // A co-op guest's field holds while the host's battle runs; its fighters are drawn as the host
   // sends them (coop_battles.hpp).
   if (parts_.coop.coopBattleHold) {
-    parts_.core.scene->holdCamera(true);
-    parts_.core.scene->runFighters(TickSeconds);
+    parts_.core.scene->parts().view.camera.holdCamera(true);
+    parts_.core.scene->parts().battle.fighters.runFighters(TickSeconds);
     return true;
   }
   return false;
@@ -265,7 +267,8 @@ void PlayTick::tickField(const game::field::FieldInput& intent, const FishingBut
       !parts_.field.fieldItemsScreen.active()) {
     parts_.field.awardScreen.tick();
   }
-  if (parts_.field.awardScreen.holdsField(parts_.core.scene->movingCoopSelf())) {
+  if (parts_.field.awardScreen.holdsField(
+          parts_.core.scene->parts().coop.coopViews.movingCoopSelf())) {
     session.tickHeldPlayer(TickSeconds);
     return;
   }
@@ -327,7 +330,8 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
         parts_.core.game.systems.storyOrders->takePartnerDamage();
     std::optional<screens::WindowFraction> feet;
     if (!damage.empty()) {
-      if (const auto shown = parts_.core.scene->fighterFeetOnWindow(std::nullopt)) {
+      if (const auto shown =
+              parts_.core.scene->parts().battle.fighterViews.fighterFeetOnWindow(std::nullopt)) {
         feet = screens::WindowFraction{.x = shown->x, .y = shown->y};
       }
     }
@@ -340,7 +344,7 @@ void PlayTick::runField(const game::field::FieldInput& intent, game::field::Fiel
   // them is drawn over the new map's fade in, and a warp back does not pile them up.
   // The rare items (the option rare_items) roll there too, at the height the player stands.
   parts_.core.game.systems.fieldItems->loadMap(
-      parts_.core.scene->field().mapId(), parts_.core.scene->mapSerial(),
+      parts_.core.scene->field().mapId(), parts_.core.scene->queries().mapSerial(),
       parts_.core.scene->field().player().position.y, parts_.core.game.session->random());
   // After the map change: the story lock's message, if something closed was asked for
   // (StoryLockNoticed).

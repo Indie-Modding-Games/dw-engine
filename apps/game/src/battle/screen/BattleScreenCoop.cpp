@@ -38,7 +38,8 @@
 #include "battle/BattlePoint.hpp"
 #include "battle/screen/BattleScreenSteps.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -86,7 +87,7 @@ void addCoopAllies(const BattleScreenState& s, session::BattleRequest& request) 
   // apps/docs/architecture/coop-difficulty.md); one partner without helpers keeps the original's.
   request.coopScaling = s.coop.scaling;
   for (const BattleCoopAlly& ally : s.coop.allies) {
-    const auto standing = s.desc.scene->coopStandingOf(ally.owner);
+    const auto standing = s.desc.scene->parts().coop.coopViews.coopStandingOf(ally.owner);
     if (!standing) {
       continue;
     }

@@ -15,7 +15,8 @@
 #include "autotest/AutotestHost.hpp"
 #include "autotest/AutotestRoute.hpp"
 #include "autotest/RouteStart.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/MapShown.hpp"
 
 namespace dwe::app {
 

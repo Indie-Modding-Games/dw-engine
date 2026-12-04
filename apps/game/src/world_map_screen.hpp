@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct WorldMapScreenDesc {
   // Both must outlive the screen.
@@ -33,16 +33,16 @@ public:
 
   // Opens the window over the scene: `visited` are the maps the player has stood on. False (and
   // nothing opens) when the packs have no layout, logged once.
-  bool open(const FieldScene& scene, const std::set<std::string, std::less<>>& visited);
+  bool open(const FieldFeature& scene, const std::set<std::string, std::less<>>& visited);
   void close();
   [[nodiscard]] bool isOpen() const { return open_; }
   // The other players of a co-op game in free roam (#450), drawn as markers with their names; the
   // open window follows them.
-  void setPlayers(const FieldScene& scene, std::vector<WorldMapPlayer> players);
+  void setPlayers(const FieldFeature& scene, std::vector<WorldMapPlayer> players);
 
 private:
   bool load();
-  [[nodiscard]] screens::ScreenSettings settings(const FieldScene& scene,
+  [[nodiscard]] screens::ScreenSettings settings(const FieldFeature& scene,
                                                  const std::vector<bool>& known) const;
 
   WorldMapScreenDesc desc_;

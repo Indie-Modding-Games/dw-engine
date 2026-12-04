@@ -3,6 +3,7 @@
 #include <format>
 
 #include "debug/MapOverlay.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "flow/MovieFlow.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "platform/PlatformShell.hpp"
@@ -43,7 +44,7 @@ ControlStatus ControlActions::status() const {
     if (now.mode.empty()) {
       now.mode = frame.battle ? "battle" : "field";
     }
-    if (const auto& preview = play->scene().preview()) {
+    if (const auto& preview = play->scene().parts().maps.mapPreviewer.preview()) {
       now.preview = preview->map;
     }
   }

@@ -2,7 +2,7 @@
 
 #include <dwe/session/story_scenes.hpp>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "play/PlayEvents.hpp"
 #include "story/scenes/StoryScreens.hpp"
 
@@ -16,11 +16,11 @@ public:
   // A partner scene's end, kept until the next update reads it while the story waits on it.
   void onEvent(const PartnerSceneEnded& event);
   // The ends of the scenes the story waits on, then the next scene it asks for.
-  void update(session::StoryScenes& scenes, FieldScene& scene);
+  void update(session::StoryScenes& scenes, FieldFeature& scene);
 
 private:
   // Whether a screen plays the scene; the story then waits on it.
-  bool play(game::story::PartnerScene partner, session::StoryScenes& scenes, FieldScene& scene);
+  bool play(game::story::PartnerScene partner, session::StoryScenes& scenes, FieldFeature& scene);
 
   struct Scenes {
     bool death = false;

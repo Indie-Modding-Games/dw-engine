@@ -407,7 +407,7 @@ void VersusScreen::pressFinisher() {
   }
 }
 
-FieldScene* VersusScreen::arenaScene() {
+FieldFeature* VersusScreen::arenaScene() {
   return state_.active && state_.arena && state_.arena->showing() ? &state_.arena->scene()
                                                                   : nullptr;
 }

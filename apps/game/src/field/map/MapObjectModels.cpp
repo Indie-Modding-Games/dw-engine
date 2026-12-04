@@ -1,0 +1,104 @@
+#include "field/map/MapObjectModels.hpp"
+
+#include <dwe/assets/asset_id.hpp>
+#include <dwe/assets/map_table.hpp>
+#include <dwe/assets/model_data.hpp>
+#include <dwe/core/log.hpp>
+#include <dwe/core/message.hpp>
+#include <dwe/game/field/field.hpp>
+#include <dwe/render/map_layers.hpp>
+
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/vec3.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "core/ui/Messages.hpp"
+#include "field/light/TimeOfDayLight.hpp"
+#include "field/map/MapEntry.hpp"
+#include "field/scene/FieldCore.hpp"
+
+namespace dwe::app {
+
+namespace {
+
+constexpr std::string_view NoMapObject = "the story set the flag of object {}, which map {} lacks";
+
+} // namespace
+
+void MapObjectModels::setMapObjectFlag(std::int32_t object, std::int32_t flag) {
+  render::MapDepthLayers& layers = core_.mapRenderer->layers();
+  if (!core_.mapRenderer->hasMap() || object < 0 ||
+      static_cast<std::size_t>(object) >= layers.instanceCount()) {
+    // The original writes past the map's objects (overworld.c:935); here nothing changes.
+    core::logWarning("{}", core::formatMessage(NoMapObject, object, core_.field->mapId()));
+    return;
+  }
+  // The renderer draws only the hidden flag of the original's (map_layers.cpp).
+  layers.setHidden(static_cast<std::size_t>(object), flag == assets::MapObjectInstance::HiddenFlag);
+}
+
+void MapObjectModels::blockCells(assets::CollisionCell from, std::int32_t width,
+                                 std::int32_t height) {
+  core_.field->blockCells(from, width, height);
+}
+
+void MapObjectModels::placeMapObjects(const assets::MapEntry* entry) {
+  const assets::MapDoorSet* doors =
+      entry != nullptr && core_.mapTable ? core_.mapTable->doorsOf(*entry) : nullptr;
+  core_.field->placeMapObjects(doors);
+  for (const auto& [model, handle] : mapObjectModels_) {
+    core_.models->remove(handle);
+  }
+  mapObjectModels_.clear();
+  for (const std::optional<game::field::MapObject3D>& object : core_.field->mapObjects()) {
+    if (!object || mapObjectModels_.contains(object->model)) {
+      continue;
+    }
+    const std::string name = core::formatMessage(messages::DoorModelId, object->model);
+    auto id = assets::AssetId::parse(name);
+    if (!id) {
+      core::logWarning("{}",
+                       core::formatMessage(messages::DoorModelMissing, name, id.error().message));
+      continue;
+    }
+    auto model = assets::loadModel(*core_.files, *id);
+    if (!model) {
+      core::logWarning(
+          "{}", core::formatMessage(messages::DoorModelMissing, name, model.error().message));
+      continue;
+    }
+    auto handle = core_.models->add(*model);
+    if (!handle) {
+      core::logWarning(
+          "{}", core::formatMessage(messages::DoorModelMissing, name, handle.error().message));
+      continue;
+    }
+    mapObjectModels_.emplace(object->model, *handle);
+  }
+}
+
+void MapObjectModels::submitMapObjects() {
+  for (const std::optional<game::field::MapObject3D>& object : core_.field->mapObjects()) {
+    if (!object) {
+      continue;
+    }
+    const auto found = mapObjectModels_.find(object->model);
+    if (found == mapObjectModels_.end()) {
+      continue;
+    }
+    const glm::mat4 world = glm::rotate(glm::translate(glm::mat4{1.0F}, object->position),
+                                        object->yaw, glm::vec3{0.0F, 1.0F, 0.0F});
+    core_.models->submit({.model = found->second,
+                          .world = world,
+                          .joints = {},
+                          .tint = timeOfDayLight_.sceneryTint()});
+  }
+}
+
+} // namespace dwe::app

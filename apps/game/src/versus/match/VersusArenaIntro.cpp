@@ -7,6 +7,7 @@
 
 #include "arena_view.hpp"
 #include "battle_motion.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "tournament/arena/ArenaFighters.hpp"
 #include "versus/match/VersusArenaState.hpp"
 
@@ -65,7 +66,8 @@ void startIntro(VersusArenaState& s, const game::battle::Battle& battle) {
   const auto introOf = [&](const game::battle::Combatant& fighter, const std::string& name,
                            game::tournament::ArenaPoint start, std::int32_t yaw,
                            std::int32_t walkIn, std::optional<std::int32_t> npc) {
-    return introFighterOf(fighter, name, start, yaw, walkIn, s.world.scene->fighterModel(npc));
+    return introFighterOf(fighter, name, start, yaw, walkIn,
+                          s.world.scene->parts().battle.fighterViews.fighterModel(npc));
   };
   const game::battle::Combatant& host = state.fighters[0].combatant;
   const game::battle::Combatant& guest = state.fighters[1].combatant;

@@ -39,8 +39,8 @@
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
+#include "field/FieldFeature.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "flow/options/NamingBox.hpp"
@@ -157,7 +157,7 @@ void PlayInputs::toggleDevMenu() {
   }
   if (const session::MapVisits* visits = parts_.core.game.systems.mapVisits; visits != nullptr) {
     for (const std::string& map : visits->maps()) {
-      lists.maps.push_back({.id = map, .nameKey = parts_.core.scene->nameKeyOf(map)});
+      lists.maps.push_back({.id = map, .nameKey = parts_.core.scene->queries().nameKeyOf(map)});
     }
   }
   parts_.menus.devMenu.open(lists);

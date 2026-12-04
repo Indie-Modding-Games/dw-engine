@@ -15,7 +15,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 // The story's textboxes on screen: it publishes the dialogue's view (packages/game/story: Dialogue)
 // to the story_textbox document, its pages split in rows of coloured runs, and feeds the dialogue
@@ -36,7 +36,7 @@ public:
   // command, taken or not.
   bool handle(const ui::UiCommand& command);
   // Once per frame: publishes the view when it changed, and what the box waits for.
-  void update(const FieldScene& scene, const assets::DigimonTable* species);
+  void update(const FieldFeature& scene, const assets::DigimonTable* species);
   // A screen that says the owner's lines in its own box (the jukebox and the trade menu, whose
   // showMapHeadTextbox writes over the story's box) covers the story's box while it is up, and
   // after it until the story changes the box (the original's box closed with the screen's last
@@ -56,7 +56,7 @@ private:
     std::optional<std::uint32_t> staleRevision;
   };
 
-  void publishView(const FieldScene& scene, const assets::DigimonTable* species);
+  void publishView(const FieldFeature& scene, const assets::DigimonTable* species);
 
   ui::Ui* ui_;
   session::StoryAdapter* story_;

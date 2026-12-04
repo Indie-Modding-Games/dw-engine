@@ -13,7 +13,8 @@
 #include "coop/battle_view/CoopBattleEffects.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/FollowedBattle.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/battle/BattleTypes.hpp"
 
 namespace dwe::app {
 
@@ -52,7 +53,7 @@ private:
     std::vector<game::coop::PlayerId> throwing;
     CoopBattleEffects effects;
     std::optional<game::battle::StatusVisuals> glows;
-    std::vector<FieldScene::StatusBody> glowBodies;
+    std::vector<StatusBody> glowBodies;
     CoopStatusFollower statuses;
     std::optional<glm::vec2> fightCamera;
   };

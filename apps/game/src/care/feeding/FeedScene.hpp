@@ -10,7 +10,7 @@
 #include <optional>
 #include <span>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::game::partner {
 struct PartnerEvent;
@@ -34,7 +34,7 @@ class FeedScene {
 public:
   // Everything must outlive this object.
   FeedScene(session::GameSession& session, session::InventoryAdapter& inventory,
-            const session::FieldItemsAdapter& fieldItems, FieldScene& scene);
+            const session::FieldItemsAdapter& fieldItems, FieldFeature& scene);
 
   [[nodiscard]] bool active() const { return meal_.step != Step::None; }
 
@@ -76,7 +76,7 @@ private:
     session::GameSession* session;
     session::InventoryAdapter* inventory;
     const session::FieldItemsAdapter* fieldItems;
-    FieldScene* scene;
+    FieldFeature* scene;
   };
   // The meal on the way: its step, the item held out and what the partner made of it.
   struct Meal {

@@ -23,8 +23,9 @@
 #include "chart_requirements.hpp"
 #include "coop/trades/BulkTrades.hpp"
 #include "curling/match/CurlingScreen.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -61,7 +62,7 @@ core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId own
     return core::fail("no species table for the battle");
   }
   const game::field::Field& field = parts_.core.scene->field();
-  const auto standing = parts_.core.scene->coopStandingOf(owner);
+  const auto standing = parts_.core.scene->parts().coop.coopViews.coopStandingOf(owner);
   if (!standing) {
     return core::fail("the guest or its partner is not in this field");
   }
@@ -69,8 +70,8 @@ core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId own
   if (slots.empty()) {
     return core::fail("no enemy of the map's NPCs");
   }
-  auto battle =
-      mapBattleRequest(field, parts_.core.scene->map(), *parts_.core.species.table(), slots);
+  auto battle = mapBattleRequest(field, parts_.core.scene->queries().map(),
+                                 *parts_.core.species.table(), slots);
   if (!battle) {
     return std::unexpected{battle.error()};
   }
@@ -78,12 +79,12 @@ core::Result<void> PlayCoopBattles::startVisitorBattle(game::field::PlayerId own
   battle->request.partner = battlePointOf(standing->partner);
   battle->request.predefined = predefined;
   battle->request.visitor = std::move(visitor);
-  parts_.core.scene->setBattlePartner(owner);
+  parts_.core.scene->parts().battle.fighters.setBattlePartner(owner);
   parts_.scenes.battleScreen.coop().setVisitorOwner(owner);
   auto started = parts_.scenes.battleScreen.start(std::move(battle->request),
                                                   std::move(battle->enemyNpcs), fixedFight);
   if (!started) {
-    parts_.core.scene->setBattlePartner(std::nullopt);
+    parts_.core.scene->parts().battle.fighters.setBattlePartner(std::nullopt);
   }
   return started;
 }
@@ -160,13 +161,13 @@ core::Result<void> PlayCoopBattles::startDuelBattle(std::optional<DuelFighter> v
                                      .owner = static_cast<std::uint8_t>(rival.owner)};
   if (visitor) {
     request.visitor = std::move(visitor->partner);
-    parts_.core.scene->setBattlePartner(visitor->owner);
+    parts_.core.scene->parts().battle.fighters.setBattlePartner(visitor->owner);
     parts_.scenes.battleScreen.coop().setVisitorOwner(visitor->owner);
   }
   parts_.scenes.battleScreen.coop().setCoopAllies({});
   auto started = parts_.scenes.battleScreen.start(std::move(request), {}, false);
   if (!started) {
-    parts_.core.scene->setBattlePartner(std::nullopt);
+    parts_.core.scene->parts().battle.fighters.setBattlePartner(std::nullopt);
   }
   return started;
 }

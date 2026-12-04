@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/light/TimeOfDayLight.hpp"
 
 using dwe::app::FieldStage;
 

@@ -11,7 +11,7 @@
 #include <string_view>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 #include "play/PlayEvents.hpp"
 
 namespace dwe::app {
@@ -22,7 +22,7 @@ constexpr std::string_view CoopGroupMapNotice = "online.coop.group_map";
 
 } // namespace
 
-StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldScene& scene,
+StoryFieldLink::StoryFieldLink(session::StoryAdapter& story, FieldFeature& scene,
                                modules::EventBus* events)
     : story_(&story), scene_(&scene), events_(events) {
   story_->setMapChangeTarget([this](std::int32_t map, std::int32_t exit, bool showName) {
@@ -112,9 +112,9 @@ void StoryFieldLink::publishLockNotice() {
 }
 
 void StoryFieldLink::afterMapChange() {
-  if (scene_->mapSerial() != map_.serial) {
-    map_.serial = scene_->mapSerial();
-    const assets::MapTable* table = scene_->mapTable();
+  if (scene_->queries().mapSerial() != map_.serial) {
+    map_.serial = scene_->queries().mapSerial();
+    const assets::MapTable* table = scene_->queries().mapTable();
     const assets::MapEntry* entry =
         table != nullptr ? table->find(scene_->field().mapId()) : nullptr;
     map_.number.reset();
@@ -128,14 +128,14 @@ void StoryFieldLink::afterMapChange() {
     if (entry != nullptr && entry->originalIndex) {
       map_.number = entry->index;
       followScreen(entry->index);
-      story_->mapEntered(entry->index, scene_->mapArrival().section);
+      story_->mapEntered(entry->index, scene_->queries().mapArrival().section);
     } else {
       core::logDebug("[port:story] changeMap (map.c: changeMap): map {} has no number of the "
                      "original, so no map-head section",
                      scene_->field().mapId());
     }
   }
-  scene_->setStoryCells(map_.number.has_value() && story_->scriptsMap(*map_.number));
+  scene_->field().setStoryCells(map_.number.has_value() && story_->scriptsMap(*map_.number));
   publishLockNotice();
 }
 
@@ -145,14 +145,14 @@ void StoryFieldLink::followScreen(std::int32_t map) {
   if (map_.screens == nullptr) {
     return;
   }
-  const FieldScene::MapArrival& arrival = scene_->mapArrival();
+  const features::field::MapArrival& arrival = scene_->queries().mapArrival();
   map_.screens->arrive({.screen = map,
                         .exit = arrival.exit,
                         .walkedWarp = scene_->field().rules().triggers.exitOf(arrival.trigger)});
 }
 
 bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool showName) {
-  const assets::MapTable* table = scene_->mapTable();
+  const assets::MapTable* table = scene_->queries().mapTable();
   const assets::MapEntry* entry = table != nullptr ? table->findByOriginalIndex(map) : nullptr;
   if (entry == nullptr || !entry->hasFile()) {
     core::logError("[port:story] scriptTickChangeMap (map.c:5277): no map {} to change to", map);
@@ -178,7 +178,7 @@ bool StoryFieldLink::playMapChange(std::int32_t map, std::int32_t exit, bool sho
     scene_->field().releaseShade();
     return false;
   }
-  scene_->startScriptedMapChange({.map = entry->id, .exit = exit, .trigger = 0}, showName);
+  scene_->field().startScriptedMapChange({.map = entry->id, .exit = exit, .trigger = 0}, showName);
   return true;
 }
 

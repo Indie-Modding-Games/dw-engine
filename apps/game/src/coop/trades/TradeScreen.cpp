@@ -20,7 +20,8 @@ constexpr std::int32_t Yes = 0;
 
 TradeScreen::TradeScreen(TradeScreenDesc desc) : desc_(desc) {}
 
-bool TradeScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool TradeScreen::take(const session::StoryScreenRequest& request,
+                       const features::field::FieldQueries& field) {
   if (request.screen != session::StoryScreen::TradeShop) {
     return false;
   }
@@ -28,7 +29,7 @@ bool TradeScreen::take(const session::StoryScreenRequest& request, const FieldSc
   // openMojyamonShop reads the trader from variable 254 (setupBoxOrigin, showMapHeadTextbox): the
   // map's NPC with that script id, by its species.
   session::ItemTraderVisit visit;
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : field.map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       visit.traderSpecies = *npc.digimon;
     }

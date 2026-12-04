@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "autotest/steps/Steps.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 namespace {
@@ -76,11 +77,11 @@ std::vector<glm::vec3> pathSamples(glm::vec3 from, const std::vector<glm::vec3>&
 
 // The farthest point along the path that is on screen, away from the edges and the HUD's menu
 // button, less the samples a backoff skips.
-std::optional<ClickPoint> farthestOnScreen(const FieldScene& scene, const ClickArea& area,
+std::optional<ClickPoint> farthestOnScreen(const FieldFeature& scene, const ClickArea& area,
                                            const std::vector<glm::vec3>& samples, int backoff) {
   int skipped = 0;
   for (const glm::vec3& point : std::views::reverse(samples)) {
-    const auto window = scene.worldToWindow(point);
+    const auto window = scene.parts().view.camera.worldToWindow(point);
     if (!window || !area.takes(*window)) {
       continue;
     }
@@ -95,10 +96,10 @@ std::optional<ClickPoint> farthestOnScreen(const FieldScene& scene, const ClickA
 
 // Nothing ahead is on screen (the player is at the edge, walking off it): the edge of the window,
 // in the direction the path leaves the player.
-std::optional<ClickPoint> towardsTheEdge(const FieldScene& scene, const ClickArea& area,
+std::optional<ClickPoint> towardsTheEdge(const FieldFeature& scene, const ClickArea& area,
                                          glm::vec3 position, glm::vec3 ahead) {
-  const auto here = scene.worldToWindow(position);
-  const auto there = scene.worldToWindow(ahead);
+  const auto here = scene.parts().view.camera.worldToWindow(position);
+  const auto there = scene.parts().view.camera.worldToWindow(ahead);
   if (!here || !there || glm::distance(*here, *there) <= 1.0F) {
     return std::nullopt;
   }
@@ -202,7 +203,7 @@ bool runClick(const StepContext& context) {
       context.walkOrder = glm::vec3{point.x, 0.0F, point.y};
       return true;
     }
-    window = context.host.scene->worldToWindow({point.x, 0.0F, point.y});
+    window = context.host.scene->parts().view.camera.worldToWindow({point.x, 0.0F, point.y});
   }
   if (!window) {
     context.fail("the point is not in view");

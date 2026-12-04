@@ -18,6 +18,7 @@
 #include "battle/screen/BattleScreen.hpp"
 #include "coop/battle_view/CoopBattleView.hpp"
 #include "coop/battles/GuestBattleDocument.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "play/session/PlaySession.hpp"
 
@@ -80,7 +81,7 @@ void GuestBattleHud::publishBars() {
   const auto& running = followed_->mirror.running();
   const std::vector<coop::BattleFighterState>& fighters = followed_->fighters;
   std::vector<screens::EnemyHpBar> bars;
-  const render::MapCamera* camera = play_->scene().camera();
+  const render::MapCamera* camera = play_->scene().parts().view.camera.camera();
   if (running && camera != nullptr && camera->viewportSize().y > 0.0F) {
     const double aspect = static_cast<double>(camera->viewportSize().x) /
                           static_cast<double>(camera->viewportSize().y);
@@ -103,7 +104,8 @@ void GuestBattleHud::publishBars() {
         continue;
       }
       const std::optional<glm::vec2> node =
-          play_->scene().fighterNodeOnWindow(running->enemyNpcs[enemy - 1], HudHpBarNode);
+          play_->scene().parts().battle.fighterViews.fighterNodeOnWindow(
+              running->enemyNpcs[enemy - 1], HudHpBarNode);
       if (!node) {
         continue;
       }

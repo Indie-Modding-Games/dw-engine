@@ -46,8 +46,9 @@
 #include "core/ui/Messages.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "dev/tools/FreeExploration.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -160,7 +161,7 @@ bool PlayConsole::applyItemCommands(SessionCommands& commands) {
     const auto placement = placementFromText(where);
     if (!placement) {
       core::logWarning("{}", core::formatMessage(messages::PlaceFailed, placement.error().message));
-    } else if (!parts_.core.scene->place(*placement)) {
+    } else if (!parts_.core.scene->parts().actors.mapNpcActors.place(*placement)) {
       core::logWarning(
           "{}", core::formatMessage(messages::PlaceFailed,
                                     core::formatMessage(messages::NoNpcToPlace, placement->npc)));
@@ -270,7 +271,7 @@ bool PlayConsole::applyGameCommands(SessionCommands& commands, Autotest* autotes
     parts_.story.saveMachine.open();
   }
   if (const auto on = std::exchange(commands.modelCharacters, std::nullopt)) {
-    parts_.core.scene->setModelCharacters(*on);
+    parts_.core.scene->parts().actors.spriteStandIns.setModelCharacters(*on);
     parts_.core.context.ui->setSetting(ModelCharactersSetting, *on);
   }
   if (const auto course = std::exchange(commands.gym, std::nullopt)) {
@@ -311,7 +312,7 @@ void PlayConsole::warpTo(std::string_view where) {
   const bool exitRead =
       words.size() < 2 ||
       std::from_chars(words[1].data(), words[1].data() + words[1].size(), exit).ec == std::errc{};
-  const assets::MapTable* maps = parts_.core.scene->mapTable();
+  const assets::MapTable* maps = parts_.core.scene->queries().mapTable();
   if (words.empty() || words.size() > 2 || !exitRead || exit < 0 || maps == nullptr ||
       maps->find(words[0]) == nullptr) {
     core::logWarning("{}", core::formatMessage(messages::WarpFailed,
@@ -319,7 +320,7 @@ void PlayConsole::warpTo(std::string_view where) {
     return;
   }
   core::logInfo("game: warp to {} exit {}", words[0], exit);
-  parts_.core.scene->startScriptedMapChange(
+  parts_.core.scene->field().startScriptedMapChange(
       {.map = std::string{words[0]}, .exit = exit, .trigger = 0}, true);
 }
 

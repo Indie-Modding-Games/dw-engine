@@ -10,7 +10,7 @@
 #include <string>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 namespace {
@@ -33,7 +33,7 @@ bool JukeboxScreen::active() const {
   return phase_ != Phase::Closed;
 }
 
-bool JukeboxScreen::take(const session::StoryScreenRequest& request, const FieldScene& scene) {
+bool JukeboxScreen::take(const session::StoryScreenRequest& request, const FieldFeature& scene) {
   if (request.screen != session::StoryScreen::Jukebox) {
     return false;
   }
@@ -41,7 +41,7 @@ bool JukeboxScreen::take(const session::StoryScreenRequest& request, const Field
   // setupBoxOrigin and showMapHeadTextbox read the owner from variable 254: the map's NPC with that
   // script id, by its species.
   owner_.clear();
-  for (const auto& npc : scene.map().npcs) {
+  for (const auto& npc : scene.queries().map().npcs) {
     if (npc.scriptId == request.first && npc.digimon) {
       owner_ = *npc.digimon;
     }

@@ -11,7 +11,8 @@
 
 #include "battle_motion.hpp"
 #include "battle_scene_view.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +36,7 @@ std::int16_t figureSlotOf(std::optional<std::int32_t> npc) {
 } // namespace
 
 void CoopBattleEffects::start(const coop::BattleBegin& begin, const Sources& sources,
-                              FieldScene& scene) {
+                              FieldFeature& scene) {
   stop(scene);
   sources_ = sources;
   std::vector<std::optional<std::int32_t>> npcs{std::nullopt};
@@ -43,7 +44,7 @@ void CoopBattleEffects::start(const coop::BattleBegin& begin, const Sources& sou
     npcs.emplace_back(enemy);
   }
   for (const coop::PlayerId ally : begin.allies) {
-    npcs.emplace_back(FieldScene::allyFighterSlot(ally));
+    npcs.emplace_back(allyFighterSlot(ally));
   }
   std::vector<game::battle::EffectBody> bodies;
   std::vector<std::int32_t> nodeCounts;
@@ -73,7 +74,7 @@ void CoopBattleEffects::start(const coop::BattleBegin& begin, const Sources& sou
   }
 }
 
-void CoopBattleEffects::follow(const coop::BattleFrame& frame, FieldScene& scene) {
+void CoopBattleEffects::follow(const coop::BattleFrame& frame, FieldFeature& scene) {
   if (!bodies_) {
     return;
   }
@@ -88,7 +89,7 @@ void CoopBattleEffects::follow(const coop::BattleFrame& frame, FieldScene& scene
     }
     particles_->tick(particles_->ownRolls(), fighters);
     if (effects_) {
-      if (const render::MapCamera* camera = scene.camera()) {
+      if (const render::MapCamera* camera = scene.parts().view.camera.camera()) {
         effects_->setView(effectViewOf(*camera));
       }
       effects_->frame(step.events, *sources_.moves);
@@ -96,10 +97,10 @@ void CoopBattleEffects::follow(const coop::BattleFrame& frame, FieldScene& scene
     }
   }
   showBattleEffects(scene, effects_ ? &*effects_ : nullptr, true, frames_);
-  scene.setHitParticles(particles_);
+  scene.parts().battle.battleVisuals.setHitParticles(particles_);
 }
 
-void CoopBattleEffects::stop(FieldScene& scene) {
+void CoopBattleEffects::stop(FieldFeature& scene) {
   if (effects_) {
     effects_->end();
     effects_.reset();
@@ -107,7 +108,7 @@ void CoopBattleEffects::stop(FieldScene& scene) {
   }
   if (particles_) {
     particles_.reset();
-    scene.setHitParticles(std::nullopt);
+    scene.parts().battle.battleVisuals.setHitParticles(std::nullopt);
   }
   bodies_.reset();
   cues_.reset();
@@ -141,13 +142,8 @@ CoopBattleEffects::Bodies::node(game::battle::FighterId fighter, std::int32_t in
     return std::nullopt;
   }
   const std::optional<std::int32_t> npc = npcs_[fighter];
-  const assets::ModelData* model = scene_->fighterModel(npc);
-  const std::optional<std::span<const assets::NodeTransform>> pose = scene_->fighterPose(npc);
-  if (model == nullptr || !pose) {
-    return std::nullopt;
-  }
   const std::optional<std::vector<game::battle::BonePose>> chain =
-      boneChain(*model, *pose, static_cast<std::uint32_t>(scene_->fighterEffectJoint(npc, index)));
+      scene_->parts().battle.fighterViews.fighterEffectChain(npc, index);
   if (!chain) {
     return std::nullopt;
   }

@@ -57,7 +57,8 @@
 #include "battle_scene_view.hpp"
 #include "battle_trigger.hpp"
 #include "core/ui/Messages.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 
 namespace dwe::app {
@@ -167,7 +168,8 @@ void skipIntro(BattleScreenState& s) {
 // btl.c: renderFleeBubble keeps each mark within 140 pixels of the original screen's centre across
 // and 100 up and down, so the mark of an NPC at the edge still shows.
 screens::AngerAnchor keptOnScreen(const BattleScreenState& s, screens::AngerAnchor anchor) {
-  const render::MapCamera* camera = s.desc.scene != nullptr ? s.desc.scene->camera() : nullptr;
+  const render::MapCamera* camera =
+      s.desc.scene != nullptr ? s.desc.scene->parts().view.camera.camera() : nullptr;
   if (!anchor || camera == nullptr || camera->scale() <= 0.0F) {
     return anchor;
   }

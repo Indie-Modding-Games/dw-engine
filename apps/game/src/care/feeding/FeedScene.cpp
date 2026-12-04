@@ -11,6 +11,7 @@
 #include <string_view>
 
 #include "feed_item.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -31,7 +32,7 @@ const session::FeedRules* feedRulesOf(const session::FieldItemsAdapter& fieldIte
 } // namespace
 
 FeedScene::FeedScene(session::GameSession& session, session::InventoryAdapter& inventory,
-                     const session::FieldItemsAdapter& fieldItems, FieldScene& scene)
+                     const session::FieldItemsAdapter& fieldItems, FieldFeature& scene)
     : deps_{.session = &session,
             .inventory = &inventory,
             .fieldItems = &fieldItems,
@@ -88,8 +89,8 @@ float FeedScene::frames(std::int32_t count) const {
 void FeedScene::offer() {
   // partner.c: partnerTickFeedItem sub state 3: the player holds the item out.
   const session::FeedRules& feed = *meal_.feed;
-  deps_.scene->setPlayerClip(feed.clips.playerOffer);
-  deps_.scene->playPartnerClip(feed.clips.partnerIdle);
+  deps_.scene->parts().actors.playerSceneClip.setPlayerClip(feed.clips.playerOffer);
+  deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(feed.clips.partnerIdle);
   if (deps_.session->sound() != nullptr) {
     deps_.session->sound()->playSound(feed.sound.slot, feed.sound.sound);
   }
@@ -127,15 +128,15 @@ void FeedScene::showItem() {
       held = HeldItemSprite{.node = FeedItemNode, .icon = icon->cell, .palette = icon->palette};
     }
   }
-  deps_.scene->setHeldItem(held);
+  deps_.scene->parts().overlays.itemSprites.setHeldItem(held);
 }
 
 // item.c: removeTamerItem: the item leaves the player's hand (TAMER_ITEM back to 0xFF) once the
 // partner ate it or turned it down (partner.c, states 6 and 8).
 void FeedScene::finish() {
-  deps_.scene->setHeldItem(std::nullopt);
-  deps_.scene->setPlayerClip(std::nullopt);
-  deps_.scene->playPartnerClip(std::nullopt);
+  deps_.scene->parts().overlays.itemSprites.setHeldItem(std::nullopt);
+  deps_.scene->parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
+  deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   deps_.scene->field().holdForCare(false);
   meal_.step = Step::None;
   meal_.item.reset();
@@ -161,7 +162,8 @@ bool FeedScene::tick(float seconds) {
   case Step::Offer:
     // Sub state 4: past the offer clip's frame the partner eats it or refuses it.
     if (meal_.seconds > frames(feed.offerFrame)) {
-      deps_.scene->playPartnerClip(meal_.accepted ? acceptClip() : feed.clips.partnerRefuse);
+      deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(
+          meal_.accepted ? acceptClip() : feed.clips.partnerRefuse);
       meal_.seconds = 0.0F;
       meal_.step = meal_.accepted ? Step::Eat : Step::Refuse;
     }
@@ -170,9 +172,10 @@ bool FeedScene::tick(float seconds) {
     // Sub states 5 and 6: the player lowers the hand on the eat clip's frame; the item applies
     // once the clip ends.
     if (meal_.seconds >= frames(feed.handDownFrame)) {
-      deps_.scene->setPlayerClip(std::nullopt);
+      deps_.scene->parts().actors.playerSceneClip.setPlayerClip(std::nullopt);
     }
-    if (deps_.scene->partnerClipFinished() && meal_.item.has_value()) {
+    if (deps_.scene->parts().actors.partnerSceneClip.partnerClipFinished() &&
+        meal_.item.has_value()) {
       if (auto given = deps_.inventory->give(*deps_.session, *meal_.item); !given) {
         core::logWarning("[port:feed] partnerTickFeedItem: {}", given.error().message);
       }
@@ -183,16 +186,16 @@ bool FeedScene::tick(float seconds) {
     return false;
   case Step::Refuse:
     // Sub state 7: after the refusal the player shrugs.
-    if (deps_.scene->partnerClipFinished()) {
-      deps_.scene->playPartnerClip(feed.clips.partnerIdle);
-      deps_.scene->setPlayerClip(feed.clips.playerRefused);
+    if (deps_.scene->parts().actors.partnerSceneClip.partnerClipFinished()) {
+      deps_.scene->parts().actors.partnerSceneClip.playPartnerClip(feed.clips.partnerIdle);
+      deps_.scene->parts().actors.playerSceneClip.setPlayerClip(feed.clips.playerRefused);
       meal_.step = Step::Shrug;
     }
     return false;
   case Step::Shrug:
     // Sub state 8: the item stays in the bag.
     // A clip that repeats ends after its first pass, as anim.c's frame count does.
-    if (deps_.scene->playerClipPlayedThrough()) {
+    if (deps_.scene->parts().actors.playerSceneClip.playerClipPlayedThrough()) {
       core::logDebug("[port:feed] partnerTickFeedItem (partner.c:515): refused, kept");
       finish();
       return true;
@@ -213,7 +216,7 @@ void FeedScene::cheer(std::span<const game::partner::PartnerEvent> events) {
   }
   core::logDebug("[port:feed] partnerHandleFoodFeed (partner_impl.c:1641): glad, clip {}",
                  feed->clips.partnerCheer);
-  deps_.scene->playPartnerClipOnce(feed->clips.partnerCheer);
+  deps_.scene->parts().actors.partnerSceneClip.playPartnerClipOnce(feed->clips.partnerCheer);
 }
 
 } // namespace dwe::app

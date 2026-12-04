@@ -6,11 +6,11 @@
 
 #include "core/settings/UserConfig.hpp"
 #include "dev/control/RemoteControl.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "flow/GameStarts.hpp"
 #include "flow/TitleFlow.hpp"
 #include "platform/GraphicsStart.hpp"
 #include "platform/PlatformShell.hpp"
-#include "dev/control/RemoteControl.hpp"
 
 namespace dwe::app {
 
@@ -42,7 +42,7 @@ void FramePacer::tune(bool drawn, bool showingMovie) {
       .counts = drawn && !showingMovie && deps_.flow.playing() != nullptr && !deps_.title.loading(),
   };
   deps_.graphicsStart.tune(frame, deps_.graphics, deps_.ui, deps_.config.settings, [this](bool on) {
-    deps_.flow.playing()->scene().setWeatherEnabled(on);
+    deps_.flow.playing()->scene().parts().look.weather.setWeatherEnabled(on);
   });
 }
 

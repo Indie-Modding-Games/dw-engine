@@ -12,7 +12,7 @@
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 struct PresentedCoopWorld;
 
 // The presence check of what is shared per map, such as battles (#351): whether `player` stands on
@@ -25,16 +25,16 @@ struct PresentedCoopWorld;
 // The guest's side, against its scene: the host's move of its player, before the field tick. While
 // `ownDeath` (PlaySession::ownDeathHoldsMap) the move waits: the guest's partner dies and is reborn
 // on its own wake map, as in its solo game.
-void applyCoopMove(FieldScene& scene, CoopGuestWorld& guest, bool ownDeath);
+void applyCoopMove(FieldFeature& scene, CoopGuestWorld& guest, bool ownDeath);
 
 // The other players' doors and mechanisms on this game's map (#357), as its own scripts' edits.
-void applyCoopMapEdits(FieldScene& scene, std::span<const game::coop::WorldEdit> edits);
+void applyCoopMapEdits(FieldFeature& scene, std::span<const game::coop::WorldEdit> edits);
 
 // A guest draws the other players of the session as the host's snapshot smoothed for this frame
 // shows them (`world`; none before the first): each player and its partner by id, hidden while
 // the guest is not on that map, and gone once the roster no longer lists the player.
 // `hostPartner` is the host's partner species for a roster that does not give it.
-void presentCoopPlayers(FieldScene& scene, const PresentedCoopWorld* world,
+void presentCoopPlayers(FieldFeature& scene, const PresentedCoopWorld* world,
                         const CoopGuestWorld& guest, std::string_view hostPartner,
                         std::span<const game::coop::PlayerId> fighting);
 

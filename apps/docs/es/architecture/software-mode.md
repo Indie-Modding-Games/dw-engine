@@ -62,7 +62,7 @@ Están en Opciones > Gráficos en cualquier modo, después de la sincronización
 | Opción | Valores | Qué hace |
 |---|---|---|
 | Calidad automática (`auto_quality`) | sí, no | El ajustador de arriba |
-| Escala de renderizado (`render_scale`) | 100, 75, 50 | La pasada de escena dibuja a esa fracción de la ventana (`FrameDesc::sceneScale`, `sceneTargetExtent`) y la pasada de post la estira, con el texel más cercano; la interfaz sigue al tamaño de la ventana. Un fotograma sin pasada de post usa la del renderizador (un `SceneGrade` con valores neutros). Caminar con el ratón escala el puntero a la escena (`FieldScene::pickGround`) |
+| Escala de renderizado (`render_scale`) | 100, 75, 50 | La pasada de escena dibuja a esa fracción de la ventana (`FrameDesc::sceneScale`, `sceneTargetExtent`) y la pasada de post la estira, con el texel más cercano; la interfaz sigue al tamaño de la ventana. Un fotograma sin pasada de post usa la del renderizador (un `SceneGrade` con valores neutros). Caminar con el ratón escala el puntero a la escena (`FieldCamera::pickGround`) |
 | Límite de fotogramas (`frame_limit`) | no, 60, 30 | El bucle del juego duerme para no pasar de esos fotogramas por segundo (`FrameLimiter`); un fotograma tardío no hace correr a los siguientes |
 
 `--graphics scale=100|75|50,fps=off|30|60,auto=on|off` las pone para una partida.

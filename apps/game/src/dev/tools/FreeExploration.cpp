@@ -34,7 +34,7 @@ bool startFreeExploration(bool option, const std::optional<bool>& saved) {
 }
 
 FreeExploration::FreeExploration(FreeExplorationDesc desc, bool explore) : desc_{std::move(desc)} {
-  desc_.scene->setExplore(explore);
+  desc_.scene->field().setExplore(explore);
   desc_.ui->setSetting(FreeExplorationSetting, explore);
   if (explore) {
     core::logInfo("{}", messages::FreeExplorationAtStart);
@@ -47,7 +47,7 @@ bool FreeExploration::handle(const ui::UiCommand& command) {
 
 void FreeExploration::change(const ui::UiValue& value) {
   if (const bool* explore = std::get_if<bool>(&value); explore != nullptr) {
-    desc_.scene->setExplore(*explore);
+    desc_.scene->field().setExplore(*explore);
     desc_.settings->freeExploration = *explore;
     if (desc_.settingsFile) {
       saveUserSettings(*desc_.settingsFile, *desc_.settings);
@@ -58,17 +58,17 @@ void FreeExploration::change(const ui::UiValue& value) {
 
 void FreeExploration::choose(const ui::UiValue& place) {
   if (const double* row = std::get_if<double>(&place); row != nullptr && *row >= 0.0) {
-    desc_.scene->chooseDestination(static_cast<std::size_t>(*row));
+    desc_.scene->field().chooseDestination(static_cast<std::size_t>(*row));
   }
 }
 
 void FreeExploration::stay() {
-  desc_.scene->chooseDestination(std::nullopt);
+  desc_.scene->field().chooseDestination(std::nullopt);
 }
 
 void FreeExploration::pressSettings(bool pressed) const {
   if (pressed && desc_.scene->field().destinationChoice()) {
-    desc_.scene->chooseDestination(std::nullopt);
+    desc_.scene->field().chooseDestination(std::nullopt);
   }
 }
 
@@ -90,7 +90,7 @@ void FreeExploration::update() const {
   for (std::size_t index = 0; index < choice->places.size(); ++index) {
     const std::string& map = choice->places[index].map;
     desc_.ui->setSetting(std::format("{}{}", ExplorationPlaceNamePrefix, index),
-                         desc_.scene->nameKeyOf(map));
+                         desc_.scene->queries().nameKeyOf(map));
     desc_.ui->setSetting(std::format("{}{}", ExplorationPlaceMapPrefix, index), map);
   }
   desc_.ui->show(DestinationChoiceDocument, true);

@@ -31,7 +31,7 @@ struct VersusArenaDesc {
   ui::Ui* ui = nullptr;
 };
 
-// The id the battle holds the rival under (FieldScene::addStageFighter), past any script id.
+// The id the battle holds the rival under (StageFighters::addStageFighter), past any script id.
 inline constexpr std::int32_t VersusRivalFighter = 0x1000;
 
 } // namespace dwe::app

@@ -11,7 +11,8 @@
 #include <map>
 #include <utility>
 
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 
 namespace dwe::app {
 
@@ -58,7 +59,7 @@ void FieldCare::loadBins(const assets::VirtualFileSystem& files) {
   care_->setCityBins(game::carer::cityBins(bins_));
 }
 
-void FieldCare::enterMap(FieldScene& scene) {
+void FieldCare::enterMap(FieldFeature& scene) {
   if (!care_->active()) {
     return;
   }
@@ -70,7 +71,7 @@ void FieldCare::enterMap(FieldScene& scene) {
   }
 }
 
-bool FieldCare::tick(FieldScene& scene, bool confirm, double seconds, bool walking) {
+bool FieldCare::tick(FieldFeature& scene, bool confirm, double seconds, bool walking) {
   if (toastSeconds_ > 0.0) {
     toastSeconds_ -= seconds;
     if (toastSeconds_ <= 0.0) {
@@ -130,7 +131,7 @@ bool FieldCare::tick(FieldScene& scene, bool confirm, double seconds, bool walki
   return true;
 }
 
-void FieldCare::scoop(FieldScene& scene, game::partner::Tile tile) {
+void FieldCare::scoop(FieldFeature& scene, game::partner::Tile tile) {
   const std::string map = scene.field().mapId();
   if (care_->record().bag >= care_->capacity()) {
     toasts_.push_back({.key = "poop_care.notice.bag_full"});
@@ -153,7 +154,7 @@ void FieldCare::scoop(FieldScene& scene, game::partner::Tile tile) {
   takeNotices();
 }
 
-void FieldCare::settleScoop(FieldScene& scene) {
+void FieldCare::settleScoop(FieldFeature& scene) {
   if (share_ == nullptr) {
     return;
   }
@@ -173,7 +174,7 @@ void FieldCare::settleScoop(FieldScene& scene) {
   (void)scene;
 }
 
-void FieldCare::throwAway(FieldScene& scene, const game::carer::TrashBin& bin) {
+void FieldCare::throwAway(FieldFeature& scene, const game::carer::TrashBin& bin) {
   if (care_->throwAway(*session_, bin.id) == session::ThrowResult::Thrown) {
     scene.field().turnPlayerTo(binCentre(bin));
     playSound();
@@ -181,23 +182,23 @@ void FieldCare::throwAway(FieldScene& scene, const game::carer::TrashBin& bin) {
   takeNotices();
 }
 
-void FieldCare::startPose(FieldScene& scene) {
+void FieldCare::startPose(FieldFeature& scene) {
   poseSeconds_ = PoseSeconds;
   scene.field().holdForItem(game::field::ItemHold::Ground);
   if (pickupClip_) {
-    scene.playPlayerSceneClip(pickupClip_);
+    scene.parts().actors.playerSceneClip.playPlayerSceneClip(pickupClip_);
   }
 }
 
-void FieldCare::endPose(FieldScene& scene) {
+void FieldCare::endPose(FieldFeature& scene) {
   poseSeconds_ = 0.0;
   scene.field().holdForItem(game::field::ItemHold::None);
   if (pickupClip_) {
-    scene.playPlayerSceneClip(std::nullopt);
+    scene.parts().actors.playerSceneClip.playPlayerSceneClip(std::nullopt);
   }
 }
 
-void FieldCare::meetResidents(FieldScene& scene) {
+void FieldCare::meetResidents(FieldFeature& scene) {
   const game::carer::CarerRules* rules = care_->rules();
   const game::field::Field& field = scene.field();
   if (rules == nullptr || residents_.empty() ||
@@ -316,7 +317,7 @@ void FieldCare::playSound() {
   }
 }
 
-void FieldCare::show(FieldScene& scene) {
+void FieldCare::show(FieldFeature& scene) {
   const bool active = care_->active();
   std::map<std::string, std::vector<glm::mat4>> drawn;
   for (const std::string& model : drawnModels_) {
@@ -340,14 +341,14 @@ void FieldCare::show(FieldScene& scene) {
     if (!places.empty()) {
       drawnModels_.push_back(model);
     }
-    scene.setProps(*id, std::move(places));
+    scene.parts().maps.props.setProps(*id, std::move(places));
   }
   promptAt_ = glm::vec2{-1.0F};
   if (!prompt_.empty() && (pile_ || bin_ != nullptr)) {
     glm::vec3 at = pile_ ? assets::collisionCellCenter({.column = pile_->x, .row = pile_->y})
                          : binCentre(*bin_);
     at.y = scene.field().player().position.y;
-    promptAt_ = scene.worldToWindowFraction(at).value_or(promptAt_);
+    promptAt_ = scene.parts().view.camera.worldToWindowFraction(at).value_or(promptAt_);
   }
   if (active != shown_) {
     shown_ = active;

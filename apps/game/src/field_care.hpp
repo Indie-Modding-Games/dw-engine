@@ -26,7 +26,7 @@ class VirtualFileSystem;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 inline constexpr std::string_view CareHudDocument = "care_hud";
 inline constexpr std::string_view CareAchievementsDocument = "care_achievements";
@@ -58,14 +58,14 @@ public:
 
   [[nodiscard]] bool holding() const { return poseSeconds_ > 0.0; }
   // Makes the current map's bins solid; after each map entry.
-  void enterMap(FieldScene& scene);
+  void enterMap(FieldFeature& scene);
   // Before the field ticks, while it is idle: the prompt, a confirm it takes (returned), the
   // scoop's pose and the residents met.
-  bool tick(FieldScene& scene, bool confirm, double seconds, bool walking);
+  bool tick(FieldFeature& scene, bool confirm, double seconds, bool walking);
   // Draws the current map's bins and publishes the HUD's settings, once a frame.
-  void show(FieldScene& scene);
+  void show(FieldFeature& scene);
   // The pile the co-op host granted or refused.
-  void settleScoop(FieldScene& scene);
+  void settleScoop(FieldFeature& scene);
 
   // The bins, for the docs and the tests.
   [[nodiscard]] const std::vector<game::carer::TrashBin>& bins() const { return bins_; }
@@ -78,11 +78,11 @@ private:
     std::int32_t number = 0;
   };
 
-  void startPose(FieldScene& scene);
-  void endPose(FieldScene& scene);
-  void scoop(FieldScene& scene, game::partner::Tile tile);
-  void throwAway(FieldScene& scene, const game::carer::TrashBin& bin);
-  void meetResidents(FieldScene& scene);
+  void startPose(FieldFeature& scene);
+  void endPose(FieldFeature& scene);
+  void scoop(FieldFeature& scene, game::partner::Tile tile);
+  void throwAway(FieldFeature& scene, const game::carer::TrashBin& bin);
+  void meetResidents(FieldFeature& scene);
   // The resident an NPC stands for: its own species, or the resident whose name its row shares (the
   // city's NPCs use story copies of the species, like eand for Andromon).
   [[nodiscard]] std::optional<std::int32_t> residentOf(std::int32_t npcType) const;

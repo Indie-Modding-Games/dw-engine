@@ -25,8 +25,9 @@
 #include "core/settings/UserSettings.hpp"
 #include "curling/match/CurlingScreen.hpp"
 #include "evolution/scene/EvolutionScene.hpp"
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
 #include "field_care.hpp"
-#include "field_scene.hpp"
 #include "field_story_props.hpp"
 #include "fishing/fishing/FishingScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -66,14 +67,14 @@ void applyStartSettings(PlayParts& parts) {
   // through the game (game.cpp).
   const ChibiMode chibi = context.options->chibi ? ChibiMode::EveryModel
                                                  : startChibiMode(context.userSettings->chibiStyle);
-  parts.core.scene->setChibiMode(chibi);
+  parts.core.scene->parts().actors.actorPoses.setChibiMode(chibi);
   parts.core.context.ui->setSetting(ChibiStyleSetting, std::string{chibiModeName(chibi)});
   // Smooth motion (game::field::Field::setSmoothMotion), the engine's, on unless turned off.
   const bool smooth = context.userSettings->smoothMotion.value_or(true);
   parts.core.scene->field().setSmoothMotion(smooth);
   parts.core.context.ui->setSetting(SmoothMotionSetting, smooth);
   // HD scenery (hd_scenery_setting.hpp), the engine's, on unless turned off.
-  parts.core.scene->setHdScenery(startHdScenery(*context.userSettings));
+  parts.core.scene->parts().look.graphics.setHdScenery(startHdScenery(*context.userSettings));
   // The time in digits under the HUD's clock, the engine's, on unless turned off.
   parts.core.context.ui->setSetting(DigitalTimeSetting,
                                     context.userSettings->digitalTime.value_or(true));
@@ -82,11 +83,11 @@ void applyStartSettings(PlayParts& parts) {
                                     context.userSettings->evolutionRequirements.value_or(true));
   // The signs painted in the maps, in the player's language unless turned off.
   const bool translatedSigns = context.userSettings->translatedSigns.value_or(true);
-  parts.core.scene->setTranslatedSigns(translatedSigns);
+  parts.core.scene->parts().maps.signs.setTranslatedSigns(translatedSigns);
   parts.core.context.ui->setSetting(TranslatedSignsSetting, translatedSigns);
   // The sprite characters drawn as their models (sprite_characters.hpp), on unless turned off.
   const bool modelCharacters = context.userSettings->modelCharacters.value_or(true);
-  parts.core.scene->setModelCharacters(modelCharacters);
+  parts.core.scene->parts().actors.spriteStandIns.setModelCharacters(modelCharacters);
   parts.core.context.ui->setSetting(ModelCharactersSetting, modelCharacters);
   // The status page's extras (the tiredness and the care mistakes), on unless turned off.
   parts.core.context.ui->setSetting(StatusExtrasSetting,
@@ -126,16 +127,16 @@ void startWorld(PlayParts& parts) {
   // The weather, on unless turned off: the playthrough's seed from the save, a kind --weather
   // forces, and its sound.
   if (parts.core.game.systems.weather != nullptr) {
-    parts.core.scene->setWeatherSeed(parts.core.game.systems.weather->seed());
+    parts.core.scene->parts().look.weather.setWeatherSeed(parts.core.game.systems.weather->seed());
   }
-  parts.core.scene->forceWeather(context.options->weather);
+  parts.core.scene->parts().look.weather.forceWeather(context.options->weather);
   const bool weather = context.userSettings->weather.value_or(context.userSettings->weatherDefault);
-  parts.core.scene->setWeatherEnabled(weather);
+  parts.core.scene->parts().look.weather.setWeatherEnabled(weather);
   parts.core.context.ui->setSetting(WeatherSetting, weather);
   // The seasons, on unless turned off, and a season --season forces.
-  parts.core.scene->forceSeason(context.options->season);
+  parts.core.scene->parts().look.seasons.forceSeason(context.options->season);
   const bool seasons = context.userSettings->seasons.value_or(true) && !context.options->seasonsOff;
-  parts.core.scene->setSeasonsEnabled(seasons);
+  parts.core.scene->parts().look.seasons.setSeasonsEnabled(seasons);
   parts.core.context.ui->setSetting(SeasonsSetting, seasons);
   parts.venues.weatherAmbience = std::make_unique<WeatherAmbience>(context.sound, *context.files);
   // The island map on M, on unless turned off.

@@ -13,6 +13,9 @@
 #include <utility>
 #include <vector>
 
+#include "field/FieldFeature.hpp"
+#include "field/scene/FieldParts.hpp"
+
 namespace dwe::app {
 
 namespace {
@@ -42,7 +45,7 @@ const session::EatPoopRules* eatOf(const session::PoopAdapter& poop) {
 
 } // namespace
 
-FieldPoop::FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldScene& scene)
+FieldPoop::FieldPoop(session::GameSession& session, session::PoopAdapter& poop, FieldFeature& scene)
     : deps_{.session = &session, .poop = &poop, .field = &scene} {}
 
 void FieldPoop::placeOne() {
@@ -61,7 +64,7 @@ void FieldPoop::placeOne() {
   }
   if (placed) {
     // partner_impl.c: createPoopPile puffs a cloud over the pile's tile (createCloudFX).
-    deps_.field->fieldEffects().addCloud(
+    deps_.field->parts().overlays.fx.fieldEffects().addCloud(
         ((placed->x - PileTileOrigin) * PileTileSide) + PileTileHalf,
         ((PileTileOrigin - placed->y) * PileTileSide) - PileTileHalf);
   }
@@ -135,7 +138,7 @@ void FieldPoop::checkEating() {
 }
 
 void FieldPoop::finish() {
-  deps_.field->playPartnerClip(std::nullopt);
+  deps_.field->parts().actors.partnerSceneClip.playPartnerClip(std::nullopt);
   deps_.field->field().holdForCare(false);
   scene_.step = Step::None;
 }
@@ -159,24 +162,24 @@ bool FieldPoop::tick(float seconds) {
         endScene();
         return false;
       }
-      deps_.field->playPartnerClip(wild->squatClip);
+      deps_.field->parts().actors.partnerSceneClip.playPartnerClip(wild->squatClip);
       scene_.step = Step::Squat;
     }
     return false;
   case Step::Squat:
     // Sub state 2: at the clip's end, the pile and the after clip.
-    if (deps_.field->partnerClipFinished()) {
+    if (deps_.field->parts().actors.partnerSceneClip.partnerClipFinished()) {
       leavePile();
       if (wild == nullptr) {
         endScene();
         return false;
       }
-      deps_.field->playPartnerClip(wild->afterClip);
+      deps_.field->parts().actors.partnerSceneClip.playPartnerClip(wild->afterClip);
       scene_.step = Step::After;
     }
     return false;
   case Step::After:
-    if (deps_.field->partnerClipFinished()) {
+    if (deps_.field->parts().actors.partnerSceneClip.partnerClipFinished()) {
       endScene();
     }
     return false;
@@ -187,13 +190,13 @@ bool FieldPoop::tick(float seconds) {
         finish();
         return false;
       }
-      deps_.field->playPartnerClip(eat->eatClip);
+      deps_.field->parts().actors.partnerSceneClip.playPartnerClip(eat->eatClip);
       scene_.step = Step::Eat;
     }
     return false;
   case Step::Eat:
     // Sub state 3: handleEatingPoop at the clip's end.
-    return deps_.field->partnerClipFinished() && eatPile(field);
+    return deps_.field->parts().actors.partnerSceneClip.partnerClipFinished() && eatPile(field);
   case Step::EatAsked:
     return settleEat(seconds);
   case Step::None:
@@ -271,7 +274,7 @@ void FieldPoop::show() {
     const float scale = static_cast<float>(pile.size) / static_cast<float>(rules->look.modelSize);
     places.push_back(glm::scale(glm::translate(glm::mat4{1.0F}, centre), glm::vec3{scale}));
   }
-  deps_.field->setProps(rules->look.model, std::move(places));
+  deps_.field->parts().maps.props.setProps(rules->look.model, std::move(places));
 }
 
 } // namespace dwe::app

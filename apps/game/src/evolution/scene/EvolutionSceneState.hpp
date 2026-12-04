@@ -20,11 +20,11 @@ class GameSession;
 
 namespace dwe::app {
 
-class FieldScene;
+class FieldFeature;
 
 struct EvolutionSceneDesc {
   session::GameSession* session = nullptr;
-  FieldScene* scene = nullptr;
+  FieldFeature* scene = nullptr;
   // The sizes of the forms (DIGIMON_DATA radius and height); nullptr keeps the partner's size.
   const assets::DigimonTable* species = nullptr;
   // Whose ruleset has the scene (EvolutionAdapter::sceneRules); without one, or without a scene in

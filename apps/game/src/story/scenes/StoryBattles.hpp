@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "battle/screen/BattleScreen.hpp"
-#include "field_scene.hpp"
+#include "field/FieldFeature.hpp"
 
 namespace dwe::app {
 
@@ -35,7 +35,8 @@ public:
 
   // The battle screen's outcome and the handed battle's, then the story's next battle.
   void update(session::StoryScenes& scenes, BattleScreen& battle,
-              const assets::DigimonTable* species, FieldScene& scene, StoryTournament& tournament);
+              const assets::DigimonTable* species, FieldFeature& scene,
+              StoryTournament& tournament);
   void handBattlesOver(bool on) { handOver_ = on; }
   [[nodiscard]] bool handsBattlesOver() const { return handOver_; }
   // On while a partner dies: the original starts no battle while its death script holds the player.
@@ -51,7 +52,7 @@ public:
 
 private:
   void startBattle(session::StoryScenes& scenes, BattleScreen& battle,
-                   const assets::DigimonTable* species, const FieldScene& scene,
+                   const assets::DigimonTable* species, const FieldFeature& scene,
                    const game::story::ScriptedBattle& request);
   void handOver(session::StoryScenes& scenes, const std::vector<std::size_t>& npcs,
                 const game::story::ScriptedBattle& request);
