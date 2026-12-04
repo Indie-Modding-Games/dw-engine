@@ -18,7 +18,7 @@
 #include "touch/touch_frame.hpp"
 #include "touch/touch_icon_catalog.hpp"
 
-// The platform's raw event, as dwe/platform/platform.hpp declares it.
+// The platform's raw event, as Platform.hpp declares it.
 union SDL_Event;
 
 namespace dwe::app::touch {

@@ -29,7 +29,7 @@ Las reglas que no cambian ([dependencias](dependency-rules.md), [tubería de ass
 
 ```
 formats/
-├─ include/dwe/formats/
+├─ src/            headers públicos en la raíz, con el nombre de su carpeta (DiscImage.hpp, ImageTim.hpp, ModelTmd.hpp)
 │  ├─ disc/        imagen (BIN/CUE, ISO), ISO9660, tabla de ficheros, lectura por sectores
 │  ├─ image/       TIM, packs de TIM
 │  ├─ model/       TMD, MMD, animaciones, esqueletos
@@ -39,8 +39,8 @@ formats/
 │  ├─ effect/      EFE
 │  ├─ audio/       VHB (VH+VB), bancos empaquetados, SEQ
 │  ├─ video/       STR (MDEC + XA)
-│  └─ exe/         PS-X EXE, tablas del ejecutable, overlays
-├─ src/
+│  ├─ exe/         PS-X EXE, tablas del ejecutable, overlays
+│  └─ yaml/, bytes/ lectores y escritores compartidos
 └─ tests/
 ```
 

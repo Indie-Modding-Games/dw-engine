@@ -2,7 +2,7 @@
 
 Los 16 `*_REL.BIN` de la raíz del disco son código y datos que el ejecutable carga enteros en una dirección fija
 cuando una escena los necesita (`utils2.c: loadDynamicLibrary`, que no mira el fichero). Cómo se reparten por dentro
-sale del build del decomp (`config/<ver>/<overlay>.yaml` y `overlay.ld`); `formats/exe/overlay.hpp` lo guarda por
+sale del build del decomp (`config/<ver>/<overlay>.yaml` y `overlay.ld`); `formats/src/ExeOverlay.hpp` lo guarda por
 versión, sin datos. Las direcciones de carga están en [Tablas](tables.md).
 
 ## Estructura

@@ -13,7 +13,7 @@ namespace dwe::app {
 
 // The room's life: being opened or joined, open (waiting for players), connected, everyone ready,
 // playing, or closed (left or failed; the error says why). The network's room session keeps it
-// (dwe/net/room_session.hpp); the sample rooms set it themselves.
+// (RoomSession.hpp); the sample rooms set it themselves.
 using net::RoomPhase;
 using net::roomPhaseName;
 

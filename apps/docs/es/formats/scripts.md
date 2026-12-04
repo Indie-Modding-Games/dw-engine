@@ -251,7 +251,7 @@ Ningún código C pone los stats con los que empieza el partner: los pone el scr
 introducción. Guarda el tipo del partner en una variable (`store_digimon_type`), pregunta con un `if` si es un tipo
 concreto y, en cada rama, una serie de `set_stat` pone los ocho valores (ataque, defensa, velocidad, inteligencia, HP y
 MP máximos, HP y MP actuales); la primera rama acaba con un `jump_to` que salta la otra. `findNewGameStats`
-(`formats/script/new_game_stats.hpp`) busca ese bloque en el listado y `dwx` lo escribe en `data/new_game_stats`
+(`formats/src/NewGameStats.hpp`) busca ese bloque en el listado y `dwx` lo escribe en `data/new_game_stats`
 ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/new_game_stats.schema.json)): `script`, `at` (el offset del `if`), `partners` (el
 Digimon por el que pregunta, por su id, y sus stats) y `others` (los de cualquier otro partner). Si el script no tiene el
 bloque, se anota y no se escribe el documento. La sesión lo lee al empezar una partida (`packages/session`).

@@ -1,4 +1,4 @@
-// Prints what the engine's map camera (packages/engine/render/src/map_camera.cpp) gives for the
+// Prints what the engine's map camera (packages/engine/render/src/MapCamera.cpp) gives for the
 // cameras and points of a vectors file, so the map tools' Rust camera can be checked against it
 // (packages/rust/dwe-map/tests/camera.rs). Built and run by packages/tooling/mapper.sh
 // camera-vectors; not part of the CMake build.

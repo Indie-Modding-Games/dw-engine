@@ -109,8 +109,7 @@ Todos los paquetes con código C++, del motor, del juego o de las apps, tienen l
 packages/engine/render/
 ├─ CMakeLists.txt           dwe_add_module(render LAYER systems DEPS core rhi)
 ├─ README.md                qué es, de qué depende y los comandos para compilarlo y probarlo solo
-├─ include/dwe/render/      API pública: lo único que ven los demás módulos
-├─ src/                     implementación y headers privados
+├─ src/                     headers públicos en la raíz (MapRenderer.hpp, RenderCamera.hpp), el resto en carpetas de subsistema
 └─ tests/                   tests unitarios del módulo
 ```
 
@@ -118,7 +117,8 @@ packages/engine/render/
   librerías, programas y tests, y una etiqueta de ctest `render` con sus tests.
 - Su documentación larga es una página del sitio, `apps/docs/modules/<grupo>/<módulo>.md` (aquí
   `apps/docs/modules/engine/render.md`); el README de la carpeta es corto y enlaza a ella.
-- Otro módulo solo puede incluir `<dwe/render/...>`. Lo que está en `src/` es privado.
+- Otro módulo solo puede incluir los headers de la raíz de `src/` (`#include <MapRenderer.hpp>`). Las carpetas de
+  subsistema dentro de `src/` son privadas.
 - Los namespaces siguen el módulo: `dwe::render`, `dwe::game::battle`.
 - Un módulo nuevo se declara con `dwe_add_module`, que aplica los warnings, los sanitizers y el chequeo de
   dependencias; un programa, con `dwe_add_app`.

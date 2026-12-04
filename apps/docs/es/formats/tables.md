@@ -88,13 +88,13 @@ Notas:
 
 ## Efectos de objetos
 
-`readItemEffects` (`formats/exe/item_effects.hpp`) junta lo que el ejecutable dice de cada objeto. `ITEM_FUNCTIONS` da
+`readItemEffects` (`formats/src/exe/ExeItemEffects.hpp`) junta lo que el ejecutable dice de cada objeto. `ITEM_FUNCTIONS` da
 la función de cada uno, que se reconoce por su dirección (`ItemCodeLayout::handlers`); `HEALING_VALUES` y
 `EVOLUTION_ITEM_TARGET` dan los números de las curas y de la evolución. Los valores de la comida y de los chips no
 están en datos: cada objeto es un caso de un `switch` de `handleFood` o `handleChips` que solo pone constantes en
 variables locales y salta al final común.
 
-`evaluateConstantSwitch` (`formats/exe/constant_switch.hpp`) los lee sin copiar código: ejecuta la función desde su
+`evaluateConstantSwitch` (`formats/src/exe/ConstantSwitch.hpp`) los lee sin copiar código: ejecuta la función desde su
 entrada con el número del objeto en `a0` hasta la dirección del final común (`join`) y devuelve los valores de las
 variables que da la versión (`ValueLocation`: un registro o un hueco de la pila). Solo entiende las instrucciones de
 un `switch` así (sumas, comparaciones, cargas y guardados, saltos con su *delay slot* y tablas de saltos); una

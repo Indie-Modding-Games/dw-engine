@@ -299,7 +299,7 @@ proyecto, o al revés; mezclar las dos deja desfasadas las anotaciones de los co
 desbordamientos de contenedor que no existen (pasó en `assets::DiskFileSystem::listFiles`). Cambiar el orden de
 enlazado solo mueve el problema al código de vk-bootstrap, e instrumentarla exigiría otro triplet de vcpkg.
 
-Por eso `rhi/src/device.cpp` define `__asan_default_options` con `detect_container_overflow=0` en las builds con
+Por eso `rhi/src/RhiDevice.cpp` define `__asan_default_options` con `detect_container_overflow=0` en las builds con
 ASan: solo lo llevan los ejecutables que enlazan `Device` (y con él vk-bootstrap), es decir el juego y los tests de
 `render`. El resto de suites mantiene la detección. `ASAN_OPTIONS` lo puede volver a activar.
 `render/tests/link_test.cpp` reproduce el caso con el orden de enlazado malo.

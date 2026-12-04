@@ -317,7 +317,7 @@ way around; mixing the two leaves the containers' annotations out of sync and AS
 do not exist (it happened in `assets::DiskFileSystem::listFiles`). Changing the link order only moves the problem to
 vk-bootstrap's code, and instrumenting it would require another vcpkg triplet.
 
-That is why `rhi/src/device.cpp` defines `__asan_default_options` with `detect_container_overflow=0` in ASan builds:
+That is why `rhi/src/RhiDevice.cpp` defines `__asan_default_options` with `detect_container_overflow=0` in ASan builds:
 only the executables that link `Device` (and with it vk-bootstrap) carry it, that is, the game and the `render` tests.
 The other suites keep the detection. `ASAN_OPTIONS` can turn it back on. `render/tests/link_test.cpp` reproduces the
 case with the bad link order.

@@ -23,7 +23,7 @@ struct HandlerName {
   ItemHandler handler;
 };
 
-// The names data/item_effects gives the handlers (packages/formats/exe/item_effects.hpp:
+// The names data/item_effects gives the handlers (packages/formats/src/exe/ExeItemEffects.hpp:
 // ItemHandlerNames).
 constexpr std::array<HandlerName, 10> HandlerNames{{
     {.name = "none", .handler = ItemHandler::None},

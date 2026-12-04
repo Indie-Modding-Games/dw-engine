@@ -7,7 +7,7 @@ librería de sonido que usa el decomp (`VabHdr`, `ProgAtr`, `VagAtr`); los campo
 ## Ficheros
 
 El original carga siete ficheros en nueve ranuras de VAB (`sound.c`, `VHB_HEADER_ADDR`). La tabla está en
-`formats/audio/vhb.hpp` (`soundFiles`):
+`formats/src/AudioVhb.hpp` (`soundFiles`):
 
 | Fichero | Disposición | Ranuras | Lo carga |
 |---|---|---|---|
