@@ -2,8 +2,10 @@
 
 #include <dwe/formats/script/story_api_names.hpp>
 
+#include <algorithm>
 #include <format>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <string>
 
@@ -12,6 +14,9 @@
 namespace dwe::formats::script::lua {
 
 namespace {
+
+// A species' id the reader has no number for (a pack's own species); the walks never read it.
+constexpr std::int64_t UnnumberedSpecies = -1;
 
 // The op of each story function: storyFunctionName backwards.
 const std::map<std::string, std::string, std::less<>>& opsByStoryName() {
@@ -55,7 +60,7 @@ std::optional<ListingInstruction> StoryCalls::instruction(const LuaExpression& c
     return std::nullopt;
   }
   for (std::size_t index = 0; index < fields.size(); ++index) {
-    const auto value = operandValue(call, index);
+    const auto value = operandValue(call, index, fields[index].kind);
     if (!value) {
       return std::nullopt;
     }
@@ -67,11 +72,15 @@ std::optional<ListingInstruction> StoryCalls::instruction(const LuaExpression& c
   return instruction;
 }
 
-// An operand of an op: a number, PLAYER or PARTNER.
-std::optional<std::int64_t> StoryCalls::operandValue(const LuaExpression& call, std::size_t index) {
+// An operand of an op: a number, PLAYER or PARTNER, or a species' id.
+std::optional<std::int64_t> StoryCalls::operandValue(const LuaExpression& call, std::size_t index,
+                                                     ArgumentKind kind) {
   const LuaExpression& operand = call.operands[index];
   if (operand.kind == LuaExpression::Kind::Number) {
     return operand.number;
+  }
+  if (kind == ArgumentKind::Species && operand.kind == LuaExpression::Kind::String) {
+    return speciesNumber(operand.text);
   }
   if (isName(operand, "PLAYER")) {
     return vocabulary::PlayerEntity;
@@ -82,6 +91,11 @@ std::optional<std::int64_t> StoryCalls::operandValue(const LuaExpression& call, 
   errors_->fail(call.line, std::format("operand {} of story.{} is not a number, PLAYER or PARTNER",
                                        index + 1, call.text));
   return std::nullopt;
+}
+
+std::int64_t StoryCalls::speciesNumber(std::string_view id) const {
+  const auto found = std::ranges::find(species_, id);
+  return found == species_.end() ? UnnumberedSpecies : std::distance(species_.begin(), found);
 }
 
 } // namespace dwe::formats::script::lua

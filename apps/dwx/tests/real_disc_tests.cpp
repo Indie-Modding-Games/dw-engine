@@ -170,7 +170,9 @@ TEST_CASE("the user's disc: the base pack the extractor writes mounts, validates
   REQUIRE_MESSAGE(mainTable.has_value(), errorOf(mainTable));
   CHECK(mainTable->contains("main.map_names.0001"));
   CHECK(mainTable->contains("main.move_names.0000"));
-  CHECK(has("data/digimon"));
+  CHECK(has("digimon/agum/species"));
+  CHECK_FALSE(has("data/digimon"));
+  CHECK_FALSE(has("data/skeletons"));
   CHECK(has("data/maps"));
   CHECK(has("map/"));
   CHECK(has("music/033/font"));

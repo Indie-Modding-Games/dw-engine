@@ -25,6 +25,7 @@ pub fn area_map(target: &'static str, target_index: i32) -> TestMap {
         npcs: vec![TestNpc {
             position: [100, 0, 100],
             hp: None,
+            species: None,
         }],
         legend: vec![('A', 51), ('D', 110), ('#', 128)],
         grid: Grid::floor().walls(0).cells(50, 50, "DDA"),

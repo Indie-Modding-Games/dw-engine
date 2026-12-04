@@ -1,0 +1,7 @@
+# No similar partner form: made motions.
+donor: etem
+mode: procedural
+bones: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 9: 6, 10: 7, 11: 8, 12: 9, 14: 11, 15: 12, 16: 13, 19: 14, 20: 19,
+        21: 20, 22: 21, 24: 23, 25: 24, 26: 25}
+keep: [0]
+groups: {body: 1, head: [3], left_arm: [10], right_arm: [14], left_leg: [20], right_leg: [24]}

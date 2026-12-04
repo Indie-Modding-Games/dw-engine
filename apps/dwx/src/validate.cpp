@@ -1,5 +1,6 @@
 #include "validate.hpp"
 
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/asset_id.hpp>
 #include <dwe/assets/content_check.hpp>
 #include <dwe/assets/content_id.hpp>
@@ -17,7 +18,6 @@
 #include <dwe/core/json_schema.hpp>
 #include <dwe/core/message.hpp>
 #include <dwe/core/yaml.hpp>
-
 #include <lua.hpp>
 
 #include <algorithm>
@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <format>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -225,9 +226,17 @@ public:
       : fileSystem_(&fileSystem), stack_(&stack), schemaFolder_(std::move(schemaFolder)) {}
 
   ValidationReport run() {
-    report_.packs = stack_->packs().size();
+    // The packs read from disk and their assets; the species pack is made from them.
+    std::set<std::string, std::less<>> made;
+    for (const assets::MountedPack& pack : stack_->packs()) {
+      if (pack.owner != nullptr) {
+        made.insert(pack.manifest.id);
+      }
+    }
+    report_.packs = stack_->packs().size() - made.size();
     const std::vector<AssetId> ids = stack_->ids();
-    report_.assets = ids.size();
+    report_.assets = static_cast<std::size_t>(std::ranges::count_if(
+        ids, [&](const AssetId& id) { return !made.contains(stack_->resolve(id)->packId); }));
     checkManifests();
     for (const AssetId& id : ids) {
       const assets::AssetSource& source = *stack_->resolve(id);
@@ -724,6 +733,22 @@ private:
   ValidationReport report_;
 };
 
+// The species pack comes from the engine's own packs only, as the game makes it (GameContent).
+core::Result<void> addEngineSpeciesPack(std::vector<assets::PackLocation>& locations) {
+  std::vector<assets::PackLocation> engine;
+  std::ranges::copy_if(locations, std::back_inserter(engine), [](const assets::PackLocation& pack) {
+    return pack.origin == assets::PackOrigin::Engine;
+  });
+  const std::size_t before = engine.size();
+  if (auto added = assets::addCatalogPack(engine); !added) {
+    return std::unexpected{added.error()};
+  }
+  if (engine.size() > before) {
+    locations.push_back(std::move(engine.back()));
+  }
+  return {};
+}
+
 } // namespace
 
 core::Result<ValidationReport> validatePacks(const assets::FileSystem& fileSystem,
@@ -763,12 +788,16 @@ core::Result<ValidationReport> validatePacks(const assets::FileSystem& fileSyste
   }
   // The archives stay open while the stack is checked. The --with packs are the engine's own, the
   // folder's have the origin asked for.
-  auto opened = assets::openPacks(fileSystem, packs, assets::PackOrigin::Engine);
+  auto opened = assets::openPacks(fileSystem, packs, assets::PackOrigin::Engine,
+                                  assets::SpeciesTables::Leave);
   if (!opened) {
     return std::unexpected{opened.error()};
   }
   for (assets::PackLocation& location : std::span{opened->locations}.subspan(withPackCount)) {
     location.origin = origin;
+  }
+  if (auto species = addEngineSpeciesPack(opened->locations); !species) {
+    return std::unexpected{species.error()};
   }
   const auto stack = VirtualFileSystem::mount(opened->locations);
   if (!stack) {

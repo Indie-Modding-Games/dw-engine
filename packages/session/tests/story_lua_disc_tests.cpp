@@ -9,6 +9,8 @@
 // other op that runs code of the original elsewhere) is a recorded call with no nested execution,
 // in Lua and in the reference alike.
 
+#include <OriginalIndex.hpp>
+#include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -33,6 +35,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -134,8 +137,8 @@ struct ReferenceRun {
 class Reference {
 public:
   Reference(const std::map<std::uint16_t, ScriptListing>& listings, World world, std::uint32_t seed,
-            std::size_t eventLimit)
-      : listings_{&listings}, world_{std::move(world)}, eventLimit_{eventLimit} {
+            std::size_t eventLimit, std::span<const std::string> species)
+      : listings_{&listings}, world_{std::move(world)}, eventLimit_{eventLimit}, species_{species} {
     random_.reset(seed);
   }
 
@@ -195,8 +198,9 @@ public:
         break;
       }
       case FlowRole::MapChange:
-        return finish(record(story_lua::callOf(instruction, textSourceOf(current))) ? "ended"
-                                                                                    : "cut");
+        return finish(record(story_lua::callOf(instruction, textSourceOf(current), species_))
+                          ? "ended"
+                          : "cut");
       case FlowRole::Call:
         run_.mapheadCalls += current == 0 ? 1 : 0;
         stack.push_back({.script = current, .pc = *pc + 1});
@@ -228,7 +232,7 @@ public:
         break;
       }
       case FlowRole::Selection: {
-        if (!record(story_lua::callOf(instruction, textSourceOf(current)))) {
+        if (!record(story_lua::callOf(instruction, textSourceOf(current), species_))) {
           return finish("cut");
         }
         const std::size_t pick =
@@ -334,7 +338,7 @@ private:
     } else if (name == api::Delay) {
       recorded = record(std::format("delay({})", std::max<std::int64_t>(operands[0], 1)));
     } else {
-      recorded = record(story_lua::callOf(instruction, textSourceOf(current)));
+      recorded = record(story_lua::callOf(instruction, textSourceOf(current), species_));
     }
     return recorded ? std::nullopt : std::optional<std::string_view>{"cut"};
   }
@@ -342,6 +346,7 @@ private:
   const std::map<std::uint16_t, ScriptListing>* listings_;
   World world_;
   std::size_t eventLimit_;
+  std::span<const std::string> species_;
   story_play::SeededRandom random_;
   std::size_t picked_ = 0;
   ReferenceRun run_;
@@ -475,6 +480,8 @@ std::string describe(const std::vector<std::string>& events, std::string_view st
 struct Mounted {
   dwe::assets::DiskFileSystem disk;
   std::unique_ptr<dwe::assets::VirtualFileSystem> files;
+  // The disc species' ids by number, as the lifter names them in the scripts.
+  std::vector<std::string> species;
 };
 
 std::unique_ptr<Mounted> mountContent(const std::filesystem::path& content) {
@@ -487,6 +494,13 @@ std::unique_ptr<Mounted> mountContent(const std::filesystem::path& content) {
   auto vfs = dwe::assets::VirtualFileSystem::mount(opened->locations);
   REQUIRE_MESSAGE(vfs.has_value(), story_play::errorText(vfs));
   mounted->files = std::make_unique<dwe::assets::VirtualFileSystem>(std::move(*vfs));
+  const auto table =
+      dwe::assets::loadDigimonTable(*mounted->files, *dwe::assets::AssetId::parse("data/digimon"));
+  REQUIRE_MESSAGE(table.has_value(), story_play::errorText(table));
+  const dwe::species::OriginalIndex index{*table};
+  for (std::size_t number = 0; number < index.size(); ++number) {
+    mounted->species.emplace_back(index.idOf(static_cast<std::int64_t>(number)).value_or(""));
+  }
   return mounted;
 }
 
@@ -529,7 +543,7 @@ TEST_CASE("the user's disc, extracted: every story section plays as its listing 
         CAPTURE(section);
         CAPTURE(seed);
         const World world = story_lua::randomWorld(seed);
-        Reference reference{listings, world, seed, story_lua::EventLimit};
+        Reference reference{listings, world, seed, story_lua::EventLimit, mounted->species};
         const ReferenceRun expected = reference.run(ref);
         const Played played = playIn(play, stubs, ref, world, seed, story_lua::EventLimit);
         ++runs;
@@ -591,7 +605,7 @@ TEST_CASE("the user's disc, extracted: the training loop of script 49 runs as ta
     CAPTURE(seed);
     World world = story_lua::randomWorld(seed);
     world.vars.at(LoopCounter) = 0;
-    Reference reference{listings, world, seed, LoopEventLimit};
+    Reference reference{listings, world, seed, LoopEventLimit, mounted->species};
     const ReferenceRun expected = reference.run(LoopStart);
     const Played played = playIn(play, stubs, LoopStart, world, seed, LoopEventLimit);
     CHECK(played.status != "cut");

@@ -1,0 +1,6 @@
+# The story scenes' character copies the developer's evolve offers: no walk, run or care clip of their own, and
+# their scene clips use ids the partner plays for the gym and the rebirth. They keep only their idle and get the
+# rest from the species they copy, whose skeleton they share: the battle gives them its move list.
+donor: mtgr
+bones: same
+keep: [0]

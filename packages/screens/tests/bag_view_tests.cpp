@@ -146,12 +146,12 @@ TEST_CASE("a pack's item shows an original item's icon and names its form's spec
   // The pack's own text keys; its description's {species} is the form's name.
   CHECK(view.slots[0].nameKey == "my_pack.item_names.gem");
   CHECK(view.slots[0].descriptionKey == "my_pack.item_descs.gem");
-  CHECK(view.slots[0].descriptionSpeciesKey == "main.digimon_names.0007");
+  CHECK(view.slots[0].descriptionSpeciesKey == "species.digimon_names.species_b");
   CHECK(view.slots[1].descriptionSpeciesKey.empty());
   const auto settings = dwe::screens::settingsOf(view);
   CHECK(std::ranges::any_of(settings, [](const dwe::screens::ScreenSetting& setting) {
     return setting.name == "bag.slot.0.description_species" &&
-           setting.value == dwe::ui::UiValue{std::string{"main.digimon_names.0007"}};
+           setting.value == dwe::ui::UiValue{std::string{"species.digimon_names.species_b"}};
   }));
   // Without the species table the key is empty: the description shows {species} unfilled.
   const dwe::screens::NameKeys noSpecies{nullptr, &items, nullptr};

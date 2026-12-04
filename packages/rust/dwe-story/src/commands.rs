@@ -23,6 +23,8 @@ pub enum OperandKind {
     /// A script id.
     Script,
     Item,
+    /// A species by its id (`"agum"`), or by its number on the disc in an older module.
+    Species,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,6 +68,7 @@ const TARGET_ENTITY: Operand = op("target_entity", OperandKind::Entity);
 const TRIGGER: Operand = op("trigger", OperandKind::Trigger);
 const VAR: Operand = op("var", OperandKind::Var);
 const ITEM: Operand = op("item", OperandKind::Item);
+const SPECIES: Operand = op("species", OperandKind::Species);
 
 const fn cmd(
     name: &'static str,
@@ -250,14 +253,14 @@ pub const COMMANDS: &[Command] = &[
         "load_species_model",
         "Load species model",
         "Cargar modelo de especie",
-        &[n("species")],
+        &[SPECIES],
         true,
     ),
     cmd(
         "unload_species_model",
         "Unload species model",
         "Descargar modelo de especie",
-        &[n("model")],
+        &[op("model", OperandKind::Species)],
         false,
     ),
     cmd(

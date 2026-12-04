@@ -26,7 +26,7 @@ core::Result<LuaListing> Lifter::lift() {
     function.entry = builder_.placeEntry(function.name, function.statement->line);
   }
   LuaListing result;
-  StatementLifter statements{functions_, builder_, errors_};
+  StatementLifter statements{functions_, builder_, errors_, species_};
   for (const Function& function : functions_) {
     StructuredRoutine routine{.kind = RoutineKind::Subroutine,
                               .section = 0,

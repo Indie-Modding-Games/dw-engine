@@ -124,7 +124,7 @@ confirm, each exit and bathroom) or as a raw number; X toggles wall and free.
 
 **Adding and removing NPCs.** "Add NPC" (or "Add an NPC here" with the right button on the canvas) copies the chosen NPC,
 or the last one on the map, or the first one in the content, into a new slot at the end, and makes it appear: it adds
-`story.load_species_model(t)` and `story.spawn_npc(t, slot, 1)` to the map's entry section (script 0, section =
+`story.load_species_model("<species id>")` and `story.spawn_npc(t, slot, 1)` to the map's entry section (script 0, section =
 map index), right after its `story.set_script` and before any `if`, so that it always appears in the story draft ([Events](#events)). It is all a single
 undo step. A map has at most 8 NPCs. "Remove the last NPC" removes only the last slot and its `spawn_npc`: the
 story names the NPCs by their number, so removing one from the middle would change who each section talks to. A map

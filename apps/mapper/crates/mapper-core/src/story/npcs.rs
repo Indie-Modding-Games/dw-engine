@@ -55,15 +55,15 @@ impl Mapper {
         self.record(Edit::NpcList { before, after });
         self.edit_entry_section(|block| {
             let at = spawn_place(block);
-            let species = Expr::Number(i64::from(npc.type_id));
+            let number = Expr::Number(i64::from(npc.type_id));
             let load = Stmt::new(StmtKind::Call(Expr::story_call(
                 "load_species_model",
-                vec![species.clone()],
+                vec![species_of(&npc).unwrap_or_else(|| number.clone())],
             )));
             let spawn = Stmt::with_comment(
                 StmtKind::Call(Expr::story_call(
                     "spawn_npc",
-                    vec![species, Expr::Number(slot as i64), Expr::Number(1)],
+                    vec![number, Expr::Number(slot as i64), Expr::Number(1)],
                 )),
                 "species, slot, autotalk",
             );
@@ -176,6 +176,15 @@ fn spawn_place(block: &Block) -> usize {
         })
         .map_or(0, |index| index + 1)
 }
+
+/// The species of an NPC record by its id (its `digimon` field), which a module loads by.
+fn species_of(npc: &Npc) -> Option<Expr> {
+    npc.other
+        .get("digimon")
+        .and_then(|value| value.as_str())
+        .map(|id| Expr::Str(id.to_owned()))
+}
+
 fn spawn_slot(stmt: &Stmt) -> Option<i64> {
     match &stmt.kind {
         StmtKind::Call(call) => match call.story_call_name()? {

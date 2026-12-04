@@ -177,7 +177,7 @@ starting with a dot do not enter the VFS); it is read by `dwx validate` from the
 ```yaml
 sources:
   main.map_names.0003: 0a1b...   # SHA-1 of the English text it was translated from
-kept_english: [main.digimon_names.0001, main.digimon_names.0002]
+kept_english: [main.move_names.0001, main.move_names.0002]
 kept_original: [main.tournament_grades.0000]
 ```
 

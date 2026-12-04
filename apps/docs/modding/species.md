@@ -1,8 +1,7 @@
 # Species
 
 A species is one folder: its data, its model, its texts and its evolution edges travel together, and the launcher
-installs it from a zip. This is the first version of the format (plan D10, phase A4): the game still reads the
-installed species through the central tables, so a species folder behaves like a small pack. The sample is
+installs it from a zip. The base game's species use the same folders (phase A5, below). The sample is
 `packages/content/examples/species/sample.pebblemon`, a made-up champion that the base rookie can evolve into.
 
 A species brings only its own work. It never carries data, images or texts from the original
@@ -33,6 +32,34 @@ Only `.yaml`, `.glb`, `.png` and `.ogg` files are read; a folder holds at most 2
   `care_mistakes: {max}`, `weight`, `discipline`, `happiness`, `battles: {min | max}` and `techniques`. When two
   species declare the same edge differently, the one that loads later wins and the load report says so.
 - **`chart.yaml`.** `near: <species>`: the cell goes to the free place of its level's box nearest to that species.
+
+## The base species
+
+`dwx extract` writes every species of the player's disc as its own folder, `digimon/<id>/` in the base pack, with a
+bare id (`agum`); nothing of the disc is in the repository. There is no table with a row per species any more.
+
+```text
+digimon/agum/
+  species.yaml      # the folder format plus `original` (the disc's number, name, file and bone count) and `battle`
+  evolution.yaml    # `requirement` (the disc's row) and `paths` (its from and to slots)
+  chart.yaml        # `cell`: its place on the original chart
+  skeleton.yaml     # `bones`
+  text/en.yaml      # `name`
+  model.glb, contract.yaml, texture.png, texture_meta.yaml
+```
+
+Other packs add files to a base species' folder: a translation its `text/<lang>.yaml`, the game pack its
+`animations.yaml` (how its partner clips are made) and `flame.yaml` (the flame strip of the fire species).
+
+When the engine's packs open, the folders are joined in memory into the tables the systems read (`data/digimon`,
+`data/raise`, `data/evolution`, `data/evolution_chart` and the names, `species.digimon_names.<id>`), as a generated
+`species` pack. The game keeps that cooked catalog in `<data>/cache/species/<hash>/`, keyed by the hash of every
+species file, and reads it from there while nothing changes. The same hash goes in the co-op hello: a host refuses a
+guest with another catalog.
+
+The disc's numbers only stay where the original's data still uses them (map characters, story variables, old story
+scripts). `species::OriginalIndex` is the one map between a number and an id. Story scripts name species by id:
+`story.load_species_model("agum")`; a number still loads, through that index.
 
 ## Installing
 

@@ -1,6 +1,7 @@
 #include "save_figure.hpp"
 
 #include <dwe/assets/content_id.hpp>
+#include <dwe/core/yaml.hpp>
 #include <dwe/game/field/partner_follow.hpp>
 #include <dwe/render/camera.hpp>
 
@@ -67,9 +68,29 @@ SaveFigure::~SaveFigure() {
   renderer_->destroyTexture(texture_);
 }
 
+core::Result<std::string> SaveFigure::species(const assets::VirtualFileSystem& files) {
+  return assets::AssetId::parse(FigureAsset)
+      .and_then([&files](const assets::AssetId& id) { return files.read(id); })
+      .and_then([](const std::vector<std::byte>& bytes) {
+        return core::parseYaml(
+            std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
+      })
+      .and_then([](const core::YamlNode& root) -> core::Result<std::string> {
+        const core::YamlNode* species = root.find("species");
+        if (species == nullptr || !species->isScalar() || species->text().empty()) {
+          return core::fail(std::format("{}: no species", FigureAsset));
+        }
+        return species->text();
+      });
+}
+
 core::Result<void> SaveFigure::load(const assets::VirtualFileSystem& files) {
+  const auto species = SaveFigure::species(files);
+  if (!species) {
+    return std::unexpected{species.error()};
+  }
   const auto id =
-      assets::AssetId::parse(std::format("digimon/{}/model", assets::contentAssetPath(Species)));
+      assets::AssetId::parse(std::format("digimon/{}/model", assets::contentAssetPath(*species)));
   if (!id) {
     return std::unexpected{id.error()};
   }
@@ -95,7 +116,7 @@ core::Result<void> SaveFigure::load(const assets::VirtualFileSystem& files) {
   if (!pose_->play(clip_)) {
     pose_.reset();
     data_.reset();
-    return core::fail(std::format("{}: no walk, run or idle clip", Species));
+    return core::fail(std::format("{}: no walk, run or idle clip", *species));
   }
   auto model = models_->add(*data_);
   if (!model) {

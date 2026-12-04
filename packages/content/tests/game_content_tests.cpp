@@ -182,7 +182,8 @@ TEST_CASE(
   // The extraction writes the base and the pack of its bundled recipe, ui_original; another pack
   // there fails here.
   CHECK((*content)->devPacks() == std::vector{*extracted / "base", *extracted / "ui_original"});
-  CHECK(packOf(**content, "data/digimon") == "base");
+  CHECK(packOf(**content, "digimon/agum/species") == "base");
+  CHECK(packOf(**content, "data/digimon") == "species");
   CHECK(packOf(**content, "data/maps") == "base");
 
   // The same folder as the content and as dev assets: the normal pack wins and nothing comes from

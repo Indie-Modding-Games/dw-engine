@@ -1,0 +1,7 @@
+# Enemy models (the all-species and hidden-content partners): they have their idle, walk, battle and technique
+# clips but none of the care, gym and gesture ones. They keep all their own and get the rest from the partner form
+# they copy their raising from when its skeleton is the same, else from the closest partner form through a bone map
+# (trunk, head, arms, legs and tail to the donor bone that does the same).
+donor: gabu
+bones: same
+keep: all

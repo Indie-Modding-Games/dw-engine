@@ -1,3 +1,4 @@
+#include <dwe/assets/CatalogCache.hpp>
 #include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
@@ -831,7 +832,7 @@ std::unique_ptr<ExtractedSession> extractedSession(std::string_view rulesetId = 
     return nullptr;
   }
   auto made = std::make_unique<ExtractedSession>();
-  const std::array<dwe::assets::PackLocation, 2> locations{
+  std::vector<dwe::assets::PackLocation> locations{
       dwe::assets::PackLocation{.fileSystem = &made->disk,
                                 .root = *mountedFolder / "base",
                                 .fillsGaps = false,
@@ -840,6 +841,9 @@ std::unique_ptr<ExtractedSession> extractedSession(std::string_view rulesetId = 
                                 .root = DWE_GAME_PACK,
                                 .fillsGaps = false,
                                 .origin = dwe::assets::PackOrigin::Engine}};
+  // The disc species' tables, as the game makes them from their folders.
+  const auto species = dwe::assets::addCatalogPack(locations);
+  REQUIRE_MESSAGE(species.has_value(), errorOf(species));
   auto files = dwe::assets::VirtualFileSystem::mount(locations);
   REQUIRE_MESSAGE(files.has_value(), errorOf(files));
   made->files = std::move(*files);

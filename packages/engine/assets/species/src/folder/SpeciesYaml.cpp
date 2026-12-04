@@ -57,7 +57,7 @@ SpeciesCare readCare(assets::YamlReader& reader, const YamlNode& node) {
   reader.expectKeys(node, "care", {},
                     {"hunger_hours", "energy_cap", "energy_threshold", "energy_usage", "poop_timer",
                      "poop_size", "favorite_food", "sleep_cycle", "favored_region", "training_type",
-                     "weight", "view"});
+                     "weight", "view", "unknown_0e"});
   if (const YamlNode* hours = node.find("hunger_hours")) {
     readHunger(reader, *hours, care);
   }
@@ -105,7 +105,7 @@ std::vector<SpeciesId> readDependencies(assets::YamlReader& reader, const YamlNo
 core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const YamlNode& root,
                                             std::string_view file) {
   reader.expectKeys(root, "species", {"format", "id", "level"},
-                    {"type", "size", "stats", "care", "moves", "requires"});
+                    {"type", "size", "stats", "care", "moves", "requires", "original", "battle"});
   if (intOf(reader, root, "format") != SpeciesFormat && reader.ok()) {
     reader.fail(*root.find("format"), std::format("this engine reads format {}", SpeciesFormat));
   }
@@ -119,7 +119,9 @@ core::Result<SpeciesDefinition> readSpecies(assets::YamlReader& reader, const Ya
   }
   SpeciesDefinition species{.id = *id};
   species.level = intOf(reader, root, "level");
-  if (reader.ok() && (species.level < FirstLevel || species.level > LastLevel)) {
+  // A disc species that is no partner (a character, a boss's form) has level 0.
+  const std::int32_t lowest = root.find("original") != nullptr ? 0 : FirstLevel;
+  if (reader.ok() && (species.level < lowest || species.level > LastLevel)) {
     reader.fail(*root.find("level"), "the level goes from 1 (baby) to 5 (ultimate)");
   }
   species.type = optionalInt(reader, root, "type", 0);

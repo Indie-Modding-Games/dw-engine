@@ -17,6 +17,7 @@
 #include <format>
 #include <regex>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -364,6 +365,37 @@ TEST_CASE("a selection without its end marker asks before its cancel arm, and re
                                                  &dwe::formats::script::ListingInstruction::op);
   REQUIRE(markedSelection != readMarked->listing.instructions.end());
   CHECK(markedSelection->cancelMarker);
+}
+
+TEST_CASE("a species operand is written as its id and read back as its number") {
+  Listing builder;
+  builder.section(0x52, 0)
+      .op(0, "load_digimon", {{"digimon", "1"}})
+      .op(8, "unload_digimon", {{"model", "7"}})
+      .op(16, "end_section");
+  const ScriptListing listing = builder.listing();
+  const std::vector<std::string> species{"species_a", "species_b"};
+  LuaModuleName named = testName;
+  named.species = species;
+  const auto module = convertScriptToLua(listing, named);
+  REQUIRE_MESSAGE(module.has_value(), errorOf(module));
+  CHECK_MESSAGE(module->code.contains("story.load_species_model(\"species_b\")"), module->code);
+  // A number with no id stays a number.
+  CHECK_MESSAGE(module->code.contains("story.unload_species_model(7)"), module->code);
+  const auto numbers = [&](std::span<const std::string> ids) {
+    const auto read = dwe::formats::script::readLuaModule(module->code, nullptr, ids);
+    REQUIRE_MESSAGE(read.has_value(), errorOf(read));
+    std::vector<std::int32_t> values;
+    for (const auto& instruction : read->listing.instructions) {
+      if (!instruction.arguments.empty()) {
+        values.push_back(instruction.arguments.front().value);
+      }
+    }
+    return values;
+  };
+  CHECK(numbers(species) == std::vector<std::int32_t>{1, 7});
+  // An id the reader has no number for reads as -1; the walks never read it.
+  CHECK(numbers({}) == std::vector<std::int32_t>{-1, 7});
 }
 
 TEST_CASE("a switch past its last case runs the last arm") {

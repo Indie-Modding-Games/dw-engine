@@ -1,48 +1,70 @@
 #include "field/actors/FlameTexture.hpp"
 
-#include <algorithm>
-#include <array>
+#include <dwe/assets/digimon_table.hpp>
+#include <dwe/core/log.hpp>
+#include <dwe/core/yaml.hpp>
+
+#include <charconv>
+#include <format>
+#include <string>
 #include <utility>
 
 namespace dwe::app {
 
 namespace {
 
-struct FlameSpecies {
-  std::string_view species;
-  std::uint32_t width;
-};
-
-// animateEntityTexture's species (types 0x09, 0x85, 0x68; 0x15, 0x6a, 0x8f; 0x65, 0x45; 0x7f) and
-// their strips' widths in texels.
-constexpr std::array<FlameSpecies, 9> Flames{{
-    {.species = "mera", .width = 0x1e * 4},
-    {.species = "emer", .width = 0x1e * 4},
-    {.species = "blmr", .width = 0x1e * 4},
-    {.species = "bird", .width = 0x28 * 4},
-    {.species = "sabd", .width = 0x28 * 4},
-    {.species = "ebir", .width = 0x28 * 4},
-    {.species = "dkrz", .width = 0x10 * 4},
-    {.species = "flar", .width = 0x10 * 4},
-    {.species = "puti", .width = 0x2c * 4},
-}};
+constexpr std::string_view FlameLeaf = "/flame";
+constexpr std::string_view WidthKey = "width";
+constexpr std::string_view ModelLeaf = "/model";
 
 constexpr std::size_t BytesPerTexel = 4;
 
 } // namespace
 
-std::optional<std::uint32_t> flameStripWidth(std::string_view model) {
-  const std::size_t first = model.find('/');
-  if (first == std::string_view::npos) {
+FlameWidths FlameWidths::load(const assets::VirtualFileSystem& files) {
+  FlameWidths widths;
+  const std::string prefix = std::format("{}/", assets::SpeciesFolder);
+  for (const assets::AssetId& id : files.ids()) {
+    const std::string_view text = id.str();
+    if (!text.starts_with(prefix) || !text.ends_with(FlameLeaf)) {
+      continue;
+    }
+    const auto width =
+        files.read(id)
+            .and_then([](const std::vector<std::byte>& bytes) {
+              return core::parseYaml(
+                  std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()});
+            })
+            .and_then([&id](const core::YamlNode& root) -> core::Result<std::uint32_t> {
+              const core::YamlNode* node = root.find(WidthKey);
+              std::uint32_t value = 0;
+              if (node == nullptr || !node->isScalar() ||
+                  std::from_chars(node->text().data(), node->text().data() + node->text().size(),
+                                  value)
+                          .ec != std::errc{}) {
+                return core::fail(std::format("{}: no width", id.str()));
+              }
+              return value;
+            });
+    if (!width) {
+      core::logWarning("field: flame strip: {}", width.error().message);
+      continue;
+    }
+    widths.add(std::string{text.substr(0, text.size() - FlameLeaf.size())}, *width);
+  }
+  return widths;
+}
+
+void FlameWidths::add(std::string folder, std::uint32_t width) {
+  widths_.insert_or_assign(std::move(folder), width);
+}
+
+std::optional<std::uint32_t> FlameWidths::of(std::string_view model) const {
+  if (!model.ends_with(ModelLeaf)) {
     return std::nullopt;
   }
-  const std::string_view rest = model.substr(first + 1);
-  const std::size_t second = rest.find('/');
-  if (second == std::string_view::npos || rest.substr(second + 1) != "model") {
-    return std::nullopt;
-  }
-  const auto found = std::ranges::find(Flames, rest.substr(0, second), &FlameSpecies::species);
-  return found != Flames.end() ? std::optional{found->width} : std::nullopt;
+  const auto found = widths_.find(model.substr(0, model.size() - ModelLeaf.size()));
+  return found != widths_.end() ? std::optional{found->second} : std::nullopt;
 }
 
 std::optional<std::uint32_t> flameStripFrame(std::uint64_t frame) {

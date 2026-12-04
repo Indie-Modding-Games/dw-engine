@@ -137,7 +137,11 @@ inline constexpr std::string_view PartnerClipBookAsset = "animations/partner_cli
 // Parses the book. Errors name the line and column.
 core::Result<PartnerClipBook> parsePartnerClipBook(std::string_view yaml);
 
-// Reads and parses the book with this asset id.
+// Parses one species' recipe (digimon/<id>/animations.yaml).
+core::Result<PartnerClipRecipe> parsePartnerClipRecipe(std::string_view yaml);
+
+// Reads and parses the book with this asset id, with the recipe of every species folder that has
+// an animations.yaml.
 core::Result<PartnerClipBook> loadPartnerClipBook(const VirtualFileSystem& vfs, const AssetId& id);
 
 } // namespace dwe::assets

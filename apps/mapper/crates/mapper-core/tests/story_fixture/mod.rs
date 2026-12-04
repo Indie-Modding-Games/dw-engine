@@ -17,6 +17,7 @@ fn area_map() -> TestMap {
         npcs: vec![TestNpc {
             position: [100, 0, 100],
             hp: Some(5),
+            species: Some("agum"),
         }],
         legend: vec![('A', 51), ('D', 110)],
         grid: Grid::floor().cells(50, 50, "AAD"),

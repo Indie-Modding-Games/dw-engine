@@ -3,6 +3,7 @@
 // and saves again without losing what it could not load.
 
 #include <LoadReport.hpp>
+#include <dwe/assets/OriginalSpeciesTables.hpp>
 #include <dwe/core/yaml.hpp>
 #include <dwe/game/save/save_file.hpp>
 #include <dwe/ruleset/ruleset.hpp>
@@ -18,6 +19,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <random>
@@ -55,7 +57,33 @@ std::string errorOf(const core::Result<T>& result) {
   return result ? std::string{} : result.error().message;
 }
 
-// A content folder with a stand-in base pack (the tables of the sim's made-up species), for CI.
+core::YamlNode standInTable(std::string_view role) {
+  std::ifstream stream{fs::path{DWE_STAND_IN_TABLES} / std::format("{}.yaml", role)};
+  const std::string text{std::istreambuf_iterator<char>{stream}, {}};
+  auto parsed = core::parseYaml(text);
+  REQUIRE_MESSAGE(parsed.has_value(), errorOf(parsed));
+  return std::move(*parsed);
+}
+
+// The sim's made-up species as dwx writes the disc's: one folder each, no per-species table.
+void writeStandInSpecies(const fs::path& base) {
+  auto evolution = core::parseYaml("requirements: []\nstats_gains: []\npaths: []\n");
+  REQUIRE(evolution.has_value());
+  auto folders = assets::splitOriginalTables({.digimon = standInTable("digimon"),
+                                              .raise = standInTable("raise"),
+                                              .evolution = std::move(*evolution),
+                                              .chart = std::nullopt,
+                                              .englishNames = {}});
+  REQUIRE_MESSAGE(folders.has_value(), errorOf(folders));
+  for (const auto& [path, node] : *folders) {
+    auto text = core::emitYaml(node);
+    REQUIRE(text.has_value());
+    fs::create_directories((base / path).parent_path());
+    std::ofstream{base / path} << *text;
+  }
+}
+
+// A content folder with a stand-in base pack (the sim's made-up species and tables), for CI.
 fs::path standInContent(const fs::path& root) {
   const fs::path base = root / "content/base";
   fs::create_directories(base / "data");
@@ -63,11 +91,11 @@ fs::path standInContent(const fs::path& root) {
   for (const std::string_view role : {"training", "item_effects", "shops"}) {
     std::ofstream{base / std::format("data/{}.yaml", role)} << std::format("{}: []\n", role);
   }
-  std::ofstream{base / "data/evolution.yaml"} << "requirements: []\nstats_gains: []\npaths: []\n";
-  for (const std::string_view role : {"digimon", "raise", "moves", "items"}) {
+  for (const std::string_view role : {"moves", "items"}) {
     fs::copy_file(fs::path{DWE_STAND_IN_TABLES} / std::format("{}.yaml", role),
                   base / std::format("data/{}.yaml", role));
   }
+  writeStandInSpecies(base);
   return root / "content";
 }
 

@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string_view>
 
 // The story orders that put the map's NPCs on the field and take them off (script_interp.c:
 // scriptInstruction46to58 0x46-0x48, scriptInstruction64to7E 0x6A and 0x79; overworld.c:
@@ -28,8 +29,8 @@ public:
   virtual ~NpcPort() = default;
 
   // The species' model is needed on this map, or no longer (scriptLoadModel, unloadDigimonModel).
-  virtual void loadSpeciesModel(std::int64_t species) = 0;
-  virtual void unloadSpeciesModel(std::int64_t species) = 0;
+  virtual void loadSpeciesModel(std::string_view species) = 0;
+  virtual void unloadSpeciesModel(std::string_view species) = 0;
   // Puts the NPC of the map's record `slot` on the map if the record is of `species`; whether it
   // did (scriptSetDigimon).
   virtual bool spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk) = 0;
@@ -49,9 +50,9 @@ public:
   // whatever `freeze` points to must outlive the orders.
   NpcOrders(NpcPort& npcs, std::function<void()> freeze);
 
-  // load_species_model and unload_species_model.
-  core::Result<void> loadSpeciesModel(std::int64_t species);
-  core::Result<void> unloadSpeciesModel(std::int64_t species);
+  // load_species_model and unload_species_model, by the species' id.
+  core::Result<void> loadSpeciesModel(std::string_view species);
+  core::Result<void> unloadSpeciesModel(std::string_view species);
   // spawn_npc: freezes the world, then puts the record's NPC on the map; a record of another
   // species puts nothing, as the original.
   core::Result<void> spawnNpc(std::int64_t species, std::int64_t slot, std::int64_t autotalk);

@@ -81,6 +81,8 @@ constexpr std::array Fingerprints{
                    .unseenBySyntheticDisc = true},
     // field/npc_spawns: the NPCs each map's head section spawns, with their conditions.
     FingerprintRow{.version = 16, .fingerprint = "fa22a0864031f82df7d5448f341c457d749b43da"},
+    // digimon/<id>/: one folder per species instead of the per-species tables (D10).
+    FingerprintRow{.version = 17, .fingerprint = "0d7d66cb1a9480d34ec45dfdae9102a0ed3300dc"},
 };
 
 std::vector<std::byte> bytesOf(std::initializer_list<unsigned> values) {

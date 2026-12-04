@@ -1,3 +1,5 @@
+#include <dwe/assets/content_id.hpp>
+#include <dwe/assets/digimon_table.hpp>
 #include <dwe/assets/partner_clips.hpp>
 #include <dwe/assets/virtual_file_system.hpp>
 #include <dwe/assets/yaml_reader.hpp>
@@ -7,6 +9,8 @@
 #include <array>
 #include <charconv>
 #include <format>
+#include <optional>
+#include <string>
 #include <utility>
 
 namespace dwe::assets {
@@ -22,6 +26,24 @@ constexpr std::string_view KeepAll = "all";
 // The most clips or joints a list may name: the extracted models stay far below.
 constexpr std::uint32_t MaxClipId = 255;
 constexpr std::uint32_t MaxJoint = 255;
+constexpr std::string_view RecipeLeaf = "/animations";
+
+std::string_view textOf(const std::vector<std::byte>& bytes) {
+  return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+}
+
+// The species whose folder gives this recipe (`digimon/agum/animations`,
+// `digimon/author/name/animations` for author:name), or nothing for another asset.
+std::optional<std::string> speciesOfRecipe(std::string_view asset) {
+  const std::string prefix = std::format("{}/", SpeciesFolder);
+  if (!asset.starts_with(prefix) || !asset.ends_with(RecipeLeaf)) {
+    return std::nullopt;
+  }
+  std::string species{
+      asset.substr(prefix.size(), asset.size() - prefix.size() - RecipeLeaf.size())};
+  std::ranges::replace(species, '/', ContentNamespaceSeparator);
+  return species;
+}
 
 struct KindName {
   std::string_view name;
@@ -240,22 +262,23 @@ core::Result<PartnerClipBook> parsePartnerClipBook(std::string_view yaml) {
   }
   YamlReader reader;
   PartnerClipBook book;
-  if (reader.expectKeys(*root, Context,
-                        {"clips", "first_technique", "motions", "technique", "species"})) {
+  if (reader.expectKeys(*root, Context, {"clips", "first_technique", "motions", "technique"})) {
     book.clips = idList(reader, reader.field(*root, "clips"), "clips", MaxClipId);
     book.firstTechnique = boundedId(reader, reader.field(*root, "first_technique"), MaxClipId);
     book.motions = readMotions(reader, reader.field(*root, "motions"));
     book.technique = readMotion(reader, reader.field(*root, "technique"));
-    const YamlNode& species = reader.field(*root, "species");
-    if (species.isMapping()) {
-      for (const core::YamlEntry& entry : species.entries()) {
-        book.species.insert_or_assign(entry.key, readRecipe(reader, entry.value));
-      }
-    } else {
-      reader.fail(species, "species must map species ids to recipes");
-    }
   }
   return reader.finish(std::move(book), Context);
+}
+
+core::Result<PartnerClipRecipe> parsePartnerClipRecipe(std::string_view yaml) {
+  auto root = core::parseYaml(yaml);
+  if (!root) {
+    return std::unexpected{root.error()};
+  }
+  YamlReader reader;
+  PartnerClipRecipe recipe = readRecipe(reader, *root);
+  return reader.finish(std::move(recipe), Context);
 }
 
 core::Result<PartnerClipBook> loadPartnerClipBook(const VirtualFileSystem& vfs, const AssetId& id) {
@@ -263,9 +286,21 @@ core::Result<PartnerClipBook> loadPartnerClipBook(const VirtualFileSystem& vfs, 
   if (!bytes) {
     return std::unexpected{bytes.error()};
   }
-  auto book = parsePartnerClipBook({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
+  auto book = parsePartnerClipBook(textOf(*bytes));
   if (!book) {
     return core::fail(std::format("{}: {}", id.str(), book.error().message));
+  }
+  for (const AssetId& asset : vfs.ids()) {
+    const auto species = speciesOfRecipe(asset.str());
+    if (!species) {
+      continue;
+    }
+    const auto recipe = vfs.read(asset).and_then(
+        [](const std::vector<std::byte>& text) { return parsePartnerClipRecipe(textOf(text)); });
+    if (!recipe) {
+      return core::fail(std::format("{}: {}", asset.str(), recipe.error().message));
+    }
+    book->species.insert_or_assign(*species, *recipe);
   }
   return book;
 }

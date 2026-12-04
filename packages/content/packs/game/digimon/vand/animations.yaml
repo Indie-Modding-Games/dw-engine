@@ -1,0 +1,5 @@
+# A robot, a vampire lord and a machine dragon on the partner form with the same build.
+donor: devi
+bones: {1: 1, 2: 2, 3: 4, 10: 6, 11: 7, 12: 8, 13: 9, 14: 11, 15: 12, 16: 13, 17: 14, 19: 21, 20: 22, 21: 23,
+        22: 25, 23: 26, 24: 27}
+keep: all

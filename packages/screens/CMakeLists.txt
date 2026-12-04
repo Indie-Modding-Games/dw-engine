@@ -20,7 +20,7 @@ dwe_add_module(screens
         src/partner_status_view.cpp
         src/screen_settings.cpp
         src/stun_signs.cpp
-    DEPS core assets localization ruleset ui battle inventory partner session)
+    DEPS core assets species localization ruleset ui battle inventory partner session)
 
 if(TARGET dwe_screens_tests)
     # The made-up moves of the battle tests (packages/game/battle/tests/fixture.hpp) and the game pack they read the

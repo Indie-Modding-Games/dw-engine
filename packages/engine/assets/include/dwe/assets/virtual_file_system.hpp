@@ -25,6 +25,8 @@ struct PackLocation {
   // and priority, so it only provides the ids that no other pack has.
   bool fillsGaps = false;
   PackOrigin origin = PackOrigin::Mod;
+  // A pack made at run time (the species pack) lives as long as a location or a mount names it.
+  std::shared_ptr<const FileSystem> owner{};
 };
 
 // A pack in the stack of the virtual file system.
@@ -35,6 +37,7 @@ struct MountedPack {
   // As in its PackLocation.
   bool fillsGaps = false;
   PackOrigin origin = PackOrigin::Mod;
+  std::shared_ptr<const FileSystem> owner{};
 };
 
 // A file of a pack and the asset id it gives.

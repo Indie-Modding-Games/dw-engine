@@ -27,7 +27,7 @@ fn a_new_npc_slot_is_spawned_and_the_map_saves_whole() {
     let entry = map.drafts.scripts.get(&0).unwrap().file.write();
     // Right after set_script, before the guard that ends the section early.
     let load = entry.find(
-        "story.set_script(1, 0) -- script, map\n      story.load_species_model(3)\n      story.spawn_npc(3, 1, 1) -- species, slot, autotalk",
+        "story.set_script(1, 0) -- script, map\n      story.load_species_model(\"agum\")\n      story.spawn_npc(3, 1, 1) -- species, slot, autotalk",
     );
     assert!(
         load.is_some_and(|at| at < entry.find("if story.trigger(20)").unwrap()),

@@ -23,7 +23,7 @@ their models carry every partner clip but the rebirth (28), like 30 of the origi
 In this order, per clip:
 
 1. **Its own clip**, when the model has it. Enemy recipes keep all of their own (`keep: all`).
-2. **Retarget** from a partner form of the original (`animations/partner_clips.yaml`,
+2. **Retarget** from a partner form of the original (`digimon/<id>/animations.yaml` in the game pack,
    [partner clips](../engine/animation.md#partner-clips)): the one the species copies its raising from when the skeleton
    is the same (`bones: same`), else the closest one through a bone map (trunk, head, arms, legs and tail to the donor
    bone that does the same; the bones left out, like a long tail or a cape, follow their parent).

@@ -55,7 +55,7 @@ TEST_CASE("the status page shows what the original's does, in its order") {
   const dwe::screens::NameKeys names{&species, nullptr, nullptr};
 
   const auto view = dwe::screens::partnerStatusViewOf(partner(), names);
-  CHECK(view.nameKey == "main.digimon_names.0003");
+  CHECK(view.nameKey == "species.digimon_names.hero");
   CHECK(view.ageDays == 4);
   CHECK(view.weight == 21);
   CHECK(view.lives == 3);

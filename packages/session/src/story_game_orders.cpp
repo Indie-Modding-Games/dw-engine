@@ -1,3 +1,4 @@
+#include <OriginalIndex.hpp>
 #include <dwe/assets/yaml_reader.hpp>
 #include <dwe/core/assert.hpp>
 #include <dwe/core/log.hpp>
@@ -209,6 +210,8 @@ core::Result<void> StoryGameOrders::readRules(const ruleset::Ruleset& rules) {
       context_->digimon = std::move(*digimon);
     }
   }
+  context_->originals =
+      context_->digimon ? species::OriginalIndex{*context_->digimon} : species::OriginalIndex{};
   return {};
 }
 

@@ -28,7 +28,7 @@ graph LR
   goldens[tests/codec/goldens] -->|VersionTests| messages
 ```
 
-Compatibility: the wire format of co-op protocol 21 and versus protocol 3 is unchanged. `tests/codec/goldens` holds the
+Compatibility: co-op protocol 22 only adds the hello's trailing catalog hash, so its messages without one are protocol 21's bytes; versus protocol 3 is unchanged. `tests/codec/goldens` holds the
 bytes the previous, hand-written codec wrote for each sample message; keep each file when a version changes, so the
 tests show what an older peer still reads.
 

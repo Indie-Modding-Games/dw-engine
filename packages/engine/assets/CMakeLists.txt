@@ -16,8 +16,14 @@ dwe_add_module(assets
         src/localized_text.cpp
         src/lua_api.cpp
         src/file_system.cpp
+        src/ListedFileSystem.cpp
         src/virtual_file_system.cpp
         src/pak.cpp
+        src/species/CatalogCache.cpp
+        src/species/SpeciesFiles.cpp
+        src/species/SpeciesTablesPack.cpp
+        src/species/TableJoin.cpp
+        src/species/TableSplit.cpp
         src/image.cpp
         src/model.cpp
         src/model_data.cpp

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <optional>
 #include <set>
+#include <string>
 #include <string_view>
 
 namespace dwe::session {
@@ -38,8 +39,8 @@ public:
     species_ = species;
   }
 
-  void loadSpeciesModel(std::int64_t species) override;
-  void unloadSpeciesModel(std::int64_t species) override;
+  void loadSpeciesModel(std::string_view species) override;
+  void unloadSpeciesModel(std::string_view species) override;
   bool spawnNpc(std::int64_t species, std::int64_t slot, bool autotalk) override;
   bool unloadNpc(std::int64_t scriptId) override;
   bool setAutotalk(std::int64_t scriptId, bool autotalk) override;
@@ -54,7 +55,7 @@ private:
   const std::optional<assets::DigimonTable>* species_ = nullptr;
   // The models the scripts asked for (LOADED_DIGIMON_MODELS); the app loads a model when an NPC
   // of its species appears, so this is only what the log reports.
-  std::multiset<std::int64_t> loadedModels_;
+  std::multiset<std::string, std::less<>> loadedModels_;
 };
 
 } // namespace dwe::session

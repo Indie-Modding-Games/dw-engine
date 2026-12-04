@@ -162,7 +162,7 @@ screens::ScreenSettings meritShopSettings(const MeritShopView& view, const Merit
        .value = player || visit.keeperSpecies.empty() ? std::string{}
                                                       : names.species(visit.keeperSpecies)},
       {.name = "merit_shop.player",
-       .value = player ? playerDisplayName(view.session) : std::string{}},
+       .value = player ? playerDisplayName(view.session, names) : std::string{}},
       {.name = "merit_shop.line_key", .value = shop.lineKey(lineOf(shop, visit))},
       {.name = "merit_shop.shopvar", .value = static_cast<double>(visit.worth)},
       {.name = "merit_shop.choice", .value = static_cast<double>(visit.choice)},

@@ -68,6 +68,9 @@ constexpr Field trigger() {
 constexpr Field entity(std::string_view name = "entity") {
   return {.kind = Entity, .name = name};
 }
+constexpr Field species(std::string_view name) {
+  return {.kind = Species, .name = name};
+}
 constexpr Field label() {
   return {.kind = Label, .name = "target"};
 }
@@ -126,7 +129,7 @@ constexpr std::array Opcodes = {
     op(0x3E, "unused_3e", FlowRole::Plain, {u8("unknown01")}),
     op(0x3F, "store_digimon_value", FlowRole::Plain,
        {pad(), pstat("source"), pstat("destination")}),
-    op(0x46, "load_digimon", FlowRole::Plain, {u8("digimon")}),
+    op(0x46, "load_digimon", FlowRole::Plain, {species("digimon")}),
     op(0x47, "set_digimon", FlowRole::Plain, {u8("digimon"), u8("slot"), u8("autotalk")}),
     op(0x48, "unload_entity", FlowRole::Plain, {entity()}),
     op(0x49, "call_digimon_routine", FlowRole::Plain, {u8("routine")}),
@@ -184,7 +187,7 @@ constexpr std::array Opcodes = {
     op(0x76, "spawn_boulder", FlowRole::Plain, {u8("unknown01")}),
     op(0x77, "move_boulder", FlowRole::Plain, {u8("unknown01"), s16("x"), s16("z")}),
     op(0x78, "despawn_boulder", FlowRole::Plain, {u8("unknown01")}),
-    op(0x79, "unload_digimon", FlowRole::Plain, {u8("model")}),
+    op(0x79, "unload_digimon", FlowRole::Plain, {species("model")}),
     op(0x7A, "copy_pstat", FlowRole::Plain, {pad(), pstat("source"), pstat("destination")}),
     op(0x7B, "section_on_exit", FlowRole::Plain, {u8("section")}),
     op(0x7C, "set_rect_impassable", FlowRole::Plain,
@@ -249,6 +252,7 @@ std::size_t fieldSize(ArgumentKind kind) {
   case U8:
   case Pstat:
   case Entity:
+  case Species:
     return 1;
   }
   return 1;

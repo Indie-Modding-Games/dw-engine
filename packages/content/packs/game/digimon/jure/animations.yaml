@@ -1,0 +1,14 @@
+# No similar partner form: made motions.
+donor: vegi
+mode: procedural
+bones: {1: 1, 2: 3, 9: 8, 10: 9, 11: 10, 6: 14, 7: 15, 8: 16, 15: 8, 12: 14}
+keep: [0]
+groups: {body: 1, head: [2], left_arm: [9, 15], right_arm: [6, 12], left_leg: [20, 24], right_leg: [18, 22]}
+motions:
+  # A tree does not jump or lie on its side: it sways and tilts.
+  5: {kind: bounce, beats: 2, height: 0.04, angle: 30}
+  9: {kind: lie, beats: 2, height: 0.1, angle: 25}
+  11: {kind: bounce, beats: 1, height: 0.05, angle: 40}
+  42: {kind: bounce, beats: 2, height: 0.05, angle: 45}
+  43: {kind: fall, height: 0.2, angle: 60}
+  44: {kind: rise, height: 0.2, angle: 60}

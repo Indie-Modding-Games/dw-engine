@@ -44,7 +44,7 @@ std::optional<MetadataFile> readMetadata(const std::filesystem::path& path) {
 std::string raisedCells(const assets::EvolutionChart& chart, bool allRaised) {
   std::string raised;
   for (const auto& cell : chart.entries) {
-    if (!allRaised && cell.digimon != "agum") {
+    if (!allRaised && &cell != &chart.entries.front()) {
       continue;
     }
     if (!raised.empty()) {

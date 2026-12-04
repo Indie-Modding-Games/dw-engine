@@ -18,7 +18,7 @@ bool isCharacter(std::int64_t entity) {
 NpcOrders::NpcOrders(NpcPort& npcs, std::function<void()> freeze)
     : npcs_{&npcs}, freeze_{std::move(freeze)} {}
 
-core::Result<void> NpcOrders::loadSpeciesModel(std::int64_t species) {
+core::Result<void> NpcOrders::loadSpeciesModel(std::string_view species) {
   core::logDebug("[port:story] load_species_model (script_interp.c:1311, scriptLoadModel :2561): "
                  "species {}",
                  species);
@@ -26,7 +26,7 @@ core::Result<void> NpcOrders::loadSpeciesModel(std::int64_t species) {
   return {};
 }
 
-core::Result<void> NpcOrders::unloadSpeciesModel(std::int64_t species) {
+core::Result<void> NpcOrders::unloadSpeciesModel(std::string_view species) {
   // script_interp.c: scriptUnloadModel: a species not loaded is ignored.
   core::logDebug("[port:story] unload_species_model (unloadDigimonModel, overworld.c:1151): "
                  "species {}",

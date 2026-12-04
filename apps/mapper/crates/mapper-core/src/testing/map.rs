@@ -89,14 +89,19 @@ impl TestWarp {
 pub struct TestNpc {
     pub position: [i32; 3],
     pub hp: Option<i32>,
+    /// The species' id (`digimon`), which a spawn the mapper writes loads by.
+    pub species: Option<&'static str>,
 }
 
 impl TestNpc {
     fn yaml(&self) -> String {
         let [x, y, z] = self.position;
         let hp = self.hp.map_or(String::new(), |hp| format!("  hp: {hp}\n"));
+        let species = self
+            .species
+            .map_or(String::new(), |id| format!("  digimon: \"{id}\"\n"));
         format!(
-            "- type_id: 3\n  follow_mode: 1\n  position: {{x: {x}, y: {y}, z: {z}}}\n  rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 300\n  script_id: 2\n{hp}  waypoints: []\n"
+            "- type_id: 3\n  follow_mode: 1\n  position: {{x: {x}, y: {y}, z: {z}}}\n  rotation: {{x: 0, y: 0, z: 0}}\n  tracking_range: 300\n  script_id: 2\n{hp}{species}  waypoints: []\n"
         )
     }
 }

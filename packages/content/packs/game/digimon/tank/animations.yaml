@@ -1,0 +1,6 @@
+# No partner form is built like them: made motions on their own idle.
+donor: andr
+mode: procedural
+bones: {1: 1}
+keep: all
+groups: {body: 1, head: [5], left_arm: [7], right_arm: [9], upright: true}

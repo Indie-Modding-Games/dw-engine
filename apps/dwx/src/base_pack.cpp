@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "SpeciesFolders.hpp"
 #include "asset_names.hpp"
 #include "dwx.hpp"
 
@@ -327,6 +328,9 @@ core::Result<ExtractionRun> runExtractors(const Disc& disc, std::span<const Extr
     run.files.push_back(std::move(report));
   }
   run.duplicates = findDuplicates(run.outputs, outputDigests);
+  if (auto split = splitSpeciesTables(run); !split) {
+    return std::unexpected{split.error()};
+  }
   return run;
 }
 

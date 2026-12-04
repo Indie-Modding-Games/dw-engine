@@ -295,6 +295,7 @@ dwe_add_app_core(game_core
         src/platform/GraphicsStart.cpp
         src/platform/PlatformShell.cpp
         src/present/MenuFigures.cpp
+        src/present/PlayerSpecies.cpp
         src/remote/ControlActions.cpp
         src/remote/ControlLink.cpp
         src/remote/ControlLoads.cpp

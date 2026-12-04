@@ -45,7 +45,10 @@ void ActorFlames::advanceFlames(double seconds) {
 }
 
 void ActorFlames::flickerFlames(const FieldActor& actor, std::uint32_t strip) {
-  const std::optional<std::uint32_t> width = flameStripWidth(actor.character.model.str());
+  if (!widths_) {
+    widths_ = core_.files != nullptr ? FlameWidths::load(*core_.files) : FlameWidths{};
+  }
+  const std::optional<std::uint32_t> width = widths_->of(actor.character.model.str());
   if (!width || !actor.model || actor.model->images.empty()) {
     return;
   }

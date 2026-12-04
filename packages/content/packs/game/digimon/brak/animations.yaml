@@ -1,0 +1,5 @@
+# Long-necked quadruped: legs, tail, neck base and head to the donor's; the rest of the neck follows.
+donor: mono
+bones: {1: 1, 2: 2, 3: 3, 8: 4, 9: 5, 10: 7, 11: 8, 12: 10, 13: 11, 14: 18, 15: 19, 16: 21, 17: 22, 18: 14,
+        19: 15, 20: 16}
+keep: [0, 2]

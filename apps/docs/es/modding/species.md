@@ -1,8 +1,7 @@
 # Especies
 
 Una especie es una carpeta: sus datos, su modelo, sus textos y sus aristas de evolución viajan juntos, y el launcher
-la instala desde un zip. Esta es la primera versión del formato (plan D10, fase A4): el juego aún lee las especies
-instaladas a través de las tablas centrales, así que una carpeta de especie se comporta como un paquete pequeño. El
+la instala desde un zip. Las especies del juego base usan las mismas carpetas (fase A5, abajo). El
 ejemplo es `packages/content/examples/species/sample.pebblemon`, un campeón inventado al que el rookie base puede
 evolucionar.
 
@@ -35,6 +34,36 @@ Solo se leen archivos `.yaml`, `.glb`, `.png` y `.ogg`; una carpeta tiene como m
   `care_mistakes: {max}`, `weight`, `discipline`, `happiness`, `battles: {min | max}` y `techniques`. Cuando dos
   especies declaran la misma arista de forma distinta, gana la que carga después y el informe de carga lo dice.
 - **`chart.yaml`.** `near: <especie>`: la celda va al hueco libre de la caja de su nivel más cercano a esa especie.
+
+## Las especies base
+
+`dwx extract` escribe cada especie del disco del jugador como su propia carpeta, `digimon/<id>/` en el paquete base,
+con un id sin autor (`agum`); nada del disco está en el repositorio. Ya no hay ninguna tabla con una fila por especie.
+
+```text
+digimon/agum/
+  species.yaml      # el formato de carpeta más `original` (número, nombre, archivo y huesos del disco) y `battle`
+  evolution.yaml    # `requirement` (la fila del disco) y `paths` (sus casillas de origen y destino)
+  chart.yaml        # `cell`: su lugar en el gráfico original
+  skeleton.yaml     # `bones`
+  text/en.yaml      # `name`
+  model.glb, contract.yaml, texture.png, texture_meta.yaml
+```
+
+Otros paquetes añaden archivos a la carpeta de una especie base: una traducción su `text/<lang>.yaml`, el paquete del
+juego su `animations.yaml` (cómo se hacen sus clips de compañero) y `flame.yaml` (la franja de llama de las especies
+de fuego).
+
+Al abrir los paquetes del motor, las carpetas se juntan en memoria en las tablas que leen los sistemas
+(`data/digimon`, `data/raise`, `data/evolution`, `data/evolution_chart` y los nombres, `species.digimon_names.<id>`),
+como un paquete generado `species`. El juego guarda ese catálogo cocinado en `<data>/cache/species/<hash>/`, con el
+hash de todos los archivos de especie como clave, y lo lee de ahí mientras nada cambie. El mismo hash va en el saludo
+del cooperativo: un anfitrión rechaza a un invitado con otro catálogo.
+
+Los números del disco solo quedan donde los datos del original aún los usan (personajes de mapa, variables de
+historia, scripts de historia antiguos). `species::OriginalIndex` es el único mapa entre un número y un id. Los
+scripts de historia nombran especies por id: `story.load_species_model("agum")`; un número aún carga, a través de ese
+índice.
 
 ## Instalar
 

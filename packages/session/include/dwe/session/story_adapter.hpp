@@ -37,6 +37,10 @@ namespace dwe::script {
 class ScriptVm;
 } // namespace dwe::script
 
+namespace dwe::species {
+class OriginalIndex;
+} // namespace dwe::species
+
 namespace dwe::session {
 
 // The save section of the story's triggers and variables.
@@ -334,6 +338,8 @@ private:
   std::string fieldStartMap_;
   std::int32_t fieldStartExit_ = 0;
   std::optional<assets::DigimonTable> digimon_;
+  // The disc's numbers of digimon_'s species, for the orders of a module that names them so.
+  std::unique_ptr<species::OriginalIndex> originals_;
   RaisedSource savedRaised_;
   // The raised species with no trigger of their own (numbers from RaisedSpeciesLimit past the
   // extra range: the hidden content's partners); the evolution section saves them with the rest.

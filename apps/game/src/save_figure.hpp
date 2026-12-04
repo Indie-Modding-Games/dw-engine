@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -22,8 +23,8 @@ namespace dwe::app {
 // draws only while the indicator is on screen.
 class SaveFigure {
 public:
-  // The species the indicator shows.
-  static constexpr std::string_view Species = "gabu";
+  // The species the indicator shows: `species` of this document.
+  static constexpr std::string_view FigureAsset = "ui/save_indicator/figure";
 
   static core::Result<std::unique_ptr<SaveFigure>> create(render::Renderer& renderer);
   SaveFigure(const SaveFigure&) = delete;
@@ -34,6 +35,9 @@ public:
 
   // Loads the species' model and its walk and run; an error when the content lacks them all.
   core::Result<void> load(const assets::VirtualFileSystem& files);
+
+  // The species FigureAsset names.
+  static core::Result<std::string> species(const assets::VirtualFileSystem& files);
   [[nodiscard]] bool loaded() const { return model_.has_value(); }
   [[nodiscard]] render::TextureId texture() const { return texture_; }
   // Its models, for the graphics options (graphics_options.hpp: applyTextureFilter).

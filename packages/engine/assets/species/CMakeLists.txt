@@ -3,6 +3,7 @@
 dwe_add_module(species
     LAYER systems
     SOURCES
+        src/OriginalIndex.cpp
         src/SpeciesCatalog.cpp
         src/SpeciesFolder.cpp
         src/SpeciesId.cpp

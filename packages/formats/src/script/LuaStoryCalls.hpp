@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -18,7 +20,8 @@ namespace dwe::formats::script::lua {
 // if's condition.
 class StoryCalls {
 public:
-  explicit StoryCalls(LiftErrors& errors) : errors_(&errors) {}
+  StoryCalls(LiftErrors& errors, std::span<const std::string> species)
+      : errors_(&errors), species_(species) {}
 
   // The instruction of a call of the story API.
   std::optional<ListingInstruction> instruction(const LuaExpression& call);
@@ -35,7 +38,9 @@ private:
     std::map<std::string_view, std::int32_t> values;
   };
 
-  std::optional<std::int64_t> operandValue(const LuaExpression& call, std::size_t index);
+  std::optional<std::int64_t> operandValue(const LuaExpression& call, std::size_t index,
+                                           ArgumentKind kind);
+  [[nodiscard]] std::int64_t speciesNumber(std::string_view id) const;
   // The IF entry of one test; `negated` flips it.
   std::optional<Condition> test(const LuaExpression& expression, Combine combine);
   std::optional<TestRead> storyTest(const LuaExpression& read, bool negated);
@@ -43,6 +48,7 @@ private:
   std::int32_t onlyNumber(const LuaExpression& call);
 
   LiftErrors* errors_;
+  std::span<const std::string> species_;
 };
 
 } // namespace dwe::formats::script::lua

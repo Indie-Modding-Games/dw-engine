@@ -1,0 +1,5 @@
+# Bipeds with a longer neck or a tail: the trunk, head, arms and legs to the rookie's.
+donor: agum
+bones: {1: 1, 2: 2, 3: 3, 4: 4, 7: 6, 8: 7, 9: 8, 10: 10, 11: 11, 12: 12, 13: 13, 14: 15, 15: 16, 16: 17, 18: 19,
+        19: 20, 20: 21}
+keep: all

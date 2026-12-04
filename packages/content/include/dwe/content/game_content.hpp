@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SpeciesPacks.hpp>
+#include <dwe/assets/ListedFileSystem.hpp>
 #include <dwe/assets/dev_asset_sources.hpp>
 #include <dwe/assets/file_system.hpp>
 #include <dwe/assets/pak.hpp>
@@ -88,6 +89,8 @@ private:
   // The VFS reads through the opened archives, which read through the disk: they live as long as
   // it.
   assets::DiskFileSystem disk_;
+  // The packs' folders are listed once for the several mounts that check the stack.
+  assets::ListedFileSystem listed_{disk_};
   std::unique_ptr<UserUiAddonsFileSystem> userUi_;
   std::unique_ptr<species::SpeciesPacks> species_;
   assets::OpenedPacks packs_;

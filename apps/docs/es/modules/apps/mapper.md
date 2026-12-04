@@ -124,7 +124,7 @@ confirmar, cada salida y baño) o como número crudo; X alterna pared y libre.
 
 **Añadir y quitar NPC.** «Añadir NPC» (o «Añadir un NPC aquí» con el botón derecho en el lienzo) copia el NPC elegido,
 o el último del mapa, o el primero que haya en el contenido, en un hueco nuevo al final, y lo hace aparecer: añade
-`story.load_species_model(t)` y `story.spawn_npc(t, hueco, 1)` a la sección de entrada del mapa (script 0, sección =
+`story.load_species_model("<id de especie>")` y `story.spawn_npc(t, hueco, 1)` a la sección de entrada del mapa (script 0, sección =
 índice del mapa), justo después de su `story.set_script` y antes de cualquier `if`, para que aparezca siempre en el borrador de la historia ([Eventos](#eventos)). Todo es un solo paso
 de deshacer. Un mapa tiene como mucho 8 NPC. «Quitar el último NPC» quita solo el último hueco y sus `spawn_npc`: la
 historia nombra los NPC por su número, así que quitar uno de en medio cambiaría a quién habla cada sección. Un parche

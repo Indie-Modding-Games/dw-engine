@@ -22,15 +22,15 @@ std::string speciesModel(std::string_view species) {
 
 } // namespace
 
-void StoryNpcs::loadSpeciesModel(std::int64_t species) {
+void StoryNpcs::loadSpeciesModel(std::string_view species) {
   // overworld.c: loadNPCModel reads the species' model off the disc; here the species is only noted
   // and the field's model cache loads it when an NPC of it spawns.
-  loadedModels_.insert(species);
+  loadedModels_.emplace(species);
   core::logDebug("[port:npc] scriptLoadModel (script_interp.c:2561): species {}; {} asked for",
                  species, loadedModels_.size());
 }
 
-void StoryNpcs::unloadSpeciesModel(std::int64_t species) {
+void StoryNpcs::unloadSpeciesModel(std::string_view species) {
   if (const auto found = loadedModels_.find(species); found != loadedModels_.end()) {
     loadedModels_.erase(found);
   }

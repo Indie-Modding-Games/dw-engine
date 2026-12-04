@@ -16,3 +16,5 @@ dependencies:
 schemas:
   sign_overlay:
     - signs/*/*
+  species_text:
+    - digimon/*/text/*

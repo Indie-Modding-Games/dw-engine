@@ -1,25 +1,36 @@
+#include <dwe/assets/file_system.hpp>
+#include <dwe/assets/virtual_file_system.hpp>
+
 #include <doctest/doctest.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <vector>
 
 #include "field/actors/FlameTexture.hpp"
 
 using dwe::app::flameStripFrame;
 using dwe::app::flameStripPixels;
-using dwe::app::flameStripWidth;
+using dwe::app::FlameWidths;
 
 TEST_CASE("anim.c animateEntityTexture: the flame species and their strips' widths") {
-  CHECK(flameStripWidth("species/mera/model") == 120U);
-  CHECK(flameStripWidth("species/blmr/model") == 120U);
-  CHECK(flameStripWidth("species/bird/model") == 160U);
-  CHECK(flameStripWidth("species/sabd/model") == 160U);
-  CHECK(flameStripWidth("species/flar/model") == 64U);
-  CHECK(flameStripWidth("species/puti/model") == 176U);
-  CHECK_FALSE(flameStripWidth("species/agum/model").has_value());
-  CHECK_FALSE(flameStripWidth("mera").has_value());
-  CHECK_FALSE(flameStripWidth("species/mera/other").has_value());
+  dwe::assets::MemoryFileSystem memory;
+  memory.addFile("game/pack.yaml", "id: game\nversion: 0.1.0\nlayer: base\napi: \"1.4\"\n");
+  memory.addFile("game/digimon/mera/flame.yaml", "width: 120\n");
+  memory.addFile("game/digimon/puti/flame.yaml", "width: 176\n");
+  memory.addFile("game/digimon/agum/flame.yaml", "height: 3\n");
+  const std::array roots{std::filesystem::path{"game"}};
+  const auto files =
+      dwe::assets::VirtualFileSystem::mount(memory, roots, dwe::assets::PackOrigin::Engine);
+  REQUIRE_MESSAGE(files.has_value(), (files ? "" : files.error().message));
+  const FlameWidths widths = FlameWidths::load(*files);
+  CHECK(widths.of("digimon/mera/model") == 120U);
+  CHECK(widths.of("digimon/puti/model") == 176U);
+  CHECK_FALSE(widths.of("digimon/agum/model").has_value());
+  CHECK_FALSE(widths.of("digimon/mera").has_value());
+  CHECK_FALSE(widths.of("digimon/mera/other").has_value());
 }
 
 TEST_CASE("anim.c animateEntityTexture: the strip of each original frame") {

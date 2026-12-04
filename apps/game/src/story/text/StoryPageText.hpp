@@ -37,7 +37,7 @@ private:
                                         const FieldFeature& scene,
                                         const assets::DigimonTable* species) const;
   [[nodiscard]] std::int64_t nameColor(const game::story::Speaker& speaker) const;
-  [[nodiscard]] std::string tamerName() const;
+  [[nodiscard]] std::string tamerName(const screens::NameKeys& names) const;
   [[nodiscard]] std::string partnerName(const screens::NameKeys& names) const;
   [[nodiscard]] std::string pageText(const std::string& key,
                                      const assets::DigimonTable* species) const;
