@@ -46,9 +46,12 @@ void SpeciesPacks::readSpecies(std::span<const std::string> ids,
                                const SpeciesFolderLimits& limits) {
   std::set<std::string, std::less<>> seen;
   for (const std::string& id : ids) {
-    if (auto parsed = SpeciesId::parse(id); !parsed || !seen.insert(id).second) {
-      leftOut_.push_back(
-          {.folder = id, .reason = parsed ? "listed twice" : parsed.error().message});
+    auto parsed = SpeciesId::parse(id);
+    if (!parsed || parsed->isOriginal() || !seen.insert(id).second) {
+      leftOut_.push_back({.folder = id,
+                          .reason = !parsed                ? parsed.error().message
+                                    : parsed->isOriginal() ? "an installed species is author.name"
+                                                           : "listed twice"});
       continue;
     }
     auto read = SpeciesFolder::read(disk_, folder_ / id, limits);

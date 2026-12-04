@@ -80,6 +80,9 @@ std::vector<CatalogNote> applyEdges(const SpeciesCatalog& catalog,
                                     const assets::DigimonTable& installed,
                                     assets::EvolutionTable& table) {
   for (const CatalogSpecies& species : catalog.species()) {
+    if (species.original) {
+      continue;
+    }
     const std::string id = species.definition.id.contentId();
     const SpeciesStats& stats = species.definition.stats;
     replaceOrAdd(table.statsGains, assets::EvolutionStatsGainEntry{.target = id,
@@ -98,7 +101,7 @@ std::vector<CatalogNote> applyEdges(const SpeciesCatalog& catalog,
   for (const SpeciesEdge& edge : selection.edges) {
     addAfterLast(pathRow(table, edge.from).to, edge.to);
     addAfterLast(pathRow(table, edge.to).from, edge.from);
-    if (catalog.find(edge.to)) {
+    if (const auto to = catalog.find(edge.to); to && !catalog.at(*to).original) {
       replaceOrAdd(table.requirements, requirementOf(edge));
     }
   }

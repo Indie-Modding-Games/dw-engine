@@ -3,15 +3,21 @@
 dwe_add_module(species
     LAYER systems
     SOURCES
+        src/CatalogCache.cpp
+        src/CatalogPack.cpp
+        src/OriginalIndex.cpp
         src/SpeciesCatalog.cpp
         src/SpeciesFolder.cpp
         src/SpeciesId.cpp
         src/SpeciesLoadReport.cpp
         src/SpeciesPacks.cpp
         src/catalog/EvolutionEdges.cpp
+        src/catalog/SpeciesFiles.cpp
         src/chart/ChartLayout.cpp
         src/folder/EdgesYaml.cpp
         src/folder/SpeciesYaml.cpp
+        src/original/TableJoin.cpp
+        src/original/TableSplit.cpp
         src/packs/LoadOrder.cpp
         src/packs/PackTables.cpp
     DEPS core assets)

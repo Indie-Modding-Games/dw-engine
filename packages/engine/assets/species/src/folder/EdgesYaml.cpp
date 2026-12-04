@@ -106,7 +106,7 @@ core::Result<std::vector<SpeciesEdge>> parseEdgesYaml(std::string_view text, con
       [&](assets::YamlReader& reader,
           const YamlNode& root) -> core::Result<std::vector<SpeciesEdge>> {
         std::vector<SpeciesEdge> edges;
-        if (reader.expectKeys(root, "evolution", {}, {"from", "to"})) {
+        if (reader.expectKeys(root, "evolution", {}, {"from", "to", "requirement", "paths"})) {
           if (const YamlNode* from = root.find("from")) {
             readSide(reader, *from, owner, true, edges);
           }
@@ -122,7 +122,7 @@ core::Result<ChartHint> parseChartYaml(std::string_view text, std::string_view f
   return readFolderYaml<ChartHint>(
       text, file, [](assets::YamlReader& reader, const YamlNode& root) -> core::Result<ChartHint> {
         ChartHint hint;
-        if (reader.expectKeys(root, "chart", {}, {"near"})) {
+        if (reader.expectKeys(root, "chart", {}, {"near", "cell"})) {
           if (const YamlNode* near = root.find("near")) {
             hint.near = referenceOf(reader, *near);
           }

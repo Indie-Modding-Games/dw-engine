@@ -92,14 +92,19 @@ TEST_CASE("a species of another format or level, or an edge to itself, does not 
   CHECK_FALSE(readFolder(root, "sample.pebble"));
 }
 
-TEST_CASE("species ids are author.name and map to the tables' author:name") {
+TEST_CASE("species ids are author.name (a disc one just name) and map to the tables' author:name") {
   const auto id = SpeciesId::parse("sample.pebble");
   REQUIRE(id);
   CHECK(id->contentId() == "sample:pebble");
   CHECK(id->assetFolder() == "digimon/sample/pebble");
   CHECK(SpeciesId::fromContentId("sample:pebble") == *id);
   CHECK_FALSE(SpeciesId::fromContentId("species_a"));
-  CHECK_FALSE(SpeciesId::parse("pebble"));
+  const auto original = SpeciesId::parse("pebble");
+  REQUIRE(original);
+  CHECK(original->isOriginal());
+  CHECK(original->contentId() == "pebble");
+  CHECK(original->assetFolder() == "digimon/pebble");
+  CHECK_FALSE(id->isOriginal());
   CHECK_FALSE(SpeciesId::parse("../x.y"));
   CHECK_FALSE(SpeciesId::parse("Sample.pebble"));
 }
